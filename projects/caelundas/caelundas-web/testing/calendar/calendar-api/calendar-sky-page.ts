@@ -26,6 +26,7 @@ import {
   EMPTY_SKYFIELD_DETAILS,
 } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.constants";
 import { installRecordingContext } from "../../browser/recording-context";
+import { dateParameter } from "../../event-filters";
 import { readLinkSearch, renderCalendarRoute } from "../../render-route";
 
 import { drawTargetSky, SKY_EVENTS, SKY_TAGS } from "./calendar-sky";
@@ -34,7 +35,7 @@ import type { SkyfieldHitItem } from "../../../src/components/skyfield/component
 import type { SkyfieldCameraPose } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.types";
 
 /** The skyfield link on the events' day. */
-export const SKY_LINK = `/?layout=skyfield&layout.date=2026-03-04&layout.end=2026-03-10&sort=${encodeURIComponent('[{"field":"start","order":"ASCENDING"}]')}`;
+export const SKY_LINK = `/?layout=skyfield&${dateParameter("2026-03-04", "2026-03-10")}&sort=${encodeURIComponent('[{"field":"start","order":"ASCENDING"}]')}`;
 
 /** Presses and lifts the primary button on the sky at a point. */
 export async function clickSky(point: { x: number; y: number }): Promise<void> {

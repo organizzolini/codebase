@@ -217,6 +217,15 @@ export interface EventsReadQuery {
 }
 
 /**
+ * One filter rule as the link and the API spell it.
+ */
+export interface FilterRule {
+  field: string;
+  operator: FilterOperator;
+  values: string[];
+}
+
+/**
  * Group-level and leaf-event answers from reads made together.
  */
 export interface GroupBatchRead {

@@ -13,7 +13,6 @@ import {
   renderWithSearch,
 } from "../../../testing/render-with-search";
 
-import { EMPTY_EVENT_FILTER } from "./components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { QueryBar } from "./query-bar";
 
 import type { QueryBarProperties } from "./query-bar";
@@ -67,7 +66,7 @@ async function renderBar(
 async function renderFolded(
   fold?: string,
 ): ReturnType<typeof renderWithSearch> {
-  return renderBar({ layout: "table" }, { filter: EMPTY_EVENT_FILTER, fold });
+  return renderBar({ layout: "table" }, { filter: [], fold });
 }
 
 function row(name: RegExp): HTMLElement {

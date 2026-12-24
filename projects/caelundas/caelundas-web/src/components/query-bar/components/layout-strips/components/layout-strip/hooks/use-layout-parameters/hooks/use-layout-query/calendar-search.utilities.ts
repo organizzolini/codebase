@@ -5,14 +5,14 @@ import { TagIcon } from "../../../../../../../../../calendar-page/components/ind
 import { TagLead } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { DERIVED_GROUPS } from "../../../../../../../../hooks/use-group-query/event-groups.constants";
 import {
+  EVENT_COUNT_FORMAT,
+  EVENT_COUNT_NOUNS,
+} from "../../../../../../../../query-string.constants";
+import {
   readDisplay,
   readSelectedColumns,
   readSelectedMetrics,
 } from "../../../../../../../../query-string.utilities";
-import {
-  EVENT_COUNT_FORMAT,
-  EVENT_COUNT_NOUNS,
-} from "../../../../../../../filter-strip/hooks/use-filter-query/event-filter-fields.constants";
 import {
   isMetricLayout,
   readOpeningLayout,
@@ -33,10 +33,10 @@ import type {
   TagMenuFlag,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
+  EventFilterOption,
   EventGroupField,
   GroupNodeOption,
 } from "../../../../../../../../hooks/use-group-query/event-groups.types";
-import type { EventFilterOption } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { CalendarSearch } from "./calendar-search.types";
 import type { ReactNode } from "react";
 
@@ -194,7 +194,6 @@ export function getCalendarReloadKey(
     display: undefined,
     fold: undefined,
     layout,
-    "layout.scale": layout === "timeline" ? read["layout.scale"] : undefined,
     limit: isTable ? read.limit : undefined,
     metrics: isMetric ? readSelectedMetrics(read.select) : undefined,
     open: undefined,

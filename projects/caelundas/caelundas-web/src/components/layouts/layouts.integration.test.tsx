@@ -24,6 +24,7 @@ import {
   pickCalendarLayout,
   readCalendarLayout,
 } from "../../../testing/calendar/calendar-page";
+import { dateParameter, monthParameter } from "../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../testing/render-route";
 import { getRouter } from "../../router";
 import { loadCalendar } from "../calendar-page/components/index-calendar/calendar-loader.utilities";
@@ -101,15 +102,11 @@ async function resizeTo(width: number): Promise<void> {
 // follows the other integration suites'.
 vi.setConfig({ testTimeout: 30_000 });
 
-const ALL_EVENTS = `&filter=${encodeURIComponent(
-  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
-)}`;
-
 // The views are tested through the `/` route, the way the page uses them;
 // they live apart from the route's own tests only to keep each file short.
 describe("calendar views", () => {
   it("switches to the week view from the toolbar", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-04${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
     await pickCalendarLayout("Week");
 
@@ -123,7 +120,7 @@ describe("calendar views", () => {
   it.each([
     {
       hidden: "Venus",
-      link: `/?layout=calendar-day&layout.date=2026-03-20${ALL_EVENTS}`,
+      link: `/?layout=calendar-day&${dateParameter("2026-03-20")}`,
       shown: "Sun",
     },
   ])("shows only the days $link names", async ({ hidden, link, shown }) => {
@@ -142,7 +139,7 @@ describe("calendar views", () => {
   });
 
   it("lists every event of a busy day's open group, with no overflow button", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`, {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: withBusyEvents("2026-03-12T14:00:00.000Z", 400),
     });
 
@@ -166,7 +163,7 @@ describe("calendar views", () => {
 
   it("opens on the table on a phone and on the month wider", async () => {
     setViewportWidth(375);
-    await renderCalendarRoute("/?layout.date=2026-03-04");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
     await expect(
       screen.findByTestId("layout-database-table"),
@@ -185,7 +182,7 @@ describe("calendar views", () => {
   it("keeps the view the link names whatever the width", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
-      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
 
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
@@ -199,7 +196,7 @@ describe("calendar views", () => {
 
   it("picks a view from the toolbar's menu on a phone", async () => {
     setViewportWidth(375);
-    await renderCalendarRoute("/?layout.date=2026-03-04");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
     await pickCalendarLayout("Month");
 
@@ -211,27 +208,27 @@ describe("calendar views", () => {
   it.each([
     {
       days: ["2026-02-21 to 2026-04-15"],
-      link: "calendar-month&layout.date=2026-03-04",
+      link: `calendar-month&${dateParameter("2026-03-04")}`,
     },
     {
       // The hour grid's events starting or ending on the days shown, and the all-day row's groups on the same days.
       days: ["2026-03-01 to 2026-03-07"],
-      link: "calendar-week&layout.date=2026-03-04",
+      link: `calendar-week&${dateParameter("2026-03-04")}`,
     },
     {
       days: ["2026-03-04 to 2026-03-04"],
-      link: "calendar-day&layout.date=2026-03-04",
+      link: `calendar-day&${dateParameter("2026-03-04")}`,
     },
     {
       days: ["2026-03-01 to 2026-03-31"],
-      link: "table&layout.date=2026-03-04",
+      link: `table&${monthParameter("2026-03-04")}`,
     },
     {
       days: ["2026-03-04 to 2026-06-01"],
-      link: "table&layout.date=2026-03-04&layout.end=2026-06-01",
+      link: `table&${dateParameter("2026-03-04", "2026-06-01")}`,
     },
   ])("reads only the days the $link view shows", async (expected) => {
-    await renderCalendarRoute(`/?layout=${expected.link}${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?layout=${expected.link}`);
     const api = readServedApi();
 
     const layoutCalls = (): typeof api.requests.calendarEvents =>
@@ -251,27 +248,16 @@ describe("calendar views", () => {
     });
   });
 
-  it("never reads more than a year of the table at once", async () => {
+  it("shows the error screen for a table of more than a year", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-04&layout.end=2033-03-04",
+      `/?layout=table&${dateParameter("2026-03-04", "2033-03-04")}`,
     );
-    const api = readServedApi();
-    const layoutCalls = (): typeof api.requests.calendarEvents =>
-      api.requests.calendarEvents.filter(
-        (call) => !isCalendarEventsDatasetCall(call),
-      );
 
-    await waitFor(() => {
-      expect(layoutCalls()).toHaveLength(1);
-    });
-
-    expect(readCalendarEventsDays(layoutCalls()[0]?.filtering)?.[1]).toBe(
-      "2027-03-04",
-    );
+    await expect(screen.findByRole("alert")).resolves.toBeDefined();
   });
 
   it("keeps the calendar on screen while a slow move reloads", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`, {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: { delay: 600 },
     });
     fireEvent.click(
@@ -290,7 +276,7 @@ describe("calendar views", () => {
   });
 
   it("falls back to the month for a view it does not know", async () => {
-    await renderCalendarRoute("/?layout=year&layout.date=2026-03-01");
+    await renderCalendarRoute(`/?layout=year&${dateParameter("2026-03-01")}`);
 
     await expect(
       screen.findByRole("grid", { name: "March 2026" }),
@@ -299,7 +285,7 @@ describe("calendar views", () => {
 
   it("says which days hold no events in the view shown", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-week&layout.date=2026-05-06${ALL_EVENTS}`,
+      `/?layout=calendar-week&${dateParameter("2026-05-06")}`,
     );
 
     await expect(
@@ -309,7 +295,7 @@ describe("calendar views", () => {
 
   it("reads a week already seen only once", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
     const api = readServedApi();
     const layoutCalls = (): typeof api.requests.calendarEvents =>
@@ -335,7 +321,7 @@ describe("calendar views", () => {
   it("scrolls a phone's week sideways under a sticky hour column", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
-      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
 
     const event = await screen.findByRole("button", {
@@ -351,7 +337,7 @@ describe("calendar views", () => {
   });
 
   it("hides the last window's empty notice while the next one loads", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-05-01${ALL_EVENTS}`, {
+    await renderCalendarRoute(`/?${dateParameter("2026-05-01")}`, {
       api: { delay: 600 },
     });
     await screen.findByText("No events this month");
@@ -369,7 +355,7 @@ describe("calendar views", () => {
   // A date group picked in the table stays in the link for every layout; the ones that divide by date leave it unused.
   it("drops a date group on a visit to the month, which cannot draw it", async () => {
     await renderCalendarRoute(
-      `/?layout=table&layout.date=2026-03-04&group=${DAY}`,
+      `/?layout=table&${monthParameter("2026-03-04")}&group=${DAY}`,
     );
 
     await waitFor(async () => {
@@ -395,7 +381,9 @@ describe("calendar views", () => {
   ])(
     "gives the $layout Group menu a Date folder: $hasDate",
     async ({ hasDate, layout }) => {
-      await renderCalendarRoute(`/?layout=${layout}&layout.date=2026-03-04`);
+      await renderCalendarRoute(
+        `/?layout=${layout}&${dateParameter("2026-03-04")}`,
+      );
 
       const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
 
@@ -414,7 +402,7 @@ describe("calendar views", () => {
   );
 
   describe("a width change with no layout in the link", () => {
-    const NO_LAYOUT = `/?layout.date=2026-03-04&group=${DAY}`;
+    const NO_LAYOUT = `/?${dateParameter("2026-03-04")}&group=${DAY}`;
 
     it("reloads when a rotation turns the table into the month, which sets the date group aside", async () => {
       setViewportWidth(375);
@@ -483,7 +471,7 @@ describe("calendar views", () => {
     it("does not reload when the link names the layout", async () => {
       vi.mocked(loadCalendar).mockClear();
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-04&group=${DAY}`,
+        `/?layout=table&${monthParameter("2026-03-04")}&group=${DAY}`,
       );
       await waitFor(async () => {
         await expect(readGroupNames()).resolves.toContain(

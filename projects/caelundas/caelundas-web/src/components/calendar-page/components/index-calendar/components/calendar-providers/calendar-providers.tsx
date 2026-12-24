@@ -9,7 +9,7 @@ import type {
   FacetFieldsFragment,
   SortLevelInput,
 } from "../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
@@ -22,11 +22,11 @@ import type { ReactNode } from "react";
 export interface CalendarProvidersProperties {
   children?: ReactNode;
   className?: string;
-  effectiveFilter?: EventFilterQuery | undefined;
   facets?: readonly FacetFieldsFragment[];
   fields?: readonly EventGroupField[];
+  filter?: readonly FilterRule[] | undefined;
   layout?: LayoutName;
-  onFilterChange?: (filter: EventFilterQuery) => void;
+  onFilterChange?: (filter: FilterRule[]) => void;
   onSortChange?: (sort: readonly SortLevelInput[] | undefined) => void;
   sort?: readonly SortLevelInput[] | undefined;
 }
@@ -42,9 +42,9 @@ export function CalendarProviders(
   const {
     children,
     className,
-    effectiveFilter,
     facets = [],
     fields,
+    filter,
     layout,
     onFilterChange,
     onSortChange,
@@ -80,8 +80,8 @@ export function CalendarProviders(
           >
             <EventQueryProvider
               className="contents"
-              effectiveFilter={effectiveFilter}
               fields={fields}
+              filter={filter}
               layout={layout}
               onFilterChange={onFilterChange}
               onSortChange={onSortChange}

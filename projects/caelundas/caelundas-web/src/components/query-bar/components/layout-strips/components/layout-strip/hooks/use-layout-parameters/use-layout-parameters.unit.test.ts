@@ -24,7 +24,6 @@ describe(useLayoutParameters, () => {
       handleDayOpen: expect.any(Function),
       handleLayoutChange: expect.any(Function),
       handleRangeChange: expect.any(Function),
-      handleScaleChange: expect.any(Function),
       params: expect.objectContaining({ layout: "calendar-week" }),
     });
   });

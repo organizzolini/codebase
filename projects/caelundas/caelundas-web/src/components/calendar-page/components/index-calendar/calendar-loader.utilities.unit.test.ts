@@ -15,10 +15,14 @@ import {
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../testing/calendar/calendar-fixture";
 import {
+  dateRule,
+  filterRule,
+  monthRule,
+} from "../../../../../testing/event-filters";
+import {
   createTagTree,
   readGroupKeys,
 } from "../../../layouts/event-group-keys.utilities";
-import { EMPTY_EVENT_FILTER } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { createEventGroupFields } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
@@ -31,22 +35,14 @@ import {
 
 import type { FixtureEvent } from "../../../../../testing/calendar/calendar-fixture";
 
-const RETROGRADE_FILTER = {
-  combinator: "and" as const,
-  id: "retrograde-filter",
-  rules: [
-    {
-      id: "retrograde-rule",
-      operator: "is_any_of",
-      path: ["planetary"],
-      type: "rule" as const,
-      value: ["planetary_direction_retrograde"],
-    },
-  ],
-  type: "group" as const,
-};
+const RETROGRADE_FILTER = [
+  filterRule("planetary", "IS_ANY_OF", ["planetary_direction_retrograde"]),
+];
 // A week, whose hour grid reads its events flat; a grouped month reads none.
-const MARCH = { layout: "calendar-week", "layout.date": "2026-03-15" } as const;
+const MARCH = {
+  filter: [dateRule("2026-03-15")],
+  layout: "calendar-week",
+} as const;
 
 // Events that run through whole weeks of March, so the month's bars read them page after page.
 const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
@@ -55,8 +51,8 @@ const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
 ).map((event) => ({ ...event, end: "2026-03-30T12:00:00.000Z" }));
 // A week reads its events flat, beside its groups.
 const MARCH_WEEK = {
+  filter: [dateRule("2026-03-15")],
   layout: "calendar-week",
-  "layout.date": "2026-03-15",
 } as const;
 
 /**
@@ -83,7 +79,7 @@ describe(loadCalendar, () => {
 
     const data = await loadCalendar(client, MARCH);
 
-    expect(data.filter).toBeUndefined();
+    expect(data.filter).toStrictEqual([]);
     expect(data.events.length).toBeGreaterThan(1);
   });
 
@@ -91,8 +87,8 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
 
     await loadCalendar(client, {
+      filter: [monthRule("2026-03-15")],
       layout: "skyfield",
-      "layout.date": "2026-03-15",
     });
 
     expect(api.requests.tags).toHaveLength(1);
@@ -110,7 +106,6 @@ describe(loadCalendar, () => {
 
     const data = await loadCalendar(client, {
       ...MARCH,
-      filter: EMPTY_EVENT_FILTER,
     });
 
     expect(
@@ -132,7 +127,6 @@ describe(loadCalendar, () => {
 
     const data = await loadCalendar(client, {
       ...MARCH,
-      filter: EMPTY_EVENT_FILTER,
     });
 
     expect(data.dataset).toBeNull();
@@ -149,12 +143,12 @@ describe(loadCalendar, () => {
     // Mars conjunct Venus is on 4 March, so a day on either side of it holds
     // it and a week in April does not.
     const march = await loadCalendar(client, {
+      filter: [dateRule("2026-03-04")],
       layout: "calendar-day",
-      "layout.date": "2026-03-04",
     });
     const april = await loadCalendar(client, {
+      filter: [dateRule("2026-04-20")],
       layout: "calendar-week",
-      "layout.date": "2026-04-20",
     });
 
     expect(countOf(march)).toBe(1);
@@ -166,16 +160,16 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
 
     await loadCalendar(client, {
+      filter: [dateRule("2026-03-04")],
       layout: "calendar-day",
-      "layout.date": "2026-03-04",
     });
     await loadCalendar(client, {
+      filter: [dateRule("2026-03-04")],
       layout: "calendar-day",
-      "layout.date": "2026-03-04",
     });
     await loadCalendar(client, {
+      filter: [dateRule("2026-03-05")],
       layout: "calendar-day",
-      "layout.date": "2026-03-05",
     });
 
     expect(api.requests.tags).toHaveLength(2);
@@ -206,9 +200,8 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
     const data = await loadCalendar(client, {
       ...MARCH,
-      filter: EMPTY_EVENT_FILTER,
+      filter: [dateRule("2026-03-04")],
       group: [["body"]],
-      "layout.date": "2026-03-04",
     });
     const conjunction = data.events.find(
       (event) => event.id === "event-mars-conjunct-venus",
@@ -232,7 +225,6 @@ describe(loadCalendar, () => {
   describe("the sort", () => {
     const SORTED = {
       ...MARCH,
-      filter: EMPTY_EVENT_FILTER,
       group: [["body"]],
       sort: [{ field: "name", order: "DESCENDING" }],
     } as const;
@@ -273,6 +265,7 @@ describe(loadCalendar, () => {
       });
       await loadCalendar(client, {
         ...SORTED,
+        filter: [monthRule("2026-03-15")],
         group: undefined,
         layout: "table",
       });
@@ -285,6 +278,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar(client, {
         ...SORTED,
+        filter: [monthRule("2026-03-15")],
         group: undefined,
         layout: "table",
       });
@@ -446,9 +440,9 @@ describe(loadCalendar, () => {
 
   describe("the month's bars", () => {
     const GROUPED_MONTH = {
+      filter: [dateRule("2026-03-10")],
       group: [["body"]],
       layout: "calendar-month",
-      "layout.date": "2026-03-10",
     } as const;
     // Sunday the 8th to Saturday the 14th, which it runs through whole.
     const WHOLE_WEEK: FixtureEvent = {
@@ -508,7 +502,7 @@ describe(loadCalendar, () => {
       await loadCalendar(client, {
         ...MARCH,
         display: [],
-        filter: EMPTY_EVENT_FILTER,
+        filter: [],
         group: [["body"]],
         layout: "table",
         open: ["/0:body_planet_venus"],
@@ -560,7 +554,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar(client, {
         ...MARCH,
         display: [],
-        filter: EMPTY_EVENT_FILTER,
+        filter: [monthRule("2026-03-15")],
         group: [["body"]],
         layout: "table",
         open: ["/0:body_planet_venus"],
@@ -615,8 +609,8 @@ describe(loadCalendar, () => {
   it("resolves every tag root on every view, and reads the week's events flat", async () => {
     const api = serveCalendarApi();
     const timeline = await loadCalendar(client, {
+      filter: [dateRule("2026-03-15")],
       layout: "timeline",
-      "layout.date": "2026-03-15",
     });
     const week = await loadCalendar(client, MARCH);
 
@@ -645,6 +639,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ tags: [] });
       const data = await loadCalendar(client, {
         ...MARCH,
+        filter: [monthRule("2026-03-15")],
         layout: "table",
         limit: 1,
         page: 2,
@@ -678,9 +673,8 @@ describe(loadCalendar, () => {
         tags: [],
       });
       const data = await loadCalendar(client, {
+        filter: [dateRule("2026-03-04", "2026-03-04")],
         layout: "table",
-        "layout.date": "2026-03-04",
-        "layout.end": "2026-03-04",
       });
 
       expect(
@@ -705,8 +699,7 @@ describe(loadCalendar, () => {
       const MARCH_12 = "2026-03-12T14:00:00.000Z";
       const BUSY = {
         ...MARCH,
-        filter: EMPTY_EVENT_FILTER,
-        "layout.date": "2026-03-12",
+        filter: [dateRule("2026-03-12")],
       } as const;
 
       it("reads every page of a flat week in turn, never past the last, and resolves with the events of all of them", async () => {
@@ -735,8 +728,8 @@ describe(loadCalendar, () => {
 
         await loadCalendar(client, {
           ...BUSY,
+          filter: [dateRule("2026-03-12")],
           layout: "charts",
-          "layout.date": "2026-03-12",
         });
 
         expect(
@@ -788,22 +781,11 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, {
           ...BUSY,
-          filter: {
-            combinator: "and",
-            id: "group",
-            rules: [
-              {
-                id: "rule",
-                operator: "is_any_of",
-                path: ["body"],
-                type: "rule",
-                value: ["body_planet_venus"],
-              },
-            ],
-            type: "group",
-          },
+          filter: [
+            filterRule("body", "IS_ANY_OF", ["body_planet_venus"]),
+            dateRule("2026-03-12"),
+          ],
           layout: "calendar-day",
-          "layout.date": "2026-03-12",
         });
 
         expect(data.emptiness).toStrictEqual({ kind: "filter" });
@@ -814,7 +796,9 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ tags: [] });
       setViewportWidth(375);
 
-      const data = await loadCalendar(client, { "layout.date": "2026-03-15" });
+      const data = await loadCalendar(client, {
+        filter: [monthRule("2026-03-15")],
+      });
 
       expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
         page: 1,
@@ -829,29 +813,19 @@ describe(loadCalendar, () => {
 
   describe("the empty notice", () => {
     const DAY = {
+      filter: [dateRule("2026-03-12")],
       layout: "calendar-day",
-      "layout.date": "2026-03-12",
     } as const;
-    const VENUS = {
-      combinator: "and" as const,
-      id: "group",
-      rules: [
-        {
-          id: "rule",
-          operator: "is_any_of",
-          path: ["body"],
-          type: "rule" as const,
-          value: ["body_planet_venus"],
-        },
-      ],
-      type: "group" as const,
-    };
+    const VENUS = [filterRule("body", "IS_ANY_OF", ["body_planet_venus"])];
 
     it("probes the unfiltered events with a one-row page over the shown days alone", async () => {
       const api = serveCalendarApi({
         events: createBusyEvents("2026-03-12T14:00:00.000Z", 3),
       });
-      const data = await loadCalendar(client, { ...DAY, filter: VENUS });
+      const data = await loadCalendar(client, {
+        ...DAY,
+        filter: [...VENUS, ...DAY.filter],
+      });
       const { visible } = getLayoutDays(
         "calendar-day",
         parseCalendarDate("2026-03-12", new Date()),
@@ -880,7 +854,10 @@ describe(loadCalendar, () => {
         ],
       });
 
-      const data = await loadCalendar(client, { ...DAY, filter: VENUS });
+      const data = await loadCalendar(client, {
+        ...DAY,
+        filter: [...VENUS, ...DAY.filter],
+      });
 
       expect(data.emptiness).toStrictEqual({ kind: "match" });
     });
@@ -892,7 +869,7 @@ describe(loadCalendar, () => {
 
       const data = await loadCalendar(client, {
         ...DAY,
-        "layout.date": "2026-06-12",
+        filter: [dateRule("2026-06-12")],
       });
 
       expect(data.emptiness).toMatchObject({ kind: "range" });
@@ -902,10 +879,8 @@ describe(loadCalendar, () => {
   it("reads the days the view shows around the day, a day wider either side", async () => {
     const api = serveCalendarApi({ tags: [] });
     await loadCalendar(client, {
+      filter: [dateRule("2026-03-15", "2026-03-24")],
       layout: "table",
-      "layout.date": "2026-03-15",
-      "layout.end": "2026-03-24",
-      "layout.scale": "week",
     });
 
     expect(
@@ -918,10 +893,12 @@ describe(loadCalendar, () => {
 
     it("loads a link with no layout and no group as it does the month, on a desktop", async () => {
       const api = serveCalendarApi();
-      const plain = await loadCalendar(client, { "layout.date": "2026-03-15" });
+      const plain = await loadCalendar(client, {
+        filter: [dateRule("2026-03-15")],
+      });
       const month = await loadCalendar(client, {
+        filter: [dateRule("2026-03-15")],
         layout: "calendar-month",
-        "layout.date": "2026-03-15",
       });
 
       expect(plain.grouping).toStrictEqual(month.grouping);
@@ -936,8 +913,8 @@ describe(loadCalendar, () => {
       setViewportWidth(375);
 
       const data = await loadCalendar(client, {
+        filter: [dateRule("2026-03-15")],
         group: [DORMANT],
-        "layout.date": "2026-03-15",
       });
 
       expect(data.grouping).toStrictEqual([DORMANT]);
@@ -946,9 +923,9 @@ describe(loadCalendar, () => {
 
   describe("the metrics", () => {
     const TOTALS = {
+      filter: [monthRule("2026-03-04")],
       group: [["body"]],
       layout: "totals",
-      "layout.date": "2026-03-04",
     } as const;
 
     it("reads a metric layout's metrics over the table's days, with the default metrics, and reports the layout", async () => {
@@ -979,8 +956,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...TOTALS,
-        filter: RETROGRADE_FILTER,
-        "layout.end": "2026-03-07",
+        filter: [...RETROGRADE_FILTER, dateRule("2026-03-04", "2026-03-07")],
       });
       const totals = api.requests.calendarEvents.find(
         isCalendarEventsTotalsCall,
@@ -1091,12 +1067,14 @@ describe(loadCalendar, () => {
       serveCalendarApi();
 
       const desktop = await loadCalendar(client, {
-        "layout.date": "2026-03-15",
+        filter: [dateRule("2026-03-15")],
       });
 
       setViewportWidth(375);
 
-      const phone = await loadCalendar(client, { "layout.date": "2026-03-15" });
+      const phone = await loadCalendar(client, {
+        filter: [dateRule("2026-03-15")],
+      });
 
       expect(desktop.layout).toBe("calendar-month");
       expect(phone.layout).toBe("table");
@@ -1164,23 +1142,10 @@ describe(loadCalendar, () => {
   describe("the group tree", () => {
     const LEVELS = [["year"], ["month"]];
     const GROUPED = {
+      filter: [dateRule("2026-03-15")],
       group: LEVELS,
-      "layout.date": "2026-03-15",
     } as const;
-    const VENUS = {
-      combinator: "and" as const,
-      id: "group",
-      rules: [
-        {
-          id: "rule",
-          operator: "is_any_of",
-          path: ["body"],
-          type: "rule" as const,
-          value: ["body_planet_venus"],
-        },
-      ],
-      type: "group" as const,
-    };
+    const VENUS = [filterRule("body", "IS_ANY_OF", ["body_planet_venus"])];
 
     it.each([
       "calendar-month",
@@ -1236,6 +1201,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar(client, {
         ...GROUPED,
+        filter: [monthRule("2026-03-15")],
         layout: "table",
         limit: 1,
         page: 1,
@@ -1257,6 +1223,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...GROUPED,
+        filter: [monthRule("2026-03-15")],
         group: [["month"]],
         layout: "table",
         limit: 1,
@@ -1433,7 +1400,7 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, {
           ...GROUPED,
-          filter: VENUS,
+          filter: [...VENUS, ...GROUPED.filter],
           layout: "calendar-month",
         });
 
@@ -1446,9 +1413,8 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, {
           ...GROUPED,
-          filter: VENUS,
+          filter: [...VENUS, dateRule("2026-05-10")],
           layout: "table",
-          "layout.date": "2026-05-10",
         });
 
         expect(data.emptiness).toStrictEqual({ kind: "match" });
@@ -1476,8 +1442,8 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, {
           ...GROUPED,
+          filter: [dateRule("2026-09-10")],
           layout: "calendar-month",
-          "layout.date": "2026-09-10",
         });
 
         expect(data.emptiness).toMatchObject({ kind: "range" });

@@ -3,6 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
 import { setViewportWidth } from "../../../browser/viewport";
+import {
+  dateParameter,
+  dateRule,
+  monthParameter,
+} from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import { renderCalendarRoute } from "../../../render-route";
 import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
@@ -22,7 +27,6 @@ import {
 } from "../calendar-api";
 
 import {
-  ALL_EVENTS,
   createGate,
   getRenderedRouter,
   settle,
@@ -64,7 +68,7 @@ describe("index", () => {
   describe("what the layout reads decides a reload", () => {
     it("draws the symbols and the colors turned on or off on the month at once, and sends no request", async () => {
       await renderCalendarRoute(
-        "/?layout=calendar-month&layout.date=2026-03-01",
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
       const router = getRenderedRouter();
 
@@ -103,7 +107,9 @@ describe("index", () => {
     });
 
     it("reloads when the colors are picked on the table, which selects the tags they read", async () => {
-      await renderCalendarRoute("/?layout=table&layout.date=2026-03-01");
+      await renderCalendarRoute(
+        `/?layout=table&${monthParameter("2026-03-01")}`,
+      );
       await settle();
 
       const loads = vi.mocked(loadCalendar).mock.calls.length;
@@ -117,7 +123,7 @@ describe("index", () => {
 
     it("reads a comparison set on the month once Charts is opened", async () => {
       await renderCalendarRoute(
-        "/?layout=calendar-month&layout.date=2026-03-01&display=%5B%22colors%22%2C%22compare%22%5D",
+        `/?layout=calendar-month&${monthParameter("2026-03-01")}&display=%5B%22colors%22%2C%22compare%22%5D`,
       );
       await screen.findByRole("grid", { name: "March 2026" });
       await settle();
@@ -152,7 +158,7 @@ describe("index", () => {
   describe("a link that arrives while a load runs", () => {
     it("ends on the second month's own load after two steps in one load", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
         {
           api: { eventPagesDelay: 400 },
         },
@@ -184,7 +190,7 @@ describe("index", () => {
 
     it("ends on the middle month's own data after next, next and previous in one load", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
         {
           api: { eventPagesDelay: 400 },
         },
@@ -224,7 +230,7 @@ describe("index", () => {
 
     it("asks for no further page of the week left behind when two weeks are stepped through in one load, and ends on the last week's data", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-week&layout.date=2026-03-05${ALL_EVENTS}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-05")}`,
         {
           api: {
             eventPagesDelay: 300,
@@ -276,7 +282,7 @@ describe("index", () => {
 
     it("keeps the data of a load a change to the sky link arrives during, and sends no second load", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
         {
           api: { eventPagesDelay: 400 },
         },
@@ -302,7 +308,7 @@ describe("index", () => {
 
       expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(1);
       expect(router.state.location.search).toMatchObject({
-        "layout.date": "2026-04-01",
+        filter: [dateRule("2026-03-29", "2026-05-02")],
         "skyfield.lat": 51.5,
       });
     });
@@ -316,7 +322,10 @@ describe("index", () => {
       const first = vi.mocked(loadCalendar).mock.calls.length;
 
       await router.navigate({
-        search: (previous) => ({ ...previous, "layout.date": "2026-03-02" }),
+        search: (previous) => ({
+          ...previous,
+          filter: [dateRule("2026-03-02")],
+        }),
         to: "/",
       });
       await router.navigate({
@@ -358,7 +367,7 @@ describe("index", () => {
         },
       );
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
         { waitForLoad: false },
       );
       const router = getRenderedRouter();
@@ -367,7 +376,10 @@ describe("index", () => {
         expect(signals).toHaveLength(1);
       }, BUILDER_WAIT);
       void router.navigate({
-        search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
+        search: (previous) => ({
+          ...previous,
+          filter: [dateRule("2026-04-01")],
+        }),
         to: "/",
       });
 
@@ -385,7 +397,10 @@ describe("index", () => {
 
       // Stepping back reads the dropped link, and shows its own data.
       await router.navigate({
-        search: (previous) => ({ ...previous, "layout.date": "2026-03-01" }),
+        search: (previous) => ({
+          ...previous,
+          filter: [dateRule("2026-03-01")],
+        }),
         to: "/",
       });
 
@@ -397,7 +412,7 @@ describe("index", () => {
 
     it("shows the earlier answer at once on going back, loading and reading nothing twice", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
       const router = getRenderedRouter();
       const toolbar = await findToolbar();
@@ -425,7 +440,7 @@ describe("index", () => {
 
     it("leaves the page as it is for an intent preload of another link", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
       const router = getRenderedRouter();
       await findMonthEvent(/^Mars Conjunct Venus/u);
@@ -434,7 +449,7 @@ describe("index", () => {
       await router.preloadRoute({
         search: {
           ...router.state.location.search,
-          "layout.date": "2026-04-01",
+          filter: [dateRule("2026-04-01")],
         },
         to: "/",
       });
@@ -446,7 +461,7 @@ describe("index", () => {
 
     it("sends nothing for a change of only the sky, the folded strips or the open groups' keys", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
       const router = getRenderedRouter();
       await findMonthEvent(/^Mars Conjunct Venus/u);
@@ -493,13 +508,16 @@ describe("index", () => {
 
     it("shows the skeleton, not the page before, while a failed link is read again", async () => {
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01${ALL_EVENTS}`,
+        `/?layout=table&${monthParameter("2026-03-01")}`,
       );
       await screen.findByTestId("layout-database-table", {}, BUILDER_WAIT);
       await settle();
       readServedApi().fail("April is down");
       await getRenderedRouter().navigate({
-        search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
+        search: (previous) => ({
+          ...previous,
+          filter: [dateRule("2026-04-01")],
+        }),
         to: "/",
       });
 
@@ -558,7 +576,7 @@ describe("index", () => {
 
     it("sends exactly one load for an ordinary navigation", async () => {
       await renderCalendarRoute(
-        "/?layout=calendar-month&layout.date=2026-03-01",
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
       const toolbar = await findToolbar();
       const first = vi.mocked(loadCalendar).mock.calls.length;
@@ -603,7 +621,7 @@ describe("index", () => {
     });
 
     it("reloads when the width changes the layout a link with no layout opens on", async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01");
+      await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
       await screen.findByRole("grid", { name: "March 2026" });
       const first = vi.mocked(loadCalendar).mock.calls.length;
 
@@ -618,7 +636,7 @@ describe("index", () => {
 
     it("does not reload for a width change when the link names its layout", async () => {
       await renderCalendarRoute(
-        "/?layout=calendar-month&layout.date=2026-03-01",
+        `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
       await screen.findByRole("grid", { name: "March 2026" });
       const first = vi.mocked(loadCalendar).mock.calls.length;

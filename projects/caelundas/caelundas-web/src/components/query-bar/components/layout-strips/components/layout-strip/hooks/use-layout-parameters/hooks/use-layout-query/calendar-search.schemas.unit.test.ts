@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  dateRule,
+  filterRule,
+} from "../../../../../../../../../../../testing/event-filters";
+
+import {
   calendarSearchSchema,
   layoutSearchSchema,
-  normalizeEventFilter,
   pageSearchSchema,
   parseFoldedStrips,
   toFoldSearch,
@@ -72,16 +76,13 @@ describe("calendar search schemas", () => {
     it("reads again what it read, so a written link round trips", () => {
       const search = {
         display: ["compare", "emojis", "all-day-expanded"],
-        filter: { combinator: "and", id: "f", rules: [], type: "group" },
         fold: "group",
         group: [["type"]],
         layout: "table",
-        "layout.date": "2026-03-01",
-        "layout.end": "2026-04-30",
-        "layout.scale": "week",
         select: ["name", "events"],
         sort: [{ field: "name", order: "ASCENDING" }],
         ...SKY,
+        filter: [dateRule("2026-03-01", "2026-04-30")],
       };
       const first = read(search);
 
@@ -213,56 +214,13 @@ describe("calendar search schemas", () => {
     it("reads a layout name in capitals as its lowercase", () => {
       expect(read({ layout: "TABLE" })["layout"]).toBe("table");
     });
-
-    it("reads a timeline scale in capitals as its lowercase", () => {
-      expect(read({ "layout.scale": "WEEK" })["layout.scale"]).toBe("week");
-    });
-
-    it("reads a filter's operator and combinator in capitals as their lowercase", () => {
-      const filter = {
-        combinator: "AND",
-        id: "root",
-        rules: [
-          {
-            id: "rule",
-            operator: "IS_ANY_OF",
-            path: ["sign"],
-            type: "rule",
-            value: ["aries"],
-          },
-        ],
-        type: "group",
-      };
-      const read_ = read({ filter })["filter"] as {
-        combinator: string;
-        rules: { operator: string }[];
-      };
-
-      expect(read_.combinator).toBe("and");
-      expect(read_.rules[0]?.operator).toBe("is_any_of");
-    });
   });
 
   describe("the layout's keys", () => {
-    it("reads the layout and the timeline's scale, and forgets what names none", () => {
+    it("reads the layout, and forgets what names none", () => {
       expect(read({ layout: "calendar-week" })["layout"]).toBe("calendar-week");
       expect(read({ layout: "month" })["layout"]).toBeUndefined();
       expect(read({ layout: "nope" })["layout"]).toBeUndefined();
-      expect(read({ "layout.scale": "year" })["layout.scale"]).toBe("year");
-      expect(read({ "layout.scale": "eon" })["layout.scale"]).toBeUndefined();
-    });
-
-    it("reads the day and the last day as dates, and forgets anything else", () => {
-      expect(read({ "layout.date": "2026-03-01" })["layout.date"]).toBe(
-        "2026-03-01",
-      );
-      expect(
-        read({ "layout.date": "tomorrow" })["layout.date"],
-      ).toBeUndefined();
-      expect(read({ "layout.end": "2026-03-31" })["layout.end"]).toBe(
-        "2026-03-31",
-      );
-      expect(read({ "layout.end": 30 })["layout.end"]).toBeUndefined();
     });
 
     it("reads the display's names, an empty list turning everything off", () => {
@@ -329,72 +287,108 @@ describe("calendar search schemas", () => {
     });
   });
 
-  describe("event filter tree utilities", () => {
-    describe(normalizeEventFilter, () => {
-      it("writes keys in one fixed order and drops an unset negated", () => {
-        const normalized = normalizeEventFilter({
-          combinator: "and",
-          id: "root",
-          rules: [
-            {
-              id: "a",
-              negated: undefined,
-              operator: "is",
-              path: ["text"],
-              type: "rule",
-              value: ["moon"],
-            },
-          ],
-          type: "group",
-        });
+  describe("the filter", () => {
+    it("reads each rule as written, so a written link round trips", () => {
+      const filter = [
+        dateRule("2026-03-01", "2026-04-30"),
+        filterRule("body", "IS_NONE_OF", ["body_planet_mars"]),
+        filterRule("weekday", "IS_ANY_OF", ["0", "6"]),
+        filterRule("hour", "NOT_BETWEEN", ["0", "24"]),
+        filterRule("duration-minutes", "LT", ["1.5"]),
+        filterRule("text", "NOT_CONTAINS", ["moon"]),
+        filterRule("sign", "IS_ANY_OF", []),
+      ];
 
-        expect(JSON.stringify(normalized)).toBe(
-          '{"combinator":"and","id":"root","rules":[{"id":"a","operator":"is","path":["text"],"type":"rule","value":["moon"]}],"type":"group"}',
+      expect(read({ filter })["filter"]).toStrictEqual(filter);
+      expect(read({ filter: [] })["filter"]).toStrictEqual([]);
+    });
+
+    it.each(["EQ", "NEQ", "GT", "LT", "GTE", "LTE"] as const)(
+      "takes %s on the hour and the duration",
+      (operator) => {
+        const filter = [
+          filterRule("hour", operator, ["5"]),
+          filterRule("duration-minutes", operator, ["5"]),
+        ];
+
+        expect(read({ filter })["filter"]).toStrictEqual(filter);
+      },
+    );
+
+    it("flips a negated any-of into none-of, and back", () => {
+      const filter = [
+        { ...filterRule("body", "IS_ANY_OF", ["a"]), negated: true },
+        { ...filterRule("sign", "IS_NONE_OF", ["b"]), negated: true },
+      ];
+
+      expect(read({ filter })["filter"]).toStrictEqual([
+        filterRule("body", "IS_NONE_OF", ["a"]),
+        filterRule("sign", "IS_ANY_OF", ["b"]),
+      ]);
+    });
+
+    it.each([
+      { filter: { combinator: "and", type: "group" }, name: "the old tree" },
+      {
+        filter: [dateRule("2026-01-01"), dateRule("2026-02-01")],
+        name: "two date rules",
+      },
+      {
+        filter: [{ ...dateRule("2026-01-01"), negated: true }],
+        name: "a negated date",
+      },
+      {
+        filter: [dateRule("2026-02-01", "2026-01-01")],
+        name: "a date backwards",
+      },
+      {
+        filter: [filterRule("date", "BETWEEN", ["tomorrow", "2026-01-01"])],
+        name: "a date that is no day",
+      },
+      { filter: [filterRule("hour", "EQ", ["25"])], name: "an hour past 24" },
+      { filter: [filterRule("hour", "EQ", ["1.5"])], name: "a part hour" },
+      {
+        filter: [filterRule("duration-minutes", "GT", ["-1"])],
+        name: "a negative duration",
+      },
+      {
+        filter: [filterRule("weekday", "IS_ANY_OF", [7])],
+        name: "a weekday 7",
+      },
+      {
+        filter: [filterRule("body", "GT", ["1"])],
+        name: "a comparison on a tag",
+      },
+      {
+        filter: [filterRule("hour", "BETWEEN", ["1"])],
+        name: "a range with one end",
+      },
+      {
+        filter: [{ ...filterRule("body", "IS_ANY_OF", []), path: ["body"] }],
+        name: "an unknown key",
+      },
+    ])("refuses $name", ({ filter }) => {
+      expect(calendarSearchSchema.safeParse({ filter }).success).toBe(false);
+    });
+
+    it("refuses more than 366 days in a layout that draws them all", () => {
+      const filter = [dateRule("2026-01-01", "2027-01-02")];
+
+      for (const layout of ["table", "charts", "totals"]) {
+        expect(calendarSearchSchema.safeParse({ filter, layout }).success).toBe(
+          false,
         );
-      });
+      }
 
-      it("keeps a set negated and normalizes nested groups", () => {
-        const normalized = normalizeEventFilter({
-          combinator: "or",
-          id: "root",
-          rules: [
-            {
-              combinator: "and",
-              id: "inner",
-              rules: [
-                {
-                  id: "b",
-                  negated: true,
-                  operator: "is",
-                  path: ["text"],
-                  type: "rule",
-                  value: ["sun"],
-                },
-              ],
-              type: "group",
-            },
-          ],
-          type: "group",
-        });
-
-        expect(normalized.rules).toStrictEqual([
-          {
-            combinator: "and",
-            id: "inner",
-            rules: [
-              {
-                id: "b",
-                negated: true,
-                operator: "is",
-                path: ["text"],
-                type: "rule",
-                value: ["sun"],
-              },
-            ],
-            type: "group",
-          },
-        ]);
-      });
+      expect(
+        calendarSearchSchema.safeParse({
+          filter: [dateRule("2028-01-01", "2028-12-31")],
+          layout: "table",
+        }).success,
+      ).toBe(true);
+      expect(
+        calendarSearchSchema.safeParse({ filter, layout: "timeline" }).success,
+      ).toBe(true);
     });
   });
 });

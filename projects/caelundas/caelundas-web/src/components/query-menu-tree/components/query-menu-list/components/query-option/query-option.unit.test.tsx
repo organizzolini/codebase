@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { QueryOption } from "./query-option";
 
@@ -297,7 +296,7 @@ describe(QueryOption, () => {
             ...MODEL,
             isPicked: true,
             search: {
-              filter: EMPTY_EVENT_FILTER,
+              filter: [],
               group: undefined,
               sort: undefined,
             },

@@ -1,10 +1,18 @@
+import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 
+import {
+  readDateView,
+  toFilterSearch,
+} from "../../../../../query-bar/components/date-facet/date-facet.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readOpeningLayout } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { DATE_FIELD } from "../../../../../query-bar/query-string.constants";
 import { readDisplay } from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
@@ -18,11 +26,19 @@ import type {
 export function useIndexCalendar(
   options: Readonly<UseIndexCalendarOptions>,
 ): UseIndexCalendarResult {
-  const { facets = [], page, query, search = {} } = options;
+  const {
+    facets = [],
+    layout = "calendar-month",
+    page,
+    query,
+    search = {},
+  } = options;
   const { onChange, value } = query;
-  const day = search["layout.date"];
+  const opening = readOpeningLayout(search.layout);
+  const { day } = readDateView(search.filter, opening);
 
   // 🪝 Hooks
+  const navigate = useNavigate({ from: "/" });
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
@@ -42,6 +58,29 @@ export function useIndexCalendar(
     [onChange, value],
   );
 
+  // A filter edit keeps the history entry and starts from the first page.
+  const handleFilterChange = useCallback(
+    (rules: FilterRule[]): void => {
+      void navigate({
+        replace: true,
+        search: (previous) => toFilterSearch(previous, rules, layout),
+      });
+    },
+    [layout, navigate],
+  );
+  const handleFilterClear = useCallback((): void => {
+    // The days shown stay; only the rules narrowing them go.
+    void navigate({
+      replace: true,
+      search: (previous) => ({
+        ...previous,
+        filter:
+          previous.filter?.filter(({ field }) => field === DATE_FIELD) ?? [],
+        page: undefined,
+      }),
+    });
+  }, [navigate]);
+
   // ♻️ Lifecycle
 
   // 🎁 Result
@@ -50,6 +89,8 @@ export function useIndexCalendar(
     anchor,
     fields,
     firstPosition,
+    handleFilterChange,
+    handleFilterClear,
     handleSortChange,
     sort,
   };

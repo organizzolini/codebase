@@ -23,6 +23,10 @@ import {
   findToolbar,
   pickCalendarLayout,
 } from "../../../../../../../testing/calendar/calendar-page";
+import {
+  dateParameter,
+  monthParameter,
+} from "../../../../../../../testing/event-filters";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
@@ -280,7 +284,9 @@ describe("charts layout", () => {
   it(
     "draws a chart of the default metrics on the route",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute(
+        `/?layout=charts&${monthParameter("2026-03-04")}`,
+      );
 
       await expect(
         screen.findAllByTestId("metric-chart", {}, BUILDER_WAIT),
@@ -295,7 +301,9 @@ describe("charts layout", () => {
   it(
     "cycles a chart's sort button through the Sort strip: ascending, descending, then removed",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute(
+        `/?layout=charts&${monthParameter("2026-03-04")}`,
+      );
 
       const toolbar = await findToolbar();
       const button = await screen.findByRole(
@@ -339,7 +347,7 @@ describe("charts layout", () => {
       );
 
       await renderCalendarRoute(
-        `/?layout=charts&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}&select=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
+        `/?layout=charts&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}&select=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
       );
 
       await screen.findAllByRole("button", { name: /2026:/u }, BUILDER_WAIT);

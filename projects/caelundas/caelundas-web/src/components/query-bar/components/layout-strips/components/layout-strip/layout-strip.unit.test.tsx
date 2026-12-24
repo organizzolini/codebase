@@ -99,7 +99,6 @@ describe(LayoutStrip, () => {
       "Database",
       "Charts",
       "Totals",
-      "Year",
     ]) {
       await expect(screen.findByText(label)).resolves.toBeDefined();
     }
@@ -118,17 +117,17 @@ describe(LayoutStrip, () => {
     });
   });
 
-  it("writes a timeline scale picked beneath the Timeline, showing it first", async () => {
+  it("writes the Timeline, which has no rows beneath it", async () => {
     const { getSearch } = await renderStrip("table");
 
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
-    fireEvent.click(await screen.findByRole("treeitem", { name: /^Year/u }));
+    fireEvent.click(
+      await screen.findByRole("treeitem", { name: /^Timeline/u }),
+    );
 
     await waitFor(() => {
-      expect(getSearch()["layout.scale"]).toBe("year");
+      expect(getSearch().layout).toBe("timeline");
     });
-
-    expect(getSearch().layout).toBe("timeline");
   });
 
   it("finds a layout by searching for it", async () => {

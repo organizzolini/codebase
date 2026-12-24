@@ -1,7 +1,11 @@
+import { createElement } from "react";
 import { z } from "zod";
+
+import { TagIcon } from "../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 
 import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { QueryAttribute } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
@@ -134,6 +138,12 @@ export const PICKER_MENUS = {
   revealPicks: true,
 } as const;
 
+/** How the Filter menus search and open. */
+export const FILTER_MENUS = {
+  ...PICKER_MENUS,
+  placeholder: "Filter by...",
+} as const;
+
 /** How the Group menu searches. */
 export const GROUP_MENUS = {
   ...PICKER_MENUS,
@@ -164,6 +174,33 @@ export const SORT_KEYS: ReadonlySet<string> = new Set([
   "name",
   "start",
 ]);
+
+/** The comparisons a number takes, in the order offered. */
+export const COMPARISONS = [
+  "EQ",
+  "NEQ",
+  "GT",
+  "GTE",
+  "LT",
+  "LTE",
+  "BETWEEN",
+  "NOT_BETWEEN",
+] as const;
+
+/** The comparisons a number takes, as the API names them. */
+export const numberOperatorSchema = z.enum(COMPARISONS);
+
+/** The filter's field of the days shown. */
+export const DATE_FIELD = "date";
+
+/** The most days the table, Charts and Totals show at once. */
+export const MAXIMUM_DAYS = 366;
+
+/** The duration's, which a new rule opens as "is at least". */
+export const DURATION_OPERATORS = [
+  "GTE",
+  ...COMPARISONS.filter((operator) => operator !== "GTE"),
+] as const;
 
 /** The link's `group`: each level the slugs it groups by, outermost first. */
 export const groupSchema = z
@@ -221,3 +258,84 @@ export const SORT_OPTIONS = [
     slug: "end",
   },
 ] as const;
+
+/** The weekdays from Sunday, the API's numbering, each with its planet. */
+export const WEEKDAYS: readonly (readonly [string, string])[] = [
+  ["Sunday", "The Sun's day"],
+  ["Monday", "The Moon's day"],
+  ["Tuesday", "Mars's day"],
+  ["Wednesday", "Mercury's day"],
+  ["Thursday", "Jupiter's day"],
+  ["Friday", "Venus's day"],
+  ["Saturday", "Saturn's day"],
+];
+
+/** The names of the days of the week, by number. */
+export const WEEKDAY_LABELS: readonly string[] = WEEKDAYS.map(
+  ([label]) => label,
+);
+
+export const EVENT_COUNT_FORMAT = new Intl.PluralRules("en-US");
+
+/** The noun after a count of events, by plural category. */
+export const EVENT_COUNT_NOUNS: Readonly<Record<Intl.LDMLPluralRule, string>> =
+  {
+    few: "events",
+    many: "events",
+    one: "event",
+    other: "events",
+    two: "events",
+    zero: "events",
+  };
+
+/** The fields read from event columns, as the Filter menu lists them. */
+export const DERIVED_FILTERS: readonly QueryAttribute[] = [
+  {
+    discrete: {
+      options: WEEKDAYS.map(([name, note], index) => ({
+        name,
+        note,
+        slug: String(index),
+      })),
+    },
+    icon: createElement(TagIcon, { name: "calendar-check" }),
+    name: "Weekday",
+    note: "The day of the week an event starts, in its own time zone",
+    slug: "weekday",
+    strips: ["filter"],
+  },
+  {
+    continuous: {
+      kind: "number",
+      maximum: 24,
+      minimum: 0,
+      operators: COMPARISONS,
+      step: 1,
+    },
+    icon: createElement(TagIcon, { name: "clock" }),
+    name: "Hour",
+    note: "The hour an event starts, from 0 to 23",
+    slug: "hour",
+    strips: ["filter"],
+  },
+  {
+    continuous: {
+      kind: "number",
+      minimum: 0,
+      operators: DURATION_OPERATORS,
+    },
+    icon: createElement(TagIcon, { name: "hourglass" }),
+    name: "Duration (minutes)",
+    note: "The whole minutes from start to end, 0 for an instant",
+    slug: "duration-minutes",
+    strips: ["filter"],
+  },
+  {
+    continuous: { kind: "text", operators: ["CONTAINS"] },
+    icon: createElement(TagIcon, { name: "text-search" }),
+    name: "Text",
+    note: "The summary and description",
+    slug: "text",
+    strips: ["filter"],
+  },
+];

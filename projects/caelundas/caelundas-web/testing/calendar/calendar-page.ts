@@ -66,7 +66,7 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
 }
 
 /**
- * Finds a Layout menu row by its value, such as `layout:table` or `scale:year`, opening the menu as needed.
+ * Finds a Layout menu row by its value, such as `table`, opening the menu as needed.
  */
 export async function findLayoutOption(value: string): Promise<HTMLElement> {
   if (screen.queryByLabelText("Layout menu") === null) {
@@ -124,7 +124,7 @@ export async function findToolbar(): Promise<HTMLElement> {
 }
 
 /**
- * Picks a layout by its label from the Layout menu; the Timeline is picked at its default scale, Month.
+ * Picks a layout by its label from the Layout menu.
  */
 export async function pickCalendarLayout(label: string): Promise<void> {
   const name = label.toLowerCase();
@@ -132,18 +132,7 @@ export async function pickCalendarLayout(label: string): Promise<void> {
     ? `calendar-${name}`
     : name;
 
-  fireEvent.click(
-    await findLayoutOption(
-      label === "Timeline" ? "scale:month" : `layout:${layout}`,
-    ),
-  );
-}
-
-/**
- * Picks a timeline scale by its label from beneath the Timeline in the Layout menu.
- */
-export async function pickTimelineScale(label: string): Promise<void> {
-  fireEvent.click(await findLayoutOption(`scale:${label.toLowerCase()}`));
+  fireEvent.click(await findLayoutOption(layout));
 }
 
 /**

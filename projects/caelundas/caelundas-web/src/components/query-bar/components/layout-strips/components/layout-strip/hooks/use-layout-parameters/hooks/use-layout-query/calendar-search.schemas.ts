@@ -1,61 +1,93 @@
 import { z } from "zod";
 
 import { capOpenGroups } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
+import { addCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { SKYFIELD_KEYS } from "../../../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { findUnofferedPeriod } from "../../../../../../../../hooks/use-group-query/event-group-layouts.utilities";
 import {
+  COMPARISONS,
   displaySchema,
   groupSchema,
+  MAXIMUM_DAYS,
   sortSchema,
 } from "../../../../../../../../query-string.constants";
-import { FILTER_OPERATORS } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
+import { readDates } from "../../../../../../../date-facet/date-facet.utilities";
 import { FOLDABLE_STRIPS } from "../../../../../../../query-strip/query-strip.constants";
-import {
-  parseLayoutName,
-  parseTimelineScale,
-  toLowerText,
-} from "../../layout-names.utilities";
+import { parseLayoutName } from "../../layout-names.utilities";
 
-import type {
-  EventFilterNode,
-  EventFilterQuery,
-  LooseEventFilterGroup,
-} from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterRule } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { FoldableStrip } from "../../../../../../../query-strip/query-strip.types";
+import type { LayoutName } from "../../layout-names.types";
 
 // 🔐 Private Constants
 
-const calendarDateSchema = z.iso.date();
+const filterRuleSchema = z.strictObject({
+  field: z.string().min(1),
+  negated: z.boolean().optional(),
+  operator: z.enum([
+    "CONTAINS",
+    "IS_ANY_OF",
+    "IS_NONE_OF",
+    "NOT_CONTAINS",
+    ...COMPARISONS,
+  ]),
+  values: z.array(z.string().min(1)),
+});
 
-const filterValueSchema = z.union([
-  z.array(z.union([z.null(), z.number(), z.string()])),
-  z.null(),
-  z.number(),
-  z.string(),
+const OPPOSITES: Readonly<Record<string, FilterRule["operator"]>> = {
+  CONTAINS: "NOT_CONTAINS",
+  IS_ANY_OF: "IS_NONE_OF",
+  IS_NONE_OF: "IS_ANY_OF",
+  NOT_CONTAINS: "CONTAINS",
+};
+
+/** The fields whose values are counted and ordered, never negated. */
+const COUNTED: ReadonlySet<string> = new Set([
+  "date",
+  "duration-minutes",
+  "hour",
 ]);
 
-const filterRuleSchema = z.object({
-  id: z.string(),
-  negated: z.boolean().optional(),
-  // An old link may spell an operator the API takes in capitals.
-  operator: z.string().transform((operator) => {
-    const lower = operator.toLowerCase();
+const TWO_ENDED: ReadonlySet<string> = new Set(["BETWEEN", "NOT_BETWEEN"]);
 
-    return Object.hasOwn(FILTER_OPERATORS, lower) ? lower : operator;
-  }),
-  path: z.array(z.string()),
-  type: z.literal("rule"),
-  value: filterValueSchema.optional(),
-});
+/** Each value a field takes; a tag root, any tag key. */
+const VALUE_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
+  date: z.iso.date(),
+  "duration-minutes": z.coerce.number().min(0),
+  hour: z.coerce.number().int().min(0).max(24),
+  weekday: z.string().regex(/^[0-6]$/u),
+};
 
-const filterGroupSchema = z.object({
-  combinator: z.preprocess(toLowerText, z.enum(["and", "or"])),
-  id: z.string(),
-  get rules() {
-    return z.array(z.union([filterRuleSchema, filterGroupSchema]));
-  },
-  type: z.literal("group"),
-});
+/** The link's `filter`: rules in the API's shape. */
+export const filterSchema = z
+  .array(filterRuleSchema)
+  .superRefine((rules, context) => {
+    for (const [index, rule] of rules.entries()) {
+      const message = findRuleFault(rule);
+
+      if (message !== undefined) {
+        context.addIssue({ code: "custom", message, path: [index] });
+      }
+    }
+
+    if (rules.filter(({ field }) => field === "date").length > 1) {
+      context.addIssue({ code: "custom", message: "One date rule at most." });
+    }
+  })
+  // `negated` is read as the opposite operator, and never written.
+  .transform((rules) => {
+    const read: z.infer<typeof filterRuleSchema>[] = [];
+
+    for (const { negated, operator, ...rule } of rules) {
+      read.push({
+        ...rule,
+        operator:
+          negated === true ? (OPPOSITES[operator] ?? operator) : operator,
+      });
+    }
+
+    return read;
+  });
 
 const skySearchValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 
@@ -83,17 +115,10 @@ const positiveInteger = forgiving((value) => {
 const layoutShape = {
   display: displaySchema.optional(),
   layout: forgiving(parseLayoutName),
-  "layout.date": forgiving((value) => calendarDateSchema.safeParse(value).data),
-  "layout.end": forgiving((value) => calendarDateSchema.safeParse(value).data),
-  "layout.scale": forgiving(parseTimelineScale),
 };
 
 const queryShape = {
-  filter: forgiving((value) => {
-    const filter = filterGroupSchema.safeParse(value).data;
-
-    return filter === undefined ? undefined : normalizeEventFilter(filter);
-  }),
+  filter: filterSchema.optional(),
   fold: forgiving((value) => toFoldSearch(parseFoldedStrips(value))),
   group: groupSchema.optional(),
   limit: positiveInteger,
@@ -156,37 +181,14 @@ export const calendarSearchSchema = z.preprocess(
     .refine(
       ({ group, layout }) => findUnofferedPeriod(group, layout) === undefined,
       { message: "The layout does not offer this period.", path: ["group"] },
-    ),
+    )
+    .refine(({ filter, layout }) => isDrawnSpan(filter, layout), {
+      message: `This layout shows at most ${String(MAXIMUM_DAYS)} days.`,
+      path: ["filter"],
+    }),
 );
 
 // 🌎 Public Functions
-
-/**
- * Rebuilds a filter tree with keys in one fixed order and no unset `negated`,
- * so equal trees write equal JSON.
- */
-export function normalizeEventFilter(
-  group: LooseEventFilterGroup,
-): EventFilterQuery {
-  const rules: EventFilterNode[] = [];
-
-  for (const node of group.rules) {
-    rules.push(
-      node.type === "group"
-        ? normalizeEventFilter(node)
-        : {
-            id: node.id,
-            ...(node.negated === undefined ? {} : { negated: node.negated }),
-            operator: node.operator,
-            path: [...node.path],
-            type: "rule",
-            value: node.value,
-          },
-    );
-  }
-
-  return { combinator: group.combinator, id: group.id, rules, type: "group" };
-}
 
 /**
  * The strips a link lists as folded in one comma-separated value, in the strips' order; unknown names, and any other value, give none.
@@ -211,6 +213,92 @@ export function toFoldSearch(
 }
 
 // 🔏 Private Functions
+
+/** Why the number of a rule's values is wrong, or nothing: a number or date takes its operator's, unless unfinished. */
+function findCountFault({
+  field,
+  operator,
+  values,
+}: z.infer<typeof filterRuleSchema>): string | undefined {
+  if (field === "text") {
+    return values.length > 1 ? "text takes one value." : undefined;
+  }
+
+  const isUnfinished = values.length === 0 && field !== "date";
+
+  if (isUnfinished || !COUNTED.has(field)) return undefined;
+
+  const count = TWO_ENDED.has(operator) ? 2 : 1;
+
+  return values.length === count
+    ? undefined
+    : `${operator} takes ${String(count)}.`;
+}
+
+/** Why a rule's two ends are the wrong way round, or nothing. */
+function findOrderFault({
+  field,
+  values,
+}: z.infer<typeof filterRuleSchema>): string | undefined {
+  const [first = "", last = first] = values;
+  const isReversed =
+    field === "date"
+      ? first > last
+      : COUNTED.has(field) && Number(first) > Number(last);
+
+  return isReversed ? `${field} runs backwards.` : undefined;
+}
+
+/** Why a rule is none the strips can draw, or nothing. */
+function findRuleFault(
+  rule: z.infer<typeof filterRuleSchema>,
+): string | undefined {
+  const { field, negated, operator, values } = rule;
+  const schema = VALUE_SCHEMAS[field];
+
+  if (!toOperators(field).includes(operator)) {
+    return `${field} takes no ${operator}.`;
+  }
+
+  if (negated !== undefined && COUNTED.has(field)) {
+    return `${field} is never negated.`;
+  }
+
+  if (values.some((value) => schema?.safeParse(value).success === false)) {
+    return `Not a value of ${field}: ${values.join(", ")}.`;
+  }
+
+  return findCountFault(rule) ?? findOrderFault(rule);
+}
+
+/**
+ * Whether a layout can draw the days a filter names: the table, Charts and Totals a year at most.
+ */
+function isDrawnSpan(
+  filter: readonly FilterRule[] | undefined,
+  layout: LayoutName | undefined,
+): boolean {
+  const dates = readDates(filter);
+  const isLimited =
+    layout === "table" || layout === "charts" || layout === "totals";
+
+  return (
+    !isLimited ||
+    dates === undefined ||
+    addCalendarDays(dates[0], MAXIMUM_DAYS) > dates[1]
+  );
+}
+
+/** The operators a field takes. */
+function toOperators(field: string): readonly string[] {
+  if (field === "hour" || field === "duration-minutes") return COMPARISONS;
+
+  if (field === "date") return ["BETWEEN"];
+
+  return field === "text"
+    ? ["CONTAINS", "NOT_CONTAINS"]
+    : ["IS_ANY_OF", "IS_NONE_OF"];
+}
 
 /**
  * The search with each old `sky` key's value under its `skyfield` key, unless that already holds one.

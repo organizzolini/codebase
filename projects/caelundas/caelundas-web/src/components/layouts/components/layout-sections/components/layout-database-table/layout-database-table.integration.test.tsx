@@ -17,15 +17,15 @@ import {
   findToolbar,
 } from "../../../../../../../testing/calendar/calendar-page";
 import {
-  filterGroup,
+  dateParameter,
   filterLink,
-  tagRule,
+  filterRule,
+  monthRule,
 } from "../../../../../../../testing/event-filters";
 import {
   readOpenLink,
   renderCalendarRoute,
 } from "../../../../../../../testing/render-route";
-import { getRangeDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
 vi.setConfig({ testTimeout: 30_000 });
@@ -51,7 +51,7 @@ function levelsLink(open: readonly string[] = []): string {
       ? ""
       : `&open=${encodeURIComponent(JSON.stringify(open))}`;
 
-  return `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${opened}`;
+  return `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}${opened}`;
 }
 
 /**
@@ -77,7 +77,7 @@ async function readEventNames(): Promise<string[]> {
 function tableLink(sort: unknown, columns = ["name", "duration"]): string {
   const group = encodeURIComponent(JSON.stringify([["year"]]));
 
-  return `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}&select=${encodeURIComponent(JSON.stringify(columns))}&sort=${encodeURIComponent(JSON.stringify(sort))}`;
+  return `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}&select=${encodeURIComponent(JSON.stringify(columns))}&sort=${encodeURIComponent(JSON.stringify(sort))}`;
 }
 
 describe("table layout", () => {
@@ -135,7 +135,7 @@ describe("table layout", () => {
 
   it("leaves the loading state for the default grouping when the link names none", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
+      `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}`,
     );
 
     const table = await screen.findByTestId("layout-database-table");
@@ -269,7 +269,7 @@ describe("table layout", () => {
       const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${days}&limit=1`,
+        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${days}&limit=1`,
       );
 
       const table = await screen.findByTestId("layout-database-table");
@@ -297,7 +297,7 @@ describe("table layout", () => {
       const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${days}&limit=1`,
+        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${days}&limit=1`,
         { api: { delay: 400 } },
       );
 
@@ -323,13 +323,7 @@ describe("table layout", () => {
 
     it("names no empty days from a stale total of none once the filters are cleared, while the next top level is read", async () => {
       await renderCalendarRoute(
-        `${filterLink(
-          "2026-04-01",
-          filterGroup(
-            "and",
-            tagRule("body", "is_any_of", ["body_planet_mercury"]),
-          ),
-        )}&layout=table`,
+        `${filterLink([filterRule("body", "IS_ANY_OF", ["body_planet_mercury"]), monthRule("2026-04-01")])}&layout=table`,
         { api: { delay: 400 } },
       );
 
@@ -351,37 +345,6 @@ describe("table layout", () => {
       });
 
       expect(screen.queryByTestId("layout-empty")).toBeNull();
-    });
-
-    it("reads its groups over the days the loader clips a long range to, under the filter the load settled on", async () => {
-      await renderCalendarRoute(
-        levelsLink().replace("layout.end=2026-03-30", "layout.end=2029-01-01"),
-      );
-      await within(
-        await screen.findByTestId("layout-database-table"),
-      ).findByRole("button", {
-        name: /2026/u,
-      });
-
-      const { end, start } = getRangeDays(
-        new Date("2026-03-01T00:00:00.000Z"),
-        "2029-01-01",
-      );
-      const first = readServedApi().requests.calendarEvents.find(
-        (call) => !isCalendarEventsDatasetCall(call),
-      );
-
-      // The days read as a date rule, from the first day to the last.
-      expect(first?.filtering).toStrictEqual([
-        {
-          field: "date",
-          operator: "BETWEEN",
-          values: [
-            start.toISOString().slice(0, 10),
-            new Date(end.getTime() - 1).toISOString().slice(0, 10),
-          ],
-        },
-      ]);
     });
 
     it("reads the children of a group when it opens", async () => {
@@ -441,7 +404,7 @@ describe("table layout", () => {
         ],
       });
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${encodeURIComponent(JSON.stringify([["year"]]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
+        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${encodeURIComponent(JSON.stringify([["year"]]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
         { api: readServedApi() },
       );
 
@@ -469,7 +432,7 @@ describe("table layout", () => {
 
     it("keeps every tag on an open group's events with colors on, so names tint", async () => {
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${encodeURIComponent(JSON.stringify([["year"]]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
+        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${encodeURIComponent(JSON.stringify([["year"]]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
       );
       await screen.findAllByTestId("event-database");
 

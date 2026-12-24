@@ -4,7 +4,6 @@ import type {
   PendingContents,
   TagMenuFlag,
 } from "../../../calendar-frame/events-api.types";
-import type { EventFilterOption } from "../../components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -51,6 +50,17 @@ export type DerivedPeriodId =
   | "week"
   | "weekday"
   | "year";
+
+/** A tag as a menu option. */
+export interface EventFilterOption {
+  data?: unknown;
+  description?: string;
+  disabled?: boolean;
+  icon?: ReactNode;
+  keywords?: string[];
+  label: string;
+  value: string;
+}
 
 /**
  * A dimension events group by: a tag root or derived time.

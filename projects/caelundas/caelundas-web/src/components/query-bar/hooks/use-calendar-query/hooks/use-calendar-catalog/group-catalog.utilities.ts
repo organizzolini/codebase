@@ -1,6 +1,7 @@
 import { Tags } from "lucide-react";
 import { createElement } from "react";
 
+import { DERIVED_FILTERS } from "../../../../query-string.constants";
 import { toLinkLevel } from "../../../../query-string.utilities";
 import { isFieldSlug } from "../../../use-group-query/event-group-layouts.utilities";
 import { DEFAULT_GROUP_LABEL } from "../../../use-group-query/event-groups.constants";
@@ -34,6 +35,35 @@ export function toDescribeLevel(
       ? describeDefault()
       : joinParts(listParts(slugs, sources));
   };
+}
+
+/**
+ * The Filter menu's attributes: each tag root under Tags, then the derived fields.
+ */
+export function toFilterAttributes(
+  rows: readonly CascaderNode[],
+): QueryAttribute[] {
+  const attributes: QueryAttribute[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const row of rows[0]?.children ?? []) {
+    const { discrete, ...root } = toRootAttribute(row);
+    const tags = discrete?.options ?? [];
+    // A root that can be filtered itself is the first of its own options.
+    const own = Object.hasOwn(new Object(row.data), "folder")
+      ? []
+      : [{ icon: row.icon, name: row.label, slug: row.value }];
+
+    attributes.push({
+      ...root,
+      category: "Tags",
+      discrete: { options: [...own, ...tags] },
+      parents: undefined,
+      strips: ["filter"],
+    });
+  }
+
+  return [...attributes, ...DERIVED_FILTERS];
 }
 
 /**
@@ -182,7 +212,7 @@ function toEdgeAttributes(row: CascaderNode): QueryAttribute[] {
 /** A tag root: its tags are what Group picks, and what Select lists beneath. */
 function toRootAttribute(
   row: CascaderNode,
-  selectable: QueryCatalogOption | undefined,
+  selectable?: QueryCatalogOption,
 ): QueryAttribute {
   const tags = toTagOptions(row.children ?? []);
   const attribute: QueryAttribute = {

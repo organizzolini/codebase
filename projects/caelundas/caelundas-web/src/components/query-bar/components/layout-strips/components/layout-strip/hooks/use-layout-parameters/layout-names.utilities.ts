@@ -1,16 +1,8 @@
 import { readWideViewport } from "../../../../../../../layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport.utilities";
 
-import {
-  layoutNameSchema,
-  METRIC_LAYOUTS,
-  timelineScaleSchema,
-} from "./layout-names.constants";
+import { layoutNameSchema, METRIC_LAYOUTS } from "./layout-names.constants";
 
-import type {
-  LayoutName,
-  MetricLayoutName,
-  TimelineScale,
-} from "./layout-names.types";
+import type { LayoutName, MetricLayoutName } from "./layout-names.types";
 
 // 🌎 Public Functions
 
@@ -46,13 +38,6 @@ export function isMetricLayout(
  */
 export function parseLayoutName(value: unknown): LayoutName | undefined {
   return layoutNameSchema.safeParse(toLowerText(value)).data;
-}
-
-/**
- * Reads a value as a timeline scale, or nothing when it names none.
- */
-export function parseTimelineScale(value: unknown): TimelineScale | undefined {
-  return timelineScaleSchema.safeParse(toLowerText(value)).data;
 }
 
 /**

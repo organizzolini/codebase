@@ -21,7 +21,7 @@ export interface UseFacetTreeProperties {
   /**
    * The menu the tree is for.
    */
-  capability: "group" | "select" | "sort";
+  capability: "filter" | "group" | "select" | "sort";
   facets: readonly FacetFieldsFragment[];
   /**
    * Whether the selected columns limit the tag roots listed.

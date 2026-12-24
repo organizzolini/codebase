@@ -1,3 +1,5 @@
+import { dateParameter } from "../event-filters";
+
 import type { EventGrouping } from "../../src/components/calendar-frame/events-api.types";
 import type { LayoutName } from "../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
@@ -28,5 +30,5 @@ export function createLevelsLink(
       ? ""
       : `&select=${encodeURIComponent(JSON.stringify(options.metrics))}`;
 
-  return `/?layout=${layout}&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${open}${metrics}${options.extra ?? ""}`;
+  return `/?layout=${layout}&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}${open}${metrics}${options.extra ?? ""}`;
 }

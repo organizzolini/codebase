@@ -6,6 +6,7 @@ import {
   FIXTURE_EVENTS,
 } from "../../../../../../../testing/calendar/calendar-fixture";
 import { findDayCell } from "../../../../../../../testing/calendar/calendar-page";
+import { dateParameter } from "../../../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 
 // Each test renders the whole route, which a slow runner needs time for.
@@ -57,14 +58,10 @@ function rightClick(surface: Element | undefined): void {
   fireEvent.contextMenu(trigger ?? document.body);
 }
 
-const ALL_EVENTS = `&filter=${encodeURIComponent(
-  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
-)}`;
-
 describe("the event menu on every surface", () => {
   it("opens from the box of a time-grid event in the week", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
 
     rightClick(
@@ -80,7 +77,7 @@ describe("the event menu on every surface", () => {
 
   it("opens from the box of a time-grid event in the day", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-day&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-day&${dateParameter("2026-03-04")}`,
     );
 
     rightClick(
@@ -99,7 +96,7 @@ describe("the event menu on every surface", () => {
     "opens from the pill of an event in the all-day row (state %j)",
     async (state) => {
       await renderCalendarRoute(
-        `/?layout=calendar-week&layout.date=2026-03-04&display=${encodeURIComponent(JSON.stringify(state === "" ? [] : ["colors", state]))}${ALL_EVENTS}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(state === "" ? [] : ["colors", state]))}`,
       );
 
       const [pill] = await findPills("Mercury");
@@ -113,7 +110,7 @@ describe("the event menu on every surface", () => {
   );
 
   it("opens from the pill of an event in a month cell", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     const [pill] = await findPills(
       "Mars Conjunct Venus",
@@ -128,7 +125,7 @@ describe("the event menu on every surface", () => {
   });
 
   it("opens from the pill of an event in an opened group card", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`, {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: {
         events: [
           ...FIXTURE_EVENTS,

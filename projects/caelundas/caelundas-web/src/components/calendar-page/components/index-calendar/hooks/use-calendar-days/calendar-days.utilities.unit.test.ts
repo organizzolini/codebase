@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 import { useRangeDates } from "../../../../../layouts/hooks/use-range-navigation/hooks/use-range-dates/use-range-dates";
 
 import {
+  fitScale,
   getLayoutDays,
   getMonthGrid,
   parseCalendarDate,
+  snapDates,
   toEventDays,
   toLastInstant,
   toRangeDates,
@@ -151,6 +153,57 @@ describe("calendar days", () => {
       const grid = getMonthGrid(new Date("2026-04-10T12:00:00Z"));
 
       expect(grid.weeks[0]?.[0]).toBe("2026-03-29");
+    });
+  });
+
+  describe(snapDates, () => {
+    it.each([
+      ["calendar-day", "2026-12-23", "2026-12-31", "2026-12-23", "2026-12-23"],
+      ["calendar-week", "2026-12-23", "2026-12-23", "2026-12-20", "2026-12-26"],
+      [
+        "calendar-month",
+        "2026-12-15",
+        "2026-12-15",
+        "2026-11-29",
+        "2027-01-02",
+      ],
+      // A whole month grid frames its month, so it snaps to itself.
+      [
+        "calendar-month",
+        "2026-11-29",
+        "2027-01-02",
+        "2026-11-29",
+        "2027-01-02",
+      ],
+      ["calendar-day", "2026-11-29", "2027-01-02", "2026-12-01", "2026-12-01"],
+      ["calendar-week", "2026-11-29", "2027-01-02", "2026-11-29", "2026-12-05"],
+      // A week across a year starts in December, its month.
+      [
+        "calendar-month",
+        "2026-12-27",
+        "2027-01-02",
+        "2026-11-29",
+        "2027-01-02",
+      ],
+      // A 53rd week holds the year's last day.
+      ["calendar-week", "2026-12-31", "2026-12-31", "2026-12-27", "2027-01-02"],
+      ["table", "2026-03-05", "2026-09-01", "2026-03-05", "2026-09-01"],
+    ] as const)("%s takes %s to %s as %s to %s", (...row) => {
+      const [layout, first, last, from, to] = row;
+
+      expect(snapDates(layout, [first, last])).toStrictEqual([from, to]);
+    });
+  });
+
+  describe(fitScale, () => {
+    it.each([
+      ["2026-03-04", "2026-03-04", "day"],
+      ["2026-03-01", "2026-03-07", "week"],
+      ["2026-03-01", "2026-03-31", "month"],
+      ["2026-03-01", "2026-04-04", "year"],
+      ["2026-12-27", "2027-01-02", "week"],
+    ] as const)("fits %s to %s on the %s scale", (first, last, scale) => {
+      expect(fitScale([first, last])).toBe(scale);
     });
   });
 });

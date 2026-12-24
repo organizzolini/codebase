@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { QueryOptionLink } from "./query-option-link";
 
@@ -10,10 +9,10 @@ import type { QueryMenuRow } from "../../../../hooks/use-query-menu-tree/hooks/u
 import type { QueryMenuRowModel } from "../../../../hooks/use-query-menu-tree/use-query-menu-tree.types";
 
 const SEARCH = {
-  filter: EMPTY_EVENT_FILTER,
+  filter: [],
   group: undefined,
   sort: undefined,
-} as const;
+};
 const ROW: QueryMenuRow = {
   depth: 0,
   isBranch: false,

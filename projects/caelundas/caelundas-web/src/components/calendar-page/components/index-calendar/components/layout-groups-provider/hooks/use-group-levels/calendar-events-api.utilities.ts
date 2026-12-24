@@ -7,8 +7,8 @@ import {
   OPEN_START,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import { DERIVED_FIELD_IDS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import type {
   CalendarEventsResultFieldsFragment,
@@ -301,8 +301,8 @@ function startFilterState(
         ]
       : [first, last];
 
-    items.push({ field: DERIVED_FIELD_IDS.date, operator: "BETWEEN", values });
-    skippedField = DERIVED_FIELD_IDS.date;
+    items.push({ field: DATE_FIELD, operator: "BETWEEN", values });
+    skippedField = DATE_FIELD;
   }
 
   const stack: CalendarFilterState["stack"] = [];

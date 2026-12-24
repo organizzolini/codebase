@@ -7,6 +7,10 @@ import {
   findToolbar,
   pickCalendarLayout,
 } from "../../../../../testing/calendar/calendar-page";
+import {
+  dateParameter,
+  monthParameter,
+} from "../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 import { getRouter } from "../../../../router";
 
@@ -20,15 +24,11 @@ vi.mock(import("../../../../router"), async (importOriginal) => {
 // Tested through the `/` route, as the page uses it; each test needs over 5 seconds on a loaded CI runner.
 vi.setConfig({ testTimeout: 45_000 });
 
-const ALL_EVENTS = encodeURIComponent(
-  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
-);
-
 /**
  * The table's address for a day grouped by levels, with the grouping as a JSON search parameter.
  */
 function groupedLink(date: string, grouping: unknown): string {
-  return `/?layout=table&layout.date=${date}&group=${encodeURIComponent(JSON.stringify(grouping))}`;
+  return `/?layout=table&${monthParameter(date)}&group=${encodeURIComponent(JSON.stringify(grouping))}`;
 }
 
 /**
@@ -60,7 +60,7 @@ describe("the link's grouping", () => {
   describe("event grouping", () => {
     it("starts the table grouped by Tags unless told otherwise", async () => {
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-04&filter=${ALL_EVENTS}`,
+        `/?layout=table&${monthParameter("2026-03-04")}`,
       );
 
       await expect(readGrouping()).resolves.toBe("GroupTags");
@@ -68,7 +68,7 @@ describe("the link's grouping", () => {
 
     it("starts the table with the tag roots as its first rows, then the tags beneath each", async () => {
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-04&filter=${ALL_EVENTS}`,
+        `/?layout=table&${monthParameter("2026-03-04")}`,
       );
       const api = readServedApi();
 
@@ -147,7 +147,7 @@ describe("the link's grouping", () => {
       "keeps a closed group closed through the %s layout and back to the table",
       async (layout) => {
         await renderCalendarRoute(
-          `/?layout=table&layout.date=2026-03-04&filter=${ALL_EVENTS}`,
+          `/?layout=table&${monthParameter("2026-03-04")}`,
         );
 
         // Nothing is open at first: Aspect opens to show Simple, which is then opened and closed.
@@ -176,7 +176,7 @@ describe("the link's grouping", () => {
 
     it("colors the month by the first group, shown as Tags", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&layout.date=2026-03-04&filter=${ALL_EVENTS}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}`,
       );
 
       await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayTags");
@@ -230,9 +230,7 @@ describe("the link's grouping", () => {
 
   describe("the Group menu from the default", () => {
     it("stays open across every pick, from the first to the last", async () => {
-      await renderCalendarRoute(
-        `/?layout.date=2026-03-01&filter=${ALL_EVENTS}`,
-      );
+      await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
       const strip = await screen.findByTestId("group-strip");
 
@@ -277,9 +275,7 @@ describe("the link's grouping", () => {
 
   describe("the Group facet beside the filter", () => {
     it("writes no filter rule when the grouping is narrowed to a tag", async () => {
-      await renderCalendarRoute(
-        `/?layout.date=2026-03-01&filter=${ALL_EVENTS}`,
-      );
+      await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
       const strip = await screen.findByTestId("group-strip");
       const before = readSearch()["filter"];
@@ -302,7 +298,7 @@ describe("the link's grouping", () => {
       );
 
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&filter=${ALL_EVENTS}&group=${group}`,
+        `/?layout=table&${monthParameter("2026-03-01")}&group=${group}`,
       );
 
       await waitFor(() => {

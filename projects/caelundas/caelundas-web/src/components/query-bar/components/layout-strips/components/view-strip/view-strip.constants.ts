@@ -1,18 +1,14 @@
-import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-
-import type { EventFilterRule } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { ViewSearch } from "../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { ViewLink } from "./view-strip.types";
 
 // 🔐 Private Constants
 
 /** Boundary moments and stations omitted by span views. */
-const WITHOUT_BOUNDARIES: EventFilterRule = {
-  id: "view-omit-boundary",
-  operator: "is_none_of",
-  path: ["temporality"],
-  type: "rule",
-  value: ["temporality_perfective_boundary"],
+const WITHOUT_BOUNDARIES: FilterRule = {
+  field: "temporality",
+  operator: "IS_NONE_OF",
+  values: ["temporality_perfective_boundary"],
 };
 
 /** Planets in rank order; each has the five points below. */
@@ -65,31 +61,22 @@ const SUN_AND_PLANET_KEYS = new Set(
 // Negative on purpose: an aspect carries a tag for each of its bodies, so an
 // any-of rule naming Mars would keep Moon Conjunct Mars.
 /** Aspects between the Sun and planets only: every other body dropped. */
-const ONLY_SUN_AND_PLANETS: EventFilterRule = {
-  id: "view-aspects-omit-bodies",
-  operator: "is_none_of",
-  path: ["body"],
-  type: "rule",
-  value: BODY_KEYS.filter((key) => !SUN_AND_PLANET_KEYS.has(key)),
+const ONLY_SUN_AND_PLANETS: FilterRule = {
+  field: "body",
+  operator: "IS_NONE_OF",
+  values: BODY_KEYS.filter((key) => !SUN_AND_PLANET_KEYS.has(key)),
 };
 
 /** Parameters of the Signs view, which bare links open on. */
 const SIGNS_SEARCH: ViewSearch = {
-  filter: {
-    combinator: "and",
-    id: "view-signs",
-    rules: [
-      {
-        id: "view-signs-0",
-        operator: "is_any_of",
-        path: ["sign"],
-        type: "rule",
-        value: ["sign_transit_full"],
-      },
-      WITHOUT_BOUNDARIES,
-    ],
-    type: "group",
-  },
+  filter: [
+    {
+      field: "sign",
+      operator: "IS_ANY_OF",
+      values: ["sign_transit_full"],
+    },
+    WITHOUT_BOUNDARIES,
+  ],
   group: [
     [
       "sign_zodiac_aries",
@@ -142,22 +129,15 @@ export const VIEWS: readonly ViewLink[] = [
     id: "aspects",
     name: "Aspects",
     search: {
-      filter: {
-        combinator: "and",
-        id: "view-aspects",
-        rules: [
-          {
-            id: "view-aspects-kept",
-            operator: "is_any_of",
-            path: ["aspect"],
-            type: "rule",
-            value: ["aspect_simple", "aspect_compound"],
-          },
-          ONLY_SUN_AND_PLANETS,
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
+      filter: [
+        {
+          field: "aspect",
+          operator: "IS_ANY_OF",
+          values: ["aspect_simple", "aspect_compound"],
+        },
+        ONLY_SUN_AND_PLANETS,
+        WITHOUT_BOUNDARIES,
+      ],
       group: [
         [
           "aspect_harmonic_harmonic-1_conjunct",
@@ -221,21 +201,14 @@ export const VIEWS: readonly ViewLink[] = [
     id: "retrogrades",
     name: "Retrogrades",
     search: {
-      filter: {
-        combinator: "and",
-        id: "view-retrogrades",
-        rules: [
-          {
-            id: "view-retrogrades-0",
-            operator: "is_any_of",
-            path: ["planetary"],
-            type: "rule",
-            value: ["planetary_direction"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
+      filter: [
+        {
+          field: "planetary",
+          operator: "IS_ANY_OF",
+          values: ["planetary_direction"],
+        },
+        WITHOUT_BOUNDARIES,
+      ],
       group: [["planetary_direction"]],
       sort: [{ field: "planetary_direction", order: "ASCENDING" }],
     },
@@ -247,27 +220,20 @@ export const VIEWS: readonly ViewLink[] = [
     id: "solar",
     name: "Solar",
     search: {
-      filter: {
-        combinator: "and",
-        id: "view-solar",
-        rules: [
-          {
-            id: "view-solar-kept",
-            operator: "is_any_of",
-            path: ["yearly"],
-            type: "rule",
-            value: [
-              "yearly_quarters",
-              "yearly_eighths",
-              "yearly_hexadecan",
-              "yearly_interval",
-              "yearly_helios",
-            ],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
+      filter: [
+        {
+          field: "yearly",
+          operator: "IS_ANY_OF",
+          values: [
+            "yearly_quarters",
+            "yearly_eighths",
+            "yearly_hexadecan",
+            "yearly_interval",
+            "yearly_helios",
+          ],
+        },
+        WITHOUT_BOUNDARIES,
+      ],
       group: [["yearly"]],
       sort: [{ field: "yearly", order: "ASCENDING" }],
     },
@@ -278,21 +244,14 @@ export const VIEWS: readonly ViewLink[] = [
     id: "terrestrial",
     name: "Terrestrial",
     search: {
-      filter: {
-        combinator: "and",
-        id: "view-terrestrial",
-        rules: [
-          {
-            id: "view-terrestrial-kept",
-            operator: "is_any_of",
-            path: ["daily"],
-            type: "rule",
-            value: ["daily_solar", "daily_lunar", "daily_twilight"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
+      filter: [
+        {
+          field: "daily",
+          operator: "IS_ANY_OF",
+          values: ["daily_solar", "daily_lunar", "daily_twilight"],
+        },
+        WITHOUT_BOUNDARIES,
+      ],
       group: [["daily"]],
       sort: [{ field: "daily", order: "ASCENDING" }],
     },
@@ -304,21 +263,14 @@ export const VIEWS: readonly ViewLink[] = [
     id: "lunar",
     name: "Lunar",
     search: {
-      filter: {
-        combinator: "and",
-        id: "view-lunar",
-        rules: [
-          {
-            id: "view-lunar-kept",
-            operator: "is_any_of",
-            path: ["lunar"],
-            type: "rule",
-            value: ["lunar_phase", "lunar_apsides"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
+      filter: [
+        {
+          field: "lunar",
+          operator: "IS_ANY_OF",
+          values: ["lunar_phase", "lunar_apsides"],
+        },
+        WITHOUT_BOUNDARIES,
+      ],
       group: [["lunar"]],
       sort: [{ field: "lunar", order: "ASCENDING" }],
     },
@@ -330,21 +282,14 @@ export const VIEWS: readonly ViewLink[] = [
     id: "synodic",
     name: "Synodic",
     search: {
-      filter: {
-        combinator: "and",
-        id: "view-synodic",
-        rules: [
-          {
-            id: "view-synodic-0",
-            operator: "is_any_of",
-            path: ["planetary"],
-            type: "rule",
-            value: ["planetary_synodic"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
+      filter: [
+        {
+          field: "planetary",
+          operator: "IS_ANY_OF",
+          values: ["planetary_synodic"],
+        },
+        WITHOUT_BOUNDARIES,
+      ],
       group: [
         [
           "planetary_synodic_conjunction",
@@ -370,21 +315,14 @@ export const VIEWS: readonly ViewLink[] = [
     id: "eclipses",
     name: "Eclipses",
     search: {
-      filter: {
-        combinator: "and",
-        id: "view-eclipses",
-        rules: [
-          {
-            id: "view-eclipses-kept",
-            operator: "is_any_of",
-            path: ["eclipse"],
-            type: "rule",
-            value: ["eclipse_solar", "eclipse_lunar"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
+      filter: [
+        {
+          field: "eclipse",
+          operator: "IS_ANY_OF",
+          values: ["eclipse_solar", "eclipse_lunar"],
+        },
+        WITHOUT_BOUNDARIES,
+      ],
       group: [["eclipse"]],
       sort: [{ field: "eclipse", order: "ASCENDING" }],
     },
@@ -395,7 +333,7 @@ export const VIEWS: readonly ViewLink[] = [
     id: ALL_EVENTS_ID,
     name: "All Events",
     search: {
-      filter: EMPTY_EVENT_FILTER,
+      filter: [],
       group: undefined,
       sort: undefined,
     },

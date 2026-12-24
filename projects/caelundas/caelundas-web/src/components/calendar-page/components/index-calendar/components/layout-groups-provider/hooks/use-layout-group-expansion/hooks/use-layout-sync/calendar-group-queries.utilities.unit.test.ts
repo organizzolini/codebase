@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { filterRule } from "../../../../../../../../../../../testing/event-filters";
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import {
@@ -275,20 +276,7 @@ describe("calendar group queries utilities", () => {
     });
 
     it("reads by the filter as the API's input, and the sorts it can order, none by a metric", () => {
-      const filter = {
-        combinator: "and" as const,
-        id: "group",
-        rules: [
-          {
-            id: "rule",
-            operator: "is_any_of",
-            path: ["tag-body"],
-            type: "rule" as const,
-            value: ["tag-venus"],
-          },
-        ],
-        type: "group" as const,
-      };
+      const filter = [filterRule("tag-body", "IS_ANY_OF", ["tag-venus"])];
       const query = toTableQuery({
         ...TABLE_OPTIONS,
         filter: toEventFilterInput(filter),

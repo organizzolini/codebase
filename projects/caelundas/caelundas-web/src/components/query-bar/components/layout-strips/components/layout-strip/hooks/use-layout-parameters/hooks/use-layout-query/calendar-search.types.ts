@@ -1,7 +1,9 @@
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type { EventGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../../../../../../../calendar-frame/events-api.types";
 import type { SkyfieldParameters } from "../../../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
-import type { EventFilterQuery } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
 
 // 🏷️ Types
@@ -18,9 +20,9 @@ export type CalendarSearch = LayoutParameters &
  */
 export interface QueryParameters {
   /**
-   * The ReUI filter tree; no filter when absent.
+   * The API's filter rules, one of them the days shown; none when absent.
    */
-  filter?: EventFilterQuery | undefined;
+  filter?: readonly FilterRule[] | undefined;
   /**
    * The folded query strips, comma-separated (`select,group`); none folded when absent.
    */

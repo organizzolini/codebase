@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { dateRule } from "../../../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 import { useCalendarQuery } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query";
 
@@ -25,6 +26,8 @@ describe(useIndexCalendar, () => {
       compare: false,
       fields: [],
       firstPosition: undefined,
+      handleFilterChange: expect.any(Function),
+      handleFilterClear: expect.any(Function),
       handleSortChange: expect.any(Function),
       sort: undefined,
       symbols: "glyphs",
@@ -40,7 +43,7 @@ describe(useIndexCalendar, () => {
           query: useCalendarQuery({ facets: [] }),
           search: {
             display: ["compare"],
-            "layout.date": "2026-03-04",
+            filter: [dateRule("2026-03-04")],
           },
         }),
       { wrapper },

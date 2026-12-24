@@ -3,10 +3,10 @@ import type {
   EventFilterGroupInput,
   EventGrouping,
   EventsReadQuery,
+  FilterRule,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { TimelineScale } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { TableColumn } from "./components/layout-database-table/layout-database-table.types";
 
@@ -19,7 +19,7 @@ export interface LoadQueries {
   /**
    * The filter the link holds, or the default view's.
    */
-  effectiveFilter: EventFilterQuery | undefined;
+  effectiveFilter: readonly FilterRule[] | undefined;
   /**
    * The filter as the API reads it; null when none.
    */

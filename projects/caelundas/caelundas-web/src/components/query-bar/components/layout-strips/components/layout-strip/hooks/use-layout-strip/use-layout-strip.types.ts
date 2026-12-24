@@ -1,21 +1,17 @@
 import type { QueryStripModel } from "../../../../../query-strip/query-strip.types";
-import type {
-  LayoutName,
-  TimelineScale,
-} from "../use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types
 
 /**
- * A branch of the layout menu, holding layouts or the timeline's scales.
+ * A branch of the layout menu, holding layouts.
  */
 export interface UseLayoutGroup {
   description: string;
   icon: LucideIcon;
   label: string;
-  layouts?: readonly LayoutName[];
-  scales?: readonly TimelineScale[];
+  layouts: readonly LayoutName[];
   value: string;
 }
 

@@ -11,9 +11,9 @@ import {
   findLayoutOption,
   findToolbar,
   pickCalendarLayout,
-  pickTimelineScale,
   readCalendarLayout,
 } from "../../../../../../../testing/calendar/calendar-page";
+import { monthParameter } from "../../../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 import { getRouter } from "../../../../../../router";
 
@@ -43,23 +43,22 @@ describe("layout menu", () => {
     cleanup();
   });
 
-  it("nests the layouts under Calendar, Timeline and Database, all open", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
+  it("nests the layouts under Calendar and Database, all open, around one Timeline row", async () => {
+    await renderCalendarRoute(`/?${monthParameter("2026-03-01")}&layout=table`);
 
     for (const value of [
       "group:calendar",
-      "group:timeline",
       "group:database",
-      "layout:calendar-month",
-      "scale:year",
-      "layout:totals",
+      "calendar-month",
+      "timeline",
+      "totals",
     ]) {
       await expect(findLayoutOption(value)).resolves.toBeTruthy();
     }
   });
 
-  it("writes the layout and the timeline's scale to the link, and the facet names the layout", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
+  it("writes the layout to the link, snapping no days for the timeline, and the facet names it", async () => {
+    await renderCalendarRoute(`/?${monthParameter("2026-03-01")}&layout=table`);
     await pickCalendarLayout("Timeline");
 
     await waitFor(() => {
@@ -67,16 +66,10 @@ describe("layout menu", () => {
     });
 
     await expect(readCalendarLayout()).resolves.toBe("Timeline");
-
-    await pickTimelineScale("Year");
-
-    await waitFor(() => {
-      expect(readSearch()).toMatchObject({ "layout.scale": "year" });
-    });
   });
 
   it("draws a row of the Group and the Display menus as the Sort menu's", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
+    await renderCalendarRoute(`/?${monthParameter("2026-03-01")}&layout=table`);
 
     const toolbar = await findToolbar();
     const classesOfFirstRow = async (menu: string): Promise<string> => {
@@ -101,8 +94,8 @@ describe("layout menu", () => {
   });
 
   it("keeps the menu open on a pick, so the next pick is one press away", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
-    fireEvent.click(await findLayoutOption("layout:calendar-week"));
+    await renderCalendarRoute(`/?${monthParameter("2026-03-01")}&layout=table`);
+    fireEvent.click(await findLayoutOption("calendar-week"));
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({ layout: "calendar-week" });

@@ -7,6 +7,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../../../testing/api/caelundas-api";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
+import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
 import {
   advanceSkyfieldPlayback,
@@ -247,22 +248,11 @@ describe(useSkyfield, () => {
     const api = serveCalendarApi();
 
     await renderSky({
-      filter: {
-        combinator: "and",
-        id: "calendar-signs-filter",
-        rules: [
-          {
-            id: "r1",
-            operator: "is_any_of",
-            path: ["sign"],
-            type: "rule",
-            value: ["sign_transit_full"],
-          },
-        ],
-        type: "group",
-      },
+      filter: [
+        filterRule("sign", "IS_ANY_OF", ["sign_transit_full"]),
+        dateRule("2026-12-18"),
+      ],
       layout: "skyfield",
-      "layout.date": "2026-12-18",
       "skyfield.signPie": true,
       "skyfield.stars": false,
     });
@@ -301,17 +291,7 @@ describe(useSkyfield, () => {
 
   it("asks again for a focus only when it adds a plotted body", async () => {
     const api = serveCalendarApi();
-    const filter = {
-      rules: [
-        {
-          field: "tags",
-          operator: "contains_any_of",
-          type: "rule",
-          value: ["aspect_major_square"],
-        },
-      ],
-      type: "group",
-    };
+    const filter = [filterRule("aspect", "IS_ANY_OF", ["aspect_major_square"])];
 
     router.search = { filter, layout: "skyfield" };
     router.previous = undefined;
@@ -346,19 +326,11 @@ describe(useSkyfield, () => {
     const api = serveCalendarApi();
 
     await renderSky({
-      filter: {
-        rules: [
-          {
-            field: "tags",
-            operator: "contains_any_of",
-            type: "rule",
-            value: ["aspect_major_square"],
-          },
-        ],
-        type: "group",
-      },
+      filter: [
+        filterRule("aspect", "IS_ANY_OF", ["aspect_major_square"]),
+        dateRule("2026-12-18"),
+      ],
       layout: "skyfield",
-      "layout.date": "2026-12-18",
       "skyfield.focus": "aspect:trine:mars:venus",
     });
 

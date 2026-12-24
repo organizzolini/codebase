@@ -14,6 +14,7 @@ export const FACET_MENUS: Readonly<
     { flag: TagMenuFlag; leaves: boolean }
   >
 > = {
+  filter: { flag: "isFilterable", leaves: true },
   group: { flag: "isGroupable", leaves: true },
   select: { flag: "isSelectable", leaves: false },
   sort: { flag: "isSortable", leaves: false },

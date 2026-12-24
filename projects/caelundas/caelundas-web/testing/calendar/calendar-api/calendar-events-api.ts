@@ -2,10 +2,6 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import {
-  DISCRETE_OPERATORS,
-  FILTER_OPERATORS,
-} from "../../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type {
@@ -115,9 +111,7 @@ const TIME_PERIOD_IDS = new Set([
   "year",
 ]);
 
-const DISCRETE_FILTER_OPERATORS = new Set(
-  Object.values(DISCRETE_OPERATORS).map((name) => FILTER_OPERATORS[name]),
-);
+const DISCRETE_FILTER_OPERATORS = new Set(["IS_ANY_OF", "IS_NONE_OF"]);
 
 const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
@@ -1661,6 +1655,8 @@ function validateFilterItem(
     field.length > 0 &&
     !isCalendarField &&
     !isPeriodField &&
+    // The data always holds this root, which the Signs view names and the fixtures draw nothing of.
+    field !== "temporality" &&
     !tree.byId.has(field)
   ) {
     throw new Error(`Unknown tag "${field}".`);

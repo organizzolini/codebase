@@ -24,12 +24,12 @@ import type {
 import type {
   CalendarEventRecord,
   EventGrouping,
+  FilterRule,
 } from "../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
-import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { DateRangeValue } from "../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
+import type { FilterDateRange } from "../query-bar/components/date-facet/date-facet.types";
 import type {
   LayoutName,
   TimelineScale,
@@ -70,7 +70,7 @@ export interface LayoutsProperties {
   /**
    * The filter the metric layouts measure under, and the groups of the table, timeline and calendar are read under; none when absent.
    */
-  eventFilter?: EventFilterQuery | undefined;
+  eventFilter?: readonly FilterRule[] | undefined;
   events: readonly CalendarEventRecord[];
   /**
    * The tag roots the data has, which name the groups.

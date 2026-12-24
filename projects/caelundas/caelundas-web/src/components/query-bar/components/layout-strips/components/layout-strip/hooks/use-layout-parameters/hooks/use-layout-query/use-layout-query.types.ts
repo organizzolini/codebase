@@ -4,19 +4,23 @@ import type { QueryParameters } from "./calendar-search.types";
 // 🏷️ Types
 
 /**
- * A change to the layout's keys and the page.
+ * A change to the layout's keys, the page and the days shown.
  */
 export type LayoutQueryChange = Partial<
-  LayoutQueryValue & Pick<QueryParameters, "page">
+  Pick<LayoutParameters, "display" | "layout"> &
+    Pick<QueryParameters, "page"> & {
+      /** The first and last day, written as the filter's date rule. */
+      dates: readonly [string, string];
+      /** A day to show the layout's period of. */
+      day: string;
+    }
 >;
 
 /**
- * The layout, day, range end, scale and display the link names.
+ * The layout, display and filter the link names.
  */
-export type LayoutQueryValue = Pick<
-  LayoutParameters,
-  "display" | "layout" | "layout.date" | "layout.end" | "layout.scale"
->;
+export type LayoutQueryValue = Pick<LayoutParameters, "display" | "layout"> &
+  Pick<QueryParameters, "filter">;
 
 /**
  * The link's layout keys, with the handlers that write or clear them.

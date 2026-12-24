@@ -18,12 +18,18 @@ vi.mock(import("../../../../router"), async (importOriginal) => {
   return { ...original, getRouter: vi.fn(original.getRouter) };
 });
 
+import {
+  dateParameter,
+  monthParameter,
+  weekParameter,
+  yearParameter,
+} from "../../../../../testing/event-filters";
+
 vi.setConfig({ testTimeout: 30_000 });
 
 const encode = (group: readonly (readonly string[])[]): string =>
   encodeURIComponent(JSON.stringify(group));
 const BODY = `&group=${encode([["body"]])}`;
-const DAYS = "layout.date=2026-03-04";
 
 async function findLocked(label: string): Promise<HTMLElement> {
   const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
@@ -60,23 +66,31 @@ describe("the Group strip's locked facets", () => {
     { facets: ["Day", "Body"], link: "layout=calendar-day" },
     {
       facets: ["Body", "Year", "Month"],
-      link: "layout=timeline&layout.scale=year",
+      link: `layout=timeline&${yearParameter("2026-03-04")}`,
     },
     {
       facets: ["Body", "Month", "Day"],
-      link: "layout=timeline&layout.scale=month",
+      link: `layout=timeline&${monthParameter("2026-03-04")}`,
     },
     { facets: ["Body", "Month", "Day"], link: "layout=timeline" },
     {
       facets: ["Body", "Week", "Day"],
-      link: "layout=timeline&layout.scale=week",
+      link: `layout=timeline&${weekParameter("2026-03-04")}`,
     },
-    { facets: ["Body", "Day"], link: "layout=timeline&layout.scale=day" },
+    {
+      facets: ["Body", "Day"],
+      link: `layout=timeline&${dateParameter("2026-03-04")}`,
+    },
     { facets: ["Body"], link: "layout=table" },
     { facets: ["Body"], link: "layout=charts" },
     { facets: ["Body"], link: "layout=totals" },
   ])("shows $facets in the $link layout", async ({ facets, link }) => {
-    await renderCalendarRoute(`/?${link}&${DAYS}${BODY}`);
+    // A link naming no days takes one day's.
+    const days = link.includes("filter=")
+      ? ""
+      : `&${monthParameter("2026-03-04")}`;
+
+    await renderCalendarRoute(`/?${link}${days}${BODY}`);
 
     await expect(readFacets(facets.length)).resolves.toStrictEqual(facets);
   });
@@ -100,7 +114,9 @@ describe("the Group strip's locked facets", () => {
       },
     ],
   ])("explains itself on %s, and opens nothing", async (_name, act) => {
-    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}${BODY}`);
+    await renderCalendarRoute(
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}${BODY}`,
+    );
 
     act(await findLocked("Month"));
 
@@ -113,7 +129,9 @@ describe("the Group strip's locked facets", () => {
   });
 
   it("looks like any facet, without the pointer", async () => {
-    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}${BODY}`);
+    await renderCalendarRoute(
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}${BODY}`,
+    );
 
     const button = await findLocked("Month");
 
@@ -126,7 +144,7 @@ describe("the Group strip's locked facets", () => {
 
   it("counts the locked facets when folded", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${DAYS}${BODY}&fold=group`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}${BODY}&fold=group`,
     );
 
     const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
@@ -139,7 +157,9 @@ describe("the Group strip's locked facets", () => {
   it("allows three groups beside the locked ones", async () => {
     const three = encode([["body"], ["aspect"], ["sign"]]);
 
-    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}&group=${three}`);
+    await renderCalendarRoute(
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${three}`,
+    );
 
     await expect(readFacets(6)).resolves.toStrictEqual([
       "Month",
@@ -152,7 +172,9 @@ describe("the Group strip's locked facets", () => {
   });
 
   it("writes nothing to the link", async () => {
-    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}${BODY}`);
+    await renderCalendarRoute(
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}${BODY}`,
+    );
 
     const week = await findLocked("Week");
 

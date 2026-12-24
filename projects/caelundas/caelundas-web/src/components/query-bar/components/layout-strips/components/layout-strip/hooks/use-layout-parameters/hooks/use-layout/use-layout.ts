@@ -1,20 +1,19 @@
-import { useCalendarDatePicker } from "../../../../../../../filter-strip/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker";
+import { snapDates } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { layoutNameSchema } from "../../layout-names.constants";
 import { useLayoutQuery } from "../use-layout-query/use-layout-query";
 
-import type { LayoutName, TimelineScale } from "../../layout-names.types";
-import type { LayoutQueryChange } from "../use-layout-query/use-layout-query.types";
 import type { UseLayoutResult } from "./use-layout.types";
 
 // 🧩 Hook
 
 /**
- * Writes the changes of the layout, its days and its scale; a day opens as a new history entry.
+ * Writes the changes of the layout and its days, each a new history entry.
  */
-export function useLayout(): UseLayoutResult {
+export function useLayout(timeZone: string): UseLayoutResult {
   // 🪝 Hooks
   const { onChange: write } = useLayoutQuery();
-  const { toDateSearch } = useCalendarDatePicker();
+  const { formatCalendarDate } = useCalendarDays();
 
   // 🏗 Setup
 
@@ -24,55 +23,25 @@ export function useLayout(): UseLayoutResult {
 
   // 🎁 Result
   return {
+    handleDateChange: (date) => {
+      write({
+        day: formatCalendarDate(date, timeZone),
+        page: undefined,
+      });
+    },
     // A new history entry, so back returns to the layout above; everything else in the link stays.
     handleDayOpen: (level, day) => {
       const opened = layoutNameSchema.safeParse(`calendar-${level}`);
 
       if (opened.success) {
-        write(toDayOpenChange(opened.data, day));
+        write({ day, layout: opened.data, page: undefined });
       }
     },
     handleLayoutChange: (layout) => {
-      write(toLayoutChange(layout));
+      write({ layout, page: undefined });
     },
-    handleRangeChange: (layout, range) => {
-      write({ ...toDateSearch(layout, range), page: undefined });
-    },
-    handleScaleChange: (scale) => {
-      write(toScaleChange(scale));
+    handleRangeChange: (layout, { from, to }) => {
+      write({ dates: snapDates(layout, [from, to]), page: undefined });
     },
   };
-}
-
-// 🔏 Private Functions
-
-/**
- * The link change for opening the layout below a day: its day, with the range's end and pages left behind.
- */
-function toDayOpenChange(layout: LayoutName, day: string): LayoutQueryChange {
-  return {
-    layout,
-    "layout.date": day,
-    "layout.end": undefined,
-    page: undefined,
-  };
-}
-
-/**
- * The link change for a layout: the range's end stays behind with it, and the scale with any layout but the timeline.
- */
-function toLayoutChange(layout: LayoutName): LayoutQueryChange {
-  return {
-    layout,
-    "layout.end": undefined,
-    ...(layout === "timeline" ? {} : { "layout.scale": undefined }),
-    page: undefined,
-  };
-}
-
-/**
- * The link change for the timeline's scale.
- */
-function toScaleChange(scale: TimelineScale): LayoutQueryChange {
-  return { "layout.scale": scale };
 }

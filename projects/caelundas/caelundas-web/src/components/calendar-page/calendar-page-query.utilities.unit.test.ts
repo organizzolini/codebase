@@ -6,6 +6,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
+import { dateRule } from "../../../testing/event-filters";
 import { TagsDocument } from "../../graphql/generated/operations";
 
 import { calendarPageOptions } from "./calendar-page-query.utilities";
@@ -30,8 +31,8 @@ describe(calendarPageOptions, () => {
     await expect(
       client.query(
         calendarPageOptions(client, {
+          filter: [dateRule("2026-03-01")],
           layout: "calendar-month",
-          "layout.date": "2026-03-01",
         }),
       ),
     ).rejects.toThrow(Error);

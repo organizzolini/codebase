@@ -74,9 +74,18 @@ Size: 92.3 MB (92,269,231 bytes), on `nginxinc/nginx-unprivileged:1.30.6-alpine3
 ## Link parameters
 
 The page link holds the query and the layout. One key drives each query strip:
-`layout` (with `layout.date`, `layout.end` and `layout.scale`), `display`, `filter`, `group`, `sort`, `select` (columns, tags and metrics),
+`layout`, `display`, `filter`, `group`, `sort`, `select` (columns, tags and metrics),
 `page` and `limit`, and `fold` lists the folded strips. The API sorts,
 selects and pages.
+
+`filter` is a flat list of rules in the API's shape, all of which events must
+match: `{"field","operator","values"}`. The fields are a tag root
+(`IS_ANY_OF`, `IS_NONE_OF`), `weekday` (the same, `0` to `6`), `text`
+(`CONTAINS`, `NOT_CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NE`, `GT`,
+`LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one
+rule is the date rule, and it alone names the days shown; with none, the layout
+opens on today. A rule with empty `values` is unfinished and not sent. A link
+with a value that fails these shows the error screen.
 
 ## Skyfield link parameters
 

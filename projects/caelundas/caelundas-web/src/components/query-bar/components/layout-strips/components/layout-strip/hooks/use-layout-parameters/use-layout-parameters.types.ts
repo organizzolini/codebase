@@ -1,8 +1,9 @@
 import type { AllDayMode } from "../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../../../../../layouts/components/layout-calendar/components/time-label/time-label.types";
 import type { DISPLAY_SLUGS } from "../../../../../../query-string.constants";
-import type { DateRangeValue } from "../../../../../filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { LayoutName, TimelineScale } from "./layout-names.types";
+import type { DateRangeValue } from "../../../../../date-facet/components/calendar-date-picker/calendar-date-picker.types";
+import type { QueryParameters } from "./hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "./layout-names.types";
 
 // 🏷️ Types
 
@@ -10,7 +11,7 @@ import type { LayoutName, TimelineScale } from "./layout-names.types";
 export type DisplaySlug = (typeof DISPLAY_SLUGS)[number];
 
 /**
- * Layout parameters: which layout shows, its start day, and its look.
+ * Layout parameters: which layout shows, and its look.
  */
 export interface LayoutParameters {
   /**
@@ -21,19 +22,6 @@ export interface LayoutParameters {
    * The layout the calendar shows; the month when absent.
    */
   layout?: LayoutName | undefined;
-  /**
-   * The day the layout shows, as `YYYY-MM-DD`; today when absent.
-   */
-  "layout.date"?: string | undefined;
-  /**
-   * The last day a range layout shows, as `YYYY-MM-DD`; the date's whole
-   * month when absent.
-   */
-  "layout.end"?: string | undefined;
-  /**
-   * The span the timeline shows at once; a month when absent.
-   */
-  "layout.scale"?: TimelineScale | undefined;
 }
 
 /**
@@ -45,9 +33,8 @@ export interface UseLayoutParametersResult {
   handleDayOpen: DayOpener;
   handleLayoutChange: (layout: LayoutName) => void;
   handleRangeChange: (layout: LayoutName, range: DateRangeValue) => void;
-  handleScaleChange: (scale: TimelineScale) => void;
   /**
    * The layout's link keys, read once for the whole page.
    */
-  params: LayoutParameters;
+  params: LayoutParameters & Pick<QueryParameters, "filter">;
 }

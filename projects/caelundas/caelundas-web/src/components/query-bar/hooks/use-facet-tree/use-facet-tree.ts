@@ -5,13 +5,13 @@ import { getSelectedColumnIds } from "../../../calendar-frame/events-api.utiliti
 import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
-  EVENT_COUNT_FORMAT,
-  EVENT_COUNT_NOUNS,
-} from "../../components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
-import {
   createEventGroupFields,
   listOfferedValues,
 } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import {
+  EVENT_COUNT_FORMAT,
+  EVENT_COUNT_NOUNS,
+} from "../../query-string.constants";
 import { isOfferedGroup } from "../use-group-query/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
@@ -61,7 +61,7 @@ export function useFacetTree(
       capability,
     );
 
-    // The Sort and Select lists hold only the Tag row; they offer no derived period.
+    // Only the Group menu offers derived periods beside the Tag row.
     return capability === "group"
       ? rows
       : rows.filter((row) => row.value === TAG_PARENT.value);

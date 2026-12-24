@@ -4,6 +4,10 @@ import { createElement } from "react";
 import { toEventFilterInput } from "../../../../../../../calendar-frame/events-api.utilities";
 import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import {
+  readDates,
+  toDateRule,
+} from "../../../../../date-facet/date-facet.utilities";
+import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
   SEARCH_PLACEHOLDER,
@@ -47,6 +51,7 @@ export function useViewStrip(
   const { active, activeIcon, items, links, value } = deriveViewStrip(
     views,
     activeId,
+    readDates(current.filter),
   );
 
   // 💪 Handlers
@@ -88,6 +93,7 @@ export function useViewStrip(
 function deriveViewStrip(
   views: readonly ViewLink[],
   activeId: string,
+  dates: readonly [string, string] | undefined,
 ): {
   active: string | undefined;
   activeIcon: string;
@@ -108,7 +114,14 @@ function deriveViewStrip(
       label: view.name,
       value: view.id,
     });
-    links[view.id] = view.search;
+    // A view names no days, so picking one keeps those shown.
+    links[view.id] =
+      dates === undefined || view.search.filter === undefined
+        ? view.search
+        : {
+            ...view.search,
+            filter: [...view.search.filter, toDateRule(dates)],
+          };
 
     if (view.id === activeId) {
       active = view.name;

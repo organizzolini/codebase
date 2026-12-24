@@ -1,15 +1,10 @@
-import { FOLDABLE_STRIPS } from "../../components/query-strip/query-strip.constants";
-
-import type {
-  FoldableStrip,
-  StripFold,
-} from "../../components/query-strip/query-strip.types";
+import type { StripFold } from "../../components/query-strip/query-strip.types";
 import type { UseQueryStripResult } from "./use-query-strip.types";
 
 // 🧩 Hook
 
 /**
- * Gives how the query strips fold: each strip's fold, the count text, whether a strip is attached and the fold it draws.
+ * Gives how the query strips fold: the count text, whether a strip is attached and the fold it draws.
  */
 export function useQueryStrip(): UseQueryStripResult {
   // 🪝 Hooks
@@ -21,53 +16,10 @@ export function useQueryStrip(): UseQueryStripResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createStripFolds, formatFoldCount, isStripAttached, toFoldedStrip };
+  return { formatFoldCount, isStripAttached, toFoldedStrip };
 }
 
 // 🔏 Private Functions
-
-/**
- * The fold of each strip from the folded strips the link lists; none where a change cannot be written.
- */
-function createStripFolds(
-  folded: readonly FoldableStrip[],
-  onChange: ((folded: readonly FoldableStrip[]) => void) | undefined,
-): Record<FoldableStrip, StripFold | undefined> {
-  const folds: Record<FoldableStrip, StripFold | undefined> = {
-    display: undefined,
-    filter: undefined,
-    group: undefined,
-    select: undefined,
-    sort: undefined,
-  };
-
-  if (onChange === undefined) {
-    return folds;
-  }
-
-  for (const strip of FOLDABLE_STRIPS) {
-    const isFolded = folded.includes(strip);
-    const write = (next: boolean): void => {
-      onChange(
-        FOLDABLE_STRIPS.filter((other) =>
-          other === strip ? next : folded.includes(other),
-        ),
-      );
-    };
-
-    folds[strip] = {
-      isFolded,
-      onFold: () => {
-        write(true);
-      },
-      onUnfold: () => {
-        write(false);
-      },
-    };
-  }
-
-  return folds;
-}
 
 /**
  * The count button's text: how many facets are folded away, singular for one.

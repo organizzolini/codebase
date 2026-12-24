@@ -1,13 +1,24 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import {
+  fitScale,
+  periodDates,
+  snapDates,
+} from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { toLayoutViewSearch } from "../../../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { toOfferedGrouping } from "../../../../../../../../hooks/use-group-query/event-group-layouts.utilities";
 import { toAllDayDisplay } from "../../../../../../../../query-string.utilities";
+import {
+  readDates,
+  toDatesSearch,
+} from "../../../../../../../date-facet/date-facet.utilities";
+import { readOpeningLayout } from "../../layout-names.utilities";
 
 import { layoutSearchSchema } from "./calendar-search.schemas";
 
 import type { EventGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../layout-names.types";
+import type { CalendarSearch } from "./calendar-search.types";
 import type {
   LayoutQueryChange,
   LayoutQueryValue,
@@ -24,18 +35,24 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const navigate = useNavigate({ from: "/" });
   const value = useSearch({
     from: "/",
-    select: (search) => toLayoutValue(layoutSearchSchema.parse(search)),
+    select: (search) =>
+      toLayoutValue({
+        ...layoutSearchSchema.parse(search),
+        filter: search.filter,
+      }),
     structuralSharing: true,
   });
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const onChange = (change: LayoutQueryChange, replace = false): void => {
+  const onChange = (edit: LayoutQueryChange, replace = false): void => {
+    const { dates, day, ...change } = edit;
+
     void navigate({
       replace,
       search: (previous) => ({
-        ...previous,
+        ...toDaysSearch(previous, { dates, day, layout: change.layout }),
         // A layout opens with its all-day rows as they come.
         ...("layout" in change
           ? { display: toAllDayDisplay(previous.display, "grouped") }
@@ -51,20 +68,14 @@ export function useLayoutQuery(): UseLayoutQueryResult {
     });
   };
   const onReset = (): void => {
-    onChange({
-      layout: undefined,
-      "layout.date": undefined,
-      "layout.end": undefined,
-      "layout.scale": undefined,
-      page: undefined,
-    });
+    onChange({ layout: undefined, page: undefined });
   };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    isDefault: Object.keys(value).length === 0,
+    isDefault: value.layout === undefined && value.display === undefined,
     onChange,
     onReset,
     value,
@@ -72,6 +83,33 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 }
 
 // 🔏 Private Functions
+
+/**
+ * The link showing the days asked for or the period of a day, else its own snapped to a new layout.
+ */
+function toDaysSearch(
+  previous: CalendarSearch,
+  change: Readonly<{
+    dates: readonly [string, string] | undefined;
+    day: string | undefined;
+    layout: LayoutName | undefined;
+  }>,
+): CalendarSearch {
+  const { dates, day, layout } = change;
+  const linked = readDates(previous.filter);
+
+  if (dates !== undefined) return toDatesSearch(previous, dates);
+
+  if (day !== undefined) return toPeriodSearch(previous, day, layout);
+
+  if (linked === undefined || layout === undefined) return previous;
+
+  const snapped = snapDates(layout, linked);
+
+  return snapped.join(",") === linked.join(",")
+    ? previous
+    : toDatesSearch(previous, snapped);
+}
 
 /** The link's grouping as a layout can draw it, none when nothing is left. */
 function toLayoutGroup(
@@ -88,18 +126,26 @@ function toLayoutGroup(
  */
 function toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue {
   return {
+    ...(parameters.filter === undefined ? {} : { filter: parameters.filter }),
     ...(parameters.layout === undefined ? {} : { layout: parameters.layout }),
     ...(parameters.display === undefined
       ? {}
       : { display: parameters.display }),
-    ...(parameters["layout.date"] === undefined
-      ? {}
-      : { "layout.date": parameters["layout.date"] }),
-    ...(parameters["layout.end"] === undefined
-      ? {}
-      : { "layout.end": parameters["layout.end"] }),
-    ...(parameters["layout.scale"] === undefined
-      ? {}
-      : { "layout.scale": parameters["layout.scale"] }),
   };
+}
+
+/** The link showing the period of a day that the layout, else the one shown, takes. */
+function toPeriodSearch(
+  previous: CalendarSearch,
+  day: string,
+  layout: LayoutName | undefined,
+): CalendarSearch {
+  const shown = layout ?? readOpeningLayout(previous.layout);
+  const linked = readDates(previous.filter);
+  const scale = linked === undefined ? undefined : fitScale(linked);
+
+  return toDatesSearch(
+    previous,
+    periodDates(shown ?? "calendar-month", day, scale),
+  );
 }

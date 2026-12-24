@@ -5,11 +5,12 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
+import { filterRule } from "../../../../../../../testing/event-filters";
 import { createEventGroupFields } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useUnofferedTags } from "./use-unoffered-tags";
 
-import type { EventFilterQuery } from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 
 const { cleanColumns, cleanGrouping, cleanSorts, dropUnofferedTags } =
   renderHook(() => useUnofferedTags()).result.current;
@@ -46,21 +47,8 @@ const FIELDS = createEventGroupFields([
 const HIDDEN = new Set(["hidden"]);
 
 /** A one-rule filter picking the given values. */
-function filterOf(...values: string[]): EventFilterQuery {
-  return {
-    combinator: "and",
-    id: "root",
-    rules: [
-      {
-        field: "root",
-        id: "rule",
-        operator: "is_any_of",
-        type: "rule",
-        value: values,
-      },
-    ],
-    type: "group",
-  } as unknown as EventFilterQuery;
+function filterOf(...values: string[]): FilterRule[] {
+  return [filterRule("root", "IS_ANY_OF", values)];
 }
 
 describe(useUnofferedTags, () => {
@@ -114,7 +102,7 @@ describe(useUnofferedTags, () => {
   });
 
   describe(dropUnofferedTags, () => {
-    it("keeps the owned group filter rule of a groupable tag the Filter menu leaves out", () => {
+    it("leaves the filter rule of a tag the Filter menu leaves out", () => {
       const fields = createEventGroupFields([
         facet({
           id: "root",
@@ -137,13 +125,7 @@ describe(useUnofferedTags, () => {
       expect(
         dropUnofferedTags(
           {
-            filter: {
-              ...filter,
-              rules: filter.rules.map((rule) => ({
-                ...rule,
-                id: "group:root",
-              })),
-            },
+            filter,
             group: [["hidden"]],
           },
           fields,

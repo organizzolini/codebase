@@ -3,6 +3,11 @@ import { resolveMetrics } from "../layouts/components/layout-database-metrics/ho
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
 import {
+  readDates,
+  readRules,
+  toDateRule,
+} from "./components/date-facet/date-facet.utilities";
+import {
   parseFoldedStrips,
   toFoldSearch,
 } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
@@ -11,6 +16,10 @@ import {
   isDefaultGroup,
 } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  toLinkRules,
+  toQueryRules,
+} from "./hooks/use-calendar-query/use-calendar-query.utilities";
 import {
   isComparable,
   toOfferedGrouping,
@@ -33,7 +42,7 @@ import type { CalendarSearch } from "./components/layout-strips/components/layou
 import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { EventGroupField } from "./hooks/use-group-query/event-groups.types";
-import type { QueryState } from "@codebase/presentation";
+import type { QueryFilterRule, QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -151,6 +160,7 @@ export function toCalendarQuery(
   }>,
 ): { state: QueryState } {
   const folded = parseFoldedStrips(search.fold);
+  const rules = toQueryRules(readRules(search.filter));
   const selecting = toSelecting(search.select, layout, metricCatalog);
   // A link with no layout may name date groups the screen's layout cannot draw.
   const levels = toOfferedGrouping(search.group ?? [], layout);
@@ -160,6 +170,7 @@ export function toCalendarQuery(
       display: toShownDisplay(search, layout),
       layout,
       ...(folded.length === 0 ? {} : { folded }),
+      ...(rules.length === 0 ? {} : { filtering: { rules } }),
       ...(selecting === undefined
         ? {}
         : { selecting: { attributes: selecting } }),
@@ -226,22 +237,18 @@ export function toQueryString(
   }>,
 ): CalendarSearch {
   const sort = toSortSearch(state.sorting?.levels);
-  const isSortChanged =
-    JSON.stringify(sort) !== JSON.stringify(toSortSearch(previous.sort));
-  const group = toGroupSearch(
-    state.grouping?.lists?.map((level) => toLinkLevel(level)),
-    fields,
-  );
-  const isGroupChanged =
-    JSON.stringify(group) !== JSON.stringify(previous.group);
+  const group = toGroupSearch(state.grouping?.lists, fields);
+  const filter = toStripFilter(previous, state.filtering?.rules);
   const search: CalendarSearch = {
     ...previous,
     display: toDisplaySearch(previous, state.display, layout),
+    filter,
     fold: toFoldSearch(parseFoldedStrips(state.folded?.join(","))),
     group,
-    page: isSortChanged || isGroupChanged ? undefined : previous.page,
+    page: toKeptPage(previous, { filter, group, sort }),
     sort,
   };
+
   return toSelectSearch(search, state.selecting?.attributes, {
     fields,
     layout,
@@ -351,12 +358,27 @@ function toGroupLists(
 
 /** The link's grouping: none for no level, or for the default. */
 function toGroupSearch(
-  levels: EventGrouping | undefined,
+  lists: readonly (readonly string[])[] | undefined,
   fields: readonly EventGroupField[],
 ): EventGrouping | undefined {
-  if (levels === undefined || levels.length === 0) return undefined;
+  if (lists === undefined || lists.length === 0) return undefined;
+
+  const levels = lists.map((level) => toLinkLevel(level));
 
   return isDefaultGroup(levels, defaultGroup(fields)) ? undefined : levels;
+}
+
+/** The link's page, kept while its rules, grouping and sort are. */
+function toKeptPage(
+  previous: CalendarSearch,
+  next: Pick<CalendarSearch, "filter" | "group" | "sort">,
+): CalendarSearch["page"] {
+  const isChanged =
+    next.filter !== previous.filter ||
+    JSON.stringify(next.sort) !== JSON.stringify(toSortSearch(previous.sort)) ||
+    JSON.stringify(next.group) !== JSON.stringify(previous.group);
+
+  return isChanged ? undefined : previous.page;
 }
 
 /**
@@ -445,4 +467,21 @@ function toSortSearch(
   if (levels === undefined || levels.length === 0) return undefined;
 
   return isDefaultSort(levels) ? undefined : [...levels];
+}
+
+/** The link's filter after the strip's change, its days kept; none for none. */
+function toStripFilter(
+  previous: Readonly<CalendarSearch>,
+  rules: readonly QueryFilterRule[] = [],
+): CalendarSearch["filter"] {
+  const before = toQueryRules(readRules(previous.filter));
+
+  if (JSON.stringify(rules) === JSON.stringify(before)) return previous.filter;
+
+  const dates = readDates(previous.filter);
+  const next = toLinkRules(rules);
+
+  if (dates !== undefined) next.push(toDateRule(dates));
+
+  return next;
 }

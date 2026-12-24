@@ -29,8 +29,9 @@ export function useCalendarQuery(
   const navigate = useNavigate({ from: "/" });
   const search = useSearch({
     from: "/",
-    select: ({ display, fold, group, layout, select, sort }) => ({
+    select: ({ display, filter, fold, group, layout, select, sort }) => ({
       display,
+      filter,
       fold,
       group,
       layout,
@@ -51,7 +52,7 @@ export function useCalendarQuery(
   });
 
   // 💪 Handlers
-  // A new selection, grouping or sort is a history entry; a look is not.
+  // A new selection, grouping or sort is a history entry; a look or a filter is not.
   const onChange: UseCalendarQueryResult["onChange"] = (next) => {
     void navigate({
       replace:

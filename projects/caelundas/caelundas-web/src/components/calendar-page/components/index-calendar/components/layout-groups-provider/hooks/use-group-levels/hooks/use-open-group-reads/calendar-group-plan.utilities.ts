@@ -1,5 +1,5 @@
 import { COUNT_PAGE_SIZE } from "../../../../../../../../../calendar-frame/events-api.constants";
-import { DERIVED_FIELD_IDS } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { DATE_FIELD } from "../../../../../../../../../query-bar/query-string.constants";
 import {
   toCalendarInputQuery,
   toMetricInputQuery,
@@ -40,7 +40,7 @@ export function appendCountCalls(
   const selection = ["events"];
 
   for (const { first, last } of spans) {
-    const field = DERIVED_FIELD_IDS.date;
+    const field = DATE_FIELD;
 
     into.push({
       filtering: [

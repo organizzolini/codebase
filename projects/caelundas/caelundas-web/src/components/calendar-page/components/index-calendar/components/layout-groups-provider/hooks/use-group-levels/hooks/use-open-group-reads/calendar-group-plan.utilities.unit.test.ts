@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { createTestQueryClient } from "../../../../../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import {
+  dateRule,
+  monthRule,
+} from "../../../../../../../../../../../testing/event-filters";
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
-import { EMPTY_EVENT_FILTER } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { readSelectedMetrics } from "../../../../../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { chooseMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
@@ -29,7 +32,7 @@ import type { CalendarSearch } from "../../../../../../../../../query-bar/compon
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
 const GROUPING = [["year"], ["month"]];
-const MARCH = { "layout.date": "2026-03-15" } as const;
+const MARCH = { filter: [dateRule("2026-03-15")] } as const;
 const METRICS = ["unique-names", "duration"];
 // The link names the duration metric in full; `duration` is the column.
 const SELECT = ["unique-names", "total-duration"];
@@ -92,8 +95,8 @@ describe(planGroupTree, () => {
   it("reads the timeline's tree by the timeline's query, over its scale, to the last page", async () => {
     const planned = await plan({
       ...MARCH,
+      filter: [dateRule("2026-03-15", "2026-03-21")],
       layout: "timeline",
-      "layout.scale": "week",
     });
 
     expect(planned?.query).toStrictEqual(
@@ -107,7 +110,10 @@ describe(planGroupTree, () => {
     );
     expect(planned?.options.isEveryPage).toBe(true);
 
-    const monthly = await plan({ ...MARCH, layout: "timeline" });
+    const monthly = await plan({
+      filter: [monthRule("2026-03-15")],
+      layout: "timeline",
+    });
 
     expect(monthly?.query).toStrictEqual(
       toTimelineInputQuery({
@@ -122,7 +128,6 @@ describe(planGroupTree, () => {
 
   it("reads the table's tree by the table's query, with its columns, page and rows, to the first page", async () => {
     const planned = await plan({
-      ...MARCH,
       layout: "table",
       limit: 25,
       page: 2,
@@ -163,8 +168,8 @@ describe(planGroupTree, () => {
     async (layout) => {
       const planned = await plan({
         ...MARCH,
+        filter: [dateRule("2026-03-15", "2026-03-20")],
         layout,
-        "layout.end": "2026-03-20",
         select: SELECT,
       });
 
@@ -207,7 +212,7 @@ describe(planGroupTree, () => {
   });
 
   it("reads by the filter as the API's input and the sorts it orders, none by a metric", async () => {
-    const filter = toEventFilterInput(EMPTY_EVENT_FILTER);
+    const filter = toEventFilterInput([]);
     const search: CalendarSearch = {
       ...MARCH,
       layout: "calendar-month",

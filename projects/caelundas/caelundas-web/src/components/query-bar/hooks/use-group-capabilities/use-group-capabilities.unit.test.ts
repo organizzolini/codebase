@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { dateRule } from "../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
@@ -73,6 +74,13 @@ describe(useGroupCapabilities, () => {
     },
   );
 
+  const SPANS = {
+    day: ["2026-03-04", "2026-03-04"],
+    month: ["2026-03-01", "2026-03-31"],
+    week: ["2026-03-01", "2026-03-07"],
+    year: ["2026-01-01", "2026-12-31"],
+  } as const;
+
   it.each([
     { after: ["Year", "Month"], scale: "year" },
     { after: ["Month", "Day"], scale: "month" },
@@ -84,7 +92,9 @@ describe(useGroupCapabilities, () => {
     async ({ after, scale }) => {
       const { facets } = await renderCapabilities(
         "timeline",
-        scale === undefined ? {} : { "layout.scale": scale },
+        scale === undefined
+          ? {}
+          : { filter: [dateRule(SPANS[scale][0], SPANS[scale][1])] },
       );
 
       expect(labelsOf(facets)).toStrictEqual({ after, before: [] });

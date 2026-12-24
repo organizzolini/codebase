@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { dateRule } from "../../../../../../../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../../../../../../../testing/render-with-search";
 
 import { useLayoutQuery } from "./use-layout-query";
@@ -46,17 +47,15 @@ describe(useLayoutQuery, () => {
   it("reads the layout's keys, leaving the query's out", async () => {
     const { result } = await setup({
       display: ["compare"],
+      filter: [dateRule("2026-03-12")],
       layout: "timeline",
-      "layout.date": "2026-03-12",
-      "layout.scale": "year",
       page: 2,
     });
 
     expect(result.current.value).toStrictEqual({
       display: ["compare"],
+      filter: [dateRule("2026-03-12")],
       layout: "timeline",
-      "layout.date": "2026-03-12",
-      "layout.scale": "year",
     });
     expect(result.current.isDefault).toBe(false);
   });
@@ -64,7 +63,6 @@ describe(useLayoutQuery, () => {
   it("writes a change over the link as a new history entry, the rest staying", async () => {
     const { getHistoryLength, getSearch, result } = await setup({
       fold: "sort",
-      "layout.end": "2026-03-31",
       page: 3,
     });
     const before = getHistoryLength();
@@ -72,7 +70,6 @@ describe(useLayoutQuery, () => {
     await act(async () => {
       result.current.onChange({
         layout: "calendar-week",
-        "layout.end": undefined,
         page: undefined,
       });
       await Promise.resolve();
@@ -82,7 +79,6 @@ describe(useLayoutQuery, () => {
       fold: "sort",
       layout: "calendar-week",
     });
-    expect(getSearch()).not.toHaveProperty("layout.end");
     expect(getSearch().page).toBeUndefined();
     expect(getHistoryLength()).toBe(before + 1);
   });
@@ -102,7 +98,7 @@ describe(useLayoutQuery, () => {
       });
     };
 
-    await write({ "layout.date": "2026-03-12" });
+    await write({ day: "2026-03-12" });
 
     expect(getSearch()).toHaveProperty(["skyfield.vFov"], 40);
 
@@ -133,10 +129,8 @@ describe(useLayoutQuery, () => {
   it("clears every layout key and the page on reset, the display staying", async () => {
     const { getSearch, result } = await setup({
       display: [],
+      filter: [dateRule("2026-03-12", "2026-03-31")],
       layout: "calendar-week",
-      "layout.date": "2026-03-12",
-      "layout.end": "2026-03-31",
-      "layout.scale": "year",
       page: 2,
     });
 
@@ -147,9 +141,10 @@ describe(useLayoutQuery, () => {
 
     expect(getSearch()).toMatchObject({ display: [] });
     expect(getSearch()).not.toHaveProperty("layout");
-    expect(getSearch()).not.toHaveProperty("layout.date");
-    expect(getSearch()).not.toHaveProperty("layout.end");
-    expect(getSearch()).not.toHaveProperty("layout.scale");
+    // The days are the filter's, not the layout's, so a reset keeps them.
+    expect(getSearch().filter).toStrictEqual([
+      dateRule("2026-03-12", "2026-03-31"),
+    ]);
     expect(getSearch().page).toBeUndefined();
   });
 

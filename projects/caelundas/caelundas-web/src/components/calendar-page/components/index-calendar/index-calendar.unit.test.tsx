@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 
 import { IndexCalendar } from "./index-calendar";
@@ -15,7 +16,6 @@ const HANDLERS: UseLayoutParametersResult = {
   handleDayOpen: () => {},
   handleLayoutChange: () => {},
   handleRangeChange: () => {},
-  handleScaleChange: () => {},
   params: {},
 };
 
@@ -59,10 +59,10 @@ describe(IndexCalendar, () => {
   it("shows the emptiness notice only once fetching settles, and clears filters", async () => {
     serveCalendarApi();
     const { getSearch, wrapper } = await createSearchWrapper({
-      filter: {
-        combinator: "and",
-        rules: [{ field: "body", operator: "is", value: "Mars" }],
-      },
+      filter: [
+        dateRule("2026-03-01"),
+        filterRule("body", "IS_ANY_OF", ["body_planet_mars"]),
+      ],
     });
     const emptyLoaded: CalendarData = {
       ...LOADED,
@@ -99,7 +99,7 @@ describe(IndexCalendar, () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
 
     await waitFor(() => {
-      expect(getSearch().filter).toBeUndefined();
+      expect(getSearch().filter).toStrictEqual([dateRule("2026-03-01")]);
     });
   });
 

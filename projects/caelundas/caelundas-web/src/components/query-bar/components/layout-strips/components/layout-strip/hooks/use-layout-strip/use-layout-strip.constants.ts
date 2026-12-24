@@ -1,4 +1,4 @@
-import { Calendar, ChartGantt, Database } from "lucide-react";
+import { Calendar, Database } from "lucide-react";
 
 import type { UseLayoutGroup } from "./use-layout-strip.types";
 
@@ -10,7 +10,7 @@ import type { UseLayoutGroup } from "./use-layout-strip.types";
 export const LAYOUT_PLACEHOLDER = "Search layouts...";
 
 /**
- * The layouts, nested: Calendar's grids, the Timeline's scales and the Database's views.
+ * The layouts nested in a group: Calendar's grids and the Database's views.
  */
 export const LAYOUT_GROUPS: readonly UseLayoutGroup[] = [
   {
@@ -19,13 +19,6 @@ export const LAYOUT_GROUPS: readonly UseLayoutGroup[] = [
     label: "Calendar",
     layouts: ["calendar-month", "calendar-week", "calendar-day"],
     value: "group:calendar",
-  },
-  {
-    description: "Events along a time axis, in rows by group.",
-    icon: ChartGantt,
-    label: "Timeline",
-    scales: ["year", "month", "week", "day"],
-    value: "group:timeline",
   },
   {
     description: "The events as rows, charts or totals.",

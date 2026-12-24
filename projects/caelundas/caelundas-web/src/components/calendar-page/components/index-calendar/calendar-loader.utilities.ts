@@ -7,6 +7,7 @@ import {
   resolveQueries,
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
+import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
 import { readOpeningLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
@@ -162,14 +163,15 @@ function resolveWindow(linkSearch: CalendarSearch): {
     ...linkSearch,
     layout: readOpeningLayout(linkSearch.layout),
   };
-  const anchor = parseCalendarDate(search["layout.date"], new Date());
+  const view = readDateView(search.filter, search.layout);
+  const anchor = parseCalendarDate(view.day, new Date());
 
   return {
     anchor,
     search,
     ...getLayoutDays(search.layout, anchor, {
-      lastDay: search["layout.end"],
-      scale: search["layout.scale"],
+      lastDay: view.lastDay,
+      scale: view.scale,
     }),
   };
 }

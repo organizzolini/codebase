@@ -129,6 +129,7 @@ describe("query string", () => {
         }),
       ).toStrictEqual({
         display: undefined,
+        filter: undefined,
         fold: undefined,
         group: undefined,
         page: undefined,
@@ -150,6 +151,7 @@ describe("query string", () => {
 
       expect(toQueryString({ state }, context)).toStrictEqual({
         display: undefined,
+        filter: undefined,
         fold: undefined,
         group: undefined,
         page: 2,

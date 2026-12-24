@@ -2,6 +2,7 @@ import { createElement, use, useCallback, useMemo } from "react";
 
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
+import { readDateView } from "../../components/date-facet/date-facet.utilities";
 import { useLayoutQuery } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import {
   DEFAULT_TIMELINE_SCALE,
@@ -35,7 +36,8 @@ export function useGroupCapabilities(
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
   const { value: linked } = useLayoutQuery();
-  const scale = linked["layout.scale"] ?? DEFAULT_TIMELINE_SCALE;
+  const scale =
+    readDateView(linked.filter, layout).scale ?? DEFAULT_TIMELINE_SCALE;
 
   // 🏗 Setup
   // A calendar's periods go before the user's groups, the timeline's after; none reaches the link.

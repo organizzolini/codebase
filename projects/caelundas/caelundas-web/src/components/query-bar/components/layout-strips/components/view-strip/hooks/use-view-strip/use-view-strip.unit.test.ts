@@ -2,7 +2,6 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   CUSTOM_VIEW_ICON,
   OPENING_VIEW_ID,
@@ -19,7 +18,7 @@ const SIGNS = VIEWS.find((view) => view.id === OPENING_VIEW_ID);
 const SYNODIC = VIEWS.find((view) => view.id === "synodic");
 
 const DEFAULT_SEARCH: Readonly<Record<string, unknown>> = {
-  filter: EMPTY_EVENT_FILTER,
+  filter: [],
 };
 
 async function renderStrip(
@@ -108,7 +107,7 @@ describe(useViewStrip, () => {
   });
 
   it("names the view on the facet only while filter, group and sort all match", async () => {
-    const lunarSearch = LUNAR?.search ?? { filter: EMPTY_EVENT_FILTER };
+    const lunarSearch = LUNAR?.search ?? { filter: [] };
     const { result, setSearch } = await renderStrip({ ...lunarSearch });
 
     await waitFor(() => {
@@ -117,7 +116,7 @@ describe(useViewStrip, () => {
 
     expect(result.current.menu.value).toStrictEqual(["lunar"]);
 
-    await setSearch({ ...lunarSearch, filter: EMPTY_EVENT_FILTER });
+    await setSearch({ ...lunarSearch, filter: [] });
 
     await waitFor(() => {
       expect(result.current.facets[0]?.label).toBe("Custom");
@@ -149,7 +148,7 @@ describe(useViewStrip, () => {
   });
 
   it("names All Events when nothing is filtered, grouped or sorted", async () => {
-    const { result } = await renderStrip({ filter: EMPTY_EVENT_FILTER });
+    const { result } = await renderStrip({ filter: [] });
 
     await waitFor(() => {
       expect(result.current.facets[0]?.label).toBe("All Events");
@@ -165,7 +164,7 @@ describe(useViewStrip, () => {
 
   it("leaves a link that names a filter as it is", async () => {
     const { getSearch, result } = await renderStrip({
-      filter: EMPTY_EVENT_FILTER,
+      filter: [],
     });
 
     await waitFor(() => {

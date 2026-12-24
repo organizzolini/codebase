@@ -1,16 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_FILTER_OPERATOR_LABELS } from "@codebase/presentation";
 import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../testing/api/query-client";
-import {
-  fieldRule,
-  filterGroup,
-  tagRule,
-} from "../../../testing/event-filters";
+import { dateRule, filterRule } from "../../../testing/event-filters";
 import { TagsDocument } from "../../graphql/generated/operations";
-import { FILTER_OPERATORS } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
 import {
@@ -22,25 +16,6 @@ import {
   toEventFilterInput,
   toEventSelectInput,
 } from "./events-api.utilities";
-
-import type { FilterOperator } from "../../graphql/generated/operations";
-
-// A record over the generated type: the API's enum gaining or losing a member
-// fails to compile here until the list is brought up to date.
-const API_OPERATORS: Readonly<Record<FilterOperator, true>> = {
-  BETWEEN: true,
-  CONTAINS: true,
-  EQ: true,
-  GT: true,
-  GTE: true,
-  IS_ANY_OF: true,
-  IS_NONE_OF: true,
-  LT: true,
-  LTE: true,
-  NEQ: true,
-  NOT_BETWEEN: true,
-  NOT_CONTAINS: true,
-};
 
 /**
  * Stands in for `fetch`, answering with a JSON body.
@@ -245,215 +220,14 @@ describe("events api", () => {
   });
 
   describe(toEventFilterInput, () => {
-    it("names the operators the API's enum offers, once each", () => {
-      expect(Object.values(FILTER_OPERATORS).toSorted()).toStrictEqual(
-        Object.keys(API_OPERATORS).toSorted(),
-      );
-    });
-
-    it("names each operator as the vendored ReUI filters catalog does", () => {
-      for (const [name, operator] of Object.entries(FILTER_OPERATORS)) {
-        expect(DEFAULT_FILTER_OPERATOR_LABELS).toHaveProperty(name);
-        expect(operator).toBe(name.toUpperCase());
-      }
-    });
-
-    it("reconciles unknown tag roots when knownTags is provided", () => {
-      const knownTags = new Set(["sign", "sign_transit_full"]);
-
+    it("writes the rules as one and group, with their values as given", () => {
       expect(
-        toEventFilterInput(
-          filterGroup(
-            "and",
-            tagRule("sign", "is_any_of", ["sign_transit_full"]),
-            tagRule("temporality", "is_none_of", [
-              "temporality_perfective_boundary",
-            ]),
-            fieldRule("temporality", "gt", 1),
-            fieldRule("temporality", "neq", 1),
-            fieldRule("hour", "between", [22, 23]),
-          ),
-          knownTags,
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["sign"],
-            values: ["sign_transit_full"],
-          },
-          {
-            filterOperator: "IS_NONE_OF",
-            path: [],
-            values: ["temporality_perfective_boundary"],
-          },
-          {
-            filterOperator: "IS_ANY_OF",
-            path: [],
-            values: ["temporality"],
-          },
-          {
-            filterOperator: "IS_NONE_OF",
-            path: [],
-            values: ["temporality"],
-          },
-          { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
-        ],
-      });
-      expect(
-        toEventFilterInput(
-          filterGroup("and", {
-            ...fieldRule("temporality", "not_between", [1, 3]),
-            negated: true,
-          }),
-          knownTags,
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_NONE_OF",
-            negated: true,
-            path: [],
-            values: ["temporality"],
-          },
-        ],
-      });
-    });
-
-    it("writes nothing for an empty tree or none", () => {
-      expect(toEventFilterInput(filterGroup("and"))).toBeNull();
-      expect(toEventFilterInput(undefined)).toBeNull();
-    });
-
-    it("writes one is-any-of rule over two branches of a root", () => {
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "and",
-            tagRule("body", "is_any_of", ["body_planet", "body_asteroid"]),
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["body"],
-            values: ["body_planet", "body_asteroid"],
-          },
-        ],
-      });
-    });
-
-    it("writes a group's rules with the combinator in capitals and values as text", () => {
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "or",
-            tagRule("body", "is_any_of", ["body_planet_mars"]),
-            fieldRule("hour", "between", [22, 23]),
-            fieldRule("duration-minutes", "gt", 90),
-            fieldRule("text", "contains", "ingress"),
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "OR",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["body"],
-            values: ["body_planet_mars"],
-          },
-          { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
-          { filterOperator: "GT", path: ["duration-minutes"], values: ["90"] },
-          { filterOperator: "CONTAINS", path: ["text"], values: ["ingress"] },
-        ],
-      });
-    });
-
-    it("splits nested groups from rules and keeps a negation", () => {
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "and",
-            filterGroup(
-              "or",
-              tagRule("body", "is_any_of", ["body_luminary_sun"]),
-            ),
-            {
-              ...tagRule("aspect", "is_any_of", ["aspect_simple"]),
-              negated: true,
-            },
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        groups: [
-          {
-            combinator: "OR",
-            rules: [
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["body"],
-                values: ["body_luminary_sun"],
-              },
-            ],
-          },
-        ],
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            negated: true,
-            path: ["aspect"],
-            values: ["aspect_simple"],
-          },
-        ],
-      });
-    });
-
-    it("leaves out the rules that are not finished, and the groups they empty", () => {
-      const unfinished = filterGroup(
-        "and",
-        fieldRule("body", "", ["body_planet_mars"]),
-        fieldRule("body", "bogus", ["body_planet_mars"]),
-        fieldRule("body", "constructor", ["body_planet_mars"]),
-        fieldRule("body", "__proto__", ["body_planet_mars"]),
-        fieldRule("body", "is_any_of", []),
-        fieldRule("body", "is_any_of", undefined),
-        fieldRule("body", "is_any_of", [null]),
-        fieldRule("hour", "between", [22, null]),
-        fieldRule("text", "contains", ""),
-        filterGroup("or"),
-      );
-
-      expect(toEventFilterInput(unfinished)).toBeNull();
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "or",
-            fieldRule("body", "is_any_of", []),
-            tagRule("body", "is_any_of", ["body_planet_saturn"]),
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "OR",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["body"],
-            values: ["body_planet_saturn"],
-          },
-        ],
-      });
-    });
-
-    it("writes a lone rule as a group of one", () => {
-      expect(
-        toEventFilterInput(
-          tagRule("body", "is_none_of", ["body_luminary_moon"]),
-        ),
+        toEventFilterInput([
+          filterRule("body", "IS_NONE_OF", ["body_luminary_moon"]),
+          filterRule("hour", "NOT_BETWEEN", [22, 23]),
+          filterRule("duration-minutes", "GT", [1.5]),
+          filterRule("text", "NOT_CONTAINS", ["ingress"]),
+        ]),
       ).toStrictEqual({
         combinator: "AND",
         rules: [
@@ -462,36 +236,42 @@ describe("events api", () => {
             path: ["body"],
             values: ["body_luminary_moon"],
           },
+          {
+            filterOperator: "NOT_BETWEEN",
+            path: ["hour"],
+            values: ["22", "23"],
+          },
+          {
+            filterOperator: "GT",
+            path: ["duration-minutes"],
+            values: ["1.5"],
+          },
+          {
+            filterOperator: "NOT_CONTAINS",
+            path: ["text"],
+            values: ["ingress"],
+          },
         ],
       });
     });
 
-    it("writes a group that holds only nested groups with no rules of its own", () => {
+    it("leaves out the date rule and the unfinished rules", () => {
       expect(
-        toEventFilterInput(
-          filterGroup(
-            "or",
-            filterGroup(
-              "and",
-              tagRule("body", "is_any_of", ["body_luminary_sun"]),
-            ),
-          ),
-        ),
+        toEventFilterInput([
+          dateRule("2026-03-04"),
+          filterRule("body", "IS_ANY_OF", []),
+          filterRule("hour", "EQ", [0]),
+        ]),
       ).toStrictEqual({
-        combinator: "OR",
-        groups: [
-          {
-            combinator: "AND",
-            rules: [
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["body"],
-                values: ["body_luminary_sun"],
-              },
-            ],
-          },
-        ],
+        combinator: "AND",
+        rules: [{ filterOperator: "EQ", path: ["hour"], values: ["0"] }],
       });
+    });
+
+    it("writes nothing for no rules to send", () => {
+      expect(toEventFilterInput(undefined)).toBeNull();
+      expect(toEventFilterInput([])).toBeNull();
+      expect(toEventFilterInput([dateRule("2026-03-04")])).toBeNull();
     });
   });
 

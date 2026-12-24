@@ -1,25 +1,24 @@
 import { ListTree, MousePointer2 } from "lucide-react";
-import { useMemo } from "react";
 
 import {
   DisplayStrip,
+  FilterStrip,
   GroupStrip,
   SelectStrip,
   SortStrip,
 } from "@codebase/presentation";
 
-import { FilterStrip } from "./components/filter-strip/filter-strip";
+import { useDateFacet } from "./components/date-facet/hooks/use-date-facet/use-date-facet";
 import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutStrips } from "./components/layout-strips/layout-strips";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
-import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
-import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
 import {
   DISPLAY_MENUS,
+  FILTER_MENUS,
   GROUP_MENUS,
   PICKER_MENUS,
   SORT_MENUS,
@@ -27,8 +26,7 @@ import {
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type { PageData } from "../calendar-frame/events-api.types";
-import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
-import type { EventFilterQuery } from "./components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterDateRange } from "./components/date-facet/date-facet.types";
 import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
@@ -39,8 +37,6 @@ export interface QueryBarProperties {
   className?: string;
   /** The days the layout shows, drawn as the Filter strip's date range. */
   date?: FilterDateRange | undefined;
-  /** The filter the calendar opens on, which a link naming none stands for. */
-  effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
@@ -51,18 +47,12 @@ export interface QueryBarProperties {
 
 /** Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then filter. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { className, date, effectiveFilter, facets, layout, page } = properties;
+  const { className, date, facets, layout, page } = properties;
 
   // 🪝 Hooks
-  const { onChange, value } = useFoldQuery();
-  const { createStripFolds } = useQueryStrip();
-  const folds = useMemo(
-    () => createStripFolds(value, onChange),
-    [createStripFolds, onChange, value],
-  );
-
   const query = useCalendarQuery({ facets, layout });
-  const { catalog } = useCalendarCatalog({
+  const { createDateFacet } = useDateFacet();
+  const { catalog, filterCatalog } = useCalendarCatalog({
     facets,
     layout,
     selecting: query.value.selecting,
@@ -72,15 +62,21 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const grouping = useGroupCapabilities(layout);
 
   // 🏗 Setup
+  const dates = date === undefined ? [] : [createDateFacet(date)];
   const filterStrip = (
-    <FilterStrip
+    <div
       className="contents"
-      date={date}
-      effectiveFilter={effectiveFilter}
-      facets={facets}
-      fold={folds.filter}
-      layout={layout}
-    />
+      data-testid="filter-strip"
+    >
+      <FilterStrip
+        catalog={filterCatalog}
+        className="contents"
+        facets={{ after: [], before: dates }}
+        menus={FILTER_MENUS}
+        onChange={query.onChange}
+        value={query.value}
+      />
+    </div>
   );
 
   // 💪 Handlers

@@ -337,6 +337,63 @@ describe("query strips", () => {
     });
   });
 
+  describe("filter and group strips", () => {
+    beforeAll(() => {
+      globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+    });
+
+    afterAll(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+    });
+
+    it.each(["Filter", "Group"])(
+      "draws the %s menu's rows of a tag with several parents with no repeated key",
+      async (title) => {
+        const errors = vi.spyOn(console, "error");
+        await renderWithSearch(
+          createElement(QueryBar, {
+            facets: [
+              facet({
+                id: "type",
+                name: "Type",
+                values: [
+                  toRootValue("aspect", "Aspect"),
+                  ...toStelliumValues("aspect_stellium", "Aspect"),
+                  toRootValue("sign", "Sign"),
+                  ...toStelliumValues("sign_stellium", "Sign"),
+                ],
+              }),
+            ],
+            layout: "timeline",
+          }),
+        );
+
+        fireEvent.click(
+          within(screen.getByTestId(`${title.toLowerCase()}-strip`)).getByRole(
+            "button",
+            { name: title },
+          ),
+        );
+        for (const name of [/^Type/u, /^Aspect/u, /^Sign/u]) {
+          const [row] = await screen.findAllByRole("treeitem", { name });
+
+          fireEvent.keyDown(row ?? document.body, { key: "ArrowRight" });
+        }
+
+        await expect(
+          screen.findAllByRole("treeitem", { name: /^Stellium/u }),
+        ).resolves.not.toHaveLength(0);
+        expect(errors).not.toHaveBeenCalledWith(
+          expect.stringContaining("same key"),
+          expect.anything(),
+          expect.anything(),
+        );
+
+        errors.mockRestore();
+      },
+    );
+  });
+
   describe("select strip", () => {
     beforeAll(() => {
       globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();

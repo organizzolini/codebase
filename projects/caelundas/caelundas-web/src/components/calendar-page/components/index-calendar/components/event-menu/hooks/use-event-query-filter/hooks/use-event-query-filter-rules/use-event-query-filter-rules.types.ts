@@ -1,4 +1,4 @@
-import type { EventFilterQuery } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterRule } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventQueryPick } from "../../../../event-menu.types";
 
 // 🏷️ Types
@@ -11,14 +11,14 @@ export interface UseEventQueryFilterRulesResult {
    * Whether the filter already holds the pick: the value.
    */
   isPickOn: (
-    filter: Readonly<EventFilterQuery>,
+    filter: readonly FilterRule[],
     pick: Readonly<EventQueryPick>,
   ) => boolean;
   /**
    * The filter with a pick added, or removed when on: values.
    */
   togglePick: (
-    query: Readonly<EventFilterQuery>,
+    filter: readonly FilterRule[],
     pick: Readonly<EventQueryPick>,
-  ) => EventFilterQuery;
+  ) => FilterRule[];
 }

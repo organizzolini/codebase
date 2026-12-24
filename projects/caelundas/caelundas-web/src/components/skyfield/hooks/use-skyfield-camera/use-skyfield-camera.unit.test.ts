@@ -7,6 +7,7 @@ import {
   setReducedMotion,
 } from "../../../../../testing/browser/viewport";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
+import { dateRule } from "../../../../../testing/event-filters";
 import {
   advanceSkyfieldPlayback,
   clearSkyfieldPlaybackKeyframes,
@@ -723,14 +724,14 @@ describe(useSkyfieldCamera, () => {
       drawnStars: new Set(),
       namedStars: [],
     });
-    router.search = focused("star:32349", { "layout.date": "2026-12-01" });
+    router.search = focused("star:32349", { filter: [dateRule("2026-12-01")] });
 
     const { draw } = mountCamera(buildSky({}, { lst: 40 }));
 
     run();
     const first = toScreen(at);
 
-    router.search = focused("star:32349", { "layout.date": "2026-06-01" });
+    router.search = focused("star:32349", { filter: [dateRule("2026-06-01")] });
     draw(buildSky({}, { lst: 220 }));
     run();
     const second = toScreen(at);

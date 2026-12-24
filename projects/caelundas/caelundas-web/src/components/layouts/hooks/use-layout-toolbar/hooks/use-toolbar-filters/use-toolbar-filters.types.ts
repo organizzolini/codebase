@@ -1,9 +1,9 @@
 import type {
   CalendarDatePickerBinding,
   DateRangeValue,
-} from "../../../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { UseCalendarDatePickerResult } from "../../../../../query-bar/components/filter-strip/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker.types";
-import type { FilterDateRange } from "../../../../../query-bar/components/filter-strip/filter-strip.types";
+} from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
+import type { UseCalendarDatePickerResult } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker.types";
+import type { FilterDateRange } from "../../../../../query-bar/components/date-facet/date-facet.types";
 import type {
   LayoutName,
   TimelineScale,

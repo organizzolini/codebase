@@ -9,7 +9,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readServedApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { BUILDER_WAIT } from "../../../testing/calendar/calendar-page";
-import { fieldRule, filterGroup } from "../../../testing/event-filters";
+import {
+  dateParameter,
+  dateRule,
+  filterRule,
+  monthParameter,
+} from "../../../testing/event-filters";
 import {
   forgetCachedReads,
   renderCalendarRoute,
@@ -27,9 +32,13 @@ vi.mock(import("../../router"), async (importOriginal) => {
 vi.setConfig({ testTimeout: 45_000 });
 
 const GROUP = encodeURIComponent(JSON.stringify([["year"], ["month"]]));
-const TABLE = `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${GROUP}`;
+const TABLE_DAYS = `/?layout=table&group=${GROUP}`;
+const TABLE = `${TABLE_DAYS}&${dateParameter("2026-03-01", "2026-03-30")}`;
 const FILTER = encodeURIComponent(
-  JSON.stringify(filterGroup("and", fieldRule("text", "contains", "ingress"))),
+  JSON.stringify([
+    filterRule("text", "CONTAINS", ["ingress"]),
+    dateRule("2026-03-01", "2026-03-30"),
+  ]),
 );
 
 /**
@@ -141,7 +150,7 @@ describe("folding the query strips", () => {
   });
 
   it("folds the Sort and Filter strips, and does not read the events again", async () => {
-    await renderCalendarRoute(`${TABLE}&filter=${FILTER}`);
+    await renderCalendarRoute(`${TABLE_DAYS}&filter=${FILTER}`);
 
     const api = readServedApi();
     const sort = await findStrip("sort-strip");
@@ -175,7 +184,7 @@ describe("folding the query strips", () => {
 
   it("folds the metrics' Select strip in the Charts and the Totals", async () => {
     await renderCalendarRoute(
-      "/?layout=charts&layout.date=2026-03-04&select=%5B%22events%22%2C%22total-duration%22%5D",
+      `/?layout=charts&${monthParameter("2026-03-04")}&select=%5B%22events%22%2C%22total-duration%22%5D`,
     );
 
     const select = await findStrip("select-strip");

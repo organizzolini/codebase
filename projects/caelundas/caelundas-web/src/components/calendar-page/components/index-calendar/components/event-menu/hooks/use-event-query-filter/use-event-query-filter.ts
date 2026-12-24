@@ -1,7 +1,5 @@
 import { createElement } from "react";
 
-import { NUMERIC_TAG_NAME } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
-import { DISCRETE_OPERATORS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
@@ -46,7 +44,7 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
 
     const sections: EventQuerySections = {
       onTagsChange: (changes) => {
-        let next = filter;
+        let next = [...filter];
 
         for (const change of changes) {
           const pick = picks.get(change.id);
@@ -103,16 +101,10 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
 // 🔏 Private Functions
 
 /**
- * Whether a filter takes the tag: one the event carries, the menu offers, and is no number.
+ * Whether a filter takes the tag: one the event carries and the menu offers.
  */
 function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
-  return (
-    tag.value !== undefined &&
-    tag.value.isFilterable &&
-    !tag.field.values.every((candidate) =>
-      NUMERIC_TAG_NAME.test(candidate.name),
-    )
-  );
+  return tag.value?.isFilterable === true;
 }
 
 /**
@@ -122,7 +114,7 @@ function toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick {
   return {
     fieldId: tag.field.id,
     multi: true,
-    operator: DISCRETE_OPERATORS.isAnyOf,
-    value: tag.id,
+    operator: "IS_ANY_OF",
+    values: [tag.id],
   };
 }

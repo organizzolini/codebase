@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readServedApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { BUILDER_WAIT } from "../../../../../../../../../testing/calendar/calendar-page";
+import { monthParameter } from "../../../../../../../../../testing/event-filters";
 import {
   navigateCalendarRoute,
   readLinkSearch,
@@ -29,7 +30,7 @@ function link(
       ? ""
       : `&sort=${encodeURIComponent(JSON.stringify(sort))}`;
 
-  return `/?layout=${layout}&layout.date=2026-03-04&display=%5B%22colors%22%2C%22compare%22%5D&group=${GROUP}&select=${encodeURIComponent(JSON.stringify(metrics))}${order}`;
+  return `/?layout=${layout}&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&group=${GROUP}&select=${encodeURIComponent(JSON.stringify(metrics))}${order}`;
 }
 
 /**
@@ -106,7 +107,7 @@ describe("compare-only groups", () => {
     const dated = encodeURIComponent(JSON.stringify([["during_day"]]));
 
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&display=%5B%22colors%22%2C%22compare%22%5D&group=${dated}&select=%5B%22events%22%5D`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&group=${dated}&select=%5B%22events%22%5D`,
       API,
     );
 
@@ -130,7 +131,7 @@ describe("compare-only groups", () => {
     ).toHaveLength(0);
 
     await navigateCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&display=%5B%22colors%22%2C%22compare%22%5D&group=${GROUP}&select=%5B%22events%22%5D`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&group=${GROUP}&select=%5B%22events%22%5D`,
     );
 
     await waitFor(() => {

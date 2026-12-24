@@ -11,6 +11,10 @@ import {
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import {
+  readDateView,
+  readRules,
+} from "../../../query-bar/components/date-facet/date-facet.utilities";
+import {
   createEventGroupFields,
   defaultGroup,
   isDefaultGroup,
@@ -149,11 +153,8 @@ export function resolveQueries(
     read: DateSpan;
   }>,
 ): LoadQueries {
-  const effectiveFilter = search.filter;
-  const filter = toEventFilterInput(
-    effectiveFilter,
-    context.facets.length === 0 ? undefined : listFacetTags(context.facets),
-  );
+  const effectiveFilter = readRules(search.filter);
+  const filter = toEventFilterInput(effectiveFilter);
   const { grouping, isDefaultGrouping } = resolveGrouping(
     search,
     context.facets,
@@ -188,7 +189,6 @@ export function resolveTreeInputs(
   }>,
 ): TreeInputs {
   const { anchor, chosen, facets, filter, grouping } = context;
-  const { first, last } = toRangeDates(anchor, search["layout.end"]);
   const groupableParents = listPreviewKeys(facets);
   const previews = search.layout === "charts" ? groupableParents : undefined;
 
@@ -196,7 +196,7 @@ export function resolveTreeInputs(
     anchor,
     chosen,
     compare: isLinkComparing(search.display, grouping),
-    days: [first, last],
+    ...toDayInputs(search, anchor),
     filter,
     ...(isDefaultOfData(grouping, facets) ? { groupableParents } : {}),
     grouping,
@@ -207,7 +207,6 @@ export function resolveTreeInputs(
       ),
     ],
     ...(previews && previews.length > 0 ? { previews } : {}),
-    scale: search["layout.scale"] ?? DEFAULT_TIMELINE_SCALE,
     sort: resolveSortLevels(search.sort, facets, chosen),
     table: resolveTableInputs(search, facets),
   };
@@ -429,13 +428,24 @@ function resolveTableInputs(
   return {
     columnIds,
     hasColors: readDisplay(search.display).colors,
-    lastDay: search["layout.end"],
+    lastDay: readDateView(search.filter, search.layout).lastDay,
     pageQuery: toPageQuery(search),
     shown: [
       GROUP_COLUMN,
       ...resolveColumns(columnIds, createEventGroupFields(facets)),
     ],
   };
+}
+
+/** The days the reads cover, and the timeline's scale over them. */
+function toDayInputs(
+  search: Readonly<CalendarSearch>,
+  anchor: Date,
+): Pick<TreeInputs, "days" | "scale"> {
+  const view = readDateView(search.filter, search.layout);
+  const { first, last } = toRangeDates(anchor, view.lastDay);
+
+  return { days: [first, last], scale: view.scale ?? DEFAULT_TIMELINE_SCALE };
 }
 
 /** The page of a list the link asks for: the rows a page holds, and which. */

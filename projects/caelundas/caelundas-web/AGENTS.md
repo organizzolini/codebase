@@ -86,7 +86,7 @@ renders or calls it: a component renders its children from
 `<component>/components/<child>/`, and a component or hook calls its hooks from
 `<unit>/hooks/<use-child>/`. A unit several others share sits at their nearest
 shared owner, and a hook the route calls sits with the component that most owns its
-concept (`use-filter-query` in the filter strip, `use-layout-parameters` in the layout
+concept (`use-query-strip` in the query bar, `use-layout-parameters` in the layout
 strip). A hook never owns a component, and there are no topic folders: `src/` has no
 `hooks/` folder.
 
@@ -223,7 +223,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
-- Charts and Totals measure the events of the table's days (`layout.date` and `layout.end`,
+- Charts and Totals measure the events of the table's days (the date rule's,
   the same days and the same filter and grouping) instead of listing them. `calendarEvents`
   returns one level of their groups (`CalendarGroup`), the only level a read sends, so the same grouping gives the labels the tree has, and a
   compare-only group exists even with no current event.
@@ -420,7 +420,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   children, so tests and standalone uses are unchanged. Group appends the item
   as the innermost level through `toGroupingChange` (one already grouped moves
   to the end), Sort appends an ascending sort or flips one, and Filter adds the
-  tag to the root's `is_any_of` rule, or removes it when it is ticked. Timings
+  tag to the root's `IS_ANY_OF` rule, or removes it when it is ticked. Timings
   group by every start and end period; sort by Start, End and Duration; and
   filter only by the day (the Date rule, overlapping), the start's weekday and
   hour, and the duration, as the other periods have no filter field. Hover
@@ -472,9 +472,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
   (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
-  kept by what it sends. The table, Charts and Totals show the whole month
-  of the date, or from the date through the day the `layout.end` search
-  parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
+  kept by what it sends. The table, Charts and Totals show the date rule's days,
+  else the month holding today, up to 366 days; the arrows step a whole month, or
   a range by its own length.
 - The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `limit`.
 - **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-reads`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities.ts`) plans
@@ -519,12 +518,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
   charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice. When a tree was read (a grouped layout), a grouped week or day shows it only when no kept edge event is loaded and no top-level group has a positive span count (`hasGroupedEvents`, `hasRunThrough`), since the groups' date counts include an event ending at the opening midnight; any other grouped layout shows it only when its top-level total is zero. An ungrouped week or day, with no kept edge event, reads one row running through its days (`readShownEventDays`) before it shows the notice, and any other ungrouped layout judges the events read; an ungrouped metric layout has none.
 - **The page is a query.** `calendarPageOptions` (`calendar-page-query.utilities.ts`) keys it by
-  `getCalendarReloadKey` and the day it anchors on (so a link with no `layout.date` loads anew on
+  `getCalendarReloadKey` and the day it anchors on (so a link with no date rule loads anew on
   another day). The key is the link's calendar search with `layout` as the layout the page opens
   on, without what that layout's load does not read. Never in it: `fold`, `display`
   and `open` (a load reads the open groups, but a change to `open` alone loads
   nothing; `useGroupLevels` reads those). Only on the table: whether `display` has `colors`, the columns in `select`,
-  `page` and `limit`. Only on the timeline: `layout.scale`. Only on Charts and Totals:
+  `page` and `limit`. Only on Charts and Totals:
   whether `display` has `compare`, and the metrics in `select`. With no window to measure, the link reads as the month.
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
 - `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
@@ -606,9 +605,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The timeline is the vendored ReUI Gantt, composed in `LayoutTimeline`:
   one row per group of the tree, nested only under its parent group and
   collapsible, so a tag with no group of its own has no row, and a column counting each
-  row's events. The `layout.scale` search parameter holds the span it shows, from a
+  row's events. The span it shows comes from the date rule, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
-  apart) to a year in months, and a load reads only the span the scale shows.
+  apart) to a year in months, and a load reads only that span.
   A grouped timeline's rows come from the loaded tree, which reads every page of every level over
   the span the scale shows and no flat page: a closed group is its title and count with no bars, and
   an open leaf's events are all read before the load lands. While an open group's subgroups or events
@@ -637,29 +636,16 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   at every width, a phone's too, and the date navigator is joined to the Filter
   button as everywhere.
 - The Filter menu also lists the fields with no set of values to pick (Hour,
-  Duration, Text) as rows that add a draft rule on that field; the date range
-  and weekday stay in the date menu. Clearing the row's box removes the rule.
-- A rule whose field is picked but has no value yet is a draft: `useFilterQuery`
-  holds it in state and writes the link only when the finished rules change, so
-  a draft does not reload the calendar and never reaches the URL
-  (`omitDraftRules`, `toEventFilterInput` leaves unfinished rules out). A rule
-  naming a field the data lacks keeps a plain button that can be removed.
-- A filter facet's field button opens the list of every offered field, tag
-  roots under a Tag row, with round radios and the rule's field picked.
-  Picking one switches the rule to that field with its default operator and no
-  values; a rule already on that field moves to this spot with its own operator
-  and values and is removed from its old one (`moveRuleField`). The operation
-  button is a flat searchable menu of the field's operators with icons (the
-  generated `FilterOperator` enum's), and the value button a tree searched as
-  "Search signs..." or an input panel for a number, text or day. The date range
-  is pinned: it shows while the strip is folded and cannot be folded or removed.
+- The Filter strip is presentation's `FilterStrip` over `filterCatalog`
+  (`useCalendarCatalog`), with the date facet as its one extra facet.
+  A rule with no value yet is kept in the link and not sent.
 - The View strip's views (`view-strip.constants.ts`: Aspects,
   Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
-  All Events) are constant links in `_`-joined tag keys (`search: { filter, group, sort }`,
+  All Events) are constant links in `_`-joined tag keys (`search: { filter, group, sort }`, the filter naming no days, so a pick keeps them,
   typed with `calendar-search.schemas.ts`), and each menu item is a TanStack
   Router `<Link>` to the current location with `filter`, `group` and `sort`
   replaced by the view's. Every view is always listed. Every view but All Events
-  also omits the boundary moments (`temporality` `is_none_of`
+  also omits the boundary moments (`temporality` `IS_NONE_OF`
   `temporality_perfective_boundary`, a moment a span starts or ends on, and each
   station), ANDed beside its kept tags. Signs groups by each sign
   (`sign_zodiac_*`) then each body (`body_*`), Aspects by each pattern leaf then
@@ -705,14 +691,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for those days and kept per range of days), not of
   the whole dataset.
-- Each facet is an OR within itself, and facets are ANDed: a tag rule is `is_any_of` (any listed tag) or `is_none_of` (none). An intersection is a second facet.
+- Each facet is an OR within itself, and facets are ANDed: a tag or weekday rule is any of (any listed value) or none of. An intersection is a second facet.
 - The fields come from the data: one per tag root, offering every tag beneath
-  it, so a new root needs no code change. A root whose tags all end in a
-  number, such as Aspect Harmonic, offers comparisons (equals, greater and
-  less than, between) on that number instead of a pick list. Date range,
-  weekday, hour, duration in minutes, temporality, and text
-  search follow them; a tag root
-  named like one of those is left to the derived field.
+  it, so a new root needs no code change. Weekday, hour, duration in minutes and
+  text follow them; a tag root named like one of those is left to the derived field.
+  Hour and duration offer equals, not equals, greater than, less than, at least, at
+  most, between and not between; a new duration rule opens as "is at least".
 - Date, weekday, and hour are read in each event's own zone by the API, from
   the read model's `start_local_day` and `start_local_hour`.
 - An [open edge](../caelundas-db/AGENTS.md#open-edges) reaches the web as null, and
@@ -735,27 +719,25 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   covered dates. It is announced as a status. When the filters are what
   emptied the period, "No events match the filters" offers Clear filters.
   While a reload runs the page is marked busy and the notice waits.
-- **The period is a filter.** The web has no period input: `toCalendarEventsInput` and
-  `findFacets` place the required date rule (`field: "date"`, `operator: "BETWEEN"`, the first
-  and last local day) first in `filtering`, so `calendarEvents` and `tags` receive the visible window via `filtering` (and `metrics` takes no arguments). The
-  days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
-  worked out here by `getLayoutDays`, a day wider either side. The date
-  control beside the strip opens the date picker that sets them. A `date` rule in a
-  link's own `filter` is left out of the read (`toCalendarEventsInput`): the layout's days
-  stand in its place, as the control shows them.
-- The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
-  one that does not parse falls back to today.
-- The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
-  dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
-  query's filter input, leaving out unfinished rules, and a
-  month the filters empty says so apart from one with no events at all.
+- **The period is a filter.** The link's one `date` rule names the days shown: there
+  is no other date key. With none, the layout's period holding today is shown and no
+  rule is written. Calendar layouts snap the rule to their period when the layout
+  changes or the days are edited (`snapDates`); the table, Charts, Totals, timeline and
+  skyfield keep the range, and refuse more than 366 days (the sky excepted). The timeline's
+  scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
+  strip, holds the picker and the arrows. `calendarEvents` and `tags` receive the visible
+  window, a day wider either side, as a `date` rule first in `filtering`.
+- The `filter` search parameter is a flat list of rules in the API's shape, validated
+  by `filterSchema` in `query-string.constants.ts`: a value that fails shows the error
+  screen, and nothing is dropped or translated. `toQueryRules` and `toLinkRules` turn it
+  into the shared strip's rules and back, and `toEventFilterInput` in
+  `events-api.utilities.ts` into the query's filter input, leaving out the date rule and
+  unfinished rules. A month the filters empty says so apart from one with no events at all.
 
 ### Link keys
 
 Each key is named for the strip or area it drives, read by one hook:
-`useLayoutParameters` owns `layout`, `layout.*` (`date`, `days`, `scale`)
-and `display`, the `use*Query` hooks own the strips'
+`useLayoutParameters` owns `layout` and `display`, the `use*Query` hooks own the strips'
 keys (`filter`, `group`, `sort`, `select`, `fold`,
 `page`, `limit`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag (a

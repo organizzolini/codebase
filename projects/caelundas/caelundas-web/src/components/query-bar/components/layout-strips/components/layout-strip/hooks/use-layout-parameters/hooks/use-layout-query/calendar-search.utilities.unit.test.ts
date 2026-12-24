@@ -8,10 +8,14 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
+import { dateRule } from "../../../../../../../../../../../testing/event-filters";
 import { findFacets } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { BASE_COLUMNS } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { ALL_TAGS_FIELD } from "../../../../../../../../hooks/use-group-query/event-groups.constants";
-import { DERIVED_FIELD_ID_SET } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
+import {
+  DATE_FIELD,
+  DERIVED_FILTERS,
+} from "../../../../../../../../query-string.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 
 import {
@@ -46,11 +50,6 @@ const KEY_PARAMETERS: readonly {
   { change: { page: 2 }, name: "page", reads: ["table"] },
   { change: { limit: 50 }, name: "limit", reads: ["table"] },
   {
-    change: { "layout.scale": "week" },
-    name: "layout.scale",
-    reads: ["timeline"],
-  },
-  {
     change: { display: ["colors", "compare"] },
     name: "compare",
     reads: METRIC_LAYOUTS,
@@ -72,16 +71,16 @@ describe("calendar search", () => {
   describe(validateCalendarSearch, () => {
     it("composes the query, layout and skyfield readers", () => {
       const search = validateCalendarSearch({
+        filter: [dateRule("2026-03-01")],
         layout: "table",
-        "layout.date": "2026-03-01",
         select: ["name"],
         "skyfield.lat": 10,
         sort: [{ field: "name", order: "ASCENDING" }],
       });
 
       expect(search).toMatchObject({
+        filter: [dateRule("2026-03-01")],
         layout: "table",
-        "layout.date": "2026-03-01",
         select: ["name"],
         "skyfield.lat": 10,
         sort: [{ field: "name", order: "ASCENDING" }],
@@ -120,29 +119,31 @@ describe("calendar search", () => {
     it("keeps the sky keys out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
-          "layout.date": "2026-03-01",
+          filter: [dateRule("2026-03-01")],
           "skyfield.lat": 10,
         }),
       ).toBe(
         getCalendarReloadKey({
-          "layout.date": "2026-03-01",
+          filter: [dateRule("2026-03-01")],
           "skyfield.lat": 20,
         }),
       );
-      expect(getCalendarReloadKey({ "layout.date": "2026-03-01" })).not.toBe(
-        getCalendarReloadKey({ "layout.date": "2026-04-01" }),
-      );
+      expect(
+        getCalendarReloadKey({ filter: [dateRule("2026-03-01")] }),
+      ).not.toBe(getCalendarReloadKey({ filter: [dateRule("2026-04-01")] }));
     });
 
     it("keys a link with no layout on the one its width opens on, and a link with a layout on its own", () => {
       setViewportWidth(1280);
-      const desktop = getCalendarReloadKey({ "layout.date": "2026-03-01" });
+      const desktop = getCalendarReloadKey({
+        filter: [dateRule("2026-03-01")],
+      });
 
       setViewportWidth(375);
 
-      expect(getCalendarReloadKey({ "layout.date": "2026-03-01" })).not.toBe(
-        desktop,
-      );
+      expect(
+        getCalendarReloadKey({ filter: [dateRule("2026-03-01")] }),
+      ).not.toBe(desktop);
 
       const phone = getCalendarReloadKey({ layout: "calendar-week" });
 
@@ -476,7 +477,8 @@ describe("calendar search", () => {
         const taken = new Set<string>([
           ALL_TAGS_FIELD,
           ...BASE_COLUMNS.map(({ id }) => id),
-          ...DERIVED_FIELD_ID_SET,
+          DATE_FIELD,
+          ...DERIVED_FILTERS.map(({ slug }) => slug),
           ...fields.filter((field) => field.isDerived).map(({ id }) => id),
         ]);
         const roots = fields.filter((field) => !field.isDerived);

@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { dateRule } from "../../../../../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 
 import { useLayoutStrip } from "./use-layout-strip";
@@ -74,7 +75,7 @@ describe(useLayoutStrip, () => {
       items.map((item) => item.children?.map((child) => child.label)),
     ).toStrictEqual([
       ["Month", "Week", "Day"],
-      ["Year", "Month", "Week", "Day"],
+      undefined,
       ["Table", "Charts", "Totals"],
       undefined,
     ]);
@@ -99,18 +100,12 @@ describe(useLayoutStrip, () => {
     expect(result.current.facets[0]?.ellipsis).toBeUndefined();
   });
 
-  it("ticks the layout, and the scale beneath the timeline", async () => {
-    const timeline = await render("timeline", { "layout.scale": "year" });
+  it("ticks the layout shown", async () => {
+    const timeline = await render("timeline");
     const table = await render("table");
 
-    expect(timeline.result.current.menu.value).toStrictEqual(["scale:year"]);
-    expect(table.result.current.menu.value).toStrictEqual(["layout:table"]);
-  });
-
-  it("ticks the default scale under a timeline the link gives none", async () => {
-    const { result } = await render("timeline");
-
-    expect(result.current.menu.value).toStrictEqual(["scale:month"]);
+    expect(timeline.result.current.menu.value).toStrictEqual(["timeline"]);
+    expect(table.result.current.menu.value).toStrictEqual(["table"]);
   });
 
   it("writes the layout picked, from the first page, in a new history entry", async () => {
@@ -120,7 +115,7 @@ describe(useLayoutStrip, () => {
     const before = getHistoryLength();
 
     act(() => {
-      result.current.menu.onValueChange(["layout:calendar-week"]);
+      result.current.menu.onValueChange(["calendar-week"]);
     });
 
     await waitFor(() => {
@@ -131,34 +126,22 @@ describe(useLayoutStrip, () => {
     expect(getHistoryLength()).toBe(before + 1);
   });
 
-  it("shows the timeline first when a scale is picked from another layout", async () => {
-    const { getSearch, result } = await render("table");
-
-    act(() => {
-      result.current.menu.onValueChange(["scale:week"]);
-    });
-
-    await waitFor(() => {
-      expect(getSearch().layout).toBe("timeline");
-    });
-
-    expect(getSearch()["layout.scale"]).toBe("week");
-  });
-
-  it("writes only the scale when the timeline is shown", async () => {
-    const { getSearch, result } = await render("timeline", {
-      "layout.date": "2026-03-01",
+  it("snaps the linked days to a calendar layout picked", async () => {
+    const { getSearch, result } = await render("table", {
+      filter: [dateRule("2026-03-05", "2026-09-01")],
     });
 
     act(() => {
-      result.current.menu.onValueChange(["scale:year"]);
+      result.current.menu.onValueChange(["calendar-month"]);
     });
 
     await waitFor(() => {
-      expect(getSearch()["layout.scale"]).toBe("year");
+      expect(getSearch().layout).toBe("calendar-month");
     });
 
-    expect(getSearch()["layout.date"]).toBe("2026-03-01");
+    expect(getSearch().filter).toStrictEqual([
+      dateRule("2026-03-01", "2026-04-04"),
+    ]);
   });
 
   it("writes nothing for a row it does not know, or a branch", async () => {
@@ -166,8 +149,7 @@ describe(useLayoutStrip, () => {
     const before = getHistoryLength();
 
     act(() => {
-      result.current.menu.onValueChange(["layout:narnia"]);
-      result.current.menu.onValueChange(["scale:narnia"]);
+      result.current.menu.onValueChange(["narnia"]);
       result.current.menu.onValueChange(["group:calendar"]);
       result.current.menu.onValueChange([]);
     });

@@ -1,13 +1,10 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { dateParameter } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
 
 import type { FixtureEvent } from "../../calendar-fixture";
-
-const ALL_EVENTS = `&filter=${encodeURIComponent(
-  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
-)}`;
 
 // The calendar draws a group closed until the link opens it.
 const OPEN_MERCURY = `&group=${encodeURIComponent(
@@ -54,7 +51,7 @@ describe("open edges in every layout", () => {
     "shows $edges in the $layout layout and never the date it is drawn to",
     async ({ api, edges, layout, link }) => {
       await renderCalendarRoute(
-        `/?layout=${layout}&layout.date=2026-03-04${ALL_EVENTS}${link}`,
+        `/?layout=${layout}&${dateParameter("2026-03-04")}${link}`,
         { api: { ...api, events: [{ ...OPEN, ...edges }] } },
       );
       await waitFor(() => {
@@ -72,7 +69,7 @@ describe("open edges in every layout", () => {
     "writes an open edge as endless in the %s layout",
     async (layout) => {
       await renderCalendarRoute(
-        `/?layout=${layout}&layout.date=2026-03-04${ALL_EVENTS}`,
+        `/?layout=${layout}&${dateParameter("2026-03-04")}`,
         { api: { events: [{ ...OPEN, isEndOpen: true }], tags: [] } },
       );
 

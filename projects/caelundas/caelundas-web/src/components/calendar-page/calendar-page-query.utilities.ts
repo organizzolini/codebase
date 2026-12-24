@@ -1,6 +1,8 @@
 import { hashKey, noop } from "@tanstack/react-query";
 
+import { readDateView } from "../query-bar/components/date-facet/date-facet.utilities";
 import { getCalendarReloadKey } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readOpeningLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import { PAGE_KEY } from "./calendar-page-query.constants";
 import { loadCalendar } from "./components/index-calendar/calendar-loader.utilities";
@@ -18,7 +20,9 @@ export function calendarPageOptions(
   client: QueryClient,
   search: CalendarSearch,
 ): ReadOptions<CalendarData> & { retry: false; retryOnMount: false } {
-  const day = parseCalendarDate(search["layout.date"], new Date());
+  // A link naming no layout opens on the one its width gives.
+  const view = readDateView(search.filter, readOpeningLayout(search.layout));
+  const day = parseCalendarDate(view.day, new Date());
 
   return {
     queryFn: async ({ signal }): Promise<CalendarData> =>

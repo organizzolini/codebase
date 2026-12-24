@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { createTestQueryClient } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { toDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import {
   createEventGroupFields,
@@ -34,16 +35,16 @@ describe("calendar reads", () => {
   describe(resolveQueries, () => {
     it("reads the filter in both forms, the grouping, and the events' days", () => {
       const queries = resolveQueries(
-        { layout: "table", "layout.date": "2026-03-15" },
+        { filter: [dateRule("2026-03-15")], layout: "table" },
         { facets: [], read: READ },
       );
 
-      expect(queries.effectiveFilter).toBeUndefined();
+      expect(queries.effectiveFilter).toStrictEqual([]);
       expect(queries.filter).toBeNull();
       expect(queries.selected.days).toStrictEqual(toDays(READ));
     });
 
-    it("reconciles absent filter roots, sort tags, and selected columns against loaded facets while keeping known tags", () => {
+    it("drops sort tags and selected columns the loaded facets lack, keeping every filter rule", () => {
       const value = (
         id: string,
         path: string,
@@ -113,36 +114,15 @@ describe("calendar reads", () => {
       ];
       const search: CalendarSearch = {
         display: [],
-        filter: {
-          combinator: "and",
-          id: "root",
-          rules: [
-            {
-              id: "r1",
-              operator: "is_any_of",
-              path: ["sign"],
-              type: "rule",
-              value: ["sign_transit_full"],
-            },
-            {
-              id: "r2",
-              operator: "is_none_of",
-              path: ["temporality"],
-              type: "rule",
-              value: ["temporality_perfective_boundary"],
-            },
-            {
-              id: "r3",
-              operator: "gt",
-              path: ["temporality"],
-              type: "rule",
-              value: 1,
-            },
-          ],
-          type: "group",
-        },
+        filter: [
+          filterRule("sign", "IS_ANY_OF", ["sign_transit_full"]),
+          filterRule("temporality", "IS_NONE_OF", [
+            "temporality_perfective_boundary",
+          ]),
+          filterRule("temporality", "GT", [1]),
+          dateRule("2026-03-15"),
+        ],
         layout: "table",
-        "layout.date": "2026-03-15",
         select: ["name", "sign", "hidden_select", "unknown"],
         sort: [
           { field: "sign", order: "ASCENDING" },
@@ -171,14 +151,10 @@ describe("calendar reads", () => {
           },
           {
             filterOperator: "IS_NONE_OF",
-            path: [],
+            path: ["temporality"],
             values: ["temporality_perfective_boundary"],
           },
-          {
-            filterOperator: "IS_ANY_OF",
-            path: [],
-            values: ["temporality"],
-          },
+          { filterOperator: "GT", path: ["temporality"], values: ["1"] },
         ],
       });
       expect(queries.selected.sort).toStrictEqual([
@@ -243,7 +219,7 @@ describe("calendar reads", () => {
 
     it("reads the days from the anchor through the last day the link names", () => {
       const inputs = resolveTreeInputs(
-        { layout: "totals", "layout.end": "2026-03-20" },
+        { filter: [dateRule("2026-03-15", "2026-03-20")], layout: "totals" },
         {
           anchor: ANCHOR,
           chosen: CHOSEN,
@@ -443,8 +419,8 @@ describe("calendar reads", () => {
       const tableQueries = resolveQueries(
         {
           display: [],
+          filter: [dateRule("2026-03-15")],
           layout: "table",
-          "layout.date": "2026-03-15",
           select: ["name", "body"],
         },
         { facets: [], read: READ },

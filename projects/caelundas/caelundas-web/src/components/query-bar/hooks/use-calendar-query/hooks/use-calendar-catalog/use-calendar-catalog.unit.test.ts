@@ -17,6 +17,7 @@ describe(useCalendarCatalog, () => {
       catalog: expect.objectContaining({
         defaultSort: { field: "group", order: "ASCENDING" },
       }),
+      filterCatalog: expect.objectContaining({ attributes: expect.anything() }),
     });
   });
 });

@@ -1,6 +1,6 @@
 import { formatCalendarDay } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
-import { WEEKDAY_LABELS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { DERIVED_GROUPS } from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
 import type { DerivedPeriodId } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 

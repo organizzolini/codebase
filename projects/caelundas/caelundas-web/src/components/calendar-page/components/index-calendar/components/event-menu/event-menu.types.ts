@@ -3,8 +3,10 @@ import type {
   SortLevelInput,
   SortOrder,
 } from "../../../../../../graphql/generated/operations";
-import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
-import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
@@ -48,8 +50,8 @@ export interface EventQueryPick {
    * Whether the rule holds many values, one added or removed at a time.
    */
   multi: boolean;
-  operator: string;
-  value: (number | string)[] | number | string;
+  operator: FilterRule["operator"];
+  values: readonly string[];
 }
 
 /**
@@ -87,7 +89,7 @@ export interface EventQueryTag {
 /** The link's query as the menu reads it, and where it writes. */
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
-  filter: EventFilterQuery;
+  filter: readonly FilterRule[];
   grouping: EventGrouping;
   /**
    * Whether the link names no grouping, which means every tag root.
@@ -97,7 +99,7 @@ export interface EventQueryValue {
    * The layout shown, whose date groups the menu lists.
    */
   layout: LayoutName;
-  onFilterChange: (filter: EventFilterQuery) => void;
+  onFilterChange: (filter: FilterRule[]) => void;
   onGroupingChange: (grouping: EventGrouping) => void;
   onSortChange: (sort: SortLevelInput[] | undefined) => void;
   sort: readonly SortLevelInput[] | undefined;

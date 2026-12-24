@@ -10,6 +10,7 @@ import { useGroupQuery } from "../../../use-group-query/use-group-query";
 
 import {
   toDescribeLevel,
+  toFilterAttributes,
   toGroupAttributes,
   toTagOptions,
 } from "./group-catalog.utilities";
@@ -47,6 +48,17 @@ export function useCalendarCatalog(
     selected: columns,
   });
   const { items: selectTags } = useFacetTree({ capability: "select", facets });
+  const { items: filterRows } = useFacetTree({ capability: "filter", facets });
+  const filterCatalog = useMemo(
+    () => ({
+      attributes: toFilterAttributes(filterRows),
+      displays: [],
+      layouts: [],
+      sorts: [],
+      views: [],
+    }),
+    [filterRows],
+  );
 
   // 🏗 Setup
   const catalog = useMemo(() => {
@@ -92,5 +104,5 @@ export function useCalendarCatalog(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { catalog };
+  return { catalog, filterCatalog };
 }

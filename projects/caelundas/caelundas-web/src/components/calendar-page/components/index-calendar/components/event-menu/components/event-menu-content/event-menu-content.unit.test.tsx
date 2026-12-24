@@ -7,6 +7,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
+import { filterRule } from "../../../../../../../../../testing/event-filters";
 
 import { EventMenuContent } from "./event-menu-content";
 
@@ -74,18 +75,12 @@ describe(EventMenuContent, () => {
     );
 
     expect(query.onFilterChange).toHaveBeenCalledTimes(1);
-    expect(query.onFilterChange).toHaveBeenCalledWith({
-      ...query.filter,
-      rules: [
-        {
-          id: "menu-aspect",
-          operator: "is_any_of",
-          path: ["aspect"],
-          type: "rule",
-          value: ["aspect_simple_major", "aspect_harmonic_harmonic-1_conjunct"],
-        },
-      ],
-    });
+    expect(query.onFilterChange).toHaveBeenCalledWith([
+      filterRule("aspect", "IS_ANY_OF", [
+        "aspect_simple_major",
+        "aspect_harmonic_harmonic-1_conjunct",
+      ]),
+    ]);
   });
 
   it("adds event-tag descendants to grouping without losing other groups", async () => {
@@ -230,24 +225,13 @@ describe(EventMenuContent, () => {
 
   it("removes filtered descendants without removing unrelated values", async () => {
     const query = createQueryValue({
-      filter: {
-        combinator: "and",
-        id: "filters",
-        rules: [
-          {
-            id: "aspect",
-            operator: "is_any_of",
-            path: ["aspect"],
-            type: "rule",
-            value: [
-              "aspect_simple",
-              "aspect_simple_major",
-              "aspect_harmonic_harmonic-1_conjunct",
-            ],
-          },
-        ],
-        type: "group",
-      },
+      filter: [
+        filterRule("aspect", "IS_ANY_OF", [
+          "aspect_simple",
+          "aspect_simple_major",
+          "aspect_harmonic_harmonic-1_conjunct",
+        ]),
+      ],
     });
 
     render(
@@ -270,18 +254,9 @@ describe(EventMenuContent, () => {
       }),
     );
 
-    expect(query.onFilterChange).toHaveBeenCalledWith({
-      ...query.filter,
-      rules: [
-        {
-          id: "aspect",
-          operator: "is_any_of",
-          path: ["aspect"],
-          type: "rule",
-          value: ["aspect_simple"],
-        },
-      ],
-    });
+    expect(query.onFilterChange).toHaveBeenCalledWith([
+      filterRule("aspect", "IS_ANY_OF", ["aspect_simple"]),
+    ]);
   });
 
   it("flips an existing sort when its tag is picked", async () => {
@@ -321,18 +296,9 @@ describe(EventMenuContent, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "Simple" }));
 
-    expect(query.onFilterChange).toHaveBeenCalledWith({
-      ...query.filter,
-      rules: [
-        {
-          id: "menu-aspect",
-          operator: "is_any_of",
-          path: ["aspect"],
-          type: "rule",
-          value: ["aspect_simple"],
-        },
-      ],
-    });
+    expect(query.onFilterChange).toHaveBeenCalledWith([
+      filterRule("aspect", "IS_ANY_OF", ["aspect_simple"]),
+    ]);
   });
 
   it("counts grouped tags outside the event in a branch", async () => {

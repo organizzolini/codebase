@@ -61,22 +61,8 @@ export const METRIC_LAYOUTS = ["charts", "totals"] as const;
 export const TIMELINE_SCALES = ["day", "week", "month", "year"] as const;
 
 /**
- * What the toolbar calls each of the timeline's scales.
- */
-export const TIMELINE_SCALE_LABELS: Readonly<
-  Record<(typeof TIMELINE_SCALES)[number], string>
-> = {
-  day: "Day",
-  month: "Month",
-  week: "Week",
-  year: "Year",
-};
-
-/**
- * The timeline's scale when the link names none.
+ * The span a timeline link naming none shows.
  */
 export const DEFAULT_TIMELINE_SCALE: (typeof TIMELINE_SCALES)[number] = "month";
 
 export const layoutNameSchema = z.enum(LAYOUT_NAMES);
-
-export const timelineScaleSchema = z.enum(TIMELINE_SCALES);

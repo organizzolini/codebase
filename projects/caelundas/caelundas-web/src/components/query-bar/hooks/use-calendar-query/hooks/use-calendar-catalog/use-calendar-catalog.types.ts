@@ -70,4 +70,6 @@ export interface UseCalendarCatalogProperties {
 export interface UseCalendarCatalogResult {
   /** What the shared strips offer. */
   catalog: QueryCatalog;
+  /** What the Filter strip offers. */
+  filterCatalog: QueryCatalog;
 }

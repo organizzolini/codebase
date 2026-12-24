@@ -1,9 +1,8 @@
-import { EMPTY_EVENT_FILTER } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useGroupQuery } from "../../../../../../../query-bar/hooks/use-group-query/use-group-query";
 import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterRule } from "../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
@@ -16,10 +15,10 @@ import type { ReactNode } from "react";
 export interface EventQueryProviderProperties {
   children?: ReactNode;
   className?: string;
-  effectiveFilter?: EventFilterQuery | undefined;
   fields?: readonly EventGroupField[] | undefined;
+  filter?: readonly FilterRule[] | undefined;
   layout?: LayoutName | undefined;
-  onFilterChange?: ((filter: EventFilterQuery) => void) | undefined;
+  onFilterChange?: ((filter: FilterRule[]) => void) | undefined;
   onSortChange?:
     | ((sort: readonly SortLevelInput[] | undefined) => void)
     | undefined;
@@ -37,8 +36,8 @@ export function EventQueryProvider(
   const {
     children,
     className,
-    effectiveFilter,
     fields = [],
+    filter = [],
     layout = "calendar-month",
     onFilterChange = () => {},
     onSortChange = () => {},
@@ -51,7 +50,7 @@ export function EventQueryProvider(
   // 🏗 Setup
   const eventQuery = {
     fields,
-    filter: effectiveFilter ?? EMPTY_EVENT_FILTER,
+    filter,
     grouping: grouping.value,
     isDefaultGrouping: grouping.isDefault,
     layout,

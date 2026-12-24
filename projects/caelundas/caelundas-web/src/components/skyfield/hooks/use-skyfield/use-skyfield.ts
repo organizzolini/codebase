@@ -7,6 +7,11 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import {
+  readDates,
+  readRules,
+} from "../../../query-bar/components/date-facet/date-facet.utilities";
+import { filterSchema } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { parseLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import {
   getEmptySkyfieldPlayback,
@@ -41,7 +46,6 @@ import {
 } from "./skyfield.constants";
 
 import type { SkyfieldInput } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { SkyfieldAlmanacSnapshot } from "./skyfield.types";
 import type {
   SkyfieldOptions,
@@ -222,20 +226,6 @@ function findUnknownConstellationNames(
   return names.filter((name) => !known.has(name));
 }
 
-/**
- * Whether a router search value is an `EventFilterQuery` group node.
- */
-function isEventFilterQuery(value: unknown): value is EventFilterQuery {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "type" in value &&
-    value.type === "group" &&
-    "rules" in value &&
-    Array.isArray(value.rules)
-  );
-}
-
 /** Resolves the active timestamp in milliseconds for scanning loaded `calendarEvents`. */
 function resolveSkyfieldTimeMs(
   skyDate: string | undefined,
@@ -291,14 +281,9 @@ function toSkyfieldOptions(
 
   // In the Skyfield layout the camera alone reads pan, zoom and longitude, so moving it changes no option.
   if (parseLayoutName(search["layout"]) === "skyfield") {
-    const rawDate = search["layout.date"];
-    const skyDate =
-      typeof rawDate === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(rawDate)
-        ? rawDate
-        : undefined;
-    const filter = isEventFilterQuery(search["filter"])
-      ? search["filter"]
-      : undefined;
+    const rules = filterSchema.safeParse(search["filter"]).data;
+    const skyDate = readDates(rules)?.[0];
+    const filter = readRules(rules);
 
     return {
       ...options,

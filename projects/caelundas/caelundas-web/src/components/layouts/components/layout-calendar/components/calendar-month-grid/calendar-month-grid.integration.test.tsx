@@ -10,6 +10,7 @@ import {
   BUILDER_WAIT,
   pickCalendarLayout,
 } from "../../../../../../../testing/calendar/calendar-page";
+import { dateParameter } from "../../../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 
 import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
@@ -17,7 +18,7 @@ import type { FixtureEvent } from "../../../../../../../testing/calendar/calenda
 // Grouped by body alone.
 const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
 
-const MONTH = `/?layout=calendar-month&layout.date=2026-12-08&group=${BODY_GROUPING}`;
+const MONTH = `/?layout=calendar-month&${dateParameter("2026-12-08")}&group=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight in December. */
 function mars(name: string, start: string, end: string): FixtureEvent {
@@ -195,7 +196,7 @@ describe("the month's bars draw the groups the API counted", () => {
 
   it("shows three placeholder pills in each bar while the month's groups first load, and drops an empty bar", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-week&layout.date=2026-12-08&group=${BODY_GROUPING}`,
+      `/?layout=calendar-week&${dateParameter("2026-12-08")}&group=${BODY_GROUPING}`,
       {
         api: { events: EVENTS },
       },
