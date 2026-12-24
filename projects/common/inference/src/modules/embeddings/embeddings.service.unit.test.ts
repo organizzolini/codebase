@@ -90,6 +90,19 @@ describe(EmbeddingsService, () => {
     expect(limiter.acquire).toHaveBeenCalledTimes(1);
   });
 
+  it("gives up with the caller's signal, waiting for its place included", async () => {
+    expect.hasAssertions();
+
+    const controller = new AbortController();
+    await service.request(MODEL, ["a", "b", "c"], {
+      signal: controller.signal,
+    });
+    controller.abort();
+
+    expect(limiter.acquire).toHaveBeenCalledWith(controller.signal);
+    expect(fetchStub.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+  });
+
   it("sends dimensions when given and a preset id unchanged", async () => {
     expect.hasAssertions();
 

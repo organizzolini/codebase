@@ -85,4 +85,48 @@ describe(RateLimiterService, () => {
 
     await expect(service.acquire()).resolves.toBeUndefined();
   });
+
+  it("refuses a caller that gave up at once, spending no token on it", async () => {
+    expect.hasAssertions();
+
+    await Promise.all(
+      Array.from({ length: RATE_LIMIT_REQUESTS_PER_MINUTE }, async () =>
+        service.acquire(),
+      ),
+    );
+    const controller = new AbortController();
+    const waiting = service.acquire();
+    const abandoned = service.acquire(controller.signal);
+    controller.abort(new Error("gave up"));
+
+    // No timer has run: the refusal does not wait for the caller ahead.
+    await expect(abandoned).rejects.toThrow("gave up");
+
+    let granted = false;
+    const next = service.acquire().then(() => {
+      granted = true;
+    });
+    const refill = MILLISECONDS_PER_MINUTE / RATE_LIMIT_REQUESTS_PER_MINUTE;
+
+    // The live callers ahead and behind take the next two tokens.
+    await vi.advanceTimersByTimeAsync(refill * 2);
+    await Promise.all([waiting, next]);
+
+    expect(granted).toBe(true);
+  });
+
+  it("spends no token on a caller that gave up before asking", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      service.acquire(AbortSignal.abort(new Error("gave up"))),
+    ).rejects.toThrow("gave up");
+    await Promise.all(
+      Array.from({ length: RATE_LIMIT_REQUESTS_PER_MINUTE }, async () =>
+        service.acquire(),
+      ),
+    );
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

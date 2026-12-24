@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { pause } from "../inference/inference.utilities";
+
 import {
   DailyQuotaExhaustedError,
   MILLISECONDS_PER_DAY,
@@ -32,6 +34,14 @@ export class RateLimiterService {
 
   // 🔏 Private Methods
 
+  /** Rejects with the signal's reason once it aborts. */
+  private async abandonment(signal: AbortSignal): Promise<void> {
+    await new Promise((resolve) => {
+      signal.addEventListener("abort", resolve, { once: true });
+    });
+    signal.throwIfAborted();
+  }
+
   /** Tops the bucket up for the time since the last refill. */
   private refill(): void {
     const now = Date.now();
@@ -46,8 +56,12 @@ export class RateLimiterService {
   }
 
   /** Waits for the caller before and for a free token, then spends it and records the request. */
-  private async take(previous: Promise<void>): Promise<void> {
+  private async take(
+    previous: Promise<void>,
+    signal: AbortSignal | undefined,
+  ): Promise<void> {
     await previous;
+    signal?.throwIfAborted();
     this.refill();
 
     const dayStart = Date.now() - MILLISECONDS_PER_DAY;
@@ -63,9 +77,8 @@ export class RateLimiterService {
         ((1 - this.tokens) * MILLISECONDS_PER_MINUTE) /
           RATE_LIMIT_REQUESTS_PER_MINUTE,
       );
-      await new Promise((resolve) => {
-        setTimeout(resolve, wait);
-      });
+      await pause(wait, signal);
+      signal?.throwIfAborted();
       this.refill();
     }
 
@@ -75,12 +88,14 @@ export class RateLimiterService {
 
   // 🌎 Public Methods
 
-  /** Resolves when a request may go out; callers are served in order. */
-  async acquire(): Promise<void> {
-    const turn = this.take(this.queue);
+  /** Resolves when a request may go out, in order; an aborted caller spends nothing. */
+  async acquire(signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
+
+    const turn = this.take(this.queue, signal);
 
     this.queue = turn.catch(() => {});
 
-    return turn;
+    return signal ? Promise.race([turn, this.abandonment(signal)]) : turn;
   }
 }
