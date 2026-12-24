@@ -18,7 +18,7 @@ import {
   DeliveryService,
   DocumentsService,
   RenderConfigurationService,
-  RenderFormatService,
+  RenderModule,
   RenderService,
   ReportsService,
 } from "@codometer/output";
@@ -30,6 +30,7 @@ import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MeasureService } from "../measure/measure.service";
+import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
 import { ConfigurationListingService } from "./modules/configuration-listing/configuration-listing.service";
 import { DestinationsService } from "./modules/destinations/destinations.service";
@@ -53,6 +54,10 @@ import type {
   ResolvedCodometerInput,
   ResolvedCodometerLimit,
 } from "@codometer/input";
+import type {
+  CodometerChangeReport,
+  CodometerReport,
+} from "@codometer/interface";
 import type {
   JsonService,
   MarkdownService,
@@ -172,6 +177,7 @@ describe(RunService, () => {
   let comparisonService: ComparisonService;
   let listingService: ConfigurationListingService;
   let renderConfigurationService: RenderConfigurationService;
+  let renderService: RenderService;
   let output: CapturedOutput;
 
   /** Builds a run service whose measurement and output are mocked. */
@@ -185,9 +191,10 @@ describe(RunService, () => {
       reportsService,
       comparisonService,
       new DocumentsService(createMock<LoggerService>()),
-      new RenderService(new RenderFormatService()),
+      renderService,
       listingService,
       renderConfigurationService,
+      new SourceScopeService(),
     );
   }
 
@@ -244,6 +251,10 @@ describe(RunService, () => {
     comparisonService = createMock<ComparisonService>();
     listingService = createMock<ConfigurationListingService>();
     renderConfigurationService = createMock<RenderConfigurationService>();
+    const rendering = await Test.createTestingModule({
+      imports: [RenderModule],
+    }).compile();
+    renderService = rendering.get(RenderService);
     output = captureOutput();
     vi.spyOn(configurationService, "loadConfiguration").mockResolvedValue(
       buildConfiguration(),
@@ -280,6 +291,7 @@ describe(RunService, () => {
         RenderService,
         ReportService,
         ReportsService,
+        SourceScopeService,
       ],
     });
 
@@ -592,20 +604,6 @@ describe(RunService, () => {
           );
         },
       );
-
-      it("keeps an unqualified limit on the default input when scoping to the source tree", async () => {
-        await measure({ check: "limits" });
-
-        expect(measureService.measure).toHaveBeenCalledWith(
-          expect.objectContaining<Partial<MeasureArguments>>({
-            configuration: expect.objectContaining<
-              Partial<ResolvedCodometerConfiguration>
-            >({
-              limits: [expect.objectContaining({ metric: "custom.Comments" })],
-            }),
-          }),
-        );
-      });
     });
 
     describe("--format", () => {
@@ -709,7 +707,9 @@ describe(RunService, () => {
           >({
             destination: expect.objectContaining<
               Partial<ResolvedMarkdownDestination>
-            >({ custom: [customStatistic] }),
+            >({
+              custom: [customStatistic],
+            }),
           }),
         );
       });
@@ -1084,7 +1084,10 @@ describe(RunService, () => {
           failures: [
             ...(after?.failures ?? []),
             ...(before?.failures ?? []),
-          ].map((failure) => ({ ...failure, project })),
+          ].map((failure) => ({
+            ...failure,
+            project,
+          })),
           rows: [{ ...row, project }],
         }),
       );
@@ -1156,6 +1159,102 @@ describe(RunService, () => {
       expect(readFileSync(destination, "utf8")).toContain(
         "https://example.test/actions/runs/1",
       );
+    });
+  });
+
+  describe("emitChangeReport", () => {
+    const report: CodometerChangeReport = {
+      failures: [],
+      items: [],
+      metrics: [],
+      sizes: [],
+      unlisted: Array.from(
+        { length: 9 },
+        (_, index) => `src/loose-${index}.ts`,
+      ),
+    };
+
+    /** Emits to a fresh file, and returns what it holds. */
+    async function emit(
+      options: ChangesRunOptions,
+      changes = report,
+    ): Promise<string> {
+      const destination = path.join(
+        createTemporaryDirectory("changes"),
+        "section.md",
+      );
+
+      await buildService().emitChangeReport(
+        { output: destination, ...options },
+        changes,
+        [],
+      );
+
+      return readFileSync(destination, "utf8").trimEnd();
+    }
+
+    it("writes what the branch changed between the markers", async () => {
+      const written = await emit({});
+
+      expect(written).toContain("<!-- codometer-changes:start -->");
+      expect(written).toContain("No structural changes.");
+      expect(written).toContain("loose-8.ts");
+    });
+
+    it("links names, and the baseline, where it is told to", async () => {
+      const weigh = (value: number): CodometerReport => ({
+        failures: [],
+        targets: [
+          {
+            empty: false,
+            files: 1,
+            metrics: [
+              {
+                instances: null,
+                limits: [],
+                name: "bundle.size",
+                path: "size",
+                unit: "bytes",
+                value,
+              },
+            ],
+            name: "bundle",
+          },
+        ],
+      });
+      const written = await emit(
+        {
+          baselineUrl: "https://example.test/runs/1",
+          pullRequestUrl: "https://example.test/pull/1",
+        },
+        {
+          ...report,
+          sizes: [{ after: weigh(2000), before: weigh(1000), project: "web" }],
+        },
+      );
+
+      expect(written).toContain("https://example.test/pull/1");
+      expect(written).toContain("[`main`](https://example.test/runs/1)");
+    });
+
+    it("counts the markers against the most characters it may hold", async () => {
+      const whole = await emit({});
+      const fitting = await emit({ maximumCharacters: String(whole.length) });
+      const shortened = await emit({
+        maximumCharacters: String(whole.length - 1),
+      });
+
+      const exceeded = vi.spyOn(DocumentsService.prototype, "emit");
+
+      await emit({ maximumCharacters: "10" });
+
+      expect(exceeded).toHaveBeenCalledWith(
+        expect.objectContaining({ maximumCharacters: 10 }),
+      );
+      exceeded.mockRestore();
+      expect(fitting).toBe(whole);
+      expect(shortened.length).toBeLessThan(whole.length);
+      expect(shortened).toContain("not listed");
     });
   });
 });

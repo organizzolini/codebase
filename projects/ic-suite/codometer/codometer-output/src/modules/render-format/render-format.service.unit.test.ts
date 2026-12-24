@@ -67,4 +67,34 @@ describe(RenderFormatService, () => {
       expect(service.formatDelta(delta, unit)).toBe(expected);
     });
   });
+
+  describe("formatCode", () => {
+    it.each([
+      ["a name", "catalog", "`catalog`"],
+      ["a backtick", "a`b", "``a`b``"],
+      ["a run of backticks", "a``b`c", "```a``b`c```"],
+      ["a leading backtick", "`a", "`` `a ``"],
+      ["padding of its own", " a ", "`  a  `"],
+      ["newlines", "one\r\n  two\nthree", "`one two three`"],
+    ])("keeps %s intact in a code span", (_case, text, expected) => {
+      expect(service.formatCode(text)).toBe(expected);
+    });
+  });
+
+  it("gives empty text no span, which would open one", () => {
+    expect(service.formatCode("")).toBe("");
+  });
+
+  it("escapes every pipe in a table cell", () => {
+    expect(service.formatCell("a|b|c")).toBe(String.raw`a\|b\|c`);
+  });
+
+  it("groups items by key, in the order each key first appears", () => {
+    expect([
+      ...service.groupBy(["b1", "a1", "b2"], (item) => item.charAt(0)),
+    ]).toStrictEqual([
+      ["b", ["b1", "b2"]],
+      ["a", ["a1"]],
+    ]);
+  });
 });

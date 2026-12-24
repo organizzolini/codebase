@@ -2,13 +2,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RenderFormatService } from "../../../../../render/render-format.service";
+import { RenderFormatService } from "../../../../../render-format/render-format.service";
 
 import { MarkdownBadgeService } from "./markdown-badge.service";
 
 // One top-level block per file, so the badge renderers this module exposes
 // are described together rather than as separate suites. `formatBytes`
-// itself is tested in `../render/render-format.service.unit.test.ts`, the service
+// itself is tested in `render-format/render-format.service.unit.test.ts`, the service
 // this one delegates to.
 describe(MarkdownBadgeService, () => {
   let service: MarkdownBadgeService;

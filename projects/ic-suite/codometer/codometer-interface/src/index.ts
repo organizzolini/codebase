@@ -17,7 +17,11 @@ export { CodometerInterfaceModule } from "./modules/codometer-interface/codomete
 export { CodometerInterfaceService } from "./modules/codometer-interface/codometer-interface.service";
 
 export type {
+  ChangedItem,
+  ChangeFailure,
   CodeStatisticsResult,
+  CodometerChangeKind,
+  CodometerChangeReport,
   CodometerCommentLanguage,
   CodometerReport,
   CodometerSeverity,
@@ -27,6 +31,7 @@ export type {
   CustomStatisticResult,
   CustomStatisticResultInstance,
   MetricUnit,
+  ProjectMetrics,
   ReportFailure,
   ReportLimit,
   ReportMetric,
@@ -40,6 +45,7 @@ export {
   CHECK_SEPARATOR,
   CHECK_WEIGH,
   CODOMETER_ANALYSES,
+  CODOMETER_CHANGE_KINDS,
   CODOMETER_COMPRESSIONS,
   CODOMETER_FORMATS,
   DEFAULT_JSON_INDENTATION,
@@ -50,6 +56,8 @@ export {
 } from "./modules/codometer-interface/configuration.constants";
 export type {
   CodometerAnalysis,
+  CodometerChanges,
+  CodometerChangeType,
   CodometerCommentSelector,
   CodometerCompression,
   CodometerConfiguration,

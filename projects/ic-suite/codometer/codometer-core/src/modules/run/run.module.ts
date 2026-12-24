@@ -10,6 +10,7 @@ import {
 import { Module } from "@nestjs/common";
 
 import { MeasureModule } from "../measure/measure.module";
+import { SourceScopeModule } from "../measure/modules/source-scope/source-scope.module";
 
 import { ConfigurationListingModule } from "./modules/configuration-listing/configuration-listing.module";
 import { DestinationsModule } from "./modules/destinations/destinations.module";
@@ -36,6 +37,7 @@ import { RunService } from "./run.service";
     RenderModule,
     ReportModule,
     ReportsModule,
+    SourceScopeModule,
   ],
   providers: [RunService],
 })

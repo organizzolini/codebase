@@ -1,11 +1,27 @@
+import { Test } from "@nestjs/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RenderFormatService } from "./render-format.service";
+import {
+  BASELINE_URL,
+  buildReport,
+  link,
+  PULL_REQUEST_URL,
+  TYPES,
+} from "../../../testing/change-report";
+import { ComparisonService } from "../comparison/comparison.service";
+import { RenderFormatService } from "../render-format/render-format.service";
+
+import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
+import { ChangeTableService } from "./modules/change-table/change-table.service";
+import { MetricTablesService } from "./modules/metric-tables/metric-tables.service";
+import { SectionFitService } from "./modules/section-fit/section-fit.service";
+import { RenderModule } from "./render.module";
 import { RenderService } from "./render.service";
 
 import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
+import type { CodometerChangeReport } from "@codometer/interface";
 
 /** Builds a row with only the fields a case cares about. */
 function buildRow(overrides: Partial<MetricRow> = {}): MetricRow {
@@ -30,7 +46,14 @@ describe(RenderService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(RenderService, {
-      providers: [RenderFormatService],
+      providers: [
+        ChangeProblemsService,
+        ChangeTableService,
+        ComparisonService,
+        MetricTablesService,
+        RenderFormatService,
+        SectionFitService,
+      ],
     });
 
     service = instance;
@@ -38,44 +61,17 @@ describe(RenderService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderService, {
-      providers: [RenderFormatService],
+      providers: [
+        ChangeProblemsService,
+        ChangeTableService,
+        ComparisonService,
+        MetricTablesService,
+        RenderFormatService,
+        SectionFitService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(RenderService);
-  });
-
-  describe("hasChanged", () => {
-    it("is false for a row unchanged from its baseline", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: 1000, value: 1000 })),
-      ).toBe(false);
-    });
-
-    it("is true for a row whose value differs from its baseline", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: 900, value: 1000 })),
-      ).toBe(true);
-    });
-
-    it("is true for a brand-new metric with no baseline", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: undefined, value: 1000 })),
-      ).toBe(true);
-    });
-
-    it("is false for a brand-new metric that measured nothing", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: undefined, value: 0 })),
-      ).toBe(false);
-    });
-
-    it("is true for a metric breaching its limit even with no change", () => {
-      expect(
-        service.hasChanged(
-          buildRow({ baseValue: 1000, breach: "fail", value: 1000 }),
-        ),
-      ).toBe(true);
-    });
   });
 
   describe("renderSection", () => {
@@ -101,7 +97,7 @@ describe(RenderService, () => {
       });
 
       expect(section).toContain("<details>");
-      expect(section).toContain("`logger` — 1 changed");
+      expect(section).toContain("<code>logger</code> — 1 changed");
       expect(section).toContain("Compiled JavaScript");
       expect(section).toContain("1.20 kB");
       expect(section).toContain("1.00 kB");
@@ -176,7 +172,7 @@ describe(RenderService, () => {
         rows: [],
       });
 
-      expect(section).toContain("`logger`");
+      expect(section).toContain("<code>logger</code>");
       expect(section).not.toContain("| Metric |");
     });
 
@@ -263,7 +259,7 @@ describe(RenderService, () => {
 
       expect(section).toContain("No `main` report yet for 1 project: `fresh`");
       expect(section).not.toContain("🆕");
-      expect(section).toContain("`known` — 1 changed");
+      expect(section).toContain("<code>known</code> — 1 changed");
     });
 
     it("still shows a breach in a project with no report on main", () => {
@@ -280,7 +276,7 @@ describe(RenderService, () => {
         ],
       });
 
-      expect(section).toContain("`fresh` — 1 changed");
+      expect(section).toContain("<code>fresh</code> — 1 changed");
       expect(section).toContain("❌");
     });
 
@@ -335,7 +331,7 @@ describe(RenderService, () => {
         ],
       });
 
-      expect(section).toContain("`logger` — 2 changed");
+      expect(section).toContain("<code>logger</code> — 2 changed");
       expect(section).toContain("Compiled JavaScript");
       expect(section).toContain("TypeScript Files");
     });
@@ -421,6 +417,110 @@ describe(RenderService, () => {
         .filter((line) => line.startsWith("| 📈")).length;
 
       expect(rowCount).toBe(205);
+    });
+  });
+
+  describe("renderChanges", () => {
+    /** Renders through the real module, linked and compared. */
+    async function render(
+      report: CodometerChangeReport,
+      maximumCharacters?: number,
+    ): Promise<string> {
+      const module = await Test.createTestingModule({
+        imports: [RenderModule],
+      }).compile();
+
+      return module.get(RenderService).renderChanges({
+        baselineUrl: BASELINE_URL,
+        maximumCharacters,
+        pullRequestUrl: PULL_REQUEST_URL,
+        report,
+        types: TYPES,
+      });
+    }
+
+    it("renders every part, in order", async () => {
+      expect.hasAssertions();
+
+      const document = await render(buildReport());
+
+      expect(document).toBe(`## ⏲️ Codometer
+
+> [!CAUTION]
+> - ❌ \`web\` · \`Compiled JavaScript\`: 1.20 MB, over the limit of 1.00 MB
+> - ❌ \`store\` · \`codebase\`: \`broken\`
+
+| Change | Type | What | Where |
+| --- | --- | --- | --- |
+| 🟢 Created | 🧱 3 NestJS modules | ${link("events-query", "api/events-query")}, ${link("group-order", "api/group-order")}, ${link("ingest-run", "data/ingest-run")} | \`api\`<br>\`data\` |
+| 🟡 Updated | 🤖 1 GitHub workflow | ${link("continuous-compliance.yml", "codebase/continuous-compliance.yml")} | \`codebase\` |
+| 🟡 Updated | 🔗 2 GraphQL entities | ${link("SelectionItemInput", "api/SelectionItemInput")}, ${link("CalendarGroup", "api/CalendarGroup")} | \`api\` |
+| 🔴 Deleted | 🗄️ 2 TypeORM entities | ${link("Dimension", "store/Dimension")}, ${link("CalendarEventFact", "store/CalendarEventFact")} | \`store\` |
+| 🔵 Moved | 🪝 1 React hook | ${link("useLevelPage", "presentation/useLevelPage")} | \`presentation\` |
+
+**Also changed:** ${link("scripts/run.sh")}
+
+**Bundle sizes**, compared with the latest [\`main\`](${BASELINE_URL}):
+
+- \`web\`: 1.20 MB (+100.00 kB)
+
+<details>
+<summary>📈 All metrics</summary>
+
+<details open>
+<summary><code>web</code> — 1 changed</summary>
+
+| | Metric | Value | Before | Change |
+|--|--------|-------|--------|--------|
+| ❌ | Compiled JavaScript | 1.20 MB | 1.10 MB | +100.00 kB |
+</details>
+
+</details>
+
+*Updated automatically when you push new commits.*`);
+    });
+
+    it("leaves out every part with nothing to say", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        render({
+          failures: [],
+          items: [],
+          metrics: [],
+          sizes: [],
+          unlisted: [],
+        }),
+      ).resolves.toBe(`## ⏲️ Codometer
+
+No structural changes.
+
+*Updated automatically when you push new commits.*`);
+    });
+
+    it("names nothing in the table, counts and projects kept, under a limit nothing meets", async () => {
+      expect.hasAssertions();
+
+      const document = await render(buildReport(), 1);
+
+      expect(document).toContain(
+        "| 🟢 Created | 🧱 3 NestJS modules | _Not listed, because this description would be too long for GitHub._ | `api`<br>`data` |",
+      );
+      // Rows below the first keep their own count and projects too.
+      const cell =
+        "_Not listed, because this description would be too long for GitHub._";
+
+      expect(document).toContain(
+        `| 🟡 Updated | 🤖 1 GitHub workflow | ${cell} | \`codebase\` |
+| 🟡 Updated | 🔗 2 GraphQL entities | ${cell} | \`api\` |
+| 🔴 Deleted | 🗄️ 2 TypeORM entities | ${cell} | \`store\` |
+| 🔵 Moved | 🪝 1 React hook | ${cell} | \`presentation\` |`,
+      );
+      expect(document).toContain("1 file, not listed");
+      expect(document).toContain("_All metrics are left out");
+      expect(document).toContain("> [!CAUTION]");
+      expect(document).toContain("**Bundle sizes**");
+      expect(document).not.toContain("events-query");
     });
   });
 });

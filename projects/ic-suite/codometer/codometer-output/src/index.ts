@@ -54,7 +54,8 @@ export type {
   ListedConfiguration,
   RenderConfigurationArguments,
 } from "./modules/render-configuration/render-configuration.types";
-export { RenderFormatService } from "./modules/render/render-format.service";
+export { RenderFormatModule } from "./modules/render-format/render-format.module";
+export { RenderFormatService } from "./modules/render-format/render-format.service";
 export {
   CODOMETER_MARKERS,
   HEADING,
@@ -62,7 +63,10 @@ export {
 } from "./modules/render/render.constants";
 export { RenderModule } from "./modules/render/render.module";
 export { RenderService } from "./modules/render/render.service";
-export type { RenderSectionArguments } from "./modules/render/render.types";
+export type {
+  RenderChangesArguments,
+  RenderSectionArguments,
+} from "./modules/render/render.types";
 export {
   codometerReportSchema,
   REPORT_GLOBS,

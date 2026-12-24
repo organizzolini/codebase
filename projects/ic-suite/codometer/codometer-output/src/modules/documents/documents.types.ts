@@ -22,4 +22,6 @@ export interface EmitArguments {
   /** Names the report in log messages, so several reports stay distinguishable. */
   label: string;
   markers: DocumentMarkers;
+  /** The most characters the section should hold; unset for any length. */
+  maximumCharacters?: number | undefined;
 }

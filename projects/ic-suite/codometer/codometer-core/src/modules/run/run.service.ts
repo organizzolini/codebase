@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@codometer/input";
+import { ConfigurationService, DEFAULT_INPUT_NAME } from "@codometer/input";
 import {
   CODOMETER_MARKERS,
   ComparisonService,
@@ -13,6 +13,7 @@ import {
 import { Injectable } from "@nestjs/common";
 
 import { MeasureService } from "../measure/measure.service";
+import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
 import { ConfigurationListingService } from "./modules/configuration-listing/configuration-listing.service";
 import { DestinationsService } from "./modules/destinations/destinations.service";
@@ -20,7 +21,6 @@ import { ReportService } from "./modules/report/report.service";
 import {
   CONFIGURATION_FORMATS,
   DEFAULT_CONFIGURATION_FORMAT,
-  SOURCE_INPUT,
   UnsupportedConfigurationFormatError,
 } from "./run.constants";
 
@@ -39,10 +39,15 @@ import type {
 } from "./run.types";
 import type {
   MeasureCommandOptions,
+  ResolvedCodometerChangeType,
   ResolvedCodometerConfiguration,
-  RunMode,
 } from "@codometer/input";
-import type { MetricCollection, ReportLocation } from "@codometer/output";
+import type { CodometerChangeReport } from "@codometer/interface";
+import type {
+  DocumentDestination,
+  MetricCollection,
+  ReportLocation,
+} from "@codometer/output";
 
 /**
  * The whole run behind `codometer measure`, `changes` and `configuration`.
@@ -67,6 +72,7 @@ export class RunService {
     private readonly renderService: RenderService,
     private readonly listingService: ConfigurationListingService,
     private readonly renderConfigurationService: RenderConfigurationService,
+    private readonly sourceScope: SourceScopeService,
   ) {}
 
   // 🔐 Private Fields
@@ -137,7 +143,7 @@ export class RunService {
       (limit) =>
         limit.breached &&
         limit.severity === "fail" &&
-        (limit.target === SOURCE_INPUT
+        (limit.target === DEFAULT_INPUT_NAME
           ? args.mode.checksLimits
           : args.mode.checksWeigh),
     );
@@ -175,23 +181,6 @@ export class RunService {
     };
   }
 
-  /** Whether a limit is written against an input: by its name in front of the metric, or unqualified where that input is the default. */
-  private limitTargetsInput(
-    configuration: ResolvedCodometerConfiguration,
-    metric: string,
-    input: string,
-  ): boolean {
-    if (metric.startsWith(`${input}.`)) {
-      return true;
-    }
-
-    const isQualified = configuration.inputs.some((configured) =>
-      metric.startsWith(`${configured.name}.`),
-    );
-
-    return !isQualified && configuration.defaultInput === input;
-  }
-
   /**
    * Reads the flags into the mode, configuration, print format, and output
    * destinations. Settles a refusal into `rejection`, so the host stops there.
@@ -222,10 +211,15 @@ export class RunService {
     }
 
     const { configurationPath } = loaded;
-    const configuration = this.scopeToMode(
-      this.applyInputsOverride(loaded.configuration, options.inputs),
-      mode,
+    const overridden = this.applyInputsOverride(
+      loaded.configuration,
+      options.inputs,
     );
+    // A source-only run, `--check limits` without `--check weigh`, needs no build.
+    const configuration =
+      mode.checksLimits && !mode.checksWeigh
+        ? this.sourceScope.narrow(overridden)
+        : overridden;
     const formatErrors: string[] = [];
     const format = this.configurationService.resolveFormat(
       options.format,
@@ -303,30 +297,11 @@ export class RunService {
     }
   }
 
-  /** Narrows a source-only run, `--check limits` without `--check weigh`, to the `codebase` input, dropping the others and the limits written against them so no build is needed. */
-  private scopeToMode(
-    configuration: ResolvedCodometerConfiguration,
-    mode: RunMode,
-  ): ResolvedCodometerConfiguration {
-    if (!mode.checksLimits || mode.checksWeigh) {
-      return configuration;
-    }
-
-    const dropped = configuration.inputs
-      .map((input) => input.name)
-      .filter((name) => name !== SOURCE_INPUT);
-
+  /** The file and document the options name for a change report. */
+  private readDestination(options: ChangesRunOptions): DocumentDestination {
     return {
-      ...configuration,
-      inputs: configuration.inputs.filter(
-        (input) => input.name === SOURCE_INPUT,
-      ),
-      limits: configuration.limits.filter(
-        (limit) =>
-          !dropped.some((input) =>
-            this.limitTargetsInput(configuration, limit.metric, input),
-          ),
-      ),
+      markdown: this.configurationService.parseOptionalOption(options.markdown),
+      output: this.configurationService.parseOptionalOption(options.output),
     };
   }
 
@@ -356,6 +331,40 @@ export class RunService {
     };
   }
 
+  /** Renders what a branch changed, by the change types it was compared with, and emits it within `--maximum-characters`. */
+  async emitChangeReport(
+    options: ChangesRunOptions,
+    report: CodometerChangeReport,
+    types: ResolvedCodometerChangeType[],
+  ): Promise<void> {
+    const limit = this.configurationService.parseOptionalOption(
+      options.maximumCharacters,
+    );
+    const maximumCharacters = limit === undefined ? undefined : Number(limit);
+    const body = this.renderService.renderChanges({
+      baselineUrl: this.configurationService.parseOptionalOption(
+        options.baselineUrl,
+      ),
+      maximumCharacters:
+        maximumCharacters &&
+        maximumCharacters -
+          this.documentsService.wrap("", CODOMETER_MARKERS).length,
+      pullRequestUrl: this.configurationService.parseOptionalOption(
+        options.pullRequestUrl,
+      ),
+      report,
+      types,
+    });
+
+    await this.documentsService.emit({
+      body,
+      destination: this.readDestination(options),
+      label: "codometer changes",
+      markers: CODOMETER_MARKERS,
+      maximumCharacters,
+    });
+  }
+
   /** Renders what `collectChanges` found and puts it where the options say: a file, a document, or standard output. */
   async emitChanges(
     options: ChangesRunOptions,
@@ -371,12 +380,7 @@ export class RunService {
 
     await this.documentsService.emit({
       body,
-      destination: {
-        markdown: this.configurationService.parseOptionalOption(
-          options.markdown,
-        ),
-        output: this.configurationService.parseOptionalOption(options.output),
-      },
+      destination: this.readDestination(options),
       label: "codometer changes",
       markers: CODOMETER_MARKERS,
     });

@@ -49,5 +49,5 @@ This is also why this repository gates a branch on `limits` rather than
 
 ## Next
 
-Back to the [package guide](../../README.md#gating-a-pull-request-on-it), for
-wiring all of this into a pull request.
+[changes](../changes/README.md), for what a branch created, updated, deleted
+and moved.

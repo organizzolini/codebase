@@ -41,8 +41,16 @@ export class DocumentsService {
    * Wraps a body in its markers, then writes it to the destination, which may be a file, a document, or standard output.
    */
   async emit(args: EmitArguments): Promise<void> {
-    const { body, destination, label, markers } = args;
+    const { body, destination, label, markers, maximumCharacters } = args;
     const section = this.wrap(body, markers);
+
+    if (maximumCharacters !== undefined && section.length > maximumCharacters) {
+      this.logger.warn(
+        "📝 Exceeded the character limit of a report",
+        undefined,
+        { label, length: section.length, maximumCharacters },
+      );
+    }
 
     if (destination.output !== undefined) {
       await writeFile(destination.output, `${section}\n`, "utf8");

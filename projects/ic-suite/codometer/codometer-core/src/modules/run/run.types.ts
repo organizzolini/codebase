@@ -14,11 +14,16 @@ import type {
 
 /** Options accepted by the changes run; a valueless flag arrives as `true`. */
 export interface ChangesRunOptions {
+  base?: unknown;
   baseline?: unknown;
   baselineUrl?: unknown;
+  config?: unknown;
   directory?: unknown;
+  head?: unknown;
   markdown?: unknown;
+  maximumCharacters?: unknown;
   output?: unknown;
+  pullRequestUrl?: unknown;
 }
 
 /** What the configuration listing found, rendered and ready to print. */

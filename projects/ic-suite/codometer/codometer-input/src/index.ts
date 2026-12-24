@@ -25,6 +25,8 @@ export type {
 } from "./modules/configuration/configuration.types";
 export type {
   LoadedConfiguration,
+  ResolvedCodometerChanges,
+  ResolvedCodometerChangeType,
   ResolvedCodometerCommentSelector,
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,

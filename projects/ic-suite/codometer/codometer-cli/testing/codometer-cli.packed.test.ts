@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -67,6 +68,66 @@ describe("the packed codometer command", () => {
 
     expect(report.targets.length).toBeGreaterThan(0);
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
+  });
+
+  it("compares a branch with its base", async () => {
+    expect.hasAssertions();
+
+    const project = createTemporaryDirectory("codometer-packed-changes");
+    const environment = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+    );
+    const git = (...args: string[]): void => {
+      execFileSync("git", ["-C", project, ...args], {
+        env: environment,
+        stdio: "pipe",
+      });
+    };
+
+    git("init", "--initial-branch", "main");
+    git("config", "user.name", "Test");
+    git("config", "user.email", "test@example.com");
+    git("config", "commit.gpgsign", "false");
+    fs.writeFileSync(
+      path.join(project, "codometer.config.json"),
+      JSON.stringify({
+        changes: {
+          projects: {
+            configuration: "codometer.config.json",
+            marker: "**/project.json",
+          },
+          types: [
+            {
+              emoji: "🧱",
+              extent: "declaration",
+              files: "**/*.module.ts",
+              label: "module",
+              name: { from: "declaration" },
+              plural: "modules",
+              selector: "ClassDeclaration",
+            },
+          ],
+        },
+        format: "markdown",
+      }),
+    );
+    git("add", "--all");
+    git("commit", "--message", "main");
+    fs.writeFileSync(
+      path.join(project, "app.module.ts"),
+      "export class AppModule {}\n",
+    );
+
+    const result = await packed.run(project, [
+      "changes",
+      "--base",
+      "main",
+      "--config",
+      "codometer.config.json",
+    ]);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("`AppModule`");
   });
 
   it("types a configuration imported from its interface package", async () => {

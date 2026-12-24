@@ -1,4 +1,5 @@
 import {
+  CODOMETER_CHANGE_KINDS,
   DEFAULT_JSON_INDENTATION,
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
@@ -25,6 +26,8 @@ import {
 } from "../../configuration.constants";
 
 import type {
+  ResolvedCodometerChanges,
+  ResolvedCodometerChangeType,
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,
   ResolvedCodometerInput,
@@ -35,6 +38,8 @@ import type {
   ResolvedCodometerTreeSelector,
 } from "./resolved.types";
 import type {
+  CodometerChanges,
+  CodometerChangeType,
   CodometerConfiguration,
   CodometerCustomStatistic,
   CodometerInput,
@@ -60,6 +65,17 @@ export class ConfigurationResolverService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Says what a type's items are when it names no extent or name source. */
+  private findChangeItemSource(
+    type: CodometerChangeType,
+  ): ResolvedCodometerChangeType["name"]["from"] {
+    if ([type.folders ?? []].flat().length > 0) {
+      return "folder";
+    }
+
+    return type.selector === undefined ? "file" : "declaration";
+  }
 
   /**
    * Validates a configuration object, refusing it in prose. Loaded files and the empty stand-in fail identically.
@@ -112,6 +128,51 @@ export class ConfigurationResolverService {
     }
 
     return Math.round(Number(amount) * multiplier);
+  }
+
+  /** Fills in how a type's items are named. */
+  private resolveChangeName(
+    from: ResolvedCodometerChangeType["name"]["from"],
+    name: NonNullable<CodometerChangeType["name"]> = {},
+  ): ResolvedCodometerChangeType["name"] {
+    return {
+      from: name.from ?? from,
+      prefix: name.prefix,
+      selectors: name.selectors ?? [],
+      trimSuffix: name.trimSuffix,
+    };
+  }
+
+  /** Fills in every change type, and the files no type counts. */
+  private resolveChanges(changes: CodometerChanges): ResolvedCodometerChanges {
+    return {
+      ignore: changes.ignore ?? [],
+      projects: changes.projects,
+      types: changes.types.map((type) => this.resolveChangeType(type)),
+    };
+  }
+
+  /**
+   * Fills in one change type. A selector moves its extent and name to the declaration; folders, to the folder.
+   */
+  private resolveChangeType(
+    type: CodometerChangeType,
+  ): ResolvedCodometerChangeType {
+    const source = this.findChangeItemSource(type);
+
+    return {
+      changes: type.changes ?? [...CODOMETER_CHANGE_KINDS],
+      countsIgnored: type.countsIgnored ?? false,
+      emoji: type.emoji,
+      exclude: type.exclude ?? [],
+      extent: type.extent ?? source,
+      files: [type.files ?? []].flat(),
+      folders: [type.folders ?? []].flat(),
+      label: type.label,
+      name: this.resolveChangeName(source, type.name),
+      plural: type.plural,
+      selector: type.selector,
+    };
   }
 
   /**
@@ -300,6 +361,9 @@ export class ConfigurationResolverService {
     const custom = this.resolveCustomStatistics(configuration.custom);
 
     return {
+      ...(configuration.changes !== undefined && {
+        changes: this.resolveChanges(configuration.changes),
+      }),
       custom,
       defaultInput: configuration.defaultInput,
       // Additive rather than a replacement: the defaults are directories no

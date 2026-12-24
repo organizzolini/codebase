@@ -1,4 +1,7 @@
-import { RunModule } from "@codometer/core";
+import {
+  ChangesModule as CodometerChangesModule,
+  RunModule,
+} from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
 import { Module } from "@nestjs/common";
 
@@ -10,7 +13,12 @@ import { ChangesCommand } from "./changes.command";
 @Module({
   controllers: [],
   exports: [ChangesCommand],
-  imports: [ConfigurationModule, LoggerModule, RunModule],
+  imports: [
+    CodometerChangesModule,
+    ConfigurationModule,
+    LoggerModule,
+    RunModule,
+  ],
   providers: [ChangesCommand],
 })
 export class ChangesModule {}

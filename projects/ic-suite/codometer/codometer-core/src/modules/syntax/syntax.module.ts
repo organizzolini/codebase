@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { HclSyntaxModule } from "./modules/hcl-syntax/hcl-syntax.module";
+import { ScriptSyntaxModule } from "./modules/script-syntax/script-syntax.module";
 import { SyntaxService } from "./syntax.service";
 
 /**
@@ -9,7 +10,7 @@ import { SyntaxService } from "./syntax.service";
 @Module({
   controllers: [],
   exports: [SyntaxService],
-  imports: [HclSyntaxModule],
+  imports: [HclSyntaxModule, ScriptSyntaxModule],
   providers: [SyntaxService],
 })
 export class SyntaxModule {}

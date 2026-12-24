@@ -20,32 +20,62 @@ stronger than one that shows in one.
 
 ## Get the comparison
 
-Codometer measures one directory, so run it from each project the change touched,
-printing only. **Pass no `--output-*` flag**: a report written into the tree is
-noise in the diff, and some linters read it.
+Ask codometer what the branch did, from the repository root:
 
 ```bash
-cd packages/widgets
-codometer --config codometer.config.ts --format json > /tmp/after.json
+codometer changes --base main --config codometer.config.ts
 ```
 
-Then get the "before" one of three ways, cheapest first:
+On a stacked branch, give its parent branch as `--base`. It needs no build and
+writes nothing.
 
-1. **A committed report or badge block.** If the repository commits one, read it
-   at the base ref: `git show <base>:packages/widgets/codometer-report.json`.
-   Remember it may be stale: it is only as fresh as its last regeneration.
-2. **The base measured fresh.** Check the base ref out in a throwaway git
-   worktree, and run the same command there. This is the only way to get a
-   baseline measured on the same Node runtime as the branch.
-3. **`codometer changes --baseline <directory>`.** Diffs the project reports on
-   disk against a directory holding a snapshot of them and prints a markdown
-   table. It reads existing `codometer-report.json` files, so it fits only when
-   both sides already have them.
+Read **Problems** first, when there is one: breached limits, and what could not
+be read or measured. A file it says could not be parsed may have no row and is
+not under "Also changed", so read it in the diff. Then the table says which
+items were created, updated, deleted and moved; "Also changed" names files with
+no row; "Bundle sizes" shows what builds changed, given `--baseline`; and "All
+metrics" folds away the source metrics that changed. That is what happened, not
+whether it should have: take each created item and grown metric, and judge below
+whether the change needed it.
 
-Compare **per metric, by `name`**: the report's metric name is stable across runs
-and is the join key. A metric present before and absent now was removed, which is
-worth saying. `jq -S '[.targets[].metrics[]|{(.name):.value}]|add'` flattens a
-report into one comparable object for `diff`.
+The command needs a configuration that declares `changes`; one that only
+measures a project is refused. If the repository has none, do not add one just
+to review: use the method below. Use it too when you want one metric on both
+sides.
+
+### Metric by metric
+
+Measure each project the change touched, from its own folder, at both refs. A
+project with no configuration of its own is covered by the root's: measure the
+repository root for it, as the block does. **Pass no `--output-*` flag**: a
+report written into the tree is noise in the diff, and some linters read it. The
+base goes in a throwaway git worktree, so both sides are measured on one Node
+runtime:
+
+```bash
+(
+  set -e
+  project=packages/widgets base=$(mktemp -d) out=$(mktemp -d)
+  [ -f "$project/codometer.config.ts" ] || project=.
+  git worktree add --detach "$base" "$(git merge-base main HEAD)"
+  trap 'git worktree remove --force "$base"' EXIT
+  echo '{"targets":[]}' > "$out/before.json"
+  if [ -d "$base/$project" ]; then
+    (cd "$base/$project" && codometer --config codometer.config.ts --format json) > "$out/before.json"
+  fi
+  (cd "$project" && codometer --config codometer.config.ts --format json) > "$out/after.json"
+  for side in before after; do
+    jq -S '[.targets[].metrics[] | {(.name): .value}] | add' "$out/$side.json" > "$out/$side.flat.json"
+  done
+  diff "$out/before.flat.json" "$out/after.flat.json"
+)
+```
+
+It stops at the first failure, and `diff` exits `1` when the sides differ. A
+project the branch adds has no before, so its `before` is `null`. A worktree has
+no installed dependencies, so install them there first if the configuration
+imports any. The metric `name` is stable across runs and is the join key. A
+metric present before and absent now was removed, which is worth saying.
 
 ## Read by kind, not by total
 
@@ -77,6 +107,10 @@ Compare each to the project's own history, never to a universal target.
 - **Dependencies per line**: external packages added against lines added.
 
 ## Headroom and comment budgets
+
+The change section holds neither. Run
+`codometer --config codometer.config.ts --format json` in each touched project,
+and at the root for one with no configuration of its own.
 
 A limit that held is written out exactly like one that did not, so the report
 shows how much room is left. A metric that used most of its remaining room in one
