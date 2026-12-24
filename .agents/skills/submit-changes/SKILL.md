@@ -98,7 +98,7 @@ Branch name format: `<type>/<scope>-<description>` (kebab-case, 2–4 keyword de
 4. Verify the new commit signature:
 
    ```bash
-   git verify-commit HEAD
+   git -c gpg.ssh.program=ssh-keygen verify-commit HEAD
    ```
 
 > ✅ **Best practice:** Let Husky run signing checks automatically. The pre-commit hook runs `check-commit-signing-configuration.sh`, and the pre-push hook runs `check-push-commit-signatures.sh`.
