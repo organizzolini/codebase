@@ -50,7 +50,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 
 This project was generated from the [nestjs-database-project](../../../configuration/ic-suite/conformetry-templates/nestjs-database-project) conformetry template.
 
-## 🌌 Meanderaw Database
+## 🏺 Meanderaw Database
 
 **The meander's shape.** The Postgres schema for
 [meanderaw-cli](../meanderaw-cli/README.md) and the apps that read the meanders: the TypeORM

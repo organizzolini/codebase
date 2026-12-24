@@ -1,4 +1,4 @@
-name: 🌀 meanderaw-cli
+name: 🏺 meanderaw-cli
 
 on:
   workflow_dispatch:
@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   draw:
-    name: 🌀 meanderaw-cli
+    name: 🏺 meanderaw-cli
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # One release per environment, so a run can find the Job an earlier one started.
