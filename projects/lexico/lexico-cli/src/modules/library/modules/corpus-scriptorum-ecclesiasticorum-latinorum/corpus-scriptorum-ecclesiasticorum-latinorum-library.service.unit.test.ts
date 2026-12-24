@@ -1,5 +1,3 @@
-import { mkdir, writeFile } from "node:fs/promises";
-
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,19 +10,8 @@ import { LibrarySourcesService } from "../library-sources/library-sources.servic
 
 import { CorpusScriptorumEcclesiasticorumLatinorumLibraryService } from "./corpus-scriptorum-ecclesiasticorum-latinorum-library.service";
 
+import type { LoadedLibrary } from "../../library.types";
 import type { LoggerService } from "@codebase/observability";
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
-
-const mkdirMock = vi.mocked(mkdir);
-const writeFileMock = vi.mocked(writeFile);
-
-vi.mock("node:fs/promises", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
 
 describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
   const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
@@ -485,12 +472,12 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       )
       .mockResolvedValue(null);
 
-    const writeSourceTextForAuthorSpy = vi.spyOn(
+    const addSourceTextForAuthorSpy = vi.spyOn(
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
-        writeSourceTextForAuthor: (args: {
+        addSourceTextForAuthor: (args: {
           $: cheerio.CheerioAPI;
           author: Author;
-          dataPath: string;
+          library: LoadedLibrary;
           resolved: {
             authorSlug: string;
             metadata: Record<string, string>;
@@ -498,17 +485,17 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
             relativeSourcePath: string;
             titleSlug: string;
           };
-        }) => Promise<boolean>;
+        }) => boolean;
       },
-      "writeSourceTextForAuthor",
+      "addSourceTextForAuthor",
     );
 
     await (
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
         processSourceXmlFile: (args: {
           authorsMap: Map<string, Author>;
-          dataPath: string;
           index: number;
+          library: LoadedLibrary;
           options: undefined | { author?: string; text?: string };
           totalFiles: number;
           xmlPath: string;
@@ -516,15 +503,15 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map(),
-      dataPath: "/tmp/library",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       options: undefined,
       totalFiles: 1,
       xmlPath: "/tmp/csel/aeneid.xml",
     });
 
     expect(parseSourceXmlFileSpy).toHaveBeenCalledTimes(1);
-    expect(writeSourceTextForAuthorSpy).not.toHaveBeenCalled();
+    expect(addSourceTextForAuthorSpy).not.toHaveBeenCalled();
   });
 
   it("should log warning when processing source file throws", async () => {
@@ -542,8 +529,8 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
         processSourceXmlFile: (args: {
           authorsMap: Map<string, Author>;
-          dataPath: string;
           index: number;
+          library: LoadedLibrary;
           options: undefined | { author?: string; text?: string };
           totalFiles: number;
           xmlPath: string;
@@ -551,8 +538,8 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map(),
-      dataPath: "/tmp/library",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       options: undefined,
       totalFiles: 1,
       xmlPath: "/tmp/csel/aeneid.xml",
@@ -607,10 +594,10 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
 
     vi.spyOn(
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
-        writeSourceTextForAuthor: (args: {
+        addSourceTextForAuthor: (args: {
           $: cheerio.CheerioAPI;
           author: Author;
-          dataPath: string;
+          library: LoadedLibrary;
           resolved: {
             authorSlug: string;
             metadata: Record<string, string>;
@@ -618,17 +605,17 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
             relativeSourcePath: string;
             titleSlug: string;
           };
-        }) => Promise<boolean>;
+        }) => boolean;
       },
-      "writeSourceTextForAuthor",
+      "addSourceTextForAuthor",
     ).mockResolvedValue(true);
 
     const promise = (
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
         processSourceXmlFile: (args: {
           authorsMap: Map<string, Author>;
-          dataPath: string;
           index: number;
+          library: LoadedLibrary;
           options: undefined | { author?: string; text?: string };
           totalFiles: number;
           xmlPath: string;
@@ -636,8 +623,8 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map(),
-      dataPath: "/tmp/library",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       options: undefined,
       totalFiles: 2,
       xmlPath: "/tmp/csel/aeneid.xml",
@@ -694,10 +681,10 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
 
     vi.spyOn(
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
-        writeSourceTextForAuthor: (args: {
+        addSourceTextForAuthor: (args: {
           $: cheerio.CheerioAPI;
           author: Author;
-          dataPath: string;
+          library: LoadedLibrary;
           resolved: {
             authorSlug: string;
             metadata: Record<string, string>;
@@ -705,17 +692,17 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
             relativeSourcePath: string;
             titleSlug: string;
           };
-        }) => Promise<boolean>;
+        }) => boolean;
       },
-      "writeSourceTextForAuthor",
-    ).mockResolvedValue(false);
+      "addSourceTextForAuthor",
+    ).mockReturnValue(false);
 
     await (
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
         processSourceXmlFile: (args: {
           authorsMap: Map<string, Author>;
-          dataPath: string;
           index: number;
+          library: LoadedLibrary;
           options: undefined | { author?: string; text?: string };
           totalFiles: number;
           xmlPath: string;
@@ -723,8 +710,8 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map(),
-      dataPath: "/tmp/library",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       options: undefined,
       totalFiles: 1,
       xmlPath: "/tmp/csel/aeneid.xml",
@@ -739,7 +726,8 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     );
   });
 
-  it("should return false from writeSourceTextForAuthor when no paragraphs are extracted", async () => {
+  it("should return false from addSourceTextForAuthor when no paragraphs are extracted", () => {
+    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
     const author = new Author();
     author.slug = "vergil";
     author.texts = [];
@@ -751,12 +739,12 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       "extractParagraphs",
     ).mockReturnValue([]);
 
-    const success = await (
+    const success = (
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
-        writeSourceTextForAuthor: (args: {
+        addSourceTextForAuthor: (args: {
           $: cheerio.CheerioAPI;
           author: Author;
-          dataPath: string;
+          library: LoadedLibrary;
           resolved: {
             authorSlug: string;
             metadata: Record<string, string>;
@@ -764,12 +752,12 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
             relativeSourcePath: string;
             titleSlug: string;
           };
-        }) => Promise<boolean>;
+        }) => boolean;
       }
-    ).writeSourceTextForAuthor({
+    ).addSourceTextForAuthor({
       $: cheerio.load(`<TEI></TEI>`, { xml: true }),
       author,
-      dataPath: "/tmp/library",
+      library,
       resolved: {
         authorSlug: "vergil",
         metadata: {},
@@ -780,13 +768,11 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     });
 
     expect(success).toBe(false);
-    expect(writeFileMock).not.toHaveBeenCalled();
+    expect(library.texts.size).toBe(0);
   });
 
-  it("should write source text for author", async () => {
-    mkdirMock.mockResolvedValue(undefined);
-    writeFileMock.mockResolvedValue(undefined);
-
+  it("should write source text for author", () => {
+    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
     const author = new Author();
     author.slug = "vergil";
     author.texts = [];
@@ -798,12 +784,12 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       },
     );
 
-    const result = await (
+    const result = (
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
-        writeSourceTextForAuthor: (args: {
+        addSourceTextForAuthor: (args: {
           $: cheerio.CheerioAPI;
           author: Author;
-          dataPath: string;
+          library: LoadedLibrary;
           resolved: {
             authorSlug: string;
             metadata: Record<string, string>;
@@ -811,12 +797,12 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
             relativeSourcePath: string;
             titleSlug: string;
           };
-        }) => Promise<boolean>;
+        }) => boolean;
       }
-    ).writeSourceTextForAuthor({
+    ).addSourceTextForAuthor({
       $: page,
       author,
-      dataPath: "/tmp/library",
+      library,
       resolved: {
         authorSlug: "vergil",
         metadata: {},
@@ -827,11 +813,12 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     });
 
     expect(result).toBe(true);
+    expect(library.texts.get("vergil/aeneid")).toContain(
+      "sample content verse",
+    );
   });
 
   it("should ingest xml files from local source cache", async () => {
-    mkdirMock.mockResolvedValue(undefined);
-
     vi.spyOn(
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
         collectSourceXmlPaths: () => Promise<null | string[]>;
@@ -843,8 +830,8 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
         processSourceXmlFile: (args: {
           authorsMap: Map<string, Author>;
-          dataPath: string;
           index: number;
+          library: LoadedLibrary;
           options: undefined | { author?: string; text?: string };
           totalFiles: number;
           xmlPath: string;
@@ -860,7 +847,10 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     });
 
     const authors =
-      await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest();
+      await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest({
+        isWhole: true,
+        texts: new Map(),
+      });
 
     expect(authors).toHaveLength(1);
     expect(authors[0]?.slug).toBe("vergil");
@@ -875,7 +865,10 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     ).mockResolvedValueOnce([]);
 
     const authors =
-      await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest();
+      await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest({
+        isWhole: true,
+        texts: new Map(),
+      });
 
     expect(authors).toStrictEqual([]);
   });
@@ -896,8 +889,8 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
         corpusScriptorumEcclesiasticorumLatinorumLibraryProvider as unknown as {
           processSourceXmlFile: (args: {
             authorsMap: Map<string, Author>;
-            dataPath: string;
             index: number;
+            library: LoadedLibrary;
             options: undefined | { author?: string; text?: string };
             totalFiles: number;
             xmlPath: string;
@@ -908,12 +901,34 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
       .mockResolvedValue(undefined);
 
     const authors =
-      await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest();
+      await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest({
+        isWhole: true,
+        texts: new Map(),
+      });
 
     expect(processSourceXmlFileSpy).toHaveBeenCalledTimes(1);
     expect(processSourceXmlFileSpy).toHaveBeenCalledWith(
       expect.objectContaining({ xmlPath: "/tmp/csel/data/aeneid.xml" }),
     );
     expect(authors).toStrictEqual([]);
+  });
+
+  it.each([
+    ["an unreadable file", undefined],
+    ["a file that is not TEI", "<html/>"],
+  ])("should mark a load with %s as not whole", async (_name, xml) => {
+    librarySources.listPaths.mockResolvedValueOnce(["data/a-lat1.xml"]);
+    if (xml === undefined) {
+      librarySources.readContent.mockRejectedValueOnce(new Error("gone"));
+    } else {
+      librarySources.readContent.mockResolvedValueOnce(xml);
+    }
+    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+
+    await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest(
+      library,
+    );
+
+    expect(library.isWhole).toBe(false);
   });
 });

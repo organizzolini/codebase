@@ -1,5 +1,3 @@
-import { mkdir, writeFile } from "node:fs/promises";
-
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,20 +11,9 @@ import { LibrarySourcesService } from "../library-sources/library-sources.servic
 import { LatinLibraryBuilderService } from "./latin-library-builder.service";
 import { LatinLibraryProviderService } from "./latin-library-provider.service";
 
+import type { LoadedLibrary } from "../../library.types";
 import type { LoggerService } from "@codebase/observability";
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { AnyNode } from "domhandler";
-
-const mkdirMock = vi.mocked(mkdir);
-const writeFileMock = vi.mocked(writeFile);
-
-vi.mock("node:fs/promises", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
 
 describe(LatinLibraryProviderService, () => {
   const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
@@ -573,15 +560,15 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
           author: Author;
-          authorPath: string;
           host: string;
+          library: LoadedLibrary;
           work: Text;
         }) => Promise<boolean>;
       }
     ).writeWorkText({
       author,
-      authorPath: "/tmp/vergil",
       host: "https://www.thelatinlibrary.com/",
+      library: { isWhole: true, texts: new Map() },
       work,
     });
 
@@ -590,11 +577,12 @@ describe(LatinLibraryProviderService, () => {
   });
 
   it("should write work markdown when content is valid", async () => {
-    mkdirMock.mockResolvedValue(undefined);
-    writeFileMock.mockResolvedValue(undefined);
-
     const author = new Author();
     author.slug = "vergil";
+
+    latinLibraryBuilder.getTextSlug = vi
+      .fn<(...parameters: unknown[]) => unknown>()
+      .mockReturnValue("vergil/aeneid") as never;
 
     const work = new Text();
     work.slug = "vergil/aeneid";
@@ -615,38 +603,27 @@ describe(LatinLibraryProviderService, () => {
       .fn<(...parameters: unknown[]) => unknown>()
       .mockReturnValue("# Aeneid\n\narma virumque cano") as never;
 
-    const saveWorkTextMarkdownSpy = vi
-      .spyOn(
-        latinLibraryProvider as unknown as {
-          saveWorkTextMarkdown: (args: {
-            authorPath: string;
-            markdown: string;
-            work: Text;
-            workBook: string | undefined;
-          }) => Promise<void>;
-        },
-        "saveWorkTextMarkdown",
-      )
-      .mockResolvedValue(undefined);
-
+    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
     const result = await (
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
           author: Author;
-          authorPath: string;
           host: string;
+          library: LoadedLibrary;
           work: Text;
         }) => Promise<boolean>;
       }
     ).writeWorkText({
       author,
-      authorPath: "/tmp/vergil",
       host: "https://www.thelatinlibrary.com/",
+      library,
       work,
     });
 
     expect(result).toBe(true);
-    expect(saveWorkTextMarkdownSpy).toHaveBeenCalledTimes(1);
+    expect([...library.texts]).toStrictEqual([
+      ["vergil/aeneid", "# Aeneid\n\narma virumque cano"],
+    ]);
   });
 
   it("should process work and log completion progress", async () => {
@@ -658,8 +635,8 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
           author: Author;
-          authorPath: string;
           host: string;
+          library: LoadedLibrary;
           work: Text;
         }) => Promise<boolean>;
       },
@@ -677,9 +654,9 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         processWork: (args: {
           author: Author;
-          authorPath: string;
           host: string;
           index: number;
+          library: LoadedLibrary;
           textFilter: string | undefined;
           total: number;
           work: Text;
@@ -687,9 +664,9 @@ describe(LatinLibraryProviderService, () => {
       }
     ).processWork({
       author,
-      authorPath: "/tmp/vergil",
       host: "https://www.thelatinlibrary.com/",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       textFilter: undefined,
       total: 2,
       work,
@@ -716,8 +693,8 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
           author: Author;
-          authorPath: string;
           host: string;
+          library: LoadedLibrary;
           work: Text;
         }) => Promise<boolean>;
       },
@@ -735,9 +712,9 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         processWork: (args: {
           author: Author;
-          authorPath: string;
           host: string;
           index: number;
+          library: LoadedLibrary;
           textFilter: string | undefined;
           total: number;
           work: Text;
@@ -745,9 +722,9 @@ describe(LatinLibraryProviderService, () => {
       }
     ).processWork({
       author,
-      authorPath: "/tmp/vergil",
       host: "https://www.thelatinlibrary.com/",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       textFilter: undefined,
       total: 2,
       work,
@@ -780,8 +757,8 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
           author: Author;
-          authorPath: string;
           host: string;
+          library: LoadedLibrary;
           work: Text;
         }) => Promise<boolean>;
       },
@@ -799,9 +776,9 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         processWork: (args: {
           author: Author;
-          authorPath: string;
           host: string;
           index: number;
+          library: LoadedLibrary;
           textFilter: string | undefined;
           total: number;
           work: Text;
@@ -809,9 +786,9 @@ describe(LatinLibraryProviderService, () => {
       }
     ).processWork({
       author,
-      authorPath: "/tmp/vergil",
       host: "https://www.thelatinlibrary.com/",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       textFilter: "vergil/georgics",
       total: 2,
       work,
@@ -829,8 +806,8 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
           author: Author;
-          authorPath: string;
           host: string;
+          library: LoadedLibrary;
           work: Text;
         }) => Promise<boolean>;
       },
@@ -848,9 +825,9 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         processWork: (args: {
           author: Author;
-          authorPath: string;
           host: string;
           index: number;
+          library: LoadedLibrary;
           textFilter: string | undefined;
           total: number;
           work: Text;
@@ -858,9 +835,9 @@ describe(LatinLibraryProviderService, () => {
       }
     ).processWork({
       author,
-      authorPath: "/tmp/vergil",
       host: "https://www.thelatinlibrary.com/",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       textFilter: undefined,
       total: 2,
       work,
@@ -882,8 +859,8 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
           author: Author;
-          authorPath: string;
           host: string;
+          library: LoadedLibrary;
           work: Text;
         }) => Promise<boolean>;
       },
@@ -901,9 +878,9 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         processWork: (args: {
           author: Author;
-          authorPath: string;
           host: string;
           index: number;
+          library: LoadedLibrary;
           textFilter: string | undefined;
           total: number;
           work: Text;
@@ -911,9 +888,9 @@ describe(LatinLibraryProviderService, () => {
       }
     ).processWork({
       author,
-      authorPath: "/tmp/vergil",
       host: "https://www.thelatinlibrary.com/",
       index: 0,
+      library: { isWhole: true, texts: new Map() },
       textFilter: undefined,
       total: 2,
       work,
@@ -925,37 +902,6 @@ describe(LatinLibraryProviderService, () => {
       {
         title: "Aeneid",
       },
-    );
-  });
-
-  it("should write markdown under book subdirectory when workBook exists", async () => {
-    mkdirMock.mockResolvedValue(undefined);
-    writeFileMock.mockResolvedValue(undefined);
-
-    const work = new Text();
-    work.title = "Aeneid";
-
-    await (
-      latinLibraryProvider as unknown as {
-        saveWorkTextMarkdown: (args: {
-          authorPath: string;
-          markdown: string;
-          work: Text;
-          workBook: string | undefined;
-        }) => Promise<void>;
-      }
-    ).saveWorkTextMarkdown({
-      authorPath: "/tmp/vergil",
-      markdown: "# Aeneid",
-      work,
-      workBook: "Book I",
-    });
-
-    expect(mkdirMock).toHaveBeenCalledTimes(1);
-    expect(writeFileMock).toHaveBeenCalledWith(
-      expect.stringContaining("book-i/aeneid.md"),
-      "# Aeneid",
-      "utf8",
     );
   });
 
@@ -1045,61 +991,6 @@ describe(LatinLibraryProviderService, () => {
       author,
       expect.anything(),
       expect.objectContaining({ pathname: "/addison/" }),
-    );
-  });
-
-  it("should keep every written path segment short when the title and book are very long", async () => {
-    const heading = "Liber ".repeat(80).trim();
-
-    await (
-      latinLibraryProvider as unknown as {
-        saveWorkTextMarkdown: (arguments_: {
-          authorPath: string;
-          markdown: string;
-          work: Text;
-          workBook: string | undefined;
-        }) => Promise<void>;
-      }
-    ).saveWorkTextMarkdown({
-      authorPath: "data/library/thelatinlibrary/augustine",
-      markdown: "x",
-      work: Object.assign(new Text(), { title: heading }),
-      workBook: heading,
-    });
-
-    const writtenPath = writeFileMock.mock.calls.at(-1)?.[0] as string;
-    const segments = writtenPath.split("/");
-
-    expect(segments.every((segment) => segment.length <= 48)).toBe(true);
-  });
-
-  it("should write markdown directly under author directory when no book exists", async () => {
-    writeFileMock.mockResolvedValue(undefined);
-
-    const work = new Text();
-    work.title = "Georgics";
-
-    await (
-      latinLibraryProvider as unknown as {
-        saveWorkTextMarkdown: (args: {
-          authorPath: string;
-          markdown: string;
-          work: Text;
-          workBook: string | undefined;
-        }) => Promise<void>;
-      }
-    ).saveWorkTextMarkdown({
-      authorPath: "/tmp/vergil",
-      markdown: "# Georgics",
-      work,
-      workBook: undefined,
-    });
-
-    expect(mkdirMock).not.toHaveBeenCalled();
-    expect(writeFileMock).toHaveBeenCalledWith(
-      expect.stringContaining("/tmp/vergil/georgics.md"),
-      "# Georgics",
-      "utf8",
     );
   });
 
@@ -1348,9 +1239,9 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         processWork: (args: {
           author: Author;
-          authorPath: string;
           host: string;
           index: number;
+          library: LoadedLibrary;
           textFilter: string | undefined;
           total: number;
           work: Text;
@@ -1367,15 +1258,15 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeAuthorTexts: (args: {
           author: Author;
-          dataPath: string;
           host: string;
+          library: LoadedLibrary;
           options?: { author?: string; text?: string };
         }) => Promise<void>;
       }
     ).writeAuthorTexts({
       author,
-      dataPath: "/tmp/library",
       host: "https://www.thelatinlibrary.com/",
+      library: { isWhole: true, texts: new Map() },
       options: { author: "other" },
     });
 
@@ -1383,16 +1274,14 @@ describe(LatinLibraryProviderService, () => {
   });
 
   it("should write and flatten author texts when options author matches", async () => {
-    mkdirMock.mockResolvedValue(undefined);
-
     const processWorkSpy = vi
       .spyOn(
         latinLibraryProvider as unknown as {
           processWork: (args: {
             author: Author;
-            authorPath: string;
             host: string;
             index: number;
+            library: LoadedLibrary;
             textFilter: string | undefined;
             total: number;
             work: Text;
@@ -1424,21 +1313,18 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeAuthorTexts: (args: {
           author: Author;
-          dataPath: string;
           host: string;
+          library: LoadedLibrary;
           options?: { author?: string; text?: string };
         }) => Promise<void>;
       }
     ).writeAuthorTexts({
       author,
-      dataPath: "/tmp/library",
       host: "https://www.thelatinlibrary.com/",
+      library: { isWhole: true, texts: new Map() },
       options: { author: "vergil", text: "vergil/aeneid" },
     });
 
-    expect(mkdirMock).toHaveBeenCalledWith("/tmp/library/vergil", {
-      recursive: true,
-    });
     expect(processWorkSpy).toHaveBeenCalledTimes(2);
     expect(processWorkSpy).toHaveBeenNthCalledWith(
       1,
@@ -1461,16 +1347,14 @@ describe(LatinLibraryProviderService, () => {
   });
 
   it("should write author texts without filter options", async () => {
-    mkdirMock.mockResolvedValue(undefined);
-
     const processWorkSpy = vi
       .spyOn(
         latinLibraryProvider as unknown as {
           processWork: (args: {
             author: Author;
-            authorPath: string;
             host: string;
             index: number;
+            library: LoadedLibrary;
             textFilter: string | undefined;
             total: number;
             work: Text;
@@ -1493,15 +1377,15 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeAuthorTexts: (args: {
           author: Author;
-          dataPath: string;
           host: string;
+          library: LoadedLibrary;
           options?: { author?: string; text?: string };
         }) => Promise<void>;
       }
     ).writeAuthorTexts({
       author,
-      dataPath: "/tmp/library",
       host: "https://www.thelatinlibrary.com/",
+      library: { isWhole: true, texts: new Map() },
     });
 
     expect(processWorkSpy).toHaveBeenCalledTimes(1);
@@ -1511,7 +1395,6 @@ describe(LatinLibraryProviderService, () => {
   });
 
   it("should ingest from cache and cleanup metadata", async () => {
-    mkdirMock.mockResolvedValue(undefined);
     librarySources.findContent.mockResolvedValue("<html></html>");
 
     const author = new Author();
@@ -1547,22 +1430,24 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeAuthorTexts: (args: {
           author: Author;
-          dataPath: string;
           host: string;
+          library: LoadedLibrary;
           options?: { author?: string; text?: string };
         }) => Promise<void>;
       },
       "writeAuthorTexts",
     ).mockResolvedValue(undefined);
 
-    const authors = await latinLibraryProvider.ingest({ author: "vergil" });
+    const authors = await latinLibraryProvider.ingest(
+      { isWhole: true, texts: new Map() },
+      { author: "vergil" },
+    );
 
     expect(authors).toHaveLength(1);
     expect(authors[0]?.metadata?.["nickname"]).toBeUndefined();
   });
 
   it("should ingest without options and call writeAuthorTexts without options", async () => {
-    mkdirMock.mockResolvedValue(undefined);
     librarySources.findContent.mockResolvedValue("<html></html>");
 
     const authorWithNickname = new Author();
@@ -1607,8 +1492,8 @@ describe(LatinLibraryProviderService, () => {
         latinLibraryProvider as unknown as {
           writeAuthorTexts: (args: {
             author: Author;
-            dataPath: string;
             host: string;
+            library: LoadedLibrary;
             options?: { author?: string; text?: string };
           }) => Promise<void>;
         },
@@ -1616,7 +1501,10 @@ describe(LatinLibraryProviderService, () => {
       )
       .mockResolvedValue(undefined);
 
-    await latinLibraryProvider.ingest();
+    await latinLibraryProvider.ingest({
+      isWhole: true,
+      texts: new Map(),
+    });
 
     expect(writeAuthorTextsSpy).toHaveBeenCalledTimes(2);
 
@@ -1628,7 +1516,6 @@ describe(LatinLibraryProviderService, () => {
   });
 
   it("should only process matching author metadata when ingest receives author option", async () => {
-    mkdirMock.mockResolvedValue(undefined);
     librarySources.findContent.mockResolvedValue("<html></html>");
 
     const vergil = new Author();
@@ -1671,20 +1558,53 @@ describe(LatinLibraryProviderService, () => {
       latinLibraryProvider as unknown as {
         writeAuthorTexts: (args: {
           author: Author;
-          dataPath: string;
           host: string;
+          library: LoadedLibrary;
           options?: { author?: string; text?: string };
         }) => Promise<void>;
       },
       "writeAuthorTexts",
     ).mockResolvedValue(undefined);
 
-    await latinLibraryProvider.ingest({ author: "vergil" });
+    await latinLibraryProvider.ingest(
+      { isWhole: true, texts: new Map() },
+      { author: "vergil" },
+    );
 
     expect(processAuthorPageSpy).toHaveBeenCalledTimes(1);
     expect(processAuthorPageSpy).toHaveBeenCalledWith(
       expect.objectContaining({ slug: "vergil" }),
       "https://www.thelatinlibrary.com/",
     );
+  });
+
+  it.each([
+    ["a work page is not stored", "aeneid.html"],
+    ["a work has no source URL", undefined],
+  ])("should mark a load as not whole when %s", async (_name, sourceUrl) => {
+    latinLibraryBuilder.getTextSlug = vi
+      .fn<(...parameters: unknown[]) => unknown>()
+      .mockReturnValue("vergil/aeneid") as never;
+    librarySources.findContent.mockResolvedValue(null);
+    const work = new Text();
+    work.title = "Aeneid";
+    work.metadata = sourceUrl === undefined ? {} : { sourceUrl };
+    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+
+    await (
+      latinLibraryProvider as unknown as {
+        processWork: (args: Record<string, unknown>) => Promise<void>;
+      }
+    ).processWork({
+      author: new Author(),
+      host: "https://www.thelatinlibrary.com/",
+      index: 0,
+      library,
+      textFilter: undefined,
+      total: 1,
+      work,
+    });
+
+    expect(library.isWhole).toBe(false);
   });
 });

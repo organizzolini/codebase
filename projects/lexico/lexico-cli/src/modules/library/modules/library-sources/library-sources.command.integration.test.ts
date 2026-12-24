@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -52,6 +52,7 @@ import { PerseusCommand } from "../perseus/perseus.command";
 import { PerseusModule } from "../perseus/perseus.module";
 
 import type { Site } from "../../../../../testing/library-sources";
+import type { LoadedLibrary } from "../../library.types";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { TestingModule } from "@nestjs/testing";
 import type { MockInstance } from "vitest";
@@ -404,25 +405,18 @@ describe("library source commands", { timeout: 60_000 }, () => {
   });
 
   describe("providers", () => {
-    /** Every file a provider wrote, by its path. */
-    const written = async (): Promise<Record<string, string>> => {
-      const root = path.join(directory, "data", "library");
-      const entries = await readdir(root, {
-        recursive: true,
-        withFileTypes: true,
-      });
-      const files = entries
-        .filter((entry) => entry.isFile())
-        .map((entry) => path.join(entry.parentPath, entry.name))
-        .toSorted();
+    /** The texts a provider loads, by `<author>/<path>`, in path order. */
+    const load = async (provider: {
+      ingest: (library: LoadedLibrary) => Promise<unknown>;
+    }): Promise<Record<string, string>> => {
+      const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+      await provider.ingest(library);
+      expect(library.isWhole).toBe(true);
       return Object.fromEntries(
-        await Promise.all(
-          files.map(async (file) => [
-            path.relative(root, file),
-            await readFile(file, "utf8"),
-          ]),
+        [...library.texts].toSorted(([left], [right]) =>
+          left < right ? -1 : 1,
         ),
-      ) as Record<string, string>;
+      );
     };
 
     afterAll(async () => {
@@ -432,15 +426,15 @@ describe("library source commands", { timeout: 60_000 }, () => {
     it("reads Perseus texts from rows", async () => {
       await perseus().run();
 
-      await application.get(PerseusLibraryService, { strict: false }).ingest();
-
-      const files = await written();
+      const files = await load(
+        application.get(PerseusLibraryService, { strict: false }),
+      );
       expect(Object.keys(files)).toStrictEqual([
-        "perseus/gaius-test/data-phi-1-b-lat-1-xml.md",
-        "perseus/gaius-test/data-phi-2-a-lat-1-xml.md",
-        "perseus/gaius-test/data-zed-c-lat-1-xml.md",
+        "gaius-test/data-phi-1-b-lat-1-xml",
+        "gaius-test/data-phi-2-a-lat-1-xml",
+        "gaius-test/data-zed-c-lat-1-xml",
       ]);
-      expect(files["perseus/gaius-test/data-zed-c-lat-1-xml.md"]).toContain(
+      expect(files["gaius-test/data-zed-c-lat-1-xml"]).toContain(
         "**1** Arma virumque data/Zed/c-lat1.xml",
       );
     });
@@ -448,34 +442,33 @@ describe("library source commands", { timeout: 60_000 }, () => {
     it("reads CSEL texts from rows", async () => {
       await csel().run();
 
-      await application
-        .get(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, {
-          strict: false,
-        })
-        .ingest();
-
-      const files = await written();
+      const files = await load(
+        application.get(
+          CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
+          { strict: false },
+        ),
+      );
       expect(Object.keys(files)).toStrictEqual([
-        `${CSEL}/gaius-test/data-phi-1-b-lat-1-xml.md`,
-        `${CSEL}/gaius-test/data-phi-2-a-lat-1-xml.md`,
-        `${CSEL}/gaius-test/data-zed-c-lat-1-xml.md`,
+        "gaius-test/data-phi-1-b-lat-1-xml",
+        "gaius-test/data-phi-2-a-lat-1-xml",
+        "gaius-test/data-zed-c-lat-1-xml",
       ]);
     });
 
     it("reads EDCS inscriptions from rows", async () => {
       await edcs().run();
 
-      await application
-        .get(EpigraphikDatenbankClaussSlabyLibraryService, { strict: false })
-        .ingest();
-
-      const files = await written();
+      const files = await load(
+        application.get(EpigraphikDatenbankClaussSlabyLibraryService, {
+          strict: false,
+        }),
+      );
       expect(Object.keys(files)).toStrictEqual([
-        `${EDCS}/${EDCS}/roma/edcs-1.md`,
-        `${EDCS}/${EDCS}/roma/edcs-2.md`,
-        `${EDCS}/${EDCS}/roma/edcs-3.md`,
+        `${EDCS}/roma/edcs-1`,
+        `${EDCS}/roma/edcs-2`,
+        `${EDCS}/roma/edcs-3`,
       ]);
-      expect(files[`${EDCS}/${EDCS}/roma/edcs-1.md`]).toContain(
+      expect(files[`${EDCS}/roma/edcs-1`]).toContain(
         "**EDCS-1** Dis Manibus EDCS-1",
       );
     });
@@ -483,17 +476,15 @@ describe("library source commands", { timeout: 60_000 }, () => {
     it("reads Latin Library works from rows, folders included", async () => {
       await latin().run();
 
-      await application
-        .get(LatinLibraryProviderService, { strict: false })
-        .ingest();
-
-      const files = await written();
+      const files = await load(
+        application.get(LatinLibraryProviderService, { strict: false }),
+      );
       expect(Object.keys(files)).toStrictEqual([
-        "thelatinlibrary/addison/hymnus-html.md",
-        "thelatinlibrary/cato/cato-agri-html.md",
-        "thelatinlibrary/ennius/annales-html.md",
+        "addison/hymnus-html",
+        "cato/cato-agri-html",
+        "ennius/annales-html",
       ]);
-      expect(files["thelatinlibrary/addison/hymnus-html.md"]).toContain(
+      expect(files["addison/hymnus-html"]).toContain(
         "Carmina hymnus incipiunt feliciter.",
       );
     });

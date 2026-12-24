@@ -1,11 +1,9 @@
 import { existsSync, mkdirSync } from "node:fs";
-import * as fs from "node:fs/promises";
 import path from "node:path";
 
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import _ from "lodash";
-import { toString } from "mdast-util-to-string";
 import { remark } from "remark";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
@@ -14,34 +12,28 @@ import YAML from "yaml";
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { NumeralsService } from "../../../numerals/numerals.service";
+import { LibraryTextsService } from "../../../library/modules/library-texts/library-texts.service";
 
 import {
   authorIdToName,
   DEFAULT_LINE_CHUNK_SIZE,
   DEFAULT_TEXT_CHUNK_SIZE,
   DEFAULT_TOKEN_CHUNK_SIZE,
-  LABEL_PATTERN,
-  LEADING_WHITESPACE_PATTERN,
-  ROMAN_NUMERAL_PATTERN,
   TOKEN_SEGMENT_PATTERN,
   WORD_TOKEN_PATTERN,
 } from "./literature.constants";
 import { LiteratureAttributesService } from "./modules/literature-attributes/literature-attributes.service";
+import { LiteratureLineParsingService } from "./modules/literature-line-parsing/literature-line-parsing.service";
 import { LiteratureLibraryScanService } from "./modules/literature-text-ingestion/literature-library-scan.service";
 import { LiteratureTextIngestionService } from "./modules/literature-text-ingestion/literature-text-ingestion.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 
-import type {
-  IngestTextArguments,
-  LibraryEntry,
-  ParsedLabelResult,
-} from "./literature.types";
-import type { Paragraph, PhrasingContent, Root, Strong } from "mdast";
-import type { Repository } from "typeorm";
+import type { IngestTextArguments, LibraryEntry } from "./literature.types";
+import type { Paragraph, Root } from "mdast";
+import type { EntityManager, Repository } from "typeorm";
 import type { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity.js";
 
-/** Scans provider markdown files and ingests normalized literature data. */
+/** Ingests stored library texts into normalized literature data. */
 @Injectable()
 export class LiteratureService {
   // 🏗 Dependency Injection
@@ -49,15 +41,12 @@ export class LiteratureService {
   public constructor(
     @InjectRepository(Author)
     private readonly authorRepository: Repository<Author>,
-    @InjectRepository(Line)
-    private readonly lineRepository: Repository<Line>,
-    private readonly numeralsService: NumeralsService,
+    private readonly libraryTextsService: LibraryTextsService,
     @InjectRepository(Text)
     private readonly textRepository: Repository<Text>,
-    @InjectRepository(Token)
-    private readonly tokenRepository: Repository<Token>,
     @InjectRepository(Word)
     private readonly wordRepository: Repository<Word>,
+    private readonly lineParsingService: LiteratureLineParsingService,
     private readonly literatureLibraryScanService: LiteratureLibraryScanService,
     private readonly literatureTextIngestionService: LiteratureTextIngestionService,
     private readonly literatureWordLinkingService: LiteratureWordLinkingService,
@@ -87,32 +76,6 @@ export class LiteratureService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Builds line entity from paragraph for literature ingestion.
-   */
-  private buildLineEntityFromParagraph(
-    paragraph: Paragraph,
-    index: number,
-    text: Text,
-  ): QueryDeepPartialEntity<Line> {
-    let label = `${index + 1}`;
-    let lineNodes: PhrasingContent[] = [...paragraph.children];
-    const firstNode = lineNodes[0];
-    if (firstNode?.type === "strong") {
-      const parsed = this.parseLabelFromStrongNode(firstNode, lineNodes);
-      label = parsed.label;
-      lineNodes = parsed.lineNodes;
-    }
-    const lineText = toString({ children: lineNodes, type: "paragraph" });
-    return {
-      author: { id: text.author.id },
-      data: lineText,
-      index,
-      label,
-      text: { id: text.id },
-    };
-  }
 
   /**
    * Ensure parent texts for literature ingestion.
@@ -234,7 +197,11 @@ export class LiteratureService {
   /**
    * Ingests lines in the literature ingestion pipeline.
    */
-  private async ingestLines(text: Text, ast: Root): Promise<void> {
+  private async ingestLines(
+    text: Text,
+    ast: Root,
+    manager: EntityManager,
+  ): Promise<void> {
     this.logger.info("📜 Parsing lines for text", undefined, {
       title: text.title,
     });
@@ -248,9 +215,17 @@ export class LiteratureService {
         slug: text.slug,
       });
     const lineEntities = paragraphs.map((paragraph, index) =>
-      this.buildLineEntityFromParagraph(paragraph, index, text),
+      this.lineParsingService.buildLineEntityFromParagraph(
+        paragraph,
+        index,
+        text,
+      ),
     );
-    const savedLines = await this.upsertAndFetchLines(lineEntities, text);
+    const savedLines = await this.upsertAndFetchLines(
+      lineEntities,
+      text,
+      manager,
+    );
     this.logger.info("💾 Saved lines", undefined, {
       count: savedLines.length,
     });
@@ -258,22 +233,22 @@ export class LiteratureService {
       const tokens = this.extractTokensFromLine(line, text, wordMap);
       tokenEntities.push(...tokens);
     }
-    await this.upsertTokens(tokenEntities, text);
+    await this.upsertTokens(tokenEntities, text, manager);
     const counts = this.attributes.countTokens(
       tokenEntities,
       savedLines.length,
     );
-    await this.textRepository.update({ id: text.id }, counts);
+    await manager.getRepository(Text).update({ id: text.id }, counts);
   }
   /**
    * Ingests text in the literature ingestion pipeline.
    */
   private async ingestText(args: IngestTextArguments): Promise<void> {
-    const { author, parentText, textPath, textSlugName, title } = args;
+    const { author, key, parentText, textSlugName, title } = args;
     const textSlug = parentText
       ? `${parentText.slug}/${textSlugName}`
       : `${author.slug}/${textSlugName}`;
-    const content = await fs.readFile(textPath, "utf8");
+    const content = await this.libraryTextsService.readContent(key);
     const ast = remark().use(remarkFrontmatter).use(remarkGfm).parse(content);
     const frontmatterData = this.parseFrontmatter(ast);
     const authorMetadata = frontmatterData["author_metadata"];
@@ -284,14 +259,18 @@ export class LiteratureService {
       );
       await this.authorRepository.save(author);
     }
-    const text = await this.saveTextToDatabase({
-      author,
-      frontmatterData,
-      parentText,
-      textSlug,
-      title,
+    // One transaction, so a text is never left half written.
+    await this.textRepository.manager.transaction(async (manager) => {
+      const text = await this.saveTextToDatabase({
+        author,
+        frontmatterData,
+        manager,
+        parentText,
+        textSlug,
+        title,
+      });
+      await this.ingestLines(text, ast, manager);
     });
-    await this.ingestLines(text, ast);
   }
   /**
    * Ingests text chunks in the literature ingestion pipeline.
@@ -341,70 +320,19 @@ export class LiteratureService {
     }
   }
   /**
-   * Parses label from strong node during literature ingestion.
-   */
-  private parseLabelFromStrongNode(
-    strongNode: Strong,
-    lineNodes: PhrasingContent[],
-  ): ParsedLabelResult {
-    const rawLabel = toString(strongNode).trim();
-    const labelMatch = LABEL_PATTERN.exec(rawLabel);
-    if (labelMatch?.[1]) {
-      return this.parseStandardLabel(labelMatch, lineNodes);
-    }
-    return this.parseNonStandardLabel(rawLabel, lineNodes);
-  }
-  /**
-   * Parses non standard label during literature ingestion.
-   */
-  private parseNonStandardLabel(
-    rawLabel: string,
-    lineNodes: PhrasingContent[],
-  ): ParsedLabelResult {
-    let label = `${lineNodes.length + 1}`;
-    let resultNodes: PhrasingContent[] = lineNodes.slice(1);
-    if (rawLabel.length <= 32) {
-      label = ROMAN_NUMERAL_PATTERN.test(rawLabel)
-        ? `${this.numeralsService.toDecimal(rawLabel)}`
-        : rawLabel;
-    } else {
-      resultNodes = [{ type: "text", value: `${rawLabel} ` }, ...resultNodes];
-    }
-    const nextNode = resultNodes[0];
-    if (nextNode?.type === "text" && "value" in nextNode) {
-      nextNode.value = nextNode.value.replace(LEADING_WHITESPACE_PATTERN, "");
-    }
-    return { label, lineNodes: resultNodes };
-  }
-  /**
-   * Parses standard label during literature ingestion.
-   */
-  private parseStandardLabel(
-    labelMatch: RegExpExecArray,
-    lineNodes: PhrasingContent[],
-  ): ParsedLabelResult {
-    let label = labelMatch[1] ?? "";
-    if (ROMAN_NUMERAL_PATTERN.test(label)) {
-      label = `${this.numeralsService.toDecimal(label)}`;
-    }
-    const remainder = labelMatch[2];
-    let resultNodes: PhrasingContent[] = lineNodes.slice(1);
-    if (remainder) {
-      resultNodes = [{ type: "text", value: `${remainder} ` }, ...resultNodes];
-    }
-    return { label, lineNodes: resultNodes };
-  }
-  /**
    * Save text to database for literature ingestion.
    */
   private async saveTextToDatabase(args: {
     author: Author;
     frontmatterData: Record<string, unknown>;
+    manager: EntityManager;
     parentText: Text | undefined;
     textSlug: string;
     title: string;
   }): Promise<Text> {
-    const { author, frontmatterData, parentText, textSlug, title } = args;
+    const { author, frontmatterData, manager, parentText, textSlug, title } =
+      args;
+    const texts = manager.getRepository(Text);
     const textSaveObject: QueryDeepPartialEntity<Text> = {
       author: { id: author.id },
       slug: textSlug,
@@ -423,18 +351,18 @@ export class LiteratureService {
       });
     }
     Object.assign(textSaveObject, attributes);
-    await this.textRepository.upsert(textSaveObject, {
+    await texts.upsert(textSaveObject, {
       conflictPaths: ["slug"],
       skipUpdateIfNoValuesChanged: true,
     });
-    const textEntity = await this.textRepository.findOneOrFail({
+    const textEntity = await texts.findOneOrFail({
       relations: { author: true },
       where: { slug: textSlug },
     });
 
     if (this.attributes.isRecord(frontmatterData["text_metadata"])) {
       textEntity.metadata = frontmatterData["text_metadata"];
-      await this.textRepository.save(textEntity);
+      await texts.save(textEntity);
     }
 
     return textEntity;
@@ -445,17 +373,17 @@ export class LiteratureService {
   private async upsertAndFetchLines(
     lineEntities: QueryDeepPartialEntity<Line>[],
     text: Text,
+    manager: EntityManager,
   ): Promise<Line[]> {
-    const lineChunks = _.chunk(lineEntities, DEFAULT_LINE_CHUNK_SIZE);
-    await Promise.all(
-      lineChunks.map(async (chunk) =>
-        this.lineRepository.upsert(chunk, {
-          conflictPaths: ["text", "index"],
-          skipUpdateIfNoValuesChanged: true,
-        }),
-      ),
-    );
-    return this.lineRepository.find({
+    const lines = manager.getRepository(Line);
+    // In turn: a transaction has one connection.
+    for (const chunk of _.chunk(lineEntities, DEFAULT_LINE_CHUNK_SIZE)) {
+      await lines.upsert(chunk, {
+        conflictPaths: ["text", "index"],
+        skipUpdateIfNoValuesChanged: true,
+      });
+    }
+    return lines.find({
       loadEagerRelations: false,
       order: { index: "ASC" },
       select: { data: true, id: true, index: true },
@@ -468,29 +396,33 @@ export class LiteratureService {
   private async upsertTokens(
     tokenEntities: QueryDeepPartialEntity<Token>[],
     text: Text,
+    manager: EntityManager,
   ): Promise<void> {
     this.logger.info("💾 Saving tokens for text", undefined, {
       count: tokenEntities.length,
       title: text.title,
     });
-    const tokenChunks = _.chunk(tokenEntities, DEFAULT_TOKEN_CHUNK_SIZE);
-    await Promise.all(
-      tokenChunks.map(async (chunk) =>
-        this.tokenRepository.upsert(chunk, {
-          conflictPaths: ["line", "index"],
-          skipUpdateIfNoValuesChanged: true,
-        }),
-      ),
-    );
+    const tokens = manager.getRepository(Token);
+    for (const chunk of _.chunk(tokenEntities, DEFAULT_TOKEN_CHUNK_SIZE)) {
+      await tokens.upsert(chunk, {
+        conflictPaths: ["line", "index"],
+        skipUpdateIfNoValuesChanged: true,
+      });
+    }
   }
   // 🌎 Public Methods
 
   /** Ingests all selected texts grouped by author. */
   public async ingestAllAuthors(textsToIngest: LibraryEntry[]): Promise<void> {
-    const grouped = _.groupBy(textsToIngest, "authorSlug");
-    const authors = Object.entries(grouped);
+    // A Map keeps the authors in the order of their first text.
+    const authors = new Map<string, LibraryEntry[]>();
+    for (const entry of textsToIngest) {
+      const texts = authors.get(entry.authorSlug);
+      if (texts) texts.push(entry);
+      else authors.set(entry.authorSlug, [entry]);
+    }
     let currentAuthor = 0;
-    const totalAuthors = authors.length;
+    const totalAuthors = authors.size;
     for (const [authorSlug, texts] of authors) {
       await this.ingestAuthorGroup(authorSlug, texts);
       currentAuthor++;
@@ -503,7 +435,7 @@ export class LiteratureService {
     }
   }
 
-  /** Scans the local library directory and returns discovered text entries. */
+  /** Lists the stored library texts. */
   public async scanLibrary(): Promise<LibraryEntry[]> {
     return this.literatureLibraryScanService.scanLibrary();
   }

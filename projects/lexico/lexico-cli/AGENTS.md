@@ -32,6 +32,8 @@ src/modules/
       epigraphik-datenbank-clauss-slaby/
       latin-library/
       library-sources/                     # Keeps the scraped files in library_sources
+      library-texts/                       # Keeps each work's Markdown in library_texts
+      open-greek-and-latin/                # Reads the committed texts
       perseus/
   lexemes/                                 # Creates and saves Lexeme entities
     modules/

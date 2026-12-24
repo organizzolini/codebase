@@ -1,4 +1,3 @@
-import * as fs from "node:fs/promises";
 import path from "node:path";
 
 import { Inject, Injectable } from "@nestjs/common";
@@ -15,6 +14,7 @@ import { LibrarySourcesService } from "../library-sources/library-sources.servic
 
 import { LatinLibraryBuilderService } from "./latin-library-builder.service";
 
+import type { LoadedLibrary } from "../../library.types";
 import type { AnyNode } from "domhandler";
 
 /**
@@ -257,14 +257,14 @@ export class LatinLibraryProviderService {
    */
   private async processWork(args: {
     author: Author;
-    authorPath: string;
     host: string;
     index: number;
+    library: LoadedLibrary;
     textFilter: string | undefined;
     total: number;
     work: Text;
   }): Promise<void> {
-    const { author, authorPath, host, index, textFilter, total, work } = args;
+    const { author, host, index, library, textFilter, total, work } = args;
     const textSlug = this.builder.getTextSlug(work, author);
     if (textFilter && textSlug !== textFilter) {
       return;
@@ -273,8 +273,8 @@ export class LatinLibraryProviderService {
     try {
       const written = await this.writeWorkText({
         author,
-        authorPath,
         host,
+        library,
         work,
       });
       if (!written) {
@@ -287,6 +287,7 @@ export class LatinLibraryProviderService {
         total,
       });
     } catch (error) {
+      library.isWhole = false;
       this.logger.error(
         "📕 Failed fetching work",
         error instanceof Error ? error.stack : undefined,
@@ -323,47 +324,16 @@ export class LatinLibraryProviderService {
   /**
    * Persists generated output for Latin Library provider ingestion.
    */
-  private async saveWorkTextMarkdown(args: {
-    authorPath: string;
-    markdown: string;
-    work: Text;
-    workBook: string | undefined;
-  }): Promise<void> {
-    const { authorPath, markdown, work, workBook } = args;
-    const safeTitle = this.libraryService.toBoundedSlug(work.title);
-    if (workBook) {
-      const safeBook = this.libraryService.toBoundedSlug(workBook);
-      const bookPath = path.join(authorPath, safeBook);
-      await fs.mkdir(bookPath, { recursive: true });
-      await fs.writeFile(
-        path.join(bookPath, `${safeTitle}.md`),
-        markdown,
-        "utf8",
-      );
-    } else {
-      await fs.writeFile(
-        path.join(authorPath, `${safeTitle}.md`),
-        markdown,
-        "utf8",
-      );
-    }
-  }
-
-  /**
-   * Persists generated output for Latin Library provider ingestion.
-   */
   private async writeAuthorTexts(args: {
     author: Author;
-    dataPath: string;
     host: string;
+    library: LoadedLibrary;
     options?: { author?: string; text?: string };
   }): Promise<void> {
-    const { author, dataPath, host, options } = args;
+    const { author, host, library, options } = args;
     if (options?.author && author.slug !== options.author) {
       return;
     }
-    const authorPath = path.join(dataPath, author.slug);
-    await fs.mkdir(authorPath, { recursive: true });
     const allTextNodes = author.texts.flatMap((text) =>
       text.type === "book" ? text.childTexts : [text],
     );
@@ -371,9 +341,9 @@ export class LatinLibraryProviderService {
     for (const [index, work] of allTextNodes.entries()) {
       await this.processWork({
         author,
-        authorPath,
         host,
         index,
+        library,
         textFilter: options?.text,
         total,
         work,
@@ -386,14 +356,15 @@ export class LatinLibraryProviderService {
    */
   private async writeWorkText(args: {
     author: Author;
-    authorPath: string;
     host: string;
+    library: LoadedLibrary;
     work: Text;
   }): Promise<boolean> {
-    const { author, authorPath, host, work } = args;
+    const { author, host, library, work } = args;
     const workBook = this.getMetadataString(work.metadata, "book");
     const workPath = this.getMetadataString(work.metadata, "sourceUrl");
     if (!workPath) {
+      library.isWhole = false;
       this.logger.warn("🔗 Missing source URL for work", undefined, {
         slug: work.slug,
       });
@@ -409,24 +380,30 @@ export class LatinLibraryProviderService {
       });
       return false;
     }
-    const markdown = this.builder.buildWorkMarkdownContent({
-      $work,
-      author,
-      paragraphs,
-      work,
-      workBook,
-    });
-    await this.saveWorkTextMarkdown({ authorPath, markdown, work, workBook });
+    // Normalized as a file path would be, when a slug is empty.
+    const key = path.posix.normalize(
+      `${this.builder.getTextSlug(work, author)}.md`,
+    );
+    library.texts.set(
+      key.slice(0, -".md".length),
+      this.builder.buildWorkMarkdownContent({
+        $work,
+        author,
+        paragraphs,
+        work,
+        workBook,
+      }),
+    );
     return true;
   }
 
   /**
-   * Fetch authors, works, and output markdown files to the data directory.
+   * Fetch authors and works, and load their markdown texts.
    */
-  async ingest(options?: {
-    author?: string;
-    text?: string;
-  }): Promise<Author[]> {
+  async ingest(
+    library: LoadedLibrary,
+    options?: { author?: string; text?: string },
+  ): Promise<Author[]> {
     const host = "https://www.thelatinlibrary.com/";
     this.logger.info("🗂️ Reading the stored Latin Library pages");
     const indexHtml = await this.readStoredPage(host, host);
@@ -443,13 +420,11 @@ export class LatinLibraryProviderService {
     for (const author of authorsToProcess) {
       await this.processAuthorPage(author, host);
     }
-    const dataPath = path.resolve("data", "library", this.name);
-    await fs.mkdir(dataPath, { recursive: true });
     for (const author of authors) {
       await this.writeAuthorTexts({
         author,
-        dataPath,
         host,
+        library,
         ...(options ? { options } : {}),
       });
     }

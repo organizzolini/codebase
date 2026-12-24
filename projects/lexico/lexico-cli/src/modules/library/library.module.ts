@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { IngestionOptionsModule } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.module";
+import { StoredTextModule } from "../stored-text/stored-text.module";
 
 import { LibraryCommand } from "./library.command";
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
@@ -12,6 +13,9 @@ import { EpigraphikDatenbankClaussSlabyLibraryService } from "./modules/epigraph
 import { LatinLibraryBuilderService } from "./modules/latin-library/latin-library-builder.service";
 import { LatinLibraryProviderService } from "./modules/latin-library/latin-library-provider.service";
 import { LibrarySourcesModule } from "./modules/library-sources/library-sources.module";
+import { LibraryTextsModule } from "./modules/library-texts/library-texts.module";
+import { OpenGreekAndLatinModule } from "./modules/open-greek-and-latin/open-greek-and-latin.module";
+import { OpenGreekAndLatinService } from "./modules/open-greek-and-latin/open-greek-and-latin.service";
 import { PerseusLibraryTextExtractionModule } from "./modules/perseus/modules/perseus-library-text-extraction/perseus-library-text-extraction.module";
 import { PerseusLibraryService } from "./modules/perseus/perseus-library.service";
 
@@ -26,8 +30,11 @@ import type { LibrarySourceProvider } from "./library.types";
   imports: [
     IngestionOptionsModule,
     LibrarySourcesModule,
+    LibraryTextsModule,
     LoggerModule,
+    OpenGreekAndLatinModule,
     PerseusLibraryTextExtractionModule,
+    StoredTextModule,
   ],
   providers: [
     LibraryCommand,
@@ -42,6 +49,7 @@ import type { LibrarySourceProvider } from "./library.types";
         CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
         EpigraphikDatenbankClaussSlabyLibraryService,
         LatinLibraryProviderService,
+        OpenGreekAndLatinService,
         PerseusLibraryService,
       ],
       provide: LIBRARY_PROVIDERS_TOKEN,
@@ -49,12 +57,14 @@ import type { LibrarySourceProvider } from "./library.types";
         corpusScriptorumEcclesiasticorumLatinorum: CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
         epigraphikDatenbankClaussSlaby: EpigraphikDatenbankClaussSlabyLibraryService,
         latinLibrary: LatinLibraryProviderService,
+        openGreekAndLatin: OpenGreekAndLatinService,
         perseus: PerseusLibraryService,
       ): LibrarySourceProvider[] => {
         return [
           corpusScriptorumEcclesiasticorumLatinorum,
           epigraphikDatenbankClaussSlaby,
           latinLibrary,
+          openGreekAndLatin,
           perseus,
         ];
       },

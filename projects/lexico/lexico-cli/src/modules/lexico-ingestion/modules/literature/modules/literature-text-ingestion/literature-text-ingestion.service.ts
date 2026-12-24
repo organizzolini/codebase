@@ -84,6 +84,15 @@ export class LiteratureTextIngestionService {
       textEntry,
     });
     const hierarchy = this.buildHierarchyPrefix(authorSlug, parentText);
+    const key = {
+      author: textEntry.authorSlug,
+      path: textEntry.path,
+      source: textEntry.provider,
+    };
+
+    this.logger.info("📍 Reached position", undefined, {
+      position: `${key.author}/${key.path}`,
+    });
 
     this.logger.info("📜 Ingesting text", undefined, {
       hierarchy,
@@ -94,14 +103,14 @@ export class LiteratureTextIngestionService {
     try {
       await dependencies.ingestText({
         author: authorEntity,
+        key,
         parentText,
-        textPath: textEntry.fullPath,
         textSlugName: textEntry.textSlug,
         title: textEntry.title,
       });
     } catch (error: unknown) {
       const { logLine } = this.logger.buildErrorLogEntry(
-        textEntry.fullPath,
+        `${key.source}/${key.author}/${key.path}`,
         error,
       );
       this.logger.error("📜 Failed processing text", String(error), {

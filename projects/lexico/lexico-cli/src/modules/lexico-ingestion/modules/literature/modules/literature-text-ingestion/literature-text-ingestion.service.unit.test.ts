@@ -62,7 +62,7 @@ describe(LiteratureTextIngestionService, () => {
       const authorEntity = new Author();
       const textEntry: LibraryEntry = {
         authorSlug: "author",
-        fullPath: "data/library/provider/author/work.md",
+        path: "work",
         pathParts: [],
         provider: "provider",
         textSlug: "work",
@@ -86,8 +86,8 @@ describe(LiteratureTextIngestionService, () => {
 
       expect(ingestTextMock).toHaveBeenCalledWith({
         author: authorEntity,
+        key: { author: "author", path: "work", source: "provider" },
         parentText: undefined,
-        textPath: "data/library/provider/author/work.md",
         textSlugName: "work",
         title: "Work",
       });
@@ -114,7 +114,7 @@ describe(LiteratureTextIngestionService, () => {
 
       const textEntry: LibraryEntry = {
         authorSlug: "author",
-        fullPath: "data/library/provider/author/book-1/chapter-1.md",
+        path: "book-1/chapter-1",
         pathParts: ["book-1"],
         provider: "provider",
         textSlug: "chapter-1",
@@ -138,8 +138,12 @@ describe(LiteratureTextIngestionService, () => {
 
       expect(ingestTextMock).toHaveBeenCalledWith({
         author: authorEntity,
+        key: {
+          author: "author",
+          path: "book-1/chapter-1",
+          source: "provider",
+        },
         parentText,
-        textPath: "data/library/provider/author/book-1/chapter-1.md",
         textSlugName: "chapter-1",
         title: "Chapter 1",
       });
@@ -165,7 +169,7 @@ describe(LiteratureTextIngestionService, () => {
       const authorEntity = new Author();
       const textEntry: LibraryEntry = {
         authorSlug: "author",
-        fullPath: "data/library/provider/author/work.md",
+        path: "work",
         pathParts: [],
         provider: "provider",
         textSlug: "work",
@@ -193,7 +197,7 @@ describe(LiteratureTextIngestionService, () => {
         expect.objectContaining({ title: "Work" }),
       );
       await expect(readFile(logFilePath, "utf8")).resolves.toStrictEqual(
-        expect.stringContaining("data/library/provider/author/work.md"),
+        expect.stringContaining("provider/author/work"),
       );
       expect(logger.info).toHaveBeenCalledWith(
         "📜 Ingested text",
@@ -209,7 +213,7 @@ describe(LiteratureTextIngestionService, () => {
       const authorEntity = new Author();
       const textEntry: LibraryEntry = {
         authorSlug: "author",
-        fullPath: "data/library/provider/author/work.md",
+        path: "work",
         pathParts: [],
         provider: "provider",
         textSlug: "work",
@@ -237,9 +241,7 @@ describe(LiteratureTextIngestionService, () => {
         expect.objectContaining({ title: "Work" }),
       );
       await expect(readFile(logFilePath, "utf8")).resolves.toStrictEqual(
-        expect.stringContaining(
-          "data/library/provider/author/work.md: ingestion failed",
-        ),
+        expect.stringContaining("provider/author/work: ingestion failed"),
       );
     });
 
@@ -253,7 +255,7 @@ describe(LiteratureTextIngestionService, () => {
       const authorEntity = new Author();
       const textEntry: LibraryEntry = {
         authorSlug: "author",
-        fullPath: "data/library/provider/author/work.md",
+        path: "work",
         pathParts: [],
         provider: "provider",
         textSlug: "work",

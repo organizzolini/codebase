@@ -47,8 +47,8 @@ nx run lexico-cli:start:clear
 | `latin-library`                                | The Latin Library                                                       |
 | `corpus-scriptorum-ecclesiasticorum-latinorum` | CSEL, the ecclesiastical Latin corpus                                   |
 | `epigraphik-datenbank-clauss-slaby`            | EDCS, the Latin inscription database                                    |
-| `library`                                      | Library and work metadata                                               |
-| `literature`                                   | Lines and tokens for loaded texts                                       |
+| `library`                                      | Each work as Markdown, stored in `library_texts`                        |
+| `literature`                                   | Lines and tokens of the texts in `library_texts`                        |
 | `clear`                                        | Empties ingested tables so a run can start clean                        |
 
 Each lemma stores how often its spellings occur in the library. `dictionary`
@@ -97,12 +97,34 @@ pages, then everything linked from the author pages in its range.
 nx run lexico-cli:start:latin-library -- --start=cato.html --end=ennius.html
 ```
 
-A value given to a flag on `library` or `literature` is validated, and an unknown
-one fails the run. A missing value — a bare `--start`, or an omitted
-`--provider`, `--author`, or `--text` on `library` and `literature` — is asked for
-only when standard input is a terminal; otherwise the command takes its default of
-no bound or "All". A cancelled prompt, like any error a command throws, exits
-non-zero.
+`library` turns the stored files, and the Open Greek and Latin texts committed
+under `data/library/open-greek-and-latin`, into one row a text of
+`library_texts`. `literature` reads that table.
+
+| Command      | Position                   |
+| ------------ | -------------------------- |
+| `library`    | `<source>/<author>/<path>` |
+| `literature` | `<author>/<path>`          |
+
+Both take `--start` and `--end`, ends included, and log positions. Positions are
+compared byte by byte, as one string. `library` logs one for every 500 texts it
+saves; `literature` logs each text, and writes it whole or not at all.
+
+```bash
+nx run lexico-cli:start:library -- --start=perseus/cicero --end=perseus/cicero0
+```
+
+`library` also removes a stored text in its range that its source no longer
+produces. It removes none of a source's texts if any of its input was missing or
+unreadable (a failed file, record or page), or if it gave no text at all, and
+none under `--text`. `--author` limits removal to that author. Stored sources
+that are incomplete therefore keep old texts until a run reads them whole.
+
+`--provider` on `library`, and every filter on `literature`, is validated: an
+unknown value fails the run. `--author` and `--text` on `library` are taken as
+given. An omitted `--provider`, `--author` or `--text` on either command is asked
+for only when standard input is a terminal; otherwise it is "All". A cancelled
+prompt, like any error a command throws, exits non-zero.
 
 ## Meaning vectors
 

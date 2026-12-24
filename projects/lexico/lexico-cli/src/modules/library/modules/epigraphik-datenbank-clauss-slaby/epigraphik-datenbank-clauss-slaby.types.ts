@@ -1,3 +1,4 @@
+import type { LoadedLibrary } from "../../library.types";
 import type { epigraphikDatenbankRecordSchema } from "./epigraphik-datenbank-clauss-slaby.constants";
 import type { Author, Text } from "@codebase/lexico-db";
 import type { z } from "zod";
@@ -10,12 +11,12 @@ export interface EdcsRange {
   start?: number;
 }
 
-/** Where one run writes, plus its running counts. */
+/** What one run loads, plus its running counts. */
 export interface EdcsRun {
   author: Author;
-  authorDirectory: string;
   authorSlug: string;
   booksMap: Map<string, Text>;
+  library: LoadedLibrary;
   missing: Record<string, number>;
   options: undefined | { text?: string };
   records: number;
