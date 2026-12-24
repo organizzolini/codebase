@@ -1,9 +1,15 @@
 /* cspell:words ILIKE duco fero gero laudove veho laudo laudō lupusve virum virumve cantonis cantor cantorum cantoque cantosum diligo incanto FULLTEXT porto puella puellam puellamque tabula vocabant voco */
 
 import { createMock } from "@golevelup/ts-vitest";
+import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { GraphqlServerService } from "@codebase/interface";
+import {
+  ConditionOperator,
+  GraphqlServerService,
+  PaginationInput,
+  QueryInput,
+} from "@codebase/interface";
 import {
   expectedPage,
   type PageRequest,
@@ -22,15 +28,29 @@ import {
   WordForm,
   WordLexeme,
 } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  ingestAnalytical,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
 import { createSearchMatcher } from "../../../../../testing/mappers";
+import { LexemesService } from "../../../lexemes/lexemes.service";
+import { FormsService } from "../../../lexemes/modules/forms/forms.service";
+import { InflectionsService } from "../../../lexemes/modules/inflections/inflections.service";
+import { LexemeDetailsService } from "../../../lexemes/modules/lexeme-details/lexeme-details.service";
+import { LexemeQueriesService } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.service";
 import { PaginationService } from "../../../pagination/pagination.service";
+import { CatalogService } from "../catalog/catalog.service";
+import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
+import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
+import { DictionaryRankingService } from "../dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
+import { DictionarySelectionService } from "../dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
+import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
 import { MacronsService } from "./modules/macrons/macrons.service";
+import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
 import { SearchMatchSource } from "./modules/search-results/search-results.entities";
 import { SearchService } from "./search.service";
 
@@ -691,6 +711,119 @@ describe("search service integration suite", () => {
       expect(
         statements.filter((statement) => statement.includes("LIMIT 200")),
       ).not.toHaveLength(0);
+    });
+  });
+
+  // Runs last: it reads every lemma the tests above seeded.
+  describe("dictionary parity", () => {
+    let dictionary: DictionaryLemmasService;
+
+    /** Every lemma a `matches` filter on `text` finds, read page by page. */
+    async function dictionaryMatches(
+      query: string,
+    ): Promise<{ lemma: string; source: SearchMatchSource | undefined }[]> {
+      const found = [];
+
+      for (let page = 1; ; page++) {
+        const input = Object.assign(new QueryInput(), {
+          filtering: {
+            root: {
+              condition: {
+                field: "text",
+                operator: ConditionOperator.MATCHES,
+                values: [query],
+              },
+            },
+          },
+          pagination: Object.assign(new PaginationInput(), { page, size: 3 }),
+          selecting: { attributes: [] },
+        });
+        const { lemmas, pageInfo } = await dictionary.lemmas(input);
+        found.push(
+          ...lemmas.map(({ lemma, match }) => ({
+            lemma,
+            source: match?.source,
+          })),
+        );
+
+        if (page * pageInfo.size >= pageInfo.total) return found;
+      }
+    }
+
+    beforeAll(async () => {
+      await ingestAnalytical(database);
+      ({ instance: dictionary } = await buildTestingModule(
+        DictionaryLemmasService,
+        {
+          providers: [
+            CatalogService,
+            DictionaryFilterSqlService,
+            DictionaryRankingService,
+            DictionaryRequestsService,
+            DictionarySelectionService,
+            FormsService,
+            GraphqlServerService,
+            InflectionsService,
+            LexemeDetailsService,
+            LexemesService,
+            MacronsService,
+            SearchMatchingService,
+            {
+              provide: LexemeQueriesService,
+              useValue: createMock<LexemeQueriesService>(),
+            },
+            {
+              provide: getRepositoryToken(Lexeme),
+              useValue: database.repository(Lexeme),
+            },
+          ],
+        },
+      ));
+    }, DATABASE_TIMEOUT_MILLISECONDS);
+
+    it.each([
+      ["searchLatin", "puellam"],
+      ["searchLatin", "puellamque"],
+      ["searchLatin", "sine"],
+      ["searchLatin", "tabula"],
+      ["searchLatin", "bellun"],
+      ["searchLatin", "fortunx"],
+      ["searchLatin", "vocabant"],
+      ["searchLatin", "cantoque"],
+      ["searchLatin", "laudove"],
+      ["searchLatin", "ab"],
+      ["searchEnglish", "love"],
+      ["searchEnglish", "wolf"],
+      ["searchEnglish", "carry"],
+    ] as const)("finds every lemma %s finds for %s", async (search, query) => {
+      const { edges } = await service[search](query, { first: 100 });
+      const searched = edges.map((edge) => edge.node.lexeme.lemma);
+      const found = await dictionaryMatches(query);
+
+      expect(searched).not.toHaveLength(0);
+      expect(found.map(({ lemma }) => lemma)).toStrictEqual(
+        expect.arrayContaining(searched),
+      );
+    });
+
+    it("orders Latin matches exact, then prefix, then similar", async () => {
+      // A translation starting with the text outranks a lemma that does.
+      await expect(dictionaryMatches("canto")).resolves.toStrictEqual([
+        { lemma: "canto", source: SearchMatchSource.LEMMA_EXACT },
+        { lemma: "cantonis", source: SearchMatchSource.TRANSLATION_PREFIX },
+        { lemma: "cantor", source: SearchMatchSource.TRANSLATION_PREFIX },
+        { lemma: "cantorum", source: SearchMatchSource.TRANSLATION_PREFIX },
+        { lemma: "cantosum", source: SearchMatchSource.PREFIX },
+        { lemma: "canti", source: SearchMatchSource.FUZZY },
+      ]);
+    });
+
+    it("orders English matches exact, then prefix, then the rest", async () => {
+      await expect(dictionaryMatches("wolf")).resolves.toStrictEqual([
+        { lemma: "canis", source: SearchMatchSource.TRANSLATION_EXACT },
+        { lemma: "canicula", source: SearchMatchSource.TRANSLATION_PREFIX },
+        { lemma: "latro", source: SearchMatchSource.TRANSLATION_FULLTEXT },
+      ]);
     });
   });
 });
