@@ -27,7 +27,7 @@ import { tagRepository } from "../../../testing/support/tag-repository";
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
-import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
+import { TagMetadataService } from "./modules/tags/modules/tag-metadata/tag-metadata.service";
 import { TagsService } from "./modules/tags/tags.service";
 import { tagSlug } from "./modules/tags/tags.utilities";
 
@@ -801,7 +801,7 @@ describe(
           );
         const migrated = await stored();
         const paths = database.module
-          .get(TagPathsService, { strict: false })
+          .get(TagMetadataService, { strict: false })
           .knownTagPaths();
 
         await database.dataSource.transaction(async (manager) =>

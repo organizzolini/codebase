@@ -3,7 +3,7 @@ import { TagPathsService } from "../../src/modules/calendar-events/modules/tag-p
 import { TagMetadataService } from "../../src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.service";
 import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
-/** What `TagPathsService` needs, to provide in a testing module. */
+/** What the tag services need, to provide in a testing module. */
 export const TAG_PATHS_PROVIDERS = [
   EphemerisConstantsService,
   TagMapService,
@@ -17,6 +17,5 @@ export function buildTagPathsService(): TagPathsService {
   return new TagPathsService(
     ephemerisConstantsService,
     new TagMapService(ephemerisConstantsService),
-    new TagMetadataService(ephemerisConstantsService),
   );
 }

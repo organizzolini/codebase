@@ -100,7 +100,7 @@ A perfective event is an instant: a boundary that starts or ends something, or
 a point inside it. A progressive event is the span between a start boundary and
 an end boundary. It classifies as `temporality_progressive`, and an instant as
 `temporality_perfective`. A progressive event also carries one `Duration` value, the
-largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constants.ts` in `calendar-events/modules/tag-paths/`):
+largest unit its length reaches (see `DURATION_UNITS` in `tag-values.constants.ts` in `calendar-events/modules/tag-paths/`):
 `Minutes` from 1 minute (a shorter span too), `Hours` from 60 minutes, `Days` from 24 hours,
 `Weeks` from 7 days, `Months` from 30 days, `Years` from 365 days,
 `Decades` from 3,650 days and `Centuries` from 36,500 days; an instant carries none.

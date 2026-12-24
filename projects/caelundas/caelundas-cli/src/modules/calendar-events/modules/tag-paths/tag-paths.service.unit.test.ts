@@ -8,10 +8,11 @@ import {
   TAG_PATHS_PROVIDERS,
 } from "../../../../../testing/support/tag-paths";
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { TagMetadataService } from "../tags/modules/tag-metadata/tag-metadata.service";
 
 import { TagMapService } from "./modules/tag-map/tag-map.service";
-import { ASTEROID_PLACEMENT } from "./tag-dimensions.constants";
 import { TagPathsService } from "./tag-paths.service";
+import { ASTEROID_PLACEMENT } from "./tag-values.constants";
 
 import type { TagPath } from "../tags/tags.types";
 
@@ -370,7 +371,9 @@ describe(TagPathsService, () => {
 
     it("classifies every raw tag it maps under a known field and value", () => {
       const known = new Set(
-        subject.knownTagPaths().map((path) => subject.tagPathKey(path)),
+        new TagMetadataService(new EphemerisConstantsService())
+          .knownTagPaths()
+          .map((path) => subject.tagPathKey(path)),
       );
       const tagMap = new TagMapService(new EphemerisConstantsService());
       const unknown = [

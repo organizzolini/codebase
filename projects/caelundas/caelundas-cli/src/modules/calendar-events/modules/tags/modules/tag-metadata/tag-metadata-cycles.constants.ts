@@ -7,10 +7,10 @@ import {
 import {
   DURATION_UNITS,
   SYNODIC_STAGE_BY_PHASE,
-} from "../../../tag-paths/tag-dimensions.constants";
-import { byLastWord, family, field, rows } from "../../tags.utilities";
+} from "../../../tag-paths/tag-values.constants";
 
 import { PHASE_NOTES, STAGE_NOTES } from "./tag-metadata-notes.constants";
+import { byLastWord, family, field, rows } from "./tag-metadata.utilities";
 
 import type { TagDefinition, TagFieldDefinition } from "../../tags.types";
 

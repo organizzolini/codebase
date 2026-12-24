@@ -168,8 +168,8 @@ export const SIGNS_BY_DIGNITY_BY_PLANET: Readonly<
   ],
 };
 
-/** Which of tradition's two fortunes a planet is, so it also sits under that group. */
-export const FORTUNE_BY_PLANET: Readonly<Partial<Record<Body, string>>> = {
+/** The Body Polarity of a benefic or malefic planet. */
+export const POLARITY_BY_PLANET: Readonly<Partial<Record<Body, string>>> = {
   jupiter: "Benefic",
   mars: "Malefic",
   saturn: "Malefic",
@@ -277,7 +277,7 @@ export const POINT_NAMES = [
 ];
 
 /** The type and class of every point. */
-const POINT_KINDS = z
+const POINT_TYPES = z
   .record(
     z.enum(["lilith", ...calculatedPoints]),
     z.tuple([z.literal("Point"), z.enum(POINT_SUBGROUPS)]),
@@ -292,7 +292,7 @@ const POINT_KINDS = z
   );
 
 /** The type and class of every asteroid. */
-const ASTEROID_KINDS = z
+const ASTEROID_TYPES = z
   .record(
     z.enum(asteroids).exclude(["lilith"]),
     z.tuple([z.literal("Asteroid"), z.string()]),
@@ -307,12 +307,12 @@ const ASTEROID_KINDS = z
   );
 
 /** Each body's type and, but for a luminary, its class. */
-export const BODY_KIND_BY_BODY: Record<
+export const BODY_TYPE_BY_BODY: Record<
   Body,
   readonly [type: BodyType, bodyClass?: string]
 > = {
-  ...POINT_KINDS,
-  ...ASTEROID_KINDS,
+  ...POINT_TYPES,
+  ...ASTEROID_TYPES,
   jupiter: ["Planet", "Social"],
   mars: ["Planet", "Personal"],
   mercury: ["Planet", "Personal"],

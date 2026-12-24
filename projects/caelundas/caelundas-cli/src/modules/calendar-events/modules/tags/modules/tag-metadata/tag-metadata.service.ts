@@ -8,11 +8,11 @@ import {
   COMPOUND_ASPECT_BODIES,
 } from "../../../../../perfective/modules/aspects/aspects.constants";
 import {
-  BODY_KIND_BY_BODY,
   BODY_SECTION_BY_TYPE,
+  BODY_TYPE_BY_BODY,
   BODY_TYPE_ICON_BY_CLASS,
   ORDERED_BODIES,
-} from "../../../tag-paths/tag-dimensions.constants";
+} from "../../../tag-paths/tag-values.constants";
 
 import {
   BODY_NOTES,
@@ -88,7 +88,7 @@ export class TagMetadataService {
 
     return ORDERED_BODIES.filter((body) => carried.has(body)).map((body) => {
       const name = this.ephemerisConstantsService.bodyDisplayName(body);
-      const [type, bodyClass = type] = BODY_KIND_BY_BODY[body];
+      const [type, bodyClass = type] = BODY_TYPE_BY_BODY[body];
 
       return {
         icon:

@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **aggregation**: The ephemeris pipeline stage that merges per-minute body positions into one series, run by EphemerisAggregationService.
-- **air**: Element name in the tag dimensions, under which signs such as Aquarius, Gemini, and Libra are grouped for classification.
+- **air**: Element name in the tag values, under which signs such as Aquarius, Gemini, and Libra are grouped for classification.
 - **airless**: Horizon elevation mode with no atmospheric refraction, used once in integration tests to check moonrise against USNO times.
 - **altitude**: The refracted apparent elevation of a body above the horizon, as Swiss Ephemeris reports it, for rise, set and zenith events.
 - **analytical**: Describes lunar points the Swiss Ephemeris computes from formulas rather than its data files, such as the mean lunar node.
@@ -66,8 +66,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decuple**: Stellium of ten bodies in conjunction, labeled decuple stellium and drawn with its own symbol in calendar events.
 - **degree**: Angular unit of ecliptic longitude, in which signs span 30 degrees, decans 10, and every orb and threshold is set.
 - **designation**: IAU abbreviation such as UMa that identifies a constellation, keyed as the constellation table's primary identifier.
-- **dignity**: A planet's standing in a sign, such as domicile, exaltation, or peregrine, which tag-dimensions uses to rank sign ingress tags.
-- **dimension**: One thing an event is described by, such as its element or season, each a tag field.
+- **dignity**: A planet's standing in a sign, such as domicile, exaltation, or peregrine, which tag-values uses to rank sign ingress tags.
 - **dipole**: The cosmic microwave background's dipole, whose apex and repeller are deep-sky points.
 - **disc**: Apparent circular face of the Sun or Moon as seen from the observer, whose radius decides eclipse overlap geometry.
 - **divide**:
@@ -94,7 +93,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fire**: Element tag for the fire signs Aries, Leo, and Sagittarius, a root tag node that ingress tags link to.
 - **focal**: Body at the apex or focus of a compound aspect pattern, such as the Venus focal body in a kite, named in event summaries.
 - **fopoint**: Swiss Ephemeris method flag that makes the aphelion of an orbit report its empty focus.
-- **fortune**:
 - **galactic**: Describes the Milky Way, as in the galactic center and galactic north pole deep-sky points.
 - **gamma**: Closest approach of the shadow axis to Earth's center, in Earth radii, that classifies an eclipse as partial, central, or total.
 - **gap**: Difference between two longitudes or times, such as the separation that closes through an aspect's orb threshold.
@@ -227,7 +225,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **samhain**: Celtic cross-quarter day falling near November 1, built by the annual solar cycle events service.
 - **saturn**: A body in the caelundas list, a slow outer planet whose positions, stations, and aspects come from the ephemeris.
 - **scorpio**: The eighth zodiac sign, spanning 210 to 240 degrees of longitude, mapped to the Water element and its symbol.
-- **season**: Tag dimension naming the solar-cycle season an event falls in, such as spring, summer, autumn, or winter, in the tag tree.
+- **season**: Tag field naming the solar-cycle season an event falls in, such as spring, summer, autumn, or winter, in the tag tree.
 - **sedna**: The distant trans-Neptunian object Sedna, which never comes near the Sun.
 - **semidiameter**: Angular radius of the Sun or Moon disc, added to the horizon altitude when daily cycles compute rise, set, and upper-limb times.
 - **semisextile**: Minor aspect at exactly 30 degrees of separation between two bodies, detected by the minor-aspects module.
@@ -294,7 +292,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **virgo**: The sixth zodiac sign, spanning 150 to 180 degrees of longitude, mapped to the Earth element and its symbol.
 - **visibility**: Morning or evening star visibility span of Mercury or Venus, the time a planet is seen before sunrise or after sunset.
 - **visible**: Adjective for a solar eclipse seen from the observer's location, which keeps its local type while the Sun is above horizon.
-- **water**: Element that the tag dimensions assign to the cancer, scorpio, and pisces signs, tagging their events as water-sign events.
+- **water**: Element that the tag values assign to the cancer, scorpio, and pisces signs, tagging their events as water-sign events.
 - **westward**: Direction a planet crosses the Sun when its signed elongation falls through zero, marking an inferior or a Mars solar conjunction.
 - **window**: A place and a short range of dates (a period) that a reference or end-to-end test sweeps through the whole detection pipeline.
 - **winter**: Season label for the winter solstice and the autumn-to-winter half of the annual solar cycle events.

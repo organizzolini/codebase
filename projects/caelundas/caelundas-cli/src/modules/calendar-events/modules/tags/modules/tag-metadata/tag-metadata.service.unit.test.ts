@@ -33,7 +33,7 @@ describe(TagMetadataService, () => {
     );
 
     await expect(`${table.join("\n")}\n`).toMatchFileSnapshot(
-      "./__snapshots__/tag-taxonomy.txt",
+      "../../../../../../../testing/support/tag-taxonomy.txt",
     );
   });
 

@@ -2,13 +2,12 @@ import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { TagMetadataService } from "../tags/modules/tag-metadata/tag-metadata.service";
 
 import { TagMapService } from "./modules/tag-map/tag-map.service";
 import {
   DURATION_UNITS,
   SIGNS_BY_DIGNITY_BY_PLANET,
-} from "./tag-dimensions.constants";
+} from "./tag-values.constants";
 
 import type { ClassifiableEvent, TagMap, TagPath } from "../tags/tags.types";
 
@@ -22,7 +21,6 @@ export class TagPathsService {
   constructor(
     private readonly ephemerisConstantsService: EphemerisConstantsService,
     private readonly tagMapService: TagMapService,
-    private readonly tagMetadataService: TagMetadataService,
   ) {}
 
   // 🔐 Private Fields
@@ -161,11 +159,6 @@ export class TagPathsService {
       ),
       (path) => this.tagPathKey(path),
     );
-  }
-
-  /** Every field and value the taxonomy holds. */
-  public knownTagPaths(): TagPath[] {
-    return this.tagMetadataService.knownTagPaths();
   }
 
   /**

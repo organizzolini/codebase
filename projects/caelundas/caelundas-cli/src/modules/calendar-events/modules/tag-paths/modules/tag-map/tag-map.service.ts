@@ -33,17 +33,17 @@ import {
   symbolByVenusianPhase,
 } from "../../../../../perfective/symbol-perfective.constants";
 import {
-  BODY_KIND_BY_BODY,
+  BODY_TYPE_BY_BODY,
   DIVISION_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   ELEMENT_BY_SIGN,
-  FORTUNE_BY_PLANET,
   MODALITY_BY_SIGN,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
   NATURE_BY_DECLINATION_ASPECT,
   POLARITY_BY_ELEMENT,
+  POLARITY_BY_PLANET,
   SYNODIC_STAGE_BY_PHASE,
-} from "../../tag-dimensions.constants";
+} from "../../tag-values.constants";
 
 import { CONTEXT_TAG_MAPS, SHARED_TAG_MAP } from "./tag-map.constants";
 
@@ -354,13 +354,13 @@ export class TagMapService {
 
   /** A body with its type, class and polarity. */
   public bodyPaths(body: Body): readonly TagPath[] {
-    const [type, bodyClass] = BODY_KIND_BY_BODY[body];
-    const fortune = FORTUNE_BY_PLANET[body];
+    const [type, bodyClass] = BODY_TYPE_BY_BODY[body];
+    const polarity = POLARITY_BY_PLANET[body];
     return [
       ["Body", this.ephemerisConstantsService.bodyDisplayName(body)],
       ["Body Type", type],
       ...(bodyClass === undefined ? [] : [["Body Class", bodyClass] as const]),
-      ...(fortune === undefined ? [] : [["Body Polarity", fortune] as const]),
+      ...(polarity === undefined ? [] : [["Body Polarity", polarity] as const]),
     ];
   }
 
