@@ -156,8 +156,8 @@ to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `
 which exports every layer to the registry cache
 `ghcr.io/organizzolini/persistence:buildcache-<git tree of infrastructure/docker>`.
 The test legs and the release's Compose build read it, so neither compiles DuckDB
-cold, and runs with different images never overwrite each other's. Only runs on
-`main` also write the shared `buildcache` tag, which every build falls back to. The `ghcr-pull` Secret in
+cold, and runs with different images never overwrite each other's. The job ends at once
+when that tag exists, except on `main`. Only runs on `main` also write the shared `buildcache` tag, which every build falls back to. The `ghcr-pull` Secret in
 the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 

@@ -64,7 +64,29 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: 🔐 Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Every test leg waits for this job, so it ends before the setup when the
+      # registry holds the cache for this exact Docker folder. A push goes on, since
+      # only `main` refreshes the shared cache a changed folder starts from.
+      - name: 🔎 Find Postgres Image Cache
+        id: image-cache
+        if: github.event_name != 'push'
+        run: |
+          folder="$(git rev-parse HEAD:projects/common/persistence/infrastructure/docker)"
+          if docker buildx imagetools inspect --raw \
+            "ghcr.io/organizzolini/persistence:buildcache-${folder}" > /dev/null; then
+            echo "⏭️ The registry already holds this image's cache."
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 🕋 Setup Codebase
+        if: steps.image-cache.outputs.found != 'true'
         uses: ./.github/actions/setup-codebase
         with:
           postgres-image: "true"
@@ -78,6 +100,7 @@ jobs:
       # A shared setting can start tests without one; those legs reuse the cache.
       - name: 🚦 Skip Conditionally
         id: check-skip
+        if: steps.image-cache.outputs.found != 'true'
         run: |
           projects="$(pnpm exec nx show projects --affected --with-target=test-code \
             --base="$NX_BASE" --head="$NX_HEAD")"
@@ -87,7 +110,9 @@ jobs:
           fi
 
       - name: 🐘 Build Postgres Image
-        if: steps.check-skip.outputs.skip != 'true'
+        if: >-
+          steps.image-cache.outputs.found != 'true' &&
+          steps.check-skip.outputs.skip != 'true'
         run: pnpm exec nx run persistence:postgres-image:ci-cache
 
   continuous-integration:
@@ -121,7 +146,9 @@ jobs:
             # Blank: declares, for actionlint, keys the shared steps read.
             exclude: ""
             shard: ""
+            configuration: ""
             postgres-client: false
+            postgres-image: false
           # A lockfile change lints every project with nothing cached, which takes
           # about 7 minutes, so the default limit fits.
           - target: lint-code
@@ -280,7 +307,7 @@ jobs:
             ${{ matrix.check['postgres-client'] && 'true' || 'false' }}
           # The integration tests start the analytical Postgres image, which the
           # step before them builds into this job's Docker daemon.
-          postgres-image: ${{ matrix.check.target == 'test-code' && 'true' || 'false' }}
+          postgres-image: ${{ matrix.check['postgres-image'] && 'true' || 'false' }}
           uv: ${{ matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           # The infrastructure project's Terraform checks, tflint, kubeconform,
           # kube-linter, pluto, and hadolint run as part of lint-code, and its plan job
@@ -396,7 +423,7 @@ jobs:
       - name: 🐘 Build Postgres Image
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.target == 'test-code'
+          matrix.check['postgres-image']
         run: pnpm exec nx run persistence:postgres-image:ci
 
       # Nx's task-based affected selects each task by its own inputs, so this
@@ -416,7 +443,8 @@ jobs:
           TARGET: ${{ matrix.check.targets || matrix.check.target }}
           INCLUDE_TEMPLATES: ${{ matrix.check.target == 'conformetry-validate' }}
           ARGUMENTS: >-
-            ${{ matrix.check.target == 'test-code' && '--configuration=coverage'
+            ${{ matrix.check.target == 'test-code' &&
+            format('--configuration={0}', matrix.check.configuration || 'coverage')
             || matrix.check.target != 'build-projects' &&
             matrix.check.target != 'end-to-end' && '--configuration=check'
             || '' }} --parallel=4 ${{ matrix.check.exclude
@@ -535,53 +563,122 @@ jobs:
             emoji: 🧑‍🔬
             exclude: projects/affirmancy/**,projects/caelundas/**,projects/enumerrans/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
             shard: codebase
+            postgres-image: true
             # Blank: declares, for actionlint, a key the shared steps read.
             targets: ""
+            configuration: ""
           - target: test-code
             name: Test Common
             emoji: 🧑‍🔬
             exclude: "*,!projects/common/**"
             shard: common
+            postgres-image: true
             postgres-client: true
           - target: test-code
             name: Test Affirmancy
             emoji: 🧑‍🔬
             exclude: "*,!projects/affirmancy/**"
             shard: affirmancy
+            postgres-image: true
             postgres-client: true
-          - target: test-code
-            name: Test Caelundas
-            emoji: 🧑‍🔬
-            exclude: "*,!projects/caelundas/**"
-            shard: caelundas
           - target: test-code
             name: Test Enumerrans
             emoji: 🧑‍🔬
             exclude: "*,!projects/enumerrans/**"
             shard: enumerrans
+            postgres-image: true
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬
             exclude: "*,!projects/ic-suite/**"
             shard: ic-suite
+            postgres-image: true
           - target: test-code
             name: Test Lexico
             emoji: 🧑‍🔬
             exclude: "*,!projects/lexico/**"
             shard: lexico
+            postgres-image: true
             postgres-client: true
           - target: test-code
             name: Test Meanderaw
             emoji: 🧑‍🔬
             exclude: "*,!projects/meanderaw/**"
             shard: meanderaw
+            postgres-image: true
     steps: *steps
+
+  # Caelundas on several runners, since one took up to 20 minutes for tests a merge
+  # group has 12 for. 🧑‍🔬 Test Caelundas below reports for all of them, so a new leg
+  # here is required without a ruleset change.
+  test-caelundas-legs:
+    name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
+    needs: postgres-image
+    runs-on: ubuntu-latest
+    permissions: *permissions
+    timeout-minutes: 60
+    if: >-
+      !cancelled() &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          # New Caelundas projects stay in this leg until they are split out here.
+          - target: test-code
+            name: Test Caelundas Services
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/caelundas/**,caelundas-web"
+            shard: caelundas-services
+            postgres-image: true
+            # Blank: declares, for actionlint, a key the shared steps read.
+            postgres-client: false
+          - target: test-code
+            name: Test Caelundas Web
+            emoji: 🧑‍🔬
+            exclude: "*,!caelundas-web"
+            shard: caelundas-web
+          # The pipeline tests that `vitest:coverage` leaves out of `caelundas-cli`.
+          - target: test-code
+            targets: vitest
+            configuration: pipeline-1
+            name: Test Caelundas Pipeline 1
+            emoji: 🧑‍🔬
+            exclude: "*,!caelundas-cli"
+            shard: caelundas-pipeline-1
+          - target: test-code
+            targets: vitest
+            configuration: pipeline-2
+            name: Test Caelundas Pipeline 2
+            emoji: 🧑‍🔬
+            exclude: "*,!caelundas-cli"
+            shard: caelundas-pipeline-2
+    steps: *steps
+
+  # The check the ruleset requires for the legs above. It runs even when they were
+  # cancelled, since GitHub counts a skipped required check as passed.
+  test-caelundas:
+    name: 🧑‍🔬 Test Caelundas
+    needs: test-caelundas-legs
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 2
+    if: >-
+      always() &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    steps:
+      - name: 🧑‍🔬 Require Every Leg
+        env:
+          RESULT: ${{ needs.test-caelundas-legs.result }}
+        run: |
+          echo "The Caelundas legs ended in: ${RESULT}"
+          test "$RESULT" = success
 
   # Moves the pull request to In review when this is the last workflow to finish.
   # Continuous Compliance ends with the same job, and explains it.
   status:
     name: 🚥 Status
-    needs: [continuous-integration, test-code]
+    needs: [continuous-integration, test-code, test-caelundas]
     runs-on: ubuntu-latest
     permissions:
       checks: read
