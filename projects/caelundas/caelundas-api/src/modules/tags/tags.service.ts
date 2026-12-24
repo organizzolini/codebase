@@ -56,6 +56,27 @@ export class TagsService {
   }
 
   /**
+   * Every tag in rank order, and the field each value belongs to.
+   */
+  private async readTags(): Promise<{
+    fieldIds: Map<string, string>;
+    tags: Tag[];
+  }> {
+    const graphs = await this.tagRepository.findConnectedComponents();
+    const edges = graphs.flatMap((graph) => graph.edges);
+    const tags = graphs.flatMap((graph) => graph.nodes);
+
+    return {
+      fieldIds: new Map(
+        edges.map(({ source, target }) => [String(target), String(source)]),
+      ),
+      tags: tags.toSorted((left, right) =>
+        this.naturalOrderService.compareRanked(left, right),
+      ),
+    };
+  }
+
+  /**
    * A tag as the index holds it.
    */
   private toNode(tag: Tag): TagNode {
@@ -119,27 +140,29 @@ export class TagsService {
    * Reads every field with its values, the values in their rank.
    */
   public async index(): Promise<TagIndex> {
-    const trees = await this.tagRepository.findTrees();
-    const children = new Map<string, readonly string[]>();
+    const { fieldIds, tags } = await this.readTags();
+    const children = new Map<string, string[]>();
     const nodes = new Map<string, TagNode>();
     const paths = new Map<string, TagPath>();
 
-    for (const tree of trees) {
-      const values = tree.children.toSorted((left, right) =>
-        this.naturalOrderService.compareRanked(left, right),
-      );
-      const field = this.toPath(tree, null, null);
+    for (const tag of tags) {
+      nodes.set(tag.id, this.toNode(tag));
 
-      nodes.set(tree.id, this.toNode(tree));
-      paths.set(tree.id, field);
-      children.set(
-        tree.id,
-        values.map(({ id }) => id),
-      );
+      if (!fieldIds.has(tag.id)) {
+        children.set(tag.id, []);
+        paths.set(tag.id, this.toPath(tag, null, null));
+      }
+    }
 
-      for (const value of values) {
-        nodes.set(value.id, this.toNode(value));
-        paths.set(value.id, this.toPath(value, field, tree.id));
+    for (const tag of tags) {
+      const fieldId = fieldIds.get(tag.id);
+
+      if (fieldId !== undefined) {
+        children.get(fieldId)?.push(tag.id);
+        paths.set(
+          tag.id,
+          this.toPath(tag, paths.get(fieldId) ?? null, fieldId),
+        );
       }
     }
 

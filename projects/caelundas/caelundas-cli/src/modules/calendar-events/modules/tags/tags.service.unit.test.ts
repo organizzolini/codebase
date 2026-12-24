@@ -47,15 +47,14 @@ describe(TagsService, () => {
         {
           provide: getRepositoryToken(Tag),
           useValue: {
-            findDescendantsTree: vi
-              .fn<() => Promise<object>>()
-              .mockResolvedValue({
-                ...root,
-                children: [{ ...stored, children: [] }],
-              }),
-            findRoots: vi
+            findConnectedComponents: vi
               .fn<() => Promise<object[]>>()
-              .mockResolvedValue([root]),
+              .mockResolvedValue([
+                {
+                  edges: [{ source: root.id, target: stored.id }],
+                  nodes: [root, stored],
+                },
+              ]),
           },
         },
         TagPathsService,

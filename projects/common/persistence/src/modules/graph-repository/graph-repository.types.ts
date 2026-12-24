@@ -1,18 +1,30 @@
 // 🏷️ Types
 
-import type { FindManyOptions, ObjectLiteral } from "typeorm";
+import type { GraphEdgeMetadata } from "../render/modules/render-entities/render-entities.types";
+import type { FindManyOptions, ObjectLiteral, Repository } from "typeorm";
 
-/** A node with its ancestors nested under `parents`, one entry per parent. */
-export type GraphAncestorsTree<Node extends ObjectLiteral> = Node & {
-  parents: GraphAncestorsTree<Node>[];
-};
+/** The way a step goes: to the parents or the children. */
+export type GraphDirection = "down" | "up";
 
-/** A node with its descendants nested under `children`, one entry per parent. */
-export type GraphDescendantsTree<Node extends ObjectLiteral> = Node & {
-  children: GraphDescendantsTree<Node>[];
-};
+/** The edge table a graph is walked by, its names quoted. */
+export interface GraphEdges {
+  /** The edge's properties by role. */
+  readonly columns: GraphEdgeMetadata;
 
-/** The find options a walk forwards to its node query, bar `where`. */
+  /** The step from a parent to its children. */
+  readonly down: GraphStep;
+
+  /** The edge entity's repository. */
+  readonly repository: Repository<Record<string, unknown>>;
+
+  /** The edge table's name. */
+  readonly table: string;
+
+  /** The step from a child to its parents. */
+  readonly up: GraphStep;
+}
+
+/** The find options a method forwards to its node query, bar `where`. */
 export type GraphFindOptions<Node extends ObjectLiteral> = Pick<
   FindManyOptions<Node>,
   "order" | "relations" | "select"
@@ -27,17 +39,34 @@ export type GraphNodes<Node extends ObjectLiteral> =
   | Node
   | readonly (GraphKey | Node)[];
 
-/** The edge property a walk leaves by, then the one it reaches. */
+/** How far `findPaths` looks, and for how many. */
+export interface GraphPathOptions {
+  /** The most paths to return; defaults to 100. */
+  readonly limit?: number;
+
+  /** The most edges in a path; defaults to 16. */
+  readonly maximumDepth?: number;
+}
+
+/** One edge, whichever table stores it. */
+export interface GraphRepositoryEdge {
+  readonly label: null | string;
+  readonly source: GraphKey;
+  readonly target: GraphKey;
+  readonly weight: null | number;
+}
+
+/** A path begun, and the edges the shortest finish makes it. */
+export interface GraphStartedPath {
+  readonly length: number;
+  readonly path: GraphRepositoryEdge[];
+}
+
+/** The quoted edge columns a step leaves by, then reaches. */
 export type GraphStep = readonly [string, string];
 
-/** Where a nested walk starts, its direction, and how it nests. */
-export interface GraphTreeWalk<Node extends ObjectLiteral, Shape extends Node> {
-  /** Puts the nested nodes on a copy of a row. */
-  readonly nest: (copy: Node, nested: Shape[]) => Shape;
-
-  /** The keys it starts from. */
-  readonly starts: readonly GraphKey[];
-
-  /** Which way it goes. */
-  readonly step: GraphStep;
+/** Part of a graph: some nodes, and the edges joining them. */
+export interface GraphSubgraph<Node extends ObjectLiteral> {
+  readonly edges: GraphRepositoryEdge[];
+  readonly nodes: Node[];
 }

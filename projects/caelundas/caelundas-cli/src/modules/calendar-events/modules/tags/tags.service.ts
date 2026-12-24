@@ -11,10 +11,7 @@ import { TAG_EDGE_ENTITY } from "./tags.constants";
 import { tagSlug, tagSlugPath } from "./tags.utilities";
 
 import type { KnownTags, TagEdgeRow, TagPath } from "./tags.types";
-import type {
-  GraphDescendantsTree,
-  GraphRepository,
-} from "@codebase/persistence";
+import type { GraphRepository, GraphSubgraph } from "@codebase/persistence";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -99,34 +96,34 @@ export class TagsService {
     return id;
   }
 
-  /** Records a stored node and the tags beneath it. */
-  private readTree(
-    known: KnownTags,
-    node: GraphDescendantsTree<Tag>,
-    parentId: null | string,
-  ): void {
-    known.ids.set(
-      this.tagPathsService.tagNodeKey(parentId, node.name),
-      node.id,
+  /** Records stored nodes, each value under its field. */
+  private recordGraph(known: KnownTags, graph: GraphSubgraph<Tag>): void {
+    const parents = new Map(
+      graph.edges.map(({ source, target }) => [String(target), String(source)]),
     );
-    known.slugs.set(
-      this.tagPathsService.tagNodeKey(parentId, node.slug),
-      node.name,
-    );
-    known.fields.set(node.id, {
-      icon: node.icon ?? null,
-      isDefaultGroup: node.isDefaultGroup,
-      isFilterable: node.isFilterable,
-      isGroupable: node.isGroupable,
-      isSelectable: node.isSelectable,
-      isSortable: node.isSortable,
-      note: node.note ?? null,
-      rank: node.rank,
-      section: node.section ?? null,
-    });
 
-    for (const child of node.children) {
-      this.readTree(known, child, node.id);
+    for (const node of graph.nodes) {
+      const parentId = parents.get(node.id) ?? null;
+
+      known.ids.set(
+        this.tagPathsService.tagNodeKey(parentId, node.name),
+        node.id,
+      );
+      known.slugs.set(
+        this.tagPathsService.tagNodeKey(parentId, node.slug),
+        node.name,
+      );
+      known.fields.set(node.id, {
+        icon: node.icon ?? null,
+        isDefaultGroup: node.isDefaultGroup,
+        isFilterable: node.isFilterable,
+        isGroupable: node.isGroupable,
+        isSelectable: node.isSelectable,
+        isSortable: node.isSortable,
+        note: node.note ?? null,
+        rank: node.rank,
+        section: node.section ?? null,
+      });
     }
   }
 
@@ -194,12 +191,8 @@ export class TagsService {
       slugs: new Map(),
     };
 
-    for (const root of await this.tagRepository.findRoots()) {
-      this.readTree(
-        known,
-        await this.tagRepository.findDescendantsTree(root),
-        null,
-      );
+    for (const graph of await this.tagRepository.findConnectedComponents()) {
+      this.recordGraph(known, graph);
     }
 
     const resolved = new Map<string, string>();

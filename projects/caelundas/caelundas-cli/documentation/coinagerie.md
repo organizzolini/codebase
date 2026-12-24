@@ -251,7 +251,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **star**: Catalog star from the Hipparcos-keyed table, placed as a vertex of constellation figure lines by the skyfield module.
 - **station**: Stationary point where a planet's longitude speed passes zero, recorded as morning or evening station events by the retrogrades module.
 - **stellium**: Group of three or more bodies that are all in conjunction within the 8 degree orb, detected as maximal cliques by the stellium module.
-- **subgraph**:
+- **subgraph**: Tags and the edges joining them, as persistence's `GraphRepository` returns each connected part of the tag graph.
 - **subgroup**: An asteroid's orbital group beneath `body_asteroid`: Main Belt, Centaur, or Trans-Neptunian.
 - **subtend**: Function that returns the angle a body of given radius subtends at a distance, used for parallax and semidiameter in eclipse test utilities.
 - **summer**: Season of the annual solar cycle from the summer solstice to the autumnal equinox, tagged on solstice and related events.

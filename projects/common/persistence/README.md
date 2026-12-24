@@ -398,34 +398,44 @@ no user identity leaves them empty. No entity names a schema: it comes from
 
 ### Walking a graph
 
-A `@Graph({ edge, nodes })` node entity gets a repository that walks its generated edge
-table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
+`GraphRepository` reads the rows of a node entity as the graph their edges make: a
+tree, a directed acyclic graph, or one with cycles. Provide it in place of
 `TypeOrmModule.forFeature` and inject it as usual:
 
 ```ts
 GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
 ```
 
-Outside Nest, `new GraphRepository(Tag, dataSource.manager)` builds the same one, and
+| Method                             | Returns                                                          |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `findRoots`, `findLeaves`          | The nodes with no parents, or no children                        |
+| `findParents`, `findChildren`      | The nodes one edge above or below                                |
+| `findAncestors`, `findDescendants` | Every node above or below, each once, never the start            |
+| `findPaths`                        | The paths from one node down to another                          |
+| `findShortestPath`                 | One with the fewest edges, or `null`                             |
+| `findConnectedComponents`          | Each part of the graph no edge joins to the rest, in two queries |
+
+An edge runs from a source, the parent, to a target, the child (`directed: true`
+only). Nodes come back flat, each once; a path or a component comes back as
+`{ nodes, edges }`, each edge with its label and weight, for the caller to nest or
+draw as it needs. The first six take a node, a key, or a list of either where they take
+one, and no walk passes through a node that is not stored, or
+a node or edge deleted by a date.
+
+`findPaths` gives the shortest first, passes no node twice, and stops at `maximumDepth` edges (16) and `limit`
+paths (100). TypeORM's `TreeRepository` counts a node among its own descendants; this
+does not.
+
+It walks the edge table `@Graph({ edge, nodes })` generated. `withEdges` walks another, for
+a node joined by several or by one declared by hand:
+
+```ts
+new GraphRepository(NumberEntity, dataSource.manager).withEdges(DivisorEdge);
+```
+
 `manager.withRepository(tags)` walks inside a transaction.
 
-A source is the parent and a target the child (`directed: true` only); a walk takes
-a node, a key, or a list of either, and ends on a cycle.
-
-| Method                                                         | Returns                                             |
-| -------------------------------------------------------------- | --------------------------------------------------- |
-| `findRoots`, `findLeaves`                                      | The nodes with no parents, or no children           |
-| `findTrees`                                                    | Every root with `children` nested, in two queries   |
-| `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
-| `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
-| `getDescendants`, `getAncestors`                               | The same without the start                          |
-| `countDescendants`, `countAncestors`                           | How many there are                                  |
-| `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
-| `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |
-| `isAncestor`                                                   | Whether one node lies above another                 |
-
-The walk is one recursive common table expression the query builder writes, the only
-raw SQL in the module. `refreshMaterializedViews(manager, [View])` refreshes views
+`refreshMaterializedViews(manager, [View])` refreshes views
 concurrently, naming each from its entity.
 
 ### Shared columns
