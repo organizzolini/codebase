@@ -21,6 +21,10 @@ import type { EncliticDecompositionResult } from "./search-matching.types";
  */
 @Injectable()
 export class SearchMatchingService {
+  // 🏗 Dependency Injection
+
+  public constructor() {}
+
   // 🔐 Private Fields
 
   // 🔑 Public Fields
