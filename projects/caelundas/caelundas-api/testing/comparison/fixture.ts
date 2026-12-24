@@ -34,7 +34,7 @@ const NAMES = [
   "Perigee",
 ];
 
-/** Lengths in seconds: none, odd seconds, and every duration bucket. */
+/** Lengths in seconds: none, odd seconds, and up to months. */
 const LENGTHS = [
   0, 0, 90, 599, 3600, 5415, 86_400, 100_000, 700_000, 1_000_000, 3_000_000,
 ];
