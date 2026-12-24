@@ -422,7 +422,7 @@ function searchesOf<Node extends ObjectLiteral>(
       withoutEdge(context, context.targetColumn, options),
     findTrees: async (options) => {
       const [rows, links] = await Promise.all([
-        context.repository.find(options),
+        context.repository.find({ ...options }),
         context.edges.find(),
       ]);
       const children = new Set(links.map((link) => link[context.targetColumn]));
