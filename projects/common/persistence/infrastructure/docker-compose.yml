@@ -34,4 +34,4 @@ services:
 secrets:
   # The certificates a gateway that re-signs TLS needs; empty when unset.
   ca-bundle:
-    file: ${SSL_CERT_FILE:-/dev/null}
+    file: ${SSL_CERT_FILE:-../../../../infrastructure/docker/application/no-ca-bundle.pem}
