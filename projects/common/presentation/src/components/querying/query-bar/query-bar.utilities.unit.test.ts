@@ -193,6 +193,15 @@ describe("query-bar utilities", () => {
       filtering: { rules },
     });
 
+    it("scores two alternatives, but none that is excluded", () => {
+      const excluded = { ...alternative("b"), negated: true };
+
+      expect(hasScoredRule(read([alternative("a"), alternative("b")]))).toBe(
+        true,
+      );
+      expect(hasScoredRule(read([excluded, excluded]))).toBe(false);
+    });
+
     it("sends rules of one name as any, beside those required", () => {
       const rules = [alternative("a"), required, alternative("b")];
 

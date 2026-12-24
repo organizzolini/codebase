@@ -111,10 +111,9 @@ export function hasScoredRule(value: QueryState): boolean {
   for (const rule of value.filtering?.rules ?? []) {
     const { either, negated, operator, values } = rule;
 
-    if (values.join("").trim() === "") continue;
-
     // Excluded matches have no score.
-    if (SCORED_OPERATORS.has(operator) && negated !== true) return true;
+    if (negated === true || values.join("").trim() === "") continue;
+    if (SCORED_OPERATORS.has(operator)) return true;
 
     // Alternatives are ranked against each other, whatever their operators.
     if (either !== undefined && joined.has(either)) return true;

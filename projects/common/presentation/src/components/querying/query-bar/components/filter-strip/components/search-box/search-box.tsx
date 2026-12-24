@@ -42,7 +42,7 @@ export function SearchBox(
   // 🪝 Hooks
   const rules = value.filtering?.rules ?? [];
   const maximum = catalog.limits?.filterNodes ?? Number.POSITIVE_INFINITY;
-  const current = findSearchText(rules);
+  const current = findSearchText(rules, ways);
   const probe = toSearchRules(rules, ways, `${current}.`);
   const { onSubmit, onType, text } = useSearchText({
     current,
@@ -123,17 +123,28 @@ export function SearchBox(
 
 // 🔏 Private Functions
 
-/** What the box shows: the first text of the rules it wrote. */
-function findSearchText(rules: readonly QueryFilterRule[]): string {
-  for (const { either, values } of rules) {
-    if (either !== SEARCH_EITHER) continue;
+/** What the box shows: the first text of the rules it writes. */
+function findSearchText(
+  rules: readonly QueryFilterRule[],
+  ways: readonly QuerySearchWay[],
+): string {
+  for (const rule of rules) {
+    if (!isWritten(rule, ways)) continue;
 
-    for (const value of values) {
+    for (const value of rule.values) {
       if (value.trim() !== "") return value;
     }
   }
 
   return "";
+}
+
+/** Whether the box writes a rule: a search one not moved to another attribute. */
+function isWritten(
+  { either, field }: QueryFilterRule,
+  ways: readonly QuerySearchWay[],
+): boolean {
+  return either === SEARCH_EITHER && ways.some((way) => way.field === field);
 }
 
 /** The rules after a search, or the same ones when it changes nothing. */
@@ -142,7 +153,7 @@ function toSearchRules(
   ways: readonly QuerySearchWay[],
   text: string,
 ): readonly QueryFilterRule[] {
-  const current = findSearchText(rules);
+  const current = findSearchText(rules, ways);
   const isBlank = text.trim() === "";
 
   // A blank box changes nothing in rules with no value, or with no rule.
@@ -156,7 +167,7 @@ function toSearchRules(
 
   // Ways the reader removed or changed stay so while they type.
   for (const rule of rules) {
-    if (rule.either === SEARCH_EITHER) {
+    if (isWritten(rule, ways)) {
       isEdited = true;
       next.push({ ...rule, values: toEditedValues(rule.values, text) });
     } else {

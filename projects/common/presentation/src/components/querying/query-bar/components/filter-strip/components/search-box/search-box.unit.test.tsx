@@ -239,6 +239,32 @@ describe(SearchBox, () => {
     expect(rules()).toHaveLength(4);
   });
 
+  it("leaves an alternative moved to another attribute, until it is emptied", () => {
+    const moved: QueryFilterRule = { ...PARITY, either: "search" };
+    const written = (text: string): QueryFilterRule => ({
+      either: "search",
+      field: "title",
+      operator: "MATCHES",
+      values: [text],
+    });
+    render(<Harness initial={withRules(moved, written("ros"))} />);
+
+    expect(box().value).toBe("ros");
+
+    fireEvent.change(box(), { target: { value: "rosa" } });
+    fireEvent.submit(box());
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      moved,
+      written("rosa"),
+    ]);
+
+    fireEvent.change(box(), { target: { value: "" } });
+    fireEvent.submit(box());
+
+    expect(emitted.at(-1)?.filtering?.rules ?? []).toStrictEqual([]);
+  });
+
   it("leaves alone the rules it did not write", () => {
     const { either: _either, ...own } = matches("other");
 
