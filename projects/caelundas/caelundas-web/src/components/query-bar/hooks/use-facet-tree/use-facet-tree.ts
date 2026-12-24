@@ -31,7 +31,7 @@ import type {
   UseFacetTreeProperties,
   UseFacetTreeResult,
 } from "./use-facet-tree.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -64,7 +64,7 @@ export function useFacetTree(
     // Only the Group menu offers derived periods beside the Tag row.
     return capability === "group"
       ? rows
-      : rows.filter((row) => row.value === TAG_PARENT.value);
+      : rows.filter((row) => row.slug === TAG_PARENT.slug);
   }, [capability, fields, isLimited, layout, selected]);
 
   // 🏗 Setup
@@ -83,14 +83,14 @@ export function useFacetTree(
  * The Tag row, then a Date folder of the During, Start and End rows that have periods, each period in picker order.
  */
 function attachDateRows(
-  roots: readonly CascaderNode[],
-  periods: ReadonlyMap<string, CascaderNode>,
-): CascaderNode[] {
-  const dates: CascaderNode[] = [];
+  roots: readonly QueryCatalogOption[],
+  periods: ReadonlyMap<string, QueryCatalogOption>,
+): QueryCatalogOption[] {
+  const dates: QueryCatalogOption[] = [];
 
   // Walking the catalog, not the facets, fixes the order whatever the API sends.
   for (const edge of ["during", "start", "end"] as const) {
-    const children: CascaderNode[] = [];
+    const children: QueryCatalogOption[] = [];
 
     for (const group of DERIVED_GROUPS) {
       const node = periods.get(group.id);
@@ -105,17 +105,17 @@ function attachDateRows(
 
       dates.push({
         children,
-        data: { folder: true },
-        description,
+        folder: true,
         icon: createElement(TagIcon, { name: icon }),
         keywords: [label],
-        label,
-        value,
+        name: label,
+        note: description,
+        slug: value,
       });
     }
   }
 
-  const rows: CascaderNode[] =
+  const rows: QueryCatalogOption[] =
     roots.length === 0
       ? []
       : [
@@ -129,12 +129,12 @@ function attachDateRows(
   if (dates.length > 0) {
     rows.push({
       children: dates,
-      data: { folder: true },
-      description: "Periods an event covers, starts in or ends in.",
+      folder: true,
       icon: createElement(TagIcon, { name: "calendar" }),
       keywords: ["Date"],
-      label: "Date",
-      value: "date",
+      name: "Date",
+      note: "Periods an event covers, starts in or ends in.",
+      slug: "date",
     });
   }
 
@@ -147,10 +147,10 @@ function attachDateRows(
 function buildTree(
   fields: readonly EventGroupField[],
   capability: UseFacetTreeProperties["capability"],
-): CascaderNode[] {
+): QueryCatalogOption[] {
   const { flag, leaves } = FACET_MENUS[capability];
-  const roots: CascaderNode[] = [];
-  const periods = new Map<string, CascaderNode>();
+  const roots: QueryCatalogOption[] = [];
+  const periods = new Map<string, QueryCatalogOption>();
 
   // Loops rather than callbacks keep the call stacks shallow; every callee is a leaf.
   for (const field of fields) {
@@ -297,10 +297,10 @@ function listFields(
 /**
  * Nests rows depth first under each parent from the tag graph's depths.
  */
-function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
-  const roots: CascaderNode[] = [];
+function nestTagItems(rows: readonly TagItemRow[]): QueryCatalogOption[] {
+  const roots: QueryCatalogOption[] = [];
   // The last row seen at each depth, which the next one deeper joins.
-  const parents: CascaderNode[] = [];
+  const parents: QueryCatalogOption[] = [];
 
   for (const row of rows) {
     const parent = parents[row.depth - 1];
@@ -341,9 +341,9 @@ function pickCandidates(
  */
 function toFieldItem(
   field: EventGroupField,
-  children: readonly CascaderNode[],
+  children: readonly QueryCatalogOption[],
   flag: TagMenuFlag,
-): CascaderNode | undefined {
+): QueryCatalogOption | undefined {
   const offered = field.menus[flag];
 
   if (!field.isDerived && !offered && children.length === 0) {
@@ -352,12 +352,12 @@ function toFieldItem(
 
   return {
     ...(children.length === 0 ? {} : { children: [...children] }),
-    ...(offered ? {} : { data: { folder: true } }),
-    description: field.description,
+    ...(offered ? {} : { folder: true }),
     ...(field.icon === undefined ? {} : { icon: field.icon }),
     keywords: [field.label],
-    label: field.menuLabel ?? field.label,
-    value: field.id,
+    name: field.menuLabel ?? field.label,
+    note: field.description,
+    slug: field.id,
   };
 }
 
@@ -375,16 +375,16 @@ function toTagItemRows(
       depth: value.depth,
       id: value.id,
       node: {
-        ...(folder ? { data: { folder: true } } : {}),
-        description: descriptions[index] ?? "",
+        ...(folder ? { folder: true } : {}),
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
           label: value.names.join(NAME_SEPARATOR),
         }),
         keywords: [value.name, value.names.join(NAME_SEPARATOR)],
-        label: value.name,
-        value: value.id,
+        name: value.name,
+        note: descriptions[index] ?? "",
+        slug: value.id,
       },
     });
   }

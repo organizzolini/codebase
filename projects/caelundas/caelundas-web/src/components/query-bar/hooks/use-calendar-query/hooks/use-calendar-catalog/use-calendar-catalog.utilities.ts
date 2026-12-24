@@ -16,7 +16,7 @@ import { defaultSort } from "../../../../query-string.utilities";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
 import { toGroupLists, toQueryRules } from "../../use-calendar-query.utilities";
 
-import { toTagOptions } from "./group-catalog.utilities";
+import { toTitledOptions } from "./group-catalog.utilities";
 
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
@@ -38,7 +38,7 @@ export function toCalendarCatalog(
 ): QueryCatalog {
   // Built side by side here, which keeps the call stacks shallow.
   // A sort's path names its root and itself; a column's, every tag between.
-  const roots = toTagOptions(sources.tags[0]?.children ?? [], toPathEnds);
+  const roots = toTitledOptions(sources.tags[0]?.children ?? [], toPathEnds);
   const measures = [...toKeyOptions(sources), ...toMetricOptions(sources)];
   const offered = toSortOptions(sources.layout, roots, measures);
   const carried = toCarriedOptions(offered, roots, sources);

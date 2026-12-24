@@ -8,7 +8,6 @@ import type { EventGroupField } from "../../../use-group-query/event-groups.type
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type {
-  CascaderNode,
   QueryAttribute,
   QueryCatalog,
   QueryCatalogOption,
@@ -36,7 +35,7 @@ export interface CalendarCatalogSources {
   /** The link's sort, whose fields are listed even where not offered. */
   sorting?: readonly SortLevelInput[] | undefined;
   /** The Sort menu's tree, the tag roots beneath the first. */
-  tags: readonly CascaderNode[];
+  tags: readonly QueryCatalogOption[];
 }
 
 /** What names a level. */

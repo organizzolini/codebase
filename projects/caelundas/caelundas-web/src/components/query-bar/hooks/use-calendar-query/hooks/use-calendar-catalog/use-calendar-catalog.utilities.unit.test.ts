@@ -7,16 +7,16 @@ import {
 import { EMPTY_CATALOG } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 
-import { toGroupAttributes, toTagOptions } from "./group-catalog.utilities";
+import { toGroupAttributes, toTitledOptions } from "./group-catalog.utilities";
 import { toCalendarCatalog } from "./use-calendar-catalog.utilities";
 
 import type { QueryCatalog } from "@codebase/presentation";
 
 const TAGS = [
   {
-    children: [{ label: "Type", value: "type" }],
-    label: "Tags",
-    value: "tags",
+    children: [{ name: "Type", slug: "type" }],
+    name: "Tags",
+    slug: "tags",
   },
 ];
 
@@ -123,17 +123,17 @@ describe(toCalendarCatalog, () => {
             {
               children: [
                 {
-                  children: [{ label: "Barycenter", value: "barycenter" }],
-                  label: "Mars",
-                  value: "mars",
+                  children: [{ name: "Barycenter", slug: "barycenter" }],
+                  name: "Mars",
+                  slug: "mars",
                 },
               ],
-              label: "Body",
-              value: "body",
+              name: "Body",
+              slug: "body",
             },
           ],
-          label: "Tags",
-          value: "tags",
+          name: "Tags",
+          slug: "tags",
         },
       ],
     });
@@ -145,7 +145,7 @@ describe(toCalendarCatalog, () => {
   });
 
   it("offers the table its columns, then the tag roots under an open Tag row", () => {
-    const selectable = toTagOptions(TAGS[0]?.children ?? []);
+    const selectable = toTitledOptions(TAGS[0]?.children ?? []);
     const { attributes, requiresSelect } = toCalendarCatalog({
       ...base,
       groups: toGroupAttributes(TAGS, selectable),
@@ -166,7 +166,7 @@ describe(toCalendarCatalog, () => {
     });
     expect(attributes.find(({ slug }) => slug === "tags")).toMatchObject({
       defaultOpen: true,
-      name: TAGS[0]?.label,
+      name: TAGS[0]?.name,
       strips: [],
     });
     expect(requiresSelect).toBeUndefined();
@@ -177,16 +177,16 @@ describe(toCalendarCatalog, () => {
       {
         children: [
           {
-            children: [{ label: "Sun", value: "body_sun" }],
-            label: "Body",
-            value: "body",
+            children: [{ name: "Sun", slug: "body_sun" }],
+            name: "Body",
+            slug: "body",
           },
         ],
-        label: "Tags",
-        value: "tags",
+        name: "Tags",
+        slug: "tags",
       },
     ];
-    const selectable = toTagOptions(tags[0]?.children ?? []);
+    const selectable = toTitledOptions(tags[0]?.children ?? []);
     const { attributes } = toCalendarCatalog({
       ...base,
       groups: toGroupAttributes(tags, selectable),

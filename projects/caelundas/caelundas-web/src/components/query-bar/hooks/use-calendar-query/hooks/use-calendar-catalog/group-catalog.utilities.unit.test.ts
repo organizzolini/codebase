@@ -9,7 +9,7 @@ import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use
 import {
   toDescribeLevel,
   toGroupAttributes,
-  toTagOptions,
+  toTitledOptions,
 } from "./group-catalog.utilities";
 
 const FIELDS = createEventGroupFields([
@@ -65,25 +65,25 @@ describe("the group catalog", () => {
           {
             children: [
               {
-                children: [{ label: "Sun", value: "body_sun" }],
-                label: "Body",
-                value: "body",
+                children: [{ name: "Sun", slug: "body_sun" }],
+                name: "Body",
+                slug: "body",
               },
-              { label: "Sign", value: "sign" },
+              { name: "Sign", slug: "sign" },
             ],
-            label: "Tag",
-            value: "tags",
+            name: "Tag",
+            slug: "tags",
           },
           {
             children: [
               {
-                children: [{ label: "Day", value: "during-day" }],
-                label: "During",
-                value: "during",
+                children: [{ name: "Day", slug: "during-day" }],
+                name: "During",
+                slug: "during",
               },
             ],
-            label: "Date",
-            value: "date",
+            name: "Date",
+            slug: "date",
           },
         ],
         [],
@@ -109,11 +109,11 @@ describe("the group catalog", () => {
       const rows = [
         {
           children: [
-            { label: "Body", value: "body" },
-            { label: "Sign", value: "sign" },
+            { name: "Body", slug: "body" },
+            { name: "Sign", slug: "sign" },
           ],
-          label: "Tag",
-          value: "tags",
+          name: "Tag",
+          slug: "tags",
         },
       ];
       const [, body, sign] = toGroupAttributes(rows, [
@@ -133,13 +133,13 @@ describe("the group catalog", () => {
     });
   });
 
-  describe(toTagOptions, () => {
+  describe(toTitledOptions, () => {
     it("titles only the rows beneath a root", () => {
-      const [option] = toTagOptions([
+      const [option] = toTitledOptions([
         {
-          children: [{ label: "Sun", value: "sun" }],
-          label: "Star",
-          value: "star",
+          children: [{ name: "Sun", slug: "sun" }],
+          name: "Star",
+          slug: "star",
         },
       ]);
 

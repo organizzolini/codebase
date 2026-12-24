@@ -13,7 +13,6 @@ import type {
   LevelPart,
 } from "./use-calendar-catalog.types";
 import type {
-  CascaderNode,
   QueryAttribute,
   QueryCatalogOption,
 } from "@codebase/presentation";
@@ -41,7 +40,7 @@ export function toDescribeLevel(
  * The Filter menu's attributes: each tag root under Tags, then the derived fields.
  */
 export function toFilterAttributes(
-  rows: readonly CascaderNode[],
+  rows: readonly QueryCatalogOption[],
 ): QueryAttribute[] {
   const attributes: QueryAttribute[] = [];
 
@@ -50,9 +49,9 @@ export function toFilterAttributes(
     const { discrete, ...root } = toRootAttribute(row);
     const tags = discrete?.options ?? [];
     // A root that can be filtered itself is the first of its own options.
-    const own = Object.hasOwn(new Object(row.data), "folder")
+    const own = row.folder
       ? []
-      : [{ icon: row.icon, name: row.label, slug: row.value }];
+      : [{ icon: row.icon, name: row.name, slug: row.slug }];
 
     attributes.push({
       ...root,
@@ -70,7 +69,7 @@ export function toFilterAttributes(
  * The attributes of the Group rows: Tag over each root, Date over each edge's periods. Selectable roots list tags to select.
  */
 export function toGroupAttributes(
-  rows: readonly CascaderNode[],
+  rows: readonly QueryCatalogOption[],
   selectable: readonly QueryCatalogOption[],
 ): QueryAttribute[] {
   const attributes: QueryAttribute[] = [];
@@ -80,15 +79,15 @@ export function toGroupAttributes(
   for (const row of rows) {
     attributes.push({
       ...toAttribute(row),
-      defaultOpen: row.value === "tags",
+      defaultOpen: row.slug === "tags",
       strips: [],
     });
 
     for (const child of row.children ?? []) {
-      if (row.value === "date") {
+      if (row.slug === "date") {
         attributes.push(...toEdgeAttributes(child));
       } else {
-        attributes.push(toRootAttribute(child, offered.get(child.value)));
+        attributes.push(toRootAttribute(child, offered.get(child.slug)));
       }
     }
   }
@@ -96,33 +95,28 @@ export function toGroupAttributes(
   return attributes;
 }
 
-/** The facet tree's rows as catalog options, those beneath a root titled. */
-export function toTagOptions(
-  nodes: readonly CascaderNode[],
+/** The facet tree's options, those beneath a root titled with their path. */
+export function toTitledOptions(
+  options: readonly QueryCatalogOption[],
   toPath: (trail: string[]) => string[] = (trail) => trail,
   above: readonly string[] = [],
 ): QueryCatalogOption[] {
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  const options: QueryCatalogOption[] = [];
+  const titled: QueryCatalogOption[] = [];
 
-  for (const node of nodes) {
-    const trail = [...above, node.label];
+  for (const option of options) {
+    const trail = [...above, option.name];
 
-    options.push({
-      ...(Object.hasOwn(new Object(node.data), "folder") && { folder: true }),
-      icon: node.icon,
-      ...(node.keywords && { keywords: node.keywords }),
-      name: node.label,
-      note: node.description,
-      slug: node.value,
-      ...(node.children && {
-        children: toTagOptions(node.children, toPath, trail),
+    titled.push({
+      ...option,
+      ...(option.children && {
+        children: toTitledOptions(option.children, toPath, trail),
       }),
       ...(above.length === 0 ? {} : { title: toPath(trail).join(" › ") }),
     });
   }
 
-  return options;
+  return titled;
 }
 
 // 🔏 Private Functions
@@ -182,26 +176,28 @@ function listParts(
 }
 
 /** A row as an attribute offered nowhere yet. */
-function toAttribute(row: CascaderNode): QueryAttribute {
+function toAttribute(row: QueryCatalogOption): QueryAttribute {
+  const { icon, keywords, name, note, slug } = row;
+
   return {
-    icon: row.icon,
-    ...(row.keywords && { keywords: row.keywords }),
-    name: row.label,
-    note: row.description,
-    slug: row.value,
+    icon,
+    ...(keywords && { keywords }),
+    name,
+    note,
+    slug,
     strips: [],
   };
 }
 
 /** A date edge and its periods, each by the API's underscored slug. */
-function toEdgeAttributes(row: CascaderNode): QueryAttribute[] {
+function toEdgeAttributes(row: QueryCatalogOption): QueryAttribute[] {
   const attributes = [{ ...toAttribute(row), parents: ["date"] }];
 
   for (const period of row.children ?? []) {
     attributes.push({
       ...toAttribute(period),
-      parents: [row.value],
-      slug: period.value.replace("-", "_"),
+      parents: [row.slug],
+      slug: period.slug.replace("-", "_"),
       strips: ["group"],
     });
   }
@@ -211,10 +207,10 @@ function toEdgeAttributes(row: CascaderNode): QueryAttribute[] {
 
 /** A tag root: its tags are what Group picks, and what Select lists beneath. */
 function toRootAttribute(
-  row: CascaderNode,
+  row: QueryCatalogOption,
   selectable?: QueryCatalogOption,
 ): QueryAttribute {
-  const tags = toTagOptions(row.children ?? []);
+  const tags = toTitledOptions(row.children ?? []);
   const attribute: QueryAttribute = {
     ...toAttribute(row),
     ...(tags.length > 0 && { discrete: { options: tags } }),

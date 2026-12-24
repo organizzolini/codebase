@@ -22,8 +22,8 @@ export const FACET_MENUS: Readonly<
 
 /** The row above the tag roots. */
 export const TAG_PARENT = {
-  description: "Every tag root, in order.",
   keywords: ["tags"],
-  label: "Tag",
-  value: ALL_TAGS_FIELD,
+  name: "Tag",
+  note: "Every tag root, in order.",
+  slug: ALL_TAGS_FIELD,
 };

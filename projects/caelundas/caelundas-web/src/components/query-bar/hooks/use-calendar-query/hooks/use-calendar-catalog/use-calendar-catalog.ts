@@ -17,7 +17,7 @@ import {
   toDescribeLevel,
   toFilterAttributes,
   toGroupAttributes,
-  toTagOptions,
+  toTitledOptions,
 } from "./group-catalog.utilities";
 import {
   toCalendarCatalog,
@@ -75,7 +75,7 @@ export function useCalendarCatalog(
   );
   const catalog = useMemo(() => {
     const selectable =
-      layout === "table" ? toTagOptions(selectTags[0]?.children ?? []) : [];
+      layout === "table" ? toTitledOptions(selectTags[0]?.children ?? []) : [];
     const built = toCalendarCatalog({
       comparable: isComparable(levels),
       fields,

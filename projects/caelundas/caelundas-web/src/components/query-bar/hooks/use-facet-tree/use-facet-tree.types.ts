@@ -1,7 +1,7 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type { EventGroupField } from "../use-group-query/event-groups.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -11,7 +11,7 @@ import type { CascaderNode } from "@codebase/presentation";
 export interface TagItemRow {
   depth: number;
   id: string;
-  node: CascaderNode;
+  node: QueryCatalogOption;
 }
 
 /**
@@ -48,5 +48,5 @@ export interface UseFacetTreeResult {
   /**
    * The Tag row, then Start and End rows.
    */
-  items: CascaderNode[];
+  items: QueryCatalogOption[];
 }
