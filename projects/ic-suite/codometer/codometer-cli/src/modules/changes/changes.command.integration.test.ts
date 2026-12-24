@@ -232,18 +232,23 @@ describe("changes command over a real branch", () => {
     );
   });
 
-  it("prints the report of today without --base", async () => {
+  it.each([
+    {
+      options: { config: "codometer.config.json" },
+      reason: "--base is required, naming the ref the branch left.",
+    },
+    {
+      options: { base: "main" },
+      reason:
+        "--config is required, naming the configuration that declares `changes`.",
+    },
+  ])("refuses $options, printing nothing", async ({ options, reason }) => {
     enterBranch();
 
-    const { stdout } = await runChanges({});
-    const { stdout: ignored } = await runChanges({
-      head: "HEAD",
-      maximumCharacters: "1",
-    });
+    const { errors, exitCode, stdout } = await runChanges(options);
 
-    expect(stdout).toContain(
-      "_No `main` baseline was found, so nothing here is compared with `main`._",
-    );
-    expect(ignored).toBe(stdout);
+    expect(exitCode).toBe(1);
+    expect(errors).toStrictEqual(refusal(reason));
+    expect(stdout).toBe("");
   });
 });

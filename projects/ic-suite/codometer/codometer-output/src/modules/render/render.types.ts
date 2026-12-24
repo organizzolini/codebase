@@ -1,6 +1,5 @@
 // 🏷️ Types
 
-import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
 import type { ChangeTypeName } from "./modules/change-table/change-table.types";
 import type { CodometerChangeReport } from "@codometer/interface";
 
@@ -15,13 +14,4 @@ export interface RenderChangesArguments {
   report: CodometerChangeReport;
   /** What each configured type is called, matched to an item by its label. */
   types: readonly ChangeTypeName[];
-}
-
-/** Arguments for rendering the whole section. */
-export interface RenderSectionArguments {
-  /** Run the baseline came from, linked from the comparison line. */
-  baselineUrl: string | undefined;
-  /** What this run could not measure, so an absent row is never silent. */
-  failures: readonly ProjectFailure[];
-  rows: readonly MetricRow[];
 }

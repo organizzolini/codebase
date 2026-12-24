@@ -631,13 +631,13 @@ the flag table promises.
 ## What a branch changed
 
 `codometer changes` writes one markdown section about a branch, for its pull
-request. It posts nothing itself. It has two forms.
+request. It posts nothing itself.
 
 ```bash
 codometer changes --base main --config codometer.config.ts
 ```
 
-With `--base`, it lists what the branch created, updated, deleted and moved. It
+It lists what the branch created, updated, deleted and moved. It
 compares with the point where the branch left that ref, and reads both sides
 through git. It needs git 2.34 or later, and enough history to find that point.
 It needs no build, and leaves your index and working tree alone. You declare
@@ -646,7 +646,7 @@ what to list under
 
 | Flag                       | Purpose                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
-| `--base <ref>`             | Compare with the point where the branch left this ref                                        |
+| `--base <ref>`             | **Required.** Compare with the point where the branch left this ref                          |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit, instead of the working tree        |
 | `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
 | `-d, --directory <path>`   | A folder of the repository to compare. The whole repository is compared                      |
@@ -688,16 +688,9 @@ Each cut says so. Problems and bundle sizes are never cut. A section still too
 long is written whole, with a warning.
 
 It exits 0 whenever it writes the section, breaches and problems included: it
-reports, and never gates. It exits 1, saying why, when it cannot compare: a bad
-flag, a ref git does not know, or a configuration without `changes`.
-
-```bash
-codometer changes --baseline <folder>
-```
-
-Without `--base`, it compares each project's `codometer-report.json` with the
-copy under `--baseline`, and lists the metrics that moved. It takes
-`--directory`, `--baseline-url`, `--markdown` and `--output` as above.
+reports, and never gates. It exits 1, saying why, when it cannot compare: a
+missing or bad flag, a ref git does not know, or a configuration without
+`changes`.
 
 ## Packages
 

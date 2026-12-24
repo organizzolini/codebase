@@ -15,12 +15,11 @@ import type {
 /**
  * CLI entry point for the pull request change report.
  *
- * With `--base`, lists what a branch changed; without it, diffs each project's
- * report against a baseline. Posting the section is the caller's job, keeping
- * this command forge-independent.
+ * Lists what a branch changed since `--base`. Posting the section is the
+ * caller's job, keeping this command forge-independent.
  */
 @Command({
-  description: "Report what changed, against a base ref or a baseline",
+  description: "Report what a branch changed since a base ref",
   name: "changes",
 })
 @Injectable()
@@ -50,6 +49,10 @@ export class ChangesCommand extends CommandRunner {
       options.config,
     );
 
+    if (base === undefined) {
+      throw new Error("--base is required, naming the ref the branch left.");
+    }
+
     if (typeof base !== "string" || base === "") {
       throw new Error("--base needs a ref.");
     }
@@ -60,7 +63,7 @@ export class ChangesCommand extends CommandRunner {
 
     if (configurationPath === undefined) {
       throw new Error(
-        "--base needs --config, naming the configuration that declares `changes`.",
+        "--config is required, naming the configuration that declares `changes`.",
       );
     }
 
@@ -99,7 +102,8 @@ export class ChangesCommand extends CommandRunner {
 
   /** Parse the ref the branch left; kept when empty, to be refused. */
   @Option({
-    description: "Compare with the point where the branch left this ref",
+    description:
+      "Compare with the point where the branch left this ref, required",
     flags: "--base <ref>",
   })
   public parseBase(value: string): string {
@@ -108,7 +112,7 @@ export class ChangesCommand extends CommandRunner {
 
   /** Parse the baseline directory holding a snapshot of the reports. */
   @Option({
-    description: "Directory holding a baseline snapshot of the reports",
+    description: "Directory of saved reports to compare bundle sizes with",
     flags: "--baseline [baseline]",
   })
   public parseBaseline(value: unknown): string | undefined {
@@ -126,17 +130,16 @@ export class ChangesCommand extends CommandRunner {
 
   /** Parse the configuration that declares `changes`. */
   @Option({
-    description: "Configuration that declares `changes`, required with --base",
+    description: "Configuration that declares `changes`, required",
     flags: "--config <path>",
   })
   public parseConfig(value: string): string {
     return value;
   }
 
-  /** Parse the directory to look for codometer reports in. */
+  /** Parse the directory the comparison runs in. */
   @Option({
-    description:
-      "Directory to look for codometer reports in; with --base, where the comparison runs",
+    description: "Directory the comparison runs in",
     flags: "-d, --directory [directory]",
   })
   public parseDirectory(value: unknown): string {
@@ -164,8 +167,7 @@ export class ChangesCommand extends CommandRunner {
 
   /** Parse the most characters the section may hold. */
   @Option({
-    description:
-      "Most characters the section may hold, markers included, with --base",
+    description: "Most characters the section may hold, markers included",
     flags: "--maximum-characters <n>",
   })
   public parseMaximumCharacters(value: string): string {
@@ -190,23 +192,11 @@ export class ChangesCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
-  /** Lists what changed since `--base`, or diffs reports against the baseline. `report` is called here to limit call depth. */
+  /** Lists what changed since `--base`. `report` is called here to limit call depth. */
   async run(
     _passedParameters: string[],
     options: ChangesRunOptions,
   ): Promise<void> {
-    if (options.base === undefined) {
-      const collection = this.runService.collectChanges(options, process.cwd());
-
-      this.logger.info("⏲️ Collected the codometer change report", undefined, {
-        failures: collection.failures.length,
-        rows: collection.rows.length,
-      });
-
-      await this.runService.emitChanges(options, collection);
-      return;
-    }
-
     try {
       const { report, types } = await this.changesService.report(
         this.readComparison(options),
@@ -217,7 +207,7 @@ export class ChangesCommand extends CommandRunner {
         items: report.items.length,
       });
 
-      await this.runService.emitChangeReport(options, report, types);
+      await this.runService.emitChanges(options, report, types);
     } catch (error: unknown) {
       this.logger.error("📊 Failed to compare the branch", undefined, {
         reason: error instanceof Error ? error.message : String(error),

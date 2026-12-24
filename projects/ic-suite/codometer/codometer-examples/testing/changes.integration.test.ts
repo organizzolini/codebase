@@ -279,7 +279,10 @@ describe("every example configuration this package ships", () => {
           compare(...config, "--base", "main", "--head", ""),
         ).resolves.toContain("--head needs a ref");
         await expect(compare("--base", "main")).resolves.toContain(
-          "--base needs --config",
+          "--config is required",
+        );
+        await expect(compare(...config)).resolves.toContain(
+          "--base is required",
         );
         await expect(
           compare(...config, "--base", "main", "--maximum-characters", "many"),

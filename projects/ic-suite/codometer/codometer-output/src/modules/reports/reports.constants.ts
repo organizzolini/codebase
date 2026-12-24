@@ -5,18 +5,6 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** Glob for a project's codometer report, skipping `node_modules`. */
-export const REPORT_GLOBS = [
-  "codometer-report.json",
-  "applications/*/codometer-report.json",
-  "packages/*/codometer-report.json",
-  "packages/*/*/*/codometer-report.json",
-  "projects/*/codometer-report.json",
-  "projects/*/*/codometer-report.json",
-  "projects/*/*/*/codometer-report.json",
-  "tools/*/codometer-report.json",
-];
-
 /**
  * Report shape read from disk; malformed reports count as nothing.
  *

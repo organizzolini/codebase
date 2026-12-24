@@ -46,7 +46,8 @@ none turns another on.
   report the same run wrote.
 - `codometer configuration --limits --config <path>` lists declared limits.
 - `codometer changes --base <ref> --config <path>` lists what a branch created,
-  updated, deleted and moved. It reads git, needs no build, and never gates.
+  updated, deleted and moved. Both flags are required. It reads git, needs no
+  build, and never gates.
 
 ## Guardrails
 

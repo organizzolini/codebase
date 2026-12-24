@@ -9,7 +9,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { ChangesCommand } from "./changes.command";
 
-/** Wires the `changes` command that reports codometer's diff against main. */
+/** Wires the `changes` command that reports what a branch changed. */
 @Module({
   controllers: [],
   exports: [ChangesCommand],

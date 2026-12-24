@@ -4,7 +4,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonService } from "../../../comparison/comparison.service";
 import { RenderFormatService } from "../../../render-format/render-format.service";
-import { TABLE_HEADER } from "../../render.constants";
 
 import { MetricTablesService } from "./metric-tables.service";
 
@@ -105,16 +104,16 @@ describe(MetricTablesService, () => {
   });
 
   describe("renderProjects", () => {
+    /** The rows' blocks as one document. */
+    function render(...rows: MetricRow[]): string {
+      return service.renderProjects(rows).join("\n");
+    }
+
     it("tables the changed metrics of each project in name order", () => {
-      const lines = service.renderProjects({
-        failures: [],
-        header: TABLE_HEADER,
-        rows: [
-          buildRow({ baseValue: 1000, project: "b", value: 1200 }),
-          buildRow({ baseValue: 1000, project: "a", value: 900 }),
-        ],
-        skipsNewProjects: true,
-      });
+      const lines = service.renderProjects([
+        buildRow({ baseValue: 1000, project: "b", value: 1200 }),
+        buildRow({ baseValue: 1000, project: "a", value: 900 }),
+      ]);
 
       expect(
         lines.filter((line) => line.startsWith("<summary>")),
@@ -125,23 +124,90 @@ describe(MetricTablesService, () => {
     });
 
     it("escapes a project's name, which sits in a line of HTML", () => {
-      const lines = service.renderProjects({
-        failures: [
-          {
-            kind: "input",
-            project: "<a&b>",
-            reason: "broken",
-            subject: "dist",
-          },
-        ],
-        header: TABLE_HEADER,
-        rows: [],
-        skipsNewProjects: false,
-      });
+      expect(
+        render(buildRow({ baseValue: 1000, project: "<a&b>", value: 900 })),
+      ).toContain("<code>&lt;a&amp;b&gt;</code>");
+    });
 
-      expect(lines).toContain(
-        "<summary><code>&lt;a&amp;b&gt;</code></summary>",
+    it("says nothing when every row is unchanged", () => {
+      expect(render(buildRow({ baseValue: 1000, value: 1000 }))).toBe("");
+    });
+
+    it("gives a project with a changed metric its own collapsed block", () => {
+      const document = render(buildRow({ baseValue: 1000, value: 1200 }));
+
+      expect(document).toContain("<details>");
+      expect(document).toContain("<code>logger</code> — 1 changed");
+      expect(document).toContain(
+        "| 📈 | Compiled JavaScript | 1.20 kB | 1.00 kB | +0.20 kB |",
       );
+    });
+
+    it("omits a project with nothing changed", () => {
+      const document = render(
+        buildRow({ baseValue: 1000, project: "logger", value: 1000 }),
+        buildRow({ baseValue: 1000, project: "lexico", value: 1200 }),
+      );
+
+      expect(document).not.toContain("logger");
+      expect(document).toContain("lexico");
+    });
+
+    it("opens a project's block when it has a breach", () => {
+      expect(
+        render(buildRow({ baseValue: 1000, breach: "fail", value: 1200 })),
+      ).toContain("<details open>");
+    });
+
+    it("formats a plain count metric without byte units", () => {
+      expect(
+        render(buildRow({ baseValue: 20, unit: null, value: 23 })),
+      ).toContain("| 23 | 20 | +3 |");
+    });
+
+    it("marks a removed metric with strikethrough and no current value", () => {
+      expect(
+        render(buildRow({ baseValue: 500, removed: true, value: 0 })),
+      ).toContain("| 🗑️ | ~~Compiled JavaScript~~ | — |");
+    });
+
+    it("marks a warn breach distinctly from a fail breach", () => {
+      const document = render(
+        buildRow({ baseValue: 1000, breach: "warn", value: 1200 }),
+      );
+
+      expect(document).toContain("❗");
+      expect(document).not.toContain("❌");
+    });
+
+    it("marks a metric that shrank distinctly from one that grew", () => {
+      expect(render(buildRow({ baseValue: 1200, value: 1000 }))).toContain(
+        "📉",
+      );
+    });
+
+    it("marks an empty target distinctly from a breach or plain growth", () => {
+      const document = render(buildRow({ empty: true, value: 0 }));
+
+      expect(document).toContain("⁉️");
+      expect(document).not.toContain("🆕");
+    });
+
+    it("groups every changed metric of a project, however many there are", () => {
+      const rows = Array.from({ length: 205 }, (_, index) =>
+        buildRow({
+          baseValue: 1000,
+          name: `codebase.metric-${index}`,
+          value: 1001 + index,
+        }),
+      );
+
+      const document = render(...rows);
+
+      expect(document).toContain("<code>logger</code> — 205 changed");
+      expect(
+        document.split("\n").filter((line) => line.startsWith("| 📈")),
+      ).toHaveLength(205);
     });
   });
 

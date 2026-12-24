@@ -144,9 +144,3 @@ Problems, not here. So a file is listed when:
 
 When a file that matters keeps appearing there, declare a type for it. When it
 never matters to a reader, add it to `ignore`.
-
-## Without `--base`
-
-`codometer changes --baseline <directory>` needs no `changes` entry. It prints
-an older report: each project's `codometer-report.json` compared with the copy
-under that directory. With `--base`, `--baseline` is read for bundle sizes only.

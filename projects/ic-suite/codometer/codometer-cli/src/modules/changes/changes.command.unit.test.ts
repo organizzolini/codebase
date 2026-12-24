@@ -21,9 +21,6 @@ import { ChangesCommand } from "./changes.command";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { CodometerChangeReport } from "@codometer/interface";
-import type { MetricCollection } from "@codometer/output";
-
-const collection: MetricCollection = { failures: [], rows: [] };
 
 const changeReport = createMock<CodometerChangeReport>({
   failures: [],
@@ -55,9 +52,7 @@ describe(ChangesCommand, () => {
   });
 
   beforeEach(() => {
-    vi.mocked(runService.collectChanges).mockReturnValue(collection);
     vi.mocked(runService.emitChanges).mockResolvedValue();
-    vi.mocked(runService.emitChangeReport).mockResolvedValue();
     vi.mocked(changesService.report).mockResolvedValue({
       report: changeReport,
       types: [],
@@ -98,39 +93,6 @@ describe(ChangesCommand, () => {
     expect(command.parseDirectory(undefined)).toBe(process.cwd());
   });
 
-  it("hands its options and the working directory to the run", async () => {
-    const options = { baseline: ".baseline", output: "section.md" };
-
-    await command.run([], options);
-
-    expect(runService.collectChanges).toHaveBeenCalledExactlyOnceWith(
-      options,
-      process.cwd(),
-    );
-    expect(runService.emitChanges).toHaveBeenCalledExactlyOnceWith(
-      options,
-      collection,
-    );
-  });
-
-  it("logs how many rows and failures it collected, before it emits them", async () => {
-    vi.mocked(runService.collectChanges).mockReturnValue({
-      failures: [],
-      rows: [createMock<MetricCollection["rows"][number]>()],
-    });
-
-    await command.run([], {});
-
-    expect(logger.info).toHaveBeenCalledWith(
-      "⏲️ Collected the codometer change report",
-      undefined,
-      { failures: 0, rows: 1 },
-    );
-    expect(logger.info).toHaveBeenCalledBefore(
-      vi.mocked(runService.emitChanges),
-    );
-  });
-
   it.each([
     { flag: "--base", parse: "parseBase" },
     { flag: "--config", parse: "parseConfig" },
@@ -158,12 +120,11 @@ describe(ChangesCommand, () => {
       head: undefined,
       workingDirectory: process.cwd(),
     });
-    expect(runService.emitChangeReport).toHaveBeenCalledExactlyOnceWith(
+    expect(runService.emitChanges).toHaveBeenCalledExactlyOnceWith(
       options,
       changeReport,
       [],
     );
-    expect(runService.collectChanges).not.toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith(
       "⏲️ Compared the branch with its base",
       undefined,
@@ -171,6 +132,9 @@ describe(ChangesCommand, () => {
         failures: 0,
         items: 0,
       },
+    );
+    expect(logger.info).toHaveBeenCalledBefore(
+      vi.mocked(runService.emitChanges),
     );
   });
 
@@ -195,13 +159,17 @@ describe(ChangesCommand, () => {
   });
 
   it.each([
+    {
+      options: { base: undefined },
+      reason: "--base is required, naming the ref the branch left.",
+    },
     { options: { base: "" }, reason: "--base needs a ref." },
     { options: { base: "main", head: "" }, reason: "--head needs a ref." },
-    {
-      options: { base: "main", config: undefined },
+    ...[undefined, ""].map((config) => ({
+      options: { base: "main", config },
       reason:
-        "--base needs --config, naming the configuration that declares `changes`.",
-    },
+        "--config is required, naming the configuration that declares `changes`.",
+    })),
     ...["", "0", "-1", "1.5", "1e3", "many", "9".repeat(400)].map(
       (maximumCharacters) => ({
         options: { base: "main", maximumCharacters },
@@ -218,7 +186,7 @@ describe(ChangesCommand, () => {
     );
     expect(process.exitCode).toBe(1);
     expect(changesService.report).not.toHaveBeenCalled();
-    expect(runService.emitChangeReport).not.toHaveBeenCalled();
+    expect(runService.emitChanges).not.toHaveBeenCalled();
   });
 
   it.each([new Error("No."), "No."])(

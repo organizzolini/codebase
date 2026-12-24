@@ -26,8 +26,8 @@ Ask codometer what the branch did, from the repository root:
 codometer changes --base main --config codometer.config.ts
 ```
 
-On a stacked branch, give its parent branch as `--base`. It needs no build and
-writes nothing.
+Both flags are required. On a stacked branch, give its parent branch as
+`--base`. It needs no build and writes nothing.
 
 Read **Problems** first, when there is one: breached limits, and what could not
 be read or measured. A file it says could not be parsed may have no row and is

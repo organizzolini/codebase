@@ -4,8 +4,8 @@ Command-line tool for measuring repository size, counts, and comments against co
 
 ## Commands
 
-- `changes` — Report what changed, against a base ref or a baseline. (`src/modules/changes/changes.command.ts`)
+- `changes` — Report what a branch changed since a base ref. (`src/modules/changes/changes.command.ts`)
 - `configuration` — List the codometer configuration found beneath a directory. (`src/modules/configuration/configuration.command.ts`)
 - `measure` — Measure the working directory, or each directory named, and produce every resolved output. (`src/modules/measure/measure.command.ts`)
 
-`changes` has two paths. Without `--base` it is `RunService.collectChanges` then `emitChanges`. With it, the command calls `ChangesService.report` itself, then `RunService.emitChangeReport`, to stay within the call depth limit. A refusal there is one logged line and exit code 1. Breaches and failures inside a report never change the exit code.
+`changes` calls `ChangesService.report` itself, then `RunService.emitChanges`, to stay within the call depth limit. It requires `--base` and `--config`. A refusal is one logged line and exit code 1. Breaches and failures inside a report never change the exit code.

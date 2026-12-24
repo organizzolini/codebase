@@ -7,7 +7,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cut**: A part of the changes section replaced by something shorter, so the
   section fits its character limit. Made by `SectionFitService.shorten` in
   `section-fit.service.ts`.
-- **lack**:
 - **piece**: One stretch of the changes section that can be cut on its own, such as
   one table row. Typed as `SectionPiece` in `section-fit.types.ts`.
 - **shorter**: What a piece says once it is cut, `SectionPiece.shorter` in

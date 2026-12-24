@@ -14,13 +14,11 @@ import {
   throwUnknown,
 } from "@codometer/interface/testing";
 import {
-  ComparisonService,
   DeliveryService,
   DocumentsService,
   RenderConfigurationService,
   RenderModule,
   RenderService,
-  ReportsService,
 } from "@codometer/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { Test } from "@nestjs/testing";
@@ -61,9 +59,6 @@ import type {
 import type {
   JsonService,
   MarkdownService,
-  MetricCollection,
-  MetricRow,
-  ReportLocation,
   ResolvedMarkdownDestination,
 } from "@codometer/output";
 
@@ -133,27 +128,6 @@ const customStatistic = {
   patterns: [],
 };
 
-/** Where the one project the mocked reports name keeps both sides. */
-const location: ReportLocation = {
-  afterPath: "/repository/codometer-report.json",
-  beforePath: "/repository/.baseline/codometer-report.json",
-  project: "codebase",
-};
-
-const row: MetricRow = {
-  baseValue: undefined,
-  breach: undefined,
-  empty: false,
-  label: "Compiled JavaScript",
-  limit: 2000,
-  measured: true,
-  name: "Compiled JavaScript.size",
-  project: "logger",
-  removed: false,
-  unit: "bytes",
-  value: 1000,
-};
-
 /** Resolves the real configuration service, since its flag reader is not exported. */
 async function buildConfigurationService(): Promise<ConfigurationService> {
   const module = await Test.createTestingModule({
@@ -173,8 +147,6 @@ describe(RunService, () => {
   let measureService: MeasureService;
   let jsonService: JsonService;
   let markdownService: MarkdownService;
-  let reportsService: ReportsService;
-  let comparisonService: ComparisonService;
   let listingService: ConfigurationListingService;
   let renderConfigurationService: RenderConfigurationService;
   let renderService: RenderService;
@@ -188,8 +160,6 @@ describe(RunService, () => {
       new DeliveryService(jsonService, markdownService),
       new ReportService(),
       new DestinationsService(),
-      reportsService,
-      comparisonService,
       new DocumentsService(createMock<LoggerService>()),
       renderService,
       listingService,
@@ -247,8 +217,6 @@ describe(RunService, () => {
     measureService = createMock<MeasureService>();
     jsonService = createMock<JsonService>();
     markdownService = createMock<MarkdownService>();
-    reportsService = createMock<ReportsService>();
-    comparisonService = createMock<ComparisonService>();
     listingService = createMock<ConfigurationListingService>();
     renderConfigurationService = createMock<RenderConfigurationService>();
     const rendering = await Test.createTestingModule({
@@ -264,11 +232,6 @@ describe(RunService, () => {
     vi.mocked(jsonService.sync).mockReturnValue(true);
     vi.mocked(markdownService.renderBlock).mockReturnValue("block");
     vi.mocked(markdownService.sync).mockReturnValue(true);
-    vi.mocked(reportsService.find).mockReturnValue([location]);
-    vi.mocked(comparisonService.compare).mockReturnValue({
-      failures: [],
-      rows: [row],
-    } satisfies MetricCollection);
     vi.mocked(listingService.describeConfigurations).mockResolvedValue({
       described: [],
       rootError: undefined,
@@ -280,7 +243,6 @@ describe(RunService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RunService, {
       mocks: [
-        ComparisonService,
         ConfigurationListingService,
         ConfigurationService,
         DeliveryService,
@@ -290,7 +252,6 @@ describe(RunService, () => {
         RenderConfigurationService,
         RenderService,
         ReportService,
-        ReportsService,
         SourceScopeService,
       ],
     });
@@ -982,187 +943,7 @@ describe(RunService, () => {
     });
   });
 
-  describe("collectChanges and emitChanges", () => {
-    /** Collects, then emits: what the command does between its logs. */
-    async function report(
-      options: ChangesRunOptions,
-      workingDirectory = process.cwd(),
-    ): Promise<MetricCollection> {
-      const service = buildService();
-      const collection = service.collectChanges(options, workingDirectory);
-
-      await service.emitChanges(options, collection);
-
-      return collection;
-    }
-
-    /** A fresh file to write the section to. */
-    function temporaryFile(name: string): string {
-      return path.join(createTemporaryDirectory("changes"), name);
-    }
-
-    it("prints the section when given no destination", async () => {
-      await report({});
-
-      expect(output.stdout()).toContain("## ⏲️ Codometer");
-    });
-
-    it("hands back the rows and failures it collected", async () => {
-      const collection = await report({});
-
-      expect(collection).toStrictEqual({ failures: [], rows: [row] });
-    });
-
-    it("ignores a valueless baseline URL rather than rendering it as text", async () => {
-      const destination = temporaryFile("section.md");
-
-      // Commander reports `--baseline-url` with no value as `true`, without
-      // calling the option's parser.
-      await report({ baselineUrl: true, output: destination });
-
-      expect(readFileSync(destination, "utf8")).not.toContain("(true)");
-    });
-
-    it("writes the section alone to an output file", async () => {
-      const destination = temporaryFile("section.md");
-
-      await report({ output: destination });
-
-      const written = readFileSync(destination, "utf8");
-
-      expect(written).toContain("<!-- codometer-changes:start -->");
-      // With no baseline, nothing is compared, and the section says so.
-      expect(written).toContain("No `main` baseline was found");
-    });
-
-    it("splices the section into a markdown file, keeping its prose", async () => {
-      const markdown = temporaryFile("description.md");
-
-      writeFileSync(markdown, "## 🌰 Summary\n\nProse.\n", "utf8");
-
-      await report({ markdown });
-
-      const written = readFileSync(markdown, "utf8");
-
-      expect(written).toContain("## 🌰 Summary");
-      expect(written.indexOf("## 🌰 Summary")).toBeLessThan(
-        written.indexOf("## ⏲️ Codometer"),
-      );
-    });
-
-    it("replaces the section rather than appending on a second run", async () => {
-      const markdown = temporaryFile("description.md");
-
-      writeFileSync(markdown, "## 🌰 Summary\n", "utf8");
-
-      await report({ markdown });
-      await report({ markdown });
-
-      expect(
-        readFileSync(markdown, "utf8").split(
-          "<!-- codometer-changes:start -->",
-        ),
-      ).toHaveLength(2);
-    });
-
-    it("joins every project found, each from its own two sides, in order", async () => {
-      const projects = ["lexico", "logging"];
-      vi.mocked(reportsService.find).mockReturnValue(
-        projects.map((project) => ({
-          afterPath: `/repository/${project}/after.json`,
-          beforePath: `/repository/${project}/before.json`,
-          project,
-        })),
-      );
-      // Each side says which file it was read from, so a swap shows.
-      vi.mocked(reportsService.read).mockImplementation((filePath) => ({
-        failures: [{ kind: "input", reason: filePath, subject: "read" }],
-        targets: [],
-      }));
-      vi.mocked(comparisonService.compare).mockImplementation(
-        ({ after, before, project }) => ({
-          failures: [
-            ...(after?.failures ?? []),
-            ...(before?.failures ?? []),
-          ].map((failure) => ({
-            ...failure,
-            project,
-          })),
-          rows: [{ ...row, project }],
-        }),
-      );
-
-      const collection = await report({
-        output: temporaryFile("section.md"),
-      });
-
-      expect(collection.rows.map((each) => each.project)).toStrictEqual(
-        projects,
-      );
-      expect(
-        collection.failures.map((failure) => failure.reason),
-      ).toStrictEqual([
-        "/repository/lexico/after.json",
-        "/repository/lexico/before.json",
-        "/repository/logging/after.json",
-        "/repository/logging/before.json",
-      ]);
-    });
-
-    it("compares against nothing where there is no baseline side", async () => {
-      vi.mocked(reportsService.find).mockReturnValue([
-        { ...location, beforePath: undefined },
-      ]);
-
-      await report({ output: temporaryFile("section.md") });
-
-      expect(reportsService.read).toHaveBeenCalledExactlyOnceWith(
-        location.afterPath,
-      );
-      expect(comparisonService.compare).toHaveBeenCalledWith(
-        expect.objectContaining({ before: undefined }),
-      );
-    });
-
-    it("passes the baseline through to collection, measured from the directory it is given", async () => {
-      await report(
-        { baseline: ".baseline", output: temporaryFile("section.md") },
-        "/repository",
-      );
-
-      expect(reportsService.find).toHaveBeenCalledWith({
-        baselineDirectory: ".baseline",
-        workingDirectory: "/repository",
-      });
-    });
-
-    it("resolves a directory option beneath the directory it is given", async () => {
-      await report(
-        { directory: "packages", output: temporaryFile("section.md") },
-        "/repository",
-      );
-
-      expect(reportsService.find).toHaveBeenCalledWith({
-        baselineDirectory: undefined,
-        workingDirectory: "/repository/packages",
-      });
-    });
-
-    it("threads the baseline url into the rendered comparison", async () => {
-      const destination = temporaryFile("section.md");
-
-      await report({
-        baselineUrl: "https://example.test/actions/runs/1",
-        output: destination,
-      });
-
-      expect(readFileSync(destination, "utf8")).toContain(
-        "https://example.test/actions/runs/1",
-      );
-    });
-  });
-
-  describe("emitChangeReport", () => {
+  describe("emitChanges", () => {
     const report: CodometerChangeReport = {
       failures: [],
       items: [],
@@ -1184,7 +965,7 @@ describe(RunService, () => {
         "section.md",
       );
 
-      await buildService().emitChangeReport(
+      await buildService().emitChanges(
         { output: destination, ...options },
         changes,
         [],
@@ -1199,6 +980,40 @@ describe(RunService, () => {
       expect(written).toContain("<!-- codometer-changes:start -->");
       expect(written).toContain("No structural changes.");
       expect(written).toContain("loose-8.ts");
+    });
+
+    it("prints the section when given no destination", async () => {
+      await buildService().emitChanges({}, report, []);
+
+      expect(output.stdout()).toContain("## ⏲️ Codometer");
+    });
+
+    it("splices the section into a markdown file, once however often", async () => {
+      const markdown = path.join(
+        createTemporaryDirectory("changes"),
+        "description.md",
+      );
+
+      writeFileSync(markdown, "## 🌰 Summary\n\nProse.\n", "utf8");
+
+      await buildService().emitChanges({ markdown }, report, []);
+      await buildService().emitChanges({ markdown }, report, []);
+
+      const written = readFileSync(markdown, "utf8");
+
+      expect(written).toContain("## 🌰 Summary\n\nProse.");
+      expect(written.indexOf("## 🌰 Summary")).toBeLessThan(
+        written.indexOf("## ⏲️ Codometer"),
+      );
+      expect(written.split("<!-- codometer-changes:start -->")).toHaveLength(2);
+    });
+
+    it("ignores a valueless URL rather than rendering it as text", async () => {
+      // Commander reports a flag with no value as `true`, without calling the
+      // option's parser.
+      const written = await emit({ baselineUrl: true, pullRequestUrl: true });
+
+      expect(written).not.toContain("(true");
     });
 
     it("links names, and the baseline, where it is told to", async () => {

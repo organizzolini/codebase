@@ -1,11 +1,9 @@
 import { ConfigurationModule } from "@codometer/input";
 import {
-  ComparisonModule,
   DeliveryModule,
   DocumentsModule,
   RenderConfigurationModule,
   RenderModule,
-  ReportsModule,
 } from "@codometer/output";
 import { Module } from "@nestjs/common";
 
@@ -26,7 +24,6 @@ import { RunService } from "./run.service";
   controllers: [],
   exports: [RunService],
   imports: [
-    ComparisonModule,
     ConfigurationListingModule,
     ConfigurationModule,
     DeliveryModule,
@@ -36,7 +33,6 @@ import { RunService } from "./run.service";
     RenderConfigurationModule,
     RenderModule,
     ReportModule,
-    ReportsModule,
     SourceScopeModule,
   ],
   providers: [RunService],

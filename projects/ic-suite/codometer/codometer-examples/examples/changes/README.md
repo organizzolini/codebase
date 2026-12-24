@@ -89,12 +89,6 @@ The `reporting.sql` row becomes this, linked to the file that changed:
 | 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `codebase` |
 ```
 
-## Without `--base`
-
-`codometer changes --baseline <folder>` still prints the older report: each
-project's `codometer-report.json` against the copy under that folder. With
-`--base`, `--baseline` is read for bundle sizes only.
-
 ## Next
 
 Back to the
