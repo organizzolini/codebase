@@ -148,9 +148,14 @@ export class PostgresqlMergeLinksService {
     { child, link, parent }: PostgresMergeParent,
   ): Promise<void> {
     const [id = ""] = parent.columns.primary;
+    // Only the parents of the rows the child copies.
+    const children =
+      child.limit === undefined
+        ? `${child.name} AS c`
+        : `(SELECT * FROM ${child.name} WHERE ${child.limit}) AS c`;
     const [found] = POSTGRES_MERGE_FETCH_SCHEMA.parse(
       await source(
-        `SELECT coalesce(jsonb_agg(to_jsonb(p)), '[]'::jsonb)::text AS row FROM ${parent.name} AS p WHERE p.${id} IN (SELECT DISTINCT c.${link.column} FROM ${child.name} AS c WHERE c.${link.column} IS NOT NULL)`,
+        `SELECT coalesce(jsonb_agg(to_jsonb(p)), '[]'::jsonb)::text AS row FROM ${parent.name} AS p WHERE p.${id} IN (SELECT DISTINCT c.${link.column} FROM ${children} WHERE c.${link.column} IS NOT NULL)`,
       ),
     );
     const fill = this.sql.fillMapSql(

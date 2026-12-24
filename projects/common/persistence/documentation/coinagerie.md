@@ -8,7 +8,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **admin**: The Testcontainers login on the `postgres` database, given as `admin` by `startPostgresContainer`, the only role that may schedule a pg_cron job for another role.
 - **also**:
 - **analytical**: The DuckDB and DuckLake extension set, pg_duckdb and pg_ducklake, built into `persistence-postgres:local` and switched on per database; `analytical.conf` in the chart's files folder holds its server settings, and the `analytical` option of `startPostgresContainer` in `postgres-container.utilities.ts` gives a test database it.
+- **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
+- **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
 - **clover**:
 - **cnpg**: CloudNativePG, as its API group and labels spell it, such as `cnpg.io/reload`, which has the operator apply a changed password Secret at once.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
@@ -68,12 +70,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
   to Mermaid `int` by `POSTGRESQL_ERD_TYPE_MAP` in
   `postgresql-erd.constants.ts`.
 - **shelf**:
+- **shm**: `/dev/shm`, a build step's own memory, where `trust-ca-bundle.sh` writes apt's setting so no image layer keeps it.
 - **sixteen**:
 - **sluggable**:
 - **slugger**:
 - **smallint**: A PostgreSQL two-byte integer type, mapped to Mermaid `int` by
   `POSTGRESQL_ERD_TYPE_MAP` in `postgresql-erd.constants.ts`.
 - **spill**:
+- **ssl**: TLS under its older name, in variables such as `SSL_CERT_FILE` and `GIT_SSL_CAINFO` that name the certificates to trust.
 - **station**:
 - **subclass**: A concrete entity extending an abstract base in the `expectNaturalKeys` fixtures, whose natural key may cover columns the base declares.
 - **subgraph**: The Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.

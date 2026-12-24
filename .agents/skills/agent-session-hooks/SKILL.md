@@ -24,15 +24,16 @@ Branch names, commit messages, and pull request titles and descriptions must alw
 
 ## Architecture
 
-| Script                                  | Checks                                                                                                                          |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `validate-session-branch-name.sh`       | Shim over `installation`'s `session-branch-name`: branch follows `<type>/<scope>-<description>`                                 |
-| `validate-session-worktree-name.sh`     | Shim over `installation`'s `session-worktree-name`: worktree is kebab-case and gitignored                                       |
-| `validate-session-commit-signing.sh`    | `commit.gpgsign`, `user.signingkey`, and a GPG signing smoke test                                                               |
-| `validate-session-gh-authentication.sh` | The active `gh` account plus Projects access                                                                                    |
-| `validate-session-skills.sh`            | Shim over `installation`'s `installed-skills check`: every skill in `skills-lock.json` is present                               |
-| `validate-session-hooks-path.sh`        | `core.hooksPath` resolves to a directory holding a pre-commit hook; git runs no hooks, silently, when it does not               |
-| `validate-subagent-model.sh`            | `PreToolUse` check on `Agent`/`task`: blocks Opus/Sol or higher on subagents and requires an explicit model on `Explore`/`Plan` |
+| Script                                  | Checks                                                                                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `validate-session-branch-name.sh`       | Shim over `installation`'s `session-branch-name`: branch follows `<type>/<scope>-<description>`                                                                                |
+| `validate-session-worktree-name.sh`     | Shim over `installation`'s `session-worktree-name`: worktree is kebab-case and gitignored                                                                                      |
+| `validate-session-commit-signing.sh`    | `commit.gpgsign`, `user.signingkey`, and a GPG signing smoke test                                                                                                              |
+| `validate-session-gh-authentication.sh` | The active `gh` account plus Projects access                                                                                                                                   |
+| `validate-session-skills.sh`            | Shim over `installation`'s `installed-skills check`: every skill in `skills-lock.json` is present                                                                              |
+| `validate-session-hooks-path.sh`        | `core.hooksPath` resolves to a directory holding a pre-commit hook; git runs no hooks, silently, when it does not                                                              |
+| `prepare-session-databases.sh`          | Cloud only, not a check: writes the read-only kubeconfig and starts Postgres detached, logging to `~/.local/state/local-services.log`; run `nx run <project>-db:seed` for data |
+| `validate-subagent-model.sh`            | `PreToolUse` check on `Agent`/`task`: blocks Opus/Sol or higher on subagents and requires an explicit model on `Explore`/`Plan`                                                |
 
 Each script is registered twice, once per harness, and both registrations point at the same file:
 

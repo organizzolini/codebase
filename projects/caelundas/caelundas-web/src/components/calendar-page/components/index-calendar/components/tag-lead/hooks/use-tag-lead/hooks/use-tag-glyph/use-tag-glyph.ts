@@ -2,7 +2,10 @@ import {
   NAME_SEPARATOR,
   PATH_SEPARATOR,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
-import { GLYPH_BY_TAG_NAME } from "../../../../tag-lead-icons.constants";
+import {
+  FILE_BY_TAG_NAME,
+  GLYPH_BY_TAG_NAME,
+} from "../../../../tag-lead-icons.constants";
 
 import { ROOT_PREFIX } from "./use-tag-glyph.constants";
 
@@ -17,36 +20,45 @@ export function useTagGlyph(label: string, id?: string): UseTagGlyphResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  const byId =
+  const idNames =
     id === undefined
-      ? undefined
-      : findGlyph(
-          id
-            .replace(ROOT_PREFIX, "")
-            .split(PATH_SEPARATOR)
-            .map((part) => toName(part)),
-        );
+      ? []
+      : id
+          .replace(ROOT_PREFIX, "")
+          .split(PATH_SEPARATOR)
+          .map((part) => toName(part));
+  const labelNames = label.split(NAME_SEPARATOR);
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { glyph: byId ?? findGlyph(label.split(NAME_SEPARATOR)) };
+  return {
+    file:
+      findByNames(FILE_BY_TAG_NAME, idNames) ??
+      findByNames(FILE_BY_TAG_NAME, labelNames),
+    glyph:
+      findByNames(GLYPH_BY_TAG_NAME, idNames) ??
+      findByNames(GLYPH_BY_TAG_NAME, labelNames),
+  };
 }
 
 // 🔏 Private Functions
 
 /**
- * The symbol of the last two names of a path, else of its last, or of the body for "Sun Focal".
+ * What a map holds for the last two names of a path, else of its last, or of the body for "Sun Focal".
  */
-function findGlyph(names: readonly string[]): string | undefined {
+function findByNames(
+  values: Readonly<Record<string, string>>,
+  names: readonly string[],
+): string | undefined {
   const name = names.at(-1) ?? "";
 
   return (
-    GLYPH_BY_TAG_NAME[names.slice(-2).join(NAME_SEPARATOR)] ??
-    GLYPH_BY_TAG_NAME[name] ??
-    GLYPH_BY_TAG_NAME[name.replace(/ Focal$/u, "")]
+    values[names.slice(-2).join(NAME_SEPARATOR)] ??
+    values[name] ??
+    values[name.replace(/ Focal$/u, "")]
   );
 }
 

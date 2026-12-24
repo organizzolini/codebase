@@ -17,7 +17,8 @@ export function useLeadMode(
   let mode: UseLeadModeResult["mode"] = "icon";
 
   if (lead.kind !== "icon") {
-    mode = symbols === "glyphs" ? "glyphs" : "emoji";
+    // A symbol with no emoji is its icon under either setting.
+    mode = symbols === "glyphs" || lead.value === "" ? "glyphs" : "emoji";
   }
 
   // 💪 Handlers

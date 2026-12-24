@@ -2,7 +2,7 @@
 
 **Type**: NestJS library package (`@codebase/persistence`) and nest-commander
 command line (`postgresql-export`, `postgresql-import`, `postgresql-sync`,
-`typeorm-migration-sql`, and the drawing commands `render-tree-data`,
+`postgresql-seed`, `typeorm-migration-sql`, and the drawing commands `render-tree-data`,
 `render-directed-acyclic-graph-data`, and `render-graph-data`)
 
 **Purpose**: Three jobs. The library is the one way a database-backed project
@@ -52,10 +52,13 @@ src/
     postgresql-sync/                # The postgresql-sync command: --source and --target, each local, production, or staging
       modules/postgresql-merge/     # Matches rows on the `<table>_natural_key` index (else the primary key), translates child foreign keys through each parent's source-to-target id map, upserts through JSON, in one transaction, deleting none
         modules/postgresql-merge-catalog/  # Reads both sides' columns and match key, refuses an unusable natural key
+        modules/postgresql-merge-limits/   # Turns --filter conditions and foreign keys into the rows each table copies
         modules/postgresql-merge-links/    # Finds the translatable foreign keys, builds the id maps, orders tables parents first
         modules/postgresql-merge-rows/     # Pages each table: verify, upsert, then the deferred writes
         modules/postgresql-merge-sql/      # Builds the statements, reads nothing
       modules/postgresql-port-forward/  # Reads the project's role Secret and holds one kubectl port-forward open for every cluster database
+      modules/postgresql-seed/      # The postgresql-seed command behind every `seed` target: nx run start, migrate, sync, and ingest, with --filter templates
+      modules/postgresql-refresh/   # Refreshes the target schema's materialized views after a sync, those read first
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
     graph-repository/               # GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
       modules/graph-trees/          # Nests a graph's nodes into trees, from one node or every root
@@ -280,7 +283,7 @@ first.
 default mode, deletes nothing. It names its source and target, with no default for
 either, so a run always says which database it writes to. It needs `kubectl` pointed
 at the cluster, and opens the forward only after every option is validated. Never
-read a Secret value into a log line or an error. `merge` matches rows on the unique index `<table>_natural_key`, else the primary key, and a matched row keeps the target's id; a one-column foreign key to a one-column primary key is translated through a temporary source-id to target-id map before its row is matched. A parent outside `--table` is only read in the target by natural key, and an unresolvable one is a `PostgresMergeError`; a nullable self-reference, or the nullable key outside the natural key that closes a cycle between selected tables, is deferred, written after every table is merged (a cycle of NOT NULL or in-key keys is refused), while a NOT NULL or in-key one needs its parent on an earlier page (same page or later is refused); a composite foreign key to a parent with an id map is refused, else copied. Sequences are not transactional, so only a real merge, never a dry run, advances them, table by table before the commit, so a later failure leaves earlier counters advanced (harmless). The forward stops on `SIGINT` and `SIGTERM` too, since `finally` does not run when a signal ends the process.
+read a Secret value into a log line or an error. `merge` matches rows on the unique index `<table>_natural_key`, else the primary key, and a matched row keeps the target's id; a one-column foreign key to a one-column primary key is translated through a temporary source-id to target-id map before its row is matched. A parent outside `--table` is only read in the target by natural key, and an unresolvable one is a `PostgresMergeError`; a nullable self-reference, or the nullable key outside the natural key that closes a cycle between selected tables, is deferred, written after every table is merged (a cycle of NOT NULL or in-key keys is refused), while a NOT NULL or in-key one needs its parent on an earlier page (same page or later is refused); a composite foreign key to a parent with an id map is refused, else copied. Sequences are not transactional, so only a real merge, never a dry run, advances them, table by table before the commit, so a later failure leaves earlier counters advanced (harmless). `--filter` limits are `PostgresqlMergeLimitsService`'s: a condition per table, then for each chain of keys up to a filtered table a semi-join (all keys NOT NULL) or an anti-join (keeps null keys); never put `or` around such a subquery, which makes Postgres run it per row. Every new read of a source table must apply `PostgresMergeTable.limit`, and a filtered source keeps `queryMode: "extended"` and a read-only transaction. The forward stops on `SIGINT` and `SIGTERM` too, since `finally` does not run when a signal ends the process.
 
 The `start` configurations run the command line with the working directory at
 `projects/common/persistence`, so the drawing commands' `--entities` globs and

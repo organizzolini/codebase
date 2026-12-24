@@ -127,8 +127,9 @@ feedback with
 retest what the fixes touched before pushing them.
 
 **Try every change a person could see, and show it.** Before opening the pull
-request, run the app, use what changed in a browser, and commit a screenshot, or
-a GIF for motion, to the web project's `documentation/screenshots/`. This covers
+request, fill the database (`nx run <project>-db:seed`), run the app, use what
+changed in a browser, and commit a screenshot, or a GIF for motion, to the web
+project's `documentation/screenshots/`. This covers
 `*-web` changes and any change elsewhere that alters a page. Save the file with
 the folder and name
 [screenshots.md](.agents/skills/create-pull-request/references/screenshots.md)

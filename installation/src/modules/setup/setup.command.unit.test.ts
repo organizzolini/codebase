@@ -29,6 +29,9 @@ import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 import { EnvironmentFilesService } from "./modules/environment-files/environment-files.service";
 import { KubeconfigService } from "./modules/kubeconfig/kubeconfig.service";
 import { LocalServicesService } from "./modules/local-services/local-services.service";
+import { LocalServicesLockService } from "./modules/local-services/modules/local-services-lock/local-services-lock.service";
+import { PostgresImageService } from "./modules/local-services/modules/postgres-image/postgres-image.service";
+import { PostgresRolesService } from "./modules/local-services/modules/postgres-roles/postgres-roles.service";
 import { RemoteCacheService } from "./modules/remote-cache/remote-cache.service";
 import { SetupCommand } from "./setup.command";
 import { SetupService } from "./setup.service";
@@ -52,6 +55,9 @@ describe(SetupCommand, () => {
         ReleaseArchivesService,
         KubeconfigService,
         LocalServicesService,
+        LocalServicesLockService,
+        PostgresImageService,
+        PostgresRolesService,
         RemoteCacheService,
         SetupCommand,
         SetupService,

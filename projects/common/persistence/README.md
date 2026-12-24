@@ -42,7 +42,8 @@ nx run caelundas-db:sync -- --source production --target local
 
 A volume that already exists predates
 the extensions and must be recreated once with
-`nx run persistence:postgres:recreate`, which removes its data. Reusing the
+`nx run persistence:postgres:recreate`, which rebuilds the image and then removes
+its data. Reusing the
 volume instead needs `REINDEX DATABASE` per database, since the Debian image's
 glibc collation differs from the Alpine image's. Then add a new project by
 hand, naming only that project:
@@ -133,6 +134,29 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 
 Compiling the bundled query engine takes a long time on a cold layer cache.
 
+Behind a gateway that re-signs TLS, as in a Claude Code cloud session, the build
+must trust its certificates. When `SSL_CERT_FILE` is set, the `build` and `ci`
+configurations pass that file as the optional build secret `ca-bundle`, which
+each downloading step trusts through `infrastructure/docker/trust-ca-bundle.sh`,
+leaving no copy or setting in the image. Both compose files pass the same
+secret, from `SSL_CERT_FILE`, and an empty one when it is unset, so
+`postgres:up` and `postgres:recreate` build there too. Pulling the image instead needs a `read:packages` login, which a cloud session
+may lack.
+
+To skip the compile, pull the `local` target that each release pushes as
+`ghcr.io/organizzolini/persistence:local`, for linux/amd64. The package is private,
+so first run `docker login ghcr.io` with a token that has `read:packages`:
+
+```bash
+pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgres:local
+```
+
+The release's `push-images` step pushes it with the extension image, in one
+`docker:push`, so it changes only when an image input does. No pull request
+pushes it, so a branch that changes the Dockerfile has to build its own. The
+release does not test it: CI's Test Common leg, which a merge requires, runs
+`postgres-image:test` and the integration tests on its own build.
+
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
 right to schedule pg_cron jobs. It is an extension because a CloudNativePG
@@ -147,11 +171,12 @@ Dependabot does not watch them.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
-`infrastructure/docker-compose.yml`. A new tag restarts the shared Postgres, so the
+`infrastructure/docker-compose.yml`, whose extension tag defaults to `extension`
+and whose second service is the `local` image. A new tag restarts the shared Postgres, so the
 release's `push-images` step moves it only when what goes into the image changes: the
 `inputs` of the `docker` target in `project.json`, which are the Dockerfile,
-`cron-scheduler`, and that Compose file. It then pushes and tags this package's version
-(`package.json`); otherwise the deployed tag stays. Add any new file the image copies in
+`trust-ca-bundle.sh`, `cron-scheduler`, and that Compose file. It then pushes and tags this package's version
+(`package.json`); otherwise the deployed tag stays. Add any new file either image copies or mounts in
 to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
 which exports every layer to the registry cache
 `ghcr.io/organizzolini/persistence:buildcache-<git tree of infrastructure/docker>`.
@@ -715,6 +740,65 @@ other connection option. The truncate for `--clean --data` connects through
 the `pg` driver with no `ssl` option at all. A server that requires TLS is
 therefore not reachable through these commands today.
 
+## Seeding a local database
+
+Every `*-db` project has a `seed` target, which gives a machine with nothing but
+Docker a migrated local database holding production rows, to test API routes and
+take screenshots against. It only ever writes to `local`.
+
+```bash
+pnpm exec nx run caelundas-db:seed                                            # this UTC month's events
+pnpm exec nx run caelundas-db:seed -- --limit start=2026-03-01 --limit end=2026-03-31
+pnpm exec nx run enumerrans-db:seed -- --limit maximum=1000
+pnpm exec nx run lexico-db:seed                                               # migrate only
+```
+
+The `postgresql-seed` command runs these steps one at a time and stops at the
+first that fails:
+
+1. `installation:start:local-services`
+2. `persistence:postgres-ensure`
+3. `<project>:migration:run`
+4. When the target sets `POSTGRESQL_SEED_SOURCE` to `production`, as
+   `caelundas-db` and `enumerrans-db` do, it runs
+   `<project>:sync -- --source production --target local --refresh-views`, with
+   the project's `--filter` and `--table`. Any other target is only migrated.
+5. With `--ingest`, `<project>:ingest -- --environment local`, so the analytical
+   copies hold the new rows without waiting for pg_cron.
+
+A production seed reads the cluster with the kubeconfig in `KUBECONFIG`, by
+default the workspace's `.kube/config`, and fails before step 1 when there is
+none. A cloud session writes it from `CLUSTER_READER_KUBECONFIG` with
+`pnpm exec nx run installation:start:kubeconfig`.
+
+| Project         | Limits                                       | Loads                                                    | Default                                              |
+| --------------- | -------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| `caelundas-db`  | `--limit start=<date>`, `--limit end=<date>` | `calendar_events` overlapping those days, and their tags | This UTC month; with only `start`, one month from it |
+| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges | `maximum` 10,000                                     |
+
+A period's dates are `YYYY-MM-DD`, in order, and `end` needs `start`. A period in
+which no event starts fails and names it. Otherwise an event still open at one
+end is loaded with every period on that side. Every other table is copied in
+full, so counts stored in them, such as enumerrans' `filters`, stay production's.
+An `aliquot_edges` row is kept by its
+`source`, so its `target` may be past `maximum`. As with any sync, rows already
+in the local database stay.
+
+A project declares its limits in its `seed` target, as `--filter` templates in
+`options.args` with `{name}` placeholders, and their defaults there as `--limit`
+too: a later value for a name wins, so a caller's after `--` replaces the
+default. `{start}` and `{end}` alone have a built-in default. Each placeholder
+is filled as one quoted SQL literal, and one inside quotes is refused:
+`language = {language}`, `date {start}`, or for a list such as `ids=1,2,3`,
+`id = any(string_to_array({ids}, ',')::int[])`. A name is a letter, then letters,
+digits, `_`, or `-`. A value, which also reaches a shell, holds only letters,
+digits, spaces, and `_`, `.`, `:`, `,`, `+`, `-`. A limit no filter
+names fails, as does a placeholder with no value. A condition reaches
+only the tables whose foreign keys lead to it, so a table with none needs its
+own. `--table` names the only tables to sync: `caelundas-db` leaves out the
+metric catalog, which its migrations seed and a merge of every table refuses, so
+a new table there must be added, which a unit test here checks.
+
 ## Syncing with the cluster
 
 `postgresql-sync` moves a project's tables from a source database to a target
@@ -744,14 +828,48 @@ pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode rep
 pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                | Does                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                       |
-| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                      |
-| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
-| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
-| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
-| `--dry-run`           | Say what would change: a merge runs in full, locks included, then rolls back                           |
+| Option                         | Does                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `--project <name>`             | Required. The project whose databases to sync; each `*-db` target passes its own                       |
+| `--source <endpoint>`          | Required. Where to read from: `local`, `production`, or `staging`                                      |
+| `--target <endpoint>`          | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
+| `--mode <mode>`                | `merge` (the default) or `replace`; see below                                                          |
+| `--table <name>`               | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
+| `--filter <table>=<condition>` | Repeatable, merge only. Copy only the rows of `<table>` meeting a SQL condition; see below             |
+| `--refresh-views`              | Refresh the target's materialized views afterwards; see below                                          |
+| `--dry-run`                    | Say what would change: a merge runs in full, locks included, then rolls back                           |
+
+`--filter` copies part of a table, such as one month of a large one:
+
+```bash
+pnpm exec nx run caelundas-db:sync -- --source production --target local --filter "calendar_events=start_local_day >= '2026-01-01' and start_local_day < '2026-02-01'"
+```
+
+The condition is SQL the source evaluates, on the limited table: it may name its
+columns bare, and must name any other table with its schema. Its parentheses
+must balance: `month = 1) or (true` passes the sync's checks and copies every
+row. Every synced table
+with a foreign key to a limited table copies only the rows whose parents are all
+copied, and so on down; a row whose key is null (any column of a composite one)
+is kept, and every other table is copied in full. Rows already in the target are
+never deleted, so a second month adds to the first. A sync is refused, naming
+the table, for `--mode replace`, a table that is not being synced, two filters
+on one table, or a foreign-key cycle among the limited tables, a self-reference
+included. A condition matching no rows fails the sync. A filtered sync reads the
+source in a read-only transaction, one statement per message, so a condition can
+neither write a table nor end its statement. A function that acts outside the
+transaction, such as `pg_terminate_backend`, `pg_advisory_lock`, or
+`pg_logical_emit_message`, still runs, within the login's rights.
+
+`--refresh-views` then refreshes every materialized view in the target's
+project schema, so whatever reads them shows the synced rows. A view is
+refreshed after those it reads, directly or through plain views. It runs after
+every successful sync, even one that changed nothing, so views an interrupted
+run left stale come right. The synced tables are analyzed first, and each view
+is refreshed without `CONCURRENTLY`, which locks its readers out meanwhile but
+also fills a view never populated. A view that fails is named; the synced rows,
+and the views already refreshed, stay. `--dry-run` names the views and
+refreshes none.
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is
@@ -815,14 +933,15 @@ drops. Postgres will not drop a table that a view or materialized view reads,
 so `replace` fails for such a table, with the target unchanged; use `merge`
 for it. It also fails for a table the target lacks, since every database has
 DuckLake; migrate the target first. `--dry-run` checks that the client tools are installed and names the
-tables it would replace. It reads the database only to list tables when
-`--table` is not given, and it cannot see views or other objects that depend on
-them.
+tables it would replace. It reads the source only to list tables when `--table`
+is not given, and, with `--refresh-views`, the target's catalog to name the
+views. It cannot see views or other objects that depend on the replaced
+tables.
 
 Some limits to know before a first real run:
 
 - **Materialized views are derived data and are not refreshed**, by either
-  mode. Refresh them in the target afterwards.
+  mode, without `--refresh-views`.
 - **A self-reference inside the natural key, or a NOT NULL one,** cannot wait
   be deferred, so its parent row must have been written by an earlier
   page, and pages follow the natural key's order. A parent on the same page, or a later one, is refused with an error

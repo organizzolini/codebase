@@ -1,0 +1,10 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<circle cx="12" cy="12" r="10" stroke="black"/>
+<circle cx="12" cy="12" r="10" stroke="black"/>
+<use xlink:href="#stroke0_684_11316" stroke="black"/>
+<use xlink:href="#stroke0_684_11316" stroke="black"/>
+<path d="M12 2V22" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<defs>
+<path id="stroke0_684_11316" d="M12 20C13.0506 20 14.0909 19.7931 15.0615 19.391C16.0321 18.989 16.914 18.3997 17.6569 17.6569C18.3997 16.914 18.989 16.0321 19.391 15.0615C19.7931 14.0909 20 13.0506 20 12C20 10.9494 19.7931 9.90913 19.391 8.93853C18.989 7.96792 18.3997 7.08601 17.6568 6.34314C16.914 5.60027 16.0321 5.011 15.0615 4.60896C14.0909 4.20692 13.0506 4 12 4L12 12L12 20Z"/>
+</defs>
+</svg>

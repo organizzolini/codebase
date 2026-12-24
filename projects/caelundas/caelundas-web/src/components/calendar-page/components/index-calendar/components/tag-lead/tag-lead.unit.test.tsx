@@ -54,6 +54,23 @@ describe(TagLead, () => {
     expect(screen.getByTestId("tag-lead").textContent).toBe("→");
   });
 
+  it("draws a tag's own icon file, under emojis too when it has no emoji", () => {
+    render(
+      <CalendarSymbolsContext value="emojis">
+        <TagLead
+          icon="crown"
+          label="Domicile"
+        />
+      </CalendarSymbolsContext>,
+    );
+
+    expect(
+      screen
+        .getByTestId("tag-lead")
+        .querySelector("[data-icon='domicile-icon.svg']"),
+    ).not.toBeNull();
+  });
+
   it("prefers the symbol to the icon the facets or the caller give", () => {
     render(
       <CalendarSymbolsContext value="emojis">

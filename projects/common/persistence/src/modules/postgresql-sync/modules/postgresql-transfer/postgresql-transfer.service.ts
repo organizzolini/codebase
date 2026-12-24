@@ -10,12 +10,14 @@ import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/p
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
 import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
 import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
+import { PostgresqlRefreshService } from "../postgresql-refresh/postgresql-refresh.service";
 
 import {
   mergedTableMessage,
   noTablesMessage,
   POSTGRESQL_TRANSFER_REPLACE_CONTENT,
   PostgresqlTransferError,
+  refreshedViewsMessage,
   replaceDryRunMessage,
   transferDoneMessage,
   transferStartMessage,
@@ -36,10 +38,10 @@ import type {
 } from "./postgresql-transfer.types";
 
 /**
- * Moves a project's tables between its local database and its database in the
- * cluster, over a port forward that closes afterwards. `merge` inserts what
- * the target lacks and updates what differs, deleting nothing; `replace` drops
- * the tables and creates them again from the source.
+ * Moves a project's tables between its local and cluster databases, over a port
+ * forward that closes afterwards. `merge` inserts and updates rows, deleting
+ * nothing; `replace` drops and recreates the tables. Asked to, it then
+ * refreshes the target's materialized views.
  */
 @Injectable()
 export class PostgresqlTransferService {
@@ -49,6 +51,7 @@ export class PostgresqlTransferService {
     private readonly merge: PostgresqlMergeService,
     private readonly portForward: PostgresqlPortForwardService,
     private readonly postgresClient: PostgresqlUtilitiesService,
+    private readonly refresh: PostgresqlRefreshService,
     private readonly tableNames: PostgresqlTablesService,
     private readonly logger: LoggerService,
   ) {
@@ -140,6 +143,26 @@ export class PostgresqlTransferService {
   }
 
   /**
+   * Refreshes the target schema's materialized views when asked, whatever the
+   * sync changed, so views an interrupted run left stale come right.
+   */
+  private async refreshViews({
+    labels,
+    plan,
+    tables,
+    target,
+  }: PostgresqlTransferWork): Promise<void> {
+    if (!plan.refreshViews) return;
+    const views = await this.refresh.refresh({
+      connection: target,
+      dryRun: plan.dryRun,
+      schema: plan.local.schema,
+      tables,
+    });
+    this.logger.log(refreshedViewsMessage(views, plan.dryRun, labels.target));
+  }
+
+  /**
    * Drops the tables in the target and recreates them from the source through a
    * temporary dump; a dry run only names them.
    */
@@ -210,7 +233,8 @@ export class PostgresqlTransferService {
 
   /**
    * Syncs the plan's tables from source to target, closing the forward however
-   * it ends. @throws PostgresqlTransferError, PostgresMergeError, a tool's error.
+   * it ends. @throws PostgresqlTransferError, PostgresMergeError,
+   * PostgresqlRefreshError, a tool's error.
    */
   async run(plan: PostgresqlTransferPlan): Promise<void> {
     const session = await this.connect(plan);
@@ -219,18 +243,21 @@ export class PostgresqlTransferService {
       const { labels, source, target } = session;
       const tables = await this.tablesOf(plan, source, labels.source);
       this.announce(plan, tables, labels);
+      const work = { labels, plan, source, tables, target };
       let results: readonly PostgresMergeResult[] = [];
       if (plan.mode === "merge") {
         results = await this.merge.merge({
           dryRun: plan.dryRun,
+          filters: plan.filters,
           source,
           tables,
           target,
         });
       } else {
-        await this.replaceTables({ labels, plan, source, tables, target });
+        await this.replaceTables(work);
       }
       this.conclude(plan, labels, results);
+      await this.refreshViews(work);
     } finally {
       await session.forward.close();
     }

@@ -15,14 +15,19 @@ import {
 import {
   DOCKER_DAEMON_LOG_PATH,
   DOCKER_DAEMON_READINESS_ATTEMPTS,
+  DOCKER_INFO_TIMEOUT,
   POSTGRES_UP_TARGET,
+  POSTGRES_UP_TIMEOUT,
 } from "./local-services.constants";
+import { LocalServicesLockService } from "./modules/local-services-lock/local-services-lock.service";
+import { PostgresImageService } from "./modules/postgres-image/postgres-image.service";
+import { PostgresRolesService } from "./modules/postgres-roles/postgres-roles.service";
 
 /**
- * Starts the Docker daemon and the Postgres container some applications need.
+ * Starts the Docker daemon and the Postgres container, one run at a time.
  *
- * A machine already reaching a daemon is left alone. One with the binary but no running daemon
- * gets one started, which needs root. A service that cannot start prints why and setup continues.
+ * A running daemon is left alone; a missing one is started, which needs root.
+ * A service that cannot start prints why and setup continues.
  */
 @Injectable()
 export class LocalServicesService {
@@ -33,6 +38,9 @@ export class LocalServicesService {
     private readonly nx: NxService,
     private readonly locator: LocatorService,
     private readonly supervisor: SupervisorService,
+    private readonly lock: LocalServicesLockService,
+    private readonly image: PostgresImageService,
+    private readonly roles: PostgresRolesService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(LocalServicesService.name);
@@ -78,7 +86,39 @@ export class LocalServicesService {
 
   /** Whether a Docker daemon answers `docker info`. */
   private isDaemonRunning(): boolean {
-    return this.execution.execute(["docker", "info"]).status === 0;
+    const result = this.execution.execute(["docker", "info"], {
+      timeout: DOCKER_INFO_TIMEOUT,
+    });
+
+    return result.status === 0;
+  }
+
+  /** Starts the daemon, gets the image, starts Postgres, then checks its roles. */
+  private async start(): Promise<boolean> {
+    this.image.clearLogin();
+
+    if (!(await this.ensureDaemon()) || !this.image.ensureImage()) {
+      return false;
+    }
+
+    console.info("🐘 Starting Postgres...");
+
+    const result = this.nx.run(["run", POSTGRES_UP_TARGET], {
+      output: "inherit",
+      timeout: POSTGRES_UP_TIMEOUT,
+    });
+
+    if (result.status !== 0) {
+      console.info(
+        `⚠️  Postgres did not start. Retry with: pnpm exec nx run ${POSTGRES_UP_TARGET}`,
+      );
+
+      return false;
+    }
+
+    await this.roles.reportMissingRoles();
+
+    return true;
   }
 
   /** Starts a daemon of its own, detached, and waits for it to answer. */
@@ -106,22 +146,20 @@ export class LocalServicesService {
 
   // 🌎 Public Methods
 
-  /** Starts the Docker daemon when needed, then the Postgres container. */
-  public async startLocalServices(): Promise<void> {
-    if (!(await this.ensureDaemon())) {
-      return;
-    }
+  /** Starts the local services, saying whether Postgres started, else why. */
+  public async startLocalServices(): Promise<boolean> {
+    let isStarted = false;
 
-    console.info("🐘 Starting Postgres...");
-
-    const result = this.nx.run(["run", POSTGRES_UP_TARGET], {
-      output: "inherit",
-    });
-
-    if (result.status !== 0) {
+    try {
+      await this.lock.hold(async () => {
+        isStarted = await this.start();
+      });
+    } catch (error: unknown) {
       console.info(
-        `⚠️  Postgres did not start. Retry with: pnpm exec nx run ${POSTGRES_UP_TARGET}`,
+        `⚠️  Local services did not start: ${this.execution.describeError(error)}`,
       );
     }
+
+    return isStarted;
   }
 }

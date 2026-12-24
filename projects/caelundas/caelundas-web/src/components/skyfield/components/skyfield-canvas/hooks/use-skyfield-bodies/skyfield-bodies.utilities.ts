@@ -1,3 +1,4 @@
+import { FILE_BY_ECLIPSE } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 import {
   SKYFIELD_BODY_EMOJIS,
   SKYFIELD_EMOJI_FONT,
@@ -15,6 +16,7 @@ import {
 import {
   ASPECT_STROKES,
   SKYFIELD_ASPECT_EMOJIS,
+  SKYFIELD_ASPECT_FILES,
 } from "./skyfield-bodies.constants";
 import {
   computeShapesReach,
@@ -27,7 +29,6 @@ import type {
   SkyfieldMark,
   SkyfieldPath,
   SkyfieldShape,
-  SkyfieldStroke,
 } from "../use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
   ScreenPoint,
@@ -93,18 +94,19 @@ export function shapeChords(
   for (const { end, row, separationDegrees, start } of aspects) {
     const hovered =
       highlight === `aspect:${row.slug}:${row.bodyASlug}:${row.bodyBSlug}`;
-    const stroke: SkyfieldStroke = {
-      ...ASPECT_STROKES[row.group],
-      cap: "round",
-      color: row.color,
-    };
+    const slug = row.compoundSlug ?? row.slug;
 
     shapes.push({
       kind: "path",
       runs: [[start, end]],
       stroke: scaleStroke(
-        // Brighter and wider while hovered.
-        hovered ? { ...stroke, alpha: 1, width: 2.8 } : stroke,
+        {
+          ...ASPECT_STROKES[row.group],
+          cap: "round",
+          color: row.color,
+          // Brighter and wider while hovered.
+          ...(hovered ? { alpha: 1, width: 2.8 } : {}),
+        },
         strokeScale,
       ),
     });
@@ -113,9 +115,9 @@ export function shapeChords(
         { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
         {
           color: row.color,
+          file: SKYFIELD_ASPECT_FILES[slug],
           iconY: -6.5,
-          symbols:
-            SKYFIELD_ASPECT_EMOJIS[row.compoundSlug ?? row.slug] ?? row.glyph,
+          symbols: SKYFIELD_ASPECT_EMOJIS[slug] ?? row.glyph,
           text: `${separationDegrees.toFixed(1)}°`,
           textY: 4,
         },
@@ -147,6 +149,7 @@ export function shapeChords(
         { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
         {
           color: row.color,
+          file: FILE_BY_ECLIPSE[label.replace(/ Eclipse.*$/u, "")],
           iconY: -15.5,
           symbols: named || (row.kind === "solar" ? "☀\uFE0F" : "🌙"),
           text: label,
@@ -165,14 +168,15 @@ export function shapeChords(
 /** Outlined words with icons or emoji; a backed one has a disc keeping its icon clear. */
 function shapeBadge(
   point: ScreenPoint,
-  { color, iconY, symbols: emoji, text, textY }: SkyfieldBadge,
+  { color, file, iconY, symbols: emoji, text, textY }: SkyfieldBadge,
   {
     backed,
     scale,
     symbols,
   }: Readonly<{ backed: boolean; scale: number; symbols: CalendarSymbols }>,
 ): SkyfieldShape[] {
-  const icons = symbols === "glyphs" ? resolveSkyfieldIconFiles(emoji) : [];
+  const icons =
+    symbols === "glyphs" ? resolveSkyfieldIconFiles(emoji, file) : [];
   const glyphs = icons.length > 0;
   const start = -(icons.length * 13 + text.length * 6.2 + 3) / 2;
   const badge: SkyfieldMark = {
