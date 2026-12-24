@@ -123,19 +123,6 @@ describe(DrawWriteService, () => {
     ]);
   });
 
-  it("replaces one meander's links", async () => {
-    await service.relink(manager, { attributeIds: ["3", "4"], meanderId: "5" });
-
-    expect(statements(manager)).toStrictEqual([
-      "DELETE FROM meanderaw.meander_attributes WHERE meander_id = $1",
-      expect.stringContaining("INSERT INTO meanderaw.meander_attributes"),
-    ]);
-    expect(manager.query).toHaveBeenNthCalledWith(2, expect.any(String), [
-      ["5", "5"],
-      ["3", "4"],
-    ]);
-  });
-
   it("drops only number values nothing links to", async () => {
     await service.dropUnusedValues(manager);
 

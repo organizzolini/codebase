@@ -36,7 +36,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quarter**: Suffix in corner keys such as Quarter and ThreeQuarter, naming a partial corner count, and also a quarter turn of a unit.
 - **quotient**: An attribute expression that divides one operand by another, as density divides ink points by points.
 - **rectangle**: A solid block of inked points, which the rectangle submatrix attributes count and measure across each unit.
-- **relink**: Replacing one meander's attribute links with the set its measurements now give.
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.
 - **six**: The margin by which a boxes unit's longest one-way turn exceeds its inflections, which one comparison attribute names.
 - **south**: The bottom side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.

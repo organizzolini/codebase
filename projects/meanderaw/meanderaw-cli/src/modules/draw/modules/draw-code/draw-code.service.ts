@@ -47,9 +47,12 @@ export class DrawCodeService {
     const ids = await this.catalogService.sync(manager);
     const slugs = this.catalogService.toSlugs(record);
     await this.catalogService.addValues(manager, ids, slugs);
-    await this.drawWriteService.relink(manager, {
-      attributeIds: slugs.map((slug) => this.catalogService.id(ids, slug)),
-      meanderId: meander.id,
+    // Saving the relation inserts the links it lacks and deletes the others.
+    await manager.save(Meander, {
+      attributes: slugs.map((slug) => ({
+        id: this.catalogService.id(ids, slug),
+      })),
+      id: meander.id,
     });
   }
 

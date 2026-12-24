@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
+import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../../../attributes/attributes.service";
@@ -11,7 +11,7 @@ import { DrawWriteService } from "../draw-write/draw-write.service";
 
 import { DrawCodeService } from "./draw-code.service";
 
-import type { Meander, MeanderRecord } from "@codebase/meanderaw-db";
+import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { EntityManager } from "typeorm";
 
@@ -91,9 +91,9 @@ describe(DrawCodeService, () => {
       );
 
       expect(databaseService.save).toHaveBeenCalledWith(record, manager);
-      expect(drawWriteService.relink).toHaveBeenCalledWith(manager, {
-        attributeIds: ["3"],
-        meanderId: "7",
+      expect(manager.save).toHaveBeenCalledWith(Meander, {
+        attributes: [{ id: "3" }],
+        id: "7",
       });
       expect(drawWriteService.dropUnusedValues).toHaveBeenCalledWith(manager);
     });

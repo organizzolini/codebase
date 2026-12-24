@@ -140,15 +140,6 @@ export class DrawWriteService {
     );
   }
 
-  /** Replaces one meander's links. */
-  async relink(manager: EntityManager, links: MeanderLinks): Promise<void> {
-    await manager.query(
-      `DELETE FROM ${this.linkTable()} WHERE meander_id = $1`,
-      [links.meanderId],
-    );
-    await this.insertLinks(manager, [links]);
-  }
-
   /** Reclaims the replaced rows and refreshes statistics, after the commit. */
   async vacuum(): Promise<void> {
     const { metadata } =
