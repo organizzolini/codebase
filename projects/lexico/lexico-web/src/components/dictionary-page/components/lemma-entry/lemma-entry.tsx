@@ -37,6 +37,14 @@ export function LemmaEntry(
   // 🪝 Hooks
 
   // 🏗 Setup
+  // A card draws no translations section for a lemma that has none.
+  const parts = new Set(
+    LEXEME_PARTS.filter(
+      (part) =>
+        columns.includes(part) &&
+        (part !== "translations" || result.translations.length > 0),
+    ),
+  );
 
   // 💪 Handlers
 
@@ -79,7 +87,7 @@ export function LemmaEntry(
     >
       <LexemeCard
         loadForms={loadForms}
-        parts={new Set(LEXEME_PARTS.filter((part) => columns.includes(part)))}
+        parts={parts}
         result={result}
       />
     </div>

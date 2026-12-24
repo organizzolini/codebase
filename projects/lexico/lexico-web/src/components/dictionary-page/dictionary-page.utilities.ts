@@ -9,11 +9,16 @@ import {
 } from "@codebase/presentation";
 
 import { ApiError } from "../search-page/search-api.constants";
-import { toLexemeResult } from "../search-page/search-page.utilities";
+import {
+  toLexemeForms,
+  toLexemeResult,
+} from "../search-page/search-page.utilities";
 
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   ADDED_SORTS,
+  AHEAD_MAXIMUM_READS,
+  AHEAD_TIME_LIMIT,
   DEFAULT_LAYOUT,
   DEFAULT_SELECTING,
   DEFAULT_SORT,
@@ -63,16 +68,9 @@ export async function loadForms(id: string): Promise<LexemeFormRow[]> {
 
   if (lexeme === null) return [];
 
-  const node = {
-    distance: null,
-    enclitic: null,
-    identifiers: [],
-    lexeme: z.custom<ResultNode["lexeme"]>().parse(lexeme),
-    score: 0,
-    source: "",
-  };
-
-  return toLexemeResult(node, "").forms ?? [];
+  return toLexemeForms(
+    z.custom<Pick<ResultNode["lexeme"], "wordForms">>().parse(lexeme),
+  );
 }
 
 /** The query bar's catalog, as the API has it now. */
@@ -82,21 +80,26 @@ export async function readCatalog(): Promise<QueryCatalog> {
   return toQueryCatalog(dictionaryCatalog);
 }
 
-/** The catalog, and what a link's search opens, so a server draws it. */
+/** The catalog, and on a server what the link opens, to be drawn. */
 export async function readDictionary(
   search: Record<string, unknown>,
 ): Promise<DictionaryRead> {
   const catalog = await readCatalog();
   const value = validateDictionarySearch(search);
 
-  if (toUnknownError(catalog, value)) return { catalog };
+  // In the browser the strips show at once, and the page reads for itself.
+  if (!import.meta.env.SSR || toUnknownError(catalog, value)) {
+    return { catalog };
+  }
 
   const shown = toShownQuery(value);
   const ahead = await readResults({
     depth: shown.grouping?.levels.length ?? 0,
+    maximumReads: AHEAD_MAXIMUM_READS,
     pageSizes: catalog.pageSizes,
     readLevel,
     readRows,
+    timeLimit: AHEAD_TIME_LIMIT,
     value: shown,
   });
 

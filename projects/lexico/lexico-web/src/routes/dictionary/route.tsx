@@ -56,7 +56,7 @@ function DictionaryError(): ReactNode {
   const { invalidate } = useRouter();
 
   return (
-    <section className="space-y-4 text-center">
+    <section className="space-y-4 text-center max-md:pt-10">
       <h1 className="sr-only">Dictionary</h1>
       <p className="text-muted-foreground">
         The dictionary is unavailable right now.
@@ -80,7 +80,7 @@ function DictionaryError(): ReactNode {
  */
 function DictionaryPending(): ReactNode {
   return (
-    <section className="flex justify-center p-8">
+    <section className="flex justify-center p-8 max-md:pt-10">
       <h1 className="sr-only">Dictionary</h1>
       <Spinner />
     </section>
@@ -113,8 +113,10 @@ function RoutePage(): ReactNode {
   // 🏁 Early Returns
 
   // 🎨 Markup
+  // On a phone the sidebar's button is fixed over the top of the page, so this
+  // and the other states start beneath it.
   return (
-    <section>
+    <section className="max-md:pt-10">
       <h1 className="sr-only">Dictionary</h1>
       <DictionaryPage
         ahead={ahead}

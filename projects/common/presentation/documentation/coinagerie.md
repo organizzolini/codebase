@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arm**: The part of the cascader predicate that decides whether a node may be committed, one arm of its commit rule.
 - **aspect**: The aspect ratio component, a ui wrapper that keeps a child at a fixed width-to-height proportion.
 - **band**: A horizontal strip in the data grid, such as the footer band that holds pinned or summary cells.
-- **beneath**: What sits under a branch or option at any depth, as the options a heading or a nested option holds.
 - **border**: The border styling utility that frames cards, inputs, and cells, the most used class family in the presentation package.
 - **br**: The HTML line-break element, used in code-block output to render an empty line with no tokens.
 - **brightness**: The colour-picker brightness channel, one of the axes the picker exposes alongside hue and saturation.
@@ -40,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **prime**: A sample option and tag in the query bar's test catalog, `CATALOG` in `query-bar.fixtures.ts`, standing in for any caller's own.
 - **qualifier**: Adjective such as last or next in a relative date phrase, parsed from weekday text by the filters date parser.
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
+- **race**: Waiting for whichever of several promises settles first, with `Promise.race`, as `toBoundedReads` does between a read and a time limit.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
 - **similar**: In the `SIMILAR_TO` operator, spelled near a value, as a fuzzy match.

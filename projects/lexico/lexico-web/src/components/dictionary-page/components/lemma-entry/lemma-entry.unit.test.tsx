@@ -56,6 +56,18 @@ describe(LemmaEntry, () => {
     expect(screen.getByRole("cell", { name: "rosa, rosae" })).toBeDefined();
   });
 
+  it("draws no translations section for a lemma without any", () => {
+    render(
+      <LemmaEntry
+        columns={["translations"]}
+        layout="list"
+        result={{ ...RESULT, translations: [] }}
+      />,
+    );
+
+    expect(screen.queryByText("Translations")).toBeNull();
+  });
+
   it("gives a card only the selected parts", () => {
     render(
       <LemmaEntry

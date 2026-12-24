@@ -12,6 +12,8 @@ import type { ReactNode } from "react";
  */
 export interface LexemePronunciationsProperties {
   className?: string;
+  /** Leaves the label to screen readers, where a header says it. */
+  isLabelHidden?: boolean;
   pronunciations: LexemePronunciation[];
 }
 
@@ -26,6 +28,7 @@ export function LexemePronunciations(
   properties: Readonly<LexemePronunciationsProperties>,
 ): ReactNode {
   const { className, pronunciations } = properties;
+  const { isLabelHidden } = properties;
 
   // 🪝 Hooks
   const [isOpen, setIsOpen] = useState(false);
@@ -48,6 +51,7 @@ export function LexemePronunciations(
       data-testid="lexeme-pronunciations"
     >
       <LexemeSection
+        isLabelHidden={isLabelHidden}
         label="Pronunciation"
         onToggle={() => {
           setIsOpen(!isOpen);

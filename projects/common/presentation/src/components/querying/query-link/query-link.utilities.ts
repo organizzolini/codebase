@@ -103,7 +103,10 @@ export function toChosen(
 
   return {
     ...chosen,
-    ...(selecting === defaults.selecting ? {} : { selecting }),
+    // By value and order: a part added then removed is the default again.
+    ...(JSON.stringify(selecting) === JSON.stringify(defaults.selecting)
+      ? {}
+      : { selecting }),
     ...(sorting && { sorting }),
   };
 }

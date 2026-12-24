@@ -94,6 +94,8 @@ export const DICTIONARY_CATALOG: DictionaryCatalogQuery["dictionaryCatalog"] = {
 export interface DictionaryApi {
   /** Answers every read with the error. */
   fail: (message: string, code: string) => void;
+  /** The headings of each level, by its attribute. */
+  headings: Record<string, readonly string[]>;
   /** Holds the next read of lemmas until released. */
   hold: () => () => void;
   lemmaRequests: DictionaryLemmasQueryVariables[];
@@ -141,6 +143,7 @@ export function serveDictionaryApi(): DictionaryApi {
     fail: (message, code) => {
       failure = { code, message };
     },
+    headings: { ...HEADINGS },
     hold: () => {
       let release = (): void => {};
       held = new Promise((resolve) => {
@@ -197,7 +200,7 @@ export function serveDictionaryApi(): DictionaryApi {
       api.levelRequests.push(variables);
       const { grouping, path = [] } = variables.query;
       const level = grouping?.levels[path?.length ?? 0] ?? "";
-      const headings = (HEADINGS[level] ?? []).map((option) => ({
+      const headings = (api.headings[level] ?? []).map((option) => ({
         count: 1,
         filter: `${level}/${option}`,
         metrics: [],
