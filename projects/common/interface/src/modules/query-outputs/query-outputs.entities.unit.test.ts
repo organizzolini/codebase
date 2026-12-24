@@ -81,4 +81,21 @@ describe("query outputs schema", () => {
       body?.match(/^ {2}[A-Z]+$/gm)?.map((line) => line.trim()),
     ).toStrictEqual(["FILTER", "GROUP", "SELECT", "SORT"]);
   });
+
+  it("leaves CatalogAttribute with its own fields alone", async () => {
+    expect.hasAssertions();
+
+    const sdl = await new GraphqlSchemaService().print(QueryOutputsTestModule);
+    const body = /type CatalogAttribute \{([^}]*)\}/.exec(sdl)?.[1];
+
+    expect(body?.match(/^ {2}\w+(?=:)/gm)?.map((l) => l.trim())).toStrictEqual([
+      "isDiscrete",
+      "isNumeric",
+      "name",
+      "note",
+      "operators",
+      "slug",
+      "strips",
+    ]);
+  });
 });

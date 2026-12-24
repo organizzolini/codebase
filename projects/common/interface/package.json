@@ -28,6 +28,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./attributes": "./src/modules/query-outputs/query-outputs-attributes.entities.ts",
     "./client": "./src/modules/graphql-client/graphql-client.utilities.ts",
     "./testing": "./testing/index.ts",
     "./package.json": "./package.json"
@@ -45,6 +46,10 @@
       ".": {
         "default": "./dist/src/index.js",
         "types": "./dist/src/index.d.ts"
+      },
+      "./attributes": {
+        "default": "./dist/src/modules/query-outputs/query-outputs-attributes.entities.js",
+        "types": "./dist/src/modules/query-outputs/query-outputs-attributes.entities.d.ts"
       },
       "./client": {
         "default": "./dist/src/modules/graphql-client/graphql-client.utilities.js",
