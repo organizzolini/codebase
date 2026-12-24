@@ -46,14 +46,6 @@ export interface QueryAttributeRow extends QueryCatalogNodeOption {
   strips?: QueryAttribute["strips"] | undefined;
 }
 
-/** A strip whose facets replace one pick each. */
-export interface QueryBarFacetStripProperties extends QueryBarStripProperties {
-  /**
-   * Gives facet menus the ellipsis, acting on all of the strip's picks.
-   */
-  bulkFacets?: boolean | undefined;
-}
-
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
   Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>

@@ -43,7 +43,6 @@ const MENU_CATALOG: QueryCatalog = {
 function renderStrip(
   field: string,
   properties: Readonly<{
-    bulkFacets?: boolean;
     menus?: { placeholder: string };
     other?: string;
   }> = {},
@@ -164,48 +163,6 @@ describe("sort strip", () => {
       const menu = await screen.findByRole("tree");
 
       expect(within(menu).queryByRole("button", { name: /Order/u })).toBeNull();
-    });
-
-    it("adds a branch's children from a facet's menu when asked", async () => {
-      const onChange = renderStrip("count", { bulkFacets: true });
-
-      fireEvent.click(
-        screen.getByRole("button", { name: "Sorted by Count, ascending" }),
-      );
-      const menu = await screen.findByRole("tree");
-      fireEvent.click(within(menu).getByRole("button", { name: /Order/u }));
-      fireEvent.click(
-        await screen.findByRole("menuitemcheckbox", { name: /by children/u }),
-      );
-
-      expect(onChange).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          sorting: {
-            levels: [
-              { field: "count", order: "ASCENDING" },
-              { field: "mars", order: "ASCENDING" },
-            ],
-          },
-        }),
-      );
-    });
-
-    it("drops the field's own level when a facet is pointed at it", async () => {
-      const onChange = renderStrip("count", {
-        bulkFacets: true,
-        other: "mars",
-      });
-
-      fireEvent.click(
-        screen.getByRole("button", { name: "Sorted by Count, ascending" }),
-      );
-      fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
-
-      expect(onChange).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          sorting: { levels: [{ field: "mars", order: "ASCENDING" }] },
-        }),
-      );
     });
   });
 });

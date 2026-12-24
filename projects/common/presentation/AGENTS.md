@@ -180,8 +180,7 @@ Lazy filter loading is then yours to wire.
 
 Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
 branches leading to a pick), `noteBranches` (tell apart matches sharing a name),
-`pickOnEnter`, and `plain` (no branch has an ellipsis menu). The sort and select strips take `bulkFacets`, which gives
-their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
+`pickOnEnter`, and `plain` (no branch has an ellipsis menu). The group strip takes `canCollapse` and `canExpand`.
 
 The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
