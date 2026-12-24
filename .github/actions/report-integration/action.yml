@@ -17,9 +17,6 @@ inputs:
   pull-request-number:
     description: The pull request number
     required: false
-  pull-request-base:
-    description: The branch the pull request targets
-    required: false
   target:
     description: The matrix check target being run
     required: true
@@ -62,7 +59,6 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         PULL_REQUEST: ${{ inputs.pull-request-number }}
-        PULL_REQUEST_BASE: ${{ inputs.pull-request-base }}
       shell: bash
       run: |
         NODE_OPTIONS='' node --import @swc-node/register/esm-register \

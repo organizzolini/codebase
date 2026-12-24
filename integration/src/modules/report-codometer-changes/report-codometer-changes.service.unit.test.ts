@@ -11,7 +11,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptLines, TEMPORARY_ROOT } from "../../../testing/mocks";
 
-import { CHANGES_CLI } from "./report-codometer-changes.constants";
+import {
+  CHANGES_CLI,
+  CHANGES_ENVIRONMENT,
+} from "./report-codometer-changes.constants";
 import { ReportCodometerChangesService } from "./report-codometer-changes.service";
 
 import type { ReportCodometerChangesOutcome } from "./report-codometer-changes.types";
@@ -22,6 +25,7 @@ const LIST =
 const DOWNLOAD =
   "gh run download 4242 --name=codometer-reports-main --dir=codometer-baseline";
 const VIEW = "gh pr view 7 --json=body --jq=.body";
+const MERGE = "git rev-parse --verify --quiet HEAD^2";
 const RUN = "https://github.test/owner/repository/actions/runs/4242";
 const START = "<!-- codometer-changes:start -->";
 const END = "<!-- codometer-changes:end -->";
@@ -76,7 +80,6 @@ describe(ReportCodometerChangesService, () => {
       GITHUB_REPOSITORY: "owner/repository",
       GITHUB_SERVER_URL: "https://github.test",
       PULL_REQUEST: "7",
-      PULL_REQUEST_BASE: "main",
       RUNNER_TEMP: temporary,
       ...environment,
     };
@@ -128,7 +131,7 @@ describe(ReportCodometerChangesService, () => {
     return { bodyFile, fake, measure, outcome: subject.report() };
   };
 
-  /** The arguments `codometer changes` is run with, for a `main` base. */
+  /** The arguments `codometer changes` is run with. */
   const changesCommand = (
     bodyFile: string,
     maximumCharacters: number,
@@ -140,7 +143,7 @@ describe(ReportCodometerChangesService, () => {
     CHANGES_CLI,
     "changes",
     "--config=configuration/ic-suite/codometer.config.ts",
-    "--base=origin/main",
+    "--base=HEAD^1",
     "--head=HEAD",
     "--pull-request-url=https://github.test/owner/repository/pull/7",
     `--maximum-characters=${String(maximumCharacters)}`,
@@ -148,27 +151,35 @@ describe(ReportCodometerChangesService, () => {
     `--markdown=${bodyFile}`,
   ];
 
-  it.each([
-    [
-      "PULL_REQUEST",
-      "❌ PULL_REQUEST is unset; name the pull request to report on",
-    ],
-    [
-      "PULL_REQUEST_BASE",
-      "❌ PULL_REQUEST_BASE is unset; name the branch the pull request targets",
-    ],
-  ])("fails when %s is unset", async (name, line) => {
+  it("fails when PULL_REQUEST is unset", async () => {
     expect.hasAssertions();
 
     for (const value of ["", undefined]) {
       const { fake, outcome } = await report(
         {},
-        { environment: { [name]: value } },
+        { environment: { PULL_REQUEST: value } },
       );
 
-      expect(outcome).toStrictEqual({ exitCode: 1, lines: [line] });
+      expect(outcome).toStrictEqual({
+        exitCode: 1,
+        lines: ["❌ PULL_REQUEST is unset; name the pull request to report on"],
+      });
       expect(fake.commands).toStrictEqual([]);
     }
+  });
+
+  it("refuses a HEAD that is no merge", async () => {
+    expect.hasAssertions();
+
+    const { fake, outcome } = await report({ [MERGE]: failed("", 1) });
+
+    expect(outcome).toStrictEqual({
+      exitCode: 1,
+      lines: [
+        "❌ HEAD is not a merge commit, so its first parent is not the base to compare the pull request with",
+      ],
+    });
+    expect(fake.commands).toStrictEqual([MERGE]);
   });
 
   it("compares with the base and the baseline, and writes the body back", async () => {
@@ -219,34 +230,23 @@ describe(ReportCodometerChangesService, () => {
     );
   });
 
-  it("compares with whatever branch the pull request targets", async () => {
-    expect.hasAssertions();
-
-    const { measure } = await report(
-      { [LIST]: succeeded(""), [VIEW]: succeeded("body") },
-      { environment: { PULL_REQUEST_BASE: "feat/x-$(touch-me)" } },
-    );
-
-    expect(measure[0]?.command).toContain("--base=origin/feat/x-$(touch-me)");
-  });
-
   it.each([
     {
+      maximum: 24_536,
       name: "counts the whole description when it has no section",
-      outside: 40_000,
       stdout: "a".repeat(40_000),
     },
     {
+      maximum: 64_536 - "Top\n\n".length - "\n\nFooter\n".length,
       name: "leaves the section it replaces out of the count",
-      outside: "Top\n\n".length + "\n\nFooter\n".length,
       stdout: `Top\n\n${START}\n${"o".repeat(50_000)}\n${END}\n\nFooter\n`,
     },
     {
+      maximum: 1,
       name: "asks for the least when nothing is left",
-      outside: 65_535,
       stdout: "a".repeat(65_000),
     },
-  ])("limits the section: $name", async ({ outside, stdout }) => {
+  ])("limits the section: $name", async ({ maximum, stdout }) => {
     expect.hasAssertions();
 
     const { measure } = await report({
@@ -255,7 +255,7 @@ describe(ReportCodometerChangesService, () => {
     });
 
     expect(measure[0]?.command).toContain(
-      `--maximum-characters=${String(Math.max(1, 65_536 - outside - 1000))}`,
+      `--maximum-characters=${String(maximum)}`,
     );
   });
 
@@ -402,10 +402,17 @@ describe(ReportCodometerChangesService, () => {
         ),
         "utf8",
       ),
-    ) as { targets: { start: { options: { command: string } } } };
+    ) as {
+      targets: {
+        start: { options: { command: string; env: Record<string, string> } };
+      };
+    };
 
     expect(project.targets.start.options.command).toBe(
       `node --import @swc-node/register/esm-register ${CHANGES_CLI}`,
+    );
+    expect(project.targets.start.options.env).toStrictEqual(
+      CHANGES_ENVIRONMENT,
     );
   });
 });

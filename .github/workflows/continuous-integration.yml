@@ -272,9 +272,9 @@ jobs:
           configuration: >-
             ${{ (matrix.check.target == 'secure-code' ||
             matrix.check.target == 'lint-code') && 'true' || 'false' }}
-          # Build measures the Python files a pull request touches, for its report.
           python-dependencies: >-
-            ${{ matrix.check.target != 'end-to-end' &&
+            ${{ matrix.check.target != 'build-projects' &&
+            matrix.check.target != 'end-to-end' &&
             matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           persistence: >-
             ${{ matrix.check['postgres-client'] && 'true' || 'false' }}
@@ -459,7 +459,6 @@ jobs:
           is-pull-request: ${{ github.event_name == 'pull_request' }}
           run-outcome: ${{ steps.run-check.outcome }}
           pull-request-number: ${{ github.event.pull_request.number }}
-          pull-request-base: ${{ github.base_ref }}
           target: ${{ matrix.check.target }}
 
       # Vitest writes repository-relative paths, so each report matches its own

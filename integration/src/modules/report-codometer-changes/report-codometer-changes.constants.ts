@@ -22,6 +22,15 @@ export const MAXIMUM_BODY_CHARACTERS = 65_536;
 /** Held back for edits made to the description while the job runs. */
 export const RESERVED_CHARACTERS = 1000;
 
+/** Succeeds only where `HEAD` is a merge. */
+export const MERGE_CHECK_COMMAND = [
+  "git",
+  "rev-parse",
+  "--verify",
+  "--quiet",
+  "HEAD^2",
+] as const;
+
 /** The file `codometer changes` writes, and then the body to save. */
 export const BODY_FILE_NAME = ".pull-request-body.md";
 
@@ -32,8 +41,8 @@ export const CHANGES_PATTERN =
 export const PULL_REQUEST_UNSET_MESSAGE =
   "❌ PULL_REQUEST is unset; name the pull request to report on";
 
-export const PULL_REQUEST_BASE_UNSET_MESSAGE =
-  "❌ PULL_REQUEST_BASE is unset; name the branch the pull request targets";
+export const NOT_A_MERGE_MESSAGE =
+  "❌ HEAD is not a merge commit, so its first parent is not the base to compare the pull request with";
 
 export const NO_BASELINE_MESSAGE =
   "ℹ️ No codometer baseline from main to compare against yet.";

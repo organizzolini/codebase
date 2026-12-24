@@ -69,14 +69,14 @@ runs a child process goes through `ExecutionService` from
 | `synchronization` (the `start` target) | `src/modules/synchronization`                                                     | a human at a terminal: `nx run integration:start` runs the eleven checks and derivations above in one process, `check` by default, or `:write`. The CLI name is internal: the conformetry template fixes it, and `conformetry-validate` requires it                                                                                                                                                                                                  |
 
 `report-codometer-changes` writes the Codometer section of a pull request's
-description. It runs `codometer changes` against `origin/<PULL_REQUEST_BASE>`,
-so a stacked pull request shows only its own work, and `--head=HEAD` compares
-the checked-out merge of the two, leaving out files the job created. The stored
-`main` baseline gives only bundle sizes. It reads the description once to size
-the section (GitHub's 65,536, less everything else in it, less 1,000 held back)
-and again before writing, so an edit made while it measured survives. It runs
-the CLI with `node`, not `nx run`, which would put the base branch's name in a
-shell line. Its job syncs the uv workspace, since the CLI measures Python files.
+description. Its job checks out GitHub's merge of the branch into its base, so
+it runs `codometer changes` with `--base=HEAD^1` and `--head=HEAD`: a stacked
+pull request shows only its own work, and files the job created stay out. It
+refuses a `HEAD` that is no merge. The stored `main` baseline gives only bundle
+sizes. It reads the description once to size the section (GitHub's 65,536, less
+everything else in it, less 1,000 held back) and again before writing, so an
+edit made while it measured survives. It runs the CLI with `node`, not `nx run`,
+which would put its arguments in a shell line.
 
 `setup-codebase` and `cleanup-codebase` run the services of the commands above
 themselves, in a command of their own rather than a service: one more layer

@@ -22,8 +22,9 @@ import {
   CHANGES_PATTERN,
   failedMessage,
   maximumSectionCharacters,
+  MERGE_CHECK_COMMAND,
   NO_BASELINE_MESSAGE,
-  PULL_REQUEST_BASE_UNSET_MESSAGE,
+  NOT_A_MERGE_MESSAGE,
   PULL_REQUEST_UNSET_MESSAGE,
 } from "./report-codometer-changes.constants";
 
@@ -38,8 +39,8 @@ import type { ExecutionResult } from "@codebase/processes";
 /**
  * Writes what a pull request changed onto its body.
  *
- * `codometer changes` compares the checked-out merge with the pull request's
- * base. The baseline `main` uploaded, when there is one, gives only the bundle
+ * `codometer changes` compares the checked-out merge with its first parent, the
+ * base it was merged into. The baseline `main` uploaded, when there is one, gives only the bundle
  * sizes, so one that cannot be fetched still leaves a report.
  */
 @Injectable()
@@ -122,7 +123,6 @@ export class ReportCodometerChangesService {
 
   /** Has `codometer changes` write the section into `bodyFile`. */
   private measureChanges({
-    base,
     baseline,
     body,
     bodyFile,
@@ -135,7 +135,6 @@ export class ReportCodometerChangesService {
       infer: true,
     });
 
-    // No shell reads these, so a branch name is only ever a name.
     return this.execution.execute(
       [
         "node",
@@ -144,7 +143,8 @@ export class ReportCodometerChangesService {
         CHANGES_CLI,
         "changes",
         `--config=${CHANGES_CONFIGURATION}`,
-        `--base=origin/${base}`,
+        // The base exactly as merged, however its branch has moved since.
+        "--base=HEAD^1",
         // The checked-out merge, so files the job made are no part of it.
         "--head=HEAD",
         `--pull-request-url=${server}/${repository}/pull/${pullRequest}`,
@@ -249,15 +249,13 @@ export class ReportCodometerChangesService {
       return { exitCode: 1, lines: [PULL_REQUEST_UNSET_MESSAGE] };
     }
 
-    const base = this.configService.get("PULL_REQUEST_BASE", { infer: true });
-
-    if (base === undefined || base === "") {
-      return { exitCode: 1, lines: [PULL_REQUEST_BASE_UNSET_MESSAGE] };
+    if (this.execution.execute(MERGE_CHECK_COMMAND).status !== 0) {
+      return { exitCode: 1, lines: [NOT_A_MERGE_MESSAGE] };
     }
 
     const baseline = this.fetchBaseline();
 
-    return this.rewriteBody({ base, baseline, pullRequest }, [
+    return this.rewriteBody({ baseline, pullRequest }, [
       baseline.kind === "found"
         ? baselineFoundMessage(baseline.url)
         : baseline.line,

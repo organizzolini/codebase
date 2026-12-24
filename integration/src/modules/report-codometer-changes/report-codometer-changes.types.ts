@@ -14,8 +14,6 @@ export type CodometerBaseline =
 
 /** What `codometer changes` is run with. */
 export interface CodometerComparison {
-  /** The branch the pull request is to be merged into. */
-  base: string;
   baseline: CodometerBaseline;
   /** The description as read before measuring. */
   body: string;
