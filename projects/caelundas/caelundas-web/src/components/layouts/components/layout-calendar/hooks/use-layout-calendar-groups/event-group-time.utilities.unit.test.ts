@@ -135,4 +135,23 @@ describe("event group time utilities", () => {
       ]);
     });
   });
+
+  describe("a key from the event's own start", () => {
+    // 2026-03-04 is a Wednesday; the record carries no local day of its own.
+    it("reads the week and the year of an event without a cached local day", () => {
+      const event = makeTimeEvent();
+
+      expect(matchTimeEntry(event, "week", "week")).toStrictEqual([
+        "week_2026_03_01",
+      ]);
+      expect(matchTimeEntry(event, "year", "year")).toStrictEqual([
+        "year_2026",
+      ]);
+    });
+
+    it("heads a weekday no week has with its own key, and leaves an unknown key whole", () => {
+      expect(formatTimeKey("weekday_9")).toBe("weekday_9");
+      expect(formatTimeKey("colour_red")).toBe("colour_red");
+    });
+  });
 });

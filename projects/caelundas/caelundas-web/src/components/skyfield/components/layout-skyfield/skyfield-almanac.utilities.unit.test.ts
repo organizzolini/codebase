@@ -474,4 +474,48 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(scan("aspect_major_square", "body_planet")).not.toContain("mars");
     expect(scan("body_luminary")).not.toContain("mars");
   });
+
+  it("plots only the bodies a body filter names, a comparison naming none", () => {
+    const events = [
+      makeEvent("aspect", "Venus Square Mars", [
+        "body_planet_venus",
+        "body_planet_mars",
+        "aspect_simple_major_square",
+      ]),
+      makeEvent("phase", "Full Moon", ["lunar_phase_full"]),
+      makeEvent("season", "Spring", ["yearly_season_spring", "sign_zodiac_x"]),
+    ];
+    const { aspects, bodies, bodyEvents, signs, wheel } =
+      scanSkyfieldCalendarEvents(events, NOON, {
+        filter: [
+          filterRule("body", "IS_ANY_OF", ["body_planet_venus"]),
+          filterRule("hour", "GT", [3]),
+        ],
+      });
+
+    expect(bodies).toStrictEqual(["venus"]);
+    expect(aspects).toStrictEqual([]);
+    expect(bodyEvents.has("moon")).toBe(false);
+    expect(signs).toStrictEqual([]);
+    expect(wheel).toContain("spring");
+  });
+
+  it("draws one eclipse for an event tagged twice, and one chord for a two body pattern", () => {
+    const events = [
+      makeEvent("eclipse", "Solar Eclipse", [
+        "eclipse_solar",
+        "eclipse_solar_total",
+      ]),
+      makeEvent("pattern", "Venus Mars Stellium", [
+        "body_planet_venus",
+        "body_planet_mars",
+        "aspect_compound_stellium",
+      ]),
+    ];
+    const { aspects, eclipses } = scanSkyfieldCalendarEvents(events, NOON);
+
+    expect(eclipses).toHaveLength(1);
+    expect(aspects).toHaveLength(1);
+    expect(aspects[0]?.slug).toBe("stellium");
+  });
 });

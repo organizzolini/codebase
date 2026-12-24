@@ -473,4 +473,40 @@ describe("event group keys utilities", () => {
       ]);
     });
   });
+
+  describe("a tag graph with gaps", () => {
+    const value = (
+      depth: number,
+      id: string,
+      path: string,
+    ): Parameters<typeof makeTagField>[2][number] => ({
+      depth,
+      id,
+      name: id,
+      names: [id],
+      path,
+    });
+    // `deep` sits two levels down with nothing between, and is listed twice.
+    const tags = createTagTree([
+      makeTagField("root", "Root", [
+        value(2, "deep", "deep"),
+        value(2, "deep", "deep"),
+        value(1, "shallow", "shallow"),
+      ]),
+    ]);
+
+    it("hangs a tag with no parent row on its root, at one place a path", () => {
+      expect(tags.nodes.get("root")?.children).toStrictEqual([
+        "deep",
+        "shallow",
+      ]);
+      expect(tags.nodes.get("deep")?.paths).toStrictEqual(["root_deep"]);
+    });
+
+    it("reads a level naming periods by their hyphenated spelling", () => {
+      expect(
+        readGroupKeys(makeEvent(), ["during-year", "shallow"], tags),
+      ).toStrictEqual(["during_year_2026"]);
+    });
+  });
 });

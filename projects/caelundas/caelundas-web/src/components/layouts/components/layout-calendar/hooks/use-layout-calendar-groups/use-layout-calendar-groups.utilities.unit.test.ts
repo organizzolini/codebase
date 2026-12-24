@@ -8,6 +8,8 @@ import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 
 import { toKeyedGroups } from "./use-layout-calendar-groups.utilities";
 
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+
 describe("event group tree utilities", () => {
   describe(toKeyedGroups, () => {
     const VIEW_KEYED = {
@@ -282,6 +284,43 @@ describe("event group tree utilities", () => {
         { key: "aspect_simple_major", label: "Major" },
         { key: null, label: "Other" },
       ]);
+    });
+  });
+
+  describe("levels that refine", () => {
+    const tag = (
+      id: string,
+      path: string,
+    ): CalendarEventRecord["tags"][number] => ({
+      depth: 1,
+      id,
+      name: id,
+      names: [id],
+      path,
+    });
+    const view = { colorOf: undefined, colors: undefined, fields: [] };
+    const event = {
+      ...createRecord("a", "2026-03-10T10:00:00Z", undefined, []),
+      tags: [
+        tag("planet", "body_planet"),
+        tag("planet", "sky_planet"),
+        tag("planet", "body_planet"),
+      ],
+    };
+
+    it("names a tag the facets do not hold by itself, once for every path it is at", () => {
+      expect(
+        toKeyedGroups([event], { ...view, grouping: [["planet"]] }),
+      ).toMatchObject([{ key: "planet", label: "planet" }]);
+    });
+
+    it("leaves a parent whole at a level that holds nothing", () => {
+      const [node] = toKeyedGroups([event], {
+        ...view,
+        grouping: [["planet"], []],
+      });
+
+      expect(node?.events).toHaveLength(1);
     });
   });
 });

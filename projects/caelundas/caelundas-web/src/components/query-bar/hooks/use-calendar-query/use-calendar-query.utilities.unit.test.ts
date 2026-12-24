@@ -98,4 +98,17 @@ describe("calendar query rules", () => {
       ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
     });
   });
+
+  describe("the spelling of a rule", () => {
+    it.each([
+      [true, "NOT_CONTAINS"],
+      [false, "CONTAINS"],
+    ])("writes a text rule negated %s as %s", (negated, operator) => {
+      expect(
+        toLinkRules([
+          { field: "text", negated, operator: "CONTAINS", values: ["a"] },
+        ]),
+      ).toStrictEqual([filterRule("text", operator as never, ["a"])]);
+    });
+  });
 });

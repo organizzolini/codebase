@@ -193,4 +193,39 @@ describe("the group catalog", () => {
       ]);
     });
   });
+
+  describe("a catalog with nothing to list", () => {
+    it("offers only the fields every calendar has without a tag root", () => {
+      expect(toFilterAttributes([]).map(({ slug }) => slug)).toContain("hour");
+    });
+
+    it("names a level of a root by the root alone where its tag is named as it", () => {
+      const describeTags = toDescribeLevel({
+        fields: FIELDS,
+        standing: [],
+        summarizeTags: () => ({ label: "Body", names: ["Body"] }),
+      });
+
+      expect(describeTags(["body/body_sun"])).toMatchObject({
+        name: "Body",
+        title: "Body",
+      });
+    });
+
+    it("lists a Date folder with no periods as the folder alone", () => {
+      expect(
+        toGroupAttributes(
+          [
+            {
+              children: [{ name: "During", slug: "during" }],
+              name: "Date",
+              slug: "date",
+            },
+            { name: "Tag", slug: "tags" },
+          ],
+          [],
+        ).map(({ slug }) => slug),
+      ).toStrictEqual(["date", "during", "tags"]);
+    });
+  });
 });

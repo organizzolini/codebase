@@ -378,4 +378,26 @@ describe("calendar search schemas", () => {
       ).toBe(true);
     });
   });
+
+  describe("a negated rule, and text", () => {
+    const read = (rule: Record<string, unknown>): unknown =>
+      calendarSearchSchema.safeParse({ filter: [rule] }).data?.filter;
+
+    it("reads a negated rule as its opposite", () => {
+      expect(
+        read({
+          field: "body",
+          negated: true,
+          operator: "IS_ANY_OF",
+          values: ["a"],
+        }),
+      ).toStrictEqual([filterRule("body", "IS_NONE_OF", ["a"])]);
+    });
+
+    it("refuses a second value of text", () => {
+      expect(
+        isRead({ filter: [filterRule("text", "CONTAINS", ["a", "b"])] }),
+      ).toBe(false);
+    });
+  });
 });
