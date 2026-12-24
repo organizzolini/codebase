@@ -76,6 +76,31 @@ export class AspectsService {
   }
 
   /**
+   * The compound boundaries the window cut off. A stellium also ends when a
+   * body joins it, so the replay runs again with any joins it had not seen.
+   */
+  private completeCompounds(
+    boundaries: DetectedCalendarEvent[],
+    simpleEdges: DetectedCalendarEvent[],
+    window: SweepWindow,
+  ): DetectedCalendarEvent[] {
+    const compoundEdges = this.detectCompoundEdges(
+      boundaries,
+      simpleEdges,
+      window,
+    );
+    const joins = this.aspectEdgesService.findJoins(compoundEdges, window);
+
+    return joins.length === 0
+      ? compoundEdges
+      : this.detectCompoundEdges(
+          [...boundaries, ...joins],
+          simpleEdges,
+          window,
+        );
+  }
+
+  /**
    * Replays the simple aspects' boundaries in order, detecting the compound
    * events each registry change makes outside the window or at a clipped edge.
    */
@@ -246,7 +271,7 @@ export class AspectsService {
         ? events
         : [
             ...withSimpleEdges,
-            ...this.detectCompoundEdges(withSimpleEdges, simpleEdges, window),
+            ...this.completeCompounds(withSimpleEdges, simpleEdges, window),
           ];
     const progressiveEvents: DetectedCalendarEvent[] = [];
     for (const progressiveAspectDetector of this.progressiveAspectDetectors) {
@@ -254,8 +279,15 @@ export class AspectsService {
         ...progressiveAspectDetector.detectProgressive(completed),
       );
     }
+    // A compound wholly outside the window belongs to the window that holds it.
     progressiveEvents.push(
-      ...this.compositeAspectsService.detectProgressive(completed),
+      ...this.compositeAspectsService
+        .detectProgressive(completed)
+        .filter(
+          ({ end, start }) =>
+            window === undefined ||
+            (!end.isBefore(window.start) && !start.isAfter(window.end)),
+        ),
     );
     this.logger.debug("🔍 Detected progressive aspect events", undefined, {
       count: progressiveEvents.length,

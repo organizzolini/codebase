@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import {
+  ACTIVE_LONGITUDES_INSTANTS,
   angleByAspect,
   aspects,
-  LONGITUDES_WINDOW_INSTANTS,
   majorAspects,
   minorAspects,
   orbByAspect,
@@ -283,8 +283,8 @@ export class AspectsUtilitiesService {
   // 🌎 Public Methods
 
   /**
-   * Body pairs in an aspect across the previous, current and next minute,
-   * leaving out pairs whose own events fire now.
+   * Body pairs in an aspect since before this minute, leaving out one that
+   * forms now and keeping one that dissolves now, as a sweep's registry would.
    */
   getActiveAspectBodies(args: {
     aspects: readonly Aspect[];
@@ -318,7 +318,7 @@ export class AspectsUtilitiesService {
         const window2 = windowByBody.get(body2);
         if (!window1 || !window2) return null;
         const aspect = aspectsToCheck.find((candidate) =>
-          LONGITUDES_WINDOW_INSTANTS.every((instant) =>
+          ACTIVE_LONGITUDES_INSTANTS.every((instant) =>
             this.isAspect({
               aspect: candidate,
               longitudeBody1: window1[instant],
