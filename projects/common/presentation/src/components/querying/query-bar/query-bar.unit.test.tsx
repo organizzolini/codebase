@@ -24,7 +24,9 @@ import {
   EMPTY_QUERY,
   FULL_QUERY,
   NESTED_CATALOG,
+  SEARCH_CATALOG,
 } from "./query-bar.fixtures";
+import { toQueryInput } from "./query-bar.utilities";
 
 import type { QueryBarProperties } from "./query-bar";
 import type {
@@ -90,12 +92,15 @@ async function isDisabled(name: RegExp): Promise<boolean> {
 }
 
 /** The bar over a query it keeps, as a caller does. */
-function Kept(properties: Readonly<{ initial: QueryState }>): ReactNode {
-  const [value, setValue] = useState(properties.initial);
+function Kept(
+  properties: Readonly<{ catalog?: QueryCatalog; initial: QueryState }>,
+): ReactNode {
+  const { catalog = CATALOG, initial } = properties;
+  const [value, setValue] = useState(initial);
 
   return (
     <QueryBar
-      catalog={CATALOG}
+      catalog={catalog}
       onChange={setValue}
       value={value}
     />
@@ -171,6 +176,11 @@ function renderBar(
   return onChange;
 }
 
+/** The button of a sort level, by its name and order. */
+function sortedBy(name: string): HTMLElement | null {
+  return screen.queryByRole("button", { name: `Sorted by ${name}` });
+}
+
 /** Takes the Size fields over a default sort, giving what's written. */
 async function takeSize(
   offered: Partial<QueryCatalog>,
@@ -196,8 +206,8 @@ async function takeSize(
 
 const RULES: QueryState["filtering"] = {
   rules: [
-    { filters: ["even"], group: "parity", operator: "any" },
-    { field: "digits" },
+    { field: "parity", operator: "IS", values: ["even"] },
+    { field: "digits", operator: "BETWEEN", values: ["", ""] },
   ],
 };
 
@@ -265,6 +275,176 @@ describe(QueryBar, () => {
     press(await openMenu("View"), /^Custom/);
 
     expect(changed(onChange)).toStrictEqual(withoutView);
+  });
+
+  describe("relevance", () => {
+    const catalog: QueryCatalog = {
+      ...SEARCH_CATALOG,
+      defaultSort: { field: "digits", order: "ASCENDING" },
+    };
+    const scored: QueryState = {
+      ...EMPTY_QUERY,
+      filtering: {
+        rules: [{ field: "title", operator: "MATCHES", values: ["am"] }],
+      },
+    };
+    it("is the default, best first, while a scored rule has a value", () => {
+      renderBar(scored, { catalog });
+
+      expect(sortedBy("Relevance, descending")).not.toBeNull();
+      expect(sortedBy("Digits, ascending")).toBeNull();
+    });
+
+    it("is not offered, nor drawn from a link, without one", async () => {
+      renderBar(
+        {
+          ...EMPTY_QUERY,
+          sorting: {
+            levels: [{ field: "relevance", order: "DESCENDING" }],
+          },
+        },
+        { catalog },
+      );
+
+      expect(sortedBy("Digits, ascending")).not.toBeNull();
+      expect(
+        within(await openMenu("Sort")).queryByRole("treeitem", {
+          name: /^Relevance/,
+        }),
+      ).toBeNull();
+    });
+
+    it("gives way to a pick, the catalog's default included", async () => {
+      const onChange = renderBar(scored, { catalog });
+
+      press(await openMenu("Sort"), /^Digits/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { field: "digits", order: "ASCENDING" },
+      ]);
+    });
+
+    it("is added best first", async () => {
+      const onChange = renderBar(
+        {
+          ...scored,
+          sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
+        },
+        { catalog },
+      );
+
+      press(await openMenu("Sort"), /^Relevance/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { field: "parity", order: "ASCENDING" },
+        { field: "relevance", order: "DESCENDING" },
+      ]);
+    });
+
+    it("replaces a level from its facet best first", async () => {
+      const onChange = renderBar(
+        {
+          ...scored,
+          sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
+        },
+        { catalog },
+      );
+
+      press(
+        await openFacet("Sort", "Sorted by Parity, ascending"),
+        /^Relevance/,
+      );
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { field: "relevance", order: "DESCENDING" },
+      ]);
+    });
+
+    it("is not drawn beside another level, which leaves it unapplied", () => {
+      renderBar(
+        {
+          ...scored,
+          sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
+        },
+        { catalog: { ...catalog, exclusiveSorts: [["relevance", "title"]] } },
+      );
+
+      expect(sortedBy("Parity, ascending")).not.toBeNull();
+      expect(sortedBy("Relevance, descending")).toBeNull();
+    });
+
+    it("keeps its place when chosen before another level", () => {
+      renderBar(
+        {
+          ...scored,
+          sorting: {
+            levels: [
+              { field: "relevance", order: "DESCENDING" },
+              { field: "parity", order: "ASCENDING" },
+            ],
+          },
+        },
+        { catalog: { ...catalog, exclusiveSorts: [["relevance", "title"]] } },
+      );
+
+      expect(
+        within(screen.getByRole("group", { name: "Sort" }))
+          .getAllByRole("button", { name: /^Sorted by/ })
+          .map((button) => button.getAttribute("aria-label")),
+      ).toStrictEqual([
+        "Sorted by Relevance, descending",
+        "Sorted by Parity, ascending",
+      ]);
+    });
+
+    it("returns once a chosen sort is cleared", async () => {
+      render(
+        <Kept
+          catalog={catalog}
+          initial={{
+            ...scored,
+            sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
+          }}
+        />,
+      );
+
+      expect(sortedBy("Relevance, descending")).toBeNull();
+
+      await choose("Sort", "Parity", "Remove");
+
+      expect(sortedBy("Relevance, descending")).not.toBeNull();
+    });
+
+    it("orders a grouped query with a search, unsent", () => {
+      const grouped = { ...scored, grouping: { levels: ["parity"] } };
+
+      renderBar(grouped, { catalog });
+
+      expect(sortedBy("Relevance, descending")).not.toBeNull();
+      expect(toQueryInput(grouped)).toMatchObject({
+        filtering: { root: { and: [{ condition: { operator: "MATCHES" } }] } },
+        grouping: { levels: ["parity"] },
+      });
+      expect(toQueryInput(grouped)).not.toHaveProperty("sorting");
+    });
+
+    it("leaves with the last scored filter, and the default returns", async () => {
+      render(
+        <Kept
+          catalog={catalog}
+          initial={{
+            ...scored,
+            sorting: {
+              levels: [{ field: "relevance", order: "ASCENDING" }],
+            },
+          }}
+        />,
+      );
+
+      await choose("Filter", "Title", "Remove");
+
+      expect(sortedBy("Digits, ascending")).not.toBeNull();
+    });
   });
 
   describe("the default sort", () => {
@@ -579,7 +759,7 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: ["prime", "square"] },
+      selecting: { attributes: ["digits", "prime", "square"] },
     });
   });
 
@@ -592,13 +772,13 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      selecting: { fields: ["parity"], tags: ["prime"] },
+      selecting: { attributes: ["parity", "prime"] },
     });
 
     cleanup();
     renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits", "parity"], tags: [] },
+      selecting: { attributes: ["digits", "parity"] },
     });
     const other = await openFacet("Select", "Digits");
 
@@ -617,23 +797,19 @@ describe(QueryBar, () => {
     press(tree, /^Parity/);
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["digits", "parity"],
-      tags: [],
+      attributes: ["digits", "parity"],
     });
   });
 
   it("keeps an empty selection, meaning none, when the last pick is removed", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: [] },
+      selecting: { attributes: ["digits"] },
     });
 
     await choose("Select", "Digits", "Remove");
 
-    expect(changed(onChange).selecting).toStrictEqual({
-      fields: [],
-      tags: [],
-    });
+    expect(changed(onChange).selecting).toStrictEqual({ attributes: [] });
   });
 
   it("keeps only one of the selected fields and tags", async () => {
@@ -642,15 +818,14 @@ describe(QueryBar, () => {
     await choose("Select", "Prime", "Only");
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: [],
-      tags: ["prime"],
+      attributes: ["prime"],
     });
   });
 
   it("moves a selected field among the fields only", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits", "parity"], tags: ["prime"] },
+      selecting: { attributes: ["digits", "parity", "prime"] },
     });
 
     await openOptions("Select", "Parity");
@@ -664,8 +839,7 @@ describe(QueryBar, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["parity", "digits"],
-      tags: ["prime"],
+      attributes: ["parity", "digits", "prime"],
     });
   });
 
@@ -678,9 +852,8 @@ describe(QueryBar, () => {
       ],
     };
     const selecting = {
-      fields: ["digits"],
+      attributes: ["digits", "prime"],
       metrics: ["mean", "most"],
-      tags: ["prime"],
     };
 
     it("offers none when the catalog holds none", async () => {
@@ -724,7 +897,7 @@ describe(QueryBar, () => {
 
       expect(changed(onChange).selecting).toStrictEqual({
         ...selecting,
-        fields: [],
+        attributes: ["prime"],
       });
     });
   });
@@ -922,14 +1095,13 @@ describe(QueryBar, () => {
   it("moves a selected tag among the tags only", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: ["prime", "square"] },
+      selecting: { attributes: ["digits", "prime", "square"] },
     });
 
     await choose("Select", "Square", "Move left");
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["digits"],
-      tags: ["square", "prime"],
+      attributes: ["digits", "square", "prime"],
     });
   });
 
@@ -1088,7 +1260,7 @@ describe(QueryBar, () => {
         strip: "Sort",
       },
       {
-        initial: { selecting: { fields: ["digits"], tags: [] } },
+        initial: { selecting: { attributes: ["digits"] } },
         next: "Parity",
         opener: "Digits",
         pick: ["treeitem", /^Parity/u],
@@ -1166,7 +1338,7 @@ describe(QueryBar, () => {
     }
 
     const full: QueryFilterRule[] = [
-      { filters: ["even", "odd"], group: "parity", operator: "any" },
+      { field: "parity", operator: "IS", values: ["even", "odd"] },
     ];
 
     it("disables a value that no longer fits, saying why", async () => {
@@ -1179,7 +1351,7 @@ describe(QueryBar, () => {
           value={{
             ...EMPTY_QUERY,
             filtering: {
-              rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+              rules: [{ field: "parity", operator: "IS", values: ["even"] }],
             },
           }}
         />,
@@ -1198,7 +1370,7 @@ describe(QueryBar, () => {
     });
 
     it("says nothing while every value fits", async () => {
-      renderFull([{ filters: ["even"], group: "parity", operator: "any" }]);
+      renderFull([{ field: "parity", operator: "IS", values: ["even"] }]);
       pressButton("Filter", "Even");
 
       await expect(isDisabled(/^Odd/u)).resolves.toBe(false);
@@ -1207,7 +1379,7 @@ describe(QueryBar, () => {
 
     it("disables the operator that would add a part", async () => {
       const strip = renderFull([
-        { filters: ["even", "odd"], group: "parity", operator: "any" },
+        { field: "parity", operator: "IS", values: ["even", "odd"] },
       ]);
 
       fireEvent.click(within(strip).getByRole("button", { name: "is any of" }));
@@ -1216,7 +1388,10 @@ describe(QueryBar, () => {
     });
 
     it("applies no first bounds once the filter is full", async () => {
-      renderFull([...full, { field: "digits" }]);
+      renderFull([
+        ...full,
+        { field: "digits", operator: "BETWEEN", values: ["", ""] },
+      ]);
       pressButton("Filter", "any value");
 
       await screen.findByTestId("range-panel");
@@ -1345,7 +1520,7 @@ describe(QueryBar, () => {
           catalog: {
             ...NESTED_CATALOG,
             defaultSort: { field: "digits", order: "DESCENDING" },
-            exclusiveSorts: [["digits", "parity"]],
+            exclusiveSorts: [["digits", "weight"]],
           },
         },
       );
@@ -1377,21 +1552,25 @@ describe(QueryBar, () => {
   });
 
   it("shows the bounds of a range replaced while its panel is open", async () => {
-    const bar = (start: number): ReactNode => (
+    const bar = (start: string): ReactNode => (
       <QueryBar
         catalog={CATALOG}
         onChange={() => {}}
         value={{
           ...EMPTY_QUERY,
-          filtering: { rules: [{ field: "digits", start }] },
+          filtering: {
+            rules: [
+              { field: "digits", operator: "BETWEEN", values: [start, ""] },
+            ],
+          },
         }}
       />
     );
-    const { rerender } = render(bar(1));
+    const { rerender } = render(bar("1"));
     pressButton("Filter", "from 1");
     await screen.findByTestId("range-panel");
 
-    rerender(bar(5));
+    rerender(bar("5"));
 
     const from = await screen.findByRole<HTMLInputElement>("spinbutton", {
       name: "From",
@@ -1430,9 +1609,9 @@ describe(QueryBar, () => {
       filtering: {
         rules: [
           {
-            filters: ["even", "two", "four", "odd"],
-            group: "parity",
-            operator: "any",
+            field: "parity",
+            operator: "IS",
+            values: ["even", "two", "four", "odd"],
           },
         ],
       },
@@ -1446,7 +1625,7 @@ describe(QueryBar, () => {
     };
     const selected: QueryState = {
       ...EMPTY_QUERY,
-      selecting: { fields: [], tags: ["prime", "square"] },
+      selecting: { attributes: ["prime", "square"] },
     };
     const sorted: QueryState = {
       ...EMPTY_QUERY,
@@ -1522,7 +1701,7 @@ describe(QueryBar, () => {
     it("clears several from Select", async () => {
       const next = await take("Select", "Shape", "Select by leaves", selected);
 
-      expect(next.selecting).toStrictEqual({ fields: [], tags: [] });
+      expect(next.selecting).toStrictEqual({ attributes: [] });
     });
 
     it("lists categories open, a filter's own filters beneath it, icons drawn", async () => {
@@ -1546,7 +1725,7 @@ describe(QueryBar, () => {
         {
           ...EMPTY_QUERY,
           filtering: {
-            rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+            rules: [{ field: "parity", operator: "IS", values: ["even"] }],
           },
         },
         { catalog: NESTED_CATALOG },
@@ -1558,7 +1737,7 @@ describe(QueryBar, () => {
         ),
       ).toBeDefined();
       await openMenu("Sort");
-      await expect(isDisabled(/^Parity/)).resolves.toBe(true);
+      await expect(isDisabled(/^Weight/)).resolves.toBe(true);
     });
   });
 

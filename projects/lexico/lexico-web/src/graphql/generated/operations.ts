@@ -142,6 +142,26 @@ export type GerundForm = Form & {
   id: Scalars['ID']['output'];
 };
 
+export type Heading = {
+  __typename?: 'Heading';
+  /** The heading's count of items. */
+  count: Scalars['Int']['output'];
+  /** The filter's slug, as group/filter. */
+  filter: Scalars['String']['output'];
+  /** The metrics asked for, over this heading's items. */
+  metrics: Array<HeadingMetric>;
+  name: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+};
+
+export type HeadingMetric = {
+  __typename?: 'HeadingMetric';
+  /** The metric's slug. */
+  slug: Scalars['String']['output'];
+  /** Null when the metric is undefined, as a division by zero. */
+  value?: Maybe<Scalars['Float']['output']>;
+};
+
 export type InfinitiveForm = Form & {
   __typename?: 'InfinitiveForm';
   id: Scalars['ID']['output'];
@@ -151,6 +171,14 @@ export type InfinitiveForm = Form & {
 
 export type Inflection = {
   id: Scalars['ID']['output'];
+};
+
+export type LevelPageInfo = {
+  __typename?: 'LevelPageInfo';
+  page: Scalars['Int']['output'];
+  size: Scalars['Int']['output'];
+  /** How many headings the level holds. */
+  total: Scalars['Int']['output'];
 };
 
 export type Lexeme = {

@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -109,8 +115,7 @@ describe("index", () => {
     );
     await screen.findByTestId("query-bar");
     const selecting = {
-      fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
-      tags: [],
+      attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
     };
 
     await router.navigate({
@@ -159,7 +164,7 @@ describe("index", () => {
 
   it("keeps an emptied selection in the link", async () => {
     const { router } = await renderNumbersRoute(
-      link({ selecting: { fields: ["digit-sum"], tags: [] } }),
+      link({ selecting: { attributes: ["digit-sum"] } }),
     );
     const strip = await screen.findByRole("group", { name: "Select" });
 
@@ -170,9 +175,45 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        selecting: { fields: [], tags: [] },
+        selecting: { attributes: [] },
       });
     });
+  });
+
+  it("reopens a range's Outside from the link it wrote", async () => {
+    const { router } = await renderNumbersRoute(
+      link({
+        filtering: {
+          rules: [
+            { field: "digit-sum", operator: "BETWEEN", values: ["3", "6"] },
+          ],
+        },
+      }),
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "from 3 to below 6" }),
+    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        filtering: { rules: [{ field: "digit-sum", negated: true }] },
+      });
+    });
+
+    const written = router.state.location.href;
+
+    cleanup();
+    await renderNumbersRoute(written);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "outside 3 to below 6" }),
+    );
+
+    const outside = await screen.findByRole("checkbox", { name: "Outside" });
+
+    expect(outside.getAttribute("aria-checked")).toBe("true");
   });
 
   it("round-trips the query state through the URL", async () => {
@@ -180,9 +221,8 @@ describe("index", () => {
       grouping: { levels: ["parity"] },
       layout: "table",
       selecting: {
-        fields: ["digit-sum"],
+        attributes: ["digit-sum"],
         metrics: ["mean-digit-sum"],
-        tags: [],
       },
     };
     const { router } = await renderNumbersRoute(link(state));
@@ -291,7 +331,7 @@ describe("index", () => {
     await renderNumbersRoute(
       link({
         layout: "table",
-        selecting: { fields: ["divisor-count", "digit-sum"], tags: [] },
+        selecting: { attributes: ["divisor-count", "digit-sum"] },
       }),
     );
 
@@ -351,7 +391,7 @@ describe("index", () => {
 
   it("names a stale slug and offers the defaults", async () => {
     const { router } = await renderNumbersRoute(
-      link({ selecting: { fields: ["gone"], tags: [] } }),
+      link({ selecting: { attributes: ["gone"] } }),
       (api) => {
         api.fail("No field is named gone.", "NOT_FOUND");
       },

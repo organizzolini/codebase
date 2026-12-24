@@ -1,33 +1,28 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
+  BUCKETS,
   FIELDS,
-  GROUPS,
   MEASURES,
   METRICS,
   OEIS_SEQUENCES,
   TAGS,
 } from "@codebase/enumerrans-core";
 import {
+  ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
+  QueryStrip,
 } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ViewsService } from "../views/views.service";
+import { FilteringSqlService } from "../numbers-query/modules/filtering-sql/filtering-sql.service";
+import { GroupingSqlService } from "../numbers-query/modules/grouping-sql/grouping-sql.service";
+import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { selectionOf } from "../numbers/numbers.utilities";
+import { ViewsService } from "../requests/modules/views/views.service";
 
 import { CatalogService } from "./catalog.service";
-
-// A tag no group names, as the next ones will be until a group does.
-vi.mock("@codebase/enumerrans-core", async (importOriginal) => {
-  const core =
-    await importOriginal<Record<"TAGS", readonly { slug: string }[]>>();
-
-  return {
-    ...core,
-    TAGS: [...core.TAGS, { ...core.TAGS[0], slug: "unnamed" }],
-  };
-});
 
 const build = async (): Promise<CatalogService> => {
   const { instance } = await buildTestingModule(CatalogService, {
@@ -36,6 +31,57 @@ const build = async (): Promise<CatalogService> => {
 
   return instance;
 };
+
+const filtering = new FilteringSqlService();
+const grouping = new GroupingSqlService(filtering);
+const numbersQuery = new NumbersQueryService(filtering, grouping);
+
+/** Whether the query runs rather than refuses. */
+const isAccepted = (work: () => unknown): boolean => {
+  try {
+    work();
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Every value some condition could pick, and a number. */
+const PICKS = [...TAGS.map(({ slug }) => slug), "other", "1"];
+
+/** The operators some condition on the attribute is answered for. */
+const operatorsOf = (field: string): ConditionOperator[] =>
+  Object.values(ConditionOperator).filter((operator) =>
+    (operator === ConditionOperator.BETWEEN ? [["1", "2"]] : PICKS)
+      .map((pick) => [pick].flat())
+      .some((values) =>
+        isAccepted(() =>
+          filtering.compile({ condition: { field, operator, values } }, []),
+        ),
+      ),
+  );
+
+/** The strips the statements answer, SELECT aside. */
+const stripsOf = (
+  slug: string,
+  operators: readonly ConditionOperator[],
+): QueryStrip[] => [
+  ...(operators.length > 0 ? [QueryStrip.FILTER] : []),
+  ...(isAccepted(() => {
+    grouping.check([slug], []);
+  })
+    ? [QueryStrip.GROUP]
+    : []),
+  ...(isAccepted(() =>
+    numbersQuery.compileNumbers({
+      page: { limit: 1, offset: 0 },
+      sorting: [{ field: slug, order: "ascending" }],
+    }),
+  )
+    ? [QueryStrip.SORT]
+    : []),
+];
 
 describe(CatalogService, () => {
   it("resolves with its dependencies", async () => {
@@ -50,11 +96,11 @@ describe(CatalogService, () => {
     const service = await build();
     const catalog = service.catalog();
 
-    expect(catalog.groups.map(({ slug }) => slug)).toStrictEqual(
-      GROUPS.map(({ slug }) => slug),
-    );
     expect(catalog.fields.map(({ slug }) => slug)).toStrictEqual(
       FIELDS.map(({ slug }) => slug),
+    );
+    expect(catalog.tags.map(({ slug }) => slug)).toStrictEqual(
+      TAGS.map(({ slug }) => slug),
     );
     expect(catalog.measures).toHaveLength(MEASURES.length);
     expect(catalog.metrics).toHaveLength(METRICS.length);
@@ -67,88 +113,130 @@ describe(CatalogService, () => {
     ]);
   });
 
-  it("carries each entry's note and OEIS ids, a group's from its field or tag", async () => {
+  it("carries each entry's note and OEIS ids, a bucket set's from its field", async () => {
     const service = await build();
     const catalog = service.catalog();
-    const sigma = catalog.groups.find(({ field }) => field === "divisor-sum");
-    const abundance = catalog.groups.find(({ slug }) => slug === "abundance");
+    const oeisOf = (slug: string): string[] | undefined =>
+      catalog.groups.find((group) => group.slug === slug)?.oeis;
 
-    expect(catalog.groups.every(({ note }) => note.length > 0)).toBe(true);
-    expect(sigma?.oeis).toStrictEqual(
+    expect(catalog.attributes.every(({ note }) => note.length > 0)).toBe(true);
+    expect(oeisOf("divisor-sum-by-magnitude")).toStrictEqual(
       FIELDS.find(({ slug }) => slug === "divisor-sum")?.oeis,
     );
-    expect(abundance?.oeis).toStrictEqual(
-      TAGS.find(({ slug }) => slug === "abundance")?.oeis,
+    expect(oeisOf("aliquot-fate")).toStrictEqual(
+      TAGS.find(({ slug }) => slug === "aliquot-fate")?.oeis,
     );
-    expect(abundance?.field).toBeNull();
-    expect(abundance?.width).toBeNull();
   });
 
-  it("lists the tags served today, and none that no group names", async () => {
+  it("lists one attribute per tag, bucket set and field, sharing no slug", async () => {
     const service = await build();
+    const slugs = service.catalog().attributes.map(({ slug }) => slug);
 
-    expect(service.catalog().tags.map(({ slug }) => slug)).toStrictEqual([
-      "primality",
-      "unit",
-      "prime",
-      "mersenne-prime",
-      "composite",
-      "multi-perfect",
-      "deficient",
-      "perfect",
-      "tri-perfect",
-      "quad-perfect",
-      "hemi-perfect",
-      "almost-perfect",
-      "near-perfect",
-      "quasi-deficient",
-      "quasi-perfect",
-      "semi-perfect",
-      "unitary-perfect",
-      "bi-unitary-perfect",
-      "infinitary-perfect",
-      "harmonic",
-      "sublime",
-      "highly-composite",
-      "superabundant",
-      "colossally-abundant",
-      "robin-violator",
-      "friendliness",
-      "friendly",
-      "solitary",
-      "friendliness-unknown",
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(slugs).toStrictEqual(
+      [...TAGS, ...BUCKETS, ...FIELDS].map(({ slug }) => slug),
+    );
+  });
+
+  it.each([
+    [
+      "a branch of ordered children",
       "abundance",
-      "abundant",
-      "primitive-abundant",
-      "weird",
-      "aliquot-fate",
-      "terminates",
-      "amicable",
-      "sociable",
-      "aspiring",
-      "socially-aspiring",
-      "unresolved",
-      "untouchable",
-      "quasi-abundant",
-      "quasi-aliquot-fate",
-      "quasi-terminates",
-      "betrothed",
-      "quasi-sociable",
-      "quasi-aspiring",
-      "quasi-socially-aspiring",
-      "quasi-unresolved",
-      "quasi-untouchable",
-    ]);
-  });
+      true,
+      ["is"],
+      ["filter", "group", "select", "sort"],
+    ],
+    [
+      "a branch holding every number",
+      "primality",
+      true,
+      ["is"],
+      ["filter", "group", "select"],
+    ],
+    ["a tag with one child", "prime", true, ["is"], ["filter"]],
+    [
+      "a branch filterable only further down",
+      "aliquot",
+      true,
+      ["is"],
+      ["filter"],
+    ],
+    ["a tag with no child", "deficient", false, [], []],
+    ["a bucket set", "divisor-count-by-10", true, ["is"], ["filter", "group"]],
+  ])(
+    "says what %s may do",
+    async (_what, slug, isDiscrete, operators, strips) => {
+      const service = await build();
+      const attribute = service
+        .catalog()
+        .attributes.find((candidate) => candidate.slug === slug);
 
-  it("leaves a group's filters to the level query", async () => {
+      expect(attribute).toMatchObject({
+        isDiscrete,
+        isNumeric: false,
+        operators,
+        strips,
+      });
+    },
+  );
+
+  it("offers a field BETWEEN, to filter, select and sort", async () => {
     const service = await build();
-    const [group] = service.catalog().groups;
 
-    expect(group).not.toHaveProperty("filters");
+    expect(
+      service.catalog().attributes.find(({ slug }) => slug === "divisor-sum"),
+    ).toMatchObject({
+      isDiscrete: false,
+      isNumeric: true,
+      operators: ["between"],
+      strips: ["filter", "select", "sort"],
+    });
   });
 
-  it("says the most a query may name, as its schema holds it", async () => {
+  // One test each, since trying every pick on every attribute is slow.
+  it.each([...TAGS, ...BUCKETS, ...FIELDS].map(({ slug }) => slug))(
+    "lists exactly the operators and strips the statements answer for %s",
+    async (slug) => {
+      const service = await build();
+      const attribute = service
+        .catalog()
+        .attributes.find((candidate) => candidate.slug === slug);
+      const operators = operatorsOf(slug);
+
+      expect(attribute?.operators).toStrictEqual(operators);
+      expect(
+        attribute?.strips.filter((strip) => strip !== QueryStrip.SELECT),
+      ).toStrictEqual(stripsOf(slug, operators));
+    },
+  );
+
+  it("offers SELECT only for an attribute a query can select", async () => {
+    const service = await build();
+
+    for (const { slug, strips } of service.catalog().attributes) {
+      if (!strips.includes(QueryStrip.SELECT)) continue;
+
+      expect(isAccepted(() => selectionOf({ attributes: [slug] }))).toBe(true);
+    }
+  });
+
+  it("tells each tag's parents and flags", async () => {
+    const service = await build();
+    const tag = service
+      .catalog()
+      .tags.find(({ slug }) => slug === "quasi-perfect");
+
+    expect(tag).toMatchObject({
+      isDisabled: true,
+      isFilterable: true,
+      isGroupable: false,
+      isSelectable: false,
+      isSortable: false,
+      parents: ["in-a-quasi-loop", "near-misses", "quasi-abundance"],
+    });
+  });
+
+  it("tells the caps a query is held to, from the shared schema", async () => {
     const service = await build();
 
     expect(service.catalog().limits).toStrictEqual({

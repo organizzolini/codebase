@@ -9,10 +9,26 @@
 ## Stack
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run enumerrans-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
-- **Queries**: `catalog`, `level`, `numbers` and `number`. Counting, paging and sorting go through `BitmapQueryService` in persistence, which this project configures with `BITMAP_TABLES`; headings order by `HEADING_ORDER` unless a count sort is asked.
+- **Queries**: `catalog`, `level`, `numbers` and `number`. `level` and `numbers` each run one analytical statement from `numbers-query` through `queryAnalytical`; `numbers` then reads fields and tags from Postgres, and `number` reads only Postgres.
 - **Errors**: `guarded` in `requests.utilities.ts` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
 
 ## Modules
 
-- `catalog`, `levels`, `numbers` and `number`: one per query. `SERVED_TAGS` in `catalog.constants.ts` is the only tags the API lists or lets a query select.
-- `views`: the named views a query may apply. `cors`: the allowed browser origins.
+- `catalog`, `levels`, `numbers` and `number`: one per query. The catalog lists every tag, and its strips must match what `numbers-query` accepts; a unit test calls both.
+- A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
+- `requests/modules/views`: the named views a query may apply. `cors`: the allowed browser origins.
+- `numbers-query`: SQL over the tags. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each, over `FilteringSqlService` (a filter and a path as a condition on a number `n`) and `GroupingSqlService` (one level's headings, measures and metrics).
+
+## Analytical SQL
+
+Each statement and condition runs on the DuckLake table `enumerrans_analytical.numbers` through `queryAnalytical`, and on its Postgres source `enumerrans_analytical.numbers_source`, both aliased `n`; the integration tests compare the two. Every user value is bound.
+
+- pg_duckdb loses a parameter's type in arithmetic and in `in (...)`: bind `$1::text::bigint`, and join `=` with `or`.
+- Every condition is true or false, never null, so `not` keeps the numbers without a value.
+- A tag is a never-null boolean column of `n`, its slug with `-` as `_`, true for the tag and anything beneath it: never join the tag tables.
+- Abundancy bounds compare `abundancy_numerator` and `abundancy_denominator`, never the stored double.
+- A tag may be named under any ancestor (`isBelow`, from core): a filter may pick the filterable or disabled ones; a chosen heading or path, any, or `other` (none of the direct children). A level with nothing chosen lists direct children. `other` of a branch numbers carry (`CARRIED_BRANCHES`) keeps only that branch's numbers.
+- A statement's CTEs are `filtering`, `grouping`, `measures`, `metrics`, `sorting` and `pagination`, one left out when its input is absent. No `union`: the total comes from a `left join`, so a page past the end keeps it.
+- `filtering` selects only the columns read: all of the wide table costs 344 ms at 1,000,000 numbers.
+- `/` divides integers in Postgres but not in DuckDB, and pg_duckdb drops a cast Postgres sees as needless, such as `::bigint` on a bigint quotient: divide an exact multiple as `double precision`, then cast.
+- A branch's children join the rows once, matched by `case h."slug" when …`: an `or` of one comparison per child is a quarter slower. Sums are cast to `double precision`, which no bigint sum overflows.

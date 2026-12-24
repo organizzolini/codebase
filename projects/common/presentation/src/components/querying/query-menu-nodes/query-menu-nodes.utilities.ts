@@ -1,11 +1,13 @@
 import {
   CALLER_PREFIX,
   CATEGORY_PREFIX,
+  FOLDER_PREFIX,
 } from "../query-bar/query-bar.constants";
 import { toChanges } from "../query-bar/query-bar.utilities";
 
 import type {
-  QueryCatalogGroup,
+  QueryAttribute,
+  QueryAttributeRow,
   QueryCatalogNodeOption,
 } from "../query-bar/query-bar.types";
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
@@ -29,6 +31,69 @@ export function splitCallerValues(
   }
 
   return { catalog, own };
+}
+
+/**
+ * The rows a strip draws, each beneath its parents: one it does not offer only
+ * heads them. An item with no `strips` is offered.
+ */
+export function toAttributeTree<T extends QueryAttributeRow>(
+  all: readonly T[],
+  strip: "group" | "select" | "sort",
+  prefix = "",
+): { nodes: QueryMenuNode[]; rows: T[] } {
+  const parents = toParents(all);
+  const build = (item: T): T | undefined => {
+    const nested: T[] = [];
+
+    for (const child of all) {
+      if (parents.get(child.slug)?.has(item.slug) !== true) continue;
+
+      const drawn = build(child);
+
+      if (drawn !== undefined) nested.push(drawn);
+    }
+
+    const isOffered = item.strips?.includes(strip) !== false;
+
+    if (!isOffered && nested.length === 0) return undefined;
+
+    const own = strip === "select" ? item.select?.note : undefined;
+    const note = own ?? item.note;
+
+    if (nested.length === 0) return { ...item, note };
+
+    const path = `${prefix}${item.slug}`;
+    const value = isOffered ? path : `${FOLDER_PREFIX}${path}`;
+    let plain = true;
+
+    for (const { category, children, node } of nested) {
+      plain &&= (category ?? children ?? node?.lazy) === undefined;
+    }
+
+    return {
+      ...item,
+      children: nested,
+      folder: !isOffered,
+      node: {
+        label: item.name,
+        value,
+        ...(isOffered ? item.node : {}),
+        nests: true,
+        plain,
+      },
+      note,
+    };
+  };
+  const rows: T[] = [];
+
+  for (const item of all) {
+    const drawn = parents.has(item.slug) ? undefined : build(item);
+
+    if (drawn !== undefined) rows.push(drawn);
+  }
+
+  return { nodes: toNodes(rows, prefix), rows };
 }
 
 /**
@@ -69,54 +134,52 @@ export function toCallerMenu(
   };
 }
 
-/** A menu's branch per group over its filters, loaded on opening. */
-export function toGroupNodes(
-  groups: readonly QueryCatalogGroup[],
+/** The attributes, each with its branch over its options, loaded on opening. */
+export function toGroupRows(
+  attributes: readonly QueryAttribute[],
   checkable: boolean,
-  failedGroups: readonly string[] = [],
-): QueryMenuNode[] {
-  const options: QueryCatalogNodeOption[] = [];
+  failedAttributes: readonly string[] = [],
+): QueryAttributeRow[] {
+  const rows: QueryAttributeRow[] = [];
 
-  for (const group of groups) {
-    const { children: nested } = group;
-    const filters =
-      group.filters === undefined
-        ? undefined
-        : toNodes(group.filters, `${group.slug}/`);
+  for (const attribute of attributes) {
+    const offered = attribute.discrete?.options;
     const node = toPlainWhenFlat({
       checkable,
       children:
-        nested === undefined
-          ? filters
-          : [
-              ...(filters ?? []),
-              ...toGroupNodes(nested, checkable, failedGroups),
-            ],
-      label: group.name,
-      lazy: group.filters === undefined,
-      status: toLoadStatus(group, failedGroups),
-      value: group.slug,
+        offered === undefined
+          ? undefined
+          : toNodes(offered, `${attribute.slug}/`),
+      label: attribute.name,
+      lazy: offered === undefined,
+      status: toLoadStatus(attribute, failedAttributes),
+      value: attribute.slug,
     });
 
-    options.push({ ...group, node });
+    rows.push({ ...attribute, node });
   }
 
-  return toNodes(options);
+  return rows;
 }
 
-/** What a group's menu says while its filters are absent. */
+/** What an attribute's menu says while its options are absent. */
 export function toLoadStatus(
-  group: QueryCatalogGroup | undefined,
-  failedGroups: readonly string[],
+  attribute: QueryAttribute | undefined,
+  failedAttributes: readonly string[],
 ): string | undefined {
-  if (group === undefined || group.filters !== undefined) {
+  if (attribute === undefined || attribute.discrete?.options !== undefined) {
     return undefined;
   }
 
-  return failedGroups.includes(group.slug) ? "Could not load" : "Loading…";
+  return failedAttributes.includes(attribute.slug)
+    ? "Could not load"
+    : "Loading…";
 }
 
-/** A menu's tree of the options, by category, valued `${prefix}${slug}`. */
+/**
+ * A menu's tree of the options, by category, valued `${prefix}${slug}`. Rows
+ * nested beneath a row's own options follow them.
+ */
 export function toNodes(
   options: readonly QueryCatalogNodeOption[],
   prefix = "",
@@ -125,8 +188,19 @@ export function toNodes(
   const branches = new Map<string, QueryMenuNode[]>();
 
   for (const option of options) {
-    const { category, children, disabled, folder, icon, name } = option;
-    const { keywords, links, note } = option;
+    const {
+      category,
+      children,
+      disabled,
+      folder,
+      icon,
+      keywords,
+      links,
+      name,
+      note,
+      solo,
+    } = option;
+    const nested = children && toNodes(children, prefix);
     const node: QueryMenuNode = {
       label: name,
       links,
@@ -134,14 +208,16 @@ export function toNodes(
       ...(disabled === undefined ? {} : { disabled }),
       ...(icon === undefined ? {} : { icon }),
       ...(keywords === undefined ? {} : { keywords }),
+      ...(solo === undefined ? {} : { solo }),
       value: `${prefix}${option.slug}`,
-      ...(children === undefined
+      ...(nested === undefined
         ? {}
-        : {
-            checkable: folder !== true,
-            children: toNodes(children, prefix),
-          }),
+        : { checkable: folder !== true, children: nested }),
       ...option.node,
+      // What a row nests follows its own options.
+      ...(option.node?.nests === true && {
+        children: [...(option.node.children ?? []), ...(nested ?? [])],
+      }),
     };
 
     if (category === undefined) {
@@ -233,7 +309,7 @@ function toCallerNodes(items: readonly QueryMenuNode[]): QueryMenuNode[] {
   return nodes;
 }
 
-/** The nodes less others' picks, and less any category that empties. */
+/** The nodes less others' picks and emptied folders. A pick that nests free rows stays as their folder. */
 function toFree(
   nodes: readonly QueryMenuNode[],
   others: ReadonlySet<string>,
@@ -242,13 +318,56 @@ function toFree(
 
   for (const node of nodes) {
     const children = node.children && toFree(node.children, others);
-    const isEmptied =
-      node.value.startsWith(CATEGORY_PREFIX) && children?.length === 0;
+    const isEmpty = children?.length === 0;
+    const { checkable: _box, ...rest } = node;
 
-    if (!others.has(node.value) && !isEmptied) {
+    if (isEmpty && node.value.startsWith(CATEGORY_PREFIX)) continue;
+
+    if (others.has(node.value)) {
+      if (node.nests === true && !isEmpty) {
+        const value = `${FOLDER_PREFIX}${node.value}`;
+
+        free.push({ ...rest, children, value });
+      }
+    } else if (node.nests === true && isEmpty) {
+      const { children: _none, ...leaf } = rest;
+
+      free.push(leaf);
+    } else {
       free.push(children === undefined ? node : { ...node, children });
     }
   }
 
   return free;
+}
+
+/** Each row's parents by slug, without unknown ones or any closing a cycle. */
+function toParents(
+  all: readonly QueryAttributeRow[],
+): ReadonlyMap<string, ReadonlySet<string>> {
+  const known = new Set<string>();
+  const parents = new Map<string, Set<string>>();
+
+  for (const item of all) known.add(item.slug);
+
+  // Loops, as a callback would deepen the strips' call stacks.
+  for (const item of all) {
+    for (const parent of item.parents ?? []) {
+      // The parent and all above it: a set grows as it is walked.
+      const above = new Set([parent]);
+
+      for (const slug of above) {
+        for (const next of parents.get(slug) ?? []) above.add(next);
+      }
+
+      if (known.has(parent) && !above.has(item.slug)) {
+        parents.set(
+          item.slug,
+          (parents.get(item.slug) ?? new Set()).add(parent),
+        );
+      }
+    }
+  }
+
+  return parents;
 }

@@ -1,3 +1,5 @@
+import { RELEVANCE_DEFAULT, RELEVANCE_SORT } from "../../query-bar.constants";
+
 import type { QuerySortLevel } from "../../query-bar.types";
 import type { SortPickContext } from "./sort-strip.types";
 
@@ -51,12 +53,29 @@ export function toPickedLevels(
 
   // One at a time, so the last of an exclusive set is the one kept.
   for (const field of added) {
-    const level = { field, order: "ASCENDING" as const };
+    // Relevance reads best first.
+    const level =
+      field === RELEVANCE_SORT
+        ? RELEVANCE_DEFAULT
+        : { field, order: "ASCENDING" as const };
 
     next = toApplied([...next, level], field, exclusiveSorts);
   }
 
   return next;
+}
+
+/** The levels with one sorting by another field. */
+export function toReplaced(
+  levels: readonly QuerySortLevel[],
+  { field, level }: Readonly<{ field: string; level: QuerySortLevel }>,
+  sets?: readonly (readonly string[])[],
+): QuerySortLevel[] {
+  const replacement =
+    field === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, field };
+  const next = levels.map((entry) => (entry === level ? replacement : entry));
+
+  return toApplied(next, field, sets);
 }
 
 // 🔏 Private Functions

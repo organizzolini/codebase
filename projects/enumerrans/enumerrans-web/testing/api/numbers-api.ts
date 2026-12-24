@@ -11,6 +11,7 @@ import {
 } from "../../src/graphql/generated/operations";
 
 import { enumerransApi } from "./enumerrans-api";
+import { TAG_GRAPH } from "./tag-graph";
 
 import type {
   CatalogQuery,
@@ -46,8 +47,52 @@ export interface NumbersApi {
   totals: { level: number; numbers: number };
 }
 
-/** The catalog the fixture serves: two groups, three fields, one metric. */
+/** Tags, two bucket sets, three fields and one metric. */
 export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
+  // As the API orders them: tags, bucket sets, then fields.
+  attributes: [
+    ...TAG_GRAPH.attributes,
+    {
+      isDiscrete: true,
+      isNumeric: false,
+      name: "Parity",
+      note: "",
+      slug: "parity",
+      strips: ["FILTER", "GROUP"],
+    },
+    {
+      isDiscrete: true,
+      isNumeric: false,
+      name: "Size",
+      note: "",
+      slug: "size",
+      strips: ["FILTER", "GROUP"],
+    },
+    {
+      isDiscrete: false,
+      isNumeric: true,
+      name: "Digit sum",
+      note: "The sum of its digits.",
+      slug: "digit-sum",
+      strips: ["FILTER", "SELECT", "SORT"],
+    },
+    {
+      isDiscrete: false,
+      isNumeric: true,
+      name: "Divisor count",
+      note: "How many divisors it has.",
+      slug: "divisor-count",
+      strips: ["FILTER", "SELECT", "SORT"],
+    },
+    {
+      isDiscrete: false,
+      isNumeric: true,
+      name: "Repetend length",
+      note: "The digits that repeat in 1/n, when it has a repetend.",
+      slug: "repetend-length",
+      strips: ["FILTER", "SELECT", "SORT"],
+    },
+  ],
   fields: [
     {
       name: "Digit sum",
@@ -69,15 +114,11 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
     },
   ],
   groups: [
-    { name: "Parity", note: "", oeis: [], slug: "parity" },
-    { name: "Size", note: "", oeis: [], slug: "size" },
+    { oeis: [], slug: "parity" },
+    { oeis: [], slug: "size" },
   ],
   metrics: [{ name: "Mean digit sum", note: "", slug: "mean-digit-sum" }],
-  tags: [
-    { name: "Prime", note: "", oeis: ["A000040"], slug: "prime" },
-    { name: "Composite", note: "", oeis: [], slug: "composite" },
-    { name: "Abundant", note: "", oeis: [], slug: "abundant" },
-  ],
+  tags: TAG_GRAPH.tags,
   views: [
     {
       grouping: ["parity", "size"],
@@ -92,7 +133,7 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
       grouping: ["parity"],
       name: "Digit sums",
       note: "",
-      selecting: { fields: ["digit-sum"], tags: [] },
+      selecting: { attributes: ["digit-sum"] },
       slug: "digit-sums",
       sorting: null,
     },
@@ -322,13 +363,14 @@ export function serveNumbersApi(): NumbersApi {
                 numbers: [2, 3, 4]
                   .map((digit) => digit + offset)
                   .map((value) => ({
-                    fields: (variables.query.selecting?.fields ?? []).map(
-                      (slug) => ({ slug, value: value * 2 }),
-                    ),
+                    fields: selected(variables, "fields").map((slug) => ({
+                      slug,
+                      value: value * 2,
+                    })),
                     // Like the API, a selection naming no tag returns none.
                     tags:
                       value % 100 === 4 ||
-                      variables.query.selecting?.tags.length === 0
+                      selected(variables, "tags").length === 0
                         ? []
                         : ["prime"],
                     value,
@@ -346,4 +388,16 @@ export function serveNumbersApi(): NumbersApi {
   );
 
   return api;
+}
+
+/** The selected slugs that are fields, or else tags, as the API sorts them. */
+function selected(
+  { query }: NumbersQueryVariables,
+  kind: "fields" | "tags",
+): string[] {
+  return (query.selecting?.attributes ?? []).filter(
+    (slug) =>
+      FIXTURE_CATALOG.tags.some((tag) => tag.slug === slug) ===
+      (kind === "tags"),
+  );
 }

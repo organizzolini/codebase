@@ -2,9 +2,13 @@ import {
   toLoadStatus,
   toNodes,
 } from "../../../query-menu-nodes/query-menu-nodes.utilities";
-import { findOption, toChanges } from "../../query-bar.utilities";
+import { CATEGORY_PREFIX, FOLDER_PREFIX } from "../../query-bar.constants";
+import { findDiscrete, nameOf, toChanges } from "../../query-bar.utilities";
 
-import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
+import type {
+  QueryMenuLimit,
+  QueryMenuNode,
+} from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryPickChanges, QueryState } from "../../query-bar.types";
 import type { LevelFacetContext, LevelPicks } from "./group-strip.types";
@@ -52,24 +56,63 @@ export function toGrouping({
   return { ...(kept.length === 0 ? {} : { filters: kept }), levels };
 }
 
+/**
+ * The opener's branches, what it ticks, each unrestricted level and each
+ * narrowed one's filters, and what a cap on filters disables.
+ */
+export function toGroupOpener(
+  picks: LevelPicks,
+  branches: readonly QueryMenuNode[],
+  maximum: number | undefined,
+): {
+  items: QueryMenuNode[];
+  limit: QueryMenuLimit | undefined;
+  picked: string[];
+} {
+  const { filters, levels } = picks;
+  const picked = [...filters];
+
+  for (const level of levels) {
+    if (!filters.some((filter) => filter.startsWith(`${level}/`))) {
+      picked.push(level);
+    }
+  }
+
+  return {
+    items: toPartialNodes(toPlacedNodes(branches), [...levels, ...filters]),
+    // A group's own box adds no filter, so only a `group/filter` is capped.
+    limit:
+      maximum === undefined
+        ? undefined
+        : {
+            blocks: (added) =>
+              added.some((entry) => entry.includes("/")) &&
+              toChangedPicks(picks, { added, removed: [] }).filters.length >
+                maximum,
+            reason: `Filter limit reached for this grouping: ${maximum}.`,
+          },
+    picked,
+  };
+}
+
 /** A level's facet: its filters' names, their menu and its options. */
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
-  const { catalog, failedGroups, filters, level, onChanges, options } = context;
-  const { limit, onLoadFilters } = context;
-  const group = findOption(catalog.groups, level);
+  const { catalog, failedAttributes, filters, level, onChanges, options } =
+    context;
+  const { limit, onLoadOptions } = context;
+  const group = findDiscrete(catalog.attributes, level);
+  const offered = group?.discrete?.options ?? [];
   const chosen: string[] = [];
   const names: string[] = [];
 
   for (const filter of filters) {
     if (filter.startsWith(`${level}/`)) {
       chosen.push(filter);
-      const slug = filter.slice(level.length + 1);
-
-      names.push(findOption(group?.filters ?? [], slug)?.name ?? slug);
+      names.push(nameOf(offered, filter.slice(level.length + 1)));
     }
   }
 
-  const name = group?.name ?? level;
+  const name = nameOf(catalog.attributes, level);
   const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
 
   return {
@@ -77,25 +120,25 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     key: level,
     label,
     menu: {
-      items: toNodes(group?.filters ?? [], `${level}/`),
+      items: toNodes(offered, `${level}/`),
       limit,
       multiple: true,
       onValueChange: (next) => {
         onChanges(toChanges(chosen, next));
       },
-      status: toLoadStatus(group, failedGroups),
+      status: toLoadStatus(group, failedAttributes),
       value: chosen,
       verb: "Group",
     },
     onOpen: () => {
-      onLoadFilters?.(level);
+      onLoadOptions?.(level);
     },
     options,
     title: label,
   };
 }
 
-/** The opener's branches, each partial when anything beneath is picked. */
+/** The opener's rows, each partial when anything beneath is picked. */
 export function toPartialNodes(
   groups: readonly QueryMenuNode[],
   picked: readonly string[],
@@ -103,14 +146,25 @@ export function toPartialNodes(
   const nodes: QueryMenuNode[] = [];
 
   for (const node of groups) {
+    const { value } = node;
     const children = node.children && toPartialNodes(node.children, picked);
-    let partial = picked.some((entry) => entry.startsWith(`${node.value}/`));
+    const walked = children === undefined ? node : { ...node, children };
+
+    // An option is no group: only groups and their categories are marked.
+    if (!value.startsWith(CATEGORY_PREFIX) && value.includes("/")) {
+      nodes.push(walked);
+      continue;
+    }
+
+    let partial = false;
+
+    for (const entry of picked) partial ||= entry.startsWith(`${value}/`);
 
     for (const child of children ?? []) {
       partial ||= child.partial === true || picked.includes(child.value);
     }
 
-    nodes.push({ ...node, ...(children && { children }), partial });
+    nodes.push({ ...walked, partial });
   }
 
   return nodes;
@@ -151,6 +205,46 @@ export function toPicks(
   }
 
   return { filters: [...filters], levels: [...levels] };
+}
+
+/** The rows with each nested group where its parent's option of the same slug was. */
+export function toPlacedNodes(
+  nodes: readonly QueryMenuNode[],
+  swaps: ReadonlyMap<string, QueryMenuNode> = new Map(),
+  placed = new Set<QueryMenuNode>(),
+): QueryMenuNode[] {
+  const kept: QueryMenuNode[] = [];
+
+  for (const found of nodes) {
+    if (placed.has(found)) continue;
+
+    const node = swaps.get(found.value) ?? found;
+    // A nesting row's own rows, by the option each replaces.
+    const within = new Map(node.nests === true ? [] : swaps);
+    const pending = node.nests === true ? [...(node.children ?? [])] : [];
+
+    // Only a moved row is skipped later: parents share their option nodes.
+    if (node !== found) placed.add(node);
+
+    for (const child of pending) {
+      // Only a category's rows are walked: a folder's are nested in it.
+      pending.push(...((child.defaultOpen && child.children) || []));
+      within.set(
+        `${node.value}/${child.value.replace(FOLDER_PREFIX, "")}`,
+        child,
+      );
+    }
+
+    const children =
+      node.children && toPlacedNodes(node.children, within, placed);
+
+    // A category goes once all its rows have moved.
+    if (children?.length !== 0 || !found.value.startsWith(CATEGORY_PREFIX)) {
+      kept.push(children === undefined ? node : { ...node, children });
+    }
+  }
+
+  return kept;
 }
 
 /**

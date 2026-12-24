@@ -1,21 +1,26 @@
-import { QueryBar } from "@codebase/presentation";
-
-import { HeadingLevel } from "./components/heading-level/heading-level";
-import { NumbersTable } from "./components/numbers-table/numbers-table";
-import { NumbersView } from "./components/numbers-view/numbers-view";
-import { QueryFailure } from "./components/query-failure/query-failure";
-import { useGroupFilters } from "./hooks/use-group-filters/use-group-filters";
-import { useOpenPaths } from "./hooks/use-open-paths/use-open-paths";
-import { useResults } from "./hooks/use-results/use-results";
-import { ResultsContext } from "./numbers-page.constants";
 import {
-  findUnknownSlug,
-  toChosen,
-  toGroupName,
+  OpenNoticeRegion,
+  OptionFailures,
+  QueryFailure,
+  QueryResults,
+  useAttributeOptions,
+} from "@codebase/presentation";
+
+import { NumberEntry } from "./components/number-entry/number-entry";
+import { NumbersQueryBar } from "./components/numbers-query-bar/numbers-query-bar";
+import { useNumbersQuery } from "./hooks/use-numbers-query/use-numbers-query";
+import {
+  describeFailure,
+  readFilterOptions,
+  readLevel,
+  readRows,
 } from "./numbers-page.utilities";
 
-import type { NavigationOptions, NumbersCatalog } from "./numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersCatalog } from "./numbers-page.types";
+import type {
+  QueryNavigationOptions,
+  QueryState,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,7 +31,7 @@ import type { ReactNode } from "react";
 export interface NumbersPageProperties {
   catalog: NumbersCatalog;
   className?: string;
-  onChange: (next: QueryState, options?: NavigationOptions) => void;
+  onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   value: QueryState;
 }
 
@@ -41,44 +46,11 @@ export function NumbersPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
-  const { catalog: filled, failures, loadFilters } = useGroupFilters(catalog);
-  const { defaults, handleTotal, results, shown, total } = useResults(
-    catalog,
-    value,
-  );
+  const filled = useAttributeOptions(catalog, readFilterOptions);
+  const query = useNumbersQuery(catalog, value, onChange);
 
   // 🏗 Setup
-  const layout = value.layout === "table" ? "table" : "list";
-  const unknown = findUnknownSlug(filled, value);
-  const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
-    drawn: results.drawn,
-    onChange,
-    value,
-  });
-  // Changes come back with the defaults in them, which the reader never chose.
-  const handleChange = (
-    next: QueryState,
-    options?: NavigationOptions,
-  ): void => {
-    changeQuery(toChosen(next, value, defaults), options);
-  };
-  const level = {
-    catalog: filled,
-    layout,
-    onChange: handleChange,
-    onTotal: handleTotal,
-    path: [],
-    value: shown,
-  } as const;
-  const content =
-    defaults.depth > 0 ? (
-      <HeadingLevel
-        {...level}
-        depth={defaults.depth}
-      />
-    ) : (
-      <NumbersView {...level} />
-    );
+  const { columns, handleChange, shown, unknownError } = query;
 
   // 💪 Handlers
 
@@ -92,62 +64,64 @@ export function NumbersPage(
       className={className}
       data-testid="numbers-page"
     >
-      <QueryBar
-        catalog={filled}
-        failedGroups={Object.keys(failures)}
+      <NumbersQueryBar
+        catalog={filled.catalog}
+        failedAttributes={Object.keys(filled.failures)}
         icons={false}
         onChange={handleChange}
-        onCollapseAll={collapseAll}
-        onExpandAll={expandAll}
-        onLoadFilters={loadFilters}
-        total={total}
+        onCollapseAll={query.collapseAll}
+        onExpandAll={query.expandAll}
+        onLoadOptions={filled.loadOptions}
+        total={query.total}
         value={shown}
       />
-      {/* Fixed, so that it shows however far down the refusal happened; always
-          drawn, and its words redrawn each time, so that each is announced. */}
-      <div
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center"
-        role="status"
-      >
-        {notice === undefined ? null : (
-          <p
-            key={notice.key}
-            className="rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
-          >
-            {notice.text}
-          </p>
-        )}
-      </div>
-      {Object.entries(failures).map(([group, error]) => (
+      <OpenNoticeRegion notice={query.notice} />
+      <OptionFailures
+        catalog={filled.catalog}
+        className="mt-4"
+        describeFailure={describeFailure}
+        failures={filled.failures}
+        onRetry={filled.loadOptions}
+      />
+      {unknownError ? (
         <QueryFailure
-          key={group}
           className="mt-4"
-          error={error}
-          onRetry={() => {
-            loadFilters(group);
-          }}
-          title={`The filters of ${toGroupName(filled, group)} could not be read`}
+          error={unknownError}
+          {...describeFailure(unknownError)}
         />
-      ))}
-      <ResultsContext value={results}>
-        <div className="mt-4">
-          {unknown === undefined ? (
-            layout === "table" ? (
-              <NumbersTable
-                fields={filled.fields}
-                isGrouped={defaults.depth > 0}
-                selecting={shown.selecting}
-              >
-                {content}
-              </NumbersTable>
-            ) : (
-              content
-            )
-          ) : (
-            <QueryFailure error={unknown} />
+      ) : (
+        <QueryResults
+          catalog={filled.catalog}
+          className="mt-4"
+          columns={query.headers}
+          depth={query.depth}
+          describeFailure={describeFailure}
+          noun="numbers"
+          onChange={handleChange}
+          onTotal={query.onTotal}
+          readLevel={readLevel}
+          readRows={readRows}
+          renderCard={(row) => (
+            <NumberEntry
+              attributes={filled.catalog.attributes}
+              columns={columns}
+              layout="list"
+              row={row}
+            />
           )}
-        </div>
-      </ResultsContext>
+          renderCells={(row) => (
+            <NumberEntry
+              attributes={filled.catalog.attributes}
+              columns={columns}
+              layout="table"
+              row={row}
+            />
+          )}
+          results={query.results}
+          rowKey={(row) => String(row.value)}
+          value={shown}
+        />
+      )}
     </div>
   );
 }

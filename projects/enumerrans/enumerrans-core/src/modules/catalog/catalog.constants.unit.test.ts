@@ -3,12 +3,17 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { MEASURES, METRICS } from "./catalog-measures.constants";
+import { BUCKETS } from "./modules/buckets/buckets.constants";
 import { FIELD_DEFINITIONS, FIELDS } from "./modules/groups/fields.constants";
 import { GROUPS } from "./modules/groups/groups.constants";
 import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
 import {
+  CARRIED_BRANCHES,
+  childrenOf,
+  isBelow,
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
+  TAG_ANCESTORS,
   TAG_DEFINITIONS,
   TAGS,
 } from "./modules/tags/tags.constants";
@@ -156,6 +161,40 @@ describe("catalog", () => {
       expect(done.size).toBe(TAGS.length);
     });
 
+    it.each([
+      ["weird", ["abundant", "abundance", "aliquot"]],
+      ["mersenne-prime", ["prime", "primality"]],
+      ["amicable", ["in-a-loop", "aliquot-fate", "aliquot"]],
+    ] as const)("puts %s below every tag above it", (slug, above) => {
+      expect([...(TAG_ANCESTORS.get(slug) ?? [])].toSorted()).toStrictEqual(
+        [...above].toSorted(),
+      );
+    });
+
+    it("answers children in rank order, and what is anywhere below", () => {
+      expect(childrenOf("abundant")).toStrictEqual([
+        "primitive-abundant",
+        "weird",
+      ]);
+      expect(childrenOf("weird")).toStrictEqual([]);
+      expect(isBelow("weird", "abundance")).toBe(true);
+      expect(isBelow("abundance", "weird")).toBe(false);
+      expect(isBelow("abundance", "abundance")).toBe(false);
+      expect(isBelow("no-such-tag", "abundance")).toBe(false);
+    });
+
+    it("carries only branches with children", () => {
+      expect(
+        CARRIED_BRANCHES.filter((slug) => childrenOf(slug).length === 0),
+      ).toStrictEqual([]);
+    });
+
+    it("follows every parent of a tag with several", () => {
+      expect([...(TAG_ANCESTORS.get("perfect") ?? [])]).toStrictEqual(
+        expect.arrayContaining(["perfection", "abundance", "aliquot-fate"]),
+      );
+    });
+
     it("draws each branch's children in the spec's order", () => {
       const drawn = TAGS.map((tag) => [
         tag.slug,
@@ -205,6 +244,45 @@ describe("catalog", () => {
       );
 
       expect(stray).toStrictEqual([]);
+    });
+  });
+
+  describe("buckets", () => {
+    it("share no slug with each other or with a tag", () => {
+      const slugs = [...TAGS, ...BUCKETS].map((entry) => entry.slug);
+
+      expect(new Set(slugs).size).toBe(slugs.length);
+    });
+
+    it("slice every other field, never the abundancy fraction's parts", () => {
+      expect(new Set(BUCKETS.map((bucket) => bucket.field))).toStrictEqual(
+        new Set(
+          FIELDS.map((field) => field.slug).filter(
+            (slug) =>
+              slug !== "abundancy-numerator" &&
+              slug !== "abundancy-denominator",
+          ),
+        ),
+      );
+    });
+
+    it("name each set after its field and size", () => {
+      expect(BUCKETS.map((bucket) => bucket.slug)).toStrictEqual([
+        "divisor-count-by-10",
+        "unitary-divisor-count-by-10",
+        "aliquot-length-by-10",
+        "quasi-aliquot-length-by-10",
+        "abundancy-by-0-1",
+        "abundancy-by-0-5",
+        "abundancy-by-1",
+        "aliquot-sum-by-magnitude",
+        "bi-unitary-divisor-sum-by-magnitude",
+        "divisor-sum-by-magnitude",
+        "infinitary-divisor-sum-by-magnitude",
+        "quasi-aliquot-sum-by-magnitude",
+        "unitary-aliquot-sum-by-magnitude",
+        "unitary-divisor-sum-by-magnitude",
+      ]);
     });
   });
 
