@@ -17,6 +17,7 @@ import type {
   QueryFilterNode,
   QueryFilterRule,
   QueryInputShape,
+  QueryState,
 } from "./query-bar.types";
 
 /** The interface's `QueryInput`, copied by shape: its optional slices, a required pagination. */
@@ -321,6 +322,36 @@ describe("query-bar utilities", () => {
 
     it("can only remove the one item of a list", () => {
       expect(run(["a"], 0)).toStrictEqual({ onRemove: [] });
+    });
+  });
+
+  describe("comparison rules", () => {
+    const rule = (values: number[]): QueryFilterRule => ({
+      field: "digits",
+      operator: "between",
+      values,
+    });
+    const query = (values: number[]): QueryState => ({
+      ...EMPTY_QUERY,
+      filtering: { rules: [rule(values)] },
+    });
+
+    it.each([
+      [[], 0],
+      [[1], 0],
+      [[1, 2], 2],
+    ])("counts the nodes of values %j as %i", (values, count) => {
+      expect(countFilterNodes([rule(values)])).toBe(count);
+    });
+
+    it("leaves an unfinished one out of the API's query", () => {
+      expect(toQueryInput(query([1]))).not.toHaveProperty("filtering");
+    });
+
+    it("refuses a finished one, which no filter node holds", () => {
+      expect(() => toQueryInput(query([1, 2]))).toThrow(
+        "No filter node compares digits.",
+      );
     });
   });
 

@@ -41,6 +41,21 @@ describe("filter strip utilities", () => {
       ]);
     });
 
+    it("starts a comparison for a field with operators", () => {
+      const fields = [
+        {
+          name: "Digits",
+          numeric: true,
+          operators: ["gte", "eq"] as const,
+          slug: "digits",
+        },
+      ];
+
+      expect(toChangedRules([], ["range:digits"], fields)).toStrictEqual([
+        { field: "digits", operator: "gte", values: [] },
+      ]);
+    });
+
     it("removes a ticked field's rules", () => {
       expect(toChangedRules(RULES, ["range:digits"])).toStrictEqual(
         RULES.slice(0, 3),

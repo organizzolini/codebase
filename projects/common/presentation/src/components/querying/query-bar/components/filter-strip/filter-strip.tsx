@@ -7,12 +7,12 @@ import {
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { setSlice, toFold, toListOptions } from "../../query-bar.utilities";
 
+import { toFieldFacet } from "./components/number-panel/number-panel.utilities";
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
   toChangedRules,
   toGroupFacet,
   toOpener,
-  toRangeFacet,
 } from "./filter-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -41,7 +41,7 @@ export interface FilterStripProperties extends QueryBarPickStripProperties {
 // 🧩 Component
 
 /**
- * Renders the filter strip: a facet per group's filters or field's range, all of which the results must match.
+ * Renders the filter strip: a facet per group's filters or field's range or comparison, all of which the results must match.
  */
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
@@ -77,7 +77,7 @@ export function FilterStrip(
     );
   };
   const handleToggled = (_next: string[], toggled: string[]): void => {
-    handleRules(toChangedRules(rules, toggled));
+    handleRules(toChangedRules(rules, toggled, catalog.fields));
   };
   const menu = toCallerMenu(
     {
@@ -125,7 +125,7 @@ export function FilterStrip(
 
     facets.push(
       "field" in rule
-        ? toRangeFacet(rule, context)
+        ? toFieldFacet(rule, context)
         : toGroupFacet(rule, context),
     );
   }

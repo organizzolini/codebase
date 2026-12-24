@@ -23,6 +23,7 @@ export type {
   QueryFilterRule,
   QueryFoldableStrip,
   QueryInputShape,
+  QueryNumberOperator,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
 export {

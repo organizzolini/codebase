@@ -14,12 +14,15 @@ import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type {
   QueryFacetModel,
+  QueryFacetSegmentModel,
   QueryMenuModel,
 } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
+  QueryCatalogField,
   QueryCatalogOption,
   QueryFilterRule,
+  QueryNumberOperator,
 } from "../../query-bar.types";
 import type {
   FilterFacetContext,
@@ -29,16 +32,34 @@ import type {
 
 // 🌎 Public Functions
 
+/** Why a rule cannot take a value, when the new one would pass the cap. */
+export function toBlockedReason(
+  next: QueryFilterRule,
+  context: FilterFacetContext,
+): string | undefined {
+  const { index, rules } = context;
+  const replaced = toReplacedRules(rules, index, next);
+  const limit =
+    countFilterNodes(replaced) > countFilterNodes(rules)
+      ? context.toLimit(() => replaced)
+      : undefined;
+
+  return limit?.blocks([]) === true ? limit.reason : undefined;
+}
+
 /** The rules after the opener ticks or clears each of some values. */
 export function toChangedRules(
   rules: readonly QueryFilterRule[],
   toggled: readonly string[],
+  fields: readonly QueryCatalogField[] = [],
 ): QueryFilterRule[] {
   let next = [...rules];
 
   for (const value of toggled) {
     if (value.startsWith(RANGE_PREFIX)) {
-      next = toToggledRange(next, value.slice(RANGE_PREFIX.length));
+      const field = value.slice(RANGE_PREFIX.length);
+
+      next = toToggledField(next, toFieldRule(field, fields));
       continue;
     }
 
@@ -89,6 +110,11 @@ export function toGroupFacet(
     values.push(`${rule.group}/${slug}`);
   }
 
+  const toOperated = ([next]: readonly string[]): QueryFilterRule[] =>
+    toReplacedRules(rules, index, {
+      ...rule,
+      operator: next === "none" ? "none" : "any",
+    });
   const [first = "Any value"] = names;
   const [only] = rule.filters.length === 1 ? rule.filters : [];
 
@@ -111,28 +137,18 @@ export function toGroupFacet(
       },
     },
     segments: [
-      {
-        key: "operator",
-        label: OPERATOR_NAMES[rule.operator],
-        menu: {
+      toOperatorSegment(
+        {
+          current: rule.operator,
           items: [
             { label: OPERATOR_NAMES.any, value: "any" },
             { label: OPERATOR_NAMES.none, value: "none" },
           ],
-          limit: context.toLimit(([next]) => [
-            ...rules.slice(0, index),
-            { ...rule, operator: next === "none" ? "none" : "any" },
-            ...rules.slice(index + 1),
-          ]),
-          multiple: false,
-          onValueChange: ([next]) => {
-            const operator = next === "none" ? "none" : "any";
-
-            onRules(toReplacedRules(rules, index, { ...rule, operator }));
-          },
-          value: [rule.operator],
+          label: OPERATOR_NAMES[rule.operator],
+          toRules: toOperated,
         },
-      },
+        context,
+      ),
       {
         icon:
           only === undefined
@@ -180,6 +196,45 @@ export function toGroupFacet(
   };
 }
 
+/** The menu that moves a rule to another group or field, valueless. */
+export function toMoveMenu(
+  rule: QueryFilterRule,
+  context: FilterFacetContext,
+): QueryMenuModel {
+  const { catalog, index, onRules, rules, targets } = context;
+  const current = "field" in rule ? `${RANGE_PREFIX}${rule.field}` : rule.group;
+
+  return {
+    items: targets,
+    multiple: false,
+    onValueChange: ([next]) => {
+      if (next === undefined || next === current) {
+        return;
+      }
+
+      const replaced = [...rules];
+
+      replaced.splice(
+        index,
+        1,
+        next.startsWith(RANGE_PREFIX)
+          ? toFieldRule(
+              next.slice(RANGE_PREFIX.length),
+              catalog.fields,
+              "values" in rule ? rule.operator : undefined,
+            )
+          : {
+              filters: [],
+              group: next,
+              operator: "group" in rule ? rule.operator : "any",
+            },
+      );
+      onRules(replaced);
+    },
+    value: [current],
+  };
+}
+
 /** What the opener ticks, where a rule can move, and what a tick makes. */
 export function toOpener(
   catalog: QueryCatalog,
@@ -214,11 +269,38 @@ export function toOpener(
     // The caller's rows make no rule.
     toLimit: toFilterLimit(catalog.limits?.filterNodes),
     toPicked: (toggled) =>
-      toChangedRules(rules, splitCallerValues(toggled).catalog),
+      toChangedRules(rules, splitCallerValues(toggled).catalog, catalog.fields),
   };
 }
 
-/** What the opener ticks: each field's range and group's first "any" rule. */
+/** A facet's operator button, whose pick replaces the rule. */
+export function toOperatorSegment(
+  operator: Readonly<{
+    current: string;
+    items: NonNullable<QueryFacetSegmentModel["menu"]>["items"];
+    label: string;
+    toRules: (picked: readonly string[]) => readonly QueryFilterRule[];
+  }>,
+  context: FilterFacetContext,
+): QueryFacetSegmentModel {
+  const { current, items, label, toRules } = operator;
+
+  return {
+    key: "operator",
+    label,
+    menu: {
+      items,
+      limit: context.toLimit(toRules),
+      multiple: false,
+      onValueChange: (next) => {
+        context.onRules(toRules(next));
+      },
+      value: [current],
+    },
+  };
+}
+
+/** What the opener ticks: each numeric field's rule and group's first "any" rule. */
 export function toPickedValues(rules: readonly QueryFilterRule[]): string[] {
   const picked: string[] = [];
   const ticked = new Set<string>();
@@ -238,15 +320,14 @@ export function toPickedValues(rules: readonly QueryFilterRule[]): string[] {
   return picked;
 }
 
-/** A range rule's facet: its field and bounds buttons. */
-export function toRangeFacet(
+/** A range rule's bounds button. */
+export function toRangeSegment(
   rule: RangeFilterRule,
   context: FilterFacetContext,
-): QueryFacetModel {
-  const { catalog, index, onRules, options, renderPanel, rules } = context;
+  option: QueryCatalogField | undefined,
+): QueryFacetSegmentModel {
+  const { index, onRules, renderPanel, rules } = context;
   const { field, ...bounds } = rule;
-  // A range's field is one of the listed ones, never nested.
-  const option = catalog.fields.find((entry) => entry.slug === field);
   const { end, outside, start } = bounds;
   let label = end === undefined ? "any value" : `below ${end}`;
 
@@ -265,89 +346,50 @@ export function toRangeFacet(
   }
 
   // Any bounds take the same room, so one stands for those not yet typed.
-  const toBlocked = (isOutside: boolean): string | undefined => {
-    const next = toReplacedRules(rules, index, {
-      field,
-      outside: isOutside,
-      start: 0,
-    });
-    const limit =
-      countFilterNodes(next) > countFilterNodes(rules)
-        ? context.toLimit(() => next)
-        : undefined;
-
-    return limit?.blocks([field]) === true ? limit.reason : undefined;
-  };
+  const toBlocked = (isOutside: boolean): string | undefined =>
+    toBlockedReason({ field, outside: isOutside, start: 0 }, context);
 
   return {
-    icon: option?.icon,
-    key: JSON.stringify(rule),
-    label: option?.name ?? field,
-    menu: toMoveMenu(rule, context),
-    options,
-    segments: [
-      {
-        key: "bounds",
-        label,
-        panel: (close) =>
-          renderPanel({ bounds, limits: option }, toBlocked, (next) => {
-            close();
+    key: "bounds",
+    label,
+    panel: (close) =>
+      renderPanel({ bounds, limits: option }, toBlocked, (next) => {
+        close();
 
-            const isBounded =
-              next.start !== undefined || next.end !== undefined;
-            const wasBounded = start !== undefined || end !== undefined;
-            const replaced = [...rules];
+        const isBounded = next.start !== undefined || next.end !== undefined;
+        const wasBounded = start !== undefined || end !== undefined;
+        const replaced = [...rules];
 
-            // Clearing the last bound removes the rule; an unbounded one stays.
-            if (isBounded || wasBounded) {
-              replaced.splice(
-                index,
-                1,
-                ...(isBounded ? [{ ...next, field }] : []),
-              );
-              onRules(replaced);
-            }
-          }),
-      },
-    ],
+        // Clearing the last bound removes the rule; an unbounded one stays.
+        if (isBounded || wasBounded) {
+          replaced.splice(index, 1, ...(isBounded ? [{ ...next, field }] : []));
+          onRules(replaced);
+        }
+      }),
   };
 }
 
 // 🔏 Private Functions
 
-/** The menu that moves a rule to another group or field, valueless. */
-function toMoveMenu(
-  rule: QueryFilterRule,
-  context: FilterFacetContext,
-): QueryMenuModel {
-  const { index, onRules, rules, targets } = context;
-  const current = "field" in rule ? `${RANGE_PREFIX}${rule.field}` : rule.group;
+/** A field's new valueless rule, keeping an operator it also takes. */
+function toFieldRule(
+  field: string,
+  fields: readonly QueryCatalogField[],
+  operator?: QueryNumberOperator,
+): QueryFilterRule {
+  let operators: readonly QueryNumberOperator[] = [];
 
-  return {
-    items: targets,
-    multiple: false,
-    onValueChange: ([next]) => {
-      if (next === undefined || next === current) {
-        return;
-      }
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const entry of fields) {
+    if (entry.slug === field) operators = entry.operators ?? operators;
+  }
 
-      const replaced = [...rules];
+  const next =
+    operator !== undefined && operators.includes(operator)
+      ? operator
+      : operators[0];
 
-      replaced.splice(
-        index,
-        1,
-        next.startsWith(RANGE_PREFIX)
-          ? { field: next.slice(RANGE_PREFIX.length) }
-          : {
-              filters: [],
-              group: next,
-              operator: "operator" in rule ? rule.operator : "any",
-            },
-      );
-      onRules(replaced);
-    },
-    value: [current],
-  };
+  return next === undefined ? { field } : { field, operator: next, values: [] };
 }
 
 /** The rules with the one at an index replaced. */
@@ -368,20 +410,20 @@ function toSlugs(group: string, values: readonly string[]): string[] {
   return values.map((value) => value.slice(group.length + 1));
 }
 
-/** The rules with a field's ranges removed, or one added where it has none. */
-function toToggledRange(
+/** The rules with a field's rules removed, or its new one added. */
+function toToggledField(
   rules: readonly QueryFilterRule[],
-  field: string,
+  added: QueryFilterRule,
 ): QueryFilterRule[] {
   const others: QueryFilterRule[] = [];
 
   for (const rule of rules) {
-    if (!("field" in rule && rule.field === field)) {
+    if (!("field" in rule && "field" in added && rule.field === added.field)) {
       others.push(rule);
     }
   }
 
-  return others.length === rules.length ? [...rules, { field }] : others;
+  return others.length === rules.length ? [...rules, added] : others;
 }
 
 /** The rules with a rule's filters toggled, less a rule left with none. */

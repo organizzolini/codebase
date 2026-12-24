@@ -124,6 +124,10 @@ export interface QueryCatalogCategory {
 export interface QueryCatalogField
   extends QueryCatalogOption, QueryRangeLimits {
   numeric: boolean;
+  /**
+   * Compares in words instead of ranging; a new rule takes the first.
+   */
+  operators?: readonly QueryNumberOperator[] | undefined;
 }
 
 /** A group, whose filters may arrive after the group is first drawn. */
@@ -211,8 +215,9 @@ export type QueryFilterNode =
   | { or: QueryFilterNode[] }
   | { range: QueryRangeBounds & { field: string } };
 
-/** One filter facet: a group's filters, or a field's range. */
+/** One filter facet: a group's filters, or a field's range or comparison. */
 export type QueryFilterRule =
+  | QueryNumberFilter
   | (QueryRangeFilter & { field: string })
   | {
       filters: readonly string[];
@@ -237,6 +242,25 @@ export interface QueryInputShape {
   sorting?: { levels: QuerySortLevel[] };
   viewing?: { view: string };
 }
+
+/** A field compared with typed numbers. */
+export interface QueryNumberFilter {
+  field: string;
+  operator: QueryNumberOperator;
+  /** Both ends for a between, else one; fewer is unfinished. */
+  values: readonly number[];
+}
+
+/** How a numeric field is compared; between keeps both ends. */
+export type QueryNumberOperator =
+  | "between"
+  | "eq"
+  | "gt"
+  | "gte"
+  | "lt"
+  | "lte"
+  | "neq"
+  | "not_between";
 
 /** The values a change adds and takes away, each once. */
 export interface QueryPickChanges {

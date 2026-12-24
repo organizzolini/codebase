@@ -1,4 +1,8 @@
-import { DEFAULT_PAGE_SIZE, PAGE_KEEPING_SLICES } from "./query-bar.constants";
+import {
+  DEFAULT_PAGE_SIZE,
+  NUMBER_OPERATORS,
+  PAGE_KEEPING_SLICES,
+} from "./query-bar.constants";
 
 import type {
   QueryFacetOptions,
@@ -24,7 +28,11 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   let count = 0;
 
   for (const rule of rules) {
-    if ("field" in rule) {
+    if ("values" in rule) {
+      if (rule.values.length >= NUMBER_OPERATORS[rule.operator].count) {
+        count += 1;
+      }
+    } else if ("field" in rule) {
       // Outside puts its range under a `not`.
       if (rule.start !== undefined || rule.end !== undefined) {
         count += rule.outside === true ? 2 : 1;
@@ -322,8 +330,17 @@ export function toQueryInput(
 
 // 🔏 Private Functions
 
-/** A rule as the API's nodes: none while it names no filter or bound. */
+/** A rule as the API's nodes: none while it names no filter, bound or value. */
 function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
+  if ("values" in rule) {
+    if (rule.values.length < NUMBER_OPERATORS[rule.operator].count) {
+      return [];
+    }
+
+    // Leaving it out would show results it should have removed.
+    throw new Error(`No filter node compares ${rule.field}.`);
+  }
+
   if ("field" in rule) {
     const { outside, ...range } = rule;
 

@@ -18,6 +18,7 @@ import { FilterStrip } from "./filter-strip";
 import type {
   QueryCatalog,
   QueryFilterRule,
+  QueryNumberOperator,
   QueryState,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -30,10 +31,41 @@ const EVEN: QueryFilterRule = {
   operator: "any",
 };
 
+/** A catalog whose Digits takes operators, "is at least" first. */
+const COMPARING: QueryCatalog = {
+  ...CATALOG,
+  fields: [
+    {
+      maximum: 23,
+      minimum: 0,
+      name: "Digits",
+      numeric: true,
+      operators: [
+        "gte",
+        "eq",
+        "neq",
+        "gt",
+        "lt",
+        "lte",
+        "between",
+        "not_between",
+      ],
+      slug: "digits",
+      step: 1,
+    },
+    { name: "Length", numeric: true, slug: "length" },
+  ],
+};
+
 // 🔐 Private Functions
 
 /** Every query the bar handed over, in order. */
 const emitted: QueryState[] = [];
+
+/** The panel's Apply button. */
+function apply(): HTMLButtonElement {
+  return screen.getByRole("button", { name: "Apply" });
+}
 
 /** A button of the Filter strip, by its name. */
 function button(name: RegExp | string): HTMLElement {
@@ -133,6 +165,28 @@ function rules(): readonly QueryFilterRule[] | undefined {
 /** The Filter strip's queries. */
 function strip(): BoundFunctions<typeof queries> {
   return within(screen.getByRole("group", { name: "Filter" }));
+}
+
+const rule = (
+  operator: QueryNumberOperator,
+  ...values: number[]
+): QueryFilterRule => ({ field: "digits", operator, values });
+
+/** The strip over one Digits comparison. */
+function compare(initial: QueryFilterRule): void {
+  render(
+    <Harness
+      catalog={COMPARING}
+      initial={[initial]}
+    />,
+  );
+}
+
+/** Types into a box of the open panel. */
+async function type(name: string, value: string): Promise<void> {
+  fireEvent.change(await screen.findByRole("spinbutton", { name }), {
+    target: { value },
+  });
 }
 
 describe("filter strip", () => {
@@ -570,5 +624,153 @@ describe("filter strip", () => {
     press(await open("Filter"), /^Shapes/);
 
     expect(screen.getByText(status)).toBeDefined();
+  });
+
+  describe("comparisons", () => {
+    it("starts a ticked field's rule with its first operator and no value", async () => {
+      render(<Harness catalog={COMPARING} />);
+      const tree = await open("Filter");
+
+      press(tree, /^Range/);
+      press(tree, /^Digits/);
+
+      expect(rules()).toStrictEqual([rule("gte")]);
+      expect(names()).toStrictEqual([
+        "Filter",
+        "Digits",
+        "is at least",
+        "Enter...",
+        "Digits options",
+      ]);
+    });
+
+    it("offers the eight words in one order", async () => {
+      compare(rule("eq", 9));
+      const tree = await open("equals");
+
+      expect(
+        within(tree)
+          .getAllByRole("treeitem")
+          .map((item: HTMLElement) => item.textContent),
+      ).toStrictEqual([
+        "equals",
+        "does not equal",
+        "is greater than",
+        "is at least",
+        "is less than",
+        "is at most",
+        "is between",
+        "is not between",
+      ]);
+    });
+
+    it.each([
+      [rule("eq", 9), /^is between/, rule("between", 9)],
+      [rule("between", 9, 17), /^equals/, rule("eq", 9)],
+      [rule("between", 9, 17), /^is not between/, rule("not_between", 9, 17)],
+      [rule("eq"), /^is less than/, rule("lt")],
+    ])("changes %j by %s", async (initial, name, expected) => {
+      compare(initial);
+      press(await open(/^(?:equals|is between)$/), name);
+
+      expect(rules()).toStrictEqual([expected]);
+    });
+
+    it.each([
+      [rule("eq", 9), "9"],
+      [rule("between", 9, 17), "9 – 17"],
+      [rule("between", 9), "9 – …"],
+      [rule("lte"), "Enter..."],
+    ])("says the value of %j as %s", (initial, label) => {
+      compare(initial);
+
+      expect(names()[3]).toBe(label);
+    });
+
+    it("applies one value within the field's limits, and closes", async () => {
+      compare(rule("eq"));
+      fireEvent.click(button("Enter..."));
+      const box = await screen.findByRole<HTMLInputElement>("spinbutton", {
+        name: "Value",
+      });
+
+      expect([box.min, box.max, box.step]).toStrictEqual(["0", "23", "1"]);
+
+      await type("Value", "9");
+      fireEvent.click(apply());
+
+      expect(rules()).toStrictEqual([rule("eq", 9)]);
+      await waitFor(() => {
+        expect(screen.queryByRole("spinbutton")).toBeNull();
+      });
+    });
+
+    it("refuses a between out of order, or with one end", async () => {
+      compare(rule("between", 9));
+      fireEvent.click(button("9 – …"));
+      await screen.findByRole("spinbutton", { name: "From" });
+
+      expect(screen.getByRole("status").textContent).toBe("Enter both values.");
+      expect(apply().disabled).toBe(true);
+
+      await type("To", "8");
+
+      expect(screen.getByRole("alert").textContent).toBe(
+        "From must be no greater than To.",
+      );
+      expect(apply().disabled).toBe(true);
+
+      await type("To", "9");
+      fireEvent.click(apply());
+
+      expect(rules()).toStrictEqual([rule("between", 9, 9)]);
+    });
+
+    it("removes a rule whose value is cleared", async () => {
+      compare(rule("eq", 9));
+      fireEvent.click(button("9"));
+      await type("Value", "");
+      fireEvent.click(apply());
+
+      expect(emitted.at(-1)).not.toHaveProperty("filtering");
+    });
+
+    it("keeps a rule that had no value, changing nothing", async () => {
+      compare(rule("eq"));
+      fireEvent.click(button("Enter..."));
+      await screen.findByRole("spinbutton", { name: "Value" });
+      fireEvent.click(apply());
+
+      expect(emitted).toHaveLength(0);
+    });
+
+    it("refuses a value past the filter cap", async () => {
+      render(
+        <Harness
+          catalog={{ ...COMPARING, limits: { filterNodes: 1 } }}
+          initial={[rule("eq")]}
+        />,
+      );
+      fireEvent.click(button("Enter..."));
+      await screen.findByRole("spinbutton", { name: "Value" });
+
+      expect(apply().disabled).toBe(true);
+    });
+
+    it("moves to a field without operators, and back to the first", async () => {
+      compare(rule("eq", 9));
+      let tree = await open("Digits");
+
+      press(tree, /^Range/);
+      press(tree, /^Length/);
+
+      expect(rules()).toStrictEqual([{ field: "length" }]);
+
+      tree = await open("Length");
+      press(tree, /^Range/);
+      press(tree, /^Digits/);
+
+      expect(rules()).toStrictEqual([rule("gte")]);
+    });
   });
 });

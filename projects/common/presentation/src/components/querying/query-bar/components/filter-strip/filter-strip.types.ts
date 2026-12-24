@@ -6,6 +6,7 @@ import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
   QueryFilterRule,
+  QueryNumberFilter,
   QueryRangeFilter,
   QueryRangeLimits,
 } from "../../query-bar.types";
@@ -49,4 +50,7 @@ export interface FilterFacetContext {
 export type GroupFilterRule = Extract<QueryFilterRule, { group: string }>;
 
 /** A rule on a field's range. */
-export type RangeFilterRule = Extract<QueryFilterRule, { field: string }>;
+export type RangeFilterRule = Exclude<
+  Extract<QueryFilterRule, { field: string }>,
+  QueryNumberFilter
+>;
