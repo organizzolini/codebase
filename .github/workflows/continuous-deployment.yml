@@ -335,12 +335,10 @@ jobs:
           subject-checksums: ${{ runner.temp }}/image-attestation-subjects.txt
           create-storage-record: false
 
-      # semantic-release versions and tags the codebase itself, and creates the
-      # `v*` release the README badge shows, never an ic-suite package. Its one
-      # `chore(release): 🔖 tag codebase` commit also carries the package
-      # versions and changelogs the step above wrote, so it comes before
-      # anything is published. It waits for the merge queue to empty first,
-      # since a push to `main` restarts every queued group.
+      # semantic-release tags the codebase and makes its `v*` release, once the merge
+      # queue is empty, since a push to `main` restarts every queued group. Its one
+      # commit also carries the package versions written above, so it comes before
+      # anything is published.
       - name: 🔖 Tag Codebase
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
