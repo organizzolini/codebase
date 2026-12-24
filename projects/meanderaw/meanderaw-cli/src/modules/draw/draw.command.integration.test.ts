@@ -49,6 +49,7 @@ describe("drawCommand --code mode", () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: MeanderawDatabaseModule,
       entities: [Meander],
       imports: [CharacteristicsModule, CodeModule, DrawingModule, MatrixModule],

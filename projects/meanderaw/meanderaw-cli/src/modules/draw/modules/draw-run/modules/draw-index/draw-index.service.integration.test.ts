@@ -42,6 +42,7 @@ describe(DrawIndexService, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: MeanderawDatabaseModule,
       entities: [Meander],
       migrations: [...MEANDERAW_DATABASE_MIGRATIONS],

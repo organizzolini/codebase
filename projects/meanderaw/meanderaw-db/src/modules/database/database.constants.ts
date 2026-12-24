@@ -1,5 +1,10 @@
 import type { ValueTransformer } from "typeorm";
 
+// TypeORM's type omits `identity`, which its migrations and schema diff read.
+declare module "typeorm" {
+  function Generated(strategy: "identity"): PropertyDecorator;
+}
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants

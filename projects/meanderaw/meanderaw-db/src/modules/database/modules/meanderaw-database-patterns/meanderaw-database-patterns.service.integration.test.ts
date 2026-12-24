@@ -42,6 +42,7 @@ describe(MeanderawDatabasePatternsService, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: DatabaseModule,
       entities: [Meander],
       migrations: [...MEANDERAW_DATABASE_MIGRATIONS],

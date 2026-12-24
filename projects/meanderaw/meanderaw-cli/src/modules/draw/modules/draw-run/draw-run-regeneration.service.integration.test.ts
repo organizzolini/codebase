@@ -34,9 +34,10 @@ async function startMockedDrawRun(): Promise<DrawRunFixture> {
 function withoutRowIdentity({
   createdAt: _createdAt,
   id: _id,
+  number: _number,
   updatedAt: _updatedAt,
   ...row
-}: Meander): Omit<Meander, "createdAt" | "id" | "updatedAt"> {
+}: Meander): Omit<Meander, "createdAt" | "id" | "number" | "updatedAt"> {
   return row;
 }
 
@@ -61,7 +62,7 @@ describe("drawRunService draw run", () => {
     });
 
     it(
-      "regenerates an already-populated database into exactly the rows a fresh draw run writes, each under a new id and timestamp",
+      "regenerates an already-populated database into exactly the rows a fresh draw run writes, each under a new id, number and timestamp",
       async () => {
         await drawRun.drawRunService.run();
 

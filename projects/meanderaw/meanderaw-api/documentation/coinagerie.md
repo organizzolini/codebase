@@ -4,6 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **analytical**: A test database option that adds pg_duckdb and pg_ducklake, which the migrations' DuckLake copies need.
 - **benchmark**: Opt-in end-to-end test that times each covered request against the same request counted from the meanders.
 - **brute**: A check that compares a query's result with a plain evaluator trying every meander, to prove the query exact.
 - **characteristic**:

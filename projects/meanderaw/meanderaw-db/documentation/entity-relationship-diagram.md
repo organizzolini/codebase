@@ -2,7 +2,7 @@
 
 <!-- postgresql-erd:start -->
 
-[meander\_characteristics (3 tables)](#meander_characteristics-3-tables) · [Standalone tables](#standalone-tables)
+[meander\_characteristics (3 tables)](#meander_characteristics-3-tables) · [tags (2 tables)](#tags-2-tables) · [Standalone tables](#standalone-tables)
 
 ## meander\_characteristics (3 tables)
 
@@ -31,6 +31,7 @@ erDiagram
     string createdBy "nullable"
     boolean isHardcoded "not nullable"
     string lattice "not nullable"
+    int number "not nullable"
     int repeats "not nullable"
     int rows "not nullable"
     simple-array symmetricalCodes "not nullable"
@@ -41,6 +42,43 @@ erDiagram
     int characteristicId PK "not nullable"
     string meanderId PK "not nullable"
     float value "not nullable"
+  }
+```
+
+## tags (2 tables)
+
+```mermaid
+erDiagram
+  direction LR
+  tags ||--o{ TagEdge : childEdges
+  tags ||--o{ TagEdge : parentEdges
+  TagEdge }o--|| tags : source
+  TagEdge }o--|| tags : target
+  tags {
+    int id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string documentationUrl "nullable"
+    string formula "nullable"
+    string icon "nullable"
+    boolean isDefaultGroup "not nullable"
+    boolean isFilterable "not nullable"
+    boolean isGroupable "not nullable"
+    boolean isRequired "not nullable"
+    boolean isSelectable "not nullable"
+    boolean isSortable "not nullable"
+    string key "not nullable"
+    string name "not nullable"
+    string note "nullable"
+    int rank "not nullable"
+    string slug "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    float value "nullable"
+  }
+  TagEdge {
+    int source_node PK "not nullable"
+    int target_node PK "not nullable"
   }
 ```
 
@@ -72,10 +110,25 @@ erDiagram
     float value PK "not nullable"
     int meanderCount "not nullable"
   }
+  meander_tags {
+    int meanderNumber PK "not nullable"
+    int tagId PK "not nullable"
+  }
   shape_counts {
     int columns PK "not nullable"
     int rows PK "not nullable"
     int meanderCount "not nullable"
+  }
+  tag_trees {
+    int ancestorId PK "not nullable"
+    int descendantId PK "not nullable"
+  }
+  views {
+    string slug PK "not nullable"
+    string name "not nullable"
+    string note "not nullable"
+    json query "not nullable"
+    int rank "not nullable"
   }
 ```
 

@@ -71,6 +71,7 @@ export async function startMeanderawApplication(
   origins?: string[],
 ): Promise<MeanderawApplication> {
   const database = await startDatabaseTestingModule({
+    analytical: true,
     database: MeanderawDatabaseModule,
     entities: [...MEANDERAW_DATABASE_ENTITIES],
     imports: [

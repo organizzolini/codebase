@@ -68,6 +68,7 @@ describe(DrawEnumerationService, () => {
       DRAW_WORKERS: DRAW_TEST_WORKERS,
     });
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: MeanderawDatabaseModule,
       entities: [Meander],
       imports: [CharacteristicsModule],

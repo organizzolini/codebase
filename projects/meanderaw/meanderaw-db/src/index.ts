@@ -34,3 +34,10 @@ export type {
   MeanderHolding,
   MeanderPatternShapeCount,
 } from "./modules/database/modules/meanderaw-database-patterns/meanderaw-database-patterns.types";
+export {
+  MeanderTag,
+  Tag,
+  TagTree,
+} from "./modules/database/modules/tag/tag.entities";
+export { refreshTagTrees } from "./modules/database/modules/tag/tag.utilities";
+export { View } from "./modules/database/modules/view/view.entities";

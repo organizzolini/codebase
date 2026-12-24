@@ -5,7 +5,10 @@ import type { Meander } from "./meander.entities";
 import type { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 /** A meander row's own fields, plus its characteristics by key. */
-export type MeanderRecord = Omit<Meander, keyof PostgresqlUpdatableEntity> & {
+export type MeanderRecord = Omit<
+  Meander,
+  "number" | keyof PostgresqlUpdatableEntity
+> & {
   readonly characteristics: StoredCharacteristicValues;
 };
 

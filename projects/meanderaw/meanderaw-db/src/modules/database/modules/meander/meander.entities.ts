@@ -1,4 +1,4 @@
-import { Column, Entity, Index } from "typeorm";
+import { Column, Entity, Generated, Index } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
@@ -14,6 +14,7 @@ import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
  */
 @Entity({ name: "meanders" })
 @Index("meanders_natural_key", ["code"], { unique: true })
+@Index("meanders_number", ["number"], { unique: true })
 @Index(["rows", "columns", "code"])
 @Index(["rows", "code"])
 export class Meander extends PostgresqlUpdatableEntity {
@@ -28,6 +29,11 @@ export class Meander extends PostgresqlUpdatableEntity {
 
   @Column({ type: "text" })
   lattice!: string;
+
+  /** The whole number `meander_tags` joins by, beside the uuid. */
+  @Column({ transformer: BIGINT_NUMBER_TRANSFORMER, type: "bigint" })
+  @Generated("identity")
+  number!: number;
 
   @Column({
     default: 1,

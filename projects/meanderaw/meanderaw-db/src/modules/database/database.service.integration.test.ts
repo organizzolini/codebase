@@ -58,6 +58,7 @@ describe(DatabaseService, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: DatabaseModule,
       entities: [Meander],
       migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
@@ -163,6 +164,7 @@ describe(DatabaseService, () => {
         "id",
         "isHardcoded",
         "lattice",
+        "number",
         "repeats",
         "rows",
         "symmetricalCodes",
@@ -400,6 +402,7 @@ describe(DatabaseService, () => {
         code: _one,
         createdAt: _oneCreated,
         id: _oneId,
+        number: _oneNumber,
         updatedAt: _oneUpdated,
         ...one
       } = await repository.findOneByOrFail({ code: "saved-one" });
@@ -408,6 +411,7 @@ describe(DatabaseService, () => {
         createdAt: _allCreated,
         id: _allId,
         lattice: _lattice,
+        number: _allNumber,
         updatedAt: _allUpdated,
         ...all
       } = await repository.findOneByOrFail({ code: "saved-all" });

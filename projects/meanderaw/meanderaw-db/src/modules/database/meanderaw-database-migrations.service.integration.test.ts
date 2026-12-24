@@ -40,6 +40,7 @@ describe(DatabaseService, () => {
       vi.stubEnv("POSTGRES_DB", "postgres");
 
       database = await startDatabaseTestingModule({
+        analytical: true,
         database: DatabaseModule,
         entities: [Meander],
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
@@ -72,6 +73,7 @@ describe(DatabaseService, () => {
         "id",
         "is_hardcoded",
         "lattice",
+        "number",
         "repeats",
         "rows",
         "symmetrical_codes",
@@ -95,6 +97,7 @@ describe(DatabaseService, () => {
       expect(migrations).toStrictEqual([
         { name: "Migration1795470728582" },
         { name: "Migration1796600000000" },
+        { name: "Migration1798093295626" },
       ]);
     });
   });
@@ -112,6 +115,7 @@ describe(DatabaseService, () => {
 
     beforeAll(async () => {
       database = await startDatabaseTestingModule({
+        analytical: true,
         database: DatabaseModule,
         entities: [...DATABASE_ENTITIES],
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
@@ -139,8 +143,13 @@ describe(DatabaseService, () => {
         { table_name: "characteristic_value_counts" },
         { table_name: "characteristics" },
         { table_name: "meander_characteristics" },
+        { table_name: "meander_tags" },
         { table_name: "meanders" },
         { table_name: "shape_counts" },
+        { table_name: "tag_edges" },
+        { table_name: "tag_trees" },
+        { table_name: "tags" },
+        { table_name: "views" },
       ]);
 
       for (const _migration of MEANDERAW_DATABASE_MIGRATIONS) {
@@ -162,14 +171,19 @@ describe(DatabaseService, () => {
         { table_name: "characteristic_value_counts" },
         { table_name: "characteristics" },
         { table_name: "meander_characteristics" },
+        { table_name: "meander_tags" },
         { table_name: "meanders" },
         { table_name: "shape_counts" },
+        { table_name: "tag_edges" },
+        { table_name: "tag_trees" },
+        { table_name: "tags" },
+        { table_name: "views" },
       ]);
 
       await dataSource.destroy();
     });
 
-    it("names the natural key of every surrogate-id table, and the last migration reverses and reapplies cleanly", async () => {
+    it("names the natural key of every surrogate-id table, and the renaming migration reverses and reapplies cleanly", async () => {
       expect.hasAssertions();
 
       const dataSource = await new DataSource({
@@ -182,10 +196,16 @@ describe(DatabaseService, () => {
         );
         return rows.map(({ name }) => name);
       };
-      const expected = ["characteristics_natural_key", "meanders_natural_key"];
+      const expected = [
+        "characteristics_natural_key",
+        "meanders_natural_key",
+        "tags_natural_key",
+      ];
 
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
+      // The tags migration, then the renaming one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 
       await expect(naturalKeys()).resolves.toStrictEqual([]);
