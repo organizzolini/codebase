@@ -4,7 +4,10 @@ import moment from "moment-timezone";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
 import { undoMigrationsThrough } from "../../../../../testing/undo-migrations";
 import {
@@ -256,11 +259,8 @@ describe(CalendarEvent, () => {
       admin = new DataSource({ type: "postgres", ...database.container.admin });
       await admin.initialize();
       // The test runs the job's command itself, so the schedule must not.
-      await admin.query(
-        "update cron.job set active = false where jobname = $1",
-        [JOB],
-      );
-    });
+      await pauseCronJob(database.container.admin, JOB);
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
 
     afterAll(async () => {
       await admin.destroy();
