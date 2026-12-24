@@ -12,7 +12,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
 - **clover**:
-- **cnpg**: CloudNativePG, as its API group and labels spell it, such as `cnpg.io/reload`, which has the operator apply a changed password Secret at once.
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
@@ -21,7 +20,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
 - **describable**:
 - **district**:
-- **dockerconfig**:
 - **duck**:
 - **duckdb**:
 - **ducklake**:

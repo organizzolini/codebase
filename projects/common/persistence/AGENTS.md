@@ -108,15 +108,16 @@ inline; `infrastructure/terraform/postgres-backups-bucket` and
 `organizzolini` roots instantiate for the backups bucket, its key, and the
 `postgres-backups` Secret. The bucket, key, and Secret are new, created through
 the modules, so the roots carry no `moved` blocks.
-`infrastructure/terraform/database` sets up one deployed project from its name:
-its namespace, the `ghcr-pull` Secret on the namespace's default service account,
-and the `<project>_username` role's password, written as the `<project>-postgres`
-Secret in the platform namespace, where the chart reads it, and in the project's,
-where the apps do. It also writes the read-only `<project>_reader` role's
-password as the `<project>-postgres-reader` Secret, in the platform namespace
-alone. The Terraform root calls it once per project, so a change reaches every
-database. `infrastructure/terraform/image-pull-secret` writes the
-`ghcr-pull` Secret, there and for the Postgres cluster itself.
+The root project's `infrastructure/terraform/modules/database` sets up one
+deployed project from its name: its namespace, the `ghcr-pull` Secret on the
+namespace's default service account, and the `<project>_username` role's
+password, written as the `<project>-postgres` Secret in the platform namespace,
+where the chart reads it, and in the project's, where the apps do. It also
+writes the read-only `<project>_reader` role's password as the
+`<project>-postgres-reader` Secret, in the platform namespace alone. The
+Terraform root calls it once per project, so a change reaches every database.
+Its sibling `modules/image-pull-secret` writes the `ghcr-pull` Secret, there and
+for the Postgres cluster itself.
 
 A project's read-only login covers its production and staging databases. It may
 read only that project's schema and has no write grant on any table; it gets its
