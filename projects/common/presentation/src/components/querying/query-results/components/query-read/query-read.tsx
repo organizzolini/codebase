@@ -5,7 +5,7 @@ import { toError } from "../../query-results.utilities";
 
 import { findPageTotal } from "./query-read.utilities";
 
-import type { QueryReading, QueryReadOptions } from "./query-read.types";
+import type { QueryPageRead, QueryReading } from "./query-read.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -19,7 +19,7 @@ export interface QueryReadProperties<TAnswer> {
   /** Told the total once read. */
   onTotal?: ((total: number) => void) | undefined;
   /** By `toLevelOptions` or `toRowsOptions`. */
-  options: QueryReadOptions<TAnswer>;
+  options: QueryPageRead<TAnswer>;
 }
 
 // 🧩 Component

@@ -5,6 +5,12 @@ import type {
 
 // 🏷️ Types
 
+/** What one level or page of rows is read by. */
+export interface QueryPageRead<TAnswer> {
+  queryFn: (read: QueryReadContext) => Promise<TAnswer>;
+  queryKey: QueryReadKey;
+}
+
 /** What a read holds: its data or its error, or neither yet. */
 export interface QueryReading<TAnswer> {
   /** The answer to what is asked, once it has come. */
@@ -28,12 +34,6 @@ export type QueryReadKey = readonly [
   page: number,
   size: number,
 ];
-
-/** What one level or page of rows is read by. */
-export interface QueryReadOptions<TAnswer> {
-  queryFn: (read: QueryReadContext) => Promise<TAnswer>;
-  queryKey: QueryReadKey;
-}
 
 /** What a key and a page are made from. */
 export type QueryReadSettings = Pick<
