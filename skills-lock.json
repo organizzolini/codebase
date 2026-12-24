@@ -30,7 +30,7 @@
     "codometer-measure": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local",
-      "computedHash": "6559182e23adefd325a17fe2b6a8e8e03b19d066434d8f1c33ce77f0677b1210"
+      "computedHash": "1b3e947c522a9ec248cb55b73bea5c3a5204ad6c3888b24698544b924ed670fa"
     },
     "codometer-review": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",

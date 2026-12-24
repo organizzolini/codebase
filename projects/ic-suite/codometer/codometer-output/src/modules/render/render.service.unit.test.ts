@@ -10,12 +10,12 @@ import {
   PULL_REQUEST_URL,
   TYPES,
 } from "../../../testing/change-report";
-import { ComparisonService } from "../comparison/comparison.service";
 import { RenderFormatService } from "../render-format/render-format.service";
 
 import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
 import { ChangeTableService } from "./modules/change-table/change-table.service";
 import { MetricTablesService } from "./modules/metric-tables/metric-tables.service";
+import { ComparisonService } from "./modules/metric-tables/modules/comparison/comparison.service";
 import { SectionFitService } from "./modules/section-fit/section-fit.service";
 import { RenderModule } from "./render.module";
 import { RenderService } from "./render.service";

@@ -1,11 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { ComparisonService } from "../../../comparison/comparison.service";
 import { RenderFormatService } from "../../../render-format/render-format.service";
-import { BEFORE_TABLE_HEADER } from "../../render.constants";
+import { METRIC_TABLE_HEADER } from "../../render.constants";
 
-import type { MetricRow } from "../../../comparison/comparison.types";
+import { ComparisonService } from "./modules/comparison/comparison.service";
+
 import type { RenderSizesArguments } from "./metric-tables.types";
+import type { MetricRow } from "./modules/comparison/comparison.types";
 import type { ProjectMetrics } from "@codometer/interface";
 
 /** Renders the metric tables, one block for each project. */
@@ -68,11 +69,18 @@ export class MetricTablesService {
       `<details${open}>`,
       `<summary>${this.formatService.formatHtmlCode(project)} — ${changed.length} changed</summary>`,
       "",
-      ...BEFORE_TABLE_HEADER,
+      ...METRIC_TABLE_HEADER,
       ...changed.map((row) => this.renderRow(row)),
       "</details>",
       "",
     ];
+  }
+
+  /** Renders one block per project with something to show, in name order. */
+  private renderProjects(rows: readonly MetricRow[]): string[] {
+    return [...this.formatService.groupBy(rows, (row) => row.project)]
+      .toSorted(([left], [right]) => (left < right ? -1 : 1))
+      .flatMap(([project, grouped]) => this.renderProject(project, grouped));
   }
 
   /** Renders each changed size of one project, saying so where it is new or gone. */
@@ -135,13 +143,6 @@ export class MetricTablesService {
           ...blocks,
           "</details>",
         ];
-  }
-
-  /** Renders one block per project with something to show, in name order. */
-  public renderProjects(rows: readonly MetricRow[]): string[] {
-    return [...this.formatService.groupBy(rows, (row) => row.project)]
-      .toSorted(([left], [right]) => (left < right ? -1 : 1))
-      .flatMap(([project, grouped]) => this.renderProject(project, grouped));
   }
 
   /** The bundle sizes that changed, compared with the latest `main`. */

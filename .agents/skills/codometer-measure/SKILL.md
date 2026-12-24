@@ -72,7 +72,7 @@ none turns another on.
 | Budget the length of comment blocks                                       | [comment-budgets.md](references/counters/comment-budgets.md) |
 | Cap directory breadth or depth                                            | [tree-ceilings.md](references/counters/tree-ceilings.md)     |
 | Declare JSON or markdown output, or a custom `write`                      | [outputs.md](references/outputs.md)                          |
-| Declare what `changes --base` lists, or act on its refusal                | [changes.md](references/changes.md)                          |
+| Declare what `changes` lists, or act on its refusal                       | [changes.md](references/changes.md)                          |
 
 After a measurement, judge what a change added with the `codometer-review`
 skill.

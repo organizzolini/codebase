@@ -16,7 +16,7 @@ export const CODOMETER_MARKERS = {
 };
 
 /** Column headers for a metrics table set against the branch's base. */
-export const BEFORE_TABLE_HEADER = [
+export const METRIC_TABLE_HEADER = [
   "| | Metric | Value | Before | Change |",
   "|--|--------|-------|--------|--------|",
 ];

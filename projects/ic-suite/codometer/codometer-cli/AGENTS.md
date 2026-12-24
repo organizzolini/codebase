@@ -1,6 +1,6 @@
 # codometer-cli
 
-Command-line tool for measuring repository size, counts, and comments against configured limits. Each command only parses its options, logs what was found, prints, and sets the exit code; the work itself is in `@codometer/core`: `RunService`, and `ChangesService` for `changes --base`.
+Command-line tool for measuring repository size, counts, and comments against configured limits. Each command only parses its options, logs what was found, prints, and sets the exit code; the work itself is in `@codometer/core`: `RunService`, and `ChangesService` for `changes`.
 
 ## Commands
 

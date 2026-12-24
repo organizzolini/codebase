@@ -455,7 +455,7 @@ fails a `--check` run; anything else counts as up to date.
 
 ## Changes
 
-`changes` says what `codometer changes --base` lists. A run without it is
+`changes` says what `codometer changes` lists. A run without it is
 refused. The
 [changes example](../codometer-examples/examples/changes/README.md) runs one.
 
