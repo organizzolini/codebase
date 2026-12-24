@@ -29,6 +29,7 @@
     "vitest": "catalog:"
   },
   "name": "meanderaw-cli",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,

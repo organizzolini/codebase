@@ -1,0 +1,97 @@
+name: 🌀 meanderaw-cli
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: The database to write. The site reads production, so run staging first and check it.
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+      command:
+        description: draw replaces every meander and then links the named patterns; patterns only links them again.
+        required: true
+        default: draw
+        type: choice
+        options:
+          - draw
+          - patterns
+      edges:
+        description: The draw's edge budget, a whole number; 24 is the whole corpus and takes hours. patterns ignores it.
+        required: true
+        default: "16"
+        type: string
+
+permissions:
+  contents: read
+
+# One run at a time per environment, so the check below for a running Job cannot race another run's install.
+concurrency:
+  group: meanderaw-cli-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    name: 🌀 meanderaw-cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One release per environment, so a run can find the Job an earlier one started.
+    env:
+      RELEASE: meanderaw-cli-${{ inputs.environment }}
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The GitHub-hosted runner ships kubectl, helm and jq, and nothing here
+      # needs a particular version of any, so none is installed or pinned.
+      - name: 🔑 Set Kubernetes Context
+        uses: azure/k8s-set-context@5f008dfddbbc9df61ba40a7aaa912c6033ba62fc # v5.0.2
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      # Two draws must not run at once in one database, and this workflow finishes long before its Job does. A Job
+      # that is neither complete nor failed stops the run; a finished one is cleared to free the release name.
+      - name: 🚧 Refuse While a Job Is Running
+        shell: bash
+        run: |
+          running=$(kubectl get jobs -n meanderaw -l app.kubernetes.io/instance="$RELEASE" -o json |
+            jq '[.items[] | select(any(.status.conditions[]?;
+              (.type == "Complete" or .type == "Failed") and .status == "True") | not)] | length')
+          if [ "$running" != 0 ]; then
+            echo "::error::$RELEASE still has a running Job. Wait for it, or helm uninstall $RELEASE -n meanderaw."
+            exit 1
+          fi
+          helm uninstall "$RELEASE" -n meanderaw --ignore-not-found --wait
+
+      # The inputs arrive through `env:`, never spliced into a command, and are checked before helm reads them. A
+      # green run means the Job was created, not that it finished: the step summary lists the commands that follow
+      # it. With no release yet the chart fails on its empty image tag, saying so.
+      - name: 🚀 Install meanderaw-cli Release
+        shell: bash
+        env:
+          COMMAND: ${{ inputs.command }}
+          DATABASE: meanderaw_${{ inputs.environment }}
+          EDGES: ${{ inputs.edges }}
+        run: |
+          if [[ ! $COMMAND =~ ^(draw|patterns)$ ]]; then
+            echo "::error::command must be draw or patterns"
+            exit 1
+          fi
+          if [[ ! $EDGES =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::edges must be a whole number above zero"
+            exit 1
+          fi
+          helm install "$RELEASE" infrastructure/helm/kubernetes-job -n meanderaw \
+            -f infrastructure/helm/kubernetes-job/values/base.yaml \
+            -f projects/meanderaw/meanderaw-cli/infrastructure/helm-values.yaml \
+            --set database="$DATABASE" \
+            --set "args[1]=$COMMAND" \
+            --set-string edgeBudget="$EDGES"
+          helm get notes "$RELEASE" -n meanderaw >> "$GITHUB_STEP_SUMMARY"

@@ -135,7 +135,6 @@ nx run configuration:codependix:write
 
 ```bash
 nx run persistence:postgres:up     # The local Postgres the database lives in
-nx run meanderaw-db:migration:run             # Build or update the meanders table
 nx run meanderaw-cli:start                    # Replace every meander row with a fresh draw
 nx run meanderaw-cli:typecheck-code,lint-code,format-code,deprecate-code,guard-code   # Every static check, in one graph
 nx run meanderaw-cli:typecheck       # tsc --noEmit
@@ -163,8 +162,8 @@ meanderaw variable carries the `MEANDERAW_` prefix, so the unprefixed `POSTGRES_
 **The `meanders` table is built by migrations, never by synchronizing.** `Meander` extends
 `PostgresqlUpdatableEntity`, so its `uuidv7()` id and audit columns come from the shared package, and the
 migrations live in `projects/meanderaw/meanderaw-db/migrations/`. After changing the entity run
-`nx run meanderaw-db:migration:generate`, and `nx run meanderaw-db:migration:run` to apply it; the
-`start` target never migrates, so run the migrations before the first draw run. The CLI reads its
+`nx run meanderaw-db:migration:generate`; every command applies the pending migrations as it
+starts (`nx run meanderaw-db:migration:run` does so by hand). The CLI reads its
 data source from `@codebase/meanderaw-db`, whose `migration` target finds it through the `module` option.
 
 Integration suites start
@@ -172,6 +171,10 @@ their own throwaway `persistence-postgres:local` container, migrated by the real
 `startDatabaseTestingModule` from `@codebase/persistence/testing` against `meanderaw_testing`, so Docker
 must be running to test them; build the image first with `nx run persistence:postgres-image:build`. `DatabaseModule` is the project's own database module and
 is passed to that helper as `database`.
+
+**The cluster runs the image as a Job**, from the `meanderaw-cli` workflow and `infrastructure/helm-values.yaml`
+(see [Meanderaw Draw](../../../infrastructure/AGENTS.md#meanderaw-draw)). `nx run meanderaw-cli:docker` builds the image.
+Even `--help` connects to Postgres first.
 
 The other command, `patterns`, draws nothing; there is no other flag — see "One Command" and
 "Output" in [README.md](./README.md).

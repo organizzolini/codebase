@@ -48,9 +48,9 @@ This project was generated from the [nestjs-database-project](../../../configura
 entities for a meander row, the catalog of characteristics, the tags and saved views, and the
 bridges from a meander to each, with the migrations that build their tables.
 
-The tables are built by migration, never by synchronizing. Run
-`nx run meanderaw-db:migration:run` before the first draw run, and again whenever a new
-migration lands.
+The tables are built by migration, never by synchronizing. `DatabaseModule` applies the
+pending migrations as an application starts; `nx run meanderaw-db:migration:run` does so by
+hand.
 
 Each write marks the database, and a job copies the meanders, tags and views each minute into
 DuckLake tables in `meanderaw_analytical`, so Postgres needs `pg_duckdb`, `pg_ducklake` and

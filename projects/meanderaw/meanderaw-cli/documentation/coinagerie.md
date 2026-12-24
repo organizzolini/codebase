@@ -31,6 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **narrowest**: The fewest columns a row count is enumerated at, two past the single-column row limit.
 - **north**: The top side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
 - **owe**: A reply a worker thread has been sent the task for and has not yet posted.
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **pure**: Adjective for a tree-shaped ink unit with no loops, as IsPureTreeCharacteristicService checks, and for pure value computation.
 - **quarter**: Suffix in corner keys such as Quarter and ThreeQuarter, naming a partial corner count, and also a quarter turn of a unit.
 - **rectangle**: A solid block of inked points, which the rectangle submatrix characteristics count and measure across each unit.

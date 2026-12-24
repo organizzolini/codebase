@@ -40,7 +40,7 @@ export const DATABASE_ENTITIES = [
   View,
 ] as const;
 
-/** All migrations in order, for tests; the runtime runs none. */
+/** All migrations in order, which `DatabaseModule` applies at start. */
 export const MEANDERAW_DATABASE_MIGRATIONS = [
   Migration1795470728582,
   Migration1796600000000,

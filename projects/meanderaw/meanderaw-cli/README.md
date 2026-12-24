@@ -2,7 +2,6 @@
 
 ```bash
 nx run persistence:postgres:up
-nx run meanderaw-db:migration:run
 nx run meanderaw-cli:start
 ```
 
@@ -13,8 +12,8 @@ Postgres container creates all three the first time its volume starts empty; on 
 predates that, the [infrastructure README](../../../infrastructure/README.md)
 describes how to add them without discarding what the volume holds.
 
-The `meanders` table is built by a migration, never by synchronizing. Run the migrations
-before the first draw run, and again whenever a new one lands:
+The `meanders` table is built by a migration, never by synchronizing. Each command applies
+the pending migrations as it starts; to run or write one by hand:
 
 ```bash
 nx run meanderaw-db:migration:run        # Build or update the meanders table

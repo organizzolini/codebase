@@ -217,4 +217,34 @@ describe(DatabaseService, () => {
       await dataSource.destroy();
     });
   });
+
+  describe("over an empty database", () => {
+    let database: DatabaseTestingModule;
+
+    beforeAll(async () => {
+      database = await startDatabaseTestingModule({
+        analytical: true,
+        database: DatabaseModule,
+        entities: [Meander],
+        migrations: [],
+        project: "meanderaw",
+      });
+    });
+
+    afterAll(async () => {
+      await database.close();
+    });
+
+    it("applies every migration as the application starts", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        database.dataSource.query<{ count: number }[]>(
+          "select count(*)::int as count from migrations",
+        ),
+      ).resolves.toStrictEqual([
+        { count: MEANDERAW_DATABASE_MIGRATIONS.length },
+      ]);
+    });
+  });
 });
