@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.27.1](https://github.com/organizzolini/codebase/compare/v7.27.0...v7.27.1) (2026-12-24)
+
+### ♻️ Code Refactoring
+
+* **enumerrans,persistence:** 🔥 remove the roaring bitmaps ([#3720](https://github.com/organizzolini/codebase/issues/3720)) ([9879c8a](https://github.com/organizzolini/codebase/commit/9879c8aaf39c278ff1f5e49d98154ff1922e0077)), closes [#3675](https://github.com/organizzolini/codebase/issues/3675), references [#3711](https://github.com/organizzolini/codebase/issues/3711) [#3671](https://github.com/organizzolini/codebase/issues/3671) [#3711](https://github.com/organizzolini/codebase/issues/3711)
+
 ## [7.27.0](https://github.com/organizzolini/codebase/compare/v7.26.2...v7.27.0) (2026-12-24)
 
 ### ✨ Features
