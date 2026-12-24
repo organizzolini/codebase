@@ -27,6 +27,7 @@ import { tagRepository } from "../../../testing/support/tag-repository";
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
+import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 import { tagSlug } from "./modules/tags/tags.utilities";
 
@@ -777,5 +778,41 @@ describe(
         ).resolves.toStrictEqual(stored);
       });
     });
+
+    it(
+      "writes every known tag exactly as a run resolves it",
+      { timeout: UPSERT_TIMEOUT_MILLISECONDS },
+      async () => {
+        expect.hasAssertions();
+
+        // It only writes the flat tags where old ones are stored, so store one and run it again.
+        await database.dataSource.query(`delete from tags`);
+        await database.dataSource.query(
+          `delete from migrations where name = 'Migration1798500000000'`,
+        );
+        await database.dataSource.query(
+          `insert into tags ("key", name, slug) values ('body', 'Body', 'body')`,
+        );
+        await database.dataSource.runMigrations();
+
+        const stored = async (): Promise<unknown> =>
+          database.dataSource.query(
+            `select t.*, array(select source_node from tag_edges where target_node = t.id) as parents from tags t order by t."key"`,
+          );
+        const migrated = await stored();
+        const paths = database.module
+          .get(TagPathsService, { strict: false })
+          .knownTagPaths();
+
+        await database.dataSource.transaction(async (manager) =>
+          database.module
+            .get(TagsService, { strict: false })
+            .resolve(manager, paths),
+        );
+
+        expect(migrated).toHaveLength(paths.length);
+        await expect(stored()).resolves.toStrictEqual(migrated);
+      },
+    );
   },
 );

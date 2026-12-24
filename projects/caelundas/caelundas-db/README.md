@@ -26,7 +26,9 @@ at run time.
 
 Two consequences. Migrating at startup means the old pods keep running while a
 rollout's first new pod migrates, so every migration must stay expand-only
-(add, never drop or rename what the previous release reads). And the
+(add, never drop or rename what the previous release reads). `1798500000000` is
+the exception: it replaces the tags and their links, so stop the CLI's runs of
+the previous release, which would write the old tags again. And the
 earlier migrations were squashed into one with a new timestamp, so a local
 database that applied them holds their rows in `caelundas.migrations` and
 would try to create its tables again: reset it with
@@ -107,17 +109,17 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity              | Table                                              | Holds                                                                                       |
-| ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `CalendarEvent`     | `calendar_events`                                  | One detected event for one observer location                                                |
-| `Tag`               | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
-| `CalendarEventTag`  | `calendar_event_tags`                              | An event carrying a tag                                                                     |
-| `Star`              | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
-| `Constellation`     | `constellations`                                   | One of the 88 IAU constellations                                                            |
-| `ConstellationEdge` | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
-| `Measure`           | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
-| `Metric`            | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
-| `MetricExpression`  | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
+| Entity              | Table                                              | Holds                                                                                    |
+| ------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `CalendarEvent`     | `calendar_events`                                  | One detected event for one observer location                                             |
+| `Tag`               | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: fields and their values; the generated `@Graph` edges and a tree view     |
+| `CalendarEventTag`  | `calendar_event_tags`                              | An event carrying a tag                                                                  |
+| `Star`              | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any  |
+| `Constellation`     | `constellations`                                   | One of the 88 IAU constellations                                                         |
+| `ConstellationEdge` | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`) |
+| `Measure`           | `measures`                                         | Seeded catalog: a thing measured about a group of events                                 |
+| `Metric`            | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                      |
+| `MetricExpression`  | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                      |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -220,6 +222,10 @@ renaming the unique indexes and adding one over the id of `tags` and `metric_exp
 tables. Its `down` puts the limits back, but neither the deleted repeats nor the unit tags.
 `1798400000000` adds the nullable `tags.section`, the menu heading of a field or the section of a value,
 to `tags` and its analytical copy.
+`1798500000000` turns the stored deep tags into flat fields and values: every event keeps each
+meaning its old tags and their ancestors had. Only writers wait, about 107 seconds on 500,000 events.
+An unmapped key fails it, a database with no tags is left alone, and its `down` refuses once an event
+has a flat tag.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
