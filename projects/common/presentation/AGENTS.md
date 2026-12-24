@@ -108,9 +108,11 @@ button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names non
 rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them in branches, and a menu search draws its first 200 matches: thousands of rows freeze a browser.
 
 `querying/query-link/` keeps the query in the page's link, without a router:
-`readQuery` reads it, dropping each invalid part, `findUnknownSlug` checks it
-against the catalog, `toChosen` leaves out defaults, and its hooks take `value`
-and `onChange`, which the page wires to its router.
+`readQuery` reads it, dropping each invalid part (it restores no worded
+comparison but `BETWEEN`, and no `lists`: an application using those reads and
+sends them itself), `findUnknownSlug` checks it against the catalog, `toChosen`
+leaves out defaults, and its hooks take `value` and `onChange`, which the page
+wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
@@ -127,13 +129,35 @@ A range rule with `negated`, the panel's Outside, holds everything not in
 `not`. A `ViewStrip` given `toHref` draws each view's row as a link to the query
 it sets, a plain click still calling `onChange`.
 
-**Catalog attributes and options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`
-and `category` (a branch, open at first, gathering those that share it); an
-attribute's `select.heading` nests its categories in the Select menu. Options
-nest through `children`, one allowed under several parents; a parent can be
-picked unless `folder`. A `solo` option is picked only by itself: no ellipsis menu's
-children, descendants or leaves takes it. An attribute has one `category`. A view's `query` is what picking it sets, and the strip
-says Custom once filter, group, sort or another slice it sets differs.
+A numeric attribute with `continuous.operators` compares in words (`EQ`, `NEQ`,
+`GT`, `GTE`, `LT`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) in place of the range panel:
+a new rule takes the first, and `values` hold both numbers of a between, else
+one, or none while unfinished. `toQueryInput` sends `BETWEEN` and throws for the
+others, which are the application's to send. `continuous` also takes `minimum`,
+`maximum` and `step`.
+
+A grouping is `levels`, one attribute each with `filters` narrowing them, or
+`lists`, each level holding any attributes (`attribute`) and options
+(`attribute/option`). `GroupStrip listedLevels` edits `lists`, every level's
+menu the whole tree; `catalog.defaultGroup` is drawn while the query lists none,
+`describeLevel` names a level, and `limits.groupingLevels` caps them.
+`toQueryInput` leaves `lists` out.
+
+**Selecting.** `requiresSelect` keeps one pick, and an attribute or option with
+`picksLeaves` has a box that picks every leaf beneath. An attribute with no
+`strips` names a pick Select does not offer: it is drawn by its `name` and
+`title`, and `findUnknownSlug` knows it. A catalog opens a branch with
+`defaultOpen`.
+
+**Catalog attributes and options** take a `note`, searched `keywords`, `links`,
+`icon`, `disabled` and `category` (a branch, open at first, gathering those that
+share it); an attribute's `select.heading` nests its categories in the Select
+menu. Options nest through `children`, one allowed under several parents; a
+parent can be picked unless `folder`. A `solo` option is picked only by itself:
+no ellipsis menu's children, descendants or leaves takes it, nor a box picking
+leaves. An attribute has one `category`. A view's `query` is what picking it
+sets, and the strip says Custom once filter, group, sort or another slice it
+sets differs.
 
 **Attributes beneath attributes.** `parents` names the attributes one is listed
 beneath in the Group, Select and Sort menus (`toAttributeTree`, in
@@ -154,9 +178,20 @@ a menu change toggles. A strip of your own does the same by giving `QueryStrip`
 those three as `caller`. The group strip takes a `hint`, its opener's tooltip.
 Lazy filter loading is then yours to wire.
 
+Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
+branches leading to a pick), `noteBranches` (tell apart matches sharing a name)
+and `pickOnEnter`. The sort and select strips take `bulkFacets`, which gives
+their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
+
 The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
 takes a search `placeholder`, and `focusSearch` for that box where nothing else focuses it.
+
+A menu's search box is a combobox: Up and Down highlight a row while typing goes
+on, skipping disabled rows. Enter picks a row that can be picked, a branch with
+a box included, and opens any other branch. Right opens with the caret at the
+end, and Left closes while nothing is typed; else they move the caret. Tab
+enters the tree. `pickOnEnter` highlights the first match as it is typed.
 
 **Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,

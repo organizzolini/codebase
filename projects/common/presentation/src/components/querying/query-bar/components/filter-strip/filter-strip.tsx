@@ -3,8 +3,14 @@ import { Filter } from "lucide-react";
 import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
-import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
+import {
+  isNumberOperator,
+  setSlice,
+  toChanges,
+  toFold,
+} from "../../query-bar.utilities";
 
+import { toNumberFacet } from "./components/number-panel/number-panel.utilities";
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
   TextPanel,
@@ -23,6 +29,7 @@ import type {
   QueryBarPickStripProperties,
   QueryFilterRule,
   QueryRangeFilter,
+  QueryRangeLimits,
 } from "../../query-bar.types";
 import type { ReactElement, ReactNode } from "react";
 
@@ -70,7 +77,7 @@ export function FilterStrip(
     rules,
     toGroupRows(catalog.attributes, false, failedAttributes),
   );
-  const { targets, texts, toLimit, toPicked } = opener;
+  const { targets, texts, toLimit, toPicked, worded } = opener;
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -102,7 +109,13 @@ export function FilterStrip(
       onRules: handleRules,
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
-        bounds: QueryRangeFilter,
+        {
+          bounds,
+          limits,
+        }: {
+          bounds: QueryRangeFilter;
+          limits: QueryRangeLimits | undefined;
+        },
         toBlocked: (outside: boolean) => string | undefined,
         onApply: (next: QueryRangeFilter) => void,
       ): ReactElement => (
@@ -110,6 +123,7 @@ export function FilterStrip(
         <RangePanel
           key={JSON.stringify(bounds)}
           bounds={bounds}
+          limits={limits}
           onApply={onApply}
           toBlocked={toBlocked}
         />
@@ -126,8 +140,10 @@ export function FilterStrip(
       toLimit,
     };
 
-    if (rule.operator === "BETWEEN") {
-      facets.push(toRangeFacet(rule, context));
+    if (isNumberOperator(rule.operator)) {
+      const isRange = rule.operator === "BETWEEN" && !worded.has(rule.field);
+      const toFacet = isRange ? toRangeFacet : toNumberFacet;
+      facets.push(toFacet(rule, context));
     } else if (texts.has(rule)) {
       facets.push(toTextFacet(rule, context));
     } else {
@@ -146,6 +162,7 @@ export function FilterStrip(
       caller={{ items, onPick, picked }}
       className={className}
       fold={toFold(properties, "filter")}
+      menus={properties.menus}
       model={{
         facets,
         icon,

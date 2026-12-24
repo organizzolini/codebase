@@ -1,10 +1,22 @@
+import {
+  ArrowLeftRight,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Equal,
+  EqualNot,
+} from "lucide-react";
+
 import type {
   QueryBarIcons,
   QueryCatalogOption,
+  QueryNumberOperator,
   QueryOperator,
   QuerySliceKey,
   QuerySortLevel,
 } from "./query-bar.types";
+import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants
 
@@ -39,6 +51,20 @@ export const NO_ICONS: QueryBarIcons = {
   select: null,
   sort: null,
   view: null,
+};
+
+/** Each comparison's words, icon and how many values it takes. */
+export const NUMBER_OPERATORS: Readonly<
+  Record<QueryNumberOperator, { count: 1 | 2; icon: LucideIcon; name: string }>
+> = {
+  BETWEEN: { count: 2, icon: ArrowLeftRight, name: "is between" },
+  EQ: { count: 1, icon: Equal, name: "equals" },
+  GT: { count: 1, icon: ChevronRight, name: "is greater than" },
+  GTE: { count: 1, icon: ChevronsRight, name: "is at least" },
+  LT: { count: 1, icon: ChevronLeft, name: "is less than" },
+  LTE: { count: 1, icon: ChevronsLeft, name: "is at most" },
+  NEQ: { count: 1, icon: EqualNot, name: "does not equal" },
+  NOT_BETWEEN: { count: 2, icon: ArrowLeftRight, name: "is not between" },
 };
 
 /** The slices whose change leaves the same results, so the page stays. */

@@ -73,6 +73,7 @@ export function QueryMenuList(
         ref={treeReference}
         aria-multiselectable={tree.multiple || undefined}
         className="max-h-[min(40rem,75vh)] overflow-y-auto p-1"
+        id={tree.idPrefix}
         role="tree"
         tabIndex={-1}
       >

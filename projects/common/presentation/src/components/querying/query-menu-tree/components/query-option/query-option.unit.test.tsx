@@ -148,7 +148,7 @@ describe("bulk picking from a branch", () => {
     it("is not listed in a search", () => {
       renderTree();
 
-      fireEvent.change(screen.getByRole("textbox"), {
+      fireEvent.change(screen.getByRole("combobox"), {
         target: { value: "Even" },
       });
 
@@ -384,7 +384,7 @@ describe("bulk picking from a branch", () => {
     it("lists a disabled branch's leaves in a search, still disabled", () => {
       renderTree({ items: NODES });
 
-      fireEvent.change(screen.getByRole("textbox"), {
+      fireEvent.change(screen.getByRole("combobox"), {
         target: { value: "deep" },
       });
 

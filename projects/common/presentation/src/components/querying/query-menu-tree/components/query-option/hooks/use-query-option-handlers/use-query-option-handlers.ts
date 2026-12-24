@@ -1,12 +1,13 @@
-import { isModified } from "../../../../query-menu-tree.utilities";
-
 import {
   INPUT_SELECTOR,
   LINK_SELECTOR,
-} from "./use-query-option-handlers.constants";
+} from "../../../../query-menu-tree.constants";
+import {
+  isModified,
+  pressInputOrLink,
+} from "../../../../query-menu-tree.utilities";
 
 import type {
-  Modifiers,
   QueryMenuRow,
   QueryOptionTree,
 } from "../../../../query-menu-tree.types";
@@ -80,12 +81,8 @@ export function useQueryOptionHandlers(
 
     const isPress = key === "Enter" || key === " ";
 
-    if (isPress && row.node.input !== undefined) {
+    if (isPress && pressInputOrLink(currentTarget, row, event)) {
       event.preventDefault();
-      focusInput(currentTarget.querySelector(INPUT_SELECTOR));
-    } else if (isPress && isLink) {
-      event.preventDefault();
-      clickLink(currentTarget.querySelector(LINK_SELECTOR), event);
     } else {
       tree.onKeyDown(event, row);
     }
@@ -98,32 +95,6 @@ export function useQueryOptionHandlers(
 }
 
 // 🔏 Private Functions
-
-/** Clicks a row's link, carrying the key's modifiers, so it may open a tab. */
-function clickLink(link: Element | null, event: Readonly<Modifiers>): void {
-  const { altKey, ctrlKey, metaKey, shiftKey } = event;
-
-  // The click reaches the row, which picks unless modified.
-  link?.dispatchEvent(
-    new MouseEvent("click", {
-      altKey,
-      bubbles: true,
-      cancelable: true,
-      ctrlKey,
-      metaKey,
-      shiftKey,
-    }),
-  );
-}
-
-/** Focuses the picked control of a row's input, else its first. */
-function focusInput(slot: Element | null): void {
-  const control =
-    slot?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
-    slot?.querySelector<HTMLElement>("button, input");
-
-  control?.focus();
-}
 
 /** Takes Escape from a row's input back to the row, keeping the menu open. */
 function leaveInput(event: KeyboardEvent<HTMLElement>): void {
