@@ -306,6 +306,10 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
   yearly_helios_aphelion: "The Earth is farthest from the Sun.",
   yearly_helios_perihelion: "The Earth is nearest the Sun.",
   yearly_helios_retreating: "The Sun's days are growing shorter.",
+  yearly_light_brightening: "Days are growing longer.",
+  yearly_light_brighter: "Days are longer than nights.",
+  yearly_light_darkening: "Days are growing shorter.",
+  yearly_light_darker: "Nights are longer than days.",
   "yearly_quarters_equinox_autumnal-equinox":
     "Day and night are equal, as the year turns toward winter.",
   "yearly_quarters_equinox_vernal-equinox":
@@ -320,6 +324,22 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
     "The season from the summer solstice to the autumn equinox.",
   yearly_season_winter:
     "The season from the winter solstice to the spring equinox.",
+  "yearly_wheel_beltane-to-litha":
+    "From the midpoint of spring to the summer solstice.",
+  "yearly_wheel_imbolc-to-ostara":
+    "From the midpoint of winter to the spring equinox.",
+  "yearly_wheel_lammas-to-mabon":
+    "From the midpoint of summer to the autumn equinox.",
+  "yearly_wheel_litha-to-lammas":
+    "From the summer solstice to the midpoint of summer.",
+  "yearly_wheel_mabon-to-samhain":
+    "From the autumn equinox to the midpoint of autumn.",
+  "yearly_wheel_ostara-to-beltane":
+    "From the spring equinox to the midpoint of spring.",
+  "yearly_wheel_samhain-to-yule":
+    "From the midpoint of autumn to the winter solstice.",
+  "yearly_wheel_yule-to-imbolc":
+    "From the winter solstice to the midpoint of winter.",
 };
 
 // 🔑 Public Constants

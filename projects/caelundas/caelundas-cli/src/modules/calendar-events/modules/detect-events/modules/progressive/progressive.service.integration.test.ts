@@ -203,6 +203,42 @@ describe("progressiveService span pairing", () => {
   });
 
   describe(
+    "a window inside one season",
+    { timeout: EDGE_SEARCH_TIMEOUT_MILLISECONDS },
+    () => {
+      it("builds only the solar year spans around it, with true boundaries", () => {
+        const events = progressiveService.detect(
+          [],
+          inputSchema.parse({
+            endDate: "2026-06-10",
+            latitude: 51.4779,
+            longitude: 0,
+            startDate: "2026-06-01",
+          }),
+          { families: new Set(["solarCycle"]) },
+        );
+        const days = events
+          .filter((event) => !/Advancing|Retreating/u.test(event.summary))
+          .map(
+            (event) =>
+              `${event.summary}|${event.start.toISOString().slice(0, 10)}|${event.end.toISOString().slice(0, 10)}`,
+          )
+          .toSorted((first, second) => first.localeCompare(second));
+
+        expect(days).toStrictEqual(
+          [
+            "🌸 Spring|2026-03-20|2026-06-21",
+            "🌼 Beltane to Litha|2026-05-05|2026-06-21",
+            "🌞 Pre-Summer Solstice|2026-05-28|2026-06-21",
+            "🔆 Brighter Half of the Year|2026-03-20|2026-09-23",
+            "🌅 Brightening Half of the Year|2025-12-21|2026-06-21",
+          ].toSorted((first, second) => first.localeCompare(second)),
+        );
+      });
+    },
+  );
+
+  describe(
     "windows touching the range's limits",
     { timeout: EDGE_SEARCH_TIMEOUT_MILLISECONDS },
     () => {
@@ -253,6 +289,26 @@ describe("progressiveService span pairing", () => {
           );
 
           expect(events.some((event) => event.tags.includes(tag))).toBe(true);
+        },
+      );
+
+      it.each([
+        [{ endDate: "1900-01-02", startDate: "1900-01-01" }, "start"],
+        [{ endDate: "2100-12-31", startDate: "2100-12-30" }, "end"],
+      ] as const)(
+        "keeps the solar year's spans clipped in %o",
+        (window, edge) => {
+          const summaries = clipped(window, edge).map((event) => event.summary);
+
+          expect(summaries).toStrictEqual(
+            expect.arrayContaining([
+              "☃️ Winter",
+              "☃️ Yule to Imbolc",
+              "🌅 Brightening Half of the Year",
+              "🔅 Darker Half of the Year",
+            ]),
+          );
+          expect(summaries).not.toContain("🍂 Autumn");
         },
       );
 

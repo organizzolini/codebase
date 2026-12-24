@@ -157,7 +157,7 @@ export class ProgressiveService {
   /**
    * Runs every domain's progressive detection, or only the families in
    * `options.families`; given the sweep's input, completes the spans its
-   * window cuts off, leaving out any clipped to nothing.
+   * window cuts off, leaving out any empty or outside the window.
    */
   detect(
     perfectiveEvents: DetectedCalendarEvent[],
@@ -203,9 +203,15 @@ export class ProgressiveService {
       families.has(family) ? build() : [],
     );
 
+    // Far edge points can pair into spans wholly outside the window.
     return window === undefined
       ? spans
-      : spans.filter((span) => span.end.isAfter(span.start));
+      : spans.filter(
+          ({ end, start }) =>
+            end.isAfter(start) &&
+            !end.isBefore(window.start) &&
+            !start.isAfter(window.end),
+        );
   }
 
   /**

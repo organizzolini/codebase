@@ -38,6 +38,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
 - **boomerang**: Quadruple pattern in QUADRUPLE_SHAPES: a yod with a fourth body opposite its apex, which is focal.
 - **border**: A polyline on the line between two constellations, as d3-celestial's borders file draws it, stored as one `ConstellationBoundary` row per polyline and numbered by `sequence` within its pair; `ConstellationBoundary` is in `skyfield.entities.ts` in `caelundas-db`. `SkyfieldService.parseConstellationBoundaries` in `skyfield.service.ts` reads them.
+- **brighten**: Growing in daylight, as in the Brightening half of the year from the winter solstice to the summer solstice.
+- **brighter**: The half of the year from the spring to the autumn equinox, when days are longer than nights.
 - **brightness**: Apparent magnitude of a planet, used in phase calculations, and the weight of a symbol that grows with the planets involved.
 - **brilliancy**: Greatest brilliancy, the magnitude minimum of a planet, which the phase calculation service detects for Venus and Mars.
 - **butterfly**: This codebase's own quadruple pattern in QUADRUPLE_SHAPES: two squares bridged by a trine and a sextile.
@@ -59,6 +61,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **crescent**: Moon phase span of 45 degrees of elongation from new Moon toward first quarter, one of the eight phases the caelundas times.
 - **culmination**: The moment a body reaches its highest altitude in the sky, used for lunar zenith events and the rise and set detection.
 - **danjon**: Limit named for Danjon in eclipse geometry comments, the angular threshold where the Moon's limb touches the shadow boundary.
+- **darken**: Losing daylight, as in the Darkening half of the year from the summer solstice to the winter solstice.
+- **darker**: The half of the year from the autumn to the spring equinox, when nights are longer than days.
 - **dawn**: The twilight moment when the Sun rises through a depression angle, opening civil, nautical, or astronomical morning light.
 - **daylight**: Span from civil dawn to civil dusk, treated as a separate interval in the twilight events alongside Night.
 - **db**: Part of the `@codebase/caelundas-db` package name, and the suffix of the `POSTGRES_DB` environment variable.
@@ -154,9 +158,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **libra**: Zodiac sign mapped to its own symbol in the caelundas symbol table and listed as a constellation in the skyfield seed.
 - **lilith**: Lunar body tracked as the mean lunar apogee, a smooth average that sits alongside the osculating lunar apogee.
 - **limb**: Outer edge of the Sun or Moon's disc, whose upper edge sets the daily-cycle sunrise, sunset, moonrise and moonset times.
+- **litha**: Wheel of the year name for the summer solstice, used in Wheel span names.
 - **longitude**: Angle in degrees placing a body along the ecliptic, and the observer east-west coordinate set by LONGITUDE.
 - **luminary**:
 - **lunar**: Relating to the Moon, covering its phases, nodes, apogee and perigee, daily rise and set, and eclipse events.
+- **mabon**: Wheel of the year name for the autumn equinox, used in Wheel span names.
 - **mag**: Column of the skyfield star catalog holding a star's brightness on the astronomical magnitude scale.
 - **magnitude**: Brightness of a body on the astronomical scale, estimated by the phenomena service and listed in the skyfield star catalog.
 - **makemake**: The trans-Neptunian dwarf planet Makemake, tracked as a body in the ephemeris and the tag tree.
@@ -189,6 +195,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **orcus**: The plutino Orcus, a trans-Neptunian body tracked as a body in the ephemeris and the tag tree.
 - **orion**: The Orion Nebula, M42, tracked as a deep-sky point in the ephemeris and the tag tree.
 - **osculate**: Verb describing an orbit's instantaneous values, which the lunar apogee follows rather than the mean apogee.
+- **ostara**: Wheel of the year name for the spring equinox, used in Wheel span names.
 - **pallas**: Minor planet numbered 2, a Main Belt asteroid in the body list, tracked for aspects and ingresses.
 - **parallax**: Shift in a body's apparent position from the observer's surface, used in daily-cycle and eclipse topocentric timing.
 - **park**: Keep a test body at one longitude for good, so it never changes sign and its stay falls back to the window edge.
@@ -308,6 +315,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **window**: A place and a short range of dates (a period) that a reference or end-to-end test sweeps through the whole detection pipeline.
 - **winter**: Season label for the winter solstice and the autumn-to-winter half of the annual solar cycle events.
 - **yod**: Three-body aspect pattern of a sextile base with two quincunxes meeting at an apex, detected by the triple-aspects service.
+- **yule**: Wheel of the year name for the winter solstice, used in Wheel span names.
 - **zenith**: Highest altitude a body reaches each day, which daily cycles turn into solar noon and lunar culmination calendar events.
 - **zodiac**: Twelve tropical signs of 30 degrees each, the ecliptic segments that ingresses, decans, and sign mapping use here.
 

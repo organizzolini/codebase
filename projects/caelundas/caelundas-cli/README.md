@@ -88,7 +88,7 @@ aspect is in orb, the weeks a planet is retrograde.
 | Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                                                                                                                            |
 | Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                                                                                                                |
 | Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                                                                                                                       |
-| Annual solar cycle  | The four seasons, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                                                                                                                    |
+| Annual solar cycle  | The four seasons, the eight Wheel spans, the halves of the year by light, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                                                            |
 | Lunar apsides       | The Moon's advancing and retreating between apogee and perigee, where its radial speed changes sign                                                                                                                                                                                                                                                                                                                     |
 | Daily cycles        | Sunrise, sunset, solar zenith and nadir, lunar zenith and nadir, and the span the Moon is up                                                                                                                                                                                                                                                                                                                            |
 | Twilights           | The Daylight, twilight, and Night spans, between civil, nautical, and astronomical dawn and dusk                                                                                                                                                                                                                                                                                                                        |
@@ -123,6 +123,9 @@ largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constan
 | Stay on one side of a sign's peak                | A sign or peak ingress                  | The next one                       | Completed    |
 | Season                                           | An equinox or solstice                  | The next one                       | Completed    |
 | Pre- and post- interval of the year              | A named point or the hexadecan after it | The next point                     | Completed    |
+| Wheel of the year, such as Beltane to Litha      | A named point of the year               | The next named point               | Completed    |
+| Brightening and darkening half of the year       | A solstice                              | The other                          | Completed    |
+| Brighter and darker half of the year             | An equinox                              | The other                          | Completed    |
 | Solar advancing and retreating                   | Aphelion or perihelion                  | The other                          | Completed    |
 | Twilight, Daylight, and Night                    | Dawn or dusk                            | The next boundary                  | Completed    |
 | Moon up                                          | Moonrise                                | Moonset                            | Completed    |
@@ -187,9 +190,11 @@ sweep uses on the minutes around that change, so both name the same minute:
   change, then a minute-by-minute scan with the station detection. The search
   gives up after 1,100 days. Lilith, the mean apogee, never stations and is not
   among the bodies that retrograde.
-- **Stays in a sign, a decan, and on a side of the peak**, **seasons**, and the
-  **pre- and post- intervals**: a day-long probe for the slice of the zodiac or
-  of the Sun's longitude (30°, 10°, 15°, 90°, 22.5°) to change.
+- **Stays in a sign, a decan, and on a side of the peak**, **seasons**, the
+  **pre- and post- intervals**, the **Wheel** spans and the **halves of the
+  year**: a day-long probe for the slice of the zodiac or of the Sun's
+  longitude (30°, 10°, 15°, 90°, 22.5°, 45°, 180°) to change. A span the edge
+  points pair up wholly outside the window is left out.
 - **Moon phases and lunar apsides**: a six-hour probe for the octant of the
   Moon's elongation, or the sign of its radial speed, to change.
 - **Solar apsides**: a day-long probe for the sign of the Sun's radial speed.
@@ -299,7 +304,7 @@ member leaves or another body joins, which begins a larger stellium.
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
-Aries`, and **peak transit** its stay in the first or second 15° of a sign,
+  Aries`, and **peak transit** its stay in the first or second 15° of a sign,
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
   and peak ingresses, and each classifies only under its decan, `sign_transit_decan_second-decan`, or its half,
@@ -381,7 +386,7 @@ the event, not as a node with two parents, so an Aries event carries
 | `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                     |
 | `Planetary`   | `Direction` (`Retrograde` and `Prograde`), `Synodic` (`Mercurian`, `Venusian` and `Martian` cycle markers alongside the shared stages `Conjunction`, `Rise and set`, `Visibility`, `Widening`, `Elongation`, `Brightest`, `Opposition` and `Closing`, with each distinct phase beneath its shared stage)                      |
 | `Daily`       | The `Solar` and `Lunar` cycles of a day, each with its `Rise`, `Set`, `Zenith` and `Nadir` (and the Moon's `Moon Up` and `Moon Down` spans), its `Twilight` events and spans, and its `Daylight` and `Night` (under `Solar`)                                                                                                  |
-| `Yearly`      | The turning points of the Sun's year (`Quarters`, holding the solstices and equinoxes, the `Eighths`, hexadecans, `Helios`, holding the apsides and their spans, and the sixteen `Interval`s) and its `Season`                                                                                                                |
+| `Yearly`      | The turning points of the Sun's year (`Quarters`, holding the solstices and equinoxes, the `Eighths`, hexadecans, `Helios`, holding the apsides and their spans, the eight `Wheel` spans, the sixteen `Interval`s and the four `Light` halves) and its `Season`                                                               |
 | `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                   |
 | `Temporality` | `Perfective`, an instant in time, or `Progressive`, progressing over a duration of time, holding `Minutes`, `Hours`, `Days`, `Weeks`, `Months`, `Years`, `Decades` and `Centuries`: the largest unit a span reaches (1 minute, 60 minutes, 24 hours, 7 days, 30 days, 365 days, 3,650 days, 36,500 days), none for an instant |
 
