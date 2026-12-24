@@ -45,7 +45,13 @@ function attribute(
       options.length > 0
         ? [ConditionOperator.Is]
         : strips.includes(Filter)
-          ? [ConditionOperator.Matches, ConditionOperator.Contains]
+          ? [
+              ConditionOperator.Matches,
+              ConditionOperator.Is,
+              ConditionOperator.StartsWith,
+              ConditionOperator.Contains,
+              ConditionOperator.SimilarTo,
+            ]
           : [],
     options: options.map((option) => ({
       name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
@@ -74,6 +80,9 @@ export const DICTIONARY_CATALOG: DictionaryCatalogQuery["dictionaryCatalog"] = {
       [Filter, Group, Select, Sort],
       ["rarer"],
     ),
+    attribute("lemma", "Lemma", [Filter]),
+    attribute("forms", "Forms", [Filter]),
+    attribute("translation", "Translation", [Filter]),
     attribute("text", "Any text", [Filter]),
     attribute("principal-parts", "Principal parts", [Select]),
     attribute("translations", "Translations", [Select]),

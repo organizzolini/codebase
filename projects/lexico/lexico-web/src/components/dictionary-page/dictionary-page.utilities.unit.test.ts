@@ -11,6 +11,7 @@ import {
 } from "../../../testing/dictionary-api";
 import { ApiError } from "../search-page/search-api.constants";
 
+import { SEARCH_WAYS } from "./dictionary-page.constants";
 import {
   describeFailure,
   loadForms,
@@ -38,7 +39,7 @@ describe("dictionary-page utilities", () => {
       "count",
     ]);
     expect(catalog.limits).toStrictEqual(DICTIONARY_CATALOG.limits);
-    expect(catalog.search).toBe("text");
+    expect(catalog.search).toStrictEqual(SEARCH_WAYS);
   });
 
   it("lists each attribute's options inside it, or its operators", () => {
@@ -49,7 +50,10 @@ describe("dictionary-page utilities", () => {
     ).toStrictEqual([{ name: "Feminine", note: undefined, slug: "feminine" }]);
     expect(
       attributes.find(({ slug }) => slug === "text")?.continuous,
-    ).toStrictEqual({ kind: "text", operators: ["MATCHES", "CONTAINS"] });
+    ).toStrictEqual({
+      kind: "text",
+      operators: ["MATCHES", "IS", "STARTS_WITH", "CONTAINS", "SIMILAR_TO"],
+    });
   });
 
   it("maps a lemma's match as a search result's", () => {
@@ -117,7 +121,7 @@ describe("dictionary-page utilities", () => {
     const read = await readDictionary({});
 
     expect(read.ahead).toBeUndefined();
-    expect(read.catalog.search).toBe("text");
+    expect(read.catalog.search).toStrictEqual(SEARCH_WAYS);
     expect(api.lemmaRequests).toStrictEqual([]);
   });
 

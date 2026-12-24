@@ -17,7 +17,14 @@ import { Route } from "./route";
 /** A search, two open groups, and a page of each. */
 const SHARED = {
   filtering: {
-    rules: [{ field: "text", operator: "MATCHES", values: ["rosa"] }],
+    rules: [
+      {
+        either: "search",
+        field: "text",
+        operator: "SIMILAR_TO",
+        values: ["rosa"],
+      },
+    ],
   },
   grouping: { levels: ["part-of-speech"] },
   open: { "part-of-speech/noun": 2, "part-of-speech/verb": 2 },

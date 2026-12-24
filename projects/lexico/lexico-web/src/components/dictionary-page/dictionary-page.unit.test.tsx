@@ -139,7 +139,10 @@ describe(DictionaryPage, () => {
     ]);
     expect(screen.getByRole("cell", { name: "1,234" })).toBeDefined();
     expect(screen.getByText("rosa comes from somewhere")).toBeDefined();
-    expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({ attributes });
+    // Forms are read as a table opens, so no page waits for them.
+    expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({
+      attributes: ["frequency", "etymology", "pronunciation"],
+    });
 
     fireEvent.click(screen.getByRole("button", { name: /declension/iu }));
 
@@ -236,7 +239,7 @@ describe(DictionaryPage, () => {
     ]);
   });
 
-  it("writes a search as one matches rule, and offers relevance", async () => {
+  it("writes a search as every way it looks, any of which may match, and offers relevance", async () => {
     const api = serveDictionaryApi();
     renderPage();
     await screen.findByRole("rowheader", { name: /rosa/u });
@@ -248,16 +251,22 @@ describe(DictionaryPage, () => {
         root: {
           and: [
             {
-              condition: {
-                field: "text",
-                operator: "MATCHES",
-                values: ["rosa"],
-              },
+              or: [
+                ["lemma", "STARTS_WITH"],
+                ["forms", "IS"],
+                ["translation", "CONTAINS"],
+                ["text", "SIMILAR_TO"],
+              ].map(([field, operator]) => ({
+                condition: { field, operator, values: ["rosa"] },
+              })),
             },
           ],
         },
       });
     });
+    expect(
+      within(strip("Filter")).getByRole("button", { name: "or Any text" }),
+    ).toBeDefined();
     expect(
       within(strip("Sort")).getByRole("button", {
         name: "Sorted by Relevance, descending",

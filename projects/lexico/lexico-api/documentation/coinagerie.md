@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **alphabetical**: A dictionary sort by the lemma as readers spell it, ignoring case, macrons, ligatures and a leading hyphen.
 - **analytical**: The DuckLake side of Lexico's database, which the test database must have for its migrations to run.
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
+- **atque**: Latin for "and also", a test lemma ending in -que that is no enclitic.
 - **band**: A range of frequency ranks, such as the top 100 lemmas, that the dictionary's frequency attribute offers as an option.
 - **book**: Division of a literary work used as a text locator, such as book one of Vergil's Aeneid in literature fixtures.
 - **cano**: Latin verb "to sing" seeded as the one-candidate word in the word-card fixture, whose first-person singular form the card describes.
@@ -45,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **similar**: Of the similar-to filter operator: matching near spellings of a text.
 - **similarity**: The cosine similarity of two meaning vectors, from -1 to 1, by which `means` ranks lemmas.
 - **spot**: Part of findSpot, the place where an inscription was found.
+- **stem**: The part of an English word its forms share, by which a search for "loved" finds "love".
 - **translation**: English sense of a lexeme, a Translation entity joined to lexemes and returned in search results and lexeme types.
 - **valerius**: Roman poet named in the literature search corpus fixture, whose texts the corpus lists for search tests.
 - **verb**: Part of speech whose finite forms, such as indicative or subjunctive, are modeled and tested across the search and forms code.

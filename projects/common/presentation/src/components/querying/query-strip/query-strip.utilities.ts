@@ -34,8 +34,8 @@ export function observeStripLines(root: HTMLDivElement): () => void {
 }
 
 /**
- * The move, only and remove handlers of one item of a list, each undefined
- * where it can do nothing.
+ * The move, only and remove handlers of one item, each undefined where it can
+ * do nothing. No move parts items sharing an `either`.
  */
 export function toListOptions<T>(
   items: readonly T[],
@@ -45,19 +45,44 @@ export function toListOptions<T>(
   QueryFacetOptions,
   "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove"
 > {
-  const moveTo = (target: number): (() => void) | undefined =>
-    target < 0 || target >= items.length
-      ? undefined
-      : () => {
-          const next = [...items];
+  const groups: unknown[] = [];
 
-          next.splice(target, 0, ...next.splice(index, 1));
-          onChange(next);
-        };
+  for (const item of items) {
+    const isGrouped =
+      typeof item === "object" && item !== null && "either" in item;
+
+    groups.push(isGrouped ? item.either : undefined);
+  }
+
+  const moveBy = (step: -1 | 1): (() => void) | undefined => {
+    let start = Math.min(index, index + step);
+    const middle = start + 1;
+    let end = middle + 1;
+
+    if (start < 0 || end > items.length) return undefined;
+
+    const before = groups[start];
+    const after = groups[middle];
+
+    // Past its group, an item takes all of it along.
+    if (before === undefined || before !== after) {
+      while (before !== undefined && groups[start - 1] === before) start -= 1;
+      while (after !== undefined && groups[end] === after) end += 1;
+    }
+
+    return () => {
+      onChange([
+        ...items.slice(0, start),
+        ...items.slice(middle, end),
+        ...items.slice(start, middle),
+        ...items.slice(end),
+      ]);
+    };
+  };
 
   return {
-    onMoveLeft: moveTo(index - 1),
-    onMoveRight: moveTo(index + 1),
+    onMoveLeft: moveBy(-1),
+    onMoveRight: moveBy(1),
     onOnly:
       items.length > 1
         ? () => {

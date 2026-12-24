@@ -76,7 +76,10 @@ in `testing/`.
 ## The dictionary
 
 `/dictionary` lists every lemma, as a table or cards, with the query strips of
-`@codebase/presentation` to group, filter, sort, select and search. The link
+`@codebase/presentation` to group, filter, sort, select and search. A search
+shows in the Filter strip as each way it looks (`SEARCH_WAYS`), joined by "or":
+lemmas that start with the text, forms that are it, translations that contain it,
+and any text similar to it. Each can be changed or removed alone. The link
 holds the whole query (the grouping, the filter rules with the search among
 them, the sorts, the selected parts, the layout, the page, and which headings
 are open and on what page), so it can be shared, and Back undoes a change. The

@@ -1,5 +1,4 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { GraphQLError } from "graphql";
 
 import { ConditionOperator } from "@codebase/interface";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
@@ -19,14 +18,17 @@ import {
 } from "./dictionary-filter-sql.constants";
 import {
   analyticalList,
+  badInput,
+  combine,
   encliticTier,
   filterTables,
-  joinedScores,
   literalTier,
   matchedRelation,
+  matchesSelect,
   matchTier,
   notFound,
   similarTier,
+  stemTier,
   textRelation,
   translationTier,
 } from "./dictionary-filter-sql.utilities";
@@ -36,6 +38,7 @@ import type {
   DictionaryJoin,
   FilterCompilation,
   FilterWriter,
+  TextComparison,
   TextMatches,
   TextSelect,
   TextSource,
@@ -65,13 +68,6 @@ export class DictionaryFilterSqlService {
 
   // 🔏 Private Methods
 
-  /** An error that blames the query. */
-  private badInput(message: string): GraphQLError {
-    return new GraphQLError(message, {
-      extensions: { code: "BAD_USER_INPUT" },
-    });
-  }
-
   /** A tree compiled as far as it goes without Postgres, refusing a bad one. */
   private build(filtering: FilteringInput | undefined): {
     bound: unknown[];
@@ -90,25 +86,11 @@ export class DictionaryFilterSqlService {
     return { bound, compilation, matched };
   }
 
-  /** `and` keeps lemmas every child has, `or` any; the best score wins. */
-  private combine(
-    children: readonly string[],
-    isEvery: boolean,
-  ): string | undefined {
-    if (children.length <= 1) return children[0];
-
-    const union = children.map((child) => `(${child})`).join(" union all ");
-    const having = isEvery
-      ? ` having count(*) = ${String(children.length)}`
-      : "";
-
-    return `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as children group by lexeme_id${having}`;
-  }
-
   /** One condition's lemmas, one row each, or nothing for blank values. */
   private compileCondition(
     compilation: FilterCompilation,
     { field, operator, values }: NonNullable<FilterNodeInput["condition"]>,
+    isAlternative: boolean,
   ): string | undefined {
     const attribute = this.catalogService
       .catalog()
@@ -116,7 +98,7 @@ export class DictionaryFilterSqlService {
 
     if (!attribute) throw notFound("attribute", field);
     if (!attribute.operators.includes(operator)) {
-      throw this.badInput(`${operator} does not apply to ${field}.`);
+      throw badInput(`${operator} does not apply to ${field}.`);
     }
 
     if (operator === ConditionOperator.MEANS) {
@@ -129,23 +111,31 @@ export class DictionaryFilterSqlService {
     const sources = TEXT_SOURCES.get(field);
 
     return sources
-      ? this.compileText(compilation, { operator, sources, values })
+      ? this.compileText(compilation, {
+          isScored: isAlternative,
+          operator,
+          sources,
+          values,
+        })
       : this.compileOptions(compilation, field, values);
   }
 
-  /** The tree's lemmas, or nothing when only blanks are left. */
+  /** The tree's lemmas, or nothing when only blanks are left. An `or` ranks its texts against each other. */
   private compileNode(
     compilation: FilterCompilation,
     { and, condition, not, or }: FilterNodeInput,
+    isAlternative = false,
   ): string | undefined {
     const children = and ?? or;
 
     if (children) {
       const compiled = children
-        .map((child) => this.compileNode(compilation, child))
+        .map((child) =>
+          this.compileNode(compilation, child, isAlternative || Boolean(or)),
+        )
         .filter((child) => child !== undefined);
 
-      return this.combine(compiled, Boolean(and));
+      return combine(compiled, Boolean(and));
     }
     if (not) {
       const child = this.compileNode(compilation, not);
@@ -155,11 +145,11 @@ export class DictionaryFilterSqlService {
         `select lexemes.id as lexeme_id, ${NO_SCORES} from lexemes as lexemes where lexemes.deleted_at is null and not exists (select 1 from (${child}) as negated where negated.lexeme_id = lexemes.id)`
       );
     }
-    if (condition) return this.compileCondition(compilation, condition);
+    if (condition) {
+      return this.compileCondition(compilation, condition, isAlternative);
+    }
 
-    throw this.badInput(
-      "A filter node sets none of and, or, not or condition.",
-    );
+    throw badInput("A filter node sets none of and, or, not or condition.");
   }
 
   /** The lemmas whose value is one of the options. */
@@ -193,27 +183,21 @@ export class DictionaryFilterSqlService {
   /** The lemmas whose text in any source meets a value, left for Postgres to find. */
   private compileText(
     { postgres, texts }: FilterCompilation,
-    {
-      operator,
-      sources,
-      values,
-    }: {
-      operator: ConditionOperator;
-      sources: readonly TextSource[];
-      values: readonly string[];
-    },
+    comparison: TextComparison & { sources: readonly TextSource[] },
   ): string | undefined {
-    const queries = this.queriesOf(values);
+    const { operator, sources } = comparison;
+    const queries = this.queriesOf(comparison.values);
+    const isScored = comparison.isScored || this.isScoring(operator);
 
     if (queries.length === 0) return undefined;
 
-    const key = JSON.stringify([sources, operator, queries]);
+    const key = JSON.stringify([sources, operator, queries, isScored]);
     const found = texts.findIndex((text) => text.key === key);
 
     if (found !== -1) return textRelation(found);
 
     const tiers = sources.flatMap((source) =>
-      this.tiersOf(postgres, source, { operator, queries }),
+      this.tiersOf(postgres, source, { isScored, operator, values: queries }),
     );
 
     if (tiers.length === 0) {
@@ -221,7 +205,6 @@ export class DictionaryFilterSqlService {
     }
 
     const union = tiers.map((tier) => `(${tier})`).join(" union all ");
-    const isScored = this.isScoring(operator);
     // Without a ranking every score is null, so only ids are needed.
     const index = texts.push({
       isScored,
@@ -274,15 +257,9 @@ export class DictionaryFilterSqlService {
     if (texts.length === 0) return new Map();
 
     const { lexemes } = filterTables(this.lexemeRepository.manager.dataSource);
-    const live = "lexemes.deleted_at is null";
-    const selects = texts.map(({ isScored, sql }, index) => {
-      const condition = `select ${String(index)} as condition, string_agg(lexemes.id::text, ',') as ids`;
-
-      // Without scores a semi-join dedupes the ids, and is cheaper.
-      return isScored
-        ? `${condition}, ${joinedScores("score")} as scores, ${joinedScores("latin_score")} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and ${live} having count(*) > 0`
-        : `${condition}, null::text as scores, null::text as latin_scores from ${lexemes} as lexemes where ${live} and lexemes.id in (${sql}) having count(*) > 0`;
-    });
+    const selects = texts.map((text, index) =>
+      matchesSelect(text, index, lexemes),
+    );
     const rows = await this.queryText<TextMatches[]>({
       parameters: [...parameters],
       sql: selects.join(" union all "),
@@ -294,7 +271,7 @@ export class DictionaryFilterSqlService {
   /** A text condition's values as searched, each once, blanks dropped. */
   private queriesOf(values: readonly string[]): string[] {
     if (values.some((value) => value.includes("\0"))) {
-      throw this.badInput("A filter value holds a null character.");
+      throw badInput("A filter value holds a null character.");
     }
 
     return [
@@ -319,57 +296,55 @@ export class DictionaryFilterSqlService {
   private tiersOf(
     writer: FilterWriter,
     source: TextSource,
-    {
-      operator,
-      queries,
-    }: { operator: ConditionOperator; queries: readonly string[] },
+    { isScored, operator, values: queries }: TextComparison,
   ): string[] {
     const terms = [...new Set(queries.map((query) => this.toLatin(query)))];
 
-    if (operator === ConditionOperator.SIMILAR_TO) {
-      return this.withHosts(source, terms).flatMap((term) =>
-        this.similarTiers(writer, source, term),
-      );
-    }
-    if (operator !== ConditionOperator.MATCHES) {
-      return [literalTier(writer, source, { operator, values: terms })];
+    const isSimilar = operator === ConditionOperator.SIMILAR_TO;
+
+    if (!isSimilar && operator !== ConditionOperator.MATCHES) {
+      return [
+        literalTier(writer, source, { isScored, operator, values: terms }),
+      ];
     }
     if (source === "translation") {
-      return queries.map((query) =>
-        translationTier(writer, { query, term: this.toLatin(query) }),
-      );
+      return queries.flatMap((query) => {
+        const term = this.toLatin(query);
+
+        return isSimilar
+          ? [
+              ...this.similarTiers(writer, source, term),
+              stemTier(writer, query),
+            ]
+          : [translationTier(writer, { query, term })];
+      });
     }
 
-    const matched = this.withHosts(source, terms).flatMap((term) => [
-      matchTier(writer, source, term),
-      ...this.similarTiers(writer, source, term),
-    ]);
-    const enclitics = terms.flatMap((term) => {
+    const splits = terms.flatMap((term) => {
       const { enclitic, host } = this.matchingService.decomposeEnclitic(term);
 
-      return source === "lemma" && enclitic
-        ? [encliticTier(writer, enclitic, host)]
-        : [];
+      return enclitic ? [{ enclitic, host }] : [];
     });
+    const hosts = splits.map(({ host }) => host);
+    const words = [...new Set([...terms, ...hosts])];
 
-    return [...matched, ...enclitics];
+    return [
+      ...words.flatMap((term) => this.similarTiers(writer, source, term)),
+      // A word under an enclitic is the word itself, not a near spelling.
+      ...(isSimilar ? hosts : words).map((term) =>
+        matchTier(writer, source, { isWhole: isSimilar, term }),
+      ),
+      ...(source === "lemma"
+        ? splits.map(({ enclitic, host }) =>
+            encliticTier(writer, enclitic, host),
+          )
+        : []),
+    ];
   }
 
   /** Text without macrons, as Latin is stored. */
   private toLatin(value: string): string {
     return this.macronsService.removeMacrons(value).trim();
-  }
-
-  /** The terms, and for Latin the host each leaves without its enclitic. */
-  private withHosts(source: TextSource, terms: readonly string[]): string[] {
-    const hosts =
-      source === "translation"
-        ? []
-        : terms.map(
-            (term) => this.matchingService.decomposeEnclitic(term).host,
-          );
-
-    return [...new Set([...terms, ...hosts])];
   }
 
   /** A Postgres writer that binds values into a new list. */
@@ -435,6 +410,7 @@ export class DictionaryFilterSqlService {
     const selects = enclitics.map(({ enclitic, host }) => {
       const tiers = (["lemma", "forms"] as const).map((source) =>
         literalTier(writer, source, {
+          isScored: false,
           operator: ConditionOperator.IS,
           values: [host],
         }),
@@ -485,7 +461,7 @@ export class DictionaryFilterSqlService {
     } catch (error) {
       // Postgres's code for a cancelled statement.
       if (error instanceof Error && "code" in error && error.code === "57014") {
-        throw this.badInput(
+        throw badInput(
           "This search takes too long. Try longer or fewer texts.",
         );
       }

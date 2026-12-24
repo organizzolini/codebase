@@ -1,3 +1,13 @@
+import {
+  SCORE_LEMMA_EXACT,
+  SCORE_PREFIX,
+  SCORE_SUBSTRING,
+  SCORE_TRANSLATION_EXACT,
+  SCORE_TRANSLATION_FULLTEXT,
+  SCORE_TRANSLATION_PREFIX,
+  SCORE_WORD_EXACT,
+} from "../search/modules/search-matching/search-matching.constants";
+
 import { inflectionValue } from "./dictionary-filter-sql.utilities";
 
 import type {
@@ -29,6 +39,21 @@ export const DICTIONARY_EXPRESSIONS: ReadonlyMap<string, DictionaryExpression> =
     ["part-of-speech", { value: "lexemes.part_of_speech" }],
     ["preposition-case", inflectionValue('"case"', "preposition")],
   ]);
+
+/* cspell:words FULLTEXT */
+
+/** Scores of text that is, starts with, or holds a value. */
+export const LITERAL_SCORES: Readonly<
+  Record<TextSource, readonly [number, number, number]>
+> = {
+  forms: [SCORE_WORD_EXACT, SCORE_PREFIX, SCORE_SUBSTRING],
+  lemma: [SCORE_LEMMA_EXACT, SCORE_PREFIX, SCORE_SUBSTRING],
+  translation: [
+    SCORE_TRANSLATION_EXACT,
+    SCORE_TRANSLATION_PREFIX,
+    SCORE_TRANSLATION_FULLTEXT,
+  ],
+};
 
 /** The score columns of a lemma no scored condition matched. */
 export const NO_SCORES =

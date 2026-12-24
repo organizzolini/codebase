@@ -5,6 +5,7 @@ import {
   findUnknownSlug,
   readQuery,
   readResults,
+  SEARCH_EITHER,
   toQueryInput,
 } from "@codebase/presentation";
 
@@ -28,7 +29,7 @@ import {
   getLexemeForms,
   LAYOUTS,
   OPERATORS,
-  SEARCH_FIELD,
+  SEARCH_WAYS,
   STRIPS,
 } from "./dictionary-page.constants";
 
@@ -131,7 +132,9 @@ export async function readRows(
   );
   const search =
     query.filtering?.rules.find(
-      ({ negated, operator }) => operator === "MATCHES" && negated !== true,
+      ({ either, negated, operator }) =>
+        (either === SEARCH_EITHER || operator === "MATCHES") &&
+        negated !== true,
     )?.values[0] ?? "";
 
   return {
@@ -167,7 +170,7 @@ export function toQueryCatalog(
     displays: [],
     layouts: LAYOUTS,
     limits: catalog.limits,
-    search: SEARCH_FIELD,
+    search: SEARCH_WAYS,
     sorts: catalog.sorts.flatMap(({ name, note, slug }) =>
       ADDED_SORTS.has(slug) ? [] : [{ name, note: note ?? undefined, slug }],
     ),
@@ -209,8 +212,18 @@ export function validateDictionarySearch(
 
 /** The API's query for one heading's page. */
 function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
+  const { selecting, ...query } = toQueryInput(state);
+
   return z.custom<QueryInput>().parse({
-    ...toQueryInput(state),
+    ...query,
+    // A page's forms are many and slow; `loadForms` reads those opened.
+    ...(selecting && {
+      selecting: {
+        attributes: selecting.attributes.filter(
+          (attribute) => attribute !== "inflected-forms",
+        ),
+      },
+    }),
     ...(path.length === 0 ? {} : { path }),
   });
 }
