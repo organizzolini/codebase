@@ -50,7 +50,7 @@ function createBranch(
   return root;
 }
 
-/** The section `codometer changes` prints under the repository's own configuration. */
+/** The section `codometer compare` prints under the repository's own configuration. */
 function reportChanges(
   files: Record<string, string>,
   changes: Changes = {},
@@ -64,7 +64,7 @@ function reportChanges(
       "--import",
       "@swc-node/register/esm-register",
       "projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts",
-      "changes",
+      "compare",
       "--base",
       "main",
       "--config",

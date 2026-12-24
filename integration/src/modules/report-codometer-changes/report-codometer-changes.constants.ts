@@ -31,10 +31,10 @@ export const MERGE_CHECK_COMMAND = [
   "HEAD^2",
 ] as const;
 
-/** The file `codometer changes` writes, and then the body to save. */
+/** The file `codometer compare` writes, and then the body to save. */
 export const BODY_FILE_NAME = ".pull-request-body.md";
 
-/** The block `codometer changes` writes, between the markers it uses. */
+/** The block `codometer compare` writes, between the markers it uses. */
 export const CHANGES_PATTERN =
   /^<!-- codometer-changes:start -->$[\s\S]*?^<!-- codometer-changes:end -->$/mu;
 

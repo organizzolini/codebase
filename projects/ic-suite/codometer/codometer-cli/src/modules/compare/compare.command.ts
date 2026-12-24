@@ -8,7 +8,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import type {
-  ChangesRunOptions,
+  CompareRunOptions,
   ReportChangesArguments,
 } from "@codometer/core";
 
@@ -20,10 +20,10 @@ import type {
  */
 @Command({
   description: "Report what a branch changed since a base ref",
-  name: "changes",
+  name: "compare",
 })
 @Injectable()
-export class ChangesCommand extends CommandRunner {
+export class CompareCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
@@ -33,7 +33,7 @@ export class ChangesCommand extends CommandRunner {
     private readonly logger: LoggerService,
   ) {
     super();
-    this.logger.setContext(ChangesCommand.name);
+    this.logger.setContext(CompareCommand.name);
   }
 
   // 🔐 Private Fields
@@ -43,7 +43,7 @@ export class ChangesCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /** What to compare, refusing flags that cannot say it. */
-  private readComparison(options: ChangesRunOptions): ReportChangesArguments {
+  private readComparison(options: CompareRunOptions): ReportChangesArguments {
     const { base, head } = options;
     const configurationPath = this.configurationService.parseOptionalOption(
       options.config,
@@ -195,7 +195,7 @@ export class ChangesCommand extends CommandRunner {
   /** Lists what changed since `--base`. `report` is called here to limit call depth. */
   async run(
     _passedParameters: string[],
-    options: ChangesRunOptions,
+    options: CompareRunOptions,
   ): Promise<void> {
     try {
       const { report, types } = await this.changesService.report(

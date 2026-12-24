@@ -39,7 +39,7 @@ import type { ExecutionResult } from "@codebase/processes";
 /**
  * Writes what a pull request changed onto its body.
  *
- * `codometer changes` compares the checked-out merge with its first parent, the
+ * `codometer compare` compares the checked-out merge with its first parent, the
  * base it was merged into. The baseline `main` uploaded, when there is one, gives only the bundle
  * sizes, so one that cannot be fetched still leaves a report.
  */
@@ -121,7 +121,7 @@ export class ReportCodometerChangesService {
     };
   }
 
-  /** Has `codometer changes` write the section into `bodyFile`. */
+  /** Has `codometer compare` write the section into `bodyFile`. */
   private measureChanges({
     baseline,
     body,
@@ -141,7 +141,7 @@ export class ReportCodometerChangesService {
         "--import",
         "@swc-node/register/esm-register",
         CHANGES_CLI,
-        "changes",
+        "compare",
         `--config=${CHANGES_CONFIGURATION}`,
         // The base exactly as merged, however its branch has moved since.
         "--base=HEAD^1",

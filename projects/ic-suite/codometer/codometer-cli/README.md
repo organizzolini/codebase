@@ -630,11 +630,11 @@ the flag table promises.
 
 ## What a branch changed
 
-`codometer changes` writes one markdown section about a branch, for its pull
+`codometer compare` writes one markdown section about a branch, for its pull
 request. It posts nothing itself.
 
 ```bash
-codometer changes --base main --config codometer.config.ts
+codometer compare --base main --config codometer.config.ts
 ```
 
 It lists what the branch created, updated, deleted and moved. It
@@ -701,7 +701,7 @@ missing or bad flag, a ref git does not know, or a configuration without
 | Package                                                  | Role                                                                                                                    |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | [`@codometer/cli`](README.md)                            | Parses the command line, prints, logs, and sets the exit code. Knows nothing about any particular repository            |
-| [`@codometer/core`](../codometer-core/README.md)         | Measures the repository and runs everything behind `measure`, `changes`, and `configuration`                            |
+| [`@codometer/core`](../codometer-core/README.md)         | Measures the repository and runs everything behind `measure`, `compare`, and `configuration`                            |
 | [`@codometer/input`](../codometer-input/README.md)       | Reads `codometer.config.ts` and resolves exclusions, output destinations, custom statistics, and the Python interpreter |
 | [`@codometer/examples`](../codometer-examples/README.md) | A sample corpus with known contents and one runnable example per behavior above, each asserted by a test                |
 

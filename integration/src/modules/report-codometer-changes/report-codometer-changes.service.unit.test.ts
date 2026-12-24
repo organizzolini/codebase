@@ -52,7 +52,7 @@ describe(ReportCodometerChangesService, () => {
     expect(instance).toBeInstanceOf(ReportCodometerChangesService);
   });
 
-  /** Reports over the scripted fake, standing in for the `codometer changes` run. */
+  /** Reports over the scripted fake, standing in for the `codometer compare` run. */
   const report = async (
     script: Record<string, Partial<ExecutionResult>>,
     {
@@ -131,7 +131,7 @@ describe(ReportCodometerChangesService, () => {
     return { bodyFile, fake, measure, outcome: subject.report() };
   };
 
-  /** The arguments `codometer changes` is run with. */
+  /** The arguments `codometer compare` is run with. */
   const changesCommand = (
     bodyFile: string,
     maximumCharacters: number,
@@ -141,7 +141,7 @@ describe(ReportCodometerChangesService, () => {
     "--import",
     "@swc-node/register/esm-register",
     CHANGES_CLI,
-    "changes",
+    "compare",
     "--config=configuration/ic-suite/codometer.config.ts",
     "--base=HEAD^1",
     "--head=HEAD",

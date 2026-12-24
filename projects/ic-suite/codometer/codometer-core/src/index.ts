@@ -182,7 +182,7 @@ export {
 export { RunModule } from "./modules/run/run.module";
 export { RunService } from "./modules/run/run.service";
 export type {
-  ChangesRunOptions,
+  CompareRunOptions,
   ConfigurationRun,
   ConfigurationRunOptions,
   MeasuredDirectory,

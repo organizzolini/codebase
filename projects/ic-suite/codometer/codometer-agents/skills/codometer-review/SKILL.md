@@ -23,7 +23,7 @@ stronger than one that shows in one.
 Ask codometer what the branch did, from the repository root:
 
 ```bash
-codometer changes --base main --config codometer.config.ts
+codometer compare --base main --config codometer.config.ts
 ```
 
 Both flags are required. On a stacked branch, give its parent branch as

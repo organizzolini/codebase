@@ -16,7 +16,7 @@ import { ReportModule } from "./modules/report/report.module";
 import { RunService } from "./run.service";
 
 /**
- * Provides the whole run behind `codometer measure`, `changes` and
+ * Provides the whole run behind `codometer measure`, `compare` and
  * `configuration`: resolve the configuration, measure, then render and write
  * through the output layer.
  */

@@ -1,6 +1,6 @@
 # Declaring what a change report lists
 
-`codometer changes --base <ref>` lists the items a branch created, updated,
+`codometer compare --base <ref>` lists the items a branch created, updated,
 deleted and moved. You declare what counts as an item under `changes`, in the
 configuration `--config` names. Without that entry the command is refused.
 

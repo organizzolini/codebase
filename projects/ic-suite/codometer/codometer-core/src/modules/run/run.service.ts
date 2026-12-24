@@ -24,7 +24,7 @@ import {
 
 import type { MeasurementResult } from "../measure/measure.types";
 import type {
-  ChangesRunOptions,
+  CompareRunOptions,
   ConfigurationRun,
   ConfigurationRunOptions,
   MeasuredDirectory,
@@ -44,7 +44,7 @@ import type { CodometerChangeReport } from "@codometer/interface";
 import type { DocumentDestination } from "@codometer/output";
 
 /**
- * The whole run behind `codometer measure`, `changes` and `configuration`.
+ * The whole run behind `codometer measure`, `compare` and `configuration`.
  *
  * Takes the working directory as an argument, never logs, and hands its host
  * what it found: what to log, what to print, and whether the run failed. A
@@ -276,7 +276,7 @@ export class RunService {
   }
 
   /** The file and document the options name for a change report. */
-  private readDestination(options: ChangesRunOptions): DocumentDestination {
+  private readDestination(options: CompareRunOptions): DocumentDestination {
     return {
       markdown: this.configurationService.parseOptionalOption(options.markdown),
       output: this.configurationService.parseOptionalOption(options.output),
@@ -287,7 +287,7 @@ export class RunService {
 
   /** Renders what a branch changed, by the change types it was compared with, and emits it within `--maximum-characters`. */
   async emitChanges(
-    options: ChangesRunOptions,
+    options: CompareRunOptions,
     report: CodometerChangeReport,
     types: ResolvedCodometerChangeType[],
   ): Promise<void> {
@@ -313,7 +313,7 @@ export class RunService {
     await this.documentsService.emit({
       body,
       destination: this.readDestination(options),
-      label: "codometer changes",
+      label: "codometer compare",
       markers: CODOMETER_MARKERS,
       maximumCharacters,
     });

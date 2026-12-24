@@ -12,7 +12,7 @@ export type CodometerBaseline =
       line: string;
     };
 
-/** What `codometer changes` is run with. */
+/** What `codometer compare` is run with. */
 export interface CodometerComparison {
   baseline: CodometerBaseline;
   /** The description as read before measuring. */

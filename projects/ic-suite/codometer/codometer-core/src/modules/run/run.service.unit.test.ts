@@ -39,7 +39,7 @@ import { RunService } from "./run.service";
 import type { MeasureArguments } from "../measure/measure.types";
 import type { EvaluatedLimit } from "../measure/modules/limits/limits.types";
 import type {
-  ChangesRunOptions,
+  CompareRunOptions,
   MeasuredDirectory,
   MeasurementRun,
   MeasurementStart,
@@ -957,7 +957,7 @@ describe(RunService, () => {
 
     /** Emits to a fresh file, and returns what it holds. */
     async function emit(
-      options: ChangesRunOptions,
+      options: CompareRunOptions,
       changes = report,
     ): Promise<string> {
       const destination = path.join(

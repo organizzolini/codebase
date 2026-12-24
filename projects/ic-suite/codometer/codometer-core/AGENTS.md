@@ -1,6 +1,6 @@
 # codometer-core
 
-Codometer's analysis: language parsers, comment analyzers, file discovery, size measurement, custom metric evaluation, and limit checks, plus the whole run behind `measure`, `changes`, and `configuration`. It depends on `@codometer/input`, `@codometer/interface`, `@codometer/output`.
+Codometer's analysis: language parsers, comment analyzers, file discovery, size measurement, custom metric evaluation, and limit checks, plus the whole run behind `measure`, `compare`, and `configuration`. It depends on `@codometer/input`, `@codometer/interface`, `@codometer/output`.
 
 ## Modules
 

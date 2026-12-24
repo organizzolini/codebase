@@ -116,7 +116,7 @@ describe("every example configuration this package ships", () => {
         buildBranch(directory);
 
         const command = [
-          "changes",
+          "compare",
           "--config",
           exampleConfiguration("changes", "codometer.config.ts"),
           "--base",
@@ -223,7 +223,7 @@ describe("every example configuration this package ships", () => {
           "without.json": JSON.stringify({ format: "markdown" }),
         });
         const compare = async (...args: string[]): Promise<string> => {
-          const run = await runCodometer(["changes", ...args], directory);
+          const run = await runCodometer(["compare", ...args], directory);
           expect(run.exitCode).toBe(1);
 
           return run.standardError + run.standardOutput;
@@ -266,7 +266,7 @@ describe("every example configuration this package ships", () => {
           exampleConfiguration("changes", "codometer.config.ts"),
         ];
         const compare = async (...args: string[]): Promise<string> => {
-          const run = await runCodometer(["changes", ...args], directory);
+          const run = await runCodometer(["compare", ...args], directory);
           expect(run.exitCode).toBe(1);
 
           return run.standardError + run.standardOutput;

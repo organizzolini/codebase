@@ -7,18 +7,18 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { ChangesCommand } from "./changes.command";
+import { CompareCommand } from "./compare.command";
 
-/** Wires the `changes` command that reports what a branch changed. */
+/** Wires the `compare` command that reports what a branch changed. */
 @Module({
   controllers: [],
-  exports: [ChangesCommand],
+  exports: [CompareCommand],
   imports: [
     CodometerChangesModule,
     ConfigurationModule,
     LoggerModule,
     RunModule,
   ],
-  providers: [ChangesCommand],
+  providers: [CompareCommand],
 })
-export class ChangesModule {}
+export class CompareModule {}

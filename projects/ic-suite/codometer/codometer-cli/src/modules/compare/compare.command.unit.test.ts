@@ -17,7 +17,7 @@ import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ChangesCommand } from "./changes.command";
+import { CompareCommand } from "./compare.command";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { CodometerChangeReport } from "@codometer/interface";
@@ -27,21 +27,21 @@ const changeReport = createMock<CodometerChangeReport>({
   items: [],
 });
 
-/** What the ChangesCommand is built with. */
+/** What the CompareCommand is built with. */
 const DEPENDENCIES = {
   imports: [CodometerConfigurationModule],
   mocks: [ChangesService, RunService],
 } satisfies TestingModuleOptions;
 
-describe(ChangesCommand, () => {
-  let command: ChangesCommand;
+describe(CompareCommand, () => {
+  let command: CompareCommand;
   let changesService: ChangesService;
   let logger: LoggerService;
   let runService: RunService;
 
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
-      ChangesCommand,
+      CompareCommand,
       DEPENDENCIES,
     );
 
@@ -65,13 +65,13 @@ describe(ChangesCommand, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ChangesCommand, DEPENDENCIES);
+    const { instance } = await buildTestingModule(CompareCommand, DEPENDENCIES);
 
-    expect(instance).toBeInstanceOf(ChangesCommand);
+    expect(instance).toBeInstanceOf(CompareCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(ChangesCommand, DEPENDENCIES);
+    await expectLoggerContext(CompareCommand, DEPENDENCIES);
   });
 
   it.each([

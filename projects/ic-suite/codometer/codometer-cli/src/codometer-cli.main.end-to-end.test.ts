@@ -182,8 +182,8 @@ describe("main end-to-end suite", () => {
     });
   });
 
-  describe("the changes command", () => {
-    const readTemporaryDirectory = useTemporaryDirectory("codometer-changes");
+  describe("the compare command", () => {
+    const readTemporaryDirectory = useTemporaryDirectory("codometer-compare");
     let outputPath: string;
 
     /** Builds a report for the one project, carrying one size value. */
@@ -250,7 +250,7 @@ describe("main end-to-end suite", () => {
       });
 
       await runCommand([
-        "changes",
+        "compare",
         "--base",
         "main",
         "--config",

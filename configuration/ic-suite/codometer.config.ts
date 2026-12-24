@@ -248,7 +248,7 @@ export const compiledJavaScriptTarget = {
 /** Whole-repository run settings, with no input of its own. */
 const workspaceConfiguration = {
   ...codometerConfiguration,
-  // What `codometer changes` lists. Only here: it spans every project.
+  // What `codometer compare` lists. Only here: it spans every project.
   changes: codometerChanges,
   // The tree ceilings gate each project from its own root; the workspace root
   // and `.github/` hold what their tools require there, so they are not judged.

@@ -70,7 +70,7 @@ runs a child process goes through `ExecutionService` from
 
 `report-codometer-changes` writes the Codometer section of a pull request's
 description. Its job checks out GitHub's merge of the branch into its base, so
-it runs `codometer changes` with `--base=HEAD^1` and `--head=HEAD`: a stacked
+it runs `codometer compare` with `--base=HEAD^1` and `--head=HEAD`: a stacked
 pull request shows only its own work, and files the job created stay out. It
 refuses a `HEAD` that is no merge. The stored `main` baseline gives only bundle
 sizes. It reads the description once to size the section (GitHub's 65,536, less

@@ -151,7 +151,7 @@ Two commands do that, and they are deliberately different jobs:
 codometer --config codometer.config.ts --output-json codometer-report.json --check limits
 
 # Afterwards: list what the branch changed, and render the result.
-codometer changes --base main --config codometer.config.ts --markdown summary.md
+codometer compare --base main --config codometer.config.ts --markdown summary.md
 ```
 
 The first is the gate. `--output-json <path>` writes on its own — no companion
@@ -163,7 +163,7 @@ needs the numbers. That is the last row of the
 [`--output-*` / `--check` matrix](examples/write-check/README.md), and it is
 exactly what this repository's own `codometer` Nx target runs per project.
 
-The second is the report a reviewer reads: `codometer changes` lists what the
+The second is the report a reviewer reads: `codometer compare` lists what the
 branch created, updated, deleted and moved since it left `--base`. It requires
 `--base` and `--config`, and that configuration must declare `changes`: see
 [changes](examples/changes/README.md). Add `--baseline <base-reports>` to compare
