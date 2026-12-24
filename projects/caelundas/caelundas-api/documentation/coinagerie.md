@@ -99,6 +99,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **subdivision**:
+- **subgraph**: Tags and the edges joining them, as persistence's `GraphRepository` returns each connected part of the tag graph.
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
 - **taurus**: The second sign of the zodiac, covering ecliptic longitudes 30 to 60 degrees. Listed in `ZODIAC_SIGNS` in `skyfield.constants.ts`.
 - **temporality**: The tag root classing an event as `Perfective` or `Progressive`.
