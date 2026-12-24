@@ -217,9 +217,12 @@ export const DURATION_OPERATORS = [
   ...COMPARISONS.filter((operator) => operator !== "GTE"),
 ] as const;
 
+/** The most entries the API takes in a list: a level, a filter, a rule's values. */
+export const MAXIMUM_ENTRIES = 256;
+
 /** The link's `group`: each level the slugs it groups by, outermost first. */
 export const groupSchema = z
-  .array(z.array(z.string().min(1)).min(1).max(256))
+  .array(z.array(z.string().min(1)).min(1).max(MAXIMUM_ENTRIES))
   .min(1)
   .max(16);
 
@@ -319,14 +322,14 @@ export const DERIVED_FILTERS: readonly QueryAttribute[] = [
   {
     continuous: {
       kind: "number",
-      maximum: 24,
+      maximum: 23,
       minimum: 0,
       operators: COMPARISONS,
       step: 1,
     },
     icon: createElement(TagIcon, { name: "clock" }),
     name: "Hour",
-    note: "The hour an event starts, from 0 to 23",
+    note: "The hour an event starts, from 0 to 23; a range includes both ends",
     slug: "hour",
     strips: ["filter"],
   },
@@ -338,7 +341,7 @@ export const DERIVED_FILTERS: readonly QueryAttribute[] = [
     },
     icon: createElement(TagIcon, { name: "hourglass" }),
     name: "Duration (minutes)",
-    note: "The whole minutes from start to end, 0 for an instant",
+    note: "Whole minutes from start to end, 0 for an instant; a range includes both ends",
     slug: "duration-minutes",
     strips: ["filter"],
   },

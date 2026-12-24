@@ -239,7 +239,7 @@ describe("calendar search schemas", () => {
         dateRule("2026-03-01", "2026-04-30"),
         filterRule("body", "IS_NONE_OF", ["body_planet_mars"]),
         filterRule("weekday", "IS_ANY_OF", ["0", "6"]),
-        filterRule("hour", "NOT_BETWEEN", ["0", "24"]),
+        filterRule("hour", "NOT_BETWEEN", ["0", "23"]),
         filterRule("duration-minutes", "LT", ["1.5"]),
         filterRule("text", "NOT_CONTAINS", ["moon"]),
         filterRule("sign", "IS_ANY_OF", []),
@@ -293,6 +293,47 @@ describe("calendar search schemas", () => {
       },
       { filter: [filterRule("hour", "EQ", ["25"])], name: "an hour past 24" },
       { filter: [filterRule("hour", "EQ", ["1.5"])], name: "a part hour" },
+      { filter: [filterRule("hour", "EQ", ["24"])], name: "the hour 24" },
+      {
+        filter: [filterRule("hour", "BETWEEN", ["18", "24"])],
+        name: "a range past 23",
+      },
+      {
+        filter: [filterRule("hour", "GT", ["1e1"])],
+        name: "an hour with an exponent",
+      },
+      {
+        filter: [filterRule("hour", "EQ", [" "])],
+        name: "a blank hour",
+      },
+      {
+        filter: [filterRule("duration-minutes", "GT", ["0x10"])],
+        name: "a hexadecimal duration",
+      },
+      {
+        filter: [filterRule("duration-minutes", "GT", [" "])],
+        name: "a blank duration",
+      },
+      {
+        filter: [filterRule("text", "CONTAINS", ["  "])],
+        name: "a blank text",
+      },
+      {
+        filter: [
+          filterRule(
+            "body",
+            "IS_ANY_OF",
+            Array.from({ length: 257 }, (_, index) => String(index)),
+          ),
+        ],
+        name: "257 values",
+      },
+      {
+        filter: Array.from({ length: 257 }, (_, index) =>
+          filterRule(`tag${String(index)}`, "IS_ANY_OF", ["a"]),
+        ),
+        name: "257 rules",
+      },
       {
         filter: [filterRule("duration-minutes", "GT", ["-1"])],
         name: "a negative duration",

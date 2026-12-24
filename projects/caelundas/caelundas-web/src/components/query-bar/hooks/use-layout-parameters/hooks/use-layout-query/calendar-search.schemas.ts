@@ -11,6 +11,7 @@ import {
   FOLDABLE_STRIPS,
   groupSchema,
   MAXIMUM_DAYS,
+  MAXIMUM_ENTRIES,
   METRIC_SORT_PATTERN,
   PAGE_SIZES,
   sortSchema,
@@ -28,6 +29,10 @@ import type { LayoutName } from "../../layout-names.types";
 
 // 🔐 Private Constants
 
+/** A whole number and a number as the API's filter reads them. */
+const INTEGER_PATTERN = /^\s*[+-]?\d+\s*$/u;
+const NUMBER_PATTERN = /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$/iu;
+
 const filterRuleSchema = z.strictObject({
   field: z.string().min(1),
   negated: z.boolean().optional(),
@@ -38,7 +43,7 @@ const filterRuleSchema = z.strictObject({
     "NOT_CONTAINS",
     ...COMPARISONS,
   ]),
-  values: z.array(z.string().min(1)),
+  values: z.array(z.string().min(1)).max(MAXIMUM_ENTRIES),
 });
 
 const OPPOSITES: Readonly<Record<string, FilterRule["operator"]>> = {
@@ -60,14 +65,22 @@ const TWO_ENDED: ReadonlySet<string> = new Set(["BETWEEN", "NOT_BETWEEN"]);
 /** Each value a field takes; a tag root, any tag key. */
 const VALUE_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   date: z.iso.date(),
-  "duration-minutes": z.coerce.number().min(0),
-  hour: z.coerce.number().int().min(0).max(24),
+  "duration-minutes": z
+    .string()
+    .regex(NUMBER_PATTERN)
+    .refine((value) => Number(value) >= 0),
+  hour: z
+    .string()
+    .regex(INTEGER_PATTERN)
+    .refine((value) => Number(value) >= 0 && Number(value) <= 23),
+  text: z.string().regex(/\S/u),
   weekday: z.string().regex(/^[0-6]$/u),
 };
 
 /** The link's `filter`: rules in the API's shape. */
 export const filterSchema = z
   .array(filterRuleSchema)
+  .max(MAXIMUM_ENTRIES)
   .superRefine((rules, context) => {
     for (const [index, rule] of rules.entries()) {
       const message = findRuleFault(rule);
