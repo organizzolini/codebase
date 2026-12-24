@@ -30,7 +30,8 @@ keeps the reason a command never ran in the message a caller prints, and its
 `src/modules/version-packages/modules/image-build-files` patch-bumps the images whose shared build files changed, which Nx cannot see, at the end of `version-packages`. `src/modules/release-group` reads the Nx release
 group and runs registry calls six at a time; `src/modules/main-tip` notices when
 `main` moved during a release run and sets `RELEASE_SUPERSEDED`, which every
-later release step skips on.
+later release step skips on. `tag-codebase` also waits there for the merge queue to
+empty, since its commit on `main` would restart every queued group.
 
 ### Helm Targets
 

@@ -89,7 +89,7 @@ The queue re-runs the check workflows on a merge commit built from `main` plus t
 
 Completion: every artifact the pull request's type entitles it to exists, or the run shows why none was expected.
 
-Merge to `main` starts 🦸 Continuous Deployment (`push-releases`, timeout 80 minutes) and 🧑‍🎤 Continuous Integration. Compute the **expected release** from the squashed title with the Release Significance table in [CONTRIBUTING.md](../../../.github/CONTRIBUTING.md#release-process): `docs`, `style`, `test`, `chore`, and `no-release` expect none.
+Merge to `main` starts 🦸 Continuous Deployment (`push-releases`, timeout 128 minutes, up to 32 of them waiting for the merge queue to empty) and 🧑‍🎤 Continuous Integration. Compute the **expected release** from the squashed title with the Release Significance table in [CONTRIBUTING.md](../../../.github/CONTRIBUTING.md#release-process): `docs`, `style`, `test`, `chore`, and `no-release` expect none.
 
 A green run does not prove a release; read the `Releases` job's log and the artifacts. When a release is expected, confirm each of these:
 
