@@ -37,10 +37,11 @@ export class MetricTablesService {
     if (row.removed || (!row.measured && isWholeRun)) {
       return `gone (was ${this.formatService.formatValue(baseValue ?? value, unit)})`;
     }
-    if (!this.hasChanged({ ...row, breach: undefined })) return undefined;
-    const delta = baseValue === undefined ? undefined : value - baseValue;
+    if (!this.showsChange(row)) return undefined;
     const change =
-      delta === undefined ? "new" : this.formatService.formatDelta(delta, unit);
+      baseValue === undefined
+        ? "new"
+        : this.formatService.formatDelta(value - baseValue, unit);
 
     return `${this.formatService.formatValue(value, unit)} (${change})`;
   }
@@ -115,6 +116,21 @@ export class MetricTablesService {
     ];
 
     return `| ${cells.map((cell) => this.formatService.formatCell(cell)).join(" | ")} |`;
+  }
+
+  /**
+   * Whether a size is new, or changed by enough to show as other than zero. A breach it leaves is under Problems.
+   */
+  private showsChange(row: MetricRow): boolean {
+    const { baseValue, unit, value } = row;
+    if (baseValue === undefined) {
+      return this.hasChanged({ ...row, breach: undefined });
+    }
+
+    return (
+      this.formatService.formatValue(Math.abs(value - baseValue), unit) !==
+      this.formatService.formatValue(0, unit)
+    );
   }
 
   // 🌎 Public Methods

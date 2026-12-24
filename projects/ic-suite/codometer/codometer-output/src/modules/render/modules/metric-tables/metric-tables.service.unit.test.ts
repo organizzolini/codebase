@@ -304,6 +304,31 @@ describe(MetricTablesService, () => {
       ]);
     });
 
+    it.each([
+      ["grew", 1_234_000, 1_234_004],
+      ["shrank", 1_234_000, 1_233_996],
+      ["grew, in megabytes", 2_000_000_000, 2_000_000_004],
+    ])(
+      "leaves out a size that %s by too little to show",
+      (_case, before, after) => {
+        expect(
+          service.renderSizes({
+            baselineUrl: undefined,
+            sizes: [buildChange(before, after, { breach: "fail" })],
+          }),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it("keeps the smallest change that shows", () => {
+      expect(
+        service.renderSizes({
+          baselineUrl: undefined,
+          sizes: [buildChange(1000, 1010)],
+        }),
+      ).toContain("- `logger`: 1.01 kB (+0.01 kB)");
+    });
+
     it("says nothing with nothing to compare with", () => {
       expect(
         service.renderSizes({
