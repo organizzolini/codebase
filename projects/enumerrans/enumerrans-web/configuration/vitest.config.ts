@@ -7,8 +7,8 @@ export default mergeConfig(
   defineConfig({
     test: {
       setupFiles: ["./testing/setup.ts"],
-      // Fifteen seconds per test, where Vitest's default is five: opening the
-      // Filter menu took 5.2 seconds on a loaded CI runner.
+      // Fifteen seconds per test, where Vitest's default is five: a page test
+      // driving jsdom menus took 5.9 seconds on a loaded CI runner.
       testTimeout: 15_000,
     },
   }),

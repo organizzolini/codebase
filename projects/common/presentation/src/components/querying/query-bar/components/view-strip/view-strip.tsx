@@ -84,6 +84,7 @@ export function ViewStrip(
     <QueryStrip
       added={properties.facets}
       className={className}
+      menus={properties.menus}
       model={{
         closeOnPick: true,
         facets: [

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { RenderModule } from "../render/render.module";
+import { RenderFormatModule } from "../render-format/render-format.module";
 
 import { RenderConfigurationService } from "./render-configuration.service";
 
@@ -12,7 +12,7 @@ import { RenderConfigurationService } from "./render-configuration.service";
 @Module({
   controllers: [],
   exports: [RenderConfigurationService],
-  imports: [RenderModule],
+  imports: [RenderFormatModule],
   providers: [RenderConfigurationService],
 })
 export class RenderConfigurationModule {}

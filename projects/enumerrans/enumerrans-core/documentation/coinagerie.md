@@ -14,7 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **average**: Only in divisor averages: the branch over harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
 - **betroth**: In betrothed, the quasi-aliquot fate of a number in a pair whose quasi-aliquot sums are each other, such as 48 and 75.
 - **bi**: Prefix of bi-unitary: a divisor d of n counts when d and n / d have no common unitary divisor but 1.
-- **brute**: Brute force: the unit test's direct table of s(m) values, which the segmented untouchable sieve is checked against.
+- **brute**: Brute force: the unit test's direct table of s(m) values, which the untouchable sieve is checked against.
 - **cite**: To list an OEIS ID on a tag or field as a source for it.
 - **colossal**: In the colossally abundant helpers, `colossalAt` and `colossalExponent`, which build a candidate and its prime exponents for one epsilon.
 - **colossally**: Only in colossally abundant: a number that maximizes sigma(n) / n^(1+e) for some e > 0 (OEIS A004490).
@@ -24,14 +24,16 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divide**: The metric operator that divides one measure's total by another's, as the mean divisor sum does.
 - **divisor**: A number that divides another with no remainder.
 - **euler**: In `EULER_GAMMA`, the Euler-Mascheroni constant that Robin's inequality uses.
+- **excess**: sigma(n) - 2n. A number is semi-perfect when some of its proper divisors sum to it, the ones the semi-perfect sieve looks for.
 - **exponent**: How many times a prime divides n; each divisor variant keeps only certain exponents, chosen by `allowedExponents`.
 - **factorize**: To split n into its primes and their exponents by trial division, in `factorize` of `divisors.utilities.ts`.
-- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
+- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved where that is open. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag.
 - **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
 - **gamma**: The Euler-Mascheroni constant, about 0.5772, raised as e^gamma in Robin's inequality.
+- **gap**: In the `_ROOT_GAPS` lists, a published root less the root before it, so the lists stay small.
 - **gcd**: Greatest common divisor, which reduces the abundancy fraction.
 - **groupable**: Whether the Group menu offers the tag, grouping by its children.
 - **harmonic**: A number whose divisors have an integer harmonic mean, so sigma(n) divides n times d(n) (OEIS A001599).
@@ -42,6 +44,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **longer**: The `CYCLE_TAGS` key for a sequence cycle of more than two numbers.
 - **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
+- **million**: 1,000,000, the largest number a magnitude tag holds and the range the tests count tags over.
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags and fields.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
@@ -53,10 +56,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quad**: Only in quad-perfect: a number whose abundancy is exactly 4.
 - **rich**: Only in divisor-rich: the branch over numbers with unusually many or large divisors, such as highly composite ones.
 - **robin**: In Robin violator: Robin's inequality sigma(n) < e^gamma n ln ln n, whose failure above 5040 would disprove the Riemann Hypothesis.
-- **sieve**: A pass that marks a whole range at once: primes by Eratosthenes, and segment by segment the values some s(m) takes.
+- **sieve**: A pass that marks a whole range at once: primes by Eratosthenes, the divisor tables, the semi-perfect numbers and the values some s(m) takes.
 - **sociable**: An aliquot fate: a number in a cycle of more than two numbers under the aliquot sum.
 - **socially**: Only in socially aspiring: an aliquot sequence that ends in an amicable or sociable cycle it did not start in.
 - **solitary**: A number whose abundancy no other number shares.
+- **square**: A number times itself. Only an odd square or an even number that is neither a square nor twice one has an even aliquot sum.
 - **sublime**: A number whose count and sum of divisors are both perfect, such as 12.
 - **superabundant**: A number with a higher abundancy than every smaller number (OEIS A004394).
 - **tenth**: One part in ten; a bucket start is checked as a whole number of tenths, since 0.1 has no exact double.

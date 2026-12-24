@@ -8,12 +8,17 @@ import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { NumbersService } from "./numbers.service";
 
 const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
+/** Every other statement the session runs. */
+const setting = vi.fn<(sql: string) => void>();
 
 /** The analytical session `queryAnalytical` opens, its statement answered. */
 const runner = {
   commitTransaction: vi.fn<() => void>(),
-  query: (sql: string, parameters?: unknown[]): unknown =>
-    sql === "statement" ? statement(sql, parameters) : [],
+  query: (sql: string, parameters?: unknown[]): unknown => {
+    if (sql === "statement") return statement(sql, parameters);
+    setting(sql);
+    return [];
+  },
   release: vi.fn<() => void>(),
   startTransaction: vi.fn<() => void>(),
 };
@@ -49,6 +54,7 @@ const answer = (rows: unknown[], tags: unknown[]): void => {
 describe(NumbersService, () => {
   beforeEach(() => {
     statement.mockReset();
+    setting.mockReset();
     compileNumbers.mockReset();
     compileNumbers.mockReturnValue({ parameters: [], sql: "statement" });
   });
@@ -151,6 +157,9 @@ describe(NumbersService, () => {
       expect(statement).toHaveBeenCalledTimes(1);
       expect(compileNumbers).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ page: { limit: 2, offset: 2 } }),
+      );
+      expect(setting).toHaveBeenCalledWith(
+        "SELECT ducklake.raw_query('SET threads = 2')",
       );
     });
 

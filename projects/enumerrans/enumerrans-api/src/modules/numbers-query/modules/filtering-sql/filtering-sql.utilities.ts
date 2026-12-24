@@ -1,4 +1,10 @@
-import { bucketBoundsOf, isBelow, TAGS } from "@codebase/enumerrans-core";
+import {
+  bucketBoundsOf,
+  CARRIED_BRANCHES,
+  childrenOf,
+  isBelow,
+  TAGS,
+} from "@codebase/enumerrans-core";
 
 import { OTHER } from "../../../requests/requests.constants";
 import { fieldOf, notFound } from "../../../requests/requests.utilities";
@@ -19,6 +25,21 @@ export function boundsAt(
   }
 
   return bounds;
+}
+
+/**
+ * The tags to read for numbers under `slug`: a branch no number carries holds
+ * only its children's, and a disabled one no number.
+ */
+export function carriedTagsOf(slug: string): string[] {
+  const children = childrenOf(slug);
+  if (children.length === 0 || CARRIED_BRANCHES.includes(slug)) return [slug];
+
+  return children.flatMap((child) =>
+    TAGS.some((tag) => tag.slug === child && tag.isDisabled)
+      ? []
+      : carriedTagsOf(child),
+  );
 }
 
 /** Refuses a pick that is neither `other` nor a tag below the branch. */

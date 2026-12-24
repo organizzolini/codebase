@@ -4,9 +4,15 @@ import moment from "moment-timezone";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
-import { undoMigrationsThrough } from "../../../../../testing/undo-migrations";
+import {
+  ANALYTICAL_INGEST_JOB,
+  undoMigrationsThrough,
+} from "../../../../../testing/undo-migrations";
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -19,9 +25,6 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The analytical ingest's job: its database, then its schema. */
-const JOB = "ingest_analytical_data/caelundas_testing/caelundas";
 
 /** The generated columns of one event, as the database stores them. */
 interface LocalTimeRow {
@@ -256,11 +259,8 @@ describe(CalendarEvent, () => {
       admin = new DataSource({ type: "postgres", ...database.container.admin });
       await admin.initialize();
       // The test runs the job's command itself, so the schedule must not.
-      await admin.query(
-        "update cron.job set active = false where jobname = $1",
-        [JOB],
-      );
-    });
+      await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
 
     afterAll(async () => {
       await admin.destroy();
@@ -296,7 +296,7 @@ describe(CalendarEvent, () => {
       const [job] = await admin.query<
         { command: string; database: string; username: string }[]
       >("select command, database, username from cron.job where jobname = $1", [
-        JOB,
+        ANALYTICAL_INGEST_JOB,
       ]);
 
       expect(job).toMatchObject({
@@ -470,7 +470,7 @@ describe(CalendarEvent, () => {
       const installed = async (): Promise<number[]> => {
         const jobs = await admin.query<unknown[]>(
           "select 1 from cron.job where jobname = $1",
-          [JOB],
+          [ANALYTICAL_INGEST_JOB],
         );
         const tables = await query(
           "select 1 from pg_class where relnamespace = to_regnamespace('caelundas_analytical') and relkind = 'r'",
@@ -478,7 +478,7 @@ describe(CalendarEvent, () => {
         return [jobs.length, tables.length];
       };
 
-      await undoMigrationsThrough(migrator, "1798100000000");
+      await undoMigrationsThrough(database, "1798100000000", migrator);
 
       await expect(installed()).resolves.toStrictEqual([0, 0]);
 

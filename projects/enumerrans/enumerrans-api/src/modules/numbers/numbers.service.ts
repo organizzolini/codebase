@@ -6,6 +6,7 @@ import { queryAnalytical } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { totalOf } from "../numbers-query/numbers-query.utilities";
+import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
 import { guarded, toQueryRequest } from "../requests/requests.utilities";
 
 import {
@@ -83,7 +84,7 @@ export class NumbersService {
         this.numbersQueryService.compileNumbers(request);
       const rows = await queryAnalytical<NumbersRow>(
         this.dataSource,
-        sql,
+        { ...ANALYTICAL_QUERY_SETTINGS, sql },
         parameters,
       );
       const values = rows.flatMap(({ value }) =>

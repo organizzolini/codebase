@@ -24,10 +24,10 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                  | Reach for it when                                                                                                                 |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| [codometer-measure](skills/codometer-measure/SKILL.md) | Running a measurement and reading its report, acting on a failed check (breach, stale report), or writing a `codometer.config.ts` |
-| [codometer-review](skills/codometer-review/SKILL.md)   | Reviewing a change by what it added, by kind, beyond whether a limit held                                                         |
+| Skill                                                  | Reach for it when                                                                                                                                                |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [codometer-measure](skills/codometer-measure/SKILL.md) | Running a measurement and reading its report, acting on a failed check (breach, stale report), writing a `codometer.config.ts`, or listing what a branch changed |
+| [codometer-review](skills/codometer-review/SKILL.md)   | Reviewing a change by what it added, by kind, beyond whether a limit held                                                                                        |
 
 The split mirrors two moments: working with the tool, and judging what a change
 added. Acting on a failure and writing a configuration are part of working with

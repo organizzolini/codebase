@@ -111,7 +111,8 @@ Key exports and responsibilities:
   at a time per process, so an API's three replicas run three at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
-  when a query fails, or drops it when the repair fails
+  when a query fails, or drops it when the repair fails. `{ sql, threads }` sets
+  the DuckLake threads of that query; any other runs on `ducklake.threads`
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 

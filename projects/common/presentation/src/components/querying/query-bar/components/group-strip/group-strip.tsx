@@ -9,10 +9,15 @@ import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import {
+  ListGroupStrip,
+  type ListGroupStripProperties,
+} from "./components/list-group-strip/list-group-strip";
+import {
   toBulkChanges,
   toGrouping,
   toGroupOpener,
   toLevelFacet,
+  toLevelHandlers,
   toPicks,
   toToggleOrder,
 } from "./group-strip.utilities";
@@ -20,30 +25,18 @@ import {
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryAttributeRow,
-  QueryBarStripProperties,
   QueryPickChanges,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, what loads options, and what opens headings. */
-export interface GroupStripProperties extends QueryBarStripProperties {
+/** The list strip's properties, and whether the levels are listed. */
+export interface GroupStripProperties extends ListGroupStripProperties {
   /**
-   * Attributes whose options failed to load.
+   * Edits `grouping.lists`: levels list what they hold, from the whole tree.
    */
-  failedAttributes?: readonly string[] | undefined;
-  /** The opener's tooltip. */
-  hint?: string | undefined;
-  /**
-   * Given a level, counted from 0, the outermost.
-   */
-  onCollapseAll?: ((level: number) => void) | undefined;
-  onExpandAll?: ((level: number) => void) | undefined;
-  /**
-   * Called with an attribute's slug as a menu opens needing its options.
-   */
-  onLoadOptions?: ((attribute: string) => void) | undefined;
+  listedLevels?: boolean | undefined;
 }
 
 // 🧩 Component
@@ -61,8 +54,6 @@ export function GroupStrip(
     hint,
     icon = Layers,
     onChange,
-    onCollapseAll,
-    onExpandAll,
     onLoadOptions,
     value,
   } = properties;
@@ -100,16 +91,7 @@ export function GroupStrip(
   for (const [index, level] of levels.entries()) {
     const options = {
       ...toListOptions(levels, index, handleLevels),
-      onCollapseAll:
-        onCollapseAll &&
-        (() => {
-          onCollapseAll(index);
-        }),
-      onExpandAll:
-        onExpandAll &&
-        (() => {
-          onExpandAll(index);
-        }),
+      ...toLevelHandlers([index], properties),
     };
 
     facets.push(
@@ -129,6 +111,9 @@ export function GroupStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (properties.listedLevels === true) {
+    return <ListGroupStrip {...properties} />;
+  }
 
   // 🎨 Markup
   return (
@@ -136,6 +121,7 @@ export function GroupStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "group")}
+      menus={properties.menus}
       model={{
         facets,
         hint,

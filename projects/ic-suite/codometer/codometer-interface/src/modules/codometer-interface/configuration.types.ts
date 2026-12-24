@@ -2,6 +2,7 @@
 
 import type {
   CodeStatisticsResult,
+  CodometerChangeKind,
   CodometerCommentLanguage,
   CodometerSeverity,
   CodometerStatisticGroup,
@@ -11,6 +12,39 @@ import type {
 
 /** Measures an input: `language` counts declarations, `size` compressed bytes. */
 export type CodometerAnalysis = "language" | "size";
+
+/** What a change report lists, and where each project is. */
+export interface CodometerChanges {
+  /** Files never counted or listed. `**` skips dot folders. */
+  ignore?: string[] | undefined;
+  projects: CodometerChangeProjects;
+  /** In report order. */
+  types: CodometerChangeType[];
+}
+
+/** One kind of thing a change report lists. */
+export interface CodometerChangeType {
+  /** The changes worth a row. All four by default. */
+  changes?: CodometerChangeKind[] | undefined;
+  /** Whether files on `ignore` count for this type. */
+  countsIgnored?: boolean | undefined;
+  emoji: string;
+  exclude?: string[] | undefined;
+  /**
+   * What counts as editing an item. A `stem` is the sibling files starting with its name.
+   * Defaults to `declaration` with a `selector`, else `file`.
+   */
+  extent?: "declaration" | "file" | "folder" | "stem" | undefined;
+  /** Globs of item files, not with `folders`. `**` skips dot folders. */
+  files?: string | string[] | undefined;
+  /** Each matching folder is one item. `**` skips dot folders. */
+  folders?: string | string[] | undefined;
+  label: string;
+  name?: CodometerChangeName | undefined;
+  plural: string;
+  /** An `esquery` selector finding the items inside a file. */
+  selector?: string | undefined;
+}
 
 /** Comment budget for a custom statistic. Selectors never inherit. */
 export interface CodometerCommentSelector {
@@ -31,6 +65,8 @@ export type CodometerCompression = "brotli" | "gzip" | "none";
 
 /** Authored configuration. Only `format` is required, with no fallback. */
 export interface CodometerConfiguration {
+  /** What a change report lists. */
+  changes?: CodometerChanges | undefined;
   /**
    * Every counter this configuration measures, whether or not an output renders it.
    *
@@ -202,6 +238,25 @@ export interface MarkdownAnchorHelpers {
 export type WriteMarkdownOutput = (
   args: WriteMarkdownOutputArguments,
 ) => boolean;
+
+/** How an item is named. */
+interface CodometerChangeName {
+  /** Defaults to `folder` for `folders`, `declaration` with a `selector`, else `file`. */
+  from?: "declaration" | "file" | "folder" | undefined;
+  /** Selector whose value leads the name. Not with `folders`. */
+  prefix?: string | undefined;
+  /** Run inside the item; first value wins. Not with `folders`. */
+  selectors?: string[] | undefined;
+  trimSuffix?: string | undefined;
+}
+
+/** How a change report finds projects. */
+interface CodometerChangeProjects {
+  /** Where each project keeps its codometer configuration. */
+  configuration: string;
+  /** Glob whose match makes its folder a project. */
+  marker: string;
+}
 
 /** How Python sources are analyzed. */
 interface CodometerPythonConfiguration {

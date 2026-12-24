@@ -8,7 +8,7 @@ import { DiscoveryModule } from "@nestjs/core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./codometer-cli.constants";
-import { ChangesModule } from "./modules/changes/changes.module";
+import { CompareModule } from "./modules/compare/compare.module";
 import { ConfigurationModule as CodometerCliConfigurationModule } from "./modules/configuration/configuration.module";
 import { MeasureModule } from "./modules/measure/measure.module";
 
@@ -25,8 +25,8 @@ import { MeasureModule } from "./modules/measure/measure.module";
     }),
     DiscoveryModule,
     LoggerModule,
-    ChangesModule,
     CodometerCliConfigurationModule,
+    CompareModule,
     MeasureModule,
     CodometerDiscoveryModule,
     ConfigurationModule,

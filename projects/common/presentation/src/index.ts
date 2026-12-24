@@ -21,6 +21,7 @@ export type {
   QueryFilterRule,
   QueryFoldableStrip,
   QueryInputShape,
+  QueryNumberOperator,
   QueryOperator,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
@@ -64,6 +65,7 @@ export type {
   QueryFacetOptions,
   QueryFacetSegmentModel,
   QueryMenuModel,
+  QueryMenuOptions,
   QueryStripAdditions,
   QueryStripFold,
   QueryStripModel,

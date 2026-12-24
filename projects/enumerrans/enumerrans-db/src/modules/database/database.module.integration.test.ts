@@ -290,6 +290,51 @@ describe("enumerrans database", () => {
     }
   });
 
+  describe("over an empty database", () => {
+    let container: StartedPostgresContainer;
+    let application: TestingModule;
+
+    beforeAll(async () => {
+      container = await startPostgresContainer({
+        analytical: true,
+        migrations: [],
+        project: "enumerrans",
+      });
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+    afterAll(async () => {
+      await application.close();
+      vi.unstubAllEnvs();
+      await container.stop();
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+    it(
+      "applies every migration as an application does, in one transaction",
+      async () => {
+        expect.hasAssertions();
+
+        for (const [name, value] of Object.entries(container.environment)) {
+          vi.stubEnv(name, value);
+        }
+        application = await Test.createTestingModule({
+          imports: [
+            ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
+            DatabaseModule,
+          ],
+        }).compile();
+
+        await expect(
+          application
+            .get(DataSource)
+            .query<{ count: number }[]>(
+              "select count(*)::int as count from migrations",
+            ),
+        ).resolves.toStrictEqual([{ count: await countMigrationFiles() }]);
+      },
+      CONTAINER_TIMEOUT_MILLISECONDS,
+    );
+  });
+
   describe("over a database the old migrations built", () => {
     let container: StartedPostgresContainer;
     let old: DataSource;
@@ -388,6 +433,7 @@ describe("enumerrans database", () => {
         ...RECORDED,
         "Migration1797200000001",
         "Migration1798022796364",
+        "Migration1798039131618",
       ]);
     });
 
@@ -423,6 +469,7 @@ describe("enumerrans database", () => {
       );
       await migrator.initialize();
       try {
+        await migrator.undoLastMigration();
         await migrator.undoLastMigration();
         await migrator.undoLastMigration();
 

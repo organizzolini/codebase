@@ -5,15 +5,15 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SkyfieldSiderealTimeService } from "./skyfield-sidereal-time.service";
 
-const LONGITUDE = -74;
+const INSTANT = new Date("2026-10-20T01:00:00Z");
 
 describe(SkyfieldSiderealTimeService, () => {
   let service: SkyfieldSiderealTimeService;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(SkyfieldSiderealTimeService);
-
-    service = built.instance;
+    ({ instance: service } = await buildTestingModule(
+      SkyfieldSiderealTimeService,
+    ));
   });
 
   it("resolves with its dependencies", async () => {
@@ -22,38 +22,20 @@ describe(SkyfieldSiderealTimeService, () => {
     expect(instance).toBeInstanceOf(SkyfieldSiderealTimeService);
   });
 
-  it("matches astronomy-engine to within a few seconds", () => {
-    expect.hasAssertions();
-
-    const instant = new Date("2026-10-20T01:00:00Z");
-
-    expect(service.greenwichMeanHours(instant)).toBeCloseTo(
-      SiderealTime(instant),
-      2,
-    );
-  });
-
-  it("keeps local sidereal time between 0 and 360 degrees", () => {
-    expect.hasAssertions();
-
-    const instant = new Date("2026-10-20T01:00:00Z");
-    const west = service.localDegrees(instant, -300);
-    const east = service.localDegrees(instant, 300);
-
-    expect(west).toBeGreaterThanOrEqual(0);
-    expect(west).toBeLessThan(360);
-    expect(east).toBeGreaterThanOrEqual(0);
-    expect(east).toBeLessThan(360);
-  });
-
-  it("starts the sky at astronomy-engine's local sidereal angle", () => {
-    expect.hasAssertions();
-
-    const instant = new Date("2026-10-20T01:00:00Z");
-
-    expect(service.startingDegrees(instant, LONGITUDE)).toBeCloseTo(
-      service.localDegrees(instant, LONGITUDE, SiderealTime(instant)),
+  it("is Greenwich's sidereal time at no longitude", () => {
+    expect(service.localDegrees(INSTANT, 0)).toBeCloseTo(
+      SiderealTime(INSTANT) * 15,
       6,
     );
   });
+
+  it.each([-300, -74, 300])(
+    "keeps the angle at longitude %d between 0 and 360 degrees",
+    (longitude) => {
+      const degrees = service.localDegrees(INSTANT, longitude);
+
+      expect(degrees).toBeGreaterThanOrEqual(0);
+      expect(degrees).toBeLessThan(360);
+    },
+  );
 });

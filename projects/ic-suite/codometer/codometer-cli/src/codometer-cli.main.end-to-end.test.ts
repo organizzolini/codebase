@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -181,8 +182,8 @@ describe("main end-to-end suite", () => {
     });
   });
 
-  describe("the changes command", () => {
-    const readTemporaryDirectory = useTemporaryDirectory("codometer-changes");
+  describe("the compare command", () => {
+    const readTemporaryDirectory = useTemporaryDirectory("codometer-compare");
     let outputPath: string;
 
     /** Builds a report for the one project, carrying one size value. */
@@ -202,16 +203,58 @@ describe("main end-to-end suite", () => {
 
     beforeAll(async () => {
       const workingDirectory = readTemporaryDirectory();
+      const environment = Object.fromEntries(
+        Object.entries(process.env).filter(
+          ([name]) => !name.startsWith("GIT_"),
+        ),
+      );
+      const git = (...args: string[]): void => {
+        execFileSync("git", ["-C", workingDirectory, ...args], {
+          env: environment,
+          stdio: "pipe",
+        });
+      };
+      const config = path.join(workingDirectory, "codometer.config.json");
 
       outputPath = path.join(workingDirectory, "section.md");
-
+      git("init", "--initial-branch", "main");
+      git("config", "user.name", "Test");
+      git("config", "user.email", "test@example.com");
+      git("config", "commit.gpgsign", "false");
+      writeFileTree(workingDirectory, {
+        "codometer.config.json": JSON.stringify({
+          changes: {
+            projects: {
+              configuration: "codometer.config.json",
+              marker: "**/project.json",
+            },
+            types: [
+              {
+                emoji: "🧱",
+                files: "**/*.module.ts",
+                label: "module",
+                plural: "modules",
+              },
+            ],
+          },
+          format: "markdown",
+        }),
+        "packages/logging/project.json": "{}",
+      });
+      git("add", "--all");
+      git("commit", "--message", "main");
+      // What builds left, which git never holds.
       writeFileTree(workingDirectory, {
         ".baseline/packages/logging/codometer-report.json": buildReport(1000),
         "packages/logging/codometer-report.json": buildReport(1200),
       });
 
       await runCommand([
-        "changes",
+        "compare",
+        "--base",
+        "main",
+        "--config",
+        config,
         "--directory",
         workingDirectory,
         "--baseline",
@@ -221,15 +264,14 @@ describe("main end-to-end suite", () => {
       ]);
     }, 150_000);
 
-    it("writes a report naming the project whose metric changed", () => {
+    it("writes a report naming the project whose bundle size changed", () => {
       expect.hasAssertions();
 
       const written = readFileSync(outputPath, "utf8");
 
       expect(written).toContain("## ⏲️ Codometer");
-      expect(written).toContain("`logging`");
-      expect(written).toContain("1.20 kB");
-      expect(written).toContain("1.00 kB");
+      expect(written).toContain("**Bundle sizes**");
+      expect(written).toContain("- `logging`: 1.20 kB (+0.20 kB)");
     });
   });
 });

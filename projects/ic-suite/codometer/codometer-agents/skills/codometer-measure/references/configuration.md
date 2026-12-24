@@ -70,5 +70,5 @@ write `inputs`, read `targets` in a report, a `configuration --limits`
 listing, or a badge group heading.
 
 Other topics: [limits](limits.md), [counters](counters/counters.md),
-[comment budgets](counters/comment-budgets.md), [tree ceilings](counters/tree-ceilings.md), and
-[outputs](outputs.md).
+[comment budgets](counters/comment-budgets.md), [tree ceilings](counters/tree-ceilings.md),
+[outputs](outputs.md), and [change types](changes.md).

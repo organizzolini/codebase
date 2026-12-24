@@ -1,0 +1,10 @@
+// 🏷️ Types
+
+import type { ProjectMetrics } from "@codometer/interface";
+
+/** What the bundle sizes are built from. */
+export interface RenderSizesArguments {
+  /** Run the baseline came from; unset when there is no run to link. */
+  baselineUrl: string | undefined;
+  sizes: readonly ProjectMetrics[];
+}

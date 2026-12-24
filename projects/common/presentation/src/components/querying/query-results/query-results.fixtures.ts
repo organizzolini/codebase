@@ -180,7 +180,7 @@ function toLevel(
   path: readonly string[],
   headingCount: number | undefined,
 ): QueryLevelAnswer {
-  const group = query.grouping?.levels[path.length] ?? "";
+  const group = query.grouping?.levels?.[path.length] ?? "";
   const names = [...(GROUPS[group] ?? [])];
   const { page, size } = query.pagination ?? { page: 1, size: 50 };
   const headings: QueryHeading[] = [];
