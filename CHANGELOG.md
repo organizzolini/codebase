@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.6.0](https://github.com/organizzolini/codebase/compare/v8.5.0...v8.6.0) (2026-12-24)
+
+### ✨ Features
+
+* **meanderaw,persistence,deployments:** ✨ store every attribute of every meander and draw them in one transaction ([#3901](https://github.com/organizzolini/codebase/issues/3901)) ([febf4e3](https://github.com/organizzolini/codebase/commit/febf4e3e803e122fd39fe5bce1dc9fbbe674be9f)), closes [#3840](https://github.com/organizzolini/codebase/issues/3840), references [#3853](https://github.com/organizzolini/codebase/issues/3853) [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3872](https://github.com/organizzolini/codebase/issues/3872)
+
+### 🐛 Bug Fixes
+
+* **persistence,caelundas,enumerrans:** 🐛 sort every analytical query so Postgres cannot crash ([#3958](https://github.com/organizzolini/codebase/issues/3958)) ([95cf9ce](https://github.com/organizzolini/codebase/commit/95cf9ce1177ca0b175e8d374681cb0ed4a0da423)), closes [#3911](https://github.com/organizzolini/codebase/issues/3911)
+* **presentation:** 🐛 stop two shared types from having one name ([#3956](https://github.com/organizzolini/codebase/issues/3956)) ([4f50449](https://github.com/organizzolini/codebase/commit/4f504491d90679ebe4ee2ac716a8e6831029d890)), closes [#3955](https://github.com/organizzolini/codebase/issues/3955), references [#3901](https://github.com/organizzolini/codebase/issues/3901)
+
 ## [8.5.0](https://github.com/organizzolini/codebase/compare/v8.4.0...v8.5.0) (2026-12-24)
 
 ### ✨ Features

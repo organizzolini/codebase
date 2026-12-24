@@ -1,3 +1,13 @@
+## 0.0.20 (2026-12-24)
+
+### 🚀 Features
+
+- **meanderaw,persistence,deployments:** ✨ store every attribute of every meander and draw them in one transaction ([#3901](https://github.com/organizzolini/codebase/pull/3901), [#3840](https://github.com/organizzolini/codebase/issues/3840))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.22
+
 ## 0.0.19 (2026-12-24)
 
 ### 🧱 Updated Dependencies
