@@ -1,7 +1,7 @@
 import {
+  clientInputs,
   codometerConfiguration,
   directoryLimits,
-  clientInputs,
 } from "@codebase/configuration/codometer.config";
 
 /**
