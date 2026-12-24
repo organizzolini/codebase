@@ -1,10 +1,9 @@
-import { print } from "graphql";
 import { createElement } from "react";
-import { z } from "zod";
 
-import { readQuery, toQueryInput } from "@codebase/presentation";
+import { ApiError, readQuery, toQueryInput } from "@codebase/presentation";
 
 import {
+  CatalogDocument,
   LevelDocument,
   LimitsDocument,
   NumbersDocument,
@@ -12,17 +11,18 @@ import {
 
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
-  ApiError,
   COUNT_SORT,
-  DEFAULT_ENUMERRANS_API_URL,
   DEFAULT_LAYOUT,
   FILTER_PAGE_SIZE,
   LAYOUTS,
   MAX_FILTER_PAGES,
-  responseSchema,
+  queryApi,
 } from "./numbers-page.constants";
 
-import type { QueryInput } from "../../graphql/generated/operations";
+import type {
+  CatalogQuery,
+  QueryInput,
+} from "../../graphql/generated/operations";
 import type { NumberRow } from "./numbers-page.types";
 import type {
   QueryCatalog,
@@ -32,7 +32,7 @@ import type {
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
-import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -57,43 +57,16 @@ export function orderFields<TField extends { slug: string }>(
       );
 }
 
-/**
- * Posts a typed document to the API, returning its data or throwing the first
- * error it answers with.
- */
-export async function queryApi<
-  TResult,
-  TVariables extends Record<string, unknown>,
->(
-  document: TypedDocumentNode<TResult, TVariables>,
-  variables: TVariables,
-): Promise<TResult> {
-  const environment: Record<string, unknown> = import.meta.env;
-  const url = z
-    .string()
-    .min(1)
-    .catch(DEFAULT_ENUMERRANS_API_URL)
-    .parse(environment["VITE_ENUMERRANS_API_URL"]);
-  const response = await fetch(url, {
-    body: JSON.stringify({ query: print(document), variables }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
+/** The API's catalog, which the client asks for once. */
+export async function readCatalog(
+  queryClient: QueryClient,
+): Promise<CatalogQuery["catalog"]> {
+  const { catalog } = await queryClient.query({
+    queryFn: async ({ signal }) => queryApi(CatalogDocument, {}, { signal }),
+    queryKey: ["catalog"],
   });
-  const body = responseSchema.parse(await response.json());
 
-  if (body.errors?.[0] !== undefined) {
-    throw new ApiError(body.errors[0].message, body.errors[0].extensions?.code);
-  }
-
-  const result = z
-    .custom<TResult>((data) => typeof data === "object" && data !== null)
-    .safeParse(body.data);
-
-  if (!result.success) {
-    throw new ApiError("The API answered without data.", undefined);
-  }
-
-  return result.data;
+  return catalog;
 }
 
 /**
@@ -147,9 +120,16 @@ export async function readLevel(
 }
 
 /** The most the API takes in one query, or none it can tell of. */
-export async function readLimits(): Promise<QueryCatalog["limits"]> {
+export async function readLimits(
+  queryClient: QueryClient,
+): Promise<QueryCatalog["limits"]> {
   try {
-    const { catalog } = await queryApi(LimitsDocument, {});
+    const { catalog } = await queryClient.query({
+      queryFn: async ({ signal }) => queryApi(LimitsDocument, {}, { signal }),
+      queryKey: ["limits"],
+      // The page serves without them, so no retry wait may hold it back.
+      retry: false,
+    });
 
     return catalog.limits;
   } catch {

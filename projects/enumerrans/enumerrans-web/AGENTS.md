@@ -9,6 +9,7 @@
 ## Rules
 
 - The app reads the API in the browser only (`ssr: false`); the query lives in the link.
+- Read the API through `queryApi`; the catalog, limits and number pages also go through the router's query client, which keeps them.
 - A page of results remembers its reads (`ResultsContext`), so reopening a heading asks nothing.
 - `useApiRead` keeps the last answer only for another page of the same query.
 - `numbers-query-bar/numbers-catalog.utilities.ts` maps the catalog once. Menus draw `toMenuCatalog`, and links are checked against a wider one, which knows every branch and tag.
