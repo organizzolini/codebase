@@ -24,7 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ecb**:
 - **filetree**: The Mermaid diagram that draws the tag tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
 - **filterable**:
-- **fire**: One of the four sign elements, a tag under `sign_zodiac_element`; the migration tests verify its path `sign_zodiac_element_fire`.
+- **fire**: One of the four sign elements, and a value of the Element field.
 - **groupable**:
 - **hashtext**: The Postgres function that turns the analytical schema name into the ingest's advisory lock key.
 - **hipparco**: Stem of Hipparcos, the star catalog whose numbers are `Star.hipparcosNumber`, the key constellation edges refer to.
@@ -37,11 +37,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
 - **mem**: The `work_mem` setting the event move raises for its sorts and joins.
 - **migrator**:
-- **modality**: Zodiac sign modality tag branch (`sign_zodiac_modality`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
+- **modality**: The Modality field of signs: cardinal, fixed or mutable; an old tag branch in `1797400000000-migration.ts`.
 - **pause**: Deactivating the analytical ingest's pg_cron job, which cancels its current run, before a test runs its command; `pauseCronJob` does it.
 - **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
 - **plpgsql**:
-- **polarity**: Zodiac sign polarity tag branch (`sign_zodiac_polarity`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
+- **polarity**: The Sign Polarity and Body Polarity fields; an old tag branch in `1797400000000-migration.ts`.
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **progressive**:
 - **quarter**:

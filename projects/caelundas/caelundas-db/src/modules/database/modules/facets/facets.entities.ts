@@ -84,7 +84,7 @@ export class Tag extends FacetEntity {
   @Column("boolean", { default: true })
   isSortable!: boolean;
 
-  /** Its identity in every database, such as `sign_zodiac_aries`. */
+  /** Its identity in every database, such as `sign_aries`. */
   @Column("text")
   key!: string;
 
