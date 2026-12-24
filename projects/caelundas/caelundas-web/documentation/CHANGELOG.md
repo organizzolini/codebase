@@ -1,3 +1,9 @@
+## 0.0.84 (2026-12-24)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 explain a failed events request by its cause ([#3819](https://github.com/organizzolini/codebase/pull/3819), [#3484](https://github.com/organizzolini/codebase/issues/3484))
+
 ## 0.0.83 (2026-12-24)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
