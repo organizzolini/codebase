@@ -151,7 +151,7 @@ export class TagsService {
       keyById: new Map([...nodes.values()].map(({ id, key }) => [id, key])),
       nodes,
       paths,
-      roots: trees.map(({ id }) => id),
+      roots: [...children.keys()],
     };
   }
 
