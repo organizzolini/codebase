@@ -1,31 +1,33 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
-
+import { CorpusService } from "../../../../../corpus/corpus.service";
+import { HistoricalCorpusService } from "../../../../../corpus/modules/historical-corpus/historical-corpus.service";
 import { EnumerationService } from "../../../../../enumeration/enumeration.service";
 
 import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 
-import type { MeanderShape } from "@codebase/meanderaw-db";
+import type { NumberedMeander } from "./draw-enumeration.types";
+import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 
 /**
- * The draw run's lattice-first half: enumerates the whole unit space and
- * writes one row per meander found.
+ * Every meander a draw writes, measured and numbered in order of rows, then
+ * columns, then Code: the enumerated unit space and the historical corpus.
  *
- * Every row is `isHardcoded: false`, found by a search rather than named by
- * a person. Nothing here filters; what a meander is gets measured afterwards.
+ * Only one shape's Codes are held at a time, and its rows a batch at a time.
  */
 @Injectable()
 export class DrawEnumerationService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(CorpusService)
+    private readonly corpusService: CorpusService,
     @Inject(DrawPoolService)
     private readonly drawPoolService: DrawPoolService,
-    @Inject(MeanderawDatabaseService)
-    private readonly databaseService: MeanderawDatabaseService,
     @Inject(EnumerationService)
     private readonly enumerationService: EnumerationService,
+    @Inject(HistoricalCorpusService)
+    private readonly historicalCorpusService: HistoricalCorpusService,
   ) {}
 
   // 🔐 Private Fields
@@ -34,34 +36,98 @@ export class DrawEnumerationService {
 
   // 🔏 Private Methods
 
-  // 🌎 Public Methods
+  /**
+   * One shape's Codes in order, each enumerated or hardcoded. A historical Code
+   * that is also enumerated is one meander, and hardcoded.
+   */
+  private async items(
+    shape: MeanderShape,
+    isEnumerated: boolean,
+    historical: readonly string[],
+  ): Promise<{ code: string; isHardcoded: boolean }[]> {
+    const hardcoded = new Map<string, boolean>();
 
-  /** Every shape the budget admits, drawn and written — which is what `draw` with no drawing named now does. */
-  async drawAll(): Promise<number> {
-    return this.persist(this.enumerationService.shapes());
+    if (isEnumerated) {
+      for await (const codes of this.drawPoolService.codes(shape)) {
+        for (const code of codes) hardcoded.set(code, false);
+      }
+    }
+
+    for (const code of historical) hardcoded.set(code, true);
+
+    return [...hardcoded.keys()].toSorted().map((code) => ({
+      code,
+      isHardcoded: hardcoded.get(code) === true,
+    }));
   }
 
-  /**
-   * Draws the shapes and writes every meander they hold, a batch at a time.
-   * Skips any Code a hardcoded row already holds.
-   */
-  async persist(shapes: readonly MeanderShape[]): Promise<number> {
-    let written = 0;
+  /** A batch's records, numbered on from the `last` number given out. */
+  private numbered(
+    records: readonly MeanderRecord[],
+    last: number,
+  ): NumberedMeander[] {
+    return records.map((record, index) => ({
+      ...record,
+      number: last + index + 1,
+    }));
+  }
+
+  /** Every shape either half holds, by rows then columns. */
+  private shapes(): {
+    historical: string[];
+    isEnumerated: boolean;
+    shape: MeanderShape;
+  }[] {
+    const shapes = new Map(
+      this.enumerationService
+        .shapes()
+        .map((shape) => [
+          `${shape.rows}x${shape.columns}`,
+          { historical: [] as string[], isEnumerated: true, shape },
+        ]),
+    );
+
+    for (const { code, columns, rows } of this.corpusService.preserved(
+      this.historicalCorpusService.entries(),
+    )) {
+      const key = `${rows}x${columns}`;
+      const held = shapes.get(key) ?? {
+        historical: [],
+        isEnumerated: false,
+        shape: { columns, rows },
+      };
+
+      held.historical.push(code);
+      shapes.set(key, held);
+    }
+
+    return [...shapes.values()].toSorted(
+      (first, second) =>
+        first.shape.rows - second.shape.rows ||
+        first.shape.columns - second.shape.columns,
+    );
+  }
+
+  // 🌎 Public Methods
+
+  /** The whole draw, a batch at a time, the same on every run and worker count. */
+  async *batches(): AsyncGenerator<readonly NumberedMeander[]> {
+    let number = 0;
 
     try {
-      for (const shape of shapes) {
-        const held = await this.databaseService.codes(shape);
+      for (const { historical, isEnumerated, shape } of this.shapes()) {
+        const items = await this.items(shape, isEnumerated, historical);
 
-        for await (const records of this.drawPoolService.batches(shape)) {
-          written += await this.databaseService.saveAll(
-            records.filter(({ code }) => !held.has(code)),
-          );
+        for await (const records of this.drawPoolService.records(
+          shape,
+          items,
+        )) {
+          yield this.numbered(records, number);
+          number += records.length;
         }
       }
     } finally {
       await this.drawPoolService.close();
     }
-
-    return written;
   }
 }

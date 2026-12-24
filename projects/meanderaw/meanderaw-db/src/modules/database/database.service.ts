@@ -11,17 +11,9 @@ import { Characteristic } from "./modules/characteristic/characteristic.entities
 import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
 import { AggregateMarker } from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
-import { MeanderawDatabasePatternsService } from "./modules/meanderaw-database-patterns/meanderaw-database-patterns.service";
 
 import type { CharacteristicRecord } from "./modules/characteristic/characteristic.types";
-import type {
-  MeanderRecord,
-  MeanderShape,
-} from "./modules/meander/meander.types";
-import type {
-  MeanderHolding,
-  MeanderPatternShapeCount,
-} from "./modules/meanderaw-database-patterns/meanderaw-database-patterns.types";
+import type { MeanderRecord } from "./modules/meander/meander.types";
 import type { EntityManager } from "typeorm";
 import type { ColumnMetadata } from "typeorm/metadata/ColumnMetadata.js";
 
@@ -40,7 +32,6 @@ export class DatabaseService {
     private readonly meanderRepository: Repository<Meander>,
     @InjectRepository(Characteristic)
     private readonly characteristicRepository: Repository<Characteristic>,
-    private readonly patternsService: MeanderawDatabasePatternsService,
   ) {}
 
   // 🔐 Private Fields
@@ -132,23 +123,11 @@ export class DatabaseService {
 
   // 🌎 Public Methods
 
-  /** Truncates the meanders and their bridge rows in one statement, so a draw run regenerates them. The catalog stays. */
+  /** Truncates the meanders and their bridge rows in one statement. The catalog stays. */
   async clear(): Promise<void> {
     await this.meanderRepository.query(
       `TRUNCATE TABLE ${this.table(MeanderCharacteristic)}, ${this.table(Meander)}, ${this.table(AggregateMarker)}`,
     );
-  }
-
-  /**
-   * Every Code the rows of one shape hold, so the draw run can skip them.
-   */
-  async codes(shape: MeanderShape): Promise<Set<string>> {
-    const rows = await this.meanderRepository.find({
-      select: { code: true },
-      where: { columns: shape.columns, rows: shape.rows },
-    });
-
-    return new Set(rows.map(({ code }) => code));
   }
 
   /**
@@ -159,32 +138,17 @@ export class DatabaseService {
     return this.meanderRepository.findOneBy({ code });
   }
 
-  /** The rows one pattern holds for, `batchSize` at a time in page order, each with its held booleans. */
-  patternRows(
-    key: string,
-    batchSize?: number,
-  ): AsyncGenerator<MeanderHolding[]> {
-    return this.patternsService.patternRows(key, batchSize);
-  }
-
   /**
-   * Counts the rows each of `keys` holds per shape, in one pass over the
-   * bridge. Raw SQL, since the join spans three tables.
+   * Writes one meander and its bridge rows, within a given manager's
+   * transaction. A Code already held is refused.
    */
-  async patternShapeCounts(
-    keys: readonly string[],
-  ): Promise<MeanderPatternShapeCount[]> {
-    return this.patternsService.patternShapeCounts(keys);
-  }
-
-  /**
-   * Writes one meander row and its bridge rows. A Code already held is refused
-   * by the unique index over `code`.
-   */
-  async save(record: MeanderRecord): Promise<Meander> {
+  async save(
+    record: MeanderRecord,
+    within: EntityManager = this.meanderRepository.manager,
+  ): Promise<Meander> {
     const { characteristics, ...row } = record;
 
-    return this.meanderRepository.manager.transaction(async (manager) => {
+    return within.transaction(async (manager) => {
       const meander = await manager.save(Meander, row);
 
       await this.writeCharacteristics(manager, [
@@ -236,15 +200,16 @@ export class DatabaseService {
   }
 
   /**
-   * Makes the catalog hold exactly `entries`: inserts each new key, updates the rest, and deletes
-   * every other row, whose bridge rows cascade with it.
+   * Makes the catalog hold exactly `entries`, within a given manager's
+   * transaction. Bridge rows cascade with a dropped key.
    */
   async syncCharacteristics(
     entries: readonly CharacteristicRecord[],
+    within: EntityManager = this.characteristicRepository.manager,
   ): Promise<void> {
     const keys = entries.map(({ key }) => key);
 
-    await this.characteristicRepository.manager.transaction(async (manager) => {
+    await within.transaction(async (manager) => {
       const held = await manager
         .getRepository(Characteristic)
         .find({ select: { key: true } });

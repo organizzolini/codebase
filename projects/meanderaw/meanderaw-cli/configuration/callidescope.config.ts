@@ -16,9 +16,7 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
  *
  * Seven is the widest callable: four read seven collaborators each,
  * `IsForkCharacteristicService.compute` and `DrawRecordService.record` among
- * them. `CorpusService.ingestOne` made twelve calls until it named its steps
- * (`canonical`, `record`), so an eighth callee is a callable to split into
- * named steps.
+ * them. An eighth callee is a callable to split into named steps.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override

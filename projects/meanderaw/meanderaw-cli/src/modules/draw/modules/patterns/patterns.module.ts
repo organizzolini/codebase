@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
+import { LoggerModule } from "@codebase/observability";
 
 import { TagsModule } from "../../../tags/tags.module";
 
@@ -13,7 +14,7 @@ import { PatternsService } from "./patterns.service";
 @Module({
   controllers: [],
   exports: [PatternsCommand, PatternsService],
-  imports: [MeanderawDatabaseModule, TagsModule],
+  imports: [LoggerModule, MeanderawDatabaseModule, TagsModule],
   providers: [PatternsCommand, PatternsService],
 })
 export class PatternsModule {}

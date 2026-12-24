@@ -189,12 +189,14 @@ export class TagsService {
 
   /** Every definition, and one for each stored value of a number still defined. */
   private wanted(stored: readonly Tag[]): TagDefinition[] {
-    return [
-      ...this.definitionsService.definitions(),
-      ...stored.flatMap(
-        ({ slug }) => this.definitionsService.valueDefinition(slug) ?? [],
-      ),
-    ];
+    const wanted = [...this.definitionsService.definitions()];
+
+    for (const { slug } of stored) {
+      const value = this.definitionsService.valueDefinition(slug);
+      if (value !== undefined) wanted.push(value);
+    }
+
+    return wanted;
   }
 
   // 🌎 Public Methods

@@ -30,10 +30,6 @@ export {
   ShapeCount,
 } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
 export { MeanderawDatabaseAggregatesService } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.service";
-export type {
-  MeanderHolding,
-  MeanderPatternShapeCount,
-} from "./modules/database/modules/meanderaw-database-patterns/meanderaw-database-patterns.types";
 export {
   MeanderTag,
   Tag,

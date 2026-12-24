@@ -359,20 +359,6 @@ describe(DatabaseService, () => {
     });
   });
 
-  describe("codes", () => {
-    it("reads the Codes one shape's rows hold, and no other shape's", async () => {
-      await service.saveAll([
-        meanderRecord({ code: "codes-a", columns: 7, lattice: "a", rows: 9 }),
-        meanderRecord({ code: "codes-b", columns: 7, lattice: "b", rows: 9 }),
-        meanderRecord({ code: "codes-c", columns: 6, lattice: "c", rows: 9 }),
-      ]);
-
-      await expect(
-        service.codes({ columns: 7, rows: 9 }),
-      ).resolves.toStrictEqual(new Set(["codes-a", "codes-b"]));
-    });
-  });
-
   describe("saveAll", () => {
     it("writes more rows than one chunk holds, every column bound, without exceeding the driver's variable limit", async () => {
       const records = Array.from(
@@ -464,5 +450,22 @@ describe(DatabaseService, () => {
         service.save(meanderRecord({ code: "clear-first-row" })),
       ).resolves.toMatchObject({ code: "clear-first-row" });
     });
+  });
+
+  it("writes in a caller's transaction, and rolls back with it", async () => {
+    const before = await repository.count();
+
+    await expect(
+      dataSource.transaction(async (manager) => {
+        await service.syncCharacteristics(
+          characteristicRecords(CATALOG_KEYS),
+          manager,
+        );
+        await service.save(meanderRecord({ code: "01x02y77" }), manager);
+        throw new Error("💥 midway");
+      }),
+    ).rejects.toThrow("💥 midway");
+
+    await expect(repository.count()).resolves.toBe(before);
   });
 });

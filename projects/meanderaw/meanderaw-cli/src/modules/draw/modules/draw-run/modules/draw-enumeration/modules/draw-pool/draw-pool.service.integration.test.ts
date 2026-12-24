@@ -16,6 +16,7 @@ import { DrawRecordService } from "../../../../../draw-record/draw-record.servic
 import { DrawPoolService } from "./draw-pool.service";
 import { DrawWorkerService } from "./modules/draw-worker/draw-worker.service";
 
+import type { DrawWorkerItem } from "./draw-pool.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 
 /** Compiles a pool over the real drawing services, with `workers` threads. */
@@ -46,7 +47,13 @@ async function rowsOf(
 ): Promise<MeanderRecord[]> {
   const rows: MeanderRecord[] = [];
 
-  for await (const batch of pool.batches(shape)) {
+  const items: DrawWorkerItem[] = [];
+
+  for await (const codes of pool.codes(shape)) {
+    items.push(...codes.map((code) => ({ code, isHardcoded: false })));
+  }
+
+  for await (const batch of pool.records(shape, items)) {
     rows.push(...batch);
   }
 

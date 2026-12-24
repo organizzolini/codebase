@@ -2,10 +2,12 @@ import {
   CodeModule,
   DrawingModule,
   GeometryModule,
+  MatrixModule,
   SymmetryModule,
 } from "@codebase/meanderaw-core";
 import {
   Meander,
+  MEANDERAW_DATABASE_ENTITIES,
   MEANDERAW_DATABASE_MIGRATIONS,
   MeanderawDatabaseModule,
   MeanderawDatabaseService,
@@ -13,20 +15,24 @@ import {
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/meanderaw-cli.constants";
-import { AggregateCommand } from "../src/modules/aggregate/aggregate.command";
 import { CharacteristicsModule } from "../src/modules/characteristics/characteristics.module";
 import { CharacteristicsService } from "../src/modules/characteristics/characteristics.service";
 import { CorpusService } from "../src/modules/corpus/corpus.service";
 import { HistoricalCorpusService } from "../src/modules/corpus/modules/historical-corpus/historical-corpus.service";
 import { DrawCommand } from "../src/modules/draw/draw.command";
+import { DrawCodeService } from "../src/modules/draw/modules/draw-code/draw-code.service";
 import { DrawRecordService } from "../src/modules/draw/modules/draw-record/draw-record.service";
 import { DrawRunService } from "../src/modules/draw/modules/draw-run/draw-run.service";
 import { DrawEnumerationService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/draw-enumeration.service";
 import { DrawPoolService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
 import { DrawWorkerService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
-import { DrawIndexService } from "../src/modules/draw/modules/draw-run/modules/draw-index/draw-index.service";
+import { DrawWriteService } from "../src/modules/draw/modules/draw-write/draw-write.service";
+import { PatternsModule } from "../src/modules/draw/modules/patterns/patterns.module";
+import { PatternsService } from "../src/modules/draw/modules/patterns/patterns.service";
 import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
 import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
+import { TagsModule } from "../src/modules/tags/tags.module";
+import { TagsService } from "../src/modules/tags/tags.service";
 
 import { DRAW_TEST_EDGE_BUDGET, DRAW_TEST_WORKERS } from "./draw-run-budget";
 
@@ -38,8 +44,6 @@ export const DRAW_RUN_TIMEOUT_MILLISECONDS = 300_000;
 
 /** Everything a draw-run case reads back from one compiled `DrawCommand`. */
 export interface DrawRunFixture {
-  /** The `aggregate` command, for rebuilding the count tables on its own. */
-  aggregate: AggregateCommand;
   /** Closes the module and stops its throwaway Postgres container. */
   close: () => Promise<void>;
   command: DrawCommand;
@@ -51,11 +55,17 @@ export interface DrawRunFixture {
   enumeration: EnumerationService;
   /** The evaluators the draw run measures with, to recompute what a row should hold. */
   evaluators: CharacteristicsService;
+  /** The pattern step a draw runs last. */
+  patterns: PatternsService;
   /** Builds the row a Code describes, as the draw run would write it. */
   records: DrawRecordService;
   repository: Repository<Meander>;
   /** The database service the command writes through. */
   service: MeanderawDatabaseService;
+  /** The tags a draw links meanders to. */
+  tags: TagsService;
+  /** What a draw writes its rows through. */
+  writer: DrawWriteService;
 }
 
 /**
@@ -68,7 +78,7 @@ export async function startDrawRun(
   const database = await startDatabaseTestingModule({
     analytical: true,
     database: MeanderawDatabaseModule,
-    entities: [Meander],
+    entities: [...MEANDERAW_DATABASE_ENTITIES],
     imports: [
       GeometryModule,
       CharacteristicsModule,
@@ -76,18 +86,21 @@ export async function startDrawRun(
       EnumerationModule,
       SymmetryModule,
       DrawingModule,
+      MatrixModule,
+      PatternsModule,
+      TagsModule,
     ],
     migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
     project: "meanderaw",
     providers: [
-      AggregateCommand,
       DrawCommand,
+      DrawCodeService,
       DrawEnumerationService,
-      DrawIndexService,
       DrawPoolService,
       DrawRecordService,
       DrawRunService,
       DrawWorkerService,
+      DrawWriteService,
       CorpusService,
       HistoricalCorpusService,
       ...mocks,
@@ -101,7 +114,6 @@ export async function startDrawRun(
   });
 
   return {
-    aggregate: await database.module.resolve(AggregateCommand),
     close: database.close,
     command: await database.module.resolve(DrawCommand),
     corpus: database.module.get(CorpusService),
@@ -109,8 +121,11 @@ export async function startDrawRun(
     drawRunService: database.module.get(DrawRunService),
     enumeration: database.module.get(EnumerationService),
     evaluators: database.module.get(CharacteristicsService),
+    patterns: database.module.get(PatternsService, { strict: false }),
     records: database.module.get(DrawRecordService),
     repository: database.repository(Meander),
     service: database.module.get(MeanderawDatabaseService),
+    tags: database.module.get(TagsService, { strict: false }),
+    writer: database.module.get(DrawWriteService),
   };
 }

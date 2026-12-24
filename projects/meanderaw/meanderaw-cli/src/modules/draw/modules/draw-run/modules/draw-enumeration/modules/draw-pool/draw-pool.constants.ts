@@ -2,8 +2,11 @@
 
 // 🔑 Public Constants
 
-/** Orbit minima per thread batch; keeps every worker busy. */
+/** Meanders per thread batch; keeps every worker busy. */
 export const DRAW_POOL_BATCH_SIZE = 1024;
+
+/** Batches sent to a thread and not yet written: what bounds a draw's memory. */
+export const DRAW_POOL_BATCHES_PER_THREAD = 2;
 
 // 🚨 Errors
 

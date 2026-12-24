@@ -8,7 +8,6 @@ import { type DrawRunFixture, startDrawRun } from "../../../testing/draw-run";
 import { meanderRecord } from "../../../testing/meanders";
 import { CHARACTERISTIC_KEYS } from "../characteristics/characteristics.constants";
 
-import { DrawCodeService } from "./modules/draw-code/draw-code.service";
 import { DrawRunService } from "./modules/draw-run/draw-run.service";
 
 import type { CharacteristicRecord } from "@codebase/meanderaw-db";
@@ -27,16 +26,14 @@ const RETIRED: CharacteristicRecord = {
 
 /**
  * `DrawCommand`'s catalog sync, over a database an earlier run left a
- * characteristic in that no evaluator now claims. `--code` runs the same sync
- * as a full draw run, so it stands in for one without paying for the
- * enumeration.
+ * characteristic in that no evaluator now claims. Only `--code` syncs the
+ * catalog, since a full draw run fills no characteristic table.
  */
 describe("drawCommand catalog", () => {
   let drawRun: DrawRunFixture;
 
   beforeEach(async () => {
     drawRun = await startDrawRun([
-      DrawCodeService,
       { provide: DrawRunService, useValue: createMock<DrawRunService>() },
       { provide: LoggerService, useValue: createMock<LoggerService>() },
     ]);

@@ -7,15 +7,24 @@ import { ConfigService } from "@nestjs/config";
 
 import { TileEnumerationService } from "../../../../../../../enumeration/tile-enumeration.service";
 
-import { DRAW_POOL_BATCH_SIZE, DrawWorkerError } from "./draw-pool.constants";
+import {
+  DRAW_POOL_BATCH_SIZE,
+  DRAW_POOL_BATCHES_PER_THREAD,
+  DrawWorkerError,
+} from "./draw-pool.constants";
 import { DrawWorkerService } from "./modules/draw-worker/draw-worker.service";
 
 import type { Environment } from "../../../../../../../enumeration/enumeration.types";
-import type { DrawWorkerReply, DrawWorkerTask } from "./draw-pool.types";
+import type {
+  DrawPoolThread,
+  DrawWorkerItem,
+  DrawWorkerReply,
+  DrawWorkerTask,
+} from "./draw-pool.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 
 /**
- * Draws a shape's meanders across worker threads, in single-thread order.
+ * Spells and measures a shape's meanders across worker threads, answering in batch order.
  *
  * Threads live for the whole draw run; {@link close} ends them.
  * With no workers configured, the same service runs in-process.
@@ -37,157 +46,183 @@ export class DrawPoolService implements OnModuleDestroy {
 
   // 🔐 Private Fields
 
-  /** Threads per shape, from `DRAW_WORKERS`; zero draws in-process. */
-  private readonly workerCount: number;
+  /** The live threads, spawned by the first batch that needs them. */
+  private threads: DrawPoolThread[] | undefined;
 
-  /** The live threads, spawned by the first shape that needs them. */
-  private workers: undefined | Worker[];
+  /** Threads per draw, from `DRAW_WORKERS`; zero draws in-process. */
+  private readonly workerCount: number;
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /** Cuts a shape's minima into the batches a thread draws at once. */
-  private batchesOf(masks: readonly number[]): number[][] {
-    const batches: number[][] = [];
+  /** Cuts a shape's work into the batches a thread takes at once. */
+  private batchesOf<Item>(items: readonly Item[]): Item[][] {
+    const batches: Item[][] = [];
 
-    for (let start = 0; start < masks.length; start += DRAW_POOL_BATCH_SIZE) {
-      batches.push(masks.slice(start, start + DRAW_POOL_BATCH_SIZE));
+    for (let start = 0; start < items.length; start += DRAW_POOL_BATCH_SIZE) {
+      batches.push(items.slice(start, start + DRAW_POOL_BATCH_SIZE));
     }
 
     return batches;
   }
 
-  /** Sends one batch to one thread and resolves with the rows it posts back. */
-  private async draw(
-    worker: Worker,
-    task: DrawWorkerTask,
-  ): Promise<readonly MeanderRecord[]> {
-    return new Promise((resolve, reject) => {
-      const onError = (error: Error): void => {
-        worker.off("message", onMessage);
-        reject(error);
-      };
-      const onMessage = (reply: DrawWorkerReply): void => {
-        worker.off("error", onError);
+  /** Sends each task, returning the replies still to be awaited. */
+  private dispatch(
+    tasks: readonly DrawWorkerTask[],
+    first: number,
+  ): Promise<DrawWorkerReply>[] {
+    return tasks.map(async (task, offset) => {
+      const reply = this.send(task, first + offset);
+      // Awaited in turn; until then a failure must not go unhandled.
+      void Promise.allSettled([reply]);
 
-        if ("error" in reply) {
-          reject(new DrawWorkerError(reply.error));
-        } else {
-          resolve(reply.records);
-        }
-      };
-
-      worker.once("error", onError);
-      worker.once("message", onMessage);
-      worker.postMessage(task);
+      return reply;
     });
   }
 
   /**
-   * The pool's threads, spawned on first use. Source runs under the SWC
-   * loader the `start` target uses, which a thread needs passing again.
+   * One thread under source runs under the SWC loader the `start` target uses,
+   * which a thread needs passing again. Its failure rejects every reply it owes.
    */
-  private spawn(): Worker[] {
-    if (this.workers === undefined) {
-      const extension = path.extname(fileURLToPath(import.meta.url));
-      const entry = new URL(
-        `../../../../../../../../worker${extension}`,
-        import.meta.url,
-      );
-      const execArgv =
-        extension === ".ts"
-          ? ["--import", "@swc-node/register/esm-register"]
-          : [];
+  private hire(): DrawPoolThread {
+    const extension = path.extname(fileURLToPath(import.meta.url));
+    const entry = new URL(
+      `../../../../../../../../worker${extension}`,
+      import.meta.url,
+    );
+    const execArgv =
+      extension === ".ts"
+        ? ["--import", "@swc-node/register/esm-register"]
+        : [];
+    const thread: DrawPoolThread = {
+      failure: undefined,
+      owed: [],
+      worker: new Worker(entry, { execArgv }),
+    };
+    const fail = (error: Error): void => {
+      thread.failure ??= error;
 
-      this.workers = Array.from(
-        { length: this.workerCount },
-        () => new Worker(entry, { execArgv }),
-      );
+      for (const reply of thread.owed.splice(0)) reply.reject(thread.failure);
+    };
+
+    thread.worker.on("error", fail);
+    thread.worker.on("exit", (code) => {
+      fail(new DrawWorkerError(`it exited with code ${code}`));
+    });
+    thread.worker.on("message", (reply: DrawWorkerReply) => {
+      thread.owed.shift()?.resolve(reply);
+    });
+
+    return thread;
+  }
+
+  /** The `index`-th task's answer, from the thread whose turn it is. */
+  private async send(
+    task: DrawWorkerTask,
+    index: number,
+  ): Promise<DrawWorkerReply> {
+    this.threads ??= Array.from({ length: this.workerCount }, () =>
+      this.hire(),
+    );
+    const thread = this.threads[index % this.workerCount];
+
+    if (thread === undefined || thread.failure !== undefined) {
+      throw thread?.failure ?? new DrawWorkerError("no thread to send it to");
     }
 
-    return this.workers;
+    return new Promise((resolve, reject) => {
+      thread.owed.push({ reject, resolve });
+      thread.worker.postMessage(task);
+    });
   }
 
   /**
-   * Draws a wave of batches, one per thread, starting at batch `start`; a
-   * shape's last wave can hold fewer batches than there are threads.
+   * Answers each task in order, holding at most {@link DRAW_POOL_BATCHES_PER_THREAD}
+   * per thread unread, however slow the reader or many the tasks.
    */
-  private async wave(
-    shape: MeanderShape,
-    batches: readonly (readonly number[])[],
-    start: number,
-  ): Promise<(readonly MeanderRecord[])[]> {
-    return Promise.all(
-      this.spawn().flatMap((worker, index) => {
-        const masks = batches[start + index];
-
-        return masks === undefined ? [] : [this.draw(worker, { masks, shape })];
-      }),
-    );
-  }
-
-  /**
-   * Hands back batches a wave at a time. Any wave still drawing is awaited
-   * before returning, so no rejection is lost.
-   */
-  private async *waves(
-    shape: MeanderShape,
-    batches: readonly (readonly number[])[],
-  ): AsyncGenerator<readonly MeanderRecord[]> {
-    const size = this.spawn().length;
-    let pending = this.wave(shape, batches, 0);
+  private async *stream(
+    tasks: readonly DrawWorkerTask[],
+  ): AsyncGenerator<DrawWorkerReply> {
+    const window = this.workerCount * DRAW_POOL_BATCHES_PER_THREAD;
+    const pending: Promise<DrawWorkerReply>[] = [];
+    let sent = 0;
 
     try {
-      for (let start = 0; start < batches.length; start += size) {
-        const drawn = await pending;
+      while (sent < tasks.length || pending.length > 0) {
+        const next = tasks.slice(sent, sent + window - pending.length);
+        pending.push(...this.dispatch(next, sent));
+        sent += next.length;
 
-        pending =
-          start + size < batches.length
-            ? this.wave(shape, batches, start + size)
-            : Promise.resolve([]);
+        const reply = await pending.shift();
 
-        yield* drawn;
+        if (reply === undefined) continue;
+        if ("error" in reply) throw new DrawWorkerError(reply.error);
+
+        yield reply;
       }
     } finally {
-      await pending.catch(() => []);
+      await Promise.allSettled(pending);
     }
   }
 
   // 🌎 Public Methods
 
-  /**
-   * Every meander of one shape as database rows, one per symmetry class. At
-   * most two waves are held at once.
-   */
-  async *batches(
-    shape: MeanderShape,
-  ): AsyncGenerator<readonly MeanderRecord[]> {
-    const batches = this.batchesOf(
-      this.tileEnumerationService.orbitMinima(shape.rows, shape.columns),
+  /** Ends every thread the pool spawned; the next batch spawns fresh ones. */
+  async close(): Promise<void> {
+    const threads = this.threads ?? [];
+
+    this.threads = undefined;
+    await Promise.all(threads.map(async ({ worker }) => worker.terminate()));
+  }
+
+  /** The Codes of one shape's enumerated meanders, one per symmetry class. */
+  async *codes(shape: MeanderShape): AsyncGenerator<readonly string[]> {
+    const masks = this.tileEnumerationService.orbitMinima(
+      shape.rows,
+      shape.columns,
     );
+    const batches = this.batchesOf(masks);
 
     if (this.workerCount === 0) {
-      for (const masks of batches) {
-        yield this.drawWorkerService.records(shape, masks);
+      for (const batch of batches) {
+        yield this.drawWorkerService.codes(shape, batch);
       }
 
       return;
     }
 
-    yield* this.waves(shape, batches);
-  }
+    const tasks = batches.map((batch) => ({ masks: batch, shape }));
 
-  /** Ends every thread the pool spawned; the next shape spawns fresh ones. */
-  async close(): Promise<void> {
-    const workers = this.workers ?? [];
-
-    this.workers = undefined;
-    await Promise.all(workers.map(async (worker) => worker.terminate()));
+    for await (const reply of this.stream(tasks)) {
+      if ("codes" in reply) yield reply.codes;
+    }
   }
 
   /** Ends the pool's threads with the application, so none outlives it. */
   async onModuleDestroy(): Promise<void> {
     await this.close();
+  }
+
+  /** One shape's meanders as database rows, in the order the items were given. */
+  async *records(
+    shape: MeanderShape,
+    items: readonly DrawWorkerItem[],
+  ): AsyncGenerator<readonly MeanderRecord[]> {
+    const batches = this.batchesOf(items);
+
+    if (this.workerCount === 0) {
+      for (const batch of batches) {
+        yield this.drawWorkerService.records(shape, batch);
+      }
+
+      return;
+    }
+
+    const tasks = batches.map((batch) => ({ items: batch, shape }));
+
+    for await (const reply of this.stream(tasks)) {
+      if ("records" in reply) yield reply.records;
+    }
   }
 }

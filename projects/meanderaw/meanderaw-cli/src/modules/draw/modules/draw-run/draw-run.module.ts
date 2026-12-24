@@ -3,25 +3,27 @@ import { Module } from "@nestjs/common";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 import { LoggerModule } from "@codebase/observability";
 
-import { CorpusModule } from "../../../corpus/corpus.module";
+import { TagsModule } from "../../../tags/tags.module";
+import { DrawWriteModule } from "../draw-write/draw-write.module";
+import { PatternsModule } from "../patterns/patterns.module";
 
 import { DrawRunService } from "./draw-run.service";
 import { DrawEnumerationModule } from "./modules/draw-enumeration/draw-enumeration.module";
-import { DrawIndexModule } from "./modules/draw-index/draw-index.module";
 
 /**
- * Owns the full draw run: corpus ingestion, budgeted enumeration, index pages,
- * and aggregate count rebuilds.
+ * Owns the full draw run: enumeration and the historical corpus, their tags,
+ * and the pattern views, in one transaction.
  */
 @Module({
   controllers: [],
   exports: [DrawRunService],
   imports: [
-    CorpusModule,
     DrawEnumerationModule,
-    DrawIndexModule,
+    DrawWriteModule,
     LoggerModule,
     MeanderawDatabaseModule,
+    PatternsModule,
+    TagsModule,
   ],
   providers: [DrawRunService],
 })

@@ -26,11 +26,37 @@ export class DrawRecordService {
 
   // 🔐 Private Fields
 
+  /** Scores a rotation for {@link CodeService.canonicalRotation}. */
+  private readonly scoreTileCrossing = (rotation: CodeObject): number =>
+    this.characteristicsService.tileCrossingComponentDeltaCount(rotation);
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
+  /** The rotation a Code is stored at, one for every column shift of it. */
+  private canonical(
+    code: string,
+    shape: { columns?: number | undefined; rows?: number | undefined },
+    repeats?: number,
+  ): CodeObject {
+    const parsed = this.codeService.parse(code, shape.rows, shape.columns);
+
+    return this.codeService.canonicalRotation(
+      { ...parsed, repeats: repeats ?? parsed.repeats },
+      this.scoreTileCrossing,
+    );
+  }
+
   // 🌎 Public Methods
+
+  /** The Code a row of this Code is stored under, without measuring it. */
+  canonicalCode(
+    code: string,
+    shape: { columns?: number | undefined; rows?: number | undefined },
+  ): string {
+    return this.codeService.format(this.canonical(code, shape));
+  }
 
   /** The row one Code describes at one shape, every field of it derived from that Code alone. */
   record(
@@ -42,15 +68,7 @@ export class DrawRecordService {
     } = {},
     isHardcoded = true,
   ): MeanderRecord {
-    const parsed = this.codeService.parse(code, shape.rows, shape.columns);
-    const repeats = shape.repeats ?? parsed.repeats;
-    const withRepeats = { ...parsed, repeats };
-    const scoreTileCrossing = (rotation: CodeObject): number =>
-      this.characteristicsService.tileCrossingComponentDeltaCount(rotation);
-    const canonical = this.codeService.canonicalRotation(
-      withRepeats,
-      scoreTileCrossing,
-    );
+    const canonical = this.canonical(code, shape, shape.repeats);
     const characteristics = this.characteristicsService.compute(canonical);
     const isReducible = this.characteristicsService.isReducible(canonical);
 
@@ -67,7 +85,7 @@ export class DrawRecordService {
       rows: canonical.rows,
       symmetricalCodes: this.codeService.symmetricalCodes(
         canonical,
-        scoreTileCrossing,
+        this.scoreTileCrossing,
       ),
     };
   }

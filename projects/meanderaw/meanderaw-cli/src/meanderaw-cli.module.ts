@@ -6,7 +6,6 @@ import { DrawingModule, MatrixModule } from "@codebase/meanderaw-core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./meanderaw-cli.constants";
-import { AggregateModule } from "./modules/aggregate/aggregate.module";
 import { DrawModule } from "./modules/draw/draw.module";
 import { PatternsModule } from "./modules/draw/modules/patterns/patterns.module";
 
@@ -23,7 +22,6 @@ import { PatternsModule } from "./modules/draw/modules/patterns/patterns.module"
     }),
     DiscoveryModule,
     LoggerModule,
-    AggregateModule,
     DrawModule,
     PatternsModule,
     // 🏛️ Registered even though `DrawModule` already provides the renderer: this keeps

@@ -5,7 +5,6 @@ import type {
   CHARACTERISTIC_KEYS,
   LETTER_CHARACTERISTIC_KEYS,
   NUMERIC_CHARACTERISTIC_KEYS,
-  PATTERN_CHARACTERISTIC_KEYS,
   STORED_BOOLEAN_KEYS,
 } from "./characteristics.constants";
 import type { CodeObject, Matrix } from "@codebase/meanderaw-core";
@@ -108,10 +107,6 @@ export type NumericCharacteristicKey =
 export type NumericCharacteristicRecord = Readonly<
   Record<NumericCharacteristicKey, number>
 >;
-
-/** The key of a pattern characteristic: see {@link PATTERN_CHARACTERISTIC_KEYS}. */
-export type PatternCharacteristicKey =
-  (typeof PATTERN_CHARACTERISTIC_KEYS)[number];
 
 /** A boolean key a stored row may hold `true` under. */
 export type StoredBooleanKey = (typeof STORED_BOOLEAN_KEYS)[number];
