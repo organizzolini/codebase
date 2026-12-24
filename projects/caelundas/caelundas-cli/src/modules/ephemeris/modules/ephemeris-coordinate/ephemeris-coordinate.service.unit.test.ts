@@ -11,6 +11,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+// Few enough orbits to fill the cache in a moment.
+vi.mock("./ephemeris-coordinate.constants", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ORBIT_CACHE_LIMIT: 20,
+}));
+
 vi.mock("sweph", async (importOriginal) => {
   const importedModule = await importOriginal();
   const actual =
