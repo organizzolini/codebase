@@ -13,7 +13,6 @@ import {
   renderWithSearch,
 } from "../../../testing/render-with-search";
 
-import { EMPTY_EVENT_FILTER } from "./components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { QueryBar } from "./query-bar";
 
 import type { QueryBarProperties } from "./query-bar";
@@ -41,6 +40,15 @@ function listGroups(): string[] {
     .flatMap((group) => group.getAttribute("aria-label") ?? []);
 }
 
+async function openDisplay(): Promise<void> {
+  fireEvent.click(
+    within(screen.getByTestId("display-strip")).getByRole("button", {
+      name: "Display",
+    }),
+  );
+  await screen.findByRole("tree");
+}
+
 async function renderBar(
   properties: Partial<QueryBarProperties> = {},
   search: Readonly<Record<string, unknown>> = {},
@@ -56,9 +64,13 @@ async function renderBar(
 }
 
 async function renderFolded(
-  fold?: string,
+  fold: string[],
 ): ReturnType<typeof renderWithSearch> {
-  return renderBar({ layout: "table" }, { filter: EMPTY_EVENT_FILTER, fold });
+  return renderBar({ layout: "table" }, { filter: [], fold });
+}
+
+function row(name: RegExp): HTMLElement {
+  return screen.getByRole("treeitem", { name });
 }
 
 describe(QueryBar, () => {
@@ -93,7 +105,7 @@ describe(QueryBar, () => {
   });
 
   it("draws Group in every view, the month's only coloring events", async () => {
-    await renderBar({ layout: "week" });
+    await renderBar({ layout: "calendar-week" });
 
     expect(screen.queryByRole("group", { name: "Group" })).not.toBeNull();
   });
@@ -123,10 +135,7 @@ describe(QueryBar, () => {
   it.each(["charts", "totals"] as const)(
     "draws Select, Group, Sort and Filter, but no Page, in the %s",
     async (layout) => {
-      await renderBar(
-        { layout },
-        { "select.metrics": ["events", "progressive-events"] },
-      );
+      await renderBar({ layout }, { select: ["events", "progressive-events"] });
 
       expect(listGroups()).toStrictEqual([
         "Layout",
@@ -144,7 +153,7 @@ describe(QueryBar, () => {
   it("writes a change of the metrics to the link", async () => {
     const { getSearch } = await renderBar(
       { layout: "charts" },
-      { "select.metrics": ["events", "progressive-events"] },
+      { select: ["events", "progressive-events"] },
     );
 
     fireEvent.click(
@@ -153,14 +162,14 @@ describe(QueryBar, () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {
-      expect(getSearch()["select.metrics"]).toStrictEqual(["events"]);
+      expect(getSearch().select).toStrictEqual(["events"]);
     });
   });
 
   it("draws Layout, Display, View, then the rest, in that order", async () => {
     await renderBar({
       layout: "table",
-      page: { count: 2, limit: 100, page: 1, total: 150 },
+      page: { count: 2, page: 1, size: 100, total: 150 },
     });
 
     const names = listGroups();
@@ -172,26 +181,165 @@ describe(QueryBar, () => {
   it("draws Page after View and before Select, in the table only", async () => {
     await renderBar({
       layout: "table",
-      page: { count: 2, limit: 100, page: 1, total: 150 },
+      page: { count: 2, page: 1, size: 100, total: 150 },
     });
 
-    const names = listGroups();
+    // The shared Page strip groups its arrows apart.
+    expect(listGroups()).toStrictEqual([
+      "Layout",
+      "Display",
+      "View",
+      "Page",
+      "Page pager",
+      "Select",
+      "Group",
+      "Sort",
+      "Filter",
+    ]);
+  });
 
-    expect(names.indexOf("Page")).toBe(names.indexOf("View") + 1);
-    expect(names.indexOf("Select")).toBe(names.indexOf("Page") + 1);
-    expect(names.indexOf("Select")).toBeLessThan(names.indexOf("Group"));
+  it("words the sort menu's search, and opens its tag order and Metrics", async () => {
+    await renderBar({ layout: "table" });
+
+    fireEvent.click(
+      within(screen.getByTestId("sort-strip")).getByRole("button", {
+        name: "Sort",
+      }),
+    );
+
+    await expect(
+      screen.findByPlaceholderText("Sort by..."),
+    ).resolves.toBeDefined();
+    expect(
+      screen
+        .getByRole("treeitem", { name: /^Metrics/u })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
+  });
+
+  describe("display", () => {
+    it("draws a facet per ticked display, colors on by default", async () => {
+      await renderBar({ layout: "table" });
+
+      expect(screen.getByRole("group", { name: "Display" }).textContent).toBe(
+        "DisplayColors",
+      );
+    });
+
+    it("lists Emojis, Colors and Skyfield, then the all-day states on a calendar", async () => {
+      await renderBar({ layout: "calendar-week" });
+      await openDisplay();
+
+      expect(row(/^Emojis/u)).toBeDefined();
+      expect(row(/^Colors/u)).toBeDefined();
+      expect(row(/^All-day icons/u)).toBeDefined();
+      expect(row(/^All-day cards/u)).toBeDefined();
+      expect(row(/^Skyfield/u)).toBeDefined();
+      expect(
+        screen.queryByRole("treeitem", { name: /Compare to previous/u }),
+      ).toBeNull();
+    });
+
+    it("ticks the emojis and clears the colors, in the link", async () => {
+      const { getSearch } = await renderBar({ layout: "table" });
+
+      await openDisplay();
+      fireEvent.click(row(/^Emojis/u));
+
+      await waitFor(() => {
+        expect(getSearch().display).toStrictEqual(["colors", "emojis"]);
+      });
+
+      fireEvent.click(row(/^Colors/u));
+
+      await waitFor(() => {
+        expect(getSearch().display).toStrictEqual(["emojis"]);
+      });
+    });
+
+    it("writes a skyfield row's tick to its own key, not the display", async () => {
+      const { getSearch } = await renderBar({ layout: "skyfield" });
+
+      await openDisplay();
+      fireEvent.click(within(row(/^Stars/u)).getByTestId("query-option-box"));
+
+      await waitFor(() => {
+        expect(getSearch()["skyfield.stars"]).toBe(false);
+      });
+
+      expect(getSearch().display).toBeUndefined();
+    });
+
+    it("opens the Skyfield to its opacity slider, color pickers and figure boxes", async () => {
+      await renderBar({ layout: "table" });
+      await openDisplay();
+      fireEvent.click(row(/^Skyfield/u));
+
+      const opacity = await screen.findByRole("treeitem", { name: /Opacity/u });
+
+      expect(
+        within(opacity)
+          .getByRole("slider", { hidden: true })
+          .getAttribute("step"),
+      ).toBe("0.05");
+
+      fireEvent.click(row(/^Background/u));
+
+      expect(
+        within(
+          await screen.findByRole("treeitem", { name: /Skyfield top color/u }),
+        ).getByTestId("query-option-color"),
+      ).toBeDefined();
+    });
+
+    it("offers the comparison on a metric layout, disabled while grouped by dates", async () => {
+      await renderBar(
+        { layout: "charts" },
+        { group: [["month"]], layout: "charts" },
+      );
+      await openDisplay();
+
+      const compare = row(/^Compare to previous period/u);
+
+      expect(compare.getAttribute("aria-disabled")).toBe("true");
+      expect(compare.textContent).toContain(
+        "Not available while grouped by dates",
+      );
+    });
+
+    it("offers the comparison while grouped by weekday and hour", async () => {
+      await renderBar(
+        { layout: "charts" },
+        { group: [["weekday"], ["hour"]], layout: "charts" },
+      );
+      await openDisplay();
+
+      expect(
+        row(/^Compare to previous period/u).getAttribute("aria-disabled"),
+      ).not.toBe("true");
+    });
+
+    it("folds where the link says, beside the other strips", async () => {
+      await renderBar({ layout: "table" }, { fold: ["display"] });
+
+      expect(
+        within(screen.getByTestId("display-strip")).getByRole("button", {
+          name: /1 facet,/u,
+        }),
+      ).toBeDefined();
+    });
   });
 
   describe("folding", () => {
     it("folds the strips the link names, and no others", async () => {
-      await renderFolded("select,sort");
+      await renderFolded(["select", "sort"]);
 
       expect(
         within(screen.getByTestId("select-strip")).getAllByRole("button"),
       ).toHaveLength(2);
       expect(
         within(screen.getByTestId("sort-strip")).getByRole("button", {
-          name: /1 Facet,/u,
+          name: /1 facet,/u,
         }),
       ).toBeDefined();
       expect(
@@ -202,7 +350,7 @@ describe(QueryBar, () => {
     });
 
     it("writes a strip folded from a facet's menu beside the ones already folded", async () => {
-      const { getSearch } = await renderFolded("select");
+      const { getSearch } = await renderFolded(["select"]);
 
       fireEvent.click(
         within(screen.getByTestId("sort-strip")).getByRole("button", {
@@ -212,14 +360,14 @@ describe(QueryBar, () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
 
       await waitFor(() => {
-        expect(getSearch().fold).toBe("select,sort");
+        expect(getSearch().fold).toStrictEqual(["select", "sort"]);
       });
     });
 
     it("writes the link without a strip once it is unfolded, and drops it when none is left", async () => {
-      const { getSearch } = await renderFolded("select");
+      const { getSearch } = await renderFolded(["select"]);
 
-      fireEvent.click(screen.getByRole("button", { name: /3 Facets/u }));
+      fireEvent.click(screen.getByRole("button", { name: /3 facets,/u }));
 
       await waitFor(() => {
         expect(getSearch().fold).toBeUndefined();

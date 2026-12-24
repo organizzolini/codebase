@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 
 // 🔐 Private Constants
 
@@ -8,14 +8,14 @@ import type { LayoutName } from "../../../query-bar/components/layout-strips/com
  * The toolbar's tablet height: four rows with a Select strip, else three.
  */
 export const TOOLBAR_HEIGHTS: Readonly<Record<LayoutName, string>> = {
+  "calendar-day": "md:h-29",
+  "calendar-month": "md:h-29",
+  "calendar-week": "md:h-29",
   charts: "md:h-38",
-  day: "md:h-29",
-  month: "md:h-29",
   skyfield: "md:h-12",
   table: "md:h-38",
   timeline: "md:h-29",
   totals: "md:h-38",
-  week: "md:h-29",
 };
 
 /**

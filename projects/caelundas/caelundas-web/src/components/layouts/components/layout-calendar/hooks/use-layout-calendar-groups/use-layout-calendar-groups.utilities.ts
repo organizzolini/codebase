@@ -1,8 +1,11 @@
 import { PATH_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import {
+  defaultGroup,
+  isDefaultGroup,
+} from "../../../../../query-bar/query-string.utilities";
 import {
   createTagTree,
-  readLevelGroupKeys,
+  readGroupKeys,
 } from "../../../../event-group-keys.utilities";
 
 import { formatTimeKey } from "./event-group-time.utilities";
@@ -11,14 +14,11 @@ import {
   NO_GROUP_RANK,
 } from "./use-layout-calendar-groups.constants";
 
-import type {
-  CalendarEventRecord,
-  EventGroupLevelInput,
-} from "../../../../../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupNode,
   TagTree,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
   KeyedGroupMeta,
@@ -37,20 +37,20 @@ export function toKeyedGroups(
 ): EventGroupNode[] {
   const roots: EventGroupNode[] = [];
   const tags = createTagTree(view.fields);
+  const isDefault = isDefaultGroup(view.grouping, defaultGroup(view.fields));
   let parents: KeyedParent[] = [{ children: roots, events, id: "", key: null }];
 
   // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
   for (const [level, current] of view.grouping.entries()) {
-    const only =
-      view.grouping[level - 1]?.field === current.field
-        ? current.parent
-        : undefined;
+    const only = isDefault
+      ? undefined
+      : findRefined(view.grouping[level - 1], current, tags);
     const metaByEvent = new Map<CalendarEventRecord, KeyedGroupMeta[]>();
 
     for (const event of events) {
       metaByEvent.set(
         event,
-        describeKeys(readLevelGroupKeys(event, current, tags), event, tags),
+        describeKeys(readGroupKeys(event, current, tags), event, tags),
       );
     }
 
@@ -58,10 +58,12 @@ export function toKeyedGroups(
 
     for (const parent of parents) {
       // A level that refines one group leaves the others whole.
-      if (typeof only === "string" && parent.key !== only) {
+      if (only !== undefined && parent.key !== only) {
         next.push(parent);
       } else {
-        next.push(...splitKeyed(parent, { level, metaByEvent, view }));
+        next.push(
+          ...splitKeyed(parent, { isDefault, level, metaByEvent, view }),
+        );
       }
     }
 
@@ -234,16 +236,32 @@ function describeKeys(
 }
 
 /**
+ * The one group a level refines, so leaving the rest whole: its single tag, beneath a root the level above groups by.
+ */
+function findRefined(
+  above: readonly string[] | undefined,
+  current: readonly string[],
+  tags: TagTree,
+): string | undefined {
+  const [only, ...rest] = current;
+  const places = tags.nodes.get(only ?? "")?.places ?? [];
+
+  if (only === undefined || rest.length > 0) return undefined;
+
+  return listRoots(above ?? [], tags).some((root) =>
+    places.some((own) => own.depth > 0 && own.root === root),
+  )
+    ? only
+    : undefined;
+}
+
+/**
  * Where a level splits a parent by path; null when it cannot, as a scoped level under a group with no tag.
  */
 function getScope(
-  current: EventGroupLevelInput | undefined,
+  isScoped: boolean,
   parent: KeyedParent,
 ): null | { isScoped: boolean; within?: string } {
-  const isScoped =
-    current?.field === ALL_TAGS_FIELD && current.depth !== undefined;
-
-  // A level over every root's tags splits a group by the tags beneath its own.
   if (!isScoped) {
     return { isScoped };
   }
@@ -303,20 +321,29 @@ function linkKeyed(
   return next;
 }
 
+/** The tag roots a level's slugs sit under. */
+function listRoots(level: readonly string[], tags: TagTree): string[] {
+  return level.flatMap((slug) =>
+    (tags.nodes.get(slug)?.places ?? []).map((place) => place.root),
+  );
+}
+
 /**
  * Splits a parent's events into the groups of a level, adding them to the parent; none when the level leaves it whole.
  */
 function splitKeyed(
   parent: KeyedParent,
   context: Readonly<{
+    isDefault: boolean;
     level: number;
     metaByEvent: ReadonlyMap<CalendarEventRecord, readonly KeyedGroupMeta[]>;
     view: Readonly<KeyedGroupsView>;
   }>,
 ): KeyedParent[] {
-  const { level, metaByEvent, view } = context;
+  const { isDefault, level, metaByEvent, view } = context;
   const current = view.grouping[level];
-  const scope = getScope(current, parent);
+  // The default's deeper levels hold every root's tags, so each splits a group by those beneath its own.
+  const scope = getScope(isDefault && level > 0, parent);
 
   if (current === undefined || scope === null) {
     return [];

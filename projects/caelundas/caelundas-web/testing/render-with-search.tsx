@@ -11,12 +11,12 @@ import {
 import { act, render } from "@testing-library/react";
 import { createContext, use } from "react";
 
-import { validateCalendarSearch } from "../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { validateCalendarSearch } from "../src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { createQueryWrapper } from "./api/query-client";
 import { MetricCatalogFixture } from "./metrics/metric-catalog";
 
-import type { CalendarSearch } from "../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { ReactNode } from "react";
 
 /**

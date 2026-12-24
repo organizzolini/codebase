@@ -53,7 +53,8 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
       .getAllByRole("treeitem")
       .find(
         (item) =>
-          item.getAttribute("aria-level") === "1" && getRowName(item) === label,
+          item.getAttribute("aria-level") === "1" &&
+          readRowName(item) === label,
       );
 
     if (row === undefined) {
@@ -65,20 +66,7 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
 }
 
 /**
- * Finds a symbols button of the Display menu, such as Emojis, opening the menu as needed.
- */
-export async function findDisplaySymbol(name: string): Promise<HTMLElement> {
-  await openDisplayMenu();
-
-  return within(await screen.findByLabelText("Display menu")).findByRole(
-    "button",
-    { name },
-    BUILDER_WAIT,
-  );
-}
-
-/**
- * Finds a Layout menu row by its value, such as `layout:table` or `scale:year`, opening the menu as needed.
+ * Finds a Layout menu row by its value, such as `table`, opening the menu as needed.
  */
 export async function findLayoutOption(value: string): Promise<HTMLElement> {
   if (screen.queryByLabelText("Layout menu") === null) {
@@ -129,26 +117,6 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
 }
 
 /**
- * Waits, without clicking, until an open Display menu's symbols button reads as pressed.
- */
-export async function findPickedDisplaySymbol(
-  name: string,
-): Promise<HTMLElement> {
-  return waitFor(() => {
-    const button = within(screen.getByLabelText("Display menu")).getByRole(
-      "button",
-      { name },
-    );
-
-    if (button.getAttribute("aria-pressed") !== "true") {
-      throw new Error(`${name} is not the symbols drawn`);
-    }
-
-    return button;
-  }, BUILDER_WAIT);
-}
-
-/**
  * Finds the calendar's one toolbar row.
  */
 export async function findToolbar(): Promise<HTMLElement> {
@@ -156,21 +124,21 @@ export async function findToolbar(): Promise<HTMLElement> {
 }
 
 /**
- * Picks a layout by its label from the Layout menu; the Timeline is picked at its default scale, Month.
+ * Picks a layout by its label from the Layout menu.
  */
 export async function pickCalendarLayout(label: string): Promise<void> {
-  fireEvent.click(
-    await findLayoutOption(
-      label === "Timeline" ? "scale:month" : `layout:${label.toLowerCase()}`,
-    ),
-  );
-}
+  const name = label.toLowerCase();
+  const layout = ["day", "month", "week"].includes(name)
+    ? `calendar-${name}`
+    : name;
 
-/**
- * Picks a timeline scale by its label from beneath the Timeline in the Layout menu.
- */
-export async function pickTimelineScale(label: string): Promise<void> {
-  fireEvent.click(await findLayoutOption(`scale:${label.toLowerCase()}`));
+  fireEvent.click(await findLayoutOption(layout));
+  // The menu closes on a pick, so the next one opens it again.
+  await waitFor(() => {
+    if (screen.queryByLabelText("Layout menu") !== null) {
+      throw new Error("The Layout menu is still open");
+    }
+  }, BUILDER_WAIT);
 }
 
 /**
@@ -212,15 +180,6 @@ export async function readCalendarLayout(): Promise<string> {
 }
 
 /**
- * A menu row's own name: the text of its name part, without its note, counts and input.
- */
-function getRowName(row: Element): string {
-  return (
-    row.querySelector('[data-testid="query-option-name"]')?.textContent ?? ""
-  ).trim();
-}
-
-/**
  * Opens the toolbar's Display menu unless it is open already.
  */
 async function openDisplayMenu(): Promise<void> {
@@ -231,4 +190,13 @@ async function openDisplayMenu(): Promise<void> {
   }
 
   await screen.findByLabelText("Display menu", {}, BUILDER_WAIT);
+}
+
+/**
+ * A menu row's own name: the text that labels it, without its note.
+ */
+function readRowName(row: Element): string {
+  const labelled = row.getAttribute("aria-labelledby") ?? "";
+
+  return (row.querySelector(`[id="${labelled}"]`)?.textContent ?? "").trim();
 }

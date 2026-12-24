@@ -1,4 +1,4 @@
-import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
+import type { EventGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { TimelineRows } from "../../layout-timeline.types";
 import type { UseGanttGroupsResult } from "./hooks/use-gantt-groups/use-gantt-groups.types";
@@ -16,7 +16,7 @@ export interface UseLayoutTimelineTreeOptions {
    * Narrows the row names for a phone, leaving the time more room.
    */
   compact: boolean;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The open groups, shared with the other layouts or the timeline's own.
    */

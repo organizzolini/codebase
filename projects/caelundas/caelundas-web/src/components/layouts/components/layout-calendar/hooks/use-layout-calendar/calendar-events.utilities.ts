@@ -2,7 +2,7 @@ import { DAY_MILLISECONDS } from "../../../../../calendar-frame/events-api.const
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { toEventDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { DERIVED_FIELD_IDS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { DATE_FIELD } from "../../../../../query-bar/query-string.constants";
 
 import type {
   CalendarEventRecord,
@@ -41,9 +41,9 @@ export function keepEdgeEvents(
 export async function readEveryEvent(
   client: QueryClient,
   query: EventsReadQuery,
-  paging: Readonly<{ limit: number; signal?: AbortSignal | undefined }>,
+  paging: Readonly<{ signal?: AbortSignal | undefined; size: number }>,
 ): Promise<CalendarEventRecord[]> {
-  const { limit, signal } = paging;
+  const { signal, size } = paging;
   const events: CalendarEventRecord[] = [];
   const read = query.edgesOnly
     ? { ...query, filter: withEdgeFilter(query) }
@@ -57,7 +57,7 @@ export async function readEveryEvent(
         toCalendarEventsInput({
           ...read,
           grouping: undefined,
-          pagination: { limit, page },
+          pagination: { page, size },
         }),
       ],
       signal,
@@ -120,7 +120,7 @@ function isInDays(day: string, days: readonly [string, string]): boolean {
 function toDayRule(day = ""): EventFilterRuleInput {
   return {
     filterOperator: "BETWEEN",
-    path: [DERIVED_FIELD_IDS.date],
+    path: [DATE_FIELD],
     values: [day, day],
   };
 }

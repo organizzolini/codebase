@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { VIEWS } from "../../../../../../../../../query-bar/components/layout-strips/components/view-strip/view-strip.constants";
+import { VIEWS } from "../../../../../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { URL_BY_FILE } from "../../../../../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 import { FILE_BY_TAG_NAME } from "../../../../tag-lead-icons.constants";
 
@@ -94,7 +94,7 @@ describe(useTagGlyph, () => {
   it("gives each body a view offers a symbol of its own", () => {
     const keys = new Set(
       VIEWS.flatMap(({ search }) => search.group ?? [])
-        .flatMap(({ tags }) => tags ?? [])
+        .flat()
         .filter((tag) => tag.startsWith("body_")),
     );
     const names = [...keys].map((key) =>
@@ -157,7 +157,7 @@ describe(useTagGlyph, () => {
   });
 
   it("reads a tag's id where its label joins its ancestors another way, as a column's does", () => {
-    expect(glyph("Body › Luminary", "tag:body_luminary")).toBe("☀️🌙");
+    expect(glyph("Body › Luminary", "body_luminary")).toBe("☀️🌙");
     expect(
       glyph("Station Retrograde", "planetary_direction_station_retrograde"),
     ).toBe("↩️");

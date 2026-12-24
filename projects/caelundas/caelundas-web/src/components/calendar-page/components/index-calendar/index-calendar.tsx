@@ -1,18 +1,17 @@
 import { Layouts } from "../../../layouts/layouts";
-import { EMPTY_EVENT_FILTER } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { useFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
-import { LAYOUT_PERIODS } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { findPagePlace } from "../../../query-bar/components/layout-strips/components/page-strip/calendar-page-place.utilities";
-import { useSelectQuery } from "../../../query-bar/components/select-strip/hooks/use-select-query/use-select-query";
+import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
+import { useCalendarQuery } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query";
+import { LAYOUT_PERIODS } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { QueryBar } from "../../../query-bar/query-bar";
+import { findPagePlace } from "../../calendar-page-place.utilities";
 
 import { CalendarProviders } from "./components/calendar-providers/calendar-providers";
 import { CalendarSymbolsContext } from "./components/event-glyphs/calendar-symbols.constants";
 import { LayoutEmpty } from "./components/layout-empty/layout-empty";
 import { useIndexCalendar } from "./hooks/use-index-calendar/use-index-calendar";
 
-import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { UseLayoutParametersResult } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { UseLayoutParametersResult } from "../../../query-bar/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { CalendarData } from "./calendar-loader.types";
 import type { ReactNode } from "react";
 
@@ -52,18 +51,17 @@ export function IndexCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const filtering = useFilterQuery({ effectiveFilter: loaded.filter });
-  const selecting = useSelectQuery(layout, loaded.facets);
+  const query = useCalendarQuery({ facets: loaded.facets, layout });
   const derived = useIndexCalendar({
     facets: loaded.facets,
     page: loaded.page,
+    query,
     search: layoutHandlers.params,
   });
 
   // 🏗 Setup
   const search = layoutHandlers.params;
-  const columns =
-    layout === "table" && !selecting.isDefault ? selecting.value : undefined;
+  const view = readDateView(search.filter, layout);
 
   // 💪 Handlers
 
@@ -80,11 +78,12 @@ export function IndexCalendar(
       <CalendarSymbolsContext value={derived.symbols}>
         <CalendarProviders
           className="contents"
-          effectiveFilter={loaded.filter}
           facets={loaded.facets}
           fields={derived.fields}
+          filter={search.filter}
           layout={layout}
-          onFilterChange={filtering.onChange}
+          onFilterChange={derived.handleFilterChange}
+          onGroupingChange={derived.handleGroupingChange}
           onSortChange={derived.handleSortChange}
           sort={derived.sort}
         >
@@ -93,7 +92,7 @@ export function IndexCalendar(
             anchor={derived.anchor}
             className="min-h-0 flex-1"
             colors={derived.colors}
-            columns={columns}
+            columns={query.columns}
             compact={!isWide}
             compare={derived.compare}
             eventFilter={loaded.filter}
@@ -103,7 +102,6 @@ export function IndexCalendar(
               <QueryBar
                 className="contents"
                 date={date}
-                effectiveFilter={loaded.filter}
                 facets={loaded.facets}
                 layout={layout}
                 page={findPagePlace(loaded, layout)}
@@ -111,18 +109,18 @@ export function IndexCalendar(
             )}
             firstPosition={derived.firstPosition}
             grouping={loaded.grouping}
-            lastDay={search["layout.end"]}
+            lastDay={view.lastDay}
             layout={layout}
             loadedMetrics={shown.metrics}
             onAllDayModeChange={layoutHandlers.handleAllDayModeChange}
-            onColumnsChange={selecting.onChange}
+            onColumnsChange={query.onColumnsChange}
             onDateChange={layoutHandlers.handleDateChange}
             onDayOpen={layoutHandlers.handleDayOpen}
             onRangeChange={(range) => {
               layoutHandlers.handleRangeChange(layout, range);
             }}
             onSortChange={derived.handleSortChange}
-            scale={search["layout.scale"]}
+            scale={view.scale}
             sort={derived.sort}
             timeZone={timeZone}
             tree={shown.groups}
@@ -133,9 +131,7 @@ export function IndexCalendar(
         <LayoutEmpty
           className="pointer-events-none absolute inset-x-0 top-1/3 z-40 flex justify-center px-4"
           emptiness={loaded.emptiness}
-          onClearFilters={() => {
-            filtering.onChange(EMPTY_EVENT_FILTER);
-          }}
+          onClearFilters={derived.handleFilterClear}
           onJump={layoutHandlers.handleDateChange}
           period={LAYOUT_PERIODS[layout]}
         />

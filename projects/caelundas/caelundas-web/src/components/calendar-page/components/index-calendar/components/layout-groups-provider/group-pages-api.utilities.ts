@@ -1,6 +1,5 @@
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
@@ -82,7 +81,7 @@ export async function findGroupPages(
             ...wave.query,
             base: bases.current,
             extras: options.extras,
-            pagination: { page: target.page, size: options.page.limit },
+            pagination: { page: target.page, size: options.page.size },
           },
           target.parent,
           plan.counts,
@@ -93,7 +92,7 @@ export async function findGroupPages(
                 {
                   ...wave.query,
                   base: bases.previous,
-                  pagination: { page: target.page, size: options.page.limit },
+                  pagination: { page: target.page, size: options.page.size },
                 },
                 target.parent,
               ),
@@ -117,7 +116,7 @@ export async function findGroupPages(
                 ...wave.query,
                 base: bases.leaf,
                 isLeaf: true,
-                pagination: { page: target.page, size: options.page.limit },
+                pagination: { page: target.page, size: options.page.size },
               },
               target.parent,
             ),
@@ -169,7 +168,7 @@ export async function readGroupBatch(
     signal?: AbortSignal | undefined;
   }>,
 ): Promise<GroupBatchRead> {
-  const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
   const bases = {
     current: toCalendarEventsInput(query),
     leaf: toCalendarEventsInput({
@@ -209,7 +208,7 @@ export async function readGroupBatch(
           ...query,
           base: bases.current,
           extras: query.extras,
-          pagination: { page: target.page, size: limit },
+          pagination: { page: target.page, size },
         },
         target.parent,
         plan.counts,
@@ -220,7 +219,7 @@ export async function readGroupBatch(
               {
                 ...query,
                 base: bases.previous,
-                pagination: { page: target.page, size: limit },
+                pagination: { page: target.page, size },
               },
               target.parent,
             ),
@@ -244,7 +243,7 @@ export async function readGroupBatch(
               ...query,
               base: bases.leaf,
               isLeaf: true,
-              pagination: { page: target.page, size: limit },
+              pagination: { page: target.page, size },
             },
             target.parent,
           ),
@@ -287,11 +286,7 @@ export function toOpenGroupCall(
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
   const remaining = context.isLeaf
     ? []
-    : resolveRemainingGrouping(
-        context,
-        steps,
-        readNextLevelField(context.grouping, steps.length),
-      );
+    : resolveRemainingGrouping(context, steps);
 
   const call = assembleOpenCall(context.base, {
     filtering: buildPathFiltering(context.base, steps),
@@ -433,25 +428,16 @@ function initExpandWave(
       ...query,
       extras: options.extras,
       page: options.page.page,
-      pageSize: options.page.limit,
+      pageSize: options.page.size,
     },
     remaining: options.depth,
   };
 }
 
-/** Reads the grouping field at `depth`, or undefined when past the last level. */
-function readNextLevelField(
-  grouping: OpenGroupCallContext["grouping"],
-  depth: number,
-): string | undefined {
-  return grouping?.levels?.[depth]?.field;
-}
-
-/** Computes remaining grouping levels for an opened path, scoping `tag:*` to the opened parent. */
+/** Computes remaining grouping levels for an opened path, scoping the default's to the opened parent. */
 function resolveRemainingGrouping(
   context: Readonly<OpenGroupCallContext>,
   steps: readonly OpenGroupStep[],
-  nextField: string | undefined,
 ): string[][] {
   const baseGrouping = context.base.grouping ?? [];
 
@@ -460,18 +446,14 @@ function resolveRemainingGrouping(
   }
 
   const lastStep = steps.at(-1);
+  // Only the default names groupable parents.
+  const parents = context.groupableParents;
 
-  if (lastStep === undefined || nextField !== ALL_TAGS_FIELD) {
+  if (lastStep === undefined || parents === undefined) {
     return baseGrouping.slice(steps.length, steps.length + 1);
   }
 
-  if (lastStep.key === null) {
-    return [];
-  }
-
-  const parents = context.groupableParents;
-
-  return parents === undefined || parents.includes(lastStep.key)
+  return lastStep.key !== null && parents.includes(lastStep.key)
     ? [[lastStep.key]]
     : [];
 }

@@ -7,7 +7,6 @@ import {
   serveCalendarApi,
   toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 
 import { chooseMetrics, readLayoutMetrics } from "./calendar-metrics.utilities";
 
@@ -23,7 +22,7 @@ function createOptions(
     compare: false,
     days: DAYS,
     filter: null,
-    grouping: [{ field: "tag:body" }],
+    grouping: [["body"]],
     ...change,
   };
 }
@@ -36,50 +35,6 @@ describe("calendar metrics", () => {
   });
 
   describe(chooseMetrics, () => {
-    it("chooses the link's metrics the catalog has, else the layout's defaults", async () => {
-      serveCalendarApi();
-
-      await expect(
-        chooseMetrics(client, {
-          layout: "totals",
-          linked: ["progressive-events", "unknown-slug"],
-          sort: [],
-        }),
-      ).resolves.toStrictEqual({
-        metrics: ["progressive-events"],
-        readMetrics: ["progressive-events"],
-        zeroIfEmpty: ["progressive-events"],
-      });
-      await expect(
-        chooseMetrics(client, {
-          layout: "totals",
-          linked: ["unknown-slug"],
-          sort: [],
-        }),
-      ).resolves.toStrictEqual({
-        metrics: CATALOG.defaults.totals,
-        readMetrics: CATALOG.defaults.totals,
-        zeroIfEmpty: [
-          "events",
-          "unique-names",
-          "unique-tags",
-          "days-with-events",
-          "duration",
-        ],
-      });
-      await expect(
-        chooseMetrics(client, {
-          layout: "charts",
-          linked: undefined,
-          sort: [],
-        }),
-      ).resolves.toStrictEqual({
-        metrics: CATALOG.defaults.charts,
-        readMetrics: CATALOG.defaults.charts,
-        zeroIfEmpty: CATALOG.defaults.charts,
-      });
-    });
-
     it("leaves the dates out of the Charts, not out of the Totals", async () => {
       serveCalendarApi();
 
@@ -133,23 +88,15 @@ describe("calendar metrics", () => {
           layout: "totals",
           linked: ["unique-names"],
           sort: [
-            { sortDirection: "ASC", sortKey: "COUNT" },
-            {
-              metric: "unique-names",
-              sortDirection: "DESC",
-              sortKey: "METRIC",
-            },
-            {
-              metric: "unknown-metric",
-              sortDirection: "ASC",
-              sortKey: "METRIC",
-            },
-            { sortKey: "NAME" },
+            { field: "count", order: "ASCENDING" },
+            { field: "unique-names", order: "DESCENDING" },
+            { field: "unknown-metric", order: "ASCENDING" },
+            { field: "name", order: "ASCENDING" },
           ],
         }),
       ).resolves.toStrictEqual({
         metrics: ["unique-names"],
-        readMetrics: ["unique-names", "events"],
+        readMetrics: ["unique-names", "events", "unknown-metric"],
         zeroIfEmpty: ["unique-names", "events"],
       });
     });
@@ -159,7 +106,7 @@ describe("calendar metrics", () => {
 
       await expect(
         chooseMetrics(client, {
-          layout: "month",
+          layout: "calendar-month",
           linked: ["events"],
           sort: [],
         }),
@@ -252,7 +199,7 @@ describe("calendar metrics", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tag:body"],
+                path: ["body"],
                 values: ["body_luminary_sun"],
               },
             ],
@@ -274,11 +221,11 @@ describe("calendar metrics", () => {
       const api = serveCalendarApi();
       const comparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: [{ field: "weekday" }] }),
+        createOptions({ compare: true, grouping: [["weekday"]] }),
       );
       const nonComparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: [{ field: "month" }] }),
+        createOptions({ compare: true, grouping: [["month"]] }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(2);
@@ -346,7 +293,7 @@ describe("calendar metrics", () => {
             readMetrics: ["events", "duration"],
           },
           compare: true,
-          grouping: [{ field: "weekday" }],
+          grouping: [["weekday"]],
         }),
       );
 
@@ -364,7 +311,7 @@ describe("calendar metrics", () => {
 
       await readLayoutMetrics(
         client,
-        createOptions({ grouping: [{ field: "weekday" }] }),
+        createOptions({ grouping: [["weekday"]] }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(1);

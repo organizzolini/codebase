@@ -53,7 +53,7 @@ The analytical tables are filled by ingest, so a write shows up only after its n
 
 The queries are `calendarEvents`, `tags`, `metrics`, `skyfield` and `health`. `calendarEvents` and `tags` share five inputs, and a bad one is a `BadRequestException`:
 
-- **`filtering` (`[FilterItemInput!]`)**: AND-ed rules (`field`, `operator`, `values`, `negated`) or nested `AND`/`OR` groups (`combinator`, `items`). A date rule (`date BETWEEN [first, last]`) keeps the events overlapping those local days, so two one-day rules keep the events running through both.
+- **`filtering` (`[FilterItemInput!]`)**: AND-ed rules (`field`, `operator`, `values`, `negated`) or nested `AND`/`OR` groups (`combinator`, `items`). A date rule (`date BETWEEN [first, last]`) keeps the events overlapping those local days, so two one-day rules keep the events running through both. A rule the compiler cannot read is refused with its reason, never left out.
 - **`grouping` (`[[String!]!]`)**: up to 16 levels of 256 entries, all evaluated together. One entry expands a tag's children (or a leaf, or a time period); several make a group each.
 - **`sorting` (`[SortLevelInput!]`)**: `field` and `order`. A field is, first match wins, `group`, `name`, `count`, `duration`, `start`, `end`, a sortable tag key, or, for groups and the whole set, a metric slug. Events ignore `group` and `count`.
 - **`selection` (`[String!]`)**: names, each, first match wins, an event column (`name`, `start`, `end`, `duration`), a tag key, or a metric slug or alias (`total-duration` for the metric behind the column `duration`).

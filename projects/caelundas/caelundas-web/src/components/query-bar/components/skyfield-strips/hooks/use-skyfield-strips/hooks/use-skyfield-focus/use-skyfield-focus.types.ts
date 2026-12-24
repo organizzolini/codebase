@@ -3,8 +3,7 @@ import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldDetailsSnapshot,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
-import type { QueryStripModel } from "../../../../../query-strip/query-strip.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode, QueryStripModel } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -16,7 +15,7 @@ export interface UseSkyfieldFocusParameters extends Readonly<UseSkyfieldTargetRe
   almanac: Readonly<SkyfieldAlmanacSnapshot>;
   details: Readonly<SkyfieldDetailsSnapshot>;
   /** The menu's rows, built by the caller. */
-  items: readonly CascaderNode[];
+  items: readonly QueryMenuNode[];
 }
 
 /** The Focus strip model. */

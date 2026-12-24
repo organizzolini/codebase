@@ -20,7 +20,7 @@ function createOptions(
     properties: {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       compare: false,
-      grouping: [{ field: "year" }],
+      grouping: [["year"]],
       loadedMetrics: createLoadedMetrics(),
       onNavigationChange: vi.fn<() => void>(),
       sort: undefined,
@@ -93,7 +93,7 @@ describe(useChartList, () => {
     result.current.charts[0]?.onSort?.();
 
     expect(onSortChange).toHaveBeenCalledWith([
-      { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
+      { field: "events", order: "ASCENDING" },
     ]);
   });
 });

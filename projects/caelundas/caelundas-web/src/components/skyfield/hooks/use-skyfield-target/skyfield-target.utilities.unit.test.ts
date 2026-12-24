@@ -20,9 +20,14 @@ describe("skyfield-target.utilities", () => {
     };
 
     it.each([
-      ["frames the whole ecliptic", "month", "skyfield", "sky:whole"],
+      ["frames the whole ecliptic", "calendar-month", "skyfield", "sky:whole"],
       ["frames the whole ecliptic", undefined, "skyfield", "sky:whole"],
-      ["goes back to the default drift", "skyfield", "week", undefined],
+      [
+        "goes back to the default drift",
+        "skyfield",
+        "calendar-week",
+        undefined,
+      ],
       ["goes back to the default drift", "skyfield", undefined, undefined],
     ])("%s from %s to %s", (_, from, to, focus) => {
       expect(toLayoutViewSearch(from, to)).toStrictEqual({
@@ -32,7 +37,7 @@ describe("skyfield-target.utilities", () => {
     });
 
     it.each([
-      ["month", "week"],
+      ["calendar-month", "calendar-week"],
       ["skyfield", "skyfield"],
     ])("leaves the view alone from %s to %s", (from, to) => {
       expect(toLayoutViewSearch(from, to)).toStrictEqual({});
@@ -211,7 +216,7 @@ describe("skyfield-target.utilities", () => {
     it.each([
       { layout: "skyfield" },
       { layout: "skyfield", "skyfield.focus": "planet:mars" },
-      { layout: "month", "skyfield.focus": "body:mars" },
+      { layout: "calendar-month", "skyfield.focus": "body:mars" },
       { "skyfield.focus": "body:mars" },
     ])("merges plainly over %o", (previous) => {
       const next = { "skyfield.lon": 15, "skyfield.vFov": undefined };

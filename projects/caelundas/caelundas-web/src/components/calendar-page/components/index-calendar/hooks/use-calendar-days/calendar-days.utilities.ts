@@ -1,5 +1,7 @@
 import { DAYS_PER_WEEK } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
-import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { isYearBounded } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { MAXIMUM_DAYS } from "../../../../../query-bar/query-string.constants";
 
 import {
   BUFFER_DAYS,
@@ -21,7 +23,7 @@ import type {
   GridLayoutName,
   LayoutName,
   TimelineScale,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LayoutDays, LayoutDaysOptions } from "./calendar-days.types";
 
 // 🌎 Public Functions
@@ -36,6 +38,27 @@ export function addCalendarDays(day: string, count: number): string {
   return new Date(Date.UTC(year, month - 1, date + count))
     .toISOString()
     .slice(0, "YYYY-MM-DD".length);
+}
+
+/**
+ * The smallest timeline scale whose span, opened on the first day, holds them all.
+ */
+export function fitScale([first, last]: readonly [
+  string,
+  string,
+]): TimelineScale {
+  if (last <= first) return "day";
+
+  const start = new Date(first);
+  const saturday = new Date(
+    start.getTime() + (WEEK_DAYS - 1 - start.getUTCDay()) * DAY_MILLISECONDS,
+  );
+
+  if (last <= saturday.toISOString().slice(0, DAY_LENGTH)) return "week";
+
+  const isOneMonth = last.slice(0, 7) === first.slice(0, 7);
+
+  return isOneMonth ? "month" : "year";
 }
 
 /**
@@ -55,6 +78,28 @@ export function formatCalendarDate(date: Date, timeZone: string): string {
 }
 
 /**
+ * The day a range of dates is about: a whole month grid's month, else its first.
+ */
+export function framedDay([first, last]: readonly [string, string]): string {
+  const start = new Date(first);
+  const end = new Date(last).getTime();
+  // A month's grid starts with the week holding its first day.
+  const saturday = new Date(
+    start.getTime() + (WEEK_DAYS - 1) * DAY_MILLISECONDS,
+  );
+  const month = saturday.getUTCMonth();
+  const isGrid =
+    start.getUTCDay() === 0 &&
+    new Date(end).getUTCDay() === WEEK_DAYS - 1 &&
+    saturday.getUTCDate() <= WEEK_DAYS &&
+    new Date(end - (WEEK_DAYS - 1) * DAY_MILLISECONDS).getUTCMonth() ===
+      month &&
+    new Date(end + DAY_MILLISECONDS).getUTCMonth() !== month;
+
+  return isGrid ? `${saturday.toISOString().slice(0, 7)}-01` : first;
+}
+
+/**
  * The layout's days as UTC midnights, and the period read around them. With no
  * layout, both width defaults are covered.
  */
@@ -64,7 +109,7 @@ export function getLayoutDays(
   options: LayoutDaysOptions = {},
 ): LayoutDays {
   if (layout === undefined) {
-    const month = getLayoutDays("month", anchor);
+    const month = getLayoutDays("calendar-month", anchor);
     const table = getLayoutDays("table", anchor, options);
 
     return {
@@ -74,9 +119,9 @@ export function getLayoutDays(
   }
 
   const gridUnits: Partial<Record<LayoutName, GridLayoutName>> = {
-    day: "day",
-    month: "month",
-    week: "week",
+    "calendar-day": "calendar-day",
+    "calendar-month": "calendar-month",
+    "calendar-week": "calendar-week",
   };
   const gridUnit = gridUnits[layout];
   const visible =
@@ -175,10 +220,54 @@ export function parseCalendarDate(date: string | undefined, today: Date): Date {
 }
 
 /**
+ * The days a layout shows by default around a day: its period, else the month.
+ */
+export function periodDates(
+  layout: LayoutName,
+  day: string,
+  scale: TimelineScale = "month",
+): readonly [string, string] {
+  if (layout === "calendar-day") return [day, day];
+
+  // The day is given, so this reads it as `parseCalendarDate` does, at noon UTC.
+  const anchor = new Date(`${day}T12:00:00Z`);
+
+  const span =
+    layout === "calendar-month"
+      ? getGridDays(anchor)
+      : layout === "calendar-week"
+        ? getVisibleDays(layout, anchor)
+        : getTimelineDays(layout === "timeline" ? scale : "month", anchor);
+
+  return toDays(span);
+}
+
+/**
  * An instant a number of whole days later, or earlier for a negative one.
  */
 export function shiftDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MILLISECONDS);
+}
+
+/**
+ * The dates a layout shows of a range: a calendar's period, else the range itself, the table's, Charts' and Totals' at most 366 days.
+ */
+export function snapDates(
+  layout: LayoutName,
+  dates: readonly [string, string],
+): readonly [string, string] {
+  if (
+    layout === "calendar-day" ||
+    layout === "calendar-week" ||
+    layout === "calendar-month"
+  ) {
+    return periodDates(layout, framedDay(dates));
+  }
+
+  const [first, last] = dates;
+  const limit = addCalendarDays(first, MAXIMUM_DAYS - 1);
+
+  return isYearBounded(layout) && last > limit ? [first, limit] : dates;
 }
 
 /**
@@ -240,6 +329,21 @@ function anchorDay(year: number, monthIndex: number, day: number): Date {
 // 🔏 Private Functions
 
 /**
+ * The weeks a month's grid draws, from UTC midnight to UTC midnight.
+ */
+function getGridDays(anchor: Date): DateSpan {
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const first = new Date(Date.UTC(year, month, 1));
+  const last = new Date(Date.UTC(year, month + 1, 0));
+
+  return {
+    end: new Date(Date.UTC(year, month + 1, WEEK_DAYS - last.getUTCDay())),
+    start: new Date(Date.UTC(year, month, 1 - first.getUTCDay())),
+  };
+}
+
+/**
  * The timeline's axis days at a scale, from Sunday for weeks.
  */
 function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
@@ -287,7 +391,7 @@ function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
     ),
   );
 
-  if (layout === "month") {
+  if (layout === "calendar-month") {
     const first = new Date(
       Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1),
     );
@@ -301,7 +405,7 @@ function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
     };
   }
 
-  if (layout === "week") {
+  if (layout === "calendar-week") {
     // Weeks start on Sunday, as the calendar draws them.
     const sunday = new Date(
       day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,

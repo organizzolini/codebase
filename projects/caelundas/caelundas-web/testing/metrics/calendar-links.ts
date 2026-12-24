@@ -1,10 +1,12 @@
-import type { EventGroupLevelInput } from "../../src/components/calendar-frame/events-api.types";
-import type { LayoutName } from "../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import { dateParameter } from "../event-filters";
+
+import type { EventGrouping } from "../../src/components/calendar-frame/events-api.types";
+import type { LayoutName } from "../../src/components/query-bar/hooks/use-layout-parameters/layout-names.types";
 
 /** What a grouped link holds beyond its layout. */
 export interface LevelsLinkOptions {
   extra?: string;
-  group?: readonly EventGroupLevelInput[];
+  group?: EventGrouping;
   metrics?: readonly string[];
   open?: readonly string[];
 }
@@ -17,7 +19,7 @@ export function createLevelsLink(
   options: Readonly<LevelsLinkOptions> = {},
 ): string {
   const group = encodeURIComponent(
-    JSON.stringify(options.group ?? [{ field: "year" }, { field: "month" }]),
+    JSON.stringify(options.group ?? [["year"], ["month"]]),
   );
   const open =
     options.open === undefined
@@ -26,7 +28,7 @@ export function createLevelsLink(
   const metrics =
     options.metrics === undefined
       ? ""
-      : `&select.metrics=${encodeURIComponent(JSON.stringify(options.metrics))}`;
+      : `&select=${encodeURIComponent(JSON.stringify(options.metrics))}`;
 
-  return `/?layout=${layout}&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${open}${metrics}${options.extra ?? ""}`;
+  return `/?layout=${layout}&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}${open}${metrics}${options.extra ?? ""}`;
 }

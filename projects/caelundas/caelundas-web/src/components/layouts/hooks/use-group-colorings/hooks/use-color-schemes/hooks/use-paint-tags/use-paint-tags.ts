@@ -4,8 +4,7 @@ import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
 import { useTagTops } from "./hooks/use-tag-tops/use-tag-tops";
 
-import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   LevelPainter,
   PaintContext,
@@ -34,7 +33,7 @@ export function usePaintTags(
    */
   const paintTags = useCallback(
     (
-      level: EventGroupLevelInput,
+      level: readonly string[],
       field: EventGroupField,
       paint: Readonly<{
         offset: number;

@@ -1,3 +1,5 @@
+import { ALL_TAGS_FIELD } from "../use-group-query/event-groups.constants";
+
 import type { TagMenuFlag } from "../../../calendar-frame/events-api.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
@@ -12,7 +14,16 @@ export const FACET_MENUS: Readonly<
     { flag: TagMenuFlag; leaves: boolean }
   >
 > = {
+  filter: { flag: "isFilterable", leaves: true },
   group: { flag: "isGroupable", leaves: true },
   select: { flag: "isSelectable", leaves: false },
   sort: { flag: "isSortable", leaves: false },
+};
+
+/** The row above the tag roots. */
+export const TAG_PARENT = {
+  keywords: ["tags"],
+  name: "Tag",
+  note: "Every tag root, in order.",
+  slug: ALL_TAGS_FIELD,
 };

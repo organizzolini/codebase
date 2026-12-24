@@ -4,11 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createLoadedGroup } from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 
-import {
-  parseAllDayMode,
-  toAllDaySearch,
-  toColumnView,
-} from "./calendar-all-day.utilities";
+import { toColumnView } from "./calendar-all-day.utilities";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
 const { formatAllDayLabel, getFittingCount, getNextAllDayMode } = renderHook(
@@ -109,21 +105,6 @@ describe("the all-day row's utilities", () => {
       expect(getNextAllDayMode("contracted")).toBe("grouped");
       expect(getNextAllDayMode("grouped")).toBe("expanded");
       expect(getNextAllDayMode("expanded")).toBe("contracted");
-    });
-  });
-
-  describe("the all-day link value", () => {
-    it("reads c and e, and nothing else", () => {
-      expect(parseAllDayMode("c")).toBe("contracted");
-      expect(parseAllDayMode("e")).toBe("expanded");
-      expect(parseAllDayMode("g")).toBeUndefined();
-      expect(parseAllDayMode(undefined)).toBeUndefined();
-    });
-
-    it("writes the groups, the default, as none", () => {
-      expect(toAllDaySearch("contracted")).toBe("c");
-      expect(toAllDaySearch("expanded")).toBe("e");
-      expect(toAllDaySearch("grouped")).toBeUndefined();
     });
   });
 

@@ -1,9 +1,9 @@
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -15,7 +15,7 @@ export interface UseLayoutMetricGroupsOptions {
    * The open groups, shared with the other layouts.
    */
   open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
-  sort: readonly QuerySortLevel[] | undefined;
+  sort: readonly SortLevelInput[] | undefined;
 }
 
 /**

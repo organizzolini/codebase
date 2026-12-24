@@ -107,8 +107,8 @@ export const TOTAL_DURATION_NAME = "total-duration";
 /** The most groups one day or span count read asks for. */
 export const COUNT_PAGE_SIZE = 1000;
 
-/** Page limit for preview calls. */
-export const EXTRA_CALL_LIMIT = 100;
+/** Page size for preview calls. */
+export const EXTRA_CALL_SIZE = 100;
 
 /** Pattern matching derived time-period keys on any edge. */
 export const TIME_KEY_PATTERN =

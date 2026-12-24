@@ -1,5 +1,4 @@
 import { NATURAL_COLLATOR } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import {
   readColumnCountsEntry,
@@ -271,20 +270,14 @@ function nodeHasChildren(
   level: number,
   query: GroupLevelsQuery,
 ): boolean {
-  const nextLevel = query.grouping?.levels?.[level + 1];
-
-  if (nextLevel === undefined) {
+  if (query.grouping?.[level + 1] === undefined) {
     return false;
   }
 
-  if (nextLevel.field !== ALL_TAGS_FIELD) {
-    return true;
-  }
-
+  // Only the default names groupable parents; any other level opens whole.
   return (
-    key !== null &&
-    (query.groupableParents === undefined ||
-      query.groupableParents.includes(key))
+    query.groupableParents === undefined ||
+    (key !== null && query.groupableParents.includes(key))
   );
 }
 

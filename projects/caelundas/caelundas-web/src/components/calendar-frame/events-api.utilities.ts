@@ -15,12 +15,7 @@ import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
 } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import {
-  DERIVED_FIELD_IDS,
-  FILTER_OPERATORS,
-  RANGE_OPERATORS,
-  TAG_FIELD_PREFIX,
-} from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { DATE_FIELD } from "../query-bar/query-string.constants";
 
 import {
   calendarEventsSchema,
@@ -37,21 +32,15 @@ import type {
   TagsQuery,
 } from "../../graphql/generated/operations";
 import type {
-  EventFilterNode,
-  EventFilterRule,
-  EventFilterValue,
-} from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type {
   CalendarEventsCall,
   CalendarEventsRead,
   EventFilterGroupInput,
   EventFilterRuleInput,
-  EventGroupingInput,
-  EventGroupLevelInput,
   EventPageRead,
   EventsDataset,
   EventSelectionInput,
   EventsReadQuery,
+  FilterRule,
   PageQuery,
   ReadOptions,
 } from "./events-api.types";
@@ -264,60 +253,24 @@ export async function readShared<TData>(
   }
 }
 
-/** Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`. */
+/** Writes the link's rules as the reads' filter, leaving out its days and unfinished rules; none answers `null`. */
 export function toEventFilterInput(
-  node: EventFilterNode | undefined,
-  knownTags?: ReadonlySet<string>,
+  filter: readonly FilterRule[] | undefined,
 ): EventFilterGroupInput | null {
-  if (node === undefined) {
-    return null;
-  }
-
-  if (node.type === "rule") {
-    const rule = toRuleInput(node, knownTags);
-
-    return rule === null ? null : { combinator: "AND", rules: [rule] };
-  }
-
-  const groups: EventFilterGroupInput[] = [];
   const rules: EventFilterRuleInput[] = [];
 
-  // Loops rather than mapping callbacks, which would count as one more frame
-  // on every nested group's call stack.
-  for (const child of node.rules) {
-    if (child.type === "group") {
-      pushWritten(groups, toEventFilterInput(child, knownTags));
-    } else {
-      pushWritten(rules, toRuleInput(child, knownTags));
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const { field, operator, values } of filter ?? []) {
+    if (field !== DATE_FIELD && values.length > 0) {
+      rules.push({
+        filterOperator: operator,
+        path: [field],
+        values: [...values],
+      });
     }
   }
 
-  return joinInputs(node.combinator === "or" ? "OR" : "AND", groups, rules);
-}
-
-/** Writes the grouping as the API's grouping input, or `null` when there is none. */
-export function toEventGroupingInput(
-  grouping: readonly EventGroupLevelInput[],
-): EventGroupingInput | null {
-  if (grouping.length === 0) {
-    return null;
-  }
-
-  const levels: EventGroupLevelInput[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { depth, field, parent, tags } of grouping) {
-    const picked = tags ?? [];
-
-    levels.push({
-      ...(depth === undefined ? {} : { depth }),
-      field,
-      ...(parent === undefined ? {} : { parent }),
-      ...(picked.length === 0 ? {} : { tags: [...picked] }),
-    });
-  }
-
-  return { levels };
+  return rules.length === 0 ? null : { combinator: "AND", rules };
 }
 
 /** The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown. */
@@ -349,7 +302,7 @@ function facetsOptions(
           : {
               filtering: [
                 {
-                  field: DERIVED_FIELD_IDS.date,
+                  field: DATE_FIELD,
                   operator: "BETWEEN",
                   values: [...days],
                 },
@@ -371,106 +324,4 @@ function isRetried(failureCount: number, error: Error): boolean {
     (error instanceof TypeError ||
       (error.cause instanceof Response && error.cause.status >= 500))
   );
-}
-
-/** Joins written groups and rules under a combinator, leaving out the empty list, or answers `null` when both are. */
-function joinInputs(
-  combinator: EventFilterGroupInput["combinator"],
-  groups: readonly EventFilterGroupInput[],
-  rules: readonly EventFilterRuleInput[],
-): EventFilterGroupInput | null {
-  if (groups.length + rules.length === 0) {
-    return null;
-  }
-
-  return {
-    combinator,
-    ...(groups.length === 0 ? {} : { groups: [...groups] }),
-    ...(rules.length === 0 ? {} : { rules: [...rules] }),
-  };
-}
-
-/** Adds what was written to a list, unless nothing was. */
-function pushWritten<TWritten>(
-  list: TWritten[],
-  written: null | TWritten,
-): void {
-  if (written !== null) {
-    list.push(written);
-  }
-}
-
-/** Reconciles a written rule whose tag root is absent from `knownTags` so the API preserves exact match semantics. */
-function reconcileRuleInput(
-  written: EventFilterRuleInput,
-  knownTags?: ReadonlySet<string>,
-): EventFilterRuleInput {
-  const first = written.path[0] ?? "";
-
-  if (knownTags === undefined || !first.startsWith(TAG_FIELD_PREFIX)) {
-    return written;
-  }
-
-  const rootKey = first.slice(TAG_FIELD_PREFIX.length);
-
-  if (knownTags.has(rootKey)) {
-    return written;
-  }
-
-  if (/^(?:HAS|IS)_(?:ALL|ANY|NONE)_OF$/u.test(written.filterOperator)) {
-    return { ...written, path: [] };
-  }
-
-  return {
-    ...written,
-    filterOperator: /^(?:NEQ|NOT_BETWEEN)$/u.test(written.filterOperator)
-      ? "IS_NONE_OF"
-      : "IS_ANY_OF",
-    path: [],
-    values: [rootKey],
-  };
-}
-
-/** Writes one rule, or answers `null` while it is not finished: a range needs both ends. */
-function toRuleInput(
-  rule: EventFilterRule,
-  knownTags?: ReadonlySet<string>,
-): EventFilterRuleInput | null {
-  const values = toRuleValues(rule.value);
-  const filterOperator = Object.hasOwn(FILTER_OPERATORS, rule.operator)
-    ? FILTER_OPERATORS[rule.operator]
-    : undefined;
-
-  if (
-    filterOperator === undefined ||
-    rule.path.length === 0 ||
-    values.length === 0 ||
-    (RANGE_OPERATORS.has(rule.operator) && values.length !== 2)
-  ) {
-    return null;
-  }
-
-  return reconcileRuleInput(
-    {
-      ...(rule.negated === true ? { negated: true } : {}),
-      filterOperator,
-      path: [...rule.path],
-      values,
-    },
-    knownTags,
-  );
-}
-
-/** Writes the values a rule holds as text, dropping the empty ones. */
-function toRuleValues(value: EventFilterValue | undefined): string[] {
-  const items = Array.isArray(value) ? value : [value];
-  const values: string[] = [];
-
-  for (const item of items) {
-    if (item !== null && item !== undefined && item !== "") {
-      values.push(String(item));
-    }
-  }
-
-  return values;
 }

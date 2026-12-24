@@ -7,6 +7,7 @@ import {
   setReducedMotion,
 } from "../../../../../testing/browser/viewport";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
+import { dateRule } from "../../../../../testing/event-filters";
 import {
   advanceSkyfieldPlayback,
   clearSkyfieldPlaybackKeyframes,
@@ -345,7 +346,7 @@ describe(useSkyfieldCamera, () => {
     expect(cameraOf()?.zoom).toBeCloseTo(0.4, 3);
 
     options = createSkyfieldOptions({ interactive: false });
-    router.search = { layout: "month" };
+    router.search = { layout: "calendar-month" };
     sky = { ...backdrop };
     rerender();
 
@@ -723,14 +724,14 @@ describe(useSkyfieldCamera, () => {
       drawnStars: new Set(),
       namedStars: [],
     });
-    router.search = focused("star:32349", { "layout.date": "2026-12-01" });
+    router.search = focused("star:32349", { filter: [dateRule("2026-12-01")] });
 
     const { draw } = mountCamera(buildSky({}, { lst: 40 }));
 
     run();
     const first = toScreen(at);
 
-    router.search = focused("star:32349", { "layout.date": "2026-06-01" });
+    router.search = focused("star:32349", { filter: [dateRule("2026-06-01")] });
     draw(buildSky({}, { lst: 220 }));
     run();
     const second = toScreen(at);
@@ -1094,7 +1095,7 @@ describe(useSkyfieldCamera, () => {
   it("ignores the focus outside the Skyfield layout", () => {
     const run = controlFrames();
 
-    router.search = { layout: "month", "skyfield.focus": "body:mars" };
+    router.search = { layout: "calendar-month", "skyfield.focus": "body:mars" };
 
     mountCamera(buildSky({ mars: [300, 200] }));
 
@@ -1112,7 +1113,7 @@ describe(useSkyfieldCamera, () => {
 
     expect(getSkyfieldCameraPose()?.zoom).toBe(2);
 
-    router.search = { layout: "month" };
+    router.search = { layout: "calendar-month" };
     draw();
 
     expect(getSkyfieldCameraPose()).toBeUndefined();

@@ -1,5 +1,3 @@
-import { useRef as useReference } from "react";
-
 import {
   ContextMenuGroup,
   ContextMenuLabel,
@@ -7,9 +5,9 @@ import {
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
+  QueryMenuTree,
 } from "@codebase/presentation";
 
-import { QueryMenuTree } from "../../../../../../../query-menu-tree/query-menu-tree";
 import { SUBMENU_CLASS_NAME } from "../../event-menu.constants";
 import { useMenuClick } from "../../hooks/use-menu-click/use-menu-click";
 
@@ -40,9 +38,7 @@ export function EventMenuSubmenu(
   const { className = "contents", icon, items, label } = properties;
 
   // 🪝 Hooks
-  const searchReference = useReference<HTMLInputElement>(null);
-  const openedByKeyboard = useReference(false);
-  const { stopMenuClick } = useMenuClick();
+  const { keepMenuKeys, stopMenuClick } = useMenuClick();
   const { renderTimingItem, toEventTagChanges, toEventTagTree } =
     useEventMenuSubmenu();
 
@@ -51,15 +47,19 @@ export function EventMenuSubmenu(
     { items: items.tags, label: SECTION_LABELS.tags },
     { items: items.timings, label: SECTION_LABELS.timings },
   ].filter((section) => section.items.length > 0);
-  const tagTree = toEventTagTree(items.tags);
-  const selected = items.tags.flatMap((item, index) =>
-    item.checked ? [String(index)] : [],
+  const selected = items.tags.flatMap((item) =>
+    item.checked ? [item.id] : [],
   );
-  const selectable = new Set(
-    items.tags.flatMap((item, index) =>
-      item.disabled === true ? [] : [String(index)],
-    ),
-  );
+  const { onTagsChange } = items;
+  const changeTags =
+    onTagsChange &&
+    ((next: string[]): void => {
+      const changes = toEventTagChanges(items.tags, next);
+
+      if (changes.length > 0) {
+        onTagsChange(changes);
+      }
+    });
 
   // 💪 Handlers
   // ♻️ Lifecycle
@@ -75,16 +75,7 @@ export function EventMenuSubmenu(
       className={className}
       data-testid="event-menu-submenu"
     >
-      <ContextMenuSub
-        onOpenChange={(open, details) => {
-          openedByKeyboard.current = open && details.event.type === "keydown";
-        }}
-        onOpenChangeComplete={(open) => {
-          if (open && openedByKeyboard.current) {
-            searchReference.current?.focus();
-          }
-        }}
-      >
+      <ContextMenuSub>
         <ContextMenuSubTrigger>
           {icon}
           {label}
@@ -98,42 +89,32 @@ export function EventMenuSubmenu(
               {index === 0 ? null : <ContextMenuSeparator />}
               <ContextMenuLabel>{section.label}</ContextMenuLabel>
               {section.label === SECTION_LABELS.tags ? (
-                <QueryMenuTree
-                  defaultExpanded={items.tags.map((_, row) => String(row))}
-                  inputRef={searchReference}
-                  items={tagTree}
-                  onValueChange={(next) => {
-                    const change = toEventTagChanges(items.tags, next)[0];
-                    items.tags
-                      .find((item) => item.id === change?.id)
-                      ?.onSelect();
-                  }}
-                  placeholder="Search tags..."
-                  relationSelection={
-                    items.onTagsChange === undefined
-                      ? undefined
-                      : {
-                          onValueChange: (next) => {
-                            const changes = toEventTagChanges(items.tags, next);
-
-                            if (changes.length > 0) {
-                              items.onTagsChange?.(changes);
-                            }
-                          },
-                          value: selected,
-                        }
-                  }
-                  selectable={(node) => selectable.has(node.value)}
-                  value={selected}
-                  verb={
-                    items.onTagsChange === undefined
-                      ? undefined
-                      : label.split(" ")[0]
-                  }
-                  branchTags
-                  multiple
-                  parentBoxes
-                />
+                <div
+                  onKeyDown={keepMenuKeys}
+                  role="presentation"
+                >
+                  <QueryMenuTree
+                    items={toEventTagTree(items.tags)}
+                    onValueChange={(next) => {
+                      const change = toEventTagChanges(items.tags, next)[0];
+                      items.tags
+                        .find((item) => item.id === change?.id)
+                        ?.onSelect();
+                    }}
+                    placeholder="Search tags..."
+                    relations={
+                      changeTags && {
+                        onValueChange: changeTags,
+                        value: selected,
+                      }
+                    }
+                    value={selected}
+                    verb={changeTags && label.split(" ")[0]}
+                    focusSearch
+                    multiple
+                    pickOnEnter
+                  />
+                </div>
               ) : (
                 section.items.map((item) => renderTimingItem(item))
               )}

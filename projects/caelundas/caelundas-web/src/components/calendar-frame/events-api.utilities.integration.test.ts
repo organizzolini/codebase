@@ -20,7 +20,7 @@ import {
   readCalendarEvents,
 } from "./events-api.utilities";
 
-const PAGE = { flat: true, limit: 10, page: 1 };
+const PAGE = { flat: true, page: 1, size: 10 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
 
@@ -131,7 +131,7 @@ describe("events api", () => {
     } = await findEventPage(client, {
       days: DAYS,
       filter: { combinator: "AND", rules: [] },
-      grouping: { levels: [{ field: "month" }] },
+      grouping: [["month"]],
       page: PAGE,
     });
 
@@ -184,9 +184,9 @@ describe("events api", () => {
 
     await findEventPage(client, {
       days: DAYS,
-      grouping: { levels: [{ field: "month" }] },
+      grouping: [["month"]],
       page: PAGE,
-      sort: [{ sortDirection: "DESC" as const, sortKey: "NAME" as const }],
+      sort: [{ field: "name" as const, order: "DESCENDING" as const }],
     });
 
     expect(api.requests.calendarEvents).toStrictEqual([

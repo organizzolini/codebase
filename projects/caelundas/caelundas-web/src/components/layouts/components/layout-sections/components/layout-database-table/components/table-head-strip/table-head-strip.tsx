@@ -10,7 +10,7 @@ import { useTable } from "../../hooks/use-table/use-table";
 import { TableHeaderCell } from "./components/table-header-cell/table-header-cell";
 import { useTableColumnHeads } from "./hooks/use-table-column-heads/use-table-column-heads";
 
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../layout-database-table.types";
 import type { ReactNode, Ref as Reference } from "react";
 
@@ -21,9 +21,9 @@ export interface TableHeadStripProperties {
   className?: string;
   columns: readonly TableColumn[];
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
   scrollReference?: Reference<HTMLDivElement>;
-  sort?: readonly QuerySortLevel[] | undefined;
+  sort?: readonly SortLevelInput[] | undefined;
 }
 
 // 🧩 Component

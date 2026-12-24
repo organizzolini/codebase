@@ -237,7 +237,7 @@ module "cluster_reader" {
 # One entry per deployed project, so every database is set up the same way.
 module "database" {
   source   = "../../projects/common/persistence/infrastructure/terraform/database"
-  for_each = toset(["caelundas", "enumerrans"])
+  for_each = toset(["caelundas", "enumerrans", "meanderaw"])
 
   project            = each.key
   platform_namespace = module.kubernetes.platform_namespace

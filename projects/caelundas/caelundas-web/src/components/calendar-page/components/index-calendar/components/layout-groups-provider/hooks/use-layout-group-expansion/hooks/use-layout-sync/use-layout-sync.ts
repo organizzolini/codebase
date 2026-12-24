@@ -1,4 +1,3 @@
-import { countGroupLevels } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 import { useExpandAllAnswer } from "../use-expand-all-answer/use-expand-all-answer";
 import { useGroupRegistration } from "../use-group-registration/use-group-registration";
 
@@ -26,7 +25,7 @@ export function useLayoutSync(
   useExpandAllAnswer({
     expandAll: levels.expandAll,
     expansion: open.state.expansion,
-    levelCount: countGroupLevels(query?.grouping),
+    levelCount: query?.grouping?.length ?? 0,
     open: open.open,
   });
 
