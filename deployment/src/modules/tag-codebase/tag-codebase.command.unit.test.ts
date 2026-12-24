@@ -24,6 +24,7 @@ const gitScript = (
   tips: readonly string[],
 ): Record<string, ScriptedCommand> => ({
   "git fetch --quiet origin main": succeeded(),
+  "git ls-remote origin refs/heads/gh-readonly-queue/main/*": succeeded(),
   "git rev-parse --short base": succeeded("base\n"),
   "git rev-parse --short FETCH_HEAD": succeeded("newer\n"),
   "git rev-parse FETCH_HEAD": tips.map((tip) => succeeded(`${tip}\n`)),
@@ -129,6 +130,22 @@ describe(TagCodebaseCommand, () => {
       "⏭️ main moved from base to newer during this run, whose release the newer run makes instead",
     ]);
     expect(process.exitCode).toBe(0);
+  });
+
+  it("steps aside when a queued group merges before the release", async () => {
+    expect.hasAssertions();
+
+    await runCommand({
+      ...gitScript(["newer"]),
+      "git ls-remote origin refs/heads/gh-readonly-queue/main/*": succeeded(
+        "fa03e72\trefs/heads/gh-readonly-queue/main/pr-1-base\n",
+      ),
+    });
+
+    expect(release).not.toHaveBeenCalled();
+    expect(fs.readFileSync(environmentFile, "utf8")).toBe(
+      "RELEASE_SUPERSEDED=true\n",
+    );
   });
 
   it("steps aside after a failed release when main moved meanwhile", async () => {

@@ -10,7 +10,7 @@ import {
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "./literature.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../database/database.constants";
 
 import type { Word } from "../dictionary/modules/word/word.entities";
 import type { Relation } from "typeorm";

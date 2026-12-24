@@ -161,7 +161,7 @@ export const SEARCH_CATALOG: QueryCatalog = {
       strips: ["filter", "sort"],
     },
   ],
-  search: "title",
+  search: [{ field: "title", operator: "MATCHES" }],
 };
 
 /** Attributes under attributes, with two parents and a cycle. */

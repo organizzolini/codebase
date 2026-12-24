@@ -267,6 +267,10 @@ views on the analytical tables: a rebuild replaces the table.
 
 The procedure:
 
+- Copies an enum column as text, since pg_ducklake cannot read one: give the
+  analytical column `text`. Such a table's rows are first staged in a temporary
+  table. Only plain enum columns are staged, not arrays of enums or domains over
+  them.
 - Rebuilds a table whose files are missing, as after a restore, or every table
   with `rebuild => true`: an empty table like it, with the same partition and sort
   keys, then every table reloaded.
@@ -298,6 +302,10 @@ SQL
 
 The job is committed in the `cron` database at once: if its migration then rolls
 back, the job fails each minute until the migration succeeds.
+
+Lexico's migrations need the same grants and DuckLake. The chart gives both to
+every project it lists, but it does not list Lexico yet: add Lexico's role and
+databases to the chart before migrating a cluster database.
 
 ## Usage
 
@@ -721,6 +729,34 @@ a restore that fails afterwards leaves the tables empty, and the error says so.
 Re-run the import from the same file.
 A data-only import of some tables does not restore the values of the
 sequences behind them.
+
+### Moving the Lexico dictionary
+
+To move the whole Lexico dictionary through a dump file, name every table.
+`--clean --data` truncates only the listed tables, without `CASCADE`, so it
+refuses a list that leaves out a table referencing one of them. Export first,
+then migrate and import into the database that takes the rows.
+
+The target is a different database from the source. Both sample URIs are the
+same local address, so before pasting the pair, change `--target-uri` and point
+the migration's `LEXICO_POSTGRES_*` variables at the same database. As written,
+it empties and reloads the database just exported.
+
+```bash
+tables="$(printf -- '--table %s ' authors forms inflections lexemes lines principal_parts pronunciations texts tokens translations word_forms word_lexemes words)"
+pnpm exec nx run persistence:start:postgresql-export --args="--source-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+```bash
+pnpm exec nx run lexico-db:migration:run
+pnpm exec nx run persistence:start:postgresql-import --args="--target-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --clean --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+Run both in one shell, which keeps `tables`. The export refuses to replace an
+existing dump without `--overwrite`. A dump holds no enumerated types, so a
+database with no migrations refuses `--ddl` for Lexico's tables whatever the
+extensions. To restore one dropped table from a dump that has its definition,
+keep `--ddl` and leave out `--clean`.
 
 ### Requirements
 

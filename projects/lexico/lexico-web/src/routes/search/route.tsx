@@ -1,62 +1,33 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import * as z from "zod/mini";
 
-import { Button } from "@codebase/presentation";
+import { toSearchQuery } from "../../components/dictionary-page/dictionary-page.utilities";
 
-import { SearchPage } from "../../components/search-page/search-page";
-import {
-  getSearch,
-  searchSchema,
-} from "../../components/search-page/search-page.constants";
-
-import type { SearchParameters } from "../../components/search-page/search-page.types";
 import type { ReactNode } from "react";
 
 // 🧭 Route
 
-/** Searches Latin and English at once, best match first. */
+/** Sends an old search link to the same search in the dictionary. */
 export const Route = createFileRoute("/search")({
-  component: RoutePage,
-  errorComponent: SearchError,
-  head: ({ match }) => {
-    const { query } = match.search;
-
-    return {
-      meta: [
-        {
-          title:
-            query === undefined
-              ? "Lexico - Search"
-              : `Lexico - Search: ${query}`,
-        },
-        {
-          content: `Search Latin and English${query === undefined ? "" : ` for ${query}`} translations, principal parts, part of speech, and other grammatical information`,
-          name: "description",
-        },
-        {
-          content: `Latin, English${query === undefined ? "" : `, ${query}`}, translation, grammar, principal parts, part of speech`,
-          name: "keywords",
-        },
-      ],
-    };
+  beforeLoad: ({ search }) => {
+    redirect({
+      search: toSearchQuery(search.query ?? ""),
+      throw: true,
+      to: "/dictionary",
+    });
   },
-  loader: async ({ deps }: { deps: { query: string } }) =>
-    getSearch({ data: { query: deps.query } }),
-  loaderDeps: ({ search }: { search: SearchParameters }) => ({
-    query: search.query ?? "",
-  }),
-  validateSearch: searchSchema,
+  component: RoutePage,
+  // The router reads a query such as `12` as a number.
+  validateSearch: z.object({ query: z.optional(z.coerce.string()) }),
 });
 
 // 🧩 Component
 
 /**
- * The search page, which its component lays out from the route's search and data.
+ * Names the page, which the redirect leaves before it shows.
  */
 function RoutePage(): ReactNode {
   // 🪝 Hooks
-  const navigate = Route.useNavigate();
-  const { query } = Route.useSearch();
-  const results = Route.useLoaderData();
 
   // 🏗 Setup
 
@@ -69,37 +40,7 @@ function RoutePage(): ReactNode {
   // 🎨 Markup
   return (
     <section>
-      <h1 className="sr-only">Search</h1>
-      <SearchPage
-        className="contents"
-        navigate={navigate}
-        query={query ?? ""}
-        results={results}
-      />
-    </section>
-  );
-}
-
-// 🧩 Component
-
-/**
- * What the page shows when the API cannot answer, with a way to ask again.
- */
-function SearchError(): ReactNode {
-  const { invalidate } = useRouter();
-
-  return (
-    <section className="space-y-4 text-center">
-      <h1 className="sr-only">Search</h1>
-      <p className="text-muted-foreground">Search is unavailable right now.</p>
-      <Button
-        onClick={() => {
-          void invalidate();
-        }}
-        variant="outline"
-      >
-        Try again
-      </Button>
+      <h1>Search</h1>
     </section>
   );
 }

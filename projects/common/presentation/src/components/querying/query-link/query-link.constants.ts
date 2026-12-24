@@ -60,6 +60,7 @@ const ORDERS = {
 
 const filterRuleSchema: z.ZodType<QueryFilterRule> = z
   .object({
+    either: z.string().min(1).exactOptional(),
     field: z.string(),
     negated: z.boolean().exactOptional(),
     operator: z.enum(OPERATORS),

@@ -29,8 +29,8 @@ import type {
   QueryBarPickStripProperties,
   QueryFilterRule,
   QueryRangeFilter,
-  QueryRangeLimits,
 } from "../../query-bar.types";
+import type { FilterFacetContext } from "./filter-strip.types";
 import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
@@ -50,7 +50,7 @@ export interface FilterStripProperties extends QueryBarPickStripProperties {
 // 🧩 Component
 
 /**
- * Renders the filter strip: a facet per options, range or text rule, all of which the results must match.
+ * Renders the filter strip: a facet per options, range or text rule. Results match all of them, or any of those joined by "or".
  */
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
@@ -77,7 +77,6 @@ export function FilterStrip(
     rules,
     toGroupRows(catalog.attributes, false, failedAttributes),
   );
-  const { targets, texts, toLimit, toPicked, worded } = opener;
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -102,53 +101,34 @@ export function FilterStrip(
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const [index, rule] of rules.entries()) {
     const context = {
+      ...opener,
       catalog,
       failedAttributes,
       index,
       onLoadOptions,
-      onRules: handleRules,
+      onRules: (next: readonly QueryFilterRule[]): void => {
+        handleRules(opener.toKept(index, next));
+      },
       options: toListOptions(rules, index, handleRules),
-      renderPanel: (
-        {
-          bounds,
-          limits,
-        }: {
-          bounds: QueryRangeFilter;
-          limits: QueryRangeLimits | undefined;
-        },
-        toBlocked: (outside: boolean) => string | undefined,
-        onApply: (next: QueryRangeFilter) => void,
-      ): ReactElement => (
-        // Typed bounds are of one rule; a replaced one starts from its own.
-        <RangePanel
-          key={JSON.stringify(bounds)}
-          bounds={bounds}
-          limits={limits}
-          onApply={onApply}
-          toBlocked={toBlocked}
-        />
-      ),
-      renderTextPanel: (panel: TextPanelProperties): ReactElement => (
-        <TextPanel
-          key={panel.value}
-          {...panel}
-        />
-      ),
+      renderPanel,
+      renderTextPanel,
       rules,
-      targets,
-      texts,
-      toLimit,
     };
 
+    let toFacet = opener.texts.has(rule) ? toTextFacet : toDiscreteFacet;
+
     if (isNumberOperator(rule.operator)) {
-      const isRange = rule.operator === "BETWEEN" && !worded.has(rule.field);
-      const toFacet = isRange ? toRangeFacet : toNumberFacet;
-      facets.push(toFacet(rule, context));
-    } else if (texts.has(rule)) {
-      facets.push(toTextFacet(rule, context));
-    } else {
-      facets.push(toDiscreteFacet(rule, context));
+      const isRange =
+        rule.operator === "BETWEEN" && !opener.worded.has(rule.field);
+      toFacet = isRange ? toRangeFacet : toNumberFacet;
     }
+
+    const facet = toFacet(rule, context);
+    const isJoined =
+      rule.either !== undefined &&
+      rules.findIndex(({ either }) => either === rule.either) < index;
+
+    facets.push(isJoined ? { ...facet, label: `or ${facet.label}` } : facet);
   }
 
   // ♻️ Lifecycle
@@ -168,7 +148,7 @@ export function FilterStrip(
         icon,
         menu: {
           items: opener.items,
-          limit: toLimit(toPicked),
+          limit: opener.toLimit(opener.toPicked),
           multiple: true,
           onExpand: onLoadOptions,
           onValueChange: handlePick,
@@ -177,6 +157,35 @@ export function FilterStrip(
         },
         title: "Filter",
       }}
+    />
+  );
+}
+
+// 🔏 Private Functions
+
+/** A range rule's panel; a replaced rule starts from its own bounds. */
+function renderPanel(
+  { bounds, limits }: Parameters<FilterFacetContext["renderPanel"]>[0],
+  toBlocked: (outside: boolean) => string | undefined,
+  onApply: (next: QueryRangeFilter) => void,
+): ReactElement {
+  return (
+    <RangePanel
+      key={JSON.stringify(bounds)}
+      bounds={bounds}
+      limits={limits}
+      onApply={onApply}
+      toBlocked={toBlocked}
+    />
+  );
+}
+
+/** A text rule's panel; a replaced rule starts from its own value. */
+function renderTextPanel(panel: TextPanelProperties): ReactElement {
+  return (
+    <TextPanel
+      key={panel.value}
+      {...panel}
     />
   );
 }

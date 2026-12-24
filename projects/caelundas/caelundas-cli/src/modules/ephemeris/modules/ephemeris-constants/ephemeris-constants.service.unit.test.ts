@@ -5,6 +5,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisUnavailableError } from "../../ephemeris.constants";
 
+import {
+  maximumSpeedByBody,
+  maximumSpeedFromSunByBody,
+} from "./ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "./ephemeris-constants.service";
 import { bodies } from "./symbol-ephemeris.constants";
 
@@ -257,6 +261,23 @@ describe(EphemerisConstantsService, () => {
           { body: "mean lunar node", tool: "calc" },
         );
       }).toThrow("calc failed for mean lunar node: boom");
+    });
+  });
+
+  describe("getMaximumRelativeSpeed", () => {
+    it("adds two bodies' top speeds", () => {
+      expect(service.getMaximumRelativeSpeed("moon", "mars")).toBe(
+        maximumSpeedByBody.moon + maximumSpeedByBody.mars,
+      );
+    });
+
+    it("takes the speed against the Sun when it is known, in either order", () => {
+      expect(service.getMaximumRelativeSpeed("sun", "venus empty focus")).toBe(
+        maximumSpeedFromSunByBody["venus empty focus"],
+      );
+      expect(service.getMaximumRelativeSpeed("venus empty focus", "sun")).toBe(
+        maximumSpeedFromSunByBody["venus empty focus"],
+      );
     });
   });
 

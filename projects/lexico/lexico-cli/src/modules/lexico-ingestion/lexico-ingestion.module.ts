@@ -14,6 +14,8 @@ import { ManualModule } from "../manual/manual.module";
 import { LexicoIngestionCommand } from "./lexico-ingestion.command";
 import { ClearModule } from "./modules/clear/clear.module";
 import { DictionaryModule } from "./modules/dictionary/dictionary.module";
+import { EmbeddingsModule } from "./modules/embeddings/embeddings.module";
+import { LexemeFrequencyModule } from "./modules/lexeme-frequency/lexeme-frequency.module";
 import { LiteratureModule } from "./modules/literature/literature.module";
 import { WiktionaryModule } from "./modules/wiktionary/wiktionary.module";
 
@@ -28,8 +30,10 @@ import { WiktionaryModule } from "./modules/wiktionary/wiktionary.module";
     ClearModule,
     CorpusScriptorumEcclesiasticorumLatinorumModule,
     DictionaryModule,
+    EmbeddingsModule,
     EpigraphikDatenbankClaussSlabyModule,
     LatinLibraryModule,
+    LexemeFrequencyModule,
     LexicoDatabaseModule,
     LibraryModule,
     LiteratureModule,

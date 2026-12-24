@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { inferenceEnvironmentSchema } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
@@ -28,7 +29,11 @@ export const createCommandFactoryOptions = (): Readonly<
   };
 };
 
-// 🌱 Add environment schema fields here
+// Only the embeddings command needs the OpenRouter variables.
+/** Postgres variables plus the optional OpenRouter variables. */
 export const environmentSchema = z.object({
   ...postgresEnvironmentSchema({ project: "lexico" }),
+  ...inferenceEnvironmentSchema
+    .pick({ OPENROUTER_API_KEY: true, OPENROUTER_EMBEDDING_MODEL: true })
+    .partial().shape,
 });

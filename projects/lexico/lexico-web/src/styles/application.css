@@ -2,9 +2,7 @@
 @import "@codebase/presentation/styles/globals.css";
 
 /* No page here draws these. Take a line out to draw one. */
-@source not "../../../../common/presentation/src/components/querying";
 @source not "../../../../common/presentation/src/components/reui/code-block";
-@source not "../../../../common/presentation/src/components/reui/color-picker.tsx";
 @source not "../../../../common/presentation/src/components/reui/data-grid";
 @source not "../../../../common/presentation/src/components/reui/emoji-picker.tsx";
 @source not "../../../../common/presentation/src/components/reui/event-calendar";

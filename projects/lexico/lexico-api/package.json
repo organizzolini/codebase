@@ -2,6 +2,7 @@
   "dependencies": {
     "@apollo/server": "catalog:",
     "@as-integrations/express5": "catalog:",
+    "@codebase/inference": "workspace:*",
     "@codebase/interface": "workspace:*",
     "@codebase/lexico-db": "workspace:*",
     "@codebase/observability": "workspace:*",
@@ -12,6 +13,7 @@
     "@nestjs/core": "catalog:",
     "@nestjs/graphql": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@nestjs/typeorm": "catalog:",
     "dataloader": "catalog:",
     "graphql": "catalog:",
     "lightship": "catalog:",
@@ -24,7 +26,6 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
-    "@nestjs/typeorm": "catalog:",
     "@swc-node/register": "catalog:",
     "@swc/core": "catalog:",
     "@swc/helpers": "catalog:",

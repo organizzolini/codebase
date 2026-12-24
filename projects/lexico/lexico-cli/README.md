@@ -40,6 +40,7 @@ nx run lexico-cli:start:clear
 | Command | Source |
 | ------- | ------ |
 | `dictionary` | Dictionary entries, resumable with `--startLemma` / `--endLemma` |
+| `embeddings` | Meaning vectors of each lemma's translations; [below](#meaning-vectors) |
 | `wiktionary` | Wiktionary page dumps |
 | `perseus` | The Perseus Digital Library |
 | `latin-library` | The Latin Library |
@@ -48,6 +49,12 @@ nx run lexico-cli:start:clear
 | `library` | Library and work metadata |
 | `literature` | Lines and tokens for loaded texts |
 | `clear` | Empties ingested tables so a run can start clean |
+
+Each lemma stores how often its spellings occur in the library. `dictionary`
+and `literature` (with or without `--relink`) recount this after their last
+write, as does `clear` when it empties the literature and keeps the dictionary.
+A run that skips a failing page or text still recounts; a run that fails does
+not, so run it again.
 
 The lemma range on `dictionary` is what makes a long scrape restartable: a run
 that stops partway is resumed by pointing `--startLemma` at where it left off
@@ -59,23 +66,46 @@ or `--text` on `library` and `literature` — is asked for only when standard
 input is a terminal; otherwise the command takes its default of no bound or
 "All". A cancelled prompt, like any error a command throws, exits non-zero.
 
+## Meaning vectors
+
+`embeddings` makes the vectors that search by meaning reads. It is not a stage
+of the pipeline: run it once, after an import has finished.
+
+```bash
+nx run lexico-cli:start:embeddings
+```
+
+It embeds each live lemma's translations, joined with semicolons and cut at a whole
+translation to 8,000 characters (one longer translation alone is cut short), and skips a lemma whose stored vector was made
+from the same text by the same model. A lemma left with no translations loses
+its vector. Each request of 500 lemmas is saved before the next, so a stopped
+run continues where it left off. A full dictionary takes about 110 requests and
+6 minutes, of the 1,000 requests a day OpenRouter allows the key. When the day's
+requests are spent, run it again tomorrow. That count lives in one process, so
+a rerun before the real window ends can instead reach OpenRouter's own limit,
+which is retried and then fails.
+
+It needs `OPENROUTER_API_KEY` and `OPENROUTER_EMBEDDING_MODEL`, a model that
+returns 512 numbers, in `configuration/.env` or the environment. No other
+command needs them. **The translations are sent to a hosted model**
+(OpenRouter).
+
+To change the model, run this with the new one, then switch the API to it. Each
+new vector replaces the old one, and a search compares only vectors of one
+model, so search by meaning finds less and less from the start of the run, and
+nothing between its end and the switch.
+
 ## Moving data between databases
 
 This application does not copy tables between databases. The database
-package's command line does, with `nx run persistence:start:postgresql-export` and
-`nx run persistence:start:postgresql-import`. It has no default schema, so name the Lexico
-schema with `--schema lexico`, or qualify each table as `lexico.words`.
-A relative `--file` resolves from `projects/common/persistence`, so this keeps the dump
-in this project's `data/` directory, where `*.dump` is gitignored:
-
-```bash
-nx run persistence:start:postgresql-export --args="--source-uri postgresql://user:password@localhost:5432/lexico_development --schema lexico --table words --data --ddl --file ../lexico/lexico-cli/data/lexico.dump"
-```
+package's command line does. Its README has the
+[export and import commands for all of Lexico's tables](../../common/persistence/README.md#moving-the-lexico-dictionary),
+which keep the dump in this project's `data/` directory, where `*.dump` is
+gitignored, and documents
+[every option](../../common/persistence/README.md#moving-data-between-databases).
 
 `import --clean` runs without asking, so run `import --dry-run` with the same
-options first to see what it would drop or truncate. See the
-[persistence README](../../common/persistence/README.md#moving-data-between-databases) for
-every option.
+options first.
 
 ## How it works
 

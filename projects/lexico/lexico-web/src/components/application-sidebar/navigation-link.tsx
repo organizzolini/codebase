@@ -27,9 +27,7 @@ export function NavigationLink(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const isActive =
-    currentPath === item.href ||
-    (item.href === "/search" && currentPath === "/");
+  const isActive = currentPath === item.href;
 
   // 💪 Handlers
 
