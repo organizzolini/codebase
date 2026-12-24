@@ -775,7 +775,7 @@ describe("$slug", () => {
       ).toBeDefined();
     });
 
-    it("shows the full dictionary card of each word looked up, as the search page does", async () => {
+    it("shows the full dictionary card of each word looked up, as the dictionary does", async () => {
       graphqlMockServer.use(
         lexicoApi.query(LexemeCardDocument, ({ variables }) =>
           HttpResponse.json({

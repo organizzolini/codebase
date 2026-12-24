@@ -29,6 +29,9 @@ describe("route", () => {
 
     expect(Route.fullPath).toBe("/search");
     expect(router.state.location.pathname).toBe("/dictionary");
+    expect(router.state.matches.at(-1)?.meta?.[0]).toStrictEqual({
+      title: text === "" ? "Lexico - Dictionary" : `Lexico - Search: ${text}`,
+    });
     expect(router.state.location.search).not.toHaveProperty("query");
     expect(api.lemmaRequests[0]?.query.filtering?.root.and ?? []).toHaveLength(
       text === "" ? 0 : 1,

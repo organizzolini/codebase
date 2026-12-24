@@ -14,6 +14,7 @@ import { ApiError } from "../lexeme-card/lexeme-card.constants";
 import { SEARCH_WAYS } from "./dictionary-page.constants";
 import {
   describeFailure,
+  findSearch,
   loadForms,
   readCatalog,
   readDictionary,
@@ -21,6 +22,7 @@ import {
   readRows,
   toLemmaResult,
   toQueryCatalog,
+  toSearchQuery,
 } from "./dictionary-page.utilities";
 
 import type { ApiLemma } from "./dictionary-page.types";
@@ -29,6 +31,21 @@ describe("dictionary-page utilities", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+  });
+
+  it("reads the search box's text over a filter that matches any text", () => {
+    const { filtering } = toSearchQuery("rosa");
+    const rules = [
+      { field: "text", operator: "MATCHES" as const, values: [" amo "] },
+    ];
+
+    expect(findSearch({ filtering: { rules } })).toBe("amo");
+    expect(
+      findSearch({
+        filtering: { rules: [...rules, ...(filtering?.rules ?? [])] },
+      }),
+    ).toBe("rosa");
+    expect(findSearch({})).toBe("");
   });
 
   it("leaves to the strips the sorts they add themselves", () => {
