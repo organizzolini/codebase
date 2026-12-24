@@ -54,9 +54,10 @@ export class DeclinationAspectsService {
 
   // 🔐 Private Fields
 
-  private readonly pairs: readonly (readonly [Body, Body])[];
-
   // 🔑 Public Fields
+
+  /** Every two bodies that can parallel each other. */
+  readonly pairs: readonly (readonly [Body, Body])[];
 
   // 🔏 Private Methods
 

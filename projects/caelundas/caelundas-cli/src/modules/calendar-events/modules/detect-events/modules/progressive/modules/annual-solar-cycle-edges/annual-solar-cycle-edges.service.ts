@@ -104,15 +104,15 @@ export class AnnualSolarCycleEdgesService implements EdgeEventsFinder {
   // 🌎 Public Methods
 
   /**
-   * The points bounding every span of the year underway just outside the
-   * window, by the Sun's longitude slice, and the apsis by its radial speed.
+   * The points bounding each span of the year underway just outside the
+   * window, by the Sun's longitude, and the apsis by its radial speed.
    */
   findEdgeEvents(window: SweepWindow): DetectedCalendarEvent[] {
-    // Half years start at the equinoxes and, 90° on, at the solstices.
+    // Half years start at the equinoxes and, 90° on, at the solstices, so
+    // the two bound every season too.
     const slices = [
       [DEGREES_PER_SOLAR_YEAR_POINT, 0],
       [DEGREES_PER_WHEEL_SPAN, 0],
-      [DEGREES_PER_SEASON, 0],
       [DEGREES_PER_HALF_YEAR, 0],
       [DEGREES_PER_HALF_YEAR, DEGREES_PER_SEASON],
     ] as const;

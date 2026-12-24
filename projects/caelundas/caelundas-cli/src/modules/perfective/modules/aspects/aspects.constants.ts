@@ -125,7 +125,7 @@ export const declinationAspects = ["parallel", "contraparallel"] as const;
 /** Degrees two declinations may differ, or fail to cancel, and aspect. */
 export const DECLINATION_ORB_DEGREES = 1;
 
-/** Probe step, in minutes, of a declination search; its leaps do the rest. */
+/** Probe step, in minutes, of a declination search, beside its leaps. */
 export const DECLINATION_SEARCH_STEP_MINUTES = 60;
 
 /** Degrees to shift a longitude out of every orb. */

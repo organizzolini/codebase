@@ -70,7 +70,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decade**:
 - **decan**: One of three 10-degree thirds of a zodiac sign, numbered 1 to 3, whose ingresses the ingresses module detects.
 - **decile**: Harmonic aspect at 36 degrees, one tenth of a full circle, drawn with a perpendicular symbol.
-- **declination**: Angle north or south of the celestial equator, used as the star catalog's dec coordinate in skyfield figures.
+- **declination**: Angle north or south of the celestial equator, shared by two bodies in parallel, and the star catalog's dec coordinate in skyfield figures.
 - **decuple**: Stellium of ten bodies in conjunction, labeled decuple stellium and drawn with its own symbol in calendar events.
 - **degree**: Angular unit of ecliptic longitude, in which signs span 30 degrees, decans 10, and every orb and threshold is set.
 - **designation**: IAU abbreviation such as UMa that identifies a constellation, keyed as the constellation table's primary identifier.

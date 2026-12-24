@@ -16,8 +16,8 @@ const window = {
 };
 
 /**
- * Only the Sun and Moon are ever in orb, and only in parallel: from the forming
- * minute through the dissolving one, or forever when there is none.
+ * Only the Sun and Moon are ever in orb, in parallel, from the forming minute
+ * through any dissolving one.
  */
 async function buildEdges(
   forming: moment.Moment,
@@ -50,6 +50,10 @@ async function buildEdges(
           : -1;
       },
     ),
+    pairs: [
+      ["sun", "moon"],
+      ["sun", "mars"],
+    ] satisfies DeclinationAspectsService["pairs"],
   };
   const { instance } = await buildTestingModule(
     DeclinationAspectsEdgesService,

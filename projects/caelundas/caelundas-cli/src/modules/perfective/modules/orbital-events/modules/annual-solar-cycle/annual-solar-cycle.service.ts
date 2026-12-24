@@ -108,8 +108,8 @@ export class AnnualSolarCycleService {
   }
 
   /**
-   * A span from each point that starts it to the next that ends it, matched by
-   * name, as points clipped to a range limit share a minute.
+   * Spans from each starting point to the next ending one, matched by name, as
+   * points clipped to a range limit share a minute.
    */
   private getPointSpanEvents(
     span: SolarYearSpan,

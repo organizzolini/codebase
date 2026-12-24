@@ -56,19 +56,15 @@ export class DeclinationAspectsEdgesService implements EdgeEventsFinder {
     const declinations = this.getDeclinationsAt(from, physicalBodies);
     const events: DetectedCalendarEvent[] = [];
 
-    for (const [index, first] of physicalBodies.entries()) {
-      for (const second of physicalBodies.slice(index + 1)) {
-        const bodies = [first, second] as const;
-
-        for (const aspect of declinationAspects) {
-          const margin = this.declinationAspectsService.getOrbMargin({
-            aspect,
-            bodies,
-            declinations,
-          });
-          if (margin >= 0) {
-            events.push(this.findBoundary({ aspect, bodies, direction, from }));
-          }
+    for (const bodies of this.declinationAspectsService.pairs) {
+      for (const aspect of declinationAspects) {
+        const margin = this.declinationAspectsService.getOrbMargin({
+          aspect,
+          bodies,
+          declinations,
+        });
+        if (margin >= 0) {
+          events.push(this.findBoundary({ aspect, bodies, direction, from }));
         }
       }
     }

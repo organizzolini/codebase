@@ -24,9 +24,8 @@ import type {
 const minute = moment.utc("2026-03-10T12:00:00.000Z");
 
 /**
- * Ephemerides for every physical body with no obliquity, so a latitude is its
- * declination; the named bodies move a minute either side of `minute`, and the
- * rest sit apart from each other.
+ * Ephemerides with no obliquity, so a latitude is its declination: the named
+ * bodies move around `minute`, and the rest sit apart.
  */
 function ephemeridesOf(
   declinations: Partial<Record<Body, [number, number, number]>>,
