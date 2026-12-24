@@ -229,8 +229,12 @@ export const CYCLE_FIELDS: readonly TagFieldDefinition[] = [
     rows([
       ["Perihelion", "arrow-down-left", "The Earth is nearest the Sun."],
       ["Aphelion", "arrow-up-right", "The Earth is farthest from the Sun."],
-      ["Advancing", "arrow-right", "The Sun's days are growing longer."],
-      ["Retreating", "arrow-left", "The Sun's days are growing shorter."],
+      ["Advancing", "arrow-right", "The Earth is drawing nearer the Sun."],
+      [
+        "Retreating",
+        "arrow-left",
+        "The Earth is drawing farther from the Sun.",
+      ],
     ]),
   ),
   field(
