@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.28.0](https://github.com/organizzolini/codebase/compare/v7.27.1...v7.28.0) (2026-12-24)
+
+### ✨ Features
+
+* **caelundas:** ✨ draw the skyfield on canvas and glide between layouts ([#3806](https://github.com/organizzolini/codebase/issues/3806)) ([5800ded](https://github.com/organizzolini/codebase/commit/5800ded52069754ed94718cd34bf335929a413a5)), closes [#3398](https://github.com/organizzolini/codebase/issues/3398), references [#3403](https://github.com/organizzolini/codebase/issues/3403) [#3400](https://github.com/organizzolini/codebase/issues/3400) [#3401](https://github.com/organizzolini/codebase/issues/3401) [#3402](https://github.com/organizzolini/codebase/issues/3402) [#3403](https://github.com/organizzolini/codebase/issues/3403) [#3404](https://github.com/organizzolini/codebase/issues/3404) [#3397](https://github.com/organizzolini/codebase/issues/3397) [#3399](https://github.com/organizzolini/codebase/issues/3399)
+
 ## [7.27.1](https://github.com/organizzolini/codebase/compare/v7.27.0...v7.27.1) (2026-12-24)
 
 ### ♻️ Code Refactoring
