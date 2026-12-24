@@ -28,7 +28,6 @@ import {
   postgresDataSourceOptions,
   runMigrationsLocked,
 } from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
-import { POSTGRES_READER_ROLE } from "../../../postgresql/postgresql.constants";
 import { PostgresqlMergeCatalogService } from "../postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
 import { PostgresqlMergeLinksService } from "../postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service";
 import { PostgresqlMergeRowsService } from "../postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service";
@@ -43,6 +42,7 @@ import type { PostgresConnection } from "../../../postgresql/postgresql.types";
 import type { PostgresqlTransferPlan } from "./postgresql-transfer.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
+const READER_ROLE = "fixture_reader";
 const READER_PASSWORD = "fixture_reader_password";
 
 /** `database` as the reader. */
@@ -50,11 +50,11 @@ function asReader({ connection }: FixtureDatabase): PostgresConnection {
   return {
     ...connection,
     password: READER_PASSWORD,
-    username: POSTGRES_READER_ROLE,
+    username: READER_ROLE,
   };
 }
 
-/** The login the cluster shares, made as production makes it: bare, then granted by a start. */
+/** The project's read-only login, made as production makes it: bare, then granted by a start. */
 async function createReader({
   admin,
   connection,
@@ -62,7 +62,7 @@ async function createReader({
   const superuser = new DataSource({ ...admin, type: "postgres" });
   await superuser.initialize();
   await superuser.query(
-    `CREATE ROLE ${POSTGRES_READER_ROLE} LOGIN PASSWORD '${READER_PASSWORD}'`,
+    `CREATE ROLE ${READER_ROLE} LOGIN PASSWORD '${READER_PASSWORD}'`,
   );
   await superuser.destroy();
 
