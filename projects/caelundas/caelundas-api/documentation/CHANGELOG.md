@@ -1,3 +1,14 @@
+## 0.0.81 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ make every tag a field or one of its values ([#3899](https://github.com/organizzolini/codebase/pull/3899), [#3878](https://github.com/organizzolini/codebase/issues/3878))
+- **persistence,caelundas:** ✨ read any graph through general graph methods ([#3912](https://github.com/organizzolini/codebase/pull/3912), [#3906](https://github.com/organizzolini/codebase/issues/3906))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.20
+
 ## 0.0.80 (2026-12-24)
 
 ### 🔥 Performance
