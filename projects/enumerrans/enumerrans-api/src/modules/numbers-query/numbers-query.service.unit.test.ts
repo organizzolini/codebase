@@ -77,6 +77,45 @@ describe(NumbersQueryService, () => {
     expect(sql).not.toContain("union");
   });
 
+  it.each([
+    [
+      "a level",
+      () => service.compileLevel({ levels: ["primality"], page }),
+      [`p."rank" is null`, `p."rank"`, `p."slug"`],
+    ],
+    [
+      "a level sorted by count",
+      () =>
+        service.compileLevel({
+          levels: ["primality"],
+          page,
+          sorting: [{ field: "count", order: "descending" }],
+        }),
+      [`p."rank" is null`, `p."key" desc`, `p."rank"`, `p."slug"`],
+    ],
+    [
+      "a level past the last",
+      () => service.compileLevel({ page }),
+      [`"total"`],
+    ],
+    [
+      "a page of numbers",
+      () => service.compileNumbers({ page }),
+      [`p."position"`, `p."value"`],
+    ],
+  ])(
+    "gives the statement of %s a final sort no two rows tie on",
+    (_, compile, sort) => {
+      expect.hasAssertions();
+
+      const statement = compile();
+
+      expect(statement.sort).toStrictEqual(sort);
+      // The sort is left to `queryAnalytical` to append.
+      expect(statement.sql).not.toMatch(/order by [^()]*$/u);
+    },
+  );
+
   it("selects only the columns a page of numbers reads", () => {
     const { parameters, sql } = service.compileNumbers({
       filter: {
