@@ -52,7 +52,10 @@ export class PullRequestMergeabilityService {
   // 🔏 Private Methods
 
   /** Judges one snapshot, reading the checks only when they decide it. */
-  private judge(snapshot: PullRequestSnapshot): MergeabilityVerdict {
+  private judge(
+    snapshot: PullRequestSnapshot,
+    conflictsOnly: boolean,
+  ): MergeabilityVerdict {
     if (snapshot.state !== "open") {
       return snapshot.merged
         ? { reason: "it is merged", settled: true, status: undefined }
@@ -65,7 +68,7 @@ export class PullRequestMergeabilityService {
 
     const waiting = { settled: true, status: IN_PROGRESS_STATUS } as const;
 
-    if (snapshot.draft) {
+    if (snapshot.draft && !conflictsOnly) {
       return { ...waiting, reason: "it is a draft" };
     }
 
@@ -80,6 +83,10 @@ export class PullRequestMergeabilityService {
 
     if (!snapshot.mergeable) {
       return { ...waiting, reason: "it has a conflict" };
+    }
+
+    if (conflictsOnly) {
+      return { reason: "nothing conflicts", settled: true, status: undefined };
     }
 
     const checks = this.judgeChecks(snapshot.sha);
@@ -144,11 +151,12 @@ export class PullRequestMergeabilityService {
   // 🌎 Public Methods
 
   /**
-   * The status one pull request has earned. Looks again while the answer is
-   * settling, and takes the last one if it never does.
+   * The status one pull request has earned, looking again while it settles.
+   * With `conflictsOnly`, a workflow is left to judge its checks.
    */
   public async evaluate(
     number: number,
+    { conflictsOnly = false }: { readonly conflictsOnly?: boolean } = {},
   ): Promise<PullRequestResult<PullRequestMergeability>> {
     try {
       for (let attempt = 1; ; attempt += 1) {
@@ -164,12 +172,17 @@ export class PullRequestMergeabilityService {
             ),
           ),
         );
-        const { reason, settled, status } = this.judge(snapshot);
+        const { reason, settled, status } = this.judge(snapshot, conflictsOnly);
 
         if (settled || attempt === MERGEABILITY_ATTEMPTS) {
           return {
             ok: true,
-            value: { body: snapshot.body, reason, status },
+            value: {
+              body: snapshot.body,
+              closedAt: snapshot.closedAt,
+              reason,
+              status,
+            },
           };
         }
 
