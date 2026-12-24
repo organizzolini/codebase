@@ -924,7 +924,7 @@ export class Migration1798400000000 implements MigrationInterface {
     // The root guard waits for the edges below.
     await queryRunner.query(`SET CONSTRAINTS ALL DEFERRED`);
     await queryRunner.query(
-      `INSERT INTO "tags" ("key", "name", "slug", "rank", "icon", "note", "is_default_group", "is_selectable", "is_sortable") SELECT "key", "name", CASE WHEN strpos("key", '_') = 0 THEN "key" ELSE split_part("key", '_', 2) END, "rank", "icon", "note", "key" = 'event-type', strpos("key", '_') = 0, strpos("key", '_') = 0 FROM "new_tags"`,
+      `INSERT INTO "tags" ("key", "name", "slug", "rank", "icon", "note", "is_default_group", "is_selectable", "is_sortable") SELECT "key", "name", CASE WHEN strpos("key", '_') = 0 THEN "key" ELSE split_part("key", '_', 2) END, "rank", "icon", "note", "key" = 'event-type', strpos("key", '_') = 0 AND "key" <> 'duration', strpos("key", '_') = 0 AND "key" <> 'duration' FROM "new_tags"`,
     );
     await queryRunner.query(
       `INSERT INTO "tag_edges" ("source_node", "target_node") SELECT field."id", value."id" FROM "tags" AS value INNER JOIN "tags" AS field ON field."key" = split_part(value."key", '_', 1) WHERE value."id" <> field."id"`,

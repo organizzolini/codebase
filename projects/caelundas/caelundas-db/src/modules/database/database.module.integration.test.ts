@@ -771,6 +771,12 @@ describe(DatabaseModule, () => {
         `select f."key" from tags v join tag_trees c on c.descendant_id = v.id join tags f on f.id = c.ancestor_id where v."key" = 'body_mars' order by f."key"`,
       ),
     ).resolves.toStrictEqual([{ key: "body" }, { key: "body_mars" }]);
+    // Selecting or sorting by `duration` means the event's own column.
+    await expect(
+      database.dataSource.query<unknown[]>(
+        `select "key" from tags where strpos("key", '_') = 0 and not (is_selectable and is_sortable)`,
+      ),
+    ).resolves.toStrictEqual([{ key: "duration" }]);
     await expect(
       undoMigrationsThrough(database, "1798400000000"),
     ).rejects.toThrow("Migration1798400000000 is one-way");

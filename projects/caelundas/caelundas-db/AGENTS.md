@@ -96,7 +96,7 @@ migrations/                              # The migrations, each with its .sql pa
 - **`tags.is_filterable`, `is_groupable`, `is_sortable` and `is_selectable` say what the web's menus offer,**
   `boolean not null default true` each, one set per tag whatever number of parents it has. They never say what
   is valid: a saved link or view that filters, groups, sorts or selects a tag whose flag is false still works.
-  Every field is offered everywhere and every value only to Filter and Group;
+  Every field is offered everywhere, save Duration to Sort and Select, whose `duration` is the event column, and every value only to Filter and Group;
   `caelundas-cli` declares that and `TagsService` writes it on create and updates it on a rerun.
   `tags.is_default_group` is true for Event Type only.
 - **`tags.section` is display only,** nullable: a field's menu heading, or a value's section in its field's list. It is never a tag, picked or in a link.
