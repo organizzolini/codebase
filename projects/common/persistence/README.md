@@ -145,9 +145,9 @@ pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgre
 
 The release's `push-images` step pushes it with the extension image, in one
 `docker:push`, so it changes only when an image input does. No pull request
-pushes it, so a branch that changes the Dockerfile has to build its own. CI's
-test legs run the integration tests against their own build of this target, but
-no CI step runs `postgres-image:test`.
+pushes it, so a branch that changes the Dockerfile has to build its own. The
+release does not test it: CI's Postgres Image job runs `postgres-image:test`
+before the merge, and its test legs run the integration tests on their own build.
 
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
