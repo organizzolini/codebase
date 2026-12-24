@@ -35,6 +35,7 @@ import {
   PERSEUS_HOST,
   PERSEUS_TREE,
   teiDocument,
+  XML_PATHS,
 } from "../../../../../testing/library-sources";
 import { LibraryModule } from "../../library.module";
 import { CorpusScriptorumEcclesiasticorumLatinorumLibraryService } from "../corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum-library.service";
@@ -215,6 +216,21 @@ describe("library source commands", { timeout: 60_000 }, () => {
       await expect(paths(source)).resolves.toStrictEqual([first]);
     });
 
+    it("fails when every fetch failed, keeping the rows", async () => {
+      await command().run();
+      const before = await rows(source);
+      for (const path of XML_PATHS) site[host + path] = 403;
+
+      await expect(command().run()).rejects.toThrow(/Every fetch failed/);
+      await expect(rows(source)).resolves.toStrictEqual(before);
+    });
+
+    it("succeeds on a range that matches nothing", async () => {
+      await expect(
+        command().run([], { end: "a", start: "b" }),
+      ).resolves.toBeUndefined();
+    });
+
     it("stops at a tree it cannot list", async () => {
       site[tree] = 503;
 
@@ -272,6 +288,20 @@ describe("library source commands", { timeout: 60_000 }, () => {
         });
       },
     );
+
+    it("fails when every fetch failed", async () => {
+      site[edcsChunk(0)] = 403;
+
+      await expect(edcs().run([], { end: 999, start: 0 })).rejects.toThrow(
+        /Every fetch failed/,
+      );
+    });
+
+    it("succeeds on a range with no records", async () => {
+      await expect(
+        edcs().run([], { end: 3999, start: 3000 }),
+      ).resolves.toBeUndefined();
+    });
 
     it("reads the chunks holding the records from start to end", async () => {
       await edcs().run([], { end: 1000, start: 1000 });
@@ -352,6 +382,14 @@ describe("library source commands", { timeout: 60_000 }, () => {
       await latin().run([], { end: "d", start: "b" });
 
       expect(positions()).toStrictEqual(["cato.html"]);
+    });
+
+    it("fails when every page under the listing failed", async () => {
+      site[`${LATIN_HOST}cato.html`] = 403;
+
+      await expect(
+        latin().run([], { end: "cato.html", start: "cato.html" }),
+      ).rejects.toThrow(/Every fetch failed/);
     });
 
     it.each([LATIN_HOST, `${LATIN_HOST}misc.html`])(

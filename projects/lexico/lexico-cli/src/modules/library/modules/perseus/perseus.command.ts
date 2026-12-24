@@ -59,11 +59,13 @@ export class PerseusCommand extends CommandRunner {
 
   /**
    * Fetches one XML file and stores it. A failed fetch keeps the stored row.
+   *
+   * @returns Whether it was stored.
    */
-  private async downloadSourceXmlFile(xmlPath: string): Promise<void> {
+  private async downloadSourceXmlFile(xmlPath: string): Promise<boolean> {
     this.logger.info("📥 Downloading", undefined, { xmlPath });
     const content = await this.fetchXmlFile(xmlPath);
-    if (content === null) return;
+    if (content === null) return false;
     // Outside the fetch's catch: a database that cannot save stops the run.
     await this.librarySourcesService.save(
       LIBRARY_SOURCES.perseus,
@@ -73,6 +75,7 @@ export class PerseusCommand extends CommandRunner {
     await new Promise((resolve) => {
       setTimeout(resolve, 100);
     });
+    return true;
   }
 
   /**
@@ -160,12 +163,17 @@ export class PerseusCommand extends CommandRunner {
       count: xmlPaths.length,
     });
 
+    const outcomes: boolean[] = [];
     for (const xmlPath of xmlPaths) {
       this.logger.info("📍 Reached position", undefined, {
         position: xmlPath,
       });
-      await this.downloadSourceXmlFile(xmlPath);
+      outcomes.push(await this.downloadSourceXmlFile(xmlPath));
     }
+    this.librarySourcesService.assertAnyStored(
+      LIBRARY_SOURCES.perseus,
+      outcomes,
+    );
 
     this.logger.info("📥 Downloaded Perseus source files");
   }

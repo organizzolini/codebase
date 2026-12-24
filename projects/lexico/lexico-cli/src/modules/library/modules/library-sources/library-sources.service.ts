@@ -35,6 +35,20 @@ export class LibrarySourcesService {
 
   // 🌎 Public Methods
 
+  /**
+   * Fails a run the site refused, which would otherwise report success.
+   *
+   * @param outcomes - Whether each item fetched was stored.
+   * @throws When there were items and none was stored.
+   */
+  public assertAnyStored(source: string, outcomes: boolean[]): void {
+    if (outcomes.length > 0 && !outcomes.includes(true)) {
+      throw new Error(
+        `Every fetch failed (${outcomes.length}), so nothing of ${source} was stored`,
+      );
+    }
+  }
+
   /** The stored file, or `null` when there is none. */
   public async findContent(
     source: string,

@@ -92,19 +92,25 @@ describe(PerseusCommand, () => {
   });
 
   it.each([
-    ["a refused file", () => new Response("", { status: 403 })],
+    ["a refused file", "warn", () => new Response("", { status: 403 })],
     [
       "a broken connection",
+      "error",
       (): Response => {
         throw new Error("reset");
       },
     ],
-  ])("saves nothing for %s and goes on", async (_name, file) => {
+  ])("saves nothing for %s and goes on", async (_name, level, file) => {
     serve(["data/a-lat.xml", "data/b-lat.xml"], file);
 
     await command.run();
 
     expect(librarySources.save).not.toHaveBeenCalled();
+    expect(logger[level as "error" | "warn"]).toHaveBeenCalledWith(
+      level === "warn" ? "📥 Failed fetching" : "📥 Failed downloading",
+      level === "warn" ? undefined : "Error: reset",
+      expect.anything(),
+    );
     expect(logger.info).toHaveBeenCalledWith("📍 Reached position", undefined, {
       position: "data/b-lat.xml",
     });

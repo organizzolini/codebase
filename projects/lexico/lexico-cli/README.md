@@ -74,8 +74,9 @@ such as `participle/amans`, over the categories `comparative`, `lemma`,
 `epigraphik-datenbank-clauss-slaby` store what they scrape in `library_sources`,
 which `library` reads. Each fetches everything in its range and adds or replaces
 each row as it arrives; a file that fails to fetch keeps the stored copy, while a
-listing that fails to fetch, or a row that cannot be saved, stops the run. They
-take `--start` and `--end`, ends included, and log each position in that form.
+listing that fails to fetch, or a row that cannot be saved, stops the run. A run
+whose every fetch failed also fails, once it ends. They take `--start` and
+`--end`, ends included, and log each position in that form.
 Paths are compared byte by byte, and a bound need not name one.
 
 | Command                                        | Position                                                                        |

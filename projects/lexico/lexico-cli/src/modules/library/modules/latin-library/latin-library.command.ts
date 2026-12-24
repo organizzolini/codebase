@@ -11,7 +11,10 @@ import { LoggerService } from "@codebase/observability";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
+import { LatinLibraryCrawlService } from "./modules/latin-library-crawl/latin-library-crawl.service";
+
 import type { LibrarySourceRange } from "../library-sources/library-sources.types";
+import type { LatinLibraryCrawl } from "./modules/latin-library-crawl/latin-library-crawl.types";
 
 /**
  * Crawls The Latin Library and stores its HTML pages in `library_sources`.
@@ -25,6 +28,7 @@ export class LatinLibraryCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly latinLibraryCrawlService: LatinLibraryCrawlService,
     private readonly librarySourcesService: LibrarySourcesService,
     private readonly logger: LoggerService,
   ) {
@@ -46,13 +50,37 @@ export class LatinLibraryCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
+   * Fetches a page and stores it, claiming its path only then, so another URL
+   * of a path that failed is still tried.
+   */
+  private async attemptPage(
+    url: URL,
+    pagePath: string,
+    crawl: LatinLibraryCrawl,
+  ): Promise<string> {
+    const html = await this.fetchPage(url);
+    crawl.outcomes.push(html !== null);
+    if (html === null) {
+      return (
+        (await this.librarySourcesService.findContent(
+          LIBRARY_SOURCES.latinLibrary,
+          pagePath,
+        )) ?? ""
+      );
+    }
+    await this.storePage(pagePath, html);
+    crawl.fetched.add(pagePath);
+    return html;
+  }
+
+  /**
    * Fetches and stores every author page and all it links to, one level of
    * links at a time.
    */
   private async crawlAuthor(
     authorUrl: string,
     visited: Set<string>,
-    fetched: Set<string>,
+    crawl: LatinLibraryCrawl,
   ): Promise<void> {
     const queue: string[] = [];
     const enqueue = (url: string): void => {
@@ -72,7 +100,7 @@ export class LatinLibraryCommand extends CommandRunner {
       await Promise.all(
         queue
           .splice(0, this.concurrency)
-          .map(async (url) => this.processQueueUrl(url, fetched, enqueue)),
+          .map(async (url) => this.processQueueUrl(url, crawl, enqueue)),
       );
     }
   }
@@ -84,23 +112,23 @@ export class LatinLibraryCommand extends CommandRunner {
    */
   private async fetchAndStorePage(
     url: URL,
-    fetched: Set<string>,
+    crawl: LatinLibraryCrawl,
   ): Promise<string> {
-    const pagePath = this.getRelativePath(url.href, this.sourceHost);
-    if (fetched.has(pagePath)) return "";
-    fetched.add(pagePath);
+    const pagePath = this.latinLibraryCrawlService.getRelativePath(
+      url.href,
+      this.sourceHost,
+    );
+    // One attempt at a time for a path, so the first URL to answer is stored.
+    while (crawl.pending.has(pagePath)) await crawl.pending.get(pagePath);
+    if (crawl.fetched.has(pagePath)) return "";
 
-    const html = await this.fetchPage(url);
-    if (html === null) {
-      return (
-        (await this.librarySourcesService.findContent(
-          LIBRARY_SOURCES.latinLibrary,
-          pagePath,
-        )) ?? ""
-      );
+    const attempt = this.attemptPage(url, pagePath, crawl);
+    crawl.pending.set(pagePath, attempt);
+    try {
+      return await attempt;
+    } finally {
+      crawl.pending.delete(pagePath);
     }
-    await this.storePage(pagePath, html);
-    return html;
   }
 
   /**
@@ -117,7 +145,10 @@ export class LatinLibraryCommand extends CommandRunner {
     if (html === null) {
       throw new Error(`Failed fetching the author listing ${url.href}`);
     }
-    const pagePath = this.getRelativePath(url.href, this.sourceHost);
+    const pagePath = this.latinLibraryCrawlService.getRelativePath(
+      url.href,
+      this.sourceHost,
+    );
     fetched.add(pagePath);
     await this.storePage(pagePath, html);
     return html;
@@ -167,19 +198,6 @@ export class LatinLibraryCommand extends CommandRunner {
   /**
    * Resolves derived values needed by Latin Library source crawling.
    */
-  private getBaseUrl(urlString: string): string {
-    const parsed = new URL(urlString);
-    const extension = path.extname(parsed.pathname).toLowerCase();
-    let baseUrl = urlString;
-    if (!urlString.endsWith("/") && !extension) {
-      baseUrl += "/";
-    }
-    return baseUrl;
-  }
-
-  /**
-   * Resolves derived values needed by Latin Library source crawling.
-   */
   private async getFinalAuthorUrls(
     authorUrls: string[],
     fetched: Set<string>,
@@ -205,101 +223,6 @@ export class LatinLibraryCommand extends CommandRunner {
     return finalAuthorUrls;
   }
 
-  /**
-   * Resolves derived values needed by Latin Library source crawling.
-   */
-  private getRelativePath(urlString: string, host: string): string {
-    const parsed = new URL(urlString, host);
-    let relative = parsed.pathname;
-    if (relative.startsWith("/")) relative = relative.slice(1);
-    if (!relative) relative = "index.html";
-    if (relative.endsWith("/")) relative += "index.html";
-    else if (!path.extname(relative)) relative += ".html";
-    return path.posix.join(".", relative);
-  }
-
-  /**
-   * Returns whether the current input should proceed in Latin Library source crawling.
-   */
-  private isIgnoredLinkFileName(href: string): boolean {
-    const ignoredFiles = [
-      "index.html",
-      "classics.html",
-      "medieval.html",
-      "neo.html",
-      "christian.html",
-      "misc.html",
-      "ius.html",
-    ];
-    return ignoredFiles.some((f) => href.includes(f));
-  }
-
-  /**
-   * Returns whether the current input should proceed in Latin Library source crawling.
-   */
-  private isIgnoredProtocol(href: string): boolean {
-    const normalized = href.toLowerCase();
-    return (
-      normalized.startsWith("mailto:") ||
-      normalized.startsWith("javascript:") ||
-      normalized.startsWith("data:") ||
-      normalized.startsWith("vbscript:")
-    );
-  }
-
-  /**
-   * Returns whether the current input should proceed in Latin Library source crawling.
-   */
-  private isInvalidExtension(href: string): boolean {
-    const normalizedHref = href.toLowerCase();
-    const allowedExtensions = [".html", ".htm", ".shtml"];
-    const hasAllowedExtension = allowedExtensions.some((extension) =>
-      normalizedHref.endsWith(extension),
-    );
-    const isDirectory = path.extname(normalizedHref) === "";
-
-    return !hasAllowedExtension && !isDirectory;
-  }
-
-  /**
-   * Returns whether the current input should proceed in Latin Library source crawling.
-   */
-  private isParsableHtmlExtension(urlString: string): boolean {
-    const parsed = new URL(urlString);
-    const extension = path.extname(parsed.pathname).toLowerCase();
-    return (
-      !extension ||
-      extension === ".html" ||
-      extension === ".htm" ||
-      extension === ".shtml"
-    );
-  }
-
-  /**
-   * Returns whether the current input should proceed in Latin Library source crawling.
-   */
-  private isSkipPath(nextParsed: URL): boolean {
-    const skipPaths = [
-      "/ll1/",
-      "/ll2/",
-      "/caes/",
-      "/catullus/",
-      "/courses/",
-      "/livius/",
-      "/sallust/",
-      "/satire/",
-      "/virgil/",
-      "/historians/",
-      "/imperialism/",
-      "/law/",
-      "/about.html",
-      "/cred.html",
-      "/technical.html",
-      "/epubs.html",
-    ];
-    return skipPaths.some((p) => nextParsed.pathname.startsWith(p));
-  }
-
   /** Each author page's URL, by the path it is stored at. */
   private async listAuthorPages(
     fetched: Set<string>,
@@ -313,7 +236,10 @@ export class LatinLibraryCommand extends CommandRunner {
       hrefs.map((href) => {
         let url = new URL(href, this.sourceHost).href;
         if (!href.endsWith("/") && !path.extname(href)) url += "/";
-        return [this.getRelativePath(url, this.sourceHost), url];
+        return [
+          this.latinLibraryCrawlService.getRelativePath(url, this.sourceHost),
+          url,
+        ];
       }),
     );
   }
@@ -375,13 +301,13 @@ export class LatinLibraryCommand extends CommandRunner {
     baseUrl: string,
     enqueue: (url: string) => void,
   ): void {
-    if (this.shouldSkipLink(href)) return;
+    if (this.latinLibraryCrawlService.shouldSkipLink(href)) return;
 
     const absoluteUrl = new URL(href, baseUrl).href;
     const nextParsed = new URL(absoluteUrl);
 
     if (nextParsed.hostname === "www.thelatinlibrary.com") {
-      if (this.isSkipPath(nextParsed)) {
+      if (this.latinLibraryCrawlService.isSkipPath(nextParsed)) {
         return;
       }
       enqueue(absoluteUrl);
@@ -393,14 +319,22 @@ export class LatinLibraryCommand extends CommandRunner {
    */
   private async processQueueUrl(
     urlString: string,
-    fetched: Set<string>,
+    crawl: LatinLibraryCrawl,
     enqueue: (url: string) => void,
   ): Promise<void> {
-    const html = await this.fetchAndStorePage(new URL(urlString), fetched);
-    if (!html || !this.isParsableHtmlExtension(urlString)) return;
+    const html = await this.fetchAndStorePage(new URL(urlString), crawl);
+    if (
+      !html ||
+      !this.latinLibraryCrawlService.isParsableHtmlExtension(urlString)
+    )
+      return;
 
     try {
-      this.parseHtmlForLinks(html, this.getBaseUrl(urlString), enqueue);
+      this.parseHtmlForLinks(
+        html,
+        this.latinLibraryCrawlService.getBaseUrl(urlString),
+        enqueue,
+      );
     } catch (error: unknown) {
       const { logLine } = this.logger.buildErrorLogEntry(urlString, error);
       this.logger.error("📜 Failed processing", String(error), {
@@ -408,15 +342,6 @@ export class LatinLibraryCommand extends CommandRunner {
       });
       await fs.appendFile(this.errorLogFilePath, logLine);
     }
-  }
-
-  /**
-   * Handles an internal workflow step for Latin Library source crawling.
-   */
-  private shouldSkipLink(href: string): boolean {
-    if (this.isIgnoredLinkFileName(href)) return true;
-    if (this.isIgnoredProtocol(href)) return true;
-    return this.isInvalidExtension(href);
   }
 
   /** Adds or replaces the page's row, pausing before the next fetch. */
@@ -478,14 +403,23 @@ export class LatinLibraryCommand extends CommandRunner {
     );
 
     const visited = new Set<string>();
+    const crawl: LatinLibraryCrawl = {
+      fetched,
+      outcomes: [],
+      pending: new Map(),
+    };
     for (const position of positions) {
       this.logger.info("📍 Reached position", undefined, { position });
       await this.crawlAuthor(
         authorPages.get(position) ?? this.sourceHost,
         visited,
-        fetched,
+        crawl,
       );
     }
+    this.librarySourcesService.assertAnyStored(
+      LIBRARY_SOURCES.latinLibrary,
+      crawl.outcomes,
+    );
 
     this.logger.info("🕷️ Scraped The Latin Library");
   }

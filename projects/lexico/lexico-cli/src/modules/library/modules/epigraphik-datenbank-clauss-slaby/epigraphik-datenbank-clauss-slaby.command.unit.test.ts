@@ -98,28 +98,39 @@ describe(EpigraphikDatenbankClaussSlabyCommand, () => {
   });
 
   it.each([
-    ["is refused", () => new Response("", { status: 403 })],
-    ["has another shape", () => Response.json({})],
-    [
-      "cannot be reached",
-      (): Response => {
+    {
+      answer: () => new Response("", { status: 403 }),
+      level: "warn" as const,
+      logged: ["🌐 Failed fetching records", undefined, { start: 0 }],
+      name: "is refused",
+    },
+    {
+      answer: () => Response.json({}),
+      level: "warn" as const,
+      logged: ["🌐 Received an unexpected EDCS payload shape"],
+      name: "has another shape",
+    },
+    {
+      answer: (): Response => {
         throw new Error("reset");
       },
-    ],
+      level: "error" as const,
+      logged: ["🌐 Failed fetching chunk", "Error: reset", { start: 0 }],
+      name: "cannot be reached",
+    },
   ])(
-    "saves nothing for a chunk that %s and reads on",
-    async (_name, answer) => {
+    "saves nothing for a chunk that $name and reads on",
+    async ({ answer, level, logged }) => {
       serve(answer);
 
       await command.run();
 
       expect(librarySources.save).not.toHaveBeenCalled();
+      expect(logger[level]).toHaveBeenCalledWith(...logged);
       expect(logger.info).toHaveBeenCalledWith(
         "📍 Reached position",
         undefined,
-        {
-          position: "1000",
-        },
+        { position: "1000" },
       );
     },
   );

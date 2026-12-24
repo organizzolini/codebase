@@ -54,9 +54,9 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
   /**
    * Stores one chunk. A failed one keeps its row, and the run goes on.
    *
-   * @returns Whether there may be records after it.
+   * @returns Whether it was stored, or "end" past the last record.
    */
-  private async downloadChunk(start: number): Promise<boolean> {
+  private async downloadChunk(start: number): Promise<"end" | boolean> {
     this.logger.info("📥 Fetching records", undefined, {
       end: start + this.batchSize,
       start,
@@ -72,14 +72,14 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
       );
       this.logger.error("🌐 Failed fetching chunk", String(error), { start });
       await fs.appendFile(this.errorLogFilePath, logLine);
-      return true;
+      return false;
     }
-    if (!data) return true;
+    if (!data) return false;
     if (data.data.length === 0) {
       this.logger.info("🛑 Stopping after the last record", undefined, {
         start,
       });
-      return false;
+      return "end";
     }
 
     // Outside the fetch's catch: a database that cannot save stops the run.
@@ -147,6 +147,7 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
       "🕷️ Starting Epigraphik-Datenbank Clauss-Slaby JSON ingestion",
     );
 
+    const outcomes: boolean[] = [];
     for (
       let offset = start - (start % this.batchSize);
       offset <= end;
@@ -155,8 +156,11 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
       this.logger.info("📍 Reached position", undefined, {
         position: offset.toString(),
       });
-      if (!(await this.downloadChunk(offset))) break;
+      const outcome = await this.downloadChunk(offset);
+      if (outcome === "end") break;
+      outcomes.push(outcome);
     }
+    this.librarySourcesService.assertAnyStored(LIBRARY_SOURCES.edcs, outcomes);
 
     this.logger.info("📥 Downloaded chunks");
   }

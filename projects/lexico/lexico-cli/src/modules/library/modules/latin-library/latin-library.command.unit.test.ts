@@ -14,6 +14,7 @@ import { resetCommandTestHarness } from "../../../../../testing/command-harness"
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LatinLibraryCommand } from "./latin-library.command";
+import { LatinLibraryCrawlService } from "./modules/latin-library-crawl/latin-library-crawl.service";
 
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
@@ -32,6 +33,7 @@ describe(LatinLibraryCommand, () => {
   const librarySources = createMock<LibrarySourcesService>();
   const providers = [
     { provide: LibrarySourcesService, useValue: librarySources },
+    LatinLibraryCrawlService,
   ];
   let command: LatinLibraryCommand;
   let logger: BuiltTestingModule<LatinLibraryCommand>["logger"];
@@ -67,7 +69,6 @@ describe(LatinLibraryCommand, () => {
   const HOST = "https://www.thelatinlibrary.com/";
 
   interface Internals {
-    getRelativePath: (urlString: string, host: string) => string;
     processCategoryHref: (
       href: string,
       finalAuthorUrls: string[],
@@ -78,7 +79,6 @@ describe(LatinLibraryCommand, () => {
       baseUrl: string,
       enqueue: (url: string) => void,
     ) => void;
-    shouldSkipLink: (href: string) => boolean;
   }
 
   const internals = (): Internals => command as unknown as Internals;
@@ -104,25 +104,6 @@ describe(LatinLibraryCommand, () => {
 
   const savedPaths = (): unknown[] =>
     librarySources.save.mock.calls.map((call) => call[1]);
-
-  it.each([
-    ["index.html", true],
-    ["mailto:hello@example.com", true],
-    ["chapter.pdf", true],
-    ["vergil/aeneid.html", false],
-    ["vergil/aeneid", false],
-  ] as const)("should determine skip state for %s", (href, expectedValue) => {
-    expect(internals().shouldSkipLink(href)).toBe(expectedValue);
-  });
-
-  it.each([
-    ["", "index.html"],
-    ["vergil/", "vergil/index.html"],
-    ["vergil/aeneid", "vergil/aeneid.html"],
-    ["/vergil.html", "vergil.html"],
-  ])("stores %j at %s", (href, expected) => {
-    expect(internals().getRelativePath(`${HOST}${href}`, HOST)).toBe(expected);
-  });
 
   it("should enqueue only allowed links on the same host", () => {
     const enqueue = vi.fn<(url: string) => void>();
@@ -168,6 +149,64 @@ describe(LatinLibraryCommand, () => {
     expect(savedPaths()).toStrictEqual(["index.html", "a.html", "b.html"]);
   });
 
+  /** Every URL the run asked for, in order. */
+  const asked = (): unknown[] =>
+    vi.mocked(globalThis.fetch).mock.calls.map((call) => call[0]);
+
+  it("fetches a path again when the fetch that reached it first failed", async () => {
+    serve({
+      [`${HOST}a.html`]: '<a href="foo">foo</a>',
+      [`${HOST}foo.html`]: "foo",
+      [HOST]: index("a.html", "foo.html"),
+    });
+
+    await command.run();
+
+    expect(savedPaths()).toStrictEqual(["index.html", "a.html", "foo.html"]);
+  });
+
+  it.each([
+    ["answers", { [`${HOST}foo.html`]: "second", [`${HOST}foo`]: "first" }, 1],
+    ["fails", {}, 2],
+  ])(
+    "asks for one path reached twice at once, one URL at a time, when it %s",
+    async (_name, pages, fetches) => {
+      serve({
+        [`${HOST}a.html`]: '<a href="foo">1</a><a href="foo.html">2</a>',
+        ...pages,
+        [HOST]: index("a.html"),
+      });
+
+      await command.run();
+
+      expect(asked()).toHaveLength(2 + fetches);
+      expect(savedPaths()).toStrictEqual(
+        fetches === 1
+          ? ["index.html", "a.html", "foo.html"]
+          : ["index.html", "a.html"],
+      );
+    },
+  );
+
+  it("follows an extensionless link, skipping anchors it cannot use", async () => {
+    serve({
+      [`${HOST}a.html`]:
+        '<a name="top">top</a><a href="map.jpg">map</a><a href="vergil">v</a>',
+      [`${HOST}vergil/aeneid.html`]: "arma",
+      [`${HOST}vergil`]: '<a href="aeneid.html">aeneid</a>',
+      [HOST]: index("a.html"),
+    });
+
+    await command.run();
+
+    expect(asked()).toStrictEqual([
+      HOST,
+      `${HOST}a.html`,
+      `${HOST}vergil`,
+      `${HOST}vergil/aeneid.html`,
+    ]);
+  });
+
   it("follows the stored links of a page it cannot fetch", async () => {
     serve({ [`${HOST}b.html`]: "b", [HOST]: index("a.html") });
     librarySources.findContent.mockResolvedValueOnce('<a href="b.html">b</a>');
@@ -175,6 +214,9 @@ describe(LatinLibraryCommand, () => {
     await command.run();
 
     expect(savedPaths()).toStrictEqual(["index.html", "b.html"]);
+    expect(logger.warn).toHaveBeenCalledWith("📥 Failed fetching", undefined, {
+      url: `${HOST}a.html`,
+    });
   });
 
   it("logs a broken connection and a link it cannot read, and goes on", async () => {
