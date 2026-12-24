@@ -13,8 +13,8 @@ import type {
   QueryRowsAnswer,
 } from "../../query-results.types";
 import type {
+  QueryPageRead,
   QueryReadKey,
-  QueryReadOptions,
   QueryReadSettings,
 } from "./query-read.types";
 import type { QueryClient } from "@tanstack/react-query";
@@ -45,7 +45,7 @@ export function toLevelOptions(
     Pick<QueryResultsShared<never>, "readLevel"> & QueryReadSettings
   >,
   path: readonly string[],
-): QueryReadOptions<QueryLevelAnswer> {
+): QueryPageRead<QueryLevelAnswer> {
   const defaultPageSize = toDefaultPageSize(settings.pageSizes);
   const request = toRequest(toQueryInput(settings.value));
 
@@ -61,7 +61,7 @@ export function toLevelRead(
     Pick<QueryResultsSettings<never>, "noun" | "readLevel" | "request">
   >,
   path: readonly string[],
-): QueryReadOptions<QueryLevelAnswer> {
+): QueryPageRead<QueryLevelAnswer> {
   const { noun, readLevel, request } = settings;
 
   return {
@@ -94,7 +94,7 @@ export function toRowsOptions<TRow>(
     Pick<QueryResultsShared<TRow>, "readRows"> & QueryReadSettings
   >,
   path: readonly string[],
-): QueryReadOptions<QueryRowsAnswer<TRow>> {
+): QueryPageRead<QueryRowsAnswer<TRow>> {
   const defaultPageSize = toDefaultPageSize(settings.pageSizes);
   const request = toRequest(toQueryInput(settings.value));
 
@@ -110,7 +110,7 @@ export function toRowsRead<TRow>(
     Pick<QueryResultsSettings<TRow>, "noun" | "readRows" | "request">
   >,
   path: readonly string[],
-): QueryReadOptions<QueryRowsAnswer<TRow>> {
+): QueryPageRead<QueryRowsAnswer<TRow>> {
   const { noun, readRows, request } = settings;
 
   return {
