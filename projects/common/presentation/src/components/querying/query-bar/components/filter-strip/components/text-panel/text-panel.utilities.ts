@@ -117,14 +117,14 @@ export function toTextFacet(
   );
   const name = nameOf(catalog.attributes, rule.field);
   // A first value adds parts, which a full filter has no room for.
-  const limit = context.toLimit((added) => [
+  const limit = context.toLimit(([value = ""]) => [
     ...rules.slice(0, index),
-    { ...rule, values: [...added] },
+    { ...rule, values: [value] },
     ...rules.slice(index + 1),
   ]);
   const isFirst = rule.values.join("").trim() === "";
   const blocked =
-    isFirst && limit?.blocks([rule.field]) === true ? limit.reason : undefined;
+    isFirst && limit?.blocks(["any"]) === true ? limit.reason : undefined;
 
   return {
     icon: attribute?.icon,

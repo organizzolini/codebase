@@ -2,7 +2,7 @@ import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 import { CatalogAttribute, CatalogLimits } from "@codebase/interface";
 
-import { ViewEntity } from "../views/views.entities";
+import { ViewEntity } from "../requests/modules/views/views.entities";
 
 // 🧬 Entities
 
@@ -92,9 +92,26 @@ export class CatalogOeisEntity {
   rank!: number;
 }
 
-/** A property a number has or lacks. */
+/** A node of the tag graph: a property, or a branch of them. */
 @ObjectType("CatalogTag")
 export class CatalogTagEntity {
+  @Field(() => Boolean, {
+    description: "Whether menus show it but let nothing pick it.",
+  })
+  isDisabled!: boolean;
+
+  @Field(() => Boolean)
+  isFilterable!: boolean;
+
+  @Field(() => Boolean, { description: "Whether it groups by its children." })
+  isGroupable!: boolean;
+
+  @Field(() => Boolean, { description: "Whether it is a column." })
+  isSelectable!: boolean;
+
+  @Field(() => Boolean, { description: "Whether its children are ordered." })
+  isSortable!: boolean;
+
   @Field(() => String)
   name!: string;
 
@@ -104,6 +121,9 @@ export class CatalogTagEntity {
   @Field(() => [String], { description: "The OEIS sequences it cites." })
   oeis!: string[];
 
+  @Field(() => [String], { description: "The slugs of the tags it is under." })
+  parents!: string[];
+
   @Field(() => String)
   slug!: string;
 }
@@ -112,7 +132,7 @@ export class CatalogTagEntity {
 @ObjectType("Catalog")
 export class CatalogEntity {
   @Field(() => [CatalogAttribute], {
-    description: "Every group, field and tag, one per slug.",
+    description: "Every tag, bucket set and field, one per slug.",
   })
   attributes!: CatalogAttribute[];
 

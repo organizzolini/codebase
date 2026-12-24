@@ -47,6 +47,17 @@ export const STRIPS: Readonly<
 /** The Select menu's branch for what has a value. */
 export const FIELDS_HEADING = "Fields";
 
+/** A filterable branch's last option: numbers in none of its tags. */
+export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
+  name: "Other",
+  note: "Fits none of these tags.",
+  slug: "other",
+  solo: true,
+};
+
+/** The Group and Filter menus' heading over the bucket sets. */
+export const BUCKETS_CATEGORY = "Values in ranges";
+
 /** The Select menu's branch for what a number is or is not. */
 export const TAGS_HEADING = "Tags";
 

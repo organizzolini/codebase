@@ -95,6 +95,10 @@ export interface QueryMenuNode {
    */
   lazy?: boolean | undefined;
   links?: readonly QueryCatalogLink[] | undefined;
+  /**
+   * A branch of rows that stand on their own, so it can stay as their folder.
+   */
+  nests?: boolean | undefined;
   note?: string | undefined;
   /**
    * A branch with something picked beneath that it may not list.
@@ -106,7 +110,7 @@ export interface QueryMenuNode {
   radio?: boolean | undefined;
   /** An element, as a link, that a leaf is drawn inside. */
   render?: ReactElement | undefined;
-  /** A row no ellipsis menu takes. */
+  /** Picked only by itself, never by a branch's ellipsis menu. */
   solo?: boolean | undefined;
   /**
    * Said beneath the open branch, above any children it has.

@@ -29,7 +29,11 @@ This project owns six commands, each backed by one service per concern:
   and Continuous Integration both end with it, because `workflow_run` fails zizmor.
   It ignores `mergeable_state`, which the workflow's token reads as `blocked`.
   It leaves the status alone while mergeability is unknown, as it is in the
-  merge queue.
+  merge queue. GitHub starts no `pull_request` run on a pull request with a
+  conflict, so the Pull Request Status workflow runs `--all` on each push to
+  `main` and every 15 minutes. `pull_request_target` would fail zizmor. That sweep
+  returns an issue to Todo only if its status has not changed since the pull
+  request closed, so an issue taken up again stays put. It skips forks.
 - `audit-files`: repository governance checks.
 - `organization-project`: manual synchronization of repository issues and pull
   requests into the organization project.

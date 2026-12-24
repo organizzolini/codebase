@@ -1,31 +1,23 @@
 import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
-import { FIELDS, GROUPS } from "@codebase/enumerrans-core";
-import { ConditionOperator, queryInputSchema } from "@codebase/interface";
-import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
+import { FIELDS, METRICS } from "@codebase/enumerrans-core";
+import { queryInputSchema } from "@codebase/interface";
 
-import { SERVED_TAGS } from "../catalog/catalog.constants";
-import { VIEWS } from "../views/views.constants";
+import { VIEWS } from "./modules/views/views.constants";
 
-import { COUNT_SORT, HEADING_ORDER, VALUE_SORT } from "./requests.constants";
-
-import type { View } from "../views/views.types";
+import type { View } from "./modules/views/views.types";
 import type {
-  BitmapRequest,
   FieldDefinition,
-  FilterTreeNode,
+  MetricDefinition,
+  NumbersQueryRequest,
+  QueryRequest,
 } from "./requests.types";
 import type {
   GraphQLData,
   QueryInput,
   QueryInputValue,
 } from "@codebase/interface";
-import type {
-  BitmapSort,
-  FilterNode,
-  FilterReference,
-} from "@codebase/persistence";
 
 // 🌎 Public Functions
 
@@ -40,24 +32,6 @@ export function fieldOf(slug: string): FieldDefinition {
   return field;
 }
 
-/** A filter tree node as a bitmap filter node. @throws a BAD_USER_INPUT error for a node that sets nothing. */
-export function filterNodeOf(node: FilterTreeNode): FilterNode {
-  if (present(node.and)) {
-    return { and: node.and.map((child) => filterNodeOf(child)) };
-  }
-  if (present(node.or)) {
-    return { or: node.or.map((child) => filterNodeOf(child)) };
-  }
-  if (present(node.not)) {
-    return { not: filterNodeOf(node.not) };
-  }
-  if (present(node.condition)) {
-    return conditionNodeOf(node.condition);
-  }
-
-  throw new RangeError("A filter node sets none of and, or, not or condition.");
-}
-
 /** Runs `work`, turning the errors a bad query causes into GraphQL errors with a code. */
 export async function guarded<Result>(
   work: () => Promise<Result>,
@@ -65,14 +39,7 @@ export async function guarded<Result>(
   try {
     return await work();
   } catch (error) {
-    if (error instanceof UnknownSlugError) {
-      throw notFound(error.slug, "group or filter");
-    }
-    if (
-      error instanceof BitmapIdentifierError ||
-      error instanceof RangeError ||
-      error instanceof ZodError
-    ) {
+    if (error instanceof RangeError || error instanceof ZodError) {
       // A ZodError's own message is its issues as JSON.
       const message =
         error instanceof ZodError
@@ -88,6 +55,19 @@ export async function guarded<Result>(
   }
 }
 
+/** The metrics named, in order. @throws a NOT_FOUND error for an unknown slug. */
+export function metricsOf(slugs: readonly string[]): MetricDefinition[] {
+  return slugs.map((slug) => {
+    const metric = METRICS.find((candidate) => candidate.slug === slug);
+
+    if (metric === undefined) {
+      throw notFound(slug, "metric");
+    }
+
+    return metric;
+  });
+}
+
 /** A NOT_FOUND error that names the slug. */
 export function notFound(slug: string, kind = "slug"): GraphQLError {
   return new GraphQLError(`No ${kind} is named ${slug}.`, {
@@ -96,143 +76,50 @@ export function notFound(slug: string, kind = "slug"): GraphQLError {
 }
 
 /**
- * Validates a query against its view's grouping, applies the view, and maps it to bitmap inputs.
- * @throws ZodError, or NOT_FOUND for an unknown slug.
+ * Validates a query, applies its view, and maps it to the statements' request.
+ * @throws ZodError, or NOT_FOUND for an unknown view.
  */
-export function toBitmapRequest(input: GraphQLData<QueryInput>): BitmapRequest {
+export function toQueryRequest(
+  input: GraphQLData<QueryInput>,
+  metrics: readonly string[] = [],
+): QueryRequest {
   const query = viewed(
     queryInputSchema.parse({
       ...input,
       grouping: input.grouping ?? viewOf(input)?.query.grouping,
     }),
   );
-  const { headings, members } = sortsOf(query.sorting?.levels ?? []);
 
   return {
     pagination: query.pagination,
-    position: {
-      page: {
-        limit: query.pagination.size,
-        offset: (query.pagination.page - 1) * query.pagination.size,
-      },
-      path: (query.path ?? []).map((slug) => referenceOf(slug)),
-      sort: members,
-    },
-    query: {
-      ...(present(query.filtering)
-        ? { filter: filterNodeOf(query.filtering.root) }
-        : {}),
-      ...(present(query.grouping?.filters)
-        ? {
-            chosenHeadings: query.grouping.filters.map((slug) =>
-              referenceOf(slug),
-            ),
-          }
-        : {}),
-      levels: query.grouping?.levels ?? [],
-      order: HEADING_ORDER,
-      sort: headings,
-    },
+    request: statementRequestOf(query, metrics),
     ...(present(query.selecting) ? { selecting: query.selecting } : {}),
   };
 }
 
 // 🔏 Private Functions
 
-/** IS on a group ORs its filters; BETWEEN on a field ranges it. @throws RangeError for another operator, or NOT_FOUND. */
-function conditionNodeOf({
-  field,
-  operator,
-  values,
-}: NonNullable<FilterTreeNode["condition"]>): FilterNode {
-  const isGroup = GROUPS.some(({ slug }) => slug === field);
-  const isField = FIELDS.some(({ slug }) => slug === field);
-
-  if (operator === ConditionOperator.IS && isGroup) {
-    // The database takes no null byte, so no stored option holds one.
-    const missing = values.find((value) => value.includes("\0"));
-
-    if (missing !== undefined) {
-      throw notFound(`${field}/${missing}`, "group or filter");
-    }
-
-    return {
-      or: values.map((slug) => ({ filter: { group: field, slug } })),
-    };
-  }
-  if (operator === ConditionOperator.BETWEEN && isField) {
-    // Validated as two numbers, an empty one an open side.
-    const [start = "", end = ""] = values;
-
-    return {
-      range: {
-        column: fieldOf(field).column,
-        ...(end === "" ? {} : { end: Number(end) }),
-        ...(start === "" ? {} : { start: Number(start) }),
-      },
-    };
-  }
-  if (isGroup || isField || SERVED_TAGS.some(({ slug }) => slug === field)) {
-    const names = new Map<string, string>(
-      Object.entries(ConditionOperator).map(([name, value]) => [value, name]),
-    );
-
-    throw new RangeError(
-      `${String(names.get(operator))} does not apply to ${field}.`,
-    );
-  }
-
-  throw notFound(field, "attribute");
-}
-
-/** The member sort of a level: the number itself for `value`, else a field's column. */
-function memberSortOf({
-  field,
-  order,
-}: {
-  field: string;
-  order: string;
-}): BitmapSort {
-  const descending = order === "descending";
-
-  return field === VALUE_SORT
-    ? { descending }
-    : { column: fieldOf(field).column, descending };
-}
-
 /** Whether a validated optional value was given. */
 function present<Value>(value: null | undefined | Value): value is Value {
   return value !== null && value !== undefined;
 }
 
-/** `group/filter` as a filter reference. */
-function referenceOf(text: string): FilterReference {
-  const [group = "", slug = ""] = text.split("/");
-
-  return { group, slug };
-}
-
-/** The heading sort and the member sort a query's sorting asks for. @throws RangeError for more than one count level or field level. */
-function sortsOf(levels: readonly { field: string; order: string }[]): {
-  headings: BitmapSort;
-  members: BitmapSort;
-} {
-  const counts = levels.filter(({ field }) => field === COUNT_SORT);
-  const fields = levels.filter(({ field }) => field !== COUNT_SORT);
-
-  if (counts.length > 1 || fields.length > 1) {
-    throw new RangeError(
-      "A sorting takes at most one count level and one field level.",
-    );
-  }
-
-  const [count] = counts;
-  const [field] = fields;
+/** A validated query's strips as the statements read them. */
+function statementRequestOf(
+  { filtering, grouping, pagination, path, sorting }: QueryInputValue,
+  metrics: readonly string[],
+): NumbersQueryRequest {
+  const { page, size } = pagination;
+  const { filters, levels } = grouping ?? { levels: [] };
 
   return {
-    headings:
-      count === undefined ? {} : { descending: count.order === "descending" },
-    members: field === undefined ? {} : memberSortOf(field),
+    chosenHeadings: filters ?? [],
+    ...(present(filtering) ? { filter: filtering.root } : {}),
+    levels,
+    metrics,
+    page: { limit: size, offset: (page - 1) * size },
+    path: path ?? [],
+    sorting: sorting?.levels ?? [],
   };
 }
 

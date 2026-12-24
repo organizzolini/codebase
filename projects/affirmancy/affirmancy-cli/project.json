@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "projects/affirmancy/affirmancy-cli",
   "tags": [
+    "domain:affirmancy",
     "framework:nest-commander",
     "framework:nestjs",
     "framework:typeorm",

@@ -2,12 +2,7 @@ import { print } from "graphql";
 import { createElement } from "react";
 import { z } from "zod";
 
-import {
-  findUnknownSlug,
-  nameOf,
-  readQuery,
-  toQueryInput,
-} from "@codebase/presentation";
+import { readQuery, toQueryInput } from "@codebase/presentation";
 
 import {
   LevelDocument,
@@ -21,29 +16,15 @@ import {
   COUNT_SORT,
   DEFAULT_ENUMERRANS_API_URL,
   DEFAULT_LAYOUT,
-  DEFAULT_SELECTING,
-  DEFAULT_SORT,
-  FIELDS_HEADING,
   FILTER_PAGE_SIZE,
   LAYOUTS,
   MAX_FILTER_PAGES,
   responseSchema,
-  SORTS,
-  STRIPS,
-  TAGS_HEADING,
-  VALUE_SORT,
 } from "./numbers-page.constants";
 
 import type { QueryInput } from "../../graphql/generated/operations";
+import type { NumberRow } from "./numbers-page.types";
 import type {
-  ApiCatalog,
-  Columns,
-  NumberRow,
-  NumbersCatalog,
-  QueryDefaults,
-} from "./numbers-page.types";
-import type {
-  QueryAttribute,
   QueryCatalog,
   QueryCatalogOption,
   QueryFailureDescription,
@@ -202,28 +183,6 @@ export function toApiQuery(
   return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
 }
 
-/** The selection's columns, its fields apart from its tags. */
-export function toColumns(
-  catalog: QueryCatalog,
-  selecting: QueryState["selecting"],
-): Columns {
-  const tagged = new Set<string>();
-  const columns: { fields: string[]; tags: string[] } = {
-    fields: [],
-    tags: [],
-  };
-
-  for (const { select, slug } of catalog.attributes) {
-    if (select?.heading === TAGS_HEADING) tagged.add(slug);
-  }
-
-  for (const slug of selecting?.attributes ?? []) {
-    columns[tagged.has(slug) ? "tags" : "fields"].push(slug);
-  }
-
-  return columns;
-}
-
 /**
  * The filter's slug from its `group/slug` reference, throwing for a reference
  * that is not one of the group.
@@ -236,114 +195,6 @@ export function toFilterSlug(group: string, reference: string): string {
   }
 
   return reference.slice(separator + 1);
-}
-
-/** The levels headings nest by: the query's own, else its view's, as the API resolves them. */
-export function toGroupingLevels(
-  catalog: NumbersCatalog,
-  value: QueryState,
-): readonly string[] {
-  return (
-    value.grouping?.levels ??
-    catalog.views.find((view) => view.slug === value.viewing?.view)?.grouping ??
-    []
-  );
-}
-
-/** The query bar's catalog, with no way to display yet. */
-export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
-  const attributes = toAttributes(catalog);
-  const orders = [VALUE_SORT];
-
-  for (const { slug, strips } of attributes) {
-    if (strips.includes("sort")) orders.push(slug);
-  }
-
-  return {
-    attributes,
-    defaultSort: DEFAULT_SORT,
-    displays: [],
-    // The API orders numbers by one column, so these replace each other.
-    exclusiveSorts: [orders],
-    layouts: LAYOUTS,
-    metrics: catalog.metrics.map((metric) => toOption(metric)),
-    sorts: SORTS,
-    views: catalog.views.map((view) => ({
-      ...toOption(view),
-      grouping: view.grouping,
-      selecting: view.selecting ?? undefined,
-      sorting: view.sorting ? { levels: view.sorting } : undefined,
-    })),
-  };
-}
-
-/** The levels and selection a query takes, its view's before the defaults. */
-export function toQueryDefaults(
-  catalog: NumbersCatalog,
-  value: QueryState,
-): QueryDefaults {
-  const view = catalog.views.find(({ slug }) => slug === value.viewing?.view);
-
-  return {
-    depth: toGroupingLevels(catalog, value).length,
-    selecting: view?.selecting ?? DEFAULT_SELECTING,
-    sorting: view?.sorting,
-  };
-}
-
-/** The query drawn and read, its defaults filled in, and its columns. */
-export function toShown(
-  catalog: NumbersCatalog,
-  value: QueryState,
-): {
-  columns: Columns;
-  defaults: QueryDefaults;
-  headers: QueryCatalogOption[];
-  shown: QueryState;
-} {
-  const defaults = toQueryDefaults(catalog, value);
-  const shown = {
-    ...value,
-    selecting: value.selecting ?? defaults.selecting,
-    sorting: value.sorting ?? defaults.sorting,
-  };
-
-  const columns = toColumns(catalog, shown.selecting);
-
-  return {
-    columns,
-    defaults,
-    headers: toTableColumns(catalog, columns),
-    shown,
-  };
-}
-
-/** The table's columns after the carets': the number, its fields, then any tags. */
-export function toTableColumns(
-  catalog: QueryCatalog,
-  { fields, tags }: Columns,
-): QueryCatalogOption[] {
-  return [
-    { name: "Number", slug: "number" },
-    ...fields.map((slug) => ({
-      name: nameOf(catalog.attributes, slug),
-      slug,
-    })),
-    ...(tags.length > 0 ? [{ name: "Tags", slug: "tags" }] : []),
-  ];
-}
-
-/** A slug the query names that the catalog lacks, as the API's error. */
-export function toUnknownError(
-  catalog: QueryCatalog,
-  value: QueryState,
-): ApiError | undefined {
-  const unknown = findUnknownSlug(catalog, value);
-
-  return (
-    unknown &&
-    new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
-  );
 }
 
 /**
@@ -375,105 +226,4 @@ function latestSortLevels<TLevel extends { field: string }>(
   return levels.filter(
     (_level, index) => index === lastCount || index === lastField,
   );
-}
-
-/**
- * Each attribute once, as strips list them: fields, tags (grouped ones in group
- * order), then other groups.
- */
-function listInOrder(
-  { attributes, tags }: ApiCatalog,
-  tagged: ReadonlyMap<string, unknown>,
-): ApiCatalog["attributes"] {
-  const alone = new Map<string, ApiCatalog["attributes"][number]>();
-  const fields: ApiCatalog["attributes"] = [];
-  const grouped: ApiCatalog["attributes"] = [];
-  const inTags: ApiCatalog["attributes"] = [];
-  const rest: ApiCatalog["attributes"] = [];
-
-  for (const attribute of attributes) {
-    const { isDiscrete, isNumeric, slug } = attribute;
-
-    if (!tagged.has(slug)) (isNumeric ? fields : rest).push(attribute);
-    else if (isDiscrete) grouped.push(attribute);
-    else alone.set(slug, attribute);
-  }
-
-  // The API holds an attribute per tag, so one that is not alone is grouped.
-  for (const { slug } of tags) {
-    const next = alone.get(slug) ?? grouped.shift();
-
-    if (next !== undefined) inTags.push(next);
-  }
-
-  return [...fields, ...inTags, ...rest];
-}
-
-/** One of the API's attributes; its tag, if any, says how selecting reads it. */
-function toAttribute(
-  attribute: ApiCatalog["attributes"][number],
-  oeis: readonly string[] = [],
-  tag?: ApiCatalog["tags"][number],
-): QueryAttribute {
-  const { isDiscrete, isNumeric, note, strips } = attribute;
-  return {
-    ...toOption({ ...attribute, oeis }),
-    ...(isNumeric ? { continuous: { kind: "number" } } : {}),
-    ...(isDiscrete ? { discrete: {} } : {}),
-    ...(strips.includes("SELECT") ? { select: toSelect(note, tag) } : {}),
-    strips: strips.map((strip) => STRIPS[strip]),
-  };
-}
-
-/** The API's attributes as the strips read them. */
-function toAttributes(catalog: ApiCatalog): QueryAttribute[] {
-  const cited = new Map<string, readonly string[]>();
-  const tagged = new Map<string, ApiCatalog["tags"][number]>();
-  const listed: QueryAttribute[] = [];
-
-  for (const list of [catalog.tags, catalog.groups, catalog.fields]) {
-    for (const { oeis, slug } of list) cited.set(slug, oeis);
-  }
-
-  for (const tag of catalog.tags) tagged.set(tag.slug, tag);
-
-  for (const attribute of listInOrder(catalog, tagged)) {
-    const { slug } = attribute;
-
-    listed.push(toAttribute(attribute, cited.get(slug), tagged.get(slug)));
-  }
-
-  return listed;
-}
-
-/** An option, linking each OEIS sequence it cites. */
-function toOption(
-  option: Readonly<{
-    name: string;
-    note: string;
-    oeis?: readonly string[];
-    slug: string;
-  }>,
-): Omit<QueryCatalogOption, "children"> {
-  const { name, note, oeis = [], slug } = option;
-
-  return {
-    links: oeis.map((id) => ({ href: `https://oeis.org/${id}`, label: id })),
-    name,
-    note: note === "" ? undefined : note,
-    slug,
-  };
-}
-
-/** The Select menu's branch for an attribute, and its tag's own note there. */
-function toSelect(
-  note: string,
-  tag?: ApiCatalog["tags"][number],
-): QueryAttribute["select"] {
-  if (tag === undefined) return { heading: FIELDS_HEADING };
-
-  // An empty tag note leaves the attribute's own.
-  return tag.note === "" || tag.note === note
-    ? { heading: TAGS_HEADING }
-    : { heading: TAGS_HEADING, note: tag.note };
 }

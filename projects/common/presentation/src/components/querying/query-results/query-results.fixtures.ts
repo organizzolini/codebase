@@ -156,6 +156,7 @@ export function toSettings(
 
   return {
     columns: COLUMNS,
+    defaultPageSize: 50,
     depth: 0,
     layout: "list",
     metrics: CATALOG.metrics ?? [],

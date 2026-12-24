@@ -24,6 +24,10 @@ export type NumberRow = NumbersQuery["numbers"]["numbers"][number];
 
 /** The query bar's catalog, its views knowing their levels. */
 export interface NumbersCatalog extends QueryCatalog {
+  /** Every attribute the API filters by, listed in the Filter menu or not. */
+  filterable: readonly string[];
+  /** Every tag's slug, which is what a number's tags are. */
+  tags: readonly string[];
   views: readonly NumbersCatalogView[];
 }
 

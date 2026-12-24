@@ -241,8 +241,8 @@ await renderRoute(getRouter(), "/search");
 page alone, so no test has to mock `__root`. A web application points
 `createServerFn` at `createServerFunctionStandIn` from its setup file.
 
-`@codebase/testing/react/setup` empties the page before a file, unmounts after
-each test, and runs the mock server registered with `registerTestServer`
+`@codebase/testing/react/setup` empties the page before a file, gives `findBy` and
+`waitFor` four seconds, unmounts after each test, and runs the mock server registered with `registerTestServer`
 (`{ reset, start, stop }`): started before a file's tests, reset after each, and
 stopped after the last. A later registration replaces the server, though the one
 a file started is the one it resets and stops. The

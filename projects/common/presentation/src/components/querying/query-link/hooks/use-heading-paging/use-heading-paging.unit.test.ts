@@ -10,7 +10,7 @@ import type { UseHeadingPagingResult } from "./use-heading-paging.types";
 const VALUE: QueryState = { display: [], layout: "grid" };
 
 /** The hook over one heading, and what its changes call. */
-function renderHeadingPaging(): {
+function renderHeadingPaging(defaultPageSize = 50): {
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   onResize: (pathKey: string) => void;
   paging: UseHeadingPagingResult;
@@ -20,6 +20,7 @@ function renderHeadingPaging(): {
   const onResize = vi.fn<(pathKey: string) => void>();
   const { result } = renderHook(() =>
     useHeadingPaging({
+      defaultPageSize,
       drawn: new Map(),
       onChange,
       onResize,
@@ -58,6 +59,18 @@ describe(useHeadingPaging, () => {
     expect(onResize).toHaveBeenCalledExactlyOnceWith("color/red");
     expect(onChange).toHaveBeenCalledExactlyOnceWith(
       { ...VALUE, pagination: { page: 1, size: 25 } },
+      { resetScroll: false },
+    );
+  });
+
+  it("takes the default size for the query's when it names none", () => {
+    const { onChange, onResize, paging } = renderHeadingPaging(10);
+
+    paging.paginate({ page: 2, size: 10 });
+
+    expect(onResize).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(
+      { ...VALUE, open: { "color/red": 2 } },
       { resetScroll: false },
     );
   });

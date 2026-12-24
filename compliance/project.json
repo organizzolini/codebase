@@ -76,6 +76,9 @@
         },
         "pull-request-status": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register compliance/src/compliance.main.ts pull-request-status"
+        },
+        "pull-request-status-all": {
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register compliance/src/compliance.main.ts pull-request-status --all"
         }
       },
       "description": "Run one compliance command by name.",

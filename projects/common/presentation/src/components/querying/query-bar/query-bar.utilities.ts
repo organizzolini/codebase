@@ -5,10 +5,7 @@ import {
   SCORED_OPERATORS,
 } from "./query-bar.constants";
 
-import type {
-  QueryFacetOptions,
-  QueryStripFold,
-} from "../query-strip/query-strip.types";
+import type { QueryStripFold } from "../query-strip/query-strip.types";
 import type {
   QueryAttribute,
   QueryBarStripProperties,
@@ -39,7 +36,7 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   return count === 0 ? 0 : count + 1;
 }
 
-/** The attribute of a slug, at any depth, if it holds options. */
+/** The attribute of a slug, if it holds options. */
 export function findDiscrete(
   attributes: readonly QueryAttribute[],
   slug: string,
@@ -49,19 +46,16 @@ export function findDiscrete(
     if (attribute.slug === slug && attribute.discrete !== undefined) {
       return attribute;
     }
-
-    const beneath = findDiscrete(attribute.children ?? [], slug);
-
-    if (beneath !== undefined) return beneath;
   }
 
   return undefined;
 }
 
 /** The option with a slug, at any depth. */
-export function findOption<
-  T extends { children?: readonly T[] | undefined; slug: string },
->(options: readonly T[], slug: string): T | undefined {
+export function findOption(
+  options: readonly QueryCatalogOption[],
+  slug: string,
+): QueryCatalogOption | undefined {
   for (const option of options) {
     const found =
       option.slug === slug ? option : findOption(option.children ?? [], slug);
@@ -92,18 +86,21 @@ export function hasScoredRule(value: QueryState): boolean {
   return false;
 }
 
-/** The attributes with every attribute nested beneath them. */
-export function listAttributes(
-  attributes: readonly QueryAttribute[],
-): QueryAttribute[] {
-  const found = [...attributes];
+/** The attributes a query names options of, whose names need loading. */
+export function listNamedAttributes(value: QueryState): string[] {
+  const named = new Set<string>();
 
-  // The loop also reaches what it appends.
-  for (const attribute of found) {
-    found.push(...(attribute.children ?? []));
+  for (const reference of value.grouping?.filters ?? []) {
+    named.add(reference.slice(0, reference.indexOf("/")));
   }
 
-  return found;
+  for (const rule of value.filtering?.rules ?? []) {
+    if (rule.operator === "IS" && rule.values.length > 0) {
+      named.add(rule.field);
+    }
+  }
+
+  return [...named];
 }
 
 /** The attributes a strip offers, in the catalog's order. */
@@ -134,21 +131,40 @@ export function listSortLevels(
   return listed;
 }
 
-/** The name of the option with a slug, at any depth, else the slug. */
+/** The name of the option with a slug, else the slug itself. */
 export function nameOf(
   options: readonly QueryCatalogOption[],
   slug: string,
 ): string {
-  // Its own walk, not `findOption`: its callers' call stacks have no room.
-  for (const option of options) {
+  // Walked here: a call to findOption would deepen every caller's call stack.
+  const pending = [...options];
+
+  for (const option of pending) {
     if (option.slug === slug) return option.name;
 
-    const beneath = nameOf(option.children ?? [], slug);
-
-    if (beneath !== slug) return beneath;
+    pending.push(...(option.children ?? []));
   }
 
   return slug;
+}
+
+/** An attribute newly failed may be asked again; one no longer listed has been. */
+export function noteFailures(
+  requested: Set<string>,
+  before: readonly string[],
+  after: readonly string[],
+): void {
+  for (const slug of after) {
+    if (!before.includes(slug)) {
+      requested.delete(slug);
+    }
+  }
+
+  for (const slug of before) {
+    if (!after.includes(slug)) {
+      requested.add(slug);
+    }
+  }
 }
 
 /**
@@ -245,43 +261,6 @@ export function toFold(
     },
     onUnfold: () => {
       onChange({ ...value, folded: others });
-    },
-  };
-}
-
-/**
- * The move, only and remove handlers of one item of a list, each undefined
- * where it can do nothing.
- */
-export function toListOptions<T>(
-  items: readonly T[],
-  index: number,
-  onChange: (next: T[]) => void,
-): Pick<
-  QueryFacetOptions,
-  "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove"
-> {
-  const moveTo = (target: number): (() => void) | undefined =>
-    target < 0 || target >= items.length
-      ? undefined
-      : () => {
-          const next = [...items];
-
-          next.splice(target, 0, ...next.splice(index, 1));
-          onChange(next);
-        };
-
-  return {
-    onMoveLeft: moveTo(index - 1),
-    onMoveRight: moveTo(index + 1),
-    onOnly:
-      items.length > 1
-        ? () => {
-            onChange(items.slice(index, index + 1));
-          }
-        : undefined,
-    onRemove: () => {
-      onChange(items.filter((_item, other) => other !== index));
     },
   };
 }
