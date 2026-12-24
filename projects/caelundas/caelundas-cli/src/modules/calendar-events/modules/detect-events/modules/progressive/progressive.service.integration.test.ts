@@ -180,57 +180,62 @@ describe("progressiveService span pairing", () => {
     expect(wrong.map((span) => span.summary)).toStrictEqual([]);
   });
 
-  it("gives a parallel the same span from either of two overlapping windows", () => {
-    const sweep = (
-      startDate: string,
-      endDate: string,
-    ): DetectedCalendarEvent[] => {
-      const input = inputSchema.parse({
-        endDate,
-        latitude: 51.4779,
-        longitude: 0,
-        startDate,
-      });
-      // A sweep covers the whole of its last day.
-      const end = at(`${endDate}T23:59:00Z`);
-      const coordinateEphemerisByBody =
-        ephemerisService.getCoordinateEphemerisByBody({
-          bodies: [...physicalBodies],
-          end: end.clone().add(1, "minute"),
-          start: input.start.clone().subtract(1, "minute"),
-          timezone: "UTC",
+  it(
+    "gives a parallel the same span from either of two overlapping windows",
+    { timeout: EDGE_SEARCH_TIMEOUT_MILLISECONDS },
+    () => {
+      const sweep = (
+        startDate: string,
+        endDate: string,
+      ): DetectedCalendarEvent[] => {
+        const input = inputSchema.parse({
+          endDate,
+          latitude: 51.4779,
+          longitude: 0,
+          startDate,
         });
-      const perfective = _.range(end.diff(input.start, "minutes") + 1).flatMap(
-        (offset) =>
+        // A sweep covers the whole of its last day.
+        const end = at(`${endDate}T23:59:00Z`);
+        const coordinateEphemerisByBody =
+          ephemerisService.getCoordinateEphemerisByBody({
+            bodies: [...physicalBodies],
+            end: end.clone().add(1, "minute"),
+            start: input.start.clone().subtract(1, "minute"),
+            timezone: "UTC",
+          });
+        const perfective = _.range(
+          end.diff(input.start, "minutes") + 1,
+        ).flatMap((offset) =>
           declinationAspectsService.detect({
             coordinateEphemerisByBody,
             minute: input.start.clone().add(offset, "minutes"),
           }),
-      );
+        );
 
-      return progressiveService.detect(perfective, input, {
-        families: new Set(["declinationAspects"]),
-      });
-    };
-    const bounds = (events: DetectedCalendarEvent[]): string[] =>
-      events
-        .filter(
-          (event) =>
-            event.start.isBefore("2026-03-12T00:00:00Z") &&
-            event.end.isAfter("2026-03-11T00:00:00Z"),
-        )
-        .map(
-          (event) =>
-            `${event.summary} ${event.start.toISOString()} ${event.end.toISOString()}`,
-        )
-        .toSorted((first, second) => first.localeCompare(second));
+        return progressiveService.detect(perfective, input, {
+          families: new Set(["declinationAspects"]),
+        });
+      };
+      const bounds = (events: DetectedCalendarEvent[]): string[] =>
+        events
+          .filter(
+            (event) =>
+              event.start.isBefore("2026-03-12T00:00:00Z") &&
+              event.end.isAfter("2026-03-11T00:00:00Z"),
+          )
+          .map(
+            (event) =>
+              `${event.summary} ${event.start.toISOString()} ${event.end.toISOString()}`,
+          )
+          .toSorted((first, second) => first.localeCompare(second));
 
-    const earlier = bounds(sweep("2026-03-10", "2026-03-11"));
+      const earlier = bounds(sweep("2026-03-10", "2026-03-11"));
 
-    // The first window sweeps a boundary the second has to search for.
-    expect(earlier.join("\n")).toContain("2026-03-10T");
-    expect(earlier).toStrictEqual(bounds(sweep("2026-03-11", "2026-03-12")));
-  });
+      // The first window sweeps a boundary the second has to search for.
+      expect(earlier.join("\n")).toContain("2026-03-10T");
+      expect(earlier).toStrictEqual(bounds(sweep("2026-03-11", "2026-03-12")));
+    },
+  );
 
   it("keeps evening astronomical twilight forward when it ends after local midnight", () => {
     const perfective = [

@@ -39,14 +39,14 @@ async function buildEdges(
     getOrbMargin: vi.fn<DeclinationAspectsService["getOrbMargin"]>(
       ({ aspect, bodies, declinations }) => {
         const at = declinations.get("sun") ?? 0;
-        const isHeld =
-          at >= forming.valueOf() &&
-          (dissolving === undefined || at <= dissolving.valueOf());
+        const margin = Math.min(
+          at - forming.valueOf(),
+          (dissolving?.valueOf() ?? Number.POSITIVE_INFINITY) - at,
+        );
 
-        return aspect === "parallel" &&
-          bodies.join(",") === "sun,moon" &&
-          isHeld
-          ? 0.001
+        // A degree a day, so a search leaps as it does over real margins.
+        return aspect === "parallel" && bodies.join(",") === "sun,moon"
+          ? margin / 86_400_000
           : -1;
       },
     ),
