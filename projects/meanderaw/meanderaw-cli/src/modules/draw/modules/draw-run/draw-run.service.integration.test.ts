@@ -151,14 +151,18 @@ describe("drawRunService draw run", () => {
     DRAW_RUN_TIMEOUT_MILLISECONDS,
   );
 
-  it("leaves a full draw as it was when a Code it holds is drawn alone", async () => {
-    await drawRun.drawRunService.run();
-    const before = await snapshot(drawRun.dataSource);
+  it(
+    "leaves a full draw as it was when a Code it holds is drawn alone",
+    async () => {
+      await drawRun.drawRunService.run();
+      const before = await snapshot(drawRun.dataSource);
 
-    await drawRun.command.run([], { code: "04x03y6354c69c8a39" });
+      await drawRun.command.run([], { code: "04x03y6354c69c8a39" });
 
-    await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(before);
-  });
+      await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(before);
+    },
+    DRAW_RUN_TIMEOUT_MILLISECONDS,
+  );
 
   it(
     "makes a second writer wait for the draw, and both succeed",
