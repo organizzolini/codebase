@@ -153,9 +153,8 @@ tests:
           path: spec.backoffLimit
           value: 1
 
-  - it: meanderaw-cli values run patterns against production when the workflow names them
+  - it: meanderaw-cli values draw into production when the workflow names it
     set:
-      args: [main.js, patterns]
       database: meanderaw_production
       edgeBudget: "24"
     values:
@@ -165,7 +164,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].args
-          value: [main.js, patterns]
+          value: [main.js, draw]
       - contains:
           path: spec.template.spec.containers[0].env
           content:

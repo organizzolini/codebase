@@ -11,16 +11,8 @@ on:
         options:
           - staging
           - production
-      command:
-        description: draw replaces every meander and then links the named patterns; patterns only links them again.
-        required: true
-        default: draw
-        type: choice
-        options:
-          - draw
-          - patterns
       edges:
-        description: The draw's edge budget, from 3 to 24; 24 is the whole corpus and takes hours. patterns ignores it.
+        description: The draw's edge budget, from 3 to 24; 24 is the whole corpus and takes hours.
         required: true
         default: "16"
         type: string
@@ -76,14 +68,9 @@ jobs:
       - name: 🚀 Install meanderaw-cli Release
         shell: bash
         env:
-          COMMAND: ${{ inputs.command }}
           DATABASE: meanderaw_${{ inputs.environment }}
           EDGES: ${{ inputs.edges }}
         run: |
-          if [[ ! $COMMAND =~ ^(draw|patterns)$ ]]; then
-            echo "::error::command must be draw or patterns"
-            exit 1
-          fi
           if [[ ! $EDGES =~ ^([3-9]|1[0-9]|2[0-4])$ ]]; then
             echo "::error::edges must be a whole number from 3 to 24"
             exit 1
@@ -92,6 +79,5 @@ jobs:
             -f infrastructure/helm/kubernetes-job/values/base.yaml \
             -f projects/meanderaw/meanderaw-cli/infrastructure/helm-values.yaml \
             --set database="$DATABASE" \
-            --set "args[1]=$COMMAND" \
             --set-string edgeBudget="$EDGES"
           helm get notes "$RELEASE" -n meanderaw >> "$GITHUB_STEP_SUMMARY"

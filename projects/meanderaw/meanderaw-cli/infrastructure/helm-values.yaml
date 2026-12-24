@@ -15,8 +15,7 @@ backoffLimit: 1
 # 12 hours, over both attempts: a 24-edge draw is about an hour on a fast core, and the shared node is several times slower.
 activeDeadlineSeconds: 43200
 
-# The image runs `node`; the entry file and the CLI's subcommand follow. The draw workflow replaces the last item
-# with its `command` input.
+# The image runs `node`; the entry file and the CLI's subcommand follow.
 args:
   - main.js
   - draw
