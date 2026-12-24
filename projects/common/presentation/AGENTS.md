@@ -116,8 +116,9 @@ wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
-how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
-what `useAttributeOptions` could not read. Both read through the TanStack Query
+how a row is drawn, and `useResults` what it remembers and the total, on the
+first drawing too if the client holds it. `OptionFailures` draws what
+`useAttributeOptions` could not read. Both read through the TanStack Query
 client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.

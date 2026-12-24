@@ -77,7 +77,6 @@ export * from "./components/querying/query-results/hooks/use-attribute-options/u
 export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
-export { readResults } from "./components/querying/query-results/hooks/use-results/use-results.utilities";
 export * from "./components/querying/query-results/query-results";
 export type * from "./components/querying/query-results/query-results.types";
 export {

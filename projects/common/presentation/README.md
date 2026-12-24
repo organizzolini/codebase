@@ -191,15 +191,11 @@ give the query options one level or page of rows is read by; keys start with
 nothing waits for its answer. `useAttributeOptions(noun, catalog, readOptions)`
 reads an attribute's options the same way.
 
-### Reading ahead
+An answer already in the client is drawn while the page renders, on a server too,
+so a page reads ahead by asking the client for these options before drawing.
+`useResults(noun, value)` then counts the total from the first drawing.
 
-An answer already in the client is drawn while the page renders.
-`readResults({ depth, noun, pageSizes, readLevel, readRows, value })` reads what a
-query shows: the first level or the rows, then what each open heading on the page
-holds. It returns plain data for `useResults(value, ahead)`, which writes it into
-the client and counts the total from it too. A failed read is left out, and the
-page asks it again. `maximumReads` and `timeLimit` (milliseconds) bound it: it
-answers with what has settled, and the page asks for the rest. A catalog that lists no views draws no View strip.
+A catalog that lists no views draws no View strip.
 
 ## Adding Components
 

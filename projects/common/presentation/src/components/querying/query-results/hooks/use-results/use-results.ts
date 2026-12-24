@@ -4,45 +4,39 @@ import { useCallback, useEffect, useState } from "react";
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { toRequest } from "../../query-results.utilities";
 
-import { scrollBackWhenRead, writeAhead } from "./use-results.utilities";
+import { findHeldTotal, scrollBackWhenRead } from "./use-results.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
-import type {
-  QueryResultsAhead,
-  QueryResultsMemory,
-} from "../../query-results.types";
+import type { QueryResultsMemory } from "../../query-results.types";
 import type { UseResultsResult } from "./use-results.types";
 
 // 🧩 Hook
 
 /**
- * What a page of results remembers, starting from any read ahead, and the total of the query it shows.
+ * What a page of results remembers, and the total of the query it shows: on the first drawing too, if the client holds it.
  */
-export function useResults<TRow>(
+export function useResults(
+  /** What is listed, as the reads name it. */
+  noun: string,
   value: QueryState,
-  ahead?: Readonly<QueryResultsAhead<TRow>>,
 ): UseResultsResult {
   // 🪝 Hooks
   const client = useQueryClient();
-  const [results] = useState<QueryResultsMemory>(() => {
-    // Before any read asks, so that what was read ahead is not asked again.
-    writeAhead(client, ahead);
-
-    return { drawn: new Map(), kept: new Set() };
-  });
+  const [results] = useState<QueryResultsMemory>(() => ({
+    drawn: new Map(),
+    kept: new Set(),
+  }));
+  const [counted, setCounted] = useState<{ scope: string; total: number }>();
   // The query apart from its page: what a total is of.
   const scope = toRequest(toQueryInput(value));
-  const [counted, setCounted] = useState(() => {
-    // The first answer read ahead is the top one, which the total is of.
-    const top = ahead?.levels[0] ?? ahead?.rows[0];
-
-    return ahead?.request === scope && top
-      ? { scope, total: top[1].total }
-      : undefined;
-  });
 
   // 🏗 Setup
-  const total = counted?.scope === scope ? counted.total : undefined;
+  // Until the page tells of it, the total of what the client already holds,
+  // such as what a server read.
+  const total =
+    counted?.scope === scope
+      ? counted.total
+      : findHeldTotal(client, { noun, value }, scope);
 
   // 💪 Handlers
   const onTotal = useCallback(

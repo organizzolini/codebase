@@ -1,10 +1,8 @@
 import type {
-  QueryCatalog,
   QueryCatalogOption,
   QueryState,
 } from "../query-bar/query-bar.types";
 import type { QueryNavigationOptions } from "../query-link/query-link.types";
-import type { QueryReadKey } from "./components/query-read/query-read.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -39,26 +37,6 @@ export interface QueryReadContext {
   /** Aborted once nothing waits for the answer. */
   signal: AbortSignal;
 }
-
-/** Answers read before drawing, each by its read's key, as plain data. */
-export interface QueryResultsAhead<TRow> {
-  levels: [QueryReadKey, QueryLevelAnswer][];
-  /** What was asked, apart from its page. */
-  request: string;
-  rows: [QueryReadKey, QueryRowsAnswer<TRow>][];
-}
-
-/** What reading ahead takes of what draws the results. */
-export type QueryResultsAheadOptions<TRow> = Pick<QueryCatalog, "pageSizes"> &
-  Pick<
-    QueryResultsShared<TRow>,
-    "depth" | "noun" | "readLevel" | "readRows" | "value"
-  > & {
-    /** The most reads made; none unbounded. */
-    maximumReads?: number;
-    /** Milliseconds after which reading stops. */
-    timeLimit?: number;
-  };
 
 /** What one page of results remembers. */
 export interface QueryResultsMemory {

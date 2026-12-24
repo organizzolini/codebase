@@ -239,6 +239,21 @@ describe("dictionary-page utilities", () => {
     expect(api.lemmaRequests).toHaveLength(19);
   });
 
+  it("reads ahead each open heading on its page, of those on the page read", async () => {
+    const api = serveDictionaryApi();
+    api.headings["gender"] = ["feminine", "neuter"];
+    vi.stubEnv("SSR", true);
+
+    await readDictionary(createQueryClient(), {
+      grouping: { levels: ["gender"] },
+      open: { "gender/absent": 1, "gender/neuter": 2 },
+    });
+
+    expect(
+      api.lemmaRequests.map(({ query }) => [query.path, query.pagination.page]),
+    ).toStrictEqual([[["gender/neuter"], 2]]);
+  });
+
   it("answers after a second with whatever the server has read ahead", async () => {
     const api = serveDictionaryApi();
     const release = api.hold();

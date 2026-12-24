@@ -51,7 +51,7 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
   const { initial, overrides, reads } = properties;
   const [kept, setValue] = useState(initial);
   const value = overrides?.value ?? kept;
-  const { onTotal, results, total } = useResults<Item>(value);
+  const { onTotal, results, total } = useResults("items", value);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
     onChange: setValue,
