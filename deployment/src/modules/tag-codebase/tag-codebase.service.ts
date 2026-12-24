@@ -44,7 +44,7 @@ export class TagCodebaseService {
 
     const base = this.mainTipService.head();
 
-    if (await this.mainTipService.hasMovedOnceQueueEmpties(base)) {
+    if (await this.mainTipService.hasMovedAfterQueueWait(base)) {
       this.mainTipService.stepAsideFrom(base);
 
       return 0;

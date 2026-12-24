@@ -117,7 +117,7 @@ describe(MainTipService, () => {
     });
   });
 
-  describe("hasMovedOnceQueueEmpties", () => {
+  describe("hasMovedAfterQueueWait", () => {
     beforeEach(() => {
       vi.mocked(setTimeout).mockClear();
     });
@@ -131,9 +131,7 @@ describe(MainTipService, () => {
         [TIP]: succeeded("base\n"),
       });
 
-      await expect(subject.hasMovedOnceQueueEmpties("base")).resolves.toBe(
-        false,
-      );
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
       expect(setTimeout).not.toHaveBeenCalled();
     });
 
@@ -146,9 +144,7 @@ describe(MainTipService, () => {
         [TIP]: succeeded("base\n"),
       });
 
-      await expect(subject.hasMovedOnceQueueEmpties("base")).resolves.toBe(
-        false,
-      );
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
       expect(setTimeout).toHaveBeenCalledTimes(2);
     });
 
@@ -161,9 +157,7 @@ describe(MainTipService, () => {
         [TIP]: [succeeded("base\n"), succeeded("newer\n")],
       });
 
-      await expect(subject.hasMovedOnceQueueEmpties("base")).resolves.toBe(
-        true,
-      );
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(true);
       expect(setTimeout).toHaveBeenCalledExactlyOnceWith(30_000);
     });
 
@@ -176,9 +170,7 @@ describe(MainTipService, () => {
         [TIP]: succeeded("newer\n"),
       });
 
-      await expect(subject.hasMovedOnceQueueEmpties("base")).resolves.toBe(
-        true,
-      );
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(true);
     });
 
     it("goes on after the longest a group may take", async () => {
@@ -190,23 +182,27 @@ describe(MainTipService, () => {
         [TIP]: succeeded("base\n"),
       });
 
-      await expect(subject.hasMovedOnceQueueEmpties("base")).resolves.toBe(
-        false,
-      );
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
       expect(setTimeout).toHaveBeenCalledTimes(64);
       expect(setTimeout).toHaveBeenLastCalledWith(30_000);
     });
 
-    it("fails when the queue cannot be read", async () => {
+    it("looks again when the queue cannot be read, and prints why", async () => {
       expect.hasAssertions();
 
+      const errors: string[] = [];
+      vi.spyOn(console, "error").mockImplementation((line: unknown): void => {
+        errors.push(String(line));
+      });
       const { service: subject } = await createService({
-        [QUEUE]: failed("offline", 128),
+        [FETCH]: succeeded(),
+        [QUEUE]: [failed("offline\n", 128), succeeded()],
+        [TIP]: succeeded("base\n"),
       });
 
-      await expect(subject.hasMovedOnceQueueEmpties("base")).rejects.toThrow(
-        "❌ git ls-remote origin exited 128: offline",
-      );
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
+      expect(setTimeout).toHaveBeenCalledExactlyOnceWith(30_000);
+      expect(errors).toStrictEqual(["offline"]);
     });
   });
 
