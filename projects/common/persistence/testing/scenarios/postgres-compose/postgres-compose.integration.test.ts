@@ -9,16 +9,15 @@ import { z } from "zod";
 import {
   postgresConnection,
   postgresDataSourceOptions,
-} from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
-
+} from "../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import {
   ANALYTICAL_SETTINGS_URL,
   POSTGRES_CONTAINER_IMAGE,
   REAPER_CONTAINER_IMAGE,
-} from "./postgres-container.constants";
-import { analyticalSettingFlags } from "./postgres-container.utilities";
+} from "../../postgres-container/postgres-container.constants";
+import { analyticalSettingFlags } from "../../postgres-container/postgres-container.utilities";
 
-import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
+import type { PostgresConnection } from "../../../src/modules/postgresql/postgresql.types";
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
 // 🔐 Private Constants
@@ -35,7 +34,7 @@ const composeSchema = z.object({
 
 /** The local Docker Compose file. */
 const COMPOSE_URL = new URL(
-  "../../infrastructure/docker/docker-compose.yml",
+  "../../../infrastructure/docker/docker-compose.yml",
   import.meta.url,
 );
 
