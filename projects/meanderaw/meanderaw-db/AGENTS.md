@@ -88,6 +88,7 @@ this project's tables between `local` and its `production` or `staging`
 databases in the cluster, over a `kubectl port-forward` that closes afterwards.
 Merging is the default and deletes nothing; add `--mode replace` to drop and
 recreate the tables and `--dry-run` to preview. Run the dry run first, as
-nothing asks for confirmation. A merge copies `meander_attributes` as it is, and
-its ids differ between databases, so sync attributes with `--mode replace`. See the
+nothing asks for confirmation. A merge translates the ids in `meander_attributes`
+and the trees, but deletes nothing: the target keeps its replaced trees until the
+next draw removes them. See the
 [persistence README](../../common/persistence/README.md#syncing-with-the-cluster).
