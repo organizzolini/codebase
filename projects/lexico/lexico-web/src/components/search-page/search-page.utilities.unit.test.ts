@@ -42,23 +42,39 @@ describe("search-page", () => {
       });
     });
 
-    it.each<[string, () => unknown]>([
+    it.each<[string, string | undefined, () => unknown]>([
       [
         "a server that cannot be reached",
+        "INTERNAL_SERVER_ERROR",
         () => {
           throw new TypeError("fetch failed: ECONNREFUSED 10.0.0.1:5003");
         },
       ],
       [
         "a gateway's HTML",
+        "INTERNAL_SERVER_ERROR",
         () => ({
           json: () => {
             throw new SyntaxError("Unexpected token '<', \"<html>\"");
           },
+          status: 502,
+        }),
+      ],
+      [
+        "a server error that names a code",
+        "INTERNAL_SERVER_ERROR",
+        () => ({
+          json: () => ({
+            errors: [
+              { extensions: { code: "DOWN" }, message: "postgres is down" },
+            ],
+          }),
+          status: 503,
         }),
       ],
       [
         "the API's own crash",
+        "INTERNAL_SERVER_ERROR",
         () => ({
           json: () => ({
             errors: [
@@ -68,16 +84,39 @@ describe("search-page", () => {
               },
             ],
           }),
+          status: 200,
         }),
       ],
-    ])("hides %s, logging it on the server", async (_, respond) => {
+      [
+        "a body that is not JSON",
+        undefined,
+        () => ({
+          json: () => {
+            throw new SyntaxError("Unexpected token '<', \"<html>\"");
+          },
+          status: 200,
+        }),
+      ],
+      [
+        "an answer without data",
+        undefined,
+        () => ({ json: () => ({}), status: 200 }),
+      ],
+      [
+        "an error with no code",
+        undefined,
+        () => ({
+          json: () => ({
+            errors: [{ message: "getaddrinfo ENOTFOUND postgres" }],
+          }),
+          status: 200,
+        }),
+      ],
+    ])("hides %s, logging it on the server", async (_, code, respond) => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
       vi.stubGlobal("fetch", vi.fn(respond));
 
-      await expect(answer()).resolves.toStrictEqual({
-        code: undefined,
-        message: words,
-      });
+      await expect(answer()).resolves.toStrictEqual({ code, message: words });
       expect(log).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
 
       log.mockRestore();

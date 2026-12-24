@@ -36,7 +36,8 @@ export const Route = createFileRoute("/dictionary")({
     ],
   }),
   // Read once, for the first drawing: after that the page reads what changes.
-  loader: async ({ location }) => readDictionary(location.search),
+  loader: async ({ context: { queryClient }, location }) =>
+    readDictionary(queryClient, location.search),
   pendingComponent: DictionaryPending,
   search: {
     middlewares: [

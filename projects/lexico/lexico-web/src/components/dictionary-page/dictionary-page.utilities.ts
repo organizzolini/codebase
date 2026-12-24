@@ -2,13 +2,13 @@ import { createElement } from "react";
 import * as z from "zod/mini";
 
 import {
+  ApiError,
   findUnknownSlug,
   readQuery,
   readResults,
   toQueryInput,
 } from "@codebase/presentation";
 
-import { ApiError } from "../search-page/search-api.constants";
 import {
   toLexemeForms,
   toLexemeResult,
@@ -50,6 +50,7 @@ import type {
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -73,18 +74,24 @@ export async function loadForms(id: string): Promise<LexemeFormRow[]> {
   );
 }
 
-/** The query bar's catalog, as the API has it now. */
-export async function readCatalog(): Promise<QueryCatalog> {
-  const { dictionaryCatalog } = unwrap(await getDictionaryCatalog());
+/** The query bar's catalog, which the client asks for once. */
+export async function readCatalog(
+  queryClient: QueryClient,
+): Promise<QueryCatalog> {
+  const dictionaryCatalog = await queryClient.query({
+    queryFn: async () => unwrap(await getDictionaryCatalog()).dictionaryCatalog,
+    queryKey: ["dictionary-catalog"],
+  });
 
   return toQueryCatalog(dictionaryCatalog);
 }
 
 /** The catalog, and on a server what the link opens, to be drawn. */
 export async function readDictionary(
+  queryClient: QueryClient,
   search: Record<string, unknown>,
 ): Promise<DictionaryRead> {
-  const catalog = await readCatalog();
+  const catalog = await readCatalog(queryClient);
   const value = validateDictionarySearch(search);
 
   // In the browser the strips show at once, and the page reads for itself.

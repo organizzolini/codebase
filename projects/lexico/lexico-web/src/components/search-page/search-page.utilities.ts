@@ -2,13 +2,18 @@ import { print } from "graphql";
 import * as z from "zod/mini";
 
 import {
+  ApiError,
+  createApiReader,
+  isPassingFailure,
+} from "@codebase/presentation";
+
+import {
   SearchEnglishDocument,
   SearchLatinDocument,
 } from "../../graphql/generated/operations";
 import { matchForms } from "../lexeme-card/lexeme-card.utilities";
 
 import {
-  ApiError,
   connectionSchema,
   DEFAULT_LEXICO_API_URL,
   MATCH_KINDS,
@@ -27,7 +32,7 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 // 🌎 Public Functions
 
 /**
- * Reads like `queryApi` within a time limit, returning a failure as words: only a message crosses a server function.
+ * Reads the lexico API within a time limit, returning a failure as words: only a message crosses a server function.
  */
 export async function answerApi<
   TResult,
@@ -39,10 +44,13 @@ export async function answerApi<
 ): Promise<ApiAnswer<TResult>> {
   try {
     const signal = AbortSignal.timeout(timeLimit);
+    const readApi = createApiReader({ url: toApiUrl() });
 
-    return { data: await queryApi(document, variables, signal) };
+    return { data: await readApi(document, variables, { signal }) };
   } catch (error) {
-    if (error instanceof ApiError && error.code !== "INTERNAL_SERVER_ERROR") {
+    const isPassing = isPassingFailure(error);
+    // A refusal has a code; a crash or an unreadable answer is not one.
+    if (!isPassing && error instanceof ApiError && error.code !== undefined) {
       return { code: error.code, message: error.message };
     }
 
@@ -52,7 +60,8 @@ export async function answerApi<
     const problem = isLate ? "took too long to answer" : "could not answer";
 
     return {
-      code: undefined,
+      // The one code the query client reads again for; a late answer has none.
+      code: isPassing ? "INTERNAL_SERVER_ERROR" : undefined,
       message: `The dictionary ${problem}. Try again in a moment.`,
     };
   }
@@ -91,17 +100,12 @@ export async function queryApi<
 >(
   document: TypedDocumentNode<TResult, TVariables>,
   variables: TVariables,
-  signal?: AbortSignal,
 ): Promise<TResult> {
-  const response = await fetch(
-    process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL,
-    {
-      body: JSON.stringify({ query: print(document), variables }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-      ...(signal && { signal }),
-    },
-  );
+  const response = await fetch(toApiUrl(), {
+    body: JSON.stringify({ query: print(document), variables }),
+    headers: { "content-type": "application/json" },
+    method: "POST",
+  });
   const body = (await response.json()) as ApiResponse;
 
   if (body.errors?.[0] !== undefined) {
@@ -263,6 +267,11 @@ function searchLanguage(
   nodes.sort(byScoreDescending);
 
   return nodes;
+}
+
+/** Where the lexico API serves GraphQL, as the environment names it. */
+function toApiUrl(): string {
+  return process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL;
 }
 
 /**
