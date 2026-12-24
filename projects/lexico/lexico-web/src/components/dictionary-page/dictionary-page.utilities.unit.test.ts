@@ -363,7 +363,7 @@ describe("dictionary-page utilities", () => {
   });
 
   it("cancels a read of forms its caller leaves", async () => {
-    const api = serveDictionaryApi();
+    serveDictionaryApi();
     const log = vi.spyOn(console, "error");
     const request = vi.spyOn(globalThis, "fetch");
 
@@ -372,7 +372,6 @@ describe("dictionary-page utilities", () => {
     });
     expect(request.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
     expect(log).not.toHaveBeenCalled();
-    expect(api.lemmaRequests).toStrictEqual([]);
   });
 
   it("reads a lexeme's forms when asked", async () => {

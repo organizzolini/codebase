@@ -30,6 +30,7 @@ import { Route } from "./$slug";
 
 import type {
   TextReaderQuery,
+  TextReaderQueryVariables,
   WordCandidatesQuery,
 } from "../../graphql/generated/operations";
 
@@ -152,9 +153,12 @@ const SECOND_PAGE = page(
 
 type WordCandidate = WordCandidatesQuery["wordCandidates"][number];
 
+/** What the reader query was last asked with, in request order. */
+const readerRequests: TextReaderQueryVariables[] = [];
+
 /**
- * Answers the reader query with the page its cursor selects, or with no text
- * when no page matches.
+ * Answers the reader query with the page its cursor selects, run on through
+ * the line asked for, or with no text when no page matches.
  */
 function stubReader(
   pages: { after: null | string; page: ReaderPage }[],
@@ -162,11 +166,17 @@ function stubReader(
 ): void {
   graphqlMockServer.use(
     lexicoApi.query(TextReaderDocument, ({ variables }) => {
-      const found = pages.find(
+      readerRequests.push(variables);
+      const found = pages.findIndex(
         (candidate) => candidate.after === (variables.after ?? null),
       );
       return HttpResponse.json({
-        data: { text: found === undefined ? null : text(found.page, links) },
+        data: {
+          text:
+            found === -1
+              ? null
+              : text(runOn(pages.slice(found), variables.throughIndex), links),
+        },
       });
     }),
   );
@@ -232,6 +242,26 @@ async function openHistory(): Promise<HTMLElement> {
   return screen.findByRole("complementary", { name: "History" });
 }
 
+/** Joins pages from the first until one holds the line, as the API does. */
+function runOn(
+  pages: { page: ReaderPage }[],
+  throughIndex: null | number | undefined,
+): ReaderPage {
+  const edges: ReaderPage["edges"] = [];
+  let { pageInfo } = page([], false, null);
+
+  for (const candidate of pages) {
+    edges.push(...candidate.page.edges);
+    ({ pageInfo } = candidate.page);
+
+    if (!edges.every((edge) => edge.node.index < (throughIndex ?? -1))) {
+      break;
+    }
+  }
+
+  return { edges, pageInfo };
+}
+
 /** Answers word-card lookups with the given candidates. */
 function stubWordCandidates(candidates: WordCandidate[]): void {
   graphqlMockServer.use(
@@ -246,6 +276,7 @@ describe("$slug", () => {
     globalThis.localStorage.clear();
     Element.prototype.scrollIntoView = scrollIntoView;
     scrollIntoView.mockClear();
+    readerRequests.length = 0;
     stubReader([{ after: null, page: FIRST_PAGE }]);
     graphqlMockServer.use(
       lexicoApi.query(LexemeCardDocument, () =>
@@ -337,7 +368,7 @@ describe("$slug", () => {
     ).toBeNull();
   });
 
-  it("opens the text at a line anchor, loading pages until it is in view", async () => {
+  it("opens the text at a line anchor past the first page in one read", async () => {
     stubReader([
       { after: null, page: FIRST_PAGE },
       { after: "cursor-1", page: SECOND_PAGE },
@@ -347,6 +378,24 @@ describe("$slug", () => {
 
     await expect(screen.findByText("1.4")).resolves.toBeDefined();
     expect(scrollIntoView).toHaveBeenCalledWith();
+
+    expect(readerRequests).toStrictEqual([
+      { after: null, first: 50, slug: "vergil-aeneid-1", throughIndex: 3 },
+    ]);
+  });
+
+  it("asks for the whole text when a line number is past any the API takes", async () => {
+    stubReader([
+      { after: null, page: FIRST_PAGE },
+      { after: "cursor-1", page: SECOND_PAGE },
+    ]);
+
+    await renderRoute(getRouter(), "/texts/vergil-aeneid-1?line=3000000000");
+
+    await expect(screen.findByText("1.4")).resolves.toBeDefined();
+    expect(readerRequests.map((request) => request.throughIndex)).toStrictEqual(
+      [2_147_483_647],
+    );
   });
 
   it("links to the previous and next texts only where they exist", async () => {

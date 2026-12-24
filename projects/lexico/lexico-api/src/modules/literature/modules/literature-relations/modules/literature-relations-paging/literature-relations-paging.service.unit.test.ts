@@ -55,14 +55,18 @@ describe(LiteratureRelationsPagingService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       LiteratureRelationsPagingService,
-      { providers: [GraphqlServerService, PaginationService] },
+      {
+        providers: [GraphqlServerService, PaginationService],
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       LiteratureRelationsPagingService,
-      { providers: [GraphqlServerService, PaginationService] },
+      {
+        providers: [GraphqlServerService, PaginationService],
+      },
     );
 
     expect(instance).toBeInstanceOf(LiteratureRelationsPagingService);
@@ -136,6 +140,7 @@ describe(LiteratureRelationsPagingService, () => {
         {
           beforeCount: "0",
           parentId: "parent",
+          throughCount: "0",
           totalCount: "1",
           windowCount: "1",
         },

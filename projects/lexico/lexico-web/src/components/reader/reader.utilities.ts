@@ -16,39 +16,20 @@ export function failNotFound(): never {
 }
 
 /**
- * Finds a text and a page of its lines. Given a line, keeps loading forward
- * pages of the given size until that line is in the result or the lines run out.
+ * Finds a text and a page of its lines. Given a line, the page runs on until it includes that line.
  */
 export async function findText(
   input: Readonly<GetTextInput>,
   pageSize: number,
 ): Promise<null | ReaderText> {
   const { after, line, slug } = input;
-  const first = await queryApi(TextReaderDocument, {
+  const { text } = await queryApi(TextReaderDocument, {
     after: after ?? null,
     first: pageSize,
     slug,
+    // A GraphQL Int stops at 2^31 - 1, and a URL may name any line.
+    ...(line !== undefined && { throughIndex: Math.min(line, 2 ** 31 - 1) }),
   });
-  let { text } = first;
-
-  while (
-    text !== null &&
-    line !== undefined &&
-    text.lines.pageInfo.hasNextPage &&
-    !reaches(text.lines, line)
-  ) {
-    const next = await queryApi(TextReaderDocument, {
-      after: text.lines.pageInfo.endCursor,
-      first: pageSize,
-      slug,
-    });
-
-    if (next.text === null) {
-      break;
-    }
-
-    text = { ...text, lines: mergeLines(text.lines, next.text.lines) };
-  }
 
   return text;
 }
@@ -64,13 +45,4 @@ export function mergeLines(
     edges: [...loaded.edges, ...next.edges],
     pageInfo: next.pageInfo,
   };
-}
-
-// 🔏 Private Functions
-
-/**
- * Whether the loaded lines reach the given line index.
- */
-function reaches(lines: LineConnection, line: number): boolean {
-  return lines.edges.some((edge) => edge.node.index >= line);
 }

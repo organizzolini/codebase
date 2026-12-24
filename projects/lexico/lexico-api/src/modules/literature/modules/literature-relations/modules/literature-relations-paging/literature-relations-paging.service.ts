@@ -11,7 +11,6 @@ import { EMPTY_PARTITION_COUNTS } from "./literature-relations-paging.constants"
 import type {
   IdentifiedEntity,
   PageLimits,
-  PaginationParameters,
   SqlCondition,
 } from "../../../../../pagination/pagination.types";
 import type {
@@ -20,6 +19,7 @@ import type {
   PartitionCounts,
   PartitionedConnectionQuery,
   PartitionedCursorPosition,
+  RelationPagination,
 } from "../../../../literature.types";
 import type { Connection } from "@codebase/interface";
 
@@ -54,10 +54,11 @@ export class LiteratureRelationsPagingService {
     },
   ): Connection<Entity> {
     const { counts, limits } = page;
-    const firstCut =
+    const first =
       limits.first === null
         ? counts.windowCount
-        : Math.min(counts.windowCount, limits.first);
+        : Math.max(limits.first, counts.throughCount);
+    const firstCut = Math.min(counts.windowCount, first);
     const startsAfterFirstRow =
       page.after !== null && (page.before === null || counts.beforeCount > 0);
 
@@ -69,8 +70,7 @@ export class LiteratureRelationsPagingService {
         ),
       ),
       hasNextPage:
-        page.before !== null ||
-        (limits.first !== null && counts.windowCount > limits.first),
+        page.before !== null || counts.windowCount > firstCut,
       hasPreviousPage:
         (limits.last !== null && firstCut > limits.last) || startsAfterFirstRow,
       totalCount: counts.totalCount,
@@ -78,15 +78,22 @@ export class LiteratureRelationsPagingService {
   }
 
   /**
-   * Counts each parent's children in one grouped statement: all of them, those
-   * between the cursors, and those before the `before` cursor.
+   * Counts each parent's children in one grouped statement: all, those between the cursors, those a page runs through, and those before `before`.
    */
   private async countPartitions<Entity extends IdentifiedEntity>(
     query: PartitionedConnectionQuery<Entity>,
     parentIds: readonly string[],
-    bounds: PartitionBounds,
+    page: {
+      readonly bounds: PartitionBounds;
+      readonly through: null | number;
+    },
   ): Promise<Map<string, PartitionCounts>> {
+    const { bounds, through } = page;
     const window = this.windowCondition(query, bounds);
+    const throughSql =
+      through === null
+        ? "FALSE"
+        : `${window.sql} AND ${query.sortKey} <= :partitionThrough`;
     const beforeSql =
       bounds.before === null
         ? "FALSE"
@@ -97,10 +104,11 @@ export class LiteratureRelationsPagingService {
       .addSelect("COUNT(*)", "totalCount")
       .addSelect(`COUNT(*) FILTER (WHERE ${window.sql})`, "windowCount")
       .addSelect(`COUNT(*) FILTER (WHERE ${beforeSql})`, "beforeCount")
+      .addSelect(`COUNT(*) FILTER (WHERE ${throughSql})`, "throughCount")
       .where(`${query.parentKey} IN (:...partitionParentIds)`, {
         partitionParentIds: parentIds,
       })
-      .setParameters(window.parameters)
+      .setParameters({ ...window.parameters, partitionThrough: through })
       .groupBy(query.parentKey)
       .getRawMany<Record<"parentId" | keyof PartitionCounts, string>>();
 
@@ -109,6 +117,7 @@ export class LiteratureRelationsPagingService {
         row.parentId,
         {
           beforeCount: Number(row.beforeCount),
+          throughCount: Number(row.throughCount),
           totalCount: Number(row.totalCount),
           windowCount: Number(row.windowCount),
         },
@@ -122,7 +131,7 @@ export class LiteratureRelationsPagingService {
   private async findCursorPositions<Entity extends IdentifiedEntity>(
     query: PartitionedConnectionQuery<Entity>,
     parentIds: readonly string[],
-    pagination: PaginationParameters,
+    pagination: RelationPagination,
   ): Promise<PartitionBounds> {
     const afterId = this.paginationService.readCursorId(pagination.after);
     const beforeId = this.paginationService.readCursorId(pagination.before);
@@ -157,7 +166,11 @@ export class LiteratureRelationsPagingService {
   private async loadPartitionPages<Entity extends IdentifiedEntity>(
     query: PartitionedConnectionQuery<Entity>,
     parentIds: readonly string[],
-    page: { readonly bounds: PartitionBounds; readonly limits: PageLimits },
+    page: {
+      readonly bounds: PartitionBounds;
+      readonly limits: PageLimits;
+      readonly through: null | number;
+    },
   ): Promise<Entity[]> {
     const window = this.windowCondition(query, page.bounds);
     const numbered = query.repository
@@ -168,10 +181,15 @@ export class LiteratureRelationsPagingService {
         "position",
       )
       .addSelect(`COUNT(*) OVER (PARTITION BY ${query.parentKey})`, "size")
+      .addSelect(
+        `COUNT(*) FILTER (WHERE ${query.sortKey} <= :partitionThrough) OVER (PARTITION BY ${query.parentKey})`,
+        "through",
+      )
       .where(`${query.parentKey} IN (:...partitionParentIds)`, {
         partitionParentIds: parentIds,
       })
-      .andWhere(window.sql, window.parameters);
+      .andWhere(window.sql, window.parameters)
+      .setParameter("partitionThrough", page.through);
     const cut = this.pageCondition(page.limits);
 
     return query
@@ -186,19 +204,19 @@ export class LiteratureRelationsPagingService {
   }
 
   /**
-   * Keeps the numbered rows `first` leaves and then the last `last` of those,
-   * reading an absent limit as no cut at all.
+   * Keeps the numbered rows `first` or the through row leaves, then the last `last` of those. An absent limit cuts nothing.
    */
   private pageCondition(limits: PageLimits): SqlCondition {
     const conditions: string[] = [];
+    const first = `GREATEST(:partitionFirst, "page"."through")`;
     if (limits.first !== null) {
-      conditions.push(`"page"."position" <= :partitionFirst`);
+      conditions.push(`"page"."position" <= ${first}`);
     }
     if (limits.last !== null) {
       const kept =
         limits.first === null
           ? `"page"."size"`
-          : `LEAST("page"."size", :partitionFirst)`;
+          : `LEAST("page"."size", ${first})`;
       conditions.push(`"page"."position" > ${kept} - :partitionLast`);
     }
 
@@ -209,12 +227,13 @@ export class LiteratureRelationsPagingService {
   }
 
   /** Keys one page's arguments, so requests asking the same page share a batch. */
-  private toPaginationKey(pagination: PaginationParameters): string {
+  private toPaginationKey(pagination: RelationPagination): string {
     return JSON.stringify([
       pagination.first ?? null,
       pagination.after ?? null,
       pagination.last ?? null,
       pagination.before ?? null,
+      pagination.throughIndex ?? null,
     ]);
   }
 
@@ -276,7 +295,7 @@ export class LiteratureRelationsPagingService {
   public createConnectionLoader<Node>(
     page: (
       parentIds: string[],
-      pagination: PaginationParameters,
+      pagination: RelationPagination,
     ) => Promise<ReadonlyMap<string, Connection<Node>>>,
   ): DataLoader<ConnectionRequest, Connection<Node>, string> {
     return new DataLoader<ConnectionRequest, Connection<Node>, string>(
@@ -285,7 +304,7 @@ export class LiteratureRelationsPagingService {
           string,
           {
             members: { parentId: string; position: number }[];
-            pagination: PaginationParameters;
+            pagination: RelationPagination;
           }
         >();
         for (const [position, request] of requests.entries()) {
@@ -327,7 +346,7 @@ export class LiteratureRelationsPagingService {
   public async paginateQueryByParent<Entity extends IdentifiedEntity>(
     query: PartitionedConnectionQuery<Entity>,
     parentIds: readonly string[],
-    pagination: PaginationParameters = {},
+    pagination: RelationPagination = {},
   ): Promise<Map<string, Connection<Entity>>> {
     const parents = [...new Set(parentIds)];
     const connections = new Map<string, Connection<Entity>>();
@@ -339,10 +358,11 @@ export class LiteratureRelationsPagingService {
       first: this.paginationService.readCount(pagination.first),
       last: this.paginationService.readCount(pagination.last),
     };
+    const through = this.paginationService.readCount(pagination.throughIndex);
     const bounds = await this.findCursorPositions(query, parents, pagination);
     const [counts, rows] = await Promise.all([
-      this.countPartitions(query, parents, bounds),
-      this.loadPartitionPages(query, parents, { bounds, limits }),
+      this.countPartitions(query, parents, { bounds, through }),
+      this.loadPartitionPages(query, parents, { bounds, limits, through }),
     ]);
 
     const rowsByParent = new Map<string, Entity[]>();
