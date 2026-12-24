@@ -54,7 +54,6 @@ export function IndexCalendar(
   const query = useCalendarQuery({ facets: loaded.facets, layout });
   const derived = useIndexCalendar({
     facets: loaded.facets,
-    layout,
     page: loaded.page,
     query,
     search: layoutHandlers.params,
@@ -84,6 +83,7 @@ export function IndexCalendar(
           filter={search.filter}
           layout={layout}
           onFilterChange={derived.handleFilterChange}
+          onGroupingChange={derived.handleGroupingChange}
           onSortChange={derived.handleSortChange}
           sort={derived.sort}
         >

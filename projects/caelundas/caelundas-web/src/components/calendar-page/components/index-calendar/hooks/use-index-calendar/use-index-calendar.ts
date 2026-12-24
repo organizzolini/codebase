@@ -1,18 +1,21 @@
-import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 
 import {
+  readDates,
   readDateView,
-  toFilterSearch,
+  readRules,
 } from "../../../../../query-bar/components/date-facet/date-facet.utilities";
+import { toQueryRules } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { DATE_FIELD } from "../../../../../query-bar/query-string.constants";
 import { readDisplay } from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
-import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
@@ -26,19 +29,12 @@ import type {
 export function useIndexCalendar(
   options: Readonly<UseIndexCalendarOptions>,
 ): UseIndexCalendarResult {
-  const {
-    facets = [],
-    layout = "calendar-month",
-    page,
-    query,
-    search = {},
-  } = options;
+  const { facets = [], page, query, search = {} } = options;
   const { onChange, value } = query;
   const opening = readOpeningLayout(search.layout);
   const { day } = readDateView(search.filter, opening);
 
   // 🪝 Hooks
-  const navigate = useNavigate({ from: "/" });
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
@@ -58,28 +54,26 @@ export function useIndexCalendar(
     [onChange, value],
   );
 
-  // A filter edit keeps the history entry and starts from the first page.
+  // The event menu writes through the strips' writer, so the link has one.
   const handleFilterChange = useCallback(
     (rules: FilterRule[]): void => {
-      void navigate({
-        replace: true,
-        search: (previous) => toFilterSearch(previous, rules, layout),
-      });
+      onChange(
+        { ...value, filtering: { rules: toQueryRules(readRules(rules)) } },
+        { dates: readDates(rules) ?? null },
+      );
     },
-    [layout, navigate],
+    [onChange, value],
   );
   const handleFilterClear = useCallback((): void => {
     // The days shown stay; only the rules narrowing them go.
-    void navigate({
-      replace: true,
-      search: (previous) => ({
-        ...previous,
-        filter:
-          previous.filter?.filter(({ field }) => field === DATE_FIELD) ?? [],
-        page: undefined,
-      }),
-    });
-  }, [navigate]);
+    onChange({ ...value, filtering: { rules: [] } });
+  }, [onChange, value]);
+  const handleGroupingChange = useCallback(
+    (lists: EventGrouping): void => {
+      onChange({ ...value, grouping: { lists } });
+    },
+    [onChange, value],
+  );
 
   // ♻️ Lifecycle
 
@@ -91,6 +85,7 @@ export function useIndexCalendar(
     firstPosition,
     handleFilterChange,
     handleFilterClear,
+    handleGroupingChange,
     handleSortChange,
     sort,
   };

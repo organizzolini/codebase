@@ -7,7 +7,6 @@ import {
   readDateView,
   readRules,
   toDatesSearch,
-  toFilterSearch,
 } from "./date-facet.utilities";
 
 const SUN = filterRule("body", "IS_ANY_OF", ["body_luminary_sun"]);
@@ -58,20 +57,6 @@ describe("date facet utilities", () => {
         filter: [SUN, dateRule("2026-04-01", "2026-04-02")],
         page: undefined,
       });
-    });
-  });
-
-  describe(toFilterSearch, () => {
-    it("leaves days the change keeps, and snaps days it edits", () => {
-      const previous = { filter: [MARCH] };
-
-      expect(
-        toFilterSearch(previous, [MARCH, SUN], "calendar-week").filter,
-      ).toStrictEqual([SUN, MARCH]);
-      expect(
-        toFilterSearch(previous, [dateRule("2026-04-01")], "calendar-week")
-          .filter,
-      ).toStrictEqual([dateRule("2026-03-29", "2026-04-04")]);
     });
   });
 });

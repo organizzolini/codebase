@@ -92,18 +92,8 @@ export function removePick(
   return left;
 }
 
-/** The grouping as the link takes it: none for every tag root. */
-export function toLinkGrouping(
-  grouping: EventGrouping,
-  fields: readonly EventGroupField[],
-): EventGrouping {
-  return JSON.stringify(grouping) === JSON.stringify(toRootGrouping(fields))
-    ? []
-    : grouping;
-}
-
 /**
- * Every tag root as a level of its own, in order: the grouping a link naming none stands for.
+ * Every tag root as a level of its own, in order: what the menu ticks and edits for a link naming no grouping.
  */
 export function toRootGrouping(fields: readonly EventGroupField[]): string[][] {
   const grouping: string[][] = [];

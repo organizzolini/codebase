@@ -3,6 +3,7 @@ import type {
   SortLevelInput,
 } from "../../../../../../graphql/generated/operations";
 import type {
+  EventGrouping,
   FilterRule,
   PageData,
 } from "../../../../../calendar-frame/events-api.types";
@@ -10,7 +11,6 @@ import type { AllDayMode } from "../../../../../layouts/components/layout-calend
 import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types
@@ -20,10 +20,8 @@ import type { CalendarSymbols } from "../../components/event-glyphs/calendar-sym
  */
 export interface UseIndexCalendarOptions {
   facets?: readonly FacetFieldsFragment[] | undefined;
-  /** The layout drawn, whose period a picked day snaps to. */
-  layout?: LayoutName | undefined;
   page?: null | PageData | undefined;
-  /** The link's query, whose sorts the handler writes. */
+  /** The link's query, which the handlers write through. */
   query: Pick<UseCalendarQueryResult, "onChange" | "value">;
   search?: CalendarSearch | undefined;
 }
@@ -41,6 +39,7 @@ export interface UseIndexCalendarResult {
   handleFilterChange: (rules: FilterRule[]) => void;
   /** Removes every rule but the days. */
   handleFilterClear: () => void;
+  handleGroupingChange: (grouping: EventGrouping) => void;
   handleSortChange: (next: readonly SortLevelInput[] | undefined) => void;
   sort: readonly SortLevelInput[] | undefined;
   symbols: CalendarSymbols;

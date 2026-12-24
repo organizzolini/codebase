@@ -1,7 +1,6 @@
 import {
   fitScale,
   framedDay,
-  snapDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DATE_FIELD } from "../../query-string.constants";
 
@@ -75,28 +74,3 @@ export function toDatesSearch(
     page: undefined,
   };
 }
-
-/** The link holding these rules, its days snapped to the layout, from the first page. */
-export function toFilterSearch(
-  previous: Readonly<CalendarSearch>,
-  rules: readonly FilterRule[],
-  layout: LayoutName,
-): CalendarSearch {
-  const dates = readDates(rules);
-  const next = readRules(rules);
-
-  // Only days the change edits are snapped to the layout.
-  if (dates !== undefined) {
-    const isEdited = readDates(previous.filter)?.join(",") !== dates.join(",");
-
-    next.push(toDateRule(isEdited ? snapDates(layout, dates) : dates));
-  }
-
-  return {
-    ...previous,
-    filter: next,
-    page: undefined,
-  };
-}
-
-// 🔏 Private Functions

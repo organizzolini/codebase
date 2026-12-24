@@ -58,13 +58,13 @@ export function useCalendarQuery(
 
   // 💪 Handlers
   // A new view, selection, grouping or sort is a history entry; a look or a filter is not.
-  const onChange: UseCalendarQueryResult["onChange"] = (next) => {
+  const onChange: UseCalendarQueryResult["onChange"] = (next, edit) => {
     void navigate({
       replace: JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value)),
       search: (previous) =>
         toQueryString(
           { state: next },
-          { fields, layout, metricCatalog, previous },
+          { ...edit, fields, layout, metricCatalog, previous },
         ),
     });
   };

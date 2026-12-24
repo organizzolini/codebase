@@ -1,4 +1,5 @@
 import { TOTAL_DURATION_NAME } from "../calendar-frame/events-api.constants";
+import { snapDates } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { resolveMetrics } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
@@ -235,11 +236,14 @@ export function toLinkLevel(level: readonly string[]): string[] {
 export function toQueryString(
   { state }: Readonly<{ state: QueryState }>,
   {
+    dates,
     fields,
     layout,
     metricCatalog,
     previous,
   }: Readonly<{
+    /** New days for the filter, `null` for none; absent keeps the link's. */
+    dates?: null | readonly [string, string] | undefined;
     fields: readonly EventGroupField[];
     layout: LayoutName;
     metricCatalog: Readonly<MetricCatalog>;
@@ -248,7 +252,10 @@ export function toQueryString(
 ): CalendarSearch {
   const sort = toSortSearch(state.sorting?.levels);
   const group = toGroupSearch(state.grouping?.lists, fields);
-  const filter = toStripFilter(previous, state.filtering?.rules);
+  const filter = toStripFilter(previous, state.filtering?.rules, {
+    dates,
+    layout,
+  });
   const search: CalendarSearch = {
     ...previous,
     display: toDisplaySearch(previous, state.display, layout),
@@ -481,19 +488,36 @@ function toSortSearch(
   return isDefaultSort(levels) ? undefined : [...levels];
 }
 
-/** The link's filter after the strip's change, its days kept; none for none. */
+/** The link's filter after a change, its days kept unless given new ones, which the layout snaps. */
 function toStripFilter(
   previous: Readonly<CalendarSearch>,
   rules: readonly QueryFilterRule[] = [],
+  {
+    dates,
+    layout,
+  }: Readonly<{
+    dates: null | readonly [string, string] | undefined;
+    layout: LayoutName;
+  }>,
 ): CalendarSearch["filter"] {
-  const before = toQueryRules(readRules(previous.filter));
+  const before = readDates(previous.filter);
+  let next = before;
 
-  if (JSON.stringify(rules) === JSON.stringify(before)) return previous.filter;
+  if (dates === null) next = undefined;
+  else if (dates !== undefined && dates.join(",") !== before?.join(",")) {
+    next = snapDates(layout, dates);
+  }
 
-  const dates = readDates(previous.filter);
-  const next = toLinkRules(rules);
+  const drawn = toQueryRules(readRules(previous.filter));
+  const isSame =
+    next?.join(",") === before?.join(",") &&
+    JSON.stringify(rules) === JSON.stringify(drawn);
 
-  if (dates !== undefined) next.push(toDateRule(dates));
+  if (isSame) return previous.filter;
 
-  return next;
+  const written = toLinkRules(rules);
+
+  if (next !== undefined) written.push(toDateRule(next));
+
+  return written;
 }

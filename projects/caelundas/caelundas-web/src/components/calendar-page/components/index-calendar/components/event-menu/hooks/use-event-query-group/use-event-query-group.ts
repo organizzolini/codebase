@@ -15,14 +15,10 @@ import {
   expandLevel,
   moveToEnd,
   removePick,
-  toLinkGrouping,
   toRootGrouping,
 } from "./use-event-query-group.utilities";
 
-import type {
-  CalendarEventRecord,
-  EventGrouping,
-} from "../../../../../../../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { DerivedGroupDefinition } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryItem,
@@ -59,9 +55,6 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
         ? toRootGrouping(fields).map((level) => expandLevel(level, context))
         : query.grouping;
       const ticked = grouping.flat();
-      const write = (next: EventGrouping): void => {
-        onGroupingChange(toLinkGrouping(next, fields));
-      };
       const sections: EventQuerySections = {
         onTagsChange: (changes) => {
           let next = grouping;
@@ -74,13 +67,13 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
             );
           }
 
-          write(next);
+          onGroupingChange(next);
         },
         tags: [],
         timings: [],
       };
       const select = (id: string) => (): void => {
-        write(moveToEnd(grouping, id, context));
+        onGroupingChange(moveToEnd(grouping, id, context));
       };
       sections.tags = buildTagItems(listEventTags(event, fields), {
         describe: (tag) => ({

@@ -18,8 +18,11 @@ export interface UseCalendarQueryProperties {
 export interface UseCalendarQueryResult {
   /** The table's columns in the link's order; none for the defaults. */
   columns: readonly string[] | undefined;
-  /** Writes a change to the link. */
-  onChange: (next: QueryState) => void;
+  /** Writes a change to the link, its days kept unless given new ones. */
+  onChange: (
+    next: QueryState,
+    edit?: Readonly<{ dates: null | readonly [string, string] }>,
+  ) => void;
   /** Writes the table's columns, as its heads order them. */
   onColumnsChange: (columns: readonly string[]) => void;
   /** Writes the table's page and page size. */

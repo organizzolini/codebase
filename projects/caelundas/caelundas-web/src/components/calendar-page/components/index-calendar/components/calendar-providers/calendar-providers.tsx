@@ -9,7 +9,10 @@ import type {
   FacetFieldsFragment,
   SortLevelInput,
 } from "../../../../../../graphql/generated/operations";
-import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
@@ -27,6 +30,7 @@ export interface CalendarProvidersProperties {
   filter?: readonly FilterRule[] | undefined;
   layout?: LayoutName;
   onFilterChange?: (filter: FilterRule[]) => void;
+  onGroupingChange?: (grouping: EventGrouping) => void;
   onSortChange?: (sort: readonly SortLevelInput[] | undefined) => void;
   sort?: readonly SortLevelInput[] | undefined;
 }
@@ -47,6 +51,7 @@ export function CalendarProviders(
     filter,
     layout,
     onFilterChange,
+    onGroupingChange,
     onSortChange,
     sort,
   } = properties;
@@ -84,6 +89,7 @@ export function CalendarProviders(
               filter={filter}
               layout={layout}
               onFilterChange={onFilterChange}
+              onGroupingChange={onGroupingChange}
               onSortChange={onSortChange}
               sort={sort}
             >

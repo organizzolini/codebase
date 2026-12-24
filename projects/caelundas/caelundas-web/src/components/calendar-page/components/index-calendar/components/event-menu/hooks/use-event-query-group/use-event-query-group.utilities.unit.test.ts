@@ -9,7 +9,6 @@ import {
   expandLevel,
   moveToEnd,
   removePick,
-  toLinkGrouping,
   toRootGrouping,
 } from "./use-event-query-group.utilities";
 
@@ -23,13 +22,6 @@ describe("the event menu's grouping changes", () => {
   describe(toRootGrouping, () => {
     it("lists every tag root as a level of its own, and no date group", () => {
       expect(toRootGrouping(fields)).toStrictEqual([["body"], ["aspect"]]);
-    });
-  });
-
-  describe(toLinkGrouping, () => {
-    it("is the default again for every tag root and nothing else", () => {
-      expect(toLinkGrouping([["body"], ["aspect"]], fields)).toStrictEqual([]);
-      expect(toLinkGrouping([["body"]], fields)).toStrictEqual([["body"]]);
     });
   });
 
