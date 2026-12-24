@@ -179,8 +179,8 @@ those three as `caller`. The group strip takes a `hint`, its opener's tooltip.
 Lazy filter loading is then yours to wire.
 
 Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
-branches leading to a pick), `noteBranches` (tell apart matches sharing a name)
-and `pickOnEnter`. The sort and select strips take `bulkFacets`, which gives
+branches leading to a pick), `noteBranches` (tell apart matches sharing a name),
+`pickOnEnter`, and `plain` (no branch has an ellipsis menu). The sort and select strips take `bulkFacets`, which gives
 their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
 
 The group and sort strips read their ellipsis menus through `relations`, so a
