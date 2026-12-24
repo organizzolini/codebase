@@ -10,7 +10,6 @@ import {
   setSlice,
   toChanges,
   toFold,
-  toListOptions,
   toQueryInput,
   toRankedQuery,
 } from "./query-bar.utilities";
@@ -279,6 +278,39 @@ describe("query-bar utilities", () => {
       expect(toQueryInput(FULL_QUERY, [10]).pagination.size).toBe(25);
     });
 
+    it("sends a range turned outside as its negation", () => {
+      const condition = {
+        field: "digits",
+        operator: "BETWEEN" as const,
+        values: ["3", "5"],
+      };
+
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: { rules: [{ ...condition, negated: true }] },
+        }).filtering,
+      ).toStrictEqual({ root: { and: [{ not: { condition } }] } });
+    });
+
+    it("leaves out an outside range with no bound", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [
+              {
+                field: "digits",
+                negated: true,
+                operator: "BETWEEN",
+                values: ["", ""],
+              },
+            ],
+          },
+        }),
+      ).not.toHaveProperty("filtering");
+    });
+
     it("drops the layout and display and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
         filtering: {
@@ -363,56 +395,6 @@ describe("query-bar utilities", () => {
       ).not.toHaveProperty("filtering");
     });
 
-    it("sends a range turned outside as its negation", () => {
-      expect(
-        toQueryInput({
-          ...EMPTY_QUERY,
-          filtering: {
-            rules: [
-              {
-                field: "digits",
-                negated: true,
-                operator: "BETWEEN",
-                values: ["3", "5"],
-              },
-            ],
-          },
-        }).filtering,
-      ).toStrictEqual({
-        root: {
-          and: [
-            {
-              not: {
-                condition: {
-                  field: "digits",
-                  operator: "BETWEEN",
-                  values: ["3", "5"],
-                },
-              },
-            },
-          ],
-        },
-      });
-    });
-
-    it("leaves out an outside range with no bound", () => {
-      expect(
-        toQueryInput({
-          ...EMPTY_QUERY,
-          filtering: {
-            rules: [
-              {
-                field: "digits",
-                negated: true,
-                operator: "BETWEEN",
-                values: ["", ""],
-              },
-            ],
-          },
-        }),
-      ).not.toHaveProperty("filtering");
-    });
-
     it("sends the group filters, and never the opened headings", () => {
       const input = toQueryInput({
         ...EMPTY_QUERY,
@@ -464,42 +446,8 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toListOptions, () => {
-    /** What each handler of one item hands on, by name. */
-    function run(items: readonly string[], index: number): unknown {
-      const results: Record<string, unknown> = {};
-      let key = "";
-      const options = toListOptions(items, index, (next) => {
-        results[key] = next;
-      });
-
-      for (const [name, handler] of Object.entries(options)) {
-        key = name;
-        handler?.();
-      }
-
-      return results;
-    }
-
-    it("moves, keeps only and removes an item in the middle", () => {
-      expect(run(["a", "b", "c"], 1)).toStrictEqual({
-        onMoveLeft: ["b", "a", "c"],
-        onMoveRight: ["a", "c", "b"],
-        onOnly: ["b"],
-        onRemove: ["a", "c"],
-      });
-    });
-
-    it("cannot move past either end", () => {
-      expect(toListOptions(["a", "b"], 0, () => {}).onMoveLeft).toBeUndefined();
-      expect(
-        toListOptions(["a", "b"], 1, () => {}).onMoveRight,
-      ).toBeUndefined();
-    });
-
-    it("can only remove the one item of a list", () => {
-      expect(run(["a"], 0)).toStrictEqual({ onRemove: [] });
-    });
+  it("shares setSlice with a caller that pages beside the bar", () => {
+    expect(shared).toHaveProperty("setSlice", setSlice);
   });
 
   describe(countFilterNodes, () => {
@@ -527,11 +475,7 @@ describe("query-bar utilities", () => {
     const rule = (
       values: readonly string[],
       operator: QueryOperator = "IS",
-    ): QueryFilterRule => ({
-      field: "a",
-      operator,
-      values,
-    });
+    ): QueryFilterRule => ({ field: "a", operator, values });
 
     // Each value counts, so no condition is sent more values than the cap.
     it.each<[string, QueryFilterRule[], number]>([
@@ -560,9 +504,5 @@ describe("query-bar utilities", () => {
     ])("counts the parts of %s", (_name, rules, count) => {
       expect(countFilterNodes(rules)).toBe(count);
     });
-  });
-
-  it("shares setSlice with a caller that pages beside the bar", () => {
-    expect(shared).toHaveProperty("setSlice", setSlice);
   });
 });

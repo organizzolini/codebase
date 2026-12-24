@@ -1,3 +1,11 @@
+## 0.0.13 (2026-12-24)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
+## 0.0.12 (2026-12-23)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
 ## 0.0.11 (2026-12-23)
 
 ### 🚀 Features

@@ -50,11 +50,13 @@ export function LevelFooter<TRow>(
     title,
     total,
   } = properties;
-  const { columns, layout, onChange, results, value } = settings;
+  const { columns, defaultPageSize, layout, onChange, results, value } =
+    settings;
 
   // 🪝 Hooks
-  const { page, size } = useLevelPage(value, path);
+  const { page, size } = useLevelPage(value, path, defaultPageSize);
   const { paginate } = useHeadingPaging({
+    defaultPageSize,
     drawn: results.drawn,
     onChange,
     onResize: (pathKey) => {
@@ -90,6 +92,7 @@ export function LevelFooter<TRow>(
             onChange={paginate}
             page={page}
             size={size}
+            sizes={settings.pageSizes}
             title={title}
             total={total}
           />

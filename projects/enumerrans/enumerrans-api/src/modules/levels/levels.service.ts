@@ -3,27 +3,31 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
 import { metricsSchema } from "@codebase/interface";
-import { BitmapQueryService } from "@codebase/persistence";
+import { queryAnalytical } from "@codebase/persistence";
 
-import { BITMAP_TABLES } from "../requests/requests.constants";
-import { guarded, toBitmapRequest } from "../requests/requests.utilities";
+import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { totalOf } from "../numbers-query/numbers-query.utilities";
+import {
+  guarded,
+  metricsOf,
+  toQueryRequest,
+} from "../requests/requests.utilities";
 
-import { headingsOf, measuresOf, metricsOf } from "./levels.utilities";
+import { headingsOf } from "./levels.utilities";
 
-import type { HeadingLabel } from "./levels.types";
+import type { LevelRow } from "../numbers-query/numbers-query.types";
 import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";
-import type { BitmapHeading } from "@codebase/persistence";
 
 /**
- * Answers a query's level: the headings the opened path leads to, counted by
- * the bitmap query service, named from their tags, and measured by metrics.
+ * Answers a query's level: the headings the opened path leads to, counted and
+ * measured by one analytical statement, and named from the catalog.
  */
 @Injectable()
 export class LevelsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly bitmapQueryService: BitmapQueryService,
+    private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
@@ -32,23 +36,6 @@ export class LevelsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** What names and notes each heading's filter, found in one query. */
-  private async labels(
-    headings: readonly BitmapHeading[],
-  ): Promise<HeadingLabel[]> {
-    return this.dataSource.query<HeadingLabel[]>(
-      `select g.slug as "group", f.slug, f.value, f.start, f."end", g.field, t.name, t.note
-       from filters f
-       join groups g on g.id = f.group_id
-       left join tags t on t.id = f.tag_id
-       join unnest($1::text[], $2::text[]) as r(group_slug, slug) on r.group_slug = g.slug and r.slug = f.slug`,
-      [
-        headings.map(({ filter }) => filter.group),
-        headings.map(({ filter }) => filter.slug),
-      ],
-    );
-  }
 
   // 🌎 Public Methods
 
@@ -61,17 +48,24 @@ export class LevelsService {
     metricSlugs: readonly string[] = [],
   ): Promise<GraphQLData<LevelPage>> {
     return guarded(async () => {
-      const request = toBitmapRequest(input);
-      const metrics = metricsOf(metricsSchema.parse(metricSlugs));
-      const { headings, total } = await this.bitmapQueryService.level(
-        BITMAP_TABLES,
-        { ...request.query, measures: measuresOf(metrics) },
-        request.position,
+      const metrics = metricsSchema.parse(metricSlugs);
+      const { pagination, request } = toQueryRequest(input, metrics);
+      const { parameters, sql } =
+        this.numbersQueryService.compileLevel(request);
+      const rows = await queryAnalytical<LevelRow>(
+        this.dataSource,
+        sql,
+        parameters,
       );
+      const { levels = [], path = [] } = request;
 
       return {
-        headings: headingsOf(headings, await this.labels(headings), metrics),
-        pageInfo: { ...request.pagination, total },
+        headings: headingsOf(
+          rows,
+          levels[path.length] ?? "",
+          metricsOf(metrics),
+        ),
+        pageInfo: { ...pagination, total: totalOf(rows) },
       };
     });
   }

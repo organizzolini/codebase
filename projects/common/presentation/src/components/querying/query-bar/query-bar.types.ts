@@ -11,10 +11,6 @@ import type { ReactNode } from "react";
 /** One thing a query can name, and the strips that offer it. */
 export interface QueryAttribute extends QueryCatalogOption {
   /**
-   * Attributes listed beneath, after its options.
-   */
-  children?: readonly QueryAttribute[] | undefined;
-  /**
    * Free values, filtered by operator rather than picked.
    */
   continuous?:
@@ -26,12 +22,23 @@ export interface QueryAttribute extends QueryCatalogOption {
    */
   discrete?: undefined | { options?: readonly QueryCatalogOption[] };
   /**
+   * The slugs of attributes the Group, Select and Sort menus list it beneath.
+   */
+  parents?: readonly string[] | undefined;
+  /**
    * The Select menu's branch for it, and a note shown there instead.
    */
   select?:
     | undefined
     | { heading?: string | undefined; note?: string | undefined };
   strips: readonly Exclude<QueryFoldableStrip, "display">[];
+}
+
+/** An option as a menu lists it, perhaps beneath others. */
+export interface QueryAttributeRow extends QueryCatalogNodeOption {
+  parents?: readonly string[] | undefined;
+  select?: QueryAttribute["select"];
+  strips?: QueryAttribute["strips"] | undefined;
 }
 
 /** Icons in place of the strips' own, by strip; null draws none. */
@@ -137,7 +144,7 @@ export interface QueryCatalogNodeOption extends QueryCatalogOption {
 /** One strip option, with what a reader needs to choose it. */
 export interface QueryCatalogOption {
   /**
-   * The heading it is listed beneath; none leaves it at the top.
+   * The one it is listed beneath; none leaves it at the top.
    */
   category?: string | undefined;
   /**
@@ -166,6 +173,8 @@ export interface QueryCatalogOption {
    */
   query?: Partial<QueryState> | undefined;
   slug: string;
+  /** Picked only by itself, never in bulk. */
+  solo?: boolean | undefined;
 }
 
 /** A comparison of one attribute with some values. */

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { FIELDS, GROUPS, TAGS } from "@codebase/enumerrans-core";
+import { BUCKETS, FIELDS, TAGS } from "@codebase/enumerrans-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { VIEWS } from "./views.constants";
@@ -17,7 +17,7 @@ vi.mock(import("./views.constants"), async (importOriginal) => {
         name: "Selecting view",
         note: "",
         query: {
-          grouping: { levels: ["perfection-family"] },
+          grouping: { levels: ["perfection"] },
           selecting: { attributes: ["divisor-count"] },
         },
         slug: "selecting-view",
@@ -26,7 +26,11 @@ vi.mock(import("./views.constants"), async (importOriginal) => {
   };
 });
 
-const GROUP_SLUGS = new Set<string>(GROUPS.map(({ slug }) => slug));
+const GROUP_SLUGS = new Set<string>(
+  [...TAGS.filter(({ isGroupable }) => isGroupable), ...BUCKETS].map(
+    ({ slug }) => slug,
+  ),
+);
 const FIELD_SLUGS = new Set<string>(FIELDS.map(({ slug }) => slug));
 const TAG_SLUGS = new Set<string>(TAGS.map(({ slug }) => slug));
 
@@ -42,11 +46,11 @@ describe(ViewsService, () => {
 
     expect(instance.list()).toStrictEqual([
       expect.objectContaining({
-        grouping: ["perfection-family"],
+        grouping: ["perfection"],
         slug: "perfect-family",
       }),
       expect.objectContaining({
-        grouping: ["aliquot-fate", "aliquot-length-value"],
+        grouping: ["aliquot-fate", "aliquot-length-by-10"],
         slug: "aliquot-fates",
       }),
       expect.objectContaining({ slug: "selecting-view" }),

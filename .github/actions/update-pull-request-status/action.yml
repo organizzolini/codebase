@@ -4,6 +4,9 @@ description: |
   every check passes (requires checkout first)
 
 inputs:
+  all:
+    description: Whether to catch up on every pull request, not the event's own
+    default: "false"
   github-token:
     description: The workflow's token, which reads checks and writes issues
     required: true
@@ -32,8 +35,13 @@ runs:
     - name: 🚥 Update Status
       shell: bash
       env:
+        ALL: ${{ inputs.all }}
         GH_TOKEN: ${{ inputs.github-token }}
         PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
       run: |
+        arguments=()
+        if [[ "$ALL" == "true" ]]; then
+          arguments=(--all write)
+        fi
         NODE_OPTIONS='' node --import @swc-node/register/esm-register \
-          compliance/src/compliance.main.ts pull-request-status
+          compliance/src/compliance.main.ts pull-request-status "${arguments[@]}"

@@ -17,6 +17,7 @@ export interface MergeabilityVerdict {
 /** The status a pull request has earned. */
 export interface PullRequestMergeability {
   readonly body: string;
+  readonly closedAt: null | string;
   /** Why, to follow "since". */
   readonly reason: string;
   /** Undefined when nothing should be set. */

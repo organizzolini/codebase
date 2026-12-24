@@ -2,7 +2,7 @@
 
 **The GraphQL API over the numbers `enumerrans-cli` ingested.**
 
-It reads the Enumerrans Postgres and answers four queries. `enumerrans-web` is its
+It reads the Enumerrans Postgres and its DuckLake copy, and answers four queries. `enumerrans-web` is its
 client. It never writes the numbers.
 
 ## Start
@@ -19,15 +19,20 @@ nx run enumerrans-api:start
 
 ## Operations
 
-| Query                   | Answers                                                                                                                                                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog`               | The attributes (one per group, field or served tag), groups, fields, measures, metrics, OEIS sequences and views a query can name, and the tags some group names. A group's filters, with counts, come from `level`.  |
-| `level(query, metrics)` | One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for. Headings order by count when a count sort is asked, else by value, start or tag rank, then slug. |
-| `numbers(query)`        | One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.                                                                                                 |
-| `number(value)`         | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners.                                                                                                                         |
+| Query | Answers |
+| --- | --- |
+| `catalog` | The attributes (one per tag, bucket set and field), the groups (branches that group, and bucket sets), every tag with its parents and flags, fields, measures, metrics, OEIS sequences and views a query can name. |
+| `level(query, metrics)` | One page of headings: the children of the branch the path opens (chosen headings may lie deeper), or its buckets, counted within the query, with the metrics asked for. Headings order by catalog rank or bucket start, or by count when a count sort is asked; `other` is last. |
+| `numbers(query)` | One page of the numbers at the query's path, in value order or ordered by a field or a sortable branch, with the fields and tags selected. |
+| `number(value)` | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners. |
 
-An integer range heading is named by its inclusive bounds (`1–9`); a fractional one, such as
-abundancy, by its `[start, end)` bounds (`1–2`).
+`level` and `numbers` read the DuckLake copy, which follows a change within about a minute.
+Selecting a tag returns it when a number carries it; selecting a branch also returns which of
+its children the number is under.
+
+A bucket of whole numbers is named by its inclusive bounds (`10–19`), a fractional one, such
+as abundancy, by its `[start, end)` bounds (`1.5–2`), and numbers fitting no child or bucket
+are `Other`.
 
 `QueryInput` comes from `@codebase/interface`, whose schema caps every list: levels,
 selected attributes, path and filter tree at their documented maximums, metrics at eight, and a
@@ -42,8 +47,18 @@ the operators a filter on it takes:
 ```graphql
 {
   catalog {
-    attributes { slug name isDiscrete isNumeric operators strips }
-    limits { filterNodes groupingFilters }
+    attributes {
+      slug
+      name
+      isDiscrete
+      isNumeric
+      operators
+      strips
+    }
+    limits {
+      filterNodes
+      groupingFilters
+    }
   }
 }
 ```
@@ -59,7 +74,7 @@ Part of the answer, ingested through 300:
       "isDiscrete": true,
       "isNumeric": false,
       "operators": ["IS"],
-      "strips": ["FILTER", "GROUP", "SELECT"]
+      "strips": ["FILTER", "GROUP", "SELECT", "SORT"]
     },
     {
       "slug": "divisor-sum",
@@ -74,14 +89,28 @@ Part of the answer, ingested through 300:
 }
 ```
 
-A query names those slugs. A condition's `values` are option slugs for `IS`, and a start and
-an exclusive end for `BETWEEN`; `path` names the opened heading as `group/filter`:
+A query names those slugs. A condition's `values` are tags below a branch or a bucket set's
+starts for `IS` (`1-5` for 1.5, `2-0` for 2 in steps narrower than 1), and a start and an exclusive end for `BETWEEN`; `path` names
+the opened heading as `group/filter`.
+
+A tag may be named under any branch above it, not only its parent: `abundance IS [deficient,
+weird]` is valid, and so are the heading `primality/mersenne-prime` and the path
+`aliquot-fate/amicable`. A level with no chosen headings lists the branch's direct children.
 
 ```graphql
 query Open($query: QueryInput!) {
   numbers(query: $query) {
-    numbers { value fields { slug value } tags }
-    pageInfo { total }
+    numbers {
+      value
+      fields {
+        slug
+        value
+      }
+      tags
+    }
+    pageInfo {
+      total
+    }
   }
 }
 ```
@@ -137,7 +166,7 @@ nx run enumerrans-api:vitest
 ```
 
 The end-to-end suite starts a real Postgres with the roaringbitmap extension, runs the
-real `ingest` through 300, and queries the API over HTTP.
+real `ingest` through 300 and the analytical ingest, and queries the API over HTTP.
 
 ## 👔 Conformetry
 

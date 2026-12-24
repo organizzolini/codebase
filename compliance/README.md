@@ -15,7 +15,9 @@ skill files. It has six commands:
   in step with its parents, and audits it, chosen by event or arguments.
 - `pull-request-status` — moves the issues a pull request closes to In progress,
   or to In review once every check passes, and starts their parents. They go
-  back to Todo if it closes without merging. Open sub-issues follow.
+  back to Todo if it closes without merging. Open sub-issues follow. With
+  `--all`, it catches up on pull requests with a conflict, which start no
+  workflow.
 - `audit-files` — CODEOWNERS and workflow security.
 - `organization-project` — adds issues and pull requests to the project.
 - `pull-request-template` — checks or writes the pull request template into the
@@ -28,14 +30,15 @@ Run the CLI directly through Nx:
 ```bash
 nx run compliance:start:pull-request          # CI: reads the event environment
 nx run compliance:start:pull-request-status   # CI: reads the event environment
+nx run compliance:start:pull-request-status-all   # pull-request-status --all
 nx run compliance:start:issue
 nx run compliance:start:issue-audit           # issue --all
 nx run compliance:start:audit-files
 nx run compliance:start:organization-project
 ```
 
-Locally, `pull-request <number>`, `pull-request-status <number>` and
-`issue <number>` are read-only; add `write` (`pull-request <number> write`) to
+Locally, `pull-request <number>`, `pull-request-status <number>`,
+`pull-request-status --all` and `issue <number>` are read-only; add `write` (`pull-request <number> write`) to
 also write.
 
 Commands that need GitHub access use the `gh` CLI and the current repository

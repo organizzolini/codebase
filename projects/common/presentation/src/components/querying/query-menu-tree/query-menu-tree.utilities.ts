@@ -105,7 +105,7 @@ export function listRelations(
       nodes.filter((found) => node.children?.includes(found)),
     ),
     descendants: listValues(nodes),
-    leaves: listValues(listLeaves(node).filter((found) => found.solo !== true)),
+    leaves: listValues(listLeaves(node).filter((found) => !found.solo)),
   };
 }
 
@@ -195,12 +195,17 @@ export function toChecked(
   return !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
 }
 
-/** How many of a branch's options are picked, as `picked/total`, or nothing when none are. */
+/** How many of a branch's options and checkable branches are picked, as `picked/total`, or nothing when none are. */
 export function toCounts(
   node: QueryMenuNode,
   picked: readonly string[],
 ): string | undefined {
-  const values = listValues(listLeaves(node));
+  // Picked branches count too, though never the node itself.
+  const counted = new Set(listValues(listLeaves(node, true)));
+
+  counted.delete(node.value);
+
+  const values = [...counted];
   const count = values.filter((value) => picked.includes(value)).length;
 
   return count === 0 ? undefined : `${count}/${values.length}`;

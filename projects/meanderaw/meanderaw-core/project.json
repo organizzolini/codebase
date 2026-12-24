@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "projects/meanderaw/meanderaw-core",
   "tags": [
+    "domain:meanderaw",
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",

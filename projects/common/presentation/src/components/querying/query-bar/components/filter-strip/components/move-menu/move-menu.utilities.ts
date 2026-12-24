@@ -1,6 +1,7 @@
 import { RANGE_PREFIX, TEXT_PREFIX } from "../../filter-strip.constants";
 import { TEXT_OPERATORS } from "../text-panel/text-panel.constants";
 
+import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryAttribute,
@@ -41,6 +42,19 @@ export function toDiscreteRule(
   return { field, ...(negated ? { negated } : {}), operator: "IS", values };
 }
 
+/** A kind's branch, with no ellipsis: valueless rules mean nothing in bulk. */
+export function toKindBranch(
+  label: string,
+  value: string,
+  children: QueryMenuNode[],
+): QueryMenuNode {
+  for (const child of children) {
+    if (child.children !== undefined) child.plain = true;
+  }
+
+  return { children, label, plain: true, value };
+}
+
 /** The menu that moves a rule to another attribute, valueless. */
 export function toMoveMenu(
   rule: QueryFilterRule,
@@ -69,7 +83,19 @@ export function toMoveMenu(
   };
 }
 
-/** A range rule of the bounds, an open side written "", negated when outside. */
+/** A range rule's bounds as the range panel takes them, `negated` as Outside. */
+export function toRangeBounds({
+  negated,
+  values: [start = "", end = ""],
+}: QueryFilterRule): QueryRangeFilter {
+  return {
+    ...(start === "" ? {} : { start: Number(start) }),
+    ...(end === "" ? {} : { end: Number(end) }),
+    ...(negated === true ? { outside: true } : {}),
+  };
+}
+
+/** A range rule of the bounds, an open side written "" and Outside `negated`. */
 export function toRangeRule(
   field: string,
   { end, outside, start }: QueryRangeFilter = {},

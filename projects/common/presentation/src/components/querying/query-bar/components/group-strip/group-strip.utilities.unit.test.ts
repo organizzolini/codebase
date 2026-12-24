@@ -5,7 +5,10 @@ import {
   toGrouping,
   toPartialNodes,
   toPicks,
+  toPlacedNodes,
 } from "./group-strip.utilities";
+
+import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 
 describe("group strip utilities", () => {
   describe(toGrouping, () => {
@@ -115,5 +118,75 @@ describe("group strip utilities", () => {
         none,
       );
     });
+  });
+
+  describe(toPlacedNodes, () => {
+    const leaf = (value: string): { label: string; value: string } => ({
+      label: value,
+      value,
+    });
+
+    it("puts a nested row where its option is, at any depth", () => {
+      const parity = {
+        children: [
+          {
+            children: [leaf("parity/loop"), leaf("parity/joins")],
+            defaultOpen: true,
+            label: "Kinds",
+            value: "category:parity/Kinds",
+          },
+          leaf("parity/unresolved"),
+          // What it nests: one in a category of its own, one with no option.
+          {
+            children: [leaf("loop")],
+            defaultOpen: true,
+            label: "Cycles",
+            value: "category:Cycles",
+          },
+          leaf("other"),
+        ],
+        label: "Parity",
+        nests: true,
+        value: "parity",
+      };
+      const [placed] = toPlacedNodes([parity]);
+
+      expect(
+        placed?.children?.map((node) => [
+          node.value,
+          node.children?.map((child) => child.value),
+        ]),
+      ).toStrictEqual([
+        ["category:parity/Kinds", ["loop", "parity/joins"]],
+        ["parity/unresolved", undefined],
+        ["other", undefined],
+      ]);
+    });
+  });
+
+  it("places a nested row under each parent sharing the options", () => {
+    const options = [
+      { label: "Loop", value: "parity/loop" },
+      { label: "Other", value: "parity/other" },
+    ];
+    const parity = (): QueryMenuNode => ({
+      children: [...options, { label: "Loop", value: "loop" }],
+      label: "Parity",
+      nests: true,
+      value: "parity",
+    });
+    const placed = toPlacedNodes([
+      { children: [parity()], label: "A", value: "category:parent:a" },
+      { children: [parity()], label: "B", value: "category:parent:b" },
+    ]);
+
+    expect(
+      placed.map((folder) =>
+        folder.children?.[0]?.children?.map((node) => node.value),
+      ),
+    ).toStrictEqual([
+      ["loop", "parity/other"],
+      ["loop", "parity/other"],
+    ]);
   });
 });

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ViewsModule } from "../views/views.module";
+import { ViewsModule } from "../requests/modules/views/views.module";
 
 import { CatalogResolver } from "./catalog.resolver";
 import { CatalogService } from "./catalog.service";
