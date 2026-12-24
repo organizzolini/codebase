@@ -48,6 +48,11 @@
     "dependency-cruiser": {},
     "deprecate-code": {},
     "docker": {
+      "configurations": {
+        "push": {
+          "command": "IMAGE_CACHE_TAG=buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker) BUILDX_NO_DEFAULT_ATTESTATIONS=1 IMAGE_TAG=$(node -p \"require('./{projectRoot}/package.json').version\") docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push"
+        }
+      },
       "inputs": [
         "{projectRoot}/infrastructure/docker/cron-scheduler/**/*",
         "{projectRoot}/infrastructure/docker/Dockerfile",
@@ -112,7 +117,7 @@
           "command": "docker buildx build ${SSL_CERT_FILE:+--secret \"id=ca-bundle,src=$SSL_CERT_FILE\"} --target local --provenance=false --load -t persistence-postgres:local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker) --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
         "ci-cache": {
-          "command": "docker buildx build --target local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker) --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache --cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker),mode=max $(test \"$GITHUB_EVENT_NAME\" = pull_request || echo \"--cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max\") -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker) --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+          "command": "docker buildx build --target local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker) --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache --cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker),mode=max $(test \"$GITHUB_EVENT_NAME\" = push && echo \"--cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max\") -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache-$(git rev-parse HEAD:{projectRoot}/infrastructure/docker) --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
         "pull": {
           "command": "docker pull ghcr.io/organizzolini/persistence:local && docker tag ghcr.io/organizzolini/persistence:local persistence-postgres:local"
@@ -122,7 +127,7 @@
         }
       },
       "defaultConfiguration": "build",
-      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron, cron_scheduler) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; `ci` builds only the `local` target into the Docker daemon from the GHCR registry cache, for the integration-test legs; `ci-cache` builds both targets and exports that cache, for CI's image job, under a tag named by the Docker folder's git tree, so runs with different images never overwrite each other's, and off pull requests under the shared `buildcache` tag too; `pull` pulls ghcr.io/organizzolini/persistence:local, which the release's `docker:push` sends, and names it persistence-postgres:local; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
+      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron, cron_scheduler) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; `ci` builds only the `local` target into the Docker daemon from the GHCR registry cache, for the integration-test legs; `ci-cache` builds both targets and exports that cache, for CI's image job, under a tag named by the Docker folder's git tree, so runs with different images never overwrite each other's, and on `main` under the shared `buildcache` tag too; `pull` pulls ghcr.io/organizzolini/persistence:local, which the release's `docker:push` sends, and names it persistence-postgres:local; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"

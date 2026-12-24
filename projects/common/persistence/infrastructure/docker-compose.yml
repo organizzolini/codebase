@@ -1,5 +1,5 @@
-# Builds and pushes, in one `docker:push`, both targets of the analytical Postgres image: `extension`, tagged IMAGE_TAG (default extension), which CloudNativePG mounts as an image volume, and `local`, the runnable image for development.
-# CI and each release share one registry cache, so releases do not compile DuckDB cold.
+# `docker:push` builds and pushes both targets of the analytical Postgres image: `extension`, tagged IMAGE_TAG, which CloudNativePG mounts as an image volume, and `local`, the runnable development image.
+# It sets IMAGE_CACHE_TAG to the cache CI exported for this same image, so a release does not compile DuckDB cold.
 name: persistence
 
 services:
@@ -15,6 +15,7 @@ services:
       # No BuildKit provenance: it adds two untagged versions to each tag in GHCR. The release attests the image through GitHub.
       provenance: false
       cache_from:
+        - type=registry,ref=ghcr.io/organizzolini/persistence:${IMAGE_CACHE_TAG:-buildcache}
         - type=registry,ref=ghcr.io/organizzolini/persistence:buildcache
       labels:
         org.opencontainers.image.revision: ${GITHUB_SHA:-local}
