@@ -5,37 +5,6 @@ import type { SkyPoint } from "../../skyfield.types";
 // 🧬 Entities
 
 /**
- * One active aspect between two plotted bodies.
- */
-@ObjectType("SkyfieldAspect")
-export class SkyfieldAspectEntity {
-  @Field(() => String, {
-    description: "Slug of one body.",
-  })
-  bodyASlug!: string;
-
-  @Field(() => String, {
-    description: "Slug of the other body.",
-  })
-  bodyBSlug!: string;
-
-  @Field(() => String, {
-    description: "major, minor, specialty, or compound.",
-  })
-  group!: string;
-
-  @Field(() => Float, {
-    description: "Angle between the two bodies in degrees.",
-  })
-  separationDegrees!: number;
-
-  @Field(() => String, {
-    description: "Lowercase slug of the aspect.",
-  })
-  slug!: string;
-}
-
-/**
  * One border between two constellations.
  */
 @ObjectType("SkyfieldConstellationBoundary")
@@ -55,11 +24,6 @@ export class SkyfieldConstellationBoundaryEntity {
     description: "Designation of the constellation on the other side.",
   })
   secondConstellationId!: string;
-
-  @Field(() => Int, {
-    description: "Order of this stretch among the pair's borders.",
-  })
-  sequence!: number;
 }
 
 /**
@@ -93,11 +57,6 @@ export class SkyfieldSeasonArcEntity {
     description: "The arc, as [hours, degrees] pairs.",
   })
   points!: SkyPoint[];
-
-  @Field(() => String, {
-    description: "Lowercase slug of the season.",
-  })
-  slug!: string;
 }
 
 /**
@@ -132,32 +91,10 @@ export class SkyfieldSeasonLabelEntity {
 }
 
 /**
- * One boundary across the ecliptic between two signs.
- */
-@ObjectType("SkyfieldSignBoundary")
-export class SkyfieldSignBoundaryEntity {
-  @Field(() => [[Float]], {
-    description:
-      "A tick across the ecliptic, or a pie meridian, as [hours, degrees] pairs.",
-  })
-  points!: SkyPoint[];
-
-  @Field(() => String, {
-    description: "Slug of the sign starting at this boundary.",
-  })
-  sign!: string;
-}
-
-/**
  * Where one sign's glyph sits.
  */
 @ObjectType("SkyfieldSignLabel")
 export class SkyfieldSignLabelEntity {
-  @Field(() => String, {
-    description: "Which boundary the glyph sits beside: start or end.",
-  })
-  edge!: string;
-
   @Field(() => [Float], {
     description: "Where the glyph sits, as [hours, degrees].",
   })
@@ -229,7 +166,7 @@ export class SkyfieldStarEntity {
     description: "Proper name; null for a star without one.",
     nullable: true,
   })
-  name?: null | string | undefined;
+  name!: null | string;
 
   @Field(() => Float, {
     description: "Right ascension in hours.",
@@ -285,25 +222,18 @@ export class SkyfieldSkyEntity {
   })
   activeSeasonArc?: SkyfieldSeasonArcEntity | undefined;
 
-  @Field(() => [SkyfieldAspectEntity], {
-    description: "Requested aspects between the plotted bodies.",
-  })
-  aspects!: SkyfieldAspectEntity[];
-
   @Field(() => [SkyfieldConstellationBoundaryEntity], {
     description: "Every constellation border, whatever the query selects.",
   })
   constellationBoundaries!: SkyfieldConstellationBoundaryEntity[];
 
   @Field(() => [SkyfieldConstellationSegmentEntity], {
-    description:
-      "Figure segments of the selected constellations, whether or not lines are drawn.",
+    description: "Figure segments of the selected constellations.",
   })
   constellationSegments!: SkyfieldConstellationSegmentEntity[];
 
   @Field(() => [[Float]], {
-    description:
-      "The closed ecliptic as [hours, degrees] pairs; empty when not asked for.",
+    description: "The closed ecliptic as [hours, degrees] pairs.",
   })
   ecliptic!: SkyPoint[];
 
@@ -327,15 +257,11 @@ export class SkyfieldSkyEntity {
   })
   selectedConstellations!: string[];
 
-  @Field(() => Float, {
-    description: "Seconds for one full turn at the requested drift speed.",
+  @Field(() => [[[Float]]], {
+    description:
+      "Boundaries of the requested signs, ticks or pie meridians, each as [hours, degrees] pairs.",
   })
-  siderealPeriodSeconds!: number;
-
-  @Field(() => [SkyfieldSignBoundaryEntity], {
-    description: "Boundaries of the requested signs.",
-  })
-  signBoundaries!: SkyfieldSignBoundaryEntity[];
+  signBoundaries!: SkyPoint[][];
 
   @Field(() => [SkyfieldSignLabelEntity], {
     description: "Glyph places of the requested signs.",

@@ -1,27 +1,27 @@
 import { Module } from "@nestjs/common";
 
-import { SkyfieldColorsModule } from "../skyfield-colors/skyfield-colors.module";
+import { SkyfieldBodiesModule } from "../skyfield-bodies/skyfield-bodies.module";
+import { SkyfieldCatalogModule } from "../skyfield-catalog/skyfield-catalog.module";
 import { SkyfieldInputModule } from "../skyfield-input/skyfield-input.module";
-import { SkyfieldAlmanacModule } from "../skyfield-svg/modules/skyfield-almanac/skyfield-almanac.module";
-import { SkyfieldBoundariesModule } from "../skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.module";
-import { SkyfieldEclipticModule } from "../skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.module";
-import { SkyfieldLinesModule } from "../skyfield-svg/modules/skyfield-lines/skyfield-lines.module";
+import { SkyfieldSiderealTimeModule } from "../skyfield-sidereal-time/skyfield-sidereal-time.module";
 
+import { SkyfieldEclipticModule } from "./modules/skyfield-ecliptic/skyfield-ecliptic.module";
+import { SkyfieldWheelModule } from "./modules/skyfield-wheel/skyfield-wheel.module";
 import { SkyfieldSkyService } from "./skyfield-sky.service";
 
 /**
- * Skyfield sky module: assembles the sky as equatorial data from the services that build its curves.
+ * Skyfield sky module: answers each query with its sky, from the catalog and the query's moment.
  */
 @Module({
   controllers: [],
   exports: [SkyfieldSkyService],
   imports: [
-    SkyfieldAlmanacModule,
-    SkyfieldBoundariesModule,
-    SkyfieldColorsModule,
+    SkyfieldBodiesModule,
+    SkyfieldCatalogModule,
     SkyfieldEclipticModule,
     SkyfieldInputModule,
-    SkyfieldLinesModule,
+    SkyfieldSiderealTimeModule,
+    SkyfieldWheelModule,
   ],
   providers: [SkyfieldSkyService],
 })

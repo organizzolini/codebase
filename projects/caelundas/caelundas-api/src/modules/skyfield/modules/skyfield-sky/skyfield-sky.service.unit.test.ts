@@ -2,123 +2,75 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { OBLIQUITY_DEGREES } from "../../skyfield.constants";
-import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
+import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
+import { SkyfieldBodiesService } from "../skyfield-bodies/skyfield-bodies.service";
+import { SkyfieldCatalogService } from "../skyfield-catalog/skyfield-catalog.service";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
-import { SkyfieldAlmanacService } from "../skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service";
-import { SkyfieldBoundariesService } from "../skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.service";
-import { SkyfieldEclipticService } from "../skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
-import { SkyfieldLinesService } from "../skyfield-svg/modules/skyfield-lines/skyfield-lines.service";
-import { SkyfieldProjectionService } from "../skyfield-svg/modules/skyfield-projection/skyfield-projection.service";
+import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
 
+import { SkyfieldEclipticService } from "./modules/skyfield-ecliptic/skyfield-ecliptic.service";
+import { SkyfieldWheelService } from "./modules/skyfield-wheel/skyfield-wheel.service";
 import { SkyfieldSkyService } from "./skyfield-sky.service";
 
-import type {
-  SkyfieldCatalog,
-  SkyfieldSkyRequest,
-  SkyPoint,
-  StarRow,
-} from "../../skyfield.types";
+import type { SkyPoint } from "../../skyfield.types";
+import type { SkyfieldCatalog } from "../skyfield-catalog/skyfield-catalog.types";
 import type { SkyfieldSkyEntity } from "./skyfield-sky.entities";
-import type { SkyfieldSkyCatalog } from "./skyfield-sky.types";
 import type { GraphQLData } from "@codebase/interface";
 
 const RADIANS = Math.PI / 180;
 
-const STARS: readonly StarRow[] = [
-  [2, 80, 1, 1.23, 11, "Bright"],
-  [14, 10, 3, -0.2, 22, null],
-  [3, 20, 6, 0.55, 33, null],
-];
+const TIME = new Date("2026-03-20T12:00:00Z");
 
-/** A border that changes both coordinates and crosses 0h, then runs south. */
-const BORDER: readonly SkyPoint[] = [
-  [23, 10],
-  [1, 14],
-  [1, -20],
-];
+/** A star of one magnitude, its number the magnitude too. */
+function createStar(magnitude: number): SkyfieldCatalog["stars"][number] {
+  return {
+    color: "#ffffff",
+    colorIndex: 0,
+    declinationDegrees: 10,
+    hipparcosNumber: magnitude,
+    magnitude,
+    name: null,
+    rightAscensionHours: 2,
+  };
+}
 
 const CATALOG: SkyfieldCatalog = {
   boundaries: [
-    {
-      first: { name: "Aries", zodiac: true },
-      firstConstellationId: "Ari",
-      points: BORDER,
-      second: { name: "Cetus", zodiac: false },
-      secondConstellationId: "Cet",
-      sequence: 4,
-    },
+    { firstConstellationId: "Ari", points: [], secondConstellationId: "Cet" },
   ],
   constellations: [
-    ["Ari", "Aries", true],
-    ["UMa", "Ursa Major", false],
-  ].map(([designation, name, isZodiac]) => ({
-    brightestMagnitude: undefined,
-    designation: String(designation),
+    { designation: "Ari", isZodiac: true, name: "Aries" },
+    { designation: "UMa", isZodiac: false, name: "Ursa Major" },
+  ].map((constellation) => ({
+    ...constellation,
     edgeCount: 1,
-    faintestMagnitude: undefined,
-    isZodiac: Boolean(isZodiac),
-    name: String(name),
-    starCount: 2,
+    starCount: 0,
     stars: [],
   })),
   namedStars: [],
-  segments: [
-    {
-      designation: "Ari",
-      from: [2, 80],
-      name: "Aries",
-      to: [14, 10],
-      zodiac: true,
-    },
-    {
-      designation: "UMa",
-      from: [14, 10],
-      name: "Ursa Major",
-      to: [3, 20],
-      zodiac: false,
-    },
-  ],
-  stars: STARS,
+  segments: ["Ari", "UMa"].map((designation) => ({ designation, points: [] })),
+  stars: [1, 3, 6].map((magnitude) => createStar(magnitude)),
 };
 
-const REQUEST: SkyfieldSkyRequest = {
-  aspects: [],
-  constellations: ["zodiac"],
-  ecliptic: true,
-  faintestMagnitude: 5,
-  localSiderealDegrees: 12.5,
-  periodSeconds: 900,
-  showStars: true,
-  signPie: false,
-  signs: ["all"],
-  signSubdivisions: { decans: true, halves: true },
-  wheel: {
-    activeSeason: "summer",
-    eighths: true,
-    helios: true,
-    hexadecans: true,
-    intervals: true,
-    quarters: true,
-  },
-};
+const providers = [
+  { provide: SkyfieldCatalogService, useValue: { catalog: CATALOG } },
+  SkyfieldBodiesService,
+  SkyfieldEclipticService,
+  SkyfieldInputService,
+  SkyfieldSiderealTimeService,
+  SkyfieldWheelService,
+];
 
-/** Every sampled curve of a sky. */
-function curvesOf(
-  sky: GraphQLData<SkyfieldSkyEntity>,
-): (readonly (readonly number[])[])[] {
+/** Every curve a query shapes. */
+function curvesOf(sky: GraphQLData<SkyfieldSkyEntity>): SkyPoint[][] {
   return [
     sky.ecliptic,
     sky.activeSeasonArc?.points ?? [],
     ...sky.hexadecans,
+    ...sky.signBoundaries,
     ...sky.signSubdivisions,
-    ...[
-      ...sky.constellationBoundaries,
-      ...sky.constellationSegments,
-      ...sky.signBoundaries,
-      ...sky.wheelDivisions,
-    ].map(({ points }) => points),
-  ];
+    ...sky.wheelDivisions.map(({ points }) => points),
+  ].map((curve) => curve.map(([hours = 0, degrees = 0]) => [hours, degrees]));
 }
 
 /** Degrees between two sky points, measured on the sphere. */
@@ -134,45 +86,22 @@ function separation(a: SkyPoint, b: SkyPoint): number {
   return (2 * Math.asin(Math.sqrt(haversine))) / RADIANS;
 }
 
-/** A served pair as a sky point. */
-function toPoint([hours = 0, degrees = 0]: readonly number[]): SkyPoint {
-  return [hours, degrees];
-}
-
 /** The largest gap between adjacent points of a curve. */
-function widestGap(curve: readonly (readonly number[])[]): number {
-  const points = curve.map((pair) => toPoint(pair));
-
+function widestGap(curve: readonly SkyPoint[]): number {
   return Math.max(
-    ...points
+    ...curve
       .slice(1)
-      .map((point, index) => separation(points[index] ?? point, point)),
+      .map((point, index) => separation(curve[index] ?? point, point)),
   );
 }
 
-const providers = [
-  SkyfieldAlmanacService,
-  SkyfieldBoundariesService,
-  SkyfieldColorsService,
-  SkyfieldEclipticService,
-  SkyfieldInputService,
-  SkyfieldLinesService,
-  SkyfieldProjectionService,
-];
-
 describe(SkyfieldSkyService, () => {
   let service: SkyfieldSkyService;
-  let colors: SkyfieldColorsService;
-  let prepared: SkyfieldSkyCatalog;
-  let sky: GraphQLData<SkyfieldSkyEntity>;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(SkyfieldSkyService, { providers });
-
-    service = built.instance;
-    colors = built.module.get(SkyfieldColorsService);
-    prepared = service.prepare(CATALOG);
-    sky = service.build(prepared, REQUEST);
+    ({ instance: service } = await buildTestingModule(SkyfieldSkyService, {
+      providers,
+    }));
   });
 
   it("resolves with its dependencies", async () => {
@@ -183,229 +112,100 @@ describe(SkyfieldSkyService, () => {
     expect(instance).toBeInstanceOf(SkyfieldSkyService);
   });
 
-  it("keeps the ecliptic within the obliquity and closed", () => {
-    const declinations = sky.ecliptic.map((pair) => toPoint(pair)[1]);
+  it.each([false, true])(
+    "samples every curve at most a degree apart, rounded, with pie %s",
+    (signPie) => {
+      const { sky } = service.findSkyfield({
+        signPie,
+        signs: ["all", "decans", "halves"],
+        time: TIME,
+        wheel: ["all", "hexadecans", "summer"],
+      });
+      const curves = curvesOf(sky);
 
-    // A whole turn, less than a degree a step.
-    expect(declinations.length).toBeGreaterThan(360);
-    expect(
-      Math.max(...declinations.map((degrees) => Math.abs(degrees))),
-    ).toBeLessThanOrEqual(OBLIQUITY_DEGREES + 0.001);
-    expect(sky.ecliptic.at(-1)).toStrictEqual(sky.ecliptic[0]);
-  });
+      expect(curves).toHaveLength(66);
+      expect(
+        Math.max(...curves.map((curve) => widestGap(curve))),
+      ).toBeLessThanOrEqual(1);
 
-  it("samples every curve, pie meridians too, no more than a degree apart", () => {
-    const pie = service.build(prepared, { ...REQUEST, signPie: true });
-    const curves = [...curvesOf(sky), ...curvesOf(pie)];
+      for (const [hours, degrees] of curves.flat()) {
+        expect(hours).toBe(Number(hours.toFixed(5)));
+        expect(degrees).toBe(Number(degrees.toFixed(4)));
+        expect(hours).toBeLessThan(24);
+      }
+    },
+  );
 
-    expect(curves.length).toBeGreaterThan(60);
-    expect(
-      Math.min(...curves.map((curve) => curve.length)),
-    ).toBeGreaterThanOrEqual(2);
-    expect(
-      Math.max(...curves.map((curve) => widestGap(curve))),
-    ).toBeLessThanOrEqual(1);
-  });
-
-  it("starts and ends each segment on its stars", () => {
-    const [segment] = sky.constellationSegments;
-
-    expect(segment?.points[0]).toStrictEqual([2, 80]);
-    expect(segment?.points.at(-1)).toStrictEqual([14, 10]);
-    expect(widestGap(segment?.points ?? [])).toBeLessThanOrEqual(1);
-  });
-
-  it("steps a border along right ascension and declination, short across 0h", () => {
-    const [border] = sky.constellationBoundaries;
-    const points = (border?.points ?? []).map((pair) => toPoint(pair));
-    const west = points.filter(([hours]) => hours !== 1);
-    const south = points.filter(([hours]) => hours === 1);
-
-    expect(border).toMatchObject({
-      firstConstellationId: "Ari",
-      secondConstellationId: "Cet",
-      sequence: 4,
-    });
-    // Both legs are some thirty degrees long, at under a degree a step.
-    expect(west.length).toBeGreaterThan(30);
-    expect(south.length).toBeGreaterThan(30);
-
-    for (const [hours, degrees] of west) {
-      expect(hours >= 23 || hours < 1).toBe(true);
-      // Along RA/declination: the first leg stays on its straight line in both.
-      expect(degrees).toBeCloseTo(10 + (((hours + 1) % 24) * 4) / 2, 3);
-    }
-
-    for (const [, degrees] of south) {
-      expect(degrees).toBeGreaterThanOrEqual(-20);
-      expect(degrees).toBeLessThanOrEqual(14);
-    }
-  });
-
-  it("rounds hours to five decimals and degrees to four", () => {
-    for (const [hours, degrees] of curvesOf(sky)
-      .flat()
-      .map((pair) => toPoint(pair))) {
-      expect(hours).toBe(Number(hours.toFixed(5)));
-      expect(degrees).toBe(Number(degrees.toFixed(4)));
-      expect(hours).toBeLessThan(24);
-    }
-  });
-
-  it("colors each star as the SVG does and drops the faint ones", () => {
-    expect(sky.stars).toStrictEqual(
-      STARS.slice(0, 2).map(
-        ([
-          rightAscensionHours,
-          declinationDegrees,
-          magnitude,
-          colorIndex,
-          hipparcosNumber,
-          name,
-        ]) => ({
-          color: colors.colorFromIndex(colors.colorBucketOf(colorIndex) / 10),
-          colorIndex,
-          declinationDegrees,
-          hipparcosNumber,
-          magnitude,
-          name,
-          rightAscensionHours,
-        }),
-      ),
-    );
-    expect(
-      service.build(prepared, { ...REQUEST, showStars: false }).stars,
-    ).toStrictEqual([]);
-  });
-
-  it("names a segment by its constellation when it has no designation", () => {
-    const { segments } = service.prepare({
-      ...CATALOG,
-      segments: CATALOG.segments.map(({ from, name, to, zodiac }) => ({
-        from,
-        name,
-        to,
-        zodiac,
-      })),
-    });
-
-    expect(segments.map(({ designation }) => designation)).toStrictEqual([
-      "Aries",
-      "Ursa Major",
-    ]);
-  });
-
-  it("lists the selected constellations and only their segments", () => {
-    const named = service.build(prepared, {
-      ...REQUEST,
+  it("serves the segments of the constellations selected, and every border", () => {
+    const zodiac = service.findSkyfield({ time: TIME }).sky;
+    const named = service.findSkyfield({
       constellations: ["ursa_major"],
-    });
+      time: TIME,
+    }).sky;
 
-    expect(sky.selectedConstellations).toStrictEqual(["Ari"]);
+    expect(zodiac.selectedConstellations).toStrictEqual(["Ari"]);
     expect(named.selectedConstellations).toStrictEqual(["UMa"]);
     expect(
       named.constellationSegments.map(({ designation }) => designation),
     ).toStrictEqual(["UMa"]);
-    expect(named.constellationBoundaries).toStrictEqual(
-      sky.constellationBoundaries,
+    expect(named.constellationBoundaries).toBe(CATALOG.boundaries);
+  });
+
+  it("drops the stars too faint, or all of them", () => {
+    const { stars } = service.findSkyfield({
+      faintestMagnitude: 3,
+      time: TIME,
+    }).sky;
+
+    expect(stars.map(({ magnitude }) => magnitude)).toStrictEqual([1, 3]);
+    expect(
+      service.findSkyfield({ showStars: false, time: TIME }).sky.stars,
+    ).toStrictEqual([]);
+  });
+
+  it("places the bodies asked for", () => {
+    const { bodies } = service.findSkyfield({
+      bodies: ["sun", "moon"],
+      time: TIME,
+    });
+
+    expect(bodies.map(({ slug }) => slug)).toStrictEqual(["sun", "moon"]);
+  });
+
+  it("refuses input it cannot answer", () => {
+    expect(() => service.findSkyfield({ longitudeDegrees: 1000 })).toThrow(
+      "longitudeDegrees",
     );
   });
 
-  it("places the signs, the wheel and its markers", () => {
-    expect(sky.signBoundaries.map(({ sign }) => sign)).toHaveLength(12);
-    expect(sky.signLabels).toHaveLength(24);
-    expect(sky.signLabels[0]).toMatchObject({ edge: "start", sign: "aries" });
-    expect(sky.wheelDivisions).toHaveLength(8);
-    expect(sky.wheelDivisions[0]).toMatchObject({
-      color: "#4ade80",
-      kind: "quarter",
-      name: "Vernal Equinox",
-      slug: "spring",
+  it("answers equal queries within a minute with one sky", () => {
+    const first = service.findSkyfield({
+      constellations: ["zodiac"],
+      time: new Date("2026-03-20T04:30:01Z"),
     });
-    expect(sky.seasonLabels.filter(({ isActive }) => isActive)).toMatchObject([
-      { name: "Summer", slug: "summer" },
-    ]);
-    expect(sky.activeSeasonArc).toMatchObject({
-      color: "#fbbf24",
-      slug: "summer",
-    });
-    // A quarter turn, less than a degree a step.
-    expect(sky.activeSeasonArc?.points.length).toBeGreaterThan(90);
-    expect(sky.hexadecans).toHaveLength(8);
-    expect(sky.solarApsides.map(({ slug }) => slug)).toStrictEqual([
-      "perihelion",
-      "aphelion",
-    ]);
-    expect(sky.siderealPeriodSeconds).toBe(900);
-    expect(sky.localSiderealDegrees).toBe(12.5);
+
+    expect(
+      service.findSkyfield({ time: new Date("2026-03-20T04:30:59Z") }),
+    ).toBe(first);
+    expect(
+      service.findSkyfield({ time: new Date("2026-03-20T04:31:00Z") }),
+    ).not.toBe(first);
   });
 
-  it("leaves out what the query did not ask for", () => {
-    const bare = service.build(prepared, {
-      ...REQUEST,
-      ecliptic: false,
-      signs: [],
-      signSubdivisions: { decans: false, halves: false },
-      wheel: {
-        eighths: false,
-        helios: false,
-        hexadecans: false,
-        quarters: false,
-      },
-    });
+  it("forgets the least recently used sky once the cache is full", () => {
+    const oldest = service.findSkyfield({ longitudeDegrees: 200, time: TIME });
+    const kept = service.findSkyfield({ longitudeDegrees: 201, time: TIME });
 
-    expect(bare).toMatchObject({
-      activeSeasonArc: undefined,
-      ecliptic: [],
-      hexadecans: [],
-      seasonLabels: [],
-      signBoundaries: [],
-      signLabels: [],
-      signSubdivisions: [],
-      solarApsides: [],
-      wheelDivisions: [],
-    });
-  });
+    for (let longitude = 0; longitude < SKYFIELD_CACHE_SIZE; longitude += 1) {
+      service.findSkyfield({ longitudeDegrees: longitude, time: TIME });
+      service.findSkyfield({ longitudeDegrees: 201, time: TIME });
+    }
 
-  it("describes each aspect by its bodies and their separation", () => {
-    const body = {
-      color: "#ffffff",
-      declinationDegrees: 0,
-      eclipticLongitudeDegrees: 0,
-      glyph: "*",
-      name: "Sun",
-      radius: 5,
-      rightAscensionHours: 0,
-      signDegrees: 0,
-      signName: "Aries",
-      slug: "sun",
-    };
-    const { aspects } = service.build(prepared, {
-      ...REQUEST,
-      aspects: [
-        {
-          actualAngleDegrees: 119.5,
-          bodyA: body,
-          bodyB: { ...body, slug: "moon" },
-          color: "#60a5fa",
-          exactAngleDegrees: 120,
-          glyph: "△",
-          group: "major",
-          name: "Trine",
-          orbDegrees: 0.5,
-          slug: "trine",
-        },
-      ],
-    });
-
-    expect(aspects).toStrictEqual([
-      {
-        bodyASlug: "sun",
-        bodyBSlug: "moon",
-        group: "major",
-        separationDegrees: 119.5,
-        slug: "trine",
-      },
-    ]);
+    expect(service.findSkyfield({ longitudeDegrees: 201, time: TIME })).toBe(
+      kept,
+    );
+    expect(
+      service.findSkyfield({ longitudeDegrees: 200, time: TIME }),
+    ).not.toBe(oldest);
   });
 });
