@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   createSkyfieldScene,
-  createSkyfieldStyle,
   createSkyfieldView,
 } from "../../../../../../../testing/browser/skyfield-scene";
 
@@ -31,7 +30,6 @@ describe(useSkyfieldBodies, () => {
       useSkyfieldBodies({
         almanac: undefined,
         highlight: undefined,
-        style: createSkyfieldStyle(),
         symbols: "emojis",
         view,
       }),

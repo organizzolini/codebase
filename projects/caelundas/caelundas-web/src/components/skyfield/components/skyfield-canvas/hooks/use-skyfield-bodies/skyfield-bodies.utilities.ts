@@ -23,7 +23,6 @@ import {
 } from "./skyfield-rings.utilities";
 
 import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
-import type { SkyfieldStyle } from "../../skyfield-canvas.types";
 import type {
   SkyfieldMark,
   SkyfieldPath,
@@ -80,15 +79,13 @@ export function shapeChords(
   { aspects, eclipses, frame }: SkyfieldView,
   {
     highlight,
-    style,
     symbols,
   }: Readonly<{
     highlight: string | undefined;
-    style: SkyfieldStyle;
     symbols: CalendarSymbols;
   }>,
 ): SkyfieldShape[] {
-  const strokeScale = computeStrokeScale(frame, style);
+  const strokeScale = computeStrokeScale(frame);
   const scale = computeMarkScale(frame.zoom);
   const shapes: SkyfieldShape[] = [];
   const badges: SkyfieldShape[] = [];

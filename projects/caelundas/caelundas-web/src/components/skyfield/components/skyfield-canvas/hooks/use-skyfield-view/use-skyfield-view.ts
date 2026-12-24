@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { projectSkyfield, toDiscFrame } from "./skyfield-view.utilities";
+import { projectSkyfield } from "./skyfield-view.utilities";
 
 import type {
   UseSkyfieldViewProperties,
@@ -13,17 +13,13 @@ import type {
 export function useSkyfieldView(
   properties: Readonly<UseSkyfieldViewProperties>,
 ): UseSkyfieldViewResult {
-  const { drift, frame, scene } = properties;
+  const { frame, scene } = properties;
   const { almanac, bodies, sky } = scene;
 
   // 🪝 Hooks
   const view = useMemo(
-    () =>
-      projectSkyfield(
-        { almanac, bodies, sky },
-        drift ? toDiscFrame(frame) : frame,
-      ),
-    [almanac, bodies, drift, frame, sky],
+    () => projectSkyfield({ almanac, bodies, sky }, frame),
+    [almanac, bodies, frame, sky],
   );
 
   // 🏗 Setup

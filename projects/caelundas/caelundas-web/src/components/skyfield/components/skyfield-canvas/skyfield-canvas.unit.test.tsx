@@ -1,21 +1,18 @@
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { installAnimations } from "../../../../../testing/browser/animations";
 import { installRecordingContext } from "../../../../../testing/browser/recording-context";
 import {
   createSkyfieldFrame,
+  createSkyfieldOptions,
   createSkyfieldScene,
   createSkyfieldStar,
-  createSkyfieldStyle,
 } from "../../../../../testing/browser/skyfield-scene";
-import { setReducedMotion } from "../../../../../testing/browser/viewport";
 import { getSkyfieldProjection } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { SkyfieldCanvas } from "./skyfield-canvas";
 
-import type { RecordedAnimation } from "../../../../../testing/browser/animations";
 import type { RecordingContext } from "../../../../../testing/browser/recording-context";
 import type { SkyfieldCanvasProperties } from "./skyfield-canvas";
 
@@ -33,15 +30,15 @@ const segmentScene = createSkyfieldScene({
 });
 
 const properties: SkyfieldCanvasProperties = {
-  drift: true,
   frame: createSkyfieldFrame(),
+  options: createSkyfieldOptions(),
   scene: createSkyfieldScene(),
-  style: createSkyfieldStyle(),
 };
 
 /** Mounts the canvas, answering its canvas and a way to change its props. */
 function mount(overrides: Partial<SkyfieldCanvasProperties> = {}): {
   canvas: HTMLCanvasElement;
+  unmount: () => void;
   update: (next: Partial<SkyfieldCanvasProperties>) => void;
 } {
   let current = { ...properties, ...overrides };
@@ -54,6 +51,7 @@ function mount(overrides: Partial<SkyfieldCanvasProperties> = {}): {
 
   return {
     canvas,
+    unmount: view.unmount,
     update: (next) => {
       current = { ...current, ...next };
       view.rerender(createElement(SkyfieldCanvas, current));
@@ -61,33 +59,11 @@ function mount(overrides: Partial<SkyfieldCanvasProperties> = {}): {
   };
 }
 
-/** Hides or shows the tab. */
-function setHidden(hidden: boolean): void {
-  vi.spyOn(document, "visibilityState", "get").mockReturnValue(
-    hidden ? "hidden" : "visible",
-  );
-  act(() => {
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-}
-
 describe(SkyfieldCanvas, () => {
   let recording: RecordingContext;
-  let animations: RecordedAnimation[];
 
   beforeEach(() => {
     recording = installRecordingContext();
-    animations = installAnimations();
-  });
-
-  it("leaves a pointer nothing to read while the disc drifts", () => {
-    const { update } = mount({ drift: false });
-
-    expect(getSkyfieldProjection()).toBeDefined();
-
-    update({ drift: true });
-
-    expect(getSkyfieldProjection()).toBeUndefined();
   });
 
   it("applies its class name", () => {
@@ -104,7 +80,7 @@ describe(SkyfieldCanvas, () => {
   });
 
   it("draws two stars over their one segment", () => {
-    mount({ drift: false, scene: segmentScene });
+    mount({ scene: segmentScene });
 
     const names = recording.calls.map((call) => call.name);
     const [first, second] = recording.named("arc");
@@ -186,7 +162,7 @@ describe(SkyfieldCanvas, () => {
       },
     );
 
-    mount({ drift: false, scene });
+    mount({ scene });
 
     // The color of each stroke and fill, a repeat of the one before dropped.
     const colors = recording.calls.flatMap(({ name, state }) => {
@@ -219,17 +195,16 @@ describe(SkyfieldCanvas, () => {
   it("draws whole the stars whose centres lie between the rings", () => {
     // Hour 0 on the equator is 100 pixels from the pole.
     mount({
-      drift: false,
       frame: createSkyfieldFrame({
-        starRing: { inner: 0, outer: 100.5 },
+        tuning: { backdrop: createSkyfieldFrame(), inner: 0, outer: 100.5 },
         zoom: 0.5,
       }),
       scene: segmentScene,
-      style: createSkyfieldStyle({ tuning: true }),
     });
 
     expect(recording.named("clip")).toHaveLength(0);
-    expect(recording.named("arc")).toHaveLength(2);
+    // Two stars, then the view's own two rings and pole.
+    expect(recording.named("arc")).toHaveLength(2 + 3);
     expect(recording.named("stroke")[0]?.state).toMatchObject({
       lineWidth: 0.5,
     });
@@ -237,35 +212,25 @@ describe(SkyfieldCanvas, () => {
 
   it("leaves out what lies beyond a ring", () => {
     mount({
-      drift: false,
-      frame: createSkyfieldFrame({ starRing: { inner: 0, outer: 99 } }),
+      frame: createSkyfieldFrame({
+        tuning: { backdrop: createSkyfieldFrame(), inner: 0, outer: 99 },
+      }),
       scene: segmentScene,
-      style: createSkyfieldStyle({ tuning: true }),
     });
 
-    expect(recording.named("arc")).toHaveLength(0);
+    // The view's own two rings and pole alone.
+    expect(recording.named("arc")).toHaveLength(3);
     expect(recording.named("lineTo")).toHaveLength(0);
   });
 
-  it("draws a drifting sky past the window's edges and turns it", () => {
-    const { canvas } = mount();
+  it("gives a pointer the projection it reads until it is gone", () => {
+    const { canvas, unmount } = mount();
 
-    // The pole at (400, 300) is 500 pixels from the farthest corner.
-    // The window and the 22 pixels a turn of five degrees uncovers.
-    expect([canvas.width, canvas.height]).toStrictEqual([844, 644]);
-    expect([canvas.style.left, canvas.style.top]).toStrictEqual([
-      "-22px",
-      "-22px",
-    ]);
-    expect(canvas.style.transformOrigin).toBe("422px 322px");
-    expect(animations).toHaveLength(1);
-  });
+    expect(getSkyfieldProjection()?.canvas).toBe(canvas);
 
-  it("draws a steady sky at the window's size, without turning", () => {
-    const { canvas } = mount({ drift: false });
+    unmount();
 
-    expect([canvas.width, canvas.height]).toStrictEqual([800, 600]);
-    expect(animations).toHaveLength(0);
+    expect(getSkyfieldProjection()).toBeUndefined();
   });
 
   it("repaints only when something drawn changes", () => {
@@ -275,81 +240,8 @@ describe(SkyfieldCanvas, () => {
 
     expect(recording.named("clearRect")).toHaveLength(1);
 
-    update({ style: createSkyfieldStyle({ lines: false }) });
+    update({ options: createSkyfieldOptions({ lines: false }) });
 
     expect(recording.named("clearRect")).toHaveLength(2);
-  });
-
-  it("redraws on a resize and keeps the turn's phase", () => {
-    const now = vi.spyOn(performance, "now").mockReturnValue(0);
-    const { update } = mount();
-
-    now.mockReturnValue(25_000);
-    update({
-      frame: createSkyfieldFrame({ viewport: { height: 600, width: 1000 } }),
-    });
-
-    expect(recording.named("clearRect")).toHaveLength(2);
-    // A quarter of the 100 second turn on, centred on the next span.
-    expect(Number(recording.named("rotate").at(-1)?.args[0])).toBeCloseTo(
-      -(92.5 * Math.PI) / 180,
-      2,
-    );
-  });
-
-  it("starts the turn afresh for a sky drawn at another angle", () => {
-    const now = vi.spyOn(performance, "now").mockReturnValue(0);
-    const { update } = mount();
-
-    now.mockReturnValue(25_000);
-    update({ frame: createSkyfieldFrame({ rotationDegrees: -90 }) });
-
-    // The new drawing already holds the quarter turn made, so none is owed.
-    expect(Number(recording.named("rotate").at(-1)?.args[0])).toBeCloseTo(
-      -(2.5 * Math.PI) / 180,
-      2,
-    );
-  });
-
-  it("keeps the star rings when the drifting disc outgrows the window", () => {
-    const style = createSkyfieldStyle({ tuning: true });
-    const scene = createSkyfieldScene({
-      stars: [
-        createSkyfieldStar(),
-        createSkyfieldStar({ declinationDegrees: -30 }),
-      ],
-    });
-    const recording = installRecordingContext();
-
-    mount({
-      frame: createSkyfieldFrame({ starRing: { inner: 0, outer: 120 } }),
-      scene,
-      style,
-    });
-
-    expect(recording.named("arc")).toHaveLength(1);
-  });
-
-  it("neither paints nor turns in a hidden tab", () => {
-    const { update } = mount();
-
-    setHidden(true);
-    update({ style: createSkyfieldStyle({ lines: false }) });
-
-    expect(recording.named("clearRect")).toHaveLength(1);
-    expect(animations[0]?.paused).toBe(true);
-
-    setHidden(false);
-
-    expect(recording.named("clearRect")).toHaveLength(2);
-    expect(animations).toHaveLength(2);
-  });
-
-  it("holds the sky still for reduced motion", () => {
-    setReducedMotion(true);
-
-    mount();
-
-    expect(animations).toHaveLength(0);
   });
 });

@@ -44,7 +44,6 @@ export const DEFAULT_OPTIONS = {
   pixelsPerSecond: 3,
   skyOpacity: 0.25,
   starScale: 1,
-  still: false,
   verticalFieldOfViewDegrees: 90,
 } as const;
 

@@ -25,9 +25,12 @@ import {
   keepSkyfield,
 } from "./skyfield-queue.utilities";
 
-import type { SkyfieldBuilt, SkyfieldRequestState } from "./use-skyfield.types";
+import type {
+  SkyfieldCommitted,
+  SkyfieldRequestState,
+} from "./use-skyfield.types";
 
-const BASE_INPUT = { height: 600, width: 800 };
+const BASE_INPUT = { faintestMagnitude: 5 };
 
 function createState(): SkyfieldRequestState {
   return {
@@ -74,20 +77,6 @@ describe("skyfield-queue.utilities", () => {
             skyfield: {
               bodies: [],
               constellations: [],
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: false,
-                fieldOfViewLimitDegrees: 90,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 0,
-                starsInCatalog: 0,
-                svgLength: 10,
-                topAltitudeDegrees: 90,
-                verticalFieldOfViewDegrees: 90,
-              },
               namedStars: [
                 {
                   declinationDegrees: 24.29,
@@ -107,18 +96,18 @@ describe("skyfield-queue.utilities", () => {
     const committed: (number | undefined)[] = [];
 
     enqueuePrimarySkyfieldRequest(state, {
-      baseInput: { ...BASE_INPUT, ecliptic: true },
+      baseInput: BASE_INPUT,
       includeDetails: true,
       playback: getSkyfieldPlayback(),
     });
 
-    const draining = drainSkyfieldQueue(state, (built) => {
-      committed.push(built.committed?.sky.localSiderealDegrees);
+    const draining = drainSkyfieldQueue(state, (sky) => {
+      committed.push(sky.sky.localSiderealDegrees);
     });
 
     // Supersede while request #1 is still in flight
     enqueuePrimarySkyfieldRequest(state, {
-      baseInput: { ...BASE_INPUT, ecliptic: false },
+      baseInput: { faintestMagnitude: 6 },
       includeDetails: true,
       playback: getSkyfieldPlayback(),
     });
@@ -196,20 +185,6 @@ describe("skyfield-queue.utilities", () => {
                   stars: [],
                 },
               ],
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: false,
-                fieldOfViewLimitDegrees: 90,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 3,
-                starsInCatalog: 3,
-                svgLength: 0,
-                topAltitudeDegrees: 90,
-                verticalFieldOfViewDegrees: 90,
-              },
               sky,
             },
           },
@@ -235,35 +210,17 @@ describe("skyfield-queue.utilities", () => {
   });
 
   it("keeps the drawn sky's identity until an answer draws something else", () => {
-    const measurements = {
-      bottomAltitudeDegrees: 0,
-      fieldOfViewClamped: false,
-      fieldOfViewLimitDegrees: 90,
-      periodSeconds: 600,
-      poleDistanceAboveScreen: 0,
-      realTimeMultiple: 1,
-      segmentsDrawn: 0,
-      starsDrawn: 0,
-      starsInCatalog: 0,
-      svgLength: 0,
-      topAltitudeDegrees: 90,
-      verticalFieldOfViewDegrees: 90,
-    };
-    const answer = (time: string, sidereal: number): SkyfieldBuilt => ({
-      committed: {
-        bodies: [],
-        input: { ...BASE_INPUT, time },
-        sky: createBareSky(sidereal),
-      },
-      measurements,
+    const answer = (sidereal: number): SkyfieldCommitted => ({
+      bodies: [],
+      interactive: false,
+      sky: createBareSky(sidereal),
     });
-    const last = answer("2026-03-01T00:00:00.000Z", 10);
-    const same = answer("2026-03-02T00:00:00.000Z", 10);
-    const turned = answer("2026-03-02T00:00:00.000Z", 11);
+    const last = answer(10);
+    const turned = answer(11);
 
-    expect(keepSkyfield(last, same).committed).toBe(last.committed);
+    expect(keepSkyfield(last, answer(10))).toBe(last);
     expect(keepSkyfield(last, turned)).toBe(turned);
-    expect(keepSkyfield(null, same)).toBe(same);
+    expect(keepSkyfield(null, last)).toBe(last);
   });
 
   it("buffers lookahead keyframes without overwriting live body details", async () => {
@@ -312,20 +269,6 @@ describe("skyfield-queue.utilities", () => {
                 },
               ],
               constellations: [],
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: false,
-                fieldOfViewLimitDegrees: 90,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 0,
-                starsInCatalog: 0,
-                svgLength: 40,
-                topAltitudeDegrees: 90,
-                verticalFieldOfViewDegrees: 90,
-              },
             },
           },
         }),
@@ -333,12 +276,12 @@ describe("skyfield-queue.utilities", () => {
     );
 
     const state = createState();
-    const setBuilt = vi.fn();
+    const commitSky = vi.fn();
 
     enqueueLookaheadKeyframes(state, BASE_INPUT, getSkyfieldPlayback());
-    await drainSkyfieldQueue(state, setBuilt);
+    await drainSkyfieldQueue(state, commitSky);
 
-    expect(setBuilt).not.toHaveBeenCalled();
+    expect(commitSky).not.toHaveBeenCalled();
     expect(getSkyfieldPlaybackBracket(start)?.before.bodies).toMatchObject([
       { rightAscensionHours: 17.3, slug: "sun" },
     ]);
@@ -358,20 +301,6 @@ describe("skyfield-queue.utilities", () => {
             skyfield: {
               bodies: [],
               constellations: [],
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: false,
-                fieldOfViewLimitDegrees: 90,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 0,
-                starsInCatalog: 0,
-                svgLength: 0,
-                topAltitudeDegrees: 45,
-                verticalFieldOfViewDegrees: 77,
-              },
               namedStars: [],
             },
           },
@@ -427,12 +356,12 @@ describe("skyfield-queue.utilities", () => {
       },
     ];
 
-    const setBuilt = vi.fn();
+    const commitSky = vi.fn();
 
-    await drainSkyfieldQueue(state, setBuilt);
+    await drainSkyfieldQueue(state, commitSky);
 
     expect(state.inFlight).toBe(false);
-    expect(setBuilt).not.toHaveBeenCalled();
+    expect(commitSky).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalledExactlyOnceWith(
       "The skyfield could not be loaded",
       expect.any(Error),

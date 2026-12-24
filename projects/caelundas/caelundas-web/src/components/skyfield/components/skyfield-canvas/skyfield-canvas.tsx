@@ -8,8 +8,9 @@ import { useSkyfieldShapes } from "./hooks/use-skyfield-shapes/use-skyfield-shap
 import { useSkyfieldView } from "./hooks/use-skyfield-view/use-skyfield-view";
 import { useSkyfieldWheel } from "./hooks/use-skyfield-wheel/use-skyfield-wheel";
 
+import type { SkyfieldOptions } from "../../hooks/use-skyfield/use-skyfield.types";
 import type { SkyfieldFrame } from "./hooks/use-skyfield-view/use-skyfield-view.types";
-import type { SkyfieldScene, SkyfieldStyle } from "./skyfield-canvas.types";
+import type { SkyfieldScene } from "./skyfield-canvas.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -17,11 +18,9 @@ import type { ReactNode } from "react";
 /** What one canvas of sky is drawn from. */
 export interface SkyfieldCanvasProperties {
   className?: string;
-  /** Turn the sky about the pole. */
-  drift: boolean;
   frame: SkyfieldFrame;
+  options: SkyfieldOptions;
   scene: SkyfieldScene;
-  style: SkyfieldStyle;
 }
 
 // 🧩 Component
@@ -32,33 +31,26 @@ export interface SkyfieldCanvasProperties {
 export function SkyfieldCanvas(
   properties: Readonly<SkyfieldCanvasProperties>,
 ): ReactNode {
-  const { className, drift, frame, scene, style } = properties;
+  const { className, frame, options, scene } = properties;
   const { almanac, highlight, symbols } = scene;
 
   // 🪝 Hooks
-  const { view } = useSkyfieldView({ drift, frame, scene });
-  const { wheelShapes } = useSkyfieldWheel({ style, symbols, view });
+  const { view } = useSkyfieldView({ frame, scene });
+  const { wheelShapes } = useSkyfieldWheel({ options, symbols, view });
   const { bodyShapes } = useSkyfieldBodies({
     almanac,
     highlight,
-    style,
     symbols,
     view,
   });
   const { shapes } = useSkyfieldShapes({
     bodyShapes,
     highlight,
-    style,
+    options,
     view,
     wheelShapes,
   });
-  const { canvasReference } = useSkyfieldPaint({
-    drawn: view.frame,
-    drift,
-    frame,
-    period: scene.sky.siderealPeriodSeconds,
-    shapes,
-  });
+  const { canvasReference } = useSkyfieldPaint({ frame, shapes });
 
   // 🏗 Setup
 
@@ -70,12 +62,9 @@ export function SkyfieldCanvas(
     const canvas = canvasReference.current;
 
     if (canvas) {
-      // A turning disc is not where its view says, so a pointer reads nothing.
-      publishSkyfieldProjection(
-        drift ? undefined : { canvas, view, wheelShapes },
-      );
+      publishSkyfieldProjection({ canvas, view, wheelShapes });
     }
-  }, [canvasReference, drift, wheelShapes, view]);
+  }, [canvasReference, wheelShapes, view]);
 
   useLayoutEffect(
     () => () => {
@@ -93,7 +82,10 @@ export function SkyfieldCanvas(
       className={className}
       data-testid="skyfield-canvas"
     >
-      <canvas ref={canvasReference} />
+      <canvas
+        ref={canvasReference}
+        className="max-w-none"
+      />
     </div>
   );
 }

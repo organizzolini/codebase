@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RESIZE_DEBOUNCE_MILLISECONDS } from "../../skyfield.constants";
+import { RESIZE_DEBOUNCE_MILLISECONDS } from "../../../use-skyfield/skyfield.constants";
 
 import { useWindowSize } from "./use-window-size";
 

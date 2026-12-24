@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createSkyfieldOptions } from "../../../testing/browser/skyfield-scene";
 import { createBareSky } from "../../../testing/calendar/calendar-api/calendar-sky";
 
 import { Skyfield } from "./skyfield";
@@ -13,14 +14,16 @@ const camera = vi.hoisted(() =>
   vi.fn<(properties: unknown) => Record<string, never>>(() => ({})),
 );
 
+const options = createSkyfieldOptions();
+
 const drawn = {
   bodies: [],
-  input: { height: 600, width: 800 },
+  interactive: false,
   sky: createBareSky(0),
 };
 
 vi.mock(import("./hooks/use-skyfield/use-skyfield"), () => ({
-  useSkyfield: () => ({ sky: drawn }),
+  useSkyfield: () => ({ options, sky: drawn }),
 }));
 
 vi.mock(import("./hooks/use-skyfield-opacity/use-skyfield-opacity"), () => ({
@@ -38,10 +41,10 @@ describe(Skyfield, () => {
     expect(screen.getByTestId("skyfield").className).toBe("skyfield");
   });
 
-  it("hands the camera the loaded sky", () => {
+  it("hands the camera the loaded sky and the link's options", () => {
     render(<Skyfield />);
 
-    expect(camera).toHaveBeenCalledWith({ sky: drawn });
+    expect(camera).toHaveBeenCalledWith({ options, sky: drawn });
   });
 
   it("is drawn at the link's opacity, out of reach of assistive technology", () => {

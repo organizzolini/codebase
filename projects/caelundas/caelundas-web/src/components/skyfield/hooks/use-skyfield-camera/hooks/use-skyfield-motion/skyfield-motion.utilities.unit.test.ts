@@ -6,7 +6,7 @@ import {
 } from "./skyfield-motion.utilities";
 
 describe("skyfield-motion.utilities", () => {
-  it("resets the motion state instead of animating outside the skyfield layout", () => {
+  it("lets go of the layout's bodies and leaves the backdrop to drift", () => {
     const target = {
       active: false,
       altitudeDegrees: 90,
@@ -20,7 +20,7 @@ describe("skyfield-motion.utilities", () => {
       targetSidereal: 120,
     };
 
-    expect(syncIncomingSky(undefined, motion, target)).toBe(false);
+    expect(syncIncomingSky(undefined, motion, target)).toBe(true);
     expect(motion.initialized).toBe(false);
   });
 });

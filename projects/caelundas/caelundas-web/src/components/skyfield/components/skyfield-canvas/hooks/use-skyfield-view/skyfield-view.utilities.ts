@@ -50,7 +50,7 @@ export function projectSkyfield(
     moonPhaseDegrees: computeMoonPhase(bodies),
     seasonArc: projectCurves(frame, arc ? [arc] : []),
     seasonLabels: projectMarks(frame, sky.seasonLabels, "point"),
-    signBoundaries: projectCurves(frame, sky.signBoundaries),
+    signBoundaries: projectCurves(frame, wrapCurves(sky.signBoundaries)),
     signLabels: projectMarks(frame, sky.signLabels, "point"),
     spokes: projectCurves(frame, sky.wheelDivisions),
     stars: {
@@ -58,25 +58,6 @@ export function projectSkyfield(
       rows: sky.stars,
     },
     subdivisions: projectCurves(frame, wrapCurves(sky.signSubdivisions)),
-  };
-}
-
-/** The square about the pole that reaches the window's farthest corner. */
-export function toDiscFrame(frame: SkyfieldFrame): SkyfieldFrame {
-  const { pole, viewport } = frame;
-  const reach = Math.ceil(
-    Math.hypot(
-      Math.max(pole.x, viewport.width - pole.x),
-      Math.max(pole.y, viewport.height - pole.y),
-    ),
-  );
-  const middle = { x: reach, y: reach };
-
-  return {
-    ...frame,
-    center: middle,
-    pole: middle,
-    viewport: { height: 2 * reach, width: 2 * reach },
   };
 }
 
@@ -249,12 +230,10 @@ function projectStars(
 function selectBorders({
   constellationBoundaries,
   selectedConstellations,
-}: SkyfieldScene["sky"]): NonNullable<
-  SkyfieldScene["sky"]["constellationBoundaries"]
-> {
+}: SkyfieldScene["sky"]): SkyfieldScene["sky"]["constellationBoundaries"] {
   const selected = new Set(selectedConstellations);
 
-  return (constellationBoundaries ?? []).filter(
+  return constellationBoundaries.filter(
     ({ firstConstellationId, secondConstellationId }) =>
       selected.has(firstConstellationId) || selected.has(secondConstellationId),
   );

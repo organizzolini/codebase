@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createSkyfieldFrame,
+  createSkyfieldOptions,
   createSkyfieldScene,
   createSkyfieldStar,
-  createSkyfieldStyle,
   createSkyfieldView,
   paintShapes,
 } from "../../../../../../../testing/browser/skyfield-scene";
@@ -20,7 +21,7 @@ describe(shapeStars, () => {
       ],
     });
     const recording = paintShapes(
-      shapeStars(createSkyfieldView(scene), createSkyfieldStyle()),
+      shapeStars(createSkyfieldView(scene), createSkyfieldOptions()),
     );
 
     const [first] = recording.named("arc");
@@ -36,7 +37,7 @@ describe(shapeStars, () => {
       stars: [createSkyfieldStar({ magnitude: 0 })],
     });
     const recording = paintShapes(
-      shapeStars(createSkyfieldView(scene), createSkyfieldStyle()),
+      shapeStars(createSkyfieldView(scene), createSkyfieldOptions()),
     );
 
     const [glow] = recording.named("drawImage");
@@ -48,11 +49,11 @@ describe(shapeStars, () => {
     const scene = createSkyfieldScene({
       stars: [createSkyfieldStar({ hipparcosNumber: 17_702 })],
     });
-    const strokes = [true, false].map((mapBoundary) =>
+    const strokes = [true, false].map((interactive) =>
       paintShapes(
         shapeStars(
           createSkyfieldView(scene),
-          createSkyfieldStyle({ mapBoundary }),
+          createSkyfieldOptions({ interactive }),
         ),
       )
         .named("stroke")
@@ -63,7 +64,7 @@ describe(shapeStars, () => {
       paintShapes(
         shapeStars(
           createSkyfieldView(scene),
-          createSkyfieldStyle({ mapBoundary: true }),
+          createSkyfieldOptions({ interactive: true }),
         ),
       )
         .named("moveTo")
@@ -86,7 +87,7 @@ describe(shapeStars, () => {
     const recording = paintShapes(
       shapeStars(
         createSkyfieldView(scene),
-        createSkyfieldStyle({ mapBoundary: true }),
+        createSkyfieldOptions({ interactive: true }),
       ),
     );
 
@@ -99,8 +100,13 @@ describe(shapeStars, () => {
     const scene = createSkyfieldScene({ stars: [createSkyfieldStar()] });
     const recording = paintShapes(
       shapeStars(
-        createSkyfieldView(scene),
-        createSkyfieldStyle({ tuning: true }),
+        createSkyfieldView(
+          scene,
+          createSkyfieldFrame({
+            tuning: { backdrop: createSkyfieldFrame(), inner: 0, outer: 200 },
+          }),
+        ),
+        createSkyfieldOptions(),
       ),
     );
 

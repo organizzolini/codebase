@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { RESIZE_DEBOUNCE_MILLISECONDS } from "../../skyfield.constants";
+import { RESIZE_DEBOUNCE_MILLISECONDS } from "../../../use-skyfield/skyfield.constants";
 
 import type { UseWindowSizeResult, WindowSize } from "./use-window-size.types";
 

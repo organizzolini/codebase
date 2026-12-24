@@ -4,7 +4,7 @@ import {
   shapeCurves,
 } from "../../skyfield-canvas.utilities";
 
-import type { SkyfieldStyle } from "../../skyfield-canvas.types";
+import type { SkyfieldOptions } from "../../../../hooks/use-skyfield/use-skyfield.types";
 import type { SkyfieldView } from "../use-skyfield-view/use-skyfield-view.types";
 import type { SkyfieldShape } from "./use-skyfield-shapes.types";
 
@@ -13,20 +13,20 @@ import type { SkyfieldShape } from "./use-skyfield-shapes.types";
 /** The constellation figures, the hovered one brighter. */
 export function shapeFigures(
   { figures, frame }: SkyfieldView,
-  style: SkyfieldStyle,
+  options: SkyfieldOptions,
   highlight: string | undefined,
 ): SkyfieldShape[] {
-  if (!style.lines) {
+  if (!options.lines) {
     return [];
   }
 
-  const scale = computeStrokeScale(frame, style);
+  const scale = computeStrokeScale(frame);
   const plain = {
-    alpha: style.lineOpacity,
+    alpha: options.lineOpacity,
     cap: "round",
-    color: style.lineColor,
+    color: options.lineColor,
     join: "round",
-    width: style.lineWidth,
+    width: options.lineWidth,
   } as const;
   const hovered = /^constellation:(.+)$/u.exec(highlight ?? "")?.[1];
 
@@ -48,46 +48,46 @@ export function shapeFigures(
  */
 export function shapeGround(
   view: SkyfieldView,
-  style: SkyfieldStyle,
+  options: SkyfieldOptions,
 ): SkyfieldShape[] {
-  const scale = computeStrokeScale(view.frame, style);
+  const scale = computeStrokeScale(view.frame);
   const shapes: SkyfieldShape[] = [];
   const ecliptic = {
-    alpha: style.eclipticOpacity,
+    alpha: options.eclipticOpacity,
     cap: "round",
-    color: style.eclipticColor,
+    color: options.eclipticColor,
     dash: [6, 4],
-    width: style.eclipticWidth,
+    width: options.eclipticWidth,
   } as const;
   const edge = view.mapEdgeRadius;
 
-  if (style.mapBoundary && edge !== undefined) {
+  if (options.interactive && edge !== undefined) {
     shapes.push({
       arcs: [{ ...view.frame.pole, radius: edge }],
       kind: "path",
       stroke: scaleStroke(
-        { ...ecliptic, alpha: Math.max(style.eclipticOpacity, 0.25) },
+        { ...ecliptic, alpha: Math.max(options.eclipticOpacity, 0.25) },
         scale,
       ),
     });
   }
 
-  if (style.ecliptic) {
+  if (options.ecliptic) {
     shapes.push(...shapeCurves(view.ecliptic, scaleStroke(ecliptic, scale)));
   }
 
-  if (style.boundaries) {
+  if (options.boundaries) {
     shapes.push(
       ...shapeCurves(
         view.borders,
         scaleStroke(
           {
-            alpha: style.boundaryOpacity,
+            alpha: options.boundaryOpacity,
             cap: "round",
-            color: style.boundaryColor,
+            color: options.boundaryColor,
             dash: [2, 4],
             join: "round",
-            width: style.boundaryWidth,
+            width: options.boundaryWidth,
           },
           scale,
         ),
@@ -95,9 +95,9 @@ export function shapeGround(
     );
   }
 
-  const opacity = style.signPie
-    ? Math.max(style.eclipticOpacity * 1.8, 0.28)
-    : Math.max(style.eclipticOpacity * 3, 0.6);
+  const opacity = options.signPie
+    ? Math.max(options.eclipticOpacity * 1.8, 0.28)
+    : Math.max(options.eclipticOpacity * 3, 0.6);
 
   shapes.push(
     ...shapeCurves(
@@ -106,11 +106,11 @@ export function shapeGround(
         {
           alpha: Math.min(1, opacity),
           cap: "round",
-          color: style.eclipticColor,
-          dash: style.signPie ? [4, 6] : undefined,
-          width: style.signPie
-            ? Math.max(style.eclipticWidth, 1)
-            : Math.max(style.eclipticWidth * 1.4, 1.4),
+          color: options.eclipticColor,
+          dash: options.signPie ? [4, 6] : undefined,
+          width: options.signPie
+            ? Math.max(options.eclipticWidth, 1)
+            : Math.max(options.eclipticWidth * 1.4, 1.4),
         },
         scale,
       ),

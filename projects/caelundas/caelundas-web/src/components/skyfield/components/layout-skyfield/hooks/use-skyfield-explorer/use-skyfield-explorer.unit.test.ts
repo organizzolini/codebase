@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
   createSkyfieldFrame,
+  createSkyfieldOptions,
   createSkyfieldScene,
   createSkyfieldView,
 } from "../../../../../../../testing/browser/skyfield-scene";
@@ -57,9 +58,11 @@ function ExplorerHost(): ReactNode {
   });
 }
 
+const OPTIONS = createSkyfieldOptions({ interactive: true });
+
 /** The explorer over a sky the camera draws. */
 function FollowingHost(): ReactNode {
-  useSkyfieldCamera({ sky: MARS_SKY });
+  useSkyfieldCamera({ options: OPTIONS, sky: MARS_SKY });
 
   return createElement(ExplorerHost);
 }
@@ -130,7 +133,7 @@ const MARS_SKY: SkyfieldCommitted = {
       slug: "mars",
     },
   ],
-  input: { fullDome: true, height: 800, width: 1000 },
+  interactive: true,
   sky: createBareSky(120),
 };
 

@@ -6,7 +6,7 @@ import {
   createSkyfieldStar,
 } from "../../../../../../../testing/browser/skyfield-scene";
 
-import { projectSkyfield, toDiscFrame } from "./skyfield-view.utilities";
+import { projectSkyfield } from "./skyfield-view.utilities";
 
 /** A segment along the equator from hour 0 to hour 6. */
 const POINTS = [
@@ -127,15 +127,6 @@ describe("skyfield view utilities", () => {
       expect(view.signLabels).toMatchObject([
         { point: { x: 400, y: 200 }, row: { sign: "aries" } },
       ]);
-    });
-  });
-
-  describe(toDiscFrame, () => {
-    it("is the square about the pole reaching the farthest corner", () => {
-      expect(toDiscFrame(createSkyfieldFrame())).toMatchObject({
-        pole: { x: 500, y: 500 },
-        viewport: { height: 1000, width: 1000 },
-      });
     });
   });
 });

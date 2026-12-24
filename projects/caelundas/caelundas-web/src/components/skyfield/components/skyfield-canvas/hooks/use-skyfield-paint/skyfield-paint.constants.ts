@@ -20,9 +20,6 @@ export const ICON_LOADS = { count: 0 };
 /** Icon sizes round up to this, so a zoom makes few copies. */
 export const ICON_PIXEL_STEP = 4;
 
-/** Widest and narrowest turn one painting of a drifting sky covers. */
-export const DRIFT_SPAN_DEGREES = { maximum: 5, minimum: 1 } as const;
-
 /** Most pixels a canvas's backing store may hold, Safari's limit. */
 export const MAXIMUM_CANVAS_PIXELS = 16_777_216;
 

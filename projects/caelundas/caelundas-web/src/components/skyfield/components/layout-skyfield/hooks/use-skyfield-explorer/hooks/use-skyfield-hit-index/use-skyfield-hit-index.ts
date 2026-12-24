@@ -72,7 +72,7 @@ export function useSkyfieldHitIndex(): UseSkyfieldHitIndexResult {
       const origin = projection.canvas.getBoundingClientRect();
       const index = readHitIndex({
         constellations: getSkyfieldDetails().constellations,
-        lines: getSkyfieldDrawing()?.style.lines ?? true,
+        lines: getSkyfieldDrawing()?.options.lines ?? true,
         view: projection.view,
         wheelShapes: projection.wheelShapes,
       });

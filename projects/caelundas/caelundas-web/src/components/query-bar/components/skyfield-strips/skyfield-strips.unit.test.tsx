@@ -295,6 +295,51 @@ describe(SkyfieldStrips, () => {
     });
   });
 
+  it.each([
+    [true, false],
+    [false, true],
+  ])(
+    "with lines %s, marks a figure as not drawn: %s",
+    async (lines, marked) => {
+      publishSkyfieldDetails({
+        bodies: [],
+        constellations: [
+          {
+            designation: "Lyr",
+            edgeCount: 1,
+            isZodiac: false,
+            name: "Lyra",
+            starCount: 1,
+            stars: [
+              {
+                colorIndex: 0,
+                declinationDegrees: 0,
+                hipparcosNumber: 1,
+                magnitude: 1,
+                rightAscensionHours: 0,
+              },
+            ],
+          },
+        ],
+        drawnConstellations: new Set(["lyra"]),
+        drawnStars: new Set([1]),
+        namedStars: [],
+      });
+      await renderStrips({ "skyfield.lines": lines });
+
+      await openMenu();
+      press(/^Constellations/u);
+      press(/^Other/u);
+      press(/^Northern sky/u);
+
+      const row = within(screen.getByRole("dialog")).getByRole("treeitem", {
+        name: /^Lyra/u,
+      });
+
+      expect(row.textContent.includes("Not drawn")).toBe(marked);
+    },
+  );
+
   it("says in the menu why a star the loaded sky lacks cannot be picked", async () => {
     publishSkyfieldDetails({
       bodies: [],

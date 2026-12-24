@@ -2,9 +2,9 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  createSkyfieldOptions,
   createSkyfieldScene,
   createSkyfieldStar,
-  createSkyfieldStyle,
   createSkyfieldView,
 } from "../../../../../../../testing/browser/skyfield-scene";
 
@@ -32,7 +32,7 @@ describe(useSkyfieldShapes, () => {
       useSkyfieldShapes({
         bodyShapes: [marker("bodies")],
         highlight: undefined,
-        style: createSkyfieldStyle(),
+        options: createSkyfieldOptions(),
         view,
         wheelShapes: [marker("labels")],
       }),

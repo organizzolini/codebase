@@ -3,13 +3,14 @@ import {
   getSkyfieldPlaybackClockMs,
 } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
+  computeBackdropView,
   createPlaneFrame,
   projectSkyPoint,
   unprojectScreenPoint,
 } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
+import { RADIANS_PER_DEGREE } from "../../../../components/skyfield-canvas/skyfield-canvas.constants";
 import {
-  DEFAULT_OBSERVER,
-  DEFAULT_OPTIONS,
+  REDUCED_MOTION_QUERY,
   SKYFIELD_DETAILS_STORE,
 } from "../../../use-skyfield/skyfield.constants";
 import {
@@ -19,24 +20,53 @@ import {
   SETTLE_EPSILON,
 } from "../../use-skyfield-camera.constants";
 
-import type { SkyfieldInput } from "../../../../../../graphql/generated/operations";
 import type {
   SkyfieldFrame,
   SkyPoint,
 } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
-import type {
-  SkyfieldSceneBody,
-  SkyfieldStyle,
-} from "../../../../components/skyfield-canvas/skyfield-canvas.types";
+import type { SkyfieldSceneBody } from "../../../../components/skyfield-canvas/skyfield-canvas.types";
 import type { SkyfieldBodyDetail } from "../../../use-skyfield/skyfield.types";
-import type { SkyfieldCommitted } from "../../../use-skyfield/use-skyfield.types";
+import type {
+  SkyfieldCommitted,
+  SkyfieldOptions,
+} from "../../../use-skyfield/use-skyfield.types";
 import type {
   SkyfieldCameraState,
   SkyfieldMotionState,
-  SkyfieldMotionStyle,
 } from "../../use-skyfield-camera.types";
 
 // 🌎 Public Functions
+
+/** Turns the backdrop about the pole at the link's speed, saying whether it stays still instead. */
+export function driftSidereal(
+  motion: SkyfieldMotionState,
+  seconds: number,
+): boolean {
+  const { options, sky, viewport } = motion;
+
+  if (!options || !sky || !viewport || prefersReducedMotion()) {
+    return true;
+  }
+
+  const { center, pole } = computeBackdropView(
+    { ...options, siderealDegrees: 0 },
+    viewport,
+  );
+  // The speed is at the window's middle, which a pole below it has no turn for.
+  const distance = center.y - pole.y;
+
+  if (distance <= 0) {
+    return true;
+  }
+
+  const degrees =
+    ((options.pixelsPerSecond / distance) * seconds) / RADIANS_PER_DEGREE;
+
+  motion.currentSidereal =
+    ((motion.currentSidereal ?? sky.sky.localSiderealDegrees) + degrees) % 360;
+
+  return false;
+}
 
 /** Eases the camera and the sky one damped step, saying whether both have arrived. */
 export function easeMotion(
@@ -77,6 +107,11 @@ export function listDrawnBodies(
   return bodies;
 }
 
+/** Whether the user prefers reduced motion. */
+export function prefersReducedMotion(): boolean {
+  return globalThis.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
 /** Where each plotted body stands, by slug. */
 export function readBodyTargets(
   bodies: readonly SkyfieldBodyDetail[],
@@ -98,22 +133,24 @@ export function readDrawable(
   | null
   | undefined
   | {
+      options: SkyfieldOptions;
       sky: SkyfieldCommitted;
-      style: SkyfieldMotionStyle;
       viewport: NonNullable<SkyfieldMotionState["viewport"]>;
     } {
-  const { sky, style, viewport } = motion;
+  const { options, sky, viewport } = motion;
 
-  // Held until a first sky; after it, left to the next playback frame.
-  if (
-    motion.initialized
-      ? !fromPlayback && SKYFIELD_DETAILS_STORE.playbackDrawing
-      : sky?.input.fullDome === true
-  ) {
-    return null;
+  if (!options || !sky || !viewport) {
+    return undefined;
   }
 
-  return sky && style && viewport ? { sky, style, viewport } : undefined;
+  // Held until the layout's own sky arrives and starts, then while playback
+  // is about to draw.
+  return sky.interactive !== options.interactive ||
+    (motion.initialized
+      ? !fromPlayback && SKYFIELD_DETAILS_STORE.playbackDrawing
+      : sky.interactive)
+    ? null
+    : { options, sky, viewport };
 }
 
 /** Clears active animation state when leaving the Skyfield layout. */
@@ -135,7 +172,7 @@ export function sampleAndApplyPlaybackFrame(
   const clockMs = getSkyfieldPlaybackClockMs();
   const bracket = getSkyfieldPlaybackBracket(clockMs);
 
-  if (motion.sky?.input.fullDome !== true || bracket === undefined) {
+  if (motion.sky?.interactive !== true || bracket === undefined) {
     return false;
   }
 
@@ -168,23 +205,6 @@ export function shouldLockSidereal(
       playback.currentTimeMs > playback.rangeStartMs ||
       motion.lockedRangeStartMs === playback.rangeStartMs)
   );
-}
-
-/** How the sky looks, from the input that asked for it. */
-export function toSkyfieldStyle(input: SkyfieldInput): SkyfieldMotionStyle {
-  return {
-    ...toBackdropGround(input),
-    ...toBoundaryStyle(input),
-    ...toEclipticStyle(input),
-    lineColor: input.lineColor ?? DEFAULT_OPTIONS.lineColor,
-    lineOpacity: input.lineOpacity ?? DEFAULT_OPTIONS.lineOpacity,
-    lines: input.lines ?? DEFAULT_OPTIONS.lines,
-    lineWidth: input.lineWidth ?? DEFAULT_OPTIONS.lineWidth,
-    mapBoundary: input.fullDome === true,
-    signPie: input.signPie === true,
-    starScale: input.starScale ?? DEFAULT_OPTIONS.starScale,
-    tuning: input.debug === true && input.fullDome !== true,
-  };
 }
 
 /** The tuning view's ground: a square as wide as the window's lesser side. */
@@ -371,56 +391,4 @@ function stepBody(
         x: from.x + dx * step.alpha,
         y: from.y + dy * step.alpha,
       });
-}
-
-/** The backdrop's gradient and where its camera looks. */
-function toBackdropGround(
-  input: SkyfieldInput,
-): Pick<SkyfieldMotionStyle, "backdrop" | "gradient"> {
-  const top = input.backgroundTopColor ?? DEFAULT_OPTIONS.backgroundTopColor;
-  const bottom =
-    input.backgroundBottomColor ?? DEFAULT_OPTIONS.backgroundBottomColor;
-
-  return {
-    backdrop: {
-      bottomAltitudeDegrees:
-        input.bottomAltitudeDegrees ?? DEFAULT_OPTIONS.bottomAltitudeDegrees,
-      latitudeDegrees:
-        input.latitudeDegrees ?? DEFAULT_OBSERVER.latitudeDegrees,
-      verticalFieldOfViewDegrees:
-        input.verticalFieldOfViewDegrees ??
-        DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
-    },
-    gradient: `linear-gradient(${top}, ${bottom})`,
-  };
-}
-
-/** How the constellation borders look. */
-function toBoundaryStyle(
-  input: SkyfieldInput,
-): Pick<
-  SkyfieldStyle,
-  "boundaries" | "boundaryColor" | "boundaryOpacity" | "boundaryWidth"
-> {
-  return {
-    boundaries: input.boundaries ?? DEFAULT_OPTIONS.boundaries,
-    boundaryColor: input.boundaryColor ?? DEFAULT_OPTIONS.boundaryColor,
-    boundaryOpacity: input.boundaryOpacity ?? DEFAULT_OPTIONS.boundaryOpacity,
-    boundaryWidth: input.boundaryWidth ?? DEFAULT_OPTIONS.boundaryWidth,
-  };
-}
-
-/** How the ecliptic looks. */
-function toEclipticStyle(
-  input: SkyfieldInput,
-): Pick<
-  SkyfieldStyle,
-  "ecliptic" | "eclipticColor" | "eclipticOpacity" | "eclipticWidth"
-> {
-  return {
-    ecliptic: input.ecliptic ?? DEFAULT_OPTIONS.ecliptic,
-    eclipticColor: input.eclipticColor ?? DEFAULT_OPTIONS.eclipticColor,
-    eclipticOpacity: input.eclipticOpacity ?? DEFAULT_OPTIONS.eclipticOpacity,
-    eclipticWidth: input.eclipticWidth ?? DEFAULT_OPTIONS.eclipticWidth,
-  };
 }

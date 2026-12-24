@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { installRecordingContext } from "../../../../../../../testing/browser/recording-context";
 import {
+  createSkyfieldOptions,
   createSkyfieldScene,
-  createSkyfieldStyle,
   createSkyfieldView,
 } from "../../../../../../../testing/browser/skyfield-scene";
 
@@ -19,9 +19,9 @@ describe(useSkyfieldWheel, () => {
         signLabels: [{ point: [0, 0], sign: "aries" }],
       }),
     );
-    const style = createSkyfieldStyle();
+    const options = createSkyfieldOptions();
     const { rerender, result } = renderHook(() =>
-      useSkyfieldWheel({ style, symbols: "emojis", view }),
+      useSkyfieldWheel({ options, symbols: "emojis", view }),
     );
     const first = result.current;
 

@@ -24,25 +24,3 @@ export interface SkyfieldSceneBody {
   radius: number;
   slug: string;
 }
-
-/** How the sky looks. */
-export interface SkyfieldStyle {
-  boundaries: boolean;
-  boundaryColor: string;
-  boundaryOpacity: number;
-  boundaryWidth: number;
-  ecliptic: boolean;
-  eclipticColor: string;
-  eclipticOpacity: number;
-  eclipticWidth: number;
-  lineColor: string;
-  lineOpacity: number;
-  lines: boolean;
-  lineWidth: number;
-  /** The interactive sky: its edge circle and Pleiades highlight. */
-  mapBoundary: boolean;
-  signPie: boolean;
-  starScale: number;
-  /** The zoomed-out tuning view. */
-  tuning: boolean;
-}

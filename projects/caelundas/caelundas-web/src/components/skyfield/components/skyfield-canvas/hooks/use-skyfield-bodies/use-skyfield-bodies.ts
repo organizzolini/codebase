@@ -13,15 +13,15 @@ import type {
 export function useSkyfieldBodies(
   properties: Readonly<UseSkyfieldBodiesProperties>,
 ): UseSkyfieldBodiesResult {
-  const { almanac, highlight, style, symbols, view } = properties;
+  const { almanac, highlight, symbols, view } = properties;
 
   // 🪝 Hooks
   const bodyShapes = useMemo(
     () => [
-      ...shapeChords(view, { highlight, style, symbols }),
+      ...shapeChords(view, { highlight, symbols }),
       ...shapeBodies(view, almanac, symbols),
     ],
-    [almanac, highlight, style, symbols, view],
+    [almanac, highlight, symbols, view],
   );
 
   // 🏗 Setup

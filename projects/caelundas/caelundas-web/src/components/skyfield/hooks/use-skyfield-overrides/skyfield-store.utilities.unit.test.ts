@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   createSkyfieldFrame,
+  createSkyfieldOptions,
   createSkyfieldScene,
   createSkyfieldStar,
-  createSkyfieldStyle,
 } from "../../../../../testing/browser/skyfield-scene";
 import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
@@ -321,10 +321,9 @@ describe("skyfield-store.utilities", () => {
 
     publishSkyfieldDrawing({
       background: "",
-      drift: false,
       frame: createSkyfieldFrame(),
+      options: createSkyfieldOptions(),
       scene: createSkyfieldScene({ stars: [drawn] }),
-      style: createSkyfieldStyle(),
     });
 
     expect(findSkyfieldStar(91_262)).toStrictEqual(vega);

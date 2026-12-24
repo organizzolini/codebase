@@ -1,12 +1,8 @@
-import {
-  RADIANS_PER_DEGREE,
-  SKYFIELD_HALO_COLOR,
-} from "../../skyfield-canvas.constants";
+import { SKYFIELD_HALO_COLOR } from "../../skyfield-canvas.constants";
 import { isOnCanvas } from "../use-skyfield-view/skyfield-projection.utilities";
 
 import { loadSkyfieldIcon, tintSkyfieldIcon } from "./skyfield-icon.utilities";
 import {
-  DRIFT_SPAN_DEGREES,
   GLOW_SPRITE_PIXELS,
   GLOW_SPRITES,
   MAXIMUM_CANVAS_PIXELS,
@@ -26,71 +22,23 @@ import type {
 import type {
   ScreenPoint,
   SkyfieldFrame,
+  SkyfieldTuning,
   Viewport,
 } from "../use-skyfield-view/use-skyfield-view.types";
-import type {
-  SkyfieldDriftSpan,
-  SkyfieldPlacement,
-  SkyfieldTurn,
-} from "./use-skyfield-paint.types";
 
 // 🌎 Public Functions
 
-/**
- * The widest turn whose window and margin still fit the canvas cap at the
- * screen's full ratio, within limits.
- */
-export function computeDriftSpan(
-  { height, width }: Viewport,
-  reach: number,
-): SkyfieldDriftSpan {
-  const pixels = MAXIMUM_CANVAS_PIXELS / globalThis.devicePixelRatio ** 2;
-  const fitting = Math.floor(
-    (Math.sqrt((width - height) ** 2 + 4 * pixels) - width - height) / 4,
-  );
-  // Painted mid-turn, the farthest corner moves this chord either way.
-  const least = Math.ceil(
-    2 * reach * Math.sin((DRIFT_SPAN_DEGREES.minimum * RADIANS_PER_DEGREE) / 4),
-  );
-  const most = Math.ceil(
-    2 * reach * Math.sin((DRIFT_SPAN_DEGREES.maximum * RADIANS_PER_DEGREE) / 4),
-  );
-  const margin = Math.min(most, Math.max(least, fitting));
-
-  return {
-    degrees: (4 * Math.asin(margin / (2 * reach))) / RADIANS_PER_DEGREE,
-    margin,
-  };
-}
-
-/** The tuning view's marks: the star rings, the window and the pole. */
-export function drawSkyfieldTuning(
-  context: CanvasRenderingContext2D,
-  backdrop: SkyfieldFrame,
-  tuning: SkyfieldFrame,
-): void {
-  context.save();
-  context.strokeStyle = "#ffb877";
-  context.fillStyle = "#ffffff";
-  drawStarRings(context, tuning);
-  drawWindow(context, backdrop, tuning);
-  drawPole(context, backdrop, tuning);
-  context.restore();
-}
-
-/** Sizes a canvas and draws the shapes, turned if asked, over nothing. */
+/** Sizes a canvas to the window and draws the shapes, then the tuning view's marks. */
 export function paintSkyfieldCanvas(
   canvas: HTMLCanvasElement,
   shapes: readonly SkyfieldShape[],
-  placement: SkyfieldPlacement,
+  frame: SkyfieldFrame,
 ): void {
-  const context = prepareCanvas(canvas, placement);
+  const context = prepareCanvas(canvas, frame.viewport);
 
   if (context === null) {
     return;
   }
-
-  beginShapes(context, placement.turn);
 
   for (const shape of shapes) {
     switch (shape.kind) {
@@ -103,7 +51,7 @@ export function paintSkyfieldCanvas(
         break;
       }
       case "mark": {
-        paintMark(context, shape, placement);
+        paintMark(context, shape, frame.viewport);
         break;
       }
       case "path": {
@@ -113,38 +61,12 @@ export function paintSkyfieldCanvas(
     }
   }
 
-  context.restore();
-}
-
-/** Sizes a canvas to the window and draws the tuning view's marks on it. */
-export function paintSkyfieldTuning(
-  canvas: HTMLCanvasElement,
-  backdrop: SkyfieldFrame,
-  tuning: SkyfieldFrame,
-): void {
-  const context = prepareCanvas(canvas, backdrop.viewport);
-
-  if (context !== null) {
-    drawSkyfieldTuning(context, backdrop, tuning);
+  if (frame.tuning) {
+    paintTuning(context, frame, frame.tuning);
   }
 }
 
 // 🔏 Private Functions
-
-/** Saves the context and sets it up for the shapes, turned if asked. */
-function beginShapes(
-  context: CanvasRenderingContext2D,
-  turn: SkyfieldTurn | undefined,
-): void {
-  context.save();
-  context.textBaseline = "alphabetic";
-
-  if (turn !== undefined) {
-    context.translate(turn.to.x, turn.to.y);
-    context.rotate(turn.degrees * RADIANS_PER_DEGREE);
-    context.translate(-turn.from.x, -turn.from.y);
-  }
-}
 
 /** The pole's dot and the two names, scaled with the view. */
 function drawPole(
@@ -173,17 +95,16 @@ function drawPole(
 /** The dashed rings the stars lie between. */
 function drawStarRings(
   context: CanvasRenderingContext2D,
-  tuning: SkyfieldFrame,
+  { x, y }: ScreenPoint,
+  { inner, outer }: SkyfieldTuning,
 ): void {
   context.globalAlpha = 0.35;
   context.lineWidth = 1;
   context.setLineDash([4, 5]);
 
-  const { inner, outer } = tuning.starRing ?? { inner: 0, outer: 0 };
-
   for (const radius of [outer, inner]) {
     context.beginPath();
-    context.arc(tuning.pole.x, tuning.pole.y, radius, 0, 2 * Math.PI);
+    context.arc(x, y, radius, 0, 2 * Math.PI);
     context.stroke();
   }
 
@@ -277,11 +198,11 @@ function paintGlows(
 function paintMark(
   context: CanvasRenderingContext2D,
   mark: SkyfieldMark,
-  { turn, ...viewport }: SkyfieldPlacement,
+  viewport: Viewport,
 ): void {
   const { alpha, icons, point, scale } = mark;
   // Farther than any mark reaches from its point.
-  if (!isOnCanvas(viewport, turnPoint(turn, point), 200 * scale)) {
+  if (!isOnCanvas(viewport, point, 200 * scale)) {
     return;
   }
 
@@ -291,13 +212,12 @@ function paintMark(
   context.setLineDash([]);
   context.globalAlpha = alpha;
 
-  // Icons are tinted sharp at the context's scale, however it is turned.
-  const { a, b } = context.getTransform();
+  // Icons are tinted sharp at the context's scale.
+  const { a } = context.getTransform();
 
   for (const { color, size, url, x, y } of icons) {
     const image = loadSkyfieldIcon(url);
-    const tinted =
-      image && tintSkyfieldIcon(image, color, size * Math.hypot(a, b));
+    const tinted = image && tintSkyfieldIcon(image, color, size * a);
 
     if (tinted) {
       context.drawImage(tinted, x, y, size, size);
@@ -357,6 +277,19 @@ function paintTexts(
     context.fillStyle = text.color;
     context.fillText(text.text, text.x, text.y);
   }
+}
+
+/** The tuning view's marks: the star rings, the window and the pole. */
+function paintTuning(
+  context: CanvasRenderingContext2D,
+  frame: SkyfieldFrame,
+  tuning: SkyfieldTuning,
+): void {
+  context.strokeStyle = "#ffb877";
+  context.fillStyle = "#ffffff";
+  drawStarRings(context, frame.pole, tuning);
+  drawWindow(context, tuning.backdrop, frame);
+  drawPole(context, tuning.backdrop, frame);
 }
 
 /** Sizes the backing store to the window and clears it, ready to draw. */
@@ -475,24 +408,4 @@ function traceRuns(
   if (closed) {
     context.closePath();
   }
-}
-
-/** Where a turn puts a point of the shapes on the canvas. */
-function turnPoint(
-  turn: SkyfieldTurn | undefined,
-  point: ScreenPoint,
-): ScreenPoint {
-  if (turn === undefined) {
-    return point;
-  }
-
-  const { degrees, from, to } = turn;
-  const { x, y } = point;
-  const cosine = Math.cos(degrees * RADIANS_PER_DEGREE);
-  const sine = Math.sin(degrees * RADIANS_PER_DEGREE);
-
-  return {
-    x: to.x + (x - from.x) * cosine - (y - from.y) * sine,
-    y: to.y + (x - from.x) * sine + (y - from.y) * cosine,
-  };
 }

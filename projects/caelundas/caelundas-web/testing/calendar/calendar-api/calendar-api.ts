@@ -134,7 +134,7 @@ export interface CalendarApiOptions {
    */
   metricsGate?: Promise<unknown>;
   /**
-   * Builds the sky for each request; a bare sky with unclamped measurements
+   * Builds the sky for each request; a bare sky
    * by default.
    */
   skyfield?: (input: SkyfieldInput) => SkyfieldQuery["skyfield"];
@@ -756,27 +756,9 @@ function createTree(tags: readonly FixtureTag[]): Tree {
   };
 }
 
-/**
- * A bare sky, with the measurements of an unclamped one.
- */
-function drawBareSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
-  return {
-    measurements: {
-      bottomAltitudeDegrees: input.bottomAltitudeDegrees ?? 0,
-      fieldOfViewClamped: false,
-      fieldOfViewLimitDegrees: 89,
-      periodSeconds: 600,
-      poleDistanceAboveScreen: 0,
-      realTimeMultiple: 1,
-      segmentsDrawn: 0,
-      starsDrawn: 0,
-      starsInCatalog: 0,
-      svgLength: 0,
-      topAltitudeDegrees: 90,
-      verticalFieldOfViewDegrees: input.verticalFieldOfViewDegrees ?? 90,
-    },
-    sky: createBareSky(0),
-  };
+/** A bare sky. */
+function drawBareSky(): SkyfieldQuery["skyfield"] {
+  return { sky: createBareSky(0) };
 }
 
 /**

@@ -21,17 +21,17 @@ import type {
 export function useSkyfieldWheel(
   properties: Readonly<UseSkyfieldWheelProperties>,
 ): UseSkyfieldWheelResult {
-  const { style, symbols, view } = properties;
+  const { options, symbols, view } = properties;
 
   // 🪝 Hooks
   const wheelShapes = useMemo(
     () => [
-      ...shapeSignLabels(view, style, symbols),
-      ...shapeTicksArcAndSpokes(view, style, symbols),
+      ...shapeSignLabels(view, options, symbols),
+      ...shapeTicksArcAndSpokes(view, symbols),
       ...shapeSeasons(view),
-      ...shapeHexadecansAndApsides(view, style),
+      ...shapeHexadecansAndApsides(view),
     ],
-    [style, symbols, view],
+    [options, symbols, view],
   );
 
   // 🏗 Setup

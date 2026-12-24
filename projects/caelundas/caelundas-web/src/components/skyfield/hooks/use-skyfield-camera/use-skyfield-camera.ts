@@ -14,20 +14,20 @@ import {
 } from "../use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 import { parseSkyfieldTarget } from "../use-skyfield-target/skyfield-target.utilities";
-import { useWindowSize } from "../use-skyfield/hooks/use-window-size/use-window-size";
 import {
   DEFAULT_OPTIONS,
   EMPTY_SKYFIELD_ALMANAC,
 } from "../use-skyfield/skyfield.constants";
 
+import { prefersReducedMotion } from "./hooks/use-skyfield-motion/skyfield-camera.utilities";
 import {
   createPlaybackListener,
-  prefersReducedMotion,
   renderMotionFrame,
   startMotionLoop,
   syncIncomingSky,
 } from "./hooks/use-skyfield-motion/skyfield-motion.utilities";
 import { useSkyfieldMotion } from "./hooks/use-skyfield-motion/use-skyfield-motion";
+import { useWindowSize } from "./hooks/use-window-size/use-window-size";
 import {
   DEFAULT_CENTER_ALTITUDE_OFFSET,
   MAXIMUM_ZOOM,
@@ -54,7 +54,7 @@ import type {
 export function useSkyfieldCamera(
   properties: Readonly<UseSkyfieldCameraProperties>,
 ): UseSkyfieldCameraResult {
-  const { sky } = properties;
+  const { options, sky } = properties;
 
   // 🪝 Hooks
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
@@ -84,15 +84,23 @@ export function useSkyfieldCamera(
     followLink(motionReference.current, target);
   }, [JSON.stringify(target)]);
 
-  // Redraws what a new almanac, symbol mode or window size changes.
+  // Redraws what a new almanac, setting, symbol mode or window size changes.
   useSyncEffect(() => {
     const motion = motionReference.current;
 
-    motion.almanac = almanac === EMPTY_SKYFIELD_ALMANAC ? undefined : almanac;
+    motion.almanac =
+      options.interactive && almanac !== EMPTY_SKYFIELD_ALMANAC
+        ? almanac
+        : undefined;
+    motion.options = options;
     motion.symbols = symbols;
     motion.viewport = size;
     renderMotionFrame(motion);
-  }, [almanac, size, symbols]);
+    // The backdrop drifts by the settings and size it was just given.
+    if (!options.interactive) {
+      startMotionLoop(motion);
+    }
+  }, [almanac, options, size, symbols]);
 
   useSyncEffect(() => {
     const motion = motionReference.current;
@@ -138,7 +146,7 @@ export function useSkyfieldCamera(
     if (target.active && !motion.focus && prefersReducedMotion()) {
       motion.camera = target;
       renderMotionFrame(motion);
-    } else if (target.active) {
+    } else {
       startMotionLoop(motion);
     }
 

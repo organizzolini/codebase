@@ -1,6 +1,5 @@
 import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { SkyfieldAlmanacSnapshot } from "../../../../hooks/use-skyfield/skyfield.types";
-import type { SkyfieldStyle } from "../../skyfield-canvas.types";
 import type { SkyfieldShape } from "../use-skyfield-shapes/use-skyfield-shapes.types";
 import type { SkyfieldView } from "../use-skyfield-view/use-skyfield-view.types";
 
@@ -21,7 +20,6 @@ export interface SkyfieldBadge {
 export interface UseSkyfieldBodiesProperties {
   almanac: SkyfieldAlmanacSnapshot | undefined;
   highlight: string | undefined;
-  style: SkyfieldStyle;
   symbols: CalendarSymbols;
   view: SkyfieldView;
 }

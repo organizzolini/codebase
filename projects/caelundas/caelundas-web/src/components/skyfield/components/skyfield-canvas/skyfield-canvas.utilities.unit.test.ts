@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  createSkyfieldFrame,
-  createSkyfieldStyle,
-} from "../../../../../testing/browser/skyfield-scene";
+import { createSkyfieldFrame } from "../../../../../testing/browser/skyfield-scene";
 
 import {
   computeMarkScale,
@@ -27,10 +24,13 @@ describe("skyfield canvas utilities", () => {
     it("shrinks lines with the tuning view alone", () => {
       const frame = createSkyfieldFrame({ zoom: 0.5 });
 
+      expect(computeStrokeScale(frame)).toBe(1);
       expect(
-        computeStrokeScale(frame, createSkyfieldStyle({ tuning: true })),
+        computeStrokeScale({
+          ...frame,
+          tuning: { backdrop: createSkyfieldFrame(), inner: 0, outer: 1 },
+        }),
       ).toBe(0.5);
-      expect(computeStrokeScale(frame, createSkyfieldStyle())).toBe(1);
     });
   });
 

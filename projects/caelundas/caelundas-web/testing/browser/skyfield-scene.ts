@@ -1,5 +1,9 @@
 import { paintSkyfieldCanvas } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/skyfield-paint.utilities";
 import { projectSkyfield } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-view.utilities";
+import {
+  DEFAULT_OBSERVER,
+  DEFAULT_OPTIONS,
+} from "../../src/components/skyfield/hooks/use-skyfield/skyfield.constants";
 
 import { installRecordingContext } from "./recording-context";
 
@@ -8,10 +12,8 @@ import type {
   SkyfieldFrame,
   SkyfieldView,
 } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
-import type {
-  SkyfieldScene,
-  SkyfieldStyle,
-} from "../../src/components/skyfield/components/skyfield-canvas/skyfield-canvas.types";
+import type { SkyfieldScene } from "../../src/components/skyfield/components/skyfield-canvas/skyfield-canvas.types";
+import type { SkyfieldOptions } from "../../src/components/skyfield/hooks/use-skyfield/use-skyfield.types";
 import type { SkyfieldSkyFieldsFragment } from "../../src/graphql/generated/operations";
 import type { RecordingContext } from "./recording-context";
 
@@ -35,6 +37,34 @@ export function createSkyfieldFrame(
   };
 }
 
+/** Every layer on, with no highlight of the interactive sky. */
+export function createSkyfieldOptions(
+  overrides: Partial<SkyfieldOptions> = {},
+): SkyfieldOptions {
+  const { skyOpacity: _skyOpacity, ...defaults } = DEFAULT_OPTIONS;
+
+  return {
+    ...defaults,
+    ...DEFAULT_OBSERVER,
+    boundaries: true,
+    boundaryColor: "#000001",
+    boundaryOpacity: 0.5,
+    boundaryWidth: 1,
+    constellations: ["all"],
+    eclipticColor: "#000002",
+    eclipticOpacity: 0.3,
+    interactive: false,
+    lineColor: "#000003",
+    lineOpacity: 0.4,
+    lineWidth: 1,
+    off: false,
+    rejectedKeys: [],
+    signPie: false,
+    stars: true,
+    ...overrides,
+  };
+}
+
 /** An empty sky, with whatever a test puts in it. */
 export function createSkyfieldScene(
   sky: Partial<SkyfieldSkyFieldsFragment> = {},
@@ -53,7 +83,6 @@ export function createSkyfieldScene(
       localSiderealDegrees: 0,
       seasonLabels: [],
       selectedConstellations: [],
-      siderealPeriodSeconds: 100,
       signBoundaries: [],
       signLabels: [],
       signSubdivisions: [],
@@ -83,31 +112,6 @@ export function createSkyfieldStar(
   };
 }
 
-/** Every layer on, with no highlight of the interactive sky. */
-export function createSkyfieldStyle(
-  overrides: Partial<SkyfieldStyle> = {},
-): SkyfieldStyle {
-  return {
-    boundaries: true,
-    boundaryColor: "#000001",
-    boundaryOpacity: 0.5,
-    boundaryWidth: 1,
-    ecliptic: true,
-    eclipticColor: "#000002",
-    eclipticOpacity: 0.3,
-    eclipticWidth: 1,
-    lineColor: "#000003",
-    lineOpacity: 0.4,
-    lines: true,
-    lineWidth: 1,
-    mapBoundary: false,
-    signPie: false,
-    starScale: 1,
-    tuning: false,
-    ...overrides,
-  };
-}
-
 /** A scene projected onto a frame. */
 export function createSkyfieldView(
   scene: SkyfieldScene = createSkyfieldScene(),
@@ -122,10 +126,11 @@ export function paintShapes(
 ): RecordingContext {
   const recording = installRecordingContext();
 
-  paintSkyfieldCanvas(document.createElement("canvas"), shapes, {
-    height: 600,
-    width: 800,
-  });
+  paintSkyfieldCanvas(
+    document.createElement("canvas"),
+    shapes,
+    createSkyfieldFrame(),
+  );
 
   return recording;
 }

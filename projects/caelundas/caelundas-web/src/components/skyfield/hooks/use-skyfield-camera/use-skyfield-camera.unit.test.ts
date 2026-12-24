@@ -1,6 +1,11 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createSkyfieldOptions } from "../../../../../testing/browser/skyfield-scene";
+import {
+  installViewport,
+  setReducedMotion,
+} from "../../../../../testing/browser/viewport";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import {
   advanceSkyfieldPlayback,
@@ -86,7 +91,7 @@ function buildSky(
 
       return buildBody(slug, hours, degrees);
     }),
-    input: { fullDome: true, height: 800, width: 1000 },
+    interactive: true,
     sky: createBareSky(lst),
   };
 }
@@ -134,7 +139,12 @@ function mountCamera(initial: SkyfieldCommitted | undefined): {
   unmount: () => void;
 } {
   let sky = initial;
-  const { rerender, unmount } = renderHook(() => useSkyfieldCamera({ sky }));
+  const options = createSkyfieldOptions({
+    interactive: initial?.interactive ?? true,
+  });
+  const { rerender, unmount } = renderHook(() =>
+    useSkyfieldCamera({ options, sky }),
+  );
   const draw = (next?: SkyfieldCommitted): void => {
     sky = next ?? sky;
     rerender();
@@ -179,9 +189,7 @@ function playBodies(
 
 /** Makes the page ask for reduced motion. */
 function reduceMotion(): void {
-  vi.spyOn(globalThis, "matchMedia").mockReturnValue({
-    matches: true,
-  } as MediaQueryList);
+  setReducedMotion(true);
 }
 
 /** Runs one queued frame at a time. */
@@ -205,6 +213,8 @@ function toScreen(point: readonly [number, number]): { x: number; y: number } {
 
 describe(useSkyfieldCamera, () => {
   beforeEach(() => {
+    // This file's own copy, as the reset above loads the modules again.
+    installViewport();
     vi.stubGlobal("innerWidth", 1000);
     vi.stubGlobal("innerHeight", 800);
   });
@@ -229,7 +239,9 @@ describe(useSkyfieldCamera, () => {
   it("returns its result", () => {
     router.search = { layout: "skyfield" };
 
-    const { result } = renderHook(() => useSkyfieldCamera({ sky: undefined }));
+    const { result } = renderHook(() =>
+      useSkyfieldCamera({ options: createSkyfieldOptions(), sky: undefined }),
+    );
 
     expect(result.current).toStrictEqual({});
   });
@@ -292,6 +304,53 @@ describe(useSkyfieldCamera, () => {
         1,
       );
     }
+  });
+
+  it("drifts the backdrop on, starting again only from another angle", () => {
+    const run = controlFrames();
+    const turn = (): number =>
+      -(getSkyfieldDrawing()?.frame.rotationDegrees ?? Number.NaN);
+    const backdrop = { ...buildSky({}), interactive: false };
+
+    router.search = {};
+
+    const { draw } = mountCamera(backdrop);
+
+    expect(turn()).toBe(120);
+    // It never settles.
+    expect(run(40)).toBe(1);
+
+    const drifted = turn();
+
+    expect(drifted).toBeGreaterThan(120);
+
+    draw({ ...backdrop });
+
+    expect(turn()).toBe(drifted);
+
+    draw({ ...buildSky({}, { lst: 200 }), interactive: false });
+
+    expect(turn()).toBe(200);
+  });
+
+  it("stops the drift for reduced motion and takes it up again", () => {
+    const run = controlFrames();
+
+    router.search = {};
+    reduceMotion();
+    mountCamera({ ...buildSky({}), interactive: false });
+
+    expect(run()).toBe(0);
+
+    act(() => {
+      setReducedMotion(false);
+    });
+
+    expect(run(10)).toBe(1);
+
+    reduceMotion();
+
+    expect(run()).toBe(0);
   });
 
   it("locks sky rotation and linearly interpolates planets during playback", () => {

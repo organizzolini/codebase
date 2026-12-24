@@ -14,24 +14,23 @@ import {
   publishSkyfieldDrawing,
 } from "../../../use-skyfield-overrides/skyfield-store.utilities";
 import { frameSkyfieldTarget } from "../../../use-skyfield-target/skyfield-framing.utilities";
+import { SKYFIELD_DETAILS_STORE } from "../../../use-skyfield/skyfield.constants";
 import {
-  REDUCED_MOTION_QUERY,
-  SKYFIELD_DETAILS_STORE,
-} from "../../../use-skyfield/skyfield.constants";
-import {
+  DRIFT_FRAME_MILLISECONDS,
   MAXIMUM_ZOOM,
   MINIMUM_ZOOM,
 } from "../../use-skyfield-camera.constants";
 
 import {
+  driftSidereal,
   easeMotion,
   listDrawnBodies,
+  prefersReducedMotion,
   readBodyTargets,
   readDrawable,
   resetMotionState,
   sampleAndApplyPlaybackFrame,
   shortestAngleDelta,
-  toSkyfieldStyle,
   toTuningGround,
   updateTargetSidereal,
 } from "./skyfield-camera.utilities";
@@ -66,9 +65,9 @@ export function createInitialMotionState(
     frameId: 0,
     initialized: false,
     lockedRangeStartMs: undefined,
+    options: undefined,
     released: false,
     sky: undefined,
-    style: undefined,
     symbols: DEFAULT_CALENDAR_SYMBOLS,
     targetBodies: new Map(),
     targetCamera: target,
@@ -118,11 +117,6 @@ export function followedTarget(
   return motion.released ? undefined : motion.focus;
 }
 
-/** Whether the user prefers reduced motion. */
-export function prefersReducedMotion(): boolean {
-  return globalThis.matchMedia(REDUCED_MOTION_QUERY).matches;
-}
-
 /** Publishes the current camera, sidereal turn and bodies for the canvas. */
 export function renderMotionFrame(
   motion: SkyfieldMotionState,
@@ -142,56 +136,39 @@ export function renderMotionFrame(
   }
 
   // Drawn here: helpers would pass the call depth limit.
-  const { sky, style, viewport } = ready;
-  const scene = { highlight: undefined, sky: sky.sky, symbols: motion.symbols };
+  const { options, sky, viewport } = ready;
+  const background = `linear-gradient(${options.backgroundTopColor}, ${options.backgroundBottomColor})`;
+  const siderealDegrees =
+    motion.currentSidereal ?? sky.sky.localSiderealDegrees;
+  const frame = options.interactive
+    ? computePolarView(motion.camera, viewport, { siderealDegrees })
+    : computeBackdropView({ ...options, siderealDegrees }, viewport);
 
-  if (sky.input.fullDome === true) {
+  publishSkyfieldDrawing({
+    background,
+    frame,
+    options,
+    scene: {
+      almanac: motion.almanac,
+      bodies: listDrawnBodies(motion),
+      highlight: undefined,
+      sky: sky.sky,
+      symbols: motion.symbols,
+    },
+    ...(options.debug && {
+      background: toTuningGround(background, viewport),
+      frame: computeTuningView(frame),
+    }),
+  });
+
+  if (options.interactive) {
     const { altitudeDegrees, longitudeDegrees, zoom } = motion.camera;
 
-    publishSkyfieldDrawing({
-      background: style.gradient,
-      drift: false,
-      frame: computePolarView(motion.camera, viewport, {
-        siderealDegrees: motion.currentSidereal ?? sky.sky.localSiderealDegrees,
-      }),
-      scene: {
-        ...scene,
-        almanac: motion.almanac,
-        bodies: listDrawnBodies(motion),
-      },
-      style,
-    });
     publishSkyfieldCameraPose({ altitudeDegrees, longitudeDegrees, zoom });
-
-    return;
   }
-
-  const backdrop = computeBackdropView(
-    { ...style.backdrop, siderealDegrees: sky.sky.localSiderealDegrees },
-    viewport,
-  );
-  const drawing = {
-    background: style.gradient,
-    drift: sky.input.still !== true,
-    frame: backdrop,
-    scene: { ...scene, almanac: undefined, bodies: [] },
-    style,
-    tuned: undefined,
-  };
-
-  publishSkyfieldDrawing(
-    style.tuning
-      ? {
-          ...drawing,
-          background: toTuningGround(style.gradient, viewport),
-          frame: computeTuningView(backdrop),
-          tuned: backdrop,
-        }
-      : drawing,
-  );
 }
 
-/** Starts or continues the unified 60fps animation loop until camera, bodies, and sidereal angle settle. */
+/** Runs the one animation loop: easing until all settles in the Skyfield layout, drifting behind the others. */
 export function startMotionLoop(motion: SkyfieldMotionState): void {
   if (motion.frameId !== 0) {
     return;
@@ -200,6 +177,15 @@ export function startMotionLoop(motion: SkyfieldMotionState): void {
   let lastTimestamp = performance.now();
 
   const step = (now: number): void => {
+    const drifting = motion.options?.interactive !== true;
+
+    // The backdrop turns too slowly to need every frame.
+    if (drifting && now - lastTimestamp < DRIFT_FRAME_MILLISECONDS) {
+      motion.frameId = requestAnimationFrame(step);
+
+      return;
+    }
+
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
 
     lastTimestamp = now;
@@ -221,7 +207,9 @@ export function startMotionLoop(motion: SkyfieldMotionState): void {
       );
     }
 
-    const settled = easeMotion(motion, dt);
+    const settled = drifting
+      ? driftSidereal(motion, dt)
+      : easeMotion(motion, dt);
 
     renderMotionFrame(motion);
     motion.frameId = settled ? 0 : requestAnimationFrame(step);
@@ -237,16 +225,24 @@ export function syncIncomingSky(
   target: Readonly<SkyfieldCameraState>,
 ): boolean {
   motion.sky = sky;
-  motion.style = sky && toSkyfieldStyle(sky.input);
 
   if (!target.active) {
-    resetMotionState(motion);
+    const siderealDegrees = sky?.sky.localSiderealDegrees;
+    // The same angle keeps what has drifted since; a new one starts again.
+    const drifted =
+      siderealDegrees === motion.targetSidereal
+        ? motion.currentSidereal
+        : siderealDegrees;
 
-    return false;
+    resetMotionState(motion);
+    motion.currentSidereal = drifted;
+    motion.targetSidereal = siderealDegrees;
+
+    return true;
   }
 
-  // The backdrop neither animates nor follows.
-  if (sky?.input.fullDome !== true) {
+  // Held: the backdrop's sky, until the layout's own arrives.
+  if (sky?.interactive !== true) {
     return false;
   }
 
@@ -336,7 +332,7 @@ function readFollowed(
   if (
     focus === undefined ||
     viewport === undefined ||
-    sky?.input.fullDome !== true
+    sky?.interactive !== true
   ) {
     return undefined;
   }

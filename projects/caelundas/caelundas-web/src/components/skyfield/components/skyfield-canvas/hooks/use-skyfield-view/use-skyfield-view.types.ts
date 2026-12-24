@@ -43,8 +43,8 @@ export interface SkyfieldFrame {
   rotationDegrees: number;
   /** Pixels at 90° from the pole. */
   scale: number;
-  /** Screen radii the tuning view draws between; others draw everywhere. */
-  starRing?: Readonly<{ inner: number; outer: number }> | undefined;
+  /** Set in the zoomed-out tuning view alone. */
+  tuning?: SkyfieldTuning;
   viewport: Viewport;
   /** Multiplies star dots. */
   zoom: number;
@@ -54,6 +54,15 @@ export interface SkyfieldFrame {
 export interface SkyfieldMarked<Row> {
   point: ScreenPoint;
   row: Row;
+}
+
+/** What the zoomed-out tuning view marks. */
+export interface SkyfieldTuning {
+  /** The window's own frame. */
+  backdrop: SkyfieldFrame;
+  /** Screen radii the stars are drawn between. */
+  inner: number;
+  outer: number;
 }
 
 /** A sky projected onto the screen. */
@@ -66,7 +75,7 @@ export interface SkyfieldView {
   eclipses: readonly SkyfieldChord<SkyfieldAlmanacEclipse>[];
   ecliptic: readonly SkyfieldCurve<unknown>[];
   figures: readonly SkyfieldCurve<SkyRow<"constellationSegments">>[];
-  /** The frame it was projected on: the turning disc's while drifting. */
+  /** The frame it was projected on. */
   frame: SkyfieldFrame;
   hexadecans: readonly SkyfieldCurve<unknown>[];
   /** Radius of the circle about the pole through the catalog's -45°. */
@@ -94,8 +103,6 @@ export type SkyPoint = readonly [
 
 /** What a sky is projected from. */
 export interface UseSkyfieldViewProperties {
-  /** Project the whole turning disc rather than the window. */
-  drift: boolean;
   frame: SkyfieldFrame;
   scene: SkyfieldScene;
 }

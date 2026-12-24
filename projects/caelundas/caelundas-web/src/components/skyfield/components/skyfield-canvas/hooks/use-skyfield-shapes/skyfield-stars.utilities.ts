@@ -8,7 +8,7 @@ import {
   STARS_BY_COLOR,
 } from "./skyfield-shapes.constants";
 
-import type { SkyfieldStyle } from "../../skyfield-canvas.types";
+import type { SkyfieldOptions } from "../../../../hooks/use-skyfield/use-skyfield.types";
 import type { SkyfieldView } from "../use-skyfield-view/use-skyfield-view.types";
 import type {
   SkyfieldGlows,
@@ -21,13 +21,14 @@ import type {
 /** The glows behind bright stars, then every star, one path per color. */
 export function shapeStars(
   view: SkyfieldView,
-  style: SkyfieldStyle,
+  options: SkyfieldOptions,
 ): SkyfieldShape[] {
-  const factor = style.starScale * (style.tuning ? 2.4 : 1) * view.frame.zoom;
+  const factor =
+    options.starScale * (view.frame.tuning ? 2.4 : 1) * view.frame.zoom;
   const shapes: SkyfieldShape[] = [shapeGlows(view, factor)];
 
   for (const [color, indexes] of groupByColor(view.stars.rows)) {
-    shapes.push(...shapeColor(view, { color, factor, indexes, style }));
+    shapes.push(...shapeColor(view, { color, factor, indexes, options }));
   }
 
   return shapes;
@@ -71,12 +72,12 @@ function shapeColor(
     color,
     factor,
     indexes,
-    style,
+    options,
   }: Readonly<{
     color: string;
     factor: number;
     indexes: readonly number[];
-    style: SkyfieldStyle;
+    options: SkyfieldOptions;
   }>,
 ): SkyfieldShape[] {
   const circles: number[] = [];
@@ -97,7 +98,7 @@ function shapeColor(
 
     const { x, y } = place;
 
-    if (style.mapBoundary && PLEIADES.has(star.hipparcosNumber)) {
+    if (options.interactive && PLEIADES.has(star.hipparcosNumber)) {
       // Tinted see-through and outlined, so overlapping ones read.
       pleiades.push({
         arcs: [{ moved: true, radius, x, y }],

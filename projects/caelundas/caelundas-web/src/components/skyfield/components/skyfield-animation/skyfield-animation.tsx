@@ -6,7 +6,6 @@ import {
   subscribeSkyfieldDrawing,
   subscribeSkyfieldHighlight,
 } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { paintSkyfieldTuning } from "../skyfield-canvas/hooks/use-skyfield-paint/skyfield-paint.utilities";
 import { SkyfieldCanvas } from "../skyfield-canvas/skyfield-canvas";
 
 import type { ReactNode } from "react";
@@ -57,21 +56,9 @@ export function SkyfieldAnimation(
     >
       {drawing && (
         <SkyfieldCanvas
-          drift={drawing.drift}
           frame={drawing.frame}
+          options={drawing.options}
           scene={{ ...drawing.scene, highlight }}
-          style={drawing.style}
-        />
-      )}
-      {drawing?.tuned && (
-        <canvas
-          ref={(canvas) => {
-            if (canvas && drawing.tuned) {
-              paintSkyfieldTuning(canvas, drawing.tuned, drawing.frame);
-            }
-          }}
-          className="absolute inset-0"
-          data-testid="skyfield-tuning"
         />
       )}
     </div>

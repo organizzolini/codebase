@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createSkyfieldOptions,
   createSkyfieldScene,
-  createSkyfieldStyle,
   createSkyfieldView,
   paintShapes,
 } from "../../../../../../../testing/browser/skyfield-scene";
@@ -59,7 +59,7 @@ describe("skyfield bodies utilities", () => {
     const eclipses = { ...view, aspects: [] };
     const options = {
       highlight: undefined,
-      style: createSkyfieldStyle(),
+      options: createSkyfieldOptions(),
       symbols: "emojis",
     } as const;
 

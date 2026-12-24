@@ -2,28 +2,21 @@
 
 import type {
   SkyfieldInput,
-  SkyfieldMeasurementsFieldsFragment,
   SkyfieldSkyFieldsFragment,
 } from "../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { SkyfieldBodyDetail } from "./skyfield.types";
 
-/** The last answer the API gave. */
-export interface SkyfieldBuilt {
-  /** The sky to draw, when the answer carried one. */
-  committed: SkyfieldCommitted | undefined;
-  measurements: SkyfieldMeasurementsFieldsFragment;
-}
-
-/** A sky the API answered, with the input that asked for it. */
+/** A sky the API answered. */
 export interface SkyfieldCommitted {
   bodies: readonly SkyfieldBodyDetail[];
-  input: SkyfieldInput;
+  /** Whether the Skyfield layout asked for it, rather than the backdrop. */
+  interactive: boolean;
   sky: SkyfieldSkyFieldsFragment;
 }
 
-/** Settings the API draws from, plus pause, date, and filter. */
-export type SkyfieldDrawing = Omit<
+/** What the sky is asked for and drawn with. */
+export type SkyfieldOptions = Omit<
   SkyfieldOverrides,
   "constellationCards" | "skyOpacity" | "starCards"
 > & {
@@ -31,7 +24,8 @@ export type SkyfieldDrawing = Omit<
   filter?: EventFilterQuery | undefined;
   /** Bodies the focus keeps plotted after their events end. */
   focusBodySlugs?: readonly string[] | undefined;
-  paused: boolean;
+  /** The Skyfield layout, rather than the backdrop behind another. */
+  interactive: boolean;
   /** Optional `YYYY-MM-DD` start date from the Filter date range. */
   skyDate?: string | undefined;
 };
@@ -109,10 +103,9 @@ export interface SkyfieldRequestState {
   warned: Set<string>;
 }
 
-/**
- * The hook's sky, or nothing when there is none.
- */
+/** The sky, and how the link draws it. */
 export interface UseSkyfieldResult {
+  options: SkyfieldOptions;
   /**
    * The sky to draw, or nothing while there is none.
    */

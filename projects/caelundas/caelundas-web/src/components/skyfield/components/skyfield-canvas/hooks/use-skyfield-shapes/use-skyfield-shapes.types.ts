@@ -1,4 +1,4 @@
-import type { SkyfieldStyle } from "../../skyfield-canvas.types";
+import type { SkyfieldOptions } from "../../../../hooks/use-skyfield/use-skyfield.types";
 import type {
   ScreenPoint,
   SkyfieldView,
@@ -131,7 +131,7 @@ export interface SkyfieldStroke {
 export interface UseSkyfieldShapesProperties {
   bodyShapes: readonly SkyfieldShape[];
   highlight: string | undefined;
-  style: SkyfieldStyle;
+  options: SkyfieldOptions;
   view: SkyfieldView;
   wheelShapes: readonly SkyfieldShape[];
 }

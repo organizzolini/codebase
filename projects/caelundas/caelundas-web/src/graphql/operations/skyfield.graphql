@@ -2,7 +2,6 @@ query Skyfield(
   $input: SkyfieldInput!
   $includeDetails: Boolean = false
   $includeSky: Boolean = false
-  $includeBoundaries: Boolean = false
 ) {
   skyfield(input: $input) {
     bodies @include(if: $includeDetails) {
@@ -40,28 +39,10 @@ query Skyfield(
       name
       rightAscensionHours
     }
-    measurements {
-      ...SkyfieldMeasurementsFields
-    }
     sky @include(if: $includeSky) {
       ...SkyfieldSkyFields
     }
   }
-}
-
-fragment SkyfieldMeasurementsFields on SkyfieldMeasurements {
-  bottomAltitudeDegrees
-  fieldOfViewClamped
-  fieldOfViewLimitDegrees
-  periodSeconds
-  poleDistanceAboveScreen
-  realTimeMultiple
-  segmentsDrawn
-  starsDrawn
-  starsInCatalog
-  svgLength
-  topAltitudeDegrees
-  verticalFieldOfViewDegrees
 }
 
 fragment SkyfieldSkyFields on SkyfieldSky {
@@ -69,7 +50,7 @@ fragment SkyfieldSkyFields on SkyfieldSky {
     color
     points
   }
-  constellationBoundaries @include(if: $includeBoundaries) {
+  constellationBoundaries {
     firstConstellationId
     points
     secondConstellationId
@@ -89,10 +70,7 @@ fragment SkyfieldSkyFields on SkyfieldSky {
     slug
   }
   selectedConstellations
-  siderealPeriodSeconds
-  signBoundaries {
-    points
-  }
+  signBoundaries
   signLabels {
     point
     sign

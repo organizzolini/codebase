@@ -87,7 +87,10 @@ describe(useSkyfield, () => {
 
     const { result } = renderHook(() => useSkyfield());
 
-    expect(result.current).toStrictEqual({ sky: undefined });
+    const { options } = result.current;
+
+    expect(result.current).toStrictEqual({ options, sky: undefined });
+    expect(options).toMatchObject({ interactive: false, off: true });
   });
 
   it("draws nothing for a latitude the northern view cannot show", () => {
@@ -100,11 +103,11 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield).toHaveLength(0);
   });
 
-  it("asks the API for the sky the link describes, the size of the window", async () => {
+  it("asks the API for the sky the link describes, and answers the options with it", async () => {
     const api = serveCalendarApi();
 
     const sky = await renderSky({
-      "skyfield.lat": 51.5,
+      "skyfield.lon": 10,
       "skyfield.pixelsPerSecond": 9,
     });
 
@@ -112,15 +115,11 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield).toHaveLength(1);
     expect(api.requests.skyfield[0]).toMatchObject({
       constellations: ["all"],
-      height: window.innerHeight,
-      latitudeDegrees: 51.5,
-      pixelsPerSecond: 9,
-      still: false,
-      width: window.innerWidth,
+      longitudeDegrees: 10,
     });
   });
 
-  it("does not ask for the sky again when only an opacity changes", async () => {
+  it("does not ask for the sky again when only its look or view changes", async () => {
     const api = serveCalendarApi();
 
     router.search = {};
@@ -132,9 +131,19 @@ describe(useSkyfield, () => {
       expect(result.current.sky).toBeDefined();
     });
 
-    router.search = { "skyfield.opacity": 0.3 };
+    router.search = {
+      "skyfield.boundaries": true,
+      "skyfield.lat": 60,
+      "skyfield.lineColor": "#ff0000",
+      "skyfield.opacity": 0.3,
+    };
     rerender();
 
+    expect(result.current.options).toMatchObject({
+      boundaries: true,
+      latitudeDegrees: 60,
+      lineColor: "#ff0000",
+    });
     expect(api.requests.skyfield).toHaveLength(1);
   });
 
@@ -182,13 +191,16 @@ describe(useSkyfield, () => {
     ).toHaveLength(1);
   });
 
-  it("warns once of a line style it cannot read, and asks for the default", async () => {
+  it("warns once of a line style it cannot read, and draws the default", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const api = serveCalendarApi();
 
-    await renderSky({ "skyfield.lineColor": "pink" });
+    serveCalendarApi();
+    router.search = { "skyfield.lineColor": "pink" };
+    router.previous = undefined;
 
-    expect(api.requests.skyfield[0]?.lineColor).toBe("#ffffff");
+    const { result } = renderHook(() => useSkyfield());
+
+    expect(result.current.options.lineColor).toBe("#ffffff");
     expect(
       warn.mock.calls.filter(([message]) =>
         String(message).includes("skyfield.lineColor"),
@@ -198,61 +210,40 @@ describe(useSkyfield, () => {
     ]);
   });
 
-  it("says when the API reduced a field of view that would put the pole on screen", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  it.each([
+    ["the pole's own degree", {}, undefined],
+    [
+      "a pole on screen",
+      { "skyfield.lat": 40, "skyfield.vFov": 90 },
+      "The skyfield's field of view was reduced to 39.0 degrees to keep the pole off screen",
+    ],
+    [
+      "a sky turned off",
+      { skyfield: "off", "skyfield.lat": 40, "skyfield.vFov": 90 },
+      undefined,
+    ],
+    [
+      "the Skyfield layout",
+      { layout: "skyfield", "skyfield.lat": 40, "skyfield.vFov": 90 },
+      undefined,
+    ],
+  ])(
+    "warns of a cut field of view only where one shows: %s",
+    (_case, search, message) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    serveGraphqlApi(
-      caelundasApi.query(SkyfieldDocument, ({ variables }) =>
-        HttpResponse.json({
-          data: {
-            skyfield: {
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: true,
-                fieldOfViewLimitDegrees: 60,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 0,
-                starsInCatalog: 0,
-                svgLength: 5,
-                topAltitudeDegrees: 60,
-                verticalFieldOfViewDegrees: variables.input.height,
-              },
-              sky: createBareSky(0),
-            },
-          },
-        }),
-      ),
-    );
-    await renderSky({ "skyfield.vFov": 90 });
+      serveCalendarApi();
+      router.search = search;
+      router.previous = undefined;
+      renderHook(() => useSkyfield());
 
-    await waitFor(() => {
-      expect(warn).toHaveBeenCalledWith(
-        "The skyfield's field of view was reduced to 60.0 degrees to keep the pole off screen",
+      expect(warn.mock.calls.flat()).toStrictEqual(
+        message === undefined ? [] : [message],
       );
-    });
-  });
+    },
+  );
 
-  it("stands still when the page asks for reduced motion", async () => {
-    const api = serveCalendarApi();
-
-    vi.spyOn(globalThis, "matchMedia").mockImplementation(
-      (query) =>
-        ({
-          addEventListener: () => {},
-          matches: true,
-          media: query,
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
-    await renderSky({});
-
-    expect(api.requests.skyfield[0]?.still).toBe(true);
-  });
-
-  it("stands still in the Skyfield layout and forwards the shared filter, date, pie, and stars overlays", async () => {
+  it("forwards the shared filter, date, pie, and stars overlays in the Skyfield layout", async () => {
     const api = serveCalendarApi();
 
     await renderSky({
@@ -277,8 +268,6 @@ describe(useSkyfield, () => {
     });
 
     expect(api.requests.skyfield[0]).toMatchObject({
-      aspects: ["none"],
-      fullDome: true,
       showStars: false,
       signPie: true,
       signs: [
@@ -295,7 +284,6 @@ describe(useSkyfield, () => {
         "aquarius",
         "pisces",
       ],
-      still: true,
       time: "2026-12-18T00:00:00.000Z",
     });
 
@@ -307,8 +295,6 @@ describe(useSkyfield, () => {
     });
 
     expect(defaultApi.requests.skyfield[0]).toMatchObject({
-      aspects: ["none"],
-      fullDome: true,
       wheel: ["quarters", "eighths", "helios"],
     });
   });
@@ -402,20 +388,6 @@ describe(useSkyfield, () => {
                 },
               ],
               constellations: [],
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: false,
-                fieldOfViewLimitDegrees: 90,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 0,
-                starsInCatalog: 0,
-                svgLength: 5,
-                topAltitudeDegrees: 90,
-                verticalFieldOfViewDegrees: 90,
-              },
               sky: createBareSky(0),
             },
           },
@@ -449,38 +421,16 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield).toHaveLength(1);
   });
 
-  it("writes every setting of the backdrop, the size of the window and the pose", async () => {
+  it("asks for nothing but the data of the default sky", async () => {
     const api = serveCalendarApi();
 
     await renderSky({});
 
     expect(api.requests.skyfield[0]).toStrictEqual({
-      backgroundBottomColor: "#0d1533",
-      backgroundTopColor: "#04060f",
-      bottomAltitudeDegrees: 0,
-      boundaries: false,
-      boundaryColor: "#ffffff",
-      boundaryOpacity: 0.24,
-      boundaryWidth: 0.8,
       constellations: ["all"],
-      debug: false,
-      ecliptic: true,
-      eclipticColor: "#ffffff",
-      eclipticOpacity: 0.12,
-      eclipticWidth: 1,
       faintestMagnitude: 6.5,
-      height: window.innerHeight,
-      latitudeDegrees: 90,
-      lineColor: "#ffffff",
-      lineOpacity: 0.24,
-      lines: true,
-      lineWidth: 0.8,
       longitudeDegrees: -74,
-      pixelsPerSecond: 3,
-      starScale: 1,
-      still: false,
-      verticalFieldOfViewDegrees: 90,
-      width: window.innerWidth,
+      showStars: true,
     });
   });
 
@@ -498,39 +448,6 @@ describe(useSkyfield, () => {
       "ursa_major",
       "corona_borealis",
     ]);
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it("says nothing of a field of view cut by no more than the pole's own degree", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    serveGraphqlApi(
-      caelundasApi.query(SkyfieldDocument, () =>
-        HttpResponse.json({
-          data: {
-            skyfield: {
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: true,
-                fieldOfViewLimitDegrees: 89,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 0,
-                starsInCatalog: 0,
-                svgLength: 5,
-                topAltitudeDegrees: 60,
-                verticalFieldOfViewDegrees: 89,
-              },
-              sky: createBareSky(0),
-            },
-          },
-        }),
-      ),
-    );
-    await renderSky({ "skyfield.vFov": 90 });
-
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -567,20 +484,6 @@ describe(useSkyfield, () => {
                 },
               ],
               constellations: [],
-              measurements: {
-                bottomAltitudeDegrees: 0,
-                fieldOfViewClamped: false,
-                fieldOfViewLimitDegrees: 90,
-                periodSeconds: 600,
-                poleDistanceAboveScreen: 0,
-                realTimeMultiple: 1,
-                segmentsDrawn: 0,
-                starsDrawn: 0,
-                starsInCatalog: 0,
-                svgLength: 5,
-                topAltitudeDegrees: 90,
-                verticalFieldOfViewDegrees: 90,
-              },
               // The hour asked for shows as the sky's turn.
               sky: createBareSky(
                 new Date(variables.input.time ?? 0).getUTCHours(),
@@ -601,7 +504,7 @@ describe(useSkyfield, () => {
     const { result } = renderHook(() => useSkyfield());
 
     await waitFor(() => {
-      expect(result.current.sky?.input.time).toBe("2026-12-01T00:00:00.000Z");
+      expect(result.current.sky?.sky.localSiderealDegrees).toBe(0);
     });
 
     act(() => {
@@ -614,7 +517,7 @@ describe(useSkyfield, () => {
 
     expect(requestedInputs[1]?.showStars).toBe(false);
     expect(requestedInputs[1]?.sky).not.toBe(true);
-    expect(result.current.sky?.input.time).toBe("2026-12-01T00:00:00.000Z");
+    expect(result.current.sky?.sky.localSiderealDegrees).toBe(0);
 
     act(() => {
       advanceSkyfieldPlayback(0.5);

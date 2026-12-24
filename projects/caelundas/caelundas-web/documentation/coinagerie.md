@@ -74,7 +74,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **crosshair**:
 - **cue**:
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
-- **cut**: Verb for removing or trimming: a view is added or cut from the list, and night sky rings are cut at the window edge.
 - **dag**:
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
 - **dasharray**:
@@ -220,7 +219,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to a PNG icon in the glyph set.
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
-- **pause**: Flag stopping automatic star drift while the user explores the interactive Skyfield layout in `useSkyfield`.
+- **pause**: Stopping the Skyfield layout's playback where it stands, from its Play strip.
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
 - **peregrine**: A planet with no dignity or debility in its sign, drawn as a yellow skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **perigee**:

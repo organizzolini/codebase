@@ -18,7 +18,7 @@ import {
 } from "./skyfield-wheel.constants";
 
 import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
-import type { SkyfieldStyle } from "../../skyfield-canvas.types";
+import type { SkyfieldOptions } from "../../../../hooks/use-skyfield/use-skyfield.types";
 import type {
   SkyfieldBox,
   SkyfieldLabelBox,
@@ -52,16 +52,13 @@ export function measureLabels(
 }
 
 /** The hexadecans, then Earth's apsides, each a name beside a diamond. */
-export function shapeHexadecansAndApsides(
-  view: SkyfieldView,
-  style: SkyfieldStyle,
-): SkyfieldShape[] {
+export function shapeHexadecansAndApsides(view: SkyfieldView): SkyfieldShape[] {
   const scale = computeMarkScale(view.frame.zoom);
   const shapes: SkyfieldShape[] = shapeCurves(
     view.hexadecans,
     scaleStroke(
       { alpha: 0.28, color: "#fde68a", dash: [2, 3], width: 0.8 },
-      computeStrokeScale(view.frame, style),
+      computeStrokeScale(view.frame),
     ),
   );
 
@@ -145,7 +142,7 @@ export function shapeSeasons({
 /** The zodiac signs' glyphs beside their boundaries. */
 export function shapeSignLabels(
   { frame, signLabels }: SkyfieldView,
-  { eclipticColor: color, eclipticOpacity }: SkyfieldStyle,
+  { eclipticColor: color, eclipticOpacity }: SkyfieldOptions,
   symbols: CalendarSymbols,
 ): SkyfieldMark[] {
   const alpha = Math.min(1, Math.max(eclipticOpacity * 3, 0.72));
@@ -197,10 +194,9 @@ export function shapeSignLabels(
 /** The ticks, the season's arc, then each spoke under its name. */
 export function shapeTicksArcAndSpokes(
   view: SkyfieldView,
-  style: SkyfieldStyle,
   symbols: CalendarSymbols,
 ): SkyfieldShape[] {
-  const strokeScale = computeStrokeScale(view.frame, style);
+  const strokeScale = computeStrokeScale(view.frame);
   const scale = computeMarkScale(view.frame.zoom);
   const shapes: SkyfieldShape[] = shapeCurves(
     view.subdivisions,

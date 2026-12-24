@@ -147,7 +147,8 @@ testing/
 The app draws the skyfield (the star-field behind the calendar) on a canvas. The API's `skyfield` query reads the `stars`,
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
 `skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
-`useSkyfieldCamera` publishes a `{ frame, scene }` drawing each animation frame,
+`useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
+drifts the backdrop behind the others, publishing a `{ frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 `skyfield-projection.utilities.ts` alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
@@ -159,8 +160,8 @@ lists are a constant in `skyfield.constants.ts`. This app owns the link:
 `readSkyfieldOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
 clamping the opacity to 0-1 and the width to 0-10 pixels, and falling back to
 the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
-read, as for an unknown constellation name; `toSkyfieldInput` turns them into
-the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
+read, as for an unknown constellation name; `toSkyfieldInput` sends the API the few it
+answers by, and the canvas draws with the rest, so a new color or view asks for nothing. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
 writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { installRecordingContext } from "../../../../../../../testing/browser/recording-context";
 import {
+  createSkyfieldOptions,
   createSkyfieldScene,
-  createSkyfieldStyle,
   createSkyfieldView,
   paintShapes,
 } from "../../../../../../../testing/browser/skyfield-scene";
@@ -16,7 +16,6 @@ import {
   shapeTicksArcAndSpokes,
 } from "./skyfield-wheel.utilities";
 
-import type { SkyfieldStyle } from "../../skyfield-canvas.types";
 import type { SkyfieldShape } from "../use-skyfield-shapes/use-skyfield-shapes.types";
 import type { SkyfieldView } from "../use-skyfield-view/use-skyfield-view.types";
 
@@ -46,7 +45,7 @@ const scene = createSkyfieldScene({
   ],
 });
 
-const style = createSkyfieldStyle({
+const options = createSkyfieldOptions({
   eclipticColor: "#00000d",
   eclipticOpacity: 0.3,
 });
@@ -54,18 +53,18 @@ const style = createSkyfieldStyle({
 const view = createSkyfieldView(scene);
 
 /** The whole wheel inside the signs, bottom first. */
-function shapeWheel(drawn: SkyfieldView, look: SkyfieldStyle): SkyfieldShape[] {
+function shapeWheel(drawn: SkyfieldView): SkyfieldShape[] {
   return [
-    ...shapeTicksArcAndSpokes(drawn, look, "emojis"),
+    ...shapeTicksArcAndSpokes(drawn, "emojis"),
     ...shapeSeasons(drawn),
-    ...shapeHexadecansAndApsides(drawn, look),
+    ...shapeHexadecansAndApsides(drawn),
   ];
 }
 
 describe("skyfield wheel utilities", () => {
   describe(shapeSignLabels, () => {
     it("puts an emoji at the sign's point", () => {
-      const [sign] = shapeSignLabels(view, style, "emojis");
+      const [sign] = shapeSignLabels(view, options, "emojis");
 
       expect(sign).toMatchObject({
         alpha: 0.3 * 3,
@@ -79,7 +78,7 @@ describe("skyfield wheel utilities", () => {
     it("uses a tinted icon in glyph mode", () => {
       const [sign] = shapeSignLabels(
         view,
-        { ...style, eclipticOpacity: 0 },
+        { ...options, eclipticOpacity: 0 },
         "glyphs",
       );
 
@@ -93,9 +92,7 @@ describe("skyfield wheel utilities", () => {
 
   describe(shapeTicksArcAndSpokes, () => {
     it("names each division, season and apsis", () => {
-      const marks = shapeWheel(view, style).filter(
-        (shape) => shape.kind === "mark",
-      );
+      const marks = shapeWheel(view).filter((shape) => shape.kind === "mark");
 
       expect(marks).toMatchObject([
         { alpha: 0.82, key: "division:vernal-equinox" },
@@ -132,7 +129,7 @@ describe("skyfield wheel utilities", () => {
           ],
         }),
       );
-      const recording = paintShapes(shapeWheel(view, createSkyfieldStyle()));
+      const recording = paintShapes(shapeWheel(view));
       const drawn = recording.calls.filter(
         (call) => call.name === "stroke" || call.name === "fillText",
       );
@@ -173,8 +170,8 @@ describe("skyfield wheel utilities", () => {
       installRecordingContext();
 
       const boxes = measureLabels([
-        ...shapeSignLabels(view, style, "emojis"),
-        ...shapeWheel(view, style),
+        ...shapeSignLabels(view, options, "emojis"),
+        ...shapeWheel(view),
       ]);
       const season = boxes.find(({ key }) => key === "season:spring");
 
@@ -187,7 +184,7 @@ describe("skyfield wheel utilities", () => {
     it("takes a diamond into an apsis's box", () => {
       installRecordingContext();
 
-      const apsis = measureLabels(shapeWheel(view, style)).find(
+      const apsis = measureLabels(shapeWheel(view)).find(
         ({ key }) => key === "apsis:perihelion",
       );
 

@@ -120,7 +120,7 @@ export function computeTuningView(backdrop: SkyfieldFrame): SkyfieldFrame {
     ...backdrop,
     pole: backdrop.center,
     scale: backdrop.scale * fit,
-    starRing: { inner: inner * fit, outer: outer * fit },
+    tuning: { backdrop, inner: inner * fit, outer: outer * fit },
     zoom: fit,
   };
 }
@@ -155,7 +155,7 @@ export function projectCoordinates(
   coordinates: Float64Array,
 ): Float64Array {
   const { outerPolarDegrees, pole, rotationDegrees, scale } = frame;
-  const { inner, outer } = frame.starRing ?? {
+  const { inner, outer } = frame.tuning ?? {
     inner: Number.NEGATIVE_INFINITY,
     outer: Number.POSITIVE_INFINITY,
   };

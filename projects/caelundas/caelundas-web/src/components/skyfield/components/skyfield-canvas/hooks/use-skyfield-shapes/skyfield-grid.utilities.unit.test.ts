@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createSkyfieldOptions,
   createSkyfieldScene,
-  createSkyfieldStyle,
   createSkyfieldView,
   paintShapes,
 } from "../../../../../../../testing/browser/skyfield-scene";
@@ -27,11 +27,11 @@ function strokesOf(
 }
 
 describe("skyfield grid utilities", () => {
-  const plain = createSkyfieldStyle();
+  const plain = createSkyfieldOptions();
 
   describe("sign boundaries", () => {
     const scene = createSkyfieldScene({
-      signBoundaries: [{ points: POINTS }],
+      signBoundaries: [POINTS],
     });
 
     it("draws ticks solid and three times the ecliptic's opacity", () => {
@@ -73,7 +73,7 @@ describe("skyfield grid utilities", () => {
 
     it("strokes a border shared by two selected figures once, dashed", () => {
       const strokes = strokesOf(
-        shapeGround(createSkyfieldView(scene), createSkyfieldStyle()),
+        shapeGround(createSkyfieldView(scene), createSkyfieldOptions()),
       );
       const borders = strokes.filter(
         (state) => state["strokeStyle"] === "#000001",
@@ -87,7 +87,7 @@ describe("skyfield grid utilities", () => {
       const off = strokesOf(
         shapeGround(
           createSkyfieldView(scene),
-          createSkyfieldStyle({ boundaries: false }),
+          createSkyfieldOptions({ boundaries: false }),
         ),
       );
       const unselected = strokesOf(
@@ -98,7 +98,7 @@ describe("skyfield grid utilities", () => {
               selectedConstellations: ["Leo"],
             }),
           ),
-          createSkyfieldStyle(),
+          createSkyfieldOptions(),
         ),
       );
 
@@ -111,7 +111,7 @@ describe("skyfield grid utilities", () => {
       const recording = paintShapes(
         shapeGround(
           createSkyfieldView(),
-          createSkyfieldStyle({ ecliptic: false, mapBoundary: true }),
+          createSkyfieldOptions({ ecliptic: false, interactive: true }),
         ),
       );
 
@@ -138,7 +138,7 @@ describe("skyfield grid utilities", () => {
     it("brightens the hovered figure", () => {
       expect(
         strokesOf(
-          shapeFigures(view, createSkyfieldStyle(), "constellation:Tau"),
+          shapeFigures(view, createSkyfieldOptions(), "constellation:Tau"),
         ),
       ).toMatchObject([
         { globalAlpha: 0.4, lineWidth: 1, strokeStyle: "#000003" },
@@ -147,9 +147,9 @@ describe("skyfield grid utilities", () => {
     });
 
     it("hides the figures when lines are off", () => {
-      const style = createSkyfieldStyle({ lines: false });
+      const options = createSkyfieldOptions({ lines: false });
 
-      expect(shapeFigures(view, style, undefined)).toHaveLength(0);
+      expect(shapeFigures(view, options, undefined)).toHaveLength(0);
     });
   });
 });

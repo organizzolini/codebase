@@ -1,18 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  createRecordingContext,
-  installRecordingContext,
-} from "../../../../../../../testing/browser/recording-context";
+import { installRecordingContext } from "../../../../../../../testing/browser/recording-context";
 import {
   createSkyfieldFrame,
   paintShapes,
 } from "../../../../../../../testing/browser/skyfield-scene";
 
-import {
-  drawSkyfieldTuning,
-  paintSkyfieldCanvas,
-} from "./skyfield-paint.utilities";
+import { paintSkyfieldCanvas } from "./skyfield-paint.utilities";
 
 import type {
   SkyfieldMark,
@@ -100,15 +94,15 @@ describe("skyfield paint utilities", () => {
     });
   });
 
-  describe(drawSkyfieldTuning, () => {
-    it("draws the rings, the window and the pole's names", () => {
-      const recording = createRecordingContext();
+  describe(paintSkyfieldCanvas, () => {
+    it("draws the tuning view's rings, window and names", () => {
+      const recording = installRecordingContext();
 
-      drawSkyfieldTuning(
-        recording.context,
-        createSkyfieldFrame(),
+      paintSkyfieldCanvas(
+        document.createElement("canvas"),
+        [],
         createSkyfieldFrame({
-          starRing: { inner: 20, outer: 270 },
+          tuning: { backdrop: createSkyfieldFrame(), inner: 20, outer: 270 },
           zoom: 0.4,
         }),
       );
@@ -125,15 +119,13 @@ describe("skyfield paint utilities", () => {
         recording.named("fillText").map((call) => call.args[0]),
       ).toStrictEqual(["pole", "screen"]);
     });
-  });
 
-  describe(paintSkyfieldCanvas, () => {
     it("doubles the backing store on a 2x screen", () => {
       const recording = installRecordingContext();
       const canvas = document.createElement("canvas");
 
       vi.stubGlobal("devicePixelRatio", 2);
-      paintSkyfieldCanvas(canvas, [], { height: 600, width: 800 });
+      paintSkyfieldCanvas(canvas, [], createSkyfieldFrame());
       vi.unstubAllGlobals();
 
       expect([canvas.width, canvas.height]).toStrictEqual([1600, 1200]);
@@ -151,7 +143,11 @@ describe("skyfield paint utilities", () => {
 
       const canvas = document.createElement("canvas");
 
-      paintSkyfieldCanvas(canvas, [], { height: 8192, width: 8192 });
+      paintSkyfieldCanvas(
+        canvas,
+        [],
+        createSkyfieldFrame({ viewport: { height: 8192, width: 8192 } }),
+      );
 
       expect([canvas.width, canvas.height]).toStrictEqual([4096, 4096]);
     });
@@ -162,7 +158,11 @@ describe("skyfield paint utilities", () => {
       const canvas = document.createElement("canvas");
 
       for (const side of [8192, 9000]) {
-        paintSkyfieldCanvas(canvas, [], { height: side, width: side });
+        paintSkyfieldCanvas(
+          canvas,
+          [],
+          createSkyfieldFrame({ viewport: { height: side, width: side } }),
+        );
       }
 
       // Both sizes are capped to one backing store.

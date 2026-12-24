@@ -21,9 +21,9 @@ export function Skyfield(properties: Readonly<SkyfieldProperties>): ReactNode {
   const { className } = properties;
 
   // 🪝 Hooks
-  const { sky } = useSkyfield();
+  const { options, sky } = useSkyfield();
   const { skyOpacity } = useSkyfieldOpacity();
-  useSkyfieldCamera({ sky });
+  useSkyfieldCamera({ options, sky });
 
   // 🏗 Setup
 

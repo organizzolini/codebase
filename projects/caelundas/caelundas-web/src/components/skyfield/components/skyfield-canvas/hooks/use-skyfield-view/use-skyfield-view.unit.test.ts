@@ -15,7 +15,7 @@ describe(useSkyfieldView, () => {
     const { rerender, result } = renderHook(
       (properties) => useSkyfieldView(properties),
       {
-        initialProps: { drift: false, frame, scene },
+        initialProps: { frame, scene },
       },
     );
     const first = result.current;
@@ -23,15 +23,14 @@ describe(useSkyfieldView, () => {
     expect(result.current).toStrictEqual({ view: first.view });
     expect(first.view.frame).toBe(frame);
 
-    rerender({ drift: false, frame, scene: { ...scene, highlight: "x" } });
+    rerender({ frame, scene: { ...scene, highlight: "x" } });
 
     expect(result.current.view).toBe(first.view);
 
-    rerender({ drift: true, frame, scene });
+    const turned = createSkyfieldFrame({ rotationDegrees: 5 });
 
-    expect(result.current.view.frame.viewport).toStrictEqual({
-      height: 1000,
-      width: 1000,
-    });
+    rerender({ frame: turned, scene });
+
+    expect(result.current.view.frame).toBe(turned);
   });
 });

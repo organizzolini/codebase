@@ -17,7 +17,6 @@ import type {
   SkyfieldCurve,
   SkyfieldFrame,
 } from "./hooks/use-skyfield-view/use-skyfield-view.types";
-import type { SkyfieldStyle } from "./skyfield-canvas.types";
 
 // 🌎 Public Functions
 
@@ -27,10 +26,7 @@ export function computeMarkScale(zoom: number): number {
 }
 
 /** Multiplies line widths: the tuning view shrinks them with the sky. */
-export function computeStrokeScale(
-  { zoom }: SkyfieldFrame,
-  { tuning }: SkyfieldStyle,
-): number {
+export function computeStrokeScale({ tuning, zoom }: SkyfieldFrame): number {
   return tuning ? zoom : 1;
 }
 
