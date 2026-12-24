@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.2.0](https://github.com/organizzolini/codebase/compare/v8.1.0...v8.2.0) (2026-12-24)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ explore the calendar with the shared query strips and one plain link ([#3898](https://github.com/organizzolini/codebase/issues/3898)) ([ebe435b](https://github.com/organizzolini/codebase/commit/ebe435ba15a151510e77a91d270745ddf4c75268)), closes [#3736](https://github.com/organizzolini/codebase/issues/3736) [#3737](https://github.com/organizzolini/codebase/issues/3737) [#3738](https://github.com/organizzolini/codebase/issues/3738) [#3739](https://github.com/organizzolini/codebase/issues/3739) [#3740](https://github.com/organizzolini/codebase/issues/3740) [#3741](https://github.com/organizzolini/codebase/issues/3741) [#3742](https://github.com/organizzolini/codebase/issues/3742) [#3743](https://github.com/organizzolini/codebase/issues/3743) [#3744](https://github.com/organizzolini/codebase/issues/3744) [#3745](https://github.com/organizzolini/codebase/issues/3745) [#3746](https://github.com/organizzolini/codebase/issues/3746) [#3747](https://github.com/organizzolini/codebase/issues/3747) [#3748](https://github.com/organizzolini/codebase/issues/3748) [#3749](https://github.com/organizzolini/codebase/issues/3749), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+* **caelundas:** ✨ draw calendar tags and events with their own glyphs ([#3823](https://github.com/organizzolini/codebase/issues/3823)) ([aec11be](https://github.com/organizzolini/codebase/commit/aec11bec3742412257cefef30bc0d3a691c549c0)), closes [#3820](https://github.com/organizzolini/codebase/issues/3820)
+* **persistence,infrastructure:** ✨ provision the meanderaw databases ([#3872](https://github.com/organizzolini/codebase/issues/3872)) ([a9e6c40](https://github.com/organizzolini/codebase/commit/a9e6c40873332e089ce33aa3b74e2ea6f79f91ad)), closes [#3837](https://github.com/organizzolini/codebase/issues/3837), references [#3837](https://github.com/organizzolini/codebase/issues/3837) [#3826](https://github.com/organizzolini/codebase/issues/3826)
+* **persistence,installation,configuration:** ✨ seed local databases from production in one command ([#3805](https://github.com/organizzolini/codebase/issues/3805)) ([6cfb57c](https://github.com/organizzolini/codebase/commit/6cfb57c950218a6794e0d21fdec2d3d4e4d988a8)), closes [#3786](https://github.com/organizzolini/codebase/issues/3786), references [#3797](https://github.com/organizzolini/codebase/issues/3797) [#3797](https://github.com/organizzolini/codebase/issues/3797) [#3781](https://github.com/organizzolini/codebase/issues/3781) [#3797](https://github.com/organizzolini/codebase/issues/3797)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 build the postgres image in a release without reading /dev/null ([#3895](https://github.com/organizzolini/codebase/issues/3895)) ([f404ec5](https://github.com/organizzolini/codebase/commit/f404ec5434e5fab6ba54d7277362b8d0bf132cdb)), closes [#3894](https://github.com/organizzolini/codebase/issues/3894), references [#3805](https://github.com/organizzolini/codebase/issues/3805) [#3805](https://github.com/organizzolini/codebase/issues/3805)
+
+### 📝 Documentation
+
+* **documentation:** 📝 complete the readme technology badges ([#3888](https://github.com/organizzolini/codebase/issues/3888)) ([feb7035](https://github.com/organizzolini/codebase/commit/feb7035af5e85097e2f4c78dfa21190c3211e1ca)), closes [#3887](https://github.com/organizzolini/codebase/issues/3887)
+* **documentation:** 📝 record the lessons from a million numbers ([#3869](https://github.com/organizzolini/codebase/issues/3869)) ([fa03e72](https://github.com/organizzolini/codebase/commit/fa03e724db269d4faa25047391fb52aae09ccc73)), closes [#3671](https://github.com/organizzolini/codebase/issues/3671), references [#3777](https://github.com/organizzolini/codebase/issues/3777)
+* **documentation:** 📝 record the lessons from moving the calendar onto the shared strips ([#3902](https://github.com/organizzolini/codebase/issues/3902)) ([fe7d4cb](https://github.com/organizzolini/codebase/commit/fe7d4cb42f2e426df319e98bc97aaf3a90225f11)), closes [#3482](https://github.com/organizzolini/codebase/issues/3482), references [#3813](https://github.com/organizzolini/codebase/issues/3813) [#3898](https://github.com/organizzolini/codebase/issues/3898)
+* **documentation:** 📝 record the lessons from shipping the skyfield glide ([#3871](https://github.com/organizzolini/codebase/issues/3871)) ([b08260f](https://github.com/organizzolini/codebase/commit/b08260f9c6c6ea49a583f6861043b71db0c72d95)), closes [#3870](https://github.com/organizzolini/codebase/issues/3870), references [#3869](https://github.com/organizzolini/codebase/issues/3869) [#3824](https://github.com/organizzolini/codebase/issues/3824)
+* **documentation:** 📝 verify commit signatures with ssh-keygen in the skills ([#3891](https://github.com/organizzolini/codebase/issues/3891)) ([baada12](https://github.com/organizzolini/codebase/commit/baada128eb96cc6ce1f4a35bdcb9baa00f7cfd17)), closes [#3890](https://github.com/organizzolini/codebase/issues/3890), references [#3888](https://github.com/organizzolini/codebase/issues/3888)
+
 ## [8.1.0](https://github.com/organizzolini/codebase/compare/v8.0.1...v8.1.0) (2026-12-24)
 
 ### ✨ Features

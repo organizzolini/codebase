@@ -1,3 +1,14 @@
+## 0.0.17 (2026-12-24)
+
+### 🚀 Features
+
+- **persistence,infrastructure:** ✨ provision the meanderaw databases ([#3872](https://github.com/organizzolini/codebase/pull/3872), [#3837](https://github.com/organizzolini/codebase/issues/3837))
+- **persistence,installation,configuration:** ✨ seed local databases from production in one command ([#3805](https://github.com/organizzolini/codebase/pull/3805), [#3786](https://github.com/organizzolini/codebase/issues/3786))
+
+### 🩹 Fixes
+
+- **persistence:** 🐛 build the postgres image in a release without reading /dev/null ([#3895](https://github.com/organizzolini/codebase/pull/3895), [#3894](https://github.com/organizzolini/codebase/issues/3894))
+
 ## 0.0.16 (2026-12-24)
 
 ### 🚀 Features
