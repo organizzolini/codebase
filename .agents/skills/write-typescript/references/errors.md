@@ -67,14 +67,16 @@ first, and handle the missing file from the error's `code`.
 
 ```ts
 // ❌ WRONG
-if (!existsSync(filePath)) mkdirSync(path.dirname(filePath), { recursive: true });
+if (!existsSync(filePath))
+  mkdirSync(path.dirname(filePath), { recursive: true });
 const descriptor = openSync(filePath, "a+");
 
 // ✅ CORRECT
 try {
   return openSync(filePath, "r+");
 } catch (error) {
-  const isMissing = error instanceof Error && "code" in error && error.code === "ENOENT";
+  const isMissing =
+    error instanceof Error && "code" in error && error.code === "ENOENT";
   if (!isMissing) throw error;
 }
 
