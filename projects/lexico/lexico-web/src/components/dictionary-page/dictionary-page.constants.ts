@@ -1,17 +1,8 @@
-import { createServerFn as createServerFunction } from "@tanstack/react-start";
-import * as z from "zod/mini";
-
 import {
   ConditionOperator,
-  DictionaryCatalogDocument,
-  DictionaryLemmasDocument,
-  DictionaryLevelDocument,
-  LexemeCardDocument,
   QueryStrip,
 } from "../../graphql/generated/operations";
-import { answerApi } from "../lexeme-card/lexeme-card.utilities";
 
-import type { QueryInput } from "../../graphql/generated/operations";
 import type { LexemePart } from "../lexeme-card/lexeme-card.types";
 import type {
   QueryAttribute,
@@ -21,9 +12,6 @@ import type {
 } from "@codebase/presentation";
 
 // 🔐 Private Constants
-
-/** Validates a page's query; the API checks what it holds. */
-const inputSchema = z.object({ query: z.custom<QueryInput>() });
 
 // 🔑 Public Constants
 
@@ -109,31 +97,3 @@ export const STRIPS: Readonly<
   [QueryStrip.Select]: "select",
   [QueryStrip.Sort]: "sort",
 };
-
-/** Reads the dictionary's catalog. */
-export const getDictionaryCatalog = createServerFunction({
-  method: "GET",
-}).handler(async () =>
-  answerApi(DictionaryCatalogDocument, {}, CATALOG_TIME_LIMIT),
-);
-
-/** Reads one page of lemmas; posted, since a query may be long. */
-export const getDictionaryLemmas = createServerFunction({ method: "POST" })
-  .validator(inputSchema)
-  .handler(async ({ data }) =>
-    answerApi(DictionaryLemmasDocument, data, READ_TIME_LIMIT),
-  );
-
-/** Reads one page of headings; posted, since a query may be long. */
-export const getDictionaryLevel = createServerFunction({ method: "POST" })
-  .validator(inputSchema)
-  .handler(async ({ data }) =>
-    answerApi(DictionaryLevelDocument, data, READ_TIME_LIMIT),
-  );
-
-/** Reads a lexeme's forms, which pages of lemmas leave out. */
-export const getLexemeForms = createServerFunction({ method: "GET" })
-  .validator(z.object({ id: z.string() }))
-  .handler(async ({ data }) =>
-    answerApi(LexemeCardDocument, data, READ_TIME_LIMIT),
-  );

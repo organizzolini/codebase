@@ -62,10 +62,13 @@ src/
 
 Routes are defined by file structure: `src/routes/library/route.tsx` serves `/library`.
 
-Data access goes through a TanStack Start **server function** — type-safe RPC
-from client to server — defined beside the route that uses it and called from
-its loader, so the first render is already populated. Set `LEXICO_API_URL` to
-point it somewhere other than `http://localhost:5003/graphql`.
+The dictionary calls the API from whichever side is reading, the browser
+included, so the API's `LEXICO_API_CORS_ORIGINS` must list the site's origin.
+The other pages go through a TanStack Start **server function** — type-safe RPC
+from client to server — defined beside the route that uses it. Either way the
+loader reads first, so the first render is already populated. Set
+`VITE_LEXICO_API_URL` when building or starting the site to point it somewhere
+other than `http://localhost:5003/graphql`.
 GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
 types and Zod validators. Tests answer GraphQL through a typed `graphql.link`

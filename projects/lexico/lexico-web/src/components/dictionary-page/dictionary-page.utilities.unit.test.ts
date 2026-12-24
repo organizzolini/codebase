@@ -35,6 +35,16 @@ import {
 
 import type { ApiLemma } from "./dictionary-page.types";
 import type { QueryClient } from "@tanstack/react-query";
+import type { MockInstance } from "vitest";
+
+/** Ends every read's time limit at once, returning the stand-in for `fetch`. */
+function runOutOfTime(): MockInstance<typeof fetch> {
+  vi.spyOn(AbortSignal, "timeout").mockReturnValue(
+    AbortSignal.abort(new DOMException("Late.", "TimeoutError")),
+  );
+
+  return vi.spyOn(globalThis, "fetch");
+}
 
 /** The keys of the reads a server would send to the browser. */
 function toCrossed(queryClient: QueryClient): (readonly unknown[])[] {
@@ -189,11 +199,7 @@ describe("dictionary-page utilities", () => {
 
   it("asks once for a catalog that ran out of time", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const request = vi
-      .spyOn(globalThis, "fetch")
-      .mockRejectedValue(
-        Object.assign(new Error("Late."), { name: "TimeoutError" }),
-      );
+    const request = runOutOfTime();
 
     await expect(readCatalog(toRetryingClient())).rejects.toThrow(
       "The dictionary took too long to answer.",
@@ -203,7 +209,7 @@ describe("dictionary-page utilities", () => {
 
   it("throws the API's refusal with its code", async () => {
     serveDictionaryApi().fail("No slug.", "NOT_FOUND");
-    const refusal = new ApiError("No slug.", "NOT_FOUND");
+    const refusal = new ApiError("No slug.", "NOT_FOUND", 200);
 
     await expect(readCatalog(createQueryClient())).rejects.toStrictEqual(
       refusal,
@@ -347,17 +353,26 @@ describe("dictionary-page utilities", () => {
 
     it("is not asked again once it ran out of time", async () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
-      const request = vi
-        .spyOn(globalThis, "fetch")
-        .mockRejectedValue(
-          Object.assign(new Error("Late."), { name: "TimeoutError" }),
-        );
+      const request = runOutOfTime();
 
       await expect(read(toRetryingClient())).rejects.toThrow(
         "The dictionary took too long to answer.",
       );
       expect(request).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("cancels a read of forms its caller leaves", async () => {
+    const api = serveDictionaryApi();
+    const log = vi.spyOn(console, "error");
+    const request = vi.spyOn(globalThis, "fetch");
+
+    await expect(loadForms("rosa", AbortSignal.abort())).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(request.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(log).not.toHaveBeenCalled();
+    expect(api.lemmaRequests).toStrictEqual([]);
   });
 
   it("reads a lexeme's forms when asked", async () => {

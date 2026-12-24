@@ -15,6 +15,12 @@
     "build": {
       "description": "Build the application for production",
       "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "dependency-versions",
+        "production",
+        { "env": "VITE_LEXICO_API_URL" }
+      ],
       "options": {
         "command": "vite build --config configuration/vite.config.mts",
         "cwd": "{projectRoot}"

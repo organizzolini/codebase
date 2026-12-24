@@ -13,6 +13,13 @@ import {
 } from "@codebase/presentation";
 
 import {
+  DictionaryCatalogDocument,
+  DictionaryLemmasDocument,
+  DictionaryLevelDocument,
+  LexemeCardDocument,
+} from "../../graphql/generated/operations";
+import {
+  readApi,
   toLexemeForms,
   toLexemeResult,
 } from "../lexeme-card/lexeme-card.utilities";
@@ -22,26 +29,26 @@ import {
   ADDED_SORTS,
   AHEAD_MAXIMUM_READS,
   AHEAD_TIME_LIMIT,
+  CATALOG_TIME_LIMIT,
   DEFAULT_LAYOUT,
   DEFAULT_SELECTING,
   DEFAULT_SORT,
-  getDictionaryCatalog,
-  getDictionaryLemmas,
-  getDictionaryLevel,
-  getLexemeForms,
   LAYOUTS,
   NOUN,
   OPERATORS,
+  READ_TIME_LIMIT,
   SEARCH_WAYS,
   STRIPS,
 } from "./dictionary-page.constants";
 
 import type {
   DictionaryCatalogQuery,
+  DictionaryLemmasQuery,
+  DictionaryLevelQuery,
+  LexemeCardQuery,
   QueryInput,
 } from "../../graphql/generated/operations";
 import type {
-  ApiAnswer,
   LexemeFormRow,
   LexemeResult,
   ResultNode,
@@ -82,8 +89,11 @@ export function findSearch({
 }
 
 /** A lemma's inflected forms, read when its table is first opened. */
-export async function loadForms(id: string): Promise<LexemeFormRow[]> {
-  const { lexeme } = unwrap(await getLexemeForms({ data: { id } }));
+export async function loadForms(
+  id: string,
+  signal?: AbortSignal,
+): Promise<LexemeFormRow[]> {
+  const { lexeme } = await getLexemeForms(id, signal);
 
   if (lexeme === null) return [];
 
@@ -123,11 +133,9 @@ export async function readLevel(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryLevelAnswer> {
-  const { dictionaryLevel } = unwrap(
-    await getDictionaryLevel({
-      ...read,
-      data: { query: toApiQuery(query, path) },
-    }),
+  const { dictionaryLevel } = await getDictionaryLevel(
+    toApiQuery(query, path),
+    read.signal,
   );
 
   return {
@@ -142,12 +150,11 @@ export async function readRows(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryRowsAnswer<LexemeResult>> {
-  const { dictionaryLemmas } = unwrap(
-    await getDictionaryLemmas({
-      ...read,
-      data: { query: toApiQuery(query, path) },
-    }),
+  const { dictionaryLemmas } = await getDictionaryLemmas(
+    toApiQuery(query, path),
+    read.signal,
   );
+
   return {
     rows: dictionaryLemmas.lemmas.map((lemma) =>
       toLemmaResult(lemma, findSearch(query).toLowerCase()),
@@ -159,7 +166,11 @@ export async function readRows(
 /** The query options of the query bar's catalog. */
 export function toCatalogOptions(): CatalogOptions {
   return {
-    queryFn: async () => unwrap(await getDictionaryCatalog()).dictionaryCatalog,
+    queryFn: async ({ signal }) => {
+      const { dictionaryCatalog } = await getDictionaryCatalog(signal);
+
+      return dictionaryCatalog;
+    },
     queryKey: ["dictionary-catalog"],
     select: toQueryCatalog,
   };
@@ -248,6 +259,53 @@ export function validateDictionarySearch(
 }
 
 // 🔏 Private Functions
+
+/** Reads the dictionary's catalog. */
+async function getDictionaryCatalog(
+  signal: AbortSignal,
+): Promise<DictionaryCatalogQuery> {
+  return readApi(
+    DictionaryCatalogDocument,
+    {},
+    { signal, timeLimit: CATALOG_TIME_LIMIT },
+  );
+}
+
+/** Reads one page of lemmas. */
+async function getDictionaryLemmas(
+  query: QueryInput,
+  signal: AbortSignal | undefined,
+): Promise<DictionaryLemmasQuery> {
+  return readApi(
+    DictionaryLemmasDocument,
+    { query },
+    { signal, timeLimit: READ_TIME_LIMIT },
+  );
+}
+
+/** Reads one page of headings. */
+async function getDictionaryLevel(
+  query: QueryInput,
+  signal: AbortSignal | undefined,
+): Promise<DictionaryLevelQuery> {
+  return readApi(
+    DictionaryLevelDocument,
+    { query },
+    { signal, timeLimit: READ_TIME_LIMIT },
+  );
+}
+
+/** Reads a lexeme's forms, which pages of lemmas leave out. */
+async function getLexemeForms(
+  id: string,
+  signal: AbortSignal | undefined,
+): Promise<LexemeCardQuery> {
+  return readApi(
+    LexemeCardDocument,
+    { id },
+    { signal, timeLimit: READ_TIME_LIMIT },
+  );
+}
 
 /**
  * Reads into a server's client what a query shows first: a level of headings at
@@ -387,11 +445,4 @@ function toResultNode(lemma: ApiLemma): ResultNode {
     }),
     source: match?.source ?? "",
   };
-}
-
-/** A server function's data, its refusal thrown here, with its code. */
-function unwrap<Result>(answer: ApiAnswer<Result>): Result {
-  if ("data" in answer) return answer.data;
-
-  throw new ApiError(answer.message, answer.code);
 }

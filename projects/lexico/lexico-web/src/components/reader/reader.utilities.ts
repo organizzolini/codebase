@@ -1,7 +1,7 @@
 import { notFound } from "@tanstack/react-router";
 
 import { TextReaderDocument } from "../../graphql/generated/operations";
-import { queryApi } from "../lexeme-card/lexeme-card.utilities";
+import { queryApi } from "../lexeme-card/lexeme-card.constants";
 
 import type { GetTextInput, LineConnection, ReaderText } from "./reader.types";
 

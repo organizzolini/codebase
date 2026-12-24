@@ -5,10 +5,8 @@ import {
   DictionaryLemmasDocument,
   LexemeCardDocument,
 } from "../../../../../../../../graphql/generated/operations";
-import {
-  queryApi,
-  toLexemeResult,
-} from "../../../../../../../lexeme-card/lexeme-card.utilities";
+import { queryApi } from "../../../../../../../lexeme-card/lexeme-card.constants";
+import { toLexemeResult } from "../../../../../../../lexeme-card/lexeme-card.utilities";
 
 import type {
   LexemeResult,

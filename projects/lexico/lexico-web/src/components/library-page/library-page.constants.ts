@@ -9,7 +9,7 @@ import {
   LibrarySortDirection,
   LibrarySortField,
 } from "../../graphql/generated/operations";
-import { queryApi } from "../lexeme-card/lexeme-card.utilities";
+import { queryApi } from "../lexeme-card/lexeme-card.constants";
 
 import { toFilters, toSort } from "./library-page.utilities";
 
