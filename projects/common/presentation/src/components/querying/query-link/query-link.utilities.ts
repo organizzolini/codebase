@@ -15,6 +15,7 @@ import type {
   QueryAttribute,
   QueryCatalog,
   QueryCatalogOption,
+  QueryFilterRule,
   QueryState,
 } from "../query-bar/query-bar.types";
 import type {
@@ -25,6 +26,27 @@ import type {
 } from "./query-link.types";
 
 // 🌎 Public Functions
+
+/** The rules meeting a required filter, and those that alone meet theirs. */
+export function findRequired(
+  rules: readonly QueryFilterRule[],
+  catalog: QueryCatalog,
+): { only: Set<QueryFilterRule>; required: Set<QueryFilterRule> } {
+  const required = new Set<QueryFilterRule>();
+  const only = new Map<string, QueryFilterRule | undefined>();
+
+  for (const rule of rules) {
+    if (isRequiredRule(rule, catalog)) {
+      required.add(rule);
+      only.set(rule.field, only.has(rule.field) ? undefined : rule);
+    }
+  }
+
+  return {
+    only: new Set([...only.values()].filter((rule) => rule !== undefined)),
+    required,
+  };
+}
 
 /** The first slug the query names that the catalog lacks, so that no read is made for it. */
 export function findUnknownSlug(
@@ -66,6 +88,55 @@ export function fitOpen(value: QueryState): QueryState {
   return fitting === entries.length
     ? value
     : withOpenPaths(value, entries.slice(0, fitting));
+}
+
+/**
+ * Whether a rule meets a required filter: on its attribute, no alternative, with a value.
+ */
+export function isRequiredRule(
+  { either, field, values }: QueryFilterRule,
+  { attributes }: QueryCatalog,
+): boolean {
+  if (either !== undefined || values.join("").trim() === "") return false;
+
+  // Loops rather than callbacks keep these call stacks shallow.
+  for (const { required, slug } of attributes) {
+    if (slug === field && required !== undefined) return true;
+  }
+
+  return false;
+}
+
+/** Changed rules with any required filter they lost put back, else `previous`. */
+export function keepRequired(
+  next: readonly QueryFilterRule[],
+  previous: readonly QueryFilterRule[],
+  required: ReadonlySet<QueryFilterRule>,
+): readonly QueryFilterRule[] {
+  if (required.size === 0) return next;
+
+  const kept = [...next];
+  const met = new Set<string>();
+
+  // A required filter is met by any rule of it with a value and no alternative.
+  for (const { either, field, values } of next) {
+    if (either === undefined && values.join("").trim() !== "") met.add(field);
+  }
+
+  for (const [index, rule] of previous.entries()) {
+    if (required.has(rule) && !met.has(rule.field)) {
+      met.add(rule.field);
+      kept.splice(index, 0, rule);
+    }
+  }
+
+  let isSame = kept.length === previous.length;
+
+  for (const [index, rule] of kept.entries()) {
+    isSame &&= rule === previous[index];
+  }
+
+  return isSame ? previous : kept;
 }
 
 /**
@@ -162,6 +233,30 @@ export function withOpenPaths(
   return entries.length === 0
     ? rest
     : { ...rest, open: Object.fromEntries(entries) };
+}
+
+/**
+ * The query with the default of each required filter it lacks, else itself.
+ */
+export function withRequiredFilters(
+  state: QueryState,
+  catalog: QueryCatalog,
+): QueryState {
+  const rules = state.filtering?.rules ?? [];
+  const met = new Set<string>();
+  const missing: QueryFilterRule[] = [];
+
+  for (const rule of rules) {
+    if (isRequiredRule(rule, catalog)) met.add(rule.field);
+  }
+
+  for (const { required, slug } of catalog.attributes) {
+    if (required !== undefined && !met.has(slug)) missing.push(required.rule);
+  }
+
+  return missing.length === 0
+    ? state
+    : { ...state, filtering: { rules: [...missing, ...rules] } };
 }
 
 // 🔏 Private Functions

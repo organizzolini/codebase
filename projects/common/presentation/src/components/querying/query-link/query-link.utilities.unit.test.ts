@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  CATALOG,
+  EMPTY_QUERY,
+  FULL_QUERY,
+  REQUIRED_CATALOG,
+  ROWS,
+} from "../query-bar/query-bar.fixtures";
 import { toRankedQuery } from "../query-bar/query-bar.utilities";
 
 import {
@@ -9,6 +16,7 @@ import {
   toChosen,
   toLevelPage,
   withOpen,
+  withRequiredFilters,
 } from "./query-link.utilities";
 
 import type {
@@ -538,6 +546,53 @@ describe("query-link utilities", () => {
       expect(toChosen(next, cleared, defaults)).toStrictEqual({
         ...value,
         viewing: { view: "w" },
+      });
+    });
+  });
+
+  describe(withRequiredFilters, () => {
+    const read = (search: Record<string, unknown>): QueryState =>
+      withRequiredFilters(
+        readQuery(search, { layout: "table", layouts: ["table"] }),
+        REQUIRED_CATALOG,
+      );
+
+    it("returns the very query when nothing is missing", () => {
+      const value: QueryState = {
+        ...EMPTY_QUERY,
+        filtering: { rules: [{ ...ROWS, negated: true }] },
+      };
+
+      expect(withRequiredFilters(value, REQUIRED_CATALOG)).toBe(value);
+      expect(withRequiredFilters(FULL_QUERY, CATALOG)).toBe(FULL_QUERY);
+    });
+
+    it("gives a link with no such rule the default", () => {
+      expect(read({}).filtering).toStrictEqual({ rules: [ROWS] });
+    });
+
+    it.each<[string, QueryFilterRule]>([
+      ["an alternative", { ...ROWS, either: "search", values: ["5"] }],
+      ["a rule with no value", { ...ROWS, values: [""] }],
+    ])("puts the default before %s", (_case, rule) => {
+      expect(read({ filtering: { rules: [rule] } }).filtering).toStrictEqual({
+        rules: [ROWS, rule],
+      });
+    });
+
+    it.each([
+      ["twice", [ROWS, { ...ROWS, values: ["5"] }]],
+      ["with another operator", [{ ...ROWS, operator: "CONTAINS" as const }]],
+      ["with an unknown value", [{ ...ROWS, values: ["99"] }]],
+    ])("keeps a link's rules naming it %s", (_case, rules) => {
+      expect(read({ filtering: { rules } }).filtering).toStrictEqual({ rules });
+    });
+
+    it("gives the default to a link whose rule cannot be read", () => {
+      const rule = { field: "rows", operator: "EQ", values: ["4"] };
+
+      expect(read({ filtering: { rules: [rule] } }).filtering).toStrictEqual({
+        rules: [ROWS],
       });
     });
   });

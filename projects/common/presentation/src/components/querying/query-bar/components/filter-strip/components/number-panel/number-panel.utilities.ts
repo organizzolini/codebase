@@ -42,11 +42,18 @@ export function toNumberFacet(
 
     const needed = NUMBER_OPERATORS[operator].count;
 
+    let written = values.length < needed ? [] : values.slice(0, needed);
+
+    // A required filter never goes unfinished: its one value fills both ends.
+    if (written.length === 0 && context.isKept) {
+      written = [...values, ...values].slice(0, needed);
+    }
+
     // Too few values leave it unfinished, never a one-ended range.
     return toReplacedRules(rules, index, {
       field,
       operator,
-      values: values.length < needed ? [] : values.slice(0, needed),
+      values: written,
     });
   };
   let label = "Enter...";

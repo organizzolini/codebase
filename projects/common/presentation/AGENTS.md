@@ -133,6 +133,11 @@ The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
 them, the first is the default, which `toQueryInput` asks for when given them,
 and `QueryResults` reads and pages by.
 
+**Required filters.** `QueryAttribute.required.rule` is its default; the page applies
+`withRequiredFilters` (`querying/query-link/`) before anything reads by the query,
+so that all share one read key. The bar never removes the last rule meeting one: route
+a new way of changing rules through `keepRequired`, as `FilterStrip` does.
+
 A range rule with `negated`, the panel's Outside, holds everything not in
 `[start, end)`, records with no value included: the API gets the range under a
 `not`. A `ViewStrip` given `toHref` draws each view's row as a link to the query

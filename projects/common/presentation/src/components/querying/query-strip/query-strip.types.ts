@@ -27,6 +27,8 @@ export interface QueryFacetModel extends QueryFacetSegmentModel {
 
 /** What a facet's ellipsis can do; some options show only with handlers. */
 export interface QueryFacetOptions {
+  /** Leaves Remove out, for a facet that stays. */
+  isKept?: boolean | undefined;
   onAnother?: (() => void) | undefined;
   onCollapseAll?: (() => void) | undefined;
   onExpandAll?: (() => void) | undefined;
@@ -48,6 +50,8 @@ export interface QueryFacetSegmentModel {
    * Whether picking a row closes the menu; single picks do by default.
    */
   closeOnPick?: boolean | undefined;
+  /** A press does nothing, as assistive technology is told. */
+  disabled?: boolean | undefined;
   /**
    * Drawn before the label.
    */

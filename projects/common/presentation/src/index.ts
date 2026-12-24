@@ -52,6 +52,7 @@ export {
   readQuery,
   toChosen,
   toPathKey,
+  withRequiredFilters,
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {

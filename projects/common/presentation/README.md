@@ -126,6 +126,19 @@ later; a `continuous` one of kind `number` takes a range, and one with both offe
 in one filter branch. A `text` one takes values compared by the `operators` it lists.
 Each slug is listed once.
 
+An attribute with `required: { rule }` requires its filter. The default `rule` is on that
+attribute, has a value and names no `either`. `withRequiredFilters(state, catalog)` adds
+each missing default ahead of the other rules, else returns `state` itself. Call it on
+the query read from the link, before anything reads by it: a loader, `useResults`,
+`QueryResults` and the bar. An application that reads worded comparisons itself calls it
+after adding them.
+
+A rule meets the requirement when it is on the attribute, has a value and names no
+`either`, so it holds for every result; `negated` or not. While only one rule does, its
+facet has no Remove and no menu to change the attribute, and no edit, tick, clearing or
+other facet's "Only" takes it away. Picking a view keeps these rules and replaces the
+rest, and a view stays shown while the query differs from it only by them.
+
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
 `IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start, inclusive, and an end, exclusive, either
 `""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
