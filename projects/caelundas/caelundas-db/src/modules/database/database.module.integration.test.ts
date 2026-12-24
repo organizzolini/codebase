@@ -651,9 +651,11 @@ describe(DatabaseModule, () => {
         "tag_trees",
         "calendar_event_tags",
       ]) {
-        await expect(
-          reader.query(`select count(*) from ${table}`),
-        ).resolves.toHaveLength(1);
+        const counts: unknown = await reader.query(
+          `select count(*) from ${table}`,
+        );
+
+        expect(counts).toHaveLength(1);
       }
     } finally {
       await moving.rollbackTransaction();
@@ -765,7 +767,7 @@ describe(DatabaseModule, () => {
       },
     ]);
     await expect(
-      database.dataSource.query(
+      database.dataSource.query<unknown[]>(
         `select f."key" from tags v join tag_trees c on c.descendant_id = v.id join tags f on f.id = c.ancestor_id where v."key" = 'body_mars' order by f."key"`,
       ),
     ).resolves.toStrictEqual([{ key: "body" }, { key: "body_mars" }]);
