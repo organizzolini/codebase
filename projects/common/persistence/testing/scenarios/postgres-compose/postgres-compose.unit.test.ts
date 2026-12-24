@@ -38,6 +38,32 @@ describe("the Postgres compose files", () => {
     },
   );
 
+  it("pushes the extension and local images in one build", () => {
+    const [, extension = "", local = ""] =
+      /\n {2}persistence:\n(.*?)\n {2}local:\n(.*?)\nsecrets:\n/su.exec(
+        read("docker-compose.yml"),
+      ) ?? [];
+
+    expect(local).toContain("image: ghcr.io/organizzolini/persistence:local\n");
+    // The same build but for the target, and one writer of the shared cache.
+    const settings = (service: string): string =>
+      service
+        .replace(/^.*\bimage: .*\n/u, "")
+        .replace(/ *target: \w+\n/u, "")
+        .replaceAll(/\n *#.*/gu, "")
+        .replace(/\n {6}cache_to:\n {8}- .*/u, "")
+        .trim();
+
+    expect(local).toContain("target: local\n");
+    expect(local).toContain("cache_to:");
+    expect(extension).not.toContain("cache_to:");
+    expect(settings(local)).toBe(settings(extension));
+  });
+
+  it("leaves publishing to the deployment's push", () => {
+    expect(read("../project.json")).not.toContain("docker push");
+  });
+
   it("trusts the certificate only when the secret holds one", () => {
     expect(read("docker/trust-ca-bundle.sh")).toContain(
       "if [ -s /run/secrets/ca-bundle ]; then",
