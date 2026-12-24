@@ -33,7 +33,7 @@ services:
       POSTGRES_PROJECTS: affirmancy caelundas enumerrans lexico meanderaw sempientor
       # Project:extension pairs created in that project's schema as admin,
       # since an untrusted extension such as vector needs a superuser.
-      POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
+      POSTGRES_EXTENSIONS: sempientor:vector
     ports:
       - 5432:5432
     volumes:

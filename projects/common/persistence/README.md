@@ -52,9 +52,7 @@ docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:ve
 ```
 
 The script fails if the project's role already exists, so run it once per
-project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
-`POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
-either, and only the rebuilt image carries it.
+project.
 
 A volume created when only some projects had DuckLake needs it added to the
 rest once, on the rebuilt image. It is safe to repeat; name only the projects the
@@ -68,6 +66,15 @@ CREATE EXTENSION IF NOT EXISTS pg_ducklake;
 GRANT ducklake_superuser TO ${project}_username;
 SQL
 done
+```
+
+A volume from before the roaring bitmap extension left the image keeps
+`roaringbitmap` in `enumerrans`, with no library behind it, so a dump of that
+database does not restore. After running the migrations, drop it once as the
+admin:
+
+```bash
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d enumerrans_development -c "DROP EXTENSION IF EXISTS roaringbitmap;"'
 ```
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
@@ -110,8 +117,8 @@ Key exports and responsibilities:
 
 ### Postgres extension image
 
-`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, pg_cron, and
-pg_roaringbitmap for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
+`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, and pg_cron
+for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
 (`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
 (the official `postgres` image plus the extensions and pgvector), tagged
 `persistence-postgres:local`. Compose builds the `local` target itself, and the
@@ -135,8 +142,7 @@ updates an installed extension only to a version it names. An existing local vol
 needs `ALTER EXTENSION cron_scheduler UPDATE`.
 
 Each extension is pinned by commit in that Dockerfile, so bump one by hand:
-Dependabot does not watch them. `roaringbitmap` is not a trusted extension, so an
-admin creates it in the project's schema, as it does `vector`.
+Dependabot does not watch them.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
@@ -350,54 +356,6 @@ fills the `*By` columns but the application, so a command-line writer with
 no user identity leaves them empty. No entity names a schema: it comes from
 `<PROJECT>_POSTGRES_SCHEMA`.
 
-### Querying roaring bitmaps
-
-`BitmapQueryService` (with `BitmapQueryModule`) answers a filter tree, grouped level
-counts, and paged members from `roaringbitmap` columns. The adopter names its tables
-and columns in `BitmapTables`; each must be a lowercase identifier, and every slug,
-bound, and page number reaches Postgres as a bind parameter.
-
-```ts
-const tables: BitmapTables = {
-  filters: {
-    bitmap: "numbers",
-    count: "count",
-    group: "group_id",
-    slug: "slug",
-    table: "filters",
-  },
-  groups: { id: "id", slug: "slug", table: "groups" },
-  members: { key: "value", table: "numbers" },
-};
-await service.level(
-  tables,
-  { levels: ["parity"], sort: {} },
-  { page, path: [] },
-);
-await service.members(tables, query, { page, path, sort: { column: "size" } });
-```
-
-- **The member key is `integer` or `bigint`, with values below 2^31.** Roaring bitmaps hold
-  32-bit integers, so the compiler casts the key `::integer` wherever it reaches a
-  `rb_*` function; a larger value is a Postgres error. Keys come back as `bigint`.
-- `query.sort` orders headings (a filters column, or the count when omitted), unless
-  it names no column or direction and `query.order` lists filters columns: then the first
-  non-null of them orders headings, nulls last, then by slug. `tables.ranks`, when named,
-  supplies a last value for them: the rank of the row a filter references. `position.sort`
-  orders members (a members column, or the key when omitted). Each method ignores the other.
-- `query.chosenHeadings` keeps only the filters it names as headings, and `total` counts those. A
-  level whose group it names none of keeps all, and `members` ignores it.
-- `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
-  "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
-  `count`. Each heading returns `measures`, `{ [name]: number | null }` (`{}` when none were
-  asked); an empty set gives `0` for count and `null` for the others. They are computed inside
-  the level statement as a lateral aggregate over the heading's set, restriction and path.
-  Names and columns must be lowercase identifiers; the names reach SQL as bind parameters.
-- `limit` and `offset` must be non-negative integers and a range bound finite, or a
-  `RangeError` is thrown before any SQL runs; an unknown slug throws `UnknownSlugError`.
-- A range is `[start, end)` on integer and floating columns, fractional bounds included: a
-  rounded bound reaches the column's index, and the exact one filters as `numeric`.
-
 ### Walking a graph
 
 A `@Graph({ edge, nodes })` node entity gets a repository that walks its generated edge
@@ -606,6 +564,12 @@ await container.stop();
 and `environment` is the same connection as `<PROJECT>_POSTGRES_*` variables.
 Testcontainers and `@nestjs/testing` are dependencies of this entry, so a
 consuming suite imports its types from here rather than redeclaring them.
+A test that runs a pg_cron job's command itself first calls
+`pauseCronJob(container.admin, jobName)`. It pauses the job, which makes pg_cron
+cancel a run in progress up to a second later, waits until no run is still
+executing or committing, and throws after 30 s or for a job that is not
+scheduled.
+
 The entry lives under `testing/` rather than `src/`: dependency-cruiser's
 `no-test-imports-in-app` lets only a `testing/` path import test tooling, so
 import it only from tests and `testing/` harnesses.

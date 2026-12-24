@@ -109,63 +109,29 @@ tests:
           value: caelundas
         documentIndex: 1
 
-  - it: renders enumerrans databases that own the roaringbitmap extension
+  - it: declares no extension for enumerrans beyond DuckLake
     template: templates/databases.yaml
     asserts:
       - equal:
-          path: metadata.name
-          value: enumerrans-production
+          path: spec.extensions
+          value:
+            - name: pg_stat_statements
+              ensure: present
+            - name: pg_duckdb
+              ensure: present
+            - name: pg_ducklake
+              ensure: present
         documentIndex: 2
       - equal:
-          path: spec.name
-          value: enumerrans_production
-        documentIndex: 2
-      - equal:
-          path: spec.owner
-          value: enumerrans_username
-        documentIndex: 2
-      - contains:
           path: spec.extensions
-          content:
-            name: roaringbitmap
-            ensure: present
-            schema: enumerrans
-        documentIndex: 2
-      - equal:
-          path: metadata.name
-          value: enumerrans-staging
+          value:
+            - name: pg_stat_statements
+              ensure: present
+            - name: pg_duckdb
+              ensure: present
+            - name: pg_ducklake
+              ensure: present
         documentIndex: 3
-      - equal:
-          path: spec.name
-          value: enumerrans_staging
-        documentIndex: 3
-      - equal:
-          path: spec.owner
-          value: enumerrans_username
-        documentIndex: 3
-      - contains:
-          path: spec.extensions
-          content:
-            name: roaringbitmap
-            ensure: present
-            schema: enumerrans
-        documentIndex: 3
-
-  - it: creates each project's own extensions only in its databases
-    template: templates/databases.yaml
-    asserts:
-      - notContains:
-          path: spec.extensions
-          content:
-            name: roaringbitmap
-          any: true
-        documentIndex: 0
-      - notContains:
-          path: spec.extensions
-          content:
-            name: roaringbitmap
-          any: true
-        documentIndex: 1
 
   - it: gives every project's databases and role DuckLake
     values:

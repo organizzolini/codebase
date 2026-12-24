@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.27.0](https://github.com/organizzolini/codebase/compare/v7.26.2...v7.27.0) (2026-12-24)
+
+### ✨ Features
+
+* **enumerrans,presentation:** ✨ answer the numbers page from duckdb with a tag graph ([#3711](https://github.com/organizzolini/codebase/issues/3711)) ([d591c9b](https://github.com/organizzolini/codebase/commit/d591c9b3662f29700e0939f7c9d65292ed5a8d36)), closes [#3674](https://github.com/organizzolini/codebase/issues/3674), references [#3704](https://github.com/organizzolini/codebase/issues/3704) [#3671](https://github.com/organizzolini/codebase/issues/3671)
+
 ## [7.26.2](https://github.com/organizzolini/codebase/compare/v7.26.1...v7.26.2) (2026-12-23)
 
 ### 🐛 Bug Fixes

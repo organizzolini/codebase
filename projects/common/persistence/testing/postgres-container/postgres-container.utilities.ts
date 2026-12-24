@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { DataSource } from "typeorm";
@@ -12,6 +13,8 @@ import {
 
 import {
   ANALYTICAL_SETTINGS_URL,
+  CRON_LAUNCHER_SETTLE_MILLISECONDS,
+  CRON_PAUSE_TIMEOUT_MILLISECONDS,
   POSTGRES_CONTAINER_IMAGE,
   POSTGRES_CONTAINER_INITIALIZATION_PATH,
   REAPER_CONTAINER_IMAGE,
@@ -54,6 +57,57 @@ export function analyticalSettingValue(
     }
   }
   return undefined;
+}
+
+/**
+ * Pauses a pg_cron job, which cancels its current run, and waits until none is
+ * left, so a test can run the job's command itself.
+ */
+export async function pauseCronJob(
+  admin: StartedPostgresContainer["admin"],
+  jobName: string,
+  timeoutMilliseconds = CRON_PAUSE_TIMEOUT_MILLISECONDS,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMilliseconds;
+  const dataSource = new DataSource(
+    postgresDataSourceOptions(
+      { schema: "public", ...admin },
+      { entities: [], migrations: [] },
+    ),
+  );
+  await dataSource.initialize();
+
+  try {
+    const paused = await dataSource.query<unknown[]>(
+      "SELECT cron.alter_job(jobid, active := false) FROM cron.job WHERE jobname = $1",
+      [jobName],
+    );
+    if (paused.length === 0) {
+      throw new Error(`No pg_cron job is named ${jobName}.`);
+    }
+    // The launcher may still start one run before it reads the pause.
+    await sleep(CRON_LAUNCHER_SETTLE_MILLISECONDS);
+    // A run reads `succeeded` before it commits, so its backend must be gone too.
+    const unfinished = async (): Promise<unknown[]> =>
+      dataSource.query<unknown[]>(
+        `SELECT 1 FROM cron.job_run_details JOIN cron.job USING (jobid)
+         WHERE jobname = $1 AND (status IN ('starting', 'running', 'sending', 'connecting')
+           OR job_pid IN (SELECT pid FROM pg_stat_activity))`,
+        [jobName],
+      );
+    let left = await unfinished();
+    while (left.length > 0) {
+      if (Date.now() >= deadline) {
+        throw new Error(
+          `pg_cron job ${jobName} still runs after ${timeoutMilliseconds} ms.`,
+        );
+      }
+      await sleep(100);
+      left = await unfinished();
+    }
+  } finally {
+    await dataSource.destroy();
+  }
 }
 
 /**

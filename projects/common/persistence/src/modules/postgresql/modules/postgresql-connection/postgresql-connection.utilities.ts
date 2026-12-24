@@ -5,7 +5,6 @@ import { generatedEntitiesOf } from "../../../render/modules/render-entities/mod
 import {
   DEFAULT_POSTGRES_HOST,
   DEFAULT_POSTGRES_PORT,
-  EXTENSION_COLUMN_TYPES,
   MIGRATION_LOCK_KEY,
   MigrationFailedError,
   PluralSnakeNamingStrategy,
@@ -69,13 +68,11 @@ export function createDataSource(
   { project, ...settings }: PostgresqlOptions,
   environment: Readonly<Record<string, unknown>> = process.env,
 ): DataSource {
-  return withExtensionColumnTypes(
-    new DataSource(
-      postgresDataSourceOptions(postgresConnection({ environment, project }), {
-        ...settings,
-        entities: withGeneratedEntities(settings.entities),
-      }),
-    ),
+  return new DataSource(
+    postgresDataSourceOptions(postgresConnection({ environment, project }), {
+      ...settings,
+      entities: withGeneratedEntities(settings.entities),
+    }),
   );
 }
 
@@ -86,7 +83,7 @@ export function createDataSource(
 export async function openDataSource(
   options: DataSourceOptions,
 ): Promise<DataSource> {
-  const dataSource = withExtensionColumnTypes(new DataSource(options));
+  const dataSource = new DataSource(options);
   await dataSource.initialize();
   if (Array.isArray(options.migrations) && options.migrations.length > 0) {
     try {
@@ -362,13 +359,4 @@ begin
     execute format('grant select on table %s to ${reader}', relation);
   end loop;
 end $$`);
-}
-
-// TypeORM's `ColumnType` lists only the types it knows, so the list is widened to push to it.
-/** Lets `dataSource` map columns of the types extensions add, such as `roaringbitmap`. */
-function withExtensionColumnTypes(dataSource: DataSource): DataSource {
-  const supported: unknown[] = dataSource.driver.supportedDataTypes;
-  supported.push(...EXTENSION_COLUMN_TYPES);
-
-  return dataSource;
 }
