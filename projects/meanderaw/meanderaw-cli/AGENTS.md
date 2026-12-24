@@ -90,16 +90,16 @@ measurements behind it, is in [README.md](./README.md), under "Meander Charter".
 
 **The property test that gated them is gone with the corpus it drawn.** It measured every
 drawing the procedural draw run produced, and that draw run no longer exists; the structural
-facts it asserted are now computed per row by `AttributesService` and stored in the
-bridge's rows (`meander_characteristics`), so they are queryable rather than gated.
+facts it asserted are now computed per meander by `AttributesService` and stored as its
+links to `attributes`, so they are queryable rather than gated.
 Rebuilding a gate over the database is open work, not something this project claims to
 have.
 
-**A full draw fills only attributes; `--code` still writes the old catalog and bridge rows**, where a
-missing row means zero or `false`. No Attribute has a column of its own, so adding one needs no
-schema change.
-Raw SQL reads one by joining `meander_characteristics` to `characteristics` on its key; a
-meander with no row for it holds 0, so a zero filter needs an anti-join.
+**A meander holds an attribute as a row of `meander_attributes`.** No row means zero or
+`false`, so a zero filter needs an anti-join. No Attribute has a column of its own, so
+adding one needs no schema change. A full draw fills only these tables; `--code` also
+writes the old `characteristics` catalog and `meander_characteristics` rows, which the API
+still reads.
 
 The three invariants that most often catch a change:
 
@@ -188,4 +188,6 @@ There is no other command or flag — see "One Command" and "Output" in
 
 **Failure**: a draw is one transaction, so a failed one leaves the old meanders, and the pod retries once (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The draw sits idle in its transaction for minutes while it spells a shape, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.
 
-**Duration**: 16 edges takes about a minute on a fast core. 24 edges is estimated, not measured, at about an hour there, about 12 GB of disk while old and new rows both exist, and longer on the shared node. Postgres reuses that space for later draws but mostly does not return it to the volume.
+**Duration**: measured beside a 2-CPU, 3 GB Postgres on a fast core, 16 edges draws in about 80 seconds, and 20 edges (147,060 meanders, 5.3 million links) in under 7 minutes, the same over a full database. 24 edges is extrapolated, not measured, from 20: 10.1 times the meanders (1,484,759) is about 65 minutes there, and longer on the shared node.
+
+**Disk**: at 20 edges the database is 0.7 GB, and 1.4 GB while a redraw holds old and new rows. Each link takes about 136 bytes of it. 24 edges is extrapolated to 62 million links (30.6 a meander at 16 edges, 36.2 at 20, so 1.4 more an edge): 8.5 GB a copy, 17 GB during a redraw, and about 20 GB with 1 GB of WAL (`max_wal_size`) and two DuckLake copies of about 1.1 GB each (97 MB at 20 edges, the old one still there beside the new). Postgres reuses that space for later draws but mostly does not return it to the volume, and every database in the cluster shares one 40 GiB volume.
