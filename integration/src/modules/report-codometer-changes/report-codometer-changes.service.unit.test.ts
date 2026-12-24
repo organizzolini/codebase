@@ -268,6 +268,11 @@ describe(ReportCodometerChangesService, () => {
       expected: `## Body\n\n${CHANGES}\n\nFooter\n`,
       stdout: `## Body\n\n${START}\nold\n${END}\n\nFooter\n`,
     },
+    {
+      // A name in the section quoting both markers, as a file may be named.
+      expected: `## Body\n\n${CHANGES}\n\nFooter\n`,
+      stdout: `## Body\n\n${START}\n| \`${START} ${END}\` |\nold\n${END}\n\nFooter\n`,
+    },
   ])("replaces only its own section", async ({ expected, stdout }) => {
     expect.hasAssertions();
 
