@@ -34,4 +34,29 @@ describe(refreshTagTrees, () => {
     );
     expect(transaction.query).toHaveBeenCalledTimes(2);
   });
+
+  it("names the tables bare when the entity has no schema", async () => {
+    expect.hasAssertions();
+
+    const manager = createMock<EntityManager>();
+    vi.mocked(manager.transaction).mockImplementation(
+      // 🎯 Runs the body on the manager itself.
+      async (...args: unknown[]) => {
+        const [body] = args;
+        if (typeof body === "function") await body(manager);
+      },
+    );
+    const metadata = createMock<EntityMetadata>({ tablePath: "tag_trees" });
+    Object.assign(metadata, { schema: undefined });
+    vi.mocked(manager.dataSource.getMetadata).mockReturnValue(metadata);
+
+    await refreshTagTrees(manager);
+
+    expect(vi.mocked(manager.query).mock.calls[0]?.[0]).toBe(
+      'DELETE FROM "tag_trees"',
+    );
+    expect(vi.mocked(manager.query).mock.calls[1]?.[0]).toContain(
+      'FROM "tags"',
+    );
+  });
 });
