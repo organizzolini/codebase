@@ -146,8 +146,8 @@ pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgre
 The release's `push-images` step pushes it with the extension image, in one
 `docker:push`, so it changes only when an image input does. No pull request
 pushes it, so a branch that changes the Dockerfile has to build its own. The
-release does not test it: CI's Postgres Image job runs `postgres-image:test`
-before the merge, and its test legs run the integration tests on their own build.
+release does not test it: CI's Test Common leg, which a merge requires, runs
+`postgres-image:test` and the integration tests on its own build.
 
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
@@ -813,11 +813,14 @@ An `aliquot_edges` row is kept by its
 in the local database stay.
 
 A project declares its limits in its `seed` target, as `--filter` templates in
-`options.args` with `{name}` placeholders that `--limit <name>=<value>` fills,
-and its defaults there as `--limit` too: a later value for a name wins, so a
-caller's after `--` replaces the default. `{start}` and `{end}` alone have a
-built-in default. A name is `[a-z][a-z-]*`, and a value, which reaches a shell
-and SQL, holds only letters, digits, `_`, `.`, `:`, and `-`. A limit no filter
+`options.args` with `{name}` placeholders, and their defaults there as `--limit`
+too: a later value for a name wins, so a caller's after `--` replaces the
+default. `{start}` and `{end}` alone have a built-in default. Each placeholder
+is filled as one quoted SQL literal, so write it without quotes:
+`language = {language}`, `date {start}`, or for a list such as `ids=1,2,3`,
+`id = any(string_to_array({ids}, ',')::int[])`. A name is a letter, then letters,
+digits, `_`, or `-`. A value, which also reaches a shell, holds only letters,
+digits, spaces, and `_`, `.`, `:`, `,`, `+`, `-`. A limit no filter
 names fails, as does a placeholder with no value. A condition reaches
 only the tables whose foreign keys lead to it, so a table with none needs its
 own. `--table` names the only tables to sync: `caelundas-db` leaves out the

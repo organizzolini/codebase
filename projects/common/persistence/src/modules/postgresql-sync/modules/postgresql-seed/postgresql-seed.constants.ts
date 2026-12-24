@@ -4,16 +4,16 @@ import { z } from "zod";
 
 /** One `--limit`, as its name and value. */
 const LIMIT_SCHEMA = z.string().transform((limit, context) => {
-  const [, name, value = ""] = /^([a-z][a-z-]*)=(.*)$/su.exec(limit) ?? [];
-  // The value reaches a shell and SQL.
-  if (name !== undefined && /^[\w.:-]+$/u.test(value)) {
+  const [, name, value = ""] = /^([a-z][\w-]*)=(.*)$/isu.exec(limit) ?? [];
+  // The value reaches a shell in double quotes and SQL in single ones.
+  if (name !== undefined && /^[\p{L}\p{N}_.:,+ -]+$/u.test(value)) {
     return [name, value] as const;
   }
 
   context.addIssue(
     name === undefined
-      ? `--limit ${limit} must be <name>=<value>, the name matching [a-z][a-z-]*`
-      : `--limit ${name} may hold only letters, digits, and _ . : -`,
+      ? `--limit ${limit} must be <name>=<value>, the name a letter, then letters, digits, _ or -`
+      : `--limit ${name} may hold only letters, digits, spaces, and _ . : , + -`,
   );
   return z.NEVER;
 });
@@ -30,8 +30,8 @@ export const POSTGRESQL_SEED_SOURCE_VARIABLE = "POSTGRESQL_SEED_SOURCE";
 /** Where the kubeconfig is, under the workspace, when `KUBECONFIG` is unset. */
 export const POSTGRESQL_SEED_KUBECONFIG_FILE = ".kube/config";
 
-/** A `{name}` a `--limit` fills in a `--filter`. */
-export const POSTGRESQL_SEED_PLACEHOLDER = /\{([a-z][a-z-]*)\}/gu;
+/** A `{name}` a `--limit` fills in a filter, quoted. */
+export const POSTGRESQL_SEED_PLACEHOLDER = /\{([a-z][\w-]*)\}/giu;
 
 /** A `start` or `end` limit. */
 export const POSTGRESQL_SEED_DATE_SCHEMA = z.iso.date();

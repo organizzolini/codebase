@@ -41,7 +41,7 @@ export class PostgresqlSeedCommand extends CommandRunner {
   /** Collects each repeated `--filter` template into one list. */
   @Option({
     description:
-      "A sync --filter, <table>=<condition>, in which each {name} is filled from --limit; repeat for several tables",
+      "A sync --filter, <table>=<condition>, in which each {name} is filled from --limit as a quoted literal; repeat for several tables",
     flags: "--filter <table=condition>",
   })
   parseFilter(value: string, previous: string[] = []): string[] {

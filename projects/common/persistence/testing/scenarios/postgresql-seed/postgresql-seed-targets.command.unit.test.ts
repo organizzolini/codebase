@@ -145,7 +145,7 @@ describe("seed targets", () => {
       const table = `${name.replace(/-db$/u, "")}.${filter.split("=")[0] ?? ""}`;
 
       expect(filter).toContain(
-        `and exists (select from ${table} where start_local_day between date '{start}' and date '{end}')`,
+        `and exists (select from ${table} where start_local_day between date {start} and date {end})`,
       );
     },
   );

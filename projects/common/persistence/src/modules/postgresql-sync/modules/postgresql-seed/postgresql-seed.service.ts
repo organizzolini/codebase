@@ -59,7 +59,7 @@ export class PostgresqlSeedService {
   }
 
   /**
-   * The filters with their placeholders filled.
+   * The filters with each placeholder filled as a quoted SQL literal.
    * @throws PostgresqlSeedError for a limit or a placeholder without the other.
    */
   private limitsOf({
@@ -103,7 +103,7 @@ export class PostgresqlSeedService {
               `${project} needs --limit ${name}=<value>`,
             );
           }
-          return value;
+          return `'${value}'`;
         },
       ),
     );
