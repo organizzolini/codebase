@@ -41,6 +41,20 @@ export interface QueryReadEntry<TAnswer> {
   promise: Promise<TAnswer>;
 }
 
+/** Answers read before drawing, each by its read's key, as plain data. */
+export interface QueryResultsAhead<TRow> {
+  levels: [string, QueryLevelAnswer][];
+  /** What was asked, apart from its page. */
+  request: string;
+  rows: [string, QueryRowsAnswer<TRow>][];
+}
+
+/** What reading ahead takes of what draws the results. */
+export type QueryResultsAheadOptions<TRow> = Pick<
+  QueryResultsShared<TRow>,
+  "depth" | "readLevel" | "readRows" | "value"
+>;
+
 /** What one page of results remembers. */
 export interface QueryResultsMemory<TRow> {
   /** Drawn headings' path keys, by their level's path key. */

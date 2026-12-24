@@ -1,4 +1,5 @@
 import {
+  DEFAULT_PAGE_SIZE,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
@@ -20,6 +21,7 @@ import type {
 } from "../query-bar/query-bar.types";
 import type {
   QueryChosenDefaults,
+  QueryLevelPage,
   QueryReadOptions,
   QueryUnknownSlug,
 } from "./query-link.types";
@@ -108,6 +110,22 @@ export function toChosen(
     ...(selecting === defaults.selecting ? {} : { selecting }),
     ...(sorting && { sorting }),
   };
+}
+
+/** The page of one level: the query's at the top, else the one `open` holds. */
+export function toLevelPage(
+  value: QueryState,
+  path: readonly string[],
+): QueryLevelPage {
+  const size = value.pagination?.size ?? DEFAULT_PAGE_SIZE;
+
+  if (path.length === 0) {
+    return { page: value.pagination?.page ?? 1, query: value, size };
+  }
+
+  const page = value.open?.[toPathKey(path)] ?? 1;
+
+  return { page, query: { ...value, pagination: { page, size } }, size };
 }
 
 /** The name a heading's path goes by in the query's `open`. */

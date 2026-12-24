@@ -1,12 +1,62 @@
+import { toQueryInput } from "../../../query-bar/query-bar.utilities";
+import {
+  toLevelPage,
+  toPathKey,
+} from "../../../query-link/query-link.utilities";
+import {
+  toLevelAsked,
+  toReadKeys,
+} from "../../components/query-read/query-read.utilities";
+import { toRequest } from "../../query-results.utilities";
+
 import {
   LONGEST_WAIT,
   LOOK_INTERVAL,
   READER_EVENTS,
 } from "./use-results.constants";
 
-import type { QueryResultsMemory } from "../../query-results.types";
+import type { QueryState } from "../../../query-bar/query-bar.types";
+import type {
+  QueryLevelAnswer,
+  QueryReadCache,
+  QueryResultsAhead,
+  QueryResultsAheadOptions,
+  QueryResultsMemory,
+  QueryRowsAnswer,
+} from "../../query-results.types";
 
 // 🌎 Public Functions
+
+/**
+ * Reads ahead the first level or rows of a query, then what each open heading holds. A failed read is left out.
+ */
+export async function readResults<TRow>(
+  options: Readonly<QueryResultsAheadOptions<TRow>>,
+): Promise<QueryResultsAhead<TRow>> {
+  const { depth, readLevel, readRows, value } = options;
+  const request = toRequest(toQueryInput(value));
+  const ahead: QueryResultsAhead<TRow> = { levels: [], request, rows: [] };
+  let paths: (readonly string[])[] = [[]];
+
+  // A level at a time, in loops, keeps the call stacks shallow.
+  for (let reached = 0; paths.length > 0; reached += 1) {
+    const isHeadings = reached < depth;
+    const keys: string[] = [];
+    const reads: Promise<QueryLevelAnswer | QueryRowsAnswer<TRow>>[] = [];
+
+    for (const path of paths) {
+      const level = toLevelPage(value, path);
+      const asked = toLevelAsked(level, { isHeadings, path, request });
+      keys.push(toReadKeys(asked).key);
+      reads.push((isHeadings ? readLevel : readRows)(level.query, path));
+    }
+
+    const outcomes = await Promise.allSettled(reads);
+    paths = keepAnswers(ahead, outcomes, { keys, paths, value });
+  }
+
+  return ahead;
+}
 
 /**
  * Brings a heading back into view once no read is pending, unless the reader
@@ -48,6 +98,19 @@ export function scrollBackWhenRead<TRow>(
   return stop;
 }
 
+/** A cache holding answers already read, as if each read had settled. */
+export function toReadCache<TAnswer>(
+  answers: readonly (readonly [string, TAnswer])[],
+): QueryReadCache<TAnswer> {
+  const cache: QueryReadCache<TAnswer> = new Map();
+
+  for (const [key, data] of answers) {
+    cache.set(key, { data, promise: Promise.resolve(data) });
+  }
+
+  return cache;
+}
+
 // 🔏 Private Functions
 
 /** Whether any read asked has yet to be answered. */
@@ -61,6 +124,44 @@ function hasPendingRead<TRow>(results: QueryResultsMemory<TRow>): boolean {
   }
 
   return false;
+}
+
+/** Puts the answers in `ahead`, and returns the paths their open headings lead to. */
+function keepAnswers<TRow>(
+  ahead: QueryResultsAhead<TRow>,
+  outcomes: readonly PromiseSettledResult<
+    QueryLevelAnswer | QueryRowsAnswer<TRow>
+  >[],
+  asked: Readonly<{
+    keys: readonly string[];
+    paths: readonly (readonly string[])[];
+    value: QueryState;
+  }>,
+): (readonly string[])[] {
+  const { keys, paths, value } = asked;
+  const opened: (readonly string[])[] = [];
+
+  // A failed read is left out: the page asks it again, and says why.
+  for (const [index, outcome] of outcomes.entries()) {
+    if (outcome.status === "rejected") continue;
+
+    const answer = outcome.value;
+    const key = keys[index] ?? "";
+
+    if ("rows" in answer) {
+      ahead.rows.push([key, answer]);
+      continue;
+    }
+
+    ahead.levels.push([key, answer]);
+
+    for (const { filter } of answer.headings) {
+      const beneath = [...(paths[index] ?? []), filter];
+      if (value.open?.[toPathKey(beneath)] !== undefined) opened.push(beneath);
+    }
+  }
+
+  return opened;
 }
 
 /** Scrolls no further than it takes to show the heading of a path key. */

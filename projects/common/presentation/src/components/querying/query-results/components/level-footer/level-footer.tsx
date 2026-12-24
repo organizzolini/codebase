@@ -1,6 +1,6 @@
 import { TableCell, TableRow } from "../../../../ui/table";
 import { useHeadingPaging } from "../../../query-link/hooks/use-heading-paging/use-heading-paging";
-import { useLevelPage } from "../../../query-link/hooks/use-level-page/use-level-page";
+import { toLevelPage } from "../../../query-link/query-link.utilities";
 import { QueryPager } from "../../../query-pager/query-pager";
 import { toIndent } from "../../query-results.utilities";
 
@@ -53,7 +53,6 @@ export function LevelFooter<TRow>(
   const { columns, layout, onChange, results, value } = settings;
 
   // 🪝 Hooks
-  const { page, size } = useLevelPage(value, path);
   const { paginate } = useHeadingPaging({
     drawn: results.drawn,
     onChange,
@@ -65,6 +64,7 @@ export function LevelFooter<TRow>(
   });
 
   // 🏗 Setup
+  const { page, size } = toLevelPage(value, path);
   const { hasStatus, isPaged, skipped } = toLevelEnd({
     error,
     page,
