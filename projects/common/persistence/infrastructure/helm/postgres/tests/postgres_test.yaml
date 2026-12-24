@@ -72,7 +72,7 @@ tests:
     template: templates/databases.yaml
     asserts:
       - hasDocuments:
-          count: 6
+          count: 8
       - isKind:
           of: Database
         documentIndex: 0
@@ -176,6 +176,66 @@ tests:
             name: pg_ducklake
             ensure: present
         documentIndex: 5
+
+  - it: gives lexico a role, and a production and a staging database with DuckLake
+    asserts:
+      - template: templates/cluster.yaml
+        contains:
+          path: spec.managed.roles
+          content:
+            name: lexico_username
+            ensure: present
+            login: true
+            inRoles:
+              - cron_scheduler
+              - ducklake_superuser
+            passwordSecret:
+              name: lexico-postgres
+          count: 1
+      - template: templates/databases.yaml
+        equal:
+          path: spec.name
+          value: lexico_production
+        documentIndex: 6
+      - template: templates/databases.yaml
+        equal:
+          path: spec.owner
+          value: lexico_username
+        documentIndex: 6
+      - template: templates/databases.yaml
+        equal:
+          path: spec.schemas[0].name
+          value: lexico
+        documentIndex: 6
+      - template: templates/databases.yaml
+        contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 6
+      - template: templates/databases.yaml
+        equal:
+          path: spec.name
+          value: lexico_staging
+        documentIndex: 7
+      - template: templates/databases.yaml
+        equal:
+          path: spec.owner
+          value: lexico_username
+        documentIndex: 7
+      - template: templates/databases.yaml
+        equal:
+          path: spec.schemas[0].name
+          value: lexico
+        documentIndex: 7
+      - template: templates/databases.yaml
+        contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 7
 
   - it: gives every project's databases and role DuckLake
     values:
