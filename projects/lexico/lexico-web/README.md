@@ -17,7 +17,7 @@ from [presentation](../../common/presentation/README.md).
 
 | Project                                                | Role                                                                     |
 | ------------------------------------------------------ | ------------------------------------------------------------------------ |
-| 🐺 [lexico-web](README.md)                             | The SSR web application — routes, server functions, pages                |
+| 🐺 [lexico-web](README.md)                             | The SSR web application — routes and pages                               |
 | 🎨 [presentation](../../common/presentation/README.md) | Shared React component library on shadcn/ui and Base UI primitives       |
 | 📖 [lexico-db](../lexico-db/README.md)                 | TypeORM entities and migrations for the dictionary and literature schema |
 | 🚰 [lexico-cli](../lexico-cli/README.md)               | CLI that scrapes and loads dictionary, literature, and etymology sources |
@@ -62,10 +62,8 @@ src/
 
 Routes are defined by file structure: `src/routes/library/route.tsx` serves `/library`.
 
-The dictionary calls the API from whichever side is reading, the browser
-included, so the API's `LEXICO_API_CORS_ORIGINS` must list the site's origin.
-The other pages go through a TanStack Start **server function** — type-safe RPC
-from client to server — defined beside the route that uses it. Either way the
+Every page calls the API from whichever side is reading, the browser included,
+so the API's `LEXICO_API_CORS_ORIGINS` must list the site's origin. A page's
 loader reads first, so the first render is already populated. Set
 `VITE_LEXICO_API_URL` when building or starting the site to point it somewhere
 other than `http://localhost:5003/graphql`.
@@ -95,7 +93,7 @@ read.
 ## Technology
 
 - **React 19** with TanStack Router for file-based routing
-- **TanStack Start** for SSR and server functions
+- **TanStack Start** for SSR
 - **Tailwind CSS** with shadcn/ui components from
   [presentation](../../common/presentation/README.md)
 - **Vite 7** with Nitro for the SSR bundle

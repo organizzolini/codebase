@@ -4,11 +4,11 @@ import { useEffect, useRef as useReference } from "react";
 import { useSidebar } from "@codebase/presentation";
 
 import { Reader } from "../../components/reader/reader";
+import { readerSearchSchema } from "../../components/reader/reader.constants";
 import {
+  failNotFound,
   getText,
-  readerSearchSchema,
-} from "../../components/reader/reader.constants";
-import { failNotFound } from "../../components/reader/reader.utilities";
+} from "../../components/reader/reader.utilities";
 
 import type { ReaderSearch } from "../../components/reader/reader.types";
 import type { ReactNode } from "react";
@@ -40,13 +40,15 @@ export const Route = createFileRoute("/texts/$slug")({
     };
   },
   loader: async ({
+    abortController: { signal },
     deps,
     params: parameters,
   }: {
+    abortController: AbortController;
     deps: ReaderSearch;
     params: { slug: string };
   }) =>
-    (await getText({ data: { line: deps.line, slug: parameters.slug } })) ??
+    (await getText({ line: deps.line, slug: parameters.slug }, signal)) ??
     failNotFound(),
   loaderDeps: ({ search }: { search: ReaderSearch }) => ({ line: search.line }),
   validateSearch: readerSearchSchema,

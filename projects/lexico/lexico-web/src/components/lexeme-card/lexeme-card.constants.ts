@@ -22,6 +22,9 @@ export const lexicoApiUrlSchema = z._default(
   DEFAULT_LEXICO_API_URL,
 );
 
+/** Milliseconds any other read is waited for: the API's longest wait. */
+export const READ_TIME_LIMIT = 30_000;
+
 /** Posts a typed document to the lexico API. */
 export const queryApi = createApiReader({
   url: lexicoApiUrlSchema.parse(import.meta.env["VITE_LEXICO_API_URL"]),

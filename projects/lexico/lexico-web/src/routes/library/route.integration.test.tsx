@@ -1,6 +1,6 @@
 // cspell:ignore Eclogues Maro Metamorphoses Mynors Hirtel Fasti Carmina Praefatio Prae
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { HttpResponse } from "msw";
+import { delay, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { graphqlMockServer } from "@codebase/interface/testing";
@@ -265,6 +265,37 @@ describe("route", () => {
       screen.findByRole("heading", { level: 1 }),
     ).resolves.toBeDefined();
     expect(Route.fullPath).toBe("/library");
+  });
+
+  it("ends both reads when the page is left before they answer", async () => {
+    const signals: AbortSignal[] = [];
+    const hang = async ({
+      request,
+    }: {
+      request: Request;
+    }): Promise<undefined> => {
+      signals.push(request.signal);
+      await delay("infinite");
+    };
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, hang),
+      lexicoApi.query(LibraryFacetsDocument, hang),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    void router.navigate({ to: "/library" });
+    await waitFor(() => {
+      expect(signals).toHaveLength(2);
+    });
+    await router.navigate({ to: "/history" });
+
+    await waitFor(() => {
+      expect(signals.map((signal) => signal.aborted)).toStrictEqual([
+        true,
+        true,
+      ]);
+    });
   });
 
   it("shows Author cards with era, years, work count, but not collections", async () => {

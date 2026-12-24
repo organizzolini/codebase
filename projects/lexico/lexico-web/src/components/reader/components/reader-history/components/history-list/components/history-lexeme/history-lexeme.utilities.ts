@@ -5,8 +5,11 @@ import {
   DictionaryLemmasDocument,
   LexemeCardDocument,
 } from "../../../../../../../../graphql/generated/operations";
-import { queryApi } from "../../../../../../../lexeme-card/lexeme-card.constants";
-import { toLexemeResult } from "../../../../../../../lexeme-card/lexeme-card.utilities";
+import { READ_TIME_LIMIT } from "../../../../../../../lexeme-card/lexeme-card.constants";
+import {
+  readApi,
+  toLexemeResult,
+} from "../../../../../../../lexeme-card/lexeme-card.utilities";
 
 import type {
   LexemeResult,
@@ -17,10 +20,10 @@ import type { HistoryLexemeInput } from "./history-lexeme.types";
 // 🌎 Public Functions
 
 /**
- * Finds the lexeme a history entry recorded and shapes it like a search result.
+ * Reads the lexeme a history entry recorded and shapes it like a search result.
  * An entry that kept no lexeme is searched for by its word instead.
  */
-export async function findHistoryLexeme(
+export async function getHistoryLexeme(
   input: Readonly<HistoryLexemeInput>,
 ): Promise<LexemeResult | null> {
   const { lexemeId, word } = input;
@@ -30,7 +33,11 @@ export async function findHistoryLexeme(
 
   if (found === undefined) return null;
 
-  const { lexeme } = await queryApi(LexemeCardDocument, { id: found.id });
+  const { lexeme } = await readApi(
+    LexemeCardDocument,
+    { id: found.id },
+    { timeLimit: READ_TIME_LIMIT },
+  );
 
   if (lexeme === null) return null;
 
@@ -55,21 +62,25 @@ async function findBestLemma(
 ): Promise<
   undefined | { id: string; match: null | Omit<ResultNode, "lexeme"> }
 > {
-  const { dictionaryLemmas } = await queryApi(DictionaryLemmasDocument, {
-    query: {
-      filtering: {
-        root: {
-          condition: {
-            field: "text",
-            operator: ConditionOperator.Matches,
-            values: [word],
+  const { dictionaryLemmas } = await readApi(
+    DictionaryLemmasDocument,
+    {
+      query: {
+        filtering: {
+          root: {
+            condition: {
+              field: "text",
+              operator: ConditionOperator.Matches,
+              values: [word],
+            },
           },
         },
+        pagination: { page: 1, size: 1 },
+        selecting: { attributes: [] },
       },
-      pagination: { page: 1, size: 1 },
-      selecting: { attributes: [] },
     },
-  });
+    { timeLimit: READ_TIME_LIMIT },
+  );
 
   return dictionaryLemmas.lemmas[0];
 }

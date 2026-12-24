@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WordCard } from "./word-card";
-import { getWordCandidates } from "./word-card.constants";
+import { getWordCandidates } from "./word-card.utilities";
 
 import type { WordCandidate, WordCardToken } from "./word-card.types";
 
@@ -15,7 +15,7 @@ vi.mock("@tanstack/react-router", () => ({
     <a href="/">{children}</a>
   ),
 }));
-vi.mock("./word-card.constants", () => ({
+vi.mock("./word-card.utilities", () => ({
   getWordCandidates: vi.fn<() => Promise<WordCandidate[]>>(),
 }));
 

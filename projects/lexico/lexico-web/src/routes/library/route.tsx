@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LibraryPage } from "../../components/library-page/library-page";
+import { librarySearchSchema } from "../../components/library-page/library-page.constants";
 import {
   getLibrary,
   getLibraryFacets,
-  librarySearchSchema,
-} from "../../components/library-page/library-page.constants";
+} from "../../components/library-page/library-page.utilities";
 
 import type {
   GetLibraryInput,
@@ -32,10 +32,16 @@ export const Route = createFileRoute("/library")({
       ],
     };
   },
-  loader: async ({ deps }: { deps: GetLibraryInput }) => {
+  loader: async ({
+    abortController: { signal },
+    deps,
+  }: {
+    abortController: AbortController;
+    deps: GetLibraryInput;
+  }) => {
     const [facets, library] = await Promise.all([
-      getLibraryFacets(),
-      getLibrary({ data: deps }),
+      getLibraryFacets(signal),
+      getLibrary(deps, signal),
     ]);
 
     return { facets, library };

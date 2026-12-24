@@ -2,10 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { LexemeCard } from "../../../../../../../lexeme-card/lexeme-card";
 
-import {
-  getHistoryLexeme,
-  HISTORY_LEXEME_STATUS,
-} from "./history-lexeme.constants";
+import { HISTORY_LEXEME_STATUS } from "./history-lexeme.constants";
+import { getHistoryLexeme } from "./history-lexeme.utilities";
 
 import type { LexemeFormRow } from "../../../../../../../lexeme-card/lexeme-card.types";
 import type { LookupEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
@@ -52,13 +50,7 @@ export function HistoryLexeme(
     const lexemeId = entry.lexemeId ?? null;
 
     setState({ status: "loading" });
-    getHistoryLexeme({
-      data: {
-        form: lexemeId === null ? null : entry.form,
-        lexemeId,
-        word: entry.word,
-      },
-    }).then(
+    getHistoryLexeme({ lexemeId, word: entry.word }).then(
       (found) => {
         if (isCurrent) {
           setState(
@@ -78,7 +70,7 @@ export function HistoryLexeme(
     return (): void => {
       isCurrent = false;
     };
-  }, [entry.form, entry.lexemeId, entry.word]);
+  }, [entry.lexemeId, entry.word]);
 
   // 🏁 Early Returns
 

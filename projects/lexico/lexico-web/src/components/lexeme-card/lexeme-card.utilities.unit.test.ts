@@ -243,6 +243,21 @@ describe("lexeme card utilities", () => {
       log.mockRestore();
     });
 
+    it("names the subject a page gives it", async () => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      answerWith({});
+
+      await expect(
+        readApi(
+          LibraryFacetsDocument,
+          {},
+          { subject: "The library", timeLimit: 1000 },
+        ),
+      ).rejects.toThrow("The library could not answer. Try again in a moment.");
+
+      log.mockRestore();
+    });
+
     it("ends a read at its time limit, and says so", async () => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
       neverAnswer();

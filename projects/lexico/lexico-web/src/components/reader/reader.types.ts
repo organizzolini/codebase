@@ -1,8 +1,5 @@
 import type { TextReaderQuery } from "../../graphql/generated/operations";
-import type {
-  getTextInputSchema,
-  readerSearchSchema,
-} from "./reader.constants";
+import type { readerSearchSchema } from "./reader.constants";
 import type * as z from "zod/mini";
 
 // 🏷️ Types
@@ -11,7 +8,11 @@ import type * as z from "zod/mini";
 export type FontSize = "large" | "medium" | "small";
 
 /** What getText is called with. */
-export type GetTextInput = z.infer<typeof getTextInputSchema>;
+export interface GetTextInput {
+  after?: string | undefined;
+  line?: number | undefined;
+  slug: string;
+}
 
 /** A connection of lines, as the reader accumulates them. */
 export type LineConnection = ReaderText["lines"];

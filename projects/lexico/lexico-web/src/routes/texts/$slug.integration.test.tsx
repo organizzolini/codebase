@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { HttpResponse } from "msw";
+import { delay, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -560,6 +560,49 @@ describe("$slug", () => {
     await renderRoute(getRouter(), "/texts/no-such-text");
 
     await expect(screen.findByText("404")).resolves.toBeDefined();
+  });
+
+  it("shows no error for a read left unfinished, and reads again on return", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const signals: AbortSignal[] = [];
+    graphqlMockServer.use(
+      lexicoApi.query(
+        TextReaderDocument,
+        async ({ request }) => {
+          signals.push(request.signal);
+          await delay("infinite");
+        },
+        { once: true },
+      ),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    void router.navigate({
+      params: { slug: "vergil-aeneid-1" },
+      to: "/texts/$slug",
+    });
+    await waitFor(() => {
+      expect(signals).toHaveLength(1);
+    });
+    await router.navigate({ to: "/history" });
+
+    await waitFor(() => {
+      expect(signals[0]?.aborted).toBe(true);
+    });
+    expect(screen.queryByText(/went wrong/u)).toBeNull();
+    expect(log).not.toHaveBeenCalled();
+
+    await router.navigate({
+      params: { slug: "vergil-aeneid-1" },
+      to: "/texts/$slug",
+    });
+
+    await expect(
+      screen.findByRole("button", { name: "Arma" }),
+    ).resolves.toBeDefined();
+
+    log.mockRestore();
   });
 
   describe("word card", () => {

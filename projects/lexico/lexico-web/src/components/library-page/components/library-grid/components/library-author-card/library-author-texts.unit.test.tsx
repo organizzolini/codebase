@@ -10,7 +10,7 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("./components/library-text-tree/library-text-tree.constants", () => ({
+vi.mock("./components/library-text-tree/library-text-tree.utilities", () => ({
   getLibraryWorks: vi
     .fn<() => Promise<never>>()
     .mockRejectedValue(new Error("unavailable")),

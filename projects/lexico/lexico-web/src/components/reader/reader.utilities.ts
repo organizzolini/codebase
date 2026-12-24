@@ -1,7 +1,9 @@
 import { notFound } from "@tanstack/react-router";
 
 import { TextReaderDocument } from "../../graphql/generated/operations";
-import { queryApi } from "../lexeme-card/lexeme-card.constants";
+import { readApi } from "../lexeme-card/lexeme-card.utilities";
+
+import { READER_PAGE_SIZE, TEXT_TIME_LIMIT } from "./reader.constants";
 
 import type { GetTextInput, LineConnection, ReaderText } from "./reader.types";
 
@@ -16,20 +18,24 @@ export function failNotFound(): never {
 }
 
 /**
- * Finds a text and a page of its lines. Given a line, the page runs on until it includes that line.
+ * Reads a text and a page of its lines, or null for an unknown text. Given a line, the page runs on until it includes that line.
  */
-export async function findText(
+export async function getText(
   input: Readonly<GetTextInput>,
-  pageSize: number,
+  signal?: AbortSignal,
 ): Promise<null | ReaderText> {
   const { after, line, slug } = input;
-  const { text } = await queryApi(TextReaderDocument, {
-    after: after ?? null,
-    first: pageSize,
-    slug,
-    // A GraphQL Int stops at 2^31 - 1, and a URL may name any line.
-    ...(line !== undefined && { throughIndex: Math.min(line, 2 ** 31 - 1) }),
-  });
+  const { text } = await readApi(
+    TextReaderDocument,
+    {
+      after: after ?? null,
+      first: READER_PAGE_SIZE,
+      slug,
+      // A GraphQL Int stops at 2^31 - 1, and a URL may name any line.
+      ...(line !== undefined && { throughIndex: Math.min(line, 2 ** 31 - 1) }),
+    },
+    { signal, subject: "The library", timeLimit: TEXT_TIME_LIMIT },
+  );
 
   return text;
 }
@@ -46,3 +52,5 @@ export function mergeLines(
     pageInfo: next.pageInfo,
   };
 }
+
+// 🔏 Private Functions

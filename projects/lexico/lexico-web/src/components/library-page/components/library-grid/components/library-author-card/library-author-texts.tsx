@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Button } from "@codebase/presentation";
 
 import { LibraryTextTree } from "./components/library-text-tree/library-text-tree";
-import { LIBRARY_WORKS_PAGE_SIZE } from "./components/library-text-tree/library-text-tree-api.constants";
-import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.constants";
+import { LIBRARY_WORKS_PAGE_SIZE } from "./components/library-text-tree/library-text-tree.constants";
+import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.utilities";
 
 import type {
   LibraryAuthorRow,
@@ -55,7 +55,9 @@ export function LibraryAuthorTexts(
 
     try {
       const loaded = await getLibraryWorks({
-        data: { ...query, authorId: row.author.id, page: page + 1 },
+        ...query,
+        authorId: row.author.id,
+        page: page + 1,
       });
       setMore((current) => [...current, ...loaded.texts]);
       setPage(page + 1);

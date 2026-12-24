@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@codebase/presentation";
 
 import { useLibraryTextTree } from "../../hooks/use-library-text-tree/use-library-text-tree";
-import { getLibraryChildren } from "../../library-text-tree.constants";
+import { getLibraryChildren } from "../../library-text-tree.utilities";
 
 import type { LibraryTextRow } from "../../../../../../../../library-page.types";
 import type { ReactNode } from "react";
@@ -54,7 +54,9 @@ export function LibraryTextChildren(
 
       try {
         const loaded = await getLibraryChildren({
-          data: { page: nextPage, parentTextId, search },
+          page: nextPage,
+          parentTextId,
+          search,
         });
         setRows((current) => mergeRows(current, loaded.texts));
         setPage(nextPage);

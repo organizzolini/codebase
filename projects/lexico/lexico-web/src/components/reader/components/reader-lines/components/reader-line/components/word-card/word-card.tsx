@@ -13,7 +13,7 @@ import {
 
 import { WordDetail } from "./components/word-detail/word-detail";
 import { useWordCard } from "./hooks/use-word-card/use-word-card";
-import { getWordCandidates } from "./word-card.constants";
+import { getWordCandidates } from "./word-card.utilities";
 
 import type {
   WordCandidate,
@@ -75,7 +75,7 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
       }
 
       setHasFailed(false);
-      getWordCandidates({ data: { tokenId: token.id } }).then(
+      getWordCandidates(token.id).then(
         (found) => {
           setCandidates(found);
           onLookup?.(word.summarizeLookup(found, false, null));

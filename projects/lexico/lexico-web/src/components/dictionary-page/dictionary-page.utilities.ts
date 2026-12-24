@@ -18,6 +18,7 @@ import {
   DictionaryLevelDocument,
   LexemeCardDocument,
 } from "../../graphql/generated/operations";
+import { READ_TIME_LIMIT } from "../lexeme-card/lexeme-card.constants";
 import {
   readApi,
   toLexemeForms,
@@ -36,7 +37,6 @@ import {
   LAYOUTS,
   NOUN,
   OPERATORS,
-  READ_TIME_LIMIT,
   SEARCH_WAYS,
   STRIPS,
 } from "./dictionary-page.constants";

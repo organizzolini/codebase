@@ -7,8 +7,7 @@ import {
 
 import { Button } from "@codebase/presentation";
 
-import { getText } from "../../reader.constants";
-import { mergeLines } from "../../reader.utilities";
+import { getText, mergeLines } from "../../reader.utilities";
 
 import { ReaderLine } from "./components/reader-line/reader-line";
 
@@ -69,9 +68,7 @@ export function ReaderLines(
     setHasFailed(false);
 
     try {
-      const next = await getText({
-        data: { after: endCursor ?? undefined, slug },
-      });
+      const next = await getText({ after: endCursor ?? undefined, slug });
 
       if (next !== null) {
         setLines((loaded) => mergeLines(loaded, next.lines));

@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getLibraryChildren } from "../../library-text-tree.constants";
+import { getLibraryChildren } from "../../library-text-tree.utilities";
 
 import { LibraryTextChildren } from "./library-text-children";
 
@@ -13,7 +13,7 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("../../library-text-tree.constants", () => ({
+vi.mock("../../library-text-tree.utilities", () => ({
   getLibraryChildren: vi.fn<() => Promise<LibraryTextsPage>>(),
 }));
 
@@ -90,7 +90,9 @@ describe(LibraryTextChildren, () => {
     await screen.findByText("b");
 
     expect(getLibraryChildren).toHaveBeenCalledWith({
-      data: { page: 1, parentTextId: "p", search: "x" },
+      page: 1,
+      parentTextId: "p",
+      search: "x",
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
@@ -98,7 +100,9 @@ describe(LibraryTextChildren, () => {
     await screen.findByText("c");
 
     expect(getLibraryChildren).toHaveBeenLastCalledWith({
-      data: { page: 2, parentTextId: "p", search: "x" },
+      page: 2,
+      parentTextId: "p",
+      search: "x",
     });
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });

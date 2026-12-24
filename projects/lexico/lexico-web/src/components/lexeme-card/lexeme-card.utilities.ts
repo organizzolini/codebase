@@ -111,9 +111,14 @@ export async function readApi<
 >(
   document: TypedDocumentNode<TResult, TVariables>,
   variables: TVariables,
-  read: Readonly<{ signal?: AbortSignal | undefined; timeLimit: number }>,
+  read: Readonly<{
+    signal?: AbortSignal | undefined;
+    /** What a failure says did not answer. */
+    subject?: string;
+    timeLimit: number;
+  }>,
 ): Promise<TResult> {
-  const { signal, timeLimit } = read;
+  const { signal, subject = "The dictionary", timeLimit } = read;
   const limit = AbortSignal.timeout(timeLimit);
 
   try {
@@ -123,7 +128,7 @@ export async function readApi<
   } catch (error) {
     if (signal?.aborted) throw error;
 
-    throw toReaderError(error, limit.aborted);
+    throw toReaderError(error, subject, limit.aborted);
   }
 }
 
@@ -199,7 +204,11 @@ function toPronunciations(
 }
 
 /** A refusal as it is; any other failure in words that name no host. */
-function toReaderError(error: unknown, isLate: boolean): Error {
+function toReaderError(
+  error: unknown,
+  subject: string,
+  isLate: boolean,
+): Error {
   const isPassing = isPassingFailure(error);
   // A refusal has a code; a crash or an unreadable answer is not one.
   if (!isPassing && error instanceof ApiError && error.code !== undefined) {
@@ -211,7 +220,7 @@ function toReaderError(error: unknown, isLate: boolean): Error {
   const problem = isLate ? "took too long to answer" : "could not answer";
 
   return new ApiError(
-    `The dictionary ${problem}. Try again in a moment.`,
+    `${subject} ${problem}. Try again in a moment.`,
     // The one code the query client reads again for; a late answer has none.
     isPassing ? "INTERNAL_SERVER_ERROR" : undefined,
   );

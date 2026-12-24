@@ -26,9 +26,6 @@ export const AHEAD_TIME_LIMIT = 1000;
 /** Milliseconds the catalog is waited for: the page needs it. */
 export const CATALOG_TIME_LIMIT = 10_000;
 
-/** Milliseconds any other read is waited for: the API's longest wait. */
-export const READ_TIME_LIMIT = 30_000;
-
 /** What the page lists, which its reads' keys start with. */
 export const NOUN = "lemmas";
 
