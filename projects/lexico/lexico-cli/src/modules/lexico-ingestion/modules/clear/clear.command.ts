@@ -15,6 +15,8 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
+
 import type { ClearCommandOptions, ClearPromptResponse } from "./clear.types";
 
 /**
@@ -44,6 +46,7 @@ export class ClearCommand extends CommandRunner {
     private readonly authorsRepository: Repository<Author>,
     @InjectRepository(Token)
     private readonly tokensRepository: Repository<Token>,
+    private readonly lexemeFrequencyService: LexemeFrequencyService,
   ) {
     super();
     this.logger.setContext(ClearCommand.name);
@@ -165,8 +168,11 @@ export class ClearCommand extends CommandRunner {
     if (options.literature) {
       await this.clearLiterature();
     }
+    // Lemmas that outlive the literature must lose the frequencies it gave them.
     if (options.dictionary) {
       await this.clearDictionary();
+    } else if (options.literature) {
+      await this.lexemeFrequencyService.refresh();
     }
   }
 }

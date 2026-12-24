@@ -90,6 +90,19 @@ describe(EmbeddingsService, () => {
     expect(limiter.acquire).toHaveBeenCalledTimes(1);
   });
 
+  it("gives up with the caller's signal, waiting for its place included", async () => {
+    expect.hasAssertions();
+
+    const controller = new AbortController();
+    await service.request(MODEL, ["a", "b", "c"], {
+      signal: controller.signal,
+    });
+    controller.abort();
+
+    expect(limiter.acquire).toHaveBeenCalledWith(controller.signal);
+    expect(fetchStub.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+  });
+
   it("sends dimensions when given and a preset id unchanged", async () => {
     expect.hasAssertions();
 
@@ -112,6 +125,18 @@ describe(EmbeddingsService, () => {
       output: { model: `${MODEL}-20261202`, vectors: [[1], [2], [3]] },
       usage: { inputTokens: 9, outputTokens: 0, totalTokens: 9 },
     });
+  });
+
+  it("misses on a vector of zeros, which is like nothing", async () => {
+    expect.hasAssertions();
+
+    fetchStub.mockResolvedValue(
+      Response.json({ data: [{ embedding: [0, 0], index: 0 }] }),
+    );
+
+    await expect(service.request(MODEL, ["a"], {})).rejects.toThrow(
+      "The embedding response did not match the request",
+    );
   });
 
   it("falls back to the requested model and zero usage when omitted", async () => {

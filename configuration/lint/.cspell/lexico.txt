@@ -35,6 +35,7 @@ circumfix
 Clauss
 CSEL
 cæsar
+damerau
 Datenbank
 decima
 decimo
@@ -387,3 +388,5 @@ Marmor
 abaestumarer
 abaestumatus
 œdipus
+æger
+œconomia

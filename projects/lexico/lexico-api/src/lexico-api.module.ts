@@ -9,11 +9,11 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./lexico-api.constants";
 import { CorsModule } from "./modules/cors/cors.module";
+import { DictionaryModule } from "./modules/dictionary/dictionary.module";
 import { HealthModule } from "./modules/health/health.module";
 import { ORPHANED_GRAPHQL_TYPES } from "./modules/lexemes/lexemes.constants";
 import { LexemesModule } from "./modules/lexemes/lexemes.module";
 import { LiteratureModule } from "./modules/literature/literature.module";
-import { SearchModule } from "./modules/search/search.module";
 import { WordsModule } from "./modules/words/words.module";
 
 /**
@@ -38,12 +38,12 @@ import { WordsModule } from "./modules/words/words.module";
       sortSchema: true,
     }),
     CorsModule,
+    DictionaryModule,
     LexicoDatabaseModule,
     LoggerModule,
     HealthModule,
     LexemesModule,
     LiteratureModule,
-    SearchModule,
     WordsModule,
   ],
 })

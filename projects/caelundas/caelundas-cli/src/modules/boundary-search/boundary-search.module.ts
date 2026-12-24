@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { BoundarySearchService } from "./boundary-search.service";
+import { SweepScheduleModule } from "./modules/sweep-schedule/sweep-schedule.module";
 
 /**
  * NestJS module that finds where a state of the sky starts or stops holding.
@@ -10,8 +11,8 @@ import { BoundarySearchService } from "./boundary-search.service";
  */
 @Module({
   controllers: [],
-  exports: [BoundarySearchService],
-  imports: [],
+  exports: [BoundarySearchService, SweepScheduleModule],
+  imports: [SweepScheduleModule],
   providers: [BoundarySearchService],
 })
 export class BoundarySearchModule {}

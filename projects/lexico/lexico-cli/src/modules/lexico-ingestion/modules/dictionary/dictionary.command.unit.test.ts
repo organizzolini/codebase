@@ -28,6 +28,7 @@ import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
+import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { DictionaryCommand } from "./dictionary.command";
 
@@ -71,6 +72,9 @@ describe(DictionaryCommand, () => {
   const manualService = {
     ingestManual: vi.fn<() => Promise<void>>(),
   };
+  const lexemeFrequencyService = {
+    refresh: vi.fn<() => Promise<void>>(),
+  };
   let logger: BuiltTestingModule<DictionaryCommand>["logger"];
 
   const createProviders = (): Provider[] => [
@@ -86,6 +90,7 @@ describe(DictionaryCommand, () => {
       provide: ManualService,
       useValue: manualService,
     },
+    { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
   ];
 
   beforeAll(async () => {
@@ -170,6 +175,7 @@ describe(DictionaryCommand, () => {
           provide: ManualService,
           useValue: manualService,
         },
+        { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
       ],
     });
 
@@ -1004,6 +1010,7 @@ describe(DictionaryCommand, () => {
           { provide: LexemesService, useValue: lexemesService },
           { provide: TranslationsService, useValue: translationsService },
           { provide: ManualService, useValue: manualService },
+          { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
         ],
       });
     }
@@ -1083,6 +1090,24 @@ describe(DictionaryCommand, () => {
       await expect(
         runDictionary("--startLemma=terra", "--endLemma=terra"),
       ).rejects.toThrow('null value in column "lexeme_id"');
+      expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
+    });
+
+    it("refreshes the lemma frequencies once, after the manual lexemes", async () => {
+      await runDictionary();
+
+      expect(lexemeFrequencyService.refresh).toHaveBeenCalledExactlyOnceWith();
+      expect(manualService.ingestManual).toHaveBeenCalledBefore(
+        lexemeFrequencyService.refresh,
+      );
+    });
+
+    it("refreshes the lemma frequencies when a page was skipped", async () => {
+      lexemesService.parseLexemes.mockRejectedValueOnce(new Error("bad page"));
+
+      await runDictionary();
+
+      expect(lexemeFrequencyService.refresh).toHaveBeenCalledExactlyOnceWith();
     });
   });
 

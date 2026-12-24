@@ -8,7 +8,6 @@ import {
   TIMESTAMP_CACHE_LIMIT,
 } from "./ephemeris.constants";
 import { EphemerisAggregationService } from "./modules/ephemeris-aggregation/ephemeris-aggregation.service";
-import { EphemerisConstantsService } from "./modules/ephemeris-constants/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/ephemeris-coordinate/ephemeris-coordinate.service";
 import { EphemerisHorizonService } from "./modules/ephemeris-horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/ephemeris-phenomena/ephemeris-phenomena.service";
@@ -41,7 +40,6 @@ export class EphemerisService {
   constructor(
     private readonly ephemerisAggregationService: EphemerisAggregationService,
     private readonly ephemerisCoordinateService: EphemerisCoordinateService,
-    private readonly ephemerisConstantsService: EphemerisConstantsService,
     private readonly ephemerisDownloadService: EphemerisDownloadService,
     private readonly ephemerisHorizonService: EphemerisHorizonService,
     private readonly ephemerisPhenomenaService: EphemerisPhenomenaService,
@@ -79,41 +77,6 @@ export class EphemerisService {
     return this.ephemerisAggregationService;
   }
 
-  /** Minute-by-minute ecliptic coordinates for one body. */
-  private getBodyCoordinateEphemeris(args: {
-    body: Body;
-    end: Moment;
-    start: Moment;
-  }): CoordinateEphemeris {
-    const { body, end, start } = args;
-
-    if (this.getConstantsService().isCalculatedPoint(body)) {
-      return this.getCoordinateService().computeCalculatedPointBodyMinutes({
-        body,
-        end,
-        start,
-      });
-    }
-
-    const ephemeris: CoordinateEphemeris = {};
-    for (const date of this.getTimeService().generateMinutes(start, end)) {
-      const { julianDayEphemerisTime } =
-        this.getTimeService().dateToJulianDays(date);
-      ephemeris[date.toISOString()] =
-        this.getCoordinateService().computeBodyCoordinate(
-          body,
-          julianDayEphemerisTime,
-        );
-    }
-
-    return ephemeris;
-  }
-
-  /** Returns the constants service. */
-  private getConstantsService(): EphemerisConstantsService {
-    return this.ephemerisConstantsService;
-  }
-
   /** Returns the coordinate service. */
   private getCoordinateService(): EphemerisCoordinateService {
     return this.ephemerisCoordinateService;
@@ -129,13 +92,6 @@ export class EphemerisService {
    */
   private getPhenomenaService(): EphemerisPhenomenaService {
     return this.ephemerisPhenomenaService;
-  }
-
-  /**
-   * Returns the time service.
-   */
-  private getTimeService(): EphemerisTimeService {
-    return this.ephemerisTimeService;
   }
 
   // 🌎 Public Methods
@@ -266,7 +222,7 @@ export class EphemerisService {
     for (const body of bodies) {
       entries.push([
         body,
-        this.getBodyCoordinateEphemeris({ body, end, start }),
+        this.getCoordinateService().computeBodyMinutes({ body, end, start }),
       ]);
     }
 

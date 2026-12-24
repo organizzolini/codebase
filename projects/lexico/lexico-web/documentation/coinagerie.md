@@ -10,8 +10,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: Comparison grade of an adjective or adverb, such as positive, shown in lexeme inflection data and header details.
 - **dictionary**: Latin reference the app searches in Latin and English, shown as the sidebar brand and as each lexeme entry.
 - **disambiguator**: Float field on GraphQL search results giving a numeric index that tells apart lexemes sharing a lemma.
+- **discrete**: Of a dictionary attribute in the GraphQL types: having a fixed set of options.
 - **displace**: The neighbor a library chip trades places with when its menu moves it left or right.
 - **edition**:
+- **either**: The name filter rules share when a result needs to match only one of them, as every way of one search does.
 - **fasti**: Ovid's poem on the Roman calendar, used in tests as a work with numbered books.
 - **fire**: Test verb: fireEvent dispatches a DOM event, such as click or focus, on an element rendered under test.
 - **gem**: Lucide icon marking the material filter and sort attributes.
@@ -20,6 +22,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **htmlu**:
 - **imperial**:
 - **inert**: HTML attribute set on the closed history sidebar so its links cannot be focused or clicked while it is hidden.
+- **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes, shown in a card's forms table.
 - **inscription**:
 - **large**: Largest reader font size, one of small, medium and large, remembered in browser storage.
 - **letter**: Count of extra letters in a fuzzy lemma match, shown in the tooltip for a prefix match beyond the query.
@@ -38,6 +41,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: Spoken form of a lexeme, a list of phonetic variants with their variant label, rendered in the lexeme pronunciations section.
 - **radius**: Pill badge prop choosing rounded-corner or fully round ends, set to full for inflection tags.
 - **recognise**:
+- **screenshot**: Committed capture of a page a person can see, kept under `documentation/screenshots`.
+- **similar**: Of the similar-to filter operator in the GraphQL types: matching near spellings of a text.
 - **spot**:
 - **sunrise**: Lucide icon marking the author start year sort attribute.
 - **sunset**: Lucide icon marking the author end year sort attribute.
@@ -45,5 +50,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **translation**: An English sense of a lexeme, listed as bullets by LexemeTranslations and matched by English search.
 - **verb**: Part of speech whose forms render as a conjugation table, routed to the VerbForms component when partOfSpeech is verb.
 - **vergil**:
+- **way**: One place a search looks and how it compares there, such as lemmas starting with the text.
 
 <!-- coinagerie:end -->

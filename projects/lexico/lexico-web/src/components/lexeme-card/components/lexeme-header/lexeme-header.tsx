@@ -1,5 +1,7 @@
 import { CardDescription, CardHeader, CardTitle } from "@codebase/presentation";
 
+import { describePartOfSpeech } from "../../lexeme-card.utilities";
+
 import { LexemeMatch } from "./components/lexeme-match/lexeme-match";
 import { useLexemeHeader } from "./hooks/use-lexeme-header/use-lexeme-header";
 
@@ -18,7 +20,7 @@ export interface LexemeHeaderProperties {
   className?: string;
   inflection?: LexemeInflection | null | undefined;
   lemma: string;
-  match: LexemeMatchInfo;
+  match?: LexemeMatchInfo | undefined;
   partOfSpeech: string;
   principalParts: string[];
 }
@@ -26,7 +28,7 @@ export interface LexemeHeaderProperties {
 // 🧩 Component
 
 /**
- * A lexeme card's top: its principal parts or lemma over its part of speech and inflection, beside how it matched.
+ * A lexeme card's top: its principal parts or lemma over its part of speech and inflection, beside how a search matched, if one did.
  */
 export function LexemeHeader(
   properties: Readonly<LexemeHeaderProperties>,
@@ -39,12 +41,8 @@ export function LexemeHeader(
 
   // 🏗 Setup
   const title = principalParts.length === 0 ? lemma : principalParts.join(", ");
-  // The API names parts of speech in camel case, such as `properNoun`.
-  const partOfSpeechWords = partOfSpeech
-    .replaceAll(/([A-Z])/gu, " $1")
-    .toLowerCase();
   const details = [
-    partOfSpeechWords,
+    describePartOfSpeech(partOfSpeech),
     ...describeInflection(partOfSpeech, inflection),
   ];
 
@@ -60,10 +58,12 @@ export function LexemeHeader(
       className={className}
       data-testid="lexeme-header"
     >
-      <LexemeMatch
-        className="absolute top-3 right-3"
-        match={match}
-      />
+      {match !== undefined && (
+        <LexemeMatch
+          className="absolute top-3 right-3"
+          match={match}
+        />
+      )}
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{details.join(", ")}</CardDescription>

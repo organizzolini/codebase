@@ -1,5 +1,8 @@
 import { Input } from "../../../../../../ui/input";
-import { VALUE_MAXIMUM_LENGTH } from "../../../../query-bar.constants";
+import {
+  SEARCH_EITHER,
+  VALUE_MAXIMUM_LENGTH,
+} from "../../../../query-bar.constants";
 import { countFilterNodes, setSlice } from "../../../../query-bar.utilities";
 import { toFilterLimit } from "../../filter-strip.utilities";
 import { toEditedValues } from "../text-panel/text-panel.utilities";
@@ -9,20 +12,21 @@ import { useSearchText } from "./hooks/use-search-text/use-search-text";
 import type {
   QueryBarStripProperties,
   QueryFilterRule,
+  QuerySearchWay,
 } from "../../../../query-bar.types";
 import type { ReactNode, SubmitEvent } from "react";
 
 // 🔖 Type
 
-/** The query, and the attribute the box searches. */
+/** The query, and every way the box searches. */
 export interface SearchBoxProperties extends QueryBarStripProperties {
-  field: string;
+  ways: readonly QuerySearchWay[];
 }
 
 // 🧩 Component
 
 /**
- * Renders the search box, which writes one `MATCHES` rule on its attribute.
+ * Renders the search box, which writes a rule for each way it searches, any of which may match.
  */
 export function SearchBox(
   properties: Readonly<SearchBoxProperties>,
@@ -30,23 +34,22 @@ export function SearchBox(
   const {
     catalog,
     className = "basis-full",
-    field,
     onChange,
     value,
+    ways,
   } = properties;
 
   // 🪝 Hooks
   const rules = value.filtering?.rules ?? [];
-  const index = findSearchRule(rules, field);
   const maximum = catalog.limits?.filterNodes ?? Number.POSITIVE_INFINITY;
-  const current =
-    rules[index]?.values.find((entry) => entry.trim() !== "") ?? "";
-  const probe = toSearchRules(rules, index, { field, text: `${current}.` });
+  const search = { rules, ways, written: listWritten(rules, ways) };
+  const current = findSearchText(search.written);
+  const probe = toSearchRules(search, `${current}.`);
   const { onSubmit, onType, text } = useSearchText({
     current,
     isFull: countFilterNodes(probe) > maximum,
     write: (typed) => {
-      const next = toSearchRules(rules, index, { field, text: typed });
+      const next = toSearchRules(search, typed);
       const isBlank = typed.trim() === "";
       let held: string | undefined;
 
@@ -68,7 +71,7 @@ export function SearchBox(
   });
 
   // 🏗 Setup
-  const typedRules = toSearchRules(rules, index, { field, text });
+  const typedRules = toSearchRules(search, text);
   const isOver = typedRules !== rules && countFilterNodes(typedRules) > maximum;
   const blocked =
     text.trim() !== "" && isOver
@@ -121,51 +124,67 @@ export function SearchBox(
 
 // 🔏 Private Functions
 
-/** Where the rule the box edits is: the first that matches the attribute. */
-function findSearchRule(
+/** What the box shows: the first text of the rules it writes. */
+function findSearchText(written: ReadonlySet<QueryFilterRule>): string {
+  for (const { values } of written) {
+    for (const value of values) {
+      if (value.trim() !== "") return value;
+    }
+  }
+
+  return "";
+}
+
+/** The rules the box writes: its own, less any moved to another attribute. */
+function listWritten(
   rules: readonly QueryFilterRule[],
-  field: string,
-): number {
-  return rules.findIndex(
-    (rule) =>
-      rule.field === field &&
-      rule.operator === "MATCHES" &&
-      rule.negated !== true,
+  ways: readonly QuerySearchWay[],
+): ReadonlySet<QueryFilterRule> {
+  const fields = new Set(ways.map(({ field }) => field));
+
+  return new Set(
+    rules.filter(
+      ({ either, field }) => either === SEARCH_EITHER && fields.has(field),
+    ),
   );
 }
 
 /** The rules after a search, or the same ones when it changes nothing. */
 function toSearchRules(
-  rules: readonly QueryFilterRule[],
-  index: number,
-  { field, text }: Readonly<{ field: string; text: string }>,
+  {
+    rules,
+    ways,
+    written,
+  }: Readonly<{
+    rules: readonly QueryFilterRule[];
+    ways: readonly QuerySearchWay[];
+    written: ReadonlySet<QueryFilterRule>;
+  }>,
+  text: string,
 ): readonly QueryFilterRule[] {
-  const before = rules[index]?.values ?? [];
-  let first: string | undefined;
+  const current = findSearchText(written);
+  const isBlank = text.trim() === "";
 
-  for (const value of before) {
-    if (value.trim() !== "") {
-      first = value;
-      break;
+  // A blank box changes nothing in rules with no value, or with no rule.
+  if (isBlank ? current === "" : text === current) return rules;
+
+  // Emptying removes the rules, so that no other value of them comes into the box.
+  if (isBlank) return rules.filter(({ either }) => either !== SEARCH_EITHER);
+
+  const next: QueryFilterRule[] = [];
+
+  // Ways the reader removed or changed stay so while they type.
+  for (const rule of rules) {
+    if (written.has(rule)) {
+      next.push({ ...rule, values: toEditedValues(rule.values, text) });
+    } else {
+      next.push(rule);
     }
   }
 
-  const isBlank = text.trim() === "";
-
-  // A blank box changes nothing in a rule with no value, or with no rule.
-  if (isBlank ? first === undefined : text === first) return rules;
-
-  // Emptying removes the rule, so that no other value of it comes into the box.
-  const values = isBlank ? [] : toEditedValues(before, text);
-  const next = [...rules];
-
-  next.splice(
-    index === -1 ? rules.length : index,
-    index === -1 ? 0 : 1,
-    ...(values.length === 0
-      ? []
-      : [{ field, operator: "MATCHES" as const, values }]),
-  );
+  for (const { field, operator } of written.size === 0 ? ways : []) {
+    next.push({ either: SEARCH_EITHER, field, operator, values: [text] });
+  }
 
   return next;
 }

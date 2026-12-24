@@ -1,5 +1,5 @@
 import { WordCandidatesDocument } from "../../../../../../../../graphql/generated/operations";
-import { queryApi } from "../../../../../../../search-page/search-page.utilities";
+import { queryApi } from "../../../../../../../lexeme-card/lexeme-card.utilities";
 
 import type { WordCandidate } from "./word-card.types";
 

@@ -32,8 +32,8 @@ export class TagCodebaseService {
   // 🌎 Public Methods
 
   /**
-   * Runs semantic-release, or steps aside when `main` has moved. A dry run only
-   * previews, so it skips that check. Husky's hooks stay off.
+   * Runs semantic-release once the merge queue is empty, unless `main` moved.
+   * A dry run only previews, without waiting.
    */
   public async run(options: TagCodebaseOptions = {}): Promise<number> {
     if (options.dryRun === true) {
@@ -44,7 +44,7 @@ export class TagCodebaseService {
 
     const base = this.mainTipService.head();
 
-    if (this.mainTipService.hasMovedFrom(base)) {
+    if (await this.mainTipService.hasMovedAfterQueueWait(base)) {
       this.mainTipService.stepAsideFrom(base);
 
       return 0;

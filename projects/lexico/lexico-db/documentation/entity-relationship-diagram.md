@@ -2,6 +2,10 @@
 
 <!-- postgresql-erd:start -->
 
+[lexemes (28 tables)](#lexemes-28-tables) · [Standalone tables](#standalone-tables)
+
+## lexemes (28 tables)
+
 ```mermaid
 erDiagram
   direction LR
@@ -27,6 +31,7 @@ erDiagram
   lexemes ||--o{ pronunciations : pronunciations
   lexemes ||--o{ translations : translations
   lexemes ||--o{ word_lexemes : wordLexemes
+  lexeme_embeddings }o--|| lexemes : lexeme
   lines }o--|| authors : author
   lines }o--|| texts : text
   lines ||--o{ tokens : tokens
@@ -160,8 +165,20 @@ erDiagram
     string deletedBy "nullable"
     int disambiguator "not nullable"
     string etymology "nullable"
+    string firstLetter "nullable"
+    int frequency "not nullable"
     string lemma "not nullable"
     enum partOfSpeech "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  lexeme_embeddings {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    float embedding "not nullable"
+    string model "not nullable"
+    string textHash "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -329,6 +346,23 @@ erDiagram
     string deletedBy "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+  }
+```
+
+## Standalone tables
+
+```mermaid
+erDiagram
+  direction LR
+  query_embeddings {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    float embedding "not nullable"
+    string model "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string words "not nullable"
   }
 ```
 

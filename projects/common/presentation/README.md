@@ -132,11 +132,16 @@ A filter rule is a `field`, an `operator` and `values`, `negated` for "is none o
 text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`. A `negated`
 `BETWEEN` keeps what is outside the range, records with no value included.
 
-A catalog that names a `search` attribute gets a search box above the strips, which
-writes one `MATCHES` rule on it 300 ms after typing stops, or on Enter, and removes
-that rule once emptied; while the filter is full, the text waits for room. While a
-`MATCHES`, `SIMILAR_TO` or `MEANS` rule that is not `negated` has a value, blank text
-being none, the sort strip offers `relevance` and shows it as the default, best first,
+Results match every rule, except that rules sharing an `either` name are
+alternatives: the strip joins them with "or", moves keep them together, and
+`toQueryInput` sends them as one `or`.
+
+A catalog whose `search` lists ways to look, each an attribute and an operator, gets
+a search box above the strips. It writes one rule for each way, alternatives of each
+other, 300 ms after typing stops, or on Enter. Typing on changes the text of those the
+reader has left, and emptying the box removes them all; while the filter is full, the
+text waits for room. While a `MATCHES`, `SIMILAR_TO` or `MEANS` rule that is not
+`negated`, or two alternatives, have a value, blank text being none, the sort strip offers `relevance` and shows it as the default, best first,
 until any sort replaces it. That default is not sent: the API must order rows by
 relevance when a query with such a condition names no sort level at all. With any
 level, `count` included, relevance applies only if named.
@@ -175,6 +180,17 @@ Each strip is one joined shape: its opener, then a button per facet. A display,
 select, group or sort facet also has an options menu (move, only, fold, remove,
 and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
 sent to the API, shows only a count of its facets.
+
+### Reading ahead
+
+`QueryRead` draws an answer already in its cache while it renders, so a page drawn
+on a server only needs its caches filled. `readResults({ depth, pageSizes,
+readLevel, readRows, value })` reads what a query shows: the first level or the rows, then
+what each open heading on the page holds. It returns plain data for
+`useResults(value, ahead)`, which counts the total from it too. A failed read is
+left out, and the page asks it again. `maximumReads` and `timeLimit`
+(milliseconds) bound it: it answers with what has settled, and the page asks for
+the rest. A catalog that lists no views draws no View strip.
 
 ## Adding Components
 

@@ -82,6 +82,12 @@ describe(LiteratureRelationsService, () => {
 
     vi.mocked(textRepository.find).mockClear();
 
+    await expect(service.findAncestorTexts([])).resolves.toStrictEqual(
+      new Map(),
+    );
+    await expect(service.findSiblingTexts([])).resolves.toStrictEqual(
+      new Map(),
+    );
     await expect(service.findParentTexts([])).resolves.toStrictEqual(new Map());
     await expect(service.listChildTextsByParent([])).resolves.toStrictEqual(
       new Map(),
@@ -94,5 +100,6 @@ describe(LiteratureRelationsService, () => {
       new Map(),
     );
     expect(textRepository.find).not.toHaveBeenCalled();
+    expect(textRepository.query).not.toHaveBeenCalled();
   });
 });
