@@ -4,14 +4,13 @@
 chart: kubernetes-deployment
 image:
   repository: ghcr.io/organizzolini/caelundas-web
-  tag: 0.0.85
+  tag: 0.0.89
 
 resources:
   requests:
     cpu: 10m
     memory: 16Mi
   limits:
-    cpu: 500m
     memory: 128Mi
 
 # Unprivileged nginx writes its pid file to the temporary directory and its request buffers to /var/cache/nginx

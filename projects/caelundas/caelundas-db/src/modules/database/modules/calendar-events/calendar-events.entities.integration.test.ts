@@ -11,6 +11,7 @@ import {
 
 import {
   ANALYTICAL_INGEST_JOB,
+  runMigrationsBefore,
   undoMigrationsThrough,
 } from "../../../../../testing/undo-migrations";
 import {
@@ -481,7 +482,7 @@ describe(CalendarEvent, () => {
 
       await expect(installed()).resolves.toStrictEqual([0, 0]);
 
-      await migrator.runMigrations({ transaction: "each" });
+      await runMigrationsBefore(database, "1798400000000", migrator);
       await migrator.destroy();
 
       // The five copies and the change marks.

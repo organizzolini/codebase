@@ -1,15 +1,14 @@
 import { OPEN_EDGE_TIMES } from "../../../../../calendar-frame/events-api.constants";
-import { WEEKDAY_LABELS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   DAYS_PER_WEEK,
-  DURATION_BUCKETS,
   HOURS_PER_HALF_DAY,
   LOCAL_DAY_FORMATS,
   LOCAL_HOUR_FORMATS,
   MILLISECONDS_PER_DAY,
   TIME_KEY_VALUE_PATTERNS,
   TIME_PERIOD_IDS,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 
@@ -29,7 +28,6 @@ export function formatTimeKey(key: string): string {
   const raw = key.slice(owner.length + 1);
   const formatters: Readonly<Record<string, (value: string) => string>> = {
     day: formatDayHeading,
-    duration: (value) => value,
     hour: formatHourHeading,
     month: formatMonthHeading,
     week: formatWeekHeading,
@@ -49,7 +47,6 @@ export function matchTimeEntry(
   normalized: string,
 ): string[] {
   const edges: Readonly<Record<string, readonly Date[]>> = {
-    duration: [],
     during: [event.start, event.end],
     end: [event.end],
   };
@@ -66,7 +63,6 @@ export function matchTimeEntry(
     Record<string, (record: CalendarEventRecord) => string[]>
   > = {
     day: readStartDayKey,
-    duration: readDurationKey,
     during_day: readCoveredDays,
     during_month: readCoveredMonths,
     during_week: readCoveredWeeks,
@@ -304,22 +300,6 @@ function readCoveredYears(event: CalendarEventRecord): string[] {
   }
 
   return keys;
-}
-
-/**
- * Classifies one event into its canonical `duration_*` bucket key.
- */
-function readDurationKey(event: CalendarEventRecord): string[] {
-  for (const bucket of DURATION_BUCKETS) {
-    if (
-      event.durationMinutes >= bucket.minimum &&
-      event.durationMinutes <= bucket.maximum
-    ) {
-      return [`duration_${bucket.value}`];
-    }
-  }
-
-  return [];
 }
 
 /**

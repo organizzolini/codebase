@@ -1,11 +1,11 @@
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../hooks/use-pill/calendar-groups.types";
 
 // 🏷️ Types
@@ -24,12 +24,12 @@ export interface EventGroupCalendarBlockDrawing {
    */
   expanded: boolean;
   /**
-   * The tag roots and derived fields the grouping names.
+   * The tag fields and derived fields the grouping names.
    */
   fields: readonly EventGroupField[];
   group: CalendarGroupReference | EventGroupNode;
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[] | undefined;
+  grouping: EventGrouping | undefined;
   /**
    * The events the block merges.
    */

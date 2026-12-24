@@ -8,8 +8,10 @@ import {
 } from "./aspects.constants";
 import { AspectsService } from "./aspects.service";
 import { AspectEdgesModule } from "./modules/aspect-edges/aspect-edges.module";
+import { AspectScheduleModule } from "./modules/aspect-schedule/aspect-schedule.module";
 import { AspectsUtilitiesModule } from "./modules/aspects-utilities/aspects-utilities.module";
 import { CompositeAspectsModule } from "./modules/composite-aspects/composite-aspects.module";
+import { DeclinationAspectsModule } from "./modules/declination-aspects/declination-aspects.module";
 import { MajorAspectsModule } from "./modules/major-aspects/major-aspects.module";
 import { MajorAspectsService } from "./modules/major-aspects/major-aspects.service";
 import { MinorAspectsModule } from "./modules/minor-aspects/minor-aspects.module";
@@ -29,12 +31,14 @@ import type {
  */
 @Module({
   controllers: [],
-  exports: [AspectsService],
+  exports: [AspectsService, DeclinationAspectsModule],
   imports: [
     LoggerModule,
     AspectsUtilitiesModule,
     AspectEdgesModule,
+    AspectScheduleModule,
     CompositeAspectsModule,
+    DeclinationAspectsModule,
     MajorAspectsModule,
     MinorAspectsModule,
     SpecialtyAspectsModule,

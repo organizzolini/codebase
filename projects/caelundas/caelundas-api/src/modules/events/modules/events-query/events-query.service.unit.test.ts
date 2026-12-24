@@ -75,10 +75,10 @@ async function create(): Promise<EventsQueryService> {
 async function createIndex(): Promise<TagIndex> {
   return createTagIndex([
     {
-      children: [{ id: "mars", key: "planet_mars", name: "Mars" }],
-      id: "planet",
-      key: "planet",
-      name: "Planet",
+      children: [{ id: "mars", key: "body_mars", name: "Mars" }],
+      id: "body",
+      key: "body",
+      name: "Body",
     },
   ]);
 }
@@ -94,10 +94,6 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     index: await createIndex(),
     metrics: [],
     page: { page: 1, size: 10 },
-    ranks: {
-      prefixes: new Map([["planet", "planet_"]]),
-      ranks: new Map([["planet_mars", 0]]),
-    },
     sort: [],
     spanDates: null,
     tags: [],
@@ -181,7 +177,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
-          sort: [{ direction: "desc", kind: "tag", tag: "planet" }],
+          sort: [{ direction: "desc", kind: "tag", tag: "body" }],
         }),
       );
 
@@ -237,9 +233,9 @@ describe(EventsQueryService, () => {
             { field: "during_day", tags: [] },
           ],
           metrics,
-          sort: [{ direction: "asc", kind: "tag", tag: "planet" }],
+          sort: [{ direction: "asc", kind: "tag", tag: "body" }],
           spanDates: ["2026-03-01", "2026-03-31"],
-          tags: ["planet"],
+          tags: ["body"],
         }),
       );
 
@@ -258,7 +254,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
-          grouping: [{ field: "tag:*", tags: ["planet"] }],
+          grouping: [{ field: "tag:*", tags: ["body"] }],
         }),
       );
 
@@ -281,16 +277,6 @@ describe(EventsQueryService, () => {
 
       expect(parameters).toStrictEqual([]);
       expect(sql).toContain("timezone('Etc/O''Clock',");
-    });
-  });
-
-  describe("compileZone", () => {
-    it("takes the dataset's most common zone", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-
-      expect(service.compileZone().sql).toContain("group by e.timezone");
     });
   });
 

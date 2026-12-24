@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
-import { validateCalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { validateCalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   publishSkyfieldCameraPose,
   subscribeLiveSkyfieldCamera,
@@ -68,14 +68,6 @@ describe(useSkyfieldTarget, () => {
       kind: "body",
       slug: "mars",
     });
-  });
-
-  it("has no target for an unknown value", async () => {
-    expect.hasAssertions();
-
-    const { result } = await renderTarget({ "skyfield.focus": "planet:mars" });
-
-    expect(result.current.target).toBeUndefined();
   });
 
   it("writes a focus and drops the view it replaces", async () => {

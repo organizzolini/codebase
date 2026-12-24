@@ -9,18 +9,29 @@ import {
 
 // 🎭 Mocks
 
-// Whether `docker image inspect` finds the local image, switched per test.
-const docker = vi.hoisted(() => ({ imageBuilt: true }));
+// The images Docker holds and can pull, set per test, and what was asked of it.
+const docker = vi.hoisted(() => ({
+  commands: [] as string[],
+  held: ["persistence-postgres:local"],
+  published: [] as string[],
+  started: [] as string[],
+}));
 
-// The local image is present unless a test clears the flag, so no Docker is needed.
+// Answers for Git and Docker, so neither is needed.
 vi.mock("node:child_process", () => ({
   execFile: vi.fn(
     (
-      _file: string,
-      _args: readonly string[],
-      callback: (error: Error | null) => void,
+      file: string,
+      commandArguments: readonly string[],
+      callback: (error: Error | null, stdout: string) => void,
     ) => {
-      callback(docker.imageBuilt ? null : new Error("No such image"));
+      docker.commands.push([file, ...commandArguments].join(" "));
+      const image = commandArguments.at(-1) ?? "";
+      const images =
+        commandArguments[0] === "pull" ? docker.published : docker.held;
+      if (file === "git") callback(null, "0a1b2c\n");
+      else if (images.includes(image)) callback(null, "");
+      else callback(new Error(`denied: ${image}`), "");
     },
   ),
 }));
@@ -28,6 +39,9 @@ vi.mock("node:child_process", () => ({
 // Every container fails to start, so no Docker is needed past the image check.
 vi.mock("@testcontainers/postgresql", () => ({
   PostgreSqlContainer: class {
+    constructor(image: string) {
+      docker.started.push(image);
+    }
     start = vi.fn().mockRejectedValue(new Error("no Docker in unit tests"));
     withCommand(): this {
       return this;
@@ -42,6 +56,8 @@ vi.mock("@testcontainers/postgresql", () => ({
 }));
 
 // 🧪 Tests
+
+const PUBLISHED = "ghcr.io/organizzolini/persistence:postgres-0a1b2c";
 
 const connection = {
   database: "sempientor_testing",
@@ -142,7 +158,10 @@ describe("postgres-container utilities", () => {
   describe(startPostgresContainer, () => {
     afterEach(() => {
       vi.unstubAllEnvs();
-      docker.imageBuilt = true;
+      docker.commands = [];
+      docker.held = ["persistence-postgres:local"];
+      docker.published = [];
+      docker.started = [];
     });
 
     it("pulls the reaper from Google's mirror, so a Docker Hub rate limit cannot fail it", async () => {
@@ -169,12 +188,51 @@ describe("postgres-container utilities", () => {
       );
     });
 
-    it("names the build command when the local image is not built", async () => {
-      docker.imageBuilt = false;
+    it("starts the local image when it is built, and pulls nothing", async () => {
+      await expect(
+        startPostgresContainer({ migrations: [], project: "fixture" }),
+      ).rejects.toThrow("no Docker in unit tests");
+
+      expect(docker.started).toStrictEqual(["persistence-postgres:local"]);
+      expect(docker.commands).toStrictEqual([
+        "docker image inspect persistence-postgres:local",
+      ]);
+    });
+
+    it("starts the published image a previous test pulled", async () => {
+      docker.held = [PUBLISHED];
+
+      await expect(
+        startPostgresContainer({ migrations: [], project: "fixture" }),
+      ).rejects.toThrow("no Docker in unit tests");
+
+      expect(docker.started).toStrictEqual([PUBLISHED]);
+      expect(docker.commands.at(-1)).toBe(`docker image inspect ${PUBLISHED}`);
+    });
+
+    it("pulls the image published for this checkout's Docker files, for this processor", async () => {
+      docker.held = [];
+      docker.published = [PUBLISHED];
+      const architecture = process.arch === "x64" ? "amd64" : process.arch;
+
+      await expect(
+        startPostgresContainer({ migrations: [], project: "fixture" }),
+      ).rejects.toThrow("no Docker in unit tests");
+
+      expect(docker.started).toStrictEqual([PUBLISHED]);
+      expect(docker.commands.at(-1)).toBe(
+        `docker pull --quiet --platform linux/${architecture} ${PUBLISHED}`,
+      );
+    });
+
+    it("names the build command when there is no image to start or pull", async () => {
+      docker.held = [];
 
       await expect(
         startPostgresContainer({ migrations: [], project: "fixture" }),
       ).rejects.toThrow("nx run persistence:postgres-image:build");
+
+      expect(docker.started).toStrictEqual([]);
     });
   });
 });

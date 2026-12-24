@@ -3,12 +3,12 @@ import type {
   CalendarEventRecord,
   DateSpan,
   EventFilterGroupInput,
-  EventGroupLevelInput,
+  EventGrouping,
   EventsDataset,
+  FilterRule,
   PageData,
 } from "../../../calendar-frame/events-api.types";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LoadedMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
@@ -26,17 +26,17 @@ export interface CalendarData {
   emptiness: CalendarEmptiness | null;
   events: CalendarEventRecord[];
   /**
-   * Every tag root and the tags beneath it, which the filters offer.
+   * Every tag field and its values, which the filters offer.
    */
   facets: FacetFieldsFragment[];
   /**
    * The filter the events were read through: the link's, or undefined when none is set.
    */
-  filter: EventFilterQuery | undefined;
+  filter: readonly FilterRule[] | undefined;
   /**
    * The levels each event's `groups` were read for; the first colors events.
    */
-  grouping: EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The open groups of a grouped month, timeline, table, charts or totals, read as the layout reads them; null on every other layout.
    */

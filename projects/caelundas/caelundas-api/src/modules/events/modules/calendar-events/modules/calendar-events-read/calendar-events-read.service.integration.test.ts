@@ -9,7 +9,6 @@ import { CalendarEvent } from "@codebase/caelundas-db";
 import {
   seedComparison,
   seedDays,
-  seedDiamond,
 } from "../../../../../../../testing/comparison/fixture";
 import { listGroupRequests } from "../../../../../../../testing/comparison/group-requests";
 import { answerAsRecorded } from "../../../../../../../testing/comparison/reads";
@@ -34,7 +33,7 @@ import type {
 /**
  * A digest of every answer, recorded from the in-memory implementation at
  * `a6a7c71ecf`, with its covered-duration fix for nested events, and every read
- * in the dataset's most common zone.
+ * in New York's zone.
  * Sorts by name are recorded from the statement, which orders by code point.
  * With `RECORD_ANSWERS` set, the answers are written to {@link RECORDED}.
  */
@@ -61,7 +60,7 @@ const CALENDAR_EVENTS = `
 
 const TAGS = `
   query ($filtering: [FilterItemInput!]) {
-    tags(filtering: $filtering) { id name slug values { id name path count depth } }
+    tags(filtering: $filtering) { id name slug values { id name slug count } }
   }
 `;
 
@@ -190,7 +189,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     );
   });
 
-  it("answers every request as the in-memory code did, a zone and a statement a read and no names", async () => {
+  it("answers every request as the in-memory code did, one statement a read and no names", async () => {
     expect.hasAssertions();
 
     const events = application.database.module.get(EventsService, {
@@ -229,7 +228,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         .readUIntBE(0, 6);
 
       if (!reads.some(({ errors }) => errors !== undefined)) {
-        const expected = name.startsWith("tags ") ? 1 : 2 * reads.length;
+        const expected = name.startsWith("tags ") ? 1 : reads.length;
         counts.push([name, statements.mock.calls.length, expected]);
       }
     }
@@ -277,8 +276,8 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
   // Its events sit in their own year, so no answer above reads them.
   it.each([
-    [["planet"]],
-    [["planet", "aspect"]],
+    [["body"]],
+    [["body", "simple-aspect"]],
     [["month"]],
     [["during_month"]],
   ])(
@@ -326,27 +325,4 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       }
     },
   );
-
-  // Last: its events would change the answers above.
-  it("counts every path to a tag beneath two parents", async () => {
-    expect.hasAssertions();
-
-    await seedDiamond(application.database);
-    const body = await application.query(CALENDAR_EVENTS, {
-      filtering: [
-        {
-          field: "date",
-          operator: "BETWEEN",
-          values: ["2101-01-01", "2101-01-01"],
-        },
-      ],
-      grouping: [["year"]],
-      selection: ["diamond"],
-    });
-
-    // Diamond / Left / Point and Diamond / Right / Point.
-    expect(body.data?.["calendarEvents"]).toMatchObject({
-      groupPage: { nodes: [{ values: [{ value: 2 }] }] },
-    });
-  });
 });

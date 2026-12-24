@@ -9,7 +9,7 @@ import type { EventGroupLevel } from "./grouping.types";
 /** Prefix of a tag root's field id. */
 export const TAG_PREFIX = "tag:";
 
-/** The field that groups by the tags of every root, at a depth. */
+/** The field that groups by tags of several fields, or by time keys. */
 export const ALL_TAGS_FIELD = "tag:*";
 
 /** The group of events matching no group at a level. */
@@ -50,18 +50,13 @@ export const NO_GROUP_RANK = "￿";
 /** Most levels a grouping nests. */
 export const MAXIMUM_GROUP_LEVELS = 16;
 
-/**
- * The deepest a tag grouping may reach beneath its root.
- */
-export const MAXIMUM_GROUP_DEPTH = 16;
-
 /** Most tags one level may pick; keeps queries bounded. */
 export const MAXIMUM_GROUP_TAGS = 256;
 
 /** Longest allowed field id, after its tag prefix. */
 export const MAXIMUM_GROUP_FIELD_LENGTH = 64;
 
-/** Ids of start, end or duration fields; a bare period is the start's. */
+/** Ids of start, end and during fields; a bare period is the start's. */
 export const CALENDAR_GROUP_IDS = [
   "year",
   "month",
@@ -79,23 +74,11 @@ export const CALENDAR_GROUP_IDS = [
   "during_month",
   "during_week",
   "during_day",
-  "duration",
 ] as const;
 
 /** Validates one grouping level from GraphQL, with optional nulls. */
 export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
-  depth: z
-    .number()
-    .int()
-    .min(1)
-    .max(MAXIMUM_GROUP_DEPTH)
-    .nullish()
-    .transform((depth) => depth ?? undefined),
   field: z.string().max(MAXIMUM_GROUP_FIELD_LENGTH),
-  parent: z
-    .string()
-    .nullish()
-    .transform((parent) => parent ?? undefined),
   tags: z
     .array(z.string())
     .max(MAXIMUM_GROUP_TAGS)

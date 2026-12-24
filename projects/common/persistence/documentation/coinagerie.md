@@ -57,7 +57,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **psql**:
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quit**: The psql command that stops a sourced extension script, so `cron_scheduler--1.0.sql` loads only through `CREATE EXTENSION`.
-- **quoter**:
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
 - **reaper**: The helper container testcontainers starts to remove a run's containers afterwards, pulled from `REAPER_CONTAINER_IMAGE`.
 - **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.
@@ -81,10 +80,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ssl**: TLS under its older name, in variables such as `SSL_CERT_FILE` and `GIT_SSL_CAINFO` that name the certificates to trust.
 - **station**:
 - **subclass**: A concrete entity extending an abstract base in the `expectNaturalKeys` fixtures, whose natural key may cover columns the base declares.
-- **subgraph**: The Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
+- **subgraph**: Part of a graph as its nodes and edges, such as a path or a connected component (`GraphSubgraph`); in a drawn diagram, the Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
 - **subscriber**:
 - **superuser**:
 - **symbolizable**:
+- **tangle**:
 - **texted**:
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
 - **twin**:

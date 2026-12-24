@@ -8,8 +8,8 @@ import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const GROUPING = [
-  { field: "tag:*", tags: ["id-Aspect", "id-Sign"] },
-  { field: "tag:s", tags: ["Fire", "Earth"] },
+  ["event-type_direction", "event-type_eclipse"],
+  ["Fire", "Earth"],
 ];
 
 function nested(id: string, sub: string): CalendarEventRecord {
@@ -17,7 +17,7 @@ function nested(id: string, sub: string): CalendarEventRecord {
     id,
     "2026-03-04T10:00:00Z",
     "2026-03-04T11:00:00Z",
-    ["Aspect", "Sign"],
+    ["Direction", "Eclipse"],
   );
 
   return {
@@ -109,7 +109,7 @@ describe(EventGroupCalendarBlock, () => {
     render(
       <EventGroupCalendarBlock
         fields={[]}
-        group={{ id: "any", key: "id-Sign", label: "Sign" }}
+        group={{ id: "any", key: "event-type_eclipse", label: "Eclipse" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}
         timeZone="UTC"

@@ -2223,6 +2223,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0(@noble/hashes@2.2.0))(msw@3.0.10(@types/node@26.6.12)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      yaml:
+        specifier: 'catalog:'
+        version: 2.9.1
 
   projects/common/presentation:
     dependencies:
@@ -2317,6 +2320,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -4722,6 +4728,9 @@ importers:
       '@as-integrations/express5':
         specifier: 'catalog:'
         version: 2.0.0(@apollo/server@6.0.0(graphql@17.1.0)(supports-color@8.1.1))(express@5.3.0(supports-color@8.1.1))
+      '@codebase/inference':
+        specifier: workspace:*
+        version: link:../../common/inference
       '@codebase/interface':
         specifier: workspace:*
         version: link:../../common/interface
@@ -4752,6 +4761,9 @@ importers:
       '@nestjs/platform-express':
         specifier: 'catalog:'
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/typeorm':
+        specifier: 'catalog:'
+        version: 12.0.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(babel-plugin-macros@3.1.0)(better-sqlite3@12.11.1)(pg@8.23.1)(supports-color@8.1.1))
       dataloader:
         specifier: 'catalog:'
         version: 2.2.3
@@ -4783,9 +4795,6 @@ importers:
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
-      '@nestjs/typeorm':
-        specifier: 'catalog:'
-        version: 12.0.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(babel-plugin-macros@3.1.0)(better-sqlite3@12.11.1)(pg@8.23.1)(supports-color@8.1.1))
       '@swc-node/register':
         specifier: 'catalog:'
         version: 1.12.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
@@ -4813,6 +4822,9 @@ importers:
 
   projects/lexico/lexico-cli:
     dependencies:
+      '@codebase/inference':
+        specifier: workspace:*
+        version: link:../../common/inference
       '@codebase/lexico-db':
         specifier: workspace:*
         version: link:../lexico-db

@@ -39,7 +39,13 @@ export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 /** The slice of OpenRouter's embeddings response this module reads. */
 export const embeddingResponseSchema = z.object({
   data: z.array(
-    z.object({ embedding: z.array(z.number()), index: z.number() }),
+    z.object({
+      // Cosine similarity with zeros is not a number, so they match nothing.
+      embedding: z
+        .array(z.number())
+        .refine((vector) => vector.some((value) => value !== 0)),
+      index: z.number(),
+    }),
   ),
   model: z.string().optional(),
   usage: z

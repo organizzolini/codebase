@@ -1,8 +1,8 @@
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
 } from "../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -22,6 +22,6 @@ export interface UseMetricTreeResult {
    */
   sortMetricGroups: (
     groups: readonly MetricGroup[],
-    sorts: readonly QuerySortLevel[] | undefined,
+    sorts: readonly SortLevelInput[] | undefined,
   ) => readonly MetricGroup[];
 }

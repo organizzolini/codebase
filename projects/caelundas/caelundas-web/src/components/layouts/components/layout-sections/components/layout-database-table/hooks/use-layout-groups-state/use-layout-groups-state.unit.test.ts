@@ -224,45 +224,38 @@ describe(useLayoutGroupsState, () => {
       ).toStrictEqual([]);
     });
 
-    it("opens the groups named and remembers the last, once", () => {
-      const named = { color: undefined, id: "b", label: "Beta" };
+    it("opens the groups given", () => {
       const open = reduceLayoutGroups(state, {
         ids: ["a", "b"],
-        picked: named,
         type: "open",
       });
 
       expect([...open.expanded]).toStrictEqual(["a", "b"]);
-      expect(open.picked).toStrictEqual([named]);
+      expect(open.picked).toStrictEqual([]);
       expect(open.touched).toBe(true);
-      expect(
-        reduceLayoutGroups(open, {
-          ids: ["a", "b"],
-          picked: named,
-          type: "open",
-        }).picked,
-      ).toStrictEqual([named]);
     });
 
-    it("opens the groups named over the ones a layout shows", () => {
-      const open = reduceLayoutGroups(
-        { ...state, expanded: new Set(["x"]) },
-        {
-          base: new Set(),
-          ids: ["a"],
-          picked: { color: undefined, id: "a", label: "Alpha" },
-          type: "open",
-        },
-      );
+    it("opens the groups given over the ones a layout shows, forgetting a named group it does not show", () => {
+      const named = reduceLayoutGroups(state, {
+        id: "b",
+        picked: { color: undefined, id: "b", label: "Beta" },
+        type: "toggle",
+      });
+      const open = reduceLayoutGroups(named, {
+        base: new Set(),
+        ids: ["a"],
+        type: "open",
+      });
 
       expect([...open.expanded]).toStrictEqual(["a"]);
+      expect(open.picked).toStrictEqual([]);
     });
 
     it("forgets a remembered group a bulk change closes", () => {
       const open = reduceLayoutGroups(state, {
-        ids: ["a", "b"],
+        id: "b",
         picked: { color: undefined, id: "b", label: "Beta" },
-        type: "open",
+        type: "toggle",
       });
 
       expect(
@@ -275,9 +268,9 @@ describe(useLayoutGroupsState, () => {
 
     it("forgets every remembered group when the data is reset", () => {
       const open = reduceLayoutGroups(state, {
-        ids: ["a"],
+        id: "a",
         picked: { color: undefined, id: "a", label: "Alpha" },
-        type: "open",
+        type: "toggle",
       });
 
       expect(

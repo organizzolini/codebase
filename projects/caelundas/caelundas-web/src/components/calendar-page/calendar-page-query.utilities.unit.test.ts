@@ -6,6 +6,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
+import { dateRule } from "../../../testing/event-filters";
 import { TagsDocument } from "../../graphql/generated/operations";
 
 import { calendarPageOptions } from "./calendar-page-query.utilities";
@@ -30,8 +31,8 @@ describe(calendarPageOptions, () => {
     await expect(
       client.query(
         calendarPageOptions(client, {
-          layout: "month",
-          "layout.date": "2026-03-01",
+          filter: [dateRule("2026-03-01")],
+          layout: "calendar-month",
         }),
       ),
     ).rejects.toThrow(Error);
@@ -43,7 +44,7 @@ describe(calendarPageOptions, () => {
     const readKey = (now: string): unknown => {
       vi.setSystemTime(new Date(now));
 
-      return calendarPageOptions(client, { layout: "month" }).queryKey;
+      return calendarPageOptions(client, { layout: "calendar-month" }).queryKey;
     };
 
     expect(readKey("2026-03-01T12:00:00")).not.toStrictEqual(

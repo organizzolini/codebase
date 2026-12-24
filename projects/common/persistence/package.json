@@ -28,7 +28,8 @@
     "@types/node": "catalog:",
     "@types/pluralize": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "yaml": "catalog:"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -64,5 +65,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.16"
+  "version": "0.0.20"
 }

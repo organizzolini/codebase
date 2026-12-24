@@ -2,6 +2,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
+import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -16,6 +17,11 @@ import { EventsService } from "./events.service";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
 import type { Repository } from "typeorm";
+
+vi.mock("@codebase/persistence", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  queryAnalytical: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
+}));
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
@@ -42,10 +48,10 @@ async function build(
 }> {
   const { index, service: tags } = await createTags([
     {
-      children: [{ id: MARS, key: "planet_mars", name: "Mars" }],
+      children: [{ id: MARS, key: "body_mars", name: "Mars" }],
       id: PLANET,
-      key: "planet",
-      name: "Planet",
+      key: "body",
+      name: "Body",
     },
   ]);
   const eventFind = vi
@@ -113,7 +119,7 @@ describe(EventsService, () => {
   });
 
   describe("findRecords", () => {
-    it("loads the events in the order of the ids, with their tags and ancestors", async () => {
+    it("loads the events in the order of the ids, with their tags", async () => {
       expect.hasAssertions();
 
       const { index, service } = await build([], {
@@ -128,7 +134,15 @@ describe(EventsService, () => {
       expect(records.map(({ id }) => id)).toStrictEqual(["b", "a"]);
       expect(records[0]).toMatchObject({
         durationMinutes: 90,
-        tags: [{ id: "planet_mars", name: "Mars" }],
+        tags: [
+          {
+            depth: 1,
+            id: "body_mars",
+            name: "Mars",
+            names: ["Body", "Mars"],
+            path: "body_mars",
+          },
+        ],
       });
       expect(records[1]?.tags).toStrictEqual([]);
     });
@@ -195,7 +209,7 @@ describe(EventsService, () => {
       );
 
       expect(facets).toStrictEqual(
-        expect.arrayContaining([expect.objectContaining({ name: "Planet" })]),
+        expect.arrayContaining([expect.objectContaining({ name: "Body" })]),
       );
       expect(COMPILE_FACETS).toHaveBeenCalledWith(
         ["2026-03-01", "2026-03-31"],
@@ -208,13 +222,31 @@ describe(EventsService, () => {
     });
   });
 
-  describe("rankFacets", () => {
-    it("lists every tag root with no counts", async () => {
+  describe("query", () => {
+    it("runs the statement on two threads", async () => {
       expect.hasAssertions();
 
-      const { index, service } = await build();
+      const dataSource = {};
+      const { instance } = await buildTestingModule(EventsService, {
+        providers: [
+          NaturalOrderService,
+          { provide: TagsService, useValue: {} },
+          { provide: EventsQueryService, useValue: {} },
+          {
+            provide: getRepositoryToken(CalendarEvent),
+            useValue: { manager: { dataSource } },
+          },
+          { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
+        ],
+      });
 
-      expect(service.rankFacets(index)).toMatchObject([{ name: "Planet" }]);
+      await instance.query("select $1", ["a"]);
+
+      expect(queryAnalytical).toHaveBeenCalledExactlyOnceWith(
+        dataSource,
+        { sql: "select $1", threads: 2 },
+        ["a"],
+      );
     });
   });
 });

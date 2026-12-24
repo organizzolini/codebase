@@ -3,6 +3,7 @@ import { useCallback } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { toSearchQuery } from "../../components/dictionary-page/dictionary-page.utilities";
 import { HistoryCard } from "../../components/history-card/history-card";
 import { useHistoryList } from "../../components/reader/components/reader-history/components/history-list/hooks/use-history-list/use-history-list";
 import { useEntryKind } from "../../components/reader/hooks/use-entry-kind/use-entry-kind";
@@ -56,7 +57,10 @@ function RoutePage(): ReactNode {
           to: "/texts/$slug",
         });
       } else {
-        void navigate({ search: { query: entry.query }, to: "/search" });
+        void navigate({
+          search: toSearchQuery(entry.query),
+          to: "/dictionary",
+        });
       }
     },
     [isLookupEntry, isTextEntry, navigate],

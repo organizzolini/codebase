@@ -30,7 +30,6 @@ describe(useChartColors, () => {
       change: Partial<MetricGroup> = {},
     ): MetricGroup => ({
       id,
-      isPreview: false,
       key: id,
       label: id,
       level: 1,
@@ -43,34 +42,16 @@ describe(useChartColors, () => {
     const root = (change: Partial<MetricGroup>): MetricGroup =>
       group("root", { level: 0, ...change });
 
-    it("shades a preview as the subgroup of its id, with or without the subgroup loaded", () => {
-      const { result } = renderHook(() => useChartColors());
-      const shades = ["a", "b", "c"].map((id) => group(id));
-      const previewsOnly = result.current.colorMetricGroups(
-        [root({ previews: shades })],
-        tagColors,
-      );
-      const childrenOnly = result.current.colorMetricGroups(
-        [root({ children: shades })],
-        tagColors,
-      );
-      const both = result.current.colorMetricGroups(
-        [root({ children: shades, previews: shades.map((s) => ({ ...s })) })],
-        tagColors,
-      );
-
-      expect(both?.get("b")).toBe(childrenOnly?.get("b"));
-      expect(previewsOnly?.get("b")).toBe(childrenOnly?.get("b"));
-    });
-
-    it("gives a tag preview the tag's own color", () => {
+    it("gives a tag's group the tag's own color and shades its subgroups", () => {
       const { result } = renderHook(() => useChartColors());
       const colors = result.current.colorMetricGroups(
-        [root({ previews: [group("tag-a", { key: "root" })] })],
+        [root({ children: [group("a"), group("b")] })],
         tagColors,
       );
 
-      expect(colors?.get("tag-a")).toBe(tagColors.get("root"));
+      expect(colors?.get("root")).toBe(tagColors.get("root"));
+      expect(colors?.get("a")).toMatch(/^oklch/);
+      expect(colors?.get("a")).not.toBe(colors?.get("b"));
     });
   });
 });

@@ -11,7 +11,6 @@ import type { EventDatabaseTotalsProperties } from "./event-database-totals";
 function createGroups(count: number): MetricGroup[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `/0:group-${String(index)}`,
-    isPreview: false,
     key: `group-${String(index)}`,
     label: `Group ${String(index)}`,
     level: 0,

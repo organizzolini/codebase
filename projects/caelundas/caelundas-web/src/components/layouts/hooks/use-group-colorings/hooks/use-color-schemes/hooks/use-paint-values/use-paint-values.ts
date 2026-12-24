@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { WEEKDAY_LABELS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { EMPTY_TAG_TREE } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { EMPTY_TAG_INDEX } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { WEEKDAY_LABELS } from "../../../../../../../query-bar/query-string.constants";
 import { readGroupKeys } from "../../../../../../event-group-keys.utilities";
 import {
   COLOR_PALETTE,
@@ -10,7 +10,7 @@ import {
 
 import { useEventGroupLabels } from "./hooks/use-event-group-labels/use-event-group-labels";
 
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,
@@ -82,7 +82,7 @@ export function usePaintValues(): UsePaintValuesResult {
       const legend: ColorLegendEntry[] = [];
 
       for (const [position, entry] of keys.entries()) {
-        legend.push({ ...entry, color: pickColor(position), depth: 0 });
+        legend.push({ ...entry, color: pickColor(position) });
       }
 
       return legend;
@@ -100,7 +100,7 @@ export function usePaintValues(): UsePaintValuesResult {
 
       return {
         colorOf: (event) => {
-          const keys = readGroupKeys(event, level, EMPTY_TAG_TREE);
+          const keys = readGroupKeys(event, level, EMPTY_TAG_INDEX);
 
           for (const entry of legend) {
             if (keys.includes(entry.key)) {

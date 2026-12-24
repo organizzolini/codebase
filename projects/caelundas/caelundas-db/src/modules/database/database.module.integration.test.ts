@@ -6,7 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { Migration1798200000000 } from "../../../migrations/1798200000000-migration";
-import { undoMigrationsThrough } from "../../../testing/undo-migrations";
+import { Migration1798400000000 } from "../../../migrations/1798400000000-migration";
+import {
+  runMigrationsBefore,
+  undoMigrationsThrough,
+} from "../../../testing/undo-migrations";
 
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
@@ -285,7 +289,7 @@ describe(DatabaseModule, () => {
     );
     await database.dataSource.query(`refresh materialized view tag_trees`);
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798400000000");
 
     const keys = await database.dataSource.query<{ key: string }[]>(
       `select "key" from tags order by "key"`,
@@ -498,7 +502,7 @@ describe(DatabaseModule, () => {
     await insertEdge(sign, polarity);
     await insertEdge(sign, dignity);
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798400000000");
 
     const signChildren = await database.dataSource.query<
       { key: string; rank: number }[]
@@ -554,7 +558,7 @@ describe(DatabaseModule, () => {
       );
     }
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798400000000");
 
     const rows = await database.dataSource.query<
       { is_filterable: boolean; key: string }[]
@@ -622,5 +626,162 @@ describe(DatabaseModule, () => {
 
       expect(before).toHaveLength(3);
     });
+  });
+
+  it("lets every tag table be read while the stored events move", async () => {
+    expect.hasAssertions();
+
+    await undoMigrationsThrough(database, "1798400000000");
+    await database.dataSource.query(
+      `insert into tags ("key", name, slug) values ('aspect', 'Aspect', 'aspect')`,
+    );
+    const moving = database.dataSource.createQueryRunner();
+    const reader = database.dataSource.createQueryRunner();
+    await moving.startTransaction();
+
+    try {
+      await new Migration1798400000000().up(moving);
+      await reader.query(`set lock_timeout = '1s'`);
+
+      for (const table of [
+        "tags",
+        "tag_edges",
+        "tag_trees",
+        "calendar_event_tags",
+      ]) {
+        const counts: unknown = await reader.query(
+          `select count(*) from ${table}`,
+        );
+
+        expect(counts).toHaveLength(1);
+      }
+    } finally {
+      await moving.rollbackTransaction();
+      await reader.query(`reset lock_timeout`);
+      await moving.release();
+      await reader.release();
+      await database.dataSource.query(`delete from tags`);
+      await database.dataSource.runMigrations();
+    }
+  });
+
+  it("moves deep tags to every field value they stood for, refusing an unmapped one and a revert", async () => {
+    expect.hasAssertions();
+
+    await undoMigrationsThrough(database, "1798400000000");
+    await database.dataSource.query(`delete from tags`);
+
+    // Each old tag's key and the keys of its parents.
+    const tree: [string, ...string[]][] = [
+      ["aspect"],
+      ["aspect_simple", "aspect"],
+      ["aspect_simple_major", "aspect_simple"],
+      ["aspect_nature_soft"],
+      ["aspect_harmonic_harmonic-3"],
+      [
+        "aspect_harmonic_harmonic-3_trine",
+        "aspect_harmonic_harmonic-3",
+        "aspect_nature_soft",
+        "aspect_simple_major",
+      ],
+      ["body_planet"],
+      ["body_planet_inner_personal", "body_planet"],
+      ["body_planet_polarity_malefic", "body_planet"],
+      [
+        "body_planet_mars",
+        "body_planet_inner_personal",
+        "body_planet_polarity_malefic",
+      ],
+      ["sign_transit"],
+      ["sign_transit_half", "sign_transit"],
+      ["yearly_season_spring"],
+      ["temporality_perfective"],
+      ["temporality_perfective_boundary", "temporality_perfective"],
+      ["temporality_progressive"],
+      ["temporality_progressive_days", "temporality_progressive"],
+    ];
+
+    for (const [key, ...parents] of tree) {
+      await database.dataSource.query(
+        `insert into tags ("key", name, slug) values ($1, $1, $1)`,
+        [key],
+      );
+      await database.dataSource.query(
+        `insert into tag_edges select parent.id, child.id from tags parent, tags child where child."key" = $1 and parent."key" = any($2)`,
+        [key, parents],
+      );
+    }
+
+    const linked: Record<string, string[]> = {
+      "Moved boundary": [
+        "temporality_perfective_boundary",
+        "temporality_progressive_days",
+      ],
+      "Moved peak": ["sign_transit_half"],
+      "Moved season": ["yearly_season_spring"],
+      "Moved trine": [
+        "aspect_harmonic_harmonic-3_trine",
+        "body_planet_mars",
+        "temporality_progressive_days",
+      ],
+    };
+
+    for (const [name, keys] of Object.entries(linked)) {
+      await database.dataSource.query(
+        `with event as (insert into calendar_events ("name", note, "start", "end", latitude, longitude, timezone) values ($1, 'moved', '2026-01-01Z', '2026-01-02Z', 0, 0, 'UTC') returning id) insert into calendar_event_tags (calendar_event_id, tag_id) select event.id, tags.id from event, tags where tags."key" = any($2)`,
+        [name, keys],
+      );
+    }
+    await database.dataSource.query(
+      `insert into tags ("key", name, slug) values ('mystery', 'mystery', 'mystery')`,
+    );
+
+    await expect(database.dataSource.runMigrations()).rejects.toThrow(
+      "no new tag is mapped for: mystery",
+    );
+
+    await database.dataSource.query(`delete from tags where "key" = 'mystery'`);
+    await database.dataSource.runMigrations();
+
+    const rows = await database.dataSource.query<
+      { keys: string; name: string }[]
+    >(
+      `select e."name", string_agg(t."key", ' ' order by t."key" collate "C") as keys from calendar_event_tags l join calendar_events e on e.id = l.calendar_event_id join tags t on t.id = l.tag_id where e.note = 'moved' group by e."name" order by e."name"`,
+    );
+
+    expect(rows).toStrictEqual([
+      { keys: "temporality_boundary", name: "Moved boundary" },
+      {
+        keys: "event-type_sign-transit sign-portion_second-half",
+        name: "Moved peak",
+      },
+      {
+        keys: "event-type_solar-year season_spring year-division_quarters year-event_spring-season",
+        name: "Moved season",
+      },
+      {
+        keys: "aspect-nature_soft aspect-rank_major body-class_personal body-polarity_malefic body-type_planet body_mars duration_days event-type_simple-aspect harmonic_harmonic-3 simple-aspect_trine temporality_progressive",
+        name: "Moved trine",
+      },
+    ]);
+    await expect(
+      database.dataSource.query<unknown[]>(
+        `select f."key" from tags v join tag_trees c on c.descendant_id = v.id join tags f on f.id = c.ancestor_id where v."key" = 'body_mars' order by f."key"`,
+      ),
+    ).resolves.toStrictEqual([{ key: "body" }, { key: "body_mars" }]);
+    // Selecting or sorting by `duration` means the event's own column.
+    await expect(
+      database.dataSource.query<unknown[]>(
+        `select "key" from tags where strpos("key", '_') = 0 and not (is_selectable and is_sortable)`,
+      ),
+    ).resolves.toStrictEqual([{ key: "duration" }]);
+    await expect(
+      undoMigrationsThrough(database, "1798400000000"),
+    ).rejects.toThrow("Migration1798400000000 is one-way");
+
+    await database.dataSource.query(
+      `delete from calendar_events where note = 'moved'`,
+    );
+    await database.dataSource.query(`delete from tags`);
   });
 });

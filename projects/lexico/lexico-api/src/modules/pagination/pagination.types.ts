@@ -2,42 +2,14 @@ import type { Repository } from "@codebase/lexico-db";
 
 // 🏷️ Types
 
-/** Reads cursors back into rows; unissued cursors are ignored. */
-export interface ConnectionCursor {
-  /**
-   * Reads the id, and sort key if present, of the row a cursor names. Null when
-   * the connection did not issue the cursor.
-   */
-  readonly decode: (cursor: string) => CursorClaim | null;
-  /** Writes the cursor of the row at a position. */
-  readonly encode: (position: CursorPosition) => string;
-}
-
 /** Query filters, ordering, and limits that pagination pushes down. */
-export interface ConnectionQuery<
-  Node extends IdentifiedEntity,
-  Row extends IdentifiedEntity = Node,
-> {
-  /** How the connection's cursors are read and written; `{ id }` when absent. */
-  readonly cursor?: ConnectionCursor;
+export interface ConnectionQuery<Node extends IdentifiedEntity> {
   /** Builds a fresh query holding only the connection's filters, with no joins. */
-  readonly filter: () => QueryBuilder<Row>;
-  /**
-   * Loads one page's nodes by id, with the relations the connection exposes,
-   * given each row's sort key.
-   */
-  readonly load: (
-    ids: string[],
-    keys: ReadonlyMap<string, unknown>,
-  ) => Promise<Node[]>;
+  readonly filter: () => QueryBuilder<Node>;
+  /** Loads one page's nodes by id, with the relations the connection exposes. */
+  readonly load: (ids: string[]) => Promise<Node[]>;
   /** The expression ordered by before the id tiebreaker, such as `line.index`. */
   readonly sortKey: string;
-}
-
-/** A cursor's row: id, plus sort key if carried. */
-export interface CursorClaim {
-  readonly id: string;
-  readonly key?: unknown;
 }
 
 /** Sort key and id of the row a cursor names. */

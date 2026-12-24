@@ -19,7 +19,7 @@ const EVENT: CalendarEventRecord = {
       id: "tag",
       name: "Retrograde",
       names: ["Planetary", "Direction", "Retrograde"],
-      path: "planetary_direction_retrograde",
+      path: "direction_retrograde",
     },
   ],
   timezone: "UTC",

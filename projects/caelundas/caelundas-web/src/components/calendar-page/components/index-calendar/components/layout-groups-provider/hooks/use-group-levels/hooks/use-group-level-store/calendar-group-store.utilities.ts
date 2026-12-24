@@ -1,13 +1,12 @@
-import { toEventGroupingInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { METRIC_SORT_PATTERN } from "../../../../../../../../../query-bar/query-string.constants";
 import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 
+import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
-  EventGroupLevelInput,
-  EventsReadQuery,
+  EventGrouping,
   GroupPageRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
@@ -39,15 +38,6 @@ export function applyPages(
 }
 
 /**
- * How many levels a grouping makes in the tree; the color-by field is not one.
- */
-export function countGroupLevels(
-  grouping: EventsReadQuery["grouping"],
-): number {
-  return grouping?.levels?.length ?? 0;
-}
-
-/**
  * What a query has kept before its first answer.
  */
 export function emptyStore(key: string): GroupLevelsStore {
@@ -63,7 +53,6 @@ export function findMissing(
   scope:
     | number
     | Readonly<{
-        groupableParents?: readonly string[] | undefined;
         levelCount?: number | undefined;
       }> = 0,
 ): { events: string[]; parents: string[] } {
@@ -183,14 +172,12 @@ export function toGroupLevelsQuery(
     extras: GroupLevelsQuery["extras"];
     /** The filter as the API reads it: written by the caller, so its call stack is not under every read. */
     filter?: EventFilterGroupInput | null | undefined;
-    /** Groupable parent tag keys for scoping default `tag:*` levels. */
-    groupableParents?: readonly string[] | undefined;
-    grouping: readonly EventGroupLevelInput[];
+    grouping: EventGrouping;
     /** The top level's page, from 1; the first when absent. */
     page?: number | undefined;
     pageSize: number;
     select: GroupLevelsQuery["select"];
-    sort: readonly QuerySortLevel[] | undefined;
+    sort: readonly SortLevelInput[] | undefined;
   }>,
 ): GroupLevelsQuery {
   const sort = toGroupSort(options.sort);
@@ -199,10 +186,7 @@ export function toGroupLevelsQuery(
     days: options.days,
     extras: options.extras,
     filter: options.filter ?? null,
-    ...(options.groupableParents === undefined
-      ? {}
-      : { groupableParents: [...options.groupableParents] }),
-    grouping: toEventGroupingInput(options.grouping),
+    grouping: options.grouping,
     page: options.page ?? 1,
     pageSize: options.pageSize,
     select: options.select,
@@ -232,40 +216,25 @@ function findMissingRead(
  */
 function inferHasChildren(
   id: string,
-  scope:
-    | number
-    | Readonly<{
-        groupableParents?: readonly string[] | undefined;
-        levelCount?: number | undefined;
-      }>,
+  scope: number | Readonly<{ levelCount?: number | undefined }>,
 ): boolean {
-  const { groupableParents, levelCount = 0 } =
+  const { levelCount = 0 } =
     typeof scope === "number" ? { levelCount: scope } : scope;
   const named = id.split("/").length - 1;
 
-  if (levelCount > 0 && named >= levelCount) {
-    return false;
-  }
-
-  if (groupableParents === undefined) {
-    return true;
-  }
-
-  const key = id.slice(id.lastIndexOf(":") + 1);
-
-  return key !== "" && groupableParents.includes(key);
+  return levelCount === 0 || named < levelCount;
 }
 
 /**
  * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
  */
 function toGroupSort(
-  sort: readonly QuerySortLevel[] | undefined,
-): QuerySortLevel[] {
-  const levels: QuerySortLevel[] = [];
+  sort: readonly SortLevelInput[] | undefined,
+): SortLevelInput[] {
+  const levels: SortLevelInput[] = [];
 
   for (const level of sort ?? []) {
-    if (level.sortKey !== "METRIC") {
+    if (!METRIC_SORT_PATTERN.test(level.field)) {
       levels.push(level);
     }
   }

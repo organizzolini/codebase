@@ -1,4 +1,4 @@
-import { parseLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_ASPECT_STYLES } from "../../components/layout-skyfield/layout-skyfield.constants";
 import {
   roundAngle,
@@ -15,7 +15,7 @@ import {
   skyfieldTargetSchema,
 } from "./use-skyfield-target.constants";
 
-import type { SkyfieldParameters } from "../../../query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldParameters } from "../use-skyfield-parameters/use-skyfield-parameters.types";
 import type { SkyfieldCameraPose } from "../use-skyfield/skyfield.types";
 import type { SkyfieldTarget } from "./use-skyfield-target.types";
 

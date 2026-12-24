@@ -24,7 +24,7 @@ describe(LayoutCalendarFrame, () => {
         events={[]}
         fields={[]}
         groupColors={undefined}
-        layout="month"
+        layout="calendar-month"
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         opening={OPENING}
@@ -48,7 +48,7 @@ describe(LayoutCalendarFrame, () => {
         events={[]}
         fields={[]}
         groupColors={undefined}
-        layout="week"
+        layout="calendar-week"
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         opening={OPENING}

@@ -39,7 +39,8 @@ vi.mock("../src/lexico-api.module", () => ({
   },
 }));
 
-vi.mock("@codebase/observability", () => ({
+vi.mock("@codebase/observability", async (importOriginal) => ({
+  ...(await importOriginal()),
   LoggerService: class MockLoggerService {
     public constructor() {
       loggerConstructorMock();

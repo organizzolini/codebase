@@ -4,7 +4,7 @@
 chart: kubernetes-deployment
 image:
   repository: ghcr.io/organizzolini/caelundas-api
-  tag: 0.0.77
+  tag: 0.0.81
 
 # Lightship serves probes on 9000, separate from the application port
 probes:
@@ -20,8 +20,6 @@ resources:
     cpu: 100m
     memory: 192Mi
   limits:
-    # One core, all that Node's main thread can use
-    cpu: "1"
     # Node sizes its heap from this limit: about 536 MiB at 1Gi
     memory: 1Gi
 

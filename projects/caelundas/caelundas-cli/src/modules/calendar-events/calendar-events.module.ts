@@ -4,6 +4,7 @@ import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 
 import { CalendarEventsService } from "./calendar-events.service";
 import { TagPathsModule } from "./modules/tag-paths/tag-paths.module";
+import { TagMetadataModule } from "./modules/tags/modules/tag-metadata/tag-metadata.module";
 import { TagsModule } from "./modules/tags/tags.module";
 
 /**
@@ -13,7 +14,12 @@ import { TagsModule } from "./modules/tags/tags.module";
 @Module({
   controllers: [],
   exports: [CalendarEventsService],
-  imports: [CaelundasDatabaseModule, TagPathsModule, TagsModule],
+  imports: [
+    CaelundasDatabaseModule,
+    TagMetadataModule,
+    TagPathsModule,
+    TagsModule,
+  ],
   providers: [CalendarEventsService],
 })
 export class CalendarEventsModule {}

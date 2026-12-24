@@ -11,7 +11,6 @@ const { readRowFigures } = renderHook(() => useTotalsSubtotal()).result.current;
 
 const GROUP: MetricGroup = {
   id: "/0:alpha",
-  isPreview: false,
   key: "alpha",
   label: "Alpha",
   level: 0,

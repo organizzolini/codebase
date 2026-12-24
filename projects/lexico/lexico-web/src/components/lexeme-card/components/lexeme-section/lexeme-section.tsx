@@ -1,4 +1,4 @@
-import { Marker, MarkerContent, MarkerIcon } from "@codebase/presentation";
+import { cn, Marker, MarkerContent, MarkerIcon } from "@codebase/presentation";
 
 import { CARETS } from "./lexeme-section.constants";
 
@@ -15,6 +15,8 @@ export interface LexemeSectionProperties {
   className?: string;
   /** Short note beside the divider, such as how many entries are hidden. */
   hint?: string | undefined;
+  /** Leaves the label to screen readers, where a header says it. */
+  isLabelHidden?: boolean | undefined;
   label: string;
   onToggle: () => void;
   state: SectionState;
@@ -30,6 +32,7 @@ export function LexemeSection(
   properties: Readonly<LexemeSectionProperties>,
 ): ReactNode {
   const { children, className, hint, label, onToggle, state } = properties;
+  const { isLabelHidden = false } = properties;
 
   // 🪝 Hooks
 
@@ -51,11 +54,14 @@ export function LexemeSection(
     >
       <Marker
         aria-expanded={state !== "closed"}
-        className="cursor-pointer py-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        // Positioned, so a hidden label stays inside a scrolling table.
+        className="relative cursor-pointer py-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         onClick={onToggle}
         render={<button type="button" />}
       >
-        <MarkerContent className="capitalize">{label}</MarkerContent>
+        <MarkerContent className={cn("capitalize", isLabelHidden && "sr-only")}>
+          {label}
+        </MarkerContent>
         <span
           className="min-w-0 flex-1 border-t border-border"
           aria-hidden

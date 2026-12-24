@@ -44,14 +44,13 @@ describe("event group time utilities", () => {
       expect(ownerOfTimeKey("hour_09")).toBe("hour");
       expect(ownerOfTimeKey("end_month_2026_04")).toBe("end_month");
       expect(ownerOfTimeKey("during_day_2026_03_04")).toBe("during_day");
-      expect(ownerOfTimeKey("duration_hours")).toBe("duration");
 
       expect(ownerOfTimeKey("day_solstice")).toBeUndefined();
-      expect(ownerOfTimeKey("duration_short")).toBeUndefined();
+      expect(ownerOfTimeKey("duration_hours")).toBeUndefined();
       expect(ownerOfTimeKey("hour_25")).toBeUndefined();
       expect(ownerOfTimeKey("month_2026_13")).toBeUndefined();
       expect(ownerOfTimeKey("weekday_7")).toBeUndefined();
-      expect(ownerOfTimeKey("body_planet_mars")).toBeUndefined();
+      expect(ownerOfTimeKey("body_mars")).toBeUndefined();
     });
   });
 
@@ -72,9 +71,6 @@ describe("event group time utilities", () => {
       expect(
         matchTimeEntry(event, "during_month", "during_month"),
       ).toStrictEqual(["during_month_2026_03", "during_month_2026_04"]);
-      expect(matchTimeEntry(event, "duration", "duration")).toStrictEqual([
-        "duration_hours",
-      ]);
       expect(matchTimeEntry(event, "month", "month_2026_03")).toStrictEqual([
         "month_2026_03",
       ]);
@@ -98,9 +94,8 @@ describe("event group time utilities", () => {
       expect(formatTimeKey("end_hour_00")).toBe("12 AM");
       expect(formatTimeKey("hour_15")).toBe("3 PM");
       expect(formatTimeKey("end_hour_12")).toBe("12 PM");
-      expect(formatTimeKey("duration_hours")).toBe("hours");
       expect(formatTimeKey("day_solstice")).toBe("day_solstice");
-      expect(formatTimeKey("body_planet_mars")).toBe("body_planet_mars");
+      expect(formatTimeKey("body_mars")).toBe("body_mars");
     });
   });
 
@@ -121,18 +116,34 @@ describe("event group time utilities", () => {
       },
     );
 
-    it("is in the longest duration and no covered period, and leaves the other edge its own", () => {
+    it("is in no covered period, and leaves the other edge its own", () => {
       const ended = { ...open, end: new Date("2026-04-05T23:45:00.000Z") };
 
-      expect(matchTimeEntry(open, "duration", "duration")).toStrictEqual([
-        "duration_months",
-      ]);
       expect(matchTimeEntry(ended, "during_day", "during_day")).toStrictEqual(
         [],
       );
       expect(matchTimeEntry(ended, "end_year", "end_year")).toStrictEqual([
         "end_year_2026",
       ]);
+    });
+  });
+
+  describe("a key from the event's own start", () => {
+    // 2026-03-04 is a Wednesday; the record carries no local day of its own.
+    it("reads the week and the year of an event without a cached local day", () => {
+      const event = makeTimeEvent();
+
+      expect(matchTimeEntry(event, "week", "week")).toStrictEqual([
+        "week_2026_03_01",
+      ]);
+      expect(matchTimeEntry(event, "year", "year")).toStrictEqual([
+        "year_2026",
+      ]);
+    });
+
+    it("heads a weekday no week has with its own key, and leaves an unknown key whole", () => {
+      expect(formatTimeKey("weekday_9")).toBe("weekday_9");
+      expect(formatTimeKey("color_red")).toBe("color_red");
     });
   });
 });

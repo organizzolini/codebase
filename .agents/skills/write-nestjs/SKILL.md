@@ -81,6 +81,7 @@ export class LexemeService {
 - **`setContext(Class.name)` in every constructor**, never a string literal: it is how a log line says where it came from.
 - **`LoggerService` is the last constructor parameter**, after the domain and repository dependencies.
 - **Private methods first**, and expose only what callers need.
+- **A shared package's service or repository offers its domain's general methods**, named as that domain names them (`findAncestors`, `findPaths`), and each caller shapes the plain result to its own need. A method shaped like one caller's screen or menu belongs in that caller, since the next caller cannot use it.
 
 ## Logging
 

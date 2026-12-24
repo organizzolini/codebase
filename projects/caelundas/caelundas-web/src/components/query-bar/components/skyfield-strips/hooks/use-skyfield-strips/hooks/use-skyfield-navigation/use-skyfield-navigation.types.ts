@@ -1,9 +1,8 @@
-import type { QueryMenuInput } from "../../../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
 import type { SkyfieldPlaybackState } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
-import type { SkySearchChange } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
-import type { useSkyfieldControls } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
-import type { useSkyfieldSettings } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
-import type { QueryStripModel } from "../../../../../query-strip/query-strip.types";
+import type { SkySearchChange } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
+import type { useSkyfieldControls } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
+import type { useSkyfieldSettings } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
+import type { QueryStripModel } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -15,7 +14,6 @@ export interface UseSkyfieldNavigationParameters {
     ReturnType<typeof useSkyfieldControls>,
     "toSkyParameterChange"
   >;
-  inputs?: Readonly<Record<string, QueryMenuInput>> | undefined;
   playback: Readonly<SkyfieldPlaybackState>;
   settings: ReturnType<typeof useSkyfieldSettings>["settings"];
 }

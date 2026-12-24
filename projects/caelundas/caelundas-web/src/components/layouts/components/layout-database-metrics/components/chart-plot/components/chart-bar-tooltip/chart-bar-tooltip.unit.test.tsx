@@ -54,7 +54,7 @@ describe(ChartBarTooltip, () => {
       <ChartBarTooltip
         bars={[createChartBar()]}
         className="chart-bar-tooltip"
-        tooltip={createTooltip("/0:alpha", [{ name: "0", value: 4 }])}
+        tooltip={createTooltip("/0:alpha", [{ name: "value", value: 6 }])}
       />,
       { wrapper: ChartFrame },
     );
@@ -64,15 +64,11 @@ describe(ChartBarTooltip, () => {
     );
   });
 
-  it("names the hovered group and lists its pieces", () => {
-    renderTooltip("/0:alpha", [
-      { name: "0", value: 4 },
-      { name: "1", value: 2 },
-    ]);
+  it("names the hovered group, with its value and share", () => {
+    renderTooltip("/0:alpha", [{ name: "value", value: 6 }]);
 
-    expect(screen.getByText("Alpha")).toBeDefined();
-    expect(screen.getByText("One")).toBeDefined();
-    expect(screen.getByText("4 (67%)")).toBeDefined();
+    expect(screen.getAllByText("Alpha")).toHaveLength(2);
+    expect(screen.getByText("6 (75%)")).toBeDefined();
   });
 
   it("lists the previous period", () => {
@@ -86,7 +82,7 @@ describe(ChartBarTooltip, () => {
   });
 
   it("draws nothing for a bar it does not know", () => {
-    renderTooltip("/0:other", [{ name: "0", value: 4 }]);
+    renderTooltip("/0:other", [{ name: "value", value: 6 }]);
 
     expect(screen.queryByText("Alpha")).toBeNull();
   });

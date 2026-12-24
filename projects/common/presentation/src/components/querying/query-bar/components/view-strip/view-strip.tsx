@@ -78,6 +78,15 @@ export function ViewStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  const { after = [], before = [] } = properties.facets ?? {};
+
+  // With nothing to pick, and no view named by a link, there is no strip.
+  if (
+    catalog.views.length + after.length + before.length === 0 &&
+    value.viewing === undefined
+  ) {
+    return null;
+  }
 
   // 🎨 Markup
   return (

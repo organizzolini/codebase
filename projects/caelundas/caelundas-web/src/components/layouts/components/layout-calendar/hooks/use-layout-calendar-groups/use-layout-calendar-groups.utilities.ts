@@ -1,8 +1,6 @@
-import { PATH_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import {
-  createTagTree,
-  readLevelGroupKeys,
+  createTagIndex,
+  readGroupKeys,
 } from "../../../../event-group-keys.utilities";
 
 import { formatTimeKey } from "./event-group-time.utilities";
@@ -11,14 +9,11 @@ import {
   NO_GROUP_RANK,
 } from "./use-layout-calendar-groups.constants";
 
-import type {
-  CalendarEventRecord,
-  EventGroupLevelInput,
-} from "../../../../../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupNode,
-  TagTree,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+  TagIndex,
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
   KeyedGroupMeta,
@@ -36,33 +31,24 @@ export function toKeyedGroups(
   view: Readonly<KeyedGroupsView>,
 ): EventGroupNode[] {
   const roots: EventGroupNode[] = [];
-  const tags = createTagTree(view.fields);
+  const tags = createTagIndex(view.fields);
   let parents: KeyedParent[] = [{ children: roots, events, id: "", key: null }];
 
   // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
   for (const [level, current] of view.grouping.entries()) {
-    const only =
-      view.grouping[level - 1]?.field === current.field
-        ? current.parent
-        : undefined;
     const metaByEvent = new Map<CalendarEventRecord, KeyedGroupMeta[]>();
 
     for (const event of events) {
       metaByEvent.set(
         event,
-        describeKeys(readLevelGroupKeys(event, current, tags), event, tags),
+        describeKeys(readGroupKeys(event, current, tags), event, tags),
       );
     }
 
     const next: KeyedParent[] = [];
 
     for (const parent of parents) {
-      // A level that refines one group leaves the others whole.
-      if (typeof only === "string" && parent.key !== only) {
-        next.push(parent);
-      } else {
-        next.push(...splitKeyed(parent, { level, metaByEvent, view }));
-      }
+      next.push(...splitKeyed(parent, { level, metaByEvent, view }));
     }
 
     parents = next;
@@ -81,66 +67,14 @@ function addKeyed(
   event: CalendarEventRecord,
   keys: readonly KeyedGroupMeta[],
 ): boolean {
-  let hasKey = false;
-
   for (const meta of keys) {
     const bucket = buckets.get(meta.key) ?? { events: [], key: meta };
 
-    hasKey = true;
-
-    // A tag listed twice for one event still puts the event in the group once.
-    if (bucket.events.at(-1) !== event) {
-      bucket.events.push(event);
-    }
-
+    bucket.events.push(event);
     buckets.set(meta.key, bucket);
   }
 
-  return hasKey;
-}
-
-/**
- * Puts an event in the group of each key with a path under `within`; whether it had any.
- */
-function addScopedKeyed(
-  buckets: Map<string, KeyedBucket>,
-  event: CalendarEventRecord,
-  at: Readonly<{
-    keys: readonly KeyedGroupMeta[];
-    within: string;
-  }>,
-): boolean {
-  let hasKey = false;
-
-  for (const meta of at.keys) {
-    let matchedPath: string | undefined;
-
-    for (const candidate of meta.paths) {
-      if (candidate.startsWith(at.within)) {
-        matchedPath = candidate;
-        break;
-      }
-    }
-
-    if (matchedPath === undefined) {
-      continue;
-    }
-
-    const bucket = buckets.get(meta.key) ?? {
-      events: [],
-      key: { ...meta, path: matchedPath },
-    };
-
-    hasKey = true;
-
-    if (bucket.events.at(-1) !== event) {
-      bucket.events.push(event);
-    }
-
-    buckets.set(meta.key, bucket);
-  }
-
-  return hasKey;
+  return keys.length > 0;
 }
 
 /**
@@ -149,19 +83,13 @@ function addScopedKeyed(
 function collectKeyed(
   events: readonly CalendarEventRecord[],
   metaByEvent: ReadonlyMap<CalendarEventRecord, readonly KeyedGroupMeta[]>,
-  within: string | undefined,
 ): KeyedBucket[] {
   const buckets = new Map<string, KeyedBucket>();
   const lacking: CalendarEventRecord[] = [];
 
   for (const event of events) {
     const keys = metaByEvent.get(event) ?? [];
-    const added =
-      within === undefined
-        ? addKeyed(buckets, event, keys)
-        : addScopedKeyed(buckets, event, { keys, within });
-
-    if (!added) {
+    if (!addKeyed(buckets, event, keys)) {
       lacking.push(event);
     }
   }
@@ -195,88 +123,26 @@ function colorEvents(
 function describeKeys(
   keys: readonly string[],
   event: CalendarEventRecord,
-  tags: TagTree,
+  tags: TagIndex,
 ): KeyedGroupMeta[] {
-  const tagById = indexEventTagPaths(event);
+  const names = new Map<string, string>();
   const resolved: KeyedGroupMeta[] = [];
+
+  for (const tag of event.tags) {
+    names.set(tag.id, tag.name);
+  }
 
   for (const key of keys) {
     const node = tags.nodes.get(key);
 
-    if (node !== undefined) {
-      resolved.push({
-        key,
-        label: node.label,
-        path: node.path,
-        paths: node.paths,
-        rank: node.rank,
-      });
-      continue;
-    }
-
-    const tag = tagById.get(key);
-    const firstPath = tag?.paths[0] ?? key;
-
     resolved.push(
-      tag === undefined
-        ? { key, label: formatTimeKey(key), path: null, paths: [], rank: key }
-        : {
-            key,
-            label: tag.name,
-            path: firstPath,
-            paths: tag.paths,
-            rank: firstPath,
-          },
+      node === undefined
+        ? { key, label: names.get(key) ?? formatTimeKey(key), rank: key }
+        : { key, label: node.label, rank: node.rank },
     );
   }
 
   return resolved;
-}
-
-/**
- * Where a level splits a parent by path; null when it cannot, as a scoped level under a group with no tag.
- */
-function getScope(
-  current: EventGroupLevelInput | undefined,
-  parent: KeyedParent,
-): null | { isScoped: boolean; within?: string } {
-  const isScoped =
-    current?.field === ALL_TAGS_FIELD && current.depth !== undefined;
-
-  // A level over every root's tags splits a group by the tags beneath its own.
-  if (!isScoped) {
-    return { isScoped };
-  }
-
-  return parent.tagPath === null
-    ? null
-    : {
-        isScoped,
-        ...(parent.tagPath === undefined
-          ? {}
-          : { within: `${parent.tagPath}${PATH_SEPARATOR}` }),
-      };
-}
-
-/**
- * Collects every tag appearance path on `event`, grouped by tag id.
- */
-function indexEventTagPaths(
-  event: CalendarEventRecord,
-): Map<string, { name: string; paths: string[] }> {
-  const tagById = new Map<string, { name: string; paths: string[] }>();
-
-  for (const tag of event.tags) {
-    const existing = tagById.get(tag.id);
-
-    if (existing === undefined) {
-      tagById.set(tag.id, { name: tag.name, paths: [tag.path] });
-    } else if (!existing.paths.includes(tag.path)) {
-      existing.paths.push(tag.path);
-    }
-  }
-
-  return tagById;
 }
 
 /**
@@ -296,7 +162,6 @@ function linkKeyed(
       events: bucket.events,
       id: node.id,
       key: node.key,
-      tagPath: bucket.key?.path ?? null,
     });
   }
 
@@ -315,19 +180,7 @@ function splitKeyed(
   }>,
 ): KeyedParent[] {
   const { level, metaByEvent, view } = context;
-  const current = view.grouping[level];
-  const scope = getScope(current, parent);
-
-  if (current === undefined || scope === null) {
-    return [];
-  }
-
-  const buckets = collectKeyed(parent.events, metaByEvent, scope.within);
-
-  // A group none of whose events have a tag beneath its own stays whole.
-  if (scope.isScoped && buckets[0]?.key === null) {
-    return [];
-  }
+  const buckets = collectKeyed(parent.events, metaByEvent);
 
   const made: { bucket: KeyedBucket; node: EventGroupNode; rank: string }[] =
     [];

@@ -8,6 +8,7 @@ import { NaturalOrderService } from "../../src/modules/tags/modules/natural-orde
 import { TagsService } from "../../src/modules/tags/tags.service";
 
 import type { TagIndex } from "../../src/modules/tags/tags.types";
+import type { GraphRepositoryEdge, GraphSubgraph } from "@codebase/persistence";
 
 /** The menu flags of a tag, true unless a test says otherwise. */
 type TagFlags = Partial<
@@ -37,23 +38,8 @@ export interface TagSpec {
   key?: string;
   name: string;
   rank?: number;
-}
-
-/** The tree a graph repository answers for one tag. */
-interface TagTree {
-  children: TagTree[];
-  icon: null;
-  id: string;
-  isDefaultGroup: boolean;
-  isFilterable: boolean;
-  isGroupable: boolean;
-  isSelectable: boolean;
-  isSortable: boolean;
-  key: string;
-  name: string;
-  note: null;
-  rank: number;
-  slug: string;
+  section?: string;
+  slug?: string;
 }
 
 /** The graph a test reads, through the real `TagsService`. */
@@ -67,13 +53,11 @@ export async function createTagIndex(
 
 /**
  * Builds the real `TagsService` over a graph repository that answers with the
- * given roots, and reads the graph through it; a tag listed under two parents
- * is a spec written under each.
+ * given fields and their values, and reads the graph through it.
  */
 export async function createTags(
   roots: readonly TagSpec[],
 ): Promise<{ index: TagIndex; service: TagsService }> {
-  const trees = new Map(roots.map((root) => [root.id, toTree(root)]));
   const { instance } = await buildTestingModule(TagsService, {
     providers: [
       FacetsService,
@@ -81,15 +65,10 @@ export async function createTags(
       {
         provide: getRepositoryToken(Tag),
         useValue: {
-          findDescendantsTree: async (root: { id: string }) => {
+          findConnectedComponents: async () => {
             await Promise.resolve();
 
-            return trees.get(root.id);
-          },
-          getRoots: async () => {
-            await Promise.resolve();
-
-            return [...trees.values()];
+            return [toGraph(roots)];
           },
         },
       },
@@ -99,10 +78,32 @@ export async function createTags(
   return { index: await instance.index(), service: instance };
 }
 
-/** A spec as the tree a graph repository returns. */
-function toTree(spec: TagSpec): TagTree {
-  return {
-    children: (spec.children ?? []).map((child) => toTree(child)),
+/** Specs as the nodes and edges a graph repository returns, each once. */
+function toGraph(roots: readonly TagSpec[]): GraphSubgraph<Tag> {
+  const edges = new Map<string, GraphRepositoryEdge>();
+  const nodes = new Map<string, Tag>();
+  const pending = [...roots];
+
+  for (const spec of pending) {
+    nodes.set(spec.id, toTag(spec));
+
+    for (const child of spec.children ?? []) {
+      edges.set(`${spec.id} ${child.id}`, {
+        label: null,
+        source: spec.id,
+        target: child.id,
+        weight: null,
+      });
+      pending.push(child);
+    }
+  }
+
+  return { edges: [...edges.values()], nodes: [...nodes.values()] };
+}
+
+/** A spec as the stored tag. */
+function toTag(spec: TagSpec): Tag {
+  return Object.assign(new Tag(), {
     icon: null,
     id: spec.id,
     isDefaultGroup: spec.flags?.isDefaultGroup ?? true,
@@ -114,6 +115,7 @@ function toTree(spec: TagSpec): TagTree {
     name: spec.name,
     note: null,
     rank: spec.rank ?? 0,
-    slug: spec.name.toLowerCase(),
-  };
+    section: spec.section ?? null,
+    slug: spec.slug ?? spec.name.toLowerCase().replaceAll(" ", "-"),
+  });
 }

@@ -28,4 +28,16 @@ describe(LayoutError, () => {
     expect(screen.getByRole("alert")).toBeDefined();
     expect(screen.getByRole("button", { name: "Retry" })).toBeDefined();
   });
+
+  it("names a link that cannot be read, with no retry, and leads back", () => {
+    render(<LayoutError error="Unrecognized key" />);
+
+    expect(screen.getByText("This link could not be read")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "Open the calendar" })
+        .getAttribute("href"),
+    ).toBe("/");
+  });
 });

@@ -19,6 +19,7 @@ import type {
 } from "../query-bar/query-bar.types";
 import type {
   QueryChosenDefaults,
+  QueryLevelPage,
   QueryReadOptions,
   QueryUnknownSlug,
 } from "./query-link.types";
@@ -102,9 +103,32 @@ export function toChosen(
 
   return {
     ...chosen,
-    ...(selecting === defaults.selecting ? {} : { selecting }),
+    // By value and order: a part added then removed is the default again.
+    ...(JSON.stringify(selecting) === JSON.stringify(defaults.selecting)
+      ? {}
+      : { selecting }),
     ...(sorting && { sorting }),
   };
+}
+
+/** The page of one level: the query's at the top, else the one `open` holds. */
+export function toLevelPage(
+  value: QueryState,
+  path: readonly string[],
+  defaultPageSize: number,
+): QueryLevelPage {
+  const size = value.pagination?.size ?? defaultPageSize;
+
+  if (path.length === 0) {
+    // A read is given its page and size, so none takes a default of its own.
+    const pagination = value.pagination ?? { page: 1, size };
+
+    return { page: pagination.page, query: { ...value, pagination }, size };
+  }
+
+  const page = value.open?.[toPathKey(path)] ?? 1;
+
+  return { page, query: { ...value, pagination: { page, size } }, size };
 }
 
 /** The name a heading's path goes by in the query's `open`. */

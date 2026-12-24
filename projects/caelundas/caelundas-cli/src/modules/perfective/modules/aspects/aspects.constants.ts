@@ -119,6 +119,15 @@ export const ASPECT_SEARCH_FAST_STEP_MINUTES = 360;
 /** Probe step, in minutes, when both bodies are slow. */
 export const ASPECT_SEARCH_SLOW_STEP_MINUTES = 1440;
 
+/** The two aspects of declination, in rank order. */
+export const declinationAspects = ["parallel", "contraparallel"] as const;
+
+/** Degrees two declinations may differ, or fail to cancel, and aspect. */
+export const DECLINATION_ORB_DEGREES = 1;
+
+/** Probe step, in minutes, of a declination search, beside its leaps. */
+export const DECLINATION_SEARCH_STEP_MINUTES = 60;
+
 /** Degrees to shift a longitude out of every orb. */
 export const CLIPPED_NEIGHBOR_OFFSETS_DEGREES = [
   20, 35, 50, 65, 80, 95, 110, 125, 140, 155, 170,

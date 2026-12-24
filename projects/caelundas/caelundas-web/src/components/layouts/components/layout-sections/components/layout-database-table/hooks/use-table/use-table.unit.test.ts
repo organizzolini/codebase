@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useTable } from "./use-table";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../layout-database-table.types";
 
 vi.hoisted(() => {
@@ -82,25 +82,25 @@ function record(id: string, start: string): CalendarEventRecord {
     start: at,
     tags: [
       {
-        depth: 0,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
+        depth: 1,
+        id: "body_mars",
+        name: "Mars",
+        names: ["Body", "Mars"],
+        path: "body_mars",
       },
       {
         depth: 1,
-        id: "simple",
-        name: "Simple",
-        names: ["Aspect", "Simple"],
-        path: "aspect_simple",
+        id: "body_venus",
+        name: "Venus",
+        names: ["Body", "Venus"],
+        path: "body_venus",
       },
       {
-        depth: 2,
-        id: "major",
-        name: "Major",
-        names: ["Aspect", "Simple", "Major"],
-        path: "aspect_simple_major",
+        depth: 1,
+        id: "sign_aries",
+        name: "Aries",
+        names: ["Sign", "Aries"],
+        path: "sign_aries",
       },
     ],
     timezone: "UTC",
@@ -110,30 +110,19 @@ function record(id: string, start: string): CalendarEventRecord {
 const FIELDS: EventGroupField[] = [
   {
     description: "",
-    id: "tag:aspect",
-    label: "Aspect",
-    levels: [],
+    id: "body",
+    isDerived: false,
+    label: "Body",
     menus: ALL_MENUS,
-    nodes: [
-      {
-        count: 1,
-        depth: 1,
-        id: "simple",
-        name: "Simple",
-        names: ["Simple"],
-        parentId: null,
-        path: "simple",
-      },
-    ],
     options: [],
     values: [],
   },
 ];
 const TAG_COLUMN: TableColumn = {
-  id: "tag:aspect",
+  id: "body",
   kind: "tag",
-  label: "Aspect",
-  prefix: "aspect",
+  label: "Body",
+  prefix: "body",
 };
 
 describe(useTable, () => {
@@ -186,19 +175,14 @@ describe(useTable, () => {
       expect(eastern).toBe("Mar 4, 2026, 5:00 AM");
     });
 
-    it("names the tags beneath a tag column's path, by their path past it", () => {
-      expect(getCellText(event, TAG_COLUMN, "UTC")).toBe(
-        "Simple, Simple / Major",
-      );
-      expect(
-        getCellText(event, { ...TAG_COLUMN, prefix: "aspect_simple" }, "UTC"),
-      ).toBe("Major");
+    it("names every value the event has of a tag column's field", () => {
+      expect(getCellText(event, TAG_COLUMN, "UTC")).toBe("Mars, Venus");
     });
 
     it("shows nothing when the event has no tag there", () => {
-      expect(getCellText(event, { ...TAG_COLUMN, prefix: "body" }, "UTC")).toBe(
-        "",
-      );
+      expect(
+        getCellText(event, { ...TAG_COLUMN, prefix: "element" }, "UTC"),
+      ).toBe("");
     });
   });
 
@@ -212,17 +196,8 @@ describe(useTable, () => {
       ).toStrictEqual(["name", "start", "end"]);
     });
 
-    it("keeps the order of the ids and names a tag root or a tag", () => {
-      expect(
-        resolveColumns(["simple", "tag:aspect", "end"], FIELDS),
-      ).toStrictEqual([
-        {
-          id: "simple",
-          kind: "tag",
-          label: "Aspect › Simple",
-          name: "Simple",
-          prefix: "aspect_simple",
-        },
+    it("keeps the order of the ids and names a tag field", () => {
+      expect(resolveColumns(["body", "end"], FIELDS)).toStrictEqual([
         TAG_COLUMN,
         {
           icon: "calendar-arrow-up",

@@ -1,7 +1,9 @@
-import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type {
+  MetricFieldsFragment,
+  SortOrder,
+} from "../../../../../../../../graphql/generated/operations";
 import type { LoadedMetrics } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { UseGroupLevelsResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
-import type { SortDirection } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricGroupsResult } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.types";
 import type { MetricLayoutProperties } from "../../../../layout-database-metrics.types";
 import type { ChartBar } from "../../layout-database-charts.types";
@@ -18,7 +20,7 @@ export interface LayoutChart {
    * Cycles the metric's sort; absent when the layout cannot change the sorts.
    */
   onSort: (() => void) | undefined;
-  sortDirection: SortDirection | undefined;
+  sortDirection: SortOrder | undefined;
 }
 
 /**
@@ -44,10 +46,6 @@ export interface UseLayoutDatabaseChartsResult {
    * Whether no group was read, so there is no chart.
    */
   isEmpty: boolean;
-  /**
-   * Opens a group and the one above it, so its subgroups show in its place.
-   */
-  open: (parent: string, id: string, color?: string) => void;
   /**
    * The error of a read of groups that failed while others are drawn; none when every read answered.
    */

@@ -1,18 +1,14 @@
 import { createElement, useCallback } from "react";
 
-import { useSortLevels } from "../../../../../../../query-bar/components/sort-strip/hooks/use-sort-strip/hooks/use-sort-levels/use-sort-levels";
-import {
-  DEFAULT_SORTS,
-  SORT_OPTIONS,
-  TAG_SORT_PREFIX,
-} from "../../../../../../../query-bar/components/sort-strip/sort-strip.constants";
+import { SORT_OPTIONS } from "../../../../../../../query-bar/query-string.constants";
+import { defaultSort } from "../../../../../../../query-bar/query-string.utilities";
 import { useEventFormat } from "../../../../hooks/use-event-format/use-event-format";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { QuerySortKey } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventQueryItem,
   EventQuerySections,
@@ -32,7 +28,6 @@ export function useEventQuerySort(): UseEventQuerySortResult {
   const { buildTagItems } = useEventQueryTags();
   const { listEventTags } = useEventQueryMenu();
   const { formatDuration, formatEventStamp } = useEventFormat();
-  const { flipSortAt, toSorts, toSortValue } = useSortLevels();
 
   // 🏗 Setup
 
@@ -44,9 +39,9 @@ export function useEventQuerySort(): UseEventQuerySortResult {
     ): EventQuerySections => {
       const sorts =
         query.sort === undefined || query.sort.length === 0
-          ? DEFAULT_SORTS
+          ? defaultSort()
           : query.sort;
-      const tokens = toSortValue(sorts);
+      const tokens = sorts.map((sort) => sort.field);
       const choice: SortChoice = {
         select: (token: string) => (): void => {
           const index = tokens.indexOf(token);
@@ -54,7 +49,7 @@ export function useEventQuerySort(): UseEventQuerySortResult {
           query.onSortChange(
             index === -1
               ? toSorts([...tokens, token], sorts)
-              : flipSortAt(sorts, index),
+              : sorts.with(index, flip(sorts[index])),
           );
         },
         sorts,
@@ -62,38 +57,19 @@ export function useEventQuerySort(): UseEventQuerySortResult {
       };
 
       return {
-        onTagsChange: (changes) => {
-          const next = new Set(tokens);
-
-          for (const change of changes) {
-            if (change.checked) {
-              next.add(change.id);
-            } else {
-              next.delete(change.id);
-            }
-          }
-
-          query.onSortChange(toSorts([...next], sorts));
-        },
         tags: buildTagItems(listEventTags(event, query.fields), {
-          describe: (tag) => {
-            const token = `${TAG_SORT_PREFIX}${tag.id}`;
-
-            return {
-              checked: choice.tokens.includes(token),
-              direction:
-                choice.sorts[choice.tokens.indexOf(token)]?.sortDirection ??
-                undefined,
-              id: token,
-              onSelect: choice.select(token),
-            };
-          },
+          describe: (tag) => ({
+            checked: choice.tokens.includes(tag.id),
+            direction: choice.sorts[choice.tokens.indexOf(tag.id)]?.order,
+            id: tag.id,
+            onSelect: choice.select(tag.id),
+          }),
           isEnabled: isTagSortable,
         }),
         timings: listTimingChoices(event, choice),
       };
     },
-    [flipSortAt, toSorts, toSortValue],
+    [],
   );
 
   /**
@@ -101,15 +77,15 @@ export function useEventQuerySort(): UseEventQuerySortResult {
    */
   function describeTiming(
     event: Readonly<CalendarEventRecord>,
-    key: QuerySortKey,
+    key: string,
   ): string | undefined {
-    if (key === "DURATION") {
+    if (key === "duration") {
       return formatDuration(event.durationMinutes);
     }
 
-    if (key === "START" || key === "END") {
+    if (key === "start" || key === "end") {
       return formatEventStamp(
-        key === "START" ? event.start : event.end,
+        key === "start" ? event.start : event.end,
         event.timezone,
       );
     }
@@ -126,20 +102,18 @@ export function useEventQuerySort(): UseEventQuerySortResult {
   ): EventQueryItem[] {
     const items: EventQueryItem[] = [];
 
-    for (const option of SORT_OPTIONS) {
-      const detail = describeTiming(event, option.key);
+    for (const { icon, name, slug } of SORT_OPTIONS) {
+      const detail = describeTiming(event, slug);
 
       if (detail !== undefined) {
         items.push({
-          checked: choice.tokens.includes(option.key),
+          checked: choice.tokens.includes(slug),
           detail,
-          direction:
-            choice.sorts[choice.tokens.indexOf(option.key)]?.sortDirection ??
-            undefined,
-          icon: createElement(TagIcon, { name: option.icon }),
-          id: option.key,
-          label: option.label,
-          onSelect: choice.select(option.key),
+          direction: choice.sorts[choice.tokens.indexOf(slug)]?.order,
+          icon: createElement(TagIcon, { name: icon }),
+          id: slug,
+          label: name,
+          onSelect: choice.select(slug),
         });
       }
     }
@@ -155,13 +129,34 @@ export function useEventQuerySort(): UseEventQuerySortResult {
 
 // 🔏 Private Functions
 
+/** The level ordering the other way. */
+function flip(level: SortLevelInput | undefined): SortLevelInput {
+  return {
+    field: level?.field ?? "group",
+    order: level?.order === "ASCENDING" ? "DESCENDING" : "ASCENDING",
+  };
+}
+
 /**
- * Whether a sort ranks by the tag: its root with tags beneath, or a tag with some beneath it.
+ * Whether a sort ranks by the tag: a field, never one of its values.
  */
 function isTagSortable(tag: Readonly<EventQueryTag>): boolean {
-  if (tag.value === undefined) {
-    return tag.field.menus.isSortable && tag.field.levels.length > 0;
+  return tag.value === undefined
+    ? tag.field.menus.isSortable
+    : tag.value.isSortable;
+}
+
+/** The sorts after a click: those still ticked keep their place and order, newly ticked ones follow, ascending. */
+function toSorts(
+  next: readonly string[],
+  previous: readonly SortLevelInput[],
+): SortLevelInput[] {
+  const kept = previous.filter((sort) => next.includes(sort.field));
+  const fields = new Set(kept.map((sort) => sort.field));
+
+  for (const field of next) {
+    if (!fields.has(field)) kept.push({ field, order: "ASCENDING" });
   }
 
-  return tag.value.isSortable && tag.branch;
+  return kept;
 }

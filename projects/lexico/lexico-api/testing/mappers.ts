@@ -7,7 +7,6 @@ import { LexemeDetailsService } from "../src/modules/lexemes/modules/lexeme-deta
 import { LexemeQueriesService } from "../src/modules/lexemes/modules/lexeme-queries/lexeme-queries.service";
 import { LibraryQueryService } from "../src/modules/literature/modules/library/modules/library-query/library-query.service";
 import { LiteratureMappingService } from "../src/modules/literature/modules/literature-mapping/literature-mapping.service";
-import { SearchMatchingService } from "../src/modules/search/modules/search-matching/search-matching.service";
 import { WordFormsService } from "../src/modules/words/modules/word-forms/word-forms.service";
 import { WordLexemesService } from "../src/modules/words/modules/word-lexemes/word-lexemes.service";
 import { WordLookupsService } from "../src/modules/words/modules/word-lookups/word-lookups.service";
@@ -38,14 +37,6 @@ export function createLibraryQuery(): LibraryQueryService {
 export function createLiteratureMapper(): LiteratureMappingService {
   return new LiteratureMappingService(
     createWordsMapper(),
-    new GraphqlServerService(),
-  );
-}
-
-/** A search matching service over a lexemes mapper. */
-export function createSearchMatcher(): SearchMatchingService {
-  return new SearchMatchingService(
-    createLexemesMapper(),
     new GraphqlServerService(),
   );
 }

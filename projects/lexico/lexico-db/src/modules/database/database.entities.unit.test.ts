@@ -164,6 +164,22 @@ function createAuditableEntityExpectation(
   });
 }
 
+/** The vector tables are derived data, so carry no soft deletion. */
+function createEmbeddingEntityExpectation(
+  entityName: string,
+  overrides: EntityExpectationOverrides,
+): EntityDefinitionExpectation {
+  return createEntityExpectation(getRegisteredEntityClass(entityName), {
+    ...overrides,
+    columns: {
+      embedding: { type: "real" },
+      id: { isGenerated: false, isPrimary: true, type: "uuid" },
+      model: { type: "text" },
+      ...overrides.columns,
+    },
+  });
+}
+
 function createEntityExpectation(
   entityClass: EntityClass,
   overrides: EntityExpectationOverrides,
@@ -600,6 +616,11 @@ const ENTITY_EXPECTATIONS = {
     tableName: "lexemes",
     uniqueConstraints: [["disambiguator", "lemma"]],
   }),
+  LexemeEmbedding: createEmbeddingEntityExpectation("LexemeEmbedding", {
+    columns: { textHash: { type: "text" } },
+    tableName: "lexeme_embeddings",
+    uniqueConstraints: [["lexeme"]],
+  }),
   Line: createAuditableEntityExpectation("Line", {
     columns: {
       data: {},
@@ -695,6 +716,11 @@ const ENTITY_EXPECTATIONS = {
     ],
     tableName: "pronunciations",
     uniqueConstraints: [["lexeme", "variant"]],
+  }),
+  QueryEmbedding: createEmbeddingEntityExpectation("QueryEmbedding", {
+    columns: { words: { type: "text" } },
+    tableName: "query_embeddings",
+    uniqueConstraints: [["words", "model"]],
   }),
   SupineForm: createAuditableEntityExpectation("SupineForm", {
     columns: {
@@ -867,6 +893,15 @@ const ENTITY_RELATION_EXPECTATIONS: Readonly<
       propertyName: "wordLexemes",
     },
   ],
+  LexemeEmbedding: [
+    {
+      isNullable: false,
+      kind: "many-to-one",
+      onDelete: "CASCADE",
+      onUpdate: "CASCADE",
+      propertyName: "lexeme",
+    },
+  ],
   Line: [
     {
       kind: "many-to-one",
@@ -908,6 +943,7 @@ const ENTITY_RELATION_EXPECTATIONS: Readonly<
       propertyName: "lexeme",
     },
   ],
+  QueryEmbedding: [],
   SupineForm: [],
   Text: [
     {

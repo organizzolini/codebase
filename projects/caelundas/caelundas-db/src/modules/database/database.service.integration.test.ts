@@ -3,7 +3,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { undoMigrationsThrough } from "../../../testing/undo-migrations";
+import {
+  runMigrationsBefore,
+  undoMigrationsThrough,
+} from "../../../testing/undo-migrations";
 
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
@@ -241,6 +244,30 @@ describe(DatabaseService, () => {
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
   });
 
+  it("adds a nullable tags section, on the analytical copy too, and drops both", async () => {
+    expect.hasAssertions();
+
+    const sections = async (): Promise<unknown[]> =>
+      database.dataSource.query(
+        `select table_schema as schema, data_type as type, is_nullable as nullable from information_schema.columns where table_name = 'tags' and column_name = 'section' order by table_schema`,
+      );
+    const column = { nullable: "YES", type: "text" };
+    const both = [
+      { schema: "caelundas", ...column },
+      { schema: "caelundas_analytical", ...column },
+    ];
+
+    await expect(sections()).resolves.toMatchObject(both);
+
+    await undoMigrationsThrough(database, "1798400000000");
+
+    await expect(sections()).resolves.toStrictEqual([]);
+
+    await database.dataSource.runMigrations();
+
+    await expect(sections()).resolves.toMatchObject(both);
+  });
+
   it("keys each tag by its shortest path, a tag under two parents taking the shorter", async () => {
     expect.hasAssertions();
 
@@ -270,7 +297,7 @@ describe(DatabaseService, () => {
     await edge(fire, aries);
     await edge(zodiac, aries);
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798400000000");
 
     const keys = await database.dataSource.query<{ key: string }[]>(
       `select key from tags order by key`,
@@ -313,7 +340,7 @@ describe(DatabaseService, () => {
       `alter table tags enable trigger tags_root_guard`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(
+    await expect(runMigrationsBefore(database, "1798400000000")).resolves.toBe(
       reverted,
     );
   });
@@ -380,7 +407,7 @@ describe(DatabaseService, () => {
       `with event as (insert into calendar_events ("name", note, "start", "end", latitude, longitude, timezone) values ('Closed', 'units', '2000-01-01Z', '2020-01-01Z', 0, 0, 'UTC'), ('Open', 'units', '2090-01-01Z', '2100-12-31T23:59Z', 0, 0, 'UTC') returning id) insert into calendar_event_tags (calendar_event_id, tag_id) select event.id, tags.id from event, tags where tags."key" = 'temporality_progressive_years'`,
     );
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798400000000");
 
     const rows = await database.dataSource.query<
       { key: string; name: string }[]

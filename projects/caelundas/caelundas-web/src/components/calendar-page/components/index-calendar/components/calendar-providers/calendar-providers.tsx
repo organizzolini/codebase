@@ -5,11 +5,16 @@ import { MetricCatalogProvider } from "./components/metric-catalog-provider/metr
 import { TagIconsProvider } from "./components/tag-icons-provider/tag-icons-provider";
 import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../../../calendar-frame/events-api.types";
+import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -20,13 +25,14 @@ import type { ReactNode } from "react";
 export interface CalendarProvidersProperties {
   children?: ReactNode;
   className?: string;
-  effectiveFilter?: EventFilterQuery | undefined;
   facets?: readonly FacetFieldsFragment[];
   fields?: readonly EventGroupField[];
+  filter?: readonly FilterRule[] | undefined;
   layout?: LayoutName;
-  onFilterChange?: (filter: EventFilterQuery) => void;
-  onSortChange?: (sort: readonly QuerySortLevel[] | undefined) => void;
-  sort?: readonly QuerySortLevel[] | undefined;
+  onFilterChange?: (filter: FilterRule[]) => void;
+  onGroupingChange?: (grouping: EventGrouping) => void;
+  onSortChange?: (sort: readonly SortLevelInput[] | undefined) => void;
+  sort?: readonly SortLevelInput[] | undefined;
 }
 
 // 🧩 Component
@@ -40,11 +46,12 @@ export function CalendarProviders(
   const {
     children,
     className,
-    effectiveFilter,
     facets = [],
     fields,
+    filter,
     layout,
     onFilterChange,
+    onGroupingChange,
     onSortChange,
     sort,
   } = properties;
@@ -78,11 +85,11 @@ export function CalendarProviders(
           >
             <EventQueryProvider
               className="contents"
-              effectiveFilter={effectiveFilter}
-              facets={facets}
               fields={fields}
+              filter={filter}
               layout={layout}
               onFilterChange={onFilterChange}
+              onGroupingChange={onGroupingChange}
               onSortChange={onSortChange}
               sort={sort}
             >

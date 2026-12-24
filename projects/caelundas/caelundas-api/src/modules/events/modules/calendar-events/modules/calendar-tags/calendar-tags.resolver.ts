@@ -24,7 +24,7 @@ export class CalendarTagsResolver {
    */
   @Query(() => [EventTagRootEntity], {
     description:
-      "Every tag root and the tags beneath it, each counting the events that meet filtering, or every event when none is given, then the fields derived from each event's times.",
+      "Every field and its values, each counting the events that meet filtering, or every event when none is given, then the fields derived from each event's times.",
     name: "tags",
   })
   public async tags(

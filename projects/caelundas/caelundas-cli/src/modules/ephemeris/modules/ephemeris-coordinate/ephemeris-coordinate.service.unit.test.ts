@@ -11,6 +11,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+// Few enough orbits to fill the cache in a moment.
+vi.mock("./ephemeris-coordinate.constants", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ORBIT_CACHE_LIMIT: 20,
+}));
+
 vi.mock("sweph", async (importOriginal) => {
   const importedModule = await importOriginal();
   const actual =
@@ -51,6 +57,12 @@ vi.mock("../../ephemeris.constants", async (importOriginal) => {
   };
 });
 
+// The real limit takes seconds to fill through mocks.
+vi.mock("./ephemeris-coordinate.constants", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ORBIT_CACHE_LIMIT: 3,
+}));
+
 import {
   EphemerisUnavailableError,
   SWISS_EPHEMERIS_FLAGS,
@@ -60,6 +72,7 @@ import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
 import { JULIAN_DAY_J2000 } from "../math/math.constants";
 import { MathService } from "../math/math.service";
 
+import { ORBIT_CACHE_LIMIT } from "./ephemeris-coordinate.constants";
 import { EphemerisCoordinateService } from "./ephemeris-coordinate.service";
 
 import type { CalculatedPoint } from "../../ephemeris.types";
@@ -77,6 +90,9 @@ describe(EphemerisCoordinateService, () => {
     getSwissEphemerisConstantForBody: vi
       .fn<EphemerisConstantsService["getSwissEphemerisConstantForBody"]>()
       .mockReturnValue(0),
+    isCalculatedPoint: vi.fn<(body: string) => boolean>((body) =>
+      new EphemerisConstantsService().isCalculatedPoint(body),
+    ),
   };
   const timeService = {
     dateToJulianDays: vi
@@ -135,11 +151,13 @@ describe(EphemerisCoordinateService, () => {
 
   it("throws when a node has no Swiss Ephemeris constant", () => {
     expect(() =>
-      service.computeCalculatedPointBodyMinutes({
-        body: "north lunar node",
-        end: moment.utc("2024-03-21T00:00:00.000Z"),
-        start: moment.utc("2024-03-21T00:00:00.000Z"),
-      }),
+      Object.values(
+        service.computeBodyMinutes({
+          body: "north lunar node",
+          end: moment.utc("2024-03-21T00:00:00.000Z"),
+          start: moment.utc("2024-03-21T00:00:00.000Z"),
+        }),
+      ),
     ).toThrow(
       "No Swiss Ephemeris constant configured for node: north lunar node",
     );
@@ -153,11 +171,13 @@ describe(EphemerisCoordinateService, () => {
     } as never);
 
     expect(() =>
-      service.computeCalculatedPointBodyMinutes({
-        body: "south lunar node",
-        end: moment.utc("2024-03-21T00:00:00.000Z"),
-        start: moment.utc("2024-03-21T00:00:00.000Z"),
-      }),
+      Object.values(
+        service.computeBodyMinutes({
+          body: "south lunar node",
+          end: moment.utc("2024-03-21T00:00:00.000Z"),
+          start: moment.utc("2024-03-21T00:00:00.000Z"),
+        }),
+      ),
     ).toThrow(EphemerisUnavailableError);
   });
 
@@ -169,19 +189,21 @@ describe(EphemerisCoordinateService, () => {
     } as never);
 
     expect(() =>
-      service.computeCalculatedPointBodyMinutes({
-        body: "south lunar node",
-        end: moment.utc("2024-03-21T00:00:00.000Z"),
-        start: moment.utc("2024-03-21T00:00:00.000Z"),
-      }),
+      Object.values(
+        service.computeBodyMinutes({
+          body: "south lunar node",
+          end: moment.utc("2024-03-21T00:00:00.000Z"),
+          start: moment.utc("2024-03-21T00:00:00.000Z"),
+        }),
+      ),
     ).toThrow("calc failed for south lunar node: calc failed");
   });
 
-  describe("computeCalculatedPointBodyMinutes", () => {
+  describe("computeBodyMinutes of a calculated point", () => {
     const instant = moment.utc("2024-03-21T00:00:00.000Z");
 
     it("reads the lunar perigee from the osculating perihelion", () => {
-      const result = service.computeCalculatedPointBodyMinutes({
+      const result = service.computeBodyMinutes({
         body: "lunar perigee",
         end: instant,
         start: instant,
@@ -201,16 +223,18 @@ describe(EphemerisCoordinateService, () => {
       });
 
       expect(() =>
-        service.computeCalculatedPointBodyMinutes({
-          body: "lunar perigee",
-          end: instant,
-          start: instant,
-        }),
+        Object.values(
+          service.computeBodyMinutes({
+            body: "lunar perigee",
+            end: instant,
+            start: instant,
+          }),
+        ),
       ).toThrow("nod_aps_ut failed for lunar perigee: nod failed");
     });
 
     it("offsets the south lunar node by 180 degrees", () => {
-      const result = service.computeCalculatedPointBodyMinutes({
+      const result = service.computeBodyMinutes({
         body: "south lunar node",
         end: instant,
         start: instant,
@@ -220,13 +244,82 @@ describe(EphemerisCoordinateService, () => {
     });
 
     it("leaves other nodes at their computed longitude", () => {
-      const result = service.computeCalculatedPointBodyMinutes({
+      const result = service.computeBodyMinutes({
         body: "lunar apogee",
         end: instant,
         start: instant,
       });
 
       expect(result[instant.toISOString()]?.longitude).toBe(120.5);
+    });
+  });
+
+  describe("getTrueObliquity", () => {
+    const instant = moment.utc("2024-03-21T00:00:00.000Z");
+
+    it("reads the true obliquity from the nutation calculation", () => {
+      vi.mocked(calc).mockReturnValueOnce({
+        data: [23.438_6, 23.436_4, 0, 0, 0, 0],
+        error: "",
+        flag: 0,
+      } as never);
+
+      expect(service.getTrueObliquity(instant)).toBe(23.438_6);
+      expect(calc).toHaveBeenLastCalledWith(
+        2_460_395.5,
+        constants.SE_ECL_NUT,
+        0,
+      );
+    });
+
+    it("throws when the calculation fails", () => {
+      vi.mocked(calc).mockReturnValueOnce({
+        data: [0, 0, 0, 0, 0, 0],
+        error: "no nutation",
+        flag: -1,
+      } as never);
+
+      expect(() => service.getTrueObliquity(instant)).toThrow(
+        "calc failed for the obliquity: no nutation",
+      );
+    });
+  });
+
+  describe("computeBodyMinutes", () => {
+    const range = {
+      body: "mars",
+      end: moment.utc("2024-03-21T00:02:00.000Z"),
+      start: moment.utc("2024-03-21T00:00:00.000Z"),
+    } as const;
+
+    it("computes a minute when it is read, and only once", () => {
+      vi.mocked(calc).mockClear();
+      const ephemeris = service.computeBodyMinutes(range);
+
+      expect(calc).not.toHaveBeenCalled();
+
+      const first = ephemeris["2024-03-21T00:01:00.000Z"];
+
+      expect(first).toBeDefined();
+      expect(ephemeris["2024-03-21T00:01:00.000Z"]).toBe(first);
+      expect(calc).toHaveBeenCalledTimes(1);
+    });
+
+    it("lists every minute, and none outside the range", () => {
+      const ephemeris = service.computeBodyMinutes(range);
+
+      expect(Object.keys(ephemeris)).toStrictEqual([
+        "2024-03-21T00:00:00.000Z",
+        "2024-03-21T00:01:00.000Z",
+        "2024-03-21T00:02:00.000Z",
+      ]);
+      expect(ephemeris["2024-03-21T00:03:00.000Z"]).toBeUndefined();
+    });
+
+    it("keeps the minutes not yet read when it is copied", () => {
+      const copy = { ...service.computeBodyMinutes(range) };
+
+      expect(copy["2024-03-21T00:02:00.000Z"]?.longitude).toBeTypeOf("number");
     });
   });
 
@@ -294,7 +387,7 @@ describe(EphemerisCoordinateService, () => {
         error: "",
         flag: 0,
       });
-      const result = orbitalService.computeCalculatedPointBodyMinutes({
+      const result = orbitalService.computeBodyMinutes({
         body,
         end: instant,
         start: instant,
@@ -374,12 +467,49 @@ describe(EphemerisCoordinateService, () => {
       const instant = moment.utc("2030-01-01T00:00:00.000Z");
 
       expect(() =>
-        orbitalService.computeCalculatedPointBodyMinutes({
-          body: "venus north node",
-          end: instant,
-          start: instant,
-        }),
+        Object.values(
+          orbitalService.computeBodyMinutes({
+            body: "venus north node",
+            end: instant,
+            start: instant,
+          }),
+        ),
       ).toThrow("nod_aps_ut failed for venus north node: nod failed");
+    });
+
+    it("computes an orbit again once the cache was full", () => {
+      vi.mocked(nodApsUt).mockReturnValue({
+        data: elements as never,
+        error: "",
+        flag: 0,
+      });
+      const read = (day: number): void => {
+        vi.mocked(timeService.dateToJulianDays).mockReturnValue({
+          julianDayEphemerisTime: day,
+          julianDayUniversalTime: day,
+        });
+        const instant = moment.utc("2030-01-01T00:00:00.000Z");
+        Object.values(
+          orbitalService.computeBodyMinutes({
+            body: "mars north node",
+            end: instant,
+            start: instant,
+          }),
+        );
+      };
+      read(2_500_000);
+      vi.mocked(nodApsUt).mockClear();
+      read(2_500_000);
+
+      expect(nodApsUt).not.toHaveBeenCalled();
+
+      for (let offset = 1; offset <= ORBIT_CACHE_LIMIT; offset += 1) {
+        read(2_500_000 + offset);
+      }
+      vi.mocked(nodApsUt).mockClear();
+      read(2_500_000);
+
+      expect(nodApsUt).toHaveBeenCalledTimes(1);
     });
 
     it("computes the mean lunar node with calc, as an analytical result", () => {
@@ -389,7 +519,7 @@ describe(EphemerisCoordinateService, () => {
         flag: constants.SEFLG_MOSEPH | constants.SEFLG_SPEED,
       } as never);
       const instant = moment.utc("2030-01-01T00:00:00.000Z");
-      const result = orbitalService.computeCalculatedPointBodyMinutes({
+      const result = orbitalService.computeBodyMinutes({
         body: "mean lunar node",
         end: instant,
         start: instant,
@@ -413,7 +543,7 @@ describe(EphemerisCoordinateService, () => {
         julianDayEphemerisTime,
         julianDayUniversalTime: julianDayEphemerisTime,
       });
-      const result = deepSkyService.computeCalculatedPointBodyMinutes({
+      const result = deepSkyService.computeBodyMinutes({
         body,
         end: instant,
         start: instant,

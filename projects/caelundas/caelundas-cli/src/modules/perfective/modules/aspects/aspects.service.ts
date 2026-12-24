@@ -10,6 +10,7 @@ import {
   SIMPLE_ASPECT_DETECTORS_TOKEN,
 } from "./aspects.constants";
 import { AspectEdgesService } from "./modules/aspect-edges/aspect-edges.service";
+import { AspectScheduleService } from "./modules/aspect-schedule/aspect-schedule.service";
 import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
 
@@ -48,6 +49,7 @@ export class AspectsService {
     private readonly aspectEdgesService: AspectEdgesService,
     private readonly logger: LoggerService,
     private readonly aspectsUtilitiesService: AspectsUtilitiesService,
+    private readonly aspectScheduleService: AspectScheduleService,
   ) {
     this.logger.setContext(AspectsService.name);
   }
@@ -139,16 +141,26 @@ export class AspectsService {
       });
   }
 
-  /** Runs all simple-aspect detectors for a minute and flattens their detected events. */
+  /** Runs every simple-aspect detector on the pairs due a check at the minute. */
   private detectSimpleAspects(
     coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>,
     minute: Moment,
   ): DetectedCalendarEvent[] {
+    const pairs = this.aspectScheduleService.listDuePairs({
+      coordinateEphemerisByBody,
+      minute,
+    });
     const detectedEvents: DetectedCalendarEvent[] = [];
     for (const simpleAspectDetector of this.simpleAspectDetectors) {
-      detectedEvents.push(
-        ...simpleAspectDetector.detect({ coordinateEphemerisByBody, minute }),
-      );
+      for (const pair of pairs) {
+        detectedEvents.push(
+          ...simpleAspectDetector.detect({
+            bodies: pair,
+            coordinateEphemerisByBody,
+            minute,
+          }),
+        );
+      }
     }
     return detectedEvents;
   }
@@ -232,6 +244,10 @@ export class AspectsService {
       coordinateEphemerisByBody,
       minute,
     );
+    // A compound changes only with one of its aspects.
+    if (simpleAspectEvents.length === 0) {
+      return { aspectBodies: previousAspectBodies, events: [] };
+    }
     const currentAspectBodies = this.computeAspectBodies(
       previousAspectBodies,
       simpleAspectEvents,

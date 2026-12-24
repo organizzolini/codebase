@@ -108,7 +108,7 @@ Key exports and responsibilities:
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
-  at a time per process, so an API's three replicas run three at once, each statement
+  at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
   when a query fails, or drops it when the repair fails. `{ sql, threads }` sets
@@ -123,8 +123,9 @@ for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
 (`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
 (the official `postgres` image plus the extensions and pgvector), tagged
 `persistence-postgres:local`. Compose builds the `local` target itself, and the
-Testcontainers harness starts that tag, so build it first on a machine that runs
-integration tests:
+Testcontainers harness starts that tag when it exists. Otherwise it pulls the image CI
+published for the commit's Docker files, which needs linux/amd64 and a login to ghcr.io.
+Build it on any other machine, and after every change to the Docker files:
 
 ```bash
 pnpm exec nx run persistence:postgres-image:build   # both targets, host platform
@@ -152,9 +153,9 @@ pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgre
 
 The release's `push-images` step pushes it with the extension image, in one
 `docker:push`, so it changes only when an image input does. No pull request
-pushes it, so a branch that changes the Dockerfile has to build its own. The
-release does not test it: CI's Test Common leg, which a merge requires, runs
-`postgres-image:test` and the integration tests on its own build.
+pushes that tag, so a branch that changes the Dockerfile has to build its own. The
+release does not test it: CI's `🐘 Postgres Image` job runs `postgres-image:test`
+before it publishes an image, and the test legs a merge requires fail without one.
 
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
@@ -176,12 +177,15 @@ release's `push-images` step moves it only when what goes into the image changes
 `inputs` of the `docker` target in `project.json`, which are the Dockerfile,
 `trust-ca-bundle.sh`, `cron-scheduler`, and that Compose file. It then pushes and tags this package's version
 (`package.json`); otherwise the deployed tag stays. Add any new file either image copies or mounts in
-to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
-which exports every layer to the registry cache
-`ghcr.io/organizzolini/persistence:buildcache-<git tree of infrastructure/docker>`.
-The test legs and the release's Compose build read it, so neither compiles DuckDB
-cold, and runs with different images never overwrite each other's. Only runs on
-`main` also write the shared `buildcache` tag, which every build falls back to. The `ghcr-pull` Secret in
+to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:publish`,
+which tests the `local` image and pushes it as
+`ghcr.io/organizzolini/persistence:postgres-<git tree of infrastructure/docker>`. The test legs
+pull that image when a test starts a database, and wait for the job only while the tag is missing.
+The job ends at once when the tag exists, except on a push to `main` that changes the folder. It
+also exports every layer to the registry cache `buildcache-<the same tree>`, which the release's
+Compose build reads, so it does not compile DuckDB cold and runs with different images never
+overwrite each other's. Only runs on `main` also write the shared `buildcache` tag, which every
+build falls back to. The `ghcr-pull` Secret in
 the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 
@@ -266,6 +270,10 @@ views on the analytical tables: a rebuild replaces the table.
 
 The procedure:
 
+- Copies an enum column as text, since pg_ducklake cannot read one: give the
+  analytical column `text`. Such a table's rows are first staged in a temporary
+  table. Only plain enum columns are staged, not arrays of enums or domains over
+  them.
 - Rebuilds a table whose files are missing, as after a restore, or every table
   with `rebuild => true`: an empty table like it, with the same partition and sort
   keys, then every table reloaded.
@@ -297,6 +305,10 @@ SQL
 
 The job is committed in the `cron` database at once: if its migration then rolls
 back, the job fails each minute until the migration succeeds.
+
+Lexico's migrations need the same grants and DuckLake. The chart gives both to
+every project it lists, but it does not list Lexico yet: add Lexico's role and
+databases to the chart before migrating a cluster database.
 
 ## Usage
 
@@ -385,30 +397,44 @@ no user identity leaves them empty. No entity names a schema: it comes from
 
 ### Walking a graph
 
-A `@Graph({ edge, nodes })` node entity gets a repository that walks its generated edge
-table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
+`GraphRepository` reads the rows of a node entity as the graph their edges make: a
+tree, a directed acyclic graph, or one with cycles. Provide it in place of
 `TypeOrmModule.forFeature` and inject it as usual:
 
 ```ts
 GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
 ```
 
-Outside Nest, `createGraphRepository(dataSource, Tag)` builds the same. A source is the
-parent and a target the child (`directed: true` only); a walk includes the node it starts
-from, takes a node, a key, or a list of either, and ends on a cycle.
+| Method                             | Returns                                                          |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `findRoots`, `findLeaves`          | The nodes with no parents, or no children                        |
+| `findParents`, `findChildren`      | The nodes one edge above or below                                |
+| `findAncestors`, `findDescendants` | Every node above or below, each once, never the start            |
+| `findPaths`                        | The paths from one node down to another                          |
+| `findShortestPath`                 | One with the fewest edges, or `null`                             |
+| `findConnectedComponents`          | Each part of the graph no edge joins to the rest, in two queries |
 
-| Method                                                         | Returns                                             |
-| -------------------------------------------------------------- | --------------------------------------------------- |
-| `findRoots`, `findLeaves`                                      | The nodes with no parents, or no children           |
-| `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
-| `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
-| `countDescendants`, `countAncestors`                           | How many there are                                  |
-| `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
-| `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |
-| `isAncestor`                                                   | Whether one node lies above another                 |
+An edge runs from a source, the parent, to a target, the child (`directed: true`
+only). Nodes come back flat, each once; a path or a component comes back as
+`{ nodes, edges }`, each edge with its label and weight, for the caller to nest or
+draw as it needs. The first six take a node, a key, or a list of either where they take
+one, and no walk passes through a node that is not stored, or
+a node or edge deleted by a date.
 
-The walk is one recursive common table expression the query builder writes, the only
-raw SQL in the module. `refreshMaterializedViews(manager, [View])` refreshes views
+`findPaths` gives the shortest first, passes no node twice, and stops at `maximumDepth` edges (16) and `limit`
+paths (100). TypeORM's `TreeRepository` counts a node among its own descendants; this
+does not.
+
+It walks the edge table `@Graph({ edge, nodes })` generated. `withEdges` walks another, for
+a node joined by several or by one declared by hand:
+
+```ts
+new GraphRepository(NumberEntity, dataSource.manager).withEdges(DivisorEdge);
+```
+
+`manager.withRepository(tags)` walks inside a transaction.
+
+`refreshMaterializedViews(manager, [View])` refreshes views
 concurrently, naming each from its entity.
 
 ### Shared columns
@@ -522,7 +548,8 @@ generated column or view:
 ### Integration tests
 
 `@codebase/persistence/testing` starts a throwaway `persistence-postgres:local`
-(built by `persistence:postgres-image:build`, never pulled), laid out the way the
+(built by `persistence:postgres-image:build`, or the
+[published image](#postgres-extension-image) when it is not built), laid out the way the
 local container is: a `<project>_username` role owning a `<project>_testing` database with a
 `<project>` schema in it. It then builds the schema by running the project's
 real migrations, so every integration suite exercises them too.
@@ -720,6 +747,34 @@ a restore that fails afterwards leaves the tables empty, and the error says so.
 Re-run the import from the same file.
 A data-only import of some tables does not restore the values of the
 sequences behind them.
+
+### Moving the Lexico dictionary
+
+To move the whole Lexico dictionary through a dump file, name every table.
+`--clean --data` truncates only the listed tables, without `CASCADE`, so it
+refuses a list that leaves out a table referencing one of them. Export first,
+then migrate and import into the database that takes the rows.
+
+The target is a different database from the source. Both sample URIs are the
+same local address, so before pasting the pair, change `--target-uri` and point
+the migration's `LEXICO_POSTGRES_*` variables at the same database. As written,
+it empties and reloads the database just exported.
+
+```bash
+tables="$(printf -- '--table %s ' authors forms inflections lexemes lines principal_parts pronunciations texts tokens translations word_forms word_lexemes words)"
+pnpm exec nx run persistence:start:postgresql-export --args="--source-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+```bash
+pnpm exec nx run lexico-db:migration:run
+pnpm exec nx run persistence:start:postgresql-import --args="--target-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --clean --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+Run both in one shell, which keeps `tables`. The export refuses to replace an
+existing dump without `--overwrite`. A dump holds no enumerated types, so a
+database with no migrations refuses `--ddl` for Lexico's tables whatever the
+extensions. To restore one dropped table from a dump that has its definition,
+keep `--ddl` and leave out `--clean`.
 
 ### Requirements
 

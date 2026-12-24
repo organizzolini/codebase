@@ -1,9 +1,109 @@
-import { READING_FIELDS } from "./lexeme-card.constants";
+import { print } from "graphql";
+import * as z from "zod/mini";
+
+import {
+  ApiError,
+  lexicoApiUrlSchema,
+  MATCH_KINDS,
+  READING_FIELDS,
+} from "./lexeme-card.constants";
 
 import type { MatchedForm } from "./components/lexeme-matched-forms/lexeme-matched-forms.types";
-import type { LexemeFormRow } from "./lexeme-card.types";
+import type {
+  ApiAnswer,
+  ApiResponse,
+  LexemeFormRow,
+  LexemeMatchInfo,
+  LexemePart,
+  LexemeResult,
+  ResultNode,
+} from "./lexeme-card.types";
+import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
+
+/**
+ * Reads like `queryApi` within a time limit, returning a failure as words: only a message crosses a server function.
+ */
+export async function answerApi<
+  TResult,
+  TVariables extends Record<string, unknown>,
+>(
+  document: TypedDocumentNode<TResult, TVariables>,
+  variables: TVariables,
+  timeLimit: number,
+): Promise<ApiAnswer<TResult>> {
+  try {
+    const signal = AbortSignal.timeout(timeLimit);
+
+    return { data: await queryApi(document, variables, signal) };
+  } catch (error) {
+    if (error instanceof ApiError && error.code !== "INTERNAL_SERVER_ERROR") {
+      return { code: error.code, message: error.message };
+    }
+
+    // Logged here alone: it may name a host, a port or a stack.
+    console.error(error);
+    const isLate = error instanceof Error && error.name === "TimeoutError";
+    const problem = isLate ? "took too long to answer" : "could not answer";
+
+    return {
+      code: undefined,
+      message: `The dictionary ${problem}. Try again in a moment.`,
+    };
+  }
+}
+
+/** Leaves out of a card's heading whatever was not chosen. */
+export function chooseHeading(
+  result: LexemeResult,
+  parts: ReadonlySet<LexemePart>,
+): Pick<LexemeResult, "inflection" | "principalParts"> {
+  return {
+    inflection: parts.has("inflection") ? (result.inflection ?? null) : null,
+    principalParts: parts.has("principal-parts") ? result.principalParts : [],
+  };
+}
+
+/** Says how many times the library uses a lexeme. */
+export function describeFrequency(frequency: number): string {
+  if (frequency === 0) {
+    return "Not in the library";
+  }
+
+  const times = frequency === 1 ? "time" : "times";
+
+  return `${frequency.toLocaleString("en-US")} ${times} in the library`;
+}
+
+/**
+ * Says how a search matched a lexeme, from the API's tier. Prefix matches count extra letters; fuzzy matches carry edit distance.
+ */
+export function describeMatch(match: {
+  distance: null | number;
+  lemma: string;
+  query: string;
+  source: string;
+}): LexemeMatchInfo {
+  const { distance, lemma, query, source } = match;
+  const letters = lemma.normalize("NFD").replaceAll(/\p{Diacritic}/gu, "");
+  const extraLetters = Math.max(0, letters.length - query.length);
+
+  if (source === "FUZZY") {
+    return { distance: distance ?? undefined, kind: "fuzzy" };
+  }
+
+  if (source === "PREFIX") {
+    return { extraLetters, kind: "prefix" };
+  }
+
+  return { kind: MATCH_KINDS[source] ?? "contains" };
+}
+
+/** The API names parts of speech in camel case, such as `properNoun`. */
+export function describePartOfSpeech(partOfSpeech: string): string {
+  return partOfSpeech.replaceAll(/([A-Z])/gu, " $1").toLowerCase();
+}
 
 /**
  * Finds the written forms of a lexeme that a search matched, each with its distinct readings. A word matches ignoring case and accents, and the host of a word with a split-off enclitic matches too.
@@ -42,6 +142,85 @@ export function matchForms(
   }));
 }
 
+/**
+ * Runs one GraphQL query against the lexico API and returns its data.
+ */
+export async function queryApi<
+  TResult,
+  TVariables extends Record<string, unknown>,
+>(
+  document: TypedDocumentNode<TResult, TVariables>,
+  variables: TVariables,
+  signal?: AbortSignal,
+): Promise<TResult> {
+  const url = lexicoApiUrlSchema.parse(process.env["LEXICO_API_URL"]);
+  const response = await fetch(url, {
+    body: JSON.stringify({ query: print(document), variables }),
+    headers: { "content-type": "application/json" },
+    method: "POST",
+    ...(signal && { signal }),
+  });
+  const body = (await response.json()) as ApiResponse;
+
+  if (body.errors?.[0] !== undefined) {
+    const [{ extensions, message }] = body.errors;
+
+    throw new ApiError(message, extensions?.code);
+  }
+
+  return z.custom<TResult>().parse(body.data);
+}
+
+/**
+ * A lexeme's forms with the grammar of each beside its kind.
+ */
+export function toLexemeForms(
+  lexeme: Pick<ResultNode["lexeme"], "wordForms">,
+): LexemeFormRow[] {
+  return (lexeme.wordForms?.edges ?? []).map(
+    ({
+      node: {
+        form: { __typename: kind, ...grammar },
+        id,
+        word,
+      },
+    }) => ({ ...grammar, id, kind, word }),
+  );
+}
+
+/**
+ * One result as the page shows it, from one as the API returns it.
+ */
+export function toLexemeResult(node: ResultNode, query: string): LexemeResult {
+  const { distance, enclitic, lexeme, source } = node;
+  const forms = toLexemeForms(lexeme);
+
+  return {
+    enclitic: enclitic ?? null,
+    etymology: lexeme.etymology,
+    forms,
+    id: lexeme.id,
+    inflection: lexeme.inflection,
+    lemma: lexeme.lemma,
+    match: describeMatch({
+      distance: distance ?? null,
+      lemma: lexeme.lemma,
+      query,
+      source,
+    }),
+    matchedForms: matchForms(forms, query, enclitic),
+    partOfSpeech: lexeme.partOfSpeech,
+    principalParts: (lexeme.principalParts?.edges ?? []).flatMap(
+      ({ node: part }) => part.text.slice(0, 1),
+    ),
+    pronunciations: toPronunciations(lexeme),
+    source,
+    translations: (lexeme.translations?.edges ?? []).map(
+      ({ node: translation }) => translation.data,
+    ),
+  };
+}
+
 // 🔏 Private Functions
 
 /**
@@ -49,4 +228,16 @@ export function matchForms(
  */
 function normalize(word: string): string {
   return word.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase();
+}
+
+/**
+ * A lexeme's pronunciations, leaving out any without a phonetic spelling.
+ */
+function toPronunciations(
+  lexeme: ResultNode["lexeme"],
+): LexemeResult["pronunciations"] {
+  return (lexeme.pronunciations?.edges ?? []).flatMap(
+    ({ node: { phonetic, variant } }) =>
+      phonetic === null ? [] : [{ phonetic, variant }],
+  );
 }

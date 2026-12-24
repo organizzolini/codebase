@@ -9,6 +9,8 @@ const INFRASTRUCTURE = path.resolve(
   "../../../infrastructure",
 );
 
+const WORKSPACE = path.resolve(INFRASTRUCTURE, "../../../..");
+
 /** The compose files that build this package's Dockerfile. */
 const COMPOSE_FILES = ["docker-compose.yml", "docker/docker-compose.yml"];
 
@@ -30,13 +32,30 @@ describe("the Postgres compose files", () => {
       const text = read(file);
 
       expect(text).toMatch(
-        /\n {2}ca-bundle:\n {4}file: \$\{SSL_CERT_FILE:-\/dev\/null\}\n/u,
+        /\n {2}ca-bundle:\n {4}file: \$\{SSL_CERT_FILE:-\S+\}\n/u,
       );
       // A build names the secret itself, or takes it with the shared settings.
       expect(text.match(/^ {4}build:/gmu)).toHaveLength(
         text.match(/^ {6}(?:secrets:\n {8}- ca-bundle|<<: \*build)$/gmu)
           ?.length ?? 0,
       );
+    },
+  );
+
+  // The release's build refuses to read any file outside the workspace.
+  it.each(COMPOSE_FILES)(
+    "%s defaults the certificate to an empty file of the workspace",
+    (file) => {
+      const [, fallback = ""] =
+        /\$\{SSL_CERT_FILE:-(\S+)\}/u.exec(read(file)) ?? [];
+      const certificate = path.resolve(
+        INFRASTRUCTURE,
+        path.dirname(file),
+        fallback,
+      );
+
+      expect(path.relative(WORKSPACE, certificate)).not.toMatch(/^\.\./u);
+      expect(fs.statSync(certificate)).toMatchObject({ size: 0 });
     },
   );
 
@@ -50,8 +69,12 @@ describe("the Postgres compose files", () => {
     expect(text.match(/cache_to:/gu)).toHaveLength(1);
   });
 
-  it("leaves publishing to the deployment's push", () => {
+  it("leaves the released tags to the deployment's push", () => {
     expect(read("../project.json")).not.toContain("docker push");
+    // CI's own push names the Docker files' Git tree, a tag no release writes.
+    expect(
+      read("../scripts/publish-postgres-image.sh").match(/docker push .+/gu),
+    ).toStrictEqual(['docker push "${repository}:postgres-${tree}"']);
   });
 
   it("trusts the certificate only when the secret holds one", () => {

@@ -153,6 +153,22 @@ export function toTextRule(
   };
 }
 
+/** The next rules, one written at or after an alternative staying one. */
+export function toWithEither(
+  rules: readonly QueryFilterRule[],
+  index: number,
+  next: readonly QueryFilterRule[],
+): QueryFilterRule[] {
+  const written = index + next.length - rules.length;
+  const either = rules[index]?.either;
+
+  return next.map((rule, other) =>
+    either !== undefined && other === written && written >= index
+      ? { ...rule, either }
+      : rule,
+  );
+}
+
 /** The rules less those of an attribute's range, or of its text. */
 export function toWithoutKind(
   rules: readonly QueryFilterRule[],

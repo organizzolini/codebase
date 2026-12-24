@@ -52,8 +52,8 @@ describe("calendar events api", () => {
                   {
                     filterOperator: "IS_ANY_OF",
                     negated: true,
-                    path: ["tag:body"],
-                    values: ["tag:body_planet_mars"],
+                    path: ["body"],
+                    values: ["body_mars"],
                   },
                   {
                     filterOperator: "IS_ANY_OF",
@@ -116,7 +116,7 @@ describe("calendar events api", () => {
                 field: "body",
                 negated: true,
                 operator: "IS_ANY_OF",
-                values: ["body_planet_mars"],
+                values: ["body_mars"],
               },
               {
                 field: "end_month",
@@ -136,12 +136,12 @@ describe("calendar events api", () => {
               {
                 filterOperator: "CONTAINS",
                 path: ["text"],
-                values: ["tag:mars", "end-month"],
+                values: ["mars", "end-month"],
               },
               {
                 filterOperator: "GT",
                 path: ["duration-minutes"],
-                values: ["tag:60"],
+                values: ["60"],
               },
             ],
           },
@@ -154,12 +154,12 @@ describe("calendar events api", () => {
               {
                 field: "text",
                 operator: "CONTAINS",
-                values: ["tag:mars", "end-month"],
+                values: ["mars", "end-month"],
               },
               {
                 field: "duration-minutes",
                 operator: "GT",
-                values: ["tag:60"],
+                values: ["60"],
               },
             ],
           },
@@ -192,8 +192,8 @@ describe("calendar events api", () => {
               },
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tag:body", "nested", "segment"],
-                values: ["tag:body_planet_mars"],
+                path: ["body", "nested", "segment"],
+                values: ["body_mars"],
               },
             ],
           },
@@ -218,7 +218,7 @@ describe("calendar events api", () => {
           {
             field: "body",
             operator: "IS_ANY_OF",
-            values: ["body_planet_mars"],
+            values: ["body_mars"],
           },
         ],
       });
@@ -228,23 +228,18 @@ describe("calendar events api", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
-          grouping: {
-            levels: [
-              { field: "tag:body" },
-              { field: "tag:aspect", parent: "tag:aspect_simple" },
-              {
-                field: "tag:*",
-                tags: ["tag:body_planet_mars", "body_luminary_sun"],
-              },
-              { field: "end-month" },
-              { field: "during-day" },
-            ],
-          },
+          grouping: [
+            ["body"],
+            ["simple-aspect"],
+            ["body_mars", "body_sun"],
+            ["end_month"],
+            ["during_day"],
+          ],
         }).grouping,
       ).toStrictEqual([
         ["body"],
-        ["aspect_simple"],
-        ["body_planet_mars", "body_luminary_sun"],
+        ["simple-aspect"],
+        ["body_mars", "body_sun"],
         ["end_month"],
         ["during_day"],
       ]);
@@ -255,31 +250,11 @@ describe("calendar events api", () => {
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
           sort: [
-            {
-              metric: "duration",
-              sortDirection: "ASC",
-              sortKey: "ORDER",
-              tag: "tag:body",
-            },
-            {
-              metric: "duration",
-              sortDirection: "DESC",
-              sortKey: "TAG",
-              tag: "tag:body",
-            },
-            { sortDirection: "DESC", sortKey: "COUNT", tag: "tag:body" },
-            {
-              metric: "duration",
-              sortDirection: "ASC",
-              sortKey: "METRIC",
-              tag: "tag:body",
-            },
-            {
-              metric: "duration",
-              sortDirection: "ASC",
-              sortKey: "NAME",
-              tag: "tag:body",
-            },
+            { field: "group", order: "ASCENDING" },
+            { field: "body", order: "DESCENDING" },
+            { field: "count", order: "DESCENDING" },
+            { field: "duration", order: "ASCENDING" },
+            { field: "name", order: "ASCENDING" },
           ],
         }).sorting,
       ).toStrictEqual([
@@ -297,12 +272,12 @@ describe("calendar events api", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["*"],
+                path: ["tags"],
                 values: null,
               },
             ],
           },
-          sort: [{ sortKey: "ORDER" }],
+          sort: [{ field: "group", order: "ASCENDING" }],
         }),
       ).toStrictEqual({
         filtering: [{ operator: "IS_ANY_OF" }],
@@ -317,7 +292,7 @@ describe("calendar events api", () => {
           metrics: ["events", "duration"],
           select: {
             columns: ["name", "start", "group", "duration"],
-            tags: ["tag:body", "aspect_simple"],
+            tags: ["body", "simple-aspect"],
           },
         }).selection,
       ).toStrictEqual([
@@ -325,7 +300,7 @@ describe("calendar events api", () => {
         "start",
         "duration",
         "body",
-        "aspect_simple",
+        "simple-aspect",
         "events",
         "total-duration",
       ]);
@@ -333,40 +308,40 @@ describe("calendar events api", () => {
       expect(
         toCalendarEventsInput({
           extras: {
-            columns: ["name", "group", "number", "tag:body", "sign", "body"],
+            columns: ["name", "group", "number", "body", "sign", "body"],
             metrics: ["events"],
           },
           select: {
-            tags: ["tag:body", "aspect_simple"],
+            tags: ["body", "simple-aspect"],
           },
         }).selection,
-      ).toStrictEqual(["name", "body", "aspect_simple", "sign", "events"]);
+      ).toStrictEqual(["name", "body", "simple-aspect", "sign", "events"]);
 
       expect(
         toCalendarEventsInput({
           extras: {
-            columns: ["name", "start", "group", "tag:body"],
+            columns: ["name", "start", "group", "body"],
             metrics: ["events"],
           },
           select: {
             columns: [],
-            tags: ["aspect_simple"],
+            tags: ["simple-aspect"],
           },
         }).selection,
-      ).toStrictEqual(["name", "start", "aspect_simple", "body", "events"]);
+      ).toStrictEqual(["name", "start", "simple-aspect", "body", "events"]);
     });
 
     it("maps pagination from pagination, page object, or page/pageSize fields", () => {
       expect(
         toCalendarEventsInput({
-          pagination: { limit: 15, page: 4 },
+          pagination: { page: 4, size: 15 },
         }).pagination,
       ).toStrictEqual({ page: 4, size: 15 });
 
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
-          page: { limit: 25, page: 2 },
+          page: { page: 2, size: 25 },
         }).pagination,
       ).toStrictEqual({ page: 2, size: 25 });
 
@@ -439,7 +414,7 @@ describe("calendar events api", () => {
 
       const calls = [
         { grouping: [["body"]], pagination: { page: 1, size: 10 } },
-        { grouping: [["aspect"]], pagination: { page: 1, size: 10 } },
+        { grouping: [["simple-aspect"]], pagination: { page: 1, size: 10 } },
         { pagination: { page: 1, size: 10 } },
       ];
       const firstRead = await readCalendarEvents(client, calls);
@@ -470,8 +445,8 @@ describe("calendar events api", () => {
       );
       expect(firstRead[2]?.eventPage?.page).toStrictEqual({
         count: 1,
-        limit: 10,
         page: 1,
+        size: 10,
         total: 1,
       });
 

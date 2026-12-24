@@ -1,9 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
-import { parseCalendarSymbols } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.utilities";
-import { parseLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { subscribeSkyfieldPlaybackFrame } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { clampNumber } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
@@ -247,8 +245,11 @@ function readTargetCamera(
 function selectCalendarSymbols(state: {
   location: { search: Readonly<Record<string, unknown>> };
 }): CalendarSymbols {
-  return (
-    parseCalendarSymbols(state.location.search["layout.symbols"]) ??
-    DEFAULT_CALENDAR_SYMBOLS
-  );
+  // Read raw, as the sky stays drawn behind a link that cannot be read.
+  return toSymbols(state.location.search["display"]);
+}
+
+/** The symbols a link's `display` names. */
+function toSymbols(display: unknown): CalendarSymbols {
+  return [display].flat().includes("emojis") ? "emojis" : "glyphs";
 }

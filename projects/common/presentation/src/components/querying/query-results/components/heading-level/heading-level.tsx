@@ -1,5 +1,6 @@
-import { useLevelPage } from "../../../query-link/hooks/use-level-page/use-level-page";
+import { toLevelPage } from "../../../query-link/query-link.utilities";
 import { QueryRead } from "../query-read/query-read";
+import { toLevelAsked } from "../query-read/query-read.utilities";
 import { ResultsView } from "../results-view/results-view";
 
 import { HeadingList } from "./components/heading-list/heading-list";
@@ -45,9 +46,14 @@ export function HeadingLevel<TRow>(
     settings;
 
   // 🪝 Hooks
-  const { page, query, size } = useLevelPage(value, path, defaultPageSize);
 
   // 🏗 Setup
+  const level = toLevelPage(value, path, defaultPageSize);
+  const asked = toLevelAsked(level, {
+    isHeadings: true,
+    path,
+    request,
+  });
   const isLast = path.length + 1 >= depth;
 
   // 💪 Handlers
@@ -59,16 +65,10 @@ export function HeadingLevel<TRow>(
   // 🎨 Markup
   return (
     <QueryRead
-      asked={{
-        metrics: value.selecting?.metrics ?? [],
-        page,
-        path,
-        request,
-        size,
-      }}
+      asked={asked}
       cache={results.levels}
       onTotal={onTotal}
-      read={async () => readLevel(query, path)}
+      read={async () => readLevel(level.query, path)}
     >
       {(reading) => (
         <HeadingList

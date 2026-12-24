@@ -24,7 +24,7 @@ const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spi
 /** pg_cron's database; `cron.database_name` is superuser-only. */
 export const CRON_DATABASE = "cron";
 
-/** Per process, so three replicas run three on the shared Postgres. */
+/** Per process, so two replicas run two on the shared Postgres. */
 export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 1;
 
 /** This process's places for analytical queries, and who waits, in order. */
@@ -78,6 +78,8 @@ DECLARE
   relation text;
   source regclass;
   columns text;
+  staged text;
+  enumerated boolean;
   files text[];
   partitions text[];
   sorting text[];
@@ -171,11 +173,29 @@ BEGIN
         to_regclass(format('%I.%I', analytical, target || '_source')),
         format('%I.%I', schema, target)::regclass
       );
-      SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO columns
-        FROM pg_attribute
-        WHERE attrelid = relation::regclass AND attnum > 0 AND NOT attisdropped;
+      SELECT string_agg(quote_ident(copy.attname), ', ' ORDER BY copy.attnum),
+          string_agg(
+            format(CASE WHEN enum.found THEN '%I::text AS %1$I' ELSE '%I' END, copy.attname),
+            ', ' ORDER BY copy.attnum
+          ),
+          count(*) FILTER (WHERE enum.found) > 0
+        INTO columns, staged, enumerated
+        FROM pg_attribute AS copy
+        LEFT JOIN pg_attribute AS origin
+          ON origin.attrelid = source AND origin.attname = copy.attname AND NOT origin.attisdropped
+        CROSS JOIN LATERAL (
+          SELECT EXISTS (SELECT FROM pg_enum WHERE enumtypid = origin.atttypid) AS found
+        ) AS enum
+        WHERE copy.attrelid = relation::regclass AND copy.attnum > 0 AND NOT copy.attisdropped;
       EXECUTE format('TRUNCATE %s', relation);
-      EXECUTE format('INSERT INTO %s (%s) SELECT %s FROM %s', relation, columns, columns, source);
+      -- DuckDB cannot read an enum, so such rows are staged as text in Postgres.
+      IF enumerated THEN
+        EXECUTE format('CREATE TEMPORARY TABLE %I ON COMMIT DROP AS SELECT %s FROM %s', target || '_staged', staged, source);
+        EXECUTE format('INSERT INTO %s (%s) SELECT %s FROM pg_temp.%I', relation, columns, columns, target || '_staged');
+        EXECUTE format('DROP TABLE pg_temp.%I', target || '_staged');
+      ELSE
+        EXECUTE format('INSERT INTO %s (%s) SELECT %s FROM %s', relation, columns, columns, source);
+      END IF;
     END LOOP;
   END IF;
 

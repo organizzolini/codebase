@@ -1,4 +1,4 @@
-/* cspell:words Aeneid arma cano puella puellam vergil virumque */
+/* cspell:words Aeneid arma cano puella puellam servus vergil virumque */
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -26,9 +26,9 @@ import {
 } from "../testing/applications/graphql-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../testing/database";
 
+import { DictionaryModule } from "./modules/dictionary/dictionary.module";
 import { LexemesModule } from "./modules/lexemes/lexemes.module";
 import { LiteratureModule } from "./modules/literature/literature.module";
-import { SearchModule } from "./modules/search/search.module";
 import { WordsModule } from "./modules/words/words.module";
 
 import type { RepositoryOf } from "../testing/word-lookups";
@@ -37,6 +37,18 @@ import type { RepositoryOf } from "../testing/word-lookups";
 const introspectedTypeSchema = z.object({
   fields: z.array(z.object({ name: z.string() })),
 });
+
+/** A page of headings, as `dictionaryLevel` returns it. */
+const levelSchema = z.object({
+  headings: z.array(z.object({ count: z.number(), filter: z.string() })),
+  pageInfo: z.object({ total: z.number() }),
+});
+
+/** The total of a `dictionaryLemmas` page. */
+const totalSchema = z.object({ pageInfo: z.object({ total: z.number() }) });
+
+/** The levels the dictionary tests group by. */
+const GROUPING = { levels: ["part-of-speech", "declension"] };
 
 /** The id and audit columns every soft-deletable type exposes. */
 const AUDIT_FIELDS = [
@@ -93,8 +105,34 @@ async function seed(repository: RepositoryOf): Promise<Seeded> {
   await repository(WordLexeme).save(wordLexeme);
 
   await seedLiterature(repository, savedWord);
+  await seedDictionary(repository);
 
   return { lexeme: savedLexeme };
+}
+
+/** Seeds the lemmas the dictionary groups beside *puella*. */
+async function seedDictionary(repository: RepositoryOf): Promise<void> {
+  const nouns = [
+    ["rosa", "first", "feminine", "rose"],
+    ["servus", "second", "masculine", "slave"],
+  ] as const;
+
+  for (const [lemma, declension, gender, meaning] of nouns) {
+    const noun = Object.assign(new Lexeme(), { lemma, partOfSpeech: "noun" });
+    noun.inflection = Object.assign(new NounInflection(), {
+      declension,
+      gender,
+    });
+    noun.translations = [new Translation(meaning, noun)];
+    await repository(Lexeme).save(noun);
+  }
+
+  const verb = Object.assign(new Lexeme(), {
+    lemma: "amo",
+    partOfSpeech: "verb",
+  });
+  verb.translations = [new Translation("love", verb)];
+  await repository(Lexeme).save(verb);
 }
 
 /** Seeds an author, a work with one book, and one line whose token is `word`. */
@@ -152,15 +190,62 @@ describe("lexico api graphql end-to-end suite", () => {
   let application: LexicoGraphqlApplication;
   let seeded: Seeded;
 
+  /** One page of the headings a path opens. */
+  async function levelAt(
+    path: readonly string[],
+  ): Promise<z.infer<typeof levelSchema>> {
+    const response = await application.query(
+      `query ($query: QueryInput!) {
+        dictionaryLevel(query: $query) {
+          headings { count filter }
+          pageInfo { total }
+        }
+      }`,
+      {
+        query: {
+          grouping: GROUPING,
+          pagination: { page: 1, size: 100 },
+          path,
+        },
+      },
+    );
+
+    expect(response.errors).toBeUndefined();
+
+    return levelSchema.parse(response.data?.["dictionaryLevel"]);
+  }
+
+  /** How many lemmas a path holds. */
+  async function totalAt(path: readonly string[]): Promise<number> {
+    const response = await application.query(
+      `query ($query: QueryInput!) {
+        dictionaryLemmas(query: $query) { pageInfo { total } }
+      }`,
+      {
+        query: {
+          grouping: GROUPING,
+          pagination: { page: 1, size: 1 },
+          path,
+        },
+      },
+    );
+
+    expect(response.errors).toBeUndefined();
+
+    return totalSchema.parse(response.data?.["dictionaryLemmas"]).pageInfo
+      .total;
+  }
+
   beforeAll(async () => {
     application = await startLexicoGraphqlApplication([
+      DictionaryModule,
       LoggerModule,
       LexemesModule,
       LiteratureModule,
-      SearchModule,
       WordsModule,
     ]);
     seeded = await seed(application.repository);
+    await application.ingest();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -328,33 +413,6 @@ describe("lexico api graphql end-to-end suite", () => {
       word: {
         wordForms: { edges: [{ node: { word: { data: "puellam" } } }] },
         wordLexemes: { edges: [{ node: { word: { data: "puellam" } } }] },
-      },
-    });
-  });
-
-  it("returns Latin search results wrapping their lexemes", async () => {
-    expect.hasAssertions();
-
-    const response = await application.query(`{
-      searchLatin(query: "puellam") {
-        totalCount
-        edges { node { source identifiers lexeme { __typename lemma } } }
-      }
-    }`);
-
-    expect(response.errors).toBeUndefined();
-    expect(response.data).toStrictEqual({
-      searchLatin: {
-        edges: [
-          {
-            node: {
-              identifiers: ["accusative singular"],
-              lexeme: { __typename: "Lexeme", lemma: "puella" },
-              source: "WORD_EXACT",
-            },
-          },
-        ],
-        totalCount: 1,
       },
     });
   });
@@ -546,5 +604,166 @@ describe("lexico api graphql end-to-end suite", () => {
       translation: [...AUDIT_FIELDS, "data"].toSorted(),
       wordForm: [...AUDIT_FIELDS, "form", "word"].toSorted(),
     });
+  });
+
+  it("returns the dictionary's catalog", async () => {
+    expect.hasAssertions();
+
+    const response = await application.query(`{
+      dictionaryCatalog {
+        attributes { slug isDiscrete operators options { slug } }
+        sorts { slug }
+        limits { filterNodes groupingFilters }
+      }
+    }`);
+
+    expect(response.errors).toBeUndefined();
+    expect(response.data).toMatchObject({
+      dictionaryCatalog: {
+        attributes: expect.arrayContaining([
+          {
+            isDiscrete: false,
+            operators: [
+              "MATCHES",
+              "IS",
+              "STARTS_WITH",
+              "CONTAINS",
+              "SIMILAR_TO",
+            ],
+            options: [],
+            slug: "lemma",
+          },
+          expect.objectContaining({
+            isDiscrete: true,
+            operators: ["IS"],
+            slug: "part-of-speech",
+          }),
+        ]),
+        limits: {
+          filterNodes: expect.any(Number),
+          groupingFilters: expect.any(Number),
+        },
+        sorts: expect.arrayContaining([{ slug: "alphabetical" }]),
+      },
+    });
+  });
+
+  it("counts each heading two levels deep as the lemmas at its path", async () => {
+    expect.hasAssertions();
+
+    const parts = await levelAt([]);
+
+    expect(parts).toStrictEqual({
+      headings: [
+        { count: 3, filter: "part-of-speech/noun" },
+        { count: 1, filter: "part-of-speech/verb" },
+      ],
+      pageInfo: { total: 2 },
+    });
+
+    const declensions = await levelAt(["part-of-speech/noun"]);
+
+    expect(declensions.headings).toStrictEqual([
+      { count: 2, filter: "declension/first" },
+      { count: 1, filter: "declension/second" },
+    ]);
+
+    for (const { count, filter } of parts.headings) {
+      await expect(totalAt([filter])).resolves.toBe(count);
+    }
+    for (const { count, filter } of declensions.headings) {
+      await expect(totalAt(["part-of-speech/noun", filter])).resolves.toBe(
+        count,
+      );
+    }
+  });
+
+  it("returns a filtered page of lemmas with only the selected parts", async () => {
+    expect.hasAssertions();
+
+    const response = await application.query(
+      `query ($query: QueryInput!) {
+        dictionaryLemmas(query: $query) {
+          lemmas {
+            lemma
+            partOfSpeech
+            etymology
+            inflection { __typename }
+            translations { edges { node { data } } }
+            match { source }
+          }
+          pageInfo { page size total }
+        }
+      }`,
+      {
+        query: {
+          filtering: {
+            root: {
+              condition: {
+                field: "part-of-speech",
+                operator: "IS",
+                values: ["noun"],
+              },
+            },
+          },
+          pagination: { page: 2, size: 2 },
+          selecting: { attributes: ["translations"] },
+          sorting: {
+            levels: [{ field: "alphabetical", order: "ASCENDING" }],
+          },
+        },
+      },
+    );
+
+    expect(response.errors).toBeUndefined();
+    expect(response.data).toStrictEqual({
+      dictionaryLemmas: {
+        lemmas: [
+          {
+            etymology: null,
+            inflection: null,
+            lemma: "servus",
+            match: null,
+            partOfSpeech: "noun",
+            translations: { edges: [{ node: { data: "slave" } }] },
+          },
+        ],
+        pageInfo: { page: 2, size: 2, total: 3 },
+      },
+    });
+  });
+
+  it.each([
+    [
+      "an unknown attribute",
+      "NOT_FOUND",
+      {
+        filtering: {
+          root: {
+            condition: { field: "color", operator: "IS", values: ["red"] },
+          },
+        },
+      },
+    ],
+    [
+      "a path that does not match its level",
+      "BAD_USER_INPUT",
+      { grouping: GROUPING, path: ["declension/first"] },
+    ],
+  ])("answers %s with %s", async (_case, code, input) => {
+    expect.hasAssertions();
+
+    for (const field of ["dictionaryLemmas", "dictionaryLevel"]) {
+      const response = await application.query(
+        `query ($query: QueryInput!) {
+          ${field}(query: $query) { pageInfo { total } }
+        }`,
+        { query: { ...input, pagination: { page: 1, size: 10 } } },
+      );
+
+      expect(
+        response.errors?.map(({ extensions }) => extensions),
+      ).toStrictEqual([{ code }]);
+    }
   });
 });

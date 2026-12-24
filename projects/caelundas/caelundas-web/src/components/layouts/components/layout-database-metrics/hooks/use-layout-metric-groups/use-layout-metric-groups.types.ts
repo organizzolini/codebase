@@ -1,9 +1,9 @@
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -15,7 +15,7 @@ export interface UseLayoutMetricGroupsOptions {
    * The open groups, shared with the other layouts.
    */
   open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
-  sort: readonly QuerySortLevel[] | undefined;
+  sort: readonly SortLevelInput[] | undefined;
 }
 
 /**
@@ -30,10 +30,6 @@ export interface UseLayoutMetricGroupsResult {
    * The groups loaded, every level sorted, which colors are shaped from.
    */
   groups: readonly MetricGroup[];
-  /**
-   * Opens a group and the one above it, so its subgroups show in its place, and names it for the Group strip.
-   */
-  open: (parent: string, id: string, color?: string) => void;
   /**
    * The groups shown now, in order.
    */

@@ -7,18 +7,14 @@ import {
   OPEN_START,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import {
-  DERIVED_FIELD_IDS,
-  TAG_FIELD_PREFIX,
-} from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { METRIC_SLUGS } from "../../../../../../../query-bar/components/sort-strip/sort-strip.constants";
+import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import type {
   CalendarEventsResultFieldsFragment,
   CalendarGroupFieldsFragment,
   FilterItemInput,
   PaginationInput,
-  SortLevelInput,
 } from "../../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
@@ -63,7 +59,7 @@ export function readColumnCountsEntry(
   const columnCounts: number[] = [];
 
   for (const column of columns) {
-    columnCounts.push(byMetric.get(column.replace(TAG_FIELD_PREFIX, "")) ?? 0);
+    columnCounts.push(byMetric.get(column) ?? 0);
   }
 
   return { columnCounts };
@@ -139,22 +135,22 @@ export function toCalendarEventsInput(
 
 // 🔏 Private Functions
 
-/** The deduplicated, stripped tag keys the selection and counted columns name. */
+/** The deduplicated tag keys the selection and counted columns name. */
 function listSelectedTags(query: CalendarEventsInputQuery): string[] {
   const tags = new Set<string>();
 
   for (const raw of new Set(query.select?.tags)) {
-    tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
+    tags.add(raw);
   }
 
   for (const raw of new Set(query.extras?.columns)) {
     if (!CALENDAR_NON_TAG_COLUMNS.has(raw)) {
-      tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
+      tags.add(raw);
     }
   }
 
   tags.delete("");
-  tags.delete("*");
+  tags.delete(ALL_TAGS_FIELD);
 
   return [...tags];
 }
@@ -305,8 +301,8 @@ function startFilterState(
         ]
       : [first, last];
 
-    items.push({ field: DERIVED_FIELD_IDS.date, operator: "BETWEEN", values });
-    skippedField = DERIVED_FIELD_IDS.date;
+    items.push({ field: DATE_FIELD, operator: "BETWEEN", values });
+    skippedField = DATE_FIELD;
   }
 
   const stack: CalendarFilterState["stack"] = [];
@@ -348,48 +344,34 @@ function toFilterRuleItem(
     return null;
   }
 
-  const cleanedField = rawField
-    .replace(/^tag:/u, "")
-    .replace(/^(end|during)-/u, "$1_");
+  const cleanedField = rawField.replace(/^(end|during)-/u, "$1_");
   const isLiteral = /^(?:text|duration-minutes)$/u.test(cleanedField);
   const values: string[] = [];
 
   for (const value of rule.values ?? []) {
-    values.push(
-      isLiteral
-        ? value
-        : value.replace(/^tag:/u, "").replace(/^(end|during)-/u, "$1_"),
-    );
+    values.push(isLiteral ? value : value.replace(/^(end|during)-/u, "$1_"));
   }
 
   return {
-    ...(/^$|^\*$/u.test(cleanedField) ? {} : { field: cleanedField }),
+    ...(["", ALL_TAGS_FIELD].includes(cleanedField)
+      ? {}
+      : { field: cleanedField }),
     ...(rule.negated ? { negated: true } : {}),
     operator: rule.filterOperator,
     ...(values.length > 0 ? { values } : {}),
   };
 }
 
-/** Converts `EventGroupingInput` levels into a partial `{ grouping }` object. */
+/** The grouping as the request's partial `{ grouping }` object. */
 function toGroupingPart(
   grouping: CalendarEventsInputQuery["grouping"],
 ): Pick<CalendarEventsVariables, "grouping"> {
-  const result: string[][] = [];
+  const levels: string[][] = [];
 
-  for (const level of new Set(grouping?.levels)) {
-    const raw = level.tags?.length ? level.tags : [level.parent ?? level.field];
-    const entries: string[] = [];
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const level of grouping ?? []) levels.push([...level]);
 
-    for (const entry of raw) {
-      entries.push(
-        entry.replace(/^tag:/u, "").replace(/^(end|during)-/u, "$1_"),
-      );
-    }
-
-    result.push(entries);
-  }
-
-  return result.length > 0 ? { grouping: result } : {};
+  return levels.length > 0 ? { grouping: levels } : {};
 }
 
 /** A value's metric and number, as a map's entry. */
@@ -402,7 +384,7 @@ function toMetricName(field: string): string {
   return field === TOTAL_DURATION_NAME ? "duration" : field;
 }
 
-/** Where a raw page sits, its size as the web's `limit`. */
+/** Where a raw page sits among its pages. */
 function toPageData({
   pageInfo,
   totalCount,
@@ -412,44 +394,28 @@ function toPageData({
 }>): PageData {
   const { count, page, size } = pageInfo;
 
-  return { count, limit: size, page, total: totalCount };
+  return { count, page, size, total: totalCount };
 }
 
-/** Converts page / limit fields into a partial `{ pagination }` object. */
+/** Converts page / size fields into a partial `{ pagination }` object. */
 function toPaginationPart(
   query: CalendarEventsInputQuery,
 ): Pick<CalendarEventsVariables, "pagination"> {
   const raw =
     typeof query.page === "object"
       ? query.page
-      : (query.pagination ?? { limit: query.pageSize, page: query.page });
+      : (query.pagination ?? { page: query.page, size: query.pageSize });
   const pagination: PaginationInput = {
-    ...(typeof raw.limit === "number" ? { size: raw.limit } : {}),
+    ...(typeof raw.size === "number" ? { size: raw.size } : {}),
     ...(typeof raw.page === "number" ? { page: raw.page } : {}),
   };
 
   return Object.keys(pagination).length > 0 ? { pagination } : {};
 }
 
-/** Converts `QuerySortLevel[]` into a partial `{ sorting }` object. */
+/** The sort levels as a partial `{ sorting }` object, none for none. */
 function toSortingPart(
   sort: CalendarEventsInputQuery["sort"],
 ): Pick<CalendarEventsVariables, "sorting"> {
-  const result: SortLevelInput[] = [];
-
-  // A level names its field by its key: the metric picked, the bare tag key, or a reserved name.
-  for (const { metric, sortDirection, sortKey, tag } of new Set(sort)) {
-    const names: Partial<Record<string, string>> = {
-      ...METRIC_SLUGS,
-      METRIC: metric ?? "",
-      ...(tag ? { TAG: tag.replace(TAG_FIELD_PREFIX, "") } : {}),
-    };
-
-    result.push({
-      field: names[sortKey] ?? "group",
-      order: sortDirection === "DESC" ? "DESCENDING" : "ASCENDING",
-    });
-  }
-
-  return result.length > 0 ? { sorting: result } : {};
+  return sort && sort.length > 0 ? { sorting: [...sort] } : {};
 }

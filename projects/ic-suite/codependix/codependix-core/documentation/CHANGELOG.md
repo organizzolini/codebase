@@ -1,3 +1,19 @@
+## 0.0.149 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.145
+- Updated codependix-output to 0.0.151
+- Updated codependix-input to 0.0.150
+
+## 0.0.148 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.144
+- Updated codependix-output to 0.0.150
+- Updated codependix-input to 0.0.149
+
 ## 0.0.147 (2026-12-24)
 
 ### 🧱 Updated Dependencies

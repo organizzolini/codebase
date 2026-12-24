@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { inferenceEnvironmentSchema } from "@codebase/inference";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
 // 🔐 Private Constants
@@ -20,4 +21,8 @@ export const environmentSchema = z.object({
     ),
   LEXICO_API_LIGHTSHIP_PORT: z.coerce.number().default(9000),
   LEXICO_API_PORT: z.coerce.number().default(3000),
+  // Both set, or a search by meaning is not offered.
+  ...inferenceEnvironmentSchema
+    .pick({ OPENROUTER_API_KEY: true, OPENROUTER_EMBEDDING_MODEL: true })
+    .partial().shape,
 });

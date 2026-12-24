@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import { useLayoutNames } from "../../../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import {
   NO_GROUPING,
   NO_NATIVE_TOOLTIP,
@@ -40,6 +41,7 @@ export function useLayoutCalendar(
   } = properties;
 
   // 🪝 Hooks
+  const { toEventCalendarView } = useLayoutNames();
   const { toCalendarEvents } = useEventCalendarEvents();
   const scale = useLayoutCalendarScale({ compact, layout });
   const clustered = useLayoutCalendarClusters({
@@ -66,7 +68,7 @@ export function useLayoutCalendar(
   });
 
   // 🏗 Setup
-  const view = layout;
+  const view = toEventCalendarView(layout);
   const frame = useMemo(
     () => ({
       classNames: scale.geometry.classNames,
@@ -84,7 +86,7 @@ export function useLayoutCalendar(
   const calendarEvents = useMemo(
     () =>
       toCalendarEvents(clustered.events, {
-        isMonth: layout === "month",
+        isMonth: layout === "calendar-month",
         origins: clustered.origins,
       }),
     [clustered.events, clustered.origins, layout, toCalendarEvents],

@@ -4,15 +4,13 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { FacetsService } from "./facets.service";
 
-import type { FacetRow } from "../../tags.types";
+import type { TagNode } from "../../tags.types";
 
-/** A tag row with the fields a test does not set left at their defaults. */
-function row(
-  fields: Partial<FacetRow> & Pick<FacetRow, "id" | "name">,
-): FacetRow {
+/** A tag with the fields a test does not set left at their defaults. */
+function node(
+  fields: Partial<TagNode> & Pick<TagNode, "id" | "name">,
+): TagNode {
   return {
-    count: 0,
-    depth: 0,
     icon: null,
     isDefaultGroup: true,
     isFilterable: true,
@@ -21,15 +19,10 @@ function row(
     isSortable: true,
     key: fields.id,
     label: fields.name,
-    namesBelowRoot: [fields.name],
     note: null,
-    parentId: null,
-    parentNames: [],
-    pathBelowRoot: fields.name.toLowerCase(),
     rank: 0,
-    rootId: fields.id,
+    section: null,
     slug: fields.name.toLowerCase(),
-    tagRank: `00000:${fields.name.toLowerCase()}`,
     ...fields,
   };
 }
@@ -49,65 +42,39 @@ describe(FacetsService, () => {
     expect.hasAssertions();
 
     const ranked = service.rankRoots([
-      row({ id: "b", name: "B" }),
-      row({ id: "c", name: "C", rank: 2 }),
-      row({ id: "a", name: "A" }),
-      row({ id: "d", name: "D", rank: 1 }),
+      node({ id: "b", name: "B" }),
+      node({ id: "c", name: "C", rank: 2 }),
+      node({ id: "a", name: "A" }),
+      node({ id: "d", name: "D", rank: 1 }),
     ]);
 
     expect(ranked.map(({ id }) => id)).toStrictEqual(["d", "c", "a", "b"]);
   });
 
-  it("makes a root and a facet value of a row, naming each by key", () => {
+  it("makes a field and a facet value of a tag, naming each by key", () => {
     expect.hasAssertions();
 
-    const mars = row({
+    const mars = node({
       icon: "orb",
       id: "0199b1a0-0000-7000-8000-000000000001",
-      key: "body_planet_mars",
-      label: "Planet Mars",
+      key: "body_mars",
+      label: "Body Mars",
       name: "Mars",
+      section: "Planets",
     });
 
     expect(service.toFacetRoot(mars)).toMatchObject({
       icon: "orb",
-      id: "body_planet_mars",
+      id: "body_mars",
+      name: "Mars",
+      section: "Planets",
       values: [],
     });
-    expect(service.toFacetValue(mars, undefined)).toMatchObject({
-      id: "body_planet_mars",
-      name: "Planet Mars",
-    });
-  });
-
-  it("names the other parents a tag sits under, in the order of their paths", () => {
-    expect.hasAssertions();
-
-    const tag = row({
-      id: "t",
-      name: "T",
-      namesBelowRoot: ["A", "T"],
-      parentId: "p1",
-      pathBelowRoot: "a_t",
-    });
-    const parents = new Map([
-      ["p1", ["A"]],
-      ["p2", ["Z", "B"]],
-      ["p3", ["M", "C"]],
-    ]);
-
-    expect(service.toFacetValue(tag, parents).parents).toStrictEqual([
-      "C",
-      "B",
-    ]);
-    // Whatever order the parents were read in.
-    expect(
-      service.toFacetValue(tag, new Map([...parents].toReversed())).parents,
-    ).toStrictEqual(["C", "B"]);
-    expect(service.toFacetValue(tag, undefined)).toMatchObject({
-      names: ["A", "T"],
-      parents: [],
-      path: "a_t",
+    expect(service.toFacetValue(mars, 2)).toMatchObject({
+      count: 2,
+      id: "body_mars",
+      name: "Body Mars",
+      section: "Planets",
     });
   });
 });

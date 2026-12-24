@@ -1,7 +1,7 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../calendar-frame/events-api.types";
 import type { ColorScheme } from "./calendar-color-schemes.types";
 
@@ -17,10 +17,10 @@ export interface UseGroupColoringsProperties {
   colors: boolean;
   events: readonly CalendarEventRecord[];
   /**
-   * The tag roots the data has, which name the groups.
+   * The tag fields the data has, which name the groups.
    */
   facets: readonly FacetFieldsFragment[];
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
 }
 
 /**

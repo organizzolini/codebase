@@ -1,21 +1,15 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  createChartBar,
-  createChartSegment,
-} from "../../../../../../../../../testing/metrics/chart-bars";
+import { createChartBar } from "../../../../../../../../../testing/metrics/chart-bars";
 
 import { useChartDrawing } from "./use-chart-drawing";
 
 const {
   findBarClassName,
-  findChartSegment,
   findPreviousPaint,
   findSeriesPaint,
   isMonochrome,
-  limitTooltipRows,
-  listChartSeries,
   truncateChartLabel,
 } = renderHook(() => useChartDrawing()).result.current;
 
@@ -25,12 +19,9 @@ describe(useChartDrawing, () => {
 
     expect(result.current).toStrictEqual({
       findBarClassName: expect.anything(),
-      findChartSegment: expect.anything(),
       findPreviousPaint: expect.anything(),
       findSeriesPaint: expect.anything(),
       isMonochrome: expect.anything(),
-      limitTooltipRows: expect.anything(),
-      listChartSeries: expect.anything(),
       truncateChartLabel: expect.anything(),
     });
   });
@@ -49,27 +40,14 @@ describe(useChartDrawing, () => {
 
     rerender();
 
-    expect(result.current.findChartSegment).toBe(first.findChartSegment);
     expect(result.current.findPreviousPaint).toBe(first.findPreviousPaint);
     expect(result.current.findSeriesPaint).toBe(first.findSeriesPaint);
     expect(result.current.isMonochrome).toBe(first.isMonochrome);
-    expect(result.current.limitTooltipRows).toBe(first.limitTooltipRows);
-    expect(result.current.listChartSeries).toBe(first.listChartSeries);
     expect(result.current.truncateChartLabel).toBe(first.truncateChartLabel);
   });
 
-  describe(findChartSegment, () => {
-    it("finds the piece at a position, none past the last", () => {
-      const bar = createChartBar({ segments: [createChartSegment()] });
-
-      expect(findChartSegment(bar, 0)).toBe(bar.segments[0]);
-      expect(findChartSegment(bar, 1)).toBeUndefined();
-      expect(findChartSegment(bar)).toBeUndefined();
-    });
-  });
-
   describe(findSeriesPaint, () => {
-    it("paints a piece in its color, else the default", () => {
+    it("paints a bar in its color, else the default", () => {
       expect(findSeriesPaint("red", false)).toStrictEqual({ fill: "red" });
       expect(findSeriesPaint("red", true)).not.toStrictEqual({ fill: "red" });
     });
@@ -83,38 +61,11 @@ describe(useChartDrawing, () => {
   });
 
   describe(isMonochrome, () => {
-    it("is true only where no bar nor piece has a color", () => {
-      const plain = createChartBar({
-        color: undefined,
-        segments: [createChartSegment({ color: undefined })],
-      });
-      const colored = createChartBar({ color: "red" });
+    it("is true only where no bar has a color", () => {
+      const plain = createChartBar({ color: undefined });
 
       expect(isMonochrome([plain])).toBe(true);
-      expect(isMonochrome([plain, colored])).toBe(false);
-    });
-  });
-
-  describe(limitTooltipRows, () => {
-    it("shows every row of a short list", () => {
-      expect(limitTooltipRows([{ name: "a" }])).toStrictEqual({
-        hidden: 0,
-        shown: [{ name: "a" }],
-      });
-      expect(limitTooltipRows(undefined)).toStrictEqual({
-        hidden: 0,
-        shown: [],
-      });
-    });
-  });
-
-  describe(listChartSeries, () => {
-    it("lists one series per stack position of the tallest bar", () => {
-      const bar = createChartBar({
-        segments: [createChartSegment(), createChartSegment()],
-      });
-
-      expect(listChartSeries([bar])).toStrictEqual([0, 1]);
+      expect(isMonochrome([plain, createChartBar()])).toBe(false);
     });
   });
 
