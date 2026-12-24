@@ -15,14 +15,6 @@ import type {
 
 // 🔑 Public Constants
 
-// An ordinary first page takes well under both of these bounds, which keep
-// one link from holding its answer or starting reads without end.
-/** The most reads a server makes ahead of a page. */
-export const AHEAD_MAXIMUM_READS = 20;
-
-/** Milliseconds a server reads ahead before answering. */
-export const AHEAD_TIME_LIMIT = 1000;
-
 /** Milliseconds the catalog is waited for: the page needs it. */
 export const CATALOG_TIME_LIMIT = 10_000;
 

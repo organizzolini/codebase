@@ -54,18 +54,11 @@ export default {
       include: ["dist/client/**/*.css"],
       name: "Client CSS",
     },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/server/**/*.js"],
-      name: "Server JavaScript",
-    },
   ],
   limits: [
     ...directoryLimits,
     { metric: "Client entry JavaScript.size", value: "384 KB" },
     { metric: "Client route JavaScript.size", value: "260 KB" },
     { metric: "Client CSS.size", value: "48 KB" },
-    { metric: "Server JavaScript.size", value: "384 KB" },
   ],
 };

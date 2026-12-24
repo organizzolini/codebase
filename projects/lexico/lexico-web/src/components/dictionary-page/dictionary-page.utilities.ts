@@ -6,10 +6,7 @@ import {
   findUnknownSlug,
   readQuery,
   SEARCH_EITHER,
-  toLevelOptions,
-  toPathKey,
   toQueryInput,
-  toRowsOptions,
 } from "@codebase/presentation";
 
 import {
@@ -28,14 +25,11 @@ import {
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   ADDED_SORTS,
-  AHEAD_MAXIMUM_READS,
-  AHEAD_TIME_LIMIT,
   CATALOG_TIME_LIMIT,
   DEFAULT_LAYOUT,
   DEFAULT_SELECTING,
   DEFAULT_SORT,
   LAYOUTS,
-  NOUN,
   OPERATORS,
   SEARCH_WAYS,
   STRIPS,
@@ -59,7 +53,6 @@ import type {
   QueryCatalog,
   QueryFailureDescription,
   QueryLevelAnswer,
-  QueryReadSettings,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -103,28 +96,10 @@ export async function loadForms(
 }
 
 /** The query bar's catalog, which the client asks for once. */
-export async function readCatalog(
+export async function readDictionary(
   queryClient: QueryClient,
 ): Promise<QueryCatalog> {
   return queryClient.query(toCatalogOptions());
-}
-
-/** The catalog, and on a server what the link opens, read into the client. */
-export async function readDictionary(
-  queryClient: QueryClient,
-  search: Record<string, unknown>,
-): Promise<void> {
-  const catalog = await readCatalog(queryClient);
-  const value = validateDictionarySearch(search);
-
-  // In the browser the strips show at once, and the page reads for itself.
-  if (!import.meta.env.SSR || toUnknownError(catalog, value)) return;
-
-  await prefetchResults(queryClient, {
-    noun: NOUN,
-    pageSizes: catalog.pageSizes,
-    value: toShownQuery(value),
-  });
 }
 
 /** One page of the headings at a path. */
@@ -305,72 +280,6 @@ async function getLexemeForms(
     { id },
     { signal, timeLimit: READ_TIME_LIMIT },
   );
-}
-
-/**
- * Reads into a server's client what a query shows first: a level of headings at
- * a time down the open ones, then their rows. Failed, late and excess reads are
- * left to the page.
- */
-async function prefetchResults(
-  queryClient: QueryClient,
-  settings: QueryReadSettings,
-): Promise<void> {
-  const depth = settings.value.grouping?.levels?.length ?? 0;
-  let readsLeft = AHEAD_MAXIMUM_READS;
-  const late = new AbortController();
-  const timer = setTimeout(() => {
-    late.abort();
-    void queryClient.cancelQueries({ queryKey: [NOUN] });
-  }, AHEAD_TIME_LIMIT);
-  let paths: (readonly string[])[] = [[]];
-
-  // A level at a time, in loops, keeps the call stacks shallow.
-  for (
-    let reached = 0;
-    reached <= depth && !late.signal.aborted;
-    reached += 1
-  ) {
-    const asked = paths.slice(0, readsLeft);
-    readsLeft -= asked.length;
-    const opened: (readonly string[])[] = [];
-    const reads: Promise<unknown>[] = [];
-
-    for (const path of asked) {
-      // Asked once: a retry is the page's.
-      reads.push(
-        reached < depth
-          ? queryClient
-              .query({
-                ...toLevelOptions({ ...settings, readLevel }, path),
-                retry: false,
-              })
-              .then(({ headings }) => {
-                for (const { filter } of headings) {
-                  const child = [...path, filter];
-
-                  if (settings.value.open?.[toPathKey(child)] !== undefined) {
-                    opened.push(child);
-                  }
-                }
-              })
-          : queryClient.query({
-              ...toRowsOptions({ ...settings, readRows }, path),
-              retry: false,
-            }),
-      );
-    }
-
-    await Promise.allSettled(reads);
-    paths = opened;
-  }
-
-  clearTimeout(timer);
-  // What has no answer is not drawn, nor its error sent to the browser.
-  queryClient.removeQueries({
-    predicate: ({ state }) => state.status !== "success",
-    queryKey: [NOUN],
-  });
 }
 
 /** The API's query for one heading's page. */

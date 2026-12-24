@@ -1,4 +1,5 @@
 import {
+  ClientOnly,
   createRootRoute,
   HeadContent,
   Link,
@@ -12,6 +13,7 @@ import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
+  Spinner,
 } from "@codebase/presentation";
 
 import { ApplicationSidebar } from "../components/application-sidebar/application-sidebar";
@@ -86,18 +88,28 @@ function NotFound(): ReactNode {
  * inside the main region beside it.
  */
 function RootComponent(): ReactNode {
+  // The browser hydrates one shell, drawn by the build, at every path, so it shows
+  // nothing that depends on one: not the sidebar's marks, nor the page.
   return (
-    <SidebarProvider>
-      <ApplicationSidebar />
-      <SidebarInset>
-        {/* On a phone the sidebar is a sheet with no rail, so this is the only control that opens it */}
-        <SidebarTrigger className="fixed top-3 left-3 z-20 md:hidden" />
-        {/* 16px matches the gap between result cards; the floating sidebar already leaves 8px on its side */}
-        <div className="flex-1 p-4 md:pl-2">
-          <Outlet />
+    <ClientOnly
+      fallback={
+        <div className="flex min-h-svh items-center justify-center">
+          <Spinner />
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+      }
+    >
+      <SidebarProvider>
+        <ApplicationSidebar />
+        <SidebarInset>
+          {/* On a phone the sidebar is a sheet with no rail, so this is the only control that opens it */}
+          <SidebarTrigger className="fixed top-3 left-3 z-20 md:hidden" />
+          {/* 16px matches the gap between result cards; the floating sidebar already leaves 8px on its side */}
+          <div className="flex-1 p-4 md:pl-2">
+            <Outlet />
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
+    </ClientOnly>
   );
 }
 
