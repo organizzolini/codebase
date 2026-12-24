@@ -128,7 +128,7 @@ describe(CalendarEventsReadService, () => {
     expect(compile).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ zone: "America/New_York" }),
     );
-    expect(events["query"]).toHaveBeenCalledOnce();
+    expect(events["query"]).toHaveBeenCalledExactlyOnceWith("0", []);
   });
 
   it("reads records for the ids of the event rows, in their order", async () => {
