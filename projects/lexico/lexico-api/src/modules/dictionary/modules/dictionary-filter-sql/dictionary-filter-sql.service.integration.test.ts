@@ -1,6 +1,5 @@
 /* cspell:words atque ellu giri llae lovf melius puellan uell zzzzzque abac aether amabilis amabo amat amorem amore amoris amicus bellus bellorum amatus bellun puella puellae puellam puellamque rosaque umbrarum ventorum ventus */
 
-import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -8,7 +7,6 @@ import {
   ConditionOperator,
   FilteringInput,
   FilterNodeInput,
-  GraphqlServerService,
 } from "@codebase/interface";
 import {
   AdjectiveInflection,
@@ -31,10 +29,7 @@ import {
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
-import { LexemesService } from "../../../lexemes/lexemes.service";
-import { CatalogService } from "../catalog/catalog.service";
-import { MacronsService } from "../search/modules/macrons/macrons.service";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
+import { DICTIONARY_PROVIDERS } from "../../../../../testing/fixtures/dictionary-queries";
 
 import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
 
@@ -250,11 +245,7 @@ describe("dictionary filter SQL integration suite", () => {
       DictionaryFilterSqlService,
       {
         providers: [
-          CatalogService,
-          MacronsService,
-          SearchMatchingService,
-          { provide: LexemesService, useValue: createMock<LexemesService>() },
-          GraphqlServerService,
+          ...DICTIONARY_PROVIDERS,
           {
             provide: getRepositoryToken(Lexeme),
             useValue: database.repository(Lexeme),

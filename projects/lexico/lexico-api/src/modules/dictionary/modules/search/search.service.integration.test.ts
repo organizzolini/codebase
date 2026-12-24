@@ -35,22 +35,12 @@ import {
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
+import { DICTIONARY_PROVIDERS } from "../../../../../testing/fixtures/dictionary-queries";
 import { createSearchMatcher } from "../../../../../testing/mappers";
-import { LexemesService } from "../../../lexemes/lexemes.service";
-import { FormsService } from "../../../lexemes/modules/forms/forms.service";
-import { InflectionsService } from "../../../lexemes/modules/inflections/inflections.service";
-import { LexemeDetailsService } from "../../../lexemes/modules/lexeme-details/lexeme-details.service";
-import { LexemeQueriesService } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.service";
 import { PaginationService } from "../../../pagination/pagination.service";
-import { CatalogService } from "../catalog/catalog.service";
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
-import { DictionaryRankingService } from "../dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
-import { DictionarySelectionService } from "../dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
-import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
 import { MacronsService } from "./modules/macrons/macrons.service";
-import { SearchMatchingService } from "./modules/search-matching/search-matching.service";
 import { SearchMatchSource } from "./modules/search-results/search-results.entities";
 import { SearchService } from "./search.service";
 
@@ -756,22 +746,7 @@ describe("search service integration suite", () => {
         DictionaryLemmasService,
         {
           providers: [
-            CatalogService,
-            DictionaryFilterSqlService,
-            DictionaryRankingService,
-            DictionaryRequestsService,
-            DictionarySelectionService,
-            FormsService,
-            GraphqlServerService,
-            InflectionsService,
-            LexemeDetailsService,
-            LexemesService,
-            MacronsService,
-            SearchMatchingService,
-            {
-              provide: LexemeQueriesService,
-              useValue: createMock<LexemeQueriesService>(),
-            },
+            ...DICTIONARY_PROVIDERS,
             {
               provide: getRepositoryToken(Lexeme),
               useValue: database.repository(Lexeme),

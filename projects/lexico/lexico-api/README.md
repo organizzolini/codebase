@@ -84,6 +84,42 @@ Postgres finds text matches; DuckDB does the rest over the
 full size are in the
 [benchmark README](../lexico-db/infrastructure/benchmark/README.md#through-the-api).
 
+### Search by meaning
+
+`means`, on `translation` alone, finds lemmas whose translations are close in
+meaning to the words, such as _fire_ for _ignis_. For each value it takes the
+200 lemmas with the closest
+[meaning vectors](../lexico-db/documentation/analytical-tables.md#meaning-vectors),
+before any other filter or path, so headings and totals count from those.
+Several values are alternatives. Its matches report `MEANING`, and rank below
+every text match.
+
+It is offered only when both of these are set. Without them the API works as
+before, and `means` is refused as an operator that does not apply.
+
+| Variable | What it is |
+| --- | --- |
+| `OPENROUTER_API_KEY` | The OpenRouter key |
+| `OPENROUTER_EMBEDDING_MODEL` | The model the lemmas were embedded with |
+
+To set it up:
+
+1. Run the lexico migrations.
+2. Set both variables for `lexico-cli`, and run its `embeddings` command.
+3. Set both for the API, with the same model. Vectors of another model never
+   match, so change the model here only after the command has finished.
+
+Its limits:
+
+- A query holds at most 8 different meanings, of at most 256 characters each.
+- Words that differ only in case, macrons or spacing are one. Their vector is
+  saved, and asked for only once.
+- New words cost one request, never retried, within 10 seconds. The process
+  allows 20 requests a minute and 1,000 a day, counted per replica and reset by
+  a restart, and the key's own allowance is shared with everything else using it.
+- When a vector cannot be had, the query fails with `MEANING_UNAVAILABLE`, and
+  the cause is logged. Queries without `means` are not affected.
+
 ## GraphQL types
 
 The API's object types are its own, not lexico-db' TypeORM entities.

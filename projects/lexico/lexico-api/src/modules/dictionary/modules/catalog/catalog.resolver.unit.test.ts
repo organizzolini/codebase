@@ -1,3 +1,4 @@
+import { ConfigService } from "@nestjs/config";
 import {
   GraphQLSchemaBuilderModule,
   GraphQLSchemaFactory,
@@ -12,14 +13,17 @@ import { CatalogService } from "./catalog.service";
 describe(CatalogResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(CatalogResolver, {
-      providers: [CatalogService],
+      providers: [
+        CatalogService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
+      ],
     });
 
     expect(instance).toBeInstanceOf(CatalogResolver);
   });
 
   it("serves the catalog the service builds", () => {
-    const service = new CatalogService();
+    const service = new CatalogService(new ConfigService({}));
 
     expect(new CatalogResolver(service).dictionaryCatalog()).toStrictEqual(
       service.catalog(),
@@ -29,7 +33,10 @@ describe(CatalogResolver, () => {
   it("adds options to the shared attribute type in the schema", async () => {
     const { module } = await buildTestingModule(CatalogResolver, {
       imports: [GraphQLSchemaBuilderModule],
-      providers: [CatalogService],
+      providers: [
+        CatalogService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
+      ],
     });
 
     const schema = await module

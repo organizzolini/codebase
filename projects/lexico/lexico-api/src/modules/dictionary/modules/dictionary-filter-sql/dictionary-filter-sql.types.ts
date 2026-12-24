@@ -18,6 +18,8 @@ export type DictionaryJoin = "inflections" | "ranks";
 /** One filter's compiling: its DuckDB values, and its text for Postgres. */
 export interface FilterCompilation {
   analytical: unknown[];
+  /** The wordings searched by meaning, numbered by place. */
+  meanings: string[];
   postgres: FilterWriter;
   /** One Postgres select for each text condition. */
   texts: TextSelect[];

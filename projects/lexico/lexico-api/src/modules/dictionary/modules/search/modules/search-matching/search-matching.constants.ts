@@ -59,6 +59,9 @@ export const SCORE_TRANSLATION_PREFIX = 0.8;
 export const SCORE_TRANSLATION_FULLTEXT = 0.6;
 export const SCORE_FUZZY = 0.4;
 
+/** Best score of a match by meaning, below every text match. */
+export const SCORE_MEANING = 0.1;
+
 /** Score lost per edit from `SCORE_FUZZY`, keeping fuzzy below prefix. */
 export const SCORE_FUZZY_STEP = 0.1;
 

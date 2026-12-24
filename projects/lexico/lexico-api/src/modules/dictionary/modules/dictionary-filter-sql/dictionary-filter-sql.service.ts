@@ -2,17 +2,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { GraphQLError } from "graphql";
 
 import { ConditionOperator } from "@codebase/interface";
-import {
-  InjectRepository,
-  Lexeme,
-  type Repository,
-  Translation,
-  Word,
-  WordLexeme,
-} from "@codebase/lexico-db";
+import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 
 import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
 import { CatalogService } from "../catalog/catalog.service";
+import { MeaningService } from "../meaning/meaning.service";
 import { MacronsService } from "../search/modules/macrons/macrons.service";
 import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
 
@@ -26,6 +20,7 @@ import {
 import {
   analyticalList,
   encliticTier,
+  filterTables,
   joinedScores,
   literalTier,
   matchedRelation,
@@ -40,7 +35,6 @@ import type {
   CompiledFilter,
   DictionaryJoin,
   FilterCompilation,
-  FilterTables,
   FilterWriter,
   TextMatches,
   TextSelect,
@@ -62,6 +56,7 @@ export class DictionaryFilterSqlService {
     @Inject(MacronsService) private readonly macronsService: MacronsService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
+    @Inject(MeaningService) private readonly meaningService: MeaningService,
   ) {}
 
   // 🔐 Private Fields
@@ -86,6 +81,7 @@ export class DictionaryFilterSqlService {
     const { parameters: bound, writer } = this.writer();
     const compilation: FilterCompilation = {
       analytical: [],
+      meanings: [],
       postgres: writer,
       texts: [],
     };
@@ -121,6 +117,13 @@ export class DictionaryFilterSqlService {
     if (!attribute) throw notFound("attribute", field);
     if (!attribute.operators.includes(operator)) {
       throw this.badInput(`${operator} does not apply to ${field}.`);
+    }
+
+    if (operator === ConditionOperator.MEANS) {
+      return this.meaningService.condition(
+        compilation.meanings,
+        this.queriesOf(values),
+      );
     }
 
     const sources = TEXT_SOURCES.get(field);
@@ -270,7 +273,7 @@ export class DictionaryFilterSqlService {
   ): Promise<Map<number, TextMatches>> {
     if (texts.length === 0) return new Map();
 
-    const { lexemes } = this.tables();
+    const { lexemes } = filterTables(this.lexemeRepository.manager.dataSource);
     const live = "lexemes.deleted_at is null";
     const selects = texts.map(({ isScored, sql }, index) => {
       const condition = `select ${String(index)} as condition, string_agg(lexemes.id::text, ',') as ids`;
@@ -310,21 +313,6 @@ export class DictionaryFilterSqlService {
     return edits > 0 && term.length <= SIMILAR_MAXIMUM_LENGTH
       ? [similarTier(writer, source, { edits, term })]
       : [];
-  }
-
-  /** The schema-qualified tables, as the entities name them. */
-  private tables(): FilterTables {
-    const { dataSource } = this.lexemeRepository.manager;
-    const path = (
-      entity: Parameters<typeof dataSource.getMetadata>[0],
-    ): string => dataSource.getMetadata(entity).tablePath;
-
-    return {
-      lexemes: path(Lexeme),
-      translations: path(Translation),
-      wordLexemes: path(WordLexeme),
-      words: path(Word),
-    };
   }
 
   /** Every select one source needs for an operator and its values. */
@@ -396,7 +384,7 @@ export class DictionaryFilterSqlService {
 
           return `$${String(parameters.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
         },
-        tables: this.tables(),
+        tables: filterTables(this.lexemeRepository.manager.dataSource),
       },
     };
   }
@@ -420,6 +408,10 @@ export class DictionaryFilterSqlService {
     const relations = compilation.texts.map(
       (_, index) =>
         `text_${String(index)} as (${matchedRelation(parameters, found.get(index))})`,
+    );
+    const { meanings } = compilation;
+    relations.push(
+      ...(await this.meaningService.relationsOf(meanings, parameters)),
     );
     const withTexts =
       relations.length > 0 ? `with ${relations.join(", ")} ` : "";

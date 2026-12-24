@@ -1,3 +1,4 @@
+import { ConfigService } from "@nestjs/config";
 import { describe, expect, it } from "vitest";
 
 import { ConditionOperator, queryInputSchema } from "@codebase/interface";
@@ -40,7 +41,7 @@ const EXPECTED_STRIPS = {
 };
 
 describe(CatalogService, () => {
-  const service = new CatalogService();
+  const service = new CatalogService(new ConfigService({}));
 
   /** The option slugs of one attribute. */
   const optionsOf = (slug: string): string[] =>
@@ -50,7 +51,9 @@ describe(CatalogService, () => {
       ?.options.map((option) => option.slug) ?? [];
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(CatalogService);
+    const { instance } = await buildTestingModule(CatalogService, {
+      providers: [{ provide: ConfigService, useValue: new ConfigService({}) }],
+    });
 
     expect(instance).toBeInstanceOf(CatalogService);
   });
@@ -167,5 +170,22 @@ describe(CatalogService, () => {
       "count",
     ]);
     expect(limits).toStrictEqual({ filterNodes: 64, groupingFilters: 64 });
+  });
+
+  it.each([
+    [{}, false],
+    [{ OPENROUTER_API_KEY: "key" }, false],
+    [{ OPENROUTER_EMBEDDING_MODEL: "model" }, false],
+    [{ OPENROUTER_API_KEY: "key", OPENROUTER_EMBEDDING_MODEL: "model" }, true],
+  ])("offers means on translation alone, given %o: %s", (values, offered) => {
+    const configured = new CatalogService(new ConfigService(values));
+    const withMeans = configured
+      .catalog()
+      .attributes.filter(({ operators }) =>
+        operators.includes(ConditionOperator.MEANS),
+      )
+      .map(({ slug }) => slug);
+
+    expect(withMeans).toStrictEqual(offered ? ["translation"] : []);
   });
 });

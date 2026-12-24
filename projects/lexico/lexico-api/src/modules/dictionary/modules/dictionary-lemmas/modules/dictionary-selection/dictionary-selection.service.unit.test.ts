@@ -1,4 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
+import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it } from "vitest";
 
@@ -15,6 +16,7 @@ describe(DictionarySelectionService, () => {
     const { instance } = await buildTestingModule(DictionarySelectionService, {
       providers: [
         CatalogService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
         { provide: LexemesService, useValue: createMock<LexemesService>() },
         {
           provide: getRepositoryToken(Lexeme),
