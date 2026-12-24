@@ -1,6 +1,9 @@
-query Skyfield($input: SkyfieldInput!, $includeDetails: Boolean = false) {
+query Skyfield(
+  $input: SkyfieldInput!
+  $includeDetails: Boolean = false
+  $includeSky: Boolean = false
+) {
   skyfield(input: $input) {
-    svg
     bodies @include(if: $includeDetails) {
       color
       declinationDegrees
@@ -36,23 +39,64 @@ query Skyfield($input: SkyfieldInput!, $includeDetails: Boolean = false) {
       name
       rightAscensionHours
     }
-    measurements {
-      ...SkyfieldMeasurementsFields
+    sky @include(if: $includeSky) {
+      ...SkyfieldSkyFields
     }
   }
 }
 
-fragment SkyfieldMeasurementsFields on SkyfieldMeasurements {
-  bottomAltitudeDegrees
-  fieldOfViewClamped
-  fieldOfViewLimitDegrees
-  periodSeconds
-  poleDistanceAboveScreen
-  realTimeMultiple
-  segmentsDrawn
-  starsDrawn
-  starsInCatalog
-  svgLength
-  topAltitudeDegrees
-  verticalFieldOfViewDegrees
+fragment SkyfieldSkyFields on SkyfieldSky {
+  activeSeasonArc {
+    color
+    points
+  }
+  constellationBoundaries {
+    firstConstellationId
+    points
+    secondConstellationId
+  }
+  constellationSegments {
+    designation
+    points
+  }
+  ecliptic
+  hexadecans
+  localSiderealDegrees
+  seasonLabels {
+    color
+    isActive
+    name
+    point
+    slug
+  }
+  selectedConstellations
+  signBoundaries
+  signLabels {
+    point
+    sign
+  }
+  signSubdivisions
+  solarApsides {
+    color
+    name
+    point
+    slug
+  }
+  stars {
+    color
+    colorIndex
+    declinationDegrees
+    hipparcosNumber
+    magnitude
+    name
+    rightAscensionHours
+  }
+  wheelDivisions {
+    color
+    kind
+    labelPoint
+    name
+    points
+    slug
+  }
 }

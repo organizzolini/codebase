@@ -83,6 +83,12 @@ export interface QueryFacetSegmentModel {
 /** A tree's props, minus how it is drawn. */
 export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
 
+/** How a strip's menus search and open; a menu's own settings win. */
+export type QueryMenuOptions = Pick<
+  QueryMenuTreeProperties,
+  "noteBranches" | "pickOnEnter" | "placeholder" | "revealPicks"
+>;
+
 /** Which way a sort level orders, named as the GraphQL enum is. */
 export type QuerySortOrder = "ASCENDING" | "DESCENDING";
 

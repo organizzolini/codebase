@@ -5,29 +5,34 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { SyntaxService } from "../../../../../syntax/syntax.service";
+
 import {
   EMPTY_HCL_RESULT,
   HCL_ATTRIBUTE_PATTERN,
-  HCL_BLOCK_PATTERN,
   HCL_INTERPOLATION_PATTERN,
 } from "./hcl.constants";
 
+import type { HclNode } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.types";
 import type { HclInput, HclResult } from "./hcl.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
  * Counts the blocks and attributes an HCL configuration declares.
  *
- * Blocks are recognized by the header that opens them, which also names what
- * kind they are: a `resource` block and an `output` block are both blocks, and
- * knowing how many of each is what makes the count worth reading.
+ * Blocks come from the parsed tree, which names what kind each one is: knowing
+ * how many are resources or outputs is what makes the count worth reading.
+ * Everything else is counted by line, keys inside object values included.
  */
 @Injectable()
 /* v8 ignore stop */
 export class HclService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly syntax: SyntaxService,
+    private readonly logger: LoggerService,
+  ) {
     this.logger.setContext(HclService.name);
   }
 
@@ -37,22 +42,36 @@ export class HclService {
 
   // 🔏 Private Methods
 
-  /** Records the block a header opens, by the kind it names. */
-  private countBlock(blockKind: string, result: HclResult): void {
-    result.blocks++;
+  /** Records every block of a body, however deep, by its kind. */
+  private countBlocks(nodes: HclNode[], result: HclResult): void {
+    for (const node of nodes) {
+      if (node.type !== "Block") {
+        continue;
+      }
 
-    if (blockKind === "resource" || blockKind === "data") {
-      result.resources++;
-      return;
-    }
+      result.blocks++;
 
-    if (blockKind === "variable") {
-      result.variables++;
-      return;
-    }
+      switch (node.kind) {
+        case "data":
+        case "resource": {
+          result.resources++;
 
-    if (blockKind === "output") {
-      result.outputs++;
+          break;
+        }
+        case "output": {
+          result.outputs++;
+
+          break;
+        }
+        case "variable": {
+          result.variables++;
+
+          break;
+        }
+        // No default
+      }
+
+      this.countBlocks(node.body, result);
     }
   }
 
@@ -68,13 +87,6 @@ export class HclService {
     result.interpolations += (
       trimmed.match(HCL_INTERPOLATION_PATTERN) ?? []
     ).length;
-
-    const blockKind = HCL_BLOCK_PATTERN.exec(trimmed)?.[1];
-
-    if (blockKind !== undefined) {
-      this.countBlock(blockKind, result);
-      return;
-    }
 
     if (HCL_ATTRIBUTE_PATTERN.test(trimmed)) {
       result.attributes++;
@@ -93,6 +105,7 @@ export class HclService {
           path.resolve(workingDirectory, filePath),
           "utf8",
         );
+        const { body } = this.syntax.parseHcl(content);
         const lines = content.split("\n");
 
         result.files++;
@@ -101,6 +114,8 @@ export class HclService {
         for (const line of lines) {
           this.countLine(line, result);
         }
+
+        this.countBlocks(body, result);
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
         this.logger.warn("🏗️ Skipped HCL analysis", undefined, {

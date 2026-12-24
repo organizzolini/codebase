@@ -198,6 +198,17 @@ describe("query-link utilities", () => {
       ).toStrictEqual({ rules });
     });
 
+    it.each(["EQ", "NOT_BETWEEN"])(
+      "drops a %s rule, which the API is never sent",
+      (operator) => {
+        const rules = [{ field: "hour", operator, values: ["1", "2"] }];
+
+        expect(
+          readQuery({ filtering: { rules } }, OPTIONS).filtering,
+        ).toBeUndefined();
+      },
+    );
+
     it("drops the filters of a link with no valid rule", () => {
       const query = readQuery(
         { filtering: { rules: [{ field: "weight", start: 1 }] } },
@@ -296,6 +307,16 @@ describe("query-link utilities", () => {
           },
         }),
       ).toBeUndefined();
+    });
+
+    it("knows a selected attribute no strip offers, which names a pick", () => {
+      const named: QueryCatalog = {
+        ...catalog,
+        attributes: [{ name: "Mars", slug: "mars", strips: [] }],
+      };
+      const selecting = { attributes: ["mars"] };
+
+      expect(findUnknownSlug(named, { ...query, selecting })).toBeUndefined();
     });
 
     it.each([

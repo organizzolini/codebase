@@ -21,6 +21,8 @@ import type { CodeStatisticsResult, ReportFailure } from "@codometer/interface";
  * Arguments accepted when running every analyzer over one set of files.
  */
 export interface AnalyzeFilesArguments {
+  /** The folder the Python command runs in, when it is not the measured one. */
+  commandDirectory?: string | undefined;
   commentCounters: CommentCounter[];
   configuration: ResolvedCodometerConfiguration;
   discoveredFiles: DiscoveryResult;
@@ -49,6 +51,8 @@ export interface InputMeasurement {
  * Arguments accepted by the measurement pipeline.
  */
 export interface MeasureArguments {
+  /** The folder the Python command runs in, when it is not the measured one. */
+  commandDirectory?: string | undefined;
   configuration: ResolvedCodometerConfiguration;
   /**
    * Files codometer writes itself, relative to the measured directory.
@@ -63,6 +67,8 @@ export interface MeasureArguments {
  * Arguments accepted when measuring one declared input.
  */
 export interface MeasureInputArguments {
+  /** The folder the Python command runs in, when it is not the measured one. */
+  commandDirectory?: string | undefined;
   commentCounters: CommentCounter[];
   configuration: ResolvedCodometerConfiguration;
   input: ResolvedCodometerInput;

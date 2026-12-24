@@ -7,6 +7,10 @@ import { LoggerService } from "@codebase/observability";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
+import { ScriptSyntaxService } from "../../../../../syntax/modules/script-syntax/script-syntax.service";
+import { SyntaxService } from "../../../../../syntax/syntax.service";
+
 import { HclService } from "./hcl.service";
 
 import type * as TestingPackage from "@codebase/testing";
@@ -53,7 +57,9 @@ describe(HclService, () => {
   }
 
   beforeAll(async () => {
-    const { instance, module } = await buildTestingModule(HclService);
+    const { instance, module } = await buildTestingModule(HclService, {
+      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
+    });
 
     service = instance;
     loggerService = await module.resolve(LoggerService);
@@ -64,7 +70,9 @@ describe(HclService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(HclService);
+    const { instance } = await buildTestingModule(HclService, {
+      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
+    });
 
     expect(instance).toBeInstanceOf(HclService);
   });
@@ -130,6 +138,25 @@ describe(HclService, () => {
     expect(result.comments).toBe(1);
   });
 
+  it("skips a file it cannot parse and counts the rest", () => {
+    const { hclFiles, workingDirectory } = writeSources({
+      "broken.tf": 'resource "a" "b" {\n',
+      "main.tf": "locals { a = 1 }",
+    });
+
+    const result = service.analyze({ hclFiles, workingDirectory });
+
+    expect(result).toMatchObject({ blocks: 1, files: 1, lines: 1 });
+    expect(loggerService.warn).toHaveBeenCalledWith(
+      "🏗️ Skipped HCL analysis",
+      undefined,
+      {
+        filePath: "broken.tf",
+        reason: "Unclosed block on line 1",
+      },
+    );
+  });
+
   it("reports a thrown value that is not an Error", () => {
     const { hclFiles, workingDirectory } = writeSources({
       "throws-a-string.tf": "",
@@ -141,7 +168,10 @@ describe(HclService, () => {
     expect(loggerService.warn).toHaveBeenCalledWith(
       "🏗️ Skipped HCL analysis",
       undefined,
-      { filePath: "throws-a-string.tf", reason: "not an Error" },
+      {
+        filePath: "throws-a-string.tf",
+        reason: "not an Error",
+      },
     );
   });
 

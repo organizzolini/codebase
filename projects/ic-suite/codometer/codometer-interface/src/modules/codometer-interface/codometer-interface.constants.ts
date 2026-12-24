@@ -16,8 +16,17 @@ export class ConfigurationFileNotFoundError extends Error {
  * objects where a sentence saying what to write would do.
  */
 export class InvalidConfigurationError extends Error {
-  constructor(issues: string) {
-    super(`Cannot read the codometer configuration.\n${issues}`);
+  constructor(
+    /** What is wrong, without the file's name. */
+    readonly issues: string,
+    file?: { cause: unknown; path: string },
+  ) {
+    const named = file === undefined ? "" : ` "${file.path}"`;
+
+    super(
+      `Cannot read the codometer configuration${named}.\n${issues}`,
+      file && { cause: file.cause },
+    );
     this.name = "InvalidConfigurationError";
   }
 }
@@ -83,6 +92,9 @@ export const CODOMETER_COMMENT_LANGUAGES = [
   "typescript",
   "yaml",
 ] as const satisfies readonly CodometerCommentLanguage[];
+
+/** Run parts a report failure names; writers and readers share it. */
+export const REPORT_FAILURE_KINDS = ["input", "limit"] as const;
 
 /** Severities a limit may declare for the breach it would report. */
 export const CODOMETER_SEVERITIES = [

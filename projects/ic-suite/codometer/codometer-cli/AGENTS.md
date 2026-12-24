@@ -1,9 +1,11 @@
 # codometer-cli
 
-Command-line tool for measuring repository size, counts, and comments against configured limits. Each command only parses its options, logs what the run found, prints, and sets the exit code; the run itself is `@codometer/core`'s `RunService`.
+Command-line tool for measuring repository size, counts, and comments against configured limits. Each command only parses its options, logs what was found, prints, and sets the exit code; the work itself is in `@codometer/core`: `RunService`, and `ChangesService` for `compare`.
 
 ## Commands
 
-- `changes` — Report codometer's changes against a baseline. (`src/modules/changes/changes.command.ts`)
+- `compare` — Report what a branch changed since a base ref. (`src/modules/compare/compare.command.ts`)
 - `configuration` — List the codometer configuration found beneath a directory. (`src/modules/configuration/configuration.command.ts`)
 - `measure` — Measure the working directory, or each directory named, and produce every resolved output. (`src/modules/measure/measure.command.ts`)
+
+`compare` calls `ChangesService.report` itself, then `RunService.emitChanges`, to stay within the call depth limit. It requires `--base` and `--config`. A refusal is one logged line and exit code 1. Breaches and failures inside a report never change the exit code.

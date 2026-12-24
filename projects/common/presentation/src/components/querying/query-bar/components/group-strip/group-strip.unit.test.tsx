@@ -976,4 +976,32 @@ describe("group strip", () => {
 
     expect(screen.getByText(status)).toBeDefined();
   });
+
+  describe("what can collapse", () => {
+    it.each([true, false])(
+      "offers Collapse all and Expand all only when a level can: %s",
+      async (can) => {
+        render(
+          <GroupStrip
+            canCollapse={() => can}
+            canExpand={() => can}
+            catalog={CATALOG}
+            onChange={() => {}}
+            onCollapseAll={() => {}}
+            onExpandAll={() => {}}
+            value={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+          />,
+        );
+        fireEvent.click(button("Parity options"));
+        await screen.findByRole("menuitem", { name: "Fold" });
+
+        expect(
+          screen.queryByRole("menuitem", { name: "Collapse all" }) !== null,
+        ).toBe(can);
+        expect(
+          screen.queryByRole("menuitem", { name: "Expand all" }) !== null,
+        ).toBe(can);
+      },
+    );
+  });
 });

@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { MEASURES, METRICS } from "./catalog-measures.constants";
 import { BUCKETS } from "./modules/buckets/buckets.constants";
-import { FIELD_DEFINITIONS, FIELDS } from "./modules/groups/fields.constants";
-import { GROUPS } from "./modules/groups/groups.constants";
+import { FIELD_DEFINITIONS, FIELDS } from "./modules/fields/fields.constants";
 import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
 import {
   CARRIED_BRANCHES,
@@ -18,11 +17,7 @@ import {
   TAGS,
 } from "./modules/tags/tags.constants";
 
-import type {
-  CatalogTagSlug,
-  GroupDefinition,
-  TagDefinition,
-} from "./catalog.types";
+import type { CatalogTagSlug, TagDefinition } from "./catalog.types";
 
 /** Each branch of the spec's tag tree, with its children as drawn. */
 const TREE: Record<string, string[]> = {
@@ -85,32 +80,6 @@ function citedIds(): string[] {
     ...TAGS.flatMap((tag) => tag.oeis),
     ...FIELDS.flatMap((field) => field.oeis),
   ];
-}
-
-/** The range groups whose chains link finer to coarser, with the problems found in each link. */
-function rangeChainProblems(
-  groups: readonly Pick<
-    GroupDefinition,
-    "coarser" | "field" | "kind" | "slug" | "width"
-  >[],
-): string[] {
-  const chains = groups.filter(
-    (group) => group.kind === "field-range" || group.kind === "number-range",
-  );
-  return chains.flatMap((finer) => {
-    if (finer.coarser === undefined) return [];
-    const coarser = chains.find((group) => group.slug === finer.coarser);
-    if (coarser === undefined) return [`${finer.slug}: no coarser group`];
-    const problems: string[] = [];
-    if (coarser.kind !== finer.kind || coarser.field !== finer.field) {
-      problems.push(`${finer.slug}: different field or kind`);
-    }
-    const ratio = (coarser.width ?? Number.NaN) / (finer.width ?? Number.NaN);
-    if (!(Math.abs(ratio - Math.round(ratio)) < 1e-9)) {
-      problems.push(`${finer.slug}: width is not a multiple`);
-    }
-    return problems;
-  });
 }
 
 /** The OEIS IDs the discussion cites, read from the checked-in fixture. */
@@ -237,14 +206,6 @@ describe("catalog", () => {
         "101–1,000",
       ]);
     });
-
-    it("names among a group's nested tags only tags the group holds", () => {
-      const stray = GROUPS.flatMap((group) =>
-        (group.nestedTags ?? []).filter((tag) => !group.tags?.includes(tag)),
-      );
-
-      expect(stray).toStrictEqual([]);
-    });
   });
 
   describe("buckets", () => {
@@ -335,7 +296,7 @@ describe("catalog", () => {
     it("are unique within each table", () => {
       const tables = [
         TAGS.map((tag) => tag.slug),
-        GROUPS.map((group) => group.slug),
+        BUCKETS.map((bucket) => bucket.slug),
         FIELDS.map((field) => field.slug),
         MEASURES.map((measure) => measure.slug),
         METRICS.map((metric) => metric.slug),
@@ -353,7 +314,7 @@ describe("catalog", () => {
       const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
       const slugs = [
         ...TAGS.map((tag) => tag.slug),
-        ...GROUPS.map((group) => group.slug),
+        ...BUCKETS.map((bucket) => bucket.slug),
         ...FIELDS.map((field) => field.slug),
         ...MEASURES.map((measure) => measure.slug),
         ...METRICS.map((metric) => metric.slug),
@@ -373,8 +334,8 @@ describe("catalog", () => {
   });
 
   describe("ranks", () => {
-    it("are unique within the groups", () => {
-      const ranks = GROUPS.map((group) => group.rank);
+    it("are unique within the buckets", () => {
+      const ranks = BUCKETS.map((bucket) => bucket.rank);
 
       expect(new Set(ranks).size).toBe(ranks.length);
     });
@@ -387,10 +348,10 @@ describe("catalog", () => {
   });
 
   describe("names and notes", () => {
-    it("are non-empty for every tag, group, field, measure, metric and OEIS sequence", () => {
+    it("are non-empty for every tag, bucket set, field, measure, metric and OEIS sequence", () => {
       const entries = [
         ...TAGS,
-        ...GROUPS,
+        ...BUCKETS,
         ...FIELDS,
         ...MEASURES,
         ...METRICS,
@@ -436,43 +397,6 @@ describe("catalog", () => {
       const listed = new Set(OEIS_SEQUENCES.map((sequence) => sequence.id));
 
       expect(citedIds().filter((id) => !listed.has(id))).toStrictEqual([]);
-    });
-  });
-
-  describe("range chains", () => {
-    it("link each finer group to a coarser one on the same field, by a whole-number width", () => {
-      expect(rangeChainProblems(GROUPS)).toStrictEqual([]);
-    });
-
-    it("reports each broken link: a missing coarser group, a different field, and a width that is not a multiple", () => {
-      const broken: Parameters<typeof rangeChainProblems>[0] = [
-        {
-          coarser: "abundance",
-          field: "abundancy",
-          kind: "field-range",
-          slug: "abundancy-by-0-1",
-          width: 0.1,
-        },
-        {
-          coarser: "abundancy-by-1",
-          field: "abundancy",
-          kind: "field-range",
-          slug: "abundancy-by-0-5",
-          width: 0.3,
-        },
-        {
-          field: "abundancy-numerator",
-          kind: "field-range",
-          slug: "abundancy-by-1",
-          width: 1,
-        },
-      ];
-
-      expect(rangeChainProblems(broken)).toStrictEqual([
-        "abundancy-by-0-1: no coarser group",
-        "abundancy-by-0-5: different field or kind",
-        "abundancy-by-0-5: width is not a multiple",
-      ]);
     });
   });
 });

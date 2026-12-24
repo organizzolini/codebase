@@ -7,7 +7,7 @@ import { LoggerService } from "@codebase/observability";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RenderFormatService } from "../../../render/render-format.service";
+import { RenderFormatService } from "../../../render-format/render-format.service";
 
 import { MissingMarkdownPathError } from "./markdown.constants";
 import { MarkdownService } from "./markdown.service";

@@ -12,7 +12,7 @@ import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 import { toSelectMenu } from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type { QueryBarFacetStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
  * Renders the select strip: the attributes each item returns, and the metrics each group does.
  */
 export function SelectStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<QueryBarFacetStripProperties>,
 ): ReactNode {
   const { catalog, className, icon = ListChecks, onChange, value } = properties;
 
@@ -38,6 +38,8 @@ export function SelectStrip(
   // Empty lists select nothing, where no selection selects everything.
   // Selecting keeps the page, so this needs no `setSlice`.
   const handleChange = (next: readonly string[]): void => {
+    if (catalog.requiresSelect === true && next.length === 0) return;
+
     const attributes: string[] = [];
     const metrics: string[] = [];
 
@@ -65,12 +67,18 @@ export function SelectStrip(
     });
   };
   const facets: QueryFacetModel[] = [];
+  const bulk = properties.bulkFacets
+    ? {
+        relations: { onValueChange: handleChange, value: values },
+        verb: "Select",
+      }
+    : undefined;
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const section of chosen) {
     const own = [...section.keys()];
 
-    for (const [current, { icon: drawn, name }] of section) {
+    for (const [current, { icon: drawn, name, title }] of section) {
       // A pick moves among its own heading's, since headings are listed in turn.
       const moves = toListOptions(own, own.indexOf(current), (next) => {
         const others = values.filter((entry) => !section.has(entry));
@@ -78,20 +86,37 @@ export function SelectStrip(
         handleChange([...others, ...next]);
       });
 
+      const listed = toListOptions(
+        values,
+        values.indexOf(current),
+        handleChange,
+      );
+
       facets.push({
         icon: drawn,
         key: current,
         label: name,
-        menu: toReplaceMenu(items, { current, picked: values }, (next) => {
-          handleChange(
-            values.map((entry) => (entry === current ? next : entry)),
-          );
-        }),
+        menu: toReplaceMenu(
+          items,
+          { bulk, current, picked: values },
+          (next) => {
+            const replaced = values.map((entry) =>
+              entry === current ? next : entry,
+            );
+
+            handleChange([...new Set(replaced)]);
+          },
+        ),
         options: {
-          ...toListOptions(values, values.indexOf(current), handleChange),
+          ...listed,
           onMoveLeft: moves.onMoveLeft,
           onMoveRight: moves.onMoveRight,
+          onRemove:
+            catalog.requiresSelect === true && values.length === 1
+              ? undefined
+              : listed.onRemove,
         },
+        title,
       });
     }
   }
@@ -106,6 +131,7 @@ export function SelectStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "select")}
+      menus={properties.menus}
       model={{
         facets,
         icon,

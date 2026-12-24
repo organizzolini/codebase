@@ -22,10 +22,19 @@ describe(withDefaultCommand, () => {
     ]);
   });
 
-  it("leaves an explicit changes invocation alone", () => {
+  it("leaves an explicit compare invocation alone", () => {
     expect(
-      withDefaultCommand(["changes", "--baseline", ".baseline"]),
-    ).toStrictEqual(["changes", "--baseline", ".baseline"]);
+      withDefaultCommand(["compare", "--baseline", ".baseline"]),
+    ).toStrictEqual(["compare", "--baseline", ".baseline"]);
+  });
+
+  it("knows no changes command, so reads the word as measure does any other", () => {
+    expect(withDefaultCommand(["changes", "--base", "main"])).toStrictEqual([
+      "measure",
+      "changes",
+      "--base",
+      "main",
+    ]);
   });
 
   it.each(["-h", "--help"])(
@@ -36,9 +45,9 @@ describe(withDefaultCommand, () => {
   );
 
   it("leaves the help command alone", () => {
-    expect(withDefaultCommand(["help", "changes"])).toStrictEqual([
+    expect(withDefaultCommand(["help", "compare"])).toStrictEqual([
       "help",
-      "changes",
+      "compare",
     ]);
   });
 });

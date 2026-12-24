@@ -61,6 +61,7 @@ export class MeasureService {
     const directory = args.workingDirectory;
     const { discoveredFiles } = args;
     const languages = this.languagesService.analyze({
+      commandDirectory: args.commandDirectory,
       commentCounters: args.commentCounters,
       configuration: args.configuration,
       discoveredFiles,
@@ -240,6 +241,7 @@ export class MeasureService {
     const files = this.discoverInputFiles(input, args);
     const language = this.runsAnalysis(input, "language")
       ? this.analyzeFiles({
+          commandDirectory: args.commandDirectory,
           commentCounters: args.commentCounters,
           configuration: args.configuration,
           discoveredFiles: this.discoveryService.categorize(files),
@@ -303,6 +305,7 @@ export class MeasureService {
       try {
         inputs.push(
           this.measureInput({
+            commandDirectory: args.commandDirectory,
             commentCounters,
             configuration: args.configuration,
             input,

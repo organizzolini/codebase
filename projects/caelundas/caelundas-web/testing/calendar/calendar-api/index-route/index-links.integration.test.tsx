@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { setViewportWidth } from "../../../browser/viewport";
 import {
   fieldRule,
   filterGroup,
@@ -8,7 +9,6 @@ import {
   tagRule,
 } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
-import { setViewportWidth } from "../../../viewport";
 import { DAG_FIXTURE_TAGS, FIXTURE_TAGS } from "../../calendar-fixture";
 import {
   BUILDER_TEST,

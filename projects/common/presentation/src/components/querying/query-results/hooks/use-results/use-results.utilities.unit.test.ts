@@ -58,7 +58,7 @@ function draw(
     return createElement(QueryResults<Item>, {
       catalog: CATALOG,
       columns: COLUMNS,
-      depth: value.grouping?.levels.length ?? 0,
+      depth: value.grouping?.levels?.length ?? 0,
       noun: "items",
       onChange: () => {},
       onTotal,
@@ -83,7 +83,7 @@ describe("use-results utilities", () => {
       reads: ReturnType<typeof serveReads>,
     ): Promise<QueryResultsAhead<Item>> {
       return readResults({
-        depth: value.grouping?.levels.length ?? 0,
+        depth: value.grouping?.levels?.length ?? 0,
         readLevel: reads.readLevel,
         readRows: reads.readRows,
         value,
