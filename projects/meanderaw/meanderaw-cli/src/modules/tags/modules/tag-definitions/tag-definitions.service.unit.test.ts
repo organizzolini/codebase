@@ -63,8 +63,17 @@ describe(TagDefinitionsService, () => {
 
     const service = await definitionsOver([entry("density")]);
 
-    expect(service.linkSlug("density", 1 / 3)).toBe("density-0.3333");
+    // A slug holds no point, so a query's path can name it.
+    expect(service.linkSlug("density", 1 / 3)).toBe("density-0-3333");
     expect(service.linkSlug("density", 1)).toBe("density-1");
+    expect(service.valueDefinition("density-0-3333")).toStrictEqual(
+      expect.objectContaining({
+        name: "0.3333",
+        parentSlug: "density",
+        value: 0.3333,
+      }),
+    );
+    expect(service.valueDefinition("density-0.3333")).toBeUndefined();
   });
 
   it("links zero, false and patterns to nothing", async () => {

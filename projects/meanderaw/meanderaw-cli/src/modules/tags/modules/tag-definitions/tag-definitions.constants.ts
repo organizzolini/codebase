@@ -70,8 +70,8 @@ export const LETTER_KEY_PATTERN = new RegExp(
   "u",
 );
 
-/** A value tag's slug: its number's slug, then the value. */
-export const VALUE_SLUG_PATTERN = /^(?<number>.+)-(?<value>\d+(?:\.\d+)?)$/u;
+/** A value tag's slug: its number's slug, then the value, `-` for its point. */
+export const VALUE_SLUG_PATTERN = /^(?<number>.+?)-(?<value>\d+(?:-\d+)?)$/u;
 
 /** What a decimal is multiplied by to round it to four places. */
 export const DECIMAL_SCALE = 10_000;

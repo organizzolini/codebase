@@ -63,7 +63,8 @@ adding an evaluator there and its key to that list, never a motif service or a s
 **Every attribute is also a tag.** `TagsService.sync` writes the catalog, `rows` and
 `columns` into `tags` under `modules/tags/`, and `addValues` adds a tag per value found. A new
 key that is not a letter, a comparison or a pattern must be listed in `ROOT_ATTRIBUTE_KEYS`.
-`toSlugs` leaves pattern tags to their definitions.
+`toSlugs` leaves pattern tags to their definitions. A value's slug spells its point as `-`
+(`density-0-25`), since a query's path names tags by slug.
 
 **A named pattern is one entry of `PATTERN_DEFINITIONS`** (`meanderaw-db`): tag rules that decide
 its links, and a view filtering on its tag. It must agree with its evaluator, which

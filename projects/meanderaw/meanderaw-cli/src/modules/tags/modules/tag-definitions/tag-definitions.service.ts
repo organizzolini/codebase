@@ -169,13 +169,18 @@ export class TagDefinitionsService {
     return undefined;
   }
 
+  /** A value's slug, its point a `-`, since a slug holds no other mark. */
+  private spelled(number: TagDefinition, value: number): string {
+    return `${number.slug}-${String(value).replace(".", "-")}`;
+  }
+
   /** A number's tag for one value already rounded. */
   private valueOf(number: TagDefinition, value: number): TagDefinition {
     return this.define({
       kind: "value",
       name: String(value),
       parent: number,
-      slug: `${number.slug}-${value}`,
+      slug: this.spelled(number, value),
       value,
     });
   }
@@ -184,7 +189,7 @@ export class TagDefinitionsService {
   private valueSlug(number: TagDefinition, value: number): string | undefined {
     const rounded = Math.round(value * DECIMAL_SCALE) / DECIMAL_SCALE;
 
-    return rounded === 0 ? undefined : `${number.slug}-${rounded}`;
+    return rounded === 0 ? undefined : this.spelled(number, rounded);
   }
 
   // 🌎 Public Methods
@@ -220,8 +225,10 @@ export class TagDefinitionsService {
     if (attribute?.kind !== "number") return undefined;
 
     // Only the spelling `linkSlug` writes, so no value has two slugs.
-    return this.valueSlug(attribute, Number(value)) === slug
-      ? this.valueOf(attribute, Number(value))
+    const read = Number(value.replace("-", "."));
+
+    return this.valueSlug(attribute, read) === slug
+      ? this.valueOf(attribute, read)
       : undefined;
   }
 }
