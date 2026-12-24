@@ -243,7 +243,6 @@ export class AttributesService implements OnApplicationBootstrap {
           formula: formula ?? null,
           isPattern: field === "pattern",
           key,
-          link,
           name,
           valueType,
         }),

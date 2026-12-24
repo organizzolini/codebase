@@ -6,6 +6,7 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from "vitest";
 
@@ -33,6 +34,7 @@ import {
 import { storedAttributes } from "../../../testing/bridge";
 import { snapshot } from "../../../testing/draw-snapshot";
 import { AttributesModule } from "../attributes/attributes.module";
+import { AttributesService } from "../attributes/attributes.service";
 import { AttributeCatalogModule } from "../attributes/modules/attribute-catalog/attribute-catalog.module";
 import { AttributeCatalogService } from "../attributes/modules/attribute-catalog/attribute-catalog.service";
 
@@ -176,6 +178,36 @@ describe("drawCommand --code mode", () => {
     await expect(
       storedAttributes(database.dataSource, "01x01ye"),
     ).resolves.not.toHaveProperty("crossCount");
+  });
+
+  it("draws a Code twice when an attribute has a link", async () => {
+    expect.hasAssertions();
+
+    const attributesService = database.module.get(AttributesService, {
+      strict: false,
+    });
+    const metadata = attributesService.metadata();
+    const spy = vi
+      .spyOn(attributesService, "metadata")
+      .mockReturnValue(
+        metadata.map((entry) =>
+          entry.key === "forkCount"
+            ? { ...entry, link: "https://example.com/fork" }
+            : entry,
+        ),
+      );
+    onTestFinished(() => {
+      spy.mockRestore();
+    });
+
+    await command.run([], { code: WHIRL });
+    await command.run([], { code: WHIRL });
+
+    await expect(
+      database.dataSource.query(
+        "SELECT documentation_url AS link FROM meanderaw.characteristics WHERE key = 'forkCount'",
+      ),
+    ).resolves.toStrictEqual([{ link: "https://example.com/fork" }]);
   });
 
   const links = async (): Promise<string[]> => {
