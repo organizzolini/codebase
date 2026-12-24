@@ -178,8 +178,10 @@ release's `push-images` step moves it only when what goes into the image changes
 (`package.json`); otherwise the deployed tag stays. Add any new file either image copies or mounts in
 to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
 which exports every layer to the registry cache
-`ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
-Compose build read it, so neither compiles DuckDB cold. The `ghcr-pull` Secret in
+`ghcr.io/organizzolini/persistence:buildcache-<git tree of infrastructure/docker>`,
+which the test legs read, so runs with different images never overwrite each other's.
+Off pull requests it also exports to the shared `buildcache` tag, which every run falls
+back to and the release's Compose build reads, so none compiles DuckDB cold. The `ghcr-pull` Secret in
 the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 
