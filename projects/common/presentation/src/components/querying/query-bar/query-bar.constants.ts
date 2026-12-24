@@ -98,6 +98,9 @@ export const SEARCH_DELAY = 300;
 /** The API's limit on the characters of one value of a condition. */
 export const VALUE_MAXIMUM_LENGTH = 256;
 
+/** The name the search box's rules share. */
+export const SEARCH_EITHER = "search";
+
 /** The operators whose matches have a score. */
 export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "MATCHES",

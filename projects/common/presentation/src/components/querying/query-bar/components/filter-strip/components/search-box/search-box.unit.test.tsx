@@ -14,6 +14,7 @@ import { SearchBox } from "./search-box";
 import type {
   QueryCatalog,
   QueryFilterRule,
+  QuerySearchWay,
   QueryState,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
@@ -25,6 +26,13 @@ const PARITY: QueryFilterRule = {
   operator: "IS",
   values: ["even"],
 };
+
+/** Three ways to search one attribute. */
+const WAYS: readonly QuerySearchWay[] = [
+  { field: "title", operator: "MATCHES" },
+  { field: "title", operator: "STARTS_WITH" },
+  { field: "title", operator: "SIMILAR_TO" },
+];
 
 /** Every query the bar handed over, in order. */
 const emitted: QueryState[] = [];
@@ -57,6 +65,20 @@ function Harness(
       >
         Elsewhere
       </button>
+      <button
+        onClick={() => {
+          onChange(
+            withRules(
+              ...(value.filtering?.rules ?? []).filter(
+                (_rule, index) => index !== 2,
+              ),
+            ),
+          );
+        }}
+        type="button"
+      >
+        Drop second
+      </button>
       <QueryBar
         catalog={catalog}
         onChange={onChange}
@@ -68,7 +90,7 @@ function Harness(
 
 /** A rule of the box's. */
 function matches(...values: string[]): QueryFilterRule {
-  return { field: "title", operator: "MATCHES", values };
+  return { either: "search", field: "title", operator: "MATCHES", values };
 }
 
 /** The rules last handed over. */
@@ -104,9 +126,9 @@ describe(SearchBox, () => {
       <SearchBox
         catalog={SEARCH_CATALOG}
         className="search-box"
-        field="title"
         onChange={() => {}}
         value={EMPTY_QUERY}
+        ways={WAYS.slice(0, 1)}
       />,
     );
 
@@ -126,7 +148,7 @@ describe(SearchBox, () => {
     );
   });
 
-  it("writes one matches rule beside the others, on the first page", () => {
+  it("writes its rule beside the others, on the first page", () => {
     render(
       <Harness
         initial={{ ...withRules(PARITY), pagination: { page: 3, size: 25 } }}
@@ -182,24 +204,51 @@ describe(SearchBox, () => {
     },
   );
 
-  it("edits the first matches rule only, past a negated one", () => {
-    const negated: QueryFilterRule = { ...matches("no"), negated: true };
+  it("adds a rule for each way it searches, and edits those left", () => {
+    const [first, second, third] = WAYS.map((way) => ({
+      either: "search",
+      ...way,
+      values: ["am"],
+    }));
 
     render(
       <Harness
-        initial={withRules(negated, matches("am", "rex"), matches("other"))}
+        catalog={{ ...SEARCH_CATALOG, search: WAYS }}
+        initial={withRules(PARITY)}
       />,
     );
+    search("am");
+
+    expect(rules()).toStrictEqual([PARITY, first, second, third]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Drop second" }));
+    search("amo");
+
+    expect(rules()).toStrictEqual([
+      PARITY,
+      { ...first, values: ["amo"] },
+      { ...third, values: ["amo"] },
+    ]);
+
+    search("");
+
+    expect(rules()).toStrictEqual([PARITY]);
+
+    search("rex");
+
+    expect(rules()).toHaveLength(4);
+  });
+
+  it("leaves alone the rules it did not write", () => {
+    const { either: _either, ...own } = matches("other");
+
+    render(<Harness initial={withRules(own, matches("am", "rex"))} />);
 
     expect(box().value).toBe("am");
 
     search("amo");
 
-    expect(rules()).toStrictEqual([
-      negated,
-      matches("amo", "rex"),
-      matches("other"),
-    ]);
+    expect(rules()).toStrictEqual([own, matches("amo", "rex")]);
   });
 
   it("applies pending typing to the query as it is by then", () => {
@@ -225,9 +274,9 @@ describe(SearchBox, () => {
       const draw = (value: QueryState): ReactNode => (
         <SearchBox
           catalog={catalog}
-          field="title"
           onChange={onChange}
           value={value}
+          ways={WAYS.slice(0, 1)}
         />
       );
       const { rerender } = render(draw(withRules(PARITY)));

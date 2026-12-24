@@ -174,6 +174,47 @@ describe("query-bar utilities", () => {
     );
   });
 
+  describe("alternatives", () => {
+    const alternative = (
+      field: string,
+      values: string[] = ["am"],
+    ): QueryFilterRule => ({
+      either: "search",
+      field,
+      operator: "CONTAINS",
+      values,
+    });
+    const node = (field: string): object => ({
+      condition: { field, operator: "CONTAINS", values: ["am"] },
+    });
+    const { either: _either, ...required } = alternative("c");
+    const read = (rules: QueryFilterRule[]): QueryState => ({
+      ...EMPTY_QUERY,
+      filtering: { rules },
+    });
+
+    it("sends rules of one name as any, beside those required", () => {
+      const rules = [alternative("a"), required, alternative("b")];
+
+      expect(toQueryInput(read(rules)).filtering).toStrictEqual({
+        root: { and: [{ or: [node("a"), node("b")] }, node("c")] },
+      });
+      // Two nodes a condition, the root, and the or.
+      expect(countFilterNodes(rules)).toBe(8);
+      expect(hasScoredRule(read(rules))).toBe(true);
+    });
+
+    it("requires the only one with a value", () => {
+      const rules = [alternative("a"), alternative("b", [" "])];
+
+      expect(toQueryInput(read(rules)).filtering).toStrictEqual({
+        root: { and: [node("a")] },
+      });
+      expect(countFilterNodes(rules)).toBe(3);
+      expect(hasScoredRule(read(rules))).toBe(false);
+    });
+  });
+
   describe("a sort by relevance", () => {
     const relevance = { field: "relevance", order: "DESCENDING" } as const;
     const digits = { field: "digits", order: "ASCENDING" } as const;

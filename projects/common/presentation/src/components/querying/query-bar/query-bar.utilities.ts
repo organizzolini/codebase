@@ -29,15 +29,26 @@ import type {
 
 /** The nodes the API counts against its cap: the tree's, and each value but a range's. */
 export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
+  const joined = new Map<string, number>();
   let count = 0;
 
   for (const rule of rules) {
-    if (isUnset(rule)) continue;
+    const sent = toSentValues(rule).length;
+
+    if (sent === 0) continue;
+
+    if (rule.either !== undefined) {
+      const alternatives = joined.get(rule.either) ?? 0;
+
+      // A second alternative adds the node that joins them.
+      count += alternatives === 1 ? 1 : 0;
+      joined.set(rule.either, alternatives + 1);
+    }
 
     const isRange =
       rule.operator === "BETWEEN" || rule.operator === "NOT_BETWEEN";
 
-    count += isRange ? 1 : toSentValues(rule).length + 1;
+    count += isRange ? 1 : sent + 1;
     count += rule.negated === true ? 1 : 0;
   }
 
@@ -95,17 +106,20 @@ export function findOption(
 
 /** Whether a rule with a value scores its matches, so relevance can sort. */
 export function hasScoredRule(value: QueryState): boolean {
-  for (const rule of value.filtering?.rules ?? []) {
-    // Excluded matches have no score.
-    const isKept = rule.negated !== true;
+  const joined = new Set<string>();
 
-    if (
-      isKept &&
-      SCORED_OPERATORS.has(rule.operator) &&
-      rule.values.join("").trim() !== ""
-    ) {
-      return true;
-    }
+  for (const rule of value.filtering?.rules ?? []) {
+    const { either, negated, operator, values } = rule;
+
+    if (values.join("").trim() === "") continue;
+
+    // Excluded matches have no score.
+    if (SCORED_OPERATORS.has(operator) && negated !== true) return true;
+
+    // Alternatives are ranked against each other, whatever their operators.
+    if (either !== undefined && joined.has(either)) return true;
+
+    joined.add(either ?? "");
   }
 
   return false;
@@ -311,21 +325,24 @@ export function toQueryInput(
 ): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
   const levels = listSortLevels(sorting?.levels ?? [], hasScoredRule(state));
-  const clauses: QueryFilterNode[] = [];
+  const sent: { clause: QueryFilterNode; either: string | undefined }[] = [];
 
   // Its callees call nothing, so that a component's call stack has room for it.
   for (const rule of filtering?.rules ?? []) {
-    const { field, operator } = rule;
+    const { either, field, operator } = rule;
+    const values = toSentValues(rule);
 
-    if (isUnset(rule)) continue;
+    if (values.length === 0) continue;
 
     if (operator !== "BETWEEN" && isNumberOperator(operator)) {
       // Leaving it out would show results it should have removed.
       throw new Error(`No filter node compares ${field}.`);
     }
 
-    clauses.push(toClause(rule, operator, toSentValues(rule)));
+    sent.push({ clause: toClause(rule, operator, values), either });
   }
+
+  const clauses = joinAlternatives(sent);
 
   return {
     ...(clauses.length === 0 ? {} : { filtering: { root: { and: clauses } } }),
@@ -375,9 +392,29 @@ export function toRankedQuery(next: QueryState): QueryState {
 
 // 🔏 Private Functions
 
-/** Whether a rule has nothing to compare with, so is never sent. */
-function isUnset({ values }: QueryFilterRule): boolean {
-  return values.join("").trim() === "";
+/** The clauses, those sharing an `either` joined by `or` where the first stood. */
+function joinAlternatives(
+  sent: readonly Readonly<{
+    clause: QueryFilterNode;
+    either: string | undefined;
+  }>[],
+): QueryFilterNode[] {
+  const groups = new Map<string | symbol, QueryFilterNode[]>();
+  const joined: QueryFilterNode[] = [];
+
+  for (const { clause, either = Symbol("required") } of sent) {
+    groups.set(either, [...(groups.get(either) ?? []), clause]);
+  }
+
+  for (const group of groups.values()) {
+    const [first] = group;
+
+    // One alternative alone is required.
+    if (group.length > 1) joined.push({ or: group });
+    else if (first !== undefined) joined.push(first);
+  }
+
+  return joined;
 }
 
 /** A rule with a value as the API's node, over the values it sends. */
@@ -391,9 +428,11 @@ function toClause(
   return negated === true ? { not: node } : node;
 }
 
-/** A rule's values, less blank ones; a range's two bounds keep their places. */
+/** A rule's values, less blank ones; a range with a bound keeps both places. */
 function toSentValues({ operator, values }: QueryFilterRule): string[] {
   const sent: string[] = [];
+
+  if (values.join("").trim() === "") return sent;
 
   for (const value of values) {
     if (operator === "BETWEEN" || value.trim() !== "") sent.push(value);

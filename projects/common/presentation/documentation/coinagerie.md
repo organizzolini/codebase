@@ -18,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: Angle unit in gantt arrow geometry, where a 45-degree bend shapes the pointer of a dependency bubble.
 - **dimension**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no measurement in this project.
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
+- **either**: The name filter rules share when a result needs to match only one of them, as every way of one search does.
 - **epoch**: Counter ref in cascader async loading that increments on each request, so stale responses can be detected and dropped.
 - **estimate**: Verb or pre-measurement value in data-grid and cascader virtualization, used to size rows before real measurement.
 - **family**: Pinning family in data-grid, the group of pinned columns whose ids carry a shared prefix above the leaf row.
@@ -52,6 +53,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: What a query menu does with the options its branch ellipsis takes, such as Filter, leading each menu item's words.
 - **visibility**: CSS visibility or content-visibility property, which the code block avoids skipping for measured layout reasons.
 - **visible**: Shown on screen, such as the visible label text that an aria-label would replace in accessible names.
+- **way**: One place a search looks and how it compares there, such as lemmas starting with the text.
 - **weekday**: Day-of-week value, such as the EEEE formatted weekday heading in the agenda view group header.
 - **window**: The browser's global window object, listened to for keyboard shortcuts and measured for media queries and mobile breakpoints.
 
