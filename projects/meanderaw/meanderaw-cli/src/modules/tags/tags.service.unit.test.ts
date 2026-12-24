@@ -53,4 +53,16 @@ describe(TagsService, () => {
       instance.addValues(manager, new Map(), ["closed-loop"]),
     ).rejects.toThrow(UnknownTagError);
   });
+
+  it("looks a slug's tag id up, and refuses a slug with none", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(TagsService, {
+      mocks: [TagDefinitionsService],
+    });
+    const ids = new Map([["rows", 3]]);
+
+    expect(instance.id(ids, "rows")).toBe(3);
+    expect(() => instance.id(ids, "gone")).toThrow(UnknownTagError);
+  });
 });

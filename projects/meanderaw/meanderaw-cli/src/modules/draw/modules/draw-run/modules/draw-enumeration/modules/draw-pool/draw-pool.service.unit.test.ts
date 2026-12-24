@@ -260,7 +260,7 @@ describe(DrawPoolService, () => {
 
       expect(
         threads.spawned.map(({ options }) => options.execArgv),
-      ).toStrictEqual([[], []]);
+      ).toStrictEqual([[]]);
     });
 
     it("fails the draw run with the worker's own message when a thread cannot draw its batch", async () => {
@@ -290,6 +290,39 @@ describe(DrawPoolService, () => {
       };
 
       await expect(drawn()).rejects.toThrow(/exited/u);
+    });
+
+    it("fails the next batch sent to a thread that died while idle", async () => {
+      vi.mocked(tileEnumerationService.orbitMinima).mockReturnValue([1]);
+      threads.reply = echo;
+      await drawn();
+      (threads.spawned[0] as unknown as EventEmitter).emit(
+        "error",
+        new Error("💥 the idle thread died"),
+      );
+      threads.posted = 0;
+
+      await expect(drawn()).rejects.toThrow("💥 the idle thread died");
+      expect(threads.posted).toBe(0);
+    });
+
+    it("fails the draw run when a thread answers a task for Codes with rows", async () => {
+      vi.mocked(tileEnumerationService.orbitMinima).mockReturnValue([1]);
+      threads.reply = (worker) => {
+        worker.emit("message", { records: [] });
+      };
+
+      await expect(drawn()).rejects.toThrow("wrong kind of batch");
+    });
+
+    it("fails the draw run when a thread answers a task for rows with Codes", async () => {
+      threads.reply = (worker) => {
+        worker.emit("message", { codes: [] });
+      };
+
+      await expect(threaded.records(shape, [item("a")]).next()).rejects.toThrow(
+        "wrong kind of batch",
+      );
     });
 
     it("ends its threads with the application", async () => {

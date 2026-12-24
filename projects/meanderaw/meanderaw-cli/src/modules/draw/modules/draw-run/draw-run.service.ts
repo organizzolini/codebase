@@ -49,20 +49,21 @@ export class DrawRunService {
   private async write(
     manager: EntityManager,
     ids: Map<string, number>,
-    {
-      meanders,
-      slugs,
-    }: {
-      meanders: readonly NumberedMeander[];
-      slugs: readonly (readonly string[])[];
-    },
+    tagged: readonly { meander: NumberedMeander; slugs: readonly string[] }[],
   ): Promise<number> {
-    await this.tagsService.addValues(manager, ids, slugs.flat());
+    const meanders = tagged.map(({ meander }) => meander);
+    await this.tagsService.addValues(
+      manager,
+      ids,
+      tagged.flatMap(({ slugs }) => slugs),
+    );
     await this.drawWriteService.insert(
       manager,
       meanders,
-      // A slug without a tag would be a null id, which the table refuses.
-      slugs.map((held) => held.map((slug) => ids.get(slug) ?? null)),
+      tagged.map(({ meander, slugs }) => ({
+        number: meander.number,
+        tagIds: slugs.map((slug) => this.tagsService.id(ids, slug)),
+      })),
     );
 
     return meanders.filter(({ isHardcoded }) => isHardcoded).length;
@@ -84,10 +85,11 @@ export class DrawRunService {
         let total = 0;
 
         for await (const meanders of this.drawEnumerationService.batches()) {
-          const slugs = meanders.map((meander) =>
-            this.tagsService.toSlugs(meander),
-          );
-          hardcoded += await this.write(manager, ids, { meanders, slugs });
+          const tagged = meanders.map((meander) => ({
+            meander,
+            slugs: this.tagsService.toSlugs(meander),
+          }));
+          hardcoded += await this.write(manager, ids, tagged);
           total += meanders.length;
         }
 
@@ -107,7 +109,7 @@ export class DrawRunService {
       // The draw is committed, so failing here would only redraw it all.
       // Postgres reclaims what this left on its own, later.
       this.logger.warn("🧹 Skipped the vacuum after a draw", undefined, {
-        error: String(error instanceof Error ? error.message : error),
+        error: String(error),
       });
     }
     this.logger.log("✨ Generated every meander", undefined, counts);

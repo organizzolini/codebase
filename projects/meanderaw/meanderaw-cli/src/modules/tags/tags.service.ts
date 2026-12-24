@@ -77,15 +77,6 @@ export class TagsService {
     };
   }
 
-  /** A tag's id; throws for a slug that has none. */
-  private id(ids: TagIds, slug: string): number {
-    const id = ids.get(slug);
-
-    if (id === undefined) throw new UnknownTagError(slug);
-
-    return id;
-  }
-
   /** Inserts edges in chunks. */
   private async insertEdges(
     manager: EntityManager,
@@ -144,10 +135,8 @@ export class TagsService {
     stored: readonly Tag[],
     definitions: readonly TagDefinition[],
   ): Promise<TagIds> {
-    const bySlug = new Map(
-      definitions.map((definition) => [definition.slug, definition]),
-    );
-    const [kept, removed] = _.partition(stored, ({ slug }) => bySlug.has(slug));
+    const slugs = new Set(definitions.map(({ slug }) => slug));
+    const [kept, removed] = _.partition(stored, ({ slug }) => slugs.has(slug));
     const ids: TagIds = new Map(kept.map(({ id, slug }) => [slug, id]));
 
     // Their edges cascade.
@@ -157,7 +146,7 @@ export class TagsService {
         chunk.map(({ id }) => id),
       );
     }
-    await this.updateTags(manager, kept, bySlug);
+    await this.updateTags(manager, kept, definitions);
     await this.insertTags(
       manager,
       ids,
@@ -171,11 +160,13 @@ export class TagsService {
   private async updateTags(
     manager: EntityManager,
     stored: readonly Tag[],
-    definitions: ReadonlyMap<string, TagDefinition>,
+    definitions: readonly TagDefinition[],
   ): Promise<void> {
-    for (const tag of stored) {
-      const definition = definitions.get(tag.slug);
-      if (definition === undefined) continue;
+    const tags = new Map(stored.map((tag) => [tag.slug, tag]));
+
+    for (const definition of definitions) {
+      const tag = tags.get(definition.slug);
+      if (tag === undefined) continue;
 
       const fields = this.fields(definition);
 
@@ -218,6 +209,15 @@ export class TagsService {
 
     await this.insertTags(manager, ids, values);
     await this.insertEdges(manager, this.edges(ids, values));
+  }
+
+  /** A tag's id; throws for a slug that has none. */
+  public id(ids: TagIds, slug: string): number {
+    const id = ids.get(slug);
+
+    if (id === undefined) throw new UnknownTagError(slug);
+
+    return id;
   }
 
   /**

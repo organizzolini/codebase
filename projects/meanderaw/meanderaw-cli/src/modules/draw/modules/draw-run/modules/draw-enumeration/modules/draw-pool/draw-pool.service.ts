@@ -46,8 +46,8 @@ export class DrawPoolService implements OnModuleDestroy {
 
   // 🔐 Private Fields
 
-  /** The live threads, spawned by the first batch that needs them. */
-  private threads: DrawPoolThread[] | undefined;
+  /** The live threads, each spawned by the first batch that needs it. */
+  private threads: DrawPoolThread[] = [];
 
   /** Threads per draw, from `DRAW_WORKERS`; zero draws in-process. */
   private readonly workerCount: number;
@@ -122,14 +122,9 @@ export class DrawPoolService implements OnModuleDestroy {
     task: DrawWorkerTask,
     index: number,
   ): Promise<DrawWorkerReply> {
-    this.threads ??= Array.from({ length: this.workerCount }, () =>
-      this.hire(),
-    );
-    const thread = this.threads[index % this.workerCount];
+    const thread = (this.threads[index % this.workerCount] ??= this.hire());
 
-    if (thread === undefined || thread.failure !== undefined) {
-      throw thread?.failure ?? new DrawWorkerError("no thread to send it to");
-    }
+    if (thread.failure !== undefined) throw thread.failure;
 
     return new Promise((resolve, reject) => {
       thread.owed.push({ reject, resolve });
@@ -154,9 +149,9 @@ export class DrawPoolService implements OnModuleDestroy {
         pending.push(...this.dispatch(next, sent));
         sent += next.length;
 
-        const reply = await pending.shift();
+        // The oldest: the loop leaves at least one pending.
+        const reply = await Promise.race(pending.splice(0, 1));
 
-        if (reply === undefined) continue;
         if ("error" in reply) throw new DrawWorkerError(reply.error);
 
         yield reply;
@@ -170,9 +165,9 @@ export class DrawPoolService implements OnModuleDestroy {
 
   /** Ends every thread the pool spawned; the next batch spawns fresh ones. */
   async close(): Promise<void> {
-    const threads = this.threads ?? [];
+    const threads = this.threads;
 
-    this.threads = undefined;
+    this.threads = [];
     await Promise.all(threads.map(async ({ worker }) => worker.terminate()));
   }
 
@@ -195,7 +190,11 @@ export class DrawPoolService implements OnModuleDestroy {
     const tasks = batches.map((batch) => ({ masks: batch, shape }));
 
     for await (const reply of this.stream(tasks)) {
-      if ("codes" in reply) yield reply.codes;
+      if (!("codes" in reply)) {
+        throw new DrawWorkerError("it answered with the wrong kind of batch");
+      }
+
+      yield reply.codes;
     }
   }
 
@@ -222,7 +221,11 @@ export class DrawPoolService implements OnModuleDestroy {
     const tasks = batches.map((batch) => ({ items: batch, shape }));
 
     for await (const reply of this.stream(tasks)) {
-      if ("records" in reply) yield reply.records;
+      if (!("records" in reply)) {
+        throw new DrawWorkerError("it answered with the wrong kind of batch");
+      }
+
+      yield reply.records;
     }
   }
 }

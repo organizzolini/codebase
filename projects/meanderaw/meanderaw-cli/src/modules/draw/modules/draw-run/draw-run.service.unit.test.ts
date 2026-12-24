@@ -93,6 +93,7 @@ describe(DrawRunService, () => {
         provide: TagsService,
         useValue: createMock<TagsService>({
           addValues: step("values"),
+          id: () => 7,
           sync: async () => {
             await step("tags")();
 
@@ -147,7 +148,10 @@ describe(DrawRunService, () => {
       "commit",
       "vacuum",
     ]);
-    expect(insert.mock.calls[0]?.[2]).toStrictEqual([[7], [7]]);
+    expect(insert.mock.calls[0]?.[2]).toStrictEqual([
+      { number: 1, tagIds: [7] },
+      { number: 2, tagIds: [7] },
+    ]);
     expect(logger.log).toHaveBeenCalledWith(
       "✨ Generated every meander",
       undefined,

@@ -75,7 +75,10 @@ describe(DrawWriteService, () => {
         }),
         createMock<NumberedMeander>({ number: 2, symmetricalCodes: [] }),
       ],
-      [[3, 4], [3]],
+      [
+        { number: 1, tagIds: [3, 4] },
+        { number: 2, tagIds: [3] },
+      ],
     );
 
     expect(statements(manager)).toHaveLength(2);
@@ -94,7 +97,7 @@ describe(DrawWriteService, () => {
   });
 
   it("replaces one meander's links", async () => {
-    await service.relink(manager, { number: 5 }, [3, 4]);
+    await service.relink(manager, { number: 5, tagIds: [3, 4] });
 
     expect(statements(manager)).toStrictEqual([
       "DELETE FROM meanderaw.MeanderTag WHERE meander_number = $1",

@@ -61,6 +61,7 @@ describe(DrawCodeService, () => {
     const tags = built.mock(TagsService);
     vi.mocked(tags.sync).mockResolvedValue(new Map([["rows", 3]]));
     vi.mocked(tags.toSlugs).mockReturnValue(["rows"]);
+    vi.mocked(tags.id).mockReturnValue(3);
     vi.mocked(drawRecordService.record).mockReturnValue(record);
     vi.mocked(databaseService.save).mockResolvedValue(savedMeander);
   });
@@ -96,11 +97,10 @@ describe(DrawCodeService, () => {
       );
 
       expect(databaseService.save).toHaveBeenCalledWith(record, manager);
-      expect(drawWriteService.relink).toHaveBeenCalledWith(
-        manager,
-        { number: 7 },
-        [3],
-      );
+      expect(drawWriteService.relink).toHaveBeenCalledWith(manager, {
+        number: 7,
+        tagIds: [3],
+      });
       expect(drawWriteService.dropUnusedValueTags).toHaveBeenCalledWith(
         manager,
       );

@@ -13,6 +13,7 @@ import {
 } from "@codebase/meanderaw-db";
 
 import type { NumberedMeander } from "../draw-run/modules/draw-enumeration/draw-enumeration.types";
+import type { MeanderLinks } from "./draw-write.types";
 import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
 
 /**
@@ -31,20 +32,17 @@ export class DrawWriteService {
 
   // 🔏 Private Methods
 
-  /** Links each meander to its tags, `tagIds` in step with `meanders`. */
+  /** Links each meander to its tags. */
   private async insertLinks(
     manager: EntityManager,
-    meanders: readonly Pick<NumberedMeander, "number">[],
-    tagIds: readonly (readonly (null | number)[])[],
+    links: readonly MeanderLinks[],
   ): Promise<void> {
     await manager.query(
       `INSERT INTO ${this.table(MeanderTag, manager)} (meander_number, tag_id)
        SELECT * FROM unnest($1::bigint[], $2::bigint[])`,
       [
-        meanders.flatMap(({ number }, index) =>
-          (tagIds[index] ?? []).map(() => number),
-        ),
-        tagIds.flat(),
+        links.flatMap(({ number, tagIds }) => tagIds.map(() => number)),
+        links.flatMap(({ tagIds }) => tagIds),
       ],
     );
   }
@@ -118,10 +116,10 @@ export class DrawWriteService {
   async insert(
     manager: EntityManager,
     meanders: readonly NumberedMeander[],
-    tagIds: readonly (readonly (null | number)[])[],
+    links: readonly MeanderLinks[],
   ): Promise<void> {
     await this.insertMeanders(manager, meanders);
-    await this.insertLinks(manager, meanders, tagIds);
+    await this.insertLinks(manager, links);
   }
 
   /**
@@ -143,17 +141,13 @@ export class DrawWriteService {
     );
   }
 
-  /** Replaces one meander's links, pattern links included, with `tagIds`. */
-  async relink(
-    manager: EntityManager,
-    meander: Pick<NumberedMeander, "number">,
-    tagIds: readonly (null | number)[],
-  ): Promise<void> {
+  /** Replaces one meander's links, pattern links included. */
+  async relink(manager: EntityManager, links: MeanderLinks): Promise<void> {
     await manager.query(
       `DELETE FROM ${this.table(MeanderTag, manager)} WHERE meander_number = $1`,
-      [meander.number],
+      [links.number],
     );
-    await this.insertLinks(manager, [meander], [tagIds]);
+    await this.insertLinks(manager, [links]);
   }
 
   /** Reclaims the replaced rows and refreshes statistics, after the commit. */

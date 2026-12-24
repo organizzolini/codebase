@@ -242,6 +242,22 @@ describe(TagsService, () => {
     ).resolves.toBe(0);
   });
 
+  it("removes an edge no definition stands for, between tags it keeps", async () => {
+    expect.hasAssertions();
+
+    const { manager } = database.dataSource;
+    const before = await snapshot();
+    // Comparisons do not sit beneath the rows.
+    await manager.query(
+      "INSERT INTO meanderaw.tag_edges (source_node, target_node) VALUES ($1, $2)",
+      [ids.get("rows"), ids.get("comparisons")],
+    );
+
+    await sync();
+
+    await expect(snapshot()).resolves.toStrictEqual(before);
+  });
+
   it("rolls back with the caller's transaction", async () => {
     expect.hasAssertions();
 

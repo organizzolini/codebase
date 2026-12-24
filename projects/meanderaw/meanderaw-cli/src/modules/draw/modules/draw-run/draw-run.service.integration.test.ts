@@ -180,25 +180,30 @@ describe("drawRunService draw run", () => {
     await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(before);
   });
 
-  it("leaves numbering alone when it fails after restarting the sequence", async () => {
-    const numberOf = async (code: string): Promise<number> => {
-      await drawRun.command.run([], { code });
+  it(
+    "leaves numbering alone when it fails after restarting the sequence",
+    async () => {
+      const numberOf = async (code: string): Promise<number> => {
+        await drawRun.command.run([], { code });
 
-      const drawn = await drawRun.repository.findOneByOrFail({ code });
+        const drawn = await drawRun.repository.findOneByOrFail({ code });
 
-      return drawn.number;
-    };
-    const last = await numberOf(`09x02y${"1".repeat(18)}`);
-    vi.spyOn(drawRun.patterns, "refreshTagsAndPatterns").mockRejectedValueOnce(
-      new Error("💥 after the restart"),
-    );
+        return drawn.number;
+      };
+      const last = await numberOf(`09x02y${"1".repeat(18)}`);
+      vi.spyOn(
+        drawRun.patterns,
+        "refreshTagsAndPatterns",
+      ).mockRejectedValueOnce(new Error("💥 after the restart"));
 
-    await expect(drawRun.drawRunService.run()).rejects.toThrow(
-      "💥 after the restart",
-    );
+      await expect(drawRun.drawRunService.run()).rejects.toThrow(
+        "💥 after the restart",
+      );
 
-    await expect(numberOf(`09x02y${"2".repeat(18)}`)).resolves.toBe(last + 1);
-  });
+      await expect(numberOf(`09x02y${"2".repeat(18)}`)).resolves.toBe(last + 1);
+    },
+    DRAW_RUN_TIMEOUT_MILLISECONDS,
+  );
 
   it(
     "makes a second writer wait for the draw, and both succeed",
@@ -265,7 +270,7 @@ describe("drawRunService draw run", () => {
     expect(logger).toHaveBeenCalledWith(
       "🧹 Skipped the vacuum after a draw",
       undefined,
-      { error: "💥 no vacuum" },
+      { error: "Error: 💥 no vacuum" },
     );
     await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(first);
   });

@@ -9,7 +9,6 @@ import {
   View,
 } from "@codebase/meanderaw-db";
 
-import { UnknownTagError } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
 import { PATTERN_VIEW_CONDITION } from "./patterns.constants";
@@ -146,8 +145,7 @@ export class PatternsService {
     const covering = await this.coveringIds(manager);
 
     for (const definition of PATTERN_DEFINITIONS) {
-      const tagId = ids.get(definition.slug);
-      if (tagId === undefined) throw new UnknownTagError(definition.slug);
+      const tagId = this.tagsService.id(ids, definition.slug);
 
       await this.link(manager, definition, { covering, tagId });
     }

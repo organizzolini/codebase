@@ -66,12 +66,10 @@ export class DrawCodeService {
     const ids = await this.tagsService.sync(manager);
     const slugs = this.tagsService.toSlugs(record);
     await this.tagsService.addValues(manager, ids, slugs);
-    await this.drawWriteService.relink(
-      manager,
-      { number },
-      // A slug without a tag would be a null id, which the table refuses.
-      slugs.map((slug) => ids.get(slug) ?? null),
-    );
+    await this.drawWriteService.relink(manager, {
+      number,
+      tagIds: slugs.map((slug) => this.tagsService.id(ids, slug)),
+    });
   }
 
   // 🌎 Public Methods

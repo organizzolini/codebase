@@ -106,31 +106,30 @@ export class TagDefinitionsService {
     if (this.index !== undefined) return this.index;
 
     const groups = new Map<string, TagDefinition>();
+    // Each attribute beside the key a meander holds it under.
     const attributes = [
       ...this.characteristicsService
         .catalog()
-        .map((row) => this.attribute(row, groups)),
-      ...[ROWS_SLUG, "columns"].map((slug) =>
-        this.define({
-          key: slug,
-          kind: "number",
-          name: _.startCase(slug),
-          parent: undefined,
-          slug,
-        }),
+        .map((row) => [row.key, this.attribute(row, groups)] as const),
+      ...[ROWS_SLUG, "columns"].map(
+        (slug) =>
+          [
+            slug,
+            this.define({
+              key: slug,
+              kind: "number",
+              name: _.startCase(slug),
+              parent: undefined,
+              slug,
+            }),
+          ] as const,
       ),
     ];
+    const tags = [...groups.values(), ...attributes.map(([, tag]) => tag)];
 
     this.index = {
-      byKey: new Map(
-        attributes.map((definition) => [definition.key ?? "", definition]),
-      ),
-      bySlug: new Map(
-        [...groups.values(), ...attributes].map((definition) => [
-          definition.slug,
-          definition,
-        ]),
-      ),
+      byKey: new Map(attributes),
+      bySlug: new Map(tags.map((definition) => [definition.slug, definition])),
     };
 
     return this.index;
