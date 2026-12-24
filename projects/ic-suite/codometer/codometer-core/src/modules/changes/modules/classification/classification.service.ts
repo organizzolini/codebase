@@ -89,21 +89,7 @@ export class ClassificationService {
 
   /** Rule 1: the items of each side that can be read. */
   private setAsideUnreadable(args: ClassifyArguments): Readable {
-    const { renames } = args.branch;
-    const unreadable = new Set(
-      args.after.failures.map(({ subject }) => subject),
-    );
-
-    for (const { subject } of args.before.failures) {
-      unreadable.add(subject).add(renames.get(subject) ?? subject);
-    }
-
-    for (const [before, after] of renames) {
-      if (unreadable.has(after)) {
-        unreadable.add(before);
-      }
-    }
-
+    const unreadable = this.unreadablePaths(args);
     const needingTree = new Set(
       args.settings.types
         .filter((type) => this.itemSearch.needsTree(type))
@@ -174,6 +160,27 @@ export class ClassificationService {
     }
 
     return { emitted, rows: this.sort(args, rows) };
+  }
+
+  /** Rule 1: every path a failed file has, or had before a rename. */
+  private unreadablePaths({
+    after,
+    before,
+    branch: { renames },
+  }: ClassifyArguments): Set<string> {
+    const unreadable = new Set(after.failures.map(({ subject }) => subject));
+
+    for (const { subject } of before.failures) {
+      unreadable.add(subject).add(renames.get(subject) ?? subject);
+    }
+
+    for (const [oldPath, newPath] of renames) {
+      if (unreadable.has(newPath)) {
+        unreadable.add(oldPath);
+      }
+    }
+
+    return unreadable;
   }
 
   // 🌎 Public Methods
