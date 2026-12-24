@@ -139,7 +139,6 @@ export function toTableQuery(
   options: Readonly<ToTableQueryOptions>,
 ): GroupLevelsQuery {
   const { anchor, columnIds, hasColors, lastDay, pageQuery, shown } = options;
-  const { unknownColumns } = options;
   const days = toRangeDates(anchor, lastDay);
   const counted: string[] = [];
 
@@ -156,7 +155,7 @@ export function toTableQuery(
     grouping: options.grouping,
     page: pageQuery?.page,
     pageSize: pageQuery?.limit ?? DEFAULT_PAGE_SIZE,
-    select: toEventSelectInput(columnIds, hasColors, unknownColumns),
+    select: toEventSelectInput(columnIds, hasColors),
     sort: options.sort,
   });
 }

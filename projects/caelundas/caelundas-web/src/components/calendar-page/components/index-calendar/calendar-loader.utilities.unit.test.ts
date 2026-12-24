@@ -23,7 +23,10 @@ import {
   createTagTree,
   readGroupKeys,
 } from "../../../layouts/event-group-keys.utilities";
-import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import {
+  createEventGroupFields,
+  describeLinkError,
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 import { findMissing } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -72,6 +75,37 @@ const client = createTestQueryClient();
 describe(loadCalendar, () => {
   beforeEach(() => {
     client.clear();
+  });
+
+  it.each(["charts", "table", "totals", "timeline", "calendar-week"] as const)(
+    "refuses a link naming a column, tag or metric there is none of on %s",
+    async (layout) => {
+      serveCalendarApi();
+
+      for (const name of ["made-up", "nmae"]) {
+        const refused = await loadCalendar(client, {
+          ...MARCH,
+          layout,
+          select: ["name", name],
+        }).catch((error: unknown) => error);
+
+        expect(describeLinkError(refused)).toBe(
+          `select: No column, tag or metric is named "${name}".`,
+        );
+      }
+    },
+  );
+
+  it("takes every column, tag and metric a link names, whatever the layout", async () => {
+    serveCalendarApi();
+
+    await expect(
+      loadCalendar(client, {
+        ...MARCH,
+        layout: "table",
+        select: ["name", "duration", "body", "events", "total-duration"],
+      }),
+    ).resolves.toBeDefined();
   });
 
   it("reads unfiltered events when the link names no filter", async () => {
@@ -1052,7 +1086,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...MARCH,
-        select: ["events"],
+        select: ["name"],
       });
 
       expect(data.layout).toBe("calendar-week");

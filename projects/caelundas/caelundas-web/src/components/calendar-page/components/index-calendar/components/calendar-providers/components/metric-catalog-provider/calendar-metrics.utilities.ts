@@ -16,7 +16,6 @@ import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-m
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
-import type { MetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
   ChooseMetricsOptions,
   ChosenMetrics,
@@ -44,7 +43,7 @@ export async function chooseMetrics(
     await readShared(client, metricCatalogOptions(), signal),
   );
   const metrics = resolveMetrics(catalog, layout, linked);
-  const wanted = listReadMetrics({ catalog, linked, metrics, sort });
+  const wanted = listReadMetrics({ metrics, sort });
 
   const zeroIfEmpty: string[] = [];
 
@@ -122,22 +121,13 @@ function isZeroIfEmptyMetric(metric: MetricFieldsFragment): boolean {
  * The metrics read: those shown, those a sort orders by, and unknown ones.
  */
 function listReadMetrics({
-  catalog,
-  linked,
   metrics,
   sort,
 }: Readonly<{
-  catalog: MetricCatalog;
-  linked: ChooseMetricsOptions["linked"];
   metrics: readonly string[];
   sort: ChooseMetricsOptions["sort"];
 }>): Set<string> {
   const wanted = new Set(metrics);
-
-  // An unknown slug is read as well, for the API to refuse.
-  for (const slug of linked ?? []) {
-    if (!catalog.bySlug.has(slug)) wanted.add(slug);
-  }
 
   // A sort by a metric not shown still needs its numbers.
   for (const level of sort) {

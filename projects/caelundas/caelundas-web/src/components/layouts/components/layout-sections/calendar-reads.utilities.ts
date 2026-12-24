@@ -14,7 +14,6 @@ import {
   readDateView,
   readRules,
 } from "../../../query-bar/components/date-facet/date-facet.utilities";
-import { listTagKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import {
   createEventGroupFields,
@@ -42,10 +41,7 @@ import {
   DRAWN_PLACES,
 } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
-import {
-  BASE_COLUMNS,
-  GROUP_COLUMN,
-} from "./components/layout-database-table/layout-database-table.constants";
+import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
 import type {
   FacetFieldsFragment,
@@ -277,17 +273,6 @@ function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
   return [...keys];
 }
 
-/** The columns the link names that are neither an event column nor a tag. */
-function listUnknownColumns(
-  columnIds: readonly string[] | undefined,
-  facets: readonly FacetFieldsFragment[],
-): string[] {
-  const known = listTagKeys(facets);
-  const columns = new Set<string>(BASE_COLUMNS.map(({ id }) => id));
-
-  return (columnIds ?? []).filter((id) => !known.has(id) && !columns.has(id));
-}
-
 /** The grouping for any view: the link's as written, else the default. */
 function resolveGrouping(
   search: CalendarSearch,
@@ -318,7 +303,6 @@ function resolveTableInputs(
       GROUP_COLUMN,
       ...resolveColumns(columnIds, createEventGroupFields(facets)),
     ],
-    unknownColumns: listUnknownColumns(columnIds, facets),
   };
 }
 
@@ -387,10 +371,6 @@ function toQueries(
         ? toEventSelectInput(
             readSelectedColumns(search.select),
             readDisplay(search.display).colors,
-            listUnknownColumns(
-              readSelectedColumns(search.select),
-              context.facets,
-            ),
           )
         : undefined,
     sort: sort.length > 0 ? sort : undefined,

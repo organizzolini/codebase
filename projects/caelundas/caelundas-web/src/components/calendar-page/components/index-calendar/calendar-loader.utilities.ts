@@ -1,13 +1,20 @@
+import { ZodError } from "zod";
+
+import { TOTAL_DURATION_NAME } from "../../../calendar-frame/events-api.constants";
 import {
   describeDataset,
   findFacets,
+  metricCatalogOptions,
+  readShared,
 } from "../../../calendar-frame/events-api.utilities";
 import {
   readEvents,
   resolveQueries,
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
+import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
+import { listTagKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { readOpeningLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
@@ -153,7 +160,46 @@ async function readBasics(
     }),
   ]);
 
+  await refuseUnknownNames(client, search.select ?? [], { facets, signal });
+
   return { anchor, chosen, dataset, facets, read, search, visible };
+}
+
+/**
+ * Refuses the link as a broken one when it names a column, tag or metric there is none of.
+ */
+async function refuseUnknownNames(
+  client: QueryClient,
+  select: readonly string[],
+  {
+    facets,
+    signal,
+  }: Readonly<{ facets: FacetFieldsFragment[]; signal: AbortSignal }>,
+): Promise<void> {
+  // The link names the duration metric in full, as `duration` is the column.
+  const known = new Set([...listTagKeys(facets), TOTAL_DURATION_NAME]);
+
+  for (const { id } of BASE_COLUMNS) known.add(id);
+
+  const others = select.filter((name) => !known.has(name));
+
+  if (others.length === 0) return;
+
+  const { metrics } = await readShared(client, metricCatalogOptions(), signal);
+  const slugs = new Set(metrics.map(({ slug }) => slug));
+  const unknown = others.find((name) => !slugs.has(name));
+
+  if (unknown === undefined) return;
+
+  throw new Error(`No column, tag or metric is named "${unknown}".`, {
+    cause: new ZodError([
+      {
+        code: "custom",
+        message: `No column, tag or metric is named "${unknown}".`,
+        path: ["select"],
+      },
+    ]),
+  });
 }
 
 /**

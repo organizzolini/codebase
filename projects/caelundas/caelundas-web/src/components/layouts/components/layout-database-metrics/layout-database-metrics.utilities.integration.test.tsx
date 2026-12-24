@@ -121,7 +121,7 @@ describe("metric layouts", () => {
     expect(screen.getByRole("group", { name: "Sort" })).toBeDefined();
   });
 
-  it("shows the API's refusal of a metric it does not know", async () => {
+  it("shows the link's refusal of a metric there is none of", async () => {
     const metrics = encodeURIComponent('["unknown-slug","events"]');
 
     await renderCalendarRoute(
@@ -130,7 +130,9 @@ describe("metric layouts", () => {
 
     const error = await screen.findByTestId("layout-error");
 
-    expect(error.textContent).toContain('Unknown selection "unknown-slug"');
+    expect(error.textContent).toContain(
+      'select: No column, tag or metric is named "unknown-slug".',
+    );
   });
 
   it("reads the catalog once, and lists every metric with its note", async () => {

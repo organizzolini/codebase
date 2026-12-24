@@ -47,13 +47,10 @@ describe("use-metric-catalog utilities", () => {
       ]);
     });
 
-    it("keeps the link's metrics the catalog knows, and drops the rest", () => {
-      expect(
-        resolveMetrics(CATALOG, "totals", [
-          "progressive-events",
-          "unknown-slug",
-        ]),
-      ).toStrictEqual(["progressive-events"]);
+    it("keeps every metric the link names, leaving none out", () => {
+      const slugs = ["progressive-events", "first-start"];
+
+      expect(resolveMetrics(CATALOG, "totals", slugs)).toBe(slugs);
     });
 
     it("falls back to the layout's defaults", () => {
@@ -61,9 +58,6 @@ describe("use-metric-catalog utilities", () => {
         CATALOG.defaults.charts,
       );
       expect(resolveMetrics(CATALOG, "totals", [])).toBe(
-        CATALOG.defaults.totals,
-      );
-      expect(resolveMetrics(CATALOG, "totals", ["unknown-slug"])).toBe(
         CATALOG.defaults.totals,
       );
     });

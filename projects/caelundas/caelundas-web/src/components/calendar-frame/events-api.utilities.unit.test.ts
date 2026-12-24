@@ -357,12 +357,6 @@ describe("events api", () => {
           columns: ["name"],
         });
       });
-
-      it("still selects a name no column or tag has, which the API refuses, when colors are on", () => {
-        expect(
-          toEventSelectInput(["name", "shade"], true, ["shade"]),
-        ).toStrictEqual({ columns: ["name"], tags: ["shade"] });
-      });
     });
   });
 

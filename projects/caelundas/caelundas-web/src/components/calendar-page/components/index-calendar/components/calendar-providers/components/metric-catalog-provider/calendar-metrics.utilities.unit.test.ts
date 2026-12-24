@@ -7,7 +7,6 @@ import {
   serveCalendarApi,
   toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 
 import { chooseMetrics, readLayoutMetrics } from "./calendar-metrics.utilities";
 
@@ -36,50 +35,6 @@ describe("calendar metrics", () => {
   });
 
   describe(chooseMetrics, () => {
-    it("shows the link's metrics the catalog has, and reads an unknown one for the API to refuse", async () => {
-      serveCalendarApi();
-
-      await expect(
-        chooseMetrics(client, {
-          layout: "totals",
-          linked: ["progressive-events", "unknown-slug"],
-          sort: [],
-        }),
-      ).resolves.toStrictEqual({
-        metrics: ["progressive-events"],
-        readMetrics: ["progressive-events", "unknown-slug"],
-        zeroIfEmpty: ["progressive-events"],
-      });
-      await expect(
-        chooseMetrics(client, {
-          layout: "totals",
-          linked: ["unknown-slug"],
-          sort: [],
-        }),
-      ).resolves.toStrictEqual({
-        metrics: CATALOG.defaults.totals,
-        readMetrics: [...CATALOG.defaults.totals, "unknown-slug"],
-        zeroIfEmpty: [
-          "events",
-          "unique-names",
-          "unique-tags",
-          "days-with-events",
-          "duration",
-        ],
-      });
-      await expect(
-        chooseMetrics(client, {
-          layout: "charts",
-          linked: undefined,
-          sort: [],
-        }),
-      ).resolves.toStrictEqual({
-        metrics: CATALOG.defaults.charts,
-        readMetrics: CATALOG.defaults.charts,
-        zeroIfEmpty: CATALOG.defaults.charts,
-      });
-    });
-
     it("leaves the dates out of the Charts, not out of the Totals", async () => {
       serveCalendarApi();
 

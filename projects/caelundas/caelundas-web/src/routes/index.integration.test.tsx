@@ -225,21 +225,16 @@ describe("index", () => {
     ).toHaveLength(0);
   });
 
-  it("asks for a column there is none of with colors on, so the API can refuse it", async () => {
-    const api = serveCalendarApi();
-
+  it("refuses a column there is none of with colors on", async () => {
     await renderCalendarRoute(
       `/?layout=table&${dateParameter("2026-03-01")}&select=${encodeURIComponent('["name","shade"]')}`,
-      { api },
     );
 
-    await waitFor(() => {
-      expect(
-        api.requests.calendarEvents.some(({ selection }) =>
-          selection?.includes("shade"),
-        ),
-      ).toBe(true);
-    }, BUILDER_WAIT);
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
+
+    expect(error.textContent).toContain(
+      'select: No column, tag or metric is named "shade".',
+    );
   });
 
   it("opens a database without tags on every event, naming none", async () => {

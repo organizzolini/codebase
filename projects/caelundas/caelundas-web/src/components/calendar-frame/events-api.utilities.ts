@@ -277,15 +277,13 @@ export function toEventFilterInput(
 export function toEventSelectInput(
   columns: readonly string[] | undefined,
   isColored: boolean,
-  unknown: readonly string[] = [],
 ): EventSelectionInput {
   const selected = getSelectedColumnIds(columns);
   const baseIds = new Set<string>(BASE_COLUMNS.map((column) => column.id));
   const chosen = selected.filter((id) => baseIds.has(id));
 
-  // With colors on every tag is read, so only a name the API is to refuse is selected.
   return isColored
-    ? { columns: chosen, ...(unknown.length > 0 && { tags: [...unknown] }) }
+    ? { columns: chosen }
     : { columns: chosen, tags: selected.filter((id) => !baseIds.has(id)) };
 }
 

@@ -584,7 +584,7 @@ describe("index", () => {
     expect(router.state.location.search.select).toStrictEqual(["name", "body"]);
   });
 
-  it("shows the API's refusal of an absent tag in group, sort or select", async () => {
+  it("shows the refusal of an absent tag in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([
         ["sign_zodiac_aries", "sign_zodiac_taurus"],
@@ -614,7 +614,9 @@ describe("index", () => {
 
     const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
-    expect(error.textContent).toContain('Unknown tag "removed_root".');
+    expect(error.textContent).toContain(
+      'select: No column, tag or metric is named "removed_root".',
+    );
   });
 
   it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
