@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **abundancy**: sigma(n) / n, the ratio a filter compares as `abundancy_numerator` over `abundancy_denominator`. Not abundance, the classification.
 - **abundant**: An abundance tag: a number with s(n) > n, or sigma(n) > 2n.
+- **admin**: The test container's login that may pause a pg_cron job another role scheduled.
 - **aliquot**: Relating to s(n), the sum of the proper divisors of n, as in the aliquot sum and the aliquot sequence n, s(n), s(s(n)).
 - **analytical**: Of the DuckLake copies: a test database asks for it so the migrations that create them can run.
 - **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
@@ -23,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
 - **partner**: Another member of the aliquot cycle that returns to the number, such as 284 for 220.
+- **pause**: Deactivating the analytical ingest's pg_cron job before the harness runs that ingest itself.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28.
 - **power**: Ten raised to a whole number, such as 100.
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.

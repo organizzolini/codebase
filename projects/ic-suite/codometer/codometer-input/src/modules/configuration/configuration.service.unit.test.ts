@@ -1364,4 +1364,62 @@ describe(ConfigurationService, () => {
       });
     });
   });
+
+  // 🚨 Unreadable
+
+  it.each([
+    { contents: "{", kind: SyntaxError, reason: "Expected property name" },
+    {
+      contents: JSON.stringify({ format: "yaml" }),
+      kind: InvalidConfigurationError,
+      reason: "at format",
+    },
+  ])(
+    "names the file it could not read, keeping why: $contents",
+    async ({ contents, kind, reason }) => {
+      const configurationPath = await writeConfigurationFile(
+        "codometer.config.json",
+        contents,
+      );
+
+      const failure = service.loadConfiguration({ configurationPath });
+
+      await expect(failure).rejects.toBeInstanceOf(InvalidConfigurationError);
+      await expect(failure).rejects.toThrow(
+        `Cannot read the codometer configuration "${configurationPath}".`,
+      );
+      await expect(failure).rejects.toThrow(reason);
+      await expect(failure).rejects.toMatchObject({
+        cause: expect.any(kind) as unknown,
+      });
+    },
+  );
+
+  it("leaves a missing file's error, which names it already", async () => {
+    await expect(
+      service.loadConfiguration({ configurationPath: "missing.config.json" }),
+    ).rejects.toBeInstanceOf(ConfigurationFileNotFoundError);
+  });
+
+  it("leaves an unknown file type's error, which names it already", async () => {
+    const configurationPath = await writeConfigurationFile(
+      "codometer.config.txt",
+      "",
+    );
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toBeInstanceOf(UnknownConfigurationFileTypeError);
+  });
+
+  it("names the file when what was thrown is no error", async () => {
+    const configurationPath = await writeConfigurationFile(
+      "codometer.config.cjs",
+      'throw "broken";',
+    );
+
+    await expect(
+      service.loadConfiguration({ configurationPath }),
+    ).rejects.toThrow(`"${configurationPath}".\nbroken`);
+  });
 });

@@ -1,3 +1,19 @@
+## 0.0.14 (2026-12-24)
+
+### 🚀 Features
+
+- **enumerrans,persistence,presentation:** ✨ serve one million numbers ([#3777](https://github.com/organizzolini/codebase/pull/3777), [#3676](https://github.com/organizzolini/codebase/issues/3676))
+
+## 0.0.13 (2026-12-24)
+
+### 🚀 Features
+
+- **presentation:** ✨ give the shared query strips the calendar's comparisons, levels and menus ([#3813](https://github.com/organizzolini/codebase/pull/3813), [#3812](https://github.com/organizzolini/codebase/issues/3812))
+
+## 0.0.12 (2026-12-24)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.11 (2026-12-24)
 
 ### 🚀 Features

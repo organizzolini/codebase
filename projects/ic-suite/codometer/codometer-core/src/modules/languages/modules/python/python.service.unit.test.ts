@@ -68,6 +68,38 @@ describe(PythonService, () => {
     );
   });
 
+  it("runs from the command directory with absolute paths, and answers in its own", () => {
+    execSyncMock.mockReturnValue(
+      JSON.stringify({
+        ...EMPTY_PYTHON_RESULT,
+        commentTokens: [
+          {
+            file: "/snapshot/src/app.py",
+            line: 1,
+            ownLine: true,
+            prose: "one",
+            source: "# one",
+          },
+        ],
+      }),
+    );
+
+    const result = service.analyze({
+      command: "uv run python",
+      commandDirectory: "/repo",
+      pythonFiles: ["src/app.py"],
+      workingDirectory: "/snapshot",
+    });
+
+    expect(execSyncMock).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("uv run python"),
+      { cwd: "/repo", encoding: "utf8", input: "/snapshot/src/app.py" },
+    );
+    expect(result.commentTokens.map(({ file }) => file)).toStrictEqual([
+      "src/app.py",
+    ]);
+  });
+
   it("returns parsed python metrics when script execution succeeds", () => {
     execSyncMock.mockReturnValue(
       JSON.stringify({

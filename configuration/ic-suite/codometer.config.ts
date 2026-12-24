@@ -2,6 +2,9 @@ import {
   CODOMETER_COMMENT_LANGUAGES,
   CODOMETER_SYMBOL_KINDS,
 } from "@codometer/interface";
+
+import { codometerChanges } from "./codometer-changes.config.js";
+
 import type {
   CodometerConfiguration,
   CodometerCustomStatistic,
@@ -245,6 +248,8 @@ export const compiledJavaScriptTarget = {
 /** Whole-repository run settings, with no input of its own. */
 const workspaceConfiguration = {
   ...codometerConfiguration,
+  // What `codometer compare` lists. Only here: it spans every project.
+  changes: codometerChanges,
   // The tree ceilings gate each project from its own root; the workspace root
   // and `.github/` hold what their tools require there, so they are not judged.
   custom: customStatistics,

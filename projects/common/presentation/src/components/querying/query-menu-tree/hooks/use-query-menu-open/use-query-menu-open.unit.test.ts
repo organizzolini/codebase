@@ -33,7 +33,7 @@ describe(useQueryMenuOpen, () => {
       const row = listRows(ITEMS, {
         open: result.current.open,
         query: "",
-      }).find((entry) => entry.key === "c");
+      }).rows.find((entry) => entry.key === "c");
 
       act(() => {
         if (row !== undefined) {
@@ -74,7 +74,10 @@ describe(useQueryMenuOpen, () => {
       (items: readonly QueryMenuNode[]) => useQueryMenuOpen(items, undefined),
       { initialProps: ITEMS },
     );
-    const [first] = listRows(ITEMS, { open: result.current.open, query: "" });
+    const [first] = listRows(ITEMS, {
+      open: result.current.open,
+      query: "",
+    }).rows;
 
     act(() => {
       if (first !== undefined) {

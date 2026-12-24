@@ -16,6 +16,7 @@ import {
   measureSql,
   measuresReadBy,
   metricSql,
+  sumSql,
 } from "./grouping-sql.utilities";
 
 import type { MetricDefinition } from "../../../requests/requests.types";
@@ -43,8 +44,8 @@ export class GroupingSqlService {
   // 🔏 Private Methods
 
   /**
-   * A branch's children, or chosen tags of any depth, joined once on their
-   * filter conditions; undefined when none may be a heading.
+   * A branch's children, or chosen tags of any depth, joined to numbers summed
+   * by tag; undefined when none.
    */
   private branchHeadings(
     branch: string,
@@ -61,7 +62,7 @@ export class GroupingSqlService {
     if (headings.length === 0) return undefined;
 
     const matches = headings.map((slug) => ({
-      condition: this.filteringSqlService.branchCondition(branch, slug),
+      condition: this.filteringSqlService.headingCondition(branch, slug),
       slug,
     }));
     // Tags are in catalog rank, and `other`, ranked null, comes last.
@@ -73,30 +74,35 @@ export class GroupingSqlService {
     const cases = matches.map(
       ({ condition, slug }) => `when '${slug}' then ${condition}`,
     );
+    const columns = columnsOf(cases.join(" "));
 
     return {
-      columns: columnsOf(cases.join(" ")),
-      from: `from "filtering" as n join (values ${values.join(", ")}) as h("slug", "rank") on case h."slug" ${cases.join(" ")} end`,
-      groupBy: `g."slug", g."rank"`,
-      keys: `h."slug", h."rank"`,
-      slug: `g."slug"`,
-      where: "",
+      columns,
+      from: `from "filtering" as n`,
+      groupBy: `h."slug", h."rank"`,
+      isSummed: true,
+      keys: columns.map((column) => `n."${column}"`).join(", "),
+      narrowing: `join (values ${values.join(", ")}) as h("slug", "rank") on case h."slug" ${cases.join(" ")} end`,
+      slug: `h."slug"`,
     };
   }
 
-  /** Each number's bucket start, computed. */
+  /**
+   * Each number's bucket start, computed. The chosen ones are joined, since a
+   * condition on them runs for every number, 64 comparisons each.
+   */
   private bucketHeadings(
     bucket: BucketDefinition,
     chosen: readonly string[],
     parameters: unknown[],
   ): HeadingsSql {
-    const picked = chosen.map((start) => {
-      const key = bucketKeyOf(bucket, start);
+    // No rank is negative, so `other`, which has none, joins as -1.
+    const picked = [...new Set(chosen)].map((heading) => {
+      const key = bucketKeyOf(bucket, heading) ?? -1;
 
-      return key === null
-        ? `g."rank" is null`
-        : `g."rank" = $${String(parameters.push(key))}::text::bigint`;
+      return `($${String(parameters.push(key))}::text::bigint)`;
     });
+    const join = `join (values ${picked.join(", ")}) as c("rank") on c."rank" = coalesce(g."rank", -1)`;
 
     return {
       columns: isFractional(bucket)
@@ -104,9 +110,10 @@ export class GroupingSqlService {
         : [columnOf(bucket)],
       from: `from "filtering" as n`,
       groupBy: `g."rank"`,
+      isSummed: false,
       keys: `${bucketRankSql(bucket)} as "rank"`,
+      narrowing: picked.length === 0 ? "" : join,
       slug: bucketSlugSql(bucket),
-      where: picked.length === 0 ? "" : ` where ${picked.join(" or ")}`,
     };
   }
 
@@ -135,29 +142,46 @@ export class GroupingSqlService {
     return `select "slug", "rank", "count", ${formulas.join(", ")} from "measures"`;
   }
 
-  /** The CTE bodies of the headings, measured for the metrics. */
+  /**
+   * The CTE bodies of the headings, measured. A branch's rows are summed by tag
+   * first, joining few rows.
+   */
   private sqlOf(
     headings: HeadingsSql,
     metrics: readonly MetricDefinition[],
   ): GroupingSql {
+    const { isSummed } = headings;
     const measures = measuresReadBy(metrics);
     const measured = measures.map(({ expression }) => String(expression));
     const selects = [
       headings.keys,
-      ...measured.map((column) => `n."${column}"`),
+      ...(isSummed
+        ? [
+            `count(*) as "count"`,
+            ...measures.map((measure) => sumSql(measure, "n")),
+          ]
+        : measured.map((column) => `n."${column}"`)),
     ];
     // `count` is every heading's own.
     const aggregates = [
       `${headings.slug} as "slug"`,
-      `g."rank"`,
-      `count(*)::integer as "count"`,
-      ...measures.map((measure) => measureSql(measure)),
+      isSummed ? `h."rank"` : `g."rank"`,
+      `${isSummed ? `sum(n."count")` : `count(*)`}::integer as "count"`,
+      ...measures.map((measure) => {
+        const column = isSummed
+          ? `n."${measure.slug}"`
+          : `g."${String(measure.expression)}"`;
+
+        return measureSql(measure, column);
+      }),
     ];
+    const grouped = isSummed ? ` group by ${headings.keys}` : "";
+    const from = isSummed ? `"grouping" as n` : `"grouping" as g`;
 
     return {
       columns: [...new Set([...headings.columns, ...measured])],
-      grouping: `select ${selects.join(", ")} ${headings.from}`,
-      measures: `select ${aggregates.join(", ")} from "grouping" as g${headings.where} group by ${headings.groupBy}`,
+      grouping: `select ${selects.join(", ")} ${headings.from}${grouped}`,
+      measures: `select ${aggregates.join(", ")} from ${from}${headings.narrowing ? ` ${headings.narrowing}` : ""} group by ${headings.groupBy}`,
       ...(metrics.length === 0 ? {} : { metrics: this.metricsSql(metrics) }),
     };
   }

@@ -22,6 +22,8 @@ import type { ResolvedCodometerConfiguration } from "@codometer/input";
 
 /** Arguments accepted when running every language analyzer. */
 export interface AnalyzeLanguagesArguments {
+  /** The folder the Python command runs in, when it is not the measured one. */
+  commandDirectory?: string | undefined;
   /**
    * One `comment` budget per declared statistic, in one list.
    *

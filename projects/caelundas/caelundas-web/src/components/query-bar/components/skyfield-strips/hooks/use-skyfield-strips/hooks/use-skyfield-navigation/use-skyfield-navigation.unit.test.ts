@@ -6,11 +6,11 @@ import {
   setSkyfieldPlaybackRange,
   setSkyfieldPlaybackSpeed,
   toggleSkyfieldPlaybackLoop,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+} from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldNavigation } from "./use-skyfield-navigation";
 

@@ -93,17 +93,18 @@ strip). A hook never owns a component, and there are no topic folders: `src/` ha
 ```text
 src/
   components/                    # What the routes render, each with its own tree beneath it
-    calendar-frame/              # The root document shell wrapping routes over skyfield-backdrop and events-api
+    calendar-frame/              # The root document shell wrapping routes over the skyfield, and events-api
+    skyfield/                    # The sky behind the calendar and the Skyfield layout
     calendar-page/               # The `/` page wrapper and its index-calendar/ subtree:
                                  # loader (calendar-loader), providers (calendar-providers,
                                  # layout-groups-provider), emptiness notice (layout-empty), and shared
-                                 # primitives (event-glyphs, event-menu, tag-icon, tag-lead)
+                                 # primitives (event-glyphs, event-menu, tag-icon, tag-lead), and layout-error/
     layouts/                     # The routed layout switcher and toolbar; its components/ hold
                                  # calendar-toolbar, layout-calendar, layout-database-metrics,
                                  # layout-sections (layout-database-table, layout-timeline, calendar-reads),
                                  # event-card, event-row-list, pill, and tag-pills
     layouts-skeleton/            # The skeleton each layout shows while it loads
-    layout-error/, page-not-found/
+    page-not-found/
     query-bar/                   # The query bar: layout-strips (layout, display, view, page),
                                  # filter, group, select, sort, query-strip and query-facet-button
     query-menu-tree/             # The tag tree every strip and the event menu share
@@ -143,10 +144,14 @@ testing/
 
 ### Skyfield Data
 
-The API draws the skyfield (the star-field behind the calendar): its `skyfield` query reads the `stars`,
+The app draws the skyfield (the star-field behind the calendar) on a canvas. The API's `skyfield` query reads the `stars`,
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
-`skyfield` command fills and returns an SVG, which `useSkyfield` hands to the
-backdrop. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
+`skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
+`useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
+drifts the backdrop behind the others, gliding between the two as the layout changes (`blendFrames`), over the last sky until the
+layout's own arrives (`carrySkyfield`), and publishing a `{ background, frame, options, scene }` drawing each frame;
+`SkyfieldCanvas` projects and paints it, and hover and click read the published view.
+`skyfield-projection.utilities.ts` alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
 to magnitude 6.5 and declination -45 degrees or north; the stored catalog is a
 derived work under the same license, so keep this credit wherever it is
@@ -156,13 +161,13 @@ lists are a constant in `skyfield.constants.ts`. This app owns the link:
 `readSkyfieldOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
 clamping the opacity to 0-1 and the width to 0-10 pixels, and falling back to
 the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
-read, as for an unknown constellation name; `toSkyfieldInput` turns them into
-the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
+read, as for an unknown constellation name; `toSkyfieldInput` sends the API the few it
+answers by, and the canvas draws with the rest, so a new color or view asks for nothing. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the link
 writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
-the ecliptic, all drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
@@ -187,6 +192,8 @@ draw, or a star or constellation figure the drawn sky lacks), lists the aspects
 and eclipses held now, and clears it with × or Escape (an open menu or dialog,
 or a text field, takes Escape first). While focused the Altitude, Longitude and Zoom strips read
 the camera on screen and step from it: a pan releases the focus, a zoom keeps it.
+A layout change that enters or leaves the Skyfield layout (`toLayoutViewSearch`)
+resets the view's keys: `sky:whole` on the way in, none on the way out.
 
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
@@ -729,7 +736,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `LayoutError`, announced as an alert, with Retry; a read that fails in a page load fails the
+  `LayoutError`, announced as an alert, with Retry. An answer that is not GraphQL, such as a gateway's
+  error page, is named by its HTTP status (`queryApi`). A read that fails in a page load fails the
   page, and Retry reads the page query again, asking again only for the reads that failed.
 - Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the

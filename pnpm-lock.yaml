@@ -381,6 +381,9 @@ catalogs:
     '@types/eslint-plugin-jsx-a11y':
       specifier: ^6.10.1
       version: 6.10.1
+    '@types/esquery':
+      specifier: ^1.5.4
+      version: 1.5.4
     '@types/jsdom':
       specifier: ^30.0.0
       version: 30.0.0
@@ -510,6 +513,9 @@ catalogs:
     eslint-plugin-yml:
       specifier: ^3.10.1
       version: 3.10.1
+    esquery:
+      specifier: ^1.7.0
+      version: 1.7.0
     fallow:
       specifier: ^3.51.0
       version: 3.57.0
@@ -597,6 +603,9 @@ catalogs:
     openwiki:
       specifier: ^0.9.0
       version: 0.9.0
+    oxc-parser:
+      specifier: ^0.161.0
+      version: 0.161.0
     oxfmt:
       specifier: ^0.82.0
       version: 0.82.0
@@ -2674,6 +2683,9 @@ importers:
       '@golevelup/ts-vitest':
         specifier: 'catalog:'
         version: 4.0.1(vitest@5.1.2)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.1.1(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
@@ -3683,12 +3695,18 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      esquery:
+        specifier: 'catalog:'
+        version: 1.7.0
       ignore:
         specifier: 'catalog:'
         version: 7.0.17
       mdast:
         specifier: 'catalog:'
         version: 3.0.0
+      oxc-parser:
+        specifier: 'catalog:'
+        version: 0.161.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -3738,6 +3756,9 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
+      '@types/esquery':
+        specifier: 'catalog:'
+        version: 1.5.4
       '@types/mdast':
         specifier: 'catalog:'
         version: 4.0.4
@@ -3787,6 +3808,9 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      esquery:
+        specifier: 'catalog:'
+        version: 1.7.0
       jiti:
         specifier: 'catalog:'
         version: 2.7.0
@@ -3815,6 +3839,9 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
+      '@types/esquery':
+        specifier: 'catalog:'
+        version: 1.5.4
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -3953,6 +3980,12 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
+      remark:
+        specifier: 'catalog:'
+        version: 15.0.1(supports-color@8.1.1)
+      remark-gfm:
+        specifier: 'catalog:'
+        version: 4.0.1(supports-color@8.1.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.2.0(@noble/hashes@2.2.0))(msw@3.0.10(@types/node@26.6.12)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))

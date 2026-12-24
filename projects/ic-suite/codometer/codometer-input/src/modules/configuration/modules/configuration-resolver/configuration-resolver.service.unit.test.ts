@@ -154,4 +154,204 @@ describe(ConfigurationResolverService, () => {
       }),
     ).toThrow(InvalidLimitValueError);
   });
+
+  describe("change types", () => {
+    const projects = {
+      configuration: "codometer.config.ts",
+      marker: "**/project.json",
+    };
+    const type = {
+      emoji: "📄",
+      files: "**/*.txt",
+      label: "Note",
+      plural: "Notes",
+    };
+    const configure = (...types: Record<string, unknown>[]): unknown => ({
+      changes: { projects, types },
+      format: "json",
+    });
+
+    it("loads a configuration that declares no changes", () => {
+      const parsed = service.parseConfiguration({ format: "json" });
+
+      expect(service.resolveConfiguration(parsed)).not.toHaveProperty(
+        "changes",
+      );
+    });
+
+    it("fills every default and turns each glob into a list", () => {
+      const parsed = service.parseConfiguration(configure(type));
+
+      expect(service.resolveConfiguration(parsed).changes).toStrictEqual({
+        ignore: [],
+        projects,
+        types: [
+          {
+            changes: ["created", "updated", "deleted", "moved"],
+            countsIgnored: false,
+            emoji: "📄",
+            exclude: [],
+            extent: "file",
+            files: ["**/*.txt"],
+            folders: [],
+            label: "Note",
+            name: {
+              from: "file",
+              prefix: undefined,
+              selectors: [],
+              trimSuffix: undefined,
+            },
+            plural: "Notes",
+            selector: undefined,
+          },
+        ],
+      });
+    });
+
+    it("defaults a type with a selector to its declaration", () => {
+      const parsed = service.parseConfiguration(
+        configure({ ...type, selector: "ClassDeclaration" }),
+      );
+
+      expect(
+        service.resolveConfiguration(parsed).changes?.types[0],
+      ).toMatchObject({
+        extent: "declaration",
+        name: { from: "declaration" },
+        selector: "ClassDeclaration",
+      });
+    });
+
+    it("defaults a folder type to owning and naming its folder", () => {
+      const parsed = service.parseConfiguration(
+        configure({ ...type, files: undefined, folders: ["plugins/*"] }),
+      );
+
+      expect(
+        service.resolveConfiguration(parsed).changes?.types[0],
+      ).toMatchObject({
+        extent: "folder",
+        files: [],
+        folders: ["plugins/*"],
+        name: { from: "folder" },
+      });
+    });
+
+    it("keeps everything a type and its changes declare", () => {
+      const declared = {
+        ...type,
+        changes: ["created"],
+        countsIgnored: true,
+        exclude: ["drafts/**"],
+        extent: "stem",
+        name: {
+          from: "file",
+          prefix: "ClassDeclaration > Identifier",
+          selectors: ["Literal"],
+          trimSuffix: ".txt",
+        },
+        selector: "CallExpression[callee.name=/^(a|b)$/]",
+      };
+      const parsed = service.parseConfiguration({
+        changes: { ignore: ["**/*.md"], projects, types: [declared] },
+        format: "json",
+      });
+
+      expect(service.resolveConfiguration(parsed).changes).toStrictEqual({
+        ignore: ["**/*.md"],
+        projects,
+        types: [
+          {
+            ...declared,
+            files: [type.files],
+            folders: [],
+          },
+        ],
+      });
+    });
+
+    it.each([
+      ["neither files nor folders", { files: undefined }, /"Note".*add one/u],
+      ["an empty list of files", { files: [] }, /"Note".*add one/u],
+      ["both files and folders", { folders: "a/*" }, /"Note".*remove one/u],
+      [
+        "folders with a selector",
+        { files: undefined, folders: "a/*", selector: "Literal" },
+        /"Note".*remove "selector"/u,
+      ],
+      [
+        "folders with name selectors",
+        { files: undefined, folders: "a/*", name: { selectors: ["Literal"] } },
+        /"Note".*remove "name\.selectors"/u,
+      ],
+      [
+        "folders with a name prefix",
+        { files: undefined, folders: "a/*", name: { prefix: "Literal" } },
+        /"Note".*remove "name\.prefix"/u,
+      ],
+      [
+        "folders with an extent",
+        { extent: "folder", files: undefined, folders: "a/*" },
+        /"Note".*remove "extent"/u,
+      ],
+      [
+        "a declaration extent without a selector",
+        { extent: "declaration" },
+        /"Note".*add a "selector"/u,
+      ],
+      [
+        "a selector that does not parse",
+        { selector: "[" },
+        /"Note".*"selector"/u,
+      ],
+      [
+        "a name selector that does not parse",
+        { name: { selectors: ["Literal", "["] } },
+        /"Note".*"name\.selectors\[1\]"/u,
+      ],
+      [
+        "a name prefix that does not parse",
+        { name: { prefix: "[" } },
+        /"Note".*"name\.prefix"/u,
+      ],
+    ])("refuses %s, naming the type", (_case, overrides, message) => {
+      expect(() =>
+        service.parseConfiguration(configure({ ...type, ...overrides })),
+      ).toThrow(message);
+    });
+
+    it.each([
+      [
+        "a declaration name without a selector",
+        { name: { from: "declaration" } },
+        /"Note".*add a "selector"/u,
+      ],
+      ["an empty list of changes", { changes: [] }, /"Note".*"changes"/u],
+      ["a misspelled type key", { countIgnored: true }, /countIgnored/u],
+      ["a misspelled name key", { name: { form: "file" } }, /form/u],
+    ])("refuses %s, naming it", (_case, overrides, message) => {
+      expect(() =>
+        service.parseConfiguration(configure({ ...type, ...overrides })),
+      ).toThrow(message);
+    });
+
+    it.each([
+      ["changes", { ignored: [], projects, types: [] }, /ignored/u],
+      [
+        "projects",
+        { projects: { ...projects, markers: "a" }, types: [] },
+        /markers/u,
+      ],
+    ])("refuses a misspelled key in %s", (_case, changes, message) => {
+      expect(() =>
+        service.parseConfiguration({ changes, format: "json" }),
+      ).toThrow(message);
+    });
+
+    it("refuses two types sharing a label", () => {
+      expect(() => service.parseConfiguration(configure(type, type))).toThrow(
+        /share the label "Note"/u,
+      );
+    });
+  });
 });

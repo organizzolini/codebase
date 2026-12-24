@@ -1,7 +1,10 @@
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { startPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.utilities";
+import {
+  pauseCronJob,
+  startPostgresContainer,
+} from "../../../../../testing/postgres-container/postgres-container.utilities";
 import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
 
 import { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./analytical-ingest.constants";
@@ -131,9 +134,7 @@ describe("analytical ingest", () => {
     owner = await open(container.connection);
     admin = await open(container.admin);
     // The tests run the job's command themselves, so the schedule must not.
-    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
-      JOB,
-    ]);
+    await pauseCronJob(container.admin, JOB);
   });
 
   afterAll(async () => {
@@ -368,9 +369,7 @@ describe("analytical ingest", () => {
         { interval: 500, timeout: CRON_RUN_TIMEOUT_MS },
       )
       .toStrictEqual([{ n: 1 }]);
-    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
-      JOB,
-    ]);
+    await pauseCronJob(container.admin, JOB);
   });
 
   describe("in a second database", () => {
@@ -417,6 +416,11 @@ describe("analytical ingest", () => {
 
     it("writes under its own path, sharing no file with the first database", async () => {
       await installAnalyticalIngest(queryRunner, "fixture", ["event"]);
+      // This database's job, so its own minute does not run beside the call below.
+      await pauseCronJob(
+        container.admin,
+        "ingest_analytical_data/fixture_other/fixture",
+      );
       await queryRunner.query(
         `CREATE TABLE fixture_analytical.event (id integer) USING ducklake;
          INSERT INTO fixture.event SELECT generate_series(1, ${EVENTS});
@@ -488,6 +492,22 @@ describe("analytical ingest", () => {
     afterAll(async () => {
       await lake.destroy();
       await lakeContainer.stop();
+    });
+
+    it("runs each query on the DuckLake threads it asks for, or the server's", async () => {
+      // One connection, so the second query gets the first one's session.
+      const session = await openSmall(1);
+      const sql =
+        "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::int AS threads')";
+
+      await expect(
+        queryAnalytical(session, { sql, threads: 2 }),
+      ).resolves.toStrictEqual([{ threads: 2 }]);
+      await expect(queryAnalytical(session, sql)).resolves.toStrictEqual([
+        { threads: 1 },
+      ]);
+
+      await session.destroy();
     });
 
     it("runs a grouped query over the schema's DuckLake table and returns its rows", async () => {

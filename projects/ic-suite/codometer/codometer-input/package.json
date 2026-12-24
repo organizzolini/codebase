@@ -6,6 +6,7 @@
   "dependencies": {
     "@codometer/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
+    "esquery": "catalog:",
     "jiti": "catalog:",
     "jsonc-parser": "catalog:",
     "reflect-metadata": "catalog:",
@@ -18,6 +19,7 @@
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
+    "@types/esquery": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
@@ -68,5 +70,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.145"
+  "version": "0.0.147"
 }

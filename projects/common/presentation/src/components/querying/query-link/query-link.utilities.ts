@@ -196,13 +196,18 @@ function listFilterSlugs(value: QueryState): {
 function listGroupingSlugs({
   filters = [],
   levels = [],
-}:
-  | NonNullable<QueryState["grouping"]>
-  | { filters?: never; levels?: never }): string[] {
+  lists = [],
+}: Partial<{
+  filters: readonly string[];
+  levels: readonly string[];
+  lists: readonly (readonly string[])[];
+}>): string[] {
   const slugs = [...levels];
 
-  for (const reference of filters) {
-    slugs.push(reference.slice(0, reference.indexOf("/")));
+  for (const reference of [...filters, ...lists.flat()]) {
+    const end = reference.indexOf("/");
+
+    slugs.push(end === -1 ? reference : reference.slice(0, end));
   }
 
   return slugs;
@@ -286,6 +291,9 @@ function toOffered({
 
   for (const attribute of attributes) {
     for (const strip of attribute.strips) offered[strip].push(attribute);
+
+    // An attribute no strip offers is there to name a pick.
+    if (attribute.strips.length === 0) offered.select.push(attribute);
   }
 
   return offered;

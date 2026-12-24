@@ -17,7 +17,7 @@
 - `catalog`, `levels`, `numbers` and `number`: one per query. The catalog lists every tag, and its strips must match what `numbers-query` accepts; a unit test calls both.
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
 - `requests/modules/views`: the named views a query may apply. `cors`: the allowed browser origins.
-- `numbers-query`: SQL over the tags. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each, over `FilteringSqlService` (a filter and a path as a condition on a number `n`) and `GroupingSqlService` (one level's headings, measures and metrics).
+- `numbers-query`: SQL over the tags. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each, over `FilteringSqlService` (a filter and a path as a condition on a number `n`), `GroupingSqlService` (one level's headings, measures and metrics) and `NumberPageSqlService` (a page of numbers in order).
 
 ## Analytical SQL
 
@@ -28,7 +28,10 @@ Each statement and condition runs on the DuckLake table `enumerrans_analytical.n
 - A tag is a never-null boolean column of `n`, its slug with `-` as `_`, true for the tag and anything beneath it: never join the tag tables.
 - Abundancy bounds compare `abundancy_numerator` and `abundancy_denominator`, never the stored double.
 - A tag may be named under any ancestor (`isBelow`, from core): a filter may pick the filterable or disabled ones; a chosen heading or path, any, or `other` (none of the direct children). A level with nothing chosen lists direct children. `other` of a branch numbers carry (`CARRIED_BRANCHES`) keeps only that branch's numbers.
-- A statement's CTEs are `filtering`, `grouping`, `measures`, `metrics`, `sorting` and `pagination`, one left out when its input is absent. No `union`: the total comes from a `left join`, so a page past the end keeps it.
+- A statement's CTEs are `filtering`, `grouping`, `measures`, `metrics`, `sorting`, `histogram` and `pagination`, one left out when its input is absent. No `union`: the total comes from a `left join`, so a page past the end keeps it.
+- A page of numbers never takes an `offset`, which orders every number before it (170 ms at 1,000,000): `histogram` counts buckets of the sort key, which the total reads too, and `pagination` orders only the page's buckets. A bucket holds a run of keys, or one key and a range of numbers; a sort's `bucket` must never put a higher key in a lower bucket.
+- A branch's `grouping` sums the numbers by the tag columns read, so headings join a few rows. A heading of a branch outside `CARRIED_BRANCHES` reads its children's columns instead of its own: each tag column costs about 4 ms at 1,000,000.
+- Chosen buckets are joined, never tested with `where`, which runs for every number.
 - `filtering` selects only the columns read: all of the wide table costs 344 ms at 1,000,000 numbers.
 - `/` divides integers in Postgres but not in DuckDB, and pg_duckdb drops a cast Postgres sees as needless, such as `::bigint` on a bigint quotient: divide an exact multiple as `double precision`, then cast.
-- A branch's children join the rows once, matched by `case h."slug" when …`: an `or` of one comparison per child is a quarter slower. Sums are cast to `double precision`, which no bigint sum overflows.
+- A branch's children join the summed rows once, matched by `case h."slug" when …`: an `or` of one comparison per child is a quarter slower. Sums are cast to `double precision`, which no bigint sum overflows.

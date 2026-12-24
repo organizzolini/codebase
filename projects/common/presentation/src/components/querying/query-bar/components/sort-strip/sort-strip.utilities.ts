@@ -73,9 +73,25 @@ export function toReplaced(
 ): QuerySortLevel[] {
   const replacement =
     field === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, field };
-  const next = levels.map((entry) => (entry === level ? replacement : entry));
+  // The field leaves any level of its own.
+  const next: QuerySortLevel[] = [];
+
+  for (const entry of levels) {
+    if (entry === level) next.push(replacement);
+    else if (entry.field !== replacement.field) next.push(entry);
+  }
 
   return toApplied(next, field, sets);
+}
+
+/** The levels of a bulk pick: the default, asked for, keeps its order. */
+export function toStandingKept(
+  levels: readonly QuerySortLevel[],
+  standing: QuerySortLevel | undefined,
+): QuerySortLevel[] {
+  return levels.map((level) =>
+    level.field === standing?.field ? standing : level,
+  );
 }
 
 // 🔏 Private Functions

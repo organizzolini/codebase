@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { hasBox } from "../../../../query-menu-tree.utilities";
+import { hasBox, isUnloaded } from "../../../../query-menu-tree.utilities";
 import { QueryOptionBox } from "../query-option-box/query-option-box";
 import { QueryOptionContent } from "../query-option-content/query-option-content";
 import { QueryOptionEllipsis } from "../query-option-ellipsis/query-option-ellipsis";
@@ -82,8 +82,10 @@ export function QueryOptionLine(
         // A link takes the padding, so that all of it follows.
         render === undefined && "px-2 py-1",
         isBlocked && "opacity-50 hover:bg-transparent",
+        "data-highlighted:bg-accent data-highlighted:ring-ring data-highlighted:ring-2 data-highlighted:ring-inset",
         className,
       )}
+      data-highlighted={tree.highlighted === row.key || undefined}
       data-testid="query-option-line"
       style={render === undefined ? indent : undefined}
     >
@@ -146,9 +148,7 @@ function toMark(
   tree: QueryOptionTree,
 ): ReactNode {
   const { multiple } = tree;
-  const isOff =
-    (row.node.checkable === "leaves" && row.node.children === undefined) ||
-    tree.isCapped?.(row) === true;
+  const isOff = isUnloaded(row.node) || tree.isCapped?.(row) === true;
   const box = (
     <QueryOptionBox
       checked={checked}

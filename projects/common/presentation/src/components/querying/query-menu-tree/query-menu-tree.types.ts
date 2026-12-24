@@ -28,6 +28,12 @@ export interface QueryMenuColorInput {
   value: string;
 }
 
+/** The rows drawn, and whether a search left matches out. */
+export interface QueryMenuDrawn {
+  isCut: boolean;
+  rows: QueryMenuRow[];
+}
+
 /** What a branch's ellipsis menu reads and edits. */
 export interface QueryMenuEllipsis {
   limit: QueryMenuLimit | undefined;
@@ -161,6 +167,12 @@ export interface QueryOptionTree {
    * What branches' ellipsis menus share, when they have them.
    */
   ellipsis?: QueryMenuEllipsis | undefined;
+  /**
+   * The key of the row the search box points to.
+   */
+  highlighted?: string | undefined;
+  /** Starts each row's id. */
+  idPrefix?: string | undefined;
   /**
    * Whether a row cannot be picked, disabled or past a cap.
    */
