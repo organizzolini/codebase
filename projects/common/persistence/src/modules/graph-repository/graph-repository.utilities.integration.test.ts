@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing";
 import { getRepositoryToken, TypeOrmModule } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
@@ -133,6 +133,22 @@ describe(createGraphRepository, () => {
     ).toStrictEqual([4, 4]);
     expect(up.parents.map(({ id }) => id).toSorted()).toStrictEqual([2, 3]);
     expect(up.parents[0]?.parents[0]?.id).toBe(1);
+  });
+
+  it("nests every root's tree at once, in two queries", async () => {
+    expect.hasAssertions();
+
+    const query = vi.spyOn(dataSource.driver, "createQueryRunner");
+    const trees = await shelves.findTrees({ order: { id: "ASC" } });
+    const queries = query.mock.calls.length;
+    query.mockRestore();
+
+    expect(queries).toBe(2);
+    expect(trees.map(({ id }) => id)).toStrictEqual([1, 6]);
+    expect(trees).toStrictEqual([
+      await shelves.findDescendantsTree(1),
+      await shelves.findDescendantsTree(6),
+    ]);
   });
 
   it("builds the walk as a query to extend", async () => {

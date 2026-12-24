@@ -115,6 +115,11 @@ export interface GraphNavigation<Node extends ObjectLiteral> {
   /** The nodes with no parents. */
   findRoots: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
 
+  /** Every root with its children nested beneath it, read in two queries. */
+  findTrees: (
+    options?: GraphFindOptions<Node>,
+  ) => Promise<GraphDescendantsTree<Node>[]>;
+
   /** Every node above `nodes`, never `nodes` themselves. */
   getAncestors: (
     nodes: GraphNodes<Node>,
@@ -156,6 +161,18 @@ export interface GraphNavigation<Node extends ObjectLiteral> {
     ancestor: GraphKey | Node,
     descendant: GraphKey | Node,
   ) => Promise<boolean>;
+}
+
+/** How rows nest into trees, and from which keys. */
+export interface GraphNesting<Node extends ObjectLiteral, Shape extends Node> {
+  /** Puts the nested nodes on a copy of a row. */
+  readonly nest: GraphTreeSearch<Node, Shape>["nest"];
+
+  /** The keys one step beneath each key. */
+  readonly next: ReadonlyMap<GraphKey, readonly GraphKey[]>;
+
+  /** The keys the trees start from. */
+  readonly starts: readonly GraphKey[];
 }
 
 /** A node, its key, or a list of either to start from. */

@@ -26,6 +26,7 @@ import type {
   GraphFindOptions,
   GraphKey,
   GraphNavigation,
+  GraphNesting,
   GraphNodes,
   GraphRepository,
   GraphSearch,
@@ -191,13 +192,11 @@ function keysOf<Node extends ObjectLiteral>(
     : [keyOf(context, nodes)];
 }
 
-/** The edges leaving each of `keys` in the direction of `step`, by near key. */
-async function linksOf<Node extends ObjectLiteral>(
-  context: GraphContext<Node>,
-  keys: readonly GraphKey[],
+/** The far keys of `links` in the direction of `step`, by near key. */
+function linksOf(
+  links: readonly Record<string, GraphKey>[],
   [near, far]: readonly [string, string],
-): Promise<Map<GraphKey, GraphKey[]>> {
-  const links = await context.edges.find({ where: { [near]: In([...keys]) } });
+): Map<GraphKey, GraphKey[]> {
   const next = new Map<GraphKey, GraphKey[]>();
   for (const link of links) {
     const from = link[near];
@@ -218,6 +217,29 @@ function navigationOf<Node extends ObjectLiteral>(
     ...searchesOf(context),
     ...relativesOf(context),
   };
+}
+
+/** Each of `starts` with what `next` links nested beneath it, a node under several parents once under each, a cycle ended. */
+function nestTrees<Node extends ObjectLiteral, Shape extends Node>(
+  context: GraphContext<Node>,
+  rows: readonly Node[],
+  { nest, next, starts }: GraphNesting<Node, Shape>,
+): Shape[] {
+  const byKey = new Map(rows.map((row) => [keyOf(context, row), row]));
+  const build = (key: GraphKey, path: readonly GraphKey[]): Shape[] => {
+    const row = byKey.get(key);
+    if (row === undefined || path.includes(key)) return [];
+    const below = next.get(key) ?? [];
+
+    return [
+      nest(
+        Object.assign(context.repository.create(), row),
+        below.flatMap((found) => build(found, [...path, key])),
+      ),
+    ];
+  };
+
+  return starts.flatMap((start) => build(start, []));
 }
 
 /** The nodes with these keys. */
@@ -372,6 +394,7 @@ function searchesOf<Node extends ObjectLiteral>(
   | "findDescendantsTree"
   | "findLeaves"
   | "findRoots"
+  | "findTrees"
 > {
   const up = [context.targetColumn, context.sourceColumn] as const;
   const down = [context.sourceColumn, context.targetColumn] as const;
@@ -397,38 +420,46 @@ function searchesOf<Node extends ObjectLiteral>(
       withoutEdge(context, context.sourceColumn, options),
     findRoots: async (options) =>
       withoutEdge(context, context.targetColumn, options),
+    findTrees: async (options) => {
+      const [rows, links] = await Promise.all([
+        context.repository.find(options),
+        context.edges.find(),
+      ]);
+      const children = new Set(links.map((link) => link[context.targetColumn]));
+
+      return nestTrees<Node, GraphDescendantsTree<Node>>(context, rows, {
+        nest: (copy, below) => Object.assign(copy, { children: below }),
+        next: linksOf(links, down),
+        starts: rows
+          .map((row) => keyOf(context, row))
+          .filter((key) => !children.has(key)),
+      });
+    },
   };
 }
 
-/** `node` with what `step` reaches nested beneath it, a node under several parents once under each, a cycle ended. */
+/** `node` with what `step` reaches nested beneath it. */
 async function tree<Node extends ObjectLiteral, Shape extends Node>(
   context: GraphContext<Node>,
   node: GraphKey | Node,
   { nest, options, step }: GraphTreeSearch<Node, Shape>,
 ): Promise<Shape> {
+  const start = keyOf(context, node);
   const rows = await find<Node>(context, node, { options, step });
-  const byKey = new Map<GraphKey, Node>(
-    rows.map((row): [GraphKey, Node] => [keyOf(context, row), row]),
-  );
-  const next = await linksOf(context, [...byKey.keys()], step);
-  const build = (current: GraphKey, path: readonly GraphKey[]): Shape => {
-    const row = byKey.get(current);
-    if (row === undefined) {
-      throw new GraphRepositoryError(
-        graphRepositoryNotFoundMessage(context.name),
-      );
-    }
-    const below = (next.get(current) ?? []).filter(
-      (found) => byKey.has(found) && !path.includes(found),
+  const keys = rows.map((row) => keyOf(context, row));
+  const links = await context.edges.find({ where: { [step[0]]: In(keys) } });
+  const [found] = nestTrees(context, rows, {
+    nest,
+    next: linksOf(links, step),
+    starts: keys.filter((key) => key === start),
+  });
+  if (found === undefined) {
+    throw new GraphRepositoryError(
+      graphRepositoryNotFoundMessage(context.name),
     );
+  }
 
-    return nest(
-      Object.assign(context.repository.create(), row),
-      below.map((found) => build(found, [...path, current])),
-    );
-  };
-
-  return build(keyOf(context, node), []);
+  return found;
 }
 
 /** A query of the nodes `step` reaches from `nodes`, themselves included. */

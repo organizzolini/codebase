@@ -374,6 +374,7 @@ from, takes a node, a key, or a list of either, and ends on a cycle.
 | Method                                                         | Returns                                             |
 | -------------------------------------------------------------- | --------------------------------------------------- |
 | `findRoots`, `findLeaves`                                      | The nodes with no parents, or no children           |
+| `findTrees`                                                    | Every root with `children` nested, in two queries   |
 | `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
 | `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
 | `countDescendants`, `countAncestors`                           | How many there are                                  |
