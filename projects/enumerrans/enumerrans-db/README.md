@@ -42,7 +42,8 @@ The migrations therefore need a database with `pg_duckdb` and `pg_ducklake`.
 Run `nx run enumerrans-db:seed`; see the
 [persistence README](../../common/persistence/README.md#seeding-a-local-database).
 
-It loads every number with its tags and edges, or those up to `--maximum`.
+It loads the numbers up to 10,000 with their tags and edges; pass
+`-- --limit maximum=<number>` for another bound.
 
 ### Entity relationship diagram
 

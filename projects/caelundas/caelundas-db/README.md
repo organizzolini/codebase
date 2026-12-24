@@ -39,7 +39,8 @@ Run `nx run caelundas-db:seed`; see the
 [persistence README](../../common/persistence/README.md#seeding-a-local-database).
 
 It loads this UTC month's calendar events and their tags, or those of
-`--start` to `--end`, and every row of the other listed tables.
+`-- --limit start=<date> --limit end=<date>`, and every row of the other listed
+tables.
 
 ### Entity relationship diagram
 

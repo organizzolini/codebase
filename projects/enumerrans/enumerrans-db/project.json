@@ -65,7 +65,7 @@
     "prettier": {},
     "seed": {
       "options": {
-        "args": "--filter \"numbers=value <= {maximum}\" --filter \"number_tags=value <= {maximum}\"",
+        "args": "--filter \"numbers=value <= {maximum}\" --filter \"number_tags=value <= {maximum}\" --limit maximum=10000",
         "env": {
           "POSTGRESQL_SEED_SOURCE": "production"
         }
