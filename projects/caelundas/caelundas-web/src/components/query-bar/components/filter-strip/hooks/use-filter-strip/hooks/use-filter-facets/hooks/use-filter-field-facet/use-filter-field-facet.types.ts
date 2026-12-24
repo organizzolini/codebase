@@ -11,7 +11,7 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export interface UseFilterFieldFacetResult {
   /**
-   * Lists the fields a facet can switch to, tag roots under a Tag row.
+   * Lists the fields a facet can switch to, tag fields under a Tag row.
    */
   createFieldItems: (fields: readonly EventFilterField[]) => CascaderNode[];
   /**

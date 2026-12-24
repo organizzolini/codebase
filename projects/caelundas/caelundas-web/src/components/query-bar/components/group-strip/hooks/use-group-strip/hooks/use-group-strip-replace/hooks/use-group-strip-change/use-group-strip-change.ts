@@ -1,10 +1,17 @@
+import { useGroupLevels } from "../../../../../../../../hooks/use-group-levels/use-group-levels";
+import { useGroupStripItems } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import { resolveEventGrouping } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useEventGroupFields } from "../../../use-event-group-fields/use-event-group-fields";
+import {
+  getDefaultGrouping,
+  resolveEventGrouping,
+} from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../use-group-query/event-groups.types";
-import type { UseGroupStripChangeResult } from "./use-group-strip-change.types";
+import type {
+  PickContext,
+  UseGroupStripChangeResult,
+} from "./use-group-strip-change.types";
 
 // 🧩 Hook
 
@@ -13,11 +20,30 @@ import type { UseGroupStripChangeResult } from "./use-group-strip-change.types";
  */
 export function useGroupStripChange(): UseGroupStripChangeResult {
   // 🪝 Hooks
-  const { getRootGrouping } = useEventGroupFields();
+  const { toGroupValue } = useGroupLevels();
+  const { settleFieldPicks } = useGroupStripItems();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const wantLevels = (
+    value: readonly string[],
+    fields: readonly EventGroupField[],
+    grouping: readonly EventGroupLevelInput[],
+  ): Map<string, EventGroupLevelInput> =>
+    buildLevels(value, fields, {
+      previous: toGroupValue(grouping),
+      settleFieldPicks,
+    });
+  const toGrouping = (
+    value: readonly string[],
+    grouping: readonly EventGroupLevelInput[],
+    fields: readonly EventGroupField[],
+  ): EventGroupLevelInput[] =>
+    resolveEventGrouping(
+      placeLevels(wantLevels(value, fields, grouping), grouping),
+      fields,
+    );
   const toGroupingChange = (
     next: readonly string[],
     context: Readonly<{
@@ -25,146 +51,126 @@ export function useGroupStripChange(): UseGroupStripChangeResult {
       grouping: readonly EventGroupLevelInput[];
     }>,
   ): EventGroupLevelInput[] => {
-    const { fields, grouping } = context;
-    const levels = resolveEventGrouping(
-      placeLevels(wantLevels(next, fields), grouping),
-      fields,
-    );
-    const roots = getRootGrouping(fields);
+    const levels = toGrouping(next, context.grouping, context.fields);
 
-    // Every tag root and nothing else is the default, which the link leaves out.
-    return levels.length === roots.length &&
-      levels.every(
-        (level, at) => levelKey(level) === levelKey(roots[at] ?? level),
-      )
-      ? []
-      : levels;
+    // The default grouping is what the link leaves out.
+    return isDefault(levels, context.fields) ? [] : levels;
   };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { levelKey, toGrouping, toGroupingChange, wantLevels };
+  return { isDefault, toGrouping, toGroupingChange, wantLevels };
 }
 
 // 🔏 Private Functions
 
 /**
- * The index of the last level of a field, or -1 when it has none.
+ * The level each field's ticked values ask for, by field: the whole field, or the values picked.
  */
-function lastOfField(
+function buildLevels(
+  value: readonly string[],
+  fields: readonly EventGroupField[],
+  context: Readonly<PickContext>,
+): Map<string, EventGroupLevelInput> {
+  const wanted = new Map<string, EventGroupLevelInput>();
+
+  for (const field of fields) {
+    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+      const level = toTagLevel(value, field, context);
+
+      if (level !== undefined) {
+        wanted.set(field.id, level);
+      }
+    } else if (value.includes(field.id)) {
+      wanted.set(field.id, { field: field.id });
+    }
+  }
+
+  return wanted;
+}
+
+/**
+ * Whether the levels are the default grouping: each whole, in order.
+ */
+function isDefault(
   levels: readonly EventGroupLevelInput[],
-  field: string,
-): number {
-  let last = -1;
+  fields: readonly EventGroupField[],
+): boolean {
+  const defaults = getDefaultGrouping(fields);
 
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const [index, level] of levels.entries()) {
-    if (level.field === field) {
-      last = index;
-    }
-  }
-
-  return last;
+  return (
+    levels.length === defaults.length &&
+    levels.every(
+      (level, at) =>
+        level.tags === undefined && level.field === defaults[at]?.field,
+    )
+  );
 }
 
 /**
- * What tells one level from another: its field and parent, and whether it picks tags.
- */
-function levelKey(level: EventGroupLevelInput): string {
-  return `${level.field}|${level.parent ?? ""}${level.tags === undefined ? "" : "|*"}`;
-}
-
-/**
- * The ticked tags of a field, in tree order.
- */
-function pickTags(
-  field: EventGroupField,
-  ticked: ReadonlySet<string>,
-): string[] {
-  const tags: string[] = [];
-
-  if (field.id.startsWith(TAG_FIELD_PREFIX)) {
-    const root = field.id.slice(TAG_FIELD_PREFIX.length);
-
-    if (ticked.has(root)) {
-      tags.push(root);
-    }
-  }
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const value of field.values) {
-    if (ticked.has(value.id) && !tags.includes(value.id)) {
-      tags.push(value.id);
-    }
-  }
-
-  return tags;
-}
-
-/**
- * Keeps wanted levels in place; a new one follows its field's last, or goes last.
+ * Keeps wanted levels in place; a new one goes last.
  */
 function placeLevels(
   wanted: ReadonlyMap<string, EventGroupLevelInput>,
   grouping: readonly EventGroupLevelInput[],
 ): EventGroupLevelInput[] {
   const kept: EventGroupLevelInput[] = [];
-  const keptKeys = new Set<string>();
+  const placed = new Set<string>();
 
   for (const level of grouping) {
-    const key = levelKey(level);
-    const next = wanted.get(key);
+    const next = wanted.get(level.field);
 
     if (next !== undefined) {
       kept.push(next);
-      keptKeys.add(key);
+      placed.add(level.field);
     }
   }
 
-  for (const [key, level] of wanted) {
-    if (!keptKeys.has(key)) {
-      const last = lastOfField(kept, level.field);
-
-      kept.splice(last === -1 ? kept.length : last + 1, 0, level);
+  for (const [field, level] of wanted) {
+    if (!placed.has(field)) {
+      kept.push(level);
     }
   }
 
   return kept;
 }
 
-/** The grouping the ticked values mean: kept levels keep their place, new ones follow, senseless ones drop, up to the maximum. */
-function toGrouping(
-  value: readonly string[],
-  grouping: readonly EventGroupLevelInput[],
-  fields: readonly EventGroupField[],
-): EventGroupLevelInput[] {
-  return resolveEventGrouping(
-    placeLevels(wantLevels(value, fields), grouping),
-    fields,
-  );
-}
-
 /**
- * The levels the ticked values ask for, by key.
+ * The level one tag field's ticks ask for, none when nothing of it is ticked.
  */
-function wantLevels(
+function toTagLevel(
   value: readonly string[],
-  fields: readonly EventGroupField[],
-): Map<string, EventGroupLevelInput> {
-  const ticked = new Set(value);
-  const wanted = new Map<string, EventGroupLevelInput>();
+  field: EventGroupField,
+  context: Readonly<PickContext>,
+): EventGroupLevelInput | undefined {
+  const root = field.id.slice(TAG_FIELD_PREFIX.length);
+  const all: string[] = [];
 
-  for (const field of fields) {
-    // Every tag ticked, a tag with tags beneath it too, is one group of the level, and nothing above or beneath it comes with it.
-    const tags = pickTags(field, ticked);
+  for (const item of field.values) {
+    all.push(item.id);
+  }
 
-    if (tags.length > 0) {
-      wanted.set(`${field.id}||*`, { field: field.id, tags });
-    } else if (ticked.has(field.id)) {
-      wanted.set(`${field.id}|`, { field: field.id });
+  // A loop rather than a callback keeps the call stacks shallow.
+  const ticked: string[] = [];
+
+  for (const item of value) {
+    if (item === root || all.includes(item)) {
+      ticked.push(item);
     }
   }
 
-  return wanted;
+  const picks = context.settleFieldPicks(ticked, context.previous, {
+    all,
+    root,
+  });
+
+  if (picks.length === 0) {
+    return undefined;
+  }
+
+  return {
+    field: field.id,
+    ...(picks.includes(root) ? {} : { tags: picks }),
+  };
 }

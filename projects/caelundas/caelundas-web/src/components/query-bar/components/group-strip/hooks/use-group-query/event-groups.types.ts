@@ -1,7 +1,6 @@
 import type { FacetValueFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
   PendingContents,
   TagMenuFlag,
 } from "../../../../../calendar-frame/events-api.types";
@@ -54,7 +53,7 @@ export type DerivedPeriodId =
   | "year";
 
 /**
- * A dimension events group by: a tag root or derived time.
+ * A dimension events group by: a tag field or derived time.
  */
 export interface EventGroupField {
   /**
@@ -67,36 +66,36 @@ export interface EventGroupField {
    */
   edge?: DerivedEdge;
   /**
-   * The root's lucide icon, drawn beside its name, when it has one.
+   * The field's lucide icon, drawn beside its name, when it has one.
    */
   icon?: ReactNode;
   /**
-   * `tag:` and the root's id for a tag root, or a derived field's id.
+   * `tag:` and the field's id for a tag field, or a derived field's id.
    */
   id: string;
-  label: string;
   /**
-   * For a tag root, the tag names at each depth below it, from depth 1; empty for a derived field.
+   * Whether the default grouping holds the field.
    */
-  levels: readonly (readonly string[])[];
+  isDefault?: boolean;
+  label: string;
   /**
    * For a derived field, its name beneath its edge's row in the menu.
    */
   menuLabel?: string;
   /**
-   * Whether each menu offers the field: a tag root's flags, all on for a derived field.
+   * Whether each menu offers the field: a tag field's flags, all on for a derived field.
    */
   menus: Readonly<Record<TagMenuFlag, boolean>>;
   /**
-   * For a tag root, its tags that have tags beneath them, depth first; empty for a derived field.
-   */
-  nodes: readonly GroupNodeOption[];
-  /**
-   * For a tag root, its tags in filter tree order; empty for a derived field.
+   * For a tag field, its values as filter options; empty for a derived field.
    */
   options: readonly EventFilterOption[];
   /**
-   * For a tag root, every tag beneath it, depth first, as the API lists them; empty for a derived field.
+   * For a tag field, the menu heading it sits beneath.
+   */
+  section?: null | string;
+  /**
+   * For a tag field, its values in rank order; empty for a derived field.
    */
   values: readonly FacetValueFieldsFragment[];
 }
@@ -141,41 +140,6 @@ export interface EventGroupNode {
 }
 
 /**
- * A tag with tags beneath it, which a grouping can split.
- */
-export interface GroupNodeOption {
-  count: number;
-  /**
-   * How far beneath its root the tag sits, so a root's children are 1.
-   */
-  depth: number;
-  icon?: ReactNode;
-  id: string;
-  name: string;
-  /**
-   * The names from beneath the root down to the tag, for display.
-   */
-  names: readonly string[];
-  note?: string;
-  /**
-   * The id of the tag above, or null for a tag directly beneath the root.
-   */
-  parentId: null | string;
-  /**
-   * The slugs from beneath the root down to the tag, joined by `_`.
-   */
-  path: string;
-}
-
-/**
- * A grouping level within its field, with its tag above.
- */
-export interface ResolvedGroupLevel {
-  above: null | string | undefined;
-  level: EventGroupLevelInput;
-}
-
-/**
  * What a facet says of the tags a level picks.
  */
 export interface TagSummary {
@@ -191,7 +155,7 @@ export interface TagSummary {
 }
 
 /**
- * Client tag hierarchy: direct children, ancestors, and display labels.
+ * Client tag index: fields over values, with ancestors and labels.
  */
 export interface TagTree {
   ancestors: ReadonlyMap<string, ReadonlySet<string>>;
@@ -199,24 +163,11 @@ export interface TagTree {
 }
 
 /**
- * One tag node: label, primary path, all paths, rank, and children.
+ * One tag node: label, rank, and children.
  */
 export interface TagTreeNode {
   children: readonly string[];
   key: string;
   label: string;
-  path: string;
-  paths: readonly string[];
-  places: readonly TagTreePlace[];
   rank: string;
-}
-
-/**
- * One place a tag sits in the hierarchy, under its root.
- */
-export interface TagTreePlace {
-  depth: number;
-  path: string;
-  rank: string;
-  root: string;
 }

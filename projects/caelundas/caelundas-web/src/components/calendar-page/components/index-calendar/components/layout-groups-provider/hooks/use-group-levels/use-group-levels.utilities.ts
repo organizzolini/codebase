@@ -1,5 +1,4 @@
 import { NATURAL_COLLATOR } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import {
   readColumnCountsEntry,
@@ -133,7 +132,7 @@ export function toGroupPages(
         nodes.push({
           ...readEventCounts(raw),
           events: null,
-          hasChildren: nodeHasChildren(raw.key, level, query),
+          hasChildren: nodeHasChildren(level, query),
           id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
           key: raw.key,
           label: raw.label,
@@ -155,7 +154,7 @@ export function toGroupPages(
               counts: readEventCounts({ values: [] }),
               emptyValues,
               extras: query.extras,
-              hasChildren: nodeHasChildren(previous.key, level, query),
+              hasChildren: nodeHasChildren(level, query),
               level,
               parent: slot.parent,
             }),
@@ -266,26 +265,8 @@ function findInsertIndex(
 }
 
 /** Whether a node at `level` has a child level to open into. */
-function nodeHasChildren(
-  key: null | string,
-  level: number,
-  query: GroupLevelsQuery,
-): boolean {
-  const nextLevel = query.grouping?.levels?.[level + 1];
-
-  if (nextLevel === undefined) {
-    return false;
-  }
-
-  if (nextLevel.field !== ALL_TAGS_FIELD) {
-    return true;
-  }
-
-  return (
-    key !== null &&
-    (query.groupableParents === undefined ||
-      query.groupableParents.includes(key))
-  );
+function nodeHasChildren(level: number, query: GroupLevelsQuery): boolean {
+  return query.grouping?.levels?.[level + 1] !== undefined;
 }
 
 /** Reads `{ values }` for a current node, merging optional previous values. */
@@ -381,7 +362,6 @@ function toLoadedGroup(
       ? {}
       : { columnCounts: node.columnCounts }),
     ...(node.dayCounts === undefined ? {} : { dayCounts: node.dayCounts }),
-    ...(node.previews === undefined ? {} : { previews: node.previews }),
     ...(node.spanCounts === undefined ? {} : { spanCounts: node.spanCounts }),
     ...(node.values === undefined ? {} : { values: node.values }),
   };

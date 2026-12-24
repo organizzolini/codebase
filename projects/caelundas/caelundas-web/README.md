@@ -77,7 +77,8 @@ The page link holds the query and the layout. One key drives each query strip:
 `layout` (with `layout.date`, `layout.end`, `layout.scale` and the rest of
 `layout.*`), `filter`, `group`, `sort`, `select.columns`, `select.metrics`,
 `page` and `limit`, and `fold` lists the folded strips. The API sorts,
-selects and pages.
+selects and pages. A tag is named by its key: a field (`sign`) or one of its values
+(`sign_aries`).
 
 ## Skyfield link parameters
 

@@ -5,7 +5,7 @@ import type { CascaderNode } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
 /**
- * Helpers for an event menu's tag tree and timing rows.
+ * Helpers for an event menu's tag and timing rows.
  */
 export interface UseEventMenuSubmenuResult {
   /**
@@ -20,7 +20,7 @@ export interface UseEventMenuSubmenuResult {
     next: readonly string[],
   ) => { checked: boolean; id: string }[];
   /**
-   * Builds the event's indented rows into the shared picker's tree.
+   * Nests each value row under its field's, for the picker.
    */
   toEventTagTree: (items: readonly EventQueryItem[]) => CascaderNode[];
 }

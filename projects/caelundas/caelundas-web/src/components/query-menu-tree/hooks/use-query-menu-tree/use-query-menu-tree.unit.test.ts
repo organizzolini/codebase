@@ -53,7 +53,6 @@ function setUp(
     parentBoxes?: boolean;
     selectable?: (node: CascaderNode) => boolean;
     value?: string[];
-    verb?: string;
   }> = {},
 ): SetUp {
   const onValueChange = vi.fn<(value: string[]) => void>();
@@ -66,7 +65,6 @@ function setUp(
     parentBoxes: options.parentBoxes,
     selectable: options.selectable,
     value: options.value ?? [],
-    verb: options.verb,
   });
   const rows = result.current.listRows(ITEMS, {
     keep: tree.keep,
@@ -276,49 +274,16 @@ describe(useQueryMenuTree, () => {
       expect(tree.modelOf(rowAt(rows, 1)).counts).toBeUndefined();
     });
 
-    it("gives a parent an ellipsis that picks its leaves, given a verb", () => {
-      const { onValueChange, rows, tree } = setUp({
-        parentBoxes: true,
-        verb: "Group",
-      });
-      const ellipsis = tree.modelOf(rowAt(rows, 0)).ellipsis;
+    it("counts the picks beneath a parent, and nothing for none", () => {
+      const counted = setUp({ parentBoxes: true, value: ["full"] });
+      const empty = setUp({ parentBoxes: true });
 
-      expect(ellipsis?.states.leaves).toBe("unchecked");
-
-      ellipsis?.onSelect("leaves");
-
-      expect(onValueChange).toHaveBeenCalledWith(["new", "full"]);
-      expect(tree.modelOf(rowAt(rows, 1)).ellipsis).toBeUndefined();
+      expect(counted.tree.modelOf(rowAt(counted.rows, 0)).counts).toBe("1/2");
+      expect(empty.tree.modelOf(rowAt(empty.rows, 0)).counts).toBeUndefined();
     });
   });
 
   describe("a plain branch", () => {
-    it("has no ellipsis, since its items are no tags to act on", () => {
-      const { result } = renderHook(() => useQueryMenuTree());
-      const items: CascaderNode[] = [
-        {
-          children: [{ label: "Name", value: "NAME" }],
-          data: { folder: true, plain: true },
-          label: "Metrics",
-          value: "metrics",
-        },
-      ];
-      const tree = result.current.createTreeModel(items, {
-        cascade: false,
-        multiple: true,
-        onValueChange: vi.fn<(value: string[]) => void>(),
-        value: [],
-        verb: "Sort",
-      });
-      const rows = result.current.listRows(items, {
-        keep: tree.keep,
-        open: [],
-        query: "",
-      });
-
-      expect(tree.modelOf(rowAt(rows, 0)).ellipsis).toBeUndefined();
-    });
-
     it("omits controls on action rows and keeps radio branches free of indeterminate states", () => {
       const { result } = renderHook(() => useQueryMenuTree());
       const items: CascaderNode[] = [

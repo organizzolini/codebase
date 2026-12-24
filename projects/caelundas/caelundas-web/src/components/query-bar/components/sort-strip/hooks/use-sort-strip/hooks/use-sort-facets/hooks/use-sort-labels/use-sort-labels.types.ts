@@ -25,7 +25,7 @@ export interface UseSortLabelsResult {
     fields: readonly EventGroupField[],
   ) => ReactNode;
   /**
-   * The name of a sort's key, or for a tag its root's, then the tag.
+   * The name of a sort's key, or for a tag sort its field's name.
    */
   labelSort: (
     sort: QuerySortLevel,
@@ -50,11 +50,4 @@ export interface UseSortLabelsResult {
       fields: readonly EventGroupField[];
     }>,
   ) => string[];
-  /**
-   * The whole name of a tag sort, for its tooltip.
-   */
-  pathSort: (
-    sort: QuerySortLevel,
-    fields: readonly EventGroupField[],
-  ) => string | undefined;
 }

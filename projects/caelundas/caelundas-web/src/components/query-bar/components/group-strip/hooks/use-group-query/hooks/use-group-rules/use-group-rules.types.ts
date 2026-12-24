@@ -9,7 +9,7 @@ import type { EventGroupField } from "../../event-groups.types";
  */
 export interface UseGroupRulesResult {
   /**
-   * The filter with a rule per Group-picked tag root: updated, dropped.
+   * The filter with a rule per Group-picked tag field: updated, dropped.
    */
   applyGroupRules: (
     filter: Readonly<EventFilterQuery>,

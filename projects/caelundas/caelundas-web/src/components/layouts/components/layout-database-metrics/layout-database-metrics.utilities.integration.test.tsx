@@ -195,7 +195,7 @@ describe("metric layouts", () => {
     async (view) => {
       const filter = filterGroup(
         "and",
-        tagRule("body", "is_any_of", ["body_planet_mars"]),
+        tagRule("body", "is_any_of", ["body_mars"]),
       );
 
       await renderCalendarRoute(
@@ -212,7 +212,7 @@ describe("metric layouts", () => {
           expect.arrayContaining([
             expect.objectContaining({
               field: "body",
-              values: ["body_planet_mars"],
+              values: ["body_mars"],
             }),
           ]),
         );
@@ -305,7 +305,7 @@ describe("metric layouts", () => {
     const group = await screen.findByRole("group", { name: "Group" });
 
     fireEvent.click(
-      within(group).getByRole("button", { name: "Tags options" }),
+      within(group).getByRole("button", { name: "Event Type options" }),
     );
 
     await expect(

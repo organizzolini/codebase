@@ -49,7 +49,7 @@ export interface UseQueryMenuPressResult {
   /**
    * Each branch's rows that can be picked: children, descendants and leaves.
    */
-  listBranchRelations: UseQueryMenuParentResult["listBranchRelations"];
+  listBranchLeaves: UseQueryMenuParentResult["listBranchLeaves"];
   /**
    * A parent's box state: ticked when the parent itself is picked.
    */

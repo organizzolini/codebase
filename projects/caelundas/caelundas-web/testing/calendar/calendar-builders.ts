@@ -20,6 +20,7 @@ export function facet(
     isSelectable: true,
     isSortable: true,
     note: null,
+    section: null,
     values: [],
     ...fields,
   };
@@ -137,18 +138,17 @@ export const DERIVED_FACETS: readonly FacetFieldsFragment[] = [
  */
 export function facetValue(
   fields: Partial<FacetValueFieldsFragment> &
-    Pick<FacetValueFieldsFragment, "count" | "depth" | "id" | "name" | "path">,
+    Pick<FacetValueFieldsFragment, "count" | "id" | "name">,
 ): FacetValueFieldsFragment {
   return {
     icon: null,
-    isDefaultGroup: true,
+    isDefaultGroup: false,
     isFilterable: true,
     isGroupable: true,
-    isSelectable: true,
-    isSortable: true,
-    names: [fields.name],
+    isSelectable: false,
+    isSortable: false,
     note: null,
-    parents: [],
+    section: null,
     ...fields,
   };
 }

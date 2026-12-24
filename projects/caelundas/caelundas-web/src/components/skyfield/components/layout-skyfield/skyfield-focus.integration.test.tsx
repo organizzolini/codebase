@@ -240,7 +240,7 @@ describe("skyfield focus", () => {
             operator: "is_none_of",
             path: ["tag:body"],
             type: "rule",
-            value: ["body_planet_mars"],
+            value: ["body_mars"],
           },
         ],
         type: "group",

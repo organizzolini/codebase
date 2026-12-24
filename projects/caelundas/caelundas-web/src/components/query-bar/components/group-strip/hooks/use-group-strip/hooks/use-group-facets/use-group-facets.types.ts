@@ -16,10 +16,6 @@ import type { CascaderNode } from "@codebase/presentation";
  * What the grouping's facets are built from.
  */
 export interface UseGroupFacetsProperties {
-  /**
-   * The levels the one Tags facet stands for, when the link names no grouping.
-   */
-  defaultLevels: readonly number[];
   fields: readonly EventGroupField[];
   /**
    * Folds the strip; the Fold option is disabled when absent.
@@ -38,10 +34,6 @@ export interface UseGroupFacetsProperties {
    * How a menu's ticks change the grouping, given by the strip so the stack stays shallow.
    */
   replace: UseGroupStripReplaceResult;
-  /**
-   * Every tag root as a level, which the default grouping is.
-   */
-  rootGrouping: readonly EventGroupLevelInput[];
   /**
    * What the runs say of themselves, given by the strip so the stack stays shallow.
    */

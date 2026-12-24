@@ -70,9 +70,9 @@ async function readMenuLabels(submenu: string): Promise<string[]> {
   return items.map((item) => item.textContent.replaceAll(/\s+/gu, " ").trim());
 }
 
-// Aspect's children, then the bodies, as a link holds them.
+// Simple aspects, then the bodies, as a link holds them.
 const NESTED_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "tag:aspect" }, { field: "tag:body" }]),
+  JSON.stringify([{ field: "tag:simple-aspect" }, { field: "tag:body" }]),
 );
 
 // Grouped by body alone, as the rows these tests count are.
@@ -80,15 +80,15 @@ const BODY_GROUPING = encodeURIComponent(
   JSON.stringify([{ field: "tag:body" }]),
 );
 
-// Grouped by Planetary's children, which every event below is tagged with, so one group holds every event once, as the markers these tests count are.
+// Grouped by Direction, whose one value every event below has, so one group holds every event once, as the markers these tests count are.
 const ONE_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "tag:planetary" }]),
+  JSON.stringify([{ field: "tag:direction" }]),
 );
 
-// The fixture's events, each tagged Direction, the one tag beneath Planetary.
+// The fixture's events, each retrograde.
 const ONE_GROUP_EVENTS = FIXTURE_EVENTS.map((event) => ({
   ...event,
-  tagIds: [...event.tagIds, "planetary_direction"],
+  tagIds: [...new Set([...event.tagIds, "direction_retrograde"])],
 }));
 
 /**
@@ -99,10 +99,10 @@ async function findGroupToggle(): Promise<HTMLElement> {
   const [toggle] = await within(
     timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
       timeline,
-  ).findAllByRole("button", { name: "Direction" });
+  ).findAllByRole("button", { name: "Retrograde" });
 
   if (toggle === undefined) {
-    throw new Error("No toggle named Direction");
+    throw new Error("No toggle named Retrograde");
   }
 
   return toggle;
@@ -137,7 +137,7 @@ function withBusyEvents(
       ...ONE_GROUP_EVENTS,
       ...createBusyEvents(start, count).map((event) => ({
         ...event,
-        tagIds: ["planetary_direction"],
+        tagIds: ["direction_retrograde"],
       })),
     ],
   };
@@ -162,57 +162,57 @@ describe("calendar timeline", () => {
   // Each leaf group holds its events in a row of its own with no title, so it can collapse; only the first path of groups starts open.
   it("draws a row per body, counting their events", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_mars")}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
+      "Sun1",
+      "Mercury1",
+      "Venus2",
       "Mars1",
       "",
-      "Mercury1",
-      "Sun1",
-      "Venus2",
     ]);
   });
 
-  it("nests a row per body under each aspect, counting their events", async () => {
+  it("nests a row per body under each aspect, one event under both its bodies", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}${openGroups("/0:aspect_simple", "/0:aspect_simple/1:body_planet_mars")}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}${openGroups("/0:simple-aspect_conjunct", "/0:simple-aspect_conjunct/1:body_mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
-      "Simple1",
+      "Conjunct1",
+      "Venus1",
       "Mars1",
       "",
-      "Venus1",
       "Other3",
     ]);
   });
 
   it("collapses and expands a group", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}${openGroups("/0:aspect_simple", "/0:aspect_simple/1:body_planet_mars")}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}${openGroups("/0:simple-aspect_conjunct", "/0:simple-aspect_conjunct/1:body_mars")}`,
     );
 
     // The tree pane draws a group's caret toggle and, in its label, a second one: the first is the tree's own.
     const timeline = await screen.findByTestId("layout-timeline");
-    const [simple] = await within(
+    const [conjunct] = await within(
       timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
         timeline,
-    ).findAllByRole("button", { name: "Simple" });
+    ).findAllByRole("button", { name: "Conjunct" });
 
-    if (simple === undefined) {
-      throw new Error("No toggle named Simple");
+    if (conjunct === undefined) {
+      throw new Error("No toggle named Conjunct");
     }
 
-    fireEvent.click(simple);
+    fireEvent.click(conjunct);
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
-      "Simple1",
+      "Conjunct1",
       "Other3",
     ]);
-    expect(simple.getAttribute("aria-expanded")).toBe("false");
+    expect(conjunct.getAttribute("aria-expanded")).toBe("false");
 
-    fireEvent.click(simple);
+    fireEvent.click(conjunct);
 
     await expect(findTimelineRows()).resolves.toContain("Mars1");
   });
@@ -223,7 +223,7 @@ describe("calendar timeline", () => {
     );
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "Aspect options" }),
+      await screen.findByRole("button", { name: "Simple Aspect options" }),
     );
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Expand all" }),
@@ -235,14 +235,16 @@ describe("calendar timeline", () => {
       await expect(findTimelineRows()).resolves.toContain("Mars1");
     }, BUILDER_WAIT);
 
-    fireEvent.click(screen.getByRole("button", { name: "Aspect options" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Simple Aspect options" }),
+    );
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Collapse all" }),
     );
 
     await waitFor(async () => {
       await expect(findTimelineRows()).resolves.toStrictEqual([
-        "Simple1",
+        "Conjunct1",
         "Other3",
       ]);
     }, BUILDER_WAIT);
@@ -293,7 +295,7 @@ describe("calendar timeline", () => {
         `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
       );
 
-      await expect(findTimelineRows()).resolves.toStrictEqual(["Direction4"]);
+      await expect(findTimelineRows()).resolves.toStrictEqual(["Retrograde4"]);
 
       const { calendarEvents } = readServedApi().requests;
       const layoutCalls = calendarEvents.filter(
@@ -304,7 +306,7 @@ describe("calendar timeline", () => {
         screen.queryAllByRole("button", { name: /^Mercury/u }),
       ).toHaveLength(0);
       expect(layoutCalls).toHaveLength(1);
-      expect(layoutCalls[0]?.grouping).toStrictEqual([["planetary"]]);
+      expect(layoutCalls[0]?.grouping).toStrictEqual([["direction"]]);
     });
 
     it("draws a leaf's events once it is opened, from its own page", async () => {
@@ -316,10 +318,10 @@ describe("calendar timeline", () => {
       const [toggle] = await within(
         timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
           timeline,
-      ).findAllByRole("button", { name: "Direction" });
+      ).findAllByRole("button", { name: "Retrograde" });
 
       if (toggle === undefined) {
-        throw new Error("No toggle named Direction");
+        throw new Error("No toggle named Retrograde");
       }
 
       fireEvent.click(toggle);
@@ -333,7 +335,7 @@ describe("calendar timeline", () => {
               !isCalendarEventsDatasetCall(call) && call.grouping === undefined,
           )
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([["planetary_direction"]]);
+      ).toStrictEqual([["direction_retrograde"]]);
     });
 
     it("reads every level beneath the top in waves of requests on a pill's Expand all", async () => {
@@ -343,7 +345,7 @@ describe("calendar timeline", () => {
 
       await findTimelineRows();
       fireEvent.click(
-        await screen.findByRole("button", { name: "Aspect options" }),
+        await screen.findByRole("button", { name: "Simple Aspect options" }),
       );
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
@@ -358,7 +360,7 @@ describe("calendar timeline", () => {
           (call) =>
             call.grouping === undefined &&
             readCalendarEventsOpenKeys(call.filtering).includes(
-              "aspect_simple",
+              "simple-aspect_conjunct",
             ),
         ),
       ).toBe(true);
@@ -399,7 +401,7 @@ describe("calendar timeline", () => {
       ).resolves.toBeDefined();
       expect(screen.getByTestId("layout-timeline")).toBeDefined();
       await expect(findTimelineRows()).resolves.toStrictEqual([
-        "Direction4",
+        "Retrograde4",
         "",
       ]);
     });
@@ -533,22 +535,22 @@ describe("calendar timeline", () => {
 
   it("rolls a whole year's events into its rows", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_mars")}`,
+      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
+      "Sun2",
+      "Mercury1",
+      "Venus2",
       "Mars2",
       "",
-      "Mercury1",
       "Saturn1",
-      "Sun2",
-      "Venus2",
     ]);
   });
 
   it("draws an instant as a circle and a span as a bar", async () => {
     await renderGroupedOnce(
-      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:planetary_direction")}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
     );
 
     const instants = await screen.findAllByRole("button", {
@@ -566,7 +568,7 @@ describe("calendar timeline", () => {
 
   it("clusters crowded markers into a count", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-10&group=${ONE_GROUPING}${openGroups("/0:planetary_direction")}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -587,7 +589,7 @@ describe("calendar timeline", () => {
 
   it("lists the events behind a count when it is clicked", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-10&group=${ONE_GROUPING}${openGroups("/0:planetary_direction")}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -618,7 +620,7 @@ describe("calendar timeline", () => {
 
   it("opens one event by its name when its marker is clicked", async () => {
     await renderGroupedOnce(
-      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:planetary_direction")}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
     );
 
     fireEvent.click(
@@ -632,45 +634,22 @@ describe("calendar timeline", () => {
 
   it("draws every event in one row when one group holds them", async () => {
     await renderGroupedOnce(
-      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:planetary_direction")}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
     );
 
     // The events that overlap in time are drawn in a second lane beneath,
     // a row with no title.
     await expect(findTimelineRows()).resolves.toStrictEqual([
-      "Direction4",
+      "Retrograde4",
       "",
       "",
-    ]);
-  });
-
-  it("nests a tag grouped below its root's children under each tag between", async () => {
-    const grouping = encodeURIComponent(
-      JSON.stringify([
-        { field: "tag:aspect" },
-        { field: "tag:aspect", parent: "aspect_simple" },
-        { field: "tag:aspect", parent: "aspect_simple_major" },
-      ]),
-    );
-
-    await renderCalendarRoute(
-      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${grouping}${openGroups("/0:aspect_simple", "/0:aspect_simple/1:aspect_simple_major", "/0:aspect_simple/1:aspect_simple_major/2:aspect_harmonic_harmonic-1_conjunct")}`,
-    );
-
-    await expect(findTimelineRows()).resolves.toStrictEqual([
-      "Simple2",
-      "Major2",
-      "Conjunct1",
-      "",
-      "Square1",
-      "Other4",
     ]);
   });
 
   describe("the date groups the timeline offers", () => {
     it("lists only the weekday and hour of Start and End in the event menu, and no During", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:planetary_direction")}`,
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
       );
       await openBarMenu(/^Mercury Retrograde/u);
 
@@ -727,7 +706,7 @@ describe("calendar timeline", () => {
         JSON.stringify([
           { field: "weekday" },
           { field: "hour" },
-          { field: "tag:planetary" },
+          { field: "tag:direction" },
         ]),
       );
 
@@ -738,19 +717,14 @@ describe("calendar timeline", () => {
         },
       );
 
-      // Three levels deep, each opened in turn: a weekday, an hour, then Direction.
-      for (const level of [/^Tuesday/u, /^10 AM/u, /^Direction/u]) {
+      // Three levels deep, each opened in turn: a weekday, an hour, then Retrograde.
+      for (const level of [/^Tuesday/u, /^10 AM/u, /^Retrograde/u]) {
         const buttons = await screen.findAllByRole("button", { name: level });
 
         fireEvent.click(buttons[0] ?? document.body);
       }
 
       await openBarMenu(/^Busy Event 1/u);
-
-      const router: ReturnType<typeof getRouter> | undefined = vi
-        .mocked(getRouter)
-        .mock.results.at(-1)?.value;
-      const startLength = router?.history.length ?? 0;
 
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Group by" }),
@@ -759,16 +733,18 @@ describe("calendar timeline", () => {
         await screen.findByRole("menuitemcheckbox", { name: /^End · Hour/u }),
       );
 
-      // The link starts with three levels, so wait for the pick to be handled: its menu closing and the history gaining an entry.
       await waitFor(() => {
         expect(screen.queryByRole("menuitem", { name: "Group by" })).toBeNull();
-        expect(router?.history.length).toBeGreaterThan(startLength);
       });
+
+      const router: ReturnType<typeof getRouter> | undefined = vi
+        .mocked(getRouter)
+        .mock.results.at(-1)?.value;
 
       expect(router?.state.location.search.group).toStrictEqual([
         { field: "weekday" },
         { field: "hour" },
-        { field: "tag:planetary", tags: ["planetary_direction"] },
+        { field: "tag:direction" },
       ]);
     });
   });

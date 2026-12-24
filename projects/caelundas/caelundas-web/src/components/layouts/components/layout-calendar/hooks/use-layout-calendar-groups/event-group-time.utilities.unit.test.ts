@@ -51,7 +51,7 @@ describe("event group time utilities", () => {
       expect(ownerOfTimeKey("hour_25")).toBeUndefined();
       expect(ownerOfTimeKey("month_2026_13")).toBeUndefined();
       expect(ownerOfTimeKey("weekday_7")).toBeUndefined();
-      expect(ownerOfTimeKey("body_planet_mars")).toBeUndefined();
+      expect(ownerOfTimeKey("body_mars")).toBeUndefined();
     });
   });
 
@@ -100,7 +100,7 @@ describe("event group time utilities", () => {
       expect(formatTimeKey("end_hour_12")).toBe("12 PM");
       expect(formatTimeKey("duration_hours")).toBe("hours");
       expect(formatTimeKey("day_solstice")).toBe("day_solstice");
-      expect(formatTimeKey("body_planet_mars")).toBe("body_planet_mars");
+      expect(formatTimeKey("body_mars")).toBe("body_mars");
     });
   });
 

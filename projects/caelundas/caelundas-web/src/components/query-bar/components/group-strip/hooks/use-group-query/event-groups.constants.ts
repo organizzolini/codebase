@@ -17,11 +17,6 @@ import type {
 export const MAXIMUM_GROUP_LEVELS = 3;
 
 /**
- * The deepest a tag grouping may reach beneath its root.
- */
-export const MAXIMUM_GROUP_DEPTH = 16;
-
-/**
  * Periods in picker order, longest first.
  */
 export const DERIVED_PERIOD_ORDER: readonly DerivedPeriodId[] = [
@@ -176,16 +171,6 @@ export const DERIVED_GROUP_ICONS: Readonly<Record<string, string>> =
   Object.fromEntries(DERIVED_GROUPS.map((group) => [group.id, group.icon]));
 
 /**
- * The default grouping's name.
- */
-export const DEFAULT_GROUP_LABEL = "Tags";
-
-/**
- * The field of a level over every tag root.
- */
-export const ALL_TAGS_FIELD = "tag:*";
-
-/**
  * Each derived field's definition, by id.
  */
 export const DERIVED_GROUPS_BY_ID: ReadonlyMap<string, DerivedGroupDefinition> =
@@ -260,9 +245,6 @@ export const DAYS_PER_WEEK = 7;
 
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
-
-/** Natural numeric collator matching API tag path ordering. */
-export const TAG_KEY_COLLATOR = new Intl.Collator("en-US", { numeric: true });
 
 /** Cached `YYYY-MM-DD` formatters keyed by IANA timezone. */
 export const LOCAL_DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();

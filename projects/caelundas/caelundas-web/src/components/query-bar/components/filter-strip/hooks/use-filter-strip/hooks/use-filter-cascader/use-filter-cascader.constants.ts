@@ -5,9 +5,9 @@ import { z } from "zod";
 // 🔑 Public Constants
 
 /**
- * What a tag option carries: how far beneath its root it sits.
+ * The section a tag option sits in.
  */
-export const OPTION_DEPTH = z.object({ depth: z.number().int().min(0) });
+export const OPTION_SECTION = z.object({ section: z.string() });
 
 /** The prefix of a row that adds a rule. */
 export const ADD_FIELD_PREFIX = "add|";
@@ -20,16 +20,5 @@ export const VALUE_SEPARATOR = "|";
  */
 export const COMBINATOR = "and";
 
-/**
- * The Tag row, holding the tag roots, which only opens.
- */
-export const TAG_PARENT_VALUE = `field${VALUE_SEPARATOR}tag:*`;
-
 /** The note a tag option carries. */
 export const TAG_NOTE = z.object({ note: z.string() });
-
-/** A tag option's other parents, and its row's path. */
-export const TAG_PARENTS = z.object({
-  parents: z.array(z.string()),
-  path: z.string().optional(),
-});

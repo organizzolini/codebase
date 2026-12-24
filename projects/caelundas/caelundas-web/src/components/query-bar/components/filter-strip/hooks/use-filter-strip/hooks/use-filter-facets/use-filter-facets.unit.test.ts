@@ -28,11 +28,8 @@ const FIELDS = renderHook(() =>
       values: [
         facetValue({
           count: 3,
-          depth: 1,
           id: "tag-aries",
           name: "Aries",
-          names: ["Aries"],
-          path: "aries",
         }),
       ],
     }),

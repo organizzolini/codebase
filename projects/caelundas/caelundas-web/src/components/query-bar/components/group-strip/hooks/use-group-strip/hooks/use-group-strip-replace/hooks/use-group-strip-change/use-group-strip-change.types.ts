@@ -1,16 +1,26 @@
 import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { UseGroupStripItemsResult } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 import type { EventGroupField } from "../../../../../use-group-query/event-groups.types";
 
 // 🏷️ Types
+
+/** The values ticked before, and how new picks settle. */
+export interface PickContext {
+  previous: readonly string[];
+  settleFieldPicks: UseGroupStripItemsResult["settleFieldPicks"];
+}
 
 /**
  * How ticked values change a grouping.
  */
 export interface UseGroupStripChangeResult {
   /**
-   * What tells one level from another.
+   * Whether levels are the default grouping.
    */
-  levelKey: (level: EventGroupLevelInput) => string;
+  isDefault: (
+    levels: readonly EventGroupLevelInput[],
+    fields: readonly EventGroupField[],
+  ) => boolean;
   /**
    * The grouping the ticked values mean.
    */
@@ -20,7 +30,7 @@ export interface UseGroupStripChangeResult {
     fields: readonly EventGroupField[],
   ) => EventGroupLevelInput[];
   /**
-   * The grouping a list click means.
+   * The grouping after a change, none when it is the default.
    */
   toGroupingChange: (
     next: readonly string[],
@@ -30,10 +40,11 @@ export interface UseGroupStripChangeResult {
     }>,
   ) => EventGroupLevelInput[];
   /**
-   * The levels the ticked values ask for, by key.
+   * The level each field's ticked values ask for.
    */
   wantLevels: (
     value: readonly string[],
     fields: readonly EventGroupField[],
+    grouping: readonly EventGroupLevelInput[],
   ) => Map<string, EventGroupLevelInput>;
 }

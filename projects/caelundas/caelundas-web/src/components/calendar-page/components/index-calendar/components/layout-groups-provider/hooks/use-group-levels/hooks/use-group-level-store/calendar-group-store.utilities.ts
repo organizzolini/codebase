@@ -63,7 +63,6 @@ export function findMissing(
   scope:
     | number
     | Readonly<{
-        groupableParents?: readonly string[] | undefined;
         levelCount?: number | undefined;
       }> = 0,
 ): { events: string[]; parents: string[] } {
@@ -183,8 +182,6 @@ export function toGroupLevelsQuery(
     extras: GroupLevelsQuery["extras"];
     /** The filter as the API reads it: written by the caller, so its call stack is not under every read. */
     filter?: EventFilterGroupInput | null | undefined;
-    /** Groupable parent tag keys for scoping default `tag:*` levels. */
-    groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     /** The top level's page, from 1; the first when absent. */
     page?: number | undefined;
@@ -199,9 +196,6 @@ export function toGroupLevelsQuery(
     days: options.days,
     extras: options.extras,
     filter: options.filter ?? null,
-    ...(options.groupableParents === undefined
-      ? {}
-      : { groupableParents: [...options.groupableParents] }),
     grouping: toEventGroupingInput(options.grouping),
     page: options.page ?? 1,
     pageSize: options.pageSize,
@@ -232,28 +226,13 @@ function findMissingRead(
  */
 function inferHasChildren(
   id: string,
-  scope:
-    | number
-    | Readonly<{
-        groupableParents?: readonly string[] | undefined;
-        levelCount?: number | undefined;
-      }>,
+  scope: number | Readonly<{ levelCount?: number | undefined }>,
 ): boolean {
-  const { groupableParents, levelCount = 0 } =
+  const { levelCount = 0 } =
     typeof scope === "number" ? { levelCount: scope } : scope;
   const named = id.split("/").length - 1;
 
-  if (levelCount > 0 && named >= levelCount) {
-    return false;
-  }
-
-  if (groupableParents === undefined) {
-    return true;
-  }
-
-  const key = id.slice(id.lastIndexOf(":") + 1);
-
-  return key !== "" && groupableParents.includes(key);
+  return levelCount === 0 || named < levelCount;
 }
 
 /**

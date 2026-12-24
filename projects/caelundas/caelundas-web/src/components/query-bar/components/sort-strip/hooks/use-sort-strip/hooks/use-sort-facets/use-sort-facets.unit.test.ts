@@ -67,7 +67,7 @@ describe(useSortFacets, () => {
 
     expect(result.current).toStrictEqual({
       facets: expect.any(Array),
-      menu: expect.objectContaining({ verb: "Sort" }),
+      menu: expect.objectContaining({ placeholder: "Sort by..." }),
       names: ["Name", "Count"],
     });
   });
@@ -83,7 +83,7 @@ describe(useSortFacets, () => {
       ["ASC", "DESC"],
     );
     expect(result.current.menu.value).toStrictEqual(["NAME", "COUNT"]);
-    expect(result.current.menu.verb).toBe("Sort");
+    expect(result.current.menu.parentBoxes).toBe(true);
   });
 
   it("names each facet, for a folded strip to count", () => {

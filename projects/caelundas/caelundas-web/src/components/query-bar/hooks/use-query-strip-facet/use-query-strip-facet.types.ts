@@ -22,12 +22,8 @@ export interface FacetMenu {
    */
   many?: boolean | undefined;
   onValueChange: (value: string[]) => void;
-  relationSelection?:
-    | undefined
-    | { onValueChange: (value: string[]) => void; value: readonly string[] };
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];
-  verb?: string | undefined;
 }
 
 /**
@@ -45,9 +41,6 @@ export interface FacetMenuContext {
   /**
    * Selection used by branch actions when individual rows pick only one item.
    */
-  relationSelection?:
-    | undefined
-    | { onValueChange: (value: string[]) => void; value: readonly string[] };
   /**
    * Whether a row can be picked.
    */
@@ -59,7 +52,6 @@ export interface FacetMenuContext {
   /**
    * What each branch's ellipsis menu does with the tags it takes.
    */
-  verb?: string | undefined;
 }
 
 /**
@@ -85,7 +77,6 @@ export interface TagsMenuContext {
   /**
    * What each branch's ellipsis menu does with the tags it takes.
    */
-  verb?: string | undefined;
 }
 
 /**

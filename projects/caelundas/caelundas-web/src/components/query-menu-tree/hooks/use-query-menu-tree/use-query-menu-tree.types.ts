@@ -5,11 +5,7 @@ import type {
 } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { ViewSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { QueryMenuOptionChoice } from "../../components/query-menu-option-button-group/query-menu-option-button-group.types";
-import type {
-  NodeRelation,
-  NodeState,
-  UseNodeMenuResult,
-} from "../use-node-menu/use-node-menu.types";
+import type { UseNodeMenuResult } from "../use-node-menu/use-node-menu.types";
 import type { UseQueryMenuKeysResult } from "./hooks/use-query-menu-keys/use-query-menu-keys.types";
 import type { UseQueryMenuPressResult } from "./hooks/use-query-menu-press/use-query-menu-press.types";
 import type {
@@ -82,19 +78,13 @@ export interface QueryMenuRowControl {
   state: "checked" | "indeterminate" | "unchecked";
 }
 
-/** What a row draws beyond its name: control, count and ellipsis. */
+/** What a row draws beyond its name: control and count. */
 export interface QueryMenuRowModel {
   control: QueryMenuRowControl | undefined;
   /**
    * The picked count beneath a branch, none at zero.
    */
   counts: string | undefined;
-  ellipsis:
-    | undefined
-    | {
-        onSelect: (relation: NodeRelation) => void;
-        states: Record<NodeRelation, NodeState>;
-      };
   /**
    * The slider, buttons or picker drawn beneath the name, in place of a box.
    */
@@ -139,18 +129,8 @@ export interface QueryMenuTreeContext {
    * Whether the controls are round radios.
    */
   radio?: boolean | undefined;
-  /**
-   * The picks a branch's ellipsis edits, when not the tree's own.
-   */
-  relationSelection?:
-    | undefined
-    | { onValueChange: (value: string[]) => void; value: readonly string[] };
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];
-  /**
-   * What each branch's ellipsis does with its tags, such as Group.
-   */
-  verb?: string | undefined;
 }
 
 /** What a tree reads to draw its rows and settle a press. */
@@ -168,16 +148,15 @@ export interface QueryMenuTreeModel {
 
 /** What a tree reads once to draw every row. */
 export interface TreeFacts {
+  /**
+   * The offered rows beneath each branch, for its count.
+   */
+  branches: ReadonlyMap<string, readonly string[]>;
   context: QueryMenuTreeContext;
   isPick: (node: CascaderNode) => boolean;
   links: Readonly<Record<string, ViewSearch>>;
   model: PickModel;
   parentContext: ParentContext;
-  relations: ReadonlyMap<string, Readonly<Record<NodeRelation, string[]>>>;
-  selection: Readonly<{
-    onValueChange: (value: string[]) => void;
-    value: readonly string[];
-  }>;
 }
 
 /**

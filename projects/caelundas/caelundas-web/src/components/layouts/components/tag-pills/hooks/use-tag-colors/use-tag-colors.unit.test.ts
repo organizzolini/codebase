@@ -26,15 +26,15 @@ describe(useTagColors, () => {
     });
   });
 
-  it("gives every tag beneath a root that root's color", () => {
-    expect(colorOf("aspect_simple_major")).toBe(colorOf("aspect"));
+  it("gives every value of a field that field's color", () => {
+    expect(colorOf("body_mars")).toBe(colorOf("body"));
   });
 
-  it("gives different roots different colors", () => {
+  it("gives different fields different colors", () => {
     expect(colorOf("body_mars")).not.toBe(colorOf("sign_leo"));
   });
 
-  it("gives a root it does not know a color of its own", () => {
+  it("gives a field it does not know a color of its own", () => {
     expect(colorOf("mystery_thing")).toMatch(/^#[0-9a-f]{6}$/);
   });
 });

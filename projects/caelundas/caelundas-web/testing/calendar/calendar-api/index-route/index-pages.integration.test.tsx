@@ -244,9 +244,9 @@ describe("index", () => {
 
     // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
     const tags = encodeURIComponent(
-      JSON.stringify([{ field: "tag:aspect" }, { field: "tag:body" }]),
+      JSON.stringify([{ field: "tag:event-type" }, { field: "tag:body" }]),
     );
-    const SIMPLE = "/0:aspect_simple";
+    const SIMPLE = "/0:event-type_simple-aspect";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
@@ -317,14 +317,17 @@ describe("index", () => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
             // A date grouping rules the comparison out, so the levels are tags.
-            group: [{ field: "tag:aspect" }, { field: "tag:body" }],
+            group: [{ field: "tag:event-type" }, { field: "tag:body" }],
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
         );
         await settle();
 
-        expect(readGroupOpenKeys()).toStrictEqual([[], ["aspect_simple"]]);
+        expect(readGroupOpenKeys()).toStrictEqual([
+          [],
+          ["event-type_simple-aspect"],
+        ]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
         await waitFor(() => {
@@ -340,8 +343,8 @@ describe("index", () => {
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
-          ["aspect_simple"],
-          ["aspect_simple"],
+          ["event-type_simple-aspect"],
+          ["event-type_simple-aspect"],
         ]);
 
         fireEvent.click(
@@ -364,10 +367,10 @@ describe("index", () => {
           [],
           [],
           [],
-          ["aspect_simple"],
-          ["aspect_simple"],
-          ["aspect_simple"],
-          ["aspect_simple"],
+          ["event-type_simple-aspect"],
+          ["event-type_simple-aspect"],
+          ["event-type_simple-aspect"],
+          ["event-type_simple-aspect"],
         ]);
       },
       BUILDER_TEST.timeout,
@@ -440,9 +443,7 @@ describe("index", () => {
         readServedApi().requests.calendarEvents.filter(
           (call) =>
             call.grouping === undefined &&
-            readCalendarEventsOpenKeys(call.filtering).includes(
-              "body_planet_mercury",
-            ),
+            readCalendarEventsOpenKeys(call.filtering).includes("body_mercury"),
         ),
       ).toHaveLength(1);
 
@@ -452,9 +453,7 @@ describe("index", () => {
         ).toHaveLength(1);
       }, BUILDER_WAIT);
 
-      expect(readOpenLink()).toStrictEqual([
-        "2026-03-16/0:body_planet_mercury",
-      ]);
+      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body_mercury"]);
     });
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
@@ -536,8 +535,8 @@ describe("index", () => {
       const signsLink = await screen.findByRole("link", { name: /^Signs/u });
       const href = signsLink.getAttribute("href") ?? "";
 
-      expect(href).toContain("sign_transit_full");
-      expect(href).toContain("sign_zodiac_aries");
+      expect(href).toContain("sign-portion_whole");
+      expect(href).toContain("event-type_sign-transit");
 
       fireEvent.click(signsLink);
 
@@ -597,8 +596,8 @@ describe("index", () => {
         JSON.stringify(
           filterGroup(
             "and",
-            fieldRule("tag:aspect", "is_any_of", [
-              "aspect_harmonic_harmonic-1_conjunct",
+            fieldRule("tag:simple-aspect", "is_any_of", [
+              "simple-aspect_conjunct",
             ]),
           ),
         ),
@@ -607,11 +606,11 @@ describe("index", () => {
         JSON.stringify([
           {
             field: "tag:body",
-            tags: ["body_planet_mars", "body_planet_venus"],
+            tags: ["body_mars", "body_venus"],
           },
         ]),
       );
-      const open = encodeURIComponent(JSON.stringify(["/0:body_planet_mars"]));
+      const open = encodeURIComponent(JSON.stringify(["/0:body_mars"]));
       const sort = encodeURIComponent(
         JSON.stringify([{ direction: "asc", key: "tag", tag: "tag:body" }]),
       );
@@ -630,9 +629,7 @@ describe("index", () => {
         readServedApi().requests.calendarEvents.some(
           (call) =>
             call.grouping === undefined &&
-            readCalendarEventsOpenKeys(call.filtering).includes(
-              "body_planet_mars",
-            ),
+            readCalendarEventsOpenKeys(call.filtering).includes("body_mars"),
         ),
       ).toBe(true);
     });

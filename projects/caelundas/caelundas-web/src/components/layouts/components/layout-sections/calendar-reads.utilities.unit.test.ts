@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { createTestQueryClient } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import { facetValue } from "../../../../../testing/calendar/calendar-builders";
 import { toDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import {
@@ -40,40 +41,14 @@ describe("calendar reads", () => {
     });
 
     it("reconciles absent filter roots, sort tags, and selected columns against loaded facets while keeping known tags", () => {
-      const value = (
-        id: string,
-        path: string,
-      ): {
-        count: number;
-        depth: number;
-        icon: null;
-        id: string;
-        isDefaultGroup: boolean;
-        isFilterable: boolean;
-        isGroupable: boolean;
-        isSelectable: boolean;
-        isSortable: boolean;
-        name: string;
-        names: string[];
-        note: null;
-        parents: string[];
-        path: string;
-      } => ({
-        count: 1,
-        depth: path.split("_").length,
-        icon: null,
-        id,
-        isDefaultGroup: false,
-        isFilterable: true,
-        isGroupable: true,
-        isSelectable: true,
-        isSortable: true,
-        name: id,
-        names: [id],
-        note: null,
-        parents: [],
-        path,
-      });
+      const value = (id: string): ReturnType<typeof facetValue> =>
+        facetValue({
+          count: 1,
+          id,
+          isSelectable: true,
+          isSortable: true,
+          name: id,
+        });
       const facets = [
         {
           icon: null,
@@ -86,9 +61,10 @@ describe("calendar reads", () => {
           isSortable: true,
           name: "Sign",
           note: null,
+          section: null,
           values: [
             {
-              ...value("sign_transit_full", "transit_full"),
+              ...value("sign_aries"),
               isSortable: false,
             },
           ],
@@ -104,7 +80,8 @@ describe("calendar reads", () => {
           isSortable: true,
           name: "Hidden Select",
           note: null,
-          values: [value("hidden_select_leaf", "leaf")],
+          section: null,
+          values: [value("hidden_select_leaf")],
         },
       ];
       const search: CalendarSearch = {
@@ -117,14 +94,14 @@ describe("calendar reads", () => {
               operator: "is_any_of",
               path: ["tag:sign"],
               type: "rule",
-              value: ["sign_transit_full"],
+              value: ["sign_aries"],
             },
             {
               id: "r2",
               operator: "is_none_of",
               path: ["tag:temporality"],
               type: "rule",
-              value: ["temporality_perfective_boundary"],
+              value: ["temporality_perfective"],
             },
             {
               id: "r3",
@@ -147,7 +124,7 @@ describe("calendar reads", () => {
         ],
         sort: [
           { direction: "asc", key: "tag", tag: "tag:sign" },
-          { direction: "asc", key: "tag", tag: "sign_transit_full" },
+          { direction: "asc", key: "tag", tag: "sign_aries" },
           { direction: "asc", key: "tag", tag: "tag:unknown" },
           { direction: "desc", key: "count" },
         ],
@@ -168,12 +145,12 @@ describe("calendar reads", () => {
           {
             filterOperator: "IS_ANY_OF",
             path: ["tag:sign"],
-            values: ["sign_transit_full"],
+            values: ["sign_aries"],
           },
           {
             filterOperator: "IS_NONE_OF",
             path: [],
-            values: ["temporality_perfective_boundary"],
+            values: ["temporality_perfective"],
           },
           {
             filterOperator: "IS_ANY_OF",
@@ -255,127 +232,6 @@ describe("calendar reads", () => {
       );
 
       expect(inputs.days).toStrictEqual(["2026-03-15", "2026-03-20"]);
-    });
-
-    it("populates previews on Charts only, containing only groupable parent tags from facets", () => {
-      const value = (
-        id: string,
-        path: string,
-        isGroupable = true,
-      ): {
-        count: number;
-        depth: number;
-        icon: null;
-        id: string;
-        isDefaultGroup: boolean;
-        isFilterable: boolean;
-        isGroupable: boolean;
-        isSelectable: boolean;
-        isSortable: boolean;
-        name: string;
-        names: string[];
-        note: null;
-        parents: string[];
-        path: string;
-      } => ({
-        count: 1,
-        depth: path.split("_").length,
-        icon: null,
-        id,
-        isDefaultGroup: false,
-        isFilterable: true,
-        isGroupable,
-        isSelectable: true,
-        isSortable: true,
-        name: id,
-        names: [id],
-        note: null,
-        parents: [],
-        path,
-      });
-      const facets = [
-        {
-          icon: null,
-          id: "aspect",
-          isDefaultGroup: true,
-          isDerived: false,
-          isFilterable: true,
-          isGroupable: true,
-          isSelectable: true,
-          isSortable: true,
-          name: "Aspect",
-          note: null,
-          values: [
-            value("aspect_simple", "simple", true),
-            value("aspect_simple_major", "simple_major", false),
-            value("aspect_harmonic_conjunct", "simple_major_conjunct", true),
-            value("aspect_compound", "compound", true),
-            value("aspect_compound_trine", "compound_trine", true),
-          ],
-        },
-        {
-          icon: null,
-          id: "hidden",
-          isDefaultGroup: false,
-          isDerived: false,
-          isFilterable: true,
-          isGroupable: false,
-          isSelectable: true,
-          isSortable: true,
-          name: "Hidden",
-          note: null,
-          values: [value("hidden_child", "child", true)],
-        },
-        {
-          icon: null,
-          id: "empty_root",
-          isDefaultGroup: false,
-          isDerived: false,
-          isFilterable: true,
-          isGroupable: true,
-          isSelectable: true,
-          isSortable: true,
-          name: "Empty",
-          note: null,
-          values: [],
-        },
-        {
-          icon: null,
-          id: "year",
-          isDefaultGroup: false,
-          isDerived: true,
-          isFilterable: true,
-          isGroupable: true,
-          isSelectable: true,
-          isSortable: true,
-          name: "Year",
-          note: null,
-          values: [value("year_2026", "2026", true)],
-        },
-      ];
-      const context = {
-        anchor: ANCHOR,
-        chosen: CHOSEN,
-        facets,
-        filter: null,
-        grouping: GROUPING,
-      };
-
-      expect(
-        resolveTreeInputs({ layout: "charts" }, context).previews,
-      ).toStrictEqual(["aspect", "aspect_compound"]);
-      expect(
-        resolveTreeInputs({ layout: "totals" }, context).previews,
-      ).toBeUndefined();
-      expect(
-        resolveTreeInputs({ layout: "table" }, context).groupableParents,
-      ).toStrictEqual(["aspect", "aspect_compound"]);
-      expect(
-        resolveTreeInputs(
-          { layout: "table" },
-          { ...context, grouping: [{ field: "year" }] },
-        ).groupableParents,
-      ).toBeUndefined();
     });
   });
 

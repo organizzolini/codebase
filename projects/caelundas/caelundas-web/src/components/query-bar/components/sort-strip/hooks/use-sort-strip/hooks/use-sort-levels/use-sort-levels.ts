@@ -9,7 +9,6 @@ import {
   METRIC_SORT_PREFIX,
   METRICS_PARENT,
   SORT_OPTIONS,
-  TAG_SORT_PARENT,
   TAG_SORT_PREFIX,
 } from "../../../../sort-strip.constants";
 
@@ -75,7 +74,7 @@ export function useSortLevels(): UseSortLevelsResult {
     [moveListItem],
   );
   const isSortChoice = useCallback<UseSortLevelsResult["isSortChoice"]>(
-    (node) => node.value !== TAG_SORT_PARENT && isOfferedRow(node),
+    (node) => isOfferedRow(node),
     [isOfferedRow],
   );
 
@@ -184,7 +183,7 @@ function nestMetrics(items: readonly CascaderNode[]): CascaderNode[] {
 
   // A loop rather than `filter` keeps the call stack shallow.
   for (const item of items) {
-    (item.value === "ORDER" || item.value === TAG_SORT_PARENT
+    (item.value === "ORDER" || item.value.startsWith(TAG_SORT_PREFIX)
       ? rows
       : measures
     ).push(item);
@@ -331,32 +330,27 @@ function toSortFacetActions(
 }
 
 /**
- * The nested choices: the tag order holding each tag root with its tags beneath, then Metrics holding the keys.
+ * The nested choices: the tag order holding each tag field with its tags beneath, then Metrics holding the keys.
  */
 function toSortItems(
   tags: readonly CascaderNode[],
   keysOffered: readonly QuerySortKey[] | undefined,
 ): CascaderNode[] {
   const items = createKeyItems(keysOffered);
-  const [parent] = tags;
-
-  if (parent === undefined) {
-    return nestMetrics(items);
-  }
-
-  const roots: CascaderNode[] = [];
-  const order = items.find((item) => item.value === "ORDER");
+  const rows: CascaderNode[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const root of parent.children ?? []) {
-    roots.push(prefixTagItem(root));
+  for (const heading of tags) {
+    rows.push(prefixTagItem(heading));
   }
 
+  const order = items.find((item) => item.value === "ORDER");
+
   if (order === undefined) {
-    items.unshift({ ...parent, children: roots, value: TAG_SORT_PARENT });
-  } else {
-    order.children = roots;
-    order.icon = parent.icon;
+    items.unshift(...rows);
+  } else if (rows.length > 0) {
+    order.children = rows;
+    order.icon = createElement(TagIcon, { name: "tags" });
   }
 
   return nestMetrics(items);

@@ -1,11 +1,7 @@
-import { createElement, useCallback } from "react";
+import { useCallback } from "react";
 
-import { useEventGroupTags } from "../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
-import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
-import {
-  COLOR_HINT,
-  TAG_PARENT,
-} from "../../components/group-strip/group-strip.constants";
+import { TAG_FIELD_PREFIX } from "../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { COLOR_HINT } from "../../components/group-strip/group-strip.constants";
 import { isMetricLayout } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
@@ -14,7 +10,6 @@ import type { LayoutGroupsValue } from "../../../calendar-page/components/index-
 import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";
-import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -23,49 +18,37 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useGroupLevels(): UseGroupLevelsResult {
   // 🪝 Hooks
-  const { listChildTags } = useEventGroupTags();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const toGroupValue = useCallback(
-    (
-      grouping: readonly EventGroupLevelInput[],
-      fields: readonly EventGroupField[],
-      isDefaultGrouping?: boolean,
-    ): string[] => {
+    (grouping: readonly EventGroupLevelInput[]): string[] => {
       const value: string[] = [];
 
       // Loops rather than callbacks keep the call stacks shallow.
-      for (const level of isDefaultGrouping ? [] : grouping) {
-        let field: EventGroupField | undefined;
-
-        for (const candidate of fields) {
-          if (candidate.id === level.field) {
-            field = candidate;
-            break;
-          }
-        }
-
+      for (const level of grouping) {
         if (Array.isArray(level.tags)) {
           value.push(...level.tags);
-        } else if (field === undefined || field.levels.length === 0) {
-          value.push(level.field);
         } else {
-          value.push(...listChildTags(field, level.parent));
+          // A tag field's row value is its key.
+          value.push(
+            level.field.startsWith(TAG_FIELD_PREFIX)
+              ? level.field.slice(TAG_FIELD_PREFIX.length)
+              : level.field,
+          );
         }
       }
 
       return value;
     },
-    [listChildTags],
+    [],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    createTagParent,
     getCollapseHandlers,
     getGroupHint,
     hasGroupRows,
@@ -75,17 +58,6 @@ export function useGroupLevels(): UseGroupLevelsResult {
 }
 
 // 🔏 Private Functions
-
-/**
- * The row above the tag roots: the tags as a whole, which picks the default.
- */
-function createTagParent(roots: CascaderNode[]): CascaderNode {
-  return {
-    ...TAG_PARENT,
-    children: roots,
-    icon: createElement(TagIcon, { name: "tags" }),
-  };
-}
 
 /** What a facet's menu offers for its levels, in every layout: collapse all while a group is open, expand all while one is closed. */
 function getCollapseHandlers(
@@ -123,20 +95,17 @@ function hasGroupRows(layout: LayoutName): boolean {
   return layout === "table" || layout === "timeline" || isMetricLayout(layout);
 }
 
-/** The name a level's facet shows: its field's label, then the tag whose children it groups by when that is not the root's own. */
+/** The name a level's facet shows: its field's label, then the values it picks. */
 function labelGroupLevel(
   level: EventGroupLevelInput,
   fields: readonly EventGroupField[],
 ): string {
   const field = fields.find((candidate) => candidate.id === level.field);
   const label = field?.label ?? level.field;
-  const parent = field?.nodes.find((node) => node.id === level.parent);
 
-  if (level.tags !== undefined && level.tags !== null && field !== undefined) {
-    return nameTags(label, field.values, level.tags);
-  }
-
-  return parent === undefined ? label : `${label} › ${parent.name}`;
+  return level.tags !== undefined && level.tags !== null && field !== undefined
+    ? nameTags(label, field.values, level.tags)
+    : label;
 }
 
 /**

@@ -228,7 +228,6 @@ describe(planGroupTree, () => {
       expect(planned?.query).toStrictEqual(
         toCalendarInputQuery({
           anchor: ANCHOR,
-          groupableParents: undefined,
           grouping: GROUPING,
           layout,
           sort: [],

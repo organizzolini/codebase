@@ -140,7 +140,7 @@ describe("the Group strip's locked facets", () => {
   it("allows three groups beside the locked ones", async () => {
     const three = encode([
       { field: "tag:body" },
-      { field: "tag:aspect" },
+      { field: "tag:simple-aspect" },
       { field: "tag:sign" },
     ]);
 
@@ -151,7 +151,7 @@ describe("the Group strip's locked facets", () => {
       "Week",
       "Day",
       "Body",
-      "Aspect",
+      "Simple Aspect",
       "Sign",
     ]);
   });

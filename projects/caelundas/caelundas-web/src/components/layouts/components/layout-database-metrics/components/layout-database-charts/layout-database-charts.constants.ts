@@ -55,11 +55,6 @@ export const MONOCHROME_FILL = "#000000";
 export const MONOCHROME_STROKE = "#ffffff";
 
 /**
- * The most pieces of a bar a tooltip lists.
- */
-export const TOOLTIP_ROWS = 8;
-
-/**
  * The name of the series that draws the previous period.
  */
 export const PREVIOUS_SERIES = "previous";

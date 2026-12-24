@@ -18,7 +18,7 @@ export interface TableTagCellProperties {
 // 🧩 Component
 
 /**
- * Renders the tags an event has beneath a path, each as an opaque pill of its icon or symbol and its name.
+ * Renders the values an event has of a field, each as an opaque pill of its icon or symbol and its name.
  */
 export function TableTagCell(
   properties: Readonly<TableTagCellProperties>,

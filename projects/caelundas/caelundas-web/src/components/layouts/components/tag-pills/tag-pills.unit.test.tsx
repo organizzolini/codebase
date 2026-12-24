@@ -31,16 +31,16 @@ describe(TagPills, () => {
     expect(screen.getByTestId("tag-pills").className).toBe("tag-pills");
   });
 
-  it("draws a pill for each tag, titled with its path and tinted by its root", () => {
+  it("draws a pill for each tag, tinted by its field", () => {
     render(
       <TagPills
         tags={[
           {
             depth: 1,
             id: "a",
-            name: "Aspect",
-            names: ["Aspect", "Simple"],
-            path: "aspect_simple",
+            name: "Trine",
+            names: ["Simple Aspect", "Trine"],
+            path: "simple-aspect_trine",
           },
           {
             depth: 1,
@@ -53,10 +53,10 @@ describe(TagPills, () => {
       />,
     );
 
-    const aspect = screen.getByText("Aspect").closest("li");
+    const aspect = screen.getByText("Trine").closest("li");
     const leo = screen.getByText("Leo").closest("li");
 
-    expect(aspect?.dataset["path"]).toBe("aspect_simple");
+    expect(aspect?.dataset["path"]).toBe("simple-aspect_trine");
     expect(aspect?.style.background).not.toBe(leo?.style.background);
   });
 
@@ -83,39 +83,6 @@ describe(TagPills, () => {
         .closest("li")
         ?.querySelector("[data-testid='tag-icon']"),
     ).not.toBeNull();
-  });
-
-  it("draws a tag under two parents once, though it arrives once a path", () => {
-    render(
-      <TagPills
-        tags={[
-          {
-            depth: 2,
-            id: "venus",
-            name: "Venus",
-            names: ["Body", "Benefic", "Venus"],
-            path: "body_benefic_venus",
-          },
-          {
-            depth: 3,
-            id: "venus",
-            name: "Venus",
-            names: ["Body", "Planet", "Personal", "Venus"],
-            path: "body_planet_personal_venus",
-          },
-          {
-            depth: 1,
-            id: "sun",
-            name: "Sun",
-            names: ["Body", "Sun"],
-            path: "body_sun",
-          },
-        ]}
-      />,
-    );
-
-    expect(screen.getAllByText("Venus")).toHaveLength(1);
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
   describe("a tag's pill", () => {

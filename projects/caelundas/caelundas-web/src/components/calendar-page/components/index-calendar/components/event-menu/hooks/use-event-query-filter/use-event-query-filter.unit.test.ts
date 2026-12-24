@@ -25,7 +25,7 @@ const MARS_FILTER: EventFilterQuery = {
       operator: "is_any_of",
       path: ["tag:body"],
       type: "rule",
-      value: ["body_luminary_sun"],
+      value: ["body_sun"],
     },
   ],
   type: "group",
@@ -42,18 +42,18 @@ describe(useEventQueryFilter, () => {
   });
 
   describe(buildFilterSections, () => {
-    it("offers the tags below a root, and the timings the filter fields hold", () => {
+    it("offers every field and value, and the timings the filter fields hold", () => {
       const { tags, timings } = buildFilterSections(
         QUERY_EVENT,
         createQueryValue(),
       );
 
-      expect(
-        tags.filter((item) => item.disabled !== true).map((item) => item.label),
-      ).toStrictEqual(["Mars", "Simple", "Major", "Conjunct"]);
-      expect(
-        tags.filter((item) => item.disabled === true).map((item) => item.label),
-      ).toStrictEqual(["Body", "Aspect"]);
+      expect(tags.map((item) => [item.label, item.disabled])).toStrictEqual([
+        ["Body", false],
+        ["Mars", false],
+        ["Simple Aspect", false],
+        ["Conjunct", false],
+      ]);
       expect(timings.map((item) => [item.label, item.detail])).toStrictEqual([
         ["Start · Day", "2026-03-04"],
         ["End · Day", "2026-03-06"],
@@ -63,7 +63,48 @@ describe(useEventQueryFilter, () => {
       ]);
     });
 
-    it("adds a rule for a tag on its root", () => {
+    it("filters by any value of a field from the field's row", () => {
+      const query = createQueryValue();
+      const body = buildFilterSections(QUERY_EVENT, query).tags.find(
+        (item) => item.label === "Body",
+      );
+
+      body?.onSelect();
+
+      expect(query.onFilterChange).toHaveBeenCalledWith({
+        ...query.filter,
+        rules: [
+          {
+            id: "menu-tag:body",
+            operator: "is_any_of",
+            path: ["tag:body"],
+            type: "rule",
+            value: ["body"],
+          },
+        ],
+      });
+    });
+
+    it("grays a field or value the Filter menu does not offer", () => {
+      const query = createQueryValue();
+      const [body] = query.fields;
+
+      if (body !== undefined) {
+        body.menus = { ...body.menus, isFilterable: false };
+        body.values = body.values.map((value) => ({
+          ...value,
+          isFilterable: false,
+        }));
+      }
+
+      const { tags } = buildFilterSections(QUERY_EVENT, query);
+
+      expect(
+        tags.filter((item) => item.disabled === true).map((item) => item.label),
+      ).toStrictEqual(["Body", "Mars"]);
+    });
+
+    it("adds a rule for a value on its field", () => {
       const query = createQueryValue();
       const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
         (item) => item.label === "Mars",
@@ -79,13 +120,13 @@ describe(useEventQueryFilter, () => {
             operator: "is_any_of",
             path: ["tag:body"],
             type: "rule",
-            value: ["body_planet_mars"],
+            value: ["body_mars"],
           },
         ],
       });
     });
 
-    it("merges a tag into the root's rule rather than adding another", () => {
+    it("merges a value into the field's rule rather than adding another", () => {
       const query = createQueryValue({ filter: MARS_FILTER });
       const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
         (item) => item.label === "Mars",
@@ -101,7 +142,7 @@ describe(useEventQueryFilter, () => {
             operator: "is_any_of",
             path: ["tag:body"],
             type: "rule",
-            value: ["body_luminary_sun", "body_planet_mars"],
+            value: ["body_sun", "body_mars"],
           },
         ],
       });
@@ -133,7 +174,7 @@ describe(useEventQueryFilter, () => {
             operator: "is_any_of",
             path: ["tag:body"],
             type: "rule",
-            value: ["body_planet_mars"],
+            value: ["body_mars"],
           },
         ],
         type: "group",
@@ -144,7 +185,7 @@ describe(useEventQueryFilter, () => {
       const query = createQueryValue({
         filter: {
           ...MARS_FILTER,
-          rules: [{ ...MARS_FILTER.rules[0], value: ["body_planet_mars"] }],
+          rules: [{ ...MARS_FILTER.rules[0], value: ["body_mars"] }],
         } as EventFilterQuery,
       });
       const mars = buildFilterSections(QUERY_EVENT, query).tags.find(

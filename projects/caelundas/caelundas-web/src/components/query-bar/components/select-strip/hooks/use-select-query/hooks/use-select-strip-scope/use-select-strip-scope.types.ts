@@ -24,7 +24,7 @@ export interface UseSelectStripScopeResult {
     columns: readonly string[] | undefined,
   ) => readonly string[];
   /**
-   * The tag roots a sort may rank by.
+   * The tag fields a sort may rank by.
    */
   restrictGroupFields: (
     fields: readonly EventGroupField[],

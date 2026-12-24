@@ -4,11 +4,7 @@ import { useNodeMenu } from "../use-node-menu/use-node-menu";
 import { useQueryMenuKeys } from "./hooks/use-query-menu-keys/use-query-menu-keys";
 import { useQueryMenuPress } from "./hooks/use-query-menu-press/use-query-menu-press";
 import { useQueryMenuRows } from "./hooks/use-query-menu-rows/use-query-menu-rows";
-import {
-  PLAIN_ACTION,
-  PLAIN_BRANCH,
-  PLAIN_FOLDER,
-} from "./use-query-menu-tree.constants";
+import { PLAIN_ACTION, PLAIN_FOLDER } from "./use-query-menu-tree.constants";
 
 import type { PickModel } from "../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { QueryMenuRow } from "./hooks/use-query-menu-rows/use-query-menu-rows.types";
@@ -82,8 +78,11 @@ function buildTreeModel(
     selectable: context.selectable,
     value: context.value,
   });
-  const hasBranchRows = context.verb !== undefined || context.parentBoxes;
+  const hasBranchRows = context.parentBoxes;
   const facts: TreeFacts = {
+    branches: hasBranchRows
+      ? press.listBranchLeaves(items, model.isOffered)
+      : new Map(),
     context,
     isPick: (node) =>
       node.disabled !== true &&
@@ -99,10 +98,6 @@ function buildTreeModel(
       onValueChange: context.onValueChange,
       value: context.value,
     },
-    relations: hasBranchRows
-      ? press.listBranchRelations(items, model.isOffered)
-      : new Map(),
-    selection: context.relationSelection ?? context,
   };
   const { handleValueChange } = press.createPressHandlers({
     items,
@@ -342,7 +337,7 @@ function toPickedState(
 }
 
 /**
- * What one row draws beyond its name: its control, its count and its ellipsis.
+ * What one row draws beyond its name: its control and its count.
  */
 function toRowModel(
   tools: ModelTools,
@@ -350,33 +345,19 @@ function toRowModel(
   row: QueryMenuRow,
 ): QueryMenuRowModel {
   const { nodeMenu } = tools;
-  const { selection } = facts;
-  const relation = facts.relations.get(row.node.value);
+  const leaves = facts.branches.get(row.node.value);
 
   return {
     control: toControl(tools, facts, row),
     // A row's own count, such as one the event menu draws, stands in for the picked count.
     counts:
       toTrailingText(row.node) ??
-      (relation === undefined
+      (leaves === undefined
         ? undefined
         : nodeMenu.toCountText(
-            nodeMenu.countPicked(relation.descendants, selection.value),
-            relation.descendants.length,
+            nodeMenu.countPicked(leaves, facts.context.value),
+            leaves.length,
           )),
-    ellipsis:
-      relation === undefined ||
-      facts.context.verb === undefined ||
-      PLAIN_BRANCH.safeParse(row.node.data).data?.plain === true
-        ? undefined
-        : {
-            onSelect: (selected) => {
-              selection.onValueChange(
-                nodeMenu.toggleNodeValues(selection.value, relation[selected]),
-              );
-            },
-            states: nodeMenu.toNodeStates(selection.value, relation),
-          },
     input: facts.context.inputs?.[row.node.value],
     isPicked: toPicked(facts, row.node),
     search: facts.links[row.node.value],

@@ -13,7 +13,10 @@ import {
   readCalendarEventsOpenKeys,
   serveCalendarApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
-import { createBusyEvents } from "../../../../../testing/calendar/calendar-fixture";
+import {
+  createBusyEvents,
+  FIXTURE_TAGS,
+} from "../../../../../testing/calendar/calendar-fixture";
 import {
   createTagTree,
   readGroupKeys,
@@ -38,9 +41,9 @@ const RETROGRADE_FILTER = {
     {
       id: "retrograde-rule",
       operator: "is_any_of",
-      path: ["tag:planetary"],
+      path: ["tag:direction"],
       type: "rule" as const,
-      value: ["planetary_direction_retrograde"],
+      value: ["direction_retrograde"],
     },
   ],
   type: "group" as const,
@@ -141,8 +144,7 @@ describe(loadCalendar, () => {
     const countOf = (data: Awaited<ReturnType<typeof loadCalendar>>): number =>
       data.facets
         .flatMap((facet) => facet.values)
-        .find((value) => value.id === "aspect_harmonic_harmonic-1_conjunct")
-        ?.count ?? -1;
+        .find((value) => value.id === "simple-aspect_conjunct")?.count ?? -1;
     // Mars conjunct Venus is on 4 March, so a day on either side of it holds
     // it and a week in April does not.
     const march = await loadCalendar(client, {
@@ -214,7 +216,7 @@ describe(loadCalendar, () => {
             ["body"],
             createTagTree(createEventGroupFields(data.facets)),
           ),
-    ).toStrictEqual(["body_planet_mars", "body_planet_venus"]);
+    ).toStrictEqual(["body_venus", "body_mars"]);
   });
 
   describe("the sort", () => {
@@ -424,7 +426,7 @@ describe(loadCalendar, () => {
       name: "Whole Week",
       note: "Runs through every day of a week",
       start: "2026-03-07T16:00:00.000Z",
-      tagIds: ["body_planet_mars"],
+      tagIds: ["body_mars"],
       timezone: "America/New_York",
     };
     // Through March from outside it on both sides.
@@ -454,12 +456,12 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ events: [WHOLE_WEEK, ACROSS] });
       const data = await loadCalendar(client, {
         ...GROUPED_MONTH,
-        open: ["w2026-03-08/0:body_planet_mars"],
+        open: ["w2026-03-08/0:body_mars"],
       });
 
       expect(
         data.groups?.store.events
-          .get("/0:body_planet_mars")
+          .get("/0:body_mars")
           ?.events.map((event) => event.id),
       ).toStrictEqual(["event-across", "event-whole-week"]);
       expect(
@@ -478,7 +480,7 @@ describe(loadCalendar, () => {
         group: [{ field: "tag:body" }],
         layout: "table",
         "layout.colors": false,
-        open: ["/0:body_planet_venus"],
+        open: ["/0:body_venus"],
         "select.columns": ["name", "duration", "tag:body"],
         sort: [{ direction: "asc", key: "name" }],
       });
@@ -530,11 +532,11 @@ describe(loadCalendar, () => {
         group: [{ field: "tag:body" }],
         layout: "table",
         "layout.colors": false,
-        open: ["/0:body_planet_venus"],
+        open: ["/0:body_venus"],
         "select.columns": ["name", "tag:body"],
       });
       const events =
-        data.groups?.store.events.get("/0:body_planet_venus")?.events ?? [];
+        data.groups?.store.events.get("/0:body_venus")?.events ?? [];
 
       expect(events.length).toBeGreaterThan(0);
       expect(
@@ -547,7 +549,10 @@ describe(loadCalendar, () => {
     });
 
     it("keeps tags when an ungrouped table has zero tag columns, because SelectionItemInput omits tags for layout.colors", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      // Without a default grouping the table lists its events flat.
+      const api = serveCalendarApi({
+        tags: FIXTURE_TAGS.map((tag) => ({ ...tag, hiddenFrom: ["default"] })),
+      });
 
       const data = await loadCalendar(client, {
         ...MARCH,
@@ -579,7 +584,7 @@ describe(loadCalendar, () => {
     });
   });
 
-  it("falls back to every tag root when the link's grouping names only fields the data lacks, or none", async () => {
+  it("falls back to Event Type when the link's grouping names only fields the data lacks, or none", async () => {
     serveCalendarApi();
 
     const fallback = await loadCalendar(client, MARCH);
@@ -589,12 +594,12 @@ describe(loadCalendar, () => {
     });
     const none = await loadCalendar(client, { ...MARCH, group: [] });
 
-    expect(fallback.grouping.length).toBeGreaterThan(1);
+    expect(fallback.grouping).toStrictEqual([{ field: "tag:event-type" }]);
     expect(missing.grouping).toStrictEqual(fallback.grouping);
     expect(none.grouping).toStrictEqual(fallback.grouping);
   });
 
-  it("resolves every tag root on every view, and reads the week's events flat", async () => {
+  it("resolves the default grouping on every view, and reads the week's events flat", async () => {
     const api = serveCalendarApi();
     const timeline = await loadCalendar(client, {
       layout: "timeline",
@@ -603,7 +608,7 @@ describe(loadCalendar, () => {
     const week = await loadCalendar(client, MARCH);
 
     expect(week.grouping).toStrictEqual(timeline.grouping);
-    expect(week.grouping.length).toBeGreaterThan(1);
+    expect(week.grouping).toStrictEqual([{ field: "tag:event-type" }]);
     // The timeline reads its groups itself, so the week's is the one flat events read.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
@@ -648,7 +653,7 @@ describe(loadCalendar, () => {
         name: id,
         note: "",
         start,
-        tagIds: ["body_planet_mars"],
+        tagIds: ["body_mars"],
         timezone: zone,
       });
       const api = serveCalendarApi({
@@ -758,7 +763,7 @@ describe(loadCalendar, () => {
             ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000).map(
               (one) => ({
                 ...one,
-                tagIds: ["body_planet_venus"],
+                tagIds: ["body_venus"],
               }),
             ),
             ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
@@ -779,7 +784,7 @@ describe(loadCalendar, () => {
                 operator: "is_any_of",
                 path: ["tag:body"],
                 type: "rule",
-                value: ["body_planet_venus"],
+                value: ["body_venus"],
               },
             ],
             type: "group",
@@ -820,7 +825,7 @@ describe(loadCalendar, () => {
           operator: "is_any_of",
           path: ["tag:body"],
           type: "rule" as const,
-          value: ["body_planet_venus"],
+          value: ["body_venus"],
         },
       ],
       type: "group" as const,
@@ -1043,9 +1048,9 @@ describe(loadCalendar, () => {
           values: ["2026-03-04", "2026-03-07"],
         },
         {
-          field: "planetary",
+          field: "direction",
           operator: "IS_ANY_OF",
-          values: ["planetary_direction_retrograde"],
+          values: ["direction_retrograde"],
         },
       ]);
     });
@@ -1222,7 +1227,7 @@ describe(loadCalendar, () => {
           operator: "is_any_of",
           path: ["tag:body"],
           type: "rule" as const,
-          value: ["body_planet_venus"],
+          value: ["body_venus"],
         },
       ],
       type: "group" as const,

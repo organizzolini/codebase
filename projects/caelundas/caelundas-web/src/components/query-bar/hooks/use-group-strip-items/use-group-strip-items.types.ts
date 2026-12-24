@@ -1,10 +1,15 @@
-import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
+/** A menu row and the folder it goes under. */
+export interface SectionedNode {
+  node: CascaderNode;
+  section?: null | string | undefined;
+}
+
 /**
- * The leaves that read the rows of a menu.
+ * The leaves that build and read the rows of a menu.
  */
 export interface UseGroupStripItemsResult {
   /**
@@ -12,27 +17,22 @@ export interface UseGroupStripItemsResult {
    */
   isOfferedRow: (node: Readonly<CascaderNode>) => boolean;
   /**
-   * Whether a row is a pick.
+   * The values of the heading and section folders.
    */
-  isPickedRow: (node: Readonly<CascaderNode>) => boolean;
+  listFolderValues: (items: readonly CascaderNode[]) => string[];
   /**
-   * The list's values for ticked ids.
+   * Rows gathered under a folder per section.
    */
-  toRowValues: (
-    ids: readonly string[],
-    fields: readonly Readonly<{
-      values: readonly FacetValueFieldsFragment[];
-    }>[],
-  ) => string[];
+  nestBySection: (
+    entries: readonly Readonly<SectionedNode>[],
+    prefix: string,
+  ) => CascaderNode[];
   /**
-   * The tag ids a click leaves ticked.
+   * A field's picks, as its one key when every value is meant.
    */
-  toTaggedIds: (
+  settleFieldPicks: (
     next: readonly string[],
     previous: readonly string[],
+    field: Readonly<{ all: readonly string[]; root: string }>,
   ) => string[];
-  /**
-   * The tag id a row's value holds.
-   */
-  toTagId: (value: string) => string;
 }

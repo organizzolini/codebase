@@ -2,10 +2,8 @@ import { useCallback } from "react";
 
 import { flattenFilterRules } from "@codebase/presentation";
 
-import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { TAG_NODE_DATA } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.constants";
-import { ROW_PATH_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
 import {
   DERIVED_FIELD_IDS,
   TAG_FIELD_PREFIX,
@@ -15,12 +13,11 @@ import { useEventFilterFields } from "../use-event-filter-fields/use-event-filte
 import {
   ADD_FIELD_PREFIX,
   COMBINATOR,
-  OPTION_DEPTH,
-  TAG_PARENT_VALUE,
-  TAG_PARENTS,
+  OPTION_SECTION,
   VALUE_SEPARATOR,
 } from "./use-filter-cascader.constants";
 
+import type { UseGroupStripItemsResult } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 import type {
   EventFilterField,
   EventFilterOption,
@@ -29,8 +26,6 @@ import type {
 } from "../../../use-filter-query/event-filters.types";
 import type {
   DescribeTagOption,
-  GroupStripTools,
-  OptionEntry,
   UseFilterCascaderResult,
 } from "./use-filter-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -43,21 +38,61 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useFilterCascader(): UseFilterCascaderResult {
   // 🪝 Hooks
   const { describeTagOption } = useEventFilterFields();
-  const { createTagParent } = useGroupLevels();
-  const { isOfferedRow } = useGroupStripItems();
+  const { isOfferedRow, nestBySection, settleFieldPicks } =
+    useGroupStripItems();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const createItems = useCallback(
     (fields: readonly EventFilterField[]): CascaderNode[] =>
-      createFilterItems(fields, describeTagOption, { createTagParent }),
-    [createTagParent, describeTagOption],
+      createFilterItems(fields, describeTagOption, nestBySection),
+    [describeTagOption, nestBySection],
   );
   const isValue = useCallback(
     (node: CascaderNode): boolean =>
       !node.value.startsWith(`field${VALUE_SEPARATOR}`) && isOfferedRow(node),
     [isOfferedRow],
+  );
+
+  const settleValues = useCallback(
+    (
+      next: readonly string[],
+      previous: readonly string[],
+      field: Readonly<EventFilterField>,
+    ): string[] =>
+      field.id.startsWith(TAG_FIELD_PREFIX)
+        ? settleFieldPicks(next, previous, {
+            all: field.options?.map((option) => option.value) ?? [],
+            root: field.id.slice(TAG_FIELD_PREFIX.length),
+          })
+        : [...next],
+    [settleFieldPicks],
+  );
+  /** The filter ticked values mean, after the rules the list cannot edit. */
+  const toFilterQuery = useCallback(
+    (
+      ticked: readonly string[],
+      fields: readonly EventFilterField[],
+      query: EventFilterQuery,
+    ): EventFilterQuery => {
+      const pickFields = listPickFields(fields);
+      const addFields = listAddFields(fields);
+      const rules = flattenFilterRules(query);
+      const kept = keepRules(rules, { addFields, pickFields, ticked });
+
+      return {
+        combinator: COMBINATOR,
+        id: query.id,
+        rules: [
+          ...kept,
+          ...toPickedRules(ticked, pickFields, { rules, settleValues }),
+          ...toDraftRules(ticked, addFields, kept),
+        ],
+        type: "group",
+      };
+    },
+    [settleValues],
   );
 
   // ♻️ Lifecycle
@@ -66,6 +101,7 @@ export function useFilterCascader(): UseFilterCascaderResult {
   return {
     createFilterItems: createItems,
     isValue,
+    settleValues,
     toFilterQuery,
     toFilterValue,
     toPickedValues,
@@ -73,40 +109,56 @@ export function useFilterCascader(): UseFilterCascaderResult {
 }
 
 /**
- * The attributes to filter by, each with the values it takes beneath it; the tag roots sit under a Tag row.
+ * The attributes to filter by: tag fields under their headings, each with its values by section, then the rest.
  */
 function createFilterItems(
   fields: readonly EventFilterField[],
   describeOption: DescribeTagOption,
-  tools: GroupStripTools,
+  nestBySection: UseGroupStripItemsResult["nestBySection"],
 ): CascaderNode[] {
-  const { createTagParent } = tools;
-  const roots: CascaderNode[] = [];
+  const tagged: { node: CascaderNode; section: null | string | undefined }[] =
+    [];
   const others: CascaderNode[] = [];
 
   // Loops rather than mapping callbacks keep the call stacks shallow.
   for (const field of listPickFields(fields)) {
-    const entries: OptionEntry[] = [];
+    const entries: { node: CascaderNode; section: string | undefined }[] = [];
 
     for (const option of field.options ?? []) {
       entries.push({
-        depth: OPTION_DEPTH.safeParse(option.data).data?.depth ?? 0,
-        node: toCascaderNode(option, describeOption, toRowValue(field, option)),
+        node: toCascaderNode(
+          option,
+          describeOption,
+          `${field.id}${VALUE_SEPARATOR}${option.value}`,
+        ),
+        section: OPTION_SECTION.safeParse(option.data).data?.section,
       });
     }
 
-    const nodes = nestOptions(entries);
-    const tagRoot = field.id.startsWith(TAG_FIELD_PREFIX);
+    const nodes = nestBySection(entries, `section:${field.id}:`);
 
-    (tagRoot ? roots : others).push(toFieldNode(field, nodes, tagRoot));
+    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+      tagged.push({
+        node: toFieldNode(field, nodes, true),
+        section: field.section,
+      });
+    } else {
+      others.push(toFieldNode(field, nodes, false));
+    }
   }
 
-  /** A field row, with its own checkbox only when its tag root is filterable. */
+  /** A field row, with its own checkbox only when its tag field is filterable. */
   function toFieldNode(
     field: EventFilterField,
     nodes: CascaderNode[],
     tagRoot: boolean,
   ): CascaderNode {
+    const keywords = [field.label];
+
+    if (typeof field.section === "string") {
+      keywords.push(field.section);
+    }
+
     return {
       children: nodes,
       ...(tagRoot && field.selectable !== true
@@ -116,7 +168,7 @@ function createFilterItems(
         ? {}
         : { description: field.description }),
       ...(field.icon === undefined ? {} : { icon: field.icon }),
-      keywords: [field.label],
+      keywords,
       label: field.label,
       value: tagRoot
         ? `${field.id}${VALUE_SEPARATOR}${field.id.slice(TAG_FIELD_PREFIX.length)}`
@@ -126,9 +178,7 @@ function createFilterItems(
 
   others.push(...toAddNodes(listAddFields(fields)));
 
-  return roots.length === 0
-    ? others
-    : [{ ...createTagParent(roots), value: TAG_PARENT_VALUE }, ...others];
+  return [...nestBySection(tagged, "heading:"), ...others];
 }
 
 /**
@@ -203,30 +253,6 @@ function listPickFields(
 }
 
 /**
- * A field's values as nodes, nested by depth where they carry one, such as a tag root's tags.
- */
-function nestOptions(entries: readonly OptionEntry[]): CascaderNode[] {
-  const roots: CascaderNode[] = [];
-  // The last node seen at each depth, which the next one deeper joins.
-  const parents: CascaderNode[] = [];
-
-  for (const { depth, node } of entries) {
-    const parent = parents[depth - 1];
-
-    if (parent === undefined) {
-      roots.push(node);
-    } else {
-      parent.children = [...(parent.children ?? []), node];
-    }
-
-    parents[depth] = node;
-    parents.length = depth + 1;
-  }
-
-  return roots;
-}
-
-/**
  * One row for each field a list adds a rule for, which ticks once the field has a rule.
  */
 function toAddNodes(fields: readonly EventFilterField[]): CascaderNode[] {
@@ -295,34 +321,8 @@ function toDraftRules(
   return drafts;
 }
 
-/** The filter ticked values mean: one rule per field with picks, all must hold, after the rules the list does not edit. */
-function toFilterQuery(
-  ticked: readonly string[],
-  fields: readonly EventFilterField[],
-  query: EventFilterQuery,
-): EventFilterQuery {
-  const pickFields = listPickFields(fields);
-  const addFields = listAddFields(fields);
-  const kept = keepRules(flattenFilterRules(query), {
-    addFields,
-    pickFields,
-    ticked,
-  });
-
-  return {
-    combinator: COMBINATOR,
-    id: query.id,
-    rules: [
-      ...kept,
-      ...toPickedRules(ticked, pickFields),
-      ...toDraftRules(ticked, addFields, kept),
-    ],
-    type: "group",
-  };
-}
-
 /**
- * What to tick for a filter: each value its rules pick, every row of a tag under several parents.
+ * What to tick for a filter: each value its rules pick.
  */
 function toFilterValue(
   fields: readonly EventFilterField[],
@@ -352,19 +352,31 @@ function toFilterValue(
 }
 
 /**
- * One rule for each pick field with ticked values.
+ * One rule for each pick field with ticked values, a tag field's as its one key when all are meant.
  */
 function toPickedRules(
   ticked: readonly string[],
   pickFields: readonly EventFilterField[],
+  context: Readonly<{
+    rules: readonly EventFilterRule[];
+    settleValues: UseFilterCascaderResult["settleValues"];
+  }>,
 ): EventFilterRule[] {
   const picked: EventFilterRule[] = [];
 
   for (const field of pickFields) {
     const prefix = `${field.id}${VALUE_SEPARATOR}`;
-    const values = ticked
-      .filter((leaf) => leaf.startsWith(prefix))
-      .map((leaf) => leaf.slice(prefix.length));
+    const previous = context.rules.find(
+      (rule) =>
+        rule.path[0] === field.id && rule.operator === field.defaultOperator,
+    )?.value;
+    const values = context.settleValues(
+      ticked
+        .filter((leaf) => leaf.startsWith(prefix))
+        .map((leaf) => leaf.slice(prefix.length)),
+      Array.isArray(previous) ? previous.map(String) : [],
+      field,
+    );
 
     if (values.length > 0) {
       picked.push({
@@ -381,41 +393,11 @@ function toPickedRules(
 }
 
 /**
- * The rows to tick for a field's picked tags: every row of each, a bare value for one no row lists.
+ * The rows to tick for a field's picks: a row for each value, listed or not.
  */
 function toPickedValues(
   field: EventFilterField,
   picked: readonly string[],
 ): string[] {
-  const rows = new Set<string>();
-  const values: string[] = [];
-
-  for (const option of field.options ?? []) {
-    if (picked.includes(option.value)) {
-      rows.add(option.value);
-      values.push(toRowValue(field, option));
-    }
-  }
-
-  for (const id of picked) {
-    if (!rows.has(id)) {
-      values.push(`${field.id}${VALUE_SEPARATOR}${id}`);
-    }
-  }
-
-  return values;
-}
-
-/**
- * One row's value: the field and option ids, plus a tag's path, as a tag may have a row under several parents.
- */
-function toRowValue(
-  field: EventFilterField,
-  option: EventFilterOption,
-): string {
-  const { path } = TAG_PARENTS.safeParse(option.data).data ?? {};
-
-  return `${field.id}${VALUE_SEPARATOR}${option.value}${
-    path === undefined ? "" : `${ROW_PATH_SEPARATOR}${path}`
-  }`;
+  return picked.map((id) => `${field.id}${VALUE_SEPARATOR}${id}`);
 }

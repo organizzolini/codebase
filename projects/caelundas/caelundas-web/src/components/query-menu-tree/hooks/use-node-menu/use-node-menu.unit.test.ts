@@ -1,7 +1,9 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useNodeMenu } from "./use-node-menu";
+
+import type { MouseEvent, SyntheticEvent } from "react";
 
 describe(useNodeMenu, () => {
   it("returns its result", () => {
@@ -11,54 +13,36 @@ describe(useNodeMenu, () => {
       countPicked: expect.any(Function),
       keepPress: expect.any(Function),
       swallowPress: expect.any(Function),
-      toAriaChecked: expect.any(Function),
       toCountText: expect.any(Function),
-      toggleNodeValues: expect.any(Function),
-      toNodeMenuLabel: expect.any(Function),
-      toNodeState: expect.any(Function),
-      toNodeStates: expect.any(Function),
     });
   });
 
-  const {
-    countPicked,
-    toAriaChecked,
-    toCountText,
-    toggleNodeValues,
-    toNodeMenuLabel,
-    toNodeState,
-    toNodeStates,
-  } = renderHook(() => useNodeMenu()).result.current;
+  const { countPicked, keepPress, swallowPress, toCountText } = renderHook(() =>
+    useNodeMenu(),
+  ).result.current;
 
-  describe(toNodeStates, () => {
-    it("reads each item as all, some or none of its tags picked", () => {
-      expect(
-        toNodeStates(["a", "b"], {
-          children: ["a"],
-          descendants: ["a", "c"],
-          leaves: ["c"],
-        }),
-      ).toStrictEqual({
-        children: "checked",
-        descendants: "indeterminate",
-        leaves: "unchecked",
-      });
+  describe(keepPress, () => {
+    it("stops a press from reaching the row beneath", () => {
+      const stopPropagation = vi.fn<() => void>();
+
+      keepPress({ stopPropagation } as unknown as SyntheticEvent);
+
+      expect(stopPropagation).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe(toNodeState, () => {
-    it("reads all, some or none", () => {
-      expect(toNodeState(["a", "b"], ["a", "b"])).toBe("checked");
-      expect(toNodeState(["a"], ["a", "b"])).toBe("indeterminate");
-      expect(toNodeState(["z"], ["a", "b"])).toBe("unchecked");
-    });
-  });
+  describe(swallowPress, () => {
+    it("keeps a press to the button, and the focus where it was", () => {
+      const stopPropagation = vi.fn<() => void>();
+      const preventDefault = vi.fn<() => void>();
 
-  describe(toAriaChecked, () => {
-    it("says mixed for some", () => {
-      expect(toAriaChecked("indeterminate")).toBe("mixed");
-      expect(toAriaChecked("checked")).toBe(true);
-      expect(toAriaChecked("unchecked")).toBe(false);
+      swallowPress({
+        preventDefault,
+        stopPropagation,
+      } as unknown as MouseEvent);
+
+      expect(stopPropagation).toHaveBeenCalledTimes(1);
+      expect(preventDefault).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -72,25 +56,6 @@ describe(useNodeMenu, () => {
     it("reads picked over total, and nothing for none", () => {
       expect(toCountText(3, 12)).toBe("3/12");
       expect(toCountText(0, 12)).toBeUndefined();
-    });
-  });
-
-  describe(toNodeMenuLabel, () => {
-    it("joins the verb and the relation", () => {
-      expect(toNodeMenuLabel("Filter", "leaves")).toBe("Filter by leaves");
-    });
-  });
-
-  describe(toggleNodeValues, () => {
-    it("adds the tags once unless all are picked, then clears them", () => {
-      expect(toggleNodeValues(["a", "b"], ["b", "c"])).toStrictEqual([
-        "a",
-        "b",
-        "c",
-      ]);
-      expect(toggleNodeValues(["a", "b", "c"], ["b", "c"])).toStrictEqual([
-        "a",
-      ]);
     });
   });
 });

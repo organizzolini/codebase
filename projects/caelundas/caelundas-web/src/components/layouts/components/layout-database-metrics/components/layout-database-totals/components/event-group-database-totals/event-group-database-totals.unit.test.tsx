@@ -12,7 +12,6 @@ function createNode(isExpandable: boolean): MetricNode {
     ancestors: [],
     group: {
       id: "/0:alpha",
-      isPreview: false,
       key: "alpha",
       label: "Alpha",
       level: 0,

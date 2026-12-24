@@ -3,11 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { EMPTY_EVENT_FILTER } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import {
-  CUSTOM_VIEW_ICON,
-  OPENING_VIEW_ID,
-  VIEWS,
-} from "../../view-strip.constants";
+import { CUSTOM_VIEW_ICON, VIEWS } from "../../view-strip.constants";
 
 import { useViewStrip } from "./use-view-strip";
 
@@ -15,8 +11,6 @@ import type { RenderedSearch } from "../../../../../../../../../testing/render-w
 import type { UseViewStripResult } from "./use-view-strip.types";
 
 const LUNAR = VIEWS.find((view) => view.id === "lunar");
-const SIGNS = VIEWS.find((view) => view.id === OPENING_VIEW_ID);
-const SYNODIC = VIEWS.find((view) => view.id === "synodic");
 
 const DEFAULT_SEARCH: Readonly<Record<string, unknown>> = {
   filter: EMPTY_EVENT_FILTER,
@@ -89,28 +83,6 @@ describe(useViewStrip, () => {
     for (const view of VIEWS) {
       expect(result.current.menu.links?.[view.id]).toStrictEqual(view.search);
     }
-  });
-
-  it("groups Synodic by stage in cycle order, then by body", () => {
-    expect(SYNODIC?.search.group).toStrictEqual([
-      {
-        field: "tag:planetary",
-        tags: [
-          "planetary_synodic_conjunction",
-          "planetary_synodic_rise-and-set",
-          "planetary_synodic_visibility",
-          "planetary_synodic_widening",
-          "planetary_synodic_elongation",
-          "planetary_synodic_brightest",
-          "planetary_synodic_opposition",
-          "planetary_synodic_closing",
-        ],
-      },
-      {
-        field: "tag:body",
-        tags: SIGNS?.search.group?.[1]?.tags,
-      },
-    ]);
   });
 
   it("names the view on the facet only while filter, group and sort all match", async () => {

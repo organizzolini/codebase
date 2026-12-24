@@ -52,9 +52,6 @@ export const SORT_OPTIONS = [
 /** Marks a tag sort in the list. */
 export const TAG_SORT_PREFIX = "by:";
 
-/** The row holding the tag roots without a tag order. */
-export const TAG_SORT_PARENT = `${TAG_SORT_PREFIX}tag:*`;
-
 /** The row holding the measurable keys and the chart metrics. */
 export const METRICS_PARENT = "metrics";
 
@@ -70,7 +67,7 @@ export const DEFAULT_SORTS: readonly QuerySortLevel[] = [
 export const DEFAULT_SORT_LABEL = "Tag order";
 
 /** The branches the Sort list first opens. */
-export const SORT_EXPANDED = ["ORDER", TAG_SORT_PARENT, METRICS_PARENT];
+export const SORT_EXPANDED = ["ORDER", METRICS_PARENT];
 
 /** The metric slug of each key that orders by a measure. */
 export const METRIC_SLUGS: Readonly<Partial<Record<QuerySortKey, string>>> = {

@@ -109,27 +109,8 @@ export function EventMenuSubmenu(
                       ?.onSelect();
                   }}
                   placeholder="Search tags..."
-                  relationSelection={
-                    items.onTagsChange === undefined
-                      ? undefined
-                      : {
-                          onValueChange: (next) => {
-                            const changes = toEventTagChanges(items.tags, next);
-
-                            if (changes.length > 0) {
-                              items.onTagsChange?.(changes);
-                            }
-                          },
-                          value: selected,
-                        }
-                  }
                   selectable={(node) => selectable.has(node.value)}
                   value={selected}
-                  verb={
-                    items.onTagsChange === undefined
-                      ? undefined
-                      : label.split(" ")[0]
-                  }
                   branchTags
                   multiple
                   parentBoxes

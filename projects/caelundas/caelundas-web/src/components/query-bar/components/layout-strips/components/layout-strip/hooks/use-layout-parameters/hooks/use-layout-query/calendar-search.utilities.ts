@@ -8,10 +8,7 @@ import {
   EVENT_COUNT_NOUNS,
 } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import {
-  ALL_TAGS_FIELD,
-  DERIVED_GROUPS,
-} from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
+import { DERIVED_GROUPS } from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import {
   isMetricLayout,
   readOpeningLayout,
@@ -28,22 +25,17 @@ import type {
 } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventGroupLevelInput,
-  OfferedValue,
   TagMenuFlag,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventFilterOption } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
-import type {
-  EventGroupField,
-  GroupNodeOption,
-  ResolvedGroupLevel,
-} from "../../../../../../../group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "./calendar-search.types";
 import type { ReactNode } from "react";
 
 // 🌎 Public Functions
 
 /**
- * The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each event.
+ * The fields events group by: one per tag field in facet order, then the start's and the end's periods, derived from each event.
  */
 export function createEventGroupFields(
   facets: readonly FacetFieldsFragment[],
@@ -51,17 +43,28 @@ export function createEventGroupFields(
   const tagFields: EventGroupField[] = [];
   const derivedFields: EventGroupField[] = [];
 
+  const tagged = new Set<string>();
+
+  for (const facet of facets) {
+    if (!facet.isDerived) {
+      tagged.add(facet.id);
+    }
+  }
+
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const facet of facets) {
     if (facet.isDerived) {
+      // A tag field of the same name, such as duration, stands for it.
+      if (tagged.has(facet.id)) {
+        continue;
+      }
+
       derivedFields.push({
         description: describeRoot(facet),
         ...findDerivedRoot(facet),
         id: facet.id,
         label: facet.name,
-        levels: [],
         menus: toMenus(facet),
-        nodes: [],
         options: [],
         values: [],
       });
@@ -69,24 +72,15 @@ export function createEventGroupFields(
       continue;
     }
 
-    const levels: string[][] = [];
-
-    for (const value of facet.values) {
-      const names = levels[value.depth - 1] ?? [];
-
-      names.push(value.name);
-      levels[value.depth - 1] = names;
-    }
-
     tagFields.push({
       description: describeRoot(facet),
       icon: createRootIcon(facet),
       id: `${TAG_FIELD_PREFIX}${facet.id}`,
+      isDefault: facet.isDefaultGroup,
       label: facet.name,
-      levels: levels.map((names) => [...new Set(names)]),
       menus: toMenus(facet),
-      nodes: listGroupNodes(facet.values),
-      options: createTagOptions(listOfferedValues(facet.values)),
+      options: createTagOptions(facet, listOfferedValues(facet.values)),
+      section: facet.section,
       values: facet.values,
     });
   }
@@ -95,7 +89,7 @@ export function createEventGroupFields(
 }
 
 /**
- * The icon of a tag root, drawn beside its field's name.
+ * The icon of a tag field, drawn beside its field's name.
  */
 export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
   return createElement(TagLead, {
@@ -105,32 +99,41 @@ export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
 }
 
 /**
- * Lists a root's offered tags as options in tree order, each labeled as the API answers it.
+ * Lists a field's offered values as options in rank order, searchable by field and headings.
  */
 export function createTagOptions(
-  offered: readonly OfferedValue[],
+  facet: FacetFieldsFragment,
+  offered: readonly FacetValueFieldsFragment[],
 ): EventFilterOption[] {
   const options: EventFilterOption[] = [];
 
-  for (const { folder, value } of offered) {
+  for (const value of offered) {
+    const fullName = `${facet.name}${NAME_SEPARATOR}${value.name}`;
+    const keywords = [value.name, fullName, `${facet.name} ${value.name}`];
+
+    for (const heading of [facet.section, value.section]) {
+      if (typeof heading === "string") {
+        keywords.push(heading);
+      }
+    }
+
     // Written here rather than through a function, which would be one more
     // call on every stack beneath.
     options.push({
       data: {
-        depth: value.depth - 1,
-        folder,
         name: value.name,
-        parents: value.parents,
         ...(typeof value.note === "string" ? { note: value.note } : {}),
-        path: value.path,
+        ...(typeof value.section === "string"
+          ? { section: value.section }
+          : {}),
       },
       description: `${String(value.count)} ${EVENT_COUNT_NOUNS[EVENT_COUNT_FORMAT.select(value.count)]}`,
       icon: createElement(TagLead, {
         icon: value.icon ?? undefined,
         id: value.id,
-        label: value.names.join(NAME_SEPARATOR),
+        label: fullName,
       }),
-      keywords: [value.name, value.names.join(NAME_SEPARATOR)],
+      keywords,
       label: value.name,
       value: value.id,
     });
@@ -140,7 +143,7 @@ export function createTagOptions(
 }
 
 /**
- * What a tag root means: its note from the tag data, or one derived from its name for a root with none.
+ * What a tag field means: its note from the tag data, or one derived from its name for a field with none.
  */
 export function describeRoot(facet: FacetFieldsFragment): string {
   return facet.note ?? `The ${facet.name.toLowerCase()} of the event`;
@@ -176,58 +179,36 @@ export function getCalendarReloadKey(
 }
 
 /**
- * The grouping every view starts with when the link names none: the groupable tag roots, then each depth beneath them.
+ * The grouping every view starts with when the link names none: the default fields.
  */
 export function getDefaultGrouping(
   fields: readonly EventGroupField[],
 ): readonly EventGroupLevelInput[] {
-  const roots: string[] = [];
-  // The groupable tags at each depth beneath a root, across every root; depth 1 first.
-  const beneath: (Set<string> | undefined)[] = [];
+  const grouping: EventGroupLevelInput[] = [];
 
-  // Loops rather than filter callbacks keep the call stacks shallow.
+  // A loop rather than filter callbacks keeps the call stacks shallow.
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX) && field.menus.isGroupable) {
-      roots.push(field.id.slice(TAG_FIELD_PREFIX.length));
-      collectGroupableBeneath(field.values, beneath);
+    if (field.isDefault === true && field.menus.isGroupable) {
+      grouping.push({ field: field.id });
     }
   }
 
-  if (roots.length === 0) {
-    return [];
-  }
-
-  return [
-    { field: ALL_TAGS_FIELD, tags: roots },
-    ...buildBeneathLevels(beneath),
-  ];
+  return grouping;
 }
 
 /**
- * The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
+ * The values a menu lists: those its flag offers, every one when none is named.
  */
 export function listOfferedValues(
   values: readonly FacetValueFieldsFragment[],
   flag?: TagMenuFlag,
-): OfferedValue[] {
-  const listed: OfferedValue[] = [];
+): FacetValueFieldsFragment[] {
+  const listed: FacetValueFieldsFragment[] = [];
 
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const [index, value] of values.entries()) {
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const value of values) {
     if (flag === undefined || value[flag]) {
-      listed.push({ folder: false, value });
-      continue;
-    }
-
-    for (const below of values.slice(index + 1)) {
-      if (below.depth <= value.depth) {
-        break;
-      }
-
-      if (below[flag]) {
-        listed.push({ folder: true, value });
-        break;
-      }
+      listed.push(value);
     }
   }
 
@@ -244,30 +225,30 @@ export function readCalendarSearch(
 }
 
 /**
- * Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
+ * Keeps the levels that make sense: one per field the data has, holding only its own values.
  */
 export function resolveEventGrouping(
   grouping: readonly EventGroupLevelInput[],
   fields: readonly EventGroupField[],
 ): EventGroupLevelInput[] {
   const resolved: EventGroupLevelInput[] = [];
+  const used = new Set<string>();
 
   for (const level of grouping) {
-    let next: ResolvedGroupLevel | undefined;
-
     // A loop rather than `find` keeps the call stack shallow.
     for (const field of fields) {
-      if (field.id === level.field) {
-        next =
-          level.parent === undefined || level.parent === null
-            ? resolveTagLevel(level, field)
-            : resolveParentLevel(level, field);
-        break;
+      if (field.id !== level.field || used.has(field.id)) {
+        continue;
       }
-    }
 
-    if (next !== undefined && isAllowed(next, resolved)) {
-      resolved.push(next.level);
+      const next = namesWholeField(level, field)
+        ? { field: field.id }
+        : resolvePicks(level.tags ?? [], field);
+
+      if (next !== undefined) {
+        resolved.push(next);
+        used.add(field.id);
+      }
     }
   }
 
@@ -286,48 +267,7 @@ export function validateCalendarSearch(
 // 🔏 Private Functions
 
 /**
- * Turns non-empty depth tag sets into grouping levels, 1-indexed by depth.
- */
-function buildBeneathLevels(
-  beneath: readonly (Set<string> | undefined)[],
-): EventGroupLevelInput[] {
-  const levels: EventGroupLevelInput[] = [];
-
-  for (const [index, tags] of beneath.entries()) {
-    if (tags !== undefined && tags.size > 0) {
-      levels.push({
-        depth: index + 1,
-        field: ALL_TAGS_FIELD,
-        tags: [...tags],
-      });
-    }
-  }
-
-  return levels;
-}
-
-/**
- * Adds a root's groupable tags into the depth-indexed sets beneath it.
- */
-function collectGroupableBeneath(
-  values: readonly FacetValueFieldsFragment[],
-  beneath: (Set<string> | undefined)[],
-): void {
-  for (const value of values) {
-    if (!value.isGroupable) {
-      continue;
-    }
-
-    const index = value.depth - 1;
-    const level = beneath[index] ?? new Set<string>();
-
-    level.add(value.id);
-    beneath[index] = level;
-  }
-}
-
-/**
- * The edge, period label and icon of a derived root; one with no period has no edge.
+ * The edge, period label and icon of a derived field; one with no period has no edge.
  */
 function findDerivedRoot(
   facet: FacetFieldsFragment,
@@ -347,127 +287,51 @@ function findDerivedRoot(
 }
 
 /**
- * Whether a level may follow those kept: not a repeat, and a field used before only straight after itself.
+ * Whether a level means its whole field: it picks nothing, or the field itself.
  */
-function isAllowed(
-  next: ResolvedGroupLevel,
-  resolved: readonly EventGroupLevelInput[],
+function namesWholeField(
+  { tags }: EventGroupLevelInput,
+  { id }: EventGroupField,
 ): boolean {
-  let used = false;
-  // Whether the run of the field ending the kept levels holds a level whose
-  // tag the new one sits beneath, siblings included; another field ends a run.
-  let refines = false;
-
-  // One loop rather than helpers or callbacks, each of which would count as
-  // one more frame.
-  for (const kept of resolved) {
-    if (kept.field !== next.level.field) {
-      refines = false;
-      continue;
-    }
-
-    used = true;
-
-    if (kept.parent === next.level.parent) {
-      return false;
-    }
-
-    refines ||= (kept.parent ?? null) === next.above;
-  }
-
-  return !used || refines;
+  return (
+    !id.startsWith(TAG_FIELD_PREFIX) ||
+    !tags?.length ||
+    tags.includes(id.slice(TAG_FIELD_PREFIX.length))
+  );
 }
 
 /**
- * The tags with tags beneath them, from a root's tags in tree order, each with the note and icon to show.
+ * A level's picks among the field's own values, each once; the whole field when they are every one.
  */
-function listGroupNodes(
-  values: readonly FacetValueFieldsFragment[],
-): GroupNodeOption[] {
-  const nodes: GroupNodeOption[] = [];
-  // The last tag seen at each depth, which the next one deeper sits beneath.
-  const above: string[] = [];
-
-  for (const [index, value] of values.entries()) {
-    above[value.depth] = value.id;
-
-    if ((values[index + 1]?.depth ?? 0) > value.depth) {
-      nodes.push({
-        count: value.count,
-        depth: value.depth,
-        icon: createElement(TagLead, {
-          icon: value.icon ?? undefined,
-          id: value.id,
-          label: value.names.join(NAME_SEPARATOR),
-        }),
-        id: value.id,
-        name: value.name,
-        names: value.names,
-        ...(typeof value.note === "string" ? { note: value.note } : {}),
-        parentId: above[value.depth - 1] ?? null,
-        path: value.path,
-      });
-    }
-  }
-
-  return nodes;
-}
-
-/**
- * Brings a parent-scoped level within its field: a derived field takes no parent, a tag field a node it has.
- */
-function resolveParentLevel(
-  level: EventGroupLevelInput,
+function resolvePicks(
+  tags: readonly string[],
   field: EventGroupField,
-): ResolvedGroupLevel | undefined {
-  if (field.levels.length === 0) {
-    return { above: undefined, level: { field: field.id } };
+): EventGroupLevelInput | undefined {
+  const known = new Set<string>();
+  const kept: string[] = [];
+
+  // Loops rather than callbacks keep the call stack shallow.
+  for (const { id } of field.values) {
+    known.add(id);
   }
 
-  for (const node of field.nodes) {
-    if (node.id === level.parent) {
-      return {
-        above: node.parentId,
-        level: { field: field.id, parent: level.parent },
-      };
-    }
-  }
-
-  return undefined;
-}
-
-/**
- * Brings a root or explicit-tags level within its field, keeping only known tags in `level.tags`.
- */
-function resolveTagLevel(
-  level: EventGroupLevelInput,
-  field: EventGroupField,
-): ResolvedGroupLevel | undefined {
-  if (field.levels.length === 0 || !level.tags?.length) {
-    return { above: undefined, level: { field: field.id } };
-  }
-
-  const known = new Set<string>([field.id.replace(TAG_FIELD_PREFIX, "")]);
-
-  for (const value of field.values) {
-    known.add(value.id);
-  }
-
-  const kept = new Set<string>();
-
-  for (const tag of level.tags) {
+  for (const tag of new Set(tags)) {
     if (known.has(tag)) {
-      kept.add(tag);
+      kept.push(tag);
     }
   }
 
-  return kept.size === 0
-    ? undefined
-    : { above: undefined, level: { field: field.id, tags: [...kept] } };
+  if (kept.length === 0) {
+    return undefined;
+  }
+
+  return kept.length === known.size
+    ? { field: field.id }
+    : { field: field.id, tags: kept };
 }
 
 /**
- * The menus a root's own flags offer it in.
+ * The menus a field's own flags offer it in.
  */
 function toMenus(facet: FacetFieldsFragment): EventGroupField["menus"] {
   return {

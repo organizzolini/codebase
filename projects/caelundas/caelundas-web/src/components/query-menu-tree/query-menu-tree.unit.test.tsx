@@ -273,17 +273,6 @@ describe(QueryMenuTree, () => {
     expect(names()).toStrictEqual(["Mars", "Moon"]);
   });
 
-  it("offers each branch's ellipsis given a verb", () => {
-    render(<Harness verb="Group" />);
-
-    expect(
-      screen.getByRole("button", { name: "Group by tags beneath Planet" }),
-    ).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "Group by tags beneath Moon" }),
-    ).toBeNull();
-  });
-
   describe("inputs", () => {
     it("draws a row's input in place of its box and never picks it", () => {
       const onChange = vi.fn<(value: string[]) => void>();

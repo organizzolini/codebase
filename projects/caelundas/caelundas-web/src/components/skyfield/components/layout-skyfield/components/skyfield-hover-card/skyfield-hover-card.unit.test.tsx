@@ -169,7 +169,7 @@ describe(SkyfieldHoverCard, () => {
               eventId: "ev-bright",
               kind: "synodic",
               name: "Venus Eastern Brightest",
-              slug: "brightest_eastern-brightest",
+              slug: "brightest",
             },
             {
               eventId: "ev-dignity",

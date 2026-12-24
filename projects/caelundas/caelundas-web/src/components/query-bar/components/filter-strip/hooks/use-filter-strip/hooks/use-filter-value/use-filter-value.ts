@@ -4,7 +4,10 @@ import { useEventGroupTags } from "../../../../../../../calendar-page/components
 import { useQueryMenuItems } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { FilterValueEditor } from "../../../../components/filter-value-editor/filter-value-editor";
-import { DATE_RANGE_EDITOR } from "../../../use-filter-query/event-filters.constants";
+import {
+  DATE_RANGE_EDITOR,
+  TAG_FIELD_PREFIX,
+} from "../../../use-filter-query/event-filters.constants";
 import { useEventFilterTree } from "../use-event-filter-tree/use-event-filter-tree";
 import { VALUE_SEPARATOR } from "../use-filter-cascader/use-filter-cascader.constants";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
@@ -29,11 +32,12 @@ import type {
 export function useFilterValue(
   options: Readonly<UseFilterValueOptions>,
 ): UseFilterValueResult {
-  const { createFilterItems, isValue, toPickedValues } = options.cascader;
+  const { createFilterItems, isValue, settleValues, toPickedValues } =
+    options.cascader;
 
   // 🪝 Hooks
   const { findAncestorValues, keepHiddenValues } = useQueryMenuItems();
-  const { toTaggedIds } = useGroupStripItems();
+  const { listFolderValues } = useGroupStripItems();
   const { pluralize } = useEventGroupTags();
   const { getArity } = useFilterRules();
   const { readRuleValues } = useEventFilterTree();
@@ -46,7 +50,11 @@ export function useFilterValue(
     values,
     apply,
   ) => {
-    const items = createFilterItems([field])[0]?.children ?? [];
+    // A tag field's own row means any of its values; other fields list only theirs.
+    const [row] = createFilterItems([{ ...field, section: null }]);
+    const isTagField = field.id.startsWith(TAG_FIELD_PREFIX);
+    const items =
+      row === undefined ? [] : isTagField ? [row] : (row.children ?? []);
     const picked = toPickedValues(field, values);
     const prefix = `${field.id}${VALUE_SEPARATOR}`;
 
@@ -55,6 +63,7 @@ export function useFilterValue(
       cascade: false,
       defaultExpanded: [
         ...items.map((item) => item.value),
+        ...listFolderValues(items),
         ...findAncestorValues(items, picked),
         ...picked,
       ],
@@ -62,8 +71,12 @@ export function useFilterValue(
       multiple: true,
       onValueChange: (next) => {
         apply(
-          toTaggedIds(keepHiddenValues(next, picked, items), picked).map(
-            (item) => item.slice(prefix.length),
+          settleValues(
+            keepHiddenValues(next, picked, items).map((item) =>
+              item.slice(prefix.length),
+            ),
+            values,
+            field,
           ),
         );
       },
@@ -71,7 +84,6 @@ export function useFilterValue(
       placeholder: `Search ${pluralize(field.label.toLowerCase())}...`,
       selectable: isValue,
       value: picked,
-      verb: "Filter",
     };
   };
   const createSegment = (

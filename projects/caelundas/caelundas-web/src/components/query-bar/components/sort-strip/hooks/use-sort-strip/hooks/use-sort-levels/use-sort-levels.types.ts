@@ -52,7 +52,7 @@ export interface UseSortLevelsResult {
     "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove" | "onReverse"
   >;
   /**
-   * The nested choices: the keys, the tag order holding each tag root.
+   * The nested choices: the keys, the tag order holding each tag field.
    */
   createSortItems: (
     tags: readonly CascaderNode[],

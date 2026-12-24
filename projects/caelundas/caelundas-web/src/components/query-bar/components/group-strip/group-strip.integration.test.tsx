@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BUILDER_WAIT } from "../../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 import { getRouter } from "../../../../router";
 
@@ -37,19 +38,15 @@ function findRow(name: string): HTMLElement {
 }
 
 /**
- * The tags the link's grouping picks, in order.
+ * The levels of the link's grouping, as the plain data the link holds.
  */
-function readGroupedTags(): string[] {
+function readGroup(): unknown {
   const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
 
-  if (router === undefined) {
-    return [];
-  }
+  const group: unknown = router?.state.location.search.group;
 
-  const group: unknown = router.state.location.search.group;
-  const levels = Array.isArray(group) ? (group as { tags?: string[] }[]) : [];
-
-  return levels.flatMap((level) => level.tags ?? []);
+  // The router's shared objects are not plain ones, which a strict match tells apart.
+  return group === undefined ? undefined : structuredClone(group);
 }
 
 const ALL_EVENTS = encodeURIComponent(
@@ -62,43 +59,77 @@ describe("the Group menu from the default", () => {
 
     const strip = await screen.findByTestId("group-strip");
 
-    fireEvent.click(within(strip).getByRole("button", { name: "Tags" }));
+    fireEvent.click(within(strip).getByRole("button", { name: "Group" }));
     await expectMenuOpen();
 
-    // The default groups by the roots' children, not by each root itself.
-    expect(findRow("Sign").getAttribute("aria-selected")).toBe("false");
+    // The default ticks no box here, so a pick starts a grouping of its own.
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Body" })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
 
-    fireEvent.click(
-      within(findRow("Sign")).getByRole("button", { name: "Expand Sign" }),
-    );
-    fireEvent.click(await waitFor(() => findRow("Transit")));
-
-    await waitFor(() => {
-      expect(readGroupedTags()).toStrictEqual(["sign_transit_full"]);
-    });
-    await expectMenuOpen();
-
-    fireEvent.click(findRow("Aries"));
+    fireEvent.click(screen.getByRole("button", { name: "Expand Body" }));
+    fireEvent.click(await waitFor(() => findRow("Mars")));
 
     await waitFor(() => {
-      expect(readGroupedTags()).toStrictEqual([
-        "sign_zodiac_aries",
-        "sign_transit_full",
+      expect(readGroup()).toStrictEqual([
+        { field: "tag:body", tags: ["body_mars"] },
       ]);
-    });
+    }, BUILDER_WAIT);
     await expectMenuOpen();
+    // The strip has redrawn once its facet reads the pick.
+    await within(strip).findByText("Mars", {}, BUILDER_WAIT);
 
-    expect(within(strip).getByText("2 Signs")).toBeDefined();
-
-    fireEvent.click(findRow("Transit"));
-    await waitFor(() => {
-      expect(readGroupedTags()).toStrictEqual(["sign_zodiac_aries"]);
-    });
-    fireEvent.click(findRow("Aries"));
+    fireEvent.click(findRow("Sun"));
 
     await waitFor(() => {
-      expect(readGroupedTags()).toStrictEqual([]);
-    });
+      expect(readGroup()).toStrictEqual([
+        { field: "tag:body", tags: ["body_mars", "body_sun"] },
+      ]);
+    }, BUILDER_WAIT);
     await expectMenuOpen();
+
+    await expect(
+      within(strip).findByText("2 of 5 Bodies", {}, BUILDER_WAIT),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(findRow("Mars"));
+    await waitFor(() => {
+      expect(readGroup()).toStrictEqual([
+        { field: "tag:body", tags: ["body_sun"] },
+      ]);
+    }, BUILDER_WAIT);
+    await within(strip).findByText("Sun", {}, BUILDER_WAIT);
+    fireEvent.click(findRow("Sun"));
+
+    await waitFor(() => {
+      expect(readGroup()).toBeUndefined();
+    }, BUILDER_WAIT);
+    await expectMenuOpen();
+  });
+
+  it("adds to the default from its own facet, which shows Event Type ticked", async () => {
+    await renderCalendarRoute(`/?layout.date=2026-03-01&filter=${ALL_EVENTS}`);
+
+    const strip = await screen.findByTestId("group-strip");
+
+    fireEvent.click(within(strip).getByRole("button", { name: "Event Type" }));
+    await expectMenuOpen();
+
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Event Type" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Body" }));
+
+    await waitFor(() => {
+      expect(readGroup()).toStrictEqual([
+        { field: "tag:event-type" },
+        { field: "tag:body" },
+      ]);
+    }, BUILDER_WAIT);
   });
 });

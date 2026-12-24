@@ -5,11 +5,9 @@ import { setViewportWidth } from "../../../../../../../../../../../testing/brows
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   facet as createFacet,
-  facet,
   facetValue,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
 import { findFacets } from "../../../../../../../../../calendar-frame/events-api.utilities";
-import { ALL_TAGS_FIELD } from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 
 import {
@@ -191,260 +189,72 @@ describe("calendar search", () => {
     });
   });
 
-  describe("event filter fields utilities", () => {
-    describe("tag icons and notes", () => {
-      const facet = createFacet({
-        icon: "globe",
-        id: "tag-body",
-        name: "Body",
-        note: "The bodies an event involves.",
-        values: [
-          facetValue({
-            count: 2,
-            depth: 1,
-            icon: "moon",
-            id: "tag-moon",
-            name: "Moon",
-            names: ["Moon"],
-            note: "The Moon.",
-            path: "moon",
-          }),
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "tag-sun",
-            name: "Sun",
-            names: ["Sun"],
-            path: "sun",
-          }),
-        ],
-      });
-
-      it("describes a root by its own note", () => {
-        expect(describeRoot(facet)).toBe("The bodies an event involves.");
-      });
-
-      it("gives a tag option its icon and carries its note", () => {
-        const [moon, sun] = createTagOptions(listOfferedValues(facet.values));
-
-        expect(moon?.icon).toBeDefined();
-        expect(moon?.data).toStrictEqual({
-          depth: 0,
-          folder: false,
+  describe("tag options", () => {
+    const bodies = createFacet({
+      icon: "globe",
+      id: "body",
+      name: "Body",
+      note: "The bodies an event involves.",
+      section: "Body",
+      values: [
+        facetValue({
+          count: 2,
+          icon: "moon",
+          id: "body_moon",
           name: "Moon",
           note: "The Moon.",
-          parents: [],
-          path: "moon",
-        });
-        expect(sun?.icon).toBeDefined();
-        expect(sun?.data).toStrictEqual({
-          depth: 0,
-          folder: false,
-          name: "Sun",
-          parents: [],
-          path: "sun",
-        });
-      });
+          section: "Luminaries",
+        }),
+        facetValue({
+          count: 1,
+          id: "body_mars",
+          isFilterable: false,
+          name: "Mars",
+          section: "Planets",
+        }),
+      ],
     });
 
-    describe("a tag under two parents", () => {
-      const facet = createFacet({
-        icon: null,
-        id: "body",
-        name: "Body",
-        note: null,
-        values: [
-          facetValue({
-            count: 3,
-            depth: 1,
-            id: "benefic",
-            name: "Benefic",
-            names: ["Benefic"],
-            parents: [],
-            path: "benefic",
-          }),
-          facetValue({
-            count: 2,
-            depth: 2,
-            id: "venus",
-            name: "Venus",
-            names: ["Benefic", "Venus"],
-            parents: ["Planet"],
-            path: "benefic_venus",
-          }),
-          facetValue({
-            count: 5,
-            depth: 1,
-            id: "planet",
-            name: "Planet",
-            names: ["Planet"],
-            parents: [],
-            path: "planet",
-          }),
-          facetValue({
-            count: 2,
-            depth: 2,
-            id: "venus",
-            name: "Venus",
-            names: ["Planet", "Venus"],
-            parents: ["Benefic"],
-            path: "planet_venus",
-          }),
-          facetValue({
-            count: 1,
-            depth: 2,
-            id: "other",
-            name: "Other Venus",
-            names: ["Planet", "Other", "Venus"],
-            parents: [],
-            path: "planet_other_venus",
-          }),
-        ],
-      });
-
-      it("is one option a place, with one value, and says where else it sits", () => {
-        const options = createTagOptions(listOfferedValues(facet.values));
-
-        expect(options.map((option) => option.value)).toStrictEqual([
-          "benefic",
-          "venus",
-          "planet",
-          "venus",
-          "other",
-        ]);
-        expect(options[1]?.data).toMatchObject({
-          parents: ["Planet"],
-        });
-        expect(options[0]?.data).toMatchObject({ parents: [] });
-      });
-
-      it("draws each option's API name in its label, data, and keywords", () => {
-        const options = createTagOptions(listOfferedValues(facet.values));
-
-        expect(options.map((option) => option.label)).toStrictEqual([
-          "Benefic",
-          "Venus",
-          "Planet",
-          "Venus",
-          "Other Venus",
-        ]);
-        expect(options[4]?.data).toMatchObject({ name: "Other Venus" });
-        expect(options[4]?.keywords).toStrictEqual([
-          "Other Venus",
-          "Planet / Other / Venus",
-        ]);
-      });
+    it("describes a field by its own note", () => {
+      expect(describeRoot(bodies)).toBe("The bodies an event involves.");
     });
 
-    describe("tags a menu leaves out", () => {
-      const facet = createFacet({
-        icon: null,
-        id: "zodiac",
-        name: "Sign",
-        note: null,
-        values: [
-          facetValue({
-            count: 3,
-            depth: 1,
-            id: "sign",
-            isFilterable: false,
-            name: "Sign",
-            names: ["Sign"],
-            path: "sign",
-          }),
-          facetValue({
-            count: 2,
-            depth: 2,
-            id: "aries",
-            name: "Aries",
-            names: ["Sign", "Aries"],
-            path: "sign_aries",
-          }),
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "empty",
-            isFilterable: false,
-            name: "Empty",
-            names: ["Empty"],
-            path: "empty",
-          }),
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "ingress",
-            name: "Ingress",
-            names: ["Ingress"],
-            path: "ingress",
-          }),
-        ],
+    it("gives each option its icon, note, section and event count", () => {
+      const [moon, mars] = createTagOptions(
+        bodies,
+        listOfferedValues(bodies.values),
+      );
+
+      expect(moon?.icon).toBeDefined();
+      expect(moon?.value).toBe("body_moon");
+      expect(moon?.label).toBe("Moon");
+      expect(moon?.description).toBe("2 events");
+      expect(moon?.data).toStrictEqual({
+        name: "Moon",
+        note: "The Moon.",
+        section: "Luminaries",
       });
+      expect(mars?.description).toBe("1 event");
+      expect(mars?.data).toStrictEqual({ name: "Mars", section: "Planets" });
+    });
 
-      it("lists them as folders when a tag beneath is offered, and drops them with none, for the Filter menu", () => {
-        const options = createTagOptions(
-          listOfferedValues(facet.values, "isFilterable"),
-        );
+    it("finds an option by its name, field, heading and section", () => {
+      const [moon] = createTagOptions(bodies, listOfferedValues(bodies.values));
 
-        expect(options.map((option) => option.value)).toStrictEqual([
-          "sign",
-          "aries",
-          "ingress",
-        ]);
-        expect(options[0]?.data).toMatchObject({ folder: true });
-        expect(options[1]?.data).toMatchObject({ folder: false });
-      });
+      expect(moon?.keywords).toStrictEqual([
+        "Moon",
+        "Body / Moon",
+        "Body Moon",
+        "Body",
+        "Luminaries",
+      ]);
+    });
 
-      it("lists a folder for a tag whose offered tag sits past others that are not", () => {
-        const deep = createFacet({
-          id: "deep",
-          name: "Deep",
-          values: [
-            facetValue({
-              count: 3,
-              depth: 1,
-              id: "top",
-              isFilterable: false,
-              name: "Top",
-              names: ["Top"],
-              path: "top",
-            }),
-            facetValue({
-              count: 2,
-              depth: 2,
-              id: "middle",
-              isFilterable: false,
-              name: "Middle",
-              names: ["Top", "Middle"],
-              path: "top_middle",
-            }),
-            facetValue({
-              count: 1,
-              depth: 3,
-              id: "bottom",
-              name: "Bottom",
-              names: ["Top", "Middle", "Bottom"],
-              path: "top_middle_bottom",
-            }),
-          ],
-        });
-
-        expect(
-          listOfferedValues(deep.values, "isFilterable").map(
-            ({ folder, value }) => [value.id, folder],
-          ),
-        ).toStrictEqual([
-          ["top", true],
-          ["middle", true],
-          ["bottom", false],
-        ]);
-      });
-
-      it("lists every tag when no menu is named", () => {
-        expect(createTagOptions(listOfferedValues(facet.values))).toHaveLength(
-          4,
-        );
-        expect(listOfferedValues(facet.values)).toHaveLength(4);
-      });
+    it("lists only the values the menu offers, every one when none is named", () => {
+      expect(
+        listOfferedValues(bodies.values, "isFilterable").map(({ id }) => id),
+      ).toStrictEqual(["body_moon"]);
+      expect(listOfferedValues(bodies.values)).toHaveLength(2);
     });
   });
 
@@ -470,13 +280,17 @@ describe("calendar search", () => {
     });
 
     describe(createEventGroupFields, () => {
-      it("offers each tag root with the names at each depth, then the derived fields", () => {
+      it("offers each tag field with its heading and values, then the derived fields", () => {
         expect(fields.map(({ id }) => id)).toStrictEqual([
-          "tag:aspect",
+          "tag:event-type",
           "tag:body",
-          "tag:element",
-          "tag:planetary",
+          "tag:body-type",
+          "tag:body-polarity",
           "tag:sign",
+          "tag:element",
+          "tag:sign-portion",
+          "tag:simple-aspect",
+          "tag:direction",
           "year",
           "month",
           "week",
@@ -495,14 +309,37 @@ describe("calendar search", () => {
           "during-day",
           "duration",
         ]);
+        expect(fieldOf("tag:body")).toMatchObject({
+          isDefault: false,
+          section: "Body",
+        });
+        expect(fieldOf("tag:event-type").isDefault).toBe(true);
         expect(
-          fields.find(({ id }) => id === "tag:aspect")?.levels,
-        ).toStrictEqual([["Simple"], ["Major"], ["Conjunct", "Square"]]);
+          fieldOf("tag:body").values.map((value) => value.id),
+        ).toStrictEqual([
+          "body_sun",
+          "body_mercury",
+          "body_venus",
+          "body_mars",
+          "body_saturn",
+        ]);
+        expect(
+          fieldOf("tag:body").options.map((option) => option.value),
+        ).toStrictEqual(fieldOf("tag:body").values.map((value) => value.id));
+      });
+
+      it("lets a tag field stand for the derived field of the same name", () => {
+        const ids = createEventGroupFields([
+          createFacet({ id: "duration", name: "Duration" }),
+          createFacet({ id: "duration", isDerived: true, name: "Duration" }),
+        ]).map(({ id }) => id);
+
+        expect(ids).toStrictEqual(["tag:duration"]);
       });
     });
 
     describe("derived fields", () => {
-      it("gives a derived root its own icon when the data names none", () => {
+      it("gives a derived field its own icon when the data names none", () => {
         const [month] = createEventGroupFields([
           createFacet({
             icon: null,
@@ -515,7 +352,7 @@ describe("calendar search", () => {
         expect(month?.icon).toMatchObject({ props: { name: "calendar-days" } });
       });
 
-      it("describes a derived root the page has no period for, with no edge", () => {
+      it("describes a derived field the page has no period for, with no edge", () => {
         expect(fieldOf("duration").edge).toBeUndefined();
       });
 
@@ -544,234 +381,22 @@ describe("calendar search", () => {
       });
     });
 
-    describe("a tag's icon, note and parent", () => {
-      const iconFields = createEventGroupFields([
-        facet({
-          id: "aspect",
-          name: "Aspect",
-          values: [
-            facetValue({
-              count: 2,
-              depth: 1,
-              icon: "orbit",
-              id: "simple",
-              name: "Simple",
-              names: ["Simple"],
-              note: "Two bodies",
-              path: "simple",
-            }),
-            facetValue({
-              count: 1,
-              depth: 2,
-              id: "major",
-              name: "Major",
-              names: ["Simple", "Major"],
-              path: "simple_major",
-            }),
-          ],
-        }),
-      ]);
-
-      it("carries a tag's icon and note, and the id of the tag above it", () => {
-        const [simple] = iconFields[0]?.nodes ?? [];
-
-        expect(simple?.icon).toBeDefined();
-        expect(simple?.note).toBe("Two bodies");
-        expect(simple?.parentId).toBeNull();
-      });
-
-      it("names the tag above a deeper tag", () => {
-        const deeper = createEventGroupFields([
-          facet({
-            id: "aspect",
-            name: "Aspect",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "a",
-                name: "A",
-                names: ["A"],
-                path: "a",
-              }),
-              facetValue({
-                count: 2,
-                depth: 2,
-                id: "b",
-                name: "B",
-                names: ["A", "B"],
-                path: "a_b",
-              }),
-              facetValue({
-                count: 1,
-                depth: 3,
-                id: "c",
-                name: "C",
-                names: ["A", "B", "C"],
-                path: "a_b_c",
-              }),
-            ],
-          }),
-        ]);
-
-        expect(
-          deeper[0]?.nodes.map((node) => [node.id, node.parentId]),
-        ).toStrictEqual([
-          ["a", null],
-          ["b", "a"],
-        ]);
-      });
-    });
-
     describe(getDefaultGrouping, () => {
-      it("opens on the tag roots, then each depth of tags beneath them", () => {
-        const grouping = getDefaultGrouping(fields);
-        const roots = fields
-          .filter((field) => field.id.startsWith("tag:"))
-          .map((field) => field.id.slice("tag:".length));
-
-        expect(roots.length).toBeGreaterThan(1);
-        expect(grouping.map((level) => level.depth)).toStrictEqual([
-          undefined,
-          1,
-          2,
-          3,
-        ]);
-        expect(grouping.every((level) => level.field === ALL_TAGS_FIELD)).toBe(
-          true,
-        );
-        expect(grouping[0]?.tags).toStrictEqual(roots);
-        expect(grouping[2]?.tags).toStrictEqual([
-          "aspect_simple_major",
-          "planetary_direction_retrograde",
+      it("opens on Event Type alone", () => {
+        expect(getDefaultGrouping(fields)).toStrictEqual([
+          { field: "tag:event-type" },
         ]);
       });
 
-      it("is no grouping when the data has no tag root", () => {
-        expect(getDefaultGrouping([])).toStrictEqual([]);
-      });
-
-      it("excludes non-groupable roots and values, deduplicates multi-parent tags, and omits empty depths", () => {
-        const customFields = createEventGroupFields([
-          facet({
-            id: "hidden",
-            isGroupable: false,
-            name: "Hidden",
-            values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "hidden_child",
-                name: "Hidden Child",
-                names: ["Hidden Child"],
-                path: "hidden-child",
-              }),
-            ],
-          }),
-          facet({
-            id: "body",
-            name: "Body",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "body_skip",
-                isGroupable: false,
-                name: "Skip",
-                names: ["Skip"],
-                path: "skip",
-              }),
-              facetValue({
-                count: 2,
-                depth: 2,
-                id: "body_venus",
-                name: "Venus",
-                names: ["Planet", "Venus"],
-                parents: ["Benefic"],
-                path: "planet_venus",
-              }),
-              facetValue({
-                count: 2,
-                depth: 2,
-                id: "body_venus",
-                name: "Venus",
-                names: ["Benefic", "Venus"],
-                parents: ["Planet"],
-                path: "benefic_venus",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "body_mars",
-                isGroupable: false,
-                name: "Mars",
-                names: ["Planet", "Mars"],
-                path: "planet_mars",
-              }),
-            ],
-          }),
-        ]);
-
-        expect(getDefaultGrouping(customFields)).toStrictEqual([
-          { field: ALL_TAGS_FIELD, tags: ["body"] },
-          { depth: 2, field: ALL_TAGS_FIELD, tags: ["body_venus"] },
-        ]);
-
+      it("leaves out a default field the Group menu does not offer", () => {
         expect(
           getDefaultGrouping(
             createEventGroupFields([
-              facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
+              createFacet({ id: "hidden", isGroupable: false, name: "Hidden" }),
             ]),
           ),
         ).toStrictEqual([]);
-      });
-    });
-
-    describe("nodes", () => {
-      it("lists only the tags with tags beneath them, depth first", () => {
-        const nodesOf = (id: string): string[] =>
-          fields
-            .find((field) => field.id === id)
-            ?.nodes.map((node) => node.id) ?? [];
-
-        expect(nodesOf("tag:aspect")).toStrictEqual([
-          "aspect_simple",
-          "aspect_simple_major",
-        ]);
-        expect(nodesOf("tag:body")).toStrictEqual([]);
-        expect(nodesOf("month")).toStrictEqual([]);
-      });
-
-      it("names each branch node with its API name while keeping its lead symbol on its path leaf", () => {
-        const [field] = createEventGroupFields([
-          facet({
-            id: "aspect",
-            name: "Aspect",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "major",
-                name: "Simple Major",
-                names: ["Major"],
-                path: "major",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "conjunction",
-                name: "Major Conjunction",
-                names: ["Major", "Conjunction"],
-                path: "major_conjunction",
-              }),
-            ],
-          }),
-        ]);
-
-        expect(field?.nodes[0]?.name).toBe("Simple Major");
-        expect(field?.nodes[0]?.icon).toMatchObject({
-          props: { label: "Major" },
-        });
+        expect(getDefaultGrouping([])).toStrictEqual([]);
       });
     });
 
@@ -784,6 +409,7 @@ describe("calendar search", () => {
               { field: "month" },
               { field: "month" },
               { field: "tag:body" },
+              { field: "tag:body", tags: ["body_mars"] },
               { field: "hour" },
               { field: "year" },
             ],
@@ -797,170 +423,54 @@ describe("calendar search", () => {
         ]);
       });
 
-      it("keeps a parent only when it is a tag with tags beneath it", () => {
+      it("keeps the known values picked, each once", () => {
         expect(
           resolveEventGrouping(
             [
               {
-                field: "tag:aspect",
-                parent: "aspect_harmonic_harmonic-1_conjunct",
+                field: "tag:body",
+                tags: ["body_mars", "body_missing", "body_mars", "body_sun"],
               },
             ],
             fields,
           ),
-        ).toStrictEqual([]);
-        expect(
-          resolveEventGrouping(
-            [{ field: "tag:aspect", parent: "aspect_simple_major" }],
-            fields,
-          ),
         ).toStrictEqual([
-          { field: "tag:aspect", parent: "aspect_simple_major" },
+          { field: "tag:body", tags: ["body_mars", "body_sun"] },
         ]);
       });
 
-      it("gives a derived field no parent", () => {
+      it("drops a level whose values are all unknown", () => {
         expect(
           resolveEventGrouping(
-            [{ field: "day", parent: "aspect_simple" }],
+            [{ field: "tag:body", tags: ["body_missing"] }],
             fields,
           ),
+        ).toStrictEqual([]);
+      });
+
+      it.each([
+        ["the field's own key", ["body", "body_mars"]],
+        [
+          "every value",
+          [
+            "body_sun",
+            "body_mercury",
+            "body_venus",
+            "body_mars",
+            "body_saturn",
+          ],
+        ],
+        ["no value", []],
+      ])("reads a level naming %s as the whole field", (_, tags) => {
+        expect(
+          resolveEventGrouping([{ field: "tag:body", tags }], fields),
+        ).toStrictEqual([{ field: "tag:body" }]);
+      });
+
+      it("gives a derived field no values", () => {
+        expect(
+          resolveEventGrouping([{ field: "day", tags: ["body"] }], fields),
         ).toStrictEqual([{ field: "day" }]);
-      });
-
-      it("lets a field repeat only straight after itself, one tag deeper", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "tag:aspect" },
-              { field: "tag:aspect", parent: "aspect_simple" },
-              { field: "tag:aspect", parent: "aspect_simple_major" },
-            ],
-            fields,
-          ),
-        ).toHaveLength(3);
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "tag:aspect" },
-              { field: "month" },
-              { field: "tag:aspect", parent: "aspect_simple" },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "tag:aspect" }, { field: "month" }]);
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "tag:aspect" },
-              { field: "tag:aspect", parent: "aspect_simple_major" },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "tag:aspect" }]);
-      });
-
-      it("strips unknown grouping tag keys and drops levels whose tags are all absent", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              {
-                field: "tag:aspect",
-                tags: ["aspect_simple", "aspect_missing_tag"],
-              },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "tag:aspect", tags: ["aspect_simple"] }]);
-        expect(
-          resolveEventGrouping(
-            [{ field: "tag:aspect", tags: ["aspect_missing_tag"] }],
-            fields,
-          ),
-        ).toStrictEqual([]);
-      });
-
-      it("drops the same level twice", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "tag:aspect", parent: "aspect_simple" },
-              { field: "tag:aspect", parent: "aspect_simple" },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "tag:aspect", parent: "aspect_simple" }]);
-      });
-
-      it("keeps only known tags in level.tags, deduplicated, and drops levels left empty", () => {
-        const flagged = createEventGroupFields([
-          facet({
-            id: "body",
-            name: "Body",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "body_luminary_sun",
-                name: "Sun",
-                names: ["Sun"],
-                path: "sun",
-              }),
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "body_point_hidden",
-                isGroupable: false,
-                name: "Hidden",
-                names: ["Hidden"],
-                path: "hidden",
-              }),
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "body_planet_mars",
-                name: "Mars",
-                names: ["Mars"],
-                path: "mars",
-              }),
-            ],
-          }),
-        ]);
-
-        expect(
-          resolveEventGrouping(
-            [
-              {
-                field: "tag:body",
-                parent: null,
-                tags: [
-                  "body_luminary_sun",
-                  "body_point_south-lunar-node",
-                  "body_point_hidden",
-                  "body_planet_mars",
-                  "body_luminary_sun",
-                ],
-              },
-              {
-                field: "tag:body",
-                tags: [
-                  "body_point_south-lunar-node",
-                  "body_point_lunar-perigee",
-                ],
-              },
-            ],
-            flagged,
-          ),
-        ).toStrictEqual([
-          {
-            field: "tag:body",
-            tags: [
-              "body_luminary_sun",
-              "body_point_hidden",
-              "body_planet_mars",
-            ],
-          },
-        ]);
       });
     });
   });

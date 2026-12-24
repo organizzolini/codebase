@@ -23,7 +23,7 @@ describe(useQueryMenuPress, () => {
       createPressHandlers: expect.any(Function),
       createTagPickModel: expect.any(Function),
       keepParentPicks: expect.any(Function),
-      listBranchRelations: expect.any(Function),
+      listBranchLeaves: expect.any(Function),
       toBoxState: expect.any(Function),
       toggleParentBox: expect.any(Function),
       toPickModel: expect.any(Function),
@@ -65,7 +65,7 @@ describe(useQueryMenuPress, () => {
       selectable: undefined,
       value: ["new"],
     });
-    const onValueChange = vi.fn();
+    const onValueChange = vi.fn<(value: string[]) => void>();
     const { handleValueChange } = createPressHandlers({
       items: ITEMS,
       model,

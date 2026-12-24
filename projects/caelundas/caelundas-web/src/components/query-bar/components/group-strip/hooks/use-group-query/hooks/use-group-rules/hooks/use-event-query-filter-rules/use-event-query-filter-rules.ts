@@ -1,3 +1,5 @@
+import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
+
 import type { EventQueryPick } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu.types";
 import type {
   EventFilterNode,
@@ -126,9 +128,18 @@ function nextValue(
     ? [...target.value]
     : [];
 
-  return on
-    ? held.filter((item) => String(item) !== String(pick.value))
-    : [...held, ...toTexts(pick.value)];
+  if (on) {
+    return held.filter((item) => String(item) !== String(pick.value));
+  }
+
+  // A tag field's key means every value, so it and a value replace each other.
+  const root = pick.fieldId.startsWith(TAG_FIELD_PREFIX)
+    ? pick.fieldId.slice(TAG_FIELD_PREFIX.length)
+    : undefined;
+
+  return pick.value === root
+    ? [...toTexts(pick.value)]
+    : [...held.filter((item) => item !== root), ...toTexts(pick.value)];
 }
 
 /**

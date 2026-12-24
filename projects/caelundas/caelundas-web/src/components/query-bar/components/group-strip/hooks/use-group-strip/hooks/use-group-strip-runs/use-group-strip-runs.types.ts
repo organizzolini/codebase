@@ -36,7 +36,6 @@ export interface UseGroupStripRunsResult {
   listGroupFacetNames: (
     facets: Readonly<{
       fields: readonly EventGroupField[];
-      isDefaultGrouping: boolean;
       runs: readonly GroupRun[];
     }>,
   ) => string[];

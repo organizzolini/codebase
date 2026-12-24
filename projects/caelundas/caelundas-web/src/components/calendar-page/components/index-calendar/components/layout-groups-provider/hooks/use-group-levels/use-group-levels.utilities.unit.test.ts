@@ -94,7 +94,6 @@ describe("use-group-levels utilities", () => {
             ...node("/0:a", false),
             columnCounts: [2],
             dayCounts: [{ count: 1, day: "2026-03-01" }],
-            previews: [],
             spanCounts: [3, 0],
             values: [{ metric: "count", previous: null, value: 1 }],
           },
@@ -104,7 +103,6 @@ describe("use-group-levels utilities", () => {
       expect(toLoadedGroups(store, "")?.[0]).toMatchObject({
         columnCounts: [2],
         dayCounts: [{ count: 1, day: "2026-03-01" }],
-        previews: [],
         spanCounts: [3, 0],
         values: [{ metric: "count", previous: null, value: 1 }],
       });
@@ -231,7 +229,7 @@ describe("use-group-levels utilities", () => {
       ]);
     });
 
-    it("marks leaves and Other as having no children under default tag:* grouping", () => {
+    it("gives a group children while a level is left beneath it", () => {
       const pages = toGroupPages(
         [
           {
@@ -244,8 +242,8 @@ describe("use-group-levels utilities", () => {
                   values: [{ metric: "events", previous: null, value: 2 }],
                 },
                 {
-                  key: "temporality_perfective",
-                  label: "Perfective",
+                  key: "body_mars",
+                  label: "Mars",
                   values: [{ metric: "events", previous: null, value: 1 }],
                 },
                 {
@@ -263,12 +261,8 @@ describe("use-group-levels utilities", () => {
         [{ currentIndex: 0, parent: "" }],
         {
           days: ["2026-03-01", "2026-03-31"],
-          groupableParents: ["aspect"],
           grouping: {
-            levels: [
-              { field: "tag:*", tags: ["aspect", "temporality"] },
-              { depth: 1, field: "tag:*", tags: ["aspect_simple"] },
-            ],
+            levels: [{ field: "tag:aspect" }, { field: "tag:body" }],
           },
         },
       );
@@ -277,8 +271,8 @@ describe("use-group-levels utilities", () => {
         pages[0]?.nodes.map((item) => [item.key, item.hasChildren]),
       ).toStrictEqual([
         ["aspect", true],
-        ["temporality_perfective", false],
-        [null, false],
+        ["body_mars", true],
+        [null, true],
       ]);
     });
 

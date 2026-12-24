@@ -74,7 +74,7 @@ export function useQueryMenuPress(): UseQueryMenuPressResult {
     createPressHandlers,
     createTagPickModel,
     keepParentPicks,
-    listBranchRelations: tools.listBranchRelations,
+    listBranchLeaves: tools.listBranchLeaves,
     toBoxState: tools.toBoxState,
     toggleParentBox: tools.toggleParentBox,
     toPickModel,

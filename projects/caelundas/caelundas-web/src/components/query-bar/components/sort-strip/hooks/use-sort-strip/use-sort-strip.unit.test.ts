@@ -22,7 +22,7 @@ describe(useSortStrip, () => {
       facets: [expect.objectContaining({ label: "Tag order" })],
       hint: undefined,
       icon: expect.anything(),
-      menu: expect.objectContaining({ verb: "Sort" }),
+      menu: expect.objectContaining({ placeholder: "Sort by..." }),
       names: ["Tag order"],
       title: "Sort",
     });

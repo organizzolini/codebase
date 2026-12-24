@@ -22,23 +22,17 @@ const FIELDS = createEventGroupFields([
     values: [
       facetValue({
         count: 1,
-        depth: 1,
         id: "hidden",
         isFilterable: false,
         isGroupable: false,
         isSelectable: false,
         isSortable: false,
         name: "Hidden",
-        names: ["Hidden"],
-        path: "hidden",
       }),
       facetValue({
         count: 1,
-        depth: 1,
         id: "shown",
         name: "Shown",
-        names: ["Shown"],
-        path: "shown",
       }),
     ],
   }),
@@ -76,11 +70,10 @@ describe(useUnofferedTags, () => {
   });
 
   describe(cleanGrouping, () => {
-    it("drops the levels that name an unoffered tag or root, and its picks", () => {
+    it("drops the levels that name an unoffered tag or field, and its picks", () => {
       expect(
         cleanGrouping(
           [
-            { field: "tag:root", parent: "hidden" },
             { field: "tag:root", tags: ["hidden"] },
             { field: "tag:root", tags: ["hidden", "shown"] },
             { field: "tag:hidden" },
@@ -135,12 +128,9 @@ describe(useUnofferedTags, () => {
           values: [
             facetValue({
               count: 1,
-              depth: 1,
               id: "hidden",
               isFilterable: false,
               name: "Hidden",
-              names: ["Hidden"],
-              path: "hidden",
             }),
           ],
         }),
@@ -164,7 +154,7 @@ describe(useUnofferedTags, () => {
       ).toBeUndefined();
     });
 
-    it("keeps offered children of a blocked root and removes its group pick", () => {
+    it("keeps offered values of a blocked field and removes its group pick", () => {
       const fields = createEventGroupFields([
         facet({
           id: "root",
@@ -174,11 +164,8 @@ describe(useUnofferedTags, () => {
           values: [
             facetValue({
               count: 1,
-              depth: 1,
               id: "shown",
               name: "Shown",
-              names: ["Shown"],
-              path: "shown",
             }),
           ],
         }),
@@ -200,7 +187,7 @@ describe(useUnofferedTags, () => {
         dropUnofferedTags(
           {
             filter: filterOf("hidden"),
-            group: [{ field: "tag:root", parent: "hidden" }],
+            group: [{ field: "tag:root", tags: ["hidden"] }],
             "select.columns": ["name", "hidden"],
             sort: [{ direction: "asc", key: "tag", tag: "hidden" }],
           },
@@ -213,7 +200,7 @@ describe(useUnofferedTags, () => {
       });
     });
 
-    it("reads the root's own flag, and names nothing when no tag was left out", () => {
+    it("reads the field's own flag, and names nothing when no tag was left out", () => {
       expect(
         dropUnofferedTags({ "select.columns": ["tag:root", "name"] }, FIELDS),
       ).toStrictEqual({
@@ -227,7 +214,7 @@ describe(useUnofferedTags, () => {
       ).toBeUndefined();
     });
 
-    it("keeps a column named like a derived root, which is no tag", () => {
+    it("keeps a column named like a derived field, which is no tag", () => {
       const fields = createEventGroupFields([
         facet({
           id: "duration",

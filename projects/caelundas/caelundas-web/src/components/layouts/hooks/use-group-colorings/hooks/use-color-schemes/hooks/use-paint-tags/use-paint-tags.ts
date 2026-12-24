@@ -1,92 +1,69 @@
 import { useCallback } from "react";
 
-import { useTagTree } from "../use-tag-tree/use-tag-tree";
-
-import { useTagTops } from "./hooks/use-tag-tops/use-tag-tops";
+import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 
 import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
+  ColorLegendEntry,
   LevelPainter,
-  PaintContext,
 } from "../../../../calendar-color-schemes.types";
-import type { UsePaintNodeResult } from "../use-paint-node/use-paint-node.types";
-import type { UseTagOptionResult } from "../use-tag-option/use-tag-option.types";
 import type { UsePaintTagsResult } from "./use-paint-tags.types";
 
 // 🧩 Hook
 
 /**
- * Gives a level's tags palette colors, and those beneath them colors near each.
+ * Gives each value a level groups by a palette color.
  */
-export function usePaintTags(
-  paintNode: UsePaintNodeResult["paintNode"],
-): UsePaintTagsResult {
+export function usePaintTags(): UsePaintTagsResult {
   // 🪝 Hooks
-  const { pickTops } = useTagTops();
-  const { buildTagTree } = useTagTree();
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * Gives a level's tags palette colors, and those beneath them near each.
+   * Gives each value a level groups by the next palette color.
    */
   const paintTags = useCallback(
     (
       level: EventGroupLevelInput,
       field: EventGroupField,
-      paint: Readonly<{
-        offset: number;
-        readDepth: UseTagOptionResult["readDepth"];
-      }>,
+      offset: number,
     ): LevelPainter => {
-      const { offset, readDepth } = paint;
-      const depths: number[] = [];
+      const picked = new Set(level.tags);
+      const colors = new Map<string, string>();
+      const legend: ColorLegendEntry[] = [];
 
       for (const option of field.options) {
-        depths.push(readDepth(option));
-      }
+        if (picked.size > 0 && !picked.has(option.value)) {
+          continue;
+        }
 
-      const roots = buildTagTree(field.options, depths);
-      const tops = pickTops(level, { depths, field, roots });
+        const color = String(
+          COLOR_PALETTE[(offset + colors.size) % COLOR_PALETTE.length],
+        );
 
-      const context: PaintContext = {
-        colors: new Map(),
-        legend: [],
-        offset,
-        tops,
-        used: 0,
-      };
-      for (const [index, root] of roots.entries()) {
-        paintNode(context, {
-          depth: 0,
-          index,
-          node: root,
-          parent: undefined,
-          siblings: roots.length,
-        });
+        colors.set(option.value, color);
+        legend.push({ color, key: option.value, label: option.label });
       }
 
       return {
         colorOf: (event) => {
-          let best: undefined | { color: string; depth: number };
-
           for (const tag of event.tags) {
-            const found = context.colors.get(tag.id);
+            const color = colors.get(tag.id);
 
-            if (found !== undefined && found.depth > (best?.depth ?? -1)) {
-              best = found;
+            if (color !== undefined) {
+              return color;
             }
           }
 
-          return best?.color ?? null;
+          return null;
         },
-        legend: context.legend,
-        tops: context.used,
+        legend,
+        tops: colors.size,
       };
     },
-    [buildTagTree, paintNode, pickTops],
+    [],
   );
 
   // ♻️ Lifecycle

@@ -120,20 +120,15 @@ describe(FilterStrip, () => {
               values: [
                 facetValue({
                   count: 3,
-                  depth: 1,
                   id: "tag-aries",
                   name: "Aries",
-                  names: ["Aries"],
-                  path: "aries",
                 }),
                 facetValue({
                   count: 2,
-                  depth: 1,
                   id: "tag-taurus",
                   name: "Taurus",
-                  names: ["Taurus"],
-                  path: "taurus",
                 }),
+                facetValue({ count: 1, id: "tag-gemini", name: "Gemini" }),
               ],
             }),
           ]}
@@ -179,11 +174,8 @@ describe(FilterStrip, () => {
         values: [
           facetValue({
             count: 3,
-            depth: 1,
             id: "tag-ingress",
             name: "Ingress",
-            names: ["Ingress"],
-            path: "ingress",
           }),
         ],
       }),
@@ -290,27 +282,18 @@ describe(FilterStrip, () => {
             values: [
               facetValue({
                 count: 2,
-                depth: 1,
                 id: "tag-major",
                 name: "Major",
-                names: ["Major"],
-                path: "major",
               }),
               facetValue({
                 count: 1,
-                depth: 2,
                 id: "tag-major-conjunction",
                 name: "Major Conjunction",
-                names: ["Major", "Conjunction"],
-                path: "major_conjunction",
               }),
               facetValue({
                 count: 1,
-                depth: 2,
                 id: "tag-square",
                 name: "Square",
-                names: ["Major", "Square"],
-                path: "major_square",
               }),
             ],
           }),
@@ -320,19 +303,13 @@ describe(FilterStrip, () => {
             values: [
               facetValue({
                 count: 1,
-                depth: 1,
                 id: "tag-synodic",
                 name: "Synodic",
-                names: ["Synodic"],
-                path: "synodic",
               }),
               facetValue({
                 count: 1,
-                depth: 2,
                 id: "tag-synodic-conjunction",
                 name: "Synodic Conjunction",
-                names: ["Synodic", "Conjunction"],
-                path: "synodic_conjunction",
               }),
             ],
           }),

@@ -2,7 +2,6 @@ import { QueryOptionInput } from "../../../query-option-input/query-option-input
 
 import { QueryOptionControl } from "./components/query-option-control/query-option-control";
 import { QueryOptionCounts } from "./components/query-option-counts/query-option-counts";
-import { QueryOptionEllipsis } from "./components/query-option-ellipsis/query-option-ellipsis";
 import { QueryOptionExpandButton } from "./components/query-option-expand-button/query-option-expand-button";
 import { QueryOptionName } from "./components/query-option-name/query-option-name";
 import { QueryOptionNote } from "./components/query-option-note/query-option-note";
@@ -24,7 +23,7 @@ export interface QueryOptionProperties {
    */
   isHighlighted?: boolean;
   /**
-   * What the row draws beyond its name: control, counts and ellipsis.
+   * What the row draws beyond its name: control and counts.
    */
   model: QueryMenuRowModel;
   onHighlight?: (() => void) | undefined;
@@ -34,16 +33,12 @@ export interface QueryOptionProperties {
   onPress: () => void;
   onToggleOpen: () => void;
   row: QueryMenuRow;
-  /**
-   * What the row's ellipsis does with the tags beneath it: Group, Sort, Select or Filter.
-   */
-  verb?: string | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders one row of a menu's tree: caret, control, symbol, name with its note, counts and ellipsis.
+ * Renders one row of a menu's tree: caret, control, symbol, name with its note and counts.
  */
 export function QueryOption(
   properties: Readonly<QueryOptionProperties>,
@@ -56,7 +51,6 @@ export function QueryOption(
     onPress,
     onToggleOpen,
     row,
-    verb,
   } = properties;
 
   // 🪝 Hooks
@@ -163,11 +157,6 @@ export function QueryOption(
         name={node.label}
       />
       <QueryOptionCounts text={model.counts} />
-      <QueryOptionEllipsis
-        ellipsis={model.ellipsis}
-        name={node.label}
-        verb={verb}
-      />
     </div>
   );
 }

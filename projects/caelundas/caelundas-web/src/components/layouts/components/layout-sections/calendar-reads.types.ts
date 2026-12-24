@@ -54,19 +54,11 @@ export interface TreeInputs {
   compare: boolean;
   days: readonly [string, string];
   filter: EventFilterGroupInput | null;
-  /**
-   * Groupable parent tag keys from facets for scoping default `tag:*` levels.
-   */
-  groupableParents?: readonly string[] | undefined;
   grouping: readonly EventGroupLevelInput[];
   /**
    * The open groups the layout reads.
    */
   open: readonly string[];
-  /**
-   * Groupable parent tag keys whose child tags Charts previews.
-   */
-  previews?: readonly string[] | undefined;
   scale: TimelineScale;
   sort: readonly QuerySortLevel[];
   table: TableInputs;

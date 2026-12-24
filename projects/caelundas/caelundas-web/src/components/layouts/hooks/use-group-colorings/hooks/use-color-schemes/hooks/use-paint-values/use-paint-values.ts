@@ -82,7 +82,7 @@ export function usePaintValues(): UsePaintValuesResult {
       const legend: ColorLegendEntry[] = [];
 
       for (const [position, entry] of keys.entries()) {
-        legend.push({ ...entry, color: pickColor(position), depth: 0 });
+        legend.push({ ...entry, color: pickColor(position) });
       }
 
       return legend;

@@ -17,24 +17,7 @@ const FACETS: FacetFieldsFragment[] = [
   facet({
     id: "type",
     name: "Type",
-    values: [
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major",
-        names: ["Aspect", "Major"],
-        path: "aspect_major",
-      }),
-    ],
+    values: [facetValue({ count: 1, id: "type_aspect", name: "Aspect" })],
   }),
 ];
 
@@ -79,7 +62,7 @@ describe(useSelectStrip, () => {
       facets: expect.any(Array),
       hint: undefined,
       icon: expect.anything(),
-      menu: expect.objectContaining({ verb: "Select" }),
+      menu: expect.objectContaining({ placeholder: "Select..." }),
       names: ["Name", "Start", "End"],
       title: "Select",
     });
@@ -94,29 +77,26 @@ describe(useSelectStrip, () => {
       expect(result.current.names).toStrictEqual(["End", "Name"]);
     });
 
-    it("names a deep tag column by its name, its path as the title", async () => {
+    it("names a tag field's column by the field alone", async () => {
       const { result } = await renderStrip("table", {
-        "select.columns": ["aspect"],
+        "select.columns": ["tag:type"],
       });
 
-      expect(result.current.names).toStrictEqual(["Aspect"]);
-      expect(result.current.facets[0]?.title).toBe("Type › Aspect");
+      expect(result.current.names).toStrictEqual(["Type"]);
+      expect(result.current.facets[0]?.title).toBe("Type");
     });
 
-    it("offers the event's own columns first, then the tag roots", async () => {
+    it("offers the event's own columns first, then the tag fields", async () => {
       const { result } = await renderStrip("table");
       const values = result.current.menu.items.map((item) => item.value);
 
-      expect(values.slice(0, 4)).toStrictEqual([
+      expect(values).toStrictEqual([
         "name",
         "start",
         "end",
         "duration",
+        "tag:type",
       ]);
-      expect(values[4]).toBe("tag:*");
-      expect(
-        result.current.menu.selectable?.({ label: "Tag", value: "tag:*" }),
-      ).toBe(false);
     });
 
     it("writes the columns a pick leaves, keeping the ticked in place", async () => {

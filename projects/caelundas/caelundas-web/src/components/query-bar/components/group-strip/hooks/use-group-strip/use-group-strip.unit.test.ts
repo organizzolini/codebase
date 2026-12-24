@@ -17,16 +17,7 @@ const FACETS = [
   facet({
     id: "type",
     name: "Type",
-    values: [
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
-      }),
-    ],
+    values: [facetValue({ count: 1, id: "type_aspect", name: "Aspect" })],
   }),
   ...DERIVED_FACETS,
 ];
@@ -67,7 +58,7 @@ describe(useGroupStrip, () => {
 
     expect(result.current).toStrictEqual({
       facets: [
-        expect.objectContaining({ label: "Tags" }),
+        expect.objectContaining({ label: "Type" }),
         expect.objectContaining({
           label: "Month",
           lockedReason: "Set by the Timeline layout",
@@ -76,8 +67,8 @@ describe(useGroupStrip, () => {
       ],
       hint: undefined,
       icon: expect.anything(),
-      menu: expect.objectContaining({ verb: "Group" }),
-      names: ["Tags", "Month", "Day"],
+      menu: expect.objectContaining({ multiple: true }),
+      names: ["Type", "Month", "Day"],
       title: "Group",
     });
   });
@@ -159,6 +150,6 @@ describe(useGroupStrip, () => {
   it("reads as the default where the link names only groups the layout does not offer", async () => {
     const result = await renderStrip([{ field: "year" }], "month");
 
-    expect(result.names).toStrictEqual(["Month", "Week", "Day", "Tags"]);
+    expect(result.names).toStrictEqual(["Month", "Week", "Day", "Type"]);
   });
 });

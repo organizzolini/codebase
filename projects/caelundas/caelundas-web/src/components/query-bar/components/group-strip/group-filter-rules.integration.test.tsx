@@ -60,12 +60,10 @@ describe("the Group facet's filter rules", () => {
     // The default grouping holds no rule.
     expect(readGroupRules()).toStrictEqual([]);
 
-    fireEvent.click(within(strip).getByRole("button", { name: "Tags" }));
+    fireEvent.click(within(strip).getByRole("button", { name: "Group" }));
     await screen.findByTestId("query-menu-tree");
-    fireEvent.click(
-      within(findRow("Sign")).getByRole("button", { name: "Expand Sign" }),
-    );
-    fireEvent.click(await waitFor(() => findRow("Transit")));
+    fireEvent.click(screen.getByRole("button", { name: "Expand Body" }));
+    fireEvent.click(await waitFor(() => findRow("Mars")));
 
     await waitFor(() => {
       expect(readGroupRules()).toHaveLength(1);
@@ -73,10 +71,10 @@ describe("the Group facet's filter rules", () => {
 
     expect(readGroupRules()[0]).toMatchObject({
       operator: "is_any_of",
-      value: ["sign_transit_full"],
+      value: ["body_mars"],
     });
 
-    fireEvent.click(findRow("Transit"));
+    fireEvent.click(findRow("Mars"));
 
     await waitFor(() => {
       expect(readGroupRules()).toStrictEqual([]);

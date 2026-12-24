@@ -1,11 +1,11 @@
-import { createElement, useCallback, useMemo } from "react";
+import { createElement, useMemo } from "react";
 
 import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { useTable } from "../../../../../../../layouts/components/layout-sections/components/layout-database-table/hooks/use-table/use-table";
 import { DEFAULT_COLUMN_IDS } from "../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
-import { ALL_TAGS_FIELD } from "../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import {
   COLUMN_OPTIONS,
   COLUMNS_PLACEHOLDER,
@@ -34,18 +34,13 @@ export function useSelectColumns(
   const { fields, fold, onChange, tags, value: columns } = properties;
 
   // 🪝 Hooks
+  const { listFolderValues } = useGroupStripItems();
   const table = useTable();
   const { isOfferedRow, moveListItem, resolveColumns } = useSelectParts({
     table,
   });
   const { createFacetMenu, createMenuModel } = useQueryStripFacet();
   const items = useMemo(() => createColumnItems(tags), [tags]);
-  const isColumnChoice = useCallback(
-    (node: Readonly<CascaderNode>): boolean =>
-      node.value !== ALL_TAGS_FIELD && isOfferedRow(node),
-    [isOfferedRow],
-  );
-
   // 🏗 Setup
   const ids = columns.length === 0 ? DEFAULT_COLUMN_IDS : columns;
   const shown = useMemo(() => resolveColumns(ids, fields), [fields, ids]);
@@ -95,19 +90,17 @@ export function useSelectColumns(
         label: column.label,
       }),
       key: column.id,
-      label: column.name ?? column.label,
+      label: column.label,
       menu: createMenuModel(
         createFacetMenu(items, {
-          defaultExpanded: [ALL_TAGS_FIELD],
+          defaultExpanded: listFolderValues(items),
           onPick: (picked) => {
             onChange([
               ...new Set(ids.map((id) => (id === column.id ? picked : id))),
             ]);
           },
-          relationSelection: { onValueChange: pick, value: ids },
-          selectable: isColumnChoice,
+          selectable: isOfferedRow,
           value: [column.id],
-          verb: "Select",
         }),
         COLUMNS_PLACEHOLDER,
       ),
@@ -119,15 +112,14 @@ export function useSelectColumns(
     branchBoxes: true,
     branchTags: true,
     cascade: false,
-    defaultExpanded: [ALL_TAGS_FIELD],
+    defaultExpanded: listFolderValues(items),
     items,
     multiple: true,
     onValueChange: pick,
     parentBoxes: true,
     placeholder: COLUMNS_PLACEHOLDER,
-    selectable: isColumnChoice,
+    selectable: isOfferedRow,
     value: [...ids],
-    verb: "Select",
   };
 
   // ♻️ Lifecycle
@@ -136,14 +128,14 @@ export function useSelectColumns(
   return {
     facets,
     menu,
-    names: shown.map((column) => column.name ?? column.label),
+    names: shown.map((column) => column.label),
   };
 }
 
 // 🔏 Private Functions
 
 /**
- * The nested choices: an event's name and times, then each tag root with its tags that have tags beneath them.
+ * The nested choices: an event's name and times, then each tag field with its tags that have tags beneath them.
  */
 function createColumnItems(tags: readonly CascaderNode[]): CascaderNode[] {
   const base: CascaderNode[] = COLUMN_OPTIONS.map((option) => ({

@@ -1,4 +1,3 @@
-import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
 import type {
   EventFilterField,
   EventFilterQuery,
@@ -10,17 +9,6 @@ import type { CascaderNode } from "@codebase/presentation";
 
 /** Describes one tag option. */
 export type DescribeTagOption = UseEventFilterFieldsResult["describeTagOption"];
-
-/** The group strip tools the Filter list borrows. */
-export type GroupStripTools = Pick<UseGroupLevelsResult, "createTagParent">;
-
-/**
- * An option's node and how far beneath its root it sits.
- */
-export interface OptionEntry {
-  depth: number;
-  node: CascaderNode;
-}
 
 /**
  * What the Filter list reads of the fields and the filter.
@@ -34,6 +22,14 @@ export interface UseFilterCascaderResult {
    * Whether a row is a value that can be ticked, not an attribute or folder.
    */
   isValue: (node: CascaderNode) => boolean;
+  /**
+   * A field's ticked values, a tag field's as its one key when all are meant.
+   */
+  settleValues: (
+    next: readonly string[],
+    previous: readonly string[],
+    field: Readonly<EventFilterField>,
+  ) => string[];
   /**
    * The filter ticked values mean: one rule per field with picks.
    */

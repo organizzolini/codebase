@@ -1,16 +1,15 @@
-import { ROW_PATH_SEPARATOR } from "../../components/group-strip/group-strip.constants";
-import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
+import {
+  SECTION_FOLDER,
+  TAG_NODE_DATA,
+} from "./use-group-strip-items.constants";
 
-import { TAG_NODE_DATA } from "./use-group-strip-items.constants";
-
-import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type { UseGroupStripItemsResult } from "./use-group-strip-items.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Reads what the rows of the Group, Sort and Filter menus hold.
+ * Builds and reads the rows of the Group, Sort, Select and Filter menus.
  */
 export function useGroupStripItems(): UseGroupStripItemsResult {
   // 🪝 Hooks
@@ -22,90 +21,92 @@ export function useGroupStripItems(): UseGroupStripItemsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    isOfferedRow,
-    isPickedRow,
-    toRowValues,
-    toTaggedIds,
-    toTagId,
-  };
+  return { isOfferedRow, listFolderValues, nestBySection, settleFieldPicks };
 }
 
 // 🔏 Private Functions
 
 /**
- * Whether a row can be ticked: any but a folder, which only opens its tags.
+ * Whether a row can be ticked: any but a folder, which only opens its rows.
  */
 function isOfferedRow(node: Readonly<CascaderNode>): boolean {
   return TAG_NODE_DATA.safeParse(node.data).data?.folder !== true;
 }
 
 /**
- * Whether a row is a pick: a tag or derived period, not the Tags row or a folder.
+ * The values of the heading and section folders, which open at first.
  */
-function isPickedRow(node: Readonly<CascaderNode>): boolean {
-  return isOfferedRow(node) && node.value !== ALL_TAGS_FIELD;
-}
-
-/**
- * The list's values for ticked ids: every row of a tag under several parents.
- */
-function toRowValues(
-  ids: readonly string[],
-  fields: readonly Readonly<{ values: readonly FacetValueFieldsFragment[] }>[],
-): string[] {
+function listFolderValues(items: readonly CascaderNode[]): string[] {
   const values: string[] = [];
-  const listed = new Set<string>();
+  const pending = items.toReversed();
 
-  for (const field of fields) {
-    for (const value of field.values) {
-      if (ids.includes(value.id)) {
-        listed.add(value.id);
-        values.push(`${value.id}${ROW_PATH_SEPARATOR}${value.path}`);
-      }
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    if (SECTION_FOLDER.test(node.value)) {
+      values.push(node.value);
     }
-  }
 
-  for (const id of ids) {
-    if (!listed.has(id)) {
-      values.push(id);
-    }
+    pending.push(...(node.children ?? []).toReversed());
   }
 
   return values;
 }
 
 /**
- * The tag ids a click leaves ticked, a tag under several parents being one tag.
+ * Rows under a folder that cannot be picked for each section, where their first row falls; rows with none stay beside.
  */
-function toTaggedIds(
-  next: readonly string[],
-  previous: readonly string[],
-): string[] {
-  const before = new Set<string>();
-  const changed = new Set<string>();
-  const ticked = new Set<string>();
+function nestBySection(
+  entries: readonly Readonly<{
+    node: CascaderNode;
+    section?: null | string | undefined;
+  }>[],
+  prefix: string,
+): CascaderNode[] {
+  const rows: CascaderNode[] = [];
+  const folders = new Map<string, CascaderNode[]>();
 
-  for (const value of previous) {
-    before.add(toTagId(value));
-
-    if (!next.includes(value)) {
-      changed.add(toTagId(value));
+  for (const { node, section } of entries) {
+    if (typeof section !== "string") {
+      rows.push(node);
+      continue;
     }
+
+    let children = folders.get(section);
+
+    if (children === undefined) {
+      children = [];
+      folders.set(section, children);
+      rows.push({
+        children,
+        data: { folder: true },
+        keywords: [section],
+        label: section,
+        value: `${prefix}${section}`,
+      });
+    }
+
+    children.push(node);
   }
 
-  for (const value of next) {
-    if (!before.has(toTagId(value)) || !changed.has(toTagId(value))) {
-      ticked.add(toTagId(value));
-    }
-  }
-
-  return [...ticked];
+  return rows;
 }
 
 /**
- * The tag id a row's value holds.
+ * A field's picks after a change: its one key when the field or every value is meant, else the values.
  */
-function toTagId(value: string): string {
-  return value.split(ROW_PATH_SEPARATOR)[0] ?? value;
+function settleFieldPicks(
+  next: readonly string[],
+  previous: readonly string[],
+  field: Readonly<{ all: readonly string[]; root: string }>,
+): string[] {
+  const { all, root } = field;
+  const rest = next.filter((value) => value !== root);
+  const values = new Set(all);
+  const outside = rest.filter((value) => !values.has(value));
+  // A value ticked while the field was narrows the field to it.
+  const isWhole =
+    next.includes(root) &&
+    !(previous.includes(root) && outside.length < rest.length);
+  const isEvery = all.length > 0 && all.every((value) => rest.includes(value));
+
+  return isWhole || isEvery ? [...outside, root] : rest;
 }

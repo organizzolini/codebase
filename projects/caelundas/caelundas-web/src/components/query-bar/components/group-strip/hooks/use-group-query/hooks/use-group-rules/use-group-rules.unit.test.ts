@@ -7,21 +7,19 @@ import type { EventFilterQuery } from "../../../../../filter-strip/hooks/use-fil
 import type { EventGroupField } from "../../event-groups.types";
 
 /**
- * A tag root's field with no tags of its own.
+ * A tag field with no tags of its own.
  */
 function field(id: string): EventGroupField {
   return {
     description: "",
     id,
     label: id,
-    levels: [],
     menus: {
       isFilterable: true,
       isGroupable: true,
       isSelectable: true,
       isSortable: true,
     },
-    nodes: [],
     options: [],
     values: [],
   };

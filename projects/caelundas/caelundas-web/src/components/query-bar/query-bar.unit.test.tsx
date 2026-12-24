@@ -25,11 +25,8 @@ const FACETS = [
     values: [
       facetValue({
         count: 1,
-        depth: 1,
         id: "aspect",
         name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
       }),
     ],
   }),

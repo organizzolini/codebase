@@ -18,24 +18,8 @@ const FACETS = [
   facet({
     id: "type",
     name: "Type",
-    values: [
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major",
-        names: ["Aspect", "Major"],
-        path: "aspect_major",
-      }),
-    ],
+    section: "Kind",
+    values: [facetValue({ count: 1, id: "type_aspect", name: "Aspect" })],
   }),
 ];
 
@@ -168,65 +152,41 @@ describe(SelectStrip, () => {
     });
   });
 
-  it("names a deep tag column by its own name, its path as the tooltip", async () => {
-    await renderStrip(["aspect"]);
+  it("names a tag field's column by the field", async () => {
+    await renderStrip(["tag:type"]);
 
-    expect(screen.getByText("Aspect")).toBeDefined();
-    expect(screen.getByTitle("Type › Aspect")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Type" })).toBeDefined();
   });
 
-  it("holds the tag roots under a Tag row open from the start", async () => {
+  it("lists the tag fields under their headings, open from the start, with no values", async () => {
     await renderStrip(["name"]);
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
-    await expect(screen.findByText("Tag")).resolves.toBeDefined();
-    expect(screen.getByText("Type")).toBeDefined();
+    await expect(
+      screen.findByRole("treeitem", { name: /^Type/u }),
+    ).resolves.toBeDefined();
+    expect(screen.getByText("Kind")).toBeDefined();
+    expect(screen.queryByRole("checkbox", { name: "Kind" })).toBeNull();
+    expect(screen.queryByText("Aspect")).toBeNull();
   });
 
-  it("selects a tag's children from the Select menu without losing other selections", async () => {
-    const { getSearch } = await renderStrip(["name"]);
+  it.each([
+    ["the columns named", ["name"]],
+    ["no columns chosen yet", undefined],
+  ])(
+    "adds a tag field picked in the Select menu, with %s",
+    async (_, columns) => {
+      const { getSearch } = await renderStrip(columns);
 
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Select by tags beneath Type",
-      }),
-    );
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", {
-        name: "Select by children",
-      }),
-    );
+      fireEvent.click(screen.getByRole("button", { name: "Select" }));
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Type/u }));
 
-    await waitFor(() => {
-      expect(getSearch()["select.columns"]).toStrictEqual(["name", "aspect"]);
-    });
-  });
-
-  it("selects a tag's children from the Select menu when no columns are chosen yet", async () => {
-    const { getSearch } = await renderWithSearch(
-      <SelectStrip
-        facets={FACETS}
-        layout="table"
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Select by tags beneath Type",
-      }),
-    );
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", {
-        name: "Select by children",
-      }),
-    );
-
-    await waitFor(() => {
-      expect(getSearch()["select.columns"]).toContain("aspect");
-    });
-  });
+      await waitFor(() => {
+        expect(getSearch()["select.columns"]).toContain("tag:type");
+      });
+      expect(getSearch()["select.columns"]).toContain("name");
+    },
+  );
 
   it("replaces a selected facet from its menu while preserving other selections", async () => {
     const { getSearch } = await renderStrip(["name", "tag:type"]);
@@ -242,23 +202,17 @@ describe(SelectStrip, () => {
     });
   });
 
-  it("selects a tag's children from a facet without replacing that facet", async () => {
-    const { getSearch } = await renderStrip(["name"]);
+  it("replaces a column with a tag field picked in its facet's menu", async () => {
+    const { getSearch } = await renderStrip(["name", "start"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Name" }));
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Select by tags beneath Type",
-      }),
-    );
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", {
-        name: "Select by children",
-      }),
-    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Type/u }));
 
     await waitFor(() => {
-      expect(getSearch()["select.columns"]).toStrictEqual(["name", "aspect"]);
+      expect(getSearch()["select.columns"]).toStrictEqual([
+        "tag:type",
+        "start",
+      ]);
     });
   });
 

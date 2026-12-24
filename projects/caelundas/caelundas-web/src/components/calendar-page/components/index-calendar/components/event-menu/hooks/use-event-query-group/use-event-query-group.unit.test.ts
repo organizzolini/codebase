@@ -2,9 +2,14 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../../../../../../testing/calendar/calendar-builders";
+import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
+import { createEventGroupFields } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventQueryGroup } from "./use-event-query-group";
 
@@ -29,9 +34,7 @@ describe(useEventQueryGroup, () => {
     expect(tags.map((item) => item.label)).toStrictEqual([
       "Body",
       "Mars",
-      "Aspect",
-      "Simple",
-      "Major",
+      "Simple Aspect",
       "Conjunct",
     ]);
     expect(timings).toHaveLength(16);
@@ -94,18 +97,28 @@ describe(useEventQueryGroup, () => {
     });
   });
 
-  it("enables every tag, as a grouping holds explicit tag sets", () => {
+  it("enables every field and value, as a grouping holds explicit sets", () => {
     const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
     expect(tags.every((item) => item.disabled === false)).toBe(true);
   });
 
-  it("ticks the tags the default's root levels group by, the first level of each root", () => {
-    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+  it("ticks the field the default groups by, not its values", () => {
+    const fields = createEventGroupFields([
+      facet({
+        id: "body",
+        name: "Body",
+        values: [facetValue({ count: 1, id: "body_mars", name: "Mars" })],
+      }),
+    ]);
+    const { tags } = buildGroupSections(
+      QUERY_EVENT,
+      createQueryValue({ fields }),
+    );
 
     expect(
-      tags.filter((item) => item.checked).map((item) => item.label),
-    ).toStrictEqual(["Mars", "Simple"]);
+      tags.filter((item) => item.checked).map((item) => item.id),
+    ).toStrictEqual(["body"]);
   });
 
   it("appends a period as the innermost level", () => {
@@ -120,7 +133,7 @@ describe(useEventQueryGroup, () => {
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:body", tags: ["body_luminary_sun", "body_planet_mars"] },
+      { field: "tag:body" },
       { field: "end-month" },
     ]);
   });
@@ -139,39 +152,59 @@ describe(useEventQueryGroup, () => {
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:body", tags: ["body_luminary_sun", "body_planet_mars"] },
+      { field: "tag:body" },
       { field: "month" },
     ]);
   });
 
-  it("groups by a branch tag itself, never by the tags beneath it", () => {
+  it("groups by one value of a field alone", () => {
     const query = createQueryValue({
       grouping: [{ field: "end-day" }],
       isDefaultGrouping: false,
     });
-    const major = buildGroupSections(QUERY_EVENT, query).tags.find(
-      (item) => item.label === "Major",
+    const mars = buildGroupSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Mars",
     );
 
-    major?.onSelect();
+    mars?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
       { field: "end-day" },
-      { field: "tag:aspect", tags: ["aspect_simple_major"] },
+      { field: "tag:body", tags: ["body_mars"] },
     ]);
   });
 
-  it("counts the tags beneath every parent row and gives no leaf one", () => {
-    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+  it("groups by a whole field from its row", () => {
+    const query = createQueryValue({
+      grouping: [{ field: "end-day" }],
+      isDefaultGrouping: false,
+    });
+    const body = buildGroupSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Body",
+    );
 
-    expect(
-      tags.filter((item) => item.count !== undefined).map((item) => item.label),
-    ).toStrictEqual(["Body", "Aspect", "Simple", "Major"]);
+    body?.onSelect();
+
+    expect(query.onGroupingChange).toHaveBeenCalledWith([
+      { field: "end-day" },
+      { field: "tag:body" },
+    ]);
   });
 
-  it("counts how many tags beneath a parent are grouped by, apart from the parent's own pick", () => {
+  it("counts a field's values and gives no value a count", () => {
+    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+
+    expect(tags.map((item) => [item.label, item.count?.total])).toStrictEqual([
+      ["Body", 2],
+      ["Mars", undefined],
+      ["Simple Aspect", 1],
+      ["Conjunct", undefined],
+    ]);
+  });
+
+  it("counts how many of a field's values are grouped by, apart from the field's own pick", () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:body", tags: ["body_luminary_sun"] }],
+      grouping: [{ field: "tag:body", tags: ["body_sun"] }],
       isDefaultGrouping: false,
     });
     const body = buildGroupSections(QUERY_EVENT, query).tags.find(

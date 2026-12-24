@@ -10,11 +10,16 @@ import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 import { useClusterInput } from "./use-cluster-input";
 
 const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
-  "Aspect",
-  "Sign",
+  "Direction",
+  "Eclipse",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+const GROUPING = [
+  {
+    field: "tag:event-type",
+    tags: ["event-type_direction", "event-type_eclipse"],
+  },
+];
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -53,28 +58,30 @@ describe(useClusterInput, () => {
     const { result } = renderHook(() => useClusterInput(OPTIONS));
 
     expect(result.current.groupOf(BOTH)).toStrictEqual({
-      id: "/0:id-Aspect",
-      key: "id-Aspect",
-      label: "Aspect",
+      id: "/0:event-type_direction",
+      key: "event-type_direction",
+      label: "Direction",
     });
   });
 
   it("takes the group the tree has first, whatever the event's own order", () => {
-    const groups = ["id-Sign", "id-Aspect"].map((key) => ({
-      children: null,
-      count: 1,
-      events: null,
-      hasChildren: false,
-      id: `/0:${key}`,
-      key,
-      label: key,
-      level: 0,
-    }));
+    const groups = ["event-type_eclipse", "event-type_direction"].map(
+      (key) => ({
+        children: null,
+        count: 1,
+        events: null,
+        hasChildren: false,
+        id: `/0:${key}`,
+        key,
+        label: key,
+        level: 0,
+      }),
+    );
     const { result } = renderHook(() =>
       useClusterInput({ ...OPTIONS, groups }),
     );
 
-    expect(result.current.groupOf(BOTH).key).toBe("id-Sign");
+    expect(result.current.groupOf(BOTH).key).toBe("event-type_eclipse");
   });
 
   it("names a derived time group by its formatted heading", () => {
@@ -137,50 +144,26 @@ describe(useClusterInput, () => {
     expect(result.current.edges.blocks).toStrictEqual([]);
   });
 
-  it("matches single explicit parent tags and depth-2 levels when tags are provided", async () => {
-    const fields = createEventGroupFields(await findFixtureFacets());
-    const tags = createTagTree(fields);
-    const conjunct = {
-      ...createRecord("conjunct", "2026-03-04T10:00:00Z", undefined, []),
-      tags: [
-        {
-          depth: 3,
-          id: "aspect_harmonic_harmonic-1_conjunct",
-          name: "Conjunct",
-          names: ["Aspect", "Simple", "Major", "Conjunct"],
-          path: "aspect_simple_major_conjunct",
-        },
-      ],
-    };
-
-    const singleRoot = renderHook(() =>
+  it("names a value of the grouped field from the tag tree", async () => {
+    const tags = createTagTree(
+      createEventGroupFields(await findFixtureFacets()),
+    );
+    const square = createRecord("square", "2026-03-04T10:00:00Z", undefined, [
+      "Simple Aspect",
+    ]);
+    const { result } = renderHook(() =>
       useClusterInput({
         ...OPTIONS,
-        events: [conjunct],
-        grouping: [{ field: "tag:*", tags: ["aspect"] }],
+        events: [square],
+        grouping: [{ field: "tag:event-type" }],
         tags,
       }),
     );
 
-    expect(singleRoot.result.current.groupOf(conjunct)).toStrictEqual({
-      id: "/0:aspect",
-      key: "aspect",
-      label: "Aspect",
-    });
-
-    const depthTwo = renderHook(() =>
-      useClusterInput({
-        ...OPTIONS,
-        events: [conjunct],
-        grouping: [{ depth: 2, field: "tag:aspect" }],
-        tags,
-      }),
-    );
-
-    expect(depthTwo.result.current.groupOf(conjunct)).toStrictEqual({
-      id: "/0:aspect_simple_major",
-      key: "aspect_simple_major",
-      label: "Major",
+    expect(result.current.groupOf(square)).toStrictEqual({
+      id: "/0:event-type_simple-aspect",
+      key: "event-type_simple-aspect",
+      label: "Simple Aspect",
     });
   });
 });

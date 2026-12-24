@@ -126,7 +126,7 @@ function toSelectionKey(selection: Readonly<ViewQuery>): string {
   const sort: unknown[] = [];
 
   for (const level of selection.group ?? []) {
-    group.push([level.field, level.parent, level.depth, level.tags]);
+    group.push([level.field, level.tags]);
   }
 
   for (const one of selection.sort ?? []) {

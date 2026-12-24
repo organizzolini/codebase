@@ -37,7 +37,6 @@ export function useSortLabels(): UseSortLabelsResult {
     labelSort,
     labelSortFacet,
     listSortNames,
-    pathSort,
   };
 }
 
@@ -95,12 +94,6 @@ function getSortIcon(
     if (field.id === sort.tag) {
       return field.icon;
     }
-
-    const node = field.nodes.find((candidate) => candidate.id === sort.tag);
-
-    if (node !== undefined) {
-      return node.icon;
-    }
   }
 
   return undefined;
@@ -118,7 +111,7 @@ function labelKey(key: null | QuerySortKey | undefined): string {
 }
 
 /**
- * The name a sort's facet shows: its key's, or for a tag its root's, then the tag when it is not the root's own.
+ * The name a sort's facet shows: its key's, or for a tag sort its field's name.
  */
 function labelSort(
   sort: QuerySortLevel,
@@ -133,12 +126,6 @@ function labelSort(
   for (const field of fields) {
     if (field.id === sort.tag) {
       return field.label;
-    }
-
-    const node = field.nodes.find((candidate) => candidate.id === sort.tag);
-
-    if (node !== undefined) {
-      return node.name;
     }
   }
 
@@ -183,22 +170,4 @@ function listSortNames(
   }
 
   return names;
-}
-
-/**
- * The whole name of a tag sort, for its tooltip: its root, then the tag; none for any other sort or a root's own.
- */
-function pathSort(
-  sort: QuerySortLevel,
-  fields: readonly EventGroupField[],
-): string | undefined {
-  for (const field of sort.sortKey === "TAG" ? fields : []) {
-    const node = field.nodes.find((candidate) => candidate.id === sort.tag);
-
-    if (node !== undefined) {
-      return `${field.label} › ${node.name}`;
-    }
-  }
-
-  return undefined;
 }

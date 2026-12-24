@@ -20,11 +20,8 @@ const FACETS = [
     values: [
       facetValue({
         count: 3,
-        depth: 1,
         id: "tag-aries",
         name: "Aries",
-        names: ["Aries"],
-        path: "aries",
       }),
     ],
   }),
@@ -76,11 +73,8 @@ describe(useFilterScope, () => {
         values: [
           facetValue({
             count: 5,
-            depth: 2,
-            id: "planetary_direction_retrograde",
+            id: "direction_retrograde",
             name: "Retrograde",
-            names: ["Direction", "Retrograde"],
-            path: "direction_retrograde",
           }),
         ],
       }),
@@ -90,20 +84,15 @@ describe(useFilterScope, () => {
         values: [
           facetValue({
             count: 2,
-            depth: 2,
             id: "daily_solar_rise",
             name: "Rise",
-            names: ["Solar", "Rise"],
-            path: "solar_rise",
           }),
         ],
       }),
     ];
     const sharedFilter = filterGroup(
       "and",
-      fieldRule("tag:planetary", "is_any_of", [
-        "planetary_direction_retrograde",
-      ]),
+      fieldRule("tag:planetary", "is_any_of", ["direction_retrograde"]),
     );
     const { wrapper } = await createSearchWrapper({
       filter: sharedFilter,

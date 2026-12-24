@@ -1,4 +1,3 @@
-import { PATH_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import {
   findEventPage,
   toEventFilterInput,
@@ -16,7 +15,6 @@ import {
   isComparing,
   pickOfferedGroups,
 } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
-import { ALL_TAGS_FIELD } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { toSortLevels } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import {
   createEventGroupFields,
@@ -180,8 +178,6 @@ export function resolveTreeInputs(
 ): TreeInputs {
   const { anchor, chosen, facets, filter, grouping } = context;
   const { first, last } = toRangeDates(anchor, search["layout.end"]);
-  const groupableParents = listPreviewKeys(facets);
-  const previews = search.layout === "charts" ? groupableParents : undefined;
 
   return {
     anchor,
@@ -189,7 +185,6 @@ export function resolveTreeInputs(
     compare: isComparing(search["layout.compare"], grouping),
     days: [first, last],
     filter,
-    ...(needsGroupableParents(facets, grouping) ? { groupableParents } : {}),
     grouping,
     open: [
       ...listReadGroups(
@@ -197,7 +192,6 @@ export function resolveTreeInputs(
         DRAWN_PLACES[search.layout ?? "month"],
       ),
     ],
-    ...(previews && previews.length > 0 ? { previews } : {}),
     scale: search["layout.scale"] ?? DEFAULT_TIMELINE_SCALE,
     sort: resolveSortLevels(search.sort, facets, chosen),
     table: resolveTableInputs(search, facets),
@@ -205,35 +199,6 @@ export function resolveTreeInputs(
 }
 
 // 🔏 Private Functions
-
-/** Adds groupable parent tag keys from one non-derived facet into `keys`. */
-function collectFacetPreviewKeys(
-  facet: FacetFieldsFragment,
-  keys: Set<string>,
-): void {
-  const groupable: FacetFieldsFragment["values"] = [];
-  const parentPaths = new Set<string>();
-
-  for (const value of facet.values) {
-    if (value.isGroupable) {
-      groupable.push(value);
-
-      const last = value.path.lastIndexOf(PATH_SEPARATOR);
-
-      parentPaths.add(last > 0 ? value.path.slice(0, last) : "");
-    }
-  }
-
-  if (facet.isGroupable && parentPaths.has("")) {
-    keys.add(facet.id);
-  }
-
-  for (const value of groupable) {
-    if (parentPaths.has(value.path)) {
-      keys.add(value.id);
-    }
-  }
-}
 
 /** Whether a sort level's tag and metric are permitted by `sortable` and `metrics`. */
 function isAllowedSort(
@@ -294,38 +259,7 @@ function listFacetTags(
   return keys;
 }
 
-/** Tag keys from `facets` that are groupable and have at least one child tag. */
-function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
-  const keys = new Set<string>();
-
-  for (const facet of facets) {
-    if (!facet.isDerived) {
-      collectFacetPreviewKeys(facet, keys);
-    }
-  }
-
-  return [...keys];
-}
-
-/** Whether facets are present and any grouping level uses default `tag:*`. */
-function needsGroupableParents(
-  facets: readonly FacetFieldsFragment[],
-  grouping: readonly EventGroupLevelInput[],
-): boolean {
-  if (facets.length === 0) {
-    return false;
-  }
-
-  for (const level of grouping) {
-    if (level.field === ALL_TAGS_FIELD) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-/** The grouping for any view: offered levels the data has fields for, else every tag root. */
+/** The grouping for any view: offered levels the data has fields for, else the default. */
 function resolveGrouping(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
@@ -428,7 +362,7 @@ function toPageQuery(search: CalendarSearch): PageQuery {
   };
 }
 
-/** The grouping the API reads: the default's first root alone on the month, week and day, which only color by it. */
+/** The grouping the API reads: the default's first field alone on the month, week and day, which only color by it. */
 function toQueriedGrouping(
   context: Readonly<{
     grouping: readonly EventGroupLevelInput[];
@@ -466,7 +400,7 @@ function toQueries(
     days: toDays(context.read),
     filter: context.filter,
     grouping: toQueriedGrouping(context),
-    // The table selects its columns and the tags beneath them, and every tag when colors read them; other layouts select nothing.
+    // The table selects its columns and their values, and every tag when colors read them; other layouts select nothing.
     select:
       search.layout === "table"
         ? toEventSelectInput(

@@ -33,19 +33,25 @@ describe(useFilterFieldFacet, () => {
   });
 
   describe(createFieldItems, () => {
-    it("nests tag roots under a Tag row that only opens", () => {
+    it("nests tag fields under their headings, the other fields after them", () => {
       const items = createFieldItems([
-        { id: "tag:sign", label: "Sign", type: "multiselect" },
         { id: "hour", label: "Hour", type: "number" },
+        {
+          id: "tag:sign",
+          label: "Sign",
+          section: "Zodiac",
+          type: "multiselect",
+        },
       ]);
 
-      expect(items.map((item) => item.label)).toStrictEqual(["Tag", "Hour"]);
+      expect(items.map((item) => item.label)).toStrictEqual(["Zodiac", "Hour"]);
+      expect(items[0]?.data).toStrictEqual({ folder: true });
       expect(items[0]?.children?.map((child) => child.value)).toStrictEqual([
         "tag:sign",
       ]);
     });
 
-    it("lists plain fields alone when there is no tag root", () => {
+    it("lists plain fields alone when there is no tag field", () => {
       const items = createFieldItems([
         { id: "hour", label: "Hour", type: "number" },
       ]);

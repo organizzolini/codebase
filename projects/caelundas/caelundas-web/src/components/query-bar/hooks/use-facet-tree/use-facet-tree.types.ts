@@ -15,7 +15,7 @@ export interface UseFacetTreeProperties {
   capability: "group" | "select" | "sort";
   facets: readonly FacetFieldsFragment[];
   /**
-   * Whether the selected columns limit the tag roots listed.
+   * Whether the selected columns limit the tag fields listed.
    */
   isLimited?: boolean;
   /**
@@ -37,7 +37,7 @@ export interface UseFacetTreeResult {
    */
   fields: EventGroupField[];
   /**
-   * The Tag row, then Start and End rows.
+   * The headings over the tag fields, then the Date folder.
    */
   items: CascaderNode[];
 }

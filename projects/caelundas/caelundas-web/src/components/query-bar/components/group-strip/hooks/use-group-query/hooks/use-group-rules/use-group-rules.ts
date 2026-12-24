@@ -4,7 +4,6 @@ import {
   OWNED_OPERATORS,
   TAG_FIELD_PREFIX,
 } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../event-groups.constants";
 
 import { useEventQueryFilterRules } from "./hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 
@@ -20,7 +19,7 @@ import type { UseGroupRulesResult } from "./use-group-rules.types";
 // 🧩 Hook
 
 /**
- * Applies the Group facet's rules to the filter: each picked tag root's rule updated, dropped or added.
+ * Applies the Group facet's rules to the filter: each picked tag field's rule updated, dropped or added.
  */
 export function useGroupRules(): UseGroupRulesResult {
   // 🪝 Hooks
@@ -34,7 +33,7 @@ export function useGroupRules(): UseGroupRulesResult {
   // 💪 Handlers
 
   /**
-   * The filter with a rule per Group-picked tag root: updated, dropped or added; unchanged when nothing changes.
+   * The filter with a rule per Group-picked tag field: updated, dropped or added; unchanged when nothing changes.
    */
   function applyGroupRules(
     filter: Readonly<EventFilterQuery>,
@@ -86,17 +85,13 @@ function createOwnedId(taken: ReadonlySet<string>, field: string): string {
 }
 
 /**
- * Whether a level picks tags of one tag root the data has.
+ * Whether a level picks tags of one tag field the data has.
  */
 function isPickingLevel(
   level: Readonly<EventGroupLevelInput>,
   known: ReadonlySet<string>,
 ): boolean {
-  return (
-    (level.tags?.length ?? 0) > 0 &&
-    level.field !== ALL_TAGS_FIELD &&
-    known.has(level.field)
-  );
+  return (level.tags?.length ?? 0) > 0 && known.has(level.field);
 }
 
 /**
@@ -120,7 +115,7 @@ function isSameValues(
 }
 
 /**
- * The tags each tag root's Group level picks, by root field; no level that picks none or spans every root.
+ * The tags each tag field's Group level picks, by tag field; no level that picks none or spans every field.
  */
 function listGroupPicks(
   grouping: readonly EventGroupLevelInput[],
@@ -148,7 +143,7 @@ function listGroupPicks(
 }
 
 /**
- * The tag root a rule mirrors when the Group facet owns it: a plain `group:` union rule.
+ * The tag field a rule mirrors when the Group facet owns it: a plain `group:` union rule.
  */
 function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
   return node.type === "rule" &&

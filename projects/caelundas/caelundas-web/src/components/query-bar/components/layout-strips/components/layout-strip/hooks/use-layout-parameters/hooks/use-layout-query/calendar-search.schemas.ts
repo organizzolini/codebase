@@ -13,10 +13,7 @@ import {
   toMetricSlug,
 } from "../../../../../../../../metric-slugs.utilities";
 import { FILTER_OPERATORS } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import {
-  MAXIMUM_GROUP_DEPTH,
-  MAXIMUM_GROUP_LEVELS,
-} from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
+import { MAXIMUM_GROUP_LEVELS } from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import { FOLDABLE_STRIPS } from "../../../../../../../query-strip/query-strip.constants";
 import {
   parseLayoutName,
@@ -43,10 +40,6 @@ const calendarDateSchema = z.iso.date();
 const BASE_COLUMN_IDS: ReadonlySet<string> = new Set(
   BASE_COLUMNS.map((column) => column.id),
 );
-
-// A depth out of range is forgotten rather than the level dropped: the
-// level's depth is brought within its root's tree once the tree is read.
-const groupDepthSchema = z.number().int().min(1).max(MAXIMUM_GROUP_DEPTH);
 
 const filterValueSchema = z.union([
   z.array(z.union([z.null(), z.number(), z.string()])),
@@ -79,18 +72,8 @@ const filterGroupSchema = z.object({
 });
 
 const groupLevelSchema = z.object({
-  depth: z
-    .unknown()
-    .transform((depth) => groupDepthSchema.safeParse(depth).data)
-    .optional(),
   field: z.string().min(1),
-  // The tag whose children the level groups by; anything but an id is
-  // forgotten, which groups by the root's own.
-  parent: z
-    .unknown()
-    .transform((parent) => z.string().min(1).safeParse(parent).data)
-    .optional(),
-  // Anything but a list of ids is forgotten, like a depth out of range.
+  // Anything but a list of ids is forgotten.
   tags: z
     .unknown()
     .transform((tags) => z.array(z.string()).safeParse(tags).data)

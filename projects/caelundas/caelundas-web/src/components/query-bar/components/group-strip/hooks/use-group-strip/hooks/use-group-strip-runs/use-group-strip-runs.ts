@@ -3,14 +3,10 @@ import { useCallback } from "react";
 import { useEventGroupTags } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
 import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
-import { DEFAULT_GROUP_LABEL } from "../../../use-group-query/event-groups.constants";
 
 import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type { GroupRun } from "../../../../group-strip.types";
-import type {
-  EventGroupField,
-  GroupNodeOption,
-} from "../../../use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { UseGroupStripRunsResult } from "./use-group-strip-runs.types";
 import type { ReactNode } from "react";
 
@@ -37,27 +33,20 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
           ? summarizeTags(field, tags)
           : undefined;
 
-      return picked?.icon ?? findRunNodes(run, field)[0]?.icon ?? field?.icon;
+      return picked?.icon ?? field?.icon;
     },
     [summarizeTags],
   );
   const labelGroupRun = useCallback(
     (run: GroupRun, fields: readonly EventGroupField[]): string => {
       const field = fields.find((candidate) => candidate.id === run.field);
-      const names = findRunNodes(run, field).map((node) => node.name);
       const tags = collectRunTags(run);
       const picked =
         field !== undefined && tags.length > 0
           ? summarizeTags(field, tags)
           : undefined;
 
-      if (picked !== undefined) {
-        names.push(picked.label);
-      }
-
-      return names.length === 0
-        ? (field?.label ?? run.field)
-        : names.join(", ");
+      return picked?.label ?? field?.label ?? run.field;
     },
     [summarizeTags],
   );
@@ -65,14 +54,13 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
     (
       facets: Readonly<{
         fields: readonly EventGroupField[];
-        isDefaultGrouping: boolean;
         runs: readonly GroupRun[];
       }>,
     ): string[] => {
-      const names = facets.isDefaultGrouping ? [DEFAULT_GROUP_LABEL] : [];
+      const names: string[] = [];
 
       // A loop rather than a mapping callback keeps the call stacks shallow.
-      for (const run of facets.isDefaultGrouping ? [] : facets.runs) {
+      for (const run of facets.runs) {
         names.push(labelGroupRun(run, facets.fields));
       }
 
@@ -84,15 +72,14 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
     (run: GroupRun, fields: readonly EventGroupField[]): string => {
       const field = fields.find((candidate) => candidate.id === run.field);
       const label = field?.label ?? run.field;
-      const names = findRunNodes(run, field).map((node) => node.name);
-
+      const names: string[] = [];
       const tags = collectRunTags(run);
 
       if (field !== undefined && tags.length > 0) {
-        names.push(...summarizeTags(field, tags).names);
+        names.push(...(summarizeTags(field, tags)?.names ?? []));
       }
 
-      // A tag named as its root adds nothing to the path: Body, not Body › Body.
+      // A value named as its field adds nothing: Twilight, not Twilight › Twilight.
       const rest = names.filter((name) => name !== label);
 
       return rest.length === 0 ? label : `${label} › ${rest.join(", ")}`;
@@ -130,28 +117,6 @@ function collectRunTags(run: GroupRun): string[] {
   }
 
   return tags;
-}
-
-/**
- * The tags a run groups by the children of, in the run's order.
- */
-function findRunNodes(
-  run: GroupRun,
-  field: EventGroupField | undefined,
-): GroupNodeOption[] {
-  const nodes: GroupNodeOption[] = [];
-
-  for (const level of run.levels) {
-    const node = field?.nodes.find(
-      (candidate) => candidate.id === level.parent,
-    );
-
-    if (node !== undefined) {
-      nodes.push(node);
-    }
-  }
-
-  return nodes;
 }
 
 /**

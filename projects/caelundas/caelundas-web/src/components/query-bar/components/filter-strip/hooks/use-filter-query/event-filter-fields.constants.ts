@@ -48,45 +48,10 @@ const RANGE_OPERATORS: EventFilterOperator[] = [
   },
 ];
 
-// 🔑 Public Constants
-
-export const NUMERIC_TAG_NAME = /\d$/u;
-
-export const EVENT_COUNT_FORMAT = new Intl.PluralRules("en-US");
-
-/** The noun after a count of events, by plural category. */
-export const EVENT_COUNT_NOUNS: Readonly<Record<Intl.LDMLPluralRule, string>> =
-  {
-    few: "events",
-    many: "events",
-    one: "event",
-    other: "events",
-    two: "events",
-    zero: "events",
-  };
-
-/**
- * Operators every tag field offers, in builder order.
- */
-export const TAG_FIELD_OPERATORS: EventFilterOperator[] = [
-  {
-    arity: "many",
-    inverse: DISCRETE_OPERATORS.isNoneOf,
-    label: "is any of",
-    value: DISCRETE_OPERATORS.isAnyOf,
-  },
-  {
-    arity: "many",
-    inverse: DISCRETE_OPERATORS.isAnyOf,
-    label: "is none of",
-    value: DISCRETE_OPERATORS.isNoneOf,
-  },
-];
-
 /**
  * The operators a numeric field offers: equality, the orderings, and a range.
  */
-export const NUMBER_FIELD_OPERATORS: EventFilterOperator[] = [
+const NUMBER_FIELD_OPERATORS: EventFilterOperator[] = [
   {
     inverse: NUMBER_OPERATORS.neq,
     label: "equals",
@@ -128,6 +93,39 @@ export const NUMBER_FIELD_OPERATORS: EventFilterOperator[] = [
     inverse: NUMBER_OPERATORS.between,
     label: "is not between",
     value: NUMBER_OPERATORS.notBetween,
+  },
+];
+
+// 🔑 Public Constants
+
+export const EVENT_COUNT_FORMAT = new Intl.PluralRules("en-US");
+
+/** The noun after a count of events, by plural category. */
+export const EVENT_COUNT_NOUNS: Readonly<Record<Intl.LDMLPluralRule, string>> =
+  {
+    few: "events",
+    many: "events",
+    one: "event",
+    other: "events",
+    two: "events",
+    zero: "events",
+  };
+
+/**
+ * Operators every tag field offers, in builder order.
+ */
+export const TAG_FIELD_OPERATORS: EventFilterOperator[] = [
+  {
+    arity: "many",
+    inverse: DISCRETE_OPERATORS.isNoneOf,
+    label: "is any of",
+    value: DISCRETE_OPERATORS.isAnyOf,
+  },
+  {
+    arity: "many",
+    inverse: DISCRETE_OPERATORS.isAnyOf,
+    label: "is none of",
+    value: DISCRETE_OPERATORS.isNoneOf,
   },
 ];
 

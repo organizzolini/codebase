@@ -20,11 +20,8 @@ const FIELDS = renderHook(() =>
       values: [
         facetValue({
           count: 3,
-          depth: 1,
           id: "tag-aries",
           name: "Aries",
-          names: ["Aries"],
-          path: "aries",
         }),
       ],
     }),
@@ -53,7 +50,6 @@ describe(useFilterOpener, () => {
       placeholder: "Filter by...",
       selectable: expect.any(Function),
       value: expect.any(Array),
-      verb: "Filter",
     });
     expect(result.current.items.length).toBeGreaterThan(0);
   });

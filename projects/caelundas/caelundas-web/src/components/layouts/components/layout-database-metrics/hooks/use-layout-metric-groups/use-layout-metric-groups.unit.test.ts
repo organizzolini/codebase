@@ -100,7 +100,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current).toStrictEqual({
       expanded: new Set<string>(),
       groups: [],
-      open: expect.any(Function) as () => void,
       rows: [],
       toggle: expect.any(Function) as () => void,
     });
@@ -219,25 +218,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current.groups.state.picked).toStrictEqual([]);
   });
 
-  it("opens the groups named over the top-level ones, naming the last", () => {
-    const { result } = renderHook(
-      () => ({ groups: use(LayoutGroupsContext), layout: useLayout(LOADED) }),
-      { wrapper },
-    );
-
-    act(() => {
-      result.current.layout.open("/0:Alpha", "/0:Alpha/1:One");
-    });
-
-    expect([...result.current.layout.expanded]).toStrictEqual([
-      "/0:Alpha",
-      "/0:Alpha/1:One",
-    ]);
-    expect(result.current.groups.state.picked).toStrictEqual([
-      { color: undefined, id: "/0:Alpha/1:One", label: "One" },
-    ]);
-  });
-
   it("names nothing for a group the tree does not hold", () => {
     const { result } = renderHook(
       () => ({ groups: use(LayoutGroupsContext), layout: useLayout(LOADED) }),
@@ -246,7 +226,6 @@ describe(useLayoutMetricGroups, () => {
 
     act(() => {
       result.current.layout.toggle("/0:gone");
-      result.current.layout.open("/0:Alpha", "/0:gone");
     });
 
     expect(result.current.groups.state.picked).toStrictEqual([]);

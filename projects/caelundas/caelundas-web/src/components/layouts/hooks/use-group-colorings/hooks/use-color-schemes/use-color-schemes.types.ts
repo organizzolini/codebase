@@ -9,7 +9,7 @@ import type { ColorScheme } from "../../calendar-color-schemes.types";
  */
 export interface UseColorSchemesResult {
   /**
-   * Colors events by grouping, tags beneath the first level from their parent's color.
+   * Colors events by grouping: a palette color for each value.
    */
   createColorScheme: (
     grouping: readonly EventGroupLevelInput[],

@@ -41,13 +41,9 @@ export type LayoutGroupsAction =
   | {
       base?: ReadonlySet<string> | undefined;
       /**
-       * The groups to open, the one picked last.
+       * The groups to open.
        */
       ids: readonly string[];
-      /**
-       * Named for the Group strip when a click opened them; absent when a read did.
-       */
-      picked?: PickedGroup | undefined;
       type: "open";
     }
   | {

@@ -12,7 +12,7 @@ const ALL_EVENTS = `&filter=${encodeURIComponent(
 // The calendar draws a group closed until the link opens it.
 const OPEN_MERCURY = `&group=${encodeURIComponent(
   JSON.stringify([{ field: "tag:body" }]),
-)}&open=${encodeURIComponent("/0:body_planet_mercury")}`;
+)}&open=${encodeURIComponent("/0:body_mercury")}`;
 
 const OPEN: FixtureEvent = {
   end: "2026-03-05T17:00:00.000Z",
@@ -20,7 +20,7 @@ const OPEN: FixtureEvent = {
   name: "Neptune Ingress",
   note: "Neptune stays in a sign",
   start: "2026-03-03T17:00:00.000Z",
-  tagIds: ["body_planet_mercury"],
+  tagIds: ["body_mercury"],
   timezone: "America/New_York",
 };
 

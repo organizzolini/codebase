@@ -1,14 +1,10 @@
-import type {
-  NodeRelation,
-  NodeState,
-  UseNodeMenuResult,
-} from "./use-node-menu.types";
+import type { UseNodeMenuResult } from "./use-node-menu.types";
 import type { MouseEvent, SyntheticEvent } from "react";
 
 // 🧩 Hook
 
 /**
- * Gives a tag's menu its pick counts, item states and labels, and the press handlers that keep it from the row beneath.
+ * Gives a row its pick counts, and the press handlers that keep its button from the row beneath.
  */
 export function useNodeMenu(): UseNodeMenuResult {
   // 🪝 Hooks
@@ -24,12 +20,7 @@ export function useNodeMenu(): UseNodeMenuResult {
     countPicked,
     keepPress,
     swallowPress,
-    toAriaChecked,
     toCountText,
-    toggleNodeValues,
-    toNodeMenuLabel,
-    toNodeState,
-    toNodeStates,
   };
 }
 
@@ -59,71 +50,9 @@ function swallowPress(event: MouseEvent): void {
   event.stopPropagation();
   event.preventDefault();
 }
-
-/**
- * A state as the `aria-checked` of its menu item: `mixed` for some.
- */
-function toAriaChecked(state: NodeState): "mixed" | boolean {
-  return state === "indeterminate" ? "mixed" : state === "checked";
-}
 /**
  * The count pill's text: the tags picked beneath a tag over all of them, or nothing when none is.
  */
 function toCountText(picked: number, total: number): string | undefined {
   return picked === 0 ? undefined : `${String(picked)}/${String(total)}`;
-}
-
-/**
- * The picks after a menu item is pressed: its tags all cleared when all were picked, else all added.
- */
-function toggleNodeValues(
-  value: readonly string[],
-  tags: readonly string[],
-): string[] {
-  return toNodeState(value, tags) === "checked"
-    ? value.filter((entry) => !tags.includes(entry))
-    : [...new Set([...value, ...tags])];
-}
-
-/**
- * The words of a menu item: its verb, then the tags it takes.
- */
-function toNodeMenuLabel(verb: string, relation: NodeRelation): string {
-  return `${verb} by ${relation}`;
-}
-
-/**
- * How many of a menu item's tags are picked: all, some or none.
- */
-function toNodeState(
-  value: readonly string[],
-  tags: readonly string[],
-): NodeState {
-  let picked = 0;
-
-  for (const tag of tags) {
-    if (value.includes(tag)) {
-      picked += 1;
-    }
-  }
-
-  if (picked === 0) {
-    return "unchecked";
-  }
-
-  return picked === tags.length ? "checked" : "indeterminate";
-}
-
-/**
- * The state of each menu item, from the tags each takes and the picks.
- */
-function toNodeStates(
-  value: readonly string[],
-  relations: Readonly<Record<NodeRelation, readonly string[]>>,
-): Record<NodeRelation, NodeState> {
-  return {
-    children: toNodeState(value, relations.children),
-    descendants: toNodeState(value, relations.descendants),
-    leaves: toNodeState(value, relations.leaves),
-  };
 }

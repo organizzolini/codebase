@@ -28,7 +28,6 @@ const ROW: QueryMenuRow = {
 const MODEL: QueryMenuRowModel = {
   control: undefined,
   counts: undefined,
-  ellipsis: undefined,
   isPicked: false,
   search: SEARCH,
 };

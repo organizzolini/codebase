@@ -8,10 +8,7 @@ import {
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 import { useFacetTree } from "../../../../../../hooks/use-facet-tree/use-facet-tree";
 import { createEventGroupFields } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  METRICS_PARENT,
-  TAG_SORT_PARENT,
-} from "../../../../sort-strip.constants";
+import { METRICS_PARENT } from "../../../../sort-strip.constants";
 import { useSortLabels } from "../use-sort-facets/hooks/use-sort-labels/use-sort-labels";
 
 import { useSortLevels } from "./use-sort-levels";
@@ -32,38 +29,12 @@ const FACETS = [
   facet({
     id: "aspect",
     name: "Aspect",
-    values: [
-      facetValue({
-        count: 2,
-        depth: 1,
-        id: "simple",
-        name: "Simple",
-        names: ["Simple"],
-        path: "simple",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major",
-        names: ["Simple", "Major"],
-        path: "simple_major",
-      }),
-    ],
+    values: [facetValue({ count: 2, id: "aspect_square", name: "Square" })],
   }),
   facet({
     id: "body",
     name: "Body",
-    values: [
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "sun",
-        name: "Sun",
-        names: ["Sun"],
-        path: "sun",
-      }),
-    ],
+    values: [facetValue({ count: 1, id: "body_sun", name: "Sun" })],
   }),
 ];
 const FIELDS = createEventGroupFields(FACETS);
@@ -73,10 +44,10 @@ const COUNT_DESC: QuerySortLevel = {
   sortDirection: "DESC",
   sortKey: "COUNT",
 };
-const IN_SIMPLE: QuerySortLevel = {
+const IN_ASPECT: QuerySortLevel = {
   sortDirection: "ASC",
   sortKey: "TAG",
-  tag: "simple",
+  tag: "tag:aspect",
 };
 
 const {
@@ -112,7 +83,7 @@ describe(useSortLevels, () => {
   });
 
   describe("createSortItems", () => {
-    it("offers the keys first, the tag order holding each tag root", () => {
+    it("offers the keys first, the tag order holding each tag field", () => {
       const items = createSortItems(TAGS);
 
       expect(items.map((item) => item.value)).toStrictEqual([
@@ -133,7 +104,7 @@ describe(useSortLevels, () => {
       ]);
     });
 
-    it("draws an icon beside each key, only the tag order holding roots", () => {
+    it("draws an icon beside each key, only the tag order holding fields", () => {
       for (const item of createSortItems(TAGS)[1]?.children ?? []) {
         expect(item.icon).toBeDefined();
         expect(item.children).toBeUndefined();
@@ -142,20 +113,17 @@ describe(useSortLevels, () => {
       expect(createSortItems(TAGS)[0]?.icon).toBeDefined();
     });
 
-    it("holds the roots under an own Tag row where the tag order is not offered", () => {
+    it("lists the fields by themselves where the tag order is not offered", () => {
       const items = createSortItems(TAGS, ["NAME"]);
 
       expect(items.map((item) => item.value)).toStrictEqual([
-        TAG_SORT_PARENT,
+        "by:tag:aspect",
+        "by:tag:body",
         METRICS_PARENT,
       ]);
-      expect(items[0]?.children).toHaveLength(2);
-      expect(items[1]?.children?.map((item) => item.value)).toStrictEqual([
+      expect(items[2]?.children?.map((item) => item.value)).toStrictEqual([
         "NAME",
       ]);
-      expect(isSortChoice({ label: "Tag", value: TAG_SORT_PARENT })).toBe(
-        false,
-      );
       expect(isSortChoice({ label: "Name", value: "NAME" })).toBe(true);
     });
 
@@ -167,61 +135,25 @@ describe(useSortLevels, () => {
       expect(isSortChoice(metrics ?? { label: "", value: "" })).toBe(false);
     });
 
-    it("leaves out a tag that is not sortable, and cannot tick a folder", () => {
+    it("lists fields under headings that cannot be ticked, and no values", () => {
       const tags = toTags([
         facet({
           id: "aspect",
           name: "Aspect",
+          section: "Sky",
           values: [
-            facetValue({
-              count: 2,
-              depth: 1,
-              id: "simple",
-              isSortable: false,
-              name: "Simple",
-              names: ["Simple"],
-              path: "simple",
-            }),
-            facetValue({
-              count: 1,
-              depth: 2,
-              id: "major",
-              name: "Major",
-              names: ["Simple", "Major"],
-              path: "simple_major",
-            }),
-            facetValue({
-              count: 1,
-              depth: 3,
-              id: "square",
-              name: "Square",
-              names: ["Simple", "Major", "Square"],
-              path: "simple_major_square",
-            }),
+            facetValue({ count: 1, id: "aspect_square", name: "Square" }),
           ],
         }),
       ]);
-      const aspect = createSortItems(tags)[0]?.children?.find(
-        (item) => item.value === "by:tag:aspect",
-      );
-      const [simple] = aspect?.children ?? [];
+      const [heading] = createSortItems(tags)[0]?.children ?? [];
 
-      expect(simple?.value).toBe("by:simple");
-      expect(isSortChoice(simple ?? { label: "", value: "" })).toBe(false);
-      expect(simple?.children?.map((item) => item.value)).toStrictEqual([
-        "by:major",
+      expect(heading?.value).toBe("by:heading:Sky");
+      expect(isSortChoice(heading ?? { label: "", value: "" })).toBe(false);
+      expect(heading?.children?.map((item) => item.value)).toStrictEqual([
+        "by:tag:aspect",
       ]);
-    });
-
-    it("prefixes each tag and the tags beneath it, so none is taken for a key", () => {
-      const aspect = createSortItems(TAGS)[0]?.children?.find(
-        (item) => item.value === "by:tag:aspect",
-      );
-
-      expect(aspect?.children?.map((child) => child.value)).toStrictEqual([
-        "by:simple",
-      ]);
-      expect(aspect?.children?.[0]?.children).toBeUndefined();
+      expect(heading?.children?.[0]?.children ?? []).toStrictEqual([]);
     });
 
     it("offers no derived field, which has no tags to rank by", () => {
@@ -246,10 +178,10 @@ describe(useSortLevels, () => {
 
   describe("toSortValue", () => {
     it("ticks each sort's key, or the tag with a prefix", () => {
-      expect(toSortValue([NAME_ASC, COUNT_DESC, IN_SIMPLE])).toStrictEqual([
+      expect(toSortValue([NAME_ASC, COUNT_DESC, IN_ASPECT])).toStrictEqual([
         "NAME",
         "COUNT",
-        "by:simple",
+        "by:tag:aspect",
       ]);
       expect(toSortValue([])).toStrictEqual([]);
       expect(
@@ -264,9 +196,9 @@ describe(useSortLevels, () => {
         NAME_ASC,
         { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
-      expect(toSorts(["NAME", "by:simple"], [NAME_ASC])).toStrictEqual([
+      expect(toSorts(["NAME", "by:tag:aspect"], [NAME_ASC])).toStrictEqual([
         NAME_ASC,
-        IN_SIMPLE,
+        IN_ASPECT,
       ]);
     });
 
@@ -455,10 +387,10 @@ describe(useSortLevels, () => {
     });
 
     it("replaces with a tag sort, and leaves the sorts for a stale value", () => {
-      expect(replaceSortAt(SORTS, 0, "by:major")[0]).toStrictEqual({
+      expect(replaceSortAt(SORTS, 0, "by:tag:body")[0]).toStrictEqual({
         sortDirection: "DESC",
         sortKey: "TAG",
-        tag: "major",
+        tag: "tag:body",
       });
       expect(replaceSortAt(SORTS, 0, "nonsense")).toStrictEqual(SORTS);
     });

@@ -18,7 +18,6 @@ export interface MetricChartProperties {
   bars: readonly ChartBar[];
   className?: string;
   metric: MetricFieldsFragment;
-  onOpen: (parent: string, id: string, color?: string) => void;
   /**
    * Cycles the sort by the metric; the sort button is absent without it.
    */
@@ -35,7 +34,7 @@ export interface MetricChartProperties {
 export function MetricChart(
   properties: Readonly<MetricChartProperties>,
 ): ReactNode {
-  const { bars, className, metric, onOpen, onSort, onToggle, sortDirection } =
+  const { bars, className, metric, onSort, onToggle, sortDirection } =
     properties;
 
   // 🪝 Hooks
@@ -86,7 +85,6 @@ export function MetricChart(
           bars={bars}
           className="contents"
           metric={metric}
-          onOpen={onOpen}
           onToggle={onToggle}
         />
         <ul className="sr-only focus-within:not-sr-only focus-within:flex focus-within:flex-wrap focus-within:gap-1">

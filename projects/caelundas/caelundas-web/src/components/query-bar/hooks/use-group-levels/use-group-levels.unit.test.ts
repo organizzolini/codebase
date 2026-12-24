@@ -20,57 +20,22 @@ const { getCollapseHandlers, labelGroupLevel, toGroupValue } = renderHook(() =>
 
 const FIELDS = createEventGroupFields([
   facet({
-    id: "type",
-    name: "Type",
+    id: "body",
+    name: "Body",
     values: [
-      facetValue({
-        count: 2,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        note: "Two bodies",
-        path: "aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major Aspect",
-        names: ["Aspect", "Major Aspect"],
-        path: "aspect_major-aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 3,
-        id: "conjunct",
-        name: "Conjunct",
-        names: ["Aspect", "Major Aspect", "Conjunct"],
-        path: "aspect_major-aspect_conjunct",
-      }),
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "ingress",
-        name: "Ingress",
-        names: ["Ingress"],
-        path: "ingress",
-      }),
+      facetValue({ count: 2, id: "body_mars", name: "Mars" }),
+      facetValue({ count: 1, id: "body_moon", name: "Moon" }),
     ],
   }),
   ...DERIVED_FACETS,
 ]);
-const TYPE: EventGroupLevelInput = { field: "tag:type" };
-const DAY: EventGroupLevelInput = { field: "day" };
-const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
-const IN_MAJOR: EventGroupLevelInput = { field: "tag:type", parent: "major" };
+const BODY: EventGroupLevelInput = { field: "tag:body" };
 
 describe(useGroupLevels, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useGroupLevels());
 
     expect(result.current).toStrictEqual({
-      createTagParent: expect.any(Function),
       getCollapseHandlers: expect.any(Function),
       getGroupHint: expect.any(Function),
       hasGroupRows: expect.any(Function),
@@ -81,50 +46,39 @@ describe(useGroupLevels, () => {
 
   describe("group-strip utilities", () => {
     describe(toGroupValue, () => {
-      it("ticks nothing for the default", () => {
-        expect(toGroupValue([TYPE], FIELDS, true)).toStrictEqual([]);
-      });
-
-      it("ticks each level's tags, the tags beneath the parent or root of an older level, or its derived field", () => {
-        expect(toGroupValue([DAY, TYPE, IN_ASPECT], FIELDS)).toStrictEqual([
+      it("ticks a whole field by its one key, and a derived field by its id", () => {
+        expect(toGroupValue([{ field: "day" }, BODY])).toStrictEqual([
           "day",
-          "aspect",
-          "ingress",
-          "major",
+          "body",
         ]);
       });
 
-      it("ticks nothing for no grouping", () => {
-        expect(toGroupValue([], FIELDS)).toStrictEqual([]);
+      it("ticks the values a level picks", () => {
+        expect(
+          toGroupValue([{ field: "tag:body", tags: ["body_mars"] }]),
+        ).toStrictEqual(["body_mars"]);
       });
 
-      it("ticks the tags a level makes a group of each", () => {
-        expect(
-          toGroupValue(
-            [{ field: "tag:type", tags: ["ingress", "conjunct"] }],
-            FIELDS,
-          ),
-        ).toStrictEqual(["ingress", "conjunct"]);
+      it("ticks nothing for no grouping", () => {
+        expect(toGroupValue([])).toStrictEqual([]);
       });
     });
 
     describe(labelGroupLevel, () => {
-      it("names a level by its field, then the tag it groups by the children of", () => {
-        expect(labelGroupLevel(TYPE, FIELDS)).toBe("Type");
-        expect(labelGroupLevel(IN_ASPECT, FIELDS)).toBe("Type › Aspect");
-        expect(labelGroupLevel(IN_MAJOR, FIELDS)).toBe("Type › Major Aspect");
+      it("names a whole field by the field alone, never a count of values", () => {
+        expect(labelGroupLevel(BODY, FIELDS)).toBe("Body");
       });
 
-      it("names a level of picked tags by the tags", () => {
+      it("names a level of picked values by the values, in rank order", () => {
         expect(
           labelGroupLevel(
-            { field: "tag:type", tags: ["ingress", "conjunct"] },
+            { field: "tag:body", tags: ["body_moon", "body_mars"] },
             FIELDS,
           ),
-        ).toBe("Type › Conjunct, Ingress");
+        ).toBe("Body › Mars, Moon");
         expect(
-          labelGroupLevel({ field: "tag:type", tags: ["gone"] }, FIELDS),
-        ).toBe("Type");
+          labelGroupLevel({ field: "tag:body", tags: ["gone"] }, FIELDS),
+        ).toBe("Body");
       });
 
       it("names a level by its id when the field is gone", () => {
@@ -134,7 +88,7 @@ describe(useGroupLevels, () => {
 
     describe(getCollapseHandlers, () => {
       it("acts on the levels given and no others", () => {
-        const collapseAll = vi.fn();
+        const collapseAll = vi.fn<() => void>();
         const handlers = getCollapseHandlers(
           {
             canCollapse: (levels) => levels.includes(1),

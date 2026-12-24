@@ -15,89 +15,94 @@ import type { EventGroupLevelInput } from "../../../../../../../../../calendar-f
 
 const { labelGroupLevel, toGroupValue } = renderHook(() => useGroupLevels())
   .result.current;
-const { toGrouping, toGroupingChange } = renderHook(() => useGroupStripChange())
-  .result.current;
+const { isDefault, toGrouping, toGroupingChange } = renderHook(() =>
+  useGroupStripChange(),
+).result.current;
 
 const FIELDS = createEventGroupFields([
   facet({
-    id: "type",
-    name: "Type",
+    id: "event-type",
+    name: "Event Type",
+    values: [
+      facetValue({ count: 3, id: "event-type_direction", name: "Direction" }),
+    ],
+  }),
+  facet({
+    id: "body",
+    isDefaultGroup: false,
+    name: "Body",
     values: [
       facetValue({
         count: 2,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        note: "Two bodies",
-        path: "aspect",
+        id: "body_sun",
+        name: "Sun",
+        section: "Luminaries",
+      }),
+      facetValue({
+        count: 2,
+        id: "body_mars",
+        name: "Mars",
+        section: "Planets",
       }),
       facetValue({
         count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major Aspect",
-        names: ["Aspect", "Major Aspect"],
-        path: "aspect_major-aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 3,
-        id: "conjunct",
-        name: "Conjunct",
-        names: ["Aspect", "Major Aspect", "Conjunct"],
-        path: "aspect_major-aspect_conjunct",
-      }),
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "ingress",
-        name: "Ingress",
-        names: ["Ingress"],
-        path: "ingress",
+        id: "body_venus",
+        name: "Venus",
+        section: "Planets",
       }),
     ],
   }),
   ...DERIVED_FACETS,
 ]);
-const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const BODY: EventGroupLevelInput = { field: "tag:body" };
 const DAY: EventGroupLevelInput = { field: "day" };
+const MARS: EventGroupLevelInput = { field: "tag:body", tags: ["body_mars"] };
 
 describe(useGroupStripChange, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useGroupStripChange());
 
     expect(result.current).toStrictEqual({
-      levelKey: expect.any(Function),
+      isDefault: expect.any(Function),
       toGrouping: expect.any(Function),
       toGroupingChange: expect.any(Function),
       wantLevels: expect.any(Function),
     });
   });
 
-  describe(toGroupingChange, () => {
-    it("is the default again when every tag root, and nothing else, is ticked", () => {
+  describe(isDefault, () => {
+    it("is Event Type alone, whole", () => {
+      expect(isDefault([{ field: "tag:event-type" }], FIELDS)).toBe(true);
+      expect(isDefault([BODY], FIELDS)).toBe(false);
       expect(
-        toGroupingChange(["tag:type"], { fields: FIELDS, grouping: [DAY] }),
+        isDefault(
+          [{ field: "tag:event-type", tags: ["event-type_direction"] }],
+          FIELDS,
+        ),
+      ).toBe(false);
+    });
+  });
+
+  describe(toGroupingChange, () => {
+    it("is the default again when Event Type alone is ticked", () => {
+      expect(
+        toGroupingChange(["event-type"], { fields: FIELDS, grouping: [DAY] }),
       ).toStrictEqual([]);
     });
 
-    it("groups by the tags ticked, branches among them, and the periods ticked", () => {
+    it("groups by the values and periods ticked", () => {
       expect(
-        toGroupingChange(["aspect", "conjunct", "day"], {
+        toGroupingChange(["body_mars", "day"], {
           fields: FIELDS,
-          grouping: [TYPE],
+          grouping: [BODY],
         }),
-      ).toStrictEqual([
-        { field: "tag:type", tags: ["aspect", "conjunct"] },
-        DAY,
-      ]);
+      ).toStrictEqual([MARS, DAY]);
     });
   });
 
   describe(toGrouping, () => {
     it("reads a ticked derived field, and drops one no longer ticked", () => {
-      expect(toGrouping(["day"], [], FIELDS)).toStrictEqual([{ field: "day" }]);
+      expect(toGrouping(["day"], [], FIELDS)).toStrictEqual([DAY]);
       expect(toGrouping(["week"], [DAY], FIELDS)).toStrictEqual([
         { field: "week" },
       ]);
@@ -108,7 +113,7 @@ describe(useGroupStripChange, () => {
         { field: "month" },
         { field: "end-month" },
       ]);
-      expect(toGroupValue([{ field: "end-month" }], FIELDS)).toStrictEqual([
+      expect(toGroupValue([{ field: "end-month" }])).toStrictEqual([
         "end-month",
       ]);
       expect(labelGroupLevel({ field: "end-month" }, FIELDS)).toBe(
@@ -117,43 +122,51 @@ describe(useGroupStripChange, () => {
       expect(labelGroupLevel({ field: "month" }, FIELDS)).toBe("Start / Month");
     });
 
-    it("reads a tag root ticked alone as a level of its own children", () => {
-      expect(toGrouping(["tag:type"], [], FIELDS)).toStrictEqual([TYPE]);
+    it("writes a ticked field as its one level, with no values", () => {
+      expect(toGrouping(["body"], [], FIELDS)).toStrictEqual([BODY]);
     });
 
-    it("reads every tag ticked, a tag with tags beneath it too, as the one level of groups, with no depth and nothing above or beneath implied", () => {
-      expect(toGrouping(["aspect"], [], FIELDS)).toStrictEqual([
-        { field: "tag:type", tags: ["aspect"] },
+    it("writes only the values ticked, in rank order", () => {
+      expect(toGrouping(["body_mars", "body_sun"], [], FIELDS)).toStrictEqual([
+        { field: "tag:body", tags: ["body_mars", "body_sun"] },
       ]);
+    });
+
+    it("collapses every value ticked into the whole field", () => {
       expect(
-        toGrouping(["ingress", "major", "conjunct"], [], FIELDS),
-      ).toStrictEqual([
-        { field: "tag:type", tags: ["major", "conjunct", "ingress"] },
+        toGrouping(["body_sun", "body_mars", "body_venus"], [], FIELDS),
+      ).toStrictEqual([BODY]);
+    });
+
+    it("narrows a whole field to a value ticked in it", () => {
+      expect(toGrouping(["body", "body_mars"], [BODY], FIELDS)).toStrictEqual([
+        MARS,
       ]);
+    });
+
+    it("never writes a heading or section", () => {
+      expect(
+        toGrouping(
+          ["heading:Body", "section:tag:body:Planets", "body_mars"],
+          [],
+          FIELDS,
+        ),
+      ).toStrictEqual([MARS]);
     });
 
     it("keeps the levels already there in place and adds new ones after", () => {
-      expect(toGrouping(["day", "aspect"], [DAY], FIELDS)).toStrictEqual([
+      expect(toGrouping(["day", "body_mars"], [DAY], FIELDS)).toStrictEqual([
         DAY,
-        { field: "tag:type", tags: ["aspect"] },
+        MARS,
       ]);
       expect(
-        toGrouping(
-          ["aspect", "day"],
-          [{ field: "tag:type", tags: ["aspect"] }, DAY],
-          FIELDS,
-        ),
-      ).toStrictEqual([{ field: "tag:type", tags: ["aspect"] }, DAY]);
+        toGrouping(["body_mars", "day"], [MARS, DAY], FIELDS),
+      ).toStrictEqual([MARS, DAY]);
     });
 
-    it("gives a level of ticked tags the picks as they are now", () => {
-      const before: EventGroupLevelInput = {
-        field: "tag:type",
-        tags: ["ingress"],
-      };
-
-      expect(toGrouping(["conjunct"], [before], FIELDS)).toStrictEqual([
-        { field: "tag:type", tags: ["conjunct"] },
+    it("gives a level of ticked values the picks as they are now", () => {
+      expect(toGrouping(["body_venus"], [MARS], FIELDS)).toStrictEqual([
+        { field: "tag:body", tags: ["body_venus"] },
       ]);
     });
 

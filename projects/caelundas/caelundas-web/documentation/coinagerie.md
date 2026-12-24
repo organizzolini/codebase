@@ -12,29 +12,27 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ad**: The link parameter holding the all-day row's state, `c` for one slim row of counts and `e` for every event; the grouped state is the default and leaves it out.
 - **air**: One of the four sign elements used as a filter field, with a value of fire, earth, air or water.
 - **almanac**:
-- **also**:
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
 - **andromeda**: The Andromeda Galaxy, the nearest large galaxy to our own, a deep-sky point with its own mark in the tag menus.
 - **angle**: Degree rotation the night sky star group is drawn at, derived from sidereal time as the sky turns.
-- **annual**: Tied to the Sun's year, as in the color rule for events under the `yearly` tag root in `EVENT_COLOR_RULES`.
+- **annual**: Tied to the Sun's year, as in the color rule for Solar Year events in `EVENT_COLOR_RULES`.
 - **annular**: A solar eclipse whose Moon leaves a ring of Sun showing, drawn with its own SVG icon.
 - **apart**: How far bodies sit from each other on the sky, as in two bodies 180 degrees apart in framing tests.
 - **apex**: The point on the sky a motion heads toward, as in Solar Apex, where the Sun travels among nearby stars.
 - **aphelion**: Earth's farthest point from the Sun, a skyfield focus target at ecliptic longitude 283 degrees.
 - **apogee**:
-- **appearance**:
 - **applicable**:
 - **apside**: Stem of Apsides, the Moon's nearest and farthest points, in the glyph key for its advancing and retreating tags.
 - **aquarius**: Zodiac sign and constellation name whose sign glyph maps to its icon file in the calendar glyphs.
 - **ascension**: Celestial east-west coordinate (`rightAscensionHours`) used for star, body, and focus calculations in `skyfield-details.utilities.ts`.
-- **aspect**: Angular relationship between two bodies, such as a conjunction or a harmonic, filtered and colored as a tag root.
+- **aspect**: Angular relationship between two bodies, such as a conjunction or a harmonic, filtered and colored by its fields.
 - **asteroid**:
 - **astraea**: The event glyph for the minor planet Astraea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **astronomical**: Twilight stage, such as Astronomical Dawn or Dusk, that the calendar labels and draws with a glyph icon.
 - **atan**: The arctangent, used to read a declination back from a point on the stereographic sky plane.
 - **attractor**: A mass of galaxies that pulls others toward it, as in the Great Attractor and the Shapley Attractor.
 - **autumn**: The September equinox division on the Wheel of the Year, marked by its leaf glyph on the skyfield.
-- **autumnal**: Names the September equinox in the Yearly cycle tags, when the Sun crosses the celestial equator southward.
+- **autumnal**: Names the September equinox among the year events, when the Sun crosses the celestial equator southward.
 - **average**:
 - **away**:
 - **band**: The bar above the month, or above each of its weeks, that lists as groups the events running through every day of its span, so no day cell repeats them.
@@ -78,9 +76,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cradle**: Calendar glyph mapped from the bed emoji to cradle-icon.svg, used for one event label in the glyph map.
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
 - **crosshair**:
-- **cue**:
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
-- **dag**:
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
 - **darken**: The year's half of shortening days, tag and event Darkening, drawn with its own glyph.
 - **darker**: The year's half from autumn to spring equinox, when nights outlast days, drawn with its own glyph.
@@ -118,7 +114,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **elongation**: Angular distance of a planet from the Sun, its stage shown by east or west arrow glyphs on the calendar.
 - **epoch**:
 - **equatorial**: Right ascension and declination coordinates converted from ecliptic longitude by `eclipticToEquatorial`.
-- **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle tags.
+- **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal year event.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **expandable**:
@@ -206,6 +202,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **monday**:
 - **monochrome**:
 - **moon**: Tag path naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
+- **moonrise**: Moment the Moon appears above the horizon, a Lunar Day value with its own glyph.
+- **moonset**: Moment the Moon sinks below the horizon, a Lunar Day value with its own glyph.
 - **mutable**: One of the three sign modalities, alongside cardinal and fixed, offered as a value in the event filters.
 - **mutate**: To run a TanStack mutation, a read asked for by hand, as Expand all does through `mutateAsync`.
 - **mystic**: Name root of the aspect pattern whose door emoji maps to an SVG icon in the event glyph set.
@@ -247,7 +245,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pinch**: Two fingers on the skyfield moving apart or together to zoom about the view's center, keeping the focus (`useSkyfieldPinch` in `use-skyfield-pinch.ts`).
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
 - **planet**:
-- **planetary**: Of the planets: the tag root for their directions and synodic phases, which `EVENT_COLOR_RULES` colors by kind, and the groups of their orbits' nodes, apsides and foci.
+- **planetary**: Of the planets: the classes of their orbits' nodes, apsides and foci.
 - **play**:
 - **playback**:
 - **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars the Skyfield layout tints and outlines, from `PLEIADES`.
@@ -306,7 +304,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top, skyfield.lat and skyfield.lon.
 - **social**:
 - **solar**:
-- **solstice**: The moment the Sun reaches its farthest north or south of the equator, a summer or winter event in the Yearly cycle tags.
+- **solstice**: The moment the Sun reaches its farthest north or south of the equator, a summer or winter year event.
 - **south**: The descending lunar node glyph, mapped to its own SVG icon beside the north node.
 - **southern**:
 - **spring**: The March equinox division on the Wheel of the Year, marked by its blossom glyph on the skyfield.
@@ -318,8 +316,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
 - **subtotal**:
-- **summer**: Names the June solstice in the Yearly cycle tags, the Sun's northernmost point.
+- **summer**: Names the June solstice among the year events, the Sun's northernmost point.
 - **sun**: Central body of the solar system, whose glyph and events label Sun-relative stages and twilight.
+- **sunrise**: Moment the Sun appears above the horizon, a Solar Day value with its own glyph.
+- **sunset**: Moment the Sun sinks below the horizon, a Solar Day value with its own glyph.
 - **supergalactic**: Belonging to the plane the nearby galaxy clusters lie along, as in the Supergalactic Center deep-sky point.
 - **superior**: Describes the conjunction where Mercury or Venus passes behind the Sun, the full phase of its synodic cycle.
 - **synodic**:
@@ -328,10 +328,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
-- **terrestrial**:
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
 - **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the tag and icon for bodies past Neptune.
-- **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Signs view filters by.
+- **transit**: A body moving through a sign, the Sign Transit event type the Signs view keeps.
 - **trapeze**: Four-body aspect pattern that no code in this project uses, so only this glossary names it.
 - **tredecile**:
 - **tridecile**: The 108-degree aspect, mapped to its own SVG icon in the glyph set.
@@ -339,7 +338,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **trioctile**: The 135-degree aspect, mapped to its own SVG icon in the glyph set.
 - **triseptile**: A 154.29-degree aspect in the seventh-harmonic family, which no code in this project uses.
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
-- **twin**:
 - **typhon**: The event glyph for the minor planet Typhon, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
@@ -354,7 +352,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **vega**:
 - **venusian**: Marker tag of Venus's synodic cycle, drawn with the Venus glyph.
 - **verb**: The word a Start or End row's description uses for its event time, starts or ends.
-- **vernal**: Names the March equinox in the Yearly cycle tags, when the Sun crosses the celestial equator northward.
+- **vernal**: Names the March equinox among the year events, when the Sun crosses the celestial equator northward.
 - **vesta**: Asteroid body whose glyph maps to its own SVG icon in the event glyph set.
 - **vigintile**: A 18-degree aspect, a twentieth-harmonic division, which no code in this project uses.
 - **virgo**: Zodiac sign of the maiden, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
@@ -365,7 +363,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **waypoint**: Lucide `Waypoints` network icon representing constellation and line controls in `useDisplayStrip` and `useSkyfieldLines`.
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
-- **winter**: Names the December solstice in the Yearly cycle tags, the Sun's southernmost point.
+- **winter**: Names the December solstice among the year events, the Sun's southernmost point.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.
 - **york**: Second word of the `America/New_York` time zone that tests render the calendar in.
 - **yule**: Seasonal festival event at the winter solstice, mapped to its own SVG icon in the glyph set.

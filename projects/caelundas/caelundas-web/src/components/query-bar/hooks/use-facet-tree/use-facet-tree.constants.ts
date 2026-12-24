@@ -5,14 +5,11 @@ import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
 // 🔑 Public Constants
 
-/** The flag each menu reads, and whether it lists leaf tags. */
+/** The flag each menu reads. */
 export const FACET_MENUS: Readonly<
-  Record<
-    UseFacetTreeProperties["capability"],
-    { flag: TagMenuFlag; leaves: boolean }
-  >
+  Record<UseFacetTreeProperties["capability"], TagMenuFlag>
 > = {
-  group: { flag: "isGroupable", leaves: true },
-  select: { flag: "isSelectable", leaves: false },
-  sort: { flag: "isSortable", leaves: false },
+  group: "isGroupable",
+  select: "isSelectable",
+  sort: "isSortable",
 };

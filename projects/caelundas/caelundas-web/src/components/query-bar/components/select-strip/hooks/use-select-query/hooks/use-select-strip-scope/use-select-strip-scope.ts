@@ -11,7 +11,7 @@ import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 // 🧩 Hook
 
 /**
- * Gives how the selected columns scope the other strips: the sorts, sort keys and tag roots that fit them.
+ * Gives how the selected columns scope the other strips: the sorts, sort keys and tag fields that fit them.
  */
 export function useSelectStripScope(): UseSelectStripScopeResult {
   // 🪝 Hooks
@@ -81,35 +81,17 @@ function isSortOfColumn(
     return keys.includes(key);
   }
 
-  return roots.some(
-    (root) =>
-      root.id === sort.tag || root.nodes.some((node) => node.id === sort.tag),
-  );
+  return roots.some((root) => root.id === sort.tag);
 }
 
 /**
- * The tag roots a sort may rank by: those selected, or only their selected tags.
+ * The tag fields a sort may rank by: those selected.
  */
 function restrictGroupFields(
   fields: readonly EventGroupField[],
   selected: readonly string[],
 ): EventGroupField[] {
-  const kept: EventGroupField[] = [];
-
-  for (const field of fields) {
-    if (selected.includes(field.id)) {
-      kept.push(field);
-      continue;
-    }
-
-    const nodes = field.nodes.filter((node) => selected.includes(node.id));
-
-    if (nodes.length > 0) {
-      kept.push({ ...field, nodes });
-    }
-  }
-
-  return kept;
+  return fields.filter((field) => selected.includes(field.id));
 }
 
 /**

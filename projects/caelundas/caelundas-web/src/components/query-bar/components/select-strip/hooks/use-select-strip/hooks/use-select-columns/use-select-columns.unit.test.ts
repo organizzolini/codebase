@@ -54,7 +54,7 @@ describe(useSelectColumns, () => {
 
     expect(result.current).toStrictEqual({
       facets: expect.any(Array),
-      menu: expect.objectContaining({ verb: "Select" }),
+      menu: expect.objectContaining({ parentBoxes: true }),
       names: ["Name", "Start", "End"],
     });
   });

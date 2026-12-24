@@ -14,7 +14,7 @@ import type { ReactElement } from "react";
 // 🧩 Hook
 
 /**
- * Gives the event submenu's tag tree, tag change diffing, and timing item renderer.
+ * Gives the event submenu's fields and values, tag change diffing, and timing item renderer.
  */
 export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   // 🪝 Hooks
@@ -55,11 +55,9 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   );
   const toEventTagTree = useCallback(
     (items: readonly EventQueryItem[]): CascaderNode[] => {
-      const roots: CascaderNode[] = [];
-      const parents: CascaderNode[] = [];
+      const fields: CascaderNode[] = [];
 
       for (const [index, item] of items.entries()) {
-        const depth = item.depth ?? 0;
         const node: CascaderNode = {
           children: [],
           icon: item.icon,
@@ -71,13 +69,12 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
           value: String(index),
         };
 
-        parents.length = Math.min(depth, parents.length);
-        const parent = parents.at(-1);
-        (parent?.children ?? roots).push(node);
-        parents.push(node);
+        // A value goes under the field row above it.
+        const siblings = item.depth ? fields.at(-1)?.children : undefined;
+        (siblings ?? fields).push(node);
       }
 
-      return roots;
+      return fields;
     },
     [toCountText],
   );

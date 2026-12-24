@@ -30,7 +30,6 @@ function createModel(): QueryMenuTreeModel {
     modelOf: () => ({
       control: undefined,
       counts: undefined,
-      ellipsis: undefined,
       isPicked: false,
     }),
     pressRow: vi.fn<(row: QueryMenuRow, toggleOpen: () => void) => void>(),

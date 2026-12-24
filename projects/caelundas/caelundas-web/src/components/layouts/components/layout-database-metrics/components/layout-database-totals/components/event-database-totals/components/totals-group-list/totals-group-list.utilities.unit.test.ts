@@ -7,7 +7,6 @@ import type { MetricGroup } from "../../../../../../../../../calendar-frame/even
 function group(change: Partial<MetricGroup> = {}): MetricGroup {
   return {
     id: "a",
-    isPreview: false,
     key: "a",
     label: "A",
     level: 0,

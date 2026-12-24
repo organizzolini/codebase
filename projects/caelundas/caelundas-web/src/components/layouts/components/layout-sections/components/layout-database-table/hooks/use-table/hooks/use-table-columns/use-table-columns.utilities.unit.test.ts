@@ -5,18 +5,7 @@ import { resolveColumns } from "./use-table-columns.utilities";
 import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 
 const FIELDS = [
-  {
-    id: "tag:body",
-    label: "Body",
-    nodes: [
-      {
-        id: "tag:tag-mars",
-        name: "Mars",
-        names: ["Planet", "Mars"],
-        path: "planet_mars",
-      },
-    ],
-  },
+  { id: "tag:body", label: "Body" },
 ] as unknown as readonly EventGroupField[];
 
 describe(resolveColumns, () => {
@@ -41,21 +30,9 @@ describe(resolveColumns, () => {
     ).toStrictEqual(["duration", "name"]);
   });
 
-  it("names a tag root by its label, and a tag beneath one by its path", () => {
-    const [root, node] = resolveColumns(["tag:body", "tag:tag-mars"], FIELDS);
-
-    expect(root).toStrictEqual({
-      id: "tag:body",
-      kind: "tag",
-      label: "Body",
-      prefix: "body",
-    });
-    expect(node).toStrictEqual({
-      id: "tag:tag-mars",
-      kind: "tag",
-      label: "Body › Planet › Mars",
-      name: "Mars",
-      prefix: "body_planet_mars",
-    });
+  it("names a tag field by its label, and offers no column for one of its values", () => {
+    expect(resolveColumns(["tag:body", "tag:body_mars"], FIELDS)).toStrictEqual(
+      [{ id: "tag:body", kind: "tag", label: "Body", prefix: "body" }],
+    );
   });
 });

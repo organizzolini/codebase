@@ -131,7 +131,7 @@ function isSameValues(
 }
 
 /**
- * The values of every rule the Group facet owns among a filter's top-level rules, by root field.
+ * The values of every rule the Group facet owns among a filter's top-level rules, by tag field.
  */
 function listOwnedValues(
   filter: Readonly<EventFilterQuery>,
@@ -154,7 +154,7 @@ function listOwnedValues(
 }
 
 /**
- * The tag root a rule mirrors when the Group facet owns it: a plain `group:` union rule.
+ * The tag field a rule mirrors when the Group facet owns it: a plain `group:` union rule.
  */
 function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
   return node.type === "rule" &&
@@ -168,7 +168,7 @@ function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
 }
 
 /**
- * The grouping after a filter change: owned levels take their rule's tags, or the whole root; unchanged otherwise.
+ * The grouping after a filter change: owned levels take their rule's tags, or the whole field; unchanged otherwise.
  */
 function syncGrouping(
   change: Readonly<{ next: EventFilterQuery; previous: EventFilterQuery }>,
@@ -199,7 +199,7 @@ function syncGrouping(
 }
 
 /**
- * A level moved to its owned rule's tags, or the whole root; unchanged otherwise.
+ * A level moved to its owned rule's tags, or the whole field; unchanged otherwise.
  */
 function syncLevel(
   level: EventGroupLevelInput,

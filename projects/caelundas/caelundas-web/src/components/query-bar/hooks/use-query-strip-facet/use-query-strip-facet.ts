@@ -90,10 +90,8 @@ function toFacetMenu(
         context.onPick(picked);
       }
     },
-    relationSelection: context.relationSelection,
     selectable: context.selectable,
     value: context.value,
-    verb: context.verb,
   };
 }
 
@@ -113,10 +111,8 @@ function toMenuModel(menu: FacetMenu, placeholder: string): QueryMenuModel {
     parentBoxes: true,
     placeholder,
     radio: !many,
-    relationSelection: menu.relationSelection,
     selectable: menu.selectable,
     value: menu.value,
-    verb: menu.verb,
   };
 }
 
@@ -181,6 +177,5 @@ function toTagsMenu(
     onValueChange: context.onPick,
     selectable: context.selectable,
     value: context.value,
-    verb: context.verb,
   };
 }

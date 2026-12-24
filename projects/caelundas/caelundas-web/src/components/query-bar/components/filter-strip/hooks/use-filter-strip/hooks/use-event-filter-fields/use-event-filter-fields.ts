@@ -7,20 +7,14 @@ import {
 import {
   DERIVED_FIELDS,
   DERIVED_LABELS,
-  NUMBER_FIELD_OPERATORS,
-  NUMERIC_TAG_NAME,
   TAG_FIELD_OPERATORS,
 } from "../../../use-filter-query/event-filter-fields.constants";
 import {
   DISCRETE_OPERATORS,
-  NUMBER_OPERATORS,
   TAG_FIELD_PREFIX,
   TAG_OPTIONS_EDITOR,
 } from "../../../use-filter-query/event-filters.constants";
-import {
-  TAG_NOTE,
-  TAG_PARENTS,
-} from "../use-filter-cascader/use-filter-cascader.constants";
+import { TAG_NOTE } from "../use-filter-cascader/use-filter-cascader.constants";
 
 import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type {
@@ -32,7 +26,7 @@ import type { UseEventFilterFieldsResult } from "./use-event-filter-fields.types
 // 🧩 Hook
 
 /**
- * Gives the filter fields: one per tag root and the derived ones, and what a tag option says beneath its name.
+ * Gives the filter fields: one per tag field and the derived ones, and what a tag option says beneath its name.
  */
 export function useEventFilterFields(): UseEventFilterFieldsResult {
   // 🪝 Hooks
@@ -50,7 +44,7 @@ export function useEventFilterFields(): UseEventFilterFieldsResult {
 // 🔏 Private Functions
 
 /**
- * Builds the filter fields: one per tag root in the facets, then the derived fields; a root named like one of those is skipped.
+ * Builds the filter fields: one per tag field in the facets, then the derived fields; a field named like one of those is skipped.
  */
 function createEventFilterFields(
   facets: readonly FacetFieldsFragment[],
@@ -71,41 +65,20 @@ function createEventFilterFields(
 }
 
 /**
- * What a tag option says beneath its name: its other parents, note and event count.
+ * What a tag option says beneath its name: its note and event count.
  */
 function describeTagOption(option: EventFilterOption): string | undefined {
   const note = TAG_NOTE.safeParse(option.data).data?.note;
-  const parents = TAG_PARENTS.safeParse(option.data).data?.parents ?? [];
-  const cue = parents.length === 0 ? undefined : `also ${parents.join(", ")}`;
 
-  return (
-    [cue, note, option.description].filter(Boolean).join(" · ") || undefined
-  );
+  return [note, option.description].filter(Boolean).join(" · ") || undefined;
 }
 
 /**
- * Whether every tag beneath a root ends in a number, such as "Harmonic 6", so the root reads as a number to compare.
- */
-function isNumericFacet(facet: FacetFieldsFragment): boolean {
-  return facet.values.every((value) => NUMERIC_TAG_NAME.test(value.name));
-}
-/**
- * Builds the field for one tag root, its offered tags labeled as the API answers them.
+ * Builds the field for one tag field, its offered tags labeled as the API answers them.
  */
 function toTagField(facet: FacetFieldsFragment): EventFilterField {
-  if (isNumericFacet(facet)) {
-    return {
-      defaultOperator: NUMBER_OPERATORS.eq,
-      description: describeRoot(facet),
-      icon: createRootIcon(facet),
-      id: `${TAG_FIELD_PREFIX}${facet.id}`,
-      label: facet.name,
-      operators: NUMBER_FIELD_OPERATORS,
-      type: "number",
-    };
-  }
-
   const options = createTagOptions(
+    facet,
     listOfferedValues(facet.values, "isFilterable"),
   );
 
@@ -125,6 +98,7 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
     label: facet.name,
     operators: TAG_FIELD_OPERATORS,
     options,
+    section: facet.section,
     selectable: facet.isFilterable,
     type: "multiselect",
     valueNames,

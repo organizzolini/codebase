@@ -19,167 +19,61 @@ const { formatPeriodValue, listEventTags, readLocalHour, readLocalWeekday } =
 
 describe(useEventQueryMenu, () => {
   describe(listEventTags, () => {
-    it("lists each root first, then its tags and those above them in tree order", () => {
+    it("lists each field the event carries, followed by its carried values", () => {
       const { fields } = createQueryValue();
 
       expect(
-        listEventTags(QUERY_EVENT, fields).map((tag) => tag.name),
+        listEventTags(QUERY_EVENT, fields).map((tag) => [tag.id, tag.name]),
       ).toStrictEqual([
-        "Body",
-        "Mars",
-        "Aspect",
-        "Simple",
-        "Major",
-        "Conjunct",
+        ["tag:body", "Body"],
+        ["body_mars", "Mars"],
+        ["tag:simple-aspect", "Simple Aspect"],
+        ["simple-aspect_conjunct", "Conjunct"],
       ]);
     });
 
-    it("uses API tag names while deriving lead symbols and depths generically from the tag tree", () => {
+    it("lists values in rank order, whatever order the event names them in, and skips fields it carries nothing of", () => {
       const fields = createEventGroupFields([
         facet({
-          id: "aspect",
-          name: "Aspect",
-          values: [
-            facetValue({
-              count: 1,
-              depth: 1,
-              id: "tag-major",
-              name: "Major",
-              names: ["Major"],
-              path: "major",
-            }),
-            facetValue({
-              count: 1,
-              depth: 2,
-              id: "tag-conjunction",
-              name: "Major Conjunction",
-              names: ["Major", "Conjunction"],
-              path: "major_conjunction",
-            }),
-          ],
+          id: "element",
+          name: "Element",
+          values: [facetValue({ count: 1, id: "element_fire", name: "Fire" })],
         }),
         facet({
-          id: "sign",
-          name: "Sign",
+          id: "body",
+          name: "Body",
           values: [
-            facetValue({
-              count: 1,
-              depth: 1,
-              id: "tag-zodiac",
-              name: "Zodiac",
-              names: ["Zodiac"],
-              path: "zodiac",
-            }),
-            facetValue({
-              count: 1,
-              depth: 2,
-              id: "tag-aries",
-              name: "Aries",
-              names: ["Zodiac", "Aries"],
-              path: "zodiac_aries",
-            }),
-            facetValue({
-              count: 1,
-              depth: 2,
-              id: "tag-element",
-              name: "Element",
-              names: ["Zodiac", "Element"],
-              path: "zodiac_element",
-            }),
-            facetValue({
-              count: 1,
-              depth: 3,
-              id: "tag-fire",
-              name: "Fire",
-              names: ["Zodiac", "Element", "Fire"],
-              path: "zodiac_element_fire",
-            }),
+            facetValue({ count: 1, id: "body_sun", name: "Sun" }),
+            facetValue({ count: 1, id: "body_mars", name: "Mars" }),
           ],
         }),
       ]);
+      const tag = (id: string): (typeof QUERY_EVENT.tags)[number] => ({
+        depth: 1,
+        id,
+        name: id,
+        names: [id],
+        path: id,
+      });
       const event = {
         ...QUERY_EVENT,
-        tags: [
-          {
-            depth: 2,
-            id: "tag-conjunction",
-            name: "Conjunction",
-            names: ["Aspect", "Major", "Conjunction"],
-            path: "aspect_major_conjunction",
-          },
-          {
-            depth: 2,
-            id: "tag-aries",
-            name: "Aries",
-            names: ["Sign", "Zodiac", "Aries"],
-            path: "sign_zodiac_aries",
-          },
-          {
-            depth: 3,
-            id: "tag-fire",
-            name: "Fire",
-            names: ["Sign", "Zodiac", "Element", "Fire"],
-            path: "sign_zodiac_element_fire",
-          },
-        ],
+        tags: [tag("body_mars"), tag("body_sun"), tag("body_sun")],
       };
-      const listed = listEventTags(event, fields);
-      const conjunction = listed.find((tag) => tag.id === "tag-conjunction");
-      const element = listed.find((tag) => tag.id === "tag-element");
-
-      expect(listed.map((tag) => tag.name)).toStrictEqual([
-        "Aspect",
-        "Major",
-        "Major Conjunction",
-        "Sign",
-        "Zodiac",
-        "Aries",
-        "Element",
-        "Fire",
-      ]);
-      expect(conjunction?.icon).toMatchObject({
-        props: { label: "Major / Conjunction" },
-      });
-      expect(element?.value?.depth).toBe(2);
-    });
-
-    it("lists a tag under several parents once", () => {
-      const { fields } = createQueryValue();
-      const [body] = fields;
-      const venus = facetValue({
-        count: 1,
-        depth: 1,
-        id: "tag-venus",
-        name: "Venus",
-        names: ["Venus"],
-        path: "venus",
-      });
-
-      if (body !== undefined) {
-        body.values = [...body.values, venus, { ...venus }];
-      }
-
-      const tag = {
-        depth: 1,
-        id: "tag-venus",
-        name: "Venus",
-        names: ["Body", "Venus"],
-        path: "body_venus",
-      };
-      const event = { ...QUERY_EVENT, tags: [tag, { ...tag }] };
 
       expect(
         listEventTags(event, fields).map((listed) => listed.name),
-      ).toStrictEqual(["Body", "Venus"]);
+      ).toStrictEqual(["Body", "Sun", "Mars"]);
     });
 
-    it("marks the tags that have tags beneath them", () => {
+    it("leads each value with its symbol, told apart by its field", () => {
       const { fields } = createQueryValue();
-      const branches = listEventTags(QUERY_EVENT, fields)
-        .filter((tag) => tag.branch)
-        .map((tag) => tag.name);
+      const mars = listEventTags(QUERY_EVENT, fields).find(
+        (tag) => tag.id === "body_mars",
+      );
 
-      expect(branches).toStrictEqual(["Body", "Aspect", "Simple", "Major"]);
+      expect(mars?.icon).toMatchObject({
+        props: { id: "body_mars", label: "Body / Mars" },
+      });
     });
   });
 
@@ -219,7 +113,6 @@ describe(useEventQueryMenu, () => {
 
     expect(result.current).toStrictEqual({
       formatPeriodValue: expect.any(Function),
-      getTagDepth: expect.any(Function),
       listEventTags: expect.any(Function),
       readLocalHour: expect.any(Function),
       readLocalWeekday: expect.any(Function),

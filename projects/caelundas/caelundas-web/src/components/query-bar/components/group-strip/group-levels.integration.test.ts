@@ -49,99 +49,81 @@ const ALL_EVENTS = `&filter=${encodeURIComponent(
 )}`;
 
 describe("event grouping", () => {
-  it("starts the table grouped by Tags unless told otherwise", async () => {
-    await renderCalendarRoute(
-      `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}`,
-    );
-
-    await expect(readGrouping()).resolves.toBe("GroupTags");
-  });
-
-  it("starts the table with the tag roots as its first rows, then the tags beneath each", async () => {
+  it("starts the table grouped by Event Type unless told otherwise", async () => {
     await renderCalendarRoute(
       `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}`,
     );
     const api = readServedApi();
 
+    await expect(readGrouping()).resolves.toBe("GroupEvent Type");
     await waitFor(() => {
-      // The first level alone, of the four the tag roots give.
       expect(api.requests.calendarEvents.at(-1)?.grouping).toHaveLength(1);
     });
-
-    // The roots head the rows, and open Aspect to show the tags beneath it.
-    fireEvent.click(await screen.findByRole("button", { name: "Aspect" }));
-
     await expect(
-      screen.findByRole("button", { name: "Simple" }),
+      screen.findByRole("button", { name: "Simple Aspect" }),
     ).resolves.toBeDefined();
   });
 
   it("reads the table's groups again with the grouping picked", async () => {
     await renderCalendarRoute(
-      groupedLink("2026-03-04", [{ field: "tag:aspect" }]),
+      `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}`,
     );
     const api = readServedApi();
 
-    // A root has no box of its own: its menu picks the tags beneath it.
     fireEvent.click(
-      within(await openGroupBy()).getByRole("button", {
-        name: "Group by tags beneath Element",
-      }),
-    );
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", { name: "Group by leaves" }),
+      within(await openGroupBy()).getByRole("checkbox", { name: "Element" }),
     );
 
-    // Only the first of the levels picked is sent: an open group reads the next.
     await waitFor(() => {
       expect(
         api.requests.calendarEvents.map((request) => request.grouping),
-      ).toContainEqual([["aspect_simple"]]);
+      ).toContainEqual([["element"]]);
     });
 
-    await waitFor(async () => {
-      await expect(readGrouping()).resolves.toContain("Fire");
-    }, BUILDER_WAIT);
+    await expect(
+      screen.findByRole("button", { name: "Fire" }, BUILDER_WAIT),
+    ).resolves.toBeDefined();
+    await expect(readGrouping()).resolves.toBe("GroupElement");
   });
 
   it("restores the grouping a link holds", async () => {
     await renderCalendarRoute(
       groupedLink("2026-03-04", [
         { field: "tag:body" },
-        { field: "tag:aspect", parent: "aspect_simple" },
+        { field: "tag:simple-aspect", tags: ["simple-aspect_square"] },
       ]),
     );
 
-    await expect(readGrouping()).resolves.toBe("GroupBodySimple");
+    await expect(readGrouping()).resolves.toBe("GroupBodySquare");
   });
 
-  it("returns to the Tags facet when the last level is removed from the link", async () => {
+  it("returns to the default facet when the last level is removed from the link", async () => {
     await renderCalendarRoute(
-      groupedLink("2026-03-04", [{ field: "tag:aspect" }]),
+      groupedLink("2026-03-04", [{ field: "tag:body" }]),
     );
 
     fireEvent.click(
       await within(await findToolbar()).findByRole("button", {
-        name: "Aspect options",
+        name: "Body options",
       }),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(async () => {
-      await expect(readGrouping()).resolves.toBe("GroupTags");
+      await expect(readGrouping()).resolves.toBe("GroupEvent Type");
     }, BUILDER_WAIT);
   });
 
   it.each([
-    { expected: "GroupTags", group: "not-a-grouping" },
+    { expected: "GroupEvent Type", group: "not-a-grouping" },
     {
       expected: "GroupStart / Month",
       group: [{ field: "tag:moon" }, { field: "month" }],
     },
     {
-      expected: "GroupAspectStart / Month",
+      expected: "GroupSimple AspectStart / Month",
       group: [
-        { depth: 0, field: "tag:aspect" },
+        { depth: 0, field: "tag:simple-aspect" },
         { field: 7 },
         { field: "month" },
       ],
@@ -182,38 +164,43 @@ describe("event grouping", () => {
     "keeps a closed group closed through the %s layout and back to the table",
     async (layout) => {
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-04${ALL_EVENTS}`,
+        `${groupedLink("2026-03-04", [
+          { field: "tag:event-type" },
+          { field: "tag:body" },
+        ])}${ALL_EVENTS}`,
       );
+      const findOuter = async (): Promise<HTMLElement> =>
+        screen.findByRole("button", { name: "Simple Aspect" }, BUILDER_WAIT);
 
-      // Nothing is open at first: Aspect opens to show Simple, which is then opened and closed.
-      fireEvent.click(await screen.findByRole("button", { name: "Aspect" }));
+      // Nothing is open at first: Simple Aspect opens to show Mars, which is then opened and closed.
+      fireEvent.click(await findOuter());
 
-      const simple = await screen.findByRole("button", { name: "Simple" });
+      const mars = await screen.findByRole("button", { name: "Mars" });
 
-      fireEvent.click(simple);
+      fireEvent.click(mars);
       await waitFor(() => {
-        expect(simple.getAttribute("aria-expanded")).toBe("true");
+        expect(mars.getAttribute("aria-expanded")).toBe("true");
       });
-      fireEvent.click(simple);
+      fireEvent.click(mars);
       await waitFor(() => {
-        expect(simple.getAttribute("aria-expanded")).toBe("false");
+        expect(mars.getAttribute("aria-expanded")).toBe("false");
       });
 
       await pickCalendarLayout(layout);
       await screen.findByTestId(`layout-database-${layout.toLowerCase()}`);
       await pickCalendarLayout("Table");
 
-      const back = await screen.findByRole("button", { name: "Simple" });
+      const back = await screen.findByRole("button", { name: "Mars" });
 
       expect(back.getAttribute("aria-expanded")).toBe("false");
     },
   );
 
-  it("colors the month by the first group, shown as Tags", async () => {
+  it("colors the month by the first group, Event Type unless told otherwise", async () => {
     await renderCalendarRoute(
       `/?layout=month&layout.date=2026-03-04${ALL_EVENTS}`,
     );
 
-    await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayTags");
+    await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayEvent Type");
   });
 });

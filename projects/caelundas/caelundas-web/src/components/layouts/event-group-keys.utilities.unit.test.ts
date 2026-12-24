@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { facetValue } from "../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../testing/calendar/calendar-facets";
-import { DAG_FIXTURE_TAGS } from "../../../testing/calendar/calendar-fixture";
 import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import {
@@ -17,7 +17,6 @@ import type {
 } from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 
 let TAGS: TagTree = { ancestors: new Map(), nodes: new Map() };
-let DAG_TAGS: TagTree = { ancestors: new Map(), nodes: new Map() };
 
 function makeEvent(
   overrides: Partial<CalendarEventRecord> & {
@@ -53,115 +52,72 @@ function makeEvent(
 function makeTagField(
   id: string,
   label: string,
-  values: readonly {
-    depth: number;
-    id: string;
-    name: string;
-    names: string[];
-    path: string;
-  }[],
+  values: readonly { id: string; name: string }[],
 ): EventGroupField {
   return {
     description: label,
     id: `tag:${id}`,
     label,
-    levels: [],
     menus: {
       isFilterable: true,
       isGroupable: true,
       isSelectable: true,
       isSortable: true,
     },
-    nodes: [],
     options: [],
-    values: values.map((value) => ({
-      count: 1,
-      icon: null,
-      isDefaultGroup: true,
-      isFilterable: true,
-      isGroupable: true,
-      isSelectable: true,
-      isSortable: true,
-      label: value.name,
-      note: null,
-      parents: [],
-      ...value,
-    })),
+    values: values.map((value) => facetValue({ count: 1, ...value })),
   };
 }
 
 describe("event group keys utilities", () => {
   beforeAll(async () => {
     TAGS = createTagTree(createEventGroupFields(await findFixtureFacets()));
-    DAG_TAGS = createTagTree(
-      createEventGroupFields(
-        await findFixtureFacets({ tags: DAG_FIXTURE_TAGS }),
-      ),
-    );
   });
 
   describe(createTagTree, () => {
-    it("stores full root-prefixed paths on descendants", () => {
-      expect(TAGS.nodes.get("body")?.path).toBe("body");
-      expect(TAGS.nodes.get("body_planet_mars")?.path).toBe("body_mars");
-      expect(TAGS.nodes.get("aspect_simple_major")?.path).toBe(
-        "aspect_simple_major",
-      );
-    });
-
-    it("selects the shortest primary path and retains all paths for multi-parent tags", () => {
-      const venus = DAG_TAGS.nodes.get("body_planet_venus");
-      const mars = DAG_TAGS.nodes.get("body_planet_mars");
-
-      expect(venus?.path).toBe("body_venus");
-      expect(venus?.paths).toStrictEqual(["body_venus", "body_benefic_venus"]);
-      expect(mars?.path).toBe("body_mars");
-      expect(mars?.paths).toStrictEqual(["body_mars", "body_malefic_mars"]);
+    it("lists each field over its values, in rank order", () => {
+      expect(TAGS.nodes.get("body")?.children).toStrictEqual([
+        "body_sun",
+        "body_mercury",
+        "body_venus",
+        "body_mars",
+        "body_saturn",
+      ]);
+      expect(TAGS.nodes.get("body_mars")?.children).toStrictEqual([]);
+      expect(TAGS.ancestors.get("body_mars")).toStrictEqual(new Set(["body"]));
     });
   });
 
   describe(readGroupKeys, () => {
     describe("tag levels", () => {
-      it("expands a parent tag to its direct children matched by an event's tags", () => {
+      it("answers every value of a field an event carries, in rank order", () => {
         const conjunction = makeEvent({
-          tagIds: [
-            "aspect_harmonic_harmonic-1_conjunct",
-            "body_planet_venus",
-            "body_planet_mars",
-          ],
+          tagIds: ["simple-aspect_conjunct", "body_mars", "body_venus"],
         });
 
         expect(readGroupKeys(conjunction, ["body"], TAGS)).toStrictEqual([
-          "body_planet_mars",
-          "body_planet_venus",
-        ]);
-        expect(readGroupKeys(conjunction, ["aspect"], TAGS)).toStrictEqual([
-          "aspect_simple",
+          "body_venus",
+          "body_mars",
         ]);
         expect(
-          readGroupKeys(conjunction, ["aspect_simple"], TAGS),
-        ).toStrictEqual(["aspect_simple_major"]);
-        expect(
-          readGroupKeys(conjunction, ["aspect_simple_major"], TAGS),
-        ).toStrictEqual(["aspect_harmonic_harmonic-1_conjunct"]);
+          readGroupKeys(conjunction, ["simple-aspect"], TAGS),
+        ).toStrictEqual(["simple-aspect_conjunct"]);
       });
 
-      it("returns empty when an event carries only the parent tag and no child beneath it", () => {
-        const parentOnly = makeEvent({ tagIds: ["body"] });
+      it("returns empty when an event carries no value of the field", () => {
+        const fieldOnly = makeEvent({ tagIds: ["body"] });
 
-        expect(readGroupKeys(parentOnly, ["body"], TAGS)).toStrictEqual([]);
+        expect(readGroupKeys(fieldOnly, ["body"], TAGS)).toStrictEqual([]);
       });
 
-      it("matches a leaf tag directly when the entry has no children", () => {
-        const mars = makeEvent({ tagIds: ["body_planet_mars"] });
-        const venus = makeEvent({ tagIds: ["body_planet_venus"] });
+      it("matches a value directly", () => {
+        const mars = makeEvent({ tagIds: ["body_mars"] });
+        const venus = makeEvent({ tagIds: ["body_venus"] });
 
-        expect(readGroupKeys(mars, ["body_planet_mars"], TAGS)).toStrictEqual([
-          "body_planet_mars",
+        expect(readGroupKeys(mars, ["body_mars"], TAGS)).toStrictEqual([
+          "body_mars",
         ]);
-        expect(readGroupKeys(venus, ["body_planet_mars"], TAGS)).toStrictEqual(
-          [],
-        );
+        expect(readGroupKeys(venus, ["body_mars"], TAGS)).toStrictEqual([]);
       });
     });
 
@@ -323,28 +279,26 @@ describe("event group keys utilities", () => {
     });
 
     describe("multi-entry levels", () => {
-      it("returns matched entries from a multi-tag level in path order", () => {
-        const event = makeEvent({
-          tagIds: ["body_planet_venus", "body_planet_mars"],
-        });
+      it("returns matched entries from a multi-tag level in rank order", () => {
+        const event = makeEvent({ tagIds: ["body_mars", "body_venus"] });
 
         expect(
           readGroupKeys(
             event,
-            ["body_planet_venus", "body_planet_mars", "body_planet_saturn"],
+            ["body_mars", "body_venus", "body_saturn"],
             TAGS,
           ),
-        ).toStrictEqual(["body_planet_mars", "body_planet_venus"]);
+        ).toStrictEqual(["body_venus", "body_mars"]);
       });
 
-      it("matches ancestors in a multi-entry tag level", () => {
+      it("matches a field an event has a value of", () => {
         const event = makeEvent({
-          tagIds: ["aspect_harmonic_harmonic-1_conjunct", "body_planet_mars"],
+          tagIds: ["simple-aspect_conjunct", "body_mars"],
         });
 
         expect(
-          readGroupKeys(event, ["aspect", "body", "sign"], TAGS),
-        ).toStrictEqual(["aspect", "body"]);
+          readGroupKeys(event, ["simple-aspect", "body", "sign"], TAGS),
+        ).toStrictEqual(["body", "simple-aspect"]);
       });
 
       it("returns matched entries from a multi-time-key level", () => {
@@ -366,45 +320,21 @@ describe("event group keys utilities", () => {
         ).toStrictEqual(["during_month_2026_03", "during_month_2026_04"]);
       });
 
-      it("orders cross-root matches by full path including root name", () => {
+      it("orders matches of several fields by the fields' rank", () => {
         const event = makeEvent({
-          tagIds: ["aspect_simple", "body_planet_mars"],
+          tagIds: ["simple-aspect_square", "body_mars"],
         });
 
         expect(
-          readGroupKeys(event, ["body_planet_mars", "aspect_simple"], TAGS),
-        ).toStrictEqual(["aspect_simple", "body_planet_mars"]);
-      });
-
-      it("resolves multi-parent tags under both direct and alternate parents", () => {
-        const venus = makeEvent({ tagIds: ["body_planet_venus"] });
-
-        expect(readGroupKeys(venus, ["body"], DAG_TAGS)).toStrictEqual([
-          "body_planet_polarity_benefic",
-          "body_planet_venus",
-        ]);
-        expect(
-          readGroupKeys(venus, ["body_planet_polarity_benefic"], DAG_TAGS),
-        ).toStrictEqual(["body_planet_venus"]);
+          readGroupKeys(event, ["simple-aspect_square", "body_mars"], TAGS),
+        ).toStrictEqual(["body_mars", "simple-aspect_square"]);
       });
 
       it("matches tag keys that share a time-period prefix instead of swallowing them as time keys", () => {
         const prefixedTags = createTagTree([
           makeTagField("cycle", "Cycle", [
-            {
-              depth: 1,
-              id: "day_solstice",
-              name: "Solstice",
-              names: ["Solstice"],
-              path: "solstice",
-            },
-            {
-              depth: 1,
-              id: "duration_hours",
-              name: "Hours Tag",
-              names: ["Hours Tag"],
-              path: "hours-tag",
-            },
+            { id: "day_solstice", name: "Solstice" },
+            { id: "duration_hours", name: "Hours Tag" },
           ]),
         ]);
         const event = makeEvent({
@@ -424,7 +354,7 @@ describe("event group keys utilities", () => {
             ["day_solstice", "duration_hours"],
             prefixedTags,
           ),
-        ).toStrictEqual(["duration_hours", "day_solstice"]);
+        ).toStrictEqual(["day_solstice", "duration_hours"]);
         expect(
           readGroupKeys(
             makeEvent({ tagIds: ["day_solstice"] }),
@@ -441,11 +371,7 @@ describe("event group keys utilities", () => {
 
         expect(readGroupKeys(untagged, ["body"], TAGS)).toStrictEqual([]);
         expect(
-          readGroupKeys(
-            untagged,
-            ["body_planet_mars", "body_planet_venus"],
-            TAGS,
-          ),
+          readGroupKeys(untagged, ["body_mars", "body_venus"], TAGS),
         ).toStrictEqual([]);
         expect(readGroupKeys(untagged, [], TAGS)).toStrictEqual([]);
         expect(readGroupKeys(untagged, ["unknown_tag"], TAGS)).toStrictEqual(
@@ -456,64 +382,47 @@ describe("event group keys utilities", () => {
   });
 
   describe(readLevelGroupKeys, () => {
-    it("resolves depth > 1 with shallower-leaf fallback like GroupingService.pickByDepth", () => {
-      const conjunct = makeEvent({
-        tagIds: ["aspect_harmonic_harmonic-1_conjunct"],
+    it("groups by every value of the level's field", () => {
+      const conjunction = makeEvent({
+        tagIds: ["body_mars", "body_venus", "body-type_planet"],
       });
-      const simpleOnly = makeEvent({ tagIds: ["aspect_simple"] });
-      const marsLeaf = makeEvent({ tagIds: ["body_planet_mars"] });
-      const dagVenus = makeEvent({ tagIds: ["body_planet_venus"] });
 
       expect(
-        readLevelGroupKeys(conjunct, { depth: 2, field: "tag:aspect" }, TAGS),
-      ).toStrictEqual(["aspect_simple_major"]);
+        readLevelGroupKeys(conjunction, { field: "tag:body" }, TAGS),
+      ).toStrictEqual(["body_venus", "body_mars"]);
       expect(
-        readLevelGroupKeys(simpleOnly, { depth: 2, field: "tag:aspect" }, TAGS),
-      ).toStrictEqual(["aspect_simple"]);
-      expect(
-        readLevelGroupKeys(marsLeaf, { depth: 2, field: "tag:body" }, TAGS),
-      ).toStrictEqual(["body_planet_mars"]);
-      expect(
-        readLevelGroupKeys(dagVenus, { depth: 2, field: "tag:body" }, DAG_TAGS),
-      ).toStrictEqual(["body_planet_venus"]);
+        readLevelGroupKeys(conjunction, { field: "tag:sign" }, TAGS),
+      ).toStrictEqual([]);
     });
 
-    it("matches a single explicit parent tag in level.tags without expanding its children", () => {
-      const conjunct = makeEvent({
-        tagIds: ["aspect_harmonic_harmonic-1_conjunct"],
+    it("keeps to the picked values, and takes a picked field as itself", () => {
+      const conjunction = makeEvent({
+        tagIds: ["body_mars", "body_venus"],
       });
 
       expect(
         readLevelGroupKeys(
-          conjunct,
-          { field: "tag:*", tags: ["aspect"] },
+          conjunction,
+          { field: "tag:body", tags: ["body_mars"] },
           TAGS,
         ),
-      ).toStrictEqual(["aspect"]);
+      ).toStrictEqual(["body_mars"]);
       expect(
         readLevelGroupKeys(
-          conjunct,
-          { field: "tag:aspect", tags: ["aspect_simple"] },
+          conjunction,
+          { field: "tag:*", tags: ["body"] },
           TAGS,
         ),
-      ).toStrictEqual(["aspect_simple"]);
+      ).toStrictEqual(["body"]);
     });
 
-    it("resolves parent levels and derived time fields including legacy prefixes", () => {
+    it("resolves derived time fields including legacy prefixes", () => {
       const event = makeEvent({
         end: new Date("2026-04-05T23:45:00.000Z"),
         start: new Date("2026-03-04T15:20:00.000Z"),
-        tagIds: ["aspect_harmonic_harmonic-1_conjunct"],
         timezone: "UTC",
       });
 
-      expect(
-        readLevelGroupKeys(
-          event,
-          { field: "tag:aspect", parent: "aspect_simple" },
-          TAGS,
-        ),
-      ).toStrictEqual(["aspect_simple_major"]);
       expect(
         readLevelGroupKeys(event, { field: "end-month" }, TAGS),
       ).toStrictEqual(["end_month_2026_04"]);

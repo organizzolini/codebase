@@ -1,3 +1,4 @@
+import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import {
   DEFAULT_SORT_LABEL,
   SORT_EXPANDED,
@@ -35,9 +36,9 @@ export function useSortFacets(
   } = properties;
 
   // 🪝 Hooks
+  const { listFolderValues } = useGroupStripItems();
   const { createFacetMenu, createMenuModel, keepHiddenValues } = menus;
-  const { getSortFacetIcon, labelSortFacet, listSortNames, pathSort } =
-    useSortLabels();
+  const { getSortFacetIcon, labelSortFacet, listSortNames } = useSortLabels();
   const {
     createSortFacetActions,
     isSortChoice,
@@ -70,35 +71,22 @@ export function useSortFacets(
         : labelSortFacet(current, fields, bySlug),
       menu: createMenuModel(
         createFacetMenu(items, {
-          defaultExpanded: SORT_EXPANDED,
+          defaultExpanded: [...SORT_EXPANDED, ...listFolderValues(items)],
           onPick: (picked) => {
             onChange(replaceSortAt(sorts, index, picked));
           },
-          relationSelection: {
-            onValueChange: (next) => {
-              onChange(
-                toSorts(
-                  keepHiddenValues(next, toSortValue(sorts), items),
-                  sorts,
-                ),
-              );
-            },
-            value: toSortValue(sorts),
-          },
           selectable: isSortChoice,
           value: toSortValue([current]),
-          verb: "Sort",
         }),
         "Sort by...",
       ),
-      title: pathSort(current, fields),
     });
   }
 
   // 💪 Handlers
   const menu: QueryMenuModel = {
     cascade: false,
-    defaultExpanded: SORT_EXPANDED,
+    defaultExpanded: [...SORT_EXPANDED, ...listFolderValues(items)],
     items,
     multiple: true,
     onValueChange: (next) => {
@@ -110,7 +98,6 @@ export function useSortFacets(
     placeholder: "Sort by...",
     selectable: isSortChoice,
     value: toSortValue(sorts),
-    verb: "Sort",
   };
 
   // ♻️ Lifecycle

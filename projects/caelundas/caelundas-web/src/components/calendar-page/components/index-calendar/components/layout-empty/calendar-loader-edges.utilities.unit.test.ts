@@ -52,7 +52,7 @@ describe(loadCalendar, () => {
             operator: "is_any_of",
             path: ["tag:body"],
             type: "rule",
-            value: ["body_planet_venus"],
+            value: ["body_venus"],
           },
         ],
         type: "group",
@@ -76,7 +76,7 @@ describe(loadCalendar, () => {
       {
         field: "body",
         operator: "IS_ANY_OF",
-        values: ["body_planet_venus"],
+        values: ["body_venus"],
       },
     ]);
     expect(data.events.map((event) => event.id)).toStrictEqual([
@@ -304,7 +304,7 @@ describe(loadCalendar, () => {
                 operator: "is_any_of",
                 path: ["tag:body"],
                 type: "rule",
-                value: ["body_planet_venus"],
+                value: ["body_venus"],
               },
             ],
             type: "group",

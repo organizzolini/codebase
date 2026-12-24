@@ -26,54 +26,40 @@ const { toGrouping } = renderHook(() => useGroupStripChange()).result.current;
 
 const FIELDS = createEventGroupFields([
   facet({
-    id: "aspect",
-    name: "Aspect",
+    id: "event-type",
+    name: "Event Type",
+    values: [
+      facetValue({ count: 3, id: "event-type_direction", name: "Direction" }),
+    ],
+  }),
+  facet({
+    id: "body",
+    isDefaultGroup: false,
+    name: "Body",
     values: [
       facetValue({
-        count: 3,
-        depth: 1,
-        id: "simple",
-        name: "Simple",
-        names: ["Simple"],
-        path: "simple",
+        count: 2,
+        id: "body_sun",
+        name: "Sun",
+        section: "Luminaries",
       }),
       facetValue({
         count: 2,
-        depth: 2,
-        id: "major",
-        name: "Major",
-        names: ["Simple", "Major"],
-        path: "simple_major",
+        id: "body_mars",
+        name: "Mars",
+        section: "Planets",
       }),
       facetValue({
         count: 1,
-        depth: 3,
-        id: "conjunct",
-        name: "Conjunct",
-        names: ["Simple", "Major", "Conjunct"],
-        path: "simple_major_conjunct",
-      }),
-      facetValue({
-        count: 2,
-        depth: 1,
-        id: "compound",
-        name: "Compound",
-        names: ["Compound"],
-        path: "compound",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "stellium",
-        name: "Stellium",
-        names: ["Compound", "Stellium"],
-        path: "compound_stellium",
+        id: "body_venus",
+        name: "Venus",
+        section: "Planets",
       }),
     ],
   }),
   ...DERIVED_FACETS,
 ]);
-const ASPECT = "tag:aspect";
+const BODY = "tag:body";
 
 describe(useGroupStripRuns, () => {
   it("returns its result", () => {
@@ -94,19 +80,24 @@ describe(useGroupStripRuns, () => {
   });
 
   describe("group runs", () => {
+    const run = (tags?: string[]): ReturnType<typeof toGroupRuns>[number] => ({
+      field: BODY,
+      levels: [{ field: BODY, ...(tags === undefined ? {} : { tags }) }],
+    });
+
     describe(toGroupRuns, () => {
       it("gathers consecutive levels of one field into one run", () => {
         const runs = toGroupRuns([
-          { field: ASPECT },
-          { field: ASPECT, parent: "compound" },
+          { field: BODY },
+          { field: BODY },
           { field: "period" },
         ]);
 
-        expect(runs.map((run) => run.levels.length)).toStrictEqual([2, 1]);
+        expect(runs.map((entry) => entry.levels.length)).toStrictEqual([2, 1]);
       });
 
       it("round-trips through flattenGroupRuns", () => {
-        const levels = [{ field: ASPECT }, { field: ASPECT, parent: "simple" }];
+        const levels = [{ field: BODY }, { field: "year" }];
 
         expect(flattenGroupRuns(toGroupRuns(levels))).toStrictEqual(levels);
       });
@@ -115,8 +106,8 @@ describe(useGroupStripRuns, () => {
     describe(toRunLevels, () => {
       it("lists the grouping's level indexes each run covers", () => {
         const runs = toGroupRuns([
-          { field: ASPECT },
-          { field: ASPECT, parent: "compound" },
+          { field: BODY },
+          { field: BODY },
           { field: "period" },
         ]);
 
@@ -124,144 +115,75 @@ describe(useGroupStripRuns, () => {
       });
     });
 
-    describe(labelGroupRun, () => {
-      it("names a run by the tags it groups beneath, not their path", () => {
-        const [run] = toGroupRuns([
-          { field: ASPECT },
-          { field: ASPECT, parent: "compound" },
-        ]);
+    describe("the name of a run", () => {
+      it("reads the field alone, never a count, when the whole field is on", () => {
+        expect(labelGroupRun(run(), FIELDS)).toBe("Body");
+        expect(pathGroupRun(run(), FIELDS)).toBe("Body");
+        expect(iconGroupRun(run(), FIELDS)).toBe(FIELDS[1]?.icon);
+      });
 
-        expect(run === undefined ? "" : labelGroupRun(run, FIELDS)).toBe(
-          "Compound",
+      it("reads one value by its own name and icon", () => {
+        expect(labelGroupRun(run(["body_mars"]), FIELDS)).toBe("Mars");
+        expect(pathGroupRun(run(["body_mars"]), FIELDS)).toBe("Body › Mars");
+        expect(iconGroupRun(run(["body_mars"]), FIELDS)).not.toBe(
+          FIELDS[1]?.icon,
         );
       });
 
-      it("names a run of the root's own children by the root", () => {
-        const [run] = toGroupRuns([{ field: ASPECT }]);
+      it("counts several values out of the field's, listing each in the tooltip", () => {
+        const some = run(["body_sun", "body_mars"]);
 
-        expect(run === undefined ? "" : labelGroupRun(run, FIELDS)).toBe(
-          "Aspect",
-        );
-      });
-    });
-
-    describe(pathGroupRun, () => {
-      it("writes the root, then the tags beneath it", () => {
-        const [run] = toGroupRuns([
-          { field: ASPECT },
-          { field: ASPECT, parent: "compound" },
-        ]);
-
-        expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe(
-          "Aspect › Compound",
-        );
+        expect(labelGroupRun(some, FIELDS)).toBe("2 of 3 Bodies");
+        expect(pathGroupRun(some, FIELDS)).toBe("Body › Sun, Mars");
+        expect(iconGroupRun(some, FIELDS)).toBe(FIELDS[1]?.icon);
       });
 
-      it("writes the root alone beneath a tag named as the root", () => {
+      it("adds nothing for a value named as its field", () => {
         const fields = createEventGroupFields([
           facet({
-            id: "body",
-            name: "Body",
+            id: "twilight",
+            name: "Twilight",
             values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "body-tag",
-                name: "Body",
-                names: ["Body"],
-                path: "body",
-              }),
+              facetValue({ count: 1, id: "twilight_dusk", name: "Twilight" }),
             ],
           }),
         ]);
-        const [run] = toGroupRuns([{ field: "tag:body", parent: "body-tag" }]);
 
-        expect(run === undefined ? "" : pathGroupRun(run, fields)).toBe("Body");
+        expect(
+          pathGroupRun(
+            {
+              field: "tag:twilight",
+              levels: [{ field: "tag:twilight", tags: ["twilight_dusk"] }],
+            },
+            fields,
+          ),
+        ).toBe("Twilight");
       });
 
       it("writes a field the data lacks by its id, in the path and the label", () => {
-        const [run] = toGroupRuns([{ field: "tag:gone" }]);
+        const [gone] = toGroupRuns([{ field: "tag:gone" }]);
 
-        expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe(
+        expect(gone === undefined ? "" : pathGroupRun(gone, FIELDS)).toBe(
           "tag:gone",
         );
-        expect(run === undefined ? "" : labelGroupRun(run, FIELDS)).toBe(
+        expect(gone === undefined ? "" : labelGroupRun(gone, FIELDS)).toBe(
           "tag:gone",
-        );
-      });
-
-      it("writes the root alone for its own children", () => {
-        const [run] = toGroupRuns([{ field: ASPECT }]);
-
-        expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe(
-          "Aspect",
-        );
-      });
-    });
-
-    describe(iconGroupRun, () => {
-      it("leads with the tag's own icon beneath a tag, else the root's", () => {
-        const [beneath] = toGroupRuns([{ field: ASPECT, parent: "compound" }]);
-        const [own] = toGroupRuns([{ field: ASPECT }]);
-        const compound = FIELDS.find(
-          (field) => field.id === ASPECT,
-        )?.nodes.find((node) => node.id === "compound");
-
-        expect(beneath === undefined ? "" : iconGroupRun(beneath, FIELDS)).toBe(
-          compound?.icon,
-        );
-        expect(own === undefined ? "" : iconGroupRun(own, FIELDS)).toBe(
-          FIELDS.find((field) => field.id === ASPECT)?.icon,
         );
       });
     });
 
     describe(toGrouping, () => {
-      it("keeps one level of picked tags as more are ticked", () => {
-        const first = toGrouping(["compound", "simple"], [], FIELDS);
+      it("keeps one level of picked values as more are ticked", () => {
+        const first = toGrouping(["body_mars"], [], FIELDS);
         const second = toGrouping(
-          [...toGroupValue(first, FIELDS), "stellium"],
+          [...toGroupValue(first), "body_sun"],
           first,
           FIELDS,
         );
 
         expect(second).toStrictEqual([
-          { field: ASPECT, tags: ["simple", "compound", "stellium"] },
+          { field: BODY, tags: ["body_mars", "body_sun"] },
         ]);
-      });
-    });
-
-    describe("the name of picked tags", () => {
-      const every = FIELDS[0]?.values.map((value) => value.id) ?? [];
-      const run = (tags: string[]): ReturnType<typeof toGroupRuns>[number] => ({
-        field: ASPECT,
-        levels: [{ field: ASPECT, tags }],
-      });
-
-      it("counts every leaf beneath the root as its plural, with the root's own icon", () => {
-        expect(labelGroupRun(run(["conjunct", "stellium"]), FIELDS)).toBe(
-          "2 Aspects",
-        );
-        expect(iconGroupRun(run(["conjunct", "stellium"]), FIELDS)).toBe(
-          FIELDS[0]?.icon,
-        );
-      });
-
-      it("counts picked parents out of the tags beside them, never as their own plural", () => {
-        expect(labelGroupRun(run(every), FIELDS)).toBe("5 Aspects");
-        expect(
-          labelGroupRun(run(["simple", "major", "conjunct"]), FIELDS),
-        ).toBe("3 of 4 Aspects");
-        expect(labelGroupRun(run(["compound", "stellium"]), FIELDS)).toBe(
-          "2 of 3 Aspects",
-        );
-      });
-
-      it("shows one tag by its own name and lists the names for the tooltip", () => {
-        expect(labelGroupRun(run(["stellium"]), FIELDS)).toBe("Stellium");
-        expect(pathGroupRun(run(["stellium", "conjunct"]), FIELDS)).toBe(
-          "Aspect › Conjunct, Stellium",
-        );
       });
     });
 
@@ -270,20 +192,9 @@ describe(useGroupStripRuns, () => {
         expect(
           listGroupFacetNames({
             fields: FIELDS,
-            isDefaultGrouping: false,
-            runs: toGroupRuns([{ field: ASPECT }, { field: "year" }]),
+            runs: toGroupRuns([{ field: BODY }, { field: "year" }]),
           }),
-        ).toStrictEqual(["Aspect", "Start / Year"]);
-      });
-
-      it("names the one Tags facet of the default grouping", () => {
-        expect(
-          listGroupFacetNames({
-            fields: FIELDS,
-            isDefaultGrouping: true,
-            runs: [],
-          }),
-        ).toStrictEqual(["Tags"]);
+        ).toStrictEqual(["Body", "Start / Year"]);
       });
     });
   });

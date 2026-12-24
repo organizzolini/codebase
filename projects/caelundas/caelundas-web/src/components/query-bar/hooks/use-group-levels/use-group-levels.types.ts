@@ -2,7 +2,6 @@ import type { EventGroupLevelInput } from "../../../calendar-frame/events-api.ty
 import type { LayoutGroupsValue } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -10,10 +9,6 @@ import type { CascaderNode } from "@codebase/presentation";
  * What the Group strip reads and writes of a grouping.
  */
 export interface UseGroupLevelsResult {
-  /**
-   * The row above the tag roots, which picks the default.
-   */
-  createTagParent: (roots: CascaderNode[]) => CascaderNode;
   /**
    * What a facet's menu offers to collapse or expand its levels.
    */
@@ -42,9 +37,5 @@ export interface UseGroupLevelsResult {
   /**
    * The values ticked for a grouping.
    */
-  toGroupValue: (
-    grouping: readonly EventGroupLevelInput[],
-    fields: readonly EventGroupField[],
-    isDefaultGrouping?: boolean,
-  ) => string[];
+  toGroupValue: (grouping: readonly EventGroupLevelInput[]) => string[];
 }

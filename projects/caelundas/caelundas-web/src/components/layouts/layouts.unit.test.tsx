@@ -184,11 +184,11 @@ describe(Layouts, () => {
       start: new Date("2026-03-20T14:46:00.000Z"),
       tags: [
         {
-          depth: 2,
-          id: "tag-sign-transit",
-          name: "Full",
-          names: ["Sign", "Transit", "Full"],
-          path: "sign_transit_full",
+          depth: 1,
+          id: "event-type_sign-transit",
+          name: "Sign Transit",
+          names: ["Event Type", "Sign Transit"],
+          path: "event-type_sign-transit",
         },
       ],
       timezone: "America/New_York",

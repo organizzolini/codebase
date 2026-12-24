@@ -11,13 +11,13 @@ import type {
  */
 export interface UseEventFilterFieldsResult {
   /**
-   * The filter fields: one per tag root in the facets, then the derived ones.
+   * The filter fields: one per tag field in the facets, then the derived ones.
    */
   createEventFilterFields: (
     facets: readonly FacetFieldsFragment[],
   ) => EventFilterField[];
   /**
-   * What a tag option says beneath its name: its other parents, note and count.
+   * What a tag option says beneath its name: its note and count.
    */
   describeTagOption: (option: EventFilterOption) => string | undefined;
 }

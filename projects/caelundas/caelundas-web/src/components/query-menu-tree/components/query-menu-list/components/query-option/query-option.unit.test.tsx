@@ -20,7 +20,6 @@ const LEAF: QueryMenuRow = {
 const MODEL: QueryMenuRowModel = {
   control: undefined,
   counts: undefined,
-  ellipsis: undefined,
   isPicked: false,
 };
 
@@ -185,29 +184,6 @@ describe(QueryOption, () => {
     render(renderRow({ isHighlighted: true }));
 
     expect(screen.getByRole("treeitem").dataset["highlighted"]).toBe("true");
-  });
-
-  it("offers the ellipsis only given a verb and a branch's picks", () => {
-    render(
-      renderRow({
-        model: {
-          ...MODEL,
-          ellipsis: {
-            onSelect: vi.fn<() => void>(),
-            states: {
-              children: "unchecked",
-              descendants: "unchecked",
-              leaves: "unchecked",
-            },
-          },
-        },
-        verb: "Group",
-      }),
-    );
-
-    expect(
-      screen.getByRole("button", { name: "Group by tags beneath Aries" }),
-    ).toBeDefined();
   });
 
   describe("with an input", () => {

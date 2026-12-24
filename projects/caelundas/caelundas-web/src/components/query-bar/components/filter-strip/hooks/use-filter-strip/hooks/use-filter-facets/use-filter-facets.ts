@@ -1,12 +1,12 @@
 import { createElement } from "react";
 
+import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import { OPERATOR_ICONS } from "../../../../filter-strip.constants";
 import {
   DERIVED_FIELD_IDS,
   FILTER_OPERATORS,
 } from "../../../use-filter-query/event-filters.constants";
-import { TAG_PARENT_VALUE } from "../use-filter-cascader/use-filter-cascader.constants";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 
 import { useFilterDateRange } from "./hooks/use-filter-date-range/use-filter-date-range";
@@ -40,6 +40,7 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useFilterFacets(): UseFilterFacetsResult {
   // 🪝 Hooks
   const { createFieldItems, moveRuleField } = useFilterFieldFacet();
+  const { listFolderValues } = useGroupStripItems();
   const { createFacetMenu, createMenuModel } = useQueryStripFacet();
   const filterRules = useFilterRules();
   const {
@@ -71,7 +72,7 @@ export function useFilterFacets(): UseFilterFacetsResult {
 
     return createMenuModel(
       createFacetMenu(picks.items, {
-        defaultExpanded: [TAG_PARENT_VALUE],
+        defaultExpanded: listFolderValues(picks.items),
         onPick: (picked) => {
           const next = picks.choices.find(
             (candidate) => candidate.id === picked,

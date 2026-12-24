@@ -148,7 +148,7 @@ export async function findEventPage(
   return answer.eventPage;
 }
 
-/** Reads tag roots and their tags through `tags`, counting events in `days` or across all events. */
+/** Reads tag fields and their values through `tags`, counting events in `days` or across all events. */
 export async function findFacets(
   client: QueryClient,
   days?: readonly [string, string],
@@ -306,13 +306,11 @@ export function toEventGroupingInput(
   const levels: EventGroupLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { depth, field, parent, tags } of grouping) {
+  for (const { field, tags } of grouping) {
     const picked = tags ?? [];
 
     levels.push({
-      ...(depth === undefined ? {} : { depth }),
       field,
-      ...(parent === undefined ? {} : { parent }),
       ...(picked.length === 0 ? {} : { tags: [...picked] }),
     });
   }
@@ -320,7 +318,7 @@ export function toEventGroupingInput(
   return { levels };
 }
 
-/** The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown. */
+/** The table's selection: the columns shown and, unless colors read every tag, the values of the tag columns shown. */
 export function toEventSelectInput(
   columns: readonly string[] | undefined,
   isColored: boolean,
@@ -400,7 +398,7 @@ function pushWritten<TWritten>(
   }
 }
 
-/** Reconciles a written rule whose tag root is absent from `knownTags` so the API preserves exact match semantics. */
+/** Reconciles a written rule whose tag field is absent from `knownTags` so the API preserves exact match semantics. */
 function reconcileRuleInput(
   written: EventFilterRuleInput,
   knownTags?: ReadonlySet<string>,

@@ -43,18 +43,18 @@ export function filterLink(date: string, filter: unknown): string {
 }
 
 /**
- * A rule on a tag root's field by its root key and tag keys, such as
- * `tagRule("body", "is_any_of", ["body_planet_mars"])`.
+ * A rule on a tag field by its key and value keys, such as
+ * `tagRule("body", "is_any_of", ["body_mars"])`.
  */
 export function tagRule(
-  root: string,
+  field: string,
   operator: string,
   tags: readonly string[],
 ): EventFilterRule {
   return {
-    id: `rule-${root}-${operator}-${tags.join("-")}`,
+    id: `rule-${field}-${operator}-${tags.join("-")}`,
     operator,
-    path: [`tag:${root}`],
+    path: [`tag:${field}`],
     type: "rule",
     value: [...tags],
   };

@@ -377,7 +377,7 @@ function toGroupingPart(
   const result: string[][] = [];
 
   for (const level of new Set(grouping?.levels)) {
-    const raw = level.tags?.length ? level.tags : [level.parent ?? level.field];
+    const raw = level.tags?.length ? level.tags : [level.field];
     const entries: string[] = [];
 
     for (const entry of raw) {

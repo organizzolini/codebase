@@ -1,14 +1,11 @@
-import { PATH_TAIL } from "./use-query-menu-parent.constants";
-
 import type { ParentContext } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
-import type { NodeRelation } from "../../../../../use-node-menu/use-node-menu.types";
 import type { UseQueryMenuParentResult } from "./use-query-menu-parent.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Gives the parent rows of a list: each branch's picks by relation, and a parent box's state and press.
+ * Gives the parent rows of a list: the picks beneath each branch, and a parent box's state and press.
  */
 export function useQueryMenuParent(): UseQueryMenuParentResult {
   // 🪝 Hooks
@@ -20,80 +17,55 @@ export function useQueryMenuParent(): UseQueryMenuParentResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { listBranchRelations, toBoxState, toggleParentBox };
+  return { listBranchLeaves, toBoxState, toggleParentBox };
 }
 
 // 🔏 Private Functions
 
 /**
- * Each branch's rows that can be picked: its children, every one beneath it, and those with none beneath them.
+ * Each branch's offered rows with none beneath them.
  */
-function listBranchRelations(
+function listBranchLeaves(
   items: readonly CascaderNode[],
   canPick: (node: CascaderNode) => boolean,
-): Map<string, Record<NodeRelation, string[]>> {
-  const relations = new Map<string, Record<NodeRelation, string[]>>();
+): Map<string, string[]> {
+  const branches = new Map<string, string[]>();
 
   for (const node of items) {
     const children = node.children ?? [];
 
     if (children.length > 0) {
-      const descendants = listOffered(children, canPick);
+      branches.set(node.value, listLeaves(children, canPick));
 
-      relations.set(node.value, {
-        children: listValues(children, (child) => canPick(child)),
-        descendants: listValues(descendants, () => true),
-        leaves: listValues(
-          descendants,
-          (below) => (below.children ?? []).length === 0,
-        ),
-      });
-
-      for (const [value, nested] of listBranchRelations(children, canPick)) {
-        relations.set(value, nested);
+      for (const [value, leaves] of listBranchLeaves(children, canPick)) {
+        branches.set(value, leaves);
       }
     }
   }
 
-  return relations;
+  return branches;
 }
 
 /**
- * The rows beneath some, depth first, that are offered.
+ * The offered rows beneath some that have none beneath them, depth first.
  */
-function listOffered(
+function listLeaves(
   nodes: readonly CascaderNode[],
   canPick: (node: CascaderNode) => boolean,
-): CascaderNode[] {
-  const found: CascaderNode[] = [];
+): string[] {
+  const found: string[] = [];
 
   for (const node of nodes) {
-    if (canPick(node)) {
-      found.push(node);
-    }
+    const children = node.children ?? [];
 
-    found.push(...listOffered(node.children ?? [], canPick));
+    if (children.length > 0) {
+      found.push(...listLeaves(children, canPick));
+    } else if (canPick(node)) {
+      found.push(node.value);
+    }
   }
 
   return found;
-}
-
-/**
- * The values of the rows that satisfy a test, a tag taken once.
- */
-function listValues(
-  nodes: readonly CascaderNode[],
-  keep: (node: CascaderNode) => boolean,
-): string[] {
-  const values: string[] = [];
-
-  for (const node of nodes) {
-    if (keep(node)) {
-      values.push(node.value);
-    }
-  }
-
-  return uniqueByTag(values);
 }
 
 /**
@@ -127,19 +99,4 @@ function toggleParentBox(
   }
 
   return [...context.value, node.value];
-}
-
-/**
- * The row values with a tag that sits beneath several parents taken once.
- */
-function uniqueByTag(values: readonly string[]): string[] {
-  const unique = new Map<string, string>();
-
-  for (const value of values) {
-    const tag = value.replace(PATH_TAIL, "");
-
-    unique.set(tag, unique.get(tag) ?? value);
-  }
-
-  return [...unique.values()];
 }

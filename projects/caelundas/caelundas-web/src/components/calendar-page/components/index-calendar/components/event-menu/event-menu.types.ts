@@ -17,11 +17,11 @@ import type { ReactNode } from "react";
 export interface EventQueryItem {
   checked: boolean;
   /**
-   * How many of the tags beneath a parent are picked, over all of them.
+   * How many of a field's values are picked, over all.
    */
   count?: undefined | { picked: number; total: number };
   /**
-   * How far beneath its tag root a tag sits, which indents it; 0 for the root itself or a timing.
+   * 1 for a value, which its field holds; else 0.
    */
   depth?: number | undefined;
   /**
@@ -53,33 +53,24 @@ export interface EventQueryPick {
 }
 
 /**
- * One submenu's choices: the event's tags, then its timings.
+ * The choices of one menu action: the tags, then the timings.
  */
 export interface EventQuerySections {
-  onTagsChange?: (changes: readonly { checked: boolean; id: string }[]) => void;
   tags: EventQueryItem[];
   timings: EventQueryItem[];
 }
 
-/** A tag the event carries or sits under, as offered. */
+/** A field or value the event carries, as offered. */
 export interface EventQueryTag {
-  /**
-   * Whether tags lie beneath it, so a grouping or sort can split by them.
-   */
-  branch: boolean;
-  /**
-   * How far beneath its tag root the menu draws the tag, when that is not the tag's own depth.
-   */
-  depth?: number | undefined;
   field: EventGroupField;
   icon: ReactNode;
   /**
-   * The root's field id, or the tag's own id.
+   * The field's id, or the value's own.
    */
   id: string;
   name: string;
   /**
-   * The tag itself; none for its root.
+   * The value itself; none for a field's row.
    */
   value?: FacetValueFieldsFragment | undefined;
 }
@@ -90,7 +81,7 @@ export interface EventQueryValue {
   filter: EventFilterQuery;
   grouping: readonly EventGroupLevelInput[];
   /**
-   * Whether the link names no grouping, which means every tag root.
+   * Whether the link names no grouping, which means the default grouping.
    */
   isDefaultGrouping: boolean;
   /**

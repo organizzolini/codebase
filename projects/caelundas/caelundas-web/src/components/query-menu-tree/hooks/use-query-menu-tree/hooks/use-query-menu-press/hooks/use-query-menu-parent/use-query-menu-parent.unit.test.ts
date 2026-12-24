@@ -37,20 +37,19 @@ const ASPECTS: CascaderNode[] = [
       {
         children: [
           { label: "Square", value: "square" },
-          { label: "Trine", value: "trine@@a" },
+          { label: "Trine", value: "trine" },
         ],
         label: "Major",
         value: "major",
       },
       { label: "Minor", value: "minor" },
-      { label: "Trine", value: "trine@@b" },
     ],
     label: "Aspect",
     value: "aspect",
   },
 ];
 
-const { listBranchRelations, toBoxState, toggleParentBox } = renderHook(() =>
+const { listBranchLeaves, toBoxState, toggleParentBox } = renderHook(() =>
   useQueryMenuParent(),
 ).result.current;
 
@@ -59,7 +58,7 @@ describe(useQueryMenuParent, () => {
     const { result } = renderHook(() => useQueryMenuParent());
 
     expect(result.current).toStrictEqual({
-      listBranchRelations: expect.any(Function),
+      listBranchLeaves: expect.any(Function),
       toBoxState: expect.any(Function),
       toggleParentBox: expect.any(Function),
     });
@@ -103,32 +102,26 @@ describe(useQueryMenuParent, () => {
     });
   });
 
-  describe(listBranchRelations, () => {
-    it("lists each branch's children, descendants and leaves, a tag once", () => {
-      const relations = listBranchRelations(ASPECTS, () => true);
+  describe(listBranchLeaves, () => {
+    it("lists the rows beneath each branch that have none beneath them", () => {
+      const branches = listBranchLeaves(ASPECTS, () => true);
 
-      expect(relations.get("aspect")).toStrictEqual({
-        children: ["major", "minor", "trine@@b"],
-        descendants: ["major", "square", "trine@@a", "minor"],
-        leaves: ["square", "trine@@a", "minor"],
-      });
-      expect(relations.get("major")?.leaves).toStrictEqual([
+      expect(branches.get("aspect")).toStrictEqual([
         "square",
-        "trine@@a",
+        "trine",
+        "minor",
       ]);
-      expect(relations.has("minor")).toBe(false);
+      expect(branches.get("major")).toStrictEqual(["square", "trine"]);
+      expect(branches.has("minor")).toBe(false);
     });
 
     it("leaves out rows that cannot be picked", () => {
-      const relations = listBranchRelations(
+      const branches = listBranchLeaves(
         ASPECTS,
-        (node) => node.value !== "major",
+        (node) => node.value !== "trine",
       );
 
-      expect(relations.get("aspect")?.children).toStrictEqual([
-        "minor",
-        "trine@@b",
-      ]);
+      expect(branches.get("aspect")).toStrictEqual(["square", "minor"]);
     });
   });
 });

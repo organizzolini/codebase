@@ -7,14 +7,10 @@ import {
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../testing/calendar/calendar-facets";
-import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import { useFacetTree } from "./use-facet-tree";
 
-import type {
-  FacetFieldsFragment,
-  FacetValueFieldsFragment,
-} from "../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -63,194 +59,157 @@ describe(useFacetTree, () => {
     expect(result.current).toStrictEqual({ fields: [], items: [] });
   });
 
-  it("lists every groupable root and the derived periods the API offers for Group", () => {
-    const [tags, dates, ...rest] = build("group", fixture);
-    const [during, start, end] = dates?.children ?? [];
+  it("lists headings, then fields, then values by section for Group", () => {
+    const rows = build("group", fixture);
+    const [event, body] = rows;
 
-    expect(rest).toStrictEqual([]);
-    expect(tags?.label).toBe("Tag");
-    expect(tags?.value).toBe("tag:*");
-    expect(valuesOf(tags?.children ?? [])).toStrictEqual(
-      fixture.filter((root) => !root.isDerived).map((root) => root.id),
-    );
-    expect(valuesOf(during?.children ?? [])).toStrictEqual([
-      "during-year",
-      "during-month",
-      "during-week",
-      "during-day",
+    expect(rows.map((row) => row.label)).toStrictEqual([
+      "Event",
+      "Body",
+      "Sign",
+      "Aspect",
+      "Planetary",
+      "Date",
     ]);
-    expect(outline(start?.children ?? [])).toStrictEqual([
-      ["year", "Year", []],
-      ["month", "Month", []],
-      ["week", "Week", []],
-      ["day", "Day", []],
-      ["weekday", "Weekday", []],
-      ["hour", "Hour", []],
+    expect(event?.value).toBe("heading:Event");
+    expect(event?.data).toStrictEqual({ folder: true });
+    expect(valuesOf(body?.children ?? [])).toStrictEqual([
+      "body",
+      "body-type",
+      "body-polarity",
     ]);
-    expect(valuesOf(end?.children ?? [])).toStrictEqual([
-      "end-year",
-      "end-month",
-      "end-week",
-      "end-day",
-      "end-weekday",
-      "end-hour",
-    ]);
-  });
-
-  it("leaves out a derived root the page has no period to label", () => {
-    const values = JSON.stringify(outline(build("group", fixture)));
-
-    expect(values).not.toContain("duration");
-  });
-
-  it("lists leaf tags under each root for Group, a shared tag keyed by its path", () => {
-    const facets = [
-      facet({
-        id: "root",
-        name: "Root",
-        values: [
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "a",
-            name: "A",
-            names: ["A"],
-            path: "a",
-          }),
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "shared",
-            name: "Shared",
-            names: ["Shared"],
-            parents: ["A"],
-            path: "shared",
-          }),
-          facetValue({
-            count: 1,
-            depth: 2,
-            id: "shared",
-            name: "Shared",
-            names: ["Shared", "Shared"],
-            parents: ["Shared"],
-            path: "shared_shared",
-          }),
-        ],
-      }),
-    ];
-    const [tags] = build("group", facets);
-
-    expect(JSON.stringify(outline(tags?.children ?? []))).toContain(
-      "shared@@shared_shared",
-    );
-    expect(JSON.stringify(outline(build("group", fixture)))).toContain(
-      "body_luminary_sun",
-    );
-  });
-
-  it("lists only roots with tags beneath, and their branches, for Sort", () => {
-    const [tags, ...rest] = build("sort", fixture);
-    const roots = tags?.children ?? [];
-
-    expect(rest).toStrictEqual([]);
-    expect(roots.map((root) => root.value)).toStrictEqual(
-      fixture.filter((root) => !root.isDerived).map((root) => `tag:${root.id}`),
-    );
-    expect(JSON.stringify(outline(roots))).not.toContain("body_luminary_sun");
-    expect(JSON.stringify(outline(roots))).toContain("aspect_simple_major");
-  });
-
-  it("offers Select the same tag roots as Sort, with no derived period", () => {
-    expect(outline(build("select", fixture))).toStrictEqual(
-      outline(build("sort", fixture)),
-    );
-  });
-
-  it("limits the roots to those a selected column names or holds", () => {
-    const [tags] = build("sort", fixture, [
-      "tag:aspect",
-      "planetary_direction",
-    ]);
-
-    expect(tags?.children?.map((root) => root.value)).toStrictEqual([
-      "tag:aspect",
-      "tag:planetary",
-    ]);
-  });
-
-  it("keeps a tag its flag hides as a folder while a tag beneath is offered", () => {
-    const facets = [
-      facet({
-        id: "root",
-        name: "Root",
-        values: [
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "parent",
-            isSortable: false,
-            name: "Parent",
-            names: ["Parent"],
-            path: "parent",
-          }),
-          facetValue({
-            count: 1,
-            depth: 2,
-            id: "child",
-            name: "Child",
-            names: ["Parent", "Child"],
-            path: "parent_child",
-          }),
-          facetValue({
-            count: 1,
-            depth: 3,
-            id: "leaf",
-            name: "Leaf",
-            names: ["Parent", "Child", "Leaf"],
-            path: "parent_child_leaf",
-          }),
-        ],
-      }),
-    ];
-
-    expect(outline(build("sort", facets))).toStrictEqual([
+    expect(outline(body?.children?.[0]?.children ?? [])).toStrictEqual([
+      ["section:tag:body:Luminaries*", "Luminaries", [["body_sun", "Sun", []]]],
       [
-        "tag:*",
-        "Tag",
+        "section:tag:body:Planets*",
+        "Planets",
         [
-          [
-            "tag:root",
-            "Root",
-            [["parent*", "Parent", [["child", "Child", []]]]],
-          ],
+          ["body_mercury", "Mercury", []],
+          ["body_venus", "Venus", []],
+          ["body_mars", "Mars", []],
+          ["body_saturn", "Saturn", []],
         ],
       ],
     ]);
-  });
-
-  it("drops a root its flag hides when no tag beneath it is offered", () => {
-    const facets = [
-      facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
-      facet({ id: "shown", name: "Shown" }),
-    ];
-
-    expect(outline(build("group", facets))).toStrictEqual([
-      ["tag:*", "Tag", [["shown", "Shown", []]]],
+    expect(outline(body?.children?.[1]?.children ?? [])).toStrictEqual([
+      ["body-type_luminary", "Luminary", []],
+      ["body-type_planet", "Planet", []],
     ]);
   });
 
-  it("lists a Date folder beside the Tags row, holding During, Start and End", () => {
+  it.each(["sort", "select"] as const)(
+    "lists only the fields under their headings for %s, with no values or periods",
+    (capability) => {
+      const rows = build(capability, fixture);
+
+      expect(rows.map((row) => row.label)).toStrictEqual([
+        "Event",
+        "Body",
+        "Sign",
+        "Aspect",
+        "Planetary",
+      ]);
+      expect(outline(rows[1]?.children ?? [])).toStrictEqual([
+        ["tag:body", "Body", []],
+        ["tag:body-type", "Body Type", []],
+        ["tag:body-polarity", "Body Polarity", []],
+      ]);
+    },
+  );
+
+  it("limits the fields to those the selected columns name", () => {
+    const rows = build("sort", fixture, ["tag:body", "tag:direction"]);
+
+    expect(rows.flatMap((row) => valuesOf(row.children ?? []))).toStrictEqual([
+      "tag:body",
+      "tag:direction",
+    ]);
+  });
+
+  it("finds a value by its name, field, heading and section", () => {
+    const [, body] = build("group", fixture);
+    const planets = body?.children?.[0]?.children?.[1];
+    const mars = planets?.children?.[2];
+
+    expect(mars?.label).toBe("Mars");
+    expect(mars?.keywords).toStrictEqual([
+      "Mars",
+      "Body / Mars",
+      "Body Mars",
+      "Body",
+      "Planets",
+    ]);
+    expect(body?.children?.[0]?.keywords).toStrictEqual(["Body", "Body"]);
+  });
+
+  it("describes a value by its note and event count, and draws its icon", () => {
+    const [bodies] = build("group", [
+      facet({
+        id: "body",
+        name: "Body",
+        values: [
+          facetValue({ count: 3, id: "body_mars", name: "Mars", note: "War" }),
+          facetValue({ count: 1, id: "body_moon", name: "Moon" }),
+        ],
+      }),
+    ]);
+    const [mars, moon] = bodies?.children ?? [];
+
+    expect(mars?.icon).toBeDefined();
+    expect(mars?.description).toBe("War · 3 events");
+    expect(moon?.description).toBe("1 event");
+  });
+
+  it("leaves out a value the Group menu does not offer", () => {
+    const [bodies] = build("group", [
+      facet({
+        id: "body",
+        name: "Body",
+        values: [
+          facetValue({
+            count: 1,
+            id: "body_mars",
+            isGroupable: false,
+            name: "Mars",
+          }),
+          facetValue({ count: 1, id: "body_moon", name: "Moon" }),
+        ],
+      }),
+    ]);
+
+    expect(valuesOf(bodies?.children ?? [])).toStrictEqual(["body_moon"]);
+  });
+
+  it("keeps a field its flag hides as a folder while a value is offered, and drops it with none", () => {
     const facets = [
-      facet({ id: "temporality", name: "Temporality" }),
+      facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
+      facet({
+        id: "body",
+        isGroupable: false,
+        name: "Body",
+        values: [facetValue({ count: 1, id: "body_mars", name: "Mars" })],
+      }),
+    ];
+
+    expect(outline(build("group", facets))).toStrictEqual([
+      ["body*", "Body", [["body_mars", "Mars", []]]],
+    ]);
+    expect(outline(build("sort", facets))).toStrictEqual([
+      ["tag:hidden", "Hidden", []],
+      ["tag:body", "Body", []],
+    ]);
+  });
+
+  it("lists a Date folder after the fields, holding During, Start and End", () => {
+    const facets = [
+      facet({ id: "temporality", name: "Temporality", section: "Time" }),
       ...DERIVED_FACETS,
     ];
-    const [tags, dates, ...rest] = build("group", facets);
-    const temporality = tags?.children?.find(
-      (row) => row.label === "Temporality",
-    );
+    const [time, dates, ...rest] = build("group", facets);
 
     expect(rest).toStrictEqual([]);
-    expect(tags?.value).toBe(ALL_TAGS_FIELD);
+    expect(time?.value).toBe("heading:Time");
+    expect(valuesOf(time?.children ?? [])).toStrictEqual(["temporality"]);
     expect(dates?.label).toBe("Date");
     expect(dates?.value).toBe("date");
     expect(dates?.children?.map((row) => row.label)).toStrictEqual([
@@ -258,7 +217,6 @@ describe(useFacetTree, () => {
       "Start",
       "End",
     ]);
-    expect(temporality?.children).toBeUndefined();
   });
 
   it("describes the Date folder and each of its edges apart", () => {
@@ -317,343 +275,22 @@ describe(useFacetTree, () => {
   });
 
   it("shows no Date folder when the facets hold no date field", () => {
-    const rows = build("group", [facet({ id: "body", name: "Body" })]);
+    const listed = build("group", [facet({ id: "body", name: "Body" })]);
 
-    expect(rows.map((row) => row.label)).toStrictEqual(["Tag"]);
+    expect(listed.map((row) => row.label)).toStrictEqual(["Body"]);
   });
 
-  it("lists nothing when the API offers no root", () => {
+  it("lists nothing when the API offers no field", () => {
     expect(build("group", [])).toStrictEqual([]);
   });
 
-  describe("tag rows", () => {
-    const body = facet({
-      id: "body",
-      name: "Body",
-      values: [
-        facetValue({
-          count: 3,
-          depth: 1,
-          id: "planet",
-          name: "Planet",
-          names: ["Planet"],
-          path: "planet",
-        }),
-        facetValue({
-          count: 2,
-          depth: 2,
-          id: "personal",
-          isGroupable: false,
-          name: "Personal",
-          names: ["Planet", "Personal"],
-          path: "planet_personal",
-        }),
-        facetValue({
-          count: 1,
-          depth: 3,
-          id: "venus",
-          name: "Venus",
-          names: ["Planet", "Personal", "Venus"],
-          parents: ["Benefic"],
-          path: "planet_personal_venus",
-        }),
-        facetValue({
-          count: 1,
-          depth: 1,
-          id: "benefic",
-          name: "Benefic",
-          names: ["Benefic"],
-          path: "benefic",
-        }),
-        facetValue({
-          count: 1,
-          depth: 2,
-          id: "venus",
-          name: "Venus",
-          names: ["Benefic", "Venus"],
-          note: "Love",
-          parents: ["Personal"],
-          path: "benefic_venus",
-        }),
-        facetValue({
-          count: 1,
-          depth: 1,
-          id: "point",
-          isGroupable: false,
-          name: "Point",
-          names: ["Point"],
-          path: "point",
-        }),
-      ],
-    });
-
-    function rows(
-      capability: UseFacetTreeProperties["capability"],
-    ): CascaderNode[] {
-      return build(capability, [body])[0]?.children?.[0]?.children ?? [];
-    }
-
-    it("lists a tag under two parents as a row under each, with one id and an also-under cue", () => {
-      const [planet, benefic] = rows("group");
-      const underPlanet = planet?.children?.[0]?.children?.[0];
-      const underBenefic = benefic?.children?.[0];
-
-      expect(underPlanet?.value).toBe("venus@@planet_personal_venus");
-      expect(underBenefic?.value).toBe("venus@@benefic_venus");
-      expect(underPlanet?.description).toBe("1 event · also Benefic");
-      expect(underBenefic?.description).toBe("Love · 1 event · also Personal");
-    });
-
-    it("keeps a tag the menu leaves out as a folder, and drops one with nothing offered beneath", () => {
-      const [planet] = rows("group");
-
-      expect(rows("group").map((row) => row.label)).toStrictEqual([
-        "Planet",
-        "Benefic",
-      ]);
-      expect(planet?.children?.[0]?.label).toBe("Personal");
-      expect(planet?.children?.[0]?.data).toStrictEqual({ folder: true });
-      expect(planet?.data).toBeUndefined();
-    });
-
-    it("lists only the tags with tags beneath them, each once, for Sort", () => {
-      const sorted = rows("sort");
-
-      expect(sorted.map((row) => row.label)).toStrictEqual([
-        "Planet",
-        "Benefic",
-      ]);
-      expect(sorted[0]?.children?.map((row) => row.label)).toStrictEqual([
-        "Personal",
-      ]);
-      expect(sorted[1]?.children).toBeUndefined();
-    });
-
-    it("holds the tags of a root the menu leaves out in its folder, listing none at the top", () => {
-      const duration = facet({
-        id: "duration",
-        isGroupable: false,
-        name: "Duration",
-        values: [
-          facetValue({
-            count: 2,
-            depth: 1,
-            id: "hours",
-            name: "Hours",
-            names: ["Hours"],
-            path: "hours",
-          }),
-        ],
-      });
-      const [tags] = build("group", [duration]);
-
-      expect(tags?.children).toHaveLength(1);
-      expect(tags?.children?.[0]?.data).toStrictEqual({ folder: true });
-      expect(tags?.children?.[0]?.children?.[0]?.label).toBe("Hours");
-    });
-
-    it("describes a tag by its note and event count, and draws its icon", () => {
-      const [item] = rows("group");
-
-      expect(item?.icon).toBeDefined();
-      expect(item?.description).toBe("3 events");
-      expect(rows("group")[1]?.children?.[0]?.description).toBe(
-        "Love · 1 event · also Personal",
-      );
-    });
-
-    it("nests rows strictly from their depth in the tag data", () => {
-      const sign = facet({
-        id: "sign",
-        name: "Sign",
-        values: [
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "z",
-            name: "Zodiac",
-            names: ["Zodiac"],
-            path: "zodiac",
-          }),
-          facetValue({
-            count: 1,
-            depth: 2,
-            id: "a",
-            name: "Aries",
-            names: ["Zodiac", "Aries"],
-            path: "zodiac_aries",
-          }),
-          facetValue({
-            count: 1,
-            depth: 2,
-            id: "e",
-            name: "Zodiac Element",
-            names: ["Zodiac", "Element"],
-            path: "zodiac_element",
-          }),
-          facetValue({
-            count: 1,
-            depth: 3,
-            id: "f",
-            name: "Fire",
-            names: ["Zodiac", "Element", "Fire"],
-            path: "zodiac_element_fire",
-          }),
-          facetValue({
-            count: 1,
-            depth: 1,
-            id: "d",
-            name: "Dignity",
-            names: ["Dignity"],
-            path: "dignity",
-          }),
-        ],
-      });
-      const [zodiac, dignity] =
-        build("group", [sign])[0]?.children?.[0]?.children ?? [];
-
-      expect(dignity?.label).toBe("Dignity");
-      expect(zodiac?.children?.map((row) => row.label)).toStrictEqual([
-        "Aries",
-        "Zodiac Element",
-      ]);
-      expect(
-        zodiac?.children?.[1]?.children?.map((row) => row.label),
-      ).toStrictEqual(["Fire"]);
-    });
-
-    it("draws API tag names while deriving lead symbols from path leaves", () => {
-      const facets = [
-        facet({
-          id: "aspect",
-          name: "Aspect",
-          values: [
-            facetValue({
-              count: 2,
-              depth: 1,
-              id: "major",
-              name: "Major",
-              names: ["Major"],
-              path: "major",
-            }),
-            facetValue({
-              count: 1,
-              depth: 2,
-              id: "major-conjunction",
-              name: "Major Conjunction",
-              names: ["Major", "Conjunction"],
-              path: "major_conjunction",
-            }),
-          ],
-        }),
-        facet({
-          id: "planetary",
-          name: "Planetary",
-          values: [
-            facetValue({
-              count: 1,
-              depth: 1,
-              id: "synodic",
-              name: "Synodic",
-              names: ["Synodic"],
-              path: "synodic",
-            }),
-            facetValue({
-              count: 1,
-              depth: 2,
-              id: "synodic-conjunction",
-              name: "Synodic Conjunction",
-              names: ["Synodic", "Conjunction"],
-              path: "synodic_conjunction",
-            }),
-          ],
-        }),
-      ];
-      const [aspect, phase] = build("group", facets)[0]?.children ?? [];
-      const majorConjunction = aspect?.children?.[0]?.children?.[0];
-      const synodicConjunction = phase?.children?.[0]?.children?.[0];
-
-      expect(aspect?.children?.[0]?.label).toBe("Major");
-      expect(majorConjunction?.label).toBe("Major Conjunction");
-      expect(majorConjunction?.keywords).toStrictEqual([
-        "Major Conjunction",
-        "Major / Conjunction",
-      ]);
-      expect(majorConjunction?.icon).toMatchObject({
-        props: { label: "Major / Conjunction" },
-      });
-      expect(synodicConjunction?.label).toBe("Synodic Conjunction");
-    });
-  });
-
-  it("never lists a tag twice, nor lifts the tags beneath a repeat into the level above", () => {
-    const tag = (
-      depth: number,
-      id: string,
-      path: string,
-    ): FacetValueFieldsFragment =>
-      facetValue({ count: 1, depth, id, name: id.toUpperCase(), path });
-    const planet = facet({
-      id: "planet",
-      name: "Planet",
-      values: [
-        tag(1, "a", "a"),
-        tag(2, "shared", "a_shared"),
-        tag(3, "kid", "a_shared_kid"),
-        tag(4, "leaflet", "a_shared_kid_leaflet"),
-        tag(1, "b", "b"),
-        tag(2, "shared", "b_shared"),
-        tag(3, "kid", "b_shared_kid"),
-        tag(4, "leaflet", "b_shared_kid_leaflet"),
-      ],
-    });
-    const labels = JSON.stringify(outline(build("sort", [planet])));
-
-    expect(labels.match(/"SHARED"/g)).toHaveLength(1);
-    expect(labels.match(/"KID"/g)).toHaveLength(1);
-  });
-
-  it("gives a tag beneath a shared one a value of its own under each parent", () => {
-    const tag = (
-      depth: number,
-      id: string,
-      path: string,
-      parents: string[] = [],
-    ): FacetValueFieldsFragment =>
-      facetValue({ count: 1, depth, id, name: id, parents, path });
-    const aspect = facet({
-      id: "aspect",
-      name: "Aspect",
-      values: [
-        tag(1, "compound", "compound"),
-        tag(2, "stellium", "compound_stellium", ["Harmonic 1"]),
-        tag(3, "3-body", "compound_stellium_3-body"),
-        tag(1, "harmonic-1", "harmonic-1"),
-        tag(2, "stellium", "harmonic-1_stellium", ["Compound"]),
-        tag(3, "3-body", "harmonic-1_stellium_3-body"),
-      ],
-    });
-    const [tags] = build("group", [aspect]);
-    const parents = tags?.children?.[0]?.children ?? [];
-
-    expect(
-      parents.flatMap((parent) =>
-        valuesOf(parent.children?.[0]?.children ?? []),
-      ),
-    ).toStrictEqual([
-      "3-body@@compound_stellium_3-body",
-      "3-body@@harmonic-1_stellium_3-body",
-    ]);
-  });
-
-  it("lists the Date folder alone without tag roots", () => {
+  it("lists the Date folder alone without tag fields", () => {
     const rows = build("group", DERIVED_FACETS);
 
     expect(rows.map((row) => row.label)).toStrictEqual(["Date"]);
-    expect(rows.map((row) => row.value)).not.toContain(ALL_TAGS_FIELD);
   });
 
-  it("leaves a derived root the page has no period for out of the Group tree", () => {
+  it("leaves a derived field the page has no period for out of the Group tree", () => {
     const rows = build("group", [...fixture, ...DERIVED_FACETS]);
 
     expect(JSON.stringify(outline(rows))).not.toContain("duration");
@@ -694,7 +331,7 @@ describe(useFacetTree, () => {
       },
     );
 
-    it("keeps the Tags row where the Date folder is left out", () => {
+    it("keeps the fields where the Date folder is left out", () => {
       const rows = renderHook(() =>
         useFacetTree({
           capability: "group",
@@ -703,7 +340,7 @@ describe(useFacetTree, () => {
         }),
       ).result.current.items;
 
-      expect(rows.map((row) => row.label)).toStrictEqual(["Tag"]);
+      expect(rows.map((row) => row.label)).toStrictEqual(["Body"]);
     });
   });
 });

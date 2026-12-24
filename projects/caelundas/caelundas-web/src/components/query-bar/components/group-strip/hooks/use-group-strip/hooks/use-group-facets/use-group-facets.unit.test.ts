@@ -8,7 +8,6 @@ import {
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useFacetTree } from "../../../../../../hooks/use-facet-tree/use-facet-tree";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
-import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useGroupStripReplace } from "../use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "../use-group-strip-runs/use-group-strip-runs";
 
@@ -18,25 +17,14 @@ const FACETS = [
   facet({
     id: "type",
     name: "Type",
-    values: [
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
-      }),
-    ],
+    values: [facetValue({ count: 1, id: "type_aspect", name: "Aspect" })],
   }),
 ];
 
 const { fields, items } = renderHook(() =>
   useFacetTree({ capability: "group", facets: FACETS }),
 ).result.current;
-const ROOT_GROUPING = renderHook(() =>
-  useEventGroupFields().getRootGrouping(fields),
-).result.current;
+const GROUPING = [{ field: "tag:type" }];
 const MENUS = renderHook(() => useQueryStripFacet()).result.current;
 const REPLACE = renderHook(() => useGroupStripReplace()).result.current;
 const RUNS_API = renderHook(() => useGroupStripRuns()).result.current;
@@ -47,16 +35,14 @@ describe(useGroupFacets, () => {
     const { result } = renderHook(
       () =>
         useGroupFacets({
-          defaultLevels: [0],
           fields,
-          grouping: ROOT_GROUPING,
+          grouping: GROUPING,
           isDefault: true,
           items,
           layout: "table",
           menus: MENUS,
           onChange: vi.fn<() => void>(),
           replace: REPLACE,
-          rootGrouping: ROOT_GROUPING,
           runsApi: RUNS_API,
         }),
       { wrapper },
@@ -67,10 +53,10 @@ describe(useGroupFacets, () => {
     });
 
     expect(result.current).toStrictEqual({
-      facets: [expect.objectContaining({ label: "Tags" })],
+      facets: [expect.objectContaining({ label: "Type" })],
       hint: undefined,
-      menu: expect.objectContaining({ verb: "Group" }),
-      names: ["Tags"],
+      menu: expect.objectContaining({ value: [] }),
+      names: ["Type"],
     });
   });
 });

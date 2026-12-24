@@ -1,38 +1,22 @@
 import { createElement, useMemo } from "react";
 
-import { NAME_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import { getSelectedColumnIds } from "../../../calendar-frame/events-api.utilities";
 import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
-import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
-import {
-  EVENT_COUNT_FORMAT,
-  EVENT_COUNT_NOUNS,
-} from "../../components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import {
-  ROW_PATH_SEPARATOR,
-  TAG_PARENT,
-} from "../../components/group-strip/group-strip.constants";
 import { isOfferedGroup } from "../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import {
-  ALL_TAGS_FIELD,
   DERIVED_EDGES,
   DERIVED_GROUPS,
 } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
-import {
-  createEventGroupFields,
-  listOfferedValues,
-} from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { useGroupStripItems } from "../use-group-strip-items/use-group-strip-items";
 
 import { FACET_MENUS } from "./use-facet-tree.constants";
 
-import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
-import type {
-  OfferedValue,
-  TagMenuFlag,
-} from "../../../calendar-frame/events-api.types";
-import type { TagItemRow } from "../../components/group-strip/group-strip.types";
+import type { TagMenuFlag } from "../../../calendar-frame/events-api.types";
+import type { EventFilterOption } from "../../components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
+import type { SectionedNode } from "../use-group-strip-items/use-group-strip-items.types";
 import type {
   UseFacetTreeProperties,
   UseFacetTreeResult,
@@ -42,7 +26,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Builds the option tree of a menu from the facets, listing the roots and tags the generated flag of its capability offers.
+ * Builds the option tree of a menu: headings, then fields, then the values the menu's flag offers, by section.
  */
 export function useFacetTree(
   properties: Readonly<UseFacetTreeProperties>,
@@ -56,22 +40,46 @@ export function useFacetTree(
   } = properties;
 
   // 🪝 Hooks
+  const { nestBySection } = useGroupStripItems();
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  /** Each listed field under its heading, with its values in Group. */
   const items = useMemo(() => {
-    const rows = buildTree(
-      listFields(
-        keepOfferedFields(fields, layout),
-        capability,
-        isLimited ? getSelectedColumnIds(selected) : undefined,
-      ),
+    const flag = FACET_MENUS[capability];
+    const tagged: SectionedNode[] = [];
+    const periods = new Map<string, CascaderNode>();
+    const listed = listFields(
+      keepOfferedFields(fields, layout),
       capability,
+      isLimited ? getSelectedColumnIds(selected) : undefined,
     );
 
-    // The Sort and Select lists hold only the Tag row; they offer no derived period.
-    return capability === "group"
-      ? rows
-      : rows.filter((row) => row.value === ALL_TAGS_FIELD);
-  }, [capability, fields, isLimited, layout, selected]);
+    for (const field of listed) {
+      const item = toFieldItem(
+        field,
+        nestBySection(
+          toValueEntries(field, capability),
+          `section:${field.id}:`,
+        ),
+        flag,
+      );
+
+      if (item === undefined) {
+        continue;
+      }
+
+      if (capability === "group" && field.id.startsWith(TAG_FIELD_PREFIX)) {
+        item.value = field.id.slice(TAG_FIELD_PREFIX.length);
+      }
+
+      if (field.edge === undefined) {
+        tagged.push({ node: item, section: field.section });
+      } else {
+        periods.set(field.id, item);
+      }
+    }
+
+    return attachDateRows(nestBySection(tagged, "heading:"), periods);
+  }, [capability, fields, isLimited, layout, nestBySection, selected]);
 
   // 🏗 Setup
 
@@ -86,10 +94,10 @@ export function useFacetTree(
 // 🔏 Private Functions
 
 /**
- * The Tag row, then a Date folder of the During, Start and End rows that have periods, each period in picker order.
+ * A Date folder of the During, Start and End rows that have periods, each period in picker order.
  */
 function attachDateRows(
-  roots: readonly CascaderNode[],
+  rows: readonly CascaderNode[],
   periods: ReadonlyMap<string, CascaderNode>,
 ): CascaderNode[] {
   const dates: CascaderNode[] = [];
@@ -121,19 +129,13 @@ function attachDateRows(
     }
   }
 
-  const rows: CascaderNode[] =
-    roots.length === 0
-      ? []
-      : [
-          {
-            ...TAG_PARENT,
-            children: [...roots],
-            icon: createElement(TagIcon, { name: "tags" }),
-          },
-        ];
+  if (dates.length === 0) {
+    return [...rows];
+  }
 
-  if (dates.length > 0) {
-    rows.push({
+  return [
+    ...rows,
+    {
       children: dates,
       data: { folder: true },
       description: "Periods an event covers, starts in or ends in.",
@@ -141,119 +143,8 @@ function attachDateRows(
       keywords: ["Date"],
       label: "Date",
       value: "date",
-    });
-  }
-
-  return rows;
-}
-
-/**
- * The tree: each field the capability lists as a row, tags beneath each root.
- */
-function buildTree(
-  fields: readonly EventGroupField[],
-  capability: UseFacetTreeProperties["capability"],
-): CascaderNode[] {
-  const { flag, leaves } = FACET_MENUS[capability];
-  const roots: CascaderNode[] = [];
-  const periods = new Map<string, CascaderNode>();
-
-  // Loops rather than callbacks keep the call stacks shallow; every callee is a leaf.
-  for (const field of fields) {
-    const offered = listOfferedValues(
-      pickCandidates(field.values, leaves),
-      flag,
-    );
-    const children = nestTagItems(
-      dropListedRows(
-        toTagItemRows(offered, describeTagItems(offered), leaves),
-        leaves,
-      ),
-    );
-    const item = toFieldItem(field, children, flag);
-
-    if (item !== undefined) {
-      if (flag === "isGroupable" && field.id.startsWith(TAG_FIELD_PREFIX)) {
-        item.value = field.id.slice(TAG_FIELD_PREFIX.length);
-      }
-
-      if (field.edge === undefined) {
-        roots.push(item);
-      } else {
-        periods.set(field.id, item);
-      }
-    }
-  }
-
-  return attachDateRows(roots, periods);
-}
-
-/**
- * What each offered tag says beneath its name: its note, event count and other parents.
- */
-function describeTagItems(offered: readonly OfferedValue[]): string[] {
-  const descriptions: string[] = [];
-
-  for (const { value } of offered) {
-    descriptions.push(
-      [
-        ...(typeof value.note === "string" ? [value.note] : []),
-        `${String(value.count)} ${EVENT_COUNT_NOUNS[EVENT_COUNT_FORMAT.select(value.count)]}`,
-        ...(value.parents.length === 0
-          ? []
-          : [`also ${value.parents.join(", ")}`]),
-      ].join(" · "),
-    );
-  }
-
-  return descriptions;
-}
-
-/**
- * Drops a repeated tag and the rows beneath it when a menu lists each tag once.
- */
-function dropListedRows(
-  rows: readonly TagItemRow[],
-  leaves: boolean,
-): TagItemRow[] {
-  const kept: TagItemRow[] = [];
-  const listed = new Set<string>();
-  let skipBelow: number | undefined;
-
-  for (const row of rows) {
-    if (skipBelow !== undefined && row.depth > skipBelow) {
-      continue;
-    }
-
-    skipBelow = !leaves && listed.has(row.id) ? row.depth : undefined;
-
-    if (skipBelow === undefined) {
-      listed.add(row.id);
-      kept.push(row);
-    }
-  }
-
-  return kept;
-}
-
-/**
- * Whether the selected columns name the root or a tag of it that has tags beneath; every root when none are given.
- */
-function isSelected(
-  field: EventGroupField,
-  selected: readonly string[] | undefined,
-): boolean {
-  if (selected === undefined || selected.includes(field.id)) {
-    return true;
-  }
-
-  for (const node of field.nodes) {
-    if (selected.includes(node.id)) {
-      return true;
-    }
-  }
-
-  return false;
+    },
+  ];
 }
 
 /**
@@ -280,26 +171,27 @@ function keepOfferedFields(
 }
 
 /**
- * The fields the capability lists: a derived one where its flag is on, a tag root with tags beneath unless the Group menu.
+ * The fields the capability lists: tag fields, among the selected ones when limited, and the Group menu's periods.
  */
 function listFields(
   fields: readonly EventGroupField[],
   capability: UseFacetTreeProperties["capability"],
   selected: readonly string[] | undefined,
 ): EventGroupField[] {
-  const { flag } = FACET_MENUS[capability];
+  const flag = FACET_MENUS[capability];
   const listed: EventGroupField[] = [];
 
   // A loop rather than `filter` keeps the call stack shallow.
   for (const field of fields) {
     if (field.id.startsWith(TAG_FIELD_PREFIX)) {
-      if (
-        capability === "group" ||
-        (field.levels.length > 0 && isSelected(field, selected))
-      ) {
+      if (selected === undefined || selected.includes(field.id)) {
         listed.push(field);
       }
-    } else if (field.edge !== undefined && field.menus[flag]) {
+    } else if (
+      capability === "group" &&
+      field.edge !== undefined &&
+      field.menus[flag]
+    ) {
       listed.push(field);
     }
   }
@@ -308,49 +200,7 @@ function listFields(
 }
 
 /**
- * Nests rows depth first under each parent from the tag graph's depths.
- */
-function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
-  const roots: CascaderNode[] = [];
-  // The last row seen at each depth, which the next one deeper joins.
-  const parents: CascaderNode[] = [];
-
-  for (const row of rows) {
-    const parent = parents[row.depth - 1];
-
-    if (parent === undefined) {
-      roots.push(row.node);
-    } else {
-      parent.children = [...(parent.children ?? []), row.node];
-    }
-
-    parents[row.depth] = row.node;
-    parents.length = row.depth + 1;
-  }
-
-  return roots;
-}
-
-/**
- * The tags a menu may list: every one, or only those with tags beneath them.
- */
-function pickCandidates(
-  values: readonly FacetValueFieldsFragment[],
-  leaves: boolean,
-): FacetValueFieldsFragment[] {
-  const candidates: FacetValueFieldsFragment[] = [];
-
-  for (const [index, value] of values.entries()) {
-    if (leaves || (values[index + 1]?.depth ?? 0) > value.depth) {
-      candidates.push(value);
-    }
-  }
-
-  return candidates;
-}
-
-/**
- * One field's row: its tags beneath it, left out when the menu offers neither a tag root nor a tag in it.
+ * One field's row with its values beneath it, left out when the menu offers neither.
  */
 function toFieldItem(
   field: EventGroupField,
@@ -372,42 +222,53 @@ function toFieldItem(
     ...(offered ? {} : { data: { folder: true } }),
     description: field.description,
     ...(field.icon === undefined ? {} : { icon: field.icon }),
-    keywords: [field.label],
+    keywords: [field.label, field.section].filter(
+      (word) => typeof word === "string",
+    ),
     label: field.menuLabel ?? field.label,
     value: field.id,
   };
 }
 
 /**
- * Each offered tag as a row at its depth, its value holding its path where a menu lists a tag under every parent.
+ * The values the menu lists under a field: only the Group menu's, as none is a column or a sort.
  */
-function toTagItemRows(
-  offered: readonly OfferedValue[],
-  descriptions: readonly string[],
-  leaves: boolean,
-): TagItemRow[] {
-  const rows: TagItemRow[] = [];
+function toValueEntries(
+  field: EventGroupField,
+  capability: UseFacetTreeProperties["capability"],
+): SectionedNode[] {
+  const entries: SectionedNode[] = [];
 
-  for (const [index, { folder, value }] of offered.entries()) {
-    rows.push({
-      depth: value.depth,
-      id: value.id,
-      node: {
-        ...(folder ? { data: { folder: true } } : {}),
-        description: descriptions[index] ?? "",
-        icon: createElement(TagLead, {
-          icon: value.icon ?? undefined,
-          id: value.id,
-          label: value.names.join(NAME_SEPARATOR),
-        }),
-        keywords: [value.name, value.names.join(NAME_SEPARATOR)],
-        label: value.name,
-        value: leaves
-          ? `${value.id}${ROW_PATH_SEPARATOR}${value.path}`
-          : value.id,
-      },
-    });
+  if (capability !== "group") {
+    return entries;
   }
 
-  return rows;
+  for (const [index, value] of field.values.entries()) {
+    const option = field.options[index];
+
+    if (value[FACET_MENUS[capability]] && option !== undefined) {
+      entries.push({
+        node: toValueItem(option, value.note),
+        section: value.section,
+      });
+    }
+  }
+
+  return entries;
+}
+
+/**
+ * One value's row: its note and event count beneath its name, its icon and what search finds it by.
+ */
+function toValueItem(
+  option: EventFilterOption,
+  note: null | string | undefined,
+): CascaderNode {
+  return {
+    description: [note, option.description].filter(Boolean).join(" · "),
+    ...(option.icon === undefined ? {} : { icon: option.icon }),
+    ...(option.keywords === undefined ? {} : { keywords: option.keywords }),
+    label: option.label,
+    value: option.value,
+  };
 }

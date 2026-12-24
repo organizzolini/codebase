@@ -1,10 +1,7 @@
 import { useCallback } from "react";
 
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
-import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { resolveEventGrouping } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { ALL_TAGS_FIELD } from "../../../use-group-query/event-groups.constants";
-import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
 import { useGroupStripChange } from "./hooks/use-group-strip-change/use-group-strip-change";
 
@@ -23,10 +20,8 @@ import type {
  */
 export function useGroupStripReplace(): UseGroupStripReplaceResult {
   // 🪝 Hooks
-  const { getRootGrouping } = useEventGroupFields();
-  const { levelKey, toGroupingChange, wantLevels } = useGroupStripChange();
+  const { isDefault, toGroupingChange, wantLevels } = useGroupStripChange();
   const { toGroupValue } = useGroupLevels();
-  const { toRowValues, toTaggedIds, toTagId } = useGroupStripItems();
 
   // 🏗 Setup
 
@@ -38,46 +33,29 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
     ): EventGroupLevelInput[] => {
       const { fields, grouping, levels } = context;
 
-      if (ticked.includes(ALL_TAGS_FIELD)) {
-        return [];
-      }
-
       const resolved = resolveEventGrouping(
         spliceRun(grouping, levels, [
-          ...wantLevels(
-            ticked.map((value) => toTagId(value)),
-            fields,
-          ).values(),
+          ...wantLevels(ticked, fields, grouping).values(),
         ]),
         fields,
       );
-      const roots = getRootGrouping(fields);
 
-      // Every tag root and nothing else is the default, which the link leaves out.
-      return resolved.length === roots.length &&
-        resolved.every(
-          (level, at) => levelKey(level) === levelKey(roots[at] ?? level),
-        )
-        ? []
-        : resolved;
+      // The default grouping is what the link leaves out.
+      return isDefault(resolved, fields) ? [] : resolved;
     },
-    [getRootGrouping, levelKey, toTagId, wantLevels],
+    [isDefault, wantLevels],
   );
   const createGroupHandlers = useCallback(
     (context: Readonly<GroupHandlersContext>): GroupHandlersResult => {
       const { fields, grouping, isDefaultGrouping, onGroupingChange } = context;
-      const rowValues = isDefaultGrouping
-        ? []
-        : toRowValues(toGroupValue(grouping, fields), fields);
+      const rowValues = isDefaultGrouping ? [] : toGroupValue(grouping);
 
       return {
         applyValues: (next: string[]): void => {
           if (isDefaultGrouping) {
-            const picks = toTaggedIds(next, rowValues);
-
-            if (picks.length > 0) {
+            if (next.length > 0) {
               onGroupingChange(
-                replaceGroupRun(picks, {
+                replaceGroupRun(next, {
                   fields,
                   grouping,
                   levels: [...grouping.keys()],
@@ -88,17 +66,12 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
             return;
           }
 
-          onGroupingChange(
-            toGroupingChange(toTaggedIds(next, rowValues), {
-              fields,
-              grouping,
-            }),
-          );
+          onGroupingChange(toGroupingChange(next, { fields, grouping }));
         },
         rowValues,
       };
     },
-    [replaceGroupRun, toGroupValue, toGroupingChange, toRowValues, toTaggedIds],
+    [replaceGroupRun, toGroupValue, toGroupingChange],
   );
 
   // ♻️ Lifecycle
@@ -110,7 +83,7 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
 // 🔏 Private Functions
 
 /**
- * The levels with the facet's removed and its replacements spliced in; a root's other levels join, its twin goes.
+ * The levels with the facet's removed and its replacements spliced in; a field's other picks join.
  */
 function spliceRun(
   grouping: readonly EventGroupLevelInput[],
@@ -145,7 +118,7 @@ function spliceRun(
 }
 
 /**
- * The replacement with the tags the levels outside the facet hold of its root.
+ * The replacement with the tags the levels outside the facet hold of its field.
  */
 function withJoined(
   replacement: EventGroupLevelInput,
@@ -172,19 +145,14 @@ function withJoined(
 }
 
 /**
- * The level once none of the replacements holds its tag root's tags, its root having one level of tags, or is its twin.
+ * The level unless a replacement holds its field.
  */
 function withoutAllMoved(
   level: EventGroupLevelInput,
   moved: readonly EventGroupLevelInput[],
 ): EventGroupLevelInput | undefined {
   for (const other of moved) {
-    const twin =
-      level.field === other.field &&
-      level.parent === other.parent &&
-      (level.tags === undefined) === (other.tags === undefined);
-
-    if (twin || (other.tags !== undefined && level.field === other.field)) {
+    if (level.field === other.field) {
       return undefined;
     }
   }

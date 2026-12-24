@@ -55,7 +55,7 @@ export const SCROLLABLE_EVENTS_CLASS_NAME =
   "[&_[data-slot=event-calendar-event]]:touch-auto";
 
 /**
- * No tag roots, one array for every render.
+ * No tag fields, one array for every render.
  */
 export const NO_FACETS: readonly FacetFieldsFragment[] = [];
 

@@ -12,7 +12,10 @@ import {
 import { SKYFIELD_BODIES } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 import { SKYFIELD_BODY_EMOJIS } from "../../../../../skyfield-canvas/skyfield-canvas.constants";
 
-import { FAILED_DAY_RETRY_MILLISECONDS } from "./use-skyfield-aspect-event.constants";
+import {
+  ASPECT_OR_ECLIPSE_KEY,
+  FAILED_DAY_RETRY_MILLISECONDS,
+} from "./use-skyfield-aspect-event.constants";
 
 import type {
   CalendarEventRecord,
@@ -145,10 +148,10 @@ function formatCalendarDay(timeMs: number, timeZone: string): string {
   }
 }
 
-/** Whether a tag list includes any `aspect_` or `eclipse_` tag. */
+/** Whether a tag list includes any aspect or eclipse tag. */
 function hasAspectOrEclipseTag(tags: readonly { path: string }[]): boolean {
   for (const tag of tags) {
-    if (tag.path.startsWith("aspect_") || tag.path.startsWith("eclipse_")) {
+    if (ASPECT_OR_ECLIPSE_KEY.test(tag.path)) {
       return true;
     }
   }
@@ -174,7 +177,7 @@ function inspectEventTags(
     if (tag.path.startsWith("body_")) {
       bodies.add(slug);
     } else if (
-      (tag.path.startsWith("aspect_") || tag.path.startsWith("eclipse_")) &&
+      ASPECT_OR_ECLIPSE_KEY.test(tag.path) &&
       (slug === targetSlug || tag.path.includes(targetSlug))
     ) {
       matchesTarget = true;

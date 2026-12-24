@@ -36,6 +36,10 @@ export interface EventFilterField {
   options?: EventFilterOption[];
   placeholder?: string;
   /**
+   * For a tag field, the menu heading it sits beneath.
+   */
+  section?: null | string;
+  /**
    * Whether a branch can be filtered itself; a leaf always can.
    */
   selectable?: boolean;

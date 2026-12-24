@@ -2,7 +2,6 @@ import { useMemo } from "react";
 
 import { useQueryMenuItems } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
-import { TAG_PARENT_VALUE } from "../use-filter-cascader/use-filter-cascader.constants";
 
 import type {
   UseFilterOpenerOptions,
@@ -22,7 +21,7 @@ export function useFilterOpener(
   // 🪝 Hooks
   const { createFilterItems, isValue, toFilterQuery, toFilterValue } = cascader;
   const { keepHiddenValues } = useQueryMenuItems();
-  const { toTaggedIds } = useGroupStripItems();
+  const { listFolderValues } = useGroupStripItems();
 
   // 🏗 Setup
   const items = useMemo(
@@ -39,23 +38,17 @@ export function useFilterOpener(
   return {
     branchTags: true,
     cascade: false,
-    defaultExpanded: [TAG_PARENT_VALUE],
+    defaultExpanded: listFolderValues(items),
     items,
     multiple: true,
     onValueChange: (next) => {
-      // A tag under several parents is one tag: a click on any of its rows ticks or clears them all.
       onChange(
-        toFilterQuery(
-          toTaggedIds(keepHiddenValues(next, current, items), current),
-          fields,
-          query,
-        ),
+        toFilterQuery(keepHiddenValues(next, current, items), fields, query),
       );
     },
     parentBoxes: true,
     placeholder: "Filter by...",
     selectable: isValue,
     value: current,
-    verb: "Filter",
   };
 }

@@ -26,7 +26,6 @@ function createProperties(
   return {
     bars: [createChartBar()],
     metric: getMetric("events"),
-    onOpen: vi.fn<(parent: string, id: string, color?: string) => void>(),
     onToggle: vi.fn<(id: string, color?: string) => void>(),
     ...overrides,
   };

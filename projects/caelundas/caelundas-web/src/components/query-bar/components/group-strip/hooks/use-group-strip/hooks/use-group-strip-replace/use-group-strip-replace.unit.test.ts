@@ -7,7 +7,6 @@ import {
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { ALL_TAGS_FIELD } from "../../../use-group-query/event-groups.constants";
 
 import { useGroupStripReplace } from "./use-group-strip-replace";
 
@@ -19,54 +18,34 @@ const { createGroupHandlers, replaceGroupRun } = renderHook(() =>
 
 const FIELDS = createEventGroupFields([
   facet({
-    id: "type",
-    name: "Type",
+    id: "event-type",
+    name: "Event Type",
     values: [
-      facetValue({
-        count: 2,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major Aspect",
-        names: ["Aspect", "Major Aspect"],
-        path: "aspect_major-aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "ingress",
-        name: "Ingress",
-        names: ["Ingress"],
-        path: "ingress",
-      }),
+      facetValue({ count: 3, id: "event-type_direction", name: "Direction" }),
     ],
   }),
   facet({
     id: "body",
+    isDefaultGroup: false,
     name: "Body",
     values: [
       facetValue({
-        count: 1,
-        depth: 1,
-        id: "sun",
+        count: 2,
+        id: "body_sun",
         name: "Sun",
-        names: ["Sun"],
-        path: "sun",
+        section: "Luminaries",
+      }),
+      facetValue({
+        count: 2,
+        id: "body_mars",
+        name: "Mars",
+        section: "Planets",
       }),
       facetValue({
         count: 1,
-        depth: 1,
-        id: "moon",
-        name: "Moon",
-        names: ["Moon"],
-        path: "moon",
+        id: "body_venus",
+        name: "Venus",
+        section: "Planets",
       }),
     ],
   }),
@@ -74,10 +53,12 @@ const FIELDS = createEventGroupFields([
 ]);
 const DAY: EventGroupLevelInput = { field: "day" };
 const WEEKDAY: EventGroupLevelInput = { field: "weekday" };
-const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
-const TYPES: EventGroupLevelInput = {
-  field: "tag:type",
-  tags: ["aspect", "major"],
+const EVENT_TYPE: EventGroupLevelInput = { field: "tag:event-type" };
+const BODY: EventGroupLevelInput = { field: "tag:body" };
+const SUN: EventGroupLevelInput = { field: "tag:body", tags: ["body_sun"] };
+const SUN_AND_MARS: EventGroupLevelInput = {
+  field: "tag:body",
+  tags: ["body_sun", "body_mars"],
 };
 
 describe(useGroupStripReplace, () => {
@@ -92,62 +73,57 @@ describe(useGroupStripReplace, () => {
 
   describe("group-strip-replace utilities", () => {
     describe(replaceGroupRun, () => {
-      it("puts the ticked tags in the facet's place, one level a root", () => {
+      it("puts the ticked picks in the facet's place, one level a field", () => {
         expect(
-          replaceGroupRun(["aspect", "major"], {
+          replaceGroupRun(["body_sun", "body_mars"], {
             fields: FIELDS,
-            grouping: [IN_ASPECT, WEEKDAY],
+            grouping: [EVENT_TYPE, WEEKDAY],
             levels: [0],
           }),
-        ).toStrictEqual([TYPES, WEEKDAY]);
+        ).toStrictEqual([SUN_AND_MARS, WEEKDAY]);
         expect(
-          replaceGroupRun(["major", "sun", "day"], {
+          replaceGroupRun(["body_sun", "event-type", "day"], {
             fields: FIELDS,
             grouping: [WEEKDAY],
             levels: [0],
           }),
-        ).toStrictEqual([
-          { field: "tag:type", tags: ["major"] },
-          { field: "tag:body", tags: ["sun"] },
-          DAY,
-        ]);
+        ).toStrictEqual([EVENT_TYPE, SUN, DAY]);
       });
 
       it("moves a period another facet holds, leaving no copy", () => {
         expect(
           replaceGroupRun(["day"], {
             fields: FIELDS,
-            grouping: [DAY, IN_ASPECT],
+            grouping: [DAY, BODY],
             levels: [1],
           }),
         ).toStrictEqual([DAY]);
         expect(
           replaceGroupRun(["day"], {
             fields: FIELDS,
-            grouping: [IN_ASPECT, DAY],
+            grouping: [BODY, DAY],
             levels: [0],
           }),
         ).toStrictEqual([DAY]);
       });
 
-      it("brings in the tags another facet holds of a root now picked here, so a root keeps one level", () => {
+      it("brings in the values another facet holds of a field now picked here", () => {
         expect(
-          replaceGroupRun(["sun", "moon"], {
+          replaceGroupRun(["body_mars"], {
             fields: FIELDS,
-            grouping: [
-              { field: "tag:type", tags: ["aspect"] },
-              { field: "tag:body", tags: ["sun"] },
-            ],
+            grouping: [EVENT_TYPE, SUN],
             levels: [0],
           }),
-        ).toStrictEqual([{ field: "tag:body", tags: ["sun", "moon"] }]);
+        ).toStrictEqual([
+          { field: "tag:body", tags: ["body_mars", "body_sun"] },
+        ]);
       });
 
       it("replaces only the facet's levels, keeping the others in order", () => {
         expect(
           replaceGroupRun(["day"], {
             fields: FIELDS,
-            grouping: [IN_ASPECT, WEEKDAY],
+            grouping: [BODY, WEEKDAY],
             levels: [0],
           }),
         ).toStrictEqual([DAY, WEEKDAY]);
@@ -157,22 +133,22 @@ describe(useGroupStripReplace, () => {
         expect(
           replaceGroupRun([], {
             fields: FIELDS,
-            grouping: [TYPES, WEEKDAY],
+            grouping: [SUN, WEEKDAY],
             levels: [0],
           }),
         ).toStrictEqual([WEEKDAY]);
         expect(
           replaceGroupRun([], {
             fields: FIELDS,
-            grouping: [TYPES],
+            grouping: [SUN],
             levels: [0],
           }),
         ).toStrictEqual([]);
       });
 
-      it("means the default once the picks are every root, in their order", () => {
+      it("means the default once the pick is Event Type alone", () => {
         expect(
-          replaceGroupRun(["tag:type", "tag:body"], {
+          replaceGroupRun(["event-type"], {
             fields: FIELDS,
             grouping: [WEEKDAY],
             levels: [0],
@@ -180,31 +156,21 @@ describe(useGroupStripReplace, () => {
         ).toStrictEqual([]);
       });
 
-      it("means the default for the Tag row", () => {
+      it("picks a field by its own key", () => {
         expect(
-          replaceGroupRun([ALL_TAGS_FIELD], {
-            fields: FIELDS,
-            grouping: [DAY],
-            levels: [0],
-          }),
-        ).toStrictEqual([]);
-      });
-
-      it("picks a root alone as its own children", () => {
-        expect(
-          replaceGroupRun(["tag:type"], {
+          replaceGroupRun(["body"], {
             fields: FIELDS,
             grouping: [WEEKDAY, DAY],
             levels: [0],
           }),
-        ).toStrictEqual([{ field: "tag:type" }, DAY]);
+        ).toStrictEqual([BODY, DAY]);
       });
     });
 
     describe(createGroupHandlers, () => {
       const DEFAULT = {
         fields: FIELDS,
-        grouping: [],
+        grouping: [EVENT_TYPE],
         isDefaultGrouping: true,
         items: [],
       };
@@ -230,38 +196,38 @@ describe(useGroupStripReplace, () => {
 
         expect(onGroupingChange).not.toHaveBeenCalled();
 
-        applyValues(["major"]);
+        applyValues(["body_sun"]);
 
-        expect(onGroupingChange).toHaveBeenCalledWith([
-          { field: "tag:type", tags: ["major"] },
-        ]);
+        expect(onGroupingChange).toHaveBeenCalledWith([SUN]);
       });
 
       it("edits the levels of a grouping that is not the default", () => {
         const onGroupingChange =
           vi.fn<(grouping: EventGroupLevelInput[]) => void>();
-        const { applyValues } = createGroupHandlers({
+        const { applyValues, rowValues } = createGroupHandlers({
           ...DEFAULT,
-          grouping: [DAY],
+          grouping: [BODY],
           isDefaultGrouping: false,
           onGroupingChange,
         });
 
-        applyValues([]);
+        expect(rowValues).toStrictEqual(["body"]);
 
-        expect(onGroupingChange).toHaveBeenCalledTimes(1);
+        applyValues([...rowValues, "body_sun"]);
+
+        expect(onGroupingChange).toHaveBeenCalledWith([SUN]);
       });
     });
 
     describe("replaceGroupRun appending", () => {
-      it("adds the ticked tags at the end when the facet holds no level", () => {
+      it("adds the ticked values at the end when the facet holds no level", () => {
         expect(
-          replaceGroupRun(["sun"], {
+          replaceGroupRun(["body_sun"], {
             fields: FIELDS,
             grouping: [DAY],
             levels: [],
           }),
-        ).toStrictEqual([DAY, { field: "tag:body", tags: ["sun"] }]);
+        ).toStrictEqual([DAY, SUN]);
       });
     });
   });

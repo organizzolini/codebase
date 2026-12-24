@@ -21,7 +21,7 @@ export interface UseSelectColumnsProperties {
    */
   onChange: (columns: string[]) => void;
   /**
-   * The tag roots and tags the menu offers, read by the strip so the stack stays shallow.
+   * The tag fields and tags the menu offers, read by the strip so the stack stays shallow.
    */
   tags: readonly CascaderNode[];
   /**

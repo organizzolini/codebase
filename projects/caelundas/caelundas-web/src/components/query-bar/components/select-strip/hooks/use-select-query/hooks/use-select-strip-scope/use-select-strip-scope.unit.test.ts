@@ -13,46 +13,12 @@ const FACETS = [
   facet({
     id: "body",
     name: "Body",
-    values: [
-      facetValue({
-        count: 2,
-        depth: 1,
-        id: "planet",
-        name: "Planet",
-        names: ["Planet"],
-        path: "planet",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "venus",
-        name: "Venus",
-        names: ["Planet", "Venus"],
-        path: "planet_venus",
-      }),
-    ],
+    values: [facetValue({ count: 2, id: "body_venus", name: "Venus" })],
   }),
   facet({
     id: "zodiac",
     name: "Zodiac",
-    values: [
-      facetValue({
-        count: 2,
-        depth: 1,
-        id: "sign",
-        name: "Sign",
-        names: ["Sign"],
-        path: "sign",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "aries",
-        name: "Aries",
-        names: ["Sign", "Aries"],
-        path: "sign_aries",
-      }),
-    ],
+    values: [facetValue({ count: 2, id: "zodiac_aries", name: "Aries" })],
   }),
 ];
 
@@ -111,30 +77,18 @@ describe(useSelectStripScope, () => {
       expect(dropHiddenSorts(sorts, ["name"], fields)).toBe(sorts);
     });
 
-    it("takes a tag sort away with its root's column, and keeps it with the root or the tag", () => {
-      const root = {
+    it("takes a tag sort away with its field's column, and keeps it with it", () => {
+      const body = {
         sortDirection: "ASC",
         sortKey: "TAG",
         tag: "tag:body",
       } as const;
-      const tag = {
-        sortDirection: "ASC",
-        sortKey: "TAG",
-        tag: "planet",
-      } as const;
 
-      expect(dropHiddenSorts([root, tag], ["name"], fields)).toBeUndefined();
-      expect(dropHiddenSorts([root, tag], ["tag:body"], fields)).toStrictEqual([
-        root,
-        tag,
+      expect(dropHiddenSorts([body], ["name"], fields)).toBeUndefined();
+      expect(dropHiddenSorts([body], ["tag:zodiac"], fields)).toBeUndefined();
+      expect(dropHiddenSorts([body], ["tag:body"], fields)).toStrictEqual([
+        body,
       ]);
-      expect(dropHiddenSorts([root, tag], ["planet"], fields)).toStrictEqual([
-        root,
-        tag,
-      ]);
-      expect(
-        dropHiddenSorts([root, tag], ["tag:zodiac"], fields),
-      ).toBeUndefined();
     });
 
     it("is none for the default sort and when every sort goes", () => {
@@ -164,20 +118,13 @@ describe(useSelectStripScope, () => {
   describe("restrictGroupFields", () => {
     const fields = createEventGroupFields(FACETS);
 
-    it("keeps a root whose own column is selected, whole", () => {
-      const kept = restrictGroupFields(fields, ["tag:body"]).filter(
-        (field) => field.id === "tag:body",
-      );
-
-      expect(kept).toHaveLength(1);
-      expect(kept[0]?.nodes.map((node) => node.id)).toStrictEqual(["planet"]);
-    });
-
-    it("keeps only the selected tags of a root with no column of its own", () => {
-      const kept = restrictGroupFields(fields, ["planet"]);
+    it("keeps the fields whose column is selected, whole", () => {
+      const kept = restrictGroupFields(fields, ["name", "tag:body"]);
 
       expect(kept.map((field) => field.id)).toStrictEqual(["tag:body"]);
-      expect(kept[0]?.nodes.map((node) => node.id)).toStrictEqual(["planet"]);
+      expect(kept[0]?.values.map((value) => value.id)).toStrictEqual([
+        "body_venus",
+      ]);
     });
 
     it("keeps nothing when no tag column is selected", () => {

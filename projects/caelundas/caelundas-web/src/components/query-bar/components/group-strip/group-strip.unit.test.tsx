@@ -31,45 +31,39 @@ import type { StripFold } from "../query-strip/query-strip.types";
 
 const FACETS = [
   facet({
-    id: "type",
-    name: "Type",
+    id: "event-type",
+    name: "Event Type",
+    section: "Event",
     values: [
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "aspect",
-        name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "major",
-        name: "Major",
-        names: ["Aspect", "Major"],
-        path: "aspect_major",
-      }),
+      facetValue({ count: 1, id: "event-type_direction", name: "Direction" }),
     ],
   }),
   facet({
-    id: "other",
-    name: "Other",
+    id: "body",
+    isDefaultGroup: false,
+    name: "Body",
+    section: "Celestial",
     values: [
       facetValue({
         count: 1,
-        depth: 1,
-        id: "extra",
-        name: "Extra",
-        names: ["Extra"],
-        path: "extra",
+        id: "body_sun",
+        name: "Sun",
+        section: "Luminaries",
+      }),
+      facetValue({
+        count: 1,
+        id: "body_mars",
+        name: "Mars",
+        section: "Planets",
       }),
     ],
   }),
   ...DERIVED_FACETS,
 ];
 
-const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const TYPE: EventGroupLevelInput = { field: "tag:event-type" };
+const BODY: EventGroupLevelInput = { field: "tag:body" };
+const DAY: EventGroupLevelInput = { field: "day" };
 
 /**
  * The names of the strip's buttons, joined: the opener, then each facet.
@@ -132,20 +126,20 @@ describe(GroupStrip, () => {
     expect(screen.getByTestId("group-strip").className).toBe("group-strip");
   });
 
-  it("draws one Tags facet while the link names no grouping", async () => {
+  it("draws the Event Type facet while the link names no grouping", async () => {
     await renderStrip([], true);
 
-    expect(readButtonNames()).toBe("GroupTagsMonthDay");
+    expect(readButtonNames()).toBe("GroupEvent TypeMonthDay");
   });
 
   it.each([
-    { layout: "month", names: "GroupMonthWeekDayTags" },
-    { layout: "week", names: "GroupWeekDayTags" },
-    { layout: "day", names: "GroupDayTags" },
-    { layout: "table", names: "GroupTags" },
-    { layout: "timeline", names: "GroupTagsMonthDay" },
+    { layout: "month", names: "GroupMonthWeekDayEvent Type" },
+    { layout: "week", names: "GroupWeekDayEvent Type" },
+    { layout: "day", names: "GroupDayEvent Type" },
+    { layout: "table", names: "GroupEvent Type" },
+    { layout: "timeline", names: "GroupEvent TypeMonthDay" },
   ] as const)(
-    "draws the one Tags facet on the $layout too, with the periods it sets",
+    "draws the default facet on the $layout too, with the periods it sets",
     async ({ layout, names }) => {
       await renderStrip([], true, layout);
 
@@ -153,10 +147,10 @@ describe(GroupStrip, () => {
     },
   );
 
-  it("cannot remove the Tags facet, so some grouping always stays", async () => {
+  it("cannot remove the default facet, so some grouping always stays", async () => {
     const { getSearch } = await renderStrip([], true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Tags options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Event Type options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     expect(
@@ -168,38 +162,31 @@ describe(GroupStrip, () => {
   });
 
   it("draws one facet per level, in order, joined to the Group button", async () => {
-    await renderStrip([TYPE]);
+    await renderStrip([BODY]);
 
-    expect(readButtonNames()).toBe("GroupTypeMonthDay");
+    expect(readButtonNames()).toBe("GroupBodyMonthDay");
   });
 
-  it("labels a level that groups by a tag's children with the tag's own name", async () => {
-    await renderStrip([{ field: "tag:type", parent: "aspect" }]);
+  it.each([
+    ["its own key", ["body"]],
+    ["every value", ["body_sun", "body_mars"]],
+  ])("reads Body, never a count, when a level names %s", async (_, tags) => {
+    await renderStrip([{ field: "tag:body", tags }]);
 
-    expect(readButtonNames()).toBe("GroupAspectMonthDay");
-    expect(screen.getByTitle("Type › Aspect")).toBeDefined();
+    expect(readButtonNames()).toBe("GroupBodyMonthDay");
   });
 
-  it("opens a facet on the whole tree, and a branch's name only opens it", async () => {
-    const { getSearch } = await renderStrip([TYPE]);
+  it("reads a level of one value by that value's name", async () => {
+    await renderStrip([{ field: "tag:body", tags: ["body_mars"] }]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Type" }));
-    fireEvent.click(await screen.findByText("Aspect"));
-
-    expect(getSearch().group).toStrictEqual([TYPE]);
-
-    fireEvent.click(screen.getByRole("checkbox", { name: "Aspect" }));
-
-    // The level with no tags holds the whole root, so its box clears the tag.
-    await waitFor(() => {
-      expect(getSearch().group).toBeUndefined();
-    });
+    expect(readButtonNames()).toBe("GroupMarsMonthDay");
+    expect(screen.getByTitle("Body › Mars")).toBeDefined();
   });
 
   it("takes a level out from its ellipsis menu", async () => {
-    const { getSearch } = await renderStrip([TYPE]);
+    const { getSearch } = await renderStrip([BODY]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Type options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Body options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {
@@ -207,144 +194,163 @@ describe(GroupStrip, () => {
     });
   });
 
-  it("moves a level left or right from its menu", async () => {
-    const other: EventGroupLevelInput = { field: "tag:other" };
-    const { getSearch } = await renderStrip([TYPE, other]);
+  it("moves a level right from its menu", async () => {
+    const { getSearch } = await renderStrip([TYPE, BODY]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Type options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Event Type options" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Move right" }),
     );
 
     await waitFor(() => {
-      expect(getSearch().group).toStrictEqual([other, TYPE]);
+      expect(getSearch().group).toStrictEqual([BODY, TYPE]);
     });
   });
 
   it("moves a level left from its menu", async () => {
-    const other: EventGroupLevelInput = { field: "tag:other" };
-    const { getSearch } = await renderStrip([TYPE, other]);
+    const { getSearch } = await renderStrip([TYPE, BODY]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Other options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Body options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Move left" }));
 
     await waitFor(() => {
-      expect(getSearch().group).toStrictEqual([other, TYPE]);
+      expect(getSearch().group).toStrictEqual([BODY, TYPE]);
     });
   });
 
-  it("gives a groupable root its own box while its name only opens it", async () => {
-    const { getSearch } = await renderStrip();
+  it("opens a field's row by its name without changing a pick, and clears it by its box", async () => {
+    const { getSearch } = await renderStrip([BODY]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(screen.getByRole("button", { name: "Body" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Body/u }));
 
-    const name = await screen.findByText("Type");
+    expect(getSearch().group).toStrictEqual([BODY]);
+    await expect(
+      screen.findByRole("treeitem", { name: /^Mars/u }),
+    ).resolves.toBeDefined();
 
-    expect(name.closest("[data-slot=unselectable-label]")).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "Type" })).toBeDefined();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Body" }));
 
-    fireEvent.click(screen.getByText("Type"));
-
-    expect(getSearch().group).toBeUndefined();
+    await waitFor(() => {
+      expect(getSearch().group).toBeUndefined();
+    });
   });
 
-  it("groups by a groupable root when its box is picked", async () => {
-    const { getSearch } = await renderStrip([{ field: "day" }]);
+  it("gives headings and sections no box, and every field one", async () => {
+    await renderStrip([{ field: "tag:body", tags: ["body_mars"] }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
+
+    await screen.findByRole("checkbox", { name: "Body" });
+
+    expect(screen.getByRole("checkbox", { name: "Event Type" })).toBeDefined();
+
+    fireEvent.click(screen.getByRole("treeitem", { name: /^Body/u }));
+    await screen.findByRole("treeitem", { name: /^Mars/u });
+
+    for (const name of ["Celestial", "Event", "Luminaries", "Planets"]) {
+      expect(screen.getByText(name)).toBeDefined();
+      expect(screen.queryByRole("checkbox", { name })).toBeNull();
+    }
+  });
+
+  it("writes a field's one key when its box is ticked", async () => {
+    const { getSearch } = await renderStrip([DAY]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Body" }));
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([DAY, BODY]);
+    });
+  });
+
+  it("replaces the default grouping when a field is picked", async () => {
+    const { getSearch } = await renderStrip([], true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Body" }));
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([BODY]);
+    });
+  });
+
+  it("writes some values, then the field alone once every value is ticked", async () => {
+    const { getSearch } = await renderStrip([DAY]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Body/u }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
-        { field: "day" },
-        { field: "tag:type", tags: ["type"] },
+        DAY,
+        { field: "tag:body", tags: ["body_mars"] },
+      ]);
+    });
+
+    fireEvent.click(screen.getByRole("treeitem", { name: /^Sun/u }));
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([DAY, BODY]);
+    });
+  });
+
+  it("narrows a whole field to a value ticked beneath it", async () => {
+    const { getSearch } = await renderStrip([BODY]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Body/u }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([
+        { field: "tag:body", tags: ["body_mars"] },
       ]);
     });
   });
 
-  it("does not give a non-groupable root a checkbox", async () => {
+  it.each(["Mars", "Planets"])(
+    "finds a value searched as %s, and picking it groups by it",
+    async (query) => {
+      const { getSearch } = await renderStrip([DAY]);
+
+      fireEvent.click(screen.getByRole("button", { name: "Group" }));
+      fireEvent.change(await screen.findByRole("textbox"), {
+        target: { value: query },
+      });
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
+
+      await waitFor(() => {
+        expect(getSearch().group).toStrictEqual([
+          DAY,
+          { field: "tag:body", tags: ["body_mars"] },
+        ]);
+      });
+    },
+  );
+
+  it("does not give a field the menu leaves out a checkbox", async () => {
     await renderWithSearch(
       <GroupStrip
         facets={[
           facet({
-            ...FACETS[0],
-            id: "type",
+            id: "body",
             isGroupable: false,
-            name: "Type",
-            values: FACETS[0]?.values ?? [],
+            name: "Body",
+            values: [facetValue({ count: 1, id: "body_mars", name: "Mars" })],
           }),
-          ...DERIVED_FACETS,
         ]}
         layout="timeline"
       />,
-      { group: [{ field: "day" }] },
+      { group: [DAY] },
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
 
-    await expect(screen.findByText("Type")).resolves.toBeDefined();
-    expect(screen.queryByRole("checkbox", { name: "Type" })).toBeNull();
-  });
-
-  it("replaces the default grouping when a root is picked", async () => {
-    const { getSearch } = await renderStrip([], true);
-
-    fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
-
-    await waitFor(() => {
-      expect(getSearch().group).toStrictEqual([
-        { field: "tag:type", tags: ["type"] },
-      ]);
-    });
-  });
-
-  it("keeps a root and a tag from that root when both are picked", async () => {
-    const { getSearch } = await renderStrip([
-      { field: "tag:type", tags: ["aspect"] },
-    ]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Type" }));
-
-    await waitFor(() => {
-      expect(getSearch().group).toStrictEqual([
-        { field: "tag:type", tags: ["type", "aspect"] },
-      ]);
-    });
-  });
-
-  it("gives a tag root a menu that groups by the tags beneath it", async () => {
-    const { getSearch } = await renderStrip();
-
-    fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Group by tags beneath Type",
-      }),
-    );
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", { name: "Group by leaves" }),
-    );
-
-    await waitFor(() => {
-      expect(getSearch().group?.[0]?.field).toBe("tag:type");
-    });
-  });
-
-  it("holds the tag roots under a Tag row, open from the start, with no box on it", async () => {
-    await renderStrip([{ field: "day" }]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Group" }));
-
-    const tag = await screen.findByText("Tag");
-
-    expect(screen.getByText("Type")).toBeDefined();
-    expect(
-      within(tag.closest<HTMLElement>("[role=treeitem]") ?? document.body)
-        .queryAllByRole("checkbox")
-        .some((box) => box.getAttribute("aria-label") === "Tag"),
-    ).toBe(false);
+    await expect(screen.findByText("Body")).resolves.toBeDefined();
+    expect(screen.queryByRole("checkbox", { name: "Body" })).toBeNull();
   });
 
   it.each(["month", "week", "day"] as const)(
@@ -370,8 +376,8 @@ describe(GroupStrip, () => {
   it.each(LAYOUT_NAMES)(
     "puts Collapse all and Expand all in each facet's menu in the %s, as the groups allow",
     async (layout) => {
-      const collapseAll = vi.fn();
-      const expandAll = vi.fn();
+      const collapseAll = vi.fn<() => void>();
+      const expandAll = vi.fn<() => void>();
 
       await renderWithSearch(
         <LayoutGroupsContext
@@ -392,14 +398,18 @@ describe(GroupStrip, () => {
         </LayoutGroupsContext>,
         { group: [TYPE] },
       );
-      fireEvent.click(screen.getByRole("button", { name: "Type options" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Event Type options" }),
+      );
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Collapse all" }),
       );
 
       expect(collapseAll).toHaveBeenCalledWith([0]);
 
-      fireEvent.click(screen.getByRole("button", { name: "Type options" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Event Type options" }),
+      );
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -428,7 +438,7 @@ describe(GroupStrip, () => {
       </LayoutGroupsContext>,
       { group: [TYPE] },
     );
-    fireEvent.click(screen.getByRole("button", { name: "Type options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Event Type options" }));
 
     await screen.findByRole("menuitem", { name: "Expand all" });
 
@@ -467,7 +477,7 @@ describe(GroupStrip, () => {
 
   it("leaves them out of the menu when no groups are registered", async () => {
     await renderStrip([TYPE]);
-    fireEvent.click(screen.getByRole("button", { name: "Type options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Event Type options" }));
 
     await screen.findByRole("menuitem", { name: "Remove" });
 
@@ -505,22 +515,24 @@ describe(GroupStrip, () => {
       const strip = screen.getByTestId("group-strip");
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
-      expect(screen.queryByRole("button", { name: "Type options" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Event Type options" }),
+      ).toBeNull();
 
       const count = screen.getByRole("button", { name: /2 Facets/u });
 
-      expect(count.title).toBe("Type, Start / Year");
+      expect(count.title).toBe("Event Type, Start / Year");
 
       fireEvent.click(count);
 
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("counts the one Tags facet of the default grouping", async () => {
+    it("counts the one facet of the default grouping", async () => {
       await renderFolded(true, [], true);
 
       expect(screen.getByRole("button", { name: /1 Facet,/u }).title).toBe(
-        "Tags",
+        "Event Type",
       );
     });
 
@@ -542,86 +554,5 @@ describe(GroupStrip, () => {
 
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();
     });
-  });
-
-  it("draws disambiguated API tag labels in a Group facet's menu while keeping plain labels as before", async () => {
-    expect.hasAssertions();
-
-    await renderWithSearch(
-      <GroupStrip
-        facets={[
-          facet({
-            id: "tag-aspect",
-            name: "Aspect",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "tag-major",
-                name: "Major",
-                names: ["Major"],
-                path: "major",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "tag-major-conjunction",
-                name: "Major Conjunction",
-                names: ["Major", "Conjunction"],
-                path: "major_conjunction",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "tag-square",
-                name: "Square",
-                names: ["Major", "Square"],
-                path: "major_square",
-              }),
-            ],
-          }),
-          facet({
-            id: "tag-planetary",
-            name: "Planetary",
-            values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "tag-synodic",
-                name: "Synodic",
-                names: ["Synodic"],
-                path: "synodic",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "tag-synodic-conjunction",
-                name: "Synodic Conjunction",
-                names: ["Synodic", "Conjunction"],
-                path: "synodic_conjunction",
-              }),
-            ],
-          }),
-        ]}
-        layout="table"
-      />,
-      {},
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Tags" }));
-    fireEvent.click(await screen.findByText("Aspect"));
-    fireEvent.click(await screen.findByText("Major"));
-    fireEvent.click(await screen.findByText("Planetary"));
-    fireEvent.click(await screen.findByText("Synodic"));
-
-    await expect(
-      screen.findByRole("treeitem", { name: /^Major Conjunction/u }),
-    ).resolves.toBeDefined();
-    await expect(
-      screen.findByRole("treeitem", { name: /^Synodic Conjunction/u }),
-    ).resolves.toBeDefined();
-    await expect(
-      screen.findByRole("treeitem", { name: /^Square/u }),
-    ).resolves.toBeDefined();
   });
 });

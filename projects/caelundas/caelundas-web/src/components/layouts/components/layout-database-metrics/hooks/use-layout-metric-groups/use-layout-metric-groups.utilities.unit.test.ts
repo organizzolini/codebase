@@ -95,25 +95,11 @@ describe("use-layout-metric-groups utilities", () => {
       expect(node?.pending).toBeUndefined();
     });
 
-    it("keeps a group's values and the previews of its child tags", () => {
-      const preview = {
-        id: "a/p",
-        isPreview: true,
-        key: "p",
-        label: "P",
-        level: 1,
-        path: null,
-        rank: null,
-        values: [{ metric: "events", previous: null, value: 1 }],
-      };
+    it("keeps a group's values", () => {
       const values = [{ metric: "events", previous: 2, value: 3 }];
-      const [node] = toMetricGroups(
-        [group("a", { previews: [preview], values })],
-        VIEW,
-      );
+      const [node] = toMetricGroups([group("a", { values })], VIEW);
 
       expect(node?.values).toStrictEqual(values);
-      expect(node?.previews).toStrictEqual([preview]);
     });
   });
 

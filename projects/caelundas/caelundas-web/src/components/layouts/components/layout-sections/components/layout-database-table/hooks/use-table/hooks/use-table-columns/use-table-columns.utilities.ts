@@ -1,4 +1,3 @@
-import { PATH_SEPARATOR } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   BASE_COLUMNS,
@@ -11,7 +10,7 @@ import type { TableColumn } from "../../../../layout-database-table.types";
 // 🌎 Public Functions
 
 /**
- * The column an id names: a base column, a tag root, or a tag with tags beneath it.
+ * The column an id names: a base column or a tag field.
  */
 export function findColumn(
   id: string,
@@ -29,19 +28,6 @@ export function findColumn(
 
     if (field.id === id) {
       return { id, kind: "tag", label: field.label, prefix: root };
-    }
-
-    for (const node of field.nodes) {
-      if (node.id === id) {
-        // A node's path starts beneath its root, an event tag's path at it.
-        return {
-          id,
-          kind: "tag",
-          label: [field.label, ...node.names].join(" › "),
-          name: node.name,
-          prefix: `${root}${PATH_SEPARATOR}${node.path}`,
-        };
-      }
     }
   }
 

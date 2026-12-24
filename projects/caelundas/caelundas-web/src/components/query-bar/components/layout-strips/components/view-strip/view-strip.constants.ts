@@ -1,120 +1,37 @@
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
+import { keep, keepKinds, toViewSearch } from "./view-strip.utilities";
+
 import type { EventFilterRule } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { ViewSearch } from "../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { ViewLink } from "./view-strip.types";
 
 // 🔐 Private Constants
 
-/** Boundary moments and stations omitted by span views. */
-const WITHOUT_BOUNDARIES: EventFilterRule = {
-  id: "view-omit-boundary",
-  operator: "is_none_of",
-  path: ["tag:temporality"],
-  type: "rule",
-  value: ["temporality_perfective_boundary"],
-};
-
-/** Planets in rank order; each has the five points below. */
-const PLANETS = "mercury venus mars jupiter saturn uranus neptune pluto".split(
-  " ",
-);
-
-/** A planet's points, in the order the ephemeris lists them. */
-const PLANET_POINT_KINDS =
-  "aphelion north-node perihelion empty-focus south-node".split(" ");
-
-/** Asteroids in rank order, as the tag ranks list them. */
-const ASTEROIDS =
-  "ceres pallas juno vesta chiron astraea hebe hygiea pholus nessus typhon ixion quaoar sedna orcus haumea eris makemake gonggong".split(
-    " ",
-  );
-
-/** Calculated points in rank order, before the planet points. */
-const CALCULATED_POINTS =
-  "earth-aphelion earth-perihelion interpolated-lunar-apogee interpolated-lunar-perigee lilith lunar-apogee mean-lunar-node north-lunar-node".split(
-    " ",
-  );
-
-const DEEP_SKY_POINTS =
-  "andromeda-galaxy cmb-dipole-apex crab-nebula dipole-repeller galactic-center galactic-north-pole great-attractor orion-nebula pleiades shapley-attractor solar-apex supergalactic-center".split(
-    " ",
-  );
-
-const PLANET_POINTS = PLANETS.flatMap((planet) =>
-  PLANET_POINT_KINDS.map((kind) => `${planet}-${kind}`),
-);
-
-/** Every body key in rank order, one group each. */
-const BODY_KEYS: string[] = [
-  "body_luminary_sun",
-  "body_luminary_moon",
-  ...PLANETS.map((planet) => `body_planet_${planet}`),
-  ...ASTEROIDS.map((asteroid) => `body_asteroid_${asteroid}`),
-  ...[...CALCULATED_POINTS, ...PLANET_POINTS, ...DEEP_SKY_POINTS].map(
-    (point) => `body_point_${point}`,
-  ),
+/** Aspects without asteroids and points; a rule per field they are in. */
+const ONLY_SUN_AND_PLANETS: readonly EventFilterRule[] = [
+  {
+    id: "view-aspects-omit-body-types",
+    operator: "is_none_of",
+    path: ["tag:body-type"],
+    type: "rule",
+    value: ["body-type_asteroid", "body-type_point"],
+  },
+  {
+    id: "view-aspects-omit-moon",
+    operator: "is_none_of",
+    path: ["tag:body"],
+    type: "rule",
+    value: ["body_moon"],
+  },
 ];
 
-const SUN_AND_PLANET_KEYS = new Set(
-  BODY_KEYS.filter(
-    (key) => key === "body_luminary_sun" || key.startsWith("body_planet_"),
-  ),
-);
-
-// Negative on purpose: an aspect carries a tag for each of its bodies, so an
-// any-of rule naming Mars would keep Moon Conjunct Mars.
-/** Aspects between the Sun and planets only: every other body dropped. */
-const ONLY_SUN_AND_PLANETS: EventFilterRule = {
-  id: "view-aspects-omit-bodies",
-  operator: "is_none_of",
-  path: ["tag:body"],
-  type: "rule",
-  value: BODY_KEYS.filter((key) => !SUN_AND_PLANET_KEYS.has(key)),
-};
-
 /** Parameters of the Signs view, which bare links open on. */
-const SIGNS_SEARCH: ViewSearch = {
-  filter: {
-    combinator: "and",
-    id: "view-signs",
-    rules: [
-      {
-        id: "view-signs-0",
-        operator: "is_any_of",
-        path: ["tag:sign"],
-        type: "rule",
-        value: ["sign_transit_full"],
-      },
-      WITHOUT_BOUNDARIES,
-    ],
-    type: "group",
-  },
-  group: [
-    {
-      field: "tag:sign",
-      tags: [
-        "sign_zodiac_aries",
-        "sign_zodiac_taurus",
-        "sign_zodiac_gemini",
-        "sign_zodiac_cancer",
-        "sign_zodiac_leo",
-        "sign_zodiac_virgo",
-        "sign_zodiac_libra",
-        "sign_zodiac_scorpio",
-        "sign_zodiac_sagittarius",
-        "sign_zodiac_capricorn",
-        "sign_zodiac_aquarius",
-        "sign_zodiac_pisces",
-      ],
-    },
-    { field: "tag:body", tags: BODY_KEYS },
-  ],
-  sort: [
-    { direction: "asc", key: "tag", tag: "tag:sign" },
-    { direction: "asc", key: "tag", tag: "tag:body" },
-  ],
-};
+const SIGNS_SEARCH: ViewSearch = toViewSearch(
+  "signs",
+  [keepKinds("sign-transit"), keep("sign-portion", ["sign-portion_whole"])],
+  ["sign", "body"],
+);
 
 // 🔑 Public Constants
 
@@ -140,80 +57,27 @@ export const CUSTOM_VIEW_ICON = "pencil-ruler";
 export const VIEWS: readonly ViewLink[] = [
   {
     description:
-      "Every aspect pattern, major, minor, specialty, declination and compound, by pattern, without the Moon, asteroids or points.",
+      "Every major, minor, specialty and declination aspect, by aspect, without the Moon, asteroids or points.",
     icon: "triangle",
     id: "aspects",
     name: "Aspects",
-    search: {
-      filter: {
-        combinator: "and",
-        id: "view-aspects",
-        rules: [
-          {
-            id: "view-aspects-kept",
-            operator: "is_any_of",
-            path: ["tag:aspect"],
-            type: "rule",
-            value: ["aspect_simple", "aspect_compound"],
-          },
-          ONLY_SUN_AND_PLANETS,
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
-      group: [
-        {
-          field: "tag:aspect",
-          tags: [
-            "aspect_harmonic_harmonic-1_conjunct",
-            "aspect_harmonic_harmonic-6_sextile",
-            "aspect_harmonic_harmonic-4_square",
-            "aspect_harmonic_harmonic-3_trine",
-            "aspect_harmonic_harmonic-2_opposite",
-            "aspect_harmonic_harmonic-12_semisextile",
-            "aspect_harmonic_harmonic-8_semisquare",
-            "aspect_harmonic_harmonic-8_sesquiquadrate",
-            "aspect_harmonic_harmonic-12_quincunx",
-            "aspect_harmonic_harmonic-11_undecile",
-            "aspect_harmonic_harmonic-10_decile",
-            "aspect_harmonic_harmonic-9_novile",
-            "aspect_harmonic_harmonic-7_septile",
-            "aspect_harmonic_harmonic-5_quintile",
-            "aspect_harmonic_harmonic-10_tredecile",
-            "aspect_harmonic_harmonic-5_biquintile",
-            "aspect_simple_declination_parallel",
-            "aspect_simple_declination_contraparallel",
-            "aspect_compound_triple_grand-trine",
-            "aspect_compound_triple_hammer",
-            "aspect_compound_triple_t-square",
-            "aspect_compound_triple_yod",
-            "aspect_compound_quadruple_boomerang",
-            "aspect_compound_quadruple_butterfly",
-            "aspect_compound_quadruple_cradle",
-            "aspect_compound_quadruple_grand-cross",
-            "aspect_compound_quadruple_hourglass",
-            "aspect_compound_quadruple_kite",
-            "aspect_compound_quadruple_mystic-rectangle",
-            "aspect_compound_quintuple_pentagram",
-            "aspect_compound_sextuple_hexagram",
-            "aspect_compound_stellium_3-body",
-            "aspect_compound_stellium_4-body",
-            "aspect_compound_stellium_5-body",
-            "aspect_compound_stellium_6-body",
-            "aspect_compound_stellium_7-body",
-            "aspect_compound_stellium_8-body",
-            "aspect_compound_stellium_9-body",
-            "aspect_compound_stellium_10-body",
-            "aspect_compound_stellium_11-body",
-            "aspect_compound_stellium_12-body",
-          ],
-        },
-      ],
-      sort: [
-        { direction: "asc", key: "tag", tag: "tag:aspect" },
-        { direction: "asc", key: "tag", tag: "tag:body" },
-      ],
-    },
+    search: toViewSearch(
+      "aspects",
+      [keepKinds("simple-aspect"), ...ONLY_SUN_AND_PLANETS],
+      { group: ["simple-aspect"], sort: ["simple-aspect", "body"] },
+    ),
+  },
+  {
+    description:
+      "Every aspect pattern, by pattern, without the Moon, asteroids or points.",
+    icon: "shapes",
+    id: "compound-aspects",
+    name: "Compound Aspects",
+    search: toViewSearch(
+      "compound-aspects",
+      [keepKinds("compound-aspect"), ...ONLY_SUN_AND_PLANETS],
+      { group: ["compound-aspect"], sort: ["compound-aspect", "body"] },
+    ),
   },
   {
     description: "Which sign each body is in: its whole stay there.",
@@ -228,25 +92,11 @@ export const VIEWS: readonly ViewLink[] = [
     icon: "undo-2",
     id: "retrogrades",
     name: "Retrogrades",
-    search: {
-      filter: {
-        combinator: "and",
-        id: "view-retrogrades",
-        rules: [
-          {
-            id: "view-retrogrades-0",
-            operator: "is_any_of",
-            path: ["tag:planetary"],
-            type: "rule",
-            value: ["planetary_direction"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
-      group: [{ field: "tag:planetary", parent: "planetary_direction" }],
-      sort: [{ direction: "asc", key: "tag", tag: "planetary_direction" }],
-    },
+    search: toViewSearch(
+      "retrogrades",
+      [keep("direction", ["direction"])],
+      ["direction"],
+    ),
   },
   {
     description:
@@ -254,58 +104,22 @@ export const VIEWS: readonly ViewLink[] = [
     icon: "sun",
     id: "solar",
     name: "Solar",
-    search: {
-      filter: {
-        combinator: "and",
-        id: "view-solar",
-        rules: [
-          {
-            id: "view-solar-kept",
-            operator: "is_any_of",
-            path: ["tag:yearly"],
-            type: "rule",
-            value: [
-              "yearly_quarters",
-              "yearly_eighths",
-              "yearly_hexadecan",
-              "yearly_interval",
-              "yearly_wheel",
-              "yearly_light",
-              "yearly_helios",
-            ],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
-      group: [{ field: "tag:yearly" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:yearly" }],
-    },
+    search: toViewSearch(
+      "solar",
+      [keepKinds("solar-year", "solar-apsis")],
+      ["event-type", "year-division"],
+    ),
   },
   {
     description: "The Sun's and Moon's days: rises, sets, and the twilights.",
     icon: "sunrise",
     id: "terrestrial",
     name: "Terrestrial",
-    search: {
-      filter: {
-        combinator: "and",
-        id: "view-terrestrial",
-        rules: [
-          {
-            id: "view-terrestrial-kept",
-            operator: "is_any_of",
-            path: ["tag:daily"],
-            type: "rule",
-            value: ["daily_solar", "daily_lunar", "daily_twilight"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
-      group: [{ field: "tag:daily" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:daily" }],
-    },
+    search: toViewSearch(
+      "terrestrial",
+      [keepKinds("solar-day", "lunar-day", "twilight")],
+      ["event-type"],
+    ),
   },
   {
     description:
@@ -313,25 +127,11 @@ export const VIEWS: readonly ViewLink[] = [
     icon: "moon",
     id: "lunar",
     name: "Lunar",
-    search: {
-      filter: {
-        combinator: "and",
-        id: "view-lunar",
-        rules: [
-          {
-            id: "view-lunar-kept",
-            operator: "is_any_of",
-            path: ["tag:lunar"],
-            type: "rule",
-            value: ["lunar_phase", "lunar_apsides"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
-      group: [{ field: "tag:lunar" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:lunar" }],
-    },
+    search: toViewSearch(
+      "lunar",
+      [keepKinds("lunar-phase", "lunar-apsis")],
+      ["event-type"],
+    ),
   },
   {
     description:
@@ -339,68 +139,22 @@ export const VIEWS: readonly ViewLink[] = [
     icon: "refresh-cw",
     id: "synodic",
     name: "Synodic",
-    search: {
-      filter: {
-        combinator: "and",
-        id: "view-synodic",
-        rules: [
-          {
-            id: "view-synodic-0",
-            operator: "is_any_of",
-            path: ["tag:planetary"],
-            type: "rule",
-            value: ["planetary_synodic"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
-      group: [
-        {
-          field: "tag:planetary",
-          tags: [
-            "planetary_synodic_conjunction",
-            "planetary_synodic_rise-and-set",
-            "planetary_synodic_visibility",
-            "planetary_synodic_widening",
-            "planetary_synodic_elongation",
-            "planetary_synodic_brightest",
-            "planetary_synodic_opposition",
-            "planetary_synodic_closing",
-          ],
-        },
-        { field: "tag:body", tags: BODY_KEYS },
-      ],
-      sort: [
-        { direction: "asc", key: "tag", tag: "tag:planetary" },
-        { direction: "asc", key: "tag", tag: "tag:body" },
-      ],
-    },
+    search: toViewSearch(
+      "synodic",
+      [keepKinds("synodic-phase")],
+      ["synodic-stage", "body"],
+    ),
   },
   {
     description: "Solar and lunar eclipses, by kind, frame and phase.",
     icon: "eclipse",
     id: "eclipses",
     name: "Eclipses",
-    search: {
-      filter: {
-        combinator: "and",
-        id: "view-eclipses",
-        rules: [
-          {
-            id: "view-eclipses-kept",
-            operator: "is_any_of",
-            path: ["tag:eclipse"],
-            type: "rule",
-            value: ["eclipse_solar", "eclipse_lunar"],
-          },
-          WITHOUT_BOUNDARIES,
-        ],
-        type: "group",
-      },
-      group: [{ field: "tag:eclipse" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:eclipse" }],
-    },
+    search: toViewSearch(
+      "eclipses",
+      [keep("eclipse", ["eclipse"])],
+      ["eclipse"],
+    ),
   },
   {
     description: "Every event, with the default grouping and sort.",

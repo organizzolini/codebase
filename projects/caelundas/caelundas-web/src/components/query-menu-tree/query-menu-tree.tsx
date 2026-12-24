@@ -159,7 +159,6 @@ export function QueryMenuTree(
         onHighlight={setHighlighted}
         onToggleBranch={toggleBranch}
         rows={rows}
-        verb={context.verb}
       />
     </div>
   );

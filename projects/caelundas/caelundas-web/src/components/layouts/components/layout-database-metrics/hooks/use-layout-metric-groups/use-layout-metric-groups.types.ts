@@ -31,10 +31,6 @@ export interface UseLayoutMetricGroupsResult {
    */
   groups: readonly MetricGroup[];
   /**
-   * Opens a group and the one above it, so its subgroups show in its place, and names it for the Group strip.
-   */
-  open: (parent: string, id: string, color?: string) => void;
-  /**
    * The groups shown now, in order.
    */
   rows: readonly MetricNode[];

@@ -2,14 +2,8 @@ import type { MouseEvent, SyntheticEvent } from "react";
 
 // 🏷️ Types
 
-/** Which tags beneath a tag a menu item takes. */
-export type NodeRelation = "children" | "descendants" | "leaves";
-
-/** How many of an item's tags are picked: all, some or none. */
-export type NodeState = "checked" | "indeterminate" | "unchecked";
-
 /**
- * What a menu of a tag's children, descendants and leaves needs.
+ * What a row's counts and buttons need.
  */
 export interface UseNodeMenuResult {
   /**
@@ -25,33 +19,7 @@ export interface UseNodeMenuResult {
    */
   swallowPress: (event: MouseEvent) => void;
   /**
-   * Reads a state as the `aria-checked` of its menu item.
-   */
-  toAriaChecked: (state: NodeState) => "mixed" | boolean;
-  /**
    * Words the picked count as picked over total, or nothing for none.
    */
   toCountText: (picked: number, total: number) => string | undefined;
-  /**
-   * Gives the picks after an item is pressed: its tags cleared or added.
-   */
-  toggleNodeValues: (
-    value: readonly string[],
-    tags: readonly string[],
-  ) => string[];
-  /**
-   * Words a menu item: its verb, then the tags it takes.
-   */
-  toNodeMenuLabel: (verb: string, relation: NodeRelation) => string;
-  /**
-   * Reads how many of an item's tags are picked: all, some or none.
-   */
-  toNodeState: (value: readonly string[], tags: readonly string[]) => NodeState;
-  /**
-   * Reads the state of each menu item from its tags and the picks.
-   */
-  toNodeStates: (
-    value: readonly string[],
-    relations: Readonly<Record<NodeRelation, readonly string[]>>,
-  ) => Record<NodeRelation, NodeState>;
 }

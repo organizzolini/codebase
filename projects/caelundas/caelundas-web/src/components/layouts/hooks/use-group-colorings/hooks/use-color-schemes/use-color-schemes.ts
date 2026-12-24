@@ -1,14 +1,10 @@
 import { useCallback } from "react";
 
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 import { useEventColors } from "../use-event-colors/use-event-colors";
 
-import { usePaintNode } from "./hooks/use-paint-node/use-paint-node";
-import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-roots";
 import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
-import { useTagOption } from "./hooks/use-tag-option/use-tag-option";
 
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
@@ -21,16 +17,13 @@ import type { UseColorSchemesResult } from "./use-color-schemes.types";
 // 🧩 Hook
 
 /**
- * Gives the color scheme of a grouping: first-level tags take palette colors, deeper tags derive from them.
+ * Gives the color scheme of a grouping: each value of a level takes a palette color.
  */
 export function useColorSchemes(): UseColorSchemesResult {
   // 🪝 Hooks
   const { paintValues } = usePaintValues();
-  const { paintNode } = usePaintNode();
-  const { paintTags } = usePaintTags(paintNode);
-  const { paintTagRoots } = usePaintTagRoots(paintNode);
+  const { paintTags } = usePaintTags();
   const { getEventColor } = useEventColors();
-  const { readDepth } = useTagOption();
 
   // 🏗 Setup
 
@@ -48,14 +41,11 @@ export function useColorSchemes(): UseColorSchemesResult {
         const field = fields.find((candidate) => candidate.id === level.field);
         let painter: LevelPainter | undefined;
 
-        // The levels over every root's tags color by the roots, in the first.
-        if (level.field === ALL_TAGS_FIELD) {
-          painter = paintTagRoots(fields, level, { offset: used, readDepth });
-        } else if (field !== undefined && !seen.has(field.id)) {
+        if (field !== undefined && !seen.has(field.id)) {
           seen.add(field.id);
           painter =
             field.options.length > 0
-              ? paintTags(level, field, { offset: used, readDepth })
+              ? paintTags(level, field, used)
               : paintValues(field);
         }
 
@@ -70,7 +60,6 @@ export function useColorSchemes(): UseColorSchemesResult {
           colorOf: getEventColor,
           legend: EVENT_COLOR_RULES.map((rule) => ({
             color: rule.color,
-            depth: 0,
             key: rule.path,
             label: rule.label,
           })),
@@ -92,7 +81,7 @@ export function useColorSchemes(): UseColorSchemesResult {
         legend: painters[0].legend,
       };
     },
-    [getEventColor, paintTagRoots, paintTags, paintValues, readDepth],
+    [getEventColor, paintTags, paintValues],
   );
 
   // ♻️ Lifecycle

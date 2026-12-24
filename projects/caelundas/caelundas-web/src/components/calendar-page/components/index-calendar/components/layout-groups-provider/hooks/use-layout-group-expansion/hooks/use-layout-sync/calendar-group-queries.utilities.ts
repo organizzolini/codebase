@@ -36,13 +36,12 @@ export function toCalendarInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: EventFilterGroupInput | null | undefined;
-    groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     layout: GridLayoutName;
     sort?: readonly QuerySortLevel[] | undefined;
   }>,
 ): GroupLevelsQuery {
-  const { anchor, filter, groupableParents, grouping, layout, sort } = options;
+  const { anchor, filter, grouping, layout, sort } = options;
   const { read, visible } = getLayoutDays(layout, anchor);
   const isMonth = layout === "month";
   // A week or day column draws what runs through its day, which no event of a day around them does.
@@ -65,7 +64,6 @@ export function toCalendarInputQuery(
       ? { days: true, spans: toMonthSpans(getMonthGrid(anchor)) }
       : { spans: daySpans },
     filter,
-    groupableParents,
     grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
@@ -95,34 +93,21 @@ export function toMetricInputQuery(
     Pick<LoadedMetrics, "days" | "readMetrics"> &
       Pick<MetricLayoutOptions, "compare" | "grouping" | "sort"> & {
         filter?: EventFilterGroupInput | null | undefined;
-        groupableParents?: readonly string[] | undefined;
-        previews?: readonly string[] | undefined;
         zeroIfEmpty?: readonly string[] | undefined;
       }
   >,
 ): GroupLevelsQuery {
-  const {
-    compare,
-    days,
-    filter,
-    groupableParents,
-    grouping,
-    previews,
-    readMetrics,
-    sort,
-    zeroIfEmpty,
-  } = options;
+  const { compare, days, filter, grouping, readMetrics, sort, zeroIfEmpty } =
+    options;
 
   return toGroupLevelsQuery({
     days,
     extras: {
       compareToPrevious: compare,
       metrics: [...readMetrics],
-      ...(previews && previews.length > 0 ? { previews: [...previews] } : {}),
       ...(zeroIfEmpty === undefined ? {} : { zeroIfEmpty: [...zeroIfEmpty] }),
     },
     filter,
-    groupableParents,
     grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
@@ -149,7 +134,6 @@ export function toTableQuery(
     days: [days.first, days.last],
     extras: { columns: counted },
     filter: options.filter,
-    groupableParents: options.groupableParents,
     grouping: options.grouping,
     page: pageQuery?.page,
     pageSize: pageQuery?.limit ?? DEFAULT_PAGE_SIZE,
@@ -165,13 +149,12 @@ export function toTimelineInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: EventFilterGroupInput | null | undefined;
-    groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     scale: TimelineScale;
     sort?: readonly QuerySortLevel[] | undefined;
   }>,
 ): GroupLevelsQuery {
-  const { anchor, filter, groupableParents, grouping, scale, sort } = options;
+  const { anchor, filter, grouping, scale, sort } = options;
   const { read } = getLayoutDays("timeline", anchor, { scale });
 
   return toGroupLevelsQuery({
@@ -179,7 +162,6 @@ export function toTimelineInputQuery(
     // The bars are drawn from every event, so the events are read as the loader reads them, without a selection or counts.
     extras: undefined,
     filter,
-    groupableParents,
     grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,

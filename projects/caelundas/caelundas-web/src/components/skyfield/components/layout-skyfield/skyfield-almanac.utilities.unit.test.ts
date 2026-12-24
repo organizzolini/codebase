@@ -44,26 +44,20 @@ describe(scanSkyfieldCalendarEvents, () => {
     "gives a planet the dignity of the sign it is in just %s an ingress",
     (_moment, offsetMs, expected) => {
       const ingress = new Date("2026-06-21T12:00:00.000Z");
-      const tags = ["body_planet_venus"];
+      const tags = ["body_venus"];
       const events = [
-        makeEvent(
-          "gemini",
-          "Venus in Gemini",
-          [...tags, "sign_dignity_peregrine"],
-          { end: ingress },
-        ),
+        makeEvent("gemini", "Venus in Gemini", [...tags, "dignity_peregrine"], {
+          end: ingress,
+        }),
         makeEvent(
           "ingress",
           "Venus Ingress Taurus",
-          [...tags, "sign_dignity_domicile"],
+          [...tags, "dignity_domicile"],
           { end: ingress, start: ingress },
         ),
-        makeEvent(
-          "taurus",
-          "Venus in Taurus",
-          [...tags, "sign_dignity_domicile"],
-          { start: ingress },
-        ),
+        makeEvent("taurus", "Venus in Taurus", [...tags, "dignity_domicile"], {
+          start: ingress,
+        }),
       ];
 
       const { bodyEvents } = scanSkyfieldCalendarEvents(
@@ -79,41 +73,41 @@ describe(scanSkyfieldCalendarEvents, () => {
 
   it("ignores daily events and collects almanac layers from active celestial events", () => {
     const events: CalendarEventRecord[] = [
-      makeEvent("daily-1", "Sunrise", ["daily_sunrise", "body_luminary_sun"]),
+      makeEvent("daily-1", "Sunrise", ["solar-day_sunrise", "body_sun"]),
       makeEvent("retro-1", "Mercury Retrograde", [
-        "body_planet_mercury",
-        "planetary_direction_retrograde",
+        "body_mercury",
+        "direction_retrograde",
       ]),
       makeEvent("syn-1", "Venus Evening Star", [
-        "body_planet_venus",
-        "planetary_synodic_evening-star",
+        "body_venus",
+        "synodic-stage_visibility",
       ]),
       makeEvent("dig-1", "Sun in Leo Domicile", [
-        "body_luminary_sun",
-        "sign_zodiac_leo",
-        "sign_dignity_domicile",
+        "body_sun",
+        "sign_leo",
+        "dignity_domicile",
       ]),
-      makeEvent("moon-1", "Full Moon", ["lunar_phase_full"]),
-      makeEvent("apsis-1", "Lunar Perigee", ["lunar_apsides_perigee"]),
-      makeEvent("helios-1", "Perihelion", ["yearly_helios_perihelion"]),
-      makeEvent("eclipse-1", "Total Solar Eclipse", ["eclipse_solar_total"]),
+      makeEvent("moon-1", "Full Moon", ["moon-phase_full"]),
+      makeEvent("apsis-1", "Lunar Perigee", ["lunar-apsis_perigee"]),
+      makeEvent("helios-1", "Perihelion", ["solar-apsis_perihelion"]),
+      makeEvent("eclipse-1", "Total Solar Eclipse", ["eclipse_solar-eclipse"]),
       makeEvent("aspect-1", "Sun Square Mars", [
-        "body_luminary_sun",
-        "body_planet_mars",
-        "aspect_major_square",
+        "body_sun",
+        "body_mars",
+        "simple-aspect_square",
       ]),
       makeEvent("compound-1", "Grand Trine", [
-        "body_luminary_sun",
-        "body_planet_jupiter",
-        "body_planet_saturn",
-        "aspect_compound_grand-trine",
+        "body_sun",
+        "body_jupiter",
+        "body_saturn",
+        "compound-aspect_grand-trine",
       ]),
       makeEvent("wheel-1", "Summer Solstice", [
-        "yearly_season_summer",
-        "yearly_eighths_cross-quarter",
-        "yearly_hexadecan_mid",
-        "sign_transit_decan_first",
-        "sign_transit_half_first",
+        "season_summer",
+        "year-division_eighths",
+        "year-division_hexadecans",
+        "sign-portion_first-decan",
+        "sign-portion_first-half",
       ]),
     ];
 
@@ -157,11 +151,11 @@ describe(scanSkyfieldCalendarEvents, () => {
           path: ["tag:sign"],
           type: "rule",
           value: [
-            "eclipse_lunar_total",
-            "lunar_phase_full",
-            "yearly_interval_16",
-            "sign_zodiac_aries",
-            "body_planet_mars",
+            "eclipse_lunar-eclipse",
+            "moon-phase_full",
+            "year-division_wheel-sixteenths",
+            "sign_aries",
+            "body_mars",
           ],
         },
       ],
@@ -183,19 +177,14 @@ describe(scanSkyfieldCalendarEvents, () => {
 
   it("includes instantaneous events within 12 hours and excludes inactive spans", () => {
     const events: CalendarEventRecord[] = [
-      makeEvent("instant-near", "Exact Eclipse", ["eclipse_lunar_total"], {
+      makeEvent("instant-near", "Exact Eclipse", ["eclipse_lunar-eclipse"], {
         end: new Date(NOON + 3_600_000),
         start: new Date(NOON + 3_600_000),
       }),
-      makeEvent(
-        "expired",
-        "Old Retrograde",
-        ["planetary_direction_retrograde"],
-        {
-          end: new Date("2026-06-01T00:00:00.000Z"),
-          start: new Date("2026-05-01T00:00:00.000Z"),
-        },
-      ),
+      makeEvent("expired", "Old Retrograde", ["direction_retrograde"], {
+        end: new Date("2026-06-01T00:00:00.000Z"),
+        start: new Date("2026-05-01T00:00:00.000Z"),
+      }),
     ];
 
     const result = scanSkyfieldCalendarEvents(events, NOON);
@@ -207,36 +196,36 @@ describe(scanSkyfieldCalendarEvents, () => {
   it("deduplicates repeated body/eclipse/aspect events and handles sign_transit and helios filter hints", () => {
     const events: CalendarEventRecord[] = [
       makeEvent("retro-dup-1", "Mercury Retrograde", [
-        "body_planet_mercury",
-        "planetary_direction_retrograde",
+        "body_mercury",
+        "direction_retrograde",
       ]),
       makeEvent("retro-dup-2", "Mercury Retrograde Duplicate", [
-        "body_planet_mercury",
-        "planetary_direction_retrograde",
+        "body_mercury",
+        "direction_retrograde",
       ]),
       makeEvent("eclipse-dup", "Solar Eclipse", [
-        "eclipse_solar_partial",
-        "eclipse_solar_total",
+        "eclipse-type_partial",
+        "eclipse_solar-eclipse",
       ]),
       makeEvent("aspect-dup-1", "Sun Square Mars", [
-        "body_luminary_sun",
-        "body_planet_mars",
-        "aspect_major_square",
+        "body_sun",
+        "body_mars",
+        "simple-aspect_square",
       ]),
       makeEvent("aspect-dup-2", "Mars Square Sun", [
-        "body_planet_mars",
-        "body_luminary_sun",
-        "aspect_major_square",
+        "body_mars",
+        "body_sun",
+        "simple-aspect_square",
       ]),
       makeEvent("aspect-unknown", "Unknown Aspect", [
-        "body_luminary_sun",
-        "body_planet_venus",
-        "aspect_major_not-real",
+        "body_sun",
+        "body_venus",
+        "simple-aspect_not-real",
       ]),
       makeEvent("compound-pair", "Two-Body Compound", [
-        "body_luminary_sun",
-        "body_planet_mercury",
-        "aspect_compound_pair",
+        "body_sun",
+        "body_mercury",
+        "compound-aspect_pair",
       ]),
     ];
 
@@ -249,7 +238,7 @@ describe(scanSkyfieldCalendarEvents, () => {
           operator: "is_any_of",
           path: ["tag:sign"],
           type: "rule",
-          value: ["sign_transit_full", "yearly_helios_perihelion"],
+          value: ["event-type_sign-transit", "solar-apsis_perihelion"],
         },
       ],
       type: "group",
@@ -281,11 +270,7 @@ describe(scanSkyfieldCalendarEvents, () => {
           operator: "is_any_of",
           path: ["tag:body"],
           type: "rule",
-          value: [
-            "body_planet_vulcan",
-            "sign_zodiac_ophiuchus",
-            "yearly_eighths_sabbat",
-          ],
+          value: ["body_vulcan", "sign_ophiuchus", "year-division_eighths"],
         },
       ],
       type: "group",
@@ -294,10 +279,10 @@ describe(scanSkyfieldCalendarEvents, () => {
     const edge = scanSkyfieldCalendarEvents(
       [
         makeEvent("edge-1", "Edge", [
-          "body_planet_vulcan",
-          "sign_zodiac_ophiuchus",
-          "yearly_interval_sixteenth",
-          "aspect_single",
+          "body_vulcan",
+          "sign_ophiuchus",
+          "year-division_wheel-sixteenths",
+          "event-type_simple-aspect",
         ]),
       ],
       0,
@@ -311,7 +296,7 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(edge.wheel).not.toContain("intervals");
 
     const activeInterval = scanSkyfieldCalendarEvents(
-      [makeEvent("interval-1", "Interval", ["yearly_interval_sixteenth"])],
+      [makeEvent("interval-1", "Interval", ["year-division_wheel-sixteenths"])],
       NOON,
     );
 
@@ -326,9 +311,9 @@ describe(scanSkyfieldCalendarEvents, () => {
         {
           id: "syn-0",
           operator: "is_any_of",
-          path: ["tag:planetary"],
+          path: ["tag:event-type"],
           type: "rule",
-          value: ["planetary_synodic"],
+          value: ["event-type_synodic-phase"],
         },
       ],
       type: "group",
@@ -338,7 +323,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         makeEvent(
           "saturn-later",
           "Saturn Opposition",
-          ["body_planet_saturn", "planetary_synodic_opposition"],
+          ["body_saturn", "synodic-stage_opposition"],
           {
             end: new Date("2026-07-05T00:00:00.000Z"),
             start: new Date("2026-07-01T00:00:00.000Z"),
@@ -364,14 +349,14 @@ describe(scanSkyfieldCalendarEvents, () => {
           operator: "is_any_of",
           path: ["tag:body"],
           type: "rule",
-          value: ["body_luminary_sun", "body_planet"],
+          value: ["body_sun", "body-type_planet"],
         },
         {
           id: "aspect-picked",
           operator: "is_any_of",
           path: ["tag:aspect"],
           type: "rule",
-          value: ["aspect_simple", "aspect_compound"],
+          value: ["event-type_simple-aspect", "event-type_compound-aspect"],
         },
       ],
       type: "group",
@@ -379,20 +364,20 @@ describe(scanSkyfieldCalendarEvents, () => {
     const filtered = scanSkyfieldCalendarEvents(
       [
         makeEvent("moon-jup", "Moon trine Jupiter", [
-          "body_luminary_moon",
-          "body_planet_jupiter",
-          "aspect_simple_major_trine",
+          "body_moon",
+          "body_jupiter",
+          "simple-aspect_trine",
         ]),
         makeEvent("sun-jup", "Sun trine Jupiter", [
-          "body_luminary_sun",
-          "body_planet_jupiter",
-          "aspect_simple_major_trine",
+          "body_sun",
+          "body_jupiter",
+          "simple-aspect_trine",
         ]),
         makeEvent("chiron-tsq", "Chiron, Jupiter, Pluto t-square", [
-          "body_asteroid_chiron",
-          "body_planet_jupiter",
-          "body_planet_pluto",
-          "aspect_compound_triple_t-square",
+          "body_chiron",
+          "body_jupiter",
+          "body_pluto",
+          "compound-aspect_t-square",
         ]),
       ],
       NOON,
@@ -415,14 +400,14 @@ describe(scanSkyfieldCalendarEvents, () => {
           operator: "is_none_of",
           path: ["tag:body"],
           type: "rule",
-          value: ["body_luminary_moon", "body_asteroid", "body_point"],
+          value: ["body_moon", "body-type_asteroid", "body-type_point"],
         },
         {
           id: "aspect-picked",
           operator: "is_any_of",
           path: ["tag:aspect"],
           type: "rule",
-          value: ["aspect_simple", "aspect_compound"],
+          value: ["event-type_simple-aspect", "event-type_compound-aspect"],
         },
       ],
       type: "group",
@@ -430,30 +415,30 @@ describe(scanSkyfieldCalendarEvents, () => {
     const excluded = scanSkyfieldCalendarEvents(
       [
         makeEvent("sun-saturn", "Sun square Saturn", [
-          "body_luminary_sun",
-          "body_planet_saturn",
-          "aspect_simple_major_square",
+          "body_sun",
+          "body_saturn",
+          "simple-aspect_square",
         ]),
         makeEvent("moon-saturn", "Moon square Saturn", [
-          "body_luminary_moon",
-          "body_planet_saturn",
-          "aspect_simple_major_square",
+          "body_moon",
+          "body_saturn",
+          "simple-aspect_square",
         ]),
-        makeEvent("moon-full", "Full Moon", ["lunar_phase_full"]),
+        makeEvent("moon-full", "Full Moon", ["moon-phase_full"]),
         makeEvent("saturn-retro-1", "Saturn Retrograde", [
-          "body_planet_saturn",
-          "planetary_direction_retrograde",
+          "body_saturn",
+          "direction_retrograde",
         ]),
         makeEvent("saturn-retro-2", "Saturn Retrograde Duplicate", [
-          "body_planet_saturn",
-          "planetary_direction_retrograde",
+          "body_saturn",
+          "direction_retrograde",
         ]),
         makeEvent("solar-eclipse", "Solar Eclipse", [
-          "eclipse_solar_total",
-          "eclipse_solar_annular",
+          "eclipse_solar-eclipse",
+          "eclipse-type_annular",
         ]),
         makeEvent("winter-solstice", "Winter Solstice", [
-          "yearly_quarters_solstice",
+          "year-division_quarters",
         ]),
       ],
       NOON,
@@ -471,7 +456,7 @@ describe(scanSkyfieldCalendarEvents, () => {
 
   it("unlocks the eighths for a Wheel span, on the day and from a filter", () => {
     const event = makeEvent("wheel-1", "Litha to Lammas", [
-      "yearly_wheel_litha-to-lammas",
+      "year-division_wheel-eighths",
     ]);
     const scanned = scanSkyfieldCalendarEvents([event], NOON);
     const hinted = scanSkyfieldCalendarEvents([], NOON, {
@@ -482,9 +467,9 @@ describe(scanSkyfieldCalendarEvents, () => {
           {
             id: "rule",
             operator: "is_any_of",
-            path: ["tag:yearly"],
+            path: ["tag:year-division"],
             type: "rule",
-            value: ["yearly_wheel"],
+            value: ["year-division_wheel-eighths"],
           },
         ],
         type: "group",
@@ -497,11 +482,11 @@ describe(scanSkyfieldCalendarEvents, () => {
 
   it("draws no longitude chord for a declination aspect", () => {
     const tags = [
-      "body_luminary_sun",
-      "body_planet_venus",
-      "aspect_simple_declination_parallel",
-      "aspect_nature_neutral",
-      "aspect_phase_perfective",
+      "body_sun",
+      "body_venus",
+      "simple-aspect_parallel",
+      "aspect-nature_neutral",
+      "temporality_perfective",
     ];
 
     const { aspects } = scanSkyfieldCalendarEvents(
@@ -516,17 +501,17 @@ describe(scanSkyfieldCalendarEvents, () => {
     const result = scanSkyfieldCalendarEvents(
       [
         makeEvent("trine", "Grand Trine", [
-          "body_luminary_sun",
-          "body_planet_jupiter",
-          "body_planet_saturn",
-          "aspect_compound_triple_grand-trine",
+          "body_sun",
+          "body_jupiter",
+          "body_saturn",
+          "compound-aspect_grand-trine",
         ]),
         makeEvent("kite", "Kite", [
-          "body_luminary_sun",
-          "body_planet_jupiter",
-          "body_planet_mars",
-          "body_planet_venus",
-          "aspect_compound_quadruple_kite",
+          "body_sun",
+          "body_jupiter",
+          "body_mars",
+          "body_venus",
+          "compound-aspect_kite",
         ]),
       ],
       NOON,
@@ -547,9 +532,13 @@ describe(scanSkyfieldCalendarEvents, () => {
     const result = scanSkyfieldCalendarEvents(
       [
         makeEvent("square", "Sun square Mars", [
-          "body_luminary_sun",
-          "body_planet_mars",
-          "aspect_simple_major_square",
+          "body_sun",
+          "body_mars",
+          "body-type_luminary",
+          "body-type_planet",
+          "body-class_personal",
+          "body-polarity_malefic",
+          "simple-aspect_square",
         ]),
       ],
       NOON,
@@ -560,17 +549,17 @@ describe(scanSkyfieldCalendarEvents, () => {
     ]);
   });
 
-  it("takes a compound chord's pattern over its class and focal body", () => {
+  it("takes a compound chord's pattern from its Compound Aspect value", () => {
     const result = scanSkyfieldCalendarEvents(
       [
         makeEvent("tsq", "T-Square", [
-          "body_luminary_sun",
-          "body_planet_jupiter",
-          "body_planet_saturn",
-          "aspect_compound_focal-body_saturn",
-          "aspect_compound_focal-body",
-          "aspect_compound_triple",
-          "aspect_compound_triple_t-square",
+          "body_sun",
+          "body_jupiter",
+          "body_saturn",
+          "focal-body_saturn-focal",
+          "compound-size_3-bodies",
+          "event-type_compound-aspect",
+          "compound-aspect_t-square",
         ]),
       ],
       NOON,
@@ -579,6 +568,88 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(
       new Set(result.aspects.map((aspect) => aspect.compoundSlug)),
     ).toStrictEqual(new Set(["t_square"]));
+  });
+
+  it("plots only an event's own bodies, not every body of their types", () => {
+    const { bodies } = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("retro", "Mars Retrograde", [
+          "body_mars",
+          "body-type_planet",
+          "body-class_personal",
+          "body-polarity_malefic",
+          "direction_retrograde",
+        ]),
+      ],
+      NOON,
+      {
+        filter: {
+          combinator: "and",
+          id: "direction",
+          rules: [
+            {
+              id: "rule",
+              operator: "is_any_of",
+              path: ["tag:direction"],
+              type: "rule",
+              value: ["direction_retrograde"],
+            },
+          ],
+          type: "group",
+        },
+      },
+    );
+
+    expect(bodies).toStrictEqual(["mars"]);
+  });
+
+  it.each([
+    ["body-class_social", ["jupiter", "saturn"]],
+    ["body-class_main-belt", ["ceres", "pallas", "juno", "vesta"]],
+    ["body-polarity_benefic", ["venus", "jupiter"]],
+    ["event-type_lunar-phase", ["sun", "moon"]],
+    ["event-type_lunar-apsis", ["sun", "moon"]],
+    ["event-type_solar-year", ["sun"]],
+    ["year-event_beltane", ["sun"]],
+    ["event-type_solar-day", []],
+    ["event-type_lunar-day", []],
+    ["lunar-day_moonrise", []],
+  ])("seeds the bodies a filter on %s names", (key, expected) => {
+    const { bodies, wheel } = scanSkyfieldCalendarEvents([], NOON, {
+      filter: {
+        combinator: "and",
+        id: "filter",
+        rules: [
+          {
+            id: "rule",
+            operator: "is_any_of",
+            path: ["tag:body"],
+            type: "rule",
+            value: [key],
+          },
+        ],
+        type: "group",
+      },
+    });
+
+    expect(bodies).toStrictEqual(expected);
+    expect(wheel.includes("eighths")).toBe(key === "year-event_beltane");
+  });
+
+  it("reads a station as the body's motion", () => {
+    const { bodyEvents } = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("station", "Mars Stations Retrograde", [
+          "body_mars",
+          "station_stations-retrograde",
+        ]),
+      ],
+      NOON,
+    );
+
+    expect(bodyEvents.get("mars")).toMatchObject([
+      { kind: "motion", slug: "stations-retrograde" },
+    ]);
   });
 
   it("keeps a focused body plotted, but never against a filter", () => {
@@ -606,8 +677,10 @@ describe(scanSkyfieldCalendarEvents, () => {
         focusBodySlugs: ["mars"],
       }).bodies;
 
-    expect(scan("aspect_major_square")).toContain("mars");
-    expect(scan("aspect_major_square", "body_planet")).not.toContain("mars");
-    expect(scan("body_luminary")).not.toContain("mars");
+    expect(scan("simple-aspect_square")).toContain("mars");
+    expect(scan("simple-aspect_square", "body-type_planet")).not.toContain(
+      "mars",
+    );
+    expect(scan("body-type_luminary")).not.toContain("mars");
   });
 });

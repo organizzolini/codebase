@@ -22,11 +22,8 @@ const FACETS = [
     values: [
       facetValue({
         count: 1,
-        depth: 1,
         id: "aspect",
         name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
       }),
     ],
   }),
@@ -131,34 +128,17 @@ describe(SortStrip, () => {
     });
   });
 
-  it("names a tag sort after its root and tag", async () => {
+  it("names a tag sort after its field", async () => {
     await renderStrip([{ direction: "asc", key: "tag", tag: "tag:type" }]);
 
     expect(screen.getByText("Type")).toBeDefined();
   });
 
-  it("opens a tag sort's facet on the whole tree, and replaces it with the pick", async () => {
+  it("opens a tag sort's facet on every field, and replaces it with the pick", async () => {
     const tag: UrlSort = { direction: "asc", key: "tag", tag: "tag:type" };
     const { getSearch } = await renderWithSearch(
       <SortStrip
-        facets={[
-          facet({
-            ...FACETS[0],
-            id: "type",
-            name: "Type",
-            values: [
-              ...(FACETS[0]?.values ?? []),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "major",
-                name: "Major",
-                names: ["Aspect", "Major"],
-                path: "aspect_major",
-              }),
-            ],
-          }),
-        ]}
+        facets={[...FACETS, facet({ id: "body", name: "Body" })]}
         layout="timeline"
       />,
       { sort: [tag] },
@@ -167,111 +147,29 @@ describe(SortStrip, () => {
       screen.getByRole("button", { name: "Sorted by Type, ascending" }),
     );
     fireEvent.change(await screen.findByPlaceholderText("Sort by..."), {
-      target: { value: "Aspect" },
+      target: { value: "Body" },
     });
-    fireEvent.click(await screen.findByText("Aspect"));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Body/u }));
 
     await waitFor(() => {
       expect(getSearch().sort).toStrictEqual([
-        { direction: "asc", key: "tag", tag: "aspect" },
+        { direction: "asc", key: "tag", tag: "tag:body" },
       ]);
     });
   });
 
-  it("sorts by a facet branch's leaves without losing other sorts", async () => {
-    expect.hasAssertions();
+  it("sorts by a field ticked in the Sort menu, after the other sorts", async () => {
+    const { getSearch } = await renderStrip([COUNT_DESC, NAME_ASC]);
 
-    const { getSearch } = await renderWithSearch(
-      <SortStrip
-        facets={[
-          facet({
-            id: "type",
-            name: "Type",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "aspect",
-                name: "Aspect",
-                names: ["Aspect"],
-                path: "aspect",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "major",
-                name: "Major",
-                names: ["Aspect", "Major"],
-                path: "aspect_major",
-              }),
-              facetValue({
-                count: 1,
-                depth: 3,
-                id: "conjunction",
-                name: "Conjunction",
-                names: ["Aspect", "Major", "Conjunction"],
-                path: "aspect_major_conjunction",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "minor",
-                name: "Minor",
-                names: ["Aspect", "Minor"],
-                path: "aspect_minor",
-              }),
-              facetValue({
-                count: 1,
-                depth: 3,
-                id: "semisextile",
-                name: "Semisextile",
-                names: ["Aspect", "Minor", "Semisextile"],
-                path: "aspect_minor_semisextile",
-              }),
-            ],
-          }),
-        ]}
-        layout="timeline"
-      />,
-      { sort: [COUNT_DESC, NAME_ASC] },
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sorted by Count, descending" }),
-    );
-    fireEvent.click(await screen.findByRole("button", { name: "Expand Type" }));
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Sort by tags beneath Aspect",
-      }),
-    );
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", { name: "Sort by leaves" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Sort" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Type/u }));
 
     await waitFor(() => {
       expect(getSearch().sort).toStrictEqual([
         COUNT_DESC,
         NAME_ASC,
-        { direction: "asc", key: "tag", tag: "major" },
-        { direction: "asc", key: "tag", tag: "minor" },
+        { direction: "asc", key: "tag", tag: "tag:type" },
       ]);
-    });
-
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Sort by tags beneath Aspect",
-      }),
-    );
-    const leaves = await screen.findByRole("menuitemcheckbox", {
-      name: "Sort by leaves",
-    });
-
-    expect(leaves.getAttribute("aria-checked")).toBe("true");
-
-    fireEvent.click(leaves);
-    await waitFor(() => {
-      expect(getSearch().sort).toStrictEqual([COUNT_DESC, NAME_ASC]);
     });
   });
 

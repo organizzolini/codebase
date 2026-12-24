@@ -1,5 +1,4 @@
-import { Tags } from "lucide-react";
-import { createElement, use } from "react";
+import { use } from "react";
 
 import { LayoutGroupsContext } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
@@ -8,10 +7,6 @@ import {
   FIRST_FACET_KEY,
   GROUP_PLACEHOLDER,
 } from "../../../../group-strip.constants";
-import {
-  ALL_TAGS_FIELD,
-  DEFAULT_GROUP_LABEL,
-} from "../../../use-group-query/event-groups.constants";
 
 import { useLockedFacets } from "./hooks/use-locked-facets/use-locked-facets";
 
@@ -39,7 +34,6 @@ export function useGroupFacets(
   properties: Readonly<UseGroupFacetsProperties>,
 ): UseGroupFacetsResult {
   const {
-    defaultLevels,
     fields,
     fold,
     grouping,
@@ -49,12 +43,11 @@ export function useGroupFacets(
     menus,
     onChange,
     replace,
-    rootGrouping,
     runsApi,
   } = properties;
 
   // 🪝 Hooks
-  const { isPickedRow, toRowValues, toTaggedIds } = useGroupStripItems();
+  const { isOfferedRow, listFolderValues } = useGroupStripItems();
   const groups = use(LayoutGroupsContext);
   const { createGroupHandlers, replaceGroupRun } = replace;
   const { getGroupHint } = useGroupLevels();
@@ -65,7 +58,6 @@ export function useGroupFacets(
   // 🏗 Setup
   const runs = toGroupRuns(grouping);
   const runLevels = toRunLevels(runs);
-  const defaultValue = rootGrouping.map((level) => level.field);
   // A facet's menu lists the whole tree, as the opener does; the rows ticked replace its run.
   const toMenu = (
     indexes: readonly number[],
@@ -73,59 +65,33 @@ export function useGroupFacets(
   ): QueryMenuModel =>
     menus.createMenuModel(
       menus.createTagsMenu(items, {
-        defaultExpanded: [ALL_TAGS_FIELD],
+        defaultExpanded: listFolderValues(items),
         onPick: (next) => {
-          const picks = toTaggedIds(next, value).filter(
-            (id) => !defaultValue.includes(id),
-          );
-
-          if (isDefault && picks.length === 0) {
-            return;
-          }
-
           onChange(
-            replaceGroupRun(isDefault ? picks : toTaggedIds(next, value), {
-              fields,
-              grouping,
-              levels: indexes,
-            }),
+            replaceGroupRun(next, { fields, grouping, levels: indexes }),
           );
         },
-        selectable: isPickedRow,
+        selectable: isOfferedRow,
         value,
-        verb: "Group",
       }),
       GROUP_PLACEHOLDER,
     );
-  const facets: QueryFacetModel[] = isDefault
-    ? [
-        {
-          ellipsis: {
-            ...getCollapseHandlers(groups, defaultLevels),
-            onFold: fold,
-          },
-          icon: createElement(Tags, { "aria-hidden": true }),
-          key: FIRST_FACET_KEY,
-          label: DEFAULT_GROUP_LABEL,
-          menu: toMenu([...grouping.keys()], defaultValue),
-        },
-      ]
-    : [];
+  const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [index, run] of (isDefault ? [] : runs).entries()) {
+  for (const [index, run] of runs.entries()) {
+    const actions = createRunActions({ fold, index, onChange, runs, runsApi });
+
     facets.push({
       ellipsis: {
         ...getCollapseHandlers(groups, runLevels[index] ?? []),
-        ...createRunActions({ fold, index, onChange, runs, runsApi }),
+        // The default has nothing to move or remove.
+        ...(isDefault ? { onFold: fold } : actions),
       },
       icon: runsApi.iconGroupRun(run, fields),
       key: index === 0 ? FIRST_FACET_KEY : run.field,
       label: runsApi.labelGroupRun(run, fields),
-      menu: toMenu(
-        runLevels[index] ?? [],
-        toRowValues(runsApi.toGroupValue(run.levels, fields), fields),
-      ),
+      menu: toMenu(runLevels[index] ?? [], runsApi.toGroupValue(run.levels)),
       title: runsApi.pathGroupRun(run, fields),
     });
   }
@@ -145,10 +111,16 @@ export function useGroupFacets(
   return {
     facets: [...locked.before, ...facets, ...locked.after],
     hint: getGroupHint(layout),
-    menu: createOpenerMenu({ applyValues, isPickedRow, items, rowValues }),
+    menu: createOpenerMenu({
+      applyValues,
+      expanded: listFolderValues(items),
+      isOfferedRow,
+      items,
+      rowValues,
+    }),
     names: [
       ...locked.names.before,
-      ...listGroupFacetNames({ fields, isDefaultGrouping: isDefault, runs }),
+      ...listGroupFacetNames({ fields, runs }),
       ...locked.names.after,
     ],
   };
@@ -162,7 +134,8 @@ export function useGroupFacets(
 function createOpenerMenu(
   context: Readonly<{
     applyValues: (next: string[]) => void;
-    isPickedRow: UseGroupStripItemsResult["isPickedRow"];
+    expanded: readonly string[];
+    isOfferedRow: UseGroupStripItemsResult["isOfferedRow"];
     items: readonly CascaderNode[];
     rowValues: string[];
   }>,
@@ -171,15 +144,14 @@ function createOpenerMenu(
     branchBoxes: true,
     branchTags: true,
     cascade: false,
-    defaultExpanded: [ALL_TAGS_FIELD],
+    defaultExpanded: context.expanded,
     items: context.items,
     multiple: true,
     onValueChange: context.applyValues,
     parentBoxes: true,
     placeholder: GROUP_PLACEHOLDER,
-    selectable: context.isPickedRow,
+    selectable: context.isOfferedRow,
     value: context.rowValues,
-    verb: "Group",
   };
 }
 

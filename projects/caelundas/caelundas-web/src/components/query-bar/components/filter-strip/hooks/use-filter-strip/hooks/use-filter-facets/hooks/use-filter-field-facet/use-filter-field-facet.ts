@@ -1,8 +1,7 @@
 import { useCallback } from "react";
 
-import { useGroupLevels } from "../../../../../../../../hooks/use-group-levels/use-group-levels";
+import { useGroupStripItems } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { TAG_FIELD_PREFIX } from "../../../../../use-filter-query/event-filters.constants";
-import { TAG_PARENT_VALUE } from "../../../use-filter-cascader/use-filter-cascader.constants";
 
 import type {
   EventFilterField,
@@ -20,17 +19,20 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useFilterFieldFacet(): UseFilterFieldFacetResult {
   // 🪝 Hooks
-  const { createTagParent } = useGroupLevels();
+  const { nestBySection } = useGroupStripItems();
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * The fields a facet can switch to, tag roots under one row.
+   * The fields a facet can switch to, tag fields under their headings.
    */
   const createFieldItems = useCallback(
     (fields: readonly EventFilterField[]): CascaderNode[] => {
-      const roots: CascaderNode[] = [];
+      const tagged: {
+        node: CascaderNode;
+        section: null | string | undefined;
+      }[] = [];
       const others: CascaderNode[] = [];
 
       for (const field of fields) {
@@ -44,14 +46,16 @@ export function useFilterFieldFacet(): UseFilterFieldFacetResult {
           value: field.id,
         };
 
-        (field.id.startsWith(TAG_FIELD_PREFIX) ? roots : others).push(node);
+        if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+          tagged.push({ node, section: field.section });
+        } else {
+          others.push(node);
+        }
       }
 
-      return roots.length === 0
-        ? others
-        : [{ ...createTagParent(roots), value: TAG_PARENT_VALUE }, ...others];
+      return [...nestBySection(tagged, "heading:"), ...others];
     },
-    [createTagParent],
+    [nestBySection],
   );
 
   // ♻️ Lifecycle

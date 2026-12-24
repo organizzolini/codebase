@@ -25,11 +25,8 @@ const FIELDS = renderHook(() =>
       values: [
         facetValue({
           count: 3,
-          depth: 1,
           id: "tag-aries",
           name: "Aries",
-          names: ["Aries"],
-          path: "aries",
         }),
       ],
     }),
@@ -39,12 +36,9 @@ const FIELDS = renderHook(() =>
       values: [
         facetValue({
           count: 1,
-          depth: 1,
           id: "tag-rulership",
           isFilterable: false,
           name: "Rulership",
-          names: ["Rulership"],
-          path: "rulership",
         }),
       ],
     }),
@@ -93,6 +87,30 @@ describe(useFilterValue, () => {
     const menu = createValueMenu(SIGN, [], vi.fn<() => void>());
 
     expect(menu.placeholder).toBe("Search signs...");
+  });
+
+  it("lists a tag field's own row over its values, and writes the field's one key", () => {
+    const apply = vi.fn<(value: unknown) => void>();
+    const menu = createValueMenu(SIGN, [], apply);
+
+    expect(menu.items.map((item) => item.value)).toStrictEqual([
+      "tag:tag-sign|tag-sign",
+    ]);
+    expect(menu.defaultExpanded).toContain("tag:tag-sign|tag-sign");
+
+    menu.onValueChange(["tag:tag-sign|tag-sign"]);
+
+    expect(apply).toHaveBeenCalledExactlyOnceWith(["tag-sign"]);
+  });
+
+  it("reads a pick of the whole field by the field's name, never a count", () => {
+    expect(
+      createValueSegment(
+        fieldRule("tag:tag-sign", "is_any_of", ["tag-sign"]),
+        SIGN,
+        vi.fn<() => void>(),
+      )?.label,
+    ).toBe("Sign");
   });
 
   it("names a pick, one by its label and several by their count, and asks for one when none", () => {

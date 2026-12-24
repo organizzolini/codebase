@@ -61,7 +61,7 @@ export interface CalendarGroupsValue {
    */
   failed: ReadonlySet<string>;
   /**
-   * The tag roots and derived fields the grouping names, which name the groups the loaded events fall in.
+   * The tag fields and derived fields the grouping names, which name the groups the loaded events fall in.
    */
   fields: readonly EventGroupField[];
   /**
@@ -113,7 +113,7 @@ export interface CalendarLayoutProperties {
    */
   events: readonly CalendarEventRecord[];
   /**
-   * The tag roots and derived fields the grouping may name; none when absent.
+   * The tag fields and derived fields the grouping may name; none when absent.
    */
   facets?: readonly FacetFieldsFragment[] | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;

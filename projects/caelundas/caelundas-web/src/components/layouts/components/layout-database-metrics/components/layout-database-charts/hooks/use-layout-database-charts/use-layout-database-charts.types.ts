@@ -45,10 +45,6 @@ export interface UseLayoutDatabaseChartsResult {
    */
   isEmpty: boolean;
   /**
-   * Opens a group and the one above it, so its subgroups show in its place.
-   */
-  open: (parent: string, id: string, color?: string) => void;
-  /**
    * The error of a read of groups that failed while others are drawn; none when every read answered.
    */
   readError: Error | null;

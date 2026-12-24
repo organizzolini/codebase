@@ -62,19 +62,6 @@ export function useEventQuerySort(): UseEventQuerySortResult {
       };
 
       return {
-        onTagsChange: (changes) => {
-          const next = new Set(tokens);
-
-          for (const change of changes) {
-            if (change.checked) {
-              next.add(change.id);
-            } else {
-              next.delete(change.id);
-            }
-          }
-
-          query.onSortChange(toSorts([...next], sorts));
-        },
         tags: buildTagItems(listEventTags(event, query.fields), {
           describe: (tag) => {
             const token = `${TAG_SORT_PREFIX}${tag.id}`;
@@ -156,12 +143,10 @@ export function useEventQuerySort(): UseEventQuerySortResult {
 // 🔏 Private Functions
 
 /**
- * Whether a sort ranks by the tag: its root with tags beneath, or a tag with some beneath it.
+ * Whether a sort ranks by the tag: a field, never one of its values.
  */
 function isTagSortable(tag: Readonly<EventQueryTag>): boolean {
-  if (tag.value === undefined) {
-    return tag.field.menus.isSortable && tag.field.levels.length > 0;
-  }
-
-  return tag.value.isSortable && tag.branch;
+  return tag.value === undefined
+    ? tag.field.menus.isSortable
+    : tag.value.isSortable;
 }

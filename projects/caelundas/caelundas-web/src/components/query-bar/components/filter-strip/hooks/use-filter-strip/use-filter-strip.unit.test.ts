@@ -28,19 +28,13 @@ const FACETS = [
     values: [
       facetValue({
         count: 3,
-        depth: 1,
         id: "tag-aries",
         name: "Aries",
-        names: ["Aries"],
-        path: "aries",
       }),
       facetValue({
         count: 2,
-        depth: 1,
         id: "tag-taurus",
         name: "Taurus",
-        names: ["Taurus"],
-        path: "taurus",
       }),
     ],
   }),
@@ -195,14 +189,16 @@ describe(useFilterStrip, () => {
 
     await run(() => {
       result.current.facets[0]?.segments?.[1]?.menu?.onValueChange([
-        "tag:tag-sign|tag-aries@@aries",
-        "tag:tag-sign|tag-taurus@@taurus",
+        "tag:tag-sign|tag-aries",
+        "tag:tag-sign|tag-taurus",
       ]);
     });
 
+    // Every value ticked is the field itself.
     expect(getSearch().filter?.rules[0]).toMatchObject({
-      value: ["tag-aries", "tag-taurus"],
+      value: ["tag-sign"],
     });
+    expect(result.current.facets[0]?.segments?.[1]?.label).toBe("Sign");
 
     await run(() => {
       result.current.facets[0]?.segments?.[1]?.menu?.onValueChange([]);
@@ -330,7 +326,7 @@ describe(useFilterStrip, () => {
     const { getSearch, result } = await setup();
 
     await run(() => {
-      result.current.menu.onValueChange(["tag:tag-sign|tag-aries@@aries"]);
+      result.current.menu.onValueChange(["tag:tag-sign|tag-aries"]);
     });
 
     expect(getSearch().filter?.rules[0]).toMatchObject({
@@ -338,9 +334,7 @@ describe(useFilterStrip, () => {
       path: ["tag:tag-sign"],
       value: ["tag-aries"],
     });
-    expect(result.current.menu.value).toStrictEqual([
-      "tag:tag-sign|tag-aries@@aries",
-    ]);
+    expect(result.current.menu.value).toStrictEqual(["tag:tag-sign|tag-aries"]);
   });
 
   it("falls back on the effective filter while the link names none", async () => {
@@ -362,11 +356,8 @@ describe(useFilterStrip, () => {
         values: [
           facetValue({
             count: 5,
-            depth: 2,
             id: "planetary_direction_retrograde",
             name: "Retrograde",
-            names: ["Direction", "Retrograde"],
-            path: "direction_retrograde",
           }),
         ],
       }),
@@ -376,11 +367,8 @@ describe(useFilterStrip, () => {
         values: [
           facetValue({
             count: 2,
-            depth: 2,
             id: "daily_solar_rise",
             name: "Rise",
-            names: ["Solar", "Rise"],
-            path: "solar_rise",
           }),
         ],
       }),
@@ -401,8 +389,9 @@ describe(useFilterStrip, () => {
       "date",
       "tag:planetary-is_any_of",
     ]);
-    expect(
-      result.current.menu.items[0]?.children?.map((item) => item.label),
-    ).toStrictEqual(["Sign", "Planetary"]);
+    const labels = result.current.menu.items.map((item) => item.label);
+
+    expect(labels.slice(0, 2)).toStrictEqual(["Sign", "Planetary"]);
+    expect(labels).not.toContain("Daily");
   });
 });

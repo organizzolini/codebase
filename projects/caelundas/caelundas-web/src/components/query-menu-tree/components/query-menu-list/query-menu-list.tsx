@@ -20,10 +20,6 @@ export interface QueryMenuListProperties {
   onHighlight: (value: string) => void;
   onToggleBranch: (value: string) => void;
   rows: readonly QueryMenuRow[];
-  /**
-   * What each branch's ellipsis does with its tags: Group, Sort, Select or Filter.
-   */
-  verb?: string | undefined;
 }
 
 // 🧩 Component
@@ -42,7 +38,6 @@ export function QueryMenuList(
     onHighlight,
     onToggleBranch,
     rows,
-    verb,
   } = properties;
 
   // 🪝 Hooks
@@ -94,7 +89,6 @@ export function QueryMenuList(
             onToggleBranch(row.node.value);
           }}
           row={row}
-          verb={verb}
         />
       ))}
     </div>

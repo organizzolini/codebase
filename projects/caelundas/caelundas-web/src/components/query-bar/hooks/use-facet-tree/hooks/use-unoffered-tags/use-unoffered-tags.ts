@@ -158,10 +158,7 @@ function keepLevel(
   level: EventGroupLevelInput,
   unoffered: ReadonlySet<string>,
 ): EventGroupLevelInput | undefined {
-  if (
-    (level.tags === undefined && unoffered.has(level.field)) ||
-    unoffered.has(level.parent ?? "")
-  ) {
+  if (level.tags === undefined && unoffered.has(level.field)) {
     return undefined;
   }
 
@@ -197,7 +194,7 @@ function keepPicks<Pick extends null | number | string>(
 }
 
 /**
- * The ids of the tags a menu leaves out, the roots as their `tag:` field too.
+ * The ids of the tags a menu leaves out, the fields as their `tag:` id too.
  */
 function listUnoffered(
   fields: readonly EventGroupField[],

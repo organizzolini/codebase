@@ -9,14 +9,10 @@ import {
 import { TITLE } from "../../group-strip.constants";
 import { useGroupQuery } from "../use-group-query/use-group-query";
 
-import { useEventGroupFields } from "./hooks/use-event-group-fields/use-event-group-fields";
 import { useGroupFacets } from "./hooks/use-group-facets/use-group-facets";
 import { useGroupStripReplace } from "./hooks/use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "./hooks/use-group-strip-runs/use-group-strip-runs";
 
-import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../use-group-query/event-groups.types";
-import type { UseEventGroupFieldsResult } from "./hooks/use-event-group-fields/use-event-group-fields.types";
 import type {
   UseGroupStripProperties,
   UseGroupStripResult,
@@ -43,18 +39,15 @@ export function useGroupStrip(
     facets: data,
     layout,
   });
-  const { getRootGrouping } = useEventGroupFields();
   const menus = useQueryStripFacet();
   const replace = useGroupStripReplace();
   const runsApi = useGroupStripRuns();
 
   // 🏗 Setup
-  const { defaultLevels, grouping, rootGrouping } = readGrouping(
-    { fields, isDefault, levels },
-    getRootGrouping,
-  );
+  const grouping = isDefault
+    ? getDefaultGrouping(fields)
+    : resolveEventGrouping(levels, fields);
   const { facets, hint, menu, names } = useGroupFacets({
-    defaultLevels,
     fields,
     fold: fold?.onFold,
     grouping,
@@ -64,7 +57,6 @@ export function useGroupStrip(
     menus,
     onChange,
     replace,
-    rootGrouping,
     runsApi,
   });
 
@@ -74,31 +66,4 @@ export function useGroupStrip(
 
   // 🎁 Result
   return { facets, hint, icon: ListTree, menu, names, title: TITLE };
-}
-
-// 🔏 Private Functions
-
-/**
- * The grouping the strip draws, its default's levels and the tag roots' grouping.
- */
-function readGrouping(
-  read: Readonly<{
-    fields: readonly EventGroupField[];
-    isDefault: boolean;
-    levels: readonly EventGroupLevelInput[];
-  }>,
-  getRootGrouping: UseEventGroupFieldsResult["getRootGrouping"],
-): {
-  defaultLevels: number[];
-  grouping: readonly EventGroupLevelInput[];
-  rootGrouping: readonly EventGroupLevelInput[];
-} {
-  const { fields, isDefault, levels } = read;
-  const rootGrouping = getRootGrouping(fields);
-
-  return {
-    defaultLevels: [...getDefaultGrouping(fields).keys()],
-    grouping: isDefault ? rootGrouping : resolveEventGrouping(levels, fields),
-    rootGrouping,
-  };
 }

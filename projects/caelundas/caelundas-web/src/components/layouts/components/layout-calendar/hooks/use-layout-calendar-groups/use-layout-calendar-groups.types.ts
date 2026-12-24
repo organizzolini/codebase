@@ -21,13 +21,11 @@ export interface KeyedBucket {
 }
 
 /**
- * Client group key metadata: label, tag paths, and rank.
+ * Client group key metadata: label and rank.
  */
 export interface KeyedGroupMeta {
   key: string;
   label: string;
-  path: null | string;
-  paths: readonly string[];
   rank: string;
 }
 
@@ -44,7 +42,7 @@ export interface KeyedGroupsView {
    */
   colors: ReadonlyMap<string, string> | undefined;
   /**
-   * The tag roots and derived fields the grouping names.
+   * The tag fields and derived fields the grouping names.
    */
   fields: readonly EventGroupField[];
   /**
@@ -65,7 +63,6 @@ export interface KeyedParent {
   events: readonly CalendarEventRecord[];
   id: string;
   key: null | string;
-  tagPath?: null | string;
 }
 
 /**

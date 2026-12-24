@@ -6,7 +6,7 @@ import type { EventFilterQuery } from "./event-filters.types";
 // 🔑 Public Constants
 
 /**
- * Prefix of every tag field's id, naming its tag root.
+ * Prefix of every tag field's id, naming its tag field.
  */
 export const TAG_FIELD_PREFIX = "tag:";
 
