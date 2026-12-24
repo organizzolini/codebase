@@ -18,11 +18,6 @@ import type { Body } from "../../ephemeris.types";
 const WINDOW_STARTS = ["1810-03-01", "1990-03-01", "2395-03-01"] as const;
 const WINDOW_DAYS = 300;
 
-/** The bodies whose bound lets a search leap. */
-const LEAPING_BODIES = bodies.filter(
-  (body) => maximumSpeedByBody[body] < UNBOUNDED_SPEED_DEGREES_PER_DAY,
-);
-
 describe("maximumSpeedByBody against the real ephemeris", () => {
   let ephemerisService: EphemerisService;
 
@@ -49,12 +44,8 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
       "longitude",
     );
 
-  it("allows most bodies to leap", () => {
-    expect(LEAPING_BODIES.length).toBeGreaterThan(50);
-  });
-
   // One test per body, so the time limit covers one body's search, not all of them.
-  it.each(LEAPING_BODIES)(
+  it.each(bodies)(
     "bounds %s by the fastest daily longitude change it makes",
     (body) => {
       let fastest = 0;
@@ -128,13 +119,16 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
     expect(exceeded).toStrictEqual([]);
   });
 
-  it("lets only Pluto's empty focus leap, the one that keeps far from the Earth", () => {
-    const leaping = bodies.filter(
-      (name) =>
-        name.endsWith("empty focus") &&
-        maximumSpeedByBody[name] < UNBOUNDED_SPEED_DEGREES_PER_DAY,
-    );
+  it("lets every body leap but Saturn's empty focus, which passes close by the Earth", () => {
+    expect(
+      bodies.filter(
+        (body) => maximumSpeedByBody[body] >= UNBOUNDED_SPEED_DEGREES_PER_DAY,
+      ),
+    ).toStrictEqual(["saturn empty focus"]);
 
-    expect(leaping).toStrictEqual(["pluto empty focus"]);
+    const from = longitudeAt("saturn empty focus", moment.utc("1932-06-23"));
+    const to = longitudeAt("saturn empty focus", moment.utc("1932-06-24"));
+
+    expect(Math.abs(((to - from + 540) % 360) - 180)).toBeGreaterThan(160);
   });
 });

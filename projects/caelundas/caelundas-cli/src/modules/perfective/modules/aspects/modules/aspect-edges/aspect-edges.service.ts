@@ -4,10 +4,6 @@ import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
-import {
-  maximumSpeedByBody,
-  maximumSpeedFromSunByBody,
-} from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import {
   ASPECT_SEARCH_FAST_STEP_MINUTES,
@@ -198,7 +194,8 @@ export class AspectEdgesService {
     }
     const slow = group.bodies.every((body) => SLOW_ASPECT_BODIES.has(body));
     const [body1, body2] = group.bodies;
-    const relativeSpeed = this.getRelativeSpeed(body1, body2);
+    const relativeSpeed =
+      this.ephemerisConstantsService.getMaximumRelativeSpeed(body1, body2);
     const limit = this.boundarySearchService.getLimit(search, from);
     const bracket = this.boundarySearchService.find({
       direction: search,
@@ -237,7 +234,12 @@ export class AspectEdgesService {
         continue;
       }
       const relativeSpeed = Math.max(
-        ...members.map((member) => this.getRelativeSpeed(joiner, member)),
+        ...members.map((member) =>
+          this.ephemerisConstantsService.getMaximumRelativeSpeed(
+            joiner,
+            member,
+          ),
+        ),
       );
       const bracket = this.boundarySearchService.find({
         direction,
@@ -310,18 +312,6 @@ export class AspectEdgesService {
       longitudeBody1: longitude(body1),
       longitudeBody2: longitude(body2),
     });
-  }
-
-  /** The most degrees a day two bodies can close on each other. */
-  private getRelativeSpeed(body1: Body, body2: Body): number {
-    const fromSun =
-      body1 === "sun"
-        ? maximumSpeedFromSunByBody[body2]
-        : body2 === "sun"
-          ? maximumSpeedFromSunByBody[body1]
-          : undefined;
-
-    return fromSun ?? maximumSpeedByBody[body1] + maximumSpeedByBody[body2];
   }
 
   /**

@@ -74,6 +74,11 @@ Detection runs in two passes.
 **Perfective** — the moment something is exact. Ephemerides are computed
 day by day and scanned at minute resolution for the instant an aspect
 perfects, a planet stations, or a body crosses a sign boundary.
+A body's position is computed when a detector first reads it. A pair is
+checked for simple aspects, and a body for ingresses, only at the minutes it
+could reach a boundary moving at its top speed (`maximumSpeedByBody`), so
+checking less never changes an event. A bound that is too low would lose
+events: measure one over the whole supported range before adding it.
 
 **Progressive** — the span around it. The same domain services turn those exact
 moments into the periods a reader actually wants on a calendar: the days an

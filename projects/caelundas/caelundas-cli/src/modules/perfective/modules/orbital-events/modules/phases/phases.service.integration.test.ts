@@ -21,7 +21,6 @@ const mathService = new MathService();
 const ephemerisService = new EphemerisService(
   createMock(),
   createMock(),
-  createMock(),
   new EphemerisDownloadService(new LoggerService()),
   createMock(),
   createMock(),
