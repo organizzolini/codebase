@@ -8,8 +8,10 @@ import {
   KEYCAP,
   URL_BY_FILE,
 } from "../../use-event-icons.constants";
+import { toNamedFiles } from "../../use-event-icons.utilities";
 
 import type {
+  SymbolContext,
   SymbolIcon,
   UseSymbolIconsResult,
 } from "./use-symbol-icons.types";
@@ -27,14 +29,17 @@ export function useSymbolIcons(): UseSymbolIconsResult {
     (
       chars: readonly string[],
       index: number,
-      leading: boolean,
+      { leading, name = "" }: Readonly<SymbolContext>,
     ): { files: readonly (string | undefined)[]; length: number } => {
       const character = chars.slice(index, index + 1).join("");
       const decan = FILE_BY_DECAN[character];
       const skip = chars[index + 1] === "\uFE0F" ? 2 : 1;
 
       if (decan !== undefined && chars[index + skip] === KEYCAP) {
-        return { files: [decan], length: skip + 1 };
+        return {
+          files: toNamedFiles(character, name, [decan]),
+          length: skip + 1,
+        };
       }
 
       const leadingFile = leading
@@ -42,9 +47,13 @@ export function useSymbolIcons(): UseSymbolIconsResult {
         : undefined;
 
       return {
-        files: FILES_BY_COMPOSITE_SYMBOL[character] ?? [
-          leadingFile ?? FILE_BY_SYMBOL[character],
-        ],
+        files: toNamedFiles(
+          character,
+          name,
+          FILES_BY_COMPOSITE_SYMBOL[character] ?? [
+            leadingFile ?? FILE_BY_SYMBOL[character],
+          ],
+        ),
         length: 1,
       };
     },
@@ -74,9 +83,9 @@ export function useSymbolIcons(): UseSymbolIconsResult {
     (
       chars: readonly string[],
       index: number,
-      leading: boolean,
+      context: Readonly<SymbolContext>,
     ): undefined | { icons: SymbolIcon[]; length: number } => {
-      const { files, length } = findSymbolFiles(chars, index, leading);
+      const { files, length } = findSymbolFiles(chars, index, context);
       const icons = toIcons(files);
 
       return icons === undefined ? undefined : { icons, length };

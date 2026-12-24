@@ -1,0 +1,12 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<circle cx="12" cy="12" r="10" stroke="black"/>
+<circle cx="12" cy="12" r="10" stroke="black"/>
+<use xlink:href="#stroke0_684_11345" stroke="black"/>
+<use xlink:href="#stroke0_684_11345" stroke="black"/>
+<use xlink:href="#stroke1_684_11345" stroke="black"/>
+<use xlink:href="#stroke1_684_11345" stroke="black"/>
+<defs>
+<path id="stroke0_684_11345" d="M8.93847 4.30896C7.47666 4.91447 6.22724 6.23985 5.34819 7.55544C4.46913 8.87103 3.99994 10.4177 3.99994 12C3.99994 13.5823 4.46913 15.129 5.34819 16.4446C6.22724 17.7602 7.47667 19.0855 8.93848 19.691" stroke-linecap="round"/>
+<path id="stroke1_684_11345" d="M11.75 2.04068C10.0018 3.05001 8.55007 4.50173 7.54074 6.24992C6.5314 7.99812 6.00002 9.98121 6 11.9999C5.99998 14.0185 6.53132 16.0016 7.54062 17.7498C8.54992 19.498 10.0016 20.9498 11.7498 21.9591" stroke-linecap="round"/>
+</defs>
+</svg>

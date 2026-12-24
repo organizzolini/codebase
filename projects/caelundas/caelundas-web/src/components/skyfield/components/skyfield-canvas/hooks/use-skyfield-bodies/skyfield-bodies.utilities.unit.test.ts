@@ -6,6 +6,7 @@ import {
   createSkyfieldView,
   paintShapes,
 } from "../../../../../../../testing/browser/skyfield-scene";
+import { URL_BY_FILE } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 
 import { shapeBodies, shapeChords } from "./skyfield-bodies.utilities";
 
@@ -112,6 +113,36 @@ describe("skyfield bodies utilities", () => {
       );
       expect(recording.named("fillText")[0]?.args[0]).toContain(
         "Total solar eclipse",
+      );
+    });
+  });
+
+  describe("an eclipse's icon", () => {
+    it("draws the glyph of the eclipse's type beside its name", () => {
+      const [eclipse] = almanac.eclipses;
+      const view = createSkyfieldView(
+        createSkyfieldScene(
+          {},
+          {
+            almanac: {
+              ...almanac,
+              aspects: [],
+              eclipses: [
+                { ...eclipse, name: "🌐☀️🐉🎯 Total Solar Eclipse maximum" },
+              ],
+            },
+            bodies,
+          },
+        ),
+      );
+      const mark = shapeChords(view, {
+        highlight: undefined,
+        symbols: "glyphs",
+      }).find((shape) => shape.kind === "mark");
+
+      expect(mark?.icons).toHaveLength(1);
+      expect(mark?.icons[0]?.url).toBe(
+        URL_BY_FILE["total-solar-eclipse-icon.svg"],
       );
     });
   });

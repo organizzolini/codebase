@@ -28,4 +28,8 @@ describe(useLeadMode, () => {
     expect(modeOf({ kind: "glyph", value: "♀" }, "glyphs")).toBe("glyphs");
     expect(modeOf({ kind: "glyph", value: "♀" }, "emojis")).toBe("emoji");
   });
+
+  it("draws a symbol with no emoji as an icon under emojis too", () => {
+    expect(modeOf({ kind: "glyph", value: "" }, "emojis")).toBe("glyphs");
+  });
 });

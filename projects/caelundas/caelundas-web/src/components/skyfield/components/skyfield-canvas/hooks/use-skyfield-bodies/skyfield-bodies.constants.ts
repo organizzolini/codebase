@@ -67,6 +67,12 @@ export const SKYFIELD_ASPECT_EMOJIS: Readonly<Record<string, string>> = {
   yod: "⚛",
 };
 
+/** Files of the aspects whose symbol another aspect also uses. */
+export const SKYFIELD_ASPECT_FILES: Readonly<Record<string, string>> = {
+  "5_body": "quintuple-stellium-icon.svg",
+  grand_trine: "grand-trine-icon.svg",
+};
+
 /** Arc styling for clockwise (prograde) and counterclockwise (retrograde) body rings. */
 export const SKYFIELD_MOTION_STYLES = {
   prograde: {

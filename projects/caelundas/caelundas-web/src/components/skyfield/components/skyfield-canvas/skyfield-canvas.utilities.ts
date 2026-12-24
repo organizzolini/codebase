@@ -2,7 +2,6 @@ import {
   FILE_BY_SYMBOL,
   FILES_BY_COMPOSITE_SYMBOL,
   URL_BY_FILE,
-  VARIATION_SELECTORS,
 } from "../../../calendar-page/components/index-calendar/components/event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 import {
   SPACES,
@@ -30,27 +29,31 @@ export function computeStrokeScale({ tuning, zoom }: SkyfieldFrame): number {
   return tuning ? zoom : 1;
 }
 
-/** Resolves a Caelundas symbol string into its ordered icon asset files and URLs. */
+/** Resolves a symbol string, or the file drawn in its place, into ordered icon files and URLs. */
 export function resolveSkyfieldIconFiles(
   symbols: string,
+  ownFile?: string,
 ): readonly { file: string; url: string }[] {
+  const files: (string | undefined)[] = [];
   const icons: { file: string; url: string }[] = [];
 
-  for (const character of symbols) {
-    if (VARIATION_SELECTORS.has(character)) {
-      continue;
+  if (ownFile === undefined) {
+    for (const character of symbols) {
+      files.push(
+        ...(FILES_BY_COMPOSITE_SYMBOL[character] ?? [
+          FILE_BY_SYMBOL[character],
+        ]),
+      );
     }
+  } else {
+    files.push(ownFile);
+  }
 
-    const files = FILES_BY_COMPOSITE_SYMBOL[character] ?? [
-      FILE_BY_SYMBOL[character],
-    ];
+  for (const file of files) {
+    const url = file === undefined ? undefined : URL_BY_FILE[file];
 
-    for (const file of files) {
-      const url = file === undefined ? undefined : URL_BY_FILE[file];
-
-      if (file !== undefined && url !== undefined) {
-        icons.push({ file, url });
-      }
+    if (file !== undefined && url !== undefined) {
+      icons.push({ file, url });
     }
   }
 
