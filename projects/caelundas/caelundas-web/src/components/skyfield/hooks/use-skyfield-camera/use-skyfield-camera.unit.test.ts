@@ -326,7 +326,7 @@ describe(useSkyfieldCamera, () => {
     router.search = { layout: "skyfield", "skyfield.focus": "sky:whole" };
     rerender();
 
-    // Held until the layout's own sky arrives.
+    // Held until the sky is the layout's too.
     expect(frame()).toStrictEqual(outside);
 
     sky = buildSky({ mars: [300, 200] });
@@ -419,7 +419,7 @@ describe(useSkyfieldCamera, () => {
     });
   });
 
-  it("drifts the backdrop on, starting again only from another angle", () => {
+  it("drifts the backdrop on, turned by as much as the sky's angle changes", () => {
     const run = controlFrames();
     const turn = (): number =>
       -(getSkyfieldDrawing()?.frame.rotationDegrees ?? Number.NaN);
@@ -443,7 +443,7 @@ describe(useSkyfieldCamera, () => {
 
     draw({ ...buildSky({}, { lst: 200 }), interactive: false });
 
-    expect(turn()).toBe(200);
+    expect(turn()).toBeCloseTo(drifted + 80, 6);
   });
 
   it("stops the drift for reduced motion and takes it up again", () => {

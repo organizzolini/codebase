@@ -54,7 +54,6 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
 - [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the tag trees and the analytical copies
 - [documentation/catalog-tables.md](documentation/catalog-tables.md): The 18 measures the migrations seed
-- [infrastructure/benchmark/README.md](infrastructure/benchmark/README.md): The century-scale metrics benchmark on DuckLake, its timings and decisions
 
 ## 🔭 Caelundas Database
 

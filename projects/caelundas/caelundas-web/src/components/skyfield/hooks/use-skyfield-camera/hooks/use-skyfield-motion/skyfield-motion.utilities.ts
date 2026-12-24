@@ -51,7 +51,7 @@ import type {
 
 // 🌎 Public Functions
 
-/** Starts a glide from the view on screen when the other layout's sky takes over. */
+/** Starts a glide from the view on screen when the sky changes layouts. */
 export function beginTransition(
   motion: SkyfieldMotionState,
   sky: SkyfieldCommitted | undefined,
@@ -249,21 +249,12 @@ export function syncIncomingSky(
   motion.sky = sky;
 
   if (!target.active) {
-    const siderealDegrees = sky?.sky.localSiderealDegrees;
-    // The same angle keeps what has drifted since; a new one starts again.
-    const drifted =
-      siderealDegrees === motion.targetSidereal
-        ? motion.currentSidereal
-        : siderealDegrees;
-
-    resetMotionState(motion);
-    motion.currentSidereal = drifted;
-    motion.targetSidereal = siderealDegrees;
+    turnBackdrop(motion, sky?.sky.localSiderealDegrees);
 
     return true;
   }
 
-  // Held: the backdrop's sky, until the layout's own arrives.
+  // Held until the layout has a sky.
   if (sky?.interactive !== true) {
     return false;
   }
@@ -419,4 +410,23 @@ function skipsFrame(
     ? motion.transition === undefined &&
         elapsed * drift.pixelsPerSecond < DRIFT_STEP_PIXELS
     : SKYFIELD_DETAILS_STORE.playbackDrawing;
+}
+
+/** Turns the backdrop to a new angle from where it has drifted, or afresh when the Skyfield layout is left. */
+function turnBackdrop(
+  motion: SkyfieldMotionState,
+  siderealDegrees: number | undefined,
+): void {
+  const { currentSidereal, initialized, targetSidereal } = motion;
+  const drifted =
+    initialized ||
+    currentSidereal === undefined ||
+    siderealDegrees === undefined ||
+    targetSidereal === undefined
+      ? siderealDegrees
+      : currentSidereal + shortestAngleDelta(targetSidereal, siderealDegrees);
+
+  resetMotionState(motion);
+  motion.currentSidereal = drifted;
+  motion.targetSidereal = siderealDegrees;
 }

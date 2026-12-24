@@ -154,8 +154,10 @@ release's `push-images` step moves it only when what goes into the image changes
 (`package.json`); otherwise the deployed tag stays. Add any new file the image copies in
 to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
 which exports every layer to the registry cache
-`ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
-Compose build read it, so neither compiles DuckDB cold. The `ghcr-pull` Secret in
+`ghcr.io/organizzolini/persistence:buildcache-<git tree of infrastructure/docker>`.
+The test legs and the release's Compose build read it, so neither compiles DuckDB
+cold, and runs with different images never overwrite each other's. Only runs on
+`main` also write the shared `buildcache` tag, which every build falls back to. The `ghcr-pull` Secret in
 the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 
@@ -566,8 +568,9 @@ await container.stop();
 and `environment` is the same connection as `<PROJECT>_POSTGRES_*` variables.
 Testcontainers and `@nestjs/testing` are dependencies of this entry, so a
 consuming suite imports its types from here rather than redeclaring them.
-A test that runs a pg_cron job's command itself first calls
-`pauseCronJob(container.admin, jobName)`. It pauses the job, which makes pg_cron
+A test that runs a pg_cron job's command itself, or reverts the migrations behind
+it, first calls `pauseCronJob(container.admin, jobName)`: a run in progress
+conflicts with the first and deadlocks with the second. It pauses the job, which makes pg_cron
 cancel a run in progress up to a second later, waits until no run is still
 executing or committing, and throws after 30 s or for a job that is not
 scheduled.
@@ -720,11 +723,21 @@ database. Each is `local`, the project's `<PROJECT>_POSTGRES_*` database, or
 one of its databases in the cluster, `production` or `staging`
 (`<project>_production`, `<project>_staging`). Syncing from `production`
 to `local` brings cluster data down, `local` to `production` sends it up, and
-`staging` to `production` promotes it. The command reads the role from the `<project>-postgres`
-Secret with `kubectl`, forwards a free local port to the cluster's
-`postgres-rw` service once for both ends, moves the tables, and closes the
-forward afterwards, whether the run finished, failed, or was interrupted.
-Every `*-db` project has a `sync` target that names its project:
+`staging` to `production` promotes it. A cluster source is read with the
+project's read-only login, from the `<project>-postgres-reader` Secret, and a
+cluster target is written as the project's own role, from the
+`<project>-postgres` Secret; only the Secrets a run needs are read, so copying
+from the cluster to `local` needs no write credential. The read-only login may
+read only that project's schema, has no write grant on any table, and cannot
+read DuckLake tables. It gets its grants when the project's API or CLI starts
+against a database and applies its migrations, so a database none has started
+against cannot be a source yet. Never give it `pg_read_all_data` or DuckLake
+access: DuckDB reads
+server files. The command reads the Secrets with `kubectl`, forwards a free
+local port to the cluster's `postgres-rw` service once for both ends, moves the
+tables, and closes the forward afterwards, whether the run finished, failed, or
+was interrupted. `ingest-analytical-data` always writes, so it always uses the
+project's role. Every `*-db` project has a `sync` target that names its project:
 
 ```bash
 pnpm exec nx run caelundas-db:sync -- --source production --target local --dry-run

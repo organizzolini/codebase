@@ -64,7 +64,7 @@ export function driftSidereal(
 ): boolean {
   const { options, sky, viewport } = motion;
 
-  // The layout's own sky is held until the backdrop's arrives.
+  // Only the backdrop drifts.
   if (
     !options ||
     !viewport ||
@@ -169,8 +169,8 @@ export function readDrawable(
     return undefined;
   }
 
-  // Held until the layout's own sky arrives and starts, then while playback
-  // is about to draw.
+  // Held until the sky is the layout's too and has started, then while
+  // playback is about to draw.
   return sky.interactive !== options.interactive ||
     (motion.initialized
       ? !fromPlayback && SKYFIELD_DETAILS_STORE.playbackDrawing

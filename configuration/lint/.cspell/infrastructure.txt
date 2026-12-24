@@ -131,8 +131,10 @@ recordset
 regclass
 regconfig
 regnamespace
+regrole
 relam
 relkind
+relowner
 regtype
 reltuples
 resolv
@@ -155,6 +157,7 @@ signups
 stackrox
 STDSTRINGS
 storageclasses
+subresource
 subvector
 superkey
 tablename
