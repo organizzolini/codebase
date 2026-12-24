@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.0](https://github.com/organizzolini/codebase/compare/v8.0.1...v8.1.0) (2026-12-24)
+
+### ✨ Features
+
+* **persistence,infrastructure:** ✨ read cluster databases with a read-only login ([#3797](https://github.com/organizzolini/codebase/issues/3797)) ([563f390](https://github.com/organizzolini/codebase/commit/563f39051ad4535197f2e06616e605a3b2ed05fd)), closes [#3782](https://github.com/organizzolini/codebase/issues/3782), references [#3781](https://github.com/organizzolini/codebase/issues/3781)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from shipping the codometer change report ([#3822](https://github.com/organizzolini/codebase/issues/3822)) ([3ad6b3a](https://github.com/organizzolini/codebase/commit/3ad6b3afe03ccaa986fbf329eee1f8aea164b752)), closes [#3756](https://github.com/organizzolini/codebase/issues/3756), references [#3780](https://github.com/organizzolini/codebase/issues/3780) [#3803](https://github.com/organizzolini/codebase/issues/3803) [#3810](https://github.com/organizzolini/codebase/issues/3810) [#3818](https://github.com/organizzolini/codebase/issues/3818)
+
 ## [8.0.1](https://github.com/organizzolini/codebase/compare/v8.0.0...v8.0.1) (2026-12-24)
 
 ### 🐛 Bug Fixes

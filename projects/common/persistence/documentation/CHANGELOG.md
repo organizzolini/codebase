@@ -1,3 +1,9 @@
+## 0.0.16 (2026-12-24)
+
+### 🚀 Features
+
+- **persistence,infrastructure:** ✨ read cluster databases with a read-only login ([#3797](https://github.com/organizzolini/codebase/pull/3797), [#3782](https://github.com/organizzolini/codebase/issues/3782))
+
 ## 0.0.15 (2026-12-24)
 
 ### 🚀 Features
