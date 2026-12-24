@@ -126,10 +126,11 @@ grants when a migrating application of the project (API or CLI) starts
 database server, so either would expose them.
 
 CI never runs `docker:push`, only a release does, and a failure there stops every
-project's release. After changing `infrastructure/docker-compose.yml`, pipe its
-`docker compose build --print` output into `docker buildx bake -f -` on a
-`docker-container` builder. It refuses a file outside the workspace, such as
-`/dev/null`, which a newer Docker Compose than the runner's allows on its own.
+project's release. After changing `infrastructure/docker-compose.yml`, unset
+`SSL_CERT_FILE`, as in a release, and pipe `docker compose build --print` into
+`docker buildx bake --check -f -` on a `docker-container` builder. It builds
+nothing, and refuses with `additional privileges requested` a file outside the
+workspace, which a newer Docker Compose than the runner's allows on its own.
 
 ## Rules this package holds
 
