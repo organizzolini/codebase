@@ -1,7 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
-
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 import { SCORE_FUZZY } from "../search/modules/search-matching/search-matching.constants";
@@ -27,8 +25,6 @@ export class DictionaryLemmasService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @InjectRepository(Lexeme)
-    private readonly lexemeRepository: Repository<Lexeme>,
     @Inject(DictionaryFilterSqlService)
     private readonly filterSqlService: DictionaryFilterSqlService,
     @Inject(DictionaryRequestsService)
@@ -59,9 +55,10 @@ export class DictionaryLemmasService {
 
     if (!statement) return new Map();
 
-    const rows = await this.lexemeRepository.manager.query<
-      { enclitic: string; lexeme_id: string }[]
-    >(statement.sql, statement.parameters);
+    const rows =
+      await this.filterSqlService.queryText<
+        { enclitic: string; lexeme_id: string }[]
+      >(statement);
 
     return new Map(rows.map((row) => [row.lexeme_id, row.enclitic] as const));
   }

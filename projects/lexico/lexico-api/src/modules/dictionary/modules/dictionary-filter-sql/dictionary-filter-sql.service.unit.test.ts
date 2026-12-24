@@ -35,6 +35,29 @@ async function refusal(
   return undefined;
 }
 
+/** The service over a repository whose statements `query` answers. */
+async function serviceWith(
+  query: (sql: string, values?: unknown[]) => Promise<unknown[]>,
+): Promise<DictionaryFilterSqlService> {
+  const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
+    providers: [
+      ...PROVIDERS.slice(0, -1),
+      {
+        provide: getRepositoryToken(Lexeme),
+        useValue: createMock<Repository<Lexeme>>({
+          manager: {
+            dataSource: { getMetadata: () => ({ tablePath: "table" }) },
+            transaction: async (run: (manager: object) => Promise<unknown>) =>
+              run({ query }),
+          },
+        }),
+      },
+    ],
+  });
+
+  return instance;
+}
+
 const PROVIDERS = [
   CatalogService,
   MacronsService,
@@ -103,24 +126,11 @@ describe(DictionaryFilterSqlService, () => {
 
   it("binds one list, not three, for a text condition without scores", async () => {
     const query = vi
-      .fn<(sql: string, values: unknown[]) => Promise<unknown[]>>()
+      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
       .mockResolvedValue([
         { condition: 0, ids: "first,second", latin_scores: null, scores: null },
       ]);
-    const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
-      providers: [
-        ...PROVIDERS.slice(0, -1),
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: createMock<Repository<Lexeme>>({
-            manager: {
-              dataSource: { getMetadata: () => ({ tablePath: "table" }) },
-              query,
-            },
-          }),
-        },
-      ],
-    });
+    const instance = await serviceWith(query);
 
     const { parameters } = await instance.compile(
       filtering({
@@ -137,22 +147,9 @@ describe(DictionaryFilterSqlService, () => {
 
   it("binds each value a reader gives, never writing it", async () => {
     const query = vi
-      .fn<(sql: string, values: unknown[]) => Promise<unknown[]>>()
+      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
       .mockResolvedValue([]);
-    const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
-      providers: [
-        ...PROVIDERS.slice(0, -1),
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: createMock<Repository<Lexeme>>({
-            manager: {
-              dataSource: { getMetadata: () => ({ tablePath: "table" }) },
-              query,
-            },
-          }),
-        },
-      ],
-    });
+    const instance = await serviceWith(query);
 
     const { parameters, sql } = await instance.compile(
       filtering({
@@ -163,12 +160,53 @@ describe(DictionaryFilterSqlService, () => {
         },
       }),
     );
-    const [[statement, values] = ["", []]] = query.mock.calls;
+    const [, [statement, values] = ["", []]] = query.mock.calls;
 
     expect(values).toStrictEqual([[String.raw`a'm\%%`]]);
     expect(statement).not.toContain("a'm");
     expect(parameters).toStrictEqual([]);
     expect(sql).not.toContain("a'm");
+  });
+
+  it.each([
+    [
+      "a value given many times",
+      {
+        condition: {
+          field: "lemma",
+          operator: ConditionOperator.IS,
+          values: [
+            ...Array.from({ length: 31 }, () => "amo"),
+            "AMO ",
+            "am\u014D",
+          ],
+        },
+      },
+    ],
+    [
+      "a condition given many times",
+      {
+        and: Array.from({ length: 31 }, () => ({
+          condition: {
+            field: "lemma",
+            operator: ConditionOperator.IS,
+            values: ["amo"],
+          },
+        })),
+      },
+    ],
+  ])("runs one select, under a time limit, for %s", async (_, root) => {
+    const query = vi
+      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([]);
+    const instance = await serviceWith(query);
+
+    await instance.compile(filtering(root));
+
+    expect(query.mock.calls).toStrictEqual([
+      ["SET LOCAL statement_timeout = '5s'"],
+      [expect.not.stringContaining("union all"), [["amo"]]],
+    ]);
   });
 
   it("asks Postgres nothing for a filter without text", async () => {

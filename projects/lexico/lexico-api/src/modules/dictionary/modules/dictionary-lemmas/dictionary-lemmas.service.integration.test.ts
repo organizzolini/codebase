@@ -1,4 +1,4 @@
-/* cspell:words abaeto abbaeto amabilis puell FULLTEXT amorem amoris Bellum puellamque puellan puellaque puellae puellam giri */
+/* cspell:words amoque abaeto abbaeto amabilis puell FULLTEXT amorem amoris Bellum puellamque puellan puellaque puellae puellam giri */
 
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
@@ -521,6 +521,14 @@ describe("dictionary lemmas integration suite", () => {
         extensions: { code },
       });
     });
+  });
+
+  it("limits the time of its text, ranking and host statements", async () => {
+    const run = await statements(filtered(where("lemma", MATCHES, "amoque")));
+
+    expect(run.filter((sql) => sql.includes("statement_timeout"))).toHaveLength(
+      3,
+    );
   });
 
   describe("selecting", () => {

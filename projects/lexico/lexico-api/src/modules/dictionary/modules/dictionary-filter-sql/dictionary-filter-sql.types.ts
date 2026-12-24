@@ -49,6 +49,8 @@ export interface TextMatches {
 /** One text condition's Postgres select of the lexemes it matches. */
 export interface TextSelect {
   isScored: boolean;
+  /** The condition it reads, to find an equal one once. */
+  key: string;
   sql: string;
 }
 

@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
-
 import { DictionaryFilterSqlModule } from "../dictionary-filter-sql/dictionary-filter-sql.module";
 import { DictionaryRequestsModule } from "../dictionary-requests/dictionary-requests.module";
 import { SearchMatchingModule } from "../search/modules/search-matching/search-matching.module";
@@ -23,7 +21,6 @@ import { DictionarySelectionModule } from "./modules/dictionary-selection/dictio
     DictionaryRequestsModule,
     DictionarySelectionModule,
     SearchMatchingModule,
-    TypeOrmModule.forFeature([Lexeme]),
   ],
   providers: [DictionaryLemmasResolver, DictionaryLemmasService],
 })

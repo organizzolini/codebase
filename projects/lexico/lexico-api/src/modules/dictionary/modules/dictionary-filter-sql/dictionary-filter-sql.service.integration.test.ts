@@ -2,7 +2,7 @@
 
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   ConditionOperator,
@@ -39,6 +39,17 @@ import { SearchMatchingService } from "../search/modules/search-matching/search-
 import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type * as Testing from "@codebase/testing";
+
+vi.mock("./dictionary-filter-sql.constants", async (importOriginal) => {
+  const { mockPartially } =
+    await vi.importActual<typeof Testing>("@codebase/testing");
+
+  // Short, so a locked table passes it soon.
+  return mockPartially(await importOriginal<Record<string, unknown>>(), {
+    TEXT_STATEMENT_TIMEOUT: "1s",
+  });
+});
 
 /** One lemma to seed, with its words and English senses. */
 interface Seed {
@@ -631,5 +642,43 @@ describe("dictionary filter SQL integration suite", () => {
     await expect(
       matches(where("translation", MATCHES, "night")),
     ).resolves.toStrictEqual({ [kept.lemma]: 1 });
+  });
+
+  it("answers a search past the limit, then the next one", async () => {
+    const blocking = database.dataSource.createQueryRunner();
+    await blocking.startTransaction();
+
+    try {
+      const { tablePath } = database.dataSource.getMetadata(Translation);
+      await blocking.query(`lock table ${tablePath} in access exclusive mode`);
+
+      // One more than the pool holds, so a kept connection would hang.
+      const searches = Array.from({ length: 11 }, async () =>
+        matches(where("translation", CONTAINS, "girl")),
+      );
+      const refused = await Promise.allSettled(searches);
+
+      for (const search of refused) {
+        expect(search).toMatchObject({
+          reason: {
+            extensions: { code: "BAD_USER_INPUT" },
+            message: "This search takes too long. Try longer or fewer texts.",
+          },
+        });
+      }
+    } finally {
+      await blocking.rollbackTransaction();
+      await blocking.release();
+    }
+
+    await expect(
+      lemmas(where("translation", CONTAINS, "girl")),
+    ).resolves.toStrictEqual(["puella"]);
+  });
+
+  it("leaves any other database error as it is", async () => {
+    await expect(
+      service.queryText({ parameters: [], sql: "select 1 / 0" }),
+    ).rejects.toThrow("division by zero");
   });
 });

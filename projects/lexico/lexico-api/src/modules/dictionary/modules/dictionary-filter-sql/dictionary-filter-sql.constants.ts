@@ -37,6 +37,9 @@ export const NO_SCORES =
 /** The longest text `levenshtein` compares, less the edits allowed. */
 export const SIMILAR_MAXIMUM_LENGTH = 253;
 
+/** Every ordinary text search ends in under one second. */
+export const TEXT_STATEMENT_TIMEOUT = "5s";
+
 /** Where each text attribute looks. */
 export const TEXT_SOURCES: ReadonlyMap<string, readonly TextSource[]> = new Map<
   string,
