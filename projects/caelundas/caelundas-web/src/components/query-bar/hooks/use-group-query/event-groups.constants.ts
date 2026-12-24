@@ -194,7 +194,7 @@ export const EMPTY_TAG_INDEX: TagIndex = {
   nodes: new Map(),
 };
 
-/** Canonical derived time-period ids across start, end, during, and duration. */
+/** Canonical derived time-period ids across start, end and during. */
 export const TIME_PERIOD_IDS: readonly string[] = [
   "year",
   "month",
@@ -212,25 +212,10 @@ export const TIME_PERIOD_IDS: readonly string[] = [
   "during_month",
   "during_week",
   "during_day",
-  "duration",
 ];
 
 /** Set of canonical derived time-period ids for fast membership checks. */
 export const TIME_PERIOD_SET: ReadonlySet<string> = new Set(TIME_PERIOD_IDS);
-
-/** Closed minute bounds of each duration bucket key. */
-export const DURATION_BUCKETS: readonly {
-  maximum: number;
-  minimum: number;
-  value: string;
-}[] = [
-  { maximum: 0, minimum: 0, value: "instant" },
-  { maximum: 59, minimum: 1, value: "minutes" },
-  { maximum: 1439, minimum: 60, value: "hours" },
-  { maximum: 10_079, minimum: 1440, value: "days" },
-  { maximum: 43_199, minimum: 10_080, value: "weeks" },
-  { maximum: Infinity, minimum: 43_200, value: "months" },
-];
 
 /** Milliseconds in one UTC calendar day. */
 export const MILLISECONDS_PER_DAY = 86_400_000;
@@ -250,7 +235,6 @@ export const LOCAL_HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
 /** Valid value patterns for derived time keys, keyed by period name. */
 export const TIME_KEY_VALUE_PATTERNS: Readonly<Record<string, RegExp>> = {
   day: /^\d{4}_(0[1-9]|1[0-2])_(0[1-9]|[12]\d|3[01])$/u,
-  duration: /^(instant|minutes|hours|days|weeks|months)$/u,
   hour: /^([01]\d|2[0-3])$/u,
   month: /^\d{4}_(0[1-9]|1[0-2])$/u,
   week: /^\d{4}_(0[1-9]|1[0-2])_(0[1-9]|[12]\d|3[01])$/u,

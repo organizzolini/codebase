@@ -291,9 +291,12 @@ describe(useFacetTree, () => {
   });
 
   it("leaves a derived field the page has no period for out of the Group tree", () => {
-    const rows = build("group", [...fixture, ...DERIVED_FACETS]);
+    const rows = build("group", [
+      ...DERIVED_FACETS,
+      facet({ id: "decade", isDerived: true, name: "Decade" }),
+    ]);
 
-    expect(JSON.stringify(outline(rows))).not.toContain("duration");
+    expect(JSON.stringify(outline(rows))).not.toContain("decade");
   });
 
   describe("for a layout", () => {

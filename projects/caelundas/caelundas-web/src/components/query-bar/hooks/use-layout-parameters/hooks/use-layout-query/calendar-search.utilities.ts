@@ -25,7 +25,6 @@ import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
-import type { TagMenuFlag } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventFilterOption,
   EventGroupField,
@@ -44,22 +43,9 @@ export function createEventGroupFields(
   const tagFields: EventGroupField[] = [];
   const derivedFields: EventGroupField[] = [];
 
-  const tagged = new Set<string>();
-
-  for (const facet of facets) {
-    if (!facet.isDerived) {
-      tagged.add(facet.id);
-    }
-  }
-
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const facet of facets) {
     if (facet.isDerived) {
-      // A tag field of the same name, such as duration, stands for it.
-      if (tagged.has(facet.id)) {
-        continue;
-      }
-
       derivedFields.push({
         description: describeField(facet),
         ...findDerivedField(facet),
@@ -82,7 +68,7 @@ export function createEventGroupFields(
       isDerived: false,
       label: facet.name,
       menus: toMenus(facet),
-      options: createTagOptions(facet, listOfferedValues(facet.values)),
+      options: createTagOptions(facet, facet.values),
       section: facet.section,
       values: facet.values,
     });
@@ -203,25 +189,6 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
     select: undefined,
     size: isTable ? read.size : undefined,
   });
-}
-
-/**
- * The values a menu lists: those its flag offers, every one when none is named.
- */
-export function listOfferedValues(
-  values: readonly FacetValueFieldsFragment[],
-  flag?: TagMenuFlag,
-): FacetValueFieldsFragment[] {
-  const listed: FacetValueFieldsFragment[] = [];
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const value of values) {
-    if (flag === undefined || value[flag]) {
-      listed.push(value);
-    }
-  }
-
-  return listed;
 }
 
 /**

@@ -146,9 +146,6 @@ describe("event group keys utilities", () => {
           "weekday_3",
         ]);
         expect(readGroupKeys(event, ["hour"], TAGS)).toStrictEqual(["hour_10"]);
-        expect(readGroupKeys(event, ["duration"], TAGS)).toStrictEqual([
-          "duration_hours",
-        ]);
       });
 
       it("derives local start day and hour from start and timezone when startLocalDay/Hour are absent", () => {
@@ -244,23 +241,6 @@ describe("event group keys utilities", () => {
         );
       });
 
-      it("classifies every duration bucket", () => {
-        const cases: readonly [number, string][] = [
-          [0, "duration_instant"],
-          [45, "duration_minutes"],
-          [120, "duration_hours"],
-          [2880, "duration_days"],
-          [20_000, "duration_weeks"],
-          [50_000, "duration_months"],
-        ];
-
-        for (const [durationMinutes, expected] of cases) {
-          expect(
-            readGroupKeys(makeEvent({ durationMinutes }), ["duration"], TAGS),
-          ).toStrictEqual([expected]);
-        }
-      });
-
       it("matches a specific single time key when the event falls in it, else empty", () => {
         const event = makeEvent({
           end: new Date("2026-03-04T15:20:00.000Z"),
@@ -331,27 +311,22 @@ describe("event group keys utilities", () => {
         const prefixedTags = createTagIndex([
           makeTagField("cycle", "Cycle", [
             { id: "day_solstice", name: "Solstice" },
-            { id: "duration_hours", name: "Hours Tag" },
+            { id: "hour_golden", name: "Golden Hour" },
           ]),
         ]);
         const event = makeEvent({
-          durationMinutes: 0,
-          tagIds: ["day_solstice", "duration_hours"],
+          tagIds: ["day_solstice", "hour_golden"],
         });
 
         expect(
           readGroupKeys(event, ["day_solstice"], prefixedTags),
         ).toStrictEqual(["day_solstice"]);
         expect(
-          readGroupKeys(event, ["duration_hours"], prefixedTags),
-        ).toStrictEqual(["duration_hours"]);
+          readGroupKeys(event, ["hour_golden"], prefixedTags),
+        ).toStrictEqual(["hour_golden"]);
         expect(
-          readGroupKeys(
-            event,
-            ["day_solstice", "duration_hours"],
-            prefixedTags,
-          ),
-        ).toStrictEqual(["day_solstice", "duration_hours"]);
+          readGroupKeys(event, ["day_solstice", "hour_golden"], prefixedTags),
+        ).toStrictEqual(["day_solstice", "hour_golden"]);
         expect(
           readGroupKeys(
             makeEvent({ tagIds: ["day_solstice"] }),

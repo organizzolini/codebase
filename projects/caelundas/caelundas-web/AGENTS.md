@@ -634,7 +634,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - Each facet is an OR within itself, and facets are ANDed: a tag or weekday rule is any of (any listed value) or none of. An intersection is a second facet.
 - The fields come from the data: one per tag field, offering its values, so a
   new field needs no code change. Weekday, hour, duration in minutes and
-  text follow them; a tag field named like one of those is left to the derived field.
+  text follow them.
   Hour and duration offer equals, not equals, greater than, less than, at least, at
   most, between and not between; a new duration rule opens as "is at least".
 - Date, weekday, and hour are read in each event's own zone by the API, from

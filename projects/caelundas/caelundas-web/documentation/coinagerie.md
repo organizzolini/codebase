@@ -14,7 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
 - **andromeda**: The Andromeda Galaxy, the nearest large galaxy to our own, a deep-sky point with its own mark in the tag menus.
 - **angle**: Degree rotation the night sky star group is drawn at, derived from sidereal time as the sky turns.
-- **annual**: Tied to the Sun's year, as in the color rule for events under the `yearly` tag root in `EVENT_COLOR_RULES`.
+- **annual**: Tied to the Sun's year, as in the color rule for the Solar fields in `EVENT_COLOR_RULES`.
 - **annular**: A solar eclipse whose Moon leaves a ring of Sun showing, drawn with its own SVG icon.
 - **apart**: How far bodies sit from each other on the sky, as in two bodies 180 degrees apart in framing tests.
 - **apex**: The point on the sky a motion heads toward, as in Solar Apex, where the Sun travels among nearby stars.
@@ -158,7 +158,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **inert**:
 - **inferior**: Describes the conjunction where Mercury or Venus passes between Earth and the Sun, the new phase of its synodic cycle.
 - **ingress**: A planet's entry into a new zodiac sign, tagged under `sign_transit` so the calendar can color and filter it.
-- **innermost**:
+- **innermost**: The deepest level of a grouping, whose groups hold the events themselves.
 - **inspect**:
 - **instant**: A zero-length event: a moment with no duration, which the duration filter and legend list as Instant.
 - **ixion**: The event glyph for the trans-Neptunian object Ixion, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -198,8 +198,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **modality**: How a sign acts, one of cardinal, fixed or mutable, and the tag and icon that group the three.
 - **monochrome**:
 - **moon**: Tag path naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
-- **moonrise**:
-- **moonset**:
+- **moonrise**: The Moon crossing the horizon upward, a value of Lunar Day.
+- **moonset**: The Moon crossing the horizon downward, a value of Lunar Day.
 - **mutable**: One of the three sign modalities, alongside cardinal and fixed, offered as a value in the event filters.
 - **mutate**: To run a TanStack mutation, a read asked for by hand, as Expand all does through `mutateAsync`.
 - **mystic**: Name root of the aspect pattern whose door emoji maps to an SVG icon in the event glyph set.
@@ -239,7 +239,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pinch**: Two fingers on the skyfield moving apart or together to zoom about the view's center, keeping the focus (`useSkyfieldPinch` in `use-skyfield-pinch.ts`).
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
 - **planet**:
-- **planetary**: Of the planets: the tag root for their directions and synodic phases, which `EVENT_COLOR_RULES` colors by kind, and the groups of their orbits' nodes, apsides and foci.
+- **planetary**: Of the planets: the menu heading over Direction, Station and the synodic fields, which `EVENT_COLOR_RULES` colors by kind, and the groups of their orbits' nodes, apsides and foci.
 - **play**:
 - **playback**:
 - **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars the Skyfield layout tints and outlines, from `PLEIADES`.
@@ -312,8 +312,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **subtotal**:
 - **summer**: Names the June solstice in the Yearly cycle tags, the Sun's northernmost point.
 - **sun**: Central body of the solar system, whose glyph and events label Sun-relative stages and twilight.
-- **sunrise**:
-- **sunset**:
+- **sunrise**: The Sun crossing the horizon upward, a value of Solar Day.
+- **sunset**: The Sun crossing the horizon downward, a value of Solar Day.
 - **supergalactic**: Belonging to the plane the nearby galaxy clusters lie along, as in the Supergalactic Center deep-sky point.
 - **superior**: Describes the conjunction where Mercury or Venus passes behind the Sun, the full phase of its synodic cycle.
 - **synodic**:
@@ -323,7 +323,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
 - **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the tag and icon for bodies past Neptune.
-- **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Signs view filters by.
+- **transit**: Sign Transit, the Event Type of a body moving through a sign, a decan or a half, which the Signs view filters by.
 - **trapeze**: Four-body aspect pattern that no code in this project uses, so only this glossary names it.
 - **tredecile**:
 - **tridecile**: The 108-degree aspect, mapped to its own SVG icon in the glyph set.

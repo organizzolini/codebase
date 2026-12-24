@@ -22,7 +22,6 @@ import {
   createTagOptions,
   describeField,
   getCalendarReloadKey,
-  listOfferedValues,
   readCalendarSearch,
   validateCalendarSearch,
 } from "./calendar-search.utilities";
@@ -210,10 +209,7 @@ describe("calendar search", () => {
     });
 
     it("gives each option its icon, note, section and event count", () => {
-      const [moon, mars] = createTagOptions(
-        bodies,
-        listOfferedValues(bodies.values),
-      );
+      const [moon, mars] = createTagOptions(bodies, bodies.values);
 
       expect(moon?.icon).toBeDefined();
       expect(moon?.value).toBe("body_moon");
@@ -229,7 +225,7 @@ describe("calendar search", () => {
     });
 
     it("finds an option by its name, field, heading and section", () => {
-      const [moon] = createTagOptions(bodies, listOfferedValues(bodies.values));
+      const [moon] = createTagOptions(bodies, bodies.values);
 
       expect(moon?.keywords).toStrictEqual([
         "Moon",
@@ -238,13 +234,6 @@ describe("calendar search", () => {
         "Body",
         "Luminaries",
       ]);
-    });
-
-    it("lists only the values the menu offers, every one when none is named", () => {
-      expect(
-        listOfferedValues(bodies.values, "isFilterable").map(({ id }) => id),
-      ).toStrictEqual(["body_moon"]);
-      expect(listOfferedValues(bodies.values)).toHaveLength(2);
     });
   });
 
@@ -310,7 +299,6 @@ describe("calendar search", () => {
           "during-month",
           "during-week",
           "during-day",
-          "duration",
         ]);
         expect(fieldOf("body")).toMatchObject({
           isDefault: false,
@@ -327,15 +315,6 @@ describe("calendar search", () => {
         expect(
           fieldOf("body").options.map((option) => option.value),
         ).toStrictEqual(fieldOf("body").values.map((value) => value.id));
-      });
-
-      it("lets a tag field stand for the derived field of the same name", () => {
-        const ids = createEventGroupFields([
-          createFacet({ id: "duration", name: "Duration" }),
-          createFacet({ id: "duration", isDerived: true, name: "Duration" }),
-        ]).map(({ id }) => id);
-
-        expect(ids).toStrictEqual(["duration"]);
       });
     });
 
@@ -354,7 +333,12 @@ describe("calendar search", () => {
       });
 
       it("describes a derived field the page has no period for, with no edge", () => {
-        expect(fieldOf("duration").edge).toBeUndefined();
+        const [decade] = createEventGroupFields([
+          createFacet({ id: "decade", isDerived: true, name: "Decade" }),
+        ]);
+
+        expect(decade?.label).toBe("Decade");
+        expect(decade?.edge).toBeUndefined();
       });
 
       it("names a period a During group covers, nested beneath During", () => {

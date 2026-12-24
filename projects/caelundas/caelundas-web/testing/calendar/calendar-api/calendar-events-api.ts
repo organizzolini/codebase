@@ -13,24 +13,6 @@ import type {
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
 
-/**
- * Minute bounds for a named duration filter bucket.
- */
-interface DurationBucket {
-  maximum: number;
-  minimum: number;
-  value: string;
-}
-
-const DURATION_BUCKETS: readonly DurationBucket[] = [
-  { maximum: 0, minimum: 0, value: "instant" },
-  { maximum: 59, minimum: 1, value: "minutes" },
-  { maximum: 1439, minimum: 60, value: "hours" },
-  { maximum: 10_079, minimum: 1440, value: "days" },
-  { maximum: 43_199, minimum: 10_080, value: "weeks" },
-  { maximum: Infinity, minimum: 43_200, value: "months" },
-];
-
 // 🏷️ Types
 
 /**
@@ -76,7 +58,6 @@ interface ParsedSelection {
 
 const CALENDAR_FIELD_IDS = new Set([
   "date",
-  "duration",
   "duration-minutes",
   "hour",
   "text",
@@ -85,7 +66,6 @@ const CALENDAR_FIELD_IDS = new Set([
 
 const TIME_PERIOD_IDS = new Set([
   "day",
-  "duration",
   "during_day",
   "during_month",
   "during_week",
@@ -641,10 +621,8 @@ function firstMatchingRank(
 function isTimeKey(value: string): boolean {
   const normalized = normalizeField(value);
 
-  return (
-    /^(?:end_|during_)?(?:year|month|week|day|weekday|hour)_.+/u.test(
-      normalized,
-    ) || /^duration_.+/u.test(normalized)
+  return /^(?:end_|during_)?(?:year|month|week|day|weekday|hour)_.+/u.test(
+    normalized,
   );
 }
 
@@ -734,22 +712,6 @@ function matchesFilterItem(
       ).getUTCDay(),
     );
     const hasMatch = values.includes(weekday);
-
-    held = operator === "IS_NONE_OF" ? !hasMatch : hasMatch;
-  } else if (field === "duration" && !isTagOperator) {
-    const minutes = Math.round(
-      (new Date(event.end).getTime() - new Date(event.start).getTime()) /
-        60_000,
-    );
-    const hasMatch = values.some((bucketName) => {
-      const bucket = DURATION_BUCKETS.find(({ value }) => value === bucketName);
-
-      return (
-        bucket !== undefined &&
-        minutes >= bucket.minimum &&
-        minutes <= bucket.maximum
-      );
-    });
 
     held = operator === "IS_NONE_OF" ? !hasMatch : hasMatch;
   } else if (isTagOperator) {
@@ -857,21 +819,6 @@ function matchesTimeKey(event: FixtureEvent, rawKey: string): boolean {
     const value = rest.slice(separator + 1);
 
     return readEdgeKey(event.end, event.timezone, period) === value;
-  }
-
-  if (key.startsWith("duration_")) {
-    const bucketName = key.slice("duration_".length);
-    const minutes = Math.round(
-      (new Date(event.end).getTime() - new Date(event.start).getTime()) /
-        60_000,
-    );
-    const bucket = DURATION_BUCKETS.find(({ value }) => value === bucketName);
-
-    return (
-      bucket !== undefined &&
-      minutes >= bucket.minimum &&
-      minutes <= bucket.maximum
-    );
   }
 
   const separator = key.indexOf("_");
@@ -1280,17 +1227,6 @@ function readDerivedKeys(
   switch (period) {
     case "day": {
       return [`${prefix}day_${day.replaceAll("-", "_")}`];
-    }
-    case "duration": {
-      const minutes = Math.round(
-        (new Date(event.end).getTime() - new Date(event.start).getTime()) /
-          60_000,
-      );
-      const bucket = DURATION_BUCKETS.find(
-        ({ maximum, minimum }) => minutes >= minimum && minutes <= maximum,
-      );
-
-      return [`duration_${bucket?.value ?? "instant"}`];
     }
     case "hour": {
       return [`${prefix}hour_${readLocalHour(instant, event.timezone)}`];

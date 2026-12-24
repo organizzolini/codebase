@@ -118,7 +118,6 @@ export const DERIVED_FACETS: readonly FacetFieldsFragment[] = [
     "The days an event covers",
     false,
   ],
-  ["duration", "timer", "Duration", "How long an event lasts", true],
 ].map(([id, icon, name, note, isFilterable]) =>
   facet({
     icon: String(icon),
