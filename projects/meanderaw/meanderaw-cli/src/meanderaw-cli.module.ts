@@ -6,7 +6,6 @@ import { DrawingModule, MatrixModule } from "@codebase/meanderaw-core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./meanderaw-cli.constants";
-import { AggregateModule } from "./modules/aggregate/aggregate.module";
 import { DrawModule } from "./modules/draw/draw.module";
 
 /**
@@ -22,7 +21,6 @@ import { DrawModule } from "./modules/draw/draw.module";
     }),
     DiscoveryModule,
     LoggerModule,
-    AggregateModule,
     DrawModule,
     // 🏛️ Registered even though `DrawModule` already provides the renderer: this keeps
     // the reverse direction, parsing a finished drawing back into Codes, resolvable.

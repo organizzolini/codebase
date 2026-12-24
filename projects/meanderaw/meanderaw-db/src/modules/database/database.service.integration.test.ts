@@ -95,7 +95,7 @@ describe(DatabaseService, () => {
     it("persists a meander row with every field it was given", async () => {
       const saved = await service.save(
         meanderRecord({
-          characteristics: {
+          attributes: {
             bettiNumber0Count: 1,
             density: 0.5,
             forkCount: 1,
@@ -174,7 +174,7 @@ describe(DatabaseService, () => {
     it("writes one bridge row per number above 0 and per true boolean, a boolean as 1", async () => {
       await service.save(
         meanderRecord({
-          characteristics: {
+          attributes: {
             aSoutheastLatinCount: 2,
             crossCount: 1,
             density: 0.25,
@@ -210,7 +210,7 @@ describe(DatabaseService, () => {
         { length: MEANDER_INSERT_CHUNK_SIZE + 1 },
         (_row, index) =>
           meanderRecord({
-            characteristics: { oSoutheastLatinCount: index + 1 },
+            attributes: { oSoutheastLatinCount: index + 1 },
             code: `bridge-chunk-${index}`,
             lattice: `bridge-chunk-${index}`,
           }),
@@ -236,7 +236,7 @@ describe(DatabaseService, () => {
       await expect(
         service.save(
           meanderRecord({
-            characteristics: { unregisteredCount: 1 },
+            attributes: { unregisteredCount: 1 },
             code: "bridge-unknown",
             lattice: "bridge-unknown",
           }),
@@ -245,7 +245,7 @@ describe(DatabaseService, () => {
       await expect(
         service.saveAll([
           meanderRecord({
-            characteristics: { unregisteredCount: 1 },
+            attributes: { unregisteredCount: 1 },
             code: "bridge-unknown-batch",
             lattice: "bridge-unknown-batch",
           }),
@@ -336,7 +336,7 @@ describe(DatabaseService, () => {
     it("deletes an entry no longer registered, and the bridge rows that held it", async () => {
       await service.save(
         meanderRecord({
-          characteristics: { crossCount: 3, forkCount: 1 },
+          attributes: { crossCount: 3, forkCount: 1 },
           code: "sync-stale",
           lattice: "sync-stale",
         }),
@@ -357,20 +357,6 @@ describe(DatabaseService, () => {
     });
   });
 
-  describe("codes", () => {
-    it("reads the Codes one shape's rows hold, and no other shape's", async () => {
-      await service.saveAll([
-        meanderRecord({ code: "codes-a", columns: 7, lattice: "a", rows: 9 }),
-        meanderRecord({ code: "codes-b", columns: 7, lattice: "b", rows: 9 }),
-        meanderRecord({ code: "codes-c", columns: 6, lattice: "c", rows: 9 }),
-      ]);
-
-      await expect(
-        service.codes({ columns: 7, rows: 9 }),
-      ).resolves.toStrictEqual(new Set(["codes-a", "codes-b"]));
-    });
-  });
-
   describe("saveAll", () => {
     it("writes more rows than one chunk holds, every column bound, without exceeding the driver's variable limit", async () => {
       const records = Array.from(
@@ -387,7 +373,7 @@ describe(DatabaseService, () => {
 
     it("stores every column and bridge row exactly as save would, the array column included", async () => {
       const fields: Partial<MeanderRecord> = {
-        characteristics: { aSoutheastLatinCount: 2, crossCount: 1 },
+        attributes: { aSoutheastLatinCount: 2, crossCount: 1 },
         symmetricalCodes: ["01x02y12", "01x02y21"],
       };
 
@@ -439,7 +425,7 @@ describe(DatabaseService, () => {
     it("deletes every meander row, so a regenerated draw run writes the same codes again rather than colliding with them", async () => {
       await service.save(
         meanderRecord({
-          characteristics: { crossCount: 1 },
+          attributes: { crossCount: 1 },
           code: "clear-first-row",
         }),
       );
@@ -460,5 +446,22 @@ describe(DatabaseService, () => {
         service.save(meanderRecord({ code: "clear-first-row" })),
       ).resolves.toMatchObject({ code: "clear-first-row" });
     });
+  });
+
+  it("writes in a caller's transaction, and rolls back with it", async () => {
+    const before = await repository.count();
+
+    await expect(
+      dataSource.transaction(async (manager) => {
+        await service.syncCharacteristics(
+          characteristicRecords(CATALOG_KEYS),
+          manager,
+        );
+        await service.save(meanderRecord({ code: "01x02y77" }), manager);
+        throw new Error("💥 midway");
+      }),
+    ).rejects.toThrow("💥 midway");
+
+    await expect(repository.count()).resolves.toBe(before);
   });
 });

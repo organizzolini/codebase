@@ -56,15 +56,15 @@ describe("characteristics resolver end-to-end suite", () => {
       ],
       [
         meanderRow({
-          characteristics: { isChain: true, junctionCount: 2 },
+          attributes: { isChain: true, junctionCount: 2 },
           code: "01x01y0",
         }),
         meanderRow({
-          characteristics: { isChain: true, junctionCount: 5 },
+          attributes: { isChain: true, junctionCount: 5 },
           code: "01x01y1",
         }),
         meanderRow({
-          characteristics: { junctionCount: 2 },
+          attributes: { junctionCount: 2 },
           code: "01x01y2",
         }),
       ],

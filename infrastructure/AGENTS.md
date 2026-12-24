@@ -62,15 +62,15 @@ infrastructure/
 - No container has a CPU limit, so each may use any CPU the node has idle. CPU requests share the node out when it is busy: Postgres requests a whole core, so it gets the most. Memory keeps its limits, since a node out of memory kills pods instead of slowing them.
 - An API's memory limit is 1Gi over a 192Mi request. Node sizes its heap from the limit (about 268 MiB at 384Mi, 536 MiB at 1Gi) and aborts at the heap's end, so a crash there shows as exit code 134, not `OOMKilled`.
 
-Each application owns its values: `projects/caelundas/caelundas-api/infrastructure/helm-values.yaml` and `projects/caelundas/caelundas-web/infrastructure/helm-values.yaml` layer over this chart's `values/base.yaml`, next to the application's `docker-compose.yml`.
+Each application owns its values: `projects/<domain>/<project>/infrastructure/helm-values.yaml` layers over this chart's `values/base.yaml`, next to the application's `docker-compose.yml`.
 
 ### kubernetes-job Chart
 
-**Purpose**: Run one container image to completion as a Job: today only the caelundas-cli ingestion, which writes to Postgres and leaves nothing on disk. Use a Deployment for anything that serves requests continuously.
+**Purpose**: Run one container image to completion as a Job, such as a CLI that fills its database, and leave nothing on disk. Use a Deployment for anything that serves requests continuously.
 
 The chart is the smallest correct Job: the image (`image.tag` is required, so an empty tag fails the render with `image.tag is required (no release of <repository> yet)` instead of pulling `repository:`), `args`, `env`, `resources`, `backoffLimit`, `ttlSecondsAfterFinished`, and an optional `priorityClassName`. The pod runs as uid 10001 under the `RuntimeDefault` seccomp profile with a read-only root filesystem, no privilege escalation and all capabilities dropped, with an `emptyDir` at `/tmp`. `envFile` and `envFileMountPath` hold the text of a dotenv file (`--set-file envFile=my.env`) and where it appears: `configmap.yaml` renders the ConfigMap `<fullname>-env`, and the Job mounts it read-only at the path through `subPath`. `env` is rendered as a template, so an entry can read a value a release sets. A ConfigMap is not private, so it is never for secrets: a password stays a Secret reference in `env`. `envFile` without a mount path fails the render.
 
-`projects/caelundas/caelundas-cli/infrastructure/helm-values.yaml` layers over `values/base.yaml` for the ingestion Job: `batch-low` priority, `args: [main.js, caelundas]` (the image runs `node`), the Postgres environment, whose database is the `database` value (`caelundas_staging`), and `envFileMountPath: /app/configuration/.env`, the file the CLI's `ConfigModule` reads relative to its working directory.
+Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infrastructure/helm-values.yaml`. How to start, follow and size a project's Job is in that CLI's own `AGENTS.md`: only what every Job shares belongs here.
 
 **Chart tests**: `tests/*_test.yaml` holds helm-unittest suites, run by `nx run deployment:helm-test` over every chart that has a `tests/` folder.
 
@@ -88,7 +88,7 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 
 **Terraform tests**: `tests/` holds the `terraform test` suites written in HCL, which run against `mock_provider` blocks, so they need no credentials. `nx run infrastructure:terraform-validate` initializes the root and each project module with `-backend=false`, validates it, and runs its tests when it has a `tests/` folder. A mock provider cannot import, so the root's suite overrides each imported resource.
 
-**Read-only cluster access**: `modules/cluster-reader` creates the `cluster-reader` service account in `organizzolini`, whose kubeconfig goes to cloud agents ([README](README.md#read-only-access-for-agents) covers extracting and rotating it). It holds the built-in `view` role, reads cluster-scoped and operator resources, forwards ports in `organizzolini`, `caelundas`, `enumerrans`, `meanderaw` and `lexico`, and reads each project's `<project>-postgres-reader` Secret, by name. The root passes those names from each project's `module.<project>_database`, and the module refuses an empty set, which RBAC would read as every Secret. Keep it that narrow:
+**Read-only cluster access**: `modules/cluster-reader` creates the `cluster-reader` service account in `organizzolini`, whose kubeconfig goes to cloud agents ([README](README.md#read-only-access-for-agents) covers extracting and rotating it). It holds the built-in `view` role, reads cluster-scoped and operator resources, forwards ports in `organizzolini` and each deployed project's namespace, and reads each project's `<project>-postgres-reader` Secret, by name. The root passes those names from each project's `module.<project>_database`, and the module refuses an empty set, which RBAC would read as every Secret. Keep it that narrow:
 
 - **The Postgres chart must not go back to in-tree `barmanObjectStore` backups.** Port forwarding reaches the CloudNativePG instance manager's unauthenticated `localhost:8010`, which returns the WAL storage credentials for that setup. Keep the Barman Cloud plugin.
 - **A ConfigMap must never hold a secret.** `view` reads every ConfigMap in every namespace, including the one `kubernetes-job` stores `envFile` in.
@@ -122,7 +122,7 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 
 ### postgres Runbooks
 
-**Connect to the database**: forward the direct service and read the password from the `caelundas-postgres` Secret:
+**Connect to the database**: forward the direct service and read the password from the `<project>-postgres` Secret:
 
 ```bash
 kubectl port-forward -n organizzolini svc/postgres-rw 5433:5432
@@ -131,16 +131,16 @@ kubectl port-forward -n organizzolini svc/postgres-rw 5433:5432
 **Copy data between local and the cluster**: each `*-db` project has a `sync` target that forwards the cluster's database, moves the tables from `--source` to `--target`, and closes the forward afterwards. Each end is `local`, `production`, or `staging`. Run the `--dry-run` first. For a merge it runs the whole merge in one transaction and rolls it back, so it takes as long as the real run and holds the same locks; for a replace it checks the client tools and names the tables it would drop.
 
 ```bash
-nx run caelundas-db:sync -- --source local --target production --dry-run
-nx run caelundas-db:sync -- --source local --target production
-nx run caelundas-db:sync -- --source production --target local
+nx run <project>-db:sync -- --source local --target production --dry-run
+nx run <project>-db:sync -- --source local --target production
+nx run <project>-db:sync -- --source production --target local
 ```
 
 The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. Through the forward a merge moves about 6,000 rows a second, against 60,000 on one machine. Never start one, dry or real, while a release is deploying: a migration in the starting API waits for the merge's locks and blocks readers behind it, and a Postgres restart rolls the merge back. For millions of rows, rehearse against a restored copy of the target instead of a dry run. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
 
-**Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
+**Copy staging to production**: `nx run <project>-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
-Enumerrans is the exception: fill `enumerrans_production` by running its ingest Job there, as [Enumerrans Ingestion](#enumerrans-ingestion) describes, not with a sync. A merge keeps the tags a number has lost, and a replace cannot drop a table the `tag_trees` view reads.
+A project whose data must not be merged says so in its CLI's `AGENTS.md`, and is filled by running its Job there instead.
 
 **Expect a restart**: the cluster has one instance, so a restart takes every project's database down for about three minutes. Most of that is the shutdown waiting for open connections to close, up to CloudNativePG's default `smartShutdownTimeout` of 180 seconds. Two changes cause one, and a pull request with both restarts Postgres twice:
 
@@ -153,14 +153,14 @@ Merge such a change away from the daily backup at 03:00 UTC, and say in the pull
 
 ### argocd Chart
 
-**Purpose**: The Argo CD app-of-apps tree (this repository's `helm/argocd` chart, not the upstream `argo-cd` chart that Terraform installs as the `argocd` release). Each `applications` entry renders one `Application` in the `argocd` namespace, ordered by `argocd.argoproj.io/sync-wave` (0 cert-manager, 1 cloudnative-pg, 2 plugin-barman-cloud, 3 postgres, 4 cloudflared, 5 the two caelundas apps). The chart also renders the `batch-low` PriorityClass (value -10, `preemptionPolicy: Never`, not global), which batch Jobs use.
+**Purpose**: The Argo CD app-of-apps tree (this repository's `helm/argocd` chart, not the upstream `argo-cd` chart that Terraform installs as the `argocd` release). Each `applications` entry renders one `Application` in the `argocd` namespace, ordered by `argocd.argoproj.io/sync-wave` (0 cert-manager, 1 cloudnative-pg, 2 plugin-barman-cloud, 3 postgres, 4 cloudflared, 5 the applications). The chart also renders the `batch-low` PriorityClass (value -10, `preemptionPolicy: Never`, not global), which batch Jobs use.
 
 - Upstream entries (`chart`) pin an exact `version`, never a range. `cert-manager` installs its CRDs through a Helm parameter and uses `ServerSideApply=true`; the two operator namespaces set `CreateNamespace=true`.
-- Repository entries (`path`) take `valueFiles` relative to the chart path; an entry starting with `$values/` is a path in the repository (a project's own `helm-values.yaml`), which makes the Application multi-source with a `ref: values` source (Argo CD 2.6 or later; the pinned chart installs 3.x). `organizzolini` and `caelundas` come from Terraform, so their apps do not set `CreateNamespace`.
+- Repository entries (`path`) take `valueFiles` relative to the chart path; an entry starting with `$values/` is a path in the repository (a project's own `helm-values.yaml`), which makes the Application multi-source with a `ref: values` source (Argo CD 2.6 or later; the pinned chart installs 3.x). `organizzolini` and the projects' namespaces come from Terraform, so their apps do not set `CreateNamespace`.
 - Every Application auto-syncs with `prune` and `selfHeal`, retries with backoff, and sets `SkipDryRunOnMissingResource=true`.
 - The root `Application` created by the `organizzolini` Terraform root points at this chart's path.
 
-`tests/applications_test.yaml` asserts on rendered YAML: the wave order, exact upstream pins, automated sync, dry-run skipping, the caelundas values, and the PriorityClass.
+`tests/applications_test.yaml` asserts on rendered YAML: the wave order, exact upstream pins, automated sync, dry-run skipping, the applications' values, and the PriorityClass.
 
 **Read drift** between the repository and the cluster:
 
@@ -176,7 +176,7 @@ kubectl get deploy -n <namespace>                          # image tag and ready
 kubectl port-forward -n <namespace> svc/<app> 18080:80     # then curl localhost:18080/graphql
 ```
 
-Time requests there too, before calling a speed target met: the shared node is several times slower than a laptop. Paging the Aspects month view in a browser took under 0.2 seconds a request locally and up to 1.0 second in production.
+Time requests there too, before calling a speed target met: the shared node is several times slower than a laptop. A request that took under 0.2 seconds locally has taken up to 1.0 second in production.
 
 For a web application, open the changed page too, since an API that answers does not prove the page draws. The build has the API's address baked in, so serve the forwarded page through a local proxy that rewrites it. A browser pane that is hidden draws about one frame a second, so wait for animations to end before judging a chart.
 
@@ -216,28 +216,6 @@ The `helm-lint` and `helm-render` commands, and targets, of the `deployment` pro
 
 A failure prints the tool's own message with the file and line; the rendered file name is the release, so open `dist/deployment/helm-render/<release>.yaml` to see what was linted.
 
-## Caelundas Ingestion
-
-**Start a run**: Actions, then **caelundas-cli**, then **Run workflow**. The `ingestion` input picks the command and the database it writes to, `caelundas into caelundas_staging` by default, which the workflow passes to the chart as `args` and `database`. The `environment` input is the CLI's dotenv text, pre-filled with the Environment section of `projects/caelundas/caelundas-cli/configuration/.env.default` (`LATITUDE`, `LONGITUDE`, `START_DATE`, `END_DATE`; a test keeps the two equal). The workflow parses nothing: it writes the input to a file through `env:` and runs `helm install caelundas-cli-<run_id>-<run_attempt>` into the `caelundas` namespace with `--set-file envFile=<file>`, so the chart mounts the text as `/app/configuration/.env` and the CLI's own Zod schema validates every line (a bad line fails the Job's pod with the schema's message in its logs, not the workflow). A new CLI option needs no workflow change. While the image tag in `projects/caelundas/caelundas-cli/infrastructure/helm-values.yaml` is empty (no release yet), `helm install` fails with the chart's `image.tag is required (no release of ghcr.io/organizzolini/caelundas-cli yet)`. It authenticates with the `KUBECONFIG` repository secret through `azure/k8s-set-context`, waits for the Job only when it runs `skyfield`, and appends the chart's `NOTES.txt` to the run summary. For calendar events a green run means the Job was created, not that the ingestion finished: follow it with the commands below. The Actions form's string box is a single line, so send multi-line text from the CLI: `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. The Postgres settings and password come from the chart and the `caelundas-postgres` Secret, never from the input, and the ConfigMap holds no secret. One run is one Job, one range: split a long range into several runs (a year takes about 45 minutes).
-
-**Follow it**: the run summary prints these with the release name filled in.
-
-```bash
-kubectl get jobs -n caelundas
-kubectl get pods -n caelundas -l job-name=<release-name>
-kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
-```
-
-**Clean up**: Argo CD never tracks the release, so it neither prunes nor reports it. The Job's `ttlSecondsAfterFinished` (86400) removes it a day after it finishes; `helm uninstall <release-name> -n caelundas` tidies the release record.
-
-**Duration**: one year takes about 45 minutes on 1 CPU at about 800 MiB peak (limit 1.5 GiB), and a failed pod retries up to three more times (`backoffLimit: 3`); the CLI upserts, so a retry repeats no row. The Job requests 1 GiB, so a second ingestion beside the first does not fit on the one 8 GB node (`g6-standard-4`, see the root's `node_type`): the pool is capped there, so its pod stays Pending until the first finishes. Run one ingestion at a time, and not during a release, whose new pods need the same room.
-
-**Load the sky data**: the `stars`, `constellations`, `constellation_edges` and `constellation_boundaries` tables come from the CLI's `skyfield` command, so run it after a migration adds a sky table. Choose `skyfield into caelundas_staging` or `skyfield into caelundas_production` as the workflow's `ingestion`, or run `gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_production"`. The Job downloads its four source files into memory from pinned commits on `raw.githubusercontent.com`, applies any pending migration, and replaces the four tables in one transaction, leaving calendar events alone, so it is safe to run again. The production run goes straight to production because the sky is the same in every database, so no staging sync is needed. Either run waits for the Job and fails when it does not complete within eight minutes. The production run then restarts `caelundas-api`, which reads the sky only as it starts.
-
-## Enumerrans Ingestion
-
-**Start a run**: Actions, then **enumerrans-cli**, then **Run workflow**. The `environment` input picks the database, `staging` by default or `production`, which the workflow passes to the chart as `database`; the API reads production, so fill staging first and check it. The `max` input is the largest number to ingest, up to 1,000,000, which is also the default, written without commas. The workflow writes it to a file and runs `helm install enumerrans-cli-<run_id>` into the `enumerrans` namespace with `--set-file args[3]=<file>`, replacing the Job's `--max` argument, and the CLI's own parser validates it. A green run means the Job was created, not that the ingest finished: follow it with the commands in the run summary. The Job writes through `postgres-rw`. The API and the CLI migrate their database when they start, so no migration step runs first. At 1,000,000, held to the Job's 1,536 MiB and to 1 CPU, and measured on a shared machine, not the cluster, an ingest took about 3 to 5 minutes into an empty database and about 1 minute for a rerun, peaking under 250 MiB; on the cluster a first load took under 8 minutes. Keep the Job's memory request near that measured peak: the one node rarely has 1Gi unreserved, and a pod that asks for more than is free stays `Pending` with no logs. The Job has no `activeDeadlineSeconds`, so only the cap bounds its cost, not a hang, and a failed pod retries up to three more times. The ingest writes only the rows that differ, in one transaction and without truncating, so readers are not blocked and see the old rows until the commit, and a retry repeats no row.
-
 ## Troubleshooting
 
 - **Job stuck in `Pending`** — inspect with `kubectl describe job <name>`, then the pod. Usual causes are an image pull failure against GHCR or insufficient cluster CPU/memory.
@@ -245,7 +223,7 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 
 ## Key Files
 
-- [../.github/workflows/caelundas-cli.yml](../.github/workflows/caelundas-cli.yml): On-demand ingestion workflow
+- `../.github/workflows/<project>-cli.yml`: On-demand workflow that runs a CLI's Job
 - [helm/kubernetes-job/templates/job.yaml](helm/kubernetes-job/templates/job.yaml): Job template
 - [helm/kubernetes-job/templates/\_helpers.tpl](helm/kubernetes-job/templates/_helpers.tpl): Helpers
 - [terraform/main.tf](terraform/main.tf): Backend, exact provider pins, kubeconfig provider wiring, imports, and module calls

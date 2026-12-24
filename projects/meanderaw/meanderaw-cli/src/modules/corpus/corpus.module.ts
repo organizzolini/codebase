@@ -1,29 +1,19 @@
 import { Module } from "@nestjs/common";
 
-import { CodeModule } from "@codebase/meanderaw-core";
-import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
-
-import { CharacteristicsModule } from "../characteristics/characteristics.module";
+import { DrawRecordModule } from "../draw/modules/draw-record/draw-record.module";
 import { EnumerationModule } from "../enumeration/enumeration.module";
 
 import { CorpusService } from "./corpus.service";
 import { HistoricalCorpusModule } from "./modules/historical-corpus/historical-corpus.module";
 
 /**
- * Registers `CorpusService`: the generic decoder, Characteristic computation,
- * meander database, and enumeration that decides which historical entries
- * must be preserved.
+ * Registers `CorpusService`: the generic decoder and enumeration that decide
+ * which historical entries must be preserved, and name them.
  */
 @Module({
   controllers: [],
   exports: [CorpusService, HistoricalCorpusModule],
-  imports: [
-    CharacteristicsModule,
-    CodeModule,
-    MeanderawDatabaseModule,
-    EnumerationModule,
-    HistoricalCorpusModule,
-  ],
+  imports: [DrawRecordModule, EnumerationModule, HistoricalCorpusModule],
   providers: [CorpusService],
 })
 export class CorpusModule {}

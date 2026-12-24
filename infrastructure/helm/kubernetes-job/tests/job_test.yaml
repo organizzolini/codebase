@@ -106,6 +106,85 @@ tests:
             name: ENUMERRANS_POSTGRES_DATABASE
             value: enumerrans_production
 
+  - it: meanderaw-cli values draw 16 edges into staging on one core, with room to finish
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/meanderaw/meanderaw-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, draw]
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: MEANDERAW_POSTGRES_HOST
+              value: postgres-rw.organizzolini.svc.cluster.local
+            - name: MEANDERAW_POSTGRES_PORT
+              value: "5432"
+            - name: MEANDERAW_POSTGRES_DATABASE
+              value: meanderaw_staging
+            - name: MEANDERAW_POSTGRES_SCHEMA
+              value: meanderaw
+            - name: MEANDERAW_POSTGRES_USERNAME
+              value: meanderaw_username
+            - name: MEANDERAW_POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: meanderaw-postgres
+                  key: password
+            - name: DRAW_EDGE_BUDGET
+              value: "16"
+            - name: DRAW_WORKERS
+              value: "0"
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 1536Mi
+      - equal:
+          path: spec.activeDeadlineSeconds
+          value: 43200
+      - equal:
+          path: spec.backoffLimit
+          value: 1
+
+  - it: meanderaw-cli values draw into production when the workflow names it
+    set:
+      database: meanderaw_production
+      edgeBudget: "24"
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/meanderaw/meanderaw-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, draw]
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MEANDERAW_POSTGRES_DATABASE
+            value: meanderaw_production
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DRAW_EDGE_BUDGET
+            value: "24"
+      - equal:
+          path: spec.activeDeadlineSeconds
+          value: 43200
+
+  - it: sets no deadline unless the values give one
+    template: templates/job.yaml
+    asserts:
+      - notExists:
+          path: spec.activeDeadlineSeconds
+
   - it: runs non-root with a read-only root filesystem and only scratch space
     asserts:
       - template: templates/job.yaml

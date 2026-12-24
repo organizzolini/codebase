@@ -105,7 +105,6 @@ describe(startPostgresContainer, () => {
 
   it("fills a DuckLake table from a Postgres table with insert … select", async () => {
     const container = await startPostgresContainer({
-      analytical: true,
       migrations: [],
       project: "fixture",
     });

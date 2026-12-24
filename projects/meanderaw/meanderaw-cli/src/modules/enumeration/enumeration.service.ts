@@ -3,7 +3,10 @@ import { ConfigService } from "@nestjs/config";
 
 import { CodeService } from "@codebase/meanderaw-core";
 
-import { DRAW_MINIMUM_ROWS } from "./enumeration.constants";
+import {
+  DRAW_MAXIMUM_SINGLE_COLUMN_ROWS,
+  DRAW_MINIMUM_ROWS,
+} from "./enumeration.constants";
 import { TileEnumerationService } from "./tile-enumeration.service";
 
 import type { EnumeratedMeander, Environment } from "./enumeration.types";
@@ -70,7 +73,7 @@ export class EnumerationService {
 
   /**
    * Every shape the draw run covers, shallowest and narrowest first. The edge
-   * budget bounds it; the `DRAW_MAXIMUM_*` settings only narrow it.
+   * budget bounds it and single columns stop early; `DRAW_MAXIMUM_*` only narrow.
    */
   shapes(): MeanderShape[] {
     const shapes: MeanderShape[] = [];
@@ -85,7 +88,9 @@ export class EnumerationService {
         this.maximumColumns,
       );
 
-      for (let columns = 1; columns <= widest; columns += 1) {
+      const narrowest = rows > DRAW_MAXIMUM_SINGLE_COLUMN_ROWS ? 2 : 1;
+
+      for (let columns = narrowest; columns <= widest; columns += 1) {
         shapes.push({ columns, rows });
       }
     }

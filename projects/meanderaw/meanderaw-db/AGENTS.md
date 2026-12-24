@@ -7,6 +7,10 @@
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
   synchronizes them.
+- **Exception:** `DatabaseModule` applies the pending migrations at start, under an advisory
+  lock, and never synchronizes. Register each in `MEANDERAW_DATABASE_MIGRATIONS`,
+  and keep it safe while old pods run: add only, and drop something in a later
+  release.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
@@ -53,8 +57,8 @@ src/
     modules/
       characteristic/                    # Characteristic catalog, bridge, and record types
       meander/                           # Meander entity and record/shape types
+      attribute/                         # Attributes and their expression trees
       meanderaw-database-aggregates/     # Aggregate count entities and rebuild service
-      meanderaw-database-patterns/       # Pattern shape counts and batched row streaming
 testing/
   characteristics.ts                     # characteristicRecord fixtures for the tests
   meanders.ts                            # meanderRecord fixture for the tests
@@ -64,10 +68,14 @@ testing/
 
 - **Migrations build the schema, never synchronization.** Change `Meander`, then run
   `nx run meanderaw-db:migration:generate` and `nx run meanderaw-db:migration:run`.
-- **Natural keys are named `<table>_natural_key`** (the sync merges on them): `meanders` on `code`, `characteristics` on `key`, both NOT NULL. Every other table has a natural primary key.
+- **Natural keys are named `<table>_natural_key`** (the sync merges on them): `meanders` on `code`, `characteristics` on `key`, both NOT NULL. `attributes` on `slug`, and `attribute_expressions` on `id`, as no column identifies a node. Every other table has a natural primary key.
 - **Migration timestamps never change.** A migration that has run is history.
+- **Meanders link to values only**, through the `Meander.attributes` relation, never a field.
+- **Write meanders or attributes inside `MeanderawDatabaseService.inWriteTransaction`**, so two writers take turns.
+- **Every query is sorted**: a statement that can return several rows ends in an `ORDER BY` that decides the order completely.
+- **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest the newest migration installs. A new column needs its copy's column too.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;
-  the characteristics column is typed loosely here until #2277 replaces it.
+  the record's attributes are typed loosely here until #2277 replaces it.
 
 ## Commands
 
@@ -84,5 +92,7 @@ this project's tables between `local` and its `production` or `staging`
 databases in the cluster, over a `kubectl port-forward` that closes afterwards.
 Merging is the default and deletes nothing; add `--mode replace` to drop and
 recreate the tables and `--dry-run` to preview. Run the dry run first, as
-nothing asks for confirmation. See the
+nothing asks for confirmation. A merge translates the ids in `meander_attributes`
+and the trees, but deletes nothing: the target keeps its replaced trees until the
+next draw removes them. See the
 [persistence README](../../common/persistence/README.md#syncing-with-the-cluster).

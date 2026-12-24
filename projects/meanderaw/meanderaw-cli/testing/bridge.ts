@@ -17,10 +17,10 @@ export async function bridgeRows(dataSource: DataSource): Promise<string[]> {
 }
 
 /**
- * One meander's characteristics read back from the bridge as the map a record
+ * One meander's attributes read back from the bridge as the map a record
  * holds: a boolean as `true`, a number as itself.
  */
-export async function storedCharacteristics(
+export async function storedAttributes(
   dataSource: DataSource,
   code: string,
 ): Promise<StoredCharacteristicValues> {
