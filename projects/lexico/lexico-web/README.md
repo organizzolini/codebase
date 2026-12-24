@@ -49,6 +49,7 @@ src/
 ├── routes/              # File-based routing (TanStack Router)
 │   ├── __root.tsx       # Root layout and sidebar
 │   ├── index.tsx        # / (redirects to /search)
+│   ├── dictionary/route.tsx # /dictionary — every lemma, queried
 │   ├── history/route.tsx
 │   ├── library/route.tsx
 │   ├── search/route.tsx # /search — loader, server function, page
@@ -71,6 +72,17 @@ GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
 types and Zod validators. Tests answer GraphQL through a typed `graphql.link`
 in `testing/`.
+
+## The dictionary
+
+`/dictionary` lists every lemma, as a table or cards, with the query strips of
+`@codebase/presentation` to group, filter, sort, select and search. The link
+holds the whole query (the grouping, the filter rules with the search among
+them, the sorts, the selected parts, the layout, the page, and which headings
+are open and on what page), so it can be shared, and Back undoes a change. The
+default layout is left out. The loader reads the catalog, then what the link
+opens with `readResults`, so the server's HTML already holds those rows. It
+reads once: after that the page reads what each change asks.
 
 ## Technology
 

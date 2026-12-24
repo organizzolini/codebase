@@ -55,4 +55,15 @@ describe(LemmaCell, () => {
   ])("says %s as the card does", (column, text) => {
     expect(drawn(column)).toBe(text);
   });
+
+  it("keeps translations wide enough to read on a phone", () => {
+    render(
+      <LemmaCell
+        column="translations"
+        result={{ ...RESULT, translations: ["rose"] }}
+      />,
+    );
+
+    expect(screen.getByText("rose").closest(".min-w-48")).not.toBeNull();
+  });
 });

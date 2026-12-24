@@ -40,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: Spoken form of a lexeme, a list of phonetic variants with their variant label, rendered in the lexeme pronunciations section.
 - **radius**: Pill badge prop choosing rounded-corner or fully round ends, set to full for inflection tags.
 - **recognise**:
+- **screenshot**: Committed capture of a page a person can see, kept under `documentation/screenshots`.
 - **similar**: Of the similar-to filter operator in the GraphQL types: matching near spellings of a text.
 - **spot**:
 - **sunrise**: Lucide icon marking the author start year sort attribute.

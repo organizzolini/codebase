@@ -6,12 +6,14 @@ import {
 } from "@codebase/presentation";
 
 import { DEFAULT_SELECTING } from "../../dictionary-page.constants";
-import { toUnknownError } from "../../dictionary-page.utilities";
+import { toShownQuery, toUnknownError } from "../../dictionary-page.utilities";
 
 import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
-import type { UseDictionaryQueryResult } from "./use-dictionary-query.types";
 import type {
-  QueryCatalog,
+  UseDictionaryQueryOptions,
+  UseDictionaryQueryResult,
+} from "./use-dictionary-query.types";
+import type {
   QueryNavigationOptions,
   QueryState,
 } from "@codebase/presentation";
@@ -22,13 +24,13 @@ import type {
  * The link's query as the page shows it, and a change to it as the link keeps it.
  */
 export function useDictionaryQuery(
-  catalog: QueryCatalog,
-  value: QueryState,
-  onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
+  properties: Readonly<UseDictionaryQueryOptions>,
 ): UseDictionaryQueryResult {
+  const { ahead, catalog, onChange, value } = properties;
+
   // 🪝 Hooks
-  const shown = { ...value, selecting: value.selecting ?? DEFAULT_SELECTING };
-  const { onTotal, results, total } = useResults<LexemeResult>(shown);
+  const shown = toShownQuery(value);
+  const { onTotal, results, total } = useResults<LexemeResult>(shown, ahead);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
     onChange,

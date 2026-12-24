@@ -14,7 +14,11 @@ const VALUE: QueryState = { display: [], layout: "table" };
 describe(useDictionaryQuery, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useDictionaryQuery(CATALOG, VALUE, vi.fn<() => void>()),
+      useDictionaryQuery({
+        catalog: CATALOG,
+        onChange: vi.fn<() => void>(),
+        value: VALUE,
+      }),
     );
 
     expect(result.current).toStrictEqual({
@@ -45,7 +49,7 @@ describe(useDictionaryQuery, () => {
   it("leaves the default selection out of a change", () => {
     const onChange = vi.fn<(next: QueryState) => void>();
     const { result } = renderHook(() =>
-      useDictionaryQuery(CATALOG, VALUE, onChange),
+      useDictionaryQuery({ catalog: CATALOG, onChange, value: VALUE }),
     );
 
     act(() => {

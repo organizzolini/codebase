@@ -37,6 +37,9 @@ export const DEFAULT_SELECTING = {
   attributes: ["principal-parts", "translations", "inflection"],
 };
 
+/** The layout of a link that names none, which the link leaves out. */
+export const DEFAULT_LAYOUT = "table";
+
 /** How the API orders lemmas when a query names no sort. */
 export const DEFAULT_SORT = {
   field: "alphabetical",

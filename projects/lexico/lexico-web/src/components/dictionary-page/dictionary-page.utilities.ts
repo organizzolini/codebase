@@ -1,7 +1,12 @@
 import { createElement } from "react";
 import * as z from "zod/mini";
 
-import { findUnknownSlug, toQueryInput } from "@codebase/presentation";
+import {
+  findUnknownSlug,
+  readQuery,
+  readResults,
+  toQueryInput,
+} from "@codebase/presentation";
 
 import { ApiError } from "../search-page/search-api.constants";
 import { toLexemeResult } from "../search-page/search-page.utilities";
@@ -9,6 +14,8 @@ import { toLexemeResult } from "../search-page/search-page.utilities";
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   ADDED_SORTS,
+  DEFAULT_LAYOUT,
+  DEFAULT_SELECTING,
   DEFAULT_SORT,
   getDictionaryCatalog,
   getDictionaryLemmas,
@@ -29,7 +36,7 @@ import type {
   LexemeResult,
 } from "../lexeme-card/lexeme-card.types";
 import type { ApiAnswer, ResultNode } from "../search-page/search-page.types";
-import type { ApiLemma } from "./dictionary-page.types";
+import type { ApiLemma, DictionaryRead } from "./dictionary-page.types";
 import type {
   QueryAttribute,
   QueryCatalog,
@@ -73,6 +80,26 @@ export async function readCatalog(): Promise<QueryCatalog> {
   const { dictionaryCatalog } = unwrap(await getDictionaryCatalog());
 
   return toQueryCatalog(dictionaryCatalog);
+}
+
+/** The catalog, and what a link's search opens, so a server draws it. */
+export async function readDictionary(
+  search: Record<string, unknown>,
+): Promise<DictionaryRead> {
+  const catalog = await readCatalog();
+  const value = validateDictionarySearch(search);
+
+  if (toUnknownError(catalog, value)) return { catalog };
+
+  const shown = toShownQuery(value);
+  const ahead = await readResults({
+    depth: shown.grouping?.levels.length ?? 0,
+    readLevel,
+    readRows,
+    value: shown,
+  });
+
+  return { ahead, catalog };
 }
 
 /** One page of the headings at a path. */
@@ -144,6 +171,13 @@ export function toQueryCatalog(
   };
 }
 
+/** The query the page shows and reads, its defaults filled in. */
+export function toShownQuery(
+  value: QueryState,
+): QueryState & { selecting: NonNullable<QueryState["selecting"]> } {
+  return { ...value, selecting: value.selecting ?? DEFAULT_SELECTING };
+}
+
 /** A slug the query names that the catalog lacks, as the API's error. */
 export function toUnknownError(
   catalog: QueryCatalog,
@@ -155,6 +189,16 @@ export function toUnknownError(
     unknown &&
     new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
   );
+}
+
+/** The query a link's search holds. */
+export function validateDictionarySearch(
+  search: Record<string, unknown>,
+): QueryState {
+  return readQuery(search, {
+    layout: DEFAULT_LAYOUT,
+    layouts: LAYOUTS.map(({ slug }) => slug),
+  });
 }
 
 // 🔏 Private Functions

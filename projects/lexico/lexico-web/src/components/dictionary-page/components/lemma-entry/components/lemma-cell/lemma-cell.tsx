@@ -56,7 +56,9 @@ export function LemmaCell(
     >
       {texts.get(column)}
       {column === "translations" && result.translations.length > 0 && (
-        <LexemeTranslations translations={result.translations} />
+        <div className="min-w-48">
+          <LexemeTranslations translations={result.translations} />
+        </div>
       )}
       {column === "etymology" && (
         <p className="line-clamp-3 min-w-48">{result.etymology}</p>
