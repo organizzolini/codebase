@@ -83,7 +83,10 @@ describe(DatabaseService, () => {
 
     it("reads back the row it wrote", async () => {
       await expect(
-        database.module.get(DatabaseService).findOneByCode("01x02y0"),
+        database.module
+          .get(DataSource)
+          .getRepository(Meander)
+          .findOneByOrFail({ code: "01x02y0" }),
       ).resolves.toMatchObject({ code: "01x02y0", isHardcoded: true });
     });
 
@@ -95,6 +98,7 @@ describe(DatabaseService, () => {
       expect(migrations).toStrictEqual([
         { name: "Migration1795470728582" },
         { name: "Migration1796600000000" },
+        { name: "Migration1798093295626" },
       ]);
     });
   });
@@ -134,10 +138,14 @@ describe(DatabaseService, () => {
         dataSource.query<unknown[]>(TABLES_QUERY),
       ).resolves.toStrictEqual([
         { table_name: "aggregate_markers" },
+        { table_name: "attribute_expressions" },
+        { table_name: "attribute_expressions_closure" },
+        { table_name: "attributes" },
         { table_name: "characteristic_pair_counts" },
         { table_name: "characteristic_shape_counts" },
         { table_name: "characteristic_value_counts" },
         { table_name: "characteristics" },
+        { table_name: "meander_attributes" },
         { table_name: "meander_characteristics" },
         { table_name: "meanders" },
         { table_name: "shape_counts" },
@@ -157,10 +165,14 @@ describe(DatabaseService, () => {
         dataSource.query<unknown[]>(TABLES_QUERY),
       ).resolves.toStrictEqual([
         { table_name: "aggregate_markers" },
+        { table_name: "attribute_expressions" },
+        { table_name: "attribute_expressions_closure" },
+        { table_name: "attributes" },
         { table_name: "characteristic_pair_counts" },
         { table_name: "characteristic_shape_counts" },
         { table_name: "characteristic_value_counts" },
         { table_name: "characteristics" },
+        { table_name: "meander_attributes" },
         { table_name: "meander_characteristics" },
         { table_name: "meanders" },
         { table_name: "shape_counts" },
@@ -169,7 +181,7 @@ describe(DatabaseService, () => {
       await dataSource.destroy();
     });
 
-    it("names the natural key of every surrogate-id table, and the last migration reverses and reapplies cleanly", async () => {
+    it("names the natural key of every surrogate-id table, and the renaming migration reverses and reapplies cleanly", async () => {
       expect.hasAssertions();
 
       const dataSource = await new DataSource({
@@ -182,10 +194,17 @@ describe(DatabaseService, () => {
         );
         return rows.map(({ name }) => name);
       };
-      const expected = ["characteristics_natural_key", "meanders_natural_key"];
+      const expected = [
+        "attribute_expressions_natural_key",
+        "attributes_natural_key",
+        "characteristics_natural_key",
+        "meanders_natural_key",
+      ];
 
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
+      // The attributes migration, then the renaming one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 
       await expect(naturalKeys()).resolves.toStrictEqual([]);
@@ -195,6 +214,35 @@ describe(DatabaseService, () => {
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
       await dataSource.destroy();
+    });
+  });
+
+  describe("over an empty database", () => {
+    let database: DatabaseTestingModule;
+
+    beforeAll(async () => {
+      database = await startDatabaseTestingModule({
+        database: DatabaseModule,
+        entities: [Meander],
+        migrations: [],
+        project: "meanderaw",
+      });
+    });
+
+    afterAll(async () => {
+      await database.close();
+    });
+
+    it("applies every migration as the application starts", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        database.dataSource.query<{ count: number }[]>(
+          "select count(*)::int as count from migrations",
+        ),
+      ).resolves.toStrictEqual([
+        { count: MEANDERAW_DATABASE_MIGRATIONS.length },
+      ]);
     });
   });
 });

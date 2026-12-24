@@ -33,7 +33,10 @@ async function bootstrap(): Promise<void> {
     let reply: DrawWorkerReply;
 
     try {
-      reply = { records: drawWorkerService.records(task.shape, task.masks) };
+      reply =
+        "masks" in task
+          ? { codes: drawWorkerService.codes(task.shape, task.masks) }
+          : { records: drawWorkerService.records(task.shape, task.items) };
     } catch (error) {
       reply = { error: error instanceof Error ? error.message : String(error) };
     }

@@ -107,6 +107,8 @@ module.exports = {
           "projects/lexico/*/README.md",
           "projects/lexico/*/documentation/entity-relationship-diagram.md",
           "projects/meanderaw/*/AGENTS.md",
+          "projects/meanderaw/*/documentation/CHANGELOG.md",
+          "projects/meanderaw/*/package.json",
           "projects/meanderaw/*/README.md",
           "projects/meanderaw/*/documentation/entity-relationship-diagram.md",
           "projects/ic-suite/*/*/documentation/CHANGELOG.md",

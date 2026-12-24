@@ -61,22 +61,36 @@ describe(DrawWorkerService, () => {
     expect(instance).toBeInstanceOf(DrawWorkerService);
   });
 
-  describe("records", () => {
-    it("draws each mask's class representative, recorded as enumerated rather than hardcoded", () => {
-      service.records(shape, [2]);
+  describe("codes", () => {
+    it("spells each mask's class representative at its canonical rotation", () => {
+      vi.mocked(drawRecordService.canonicalCode).mockReturnValue("01x03y084");
 
+      expect(service.codes(shape, [2, 4])).toStrictEqual([
+        "01x03y084",
+        "01x03y084",
+      ]);
       expect(tileEnumerationService.tile).toHaveBeenCalledWith(shape, 2);
       expect(symmetryService.canonicalTile).toHaveBeenCalledWith(tile);
       expect(codeService.spell).toHaveBeenCalledWith(representative);
-      expect(drawRecordService.record).toHaveBeenCalledWith(
+      expect(drawRecordService.canonicalCode).toHaveBeenCalledWith(
         "01x03y048",
         shape,
-        false,
       );
     });
+  });
 
-    it("records one row per mask, in mask order", () => {
-      expect(service.records(shape, [2, 4])).toStrictEqual([record, record]);
+  describe("records", () => {
+    it("records one row per item, in item order, hardcoded or not as it says", () => {
+      expect(
+        service.records(shape, [
+          { code: "a", isHardcoded: true },
+          { code: "b", isHardcoded: false },
+        ]),
+      ).toStrictEqual([record, record]);
+      expect(vi.mocked(drawRecordService.record).mock.calls).toStrictEqual([
+        ["a", shape, true],
+        ["b", shape, false],
+      ]);
     });
   });
 });

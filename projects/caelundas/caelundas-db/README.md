@@ -189,7 +189,7 @@ nx run caelundas-db:ingest --args="--environment staging"
 ```
 
 The migrations need DuckLake (pg_duckdb and pg_ducklake, with the role granted
-`ducklake_superuser`), so a test harness that runs them passes `analytical: true`.
+`ducklake_superuser`), which every test database has.
 They also schedule a pg_cron job, which every project's role may do.
 
 ## Migrations

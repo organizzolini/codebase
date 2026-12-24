@@ -47,7 +47,6 @@ describe(IngestRunService, () => {
 
   beforeAll(async () => {
     container = await startPostgresContainer({
-      analytical: true,
       migrations: [FixtureMigration1700000000002],
       project: "fixture",
     });

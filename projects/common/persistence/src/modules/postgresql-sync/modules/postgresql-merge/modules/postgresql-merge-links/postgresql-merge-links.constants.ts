@@ -5,7 +5,7 @@ import { z } from "zod";
 // 🔑 Public Constants
 
 /** Foreign keys of the selected tables (`$1`). */
-export const POSTGRES_MERGE_FOREIGN_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, k.conname AS name, cardinality(k.conkey) AS width, quote_ident(ca.attname) AS child_column, NOT ca.attnotnull AS nullable, pn.nspname || '.' || pc.relname AS parent, quote_ident(pa.attname) AS parent_column
+export const POSTGRES_MERGE_FOREIGN_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, k.conname AS name, cardinality(k.conkey) AS width, quote_ident(ca.attname) AS child_column, NOT ca.attnotnull AS nullable, pn.nspname || '.' || pc.relname AS parent, quote_ident(pa.attname) AS parent_column, EXISTS (SELECT 1 FROM pg_constraint c WHERE c.conrelid = k.conrelid AND c.contype = 'c' AND k.conkey[1] = ANY (c.conkey)) AS checked
 FROM pg_constraint k
 JOIN pg_class cc ON cc.oid = k.conrelid
 JOIN pg_namespace cn ON cn.oid = cc.relnamespace
@@ -19,6 +19,7 @@ ORDER BY cc.relname, ca.attname`;
 /** The result rows of {@link POSTGRES_MERGE_FOREIGN_KEYS_SQL}. */
 export const POSTGRES_MERGE_FOREIGN_KEYS_SCHEMA = z.array(
   z.object({
+    checked: z.boolean(),
     child: z.string(),
     child_column: z.string(),
     name: z.string(),

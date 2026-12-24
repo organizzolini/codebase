@@ -13,6 +13,10 @@ export const MEANDER_INSERT_CHUNK_SIZE = 500;
 /** Bridge rows per `INSERT`, carried as three arrays. */
 export const CHARACTERISTIC_INSERT_CHUNK_SIZE = 50_000;
 
+// Not the migration lock's 7361040911, and past the `int4` range of `hashtext` locks.
+/** The advisory lock every writer of meanders takes. */
+export const MEANDER_WRITE_LOCK_KEY = 7_361_040_912;
+
 /** A Postgres `bigint` as `number`, which meanders never outgrow. */
 export const BIGINT_NUMBER_TRANSFORMER: ValueTransformer = {
   from: (value: null | string): null | number =>

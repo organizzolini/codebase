@@ -21,28 +21,28 @@ import type { DataSource } from "typeorm";
 /** Five meanders in two shapes, giving every table rows to name. */
 const MEANDERS = [
   meanderRecord({
-    characteristics: { cornerCount: 2, isA: true },
+    attributes: { cornerCount: 2, isA: true },
     code: "c1",
     columns: 1,
     lattice: "0",
     rows: 2,
   }),
   meanderRecord({
-    characteristics: { cornerCount: 3, isA: true, isB: true },
+    attributes: { cornerCount: 3, isA: true, isB: true },
     code: "c2",
     columns: 1,
     lattice: "0",
     rows: 2,
   }),
   meanderRecord({
-    characteristics: { cornerCount: 2 },
+    attributes: { cornerCount: 2 },
     code: "c3",
     columns: 1,
     lattice: "0",
     rows: 2,
   }),
   meanderRecord({
-    characteristics: { density: 0.5, isB: true },
+    attributes: { density: 0.5, isB: true },
     code: "c4",
     columns: 1,
     lattice: "1",

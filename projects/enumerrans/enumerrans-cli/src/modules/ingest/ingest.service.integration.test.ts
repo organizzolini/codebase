@@ -148,7 +148,6 @@ describe(IngestService, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
-      analytical: true,
       database: EnumerransDatabaseModule,
       entities: [...ENUMERRANS_DATABASE_ENTITIES],
       imports: [LoggerModule],

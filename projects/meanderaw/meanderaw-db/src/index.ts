@@ -11,6 +11,10 @@ export {
 } from "./modules/database/database.constants";
 export { DatabaseModule as MeanderawDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as MeanderawDatabaseService } from "./modules/database/database.service";
+export {
+  Attribute,
+  AttributeExpression,
+} from "./modules/database/modules/attribute/attribute.entities";
 export { Characteristic } from "./modules/database/modules/characteristic/characteristic.entities";
 export type {
   CharacteristicRecord,
@@ -30,7 +34,3 @@ export {
   ShapeCount,
 } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
 export { MeanderawDatabaseAggregatesService } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.service";
-export type {
-  MeanderHolding,
-  MeanderPatternShapeCount,
-} from "./modules/database/modules/meanderaw-database-patterns/meanderaw-database-patterns.types";

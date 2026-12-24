@@ -140,7 +140,6 @@ describe(NumberTag, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
-      analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],

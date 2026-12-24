@@ -1,93 +1,38 @@
-import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CodeService } from "@codebase/meanderaw-core";
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { characteristicRecord } from "../../../testing/meanders";
-import { CharacteristicsService } from "../characteristics/characteristics.service";
+import { DrawRecordService } from "../draw/modules/draw-record/draw-record.service";
 import { TileEnumerationService } from "../enumeration/tile-enumeration.service";
 
-import { DuplicateCorpusCodeError } from "./corpus.constants";
 import { CorpusService } from "./corpus.service";
 
 import type { CorpusEntry } from "./corpus.types";
-import type { Tile } from "@codebase/meanderaw-core";
-import type { Meander } from "@codebase/meanderaw-db";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 // 🧪 Tests
 
 /** What the class under test is built with. */
 const MODULE_OPTIONS: TestingModuleOptions = {
-  mocks: [
-    CharacteristicsService,
-    MeanderawDatabaseService,
-    CodeService,
-    TileEnumerationService,
-  ],
+  mocks: [DrawRecordService, TileEnumerationService],
 };
 
 describe(CorpusService, () => {
   let service: CorpusService;
-  let characteristicsService: CharacteristicsService;
-  let databaseService: MeanderawDatabaseService;
-  let codeService: CodeService;
+  let drawRecordService: DrawRecordService;
   let tileEnumerationService: TileEnumerationService;
-
-  const tile = createMock<Tile>({ columns: 1, rows: 2 });
-  const record = characteristicRecord({
-    bettiNumber0Count: 1,
-    forkCount: 1,
-    freeEndCount: 2,
-    isSingleArc: true,
-  });
-  const stored = {
-    aSoutheastLatinCount: 2,
-    bettiNumber0Count: 1,
-    forkCount: 1,
-    freeEndCount: 2,
-    isSingleArc: true,
-  } as const;
-  const savedMeander = createMock<Meander>({
-    id: "01a107d6-cff8-7238-8684-a2a863bc6928",
-  });
 
   beforeAll(async () => {
     const built = await buildTestingModule(CorpusService, MODULE_OPTIONS);
 
     service = built.instance;
-    characteristicsService = built.mock(CharacteristicsService);
-    databaseService = built.mock(MeanderawDatabaseService);
-    codeService = built.mock(CodeService);
+    drawRecordService = built.mock(DrawRecordService);
     tileEnumerationService = built.mock(TileEnumerationService);
   });
 
   beforeEach(() => {
-    vi.mocked(codeService.parse).mockImplementation((code, rows, columns) => ({
-      columns: columns ?? 1,
-      digits: code,
-      repeats: 1,
-      rows: rows ?? 2,
-    }));
-    vi.mocked(codeService.format).mockImplementation(
-      (code) =>
-        `${String(code.columns).padStart(2, "0")}x${String(code.rows).padStart(2, "0")}y${code.digits}${code.repeats > 1 ? `r${String(code.repeats).padStart(2, "0")}` : ""}`,
-    );
-    vi.mocked(codeService.canonicalRotation).mockImplementation(
-      (parsed) => parsed,
-    );
-    vi.mocked(codeService.tile).mockReturnValue(tile);
-    vi.mocked(characteristicsService.compute).mockReturnValue(record);
-    vi.mocked(characteristicsService.isReducible).mockReturnValue(false);
-    vi.mocked(characteristicsService.stored).mockImplementation(
-      (_characteristics, isReducible) =>
-        isReducible ? { ...stored, isReducible: true } : stored,
-    );
+    vi.mocked(drawRecordService.canonicalCode).mockReturnValue("01x04y4r02");
     vi.mocked(tileEnumerationService.edges).mockReturnValue(17);
-    vi.mocked(databaseService.findOneByCode).mockResolvedValue(null);
-    vi.mocked(databaseService.save).mockResolvedValue(savedMeander);
   });
 
   it("resolves with its dependencies", async () => {
@@ -99,182 +44,30 @@ describe(CorpusService, () => {
     expect(instance).toBeInstanceOf(CorpusService);
   });
 
-  describe("ingest", () => {
-    const entry: CorpusEntry = {
-      code: "2",
-      columns: 1,
-      rows: 4,
-    };
+  describe("preserved", () => {
+    const entry: CorpusEntry = { code: "2", columns: 1, rows: 4 };
 
-    it("reads each entry's code at its own rows and columns", async () => {
-      await service.ingest([entry]);
-
-      expect(codeService.parse).toHaveBeenCalledWith("2", 4, 1);
+    it("names each entry by the Code of its canonical rotation at its own shape", () => {
+      expect(service.preserved([entry])).toStrictEqual([
+        { code: "01x04y4r02", columns: 1, rows: 4 },
+      ]);
+      expect(drawRecordService.canonicalCode).toHaveBeenCalledWith("2", entry);
     });
 
-    it("computes the characteristic record of the Code it read", async () => {
-      await service.ingest([entry]);
-
-      expect(characteristicsService.compute).toHaveBeenCalledWith(
-        expect.objectContaining({ columns: 1, digits: "2", rows: 4 }),
-      );
-    });
-
-    it("scores each rotation by its tile-crossing component delta", async () => {
-      vi.mocked(codeService.canonicalRotation).mockImplementation(
-        (parsed, score) => {
-          score(parsed);
-          return parsed;
-        },
-      );
-
-      await service.ingest([entry]);
-
-      expect(
-        vi.mocked(characteristicsService.tileCrossingComponentDeltaCount),
-      ).toHaveBeenCalledWith(
-        expect.objectContaining({ columns: 1, digits: "2", rows: 4 }),
-      );
-    });
-
-    it("persists each entry's stored characteristics, as hardcoded", async () => {
-      await service.ingest([{ code: "3", columns: 3, rows: 4 }]);
-
-      expect(databaseService.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          characteristics: stored,
-          code: "03x04y3",
-          columns: 3,
-          isHardcoded: true,
-          lattice: "3",
-          repeats: 1,
-          rows: 4,
-        }),
-      );
-    });
-
-    it("does not spread any characteristic into the saved row's own columns", async () => {
-      await service.ingest([entry]);
-
-      const [saved] = vi
-        .mocked(databaseService.save)
-        .mock.calls.map(([row]) => row);
-
-      expect(saved).not.toHaveProperty("isSingleArc");
-      expect(saved).not.toHaveProperty("bettiNumber0Count");
-    });
-
-    it("stores isReducible when the filed Code reduces to a narrower unit", async () => {
-      vi.mocked(characteristicsService.isReducible).mockReturnValue(true);
-
-      await service.ingest([entry]);
-
-      expect(characteristicsService.stored).toHaveBeenCalledWith(record, true);
-      expect(databaseService.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          characteristics: { ...stored, isReducible: true },
-        }),
-      );
-    });
-
-    it("skips an entry within the sixteen edges the corpus was extracted against", async () => {
+    it("skips an entry within the sixteen edges the corpus was extracted against", () => {
       vi.mocked(tileEnumerationService.edges).mockReturnValue(16);
 
-      await expect(service.ingest([entry])).resolves.toStrictEqual([]);
-      expect(databaseService.save).not.toHaveBeenCalled();
+      expect(service.preserved([entry])).toStrictEqual([]);
     });
 
-    it("looks an entry up by the canonical Code it would be saved under, which carries its shape and repeats", async () => {
-      vi.mocked(codeService.canonicalRotation).mockImplementation((parsed) => ({
-        ...parsed,
-        digits: "4",
-        repeats: 2,
-      }));
-
-      await service.ingest([entry]);
-
-      expect(databaseService.findOneByCode).toHaveBeenCalledWith("01x04y4r02");
-    });
-
-    it("returns existing record if already found in database", async () => {
-      vi.mocked(databaseService.findOneByCode).mockResolvedValueOnce(
-        savedMeander,
-      );
-
-      await expect(service.ingest([entry])).resolves.toStrictEqual([
-        savedMeander,
-      ]);
-      expect(databaseService.save).not.toHaveBeenCalled();
-    });
-
-    it("keeps an entry past sixteen edges even where a raised budget now enumerates it, so a hardcoded meander is never folded into the draw run", async () => {
+    it("keeps an entry past sixteen edges even where a raised budget now enumerates it, and one shallower than the row floor", () => {
       vi.mocked(tileEnumerationService.edges).mockReturnValue(21);
 
-      await expect(service.ingest([entry])).resolves.toStrictEqual([
-        savedMeander,
-      ]);
-    });
+      expect(service.preserved([entry])).toHaveLength(1);
 
-    it("keeps an entry shallower than the draw run's own floor, which the edge boundary alone would skip", async () => {
       vi.mocked(tileEnumerationService.edges).mockReturnValue(16);
 
-      await expect(
-        service.ingest([{ ...entry, rows: 1 }]),
-      ).resolves.toStrictEqual([savedMeander]);
-    });
-
-    it("ingests in the corpus's own order", async () => {
-      const second = createMock<Meander>({
-        id: "01a107d6-cff8-7238-8684-a2a863bc6929",
-      });
-
-      vi.mocked(databaseService.save)
-        .mockResolvedValueOnce(savedMeander)
-        .mockResolvedValueOnce(second);
-
-      await service.ingest([
-        { code: "5", columns: 1, rows: 4 },
-        { code: "6", columns: 1, rows: 4 },
-      ]);
-
-      expect(
-        vi.mocked(databaseService.save).mock.calls.map(([row]) => row.lattice),
-      ).toStrictEqual(["5", "6"]);
-    });
-
-    it("resolves with every saved row", async () => {
-      const second = createMock<Meander>({
-        id: "01a107d6-cff8-7238-8684-a2a863bc6929",
-      });
-
-      vi.mocked(databaseService.save)
-        .mockResolvedValueOnce(savedMeander)
-        .mockResolvedValueOnce(second);
-
-      await expect(
-        service.ingest([entry, { code: "3", columns: 3, rows: 4 }]),
-      ).resolves.toStrictEqual([savedMeander, second]);
-    });
-
-    it("raises a clear ingestion failure when a Code collides with one already committed", async () => {
-      vi.mocked(databaseService.save).mockRejectedValue(
-        new Error("UNIQUE constraint failed: meanders.code"),
-      );
-
-      await expect(service.ingest([entry])).rejects.toThrow(
-        DuplicateCorpusCodeError,
-      );
-    });
-
-    it("raises the same ingestion failure when building the row throws, after the lookup", async () => {
-      vi.mocked(codeService.symmetricalCodes).mockImplementationOnce(() => {
-        throw new Error("rotation walk failed");
-      });
-
-      await expect(service.ingest([entry])).rejects.toThrow(
-        DuplicateCorpusCodeError,
-      );
-      expect(databaseService.findOneByCode).toHaveBeenCalledWith("01x04y2");
+      expect(service.preserved([{ ...entry, rows: 1 }])).toHaveLength(1);
     });
   });
 });

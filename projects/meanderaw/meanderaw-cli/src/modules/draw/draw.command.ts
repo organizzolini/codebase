@@ -2,10 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { CODE_FORMAT_PATTERN } from "@codebase/meanderaw-core";
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { LoggerService } from "@codebase/observability";
-
-import { CharacteristicsService } from "../characteristics/characteristics.service";
 
 import { IncompleteCodeDrawingError } from "./draw.constants";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
@@ -34,10 +31,6 @@ export class DrawCommand extends CommandRunner {
     private readonly drawCodeService: DrawCodeService,
     @Inject(DrawRunService)
     private readonly drawRunService: DrawRunService,
-    @Inject(CharacteristicsService)
-    private readonly characteristicsService: CharacteristicsService,
-    @Inject(MeanderawDatabaseService)
-    private readonly databaseService: MeanderawDatabaseService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -49,29 +42,6 @@ export class DrawCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Decodes, measures, and persists the one meander `--rows`, `--columns`, and
-   * `--code` name, refusing the request when `--rows` or `--columns` is missing.
-   */
-  private async runCodeDrawing(
-    code: string,
-    rows: number | undefined,
-    columns: number | undefined,
-  ): Promise<void> {
-    if (
-      !CODE_FORMAT_PATTERN.test(code) &&
-      (rows === undefined || columns === undefined)
-    ) {
-      throw new IncompleteCodeDrawingError();
-    }
-
-    const meander = await this.drawCodeService.draw({ code, columns, rows });
-
-    this.logger.log("✨ Generated a meander by code", undefined, {
-      id: meander.id,
-    });
-  }
 
   // 🌎 Public Methods
 
@@ -106,21 +76,30 @@ export class DrawCommand extends CommandRunner {
     return Number.parseInt(value, 10);
   }
 
-  /** Syncs the characteristic catalog, then draws every meander, or the one `--code` names. */
+  /**
+   * Draws every meander, or the one `--code` names, which needs `--rows` and
+   * `--columns` unless the Code spells them.
+   */
   async run(
     _passedParameters: string[],
-    options: DrawCommandOptions,
+    { code, columns, rows }: DrawCommandOptions,
   ): Promise<void> {
-    await this.databaseService.syncCharacteristics(
-      this.characteristicsService.catalog(),
-    );
-
-    if (options.code === undefined) {
+    if (code === undefined) {
       await this.drawRunService.run();
 
       return;
     }
+    if (
+      !CODE_FORMAT_PATTERN.test(code) &&
+      (rows === undefined || columns === undefined)
+    ) {
+      throw new IncompleteCodeDrawingError();
+    }
 
-    await this.runCodeDrawing(options.code, options.rows, options.columns);
+    const meander = await this.drawCodeService.draw({ code, columns, rows });
+
+    this.logger.log("✨ Generated a meander by code", undefined, {
+      id: meander.id,
+    });
   }
 }

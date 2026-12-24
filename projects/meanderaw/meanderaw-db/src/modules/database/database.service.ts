@@ -5,30 +5,23 @@ import { Repository } from "typeorm";
 import {
   CHARACTERISTIC_INSERT_CHUNK_SIZE,
   MEANDER_INSERT_CHUNK_SIZE,
+  MEANDER_WRITE_LOCK_KEY,
   UnknownCharacteristicError,
 } from "./database.constants";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
 import { AggregateMarker } from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
-import { MeanderawDatabasePatternsService } from "./modules/meanderaw-database-patterns/meanderaw-database-patterns.service";
 
 import type { CharacteristicRecord } from "./modules/characteristic/characteristic.types";
-import type {
-  MeanderRecord,
-  MeanderShape,
-} from "./modules/meander/meander.types";
-import type {
-  MeanderHolding,
-  MeanderPatternShapeCount,
-} from "./modules/meanderaw-database-patterns/meanderaw-database-patterns.types";
+import type { MeanderRecord } from "./modules/meander/meander.types";
 import type { EntityManager } from "typeorm";
 import type { ColumnMetadata } from "typeorm/metadata/ColumnMetadata.js";
 
 /**
  * Persists meanders to the Postgres database `MEANDERAW_POSTGRES_DATABASE` names,
  * the one seam between the rendering pipeline and TypeORM. A meander's
- * characteristics are bridge rows, one per true boolean or number above 0,
+ * attributes are bridge rows, one per true boolean or number above 0,
  * keyed by the catalog; a missing row reads as 0 or false.
  */
 @Injectable()
@@ -40,7 +33,6 @@ export class DatabaseService {
     private readonly meanderRepository: Repository<Meander>,
     @InjectRepository(Characteristic)
     private readonly characteristicRepository: Repository<Characteristic>,
-    private readonly patternsService: MeanderawDatabasePatternsService,
   ) {}
 
   // 🔐 Private Fields
@@ -51,7 +43,7 @@ export class DatabaseService {
 
   /** Deletes the marker, after a write, so readers count from the meanders until the next rebuild. */
   private async invalidateAggregates(manager: EntityManager): Promise<void> {
-    await manager.query(`DELETE FROM ${this.table(AggregateMarker)}`);
+    await manager.getRepository(AggregateMarker).deleteAll();
   }
 
   /**
@@ -74,13 +66,19 @@ export class DatabaseService {
     );
   }
 
-  /** A table's schema-qualified, quoted name, for raw SQL. */
-  private table(entity: new () => object): string {
-    return this.meanderRepository.manager
-      .getRepository(entity)
-      .metadata.tablePath.split(".")
+  /** A table path's parts, quoted, for raw SQL. */
+  private quoted(tablePath = ""): string {
+    return tablePath
+      .split(".")
       .map((part) => `"${part}"`)
       .join(".");
+  }
+
+  /** A table's schema-qualified, quoted name, for raw SQL. */
+  private table(entity: new () => object): string {
+    return this.quoted(
+      this.meanderRepository.manager.getRepository(entity).metadata.tablePath,
+    );
   }
 
   /**
@@ -89,14 +87,15 @@ export class DatabaseService {
    */
   private async writeCharacteristics(
     manager: EntityManager,
-    records: readonly Pick<MeanderRecord, "characteristics" | "code">[],
+    records: readonly Pick<MeanderRecord, "attributes" | "code">[],
   ): Promise<void> {
     const registered = await manager.getRepository(Characteristic).find({
+      order: { key: "ASC" },
       select: { key: true },
     });
     const known = new Set(registered.map(({ key }) => key));
-    const rows = records.flatMap(({ characteristics, code }) =>
-      Object.entries(characteristics).map(([key, value]) => ({
+    const rows = records.flatMap(({ attributes, code }) =>
+      Object.entries(attributes).map(([key, value]) => ({
         code,
         key,
         value: value === true ? 1 : value,
@@ -132,63 +131,48 @@ export class DatabaseService {
 
   // 🌎 Public Methods
 
-  /** Truncates the meanders and their bridge rows in one statement, so a draw run regenerates them. The catalog stays. */
+  /** Truncates the meanders and their links in one statement. The catalogs stay. */
   async clear(): Promise<void> {
+    const links = this.meanderRepository.metadata.manyToManyRelations.map(
+      (relation) => this.quoted(relation.junctionEntityMetadata?.tablePath),
+    );
     await this.meanderRepository.query(
-      `TRUNCATE TABLE ${this.table(MeanderCharacteristic)}, ${this.table(Meander)}, ${this.table(AggregateMarker)}`,
+      `TRUNCATE TABLE ${[...links, this.table(MeanderCharacteristic), this.table(Meander), this.table(AggregateMarker)].join(", ")}`,
     );
   }
 
   /**
-   * Every Code the rows of one shape hold, so the draw run can skip them.
+   * Runs `work` in a transaction holding the meander writers' lock, so a second
+   * writer waits for the first rather than failing on its rows.
    */
-  async codes(shape: MeanderShape): Promise<Set<string>> {
-    const rows = await this.meanderRepository.find({
-      select: { code: true },
-      where: { columns: shape.columns, rows: shape.rows },
-    });
-
-    return new Set(rows.map(({ code }) => code));
-  }
-
-  /**
-   * Finds one meander by its formatted Code, which is its identity: the
-   * Code already spells out its columns, rows, lattice, and repeats.
-   */
-  async findOneByCode(code: string): Promise<Meander | null> {
-    return this.meanderRepository.findOneBy({ code });
-  }
-
-  /** The rows one pattern holds for, `batchSize` at a time in page order, each with its held booleans. */
-  patternRows(
-    key: string,
-    batchSize?: number,
-  ): AsyncGenerator<MeanderHolding[]> {
-    return this.patternsService.patternRows(key, batchSize);
-  }
-
-  /**
-   * Counts the rows each of `keys` holds per shape, in one pass over the
-   * bridge. Raw SQL, since the join spans three tables.
-   */
-  async patternShapeCounts(
-    keys: readonly string[],
-  ): Promise<MeanderPatternShapeCount[]> {
-    return this.patternsService.patternShapeCounts(keys);
-  }
-
-  /**
-   * Writes one meander row and its bridge rows. A Code already held is refused
-   * by the unique index over `code`.
-   */
-  async save(record: MeanderRecord): Promise<Meander> {
-    const { characteristics, ...row } = record;
-
+  async inWriteTransaction<Result>(
+    work: (manager: EntityManager) => Promise<Result>,
+  ): Promise<Result> {
     return this.meanderRepository.manager.transaction(async (manager) => {
+      // The lock lives and dies with the transaction, so it survives a pooler.
+      await manager.query(
+        `SELECT pg_advisory_xact_lock(${String(MEANDER_WRITE_LOCK_KEY)})`,
+      );
+
+      return work(manager);
+    });
+  }
+
+  /**
+   * Writes one meander and its bridge rows, within a given manager's
+   * transaction. A Code already held is refused.
+   */
+  async save(
+    record: MeanderRecord,
+    within: EntityManager = this.meanderRepository.manager,
+  ): Promise<Meander> {
+    const { attributes, ...row } = record;
+
+    return within.transaction(async (manager) => {
       const meander = await manager.save(Meander, row);
 
       await this.writeCharacteristics(manager, [
-        { characteristics, code: record.code },
+        { attributes, code: record.code },
       ]);
       await this.invalidateAggregates(manager);
 
@@ -236,18 +220,19 @@ export class DatabaseService {
   }
 
   /**
-   * Makes the catalog hold exactly `entries`: inserts each new key, updates the rest, and deletes
-   * every other row, whose bridge rows cascade with it.
+   * Makes the catalog hold exactly `entries`, within a given manager's
+   * transaction. Bridge rows cascade with a dropped key.
    */
   async syncCharacteristics(
     entries: readonly CharacteristicRecord[],
+    within: EntityManager = this.characteristicRepository.manager,
   ): Promise<void> {
     const keys = entries.map(({ key }) => key);
 
-    await this.characteristicRepository.manager.transaction(async (manager) => {
+    await within.transaction(async (manager) => {
       const held = await manager
         .getRepository(Characteristic)
-        .find({ select: { key: true } });
+        .find({ order: { key: "ASC" }, select: { key: true } });
       const heldKeys = new Set(held.map((row) => row.key));
 
       // An upsert burns an identity value per row even when the row exists, so

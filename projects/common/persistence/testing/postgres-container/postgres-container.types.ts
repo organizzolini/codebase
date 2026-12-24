@@ -7,12 +7,6 @@ import type {
 
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
-  /**
-   * Adds DuckLake and its role grant. Off by default, since its extensions
-   * break `postgresql-import --clean` for a missing table.
-   */
-  readonly analytical?: boolean;
-
   /** Extensions created in the project's schema as admin, such as `vector`. */
   readonly extensions?: readonly string[];
 

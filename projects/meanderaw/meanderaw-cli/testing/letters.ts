@@ -1,23 +1,23 @@
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "../src/modules/characteristics/modules/characteristic-context/characteristic-context.service";
-import { LetterUtilitiesService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service";
-import { LETTER_ORIENTATION_NAMES } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/letter.constants";
-import { ArabicLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/arabic-letter-characteristics/arabic-letter-characteristics.service";
-import { GreekLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/greek-letter-characteristics/greek-letter-characteristics.service";
-import { HangulLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/hangul-letter-characteristics/hangul-letter-characteristics.service";
-import { HanziLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/hanzi-letter-characteristics/hanzi-letter-characteristics.service";
-import { HebrewKatakanaLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/hebrew-katakana-letter-characteristics/hebrew-katakana-letter-characteristics.service";
-import { LatinLetterCharacteristicsService } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/modules/latin-letter-characteristics/latin-letter-characteristics.service";
-import { SubmatrixUtilitiesService } from "../src/modules/characteristics/modules/submatrix-utilities/submatrix-utilities.service";
+import { AttributeContextService } from "../src/modules/attributes/modules/attribute-context/attribute-context.service";
+import { LetterUtilitiesService } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter-utilities.service";
+import { LETTER_ORIENTATION_NAMES } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter.constants";
+import { ArabicLetterAttributesService } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/arabic-letter-attributes/arabic-letter-attributes.service";
+import { GreekLetterAttributesService } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/greek-letter-attributes/greek-letter-attributes.service";
+import { HangulLetterAttributesService } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/hangul-letter-attributes/hangul-letter-attributes.service";
+import { HanziLetterAttributesService } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/hanzi-letter-attributes/hanzi-letter-attributes.service";
+import { HebrewKatakanaLetterAttributesService } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/hebrew-katakana-letter-attributes/hebrew-katakana-letter-attributes.service";
+import { LatinLetterAttributesService } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/modules/latin-letter-attributes/latin-letter-attributes.service";
+import { SubmatrixUtilitiesService } from "../src/modules/attributes/modules/submatrix-utilities/submatrix-utilities.service";
 
 import type {
-  CharacteristicEvaluator,
-  CharacteristicEvaluatorGroup,
+  AttributeEvaluator,
+  AttributeEvaluatorGroup,
   SubmatrixWindow,
-} from "../src/modules/characteristics/characteristics.types";
-import type { LetterOrientationName } from "../src/modules/characteristics/modules/submatrix-utilities/modules/letter-utilities/letter.types";
+} from "../src/modules/attributes/attributes.types";
+import type { LetterOrientationName } from "../src/modules/attributes/modules/submatrix-utilities/modules/letter-utilities/letter.types";
 import type { Type } from "@nestjs/common";
 
 /**
@@ -89,38 +89,38 @@ export function expectedCounts(
 
 /** Reads `service`'s evaluators back by orientation name once its `compile` — run by the test's `beforeAll` — has built its testing module. */
 export function letterHarness(
-  service: Type<CharacteristicEvaluatorGroup<number>>,
+  service: Type<AttributeEvaluatorGroup<number>>,
 ): LetterHarness {
-  let contextService: CharacteristicContextService;
-  let evaluators: readonly CharacteristicEvaluator<number>[] = [];
+  let contextService: AttributeContextService;
+  let evaluators: readonly AttributeEvaluator<number>[] = [];
 
   const compile = async (): Promise<void> => {
     const built = await buildTestingModule(service, {
       imports: [CodeModule, MatrixModule],
       providers: [
-        CharacteristicContextService,
+        AttributeContextService,
         LetterUtilitiesService,
-        ArabicLetterCharacteristicsService,
-        GreekLetterCharacteristicsService,
-        HangulLetterCharacteristicsService,
-        HanziLetterCharacteristicsService,
-        HebrewKatakanaLetterCharacteristicsService,
-        LatinLetterCharacteristicsService,
+        ArabicLetterAttributesService,
+        GreekLetterAttributesService,
+        HangulLetterAttributesService,
+        HanziLetterAttributesService,
+        HebrewKatakanaLetterAttributesService,
+        LatinLetterAttributesService,
         SubmatrixUtilitiesService,
       ],
     });
 
-    contextService = await built.module.resolve(CharacteristicContextService);
+    contextService = await built.module.resolve(AttributeContextService);
     evaluators = built.instance.evaluators;
   };
 
   /** Readings of `select`'s evaluators at read time, so compiles apply. */
   const readings = (
-    select: () => readonly CharacteristicEvaluator<number>[],
+    select: () => readonly AttributeEvaluator<number>[],
   ): LetterReadings => {
     const named = (
       name: LetterOrientationName,
-    ): CharacteristicEvaluator<number> | undefined => {
+    ): AttributeEvaluator<number> | undefined => {
       const selected = select();
       if (selected.length !== LETTER_ORIENTATION_NAMES.length) {
         throw new RangeError(

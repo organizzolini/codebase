@@ -1,42 +1,33 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-
 import { Inject, Injectable } from "@nestjs/common";
 
-import {
-  MeanderawDatabaseAggregatesService,
-  MeanderawDatabaseService,
-} from "@codebase/meanderaw-db";
+import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { LoggerService } from "@codebase/observability";
 
-import { CorpusService } from "../../../corpus/corpus.service";
-import { HistoricalCorpusService } from "../../../corpus/modules/historical-corpus/historical-corpus.service";
+import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
+import { DrawWriteService } from "../draw-write/draw-write.service";
 
 import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
-import { DrawIndexService } from "./modules/draw-index/draw-index.service";
+
+import type { MeanderRecord } from "@codebase/meanderaw-db";
+import type { EntityManager } from "typeorm";
 
 /**
- * Executes a full draw run: clears existing meander rows, ingests the
- * historical corpus, enumerates the budgeted lattice space, writes the HTML
- * index pages, and rebuilds the aggregate count tables.
+ * Executes a full draw run in one transaction on one connection: replaces the
+ * meanders and their links, or changes nothing.
  */
 @Injectable()
 export class DrawRunService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(DrawEnumerationService)
-    private readonly drawEnumerationService: DrawEnumerationService,
-    @Inject(DrawIndexService)
-    private readonly drawIndexService: DrawIndexService,
-    @Inject(CorpusService)
-    private readonly corpusService: CorpusService,
-    @Inject(HistoricalCorpusService)
-    private readonly historicalCorpusService: HistoricalCorpusService,
     @Inject(MeanderawDatabaseService)
     private readonly databaseService: MeanderawDatabaseService,
-    @Inject(MeanderawDatabaseAggregatesService)
-    private readonly aggregatesService: MeanderawDatabaseAggregatesService,
+    @Inject(DrawEnumerationService)
+    private readonly drawEnumerationService: DrawEnumerationService,
+    @Inject(DrawWriteService)
+    private readonly drawWriteService: DrawWriteService,
+    @Inject(AttributeCatalogService)
+    private readonly catalogService: AttributeCatalogService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(DrawRunService.name);
@@ -49,53 +40,71 @@ export class DrawRunService {
   // 🔏 Private Methods
 
   /**
-   * Writes `output/index.html` and every pattern's page. Runs once both halves
-   * have committed.
+   * Writes a batch with its links, adding the values it is first to hold,
+   * and returns how many of the batch are hardcoded.
    */
-  private async writePages(): Promise<void> {
-    const pages = await this.drawIndexService.build();
+  private async write(
+    manager: EntityManager,
+    ids: Map<string, string>,
+    linked: readonly { meander: MeanderRecord; slugs: readonly string[] }[],
+  ): Promise<number> {
+    const meanders = linked.map(({ meander }) => meander);
+    await this.catalogService.addValues(
+      manager,
+      ids,
+      linked.flatMap(({ slugs }) => slugs),
+    );
+    await this.drawWriteService.insert(
+      manager,
+      linked.map(({ meander, slugs }) => ({
+        attributeIds: slugs.map((slug) =>
+          this.catalogService.attributeId(ids, slug),
+        ),
+        meander,
+      })),
+    );
 
-    for (const [relativePath, content] of Object.entries(pages)) {
-      const fullPath = path.join("output", relativePath);
-
-      await mkdir(path.dirname(fullPath), { recursive: true });
-      await writeFile(fullPath, content);
-    }
-
-    this.logger.log("✨ Rebuilt the index pages");
+    return meanders.filter(({ isHardcoded }) => isHardcoded).length;
   }
 
   // 🌎 Public Methods
 
   /**
-   * Draws every meander after clearing the existing rows. The hardcoded corpus
-   * goes first, so its rows keep their Codes.
+   * Replaces every meander, a batch at a time. Others read the old ones until
+   * it commits.
    */
   public async run(): Promise<void> {
-    await this.databaseService.clear();
+    const counts = await this.databaseService.inWriteTransaction(
+      async (manager) => {
+        await this.drawWriteService.clear(manager);
+        const ids = await this.catalogService.sync(manager);
+        let hardcoded = 0;
+        let total = 0;
 
-    // `ingest` hands back one row per corpus entry, and entries that share a
-    // Code share a row, so the rows are counted by id rather than by entry.
-    const ingested = await this.corpusService.ingest(
-      this.historicalCorpusService.entries(),
+        for await (const meanders of this.drawEnumerationService.batches()) {
+          const linked = meanders.map((meander) => ({
+            meander,
+            slugs: this.catalogService.toSlugs(meander),
+          }));
+          hardcoded += await this.write(manager, ids, linked);
+          total += meanders.length;
+        }
+
+        await this.drawWriteService.dropUnusedValues(manager);
+
+        return { enumerated: total - hardcoded, hardcoded, total };
+      },
     );
-    const hardcoded = new Set(ingested.map(({ id }) => id)).size;
 
-    this.logger.log("✨ Ingested the historical corpus", undefined, {
-      hardcoded,
-    });
-
-    const enumerated = await this.drawEnumerationService.drawAll();
-
-    this.logger.log("✨ Generated every meander", undefined, {
-      enumerated,
-      hardcoded,
-      total: enumerated + hardcoded,
-    });
-
-    await this.writePages();
-    await this.aggregatesService.rebuild();
-
-    this.logger.log("✨ Rebuilt the aggregate counts");
+    try {
+      await this.drawWriteService.vacuum();
+    } catch (error) {
+      // The draw is committed, so failing here would only redraw it all.
+      // Postgres reclaims what this left on its own, later.
+      this.logger.warn("🧹 Skipped the vacuum after a draw", undefined, {
+        error: String(error),
+      });
+    }
+    this.logger.log("✨ Generated every meander", undefined, counts);
   }
 }

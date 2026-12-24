@@ -154,7 +154,11 @@ describe(TileEnumerationService, () => {
     });
 
     it("refuses to walk a shape whose edges outgrow a 32-bit mask, however large the budget", async () => {
-      const configured = await createService({ DRAW_EDGE_BUDGET: 40 });
+      // Below the schema, which stops at 24.
+      const { instance: configured } = await buildTestingModule(
+        TileEnumerationService,
+        moduleOptions(() => 40),
+      );
 
       expect(configured.isAdmitted({ columns: 3, rows: 6 })).toBe(true);
       expect(() => configured.orbitMinima(6, 3)).toThrow(OversizedTileError);
