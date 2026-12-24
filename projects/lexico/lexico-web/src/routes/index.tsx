@@ -1,5 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
+import { toSearchQuery } from "../components/dictionary-page/dictionary-page.utilities";
+
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -9,9 +11,7 @@ import type { ReactNode } from "react";
  */
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
-    // Redirect home to search page
-    // oxlint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router expects redirect to be thrown
-    throw redirect({ to: "/search" });
+    redirect({ search: toSearchQuery(""), throw: true, to: "/dictionary" });
   },
   component: IndexPage,
 });

@@ -481,6 +481,27 @@ describe("filter strip", () => {
     expect(emitted.at(-1)).not.toHaveProperty("filtering");
   });
 
+  it("joins alternatives by or, and keeps one so when it moves", async () => {
+    const alternatives = [
+      { ...EVEN, either: "search" },
+      { ...EVEN, either: "search", values: ["odd"] },
+    ];
+
+    render(<Harness initial={[...alternatives, DIGITS]} />);
+
+    expect(button("Parity")).toBeDefined();
+    expect(button("Digits")).toBeDefined();
+
+    fireEvent.click(button("or Parity"));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Primes/u }));
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      alternatives[0],
+      { either: "search", field: "primes", operator: "IS", values: [] },
+      DIGITS,
+    ]);
+  });
+
   it("offers a range no other rule", async () => {
     render(<Harness initial={[DIGITS]} />);
     fireEvent.click(button("Digits options"));

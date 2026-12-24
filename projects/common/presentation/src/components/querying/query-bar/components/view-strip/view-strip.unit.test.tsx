@@ -84,6 +84,18 @@ describe(ViewStrip, () => {
     });
   });
 
+  it("draws nothing over a catalog that lists no views", () => {
+    const { container } = render(
+      <ViewStrip
+        catalog={{ ...CATALOG, views: [] }}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        value={EMPTY_QUERY}
+      />,
+    );
+
+    expect(container.childElementCount).toBe(0);
+  });
+
   it("draws no links without toHref", async () => {
     render(
       <ViewStrip

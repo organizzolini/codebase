@@ -231,6 +231,15 @@ export class InferenceService {
     return { output: { model: producedBy, vectors }, usage };
   }
 
+  /** Embeds texts in one request, never retrying, for a caller with a deadline. */
+  async embedOnce(
+    model: string,
+    texts: string[],
+    options: EmbedOptions = {},
+  ): Promise<InferenceResult<EmbeddingResult>> {
+    return this.embeddings.request(model, texts, options);
+  }
+
   /** Generates text at the tier's temperature. */
   async generate(
     tier: InferenceTier,

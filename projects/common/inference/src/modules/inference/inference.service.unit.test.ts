@@ -844,6 +844,26 @@ describe(InferenceService, () => {
     });
   });
 
+  describe("embedOnce", () => {
+    beforeEach(() => {
+      embeddings.request.mockReset();
+    });
+
+    it("makes one request, with the caller's options, and never retries", async () => {
+      expect.hasAssertions();
+
+      embeddings.request.mockRejectedValue(unavailable);
+      const { signal } = new AbortController();
+
+      await expect(
+        service.embedOnce("vendor/embedding", ["a", "b"], { signal }),
+      ).rejects.toBe(unavailable);
+      expect(embeddings.request.mock.calls).toStrictEqual([
+        ["vendor/embedding", ["a", "b"], { signal }],
+      ]);
+    });
+  });
+
   describe("environment", () => {
     it("accepts a key and a model", () => {
       expect(

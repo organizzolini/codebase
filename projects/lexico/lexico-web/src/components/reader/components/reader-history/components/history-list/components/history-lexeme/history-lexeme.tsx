@@ -26,7 +26,7 @@ export interface HistoryLexemeProperties {
 
 /**
  * The full dictionary card of the lexeme a history entry recorded, exactly as
- * the search page shows it, loaded when the entry first appears.
+ * the dictionary shows it, loaded when the entry first appears.
  */
 export function HistoryLexeme(
   properties: Readonly<HistoryLexemeProperties>,

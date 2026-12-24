@@ -26,6 +26,15 @@ export const HALF_TAG_BY_HALF = {
   "2": "After Peak",
 } as const;
 
+/** Degrees into a sign at which an ingress happens: its ends, decans and peak. */
+export const INGRESS_BOUNDARY_DEGREES = [
+  0,
+  DEGREES_PER_DECAN,
+  DEGREES_PER_HALF,
+  2 * DEGREES_PER_DECAN,
+  DEGREES_PER_SIGN,
+] as const;
+
 /** Symbol of a sign's peak, shared by its ingress and both halves' stays. */
 export const PEAK_SYMBOL = "⛰️";
 

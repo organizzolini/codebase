@@ -16,6 +16,17 @@ describe("main end-to-end suite", () => {
       });
     });
 
+    it("keeps the OpenRouter variables, which every command but embeddings does without", () => {
+      expect.hasAssertions();
+
+      const variables = {
+        OPENROUTER_API_KEY: "key",
+        OPENROUTER_EMBEDDING_MODEL: "model",
+      };
+
+      expect(environmentSchema.parse(variables)).toMatchObject(variables);
+    });
+
     it("reads only LEXICO_POSTGRES_*, ignoring the root's admin login", () => {
       expect.hasAssertions();
 

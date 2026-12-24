@@ -1,5 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   Author,
@@ -16,6 +16,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
 import { createRepositoryMock } from "../../../../../testing/mocks";
+import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { ClearCommand } from "./clear.command";
 
@@ -32,7 +33,12 @@ describe(ClearCommand, () => {
   let authorsRepository: Repository<Author>;
   let tokensRepository: Repository<Token>;
 
+  const lexemeFrequencyService = {
+    refresh: vi.fn<() => Promise<void>>(),
+  };
+
   const createProviders = (): Provider[] => [
+    { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
     {
       provide: getRepositoryToken(Lexeme),
       useValue: createRepositoryMock<Lexeme>(),
@@ -132,6 +138,7 @@ describe(ClearCommand, () => {
     expect(linesRepository.createQueryBuilder).toHaveBeenCalledTimes(1);
     expect(textsRepository.createQueryBuilder).toHaveBeenCalledTimes(1);
     expect(authorsRepository.createQueryBuilder).toHaveBeenCalledTimes(1);
+    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
   });
 
   it("clears only dictionary data when literature is disabled", async () => {
@@ -150,6 +157,7 @@ describe(ClearCommand, () => {
     expect(linesRepository.createQueryBuilder).not.toHaveBeenCalled();
     expect(textsRepository.createQueryBuilder).not.toHaveBeenCalled();
     expect(authorsRepository.createQueryBuilder).not.toHaveBeenCalled();
+    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
   });
 
   it("clears only literature data when dictionary is disabled", async () => {
@@ -168,6 +176,10 @@ describe(ClearCommand, () => {
     expect(linesRepository.createQueryBuilder).toHaveBeenCalledTimes(1);
     expect(textsRepository.createQueryBuilder).toHaveBeenCalledTimes(1);
     expect(authorsRepository.createQueryBuilder).toHaveBeenCalledTimes(1);
+    expect(lexemeFrequencyService.refresh).toHaveBeenCalledExactlyOnceWith();
+    expect(authorsRepository.createQueryBuilder).toHaveBeenCalledBefore(
+      vi.mocked(lexemeFrequencyService.refresh),
+    );
   });
 
   it("uses prompted boolean values when options are missing", async () => {
@@ -228,6 +240,20 @@ describe(ClearCommand, () => {
     expect(authorsRepository.createQueryBuilder).not.toHaveBeenCalled();
   });
 
+  it("does not refresh lemma frequencies when clearing literature fails", async () => {
+    vi.mocked(authorsRepository.createQueryBuilder).mockImplementationOnce(
+      () => {
+        throw new Error("boom");
+      },
+    );
+
+    await expect(
+      command.run([], { dictionary: false, literature: true }),
+    ).rejects.toThrow("boom");
+
+    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
+  });
+
   it("skips all deletion when both dictionary and literature are disabled", async () => {
     await command.run([], {
       dictionary: false,
@@ -243,5 +269,6 @@ describe(ClearCommand, () => {
     expect(linesRepository.createQueryBuilder).not.toHaveBeenCalled();
     expect(textsRepository.createQueryBuilder).not.toHaveBeenCalled();
     expect(authorsRepository.createQueryBuilder).not.toHaveBeenCalled();
+    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
   });
 });

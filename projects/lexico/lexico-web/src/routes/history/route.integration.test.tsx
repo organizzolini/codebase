@@ -2,9 +2,13 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { graphqlMockServer } from "@codebase/interface/testing";
+import {
+  graphqlMockServer,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
+import { serveDictionaryApi } from "../../../testing/dictionary-api";
 import { lexicoApi } from "../../../testing/lexico-api";
 import { TextReaderDocument } from "../../graphql/generated/operations";
 import { getRouter } from "../../router";
@@ -76,15 +80,19 @@ describe("route", () => {
   });
 
   it("reruns a recent search when it is clicked", async () => {
+    serveDictionaryApi();
     globalThis.localStorage.setItem(HISTORY_KEY, JSON.stringify([SEARCH]));
     const router = getRouter();
     await renderRoute(router, "/history");
 
     fireEvent.click(await screen.findByRole("button", { name: "Open amo" }));
 
-    await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({ query: "amo" });
-    });
+    await expect(screen.findByRole("searchbox")).resolves.toHaveProperty(
+      "value",
+      "amo",
+    );
+    expect(router.state.location.pathname).toBe("/dictionary");
+    await settleGraphqlMockServer();
   });
 
   it("opens a recent lookup at its line in its text", async () => {
