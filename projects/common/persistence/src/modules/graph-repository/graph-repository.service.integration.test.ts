@@ -13,7 +13,7 @@ import { withGeneratedEdges } from "../render/modules/render-entities/modules/re
 
 import { GraphRepositoryError } from "./graph-repository.constants";
 import { GraphRepositoryModule } from "./graph-repository.module";
-import { createGraphRepository } from "./graph-repository.utilities";
+import { GraphRepositoryService } from "./graph-repository.service";
 
 import type { GraphRepository } from "./graph-repository.types";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
@@ -32,9 +32,10 @@ const EDGES = [
   [4, 5],
 ];
 
-describe(createGraphRepository, () => {
+describe(GraphRepositoryService, () => {
   let container: StartedPostgresContainer;
   let dataSource: DataSource;
+  let graphs: GraphRepositoryService;
   let shelves: GraphRepository<ShelfTag>;
 
   const names = async (
@@ -58,7 +59,11 @@ describe(createGraphRepository, () => {
       synchronize: true,
     });
     await dataSource.initialize();
-    shelves = createGraphRepository(dataSource, ShelfTag);
+    const module = await Test.createTestingModule({
+      imports: [GraphRepositoryModule],
+    }).compile();
+    graphs = module.get(GraphRepositoryService);
+    shelves = graphs.create(dataSource, ShelfTag);
     await shelves.insert(
       [1, 2, 3, 4, 5, 6].map((id) => ({ id, name: `shelf ${String(id)}` })),
     );
@@ -206,7 +211,7 @@ describe(createGraphRepository, () => {
   it("refuses an entity that declares no generated edge", () => {
     expect.hasAssertions();
 
-    expect(() => createGraphRepository(dataSource, Widget)).toThrow(
+    expect(() => graphs.create(dataSource, Widget)).toThrow(
       GraphRepositoryError,
     );
   });
@@ -214,7 +219,7 @@ describe(createGraphRepository, () => {
   it("refuses an entity named by a string, which cannot declare an edge", () => {
     expect.hasAssertions();
 
-    expect(() => createGraphRepository(dataSource, "ShelfTag")).toThrow(
+    expect(() => graphs.create(dataSource, "ShelfTag")).toThrow(
       GraphRepositoryError,
     );
   });
@@ -222,7 +227,7 @@ describe(createGraphRepository, () => {
   it("refuses an undirected graph, which has no parents or children", () => {
     expect.hasAssertions();
 
-    expect(() => createGraphRepository(dataSource, Network)).toThrow(
+    expect(() => graphs.create(dataSource, Network)).toThrow(
       GraphRepositoryError,
     );
   });

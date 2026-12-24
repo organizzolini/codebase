@@ -55,7 +55,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **psql**:
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quit**: The psql command that stops a sourced extension script, so `cron_scheduler--1.0.sql` loads only through `CREATE EXTENSION`.
-- **quoter**:
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
 - **reaper**: The helper container testcontainers starts to remove a run's containers afterwards, pulled from `REAPER_CONTAINER_IMAGE`.
 - **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.

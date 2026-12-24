@@ -369,9 +369,8 @@ table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
 GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
 ```
 
-Outside Nest, `createGraphRepository(dataSource, Tag)` builds the same. A source is the
-parent and a target the child (`directed: true` only); a walk includes the node it starts
-from, takes a node, a key, or a list of either, and ends on a cycle.
+A source is the parent and a target the child (`directed: true` only); a walk includes the
+node it starts from, takes a node, a key, or a list of either, and ends on a cycle.
 
 | Method                                                         | Returns                                             |
 | -------------------------------------------------------------- | --------------------------------------------------- |

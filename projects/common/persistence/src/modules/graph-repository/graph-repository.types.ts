@@ -15,6 +15,9 @@ export type GraphAncestorsTree<Node extends ObjectLiteral> = Node & {
 
 /** What a walk over one graph entity needs: repositories, key and names. */
 export interface GraphContext<Node extends ObjectLiteral> {
+  /** The step from a parent to its children. */
+  readonly down: GraphStep;
+
   /** The generated edge entity. */
   readonly edge: GraphEntity;
 
@@ -42,11 +45,8 @@ export interface GraphContext<Node extends ObjectLiteral> {
   /** The node entity's repository. */
   readonly repository: Repository<Node>;
 
-  /** The edge property of a parent. */
-  readonly sourceColumn: string;
-
-  /** The edge property of a child. */
-  readonly targetColumn: string;
+  /** The step from a child to its parents. */
+  readonly up: GraphStep;
 }
 
 /** A node with its descendants nested under `children`, one entry per parent. */
@@ -115,7 +115,7 @@ export interface GraphNavigation<Node extends ObjectLiteral> {
   /** The nodes with no parents. */
   findRoots: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
 
-  /** Every root with its children nested beneath it, read in two queries. */
+  /** Every root with its children nested beneath it: one query for the nodes, one for the edges. */
   findTrees: (
     options?: GraphFindOptions<Node>,
   ) => Promise<GraphDescendantsTree<Node>[]>;
@@ -190,9 +190,12 @@ export interface GraphSearch<Node extends ObjectLiteral> {
   /** The find options for the node query. */
   readonly options?: GraphFindOptions<Node> | undefined;
 
-  /** The edge property it leaves by, then the one it arrives at. */
-  readonly step: readonly [string, string];
+  /** Which way it goes. */
+  readonly step: GraphStep;
 }
+
+/** The edge property a walk leaves by, then the one it reaches. */
+export type GraphStep = readonly [string, string];
 
 /** A search that also nests what it finds. */
 export interface GraphTreeSearch<
@@ -211,6 +214,6 @@ export interface GraphWalk {
   /** The alias of the recursive set. */
   readonly closureAlias: string;
 
-  /** The edge property it leaves by, then the one it arrives at. */
-  readonly step: readonly [string, string];
+  /** Which way it goes. */
+  readonly step: GraphStep;
 }

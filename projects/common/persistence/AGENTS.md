@@ -57,7 +57,9 @@ src/
         modules/postgresql-merge-sql/      # Builds the statements, reads nothing
       modules/postgresql-port-forward/  # Reads the project's role Secret and holds one kubectl port-forward open for every cluster database
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
-    graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
+    graph-repository/               # GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
+      modules/graph-trees/          # Nests a graph's nodes into trees, from one node or every root
+      modules/graph-walks/          # Queries the nodes a walk reaches, in one recursive statement
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
       modules/postgresql-credentials/
       modules/postgresql-dump/
