@@ -155,6 +155,7 @@ describe(TagsService, () => {
         "tile-crossing-cycle-count-1",
         "top-border-touch-count-2",
         "total-turn-count-2",
+        "total-turn-count-is-at-most-two",
         "west-edge-count-4",
         "ends-are-lattice-neighbors",
         "free-ends-equal-forks",

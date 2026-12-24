@@ -67,6 +67,11 @@ adding an evaluator there and its key to that list, never a motif service or a s
 key that is not a letter, a comparison or a pattern must be listed in `ROOT_ATTRIBUTE_KEYS`.
 `toSlugs` leaves pattern tags to their definitions.
 
+**A named pattern is one entry of `PATTERN_DEFINITIONS`** (`meanderaw-db`): tag rules that decide
+its links, and a view filtering on its tag. It must agree with its evaluator, which
+`patterns.service.integration.test.ts` checks at sixteen edges and on the historical corpus.
+`PatternsService.write(manager)` brings tags, trees, links and views up to date; call it last in a draw's transaction.
+
 **A hardcoded row is measured, never labelled.** The historical corpus keeps only each
 entry's Code and shape; the directory a drawing was once filed under is gone, so a hardcoded
 meander holds a pattern for exactly the reason an enumerated one does.
@@ -173,5 +178,5 @@ their own throwaway `persistence-postgres:local` container, migrated by the real
 must be running to test them; build the image first with `nx run persistence:postgres-image:build`. `DatabaseModule` is the project's own database module and
 is passed to that helper as `database`.
 
-There is deliberately no second command, and no other flag — see "One Command" and
+The other command, `patterns`, draws nothing; there is no other flag — see "One Command" and
 "Output Layout" in [README.md](./README.md).

@@ -311,6 +311,7 @@ export const BOOLEAN_CHARACTERISTIC_KEYS = [
   "tightestTurnsEqualComponents",
   "tightestTurnsEqualFreeEnds",
   "tileCrossingsEqualRows",
+  "totalTurnCountIsAtMostTwo",
   "totalTurnsEqualTwiceRowsTimesComponents",
 ] as const;
 

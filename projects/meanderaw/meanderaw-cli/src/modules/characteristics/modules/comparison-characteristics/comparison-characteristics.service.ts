@@ -59,7 +59,7 @@ export class ComparisonCharacteristicsService implements CharacteristicEvaluator
 
   // 🔑 Public Fields
 
-  /** Every comparison: the equalities first, then the three at-least ones. */
+  /** Every comparison: equalities, then the at-least ones, then at-most. */
   public readonly evaluators: readonly CharacteristicEvaluator<boolean>[] = [
     this.comparison({
       description:
@@ -234,6 +234,14 @@ export class ComparisonCharacteristicsService implements CharacteristicEvaluator
         context.columns - 1,
       key: "doubleHorizontalEdgesAreAtLeastColumnsMinusOne",
       name: "Double Horizontal Edges Are At Least Columns Minus One",
+    }),
+    this.comparison({
+      description:
+        "Whether the ink makes at most two turns, over every strand.",
+      formula: String.raw`\tau \leq 2`,
+      holds: (context) => this.totalTurnService.compute(context) <= 2,
+      key: "totalTurnCountIsAtMostTwo",
+      name: "Total Turn Count Is At Most Two",
     }),
   ];
 

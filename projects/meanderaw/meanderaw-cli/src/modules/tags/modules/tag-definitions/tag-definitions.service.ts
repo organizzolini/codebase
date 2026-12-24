@@ -181,6 +181,13 @@ export class TagDefinitionsService {
     });
   }
 
+  /** A number's value tag slug, rounded to four places; none for zero. */
+  private valueSlug(number: TagDefinition, value: number): string | undefined {
+    const rounded = Math.round(value * DECIMAL_SCALE) / DECIMAL_SCALE;
+
+    return rounded === 0 ? undefined : `${number.slug}-${rounded}`;
+  }
+
   // 🌎 Public Methods
 
   /** Every group and attribute; value tags come from the values found. */
@@ -202,9 +209,7 @@ export class TagDefinitionsService {
     }
     if (value === true) return definition.slug;
 
-    const rounded = Math.round(value * DECIMAL_SCALE) / DECIMAL_SCALE;
-
-    return rounded === 0 ? undefined : `${definition.slug}-${rounded}`;
+    return this.valueSlug(definition, value);
   }
 
   /** The value tag a slug names; undefined for any other slug. */
@@ -216,7 +221,7 @@ export class TagDefinitionsService {
     if (attribute?.kind !== "number") return undefined;
 
     // Only the spelling `linkSlug` writes, so no value has two slugs.
-    return this.linkSlug(attribute.key ?? "", Number(value)) === slug
+    return this.valueSlug(attribute, Number(value)) === slug
       ? this.valueOf(attribute, Number(value))
       : undefined;
   }

@@ -119,6 +119,7 @@ const FALSE_BOOLEAN_CHARACTERISTICS: Readonly<
   tightestTurnsEqualComponents: false,
   tightestTurnsEqualFreeEnds: false,
   tileCrossingsEqualRows: false,
+  totalTurnCountIsAtMostTwo: false,
   totalTurnsEqualTwiceRowsTimesComponents: false,
 };
 
@@ -184,3 +185,23 @@ function zeroLetterCounts(): Readonly<Record<LetterCharacteristicKey, number>> {
   assertLetterCounts(counts);
   return counts;
 }
+
+/** Two rows, 300 columns: a spine with a tooth under each. */
+export const WIDE_COMB = {
+  code: `6${"7".repeat(298)}5${"8".repeat(300)}`,
+  columns: 300,
+  rows: 2,
+};
+
+/** Three rows, 200 columns: a zigzag spine with teeth, turning each column. */
+export const WIDE_PURE_TREE = {
+  code: [
+    // Top row: down, then east from an even column or west from an odd one.
+    "65".repeat(100),
+    // Middle row: up and down, then east from an odd column or west from an even one.
+    `c${"ed".repeat(99)}c`,
+    "8".repeat(200),
+  ].join(""),
+  columns: 200,
+  rows: 3,
+};

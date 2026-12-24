@@ -31,7 +31,7 @@ container's admin login, which Nx also loads into every task and which meanderaw
 
 ## 🖌️ One Command
 
-Meanderaw has one command, `draw`, and it is the default — so `nx run meanderaw-cli:start` runs it.
+Meanderaw draws with one command, `draw`, and it is the default — so `nx run meanderaw-cli:start` runs it.
 Both of its modes write the Postgres database `MEANDERAW_POSTGRES_DATABASE` names, and which one runs is
 decided by whether a Code was named:
 
@@ -43,6 +43,11 @@ decided by whether a Code was named:
 The three flags of the single-drawing mode go together: `--code` is what
 selects that mode over the draw run, and it is refused without both `--rows` and
 `--columns`, since passing none of the three is how the draw run is asked for.
+
+`patterns` (`--args="patterns"`) draws nothing: it rewrites the named patterns' links and their
+saved views from the tags already stored, in one transaction, so a changed definition needs no redraw.
+`PATTERN_DEFINITIONS` in `@codebase/meanderaw-db` holds each pattern once, as a list of tags a meander
+must or must not hold. Running it twice changes nothing.
 
 **There is nothing else to pass.** `--type`, `--modifier` and the parameters it carried
 (`--strands`, `--branches`, `--direction`, `--flip`, `--offset`), `--sub-family`,

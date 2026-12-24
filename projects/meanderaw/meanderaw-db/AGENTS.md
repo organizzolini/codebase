@@ -50,7 +50,7 @@ src/
       characteristic/                    # Characteristic catalog, bridge, and record types
       meander/                           # Meander entity and record/shape types
       tag/                               # Tags, their trees and links, and refreshTagTrees
-      view/                              # Saved views
+      view/                              # Saved views and PATTERN_DEFINITIONS
       meanderaw-database-aggregates/     # Aggregate count entities and rebuild service
       meanderaw-database-patterns/       # Pattern shape counts and batched row streaming
 testing/

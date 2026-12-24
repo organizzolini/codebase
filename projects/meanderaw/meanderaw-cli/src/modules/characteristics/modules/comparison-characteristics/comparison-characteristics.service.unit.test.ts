@@ -57,6 +57,11 @@ const COMPARISONS = [
     "02x03y040c3b",
     "02x03y044ca9",
   ],
+  [
+    "totalTurnCountIsAtMostTwo",
+    "02x03y044ca9",
+    "16x02y12756375423737163398829ab33b1a3b",
+  ],
 ] as const;
 
 describe(ComparisonCharacteristicsService, () => {
