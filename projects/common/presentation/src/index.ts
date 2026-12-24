@@ -66,8 +66,8 @@ export * from "./components/querying/query-results/components/open-notice-region
 export * from "./components/querying/query-results/components/option-failures/option-failures";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
 export type {
+  QueryPageRead,
   QueryReadKey,
-  QueryReadOptions,
   QueryReadSettings,
 } from "./components/querying/query-results/components/query-read/query-read.types";
 export {
