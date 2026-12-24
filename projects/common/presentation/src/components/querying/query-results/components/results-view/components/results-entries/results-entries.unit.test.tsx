@@ -41,29 +41,6 @@ describe(ResultsEntries, () => {
     expect(row.children).toHaveLength(2);
     expect(within(row).getByRole("rowheader").textContent).toBe("item-1");
     expect(row.style.getPropertyValue("--query-indent")).toBe("0.5rem");
-    expect(row.getAttribute("aria-busy")).toBeNull();
-  });
-
-  it.each(["list", "table"] as const)("dims what awaits in a %s", (layout) => {
-    render(
-      <table>
-        <tbody>
-          <tr>
-            <td />
-          </tr>
-          <ResultsEntries
-            path={[]}
-            rows={ROWS}
-            settings={toSettings(serveReads(), { layout })}
-            isBusy
-          />
-        </tbody>
-      </table>,
-    );
-
-    const busy = screen.getByText("item-1").closest("[aria-busy='true']");
-
-    expect(busy?.className).toContain("opacity-50");
   });
 
   it("lays cards out at least as wide as asked, else twelve rems", () => {

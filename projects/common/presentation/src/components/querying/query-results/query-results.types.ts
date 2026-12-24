@@ -1,5 +1,4 @@
 import type {
-  QueryCatalog,
   QueryCatalogOption,
   QueryState,
 } from "../query-bar/query-bar.types";
@@ -33,43 +32,18 @@ export interface QueryLevelAnswer {
   total: number;
 }
 
-/** Reads of one kind, by what their answers depend on. */
-export type QueryReadCache<TAnswer> = Map<string, QueryReadEntry<TAnswer>>;
-
-/** One read, and its answer once settled. */
-export interface QueryReadEntry<TAnswer> {
-  data?: TAnswer;
-  promise: Promise<TAnswer>;
+/** What a read is given beside what it asks. */
+export interface QueryReadContext {
+  /** Aborted once nothing waits for the answer. */
+  signal: AbortSignal;
 }
-
-/** Answers read before drawing, each by its read's key, as plain data. */
-export interface QueryResultsAhead<TRow> {
-  levels: [string, QueryLevelAnswer][];
-  /** What was asked, apart from its page. */
-  request: string;
-  rows: [string, QueryRowsAnswer<TRow>][];
-}
-
-/** What reading ahead takes of what draws the results. */
-export type QueryResultsAheadOptions<TRow> = Pick<QueryCatalog, "pageSizes"> &
-  Pick<
-    QueryResultsShared<TRow>,
-    "depth" | "readLevel" | "readRows" | "value"
-  > & {
-    /** The most reads made; none unbounded. */
-    maximumReads?: number;
-    /** Milliseconds after which reading stops. */
-    timeLimit?: number;
-  };
 
 /** What one page of results remembers. */
-export interface QueryResultsMemory<TRow> {
+export interface QueryResultsMemory {
   /** Drawn headings' path keys, by their level's path key. */
   drawn: Map<string, readonly string[]>;
   /** A resized heading's path key, until it is back in view. */
   kept: Set<string>;
-  levels: QueryReadCache<QueryLevelAnswer>;
-  rows: QueryReadCache<QueryRowsAnswer<TRow>>;
 }
 
 /** What every level of the results is read and drawn with. */
@@ -112,6 +86,7 @@ export interface QueryResultsShared<TRow> {
   readLevel: (
     query: QueryState,
     path: readonly string[],
+    read: QueryReadContext,
   ) => Promise<QueryLevelAnswer>;
   /**
    * Reads one page of rows. The answer may depend only on what the API is sent
@@ -120,13 +95,14 @@ export interface QueryResultsShared<TRow> {
   readRows: (
     query: QueryState,
     path: readonly string[],
+    read: QueryReadContext,
   ) => Promise<QueryRowsAnswer<TRow>>;
   /** One row as a whole card. */
   renderCard: (row: TRow) => ReactNode;
   /** A cell for each column, the first a `th` with `scope="row"`. */
   renderCells: (row: TRow) => ReactNode;
   /** From `useResults`. */
-  results: QueryResultsMemory<TRow>;
+  results: QueryResultsMemory;
   rowKey: (row: TRow) => string;
   /** The query shown and read, its defaults filled in. */
   value: QueryState;

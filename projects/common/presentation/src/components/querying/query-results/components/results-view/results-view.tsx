@@ -1,7 +1,7 @@
 import { toLevelPage } from "../../../query-link/query-link.utilities";
 import { LevelFooter } from "../level-footer/level-footer";
 import { QueryRead } from "../query-read/query-read";
-import { toLevelAsked } from "../query-read/query-read.utilities";
+import { toRowsRead } from "../query-read/query-read.utilities";
 
 import { ResultsEntries } from "./components/results-entries/results-entries";
 
@@ -15,8 +15,6 @@ import type { ReactNode } from "react";
  */
 export interface ResultsViewProperties<TRow> {
   className?: string;
-  /** True while a level above awaits its page. */
-  isBusy?: boolean;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach these rows. */
@@ -36,25 +34,18 @@ export function ResultsView<TRow>(
 ): ReactNode {
   const {
     className = "flex flex-col gap-2",
-    isBusy = false,
     onTotal,
     path,
     settings,
     title = "",
   } = properties;
 
-  const { defaultPageSize, layout, readRows, request, results, value } =
-    settings;
+  const { defaultPageSize, layout, value } = settings;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   const level = toLevelPage(value, path, defaultPageSize);
-  const asked = toLevelAsked(level, {
-    isHeadings: false,
-    path,
-    request,
-  });
 
   // 💪 Handlers
 
@@ -65,18 +56,15 @@ export function ResultsView<TRow>(
   // 🎨 Markup
   return (
     <QueryRead
-      asked={asked}
-      cache={results.rows}
       onTotal={onTotal}
-      read={async () => readRows(level.query, path)}
+      options={toRowsRead(level, settings, path)}
     >
-      {({ data, error, isLoading, retry }) => {
+      {({ data, error, isLoading, retry, total }) => {
         // A failed page draws none of the last one.
         const content = (
           <>
             {error === undefined && data !== undefined ? (
               <ResultsEntries
-                isBusy={isBusy || isLoading}
                 path={path}
                 rows={data.rows}
                 settings={settings}
@@ -84,12 +72,14 @@ export function ResultsView<TRow>(
             ) : null}
             <LevelFooter
               error={error}
+              holds="rows"
               isGrouped={path.length > 0}
+              isLoading={isLoading}
               onRetry={retry}
               path={path}
               settings={settings}
               title={title}
-              total={data?.total}
+              total={total}
             />
           </>
         );

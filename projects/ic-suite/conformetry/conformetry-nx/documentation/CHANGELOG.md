@@ -1,3 +1,11 @@
+## 0.0.156 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.148
+- Updated conformetry-input to 0.0.153
+- Updated conformetry-core to 0.0.152
+
 ## 0.0.155 (2026-12-24)
 
 ### 🧱 Updated Dependencies

@@ -46,7 +46,7 @@ export function NumbersPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
-  const filled = useAttributeOptions(catalog, readFilterOptions);
+  const filled = useAttributeOptions("numbers", catalog, readFilterOptions);
   const query = useNumbersQuery(catalog, value, onChange);
 
   // 🏗 Setup

@@ -14,7 +14,8 @@ describe(toLevelEnd, () => {
   it.each([
     ["a heading of two pages", {}, false, true],
     ["the top level", { path: [] }, false, false],
-    ["an unread level", { total: undefined }, true, false],
+    ["an unread level", { isLoading: true, total: undefined }, false, false],
+    ["an unread page of a heading", { isLoading: true, page: 2 }, false, true],
     ["a later page of a short heading", { page: 2, total: 3 }, true, true],
     ["a failed level", { error: new Error("Down.") }, true, true],
   ])("ends %s", (_name, change, hasStatus, isPaged) => {

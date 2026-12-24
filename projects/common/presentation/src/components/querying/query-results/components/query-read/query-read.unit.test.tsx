@@ -7,60 +7,58 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { toQueryInput } from "../../../query-bar/query-bar.utilities";
-import { serveReads } from "../../query-results.fixtures";
-import { toRequest } from "../../query-results.utilities";
+import { serveReads, withClient } from "../../query-results.fixtures";
 
 import { QueryRead } from "./query-read";
+import { toRowsOptions } from "./query-read.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
-import type { QueryReadCache } from "../../query-results.types";
 import type { ReactNode } from "react";
 
-type Answer = Awaited<ReturnType<Reads["readRows"]>>;
 interface ReadingProperties {
-  cache?: QueryReadCache<Answer>;
   change?: Partial<QueryState>;
   onTotal?: (total: number) => void;
   path?: string;
-  /** In place of the fake rows. */
-  read?: () => Promise<Answer>;
   reads: Reads;
 }
 
 type Reads = ReturnType<typeof serveReads>;
 
-/** One page of rows written out, over a new read function each render. */
+// A heading's page is what `open` holds for it.
+const TURNED = { open: { "a/b": 2 } };
+
+/** One page of rows written out. */
 function Reading(properties: Readonly<ReadingProperties>): ReactNode {
-  const { cache, change, onTotal, path = "a/b", read, reads } = properties;
-  const query = { display: [], layout: "list", ...change };
+  const { change, onTotal, path = "a/b", reads } = properties;
+  const value: QueryState = { display: [], layout: "list", ...change };
 
   return (
     <QueryRead
-      asked={{
-        page: query.pagination?.page ?? 1,
-        path: [path],
-        request: toRequest(toQueryInput(query)),
-        size: query.pagination?.size ?? 50,
-      }}
-      cache={cache}
       onTotal={onTotal}
-      read={read ?? (async () => reads.readRows(query, [path]))}
+      options={toRowsOptions(
+        { noun: "items", readRows: reads.readRows, value },
+        [path],
+      )}
     >
-      {({ data, error, isLoading, retry }) => (
+      {({ data, error, isLoading, retry, total }) => (
         <button
           onClick={retry}
           type="button"
         >
           {data?.rows[0]?.id ?? "none"} {error?.message ?? "fine"}{" "}
-          {isLoading ? "loading" : "idle"}
+          {isLoading ? "loading" : "idle"} {total ?? "uncounted"}
         </button>
       )}
     </QueryRead>
   );
 }
 
-const TURNED = { pagination: { page: 2, size: 50 } };
+/** Draws a reading under a query client. */
+function renderReading(
+  properties: Readonly<ReadingProperties>,
+): ReturnType<typeof render> {
+  return render(<Reading {...properties} />, { wrapper: withClient() });
+}
 
 /** Lets every answered read be drawn. */
 async function settle(): Promise<void> {
@@ -88,99 +86,30 @@ describe(QueryRead, () => {
   it("reads, then holds the answer and tells its total", async () => {
     const onTotal = vi.fn<(total: number) => void>();
 
-    render(
-      <Reading
-        onTotal={onTotal}
-        reads={serveReads()}
-      />,
-    );
+    renderReading({ onTotal, reads: serveReads() });
 
-    expect(shown()).toBe("none fine loading");
-    await showing("item-1 fine idle");
+    expect(shown()).toBe("none fine loading uncounted");
+    await showing("item-1 fine idle 3");
     await waitFor(() => {
       expect(onTotal).toHaveBeenCalledExactlyOnceWith(3);
     });
   });
 
-  it("reads again only for what an answer depends on", async () => {
-    const reads = serveReads();
-    const { rerender } = render(<Reading reads={reads} />);
-    await showing("item-1 fine idle");
-
-    for (const change of [
-      {},
-      { layout: "table" },
-      { display: ["large"] },
-      { folded: ["select" as const] },
-      { open: { "c/d": 4 } },
-      { pagination: { page: 1, size: 50 } },
-    ]) {
-      rerender(
-        <Reading
-          change={change}
-          reads={reads}
-        />,
-      );
-    }
-
-    await settle();
-    expect(reads.rowRequests).toHaveLength(1);
-
-    rerender(
-      <Reading
-        change={TURNED}
-        reads={reads}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(reads.rowRequests).toHaveLength(2);
-    });
-  });
-
   it("holds what a read fails with, as an error", async () => {
-    const read = vi.fn<() => Promise<Answer>>().mockRejectedValue("offline");
-
-    render(
-      <Reading
-        read={read}
-        reads={serveReads()}
-      />,
-    );
-    await showing("none offline idle");
-
-    expect(read).toHaveBeenCalledTimes(1);
-  });
-
-  it("draws a settled answer of its cache on the first render", async () => {
     const reads = serveReads();
-    const cache: QueryReadCache<Answer> = new Map();
-    const first = render(
-      <Reading
-        cache={cache}
-        reads={reads}
-      />,
-    );
-    await showing("item-1 fine idle");
-    first.unmount();
-    reads.hold();
+    const readRows = vi.fn<Reads["readRows"]>().mockRejectedValue("offline");
 
-    render(
-      <Reading
-        cache={cache}
-        reads={reads}
-      />,
-    );
+    renderReading({ reads: { ...reads, readRows } });
+    await showing("none offline idle uncounted");
 
-    expect(shown()).toBe("item-1 fine idle");
-    expect(reads.rowRequests).toHaveLength(1);
+    expect(readRows).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the last page's answer while another page is read", async () => {
+  it("holds no other page's answer, only the total, while a page is read", async () => {
     const reads = serveReads();
     reads.counts.rows = 60;
-    const { rerender } = render(<Reading reads={reads} />);
-    await showing("item-1 fine idle");
+    const { rerender } = renderReading({ reads });
+    await showing("item-1 fine idle 60");
     const release = reads.hold();
 
     rerender(
@@ -190,9 +119,9 @@ describe(QueryRead, () => {
       />,
     );
 
-    expect(shown()).toBe("item-1 fine loading");
+    expect(shown()).toBe("none fine loading 60");
 
-    // Another query keeps nothing.
+    // Another query has its own total.
     rerender(
       <Reading
         path="a/c"
@@ -200,39 +129,48 @@ describe(QueryRead, () => {
       />,
     );
 
-    expect(shown()).toBe("none fine loading");
+    expect(shown()).toBe("none fine loading uncounted");
 
     release();
     await settle();
   });
 
-  it("forgets a failed read, so that a retry asks again", async () => {
+  it("keeps the total beside the failure of the next page", async () => {
     const reads = serveReads();
+    const { rerender } = renderReading({ reads });
+    await showing("item-1 fine idle 3");
     reads.fail("Down.");
-    const cache: QueryReadCache<Answer> = new Map();
 
-    render(
+    rerender(
       <Reading
-        cache={cache}
+        change={TURNED}
         reads={reads}
       />,
     );
-    await showing("none Down. idle");
 
-    expect(cache.size).toBe(0);
+    await showing("none Down. idle 3");
+
+    expect(reads.rowRequests).toHaveLength(2);
+  });
+
+  it("asks a failed read again on a retry", async () => {
+    const reads = serveReads();
+    reads.fail("Down.");
+    renderReading({ reads });
+    await showing("none Down. idle uncounted");
 
     reads.recover();
     fireEvent.click(screen.getByRole("button"));
 
-    expect(shown()).toBe("none fine loading");
-    await showing("item-1 fine idle");
+    await showing("item-1 fine idle 3");
+    expect(reads.rowRequests).toHaveLength(2);
   });
 
-  it("forgets a failure as its read is asked again", async () => {
+  it("asks a failed read again, without its failure, as it is returned to", async () => {
     const reads = serveReads();
     reads.fail("Down.");
-    const { rerender } = render(<Reading reads={reads} />);
-    await showing("none Down. idle");
+    const { rerender } = renderReading({ reads });
+    await showing("none Down. idle uncounted");
     reads.recover();
     const release = reads.hold();
 
@@ -244,31 +182,9 @@ describe(QueryRead, () => {
     );
     rerender(<Reading reads={reads} />);
 
-    expect(shown()).toBe("none fine loading");
+    expect(shown()).toBe("none fine loading uncounted");
 
     release();
     await settle();
   });
-
-  it.each([undefined, "Down."])(
-    "keeps in its cache only an answer that arrives after it goes: %s",
-    async (failure) => {
-      const reads = serveReads();
-      if (failure !== undefined) reads.fail(failure);
-      const cache: QueryReadCache<Answer> = new Map();
-      const release = reads.hold();
-      const { unmount } = render(
-        <Reading
-          cache={cache}
-          reads={reads}
-        />,
-      );
-
-      unmount();
-      release();
-      await settle();
-
-      expect(cache.size).toBe(failure === undefined ? 1 : 0);
-    },
-  );
 });

@@ -1,3 +1,4 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   stripSearchParams as stripSearchParameters,
@@ -11,6 +12,7 @@ import { DEFAULT_LAYOUT } from "../../components/dictionary-page/dictionary-page
 import {
   findSearch,
   readDictionary,
+  toCatalogOptions,
   validateDictionarySearch,
 } from "../../components/dictionary-page/dictionary-page.utilities";
 
@@ -18,6 +20,7 @@ import type {
   QueryNavigationOptions,
   QueryState,
 } from "@codebase/presentation";
+import type { QueryClient } from "@tanstack/react-query";
 import type { ParsedLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -46,9 +49,14 @@ export const Route = createFileRoute("/dictionary")({
       ],
     };
   },
-  // Read once, for the first drawing: after that the page reads what changes.
-  loader: async ({ location }: { location: ParsedLocation }) =>
-    readDictionary(location.search),
+  // Read into the client, which a server's page is drawn and sent from.
+  loader: async ({
+    context: { queryClient },
+    location,
+  }: {
+    context: { queryClient: QueryClient };
+    location: ParsedLocation;
+  }) => readDictionary(queryClient, location.search),
   pendingComponent: DictionaryPending,
   search: {
     middlewares: [
@@ -106,7 +114,7 @@ function DictionaryPending(): ReactNode {
  */
 function RoutePage(): ReactNode {
   // 🪝 Hooks
-  const { ahead, catalog } = Route.useLoaderData();
+  const { data: catalog } = useSuspenseQuery(toCatalogOptions());
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
@@ -131,7 +139,6 @@ function RoutePage(): ReactNode {
     <section className="max-md:pt-10">
       <h1 className="sr-only">Dictionary</h1>
       <DictionaryPage
-        ahead={ahead}
         catalog={catalog}
         onChange={handleChange}
         value={search}

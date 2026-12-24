@@ -34,6 +34,16 @@ export {
   setSlice,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
+export { ApiError } from "./components/querying/query-client/query-client.constants";
+export type {
+  QueryApi,
+  ReadOptions,
+} from "./components/querying/query-client/query-client.types";
+export {
+  createApiReader,
+  createQueryClient,
+  isPassingFailure,
+} from "./components/querying/query-client/query-client.utilities";
 export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
 export type * from "./components/querying/query-link/query-link.types";
@@ -41,6 +51,8 @@ export {
   findUnknownSlug,
   readQuery,
   toChosen,
+  toPathKey,
+  withRequiredFilters,
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {
@@ -53,11 +65,19 @@ export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.cons
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/option-failures/option-failures";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
+export type {
+  QueryReadKey,
+  QueryReadOptions,
+  QueryReadSettings,
+} from "./components/querying/query-results/components/query-read/query-read.types";
+export {
+  toLevelOptions,
+  toRowsOptions,
+} from "./components/querying/query-results/components/query-read/query-read.utilities";
 export * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options";
 export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
-export { readResults } from "./components/querying/query-results/hooks/use-results/use-results.utilities";
 export * from "./components/querying/query-results/query-results";
 export type * from "./components/querying/query-results/query-results.types";
 export {

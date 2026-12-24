@@ -1,3 +1,10 @@
+## 0.0.19 (2026-12-24)
+
+### 🚀 Features
+
+- **presentation,lexico,enumerrans:** ✨ query each level of results by itself, with skeletons ([#3897](https://github.com/organizzolini/codebase/pull/3897), [#3831](https://github.com/organizzolini/codebase/issues/3831))
+- **presentation,enumerrans,lexico:** ✨ read every api through one shared tanstack query client ([#3886](https://github.com/organizzolini/codebase/pull/3886), [#3827](https://github.com/organizzolini/codebase/issues/3827))
+
 ## 0.0.18 (2026-12-24)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

@@ -1,6 +1,8 @@
-import type { DictionaryLemmasQuery } from "../../graphql/generated/operations";
-import type { LexemeResult } from "../lexeme-card/lexeme-card.types";
-import type { QueryCatalog, QueryResultsAhead } from "@codebase/presentation";
+import type {
+  DictionaryCatalogQuery,
+  DictionaryLemmasQuery,
+} from "../../graphql/generated/operations";
+import type { QueryCatalog } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -8,9 +10,11 @@ import type { QueryCatalog, QueryResultsAhead } from "@codebase/presentation";
 export type ApiLemma =
   DictionaryLemmasQuery["dictionaryLemmas"]["lemmas"][number];
 
-/** What the route reads before the page is drawn. */
-export interface DictionaryRead {
-  /** What the link opens; absent for a link the catalog cannot read. */
-  ahead?: QueryResultsAhead<LexemeResult>;
-  catalog: QueryCatalog;
+/** The query options of the query bar's catalog. */
+export interface CatalogOptions {
+  queryFn: () => Promise<DictionaryCatalogQuery["dictionaryCatalog"]>;
+  queryKey: readonly string[];
+  select: (
+    catalog: DictionaryCatalogQuery["dictionaryCatalog"],
+  ) => QueryCatalog;
 }

@@ -111,7 +111,10 @@ describe("lexeme card utilities", () => {
         principalParts: [],
       });
       expect(chooseHeading(result, new Set(["principal-parts"]))).toStrictEqual(
-        { inflection: null, principalParts: ["amō"] },
+        {
+          inflection: null,
+          principalParts: ["amō"],
+        },
       );
     });
   });
@@ -135,23 +138,39 @@ describe("lexeme card utilities", () => {
       });
     });
 
-    it.each<[string, () => unknown]>([
+    it.each<[string, string | undefined, () => unknown]>([
       [
         "a server that cannot be reached",
+        "INTERNAL_SERVER_ERROR",
         () => {
           throw new TypeError("fetch failed: ECONNREFUSED 10.0.0.1:5003");
         },
       ],
       [
         "a gateway's HTML",
+        "INTERNAL_SERVER_ERROR",
         () => ({
           json: () => {
             throw new SyntaxError("Unexpected token '<', \"<html>\"");
           },
+          status: 502,
+        }),
+      ],
+      [
+        "a server error that names a code",
+        "INTERNAL_SERVER_ERROR",
+        () => ({
+          json: () => ({
+            errors: [
+              { extensions: { code: "DOWN" }, message: "postgres is down" },
+            ],
+          }),
+          status: 503,
         }),
       ],
       [
         "the API's own crash",
+        "INTERNAL_SERVER_ERROR",
         () => ({
           json: () => ({
             errors: [
@@ -161,17 +180,54 @@ describe("lexeme card utilities", () => {
               },
             ],
           }),
+          status: 200,
         }),
       ],
-    ])("hides %s, logging it on the server", async (_, respond) => {
+      [
+        "a body that is not JSON",
+        undefined,
+        () => ({
+          json: () => {
+            throw new SyntaxError("Unexpected token '<', \"<html>\"");
+          },
+          status: 200,
+        }),
+      ],
+      [
+        "an answer without data",
+        undefined,
+        () => ({ json: () => ({}), status: 200 }),
+      ],
+      [
+        "an error with no code",
+        undefined,
+        () => ({
+          json: () => ({
+            errors: [{ message: "getaddrinfo ENOTFOUND postgres" }],
+          }),
+          status: 200,
+        }),
+      ],
+    ])("hides %s, logging it on the server", async (_, code, respond) => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
       vi.stubGlobal("fetch", vi.fn(respond));
+
+      await expect(answer()).resolves.toStrictEqual({ code, message: words });
+      expect(log).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+
+      log.mockRestore();
+    });
+
+    it("asks nothing of an address that is not one, naming it only in the log", async () => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.stubEnv("LEXICO_API_URL", "file:///etc/passwd");
+      const fetchStandIn = answerWith({ data: {} });
 
       await expect(answer()).resolves.toStrictEqual({
         code: undefined,
         message: words,
       });
-      expect(log).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+      expect(fetchStandIn).not.toHaveBeenCalled();
 
       log.mockRestore();
     });

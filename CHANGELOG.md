@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.5.0](https://github.com/organizzolini/codebase/compare/v8.4.0...v8.5.0) (2026-12-24)
+
+### ✨ Features
+
+* **presentation,enumerrans,lexico:** ✨ read every api through one shared tanstack query client ([#3886](https://github.com/organizzolini/codebase/issues/3886)) ([eb94d5f](https://github.com/organizzolini/codebase/commit/eb94d5ff810c7aa887ca7eff21212dd99ecb6d3e)), closes [#3827](https://github.com/organizzolini/codebase/issues/3827), references [#3831](https://github.com/organizzolini/codebase/issues/3831) [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3885](https://github.com/organizzolini/codebase/issues/3885)
+* **presentation,lexico,enumerrans:** ✨ query each level of results by itself, with skeletons ([#3897](https://github.com/organizzolini/codebase/issues/3897)) ([fe37894](https://github.com/organizzolini/codebase/commit/fe3789479c83594eba9afc5f1cb2e7476225ed26)), closes [#3831](https://github.com/organizzolini/codebase/issues/3831), references [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3886](https://github.com/organizzolini/codebase/issues/3886)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from the calendar tag release ([#3947](https://github.com/organizzolini/codebase/issues/3947)) ([dbddb47](https://github.com/organizzolini/codebase/commit/dbddb47651b32a3f2fa05de8e700c48f362eb03c)), closes [#3946](https://github.com/organizzolini/codebase/issues/3946), references [#3899](https://github.com/organizzolini/codebase/issues/3899)
+
 ## [8.4.0](https://github.com/organizzolini/codebase/compare/v8.3.1...v8.4.0) (2026-12-24)
 
 ### ✨ Features

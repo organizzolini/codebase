@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_QUERY, FULL_QUERY } from "../../query-bar.fixtures";
+import { findRequired } from "../../../query-link/query-link.utilities";
+import {
+  EMPTY_QUERY,
+  FULL_QUERY,
+  REQUIRED_CATALOG,
+  ROWS,
+} from "../../query-bar.fixtures";
 
 import { toLinkedViews, toShownView, toViewed } from "./view-strip.utilities";
 
-import type { QueryCatalogOption, QueryState } from "../../query-bar.types";
+import type {
+  QueryCatalogOption,
+  QueryFilterRule,
+  QueryState,
+} from "../../query-bar.types";
 
 // 🔐 Private Constants
 
@@ -17,6 +27,24 @@ const VIEW: QueryCatalogOption = {
   slug: "overview",
 };
 
+/** No rule meets a required filter. */
+const NONE: ReadonlySet<QueryFilterRule> = new Set();
+
+const EVEN: QueryFilterRule = {
+  field: "parity",
+  operator: "IS",
+  values: ["even"],
+};
+
+/** A view that filters, over a catalog that requires Rows. */
+const EVENS: QueryCatalogOption = {
+  name: "Evens",
+  query: { filtering: { rules: [EVEN] } },
+  slug: "evens",
+};
+
+const OTHER_ROWS: QueryFilterRule = { ...ROWS, values: ["5"] };
+
 const VIEWED: QueryState = {
   ...EMPTY_QUERY,
   ...VIEW.query,
@@ -27,10 +55,14 @@ describe("view strip utilities", () => {
   describe(toShownView, () => {
     it("keeps the view while the query matches it, whatever the page", () => {
       expect(
-        toShownView([VIEW], {
-          ...VIEWED,
-          pagination: { page: 2, size: 25 },
-        }),
+        toShownView(
+          [VIEW],
+          {
+            ...VIEWED,
+            pagination: { page: 2, size: 25 },
+          },
+          NONE,
+        ),
       ).toBe("overview");
     });
 
@@ -40,20 +72,22 @@ describe("view strip utilities", () => {
       { sorting: undefined },
       { sorting: { levels: [{ field: "digits", order: "DESCENDING" }] } },
     ])("drops it once %j", (change) => {
-      expect(toShownView([VIEW], { ...VIEWED, ...change })).toBeUndefined();
+      expect(
+        toShownView([VIEW], { ...VIEWED, ...change }, NONE),
+      ).toBeUndefined();
     });
 
     it("keeps a view that says nothing of what it sets", () => {
       expect(
-        toShownView([{ name: "Plain", slug: "overview" }], FULL_QUERY),
+        toShownView([{ name: "Plain", slug: "overview" }], FULL_QUERY, NONE),
       ).toBe("overview");
-      expect(toShownView([VIEW], EMPTY_QUERY)).toBeUndefined();
+      expect(toShownView([VIEW], EMPTY_QUERY, NONE)).toBeUndefined();
     });
   });
 
   describe(toViewed, () => {
     it("replaces the filter, group and sort with the view's", () => {
-      expect(toViewed(FULL_QUERY, VIEW)).toStrictEqual({
+      expect(toViewed(FULL_QUERY, VIEW, NONE)).toStrictEqual({
         display: ["notes"],
         layout: "table",
         pagination: FULL_QUERY.pagination,
@@ -61,22 +95,72 @@ describe("view strip utilities", () => {
         sorting: VIEW.query?.sorting,
         viewing: FULL_QUERY.viewing,
       });
-      expect(toViewed(FULL_QUERY, undefined)).toBe(FULL_QUERY);
+      expect(toViewed(FULL_QUERY, undefined, NONE)).toBe(FULL_QUERY);
     });
   });
 
   describe(toLinkedViews, () => {
     it("links the views nested beneath one too", () => {
       const nested = { children: [VIEW], name: "All", slug: "all" };
-      const [linked] = toLinkedViews(
-        EMPTY_QUERY,
-        [nested],
-        (next) => `?view=${next.viewing?.view ?? ""}`,
-      );
+      const [linked] = toLinkedViews(EMPTY_QUERY, [nested], {
+        required: NONE,
+        toHref: (next) => `?view=${next.viewing?.view ?? ""}`,
+      });
 
       expect(linked?.children?.[0]).toMatchObject({
         node: { render: { props: { href: "?view=overview" } } },
       });
+    });
+  });
+
+  describe("a required filter", () => {
+    const value: QueryState = {
+      ...EMPTY_QUERY,
+      filtering: { rules: [OTHER_ROWS, { ...EVEN, values: ["odd"] }] },
+    };
+
+    it("stays through a picked view, which replaces the rest", () => {
+      expect(
+        toViewed(value, EVENS, new Set([OTHER_ROWS])).filtering?.rules,
+      ).toStrictEqual([OTHER_ROWS, EVEN]);
+    });
+
+    it("wins over the view's own rule on it", () => {
+      const view = {
+        ...EVENS,
+        query: { filtering: { rules: [ROWS, EVEN] } },
+      };
+
+      expect(
+        toViewed(value, view, new Set([OTHER_ROWS])).filtering?.rules,
+      ).toStrictEqual([OTHER_ROWS, EVEN]);
+    });
+
+    it("stays through a view that sets no filter", () => {
+      const view = { ...EVENS, query: { display: ["notes"] } };
+
+      expect(
+        toViewed(value, view, new Set([OTHER_ROWS])).filtering?.rules,
+      ).toStrictEqual([OTHER_ROWS]);
+    });
+
+    it.each<[string, readonly QueryFilterRule[], string | undefined]>([
+      ["only the required rule differs", [OTHER_ROWS, EVEN], "evens"],
+      ["another rule is gone", [OTHER_ROWS], undefined],
+      [
+        "it is an alternative",
+        [{ ...OTHER_ROWS, either: "search" }, EVEN],
+        undefined,
+      ],
+    ])("shows the view or not when %s", (_case, rules, shown) => {
+      const value: QueryState = {
+        ...EMPTY_QUERY,
+        filtering: { rules },
+        viewing: { view: "evens" },
+      };
+      const { required } = findRequired(rules, REQUIRED_CATALOG);
+
+      expect(toShownView([EVENS], value, required)).toBe(shown);
     });
   });
 });

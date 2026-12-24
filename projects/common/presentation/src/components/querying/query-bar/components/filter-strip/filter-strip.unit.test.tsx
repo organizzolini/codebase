@@ -11,7 +11,12 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "../../query-bar";
-import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
+import {
+  CATALOG,
+  EMPTY_QUERY,
+  REQUIRED_CATALOG,
+  ROWS,
+} from "../../query-bar.fixtures";
 
 import { FilterStrip } from "./filter-strip";
 
@@ -165,6 +170,16 @@ function Harness(
       value={value}
     />
   );
+}
+
+/** The names of the open ellipsis menu's options. */
+async function listOptions(index: number): Promise<(null | string)[]> {
+  fireEvent.click(
+    nth(strip().getAllByRole("button", { name: /options$/ }), index),
+  );
+  const items = await screen.findAllByRole("menuitem");
+
+  return items.map((item) => item.textContent);
 }
 
 /** The names of a facet's buttons, ellipses included. */
@@ -918,6 +933,256 @@ describe("filter strip", () => {
       press(tree, /^Digits/);
 
       expect(emitted.at(-1)).not.toHaveProperty("filtering");
+    });
+  });
+
+  describe("over a required filter", () => {
+    /** A required filter compared in words. */
+    const SPAN: QueryFilterRule = {
+      field: "span",
+      operator: "EQ",
+      values: ["4"],
+    };
+    const WORDED: QueryCatalog = {
+      ...CATALOG,
+      attributes: [
+        {
+          continuous: { kind: "number", operators: ["EQ", "BETWEEN"] },
+          name: "Span",
+          required: { rule: SPAN },
+          slug: "span",
+          strips: ["filter"],
+        },
+      ],
+    };
+
+    /** A required filter compared as a range. */
+    const RANGE: QueryFilterRule = {
+      field: "digits",
+      operator: "BETWEEN",
+      values: ["2", ""],
+    };
+    const RANGED: QueryCatalog = {
+      ...CATALOG,
+      attributes: [
+        {
+          continuous: { kind: "number" },
+          name: "Digits",
+          required: { rule: RANGE },
+          slug: "digits",
+          strips: ["filter"],
+        },
+      ],
+    };
+
+    /** A required filter compared as text. */
+    const TITLE: QueryFilterRule = {
+      field: "title",
+      operator: "CONTAINS",
+      values: ["a"],
+    };
+    const TITLED: QueryCatalog = {
+      ...CATALOG,
+      attributes: [
+        {
+          continuous: { kind: "text", operators: ["CONTAINS"] },
+          name: "Title",
+          required: { rule: TITLE },
+          slug: "title",
+          strips: ["filter"],
+        },
+      ],
+    };
+
+    /** The bar over the required Rows, and any rules beside it. */
+    function renderRows(...others: QueryFilterRule[]): void {
+      render(
+        <Harness
+          catalog={REQUIRED_CATALOG}
+          initial={[ROWS, ...others]}
+        />,
+      );
+    }
+
+    beforeEach(() => {
+      emitted.length = 0;
+    });
+
+    it("offers no Remove on the only required rule, but does beside it", async () => {
+      renderRows(EVEN);
+
+      await expect(listOptions(0)).resolves.not.toContain("Remove");
+
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+      await waitFor(() => {
+        expect(screen.queryByRole("menu")).toBeNull();
+      });
+
+      await expect(listOptions(1)).resolves.toContain("Remove");
+    });
+
+    it("draws no menu to move the required rule by", () => {
+      renderRows();
+      fireEvent.click(button("Rows"));
+
+      expect(button("Rows").getAttribute("aria-disabled")).toBe("true");
+      expect(screen.queryByRole("tree")).toBeNull();
+    });
+
+    it("keeps the last value from its values menu", async () => {
+      renderRows();
+      press(await open("Four"), /^Four/);
+
+      expect(emitted).toStrictEqual([]);
+      expect(button("Four")).toBeDefined();
+    });
+
+    it("changes its value by ticking another, then clearing", async () => {
+      renderRows();
+      const tree = await open("Four");
+
+      press(tree, /^Five/);
+      press(tree, /^Four/);
+
+      expect(rules()).toStrictEqual([{ ...ROWS, values: ["5"] }]);
+    });
+
+    it("changes its operator", async () => {
+      renderRows();
+      press(await open("is any of"), /^is none of/);
+
+      expect(rules()).toStrictEqual([{ ...ROWS, negated: true }]);
+    });
+
+    it("keeps it from the opener's ticks", async () => {
+      renderRows(EVEN);
+      const tree = await open("Filter");
+
+      press(tree, /^Rows/);
+      press(tree, /^Four/);
+
+      expect(emitted).toStrictEqual([]);
+    });
+
+    it("keeps it when a branch's menu clears every value", async () => {
+      const grouped: QueryCatalog = {
+        ...REQUIRED_CATALOG,
+        attributes: REQUIRED_CATALOG.attributes.map((attribute) =>
+          attribute.slug === "rows"
+            ? { ...attribute, category: "Grid" }
+            : attribute,
+        ),
+      };
+
+      render(
+        <Harness
+          catalog={grouped}
+          initial={[{ ...ROWS, values: ["3", "4", "5"] }]}
+        />,
+      );
+      const tree = await open("Filter");
+
+      fireEvent.click(
+        within(tree).getByRole("button", { name: "Grid options" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", {
+          name: "Filter by leaves",
+        }),
+      );
+
+      expect(emitted).toStrictEqual([]);
+    });
+
+    it("keeps it under another facet's Only", async () => {
+      renderRows(EVEN, DIGITS);
+      await option("Only", 1);
+
+      expect(rules()).toStrictEqual([ROWS, EVEN]);
+    });
+
+    it("lets either of two required rules go, never both", async () => {
+      renderRows({ ...ROWS, values: ["5"] });
+
+      await option("Remove", 1);
+
+      expect(rules()).toStrictEqual([ROWS]);
+      await expect(listOptions(0)).resolves.not.toContain("Remove");
+    });
+
+    it("does not count an alternative or a rule with no value", async () => {
+      renderRows(
+        { ...ROWS, either: "search", values: ["5"] },
+        { ...ROWS, values: [] },
+      );
+
+      await expect(listOptions(0)).resolves.not.toContain("Remove");
+    });
+
+    it("folds with its required facet counted and kept", async () => {
+      renderRows(EVEN);
+      await option("Fold");
+
+      expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([ROWS, EVEN]);
+      expect(button("2 facets, unfold Filter").getAttribute("title")).toBe(
+        "Rows, Parity",
+      );
+    });
+
+    it("keeps a worded comparison's value through a change of operator", async () => {
+      render(
+        <Harness
+          catalog={WORDED}
+          initial={[SPAN]}
+        />,
+      );
+      press(await open("equals"), /^is between/);
+
+      expect(rules()).toStrictEqual([
+        { field: "span", operator: "BETWEEN", values: ["4", "4"] },
+      ]);
+    });
+
+    it("keeps a worded comparison when its box is emptied", async () => {
+      render(
+        <Harness
+          catalog={WORDED}
+          initial={[SPAN]}
+        />,
+      );
+      fireEvent.click(button("4"));
+      await type("Value", "");
+      fireEvent.click(apply());
+
+      expect(emitted).toStrictEqual([]);
+    });
+
+    it("keeps a range when its bounds are emptied", async () => {
+      render(
+        <Harness
+          catalog={RANGED}
+          initial={[RANGE]}
+        />,
+      );
+      await clearFrom(/^from 2$/);
+
+      expect(emitted).toStrictEqual([]);
+    });
+
+    it("keeps a text when its value is emptied", async () => {
+      render(
+        <Harness
+          catalog={TITLED}
+          initial={[TITLE]}
+        />,
+      );
+      fireEvent.click(button("a"));
+      fireEvent.change(await screen.findByRole("textbox"), {
+        target: { value: "" },
+      });
+      fireEvent.click(apply());
+
+      expect(emitted).toStrictEqual([]);
     });
   });
 });

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  CATALOG,
+  EMPTY_QUERY,
+  FULL_QUERY,
+  REQUIRED_CATALOG,
+  ROWS,
+} from "../query-bar/query-bar.fixtures";
 import { toRankedQuery } from "../query-bar/query-bar.utilities";
 
 import {
@@ -9,6 +16,7 @@ import {
   toChosen,
   toLevelPage,
   withOpen,
+  withRequiredFilters,
 } from "./query-link.utilities";
 
 import type {
@@ -16,9 +24,9 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../query-bar/query-bar.types";
-import type { QueryReadOptions } from "./query-link.types";
+import type { QueryLinkOptions } from "./query-link.types";
 
-const OPTIONS: QueryReadOptions = { layout: "grid", layouts: ["grid", "rows"] };
+const OPTIONS: QueryLinkOptions = { layout: "grid", layouts: ["grid", "rows"] };
 
 const EMPTY: QueryCatalog = {
   attributes: [],
@@ -538,6 +546,98 @@ describe("query-link utilities", () => {
       expect(toChosen(next, cleared, defaults)).toStrictEqual({
         ...value,
         viewing: { view: "w" },
+      });
+    });
+  });
+
+  describe(withRequiredFilters, () => {
+    const read = (search: Record<string, unknown>): QueryState =>
+      withRequiredFilters(
+        readQuery(search, { layout: "table", layouts: ["table"] }),
+        REQUIRED_CATALOG,
+      );
+
+    it("returns the very query when nothing is missing", () => {
+      const value: QueryState = {
+        ...EMPTY_QUERY,
+        filtering: { rules: [{ ...ROWS, negated: true }] },
+      };
+
+      expect(withRequiredFilters(value, REQUIRED_CATALOG)).toBe(value);
+      expect(withRequiredFilters(FULL_QUERY, CATALOG)).toBe(FULL_QUERY);
+    });
+
+    it("gives a link with no such rule the default", () => {
+      expect(read({}).filtering).toStrictEqual({ rules: [ROWS] });
+    });
+
+    describe("a link naming a view", () => {
+      const rule: QueryFilterRule = {
+        field: "parity",
+        operator: "IS",
+        values: ["even"],
+      };
+      const catalog: QueryCatalog = {
+        ...REQUIRED_CATALOG,
+        views: [
+          {
+            children: [
+              {
+                name: "Even",
+                query: { filtering: { rules: [rule] } },
+                slug: "even",
+              },
+            ],
+            name: "Patterns",
+            slug: "patterns",
+          },
+        ],
+      };
+      const viewed: QueryState = { ...EMPTY_QUERY, viewing: { view: "even" } };
+
+      it("keeps the view's own rules beside the default", () => {
+        expect(withRequiredFilters(viewed, catalog).filtering).toStrictEqual({
+          rules: [ROWS, rule],
+        });
+      });
+
+      it("leaves out the view's rules once the link has its own", () => {
+        const value = { ...viewed, filtering: { rules: [ROWS] } };
+
+        expect(withRequiredFilters(value, catalog)).toBe(value);
+      });
+
+      it("gives a view the catalog lacks the default alone", () => {
+        const value = { ...viewed, viewing: { view: "missing" } };
+
+        expect(withRequiredFilters(value, catalog).filtering).toStrictEqual({
+          rules: [ROWS],
+        });
+      });
+    });
+
+    it.each<[string, QueryFilterRule]>([
+      ["an alternative", { ...ROWS, either: "search", values: ["5"] }],
+      ["a rule with no value", { ...ROWS, values: [""] }],
+    ])("puts the default before %s", (_case, rule) => {
+      expect(read({ filtering: { rules: [rule] } }).filtering).toStrictEqual({
+        rules: [ROWS, rule],
+      });
+    });
+
+    it.each([
+      ["twice", [ROWS, { ...ROWS, values: ["5"] }]],
+      ["with another operator", [{ ...ROWS, operator: "CONTAINS" as const }]],
+      ["with an unknown value", [{ ...ROWS, values: ["99"] }]],
+    ])("keeps a link's rules naming it %s", (_case, rules) => {
+      expect(read({ filtering: { rules } }).filtering).toStrictEqual({ rules });
+    });
+
+    it("gives the default to a link whose rule cannot be read", () => {
+      const rule = { field: "rows", operator: "EQ", values: ["4"] };
+
+      expect(read({ filtering: { rules: [rule] } }).filtering).toStrictEqual({
+        rules: [ROWS],
       });
     });
   });

@@ -5,7 +5,7 @@ import {
   toUnknownError,
 } from "../../components/numbers-query-bar/numbers-catalog.utilities";
 
-import type { NumberRow, NumbersCatalog } from "../../numbers-page.types";
+import type { NumbersCatalog } from "../../numbers-page.types";
 import type { UseNumbersQueryResult } from "./use-numbers-query.types";
 import type {
   QueryNavigationOptions,
@@ -24,7 +24,7 @@ export function useNumbersQuery(
 ): UseNumbersQueryResult {
   // 🪝 Hooks
   const { columns, defaults, headers, shown } = toShown(catalog, value);
-  const { onTotal, results, total } = useResults<NumberRow>(shown);
+  const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
     onChange,

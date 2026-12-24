@@ -25,6 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fire**: Verb for triggering a request or callback, such as a paging fetch that fires once per cursor in cascader async.
 - **forget**: Drops the record of a touch press that ended without a click, so a later click is not read as a tap. `forgetPress` in `use-tap-tooltip.ts`.
 - **gap**: Tailwind gap utility spacing flex and grid children, used across layout examples and component class lists.
+- **gc**: Garbage collection, as in TanStack Query's `gcTime`: how long a read nothing uses is kept.
 - **grand**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no component in this project.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
 - **horizontal**: Orientation option or layout axis, such as a horizontal Separator or a horizontal scroll area in the code block.
@@ -37,11 +38,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**: Browser instance created to react when DOM children or subtrees change, used to re-measure layout after updates.
 - **pager**: The joined step back, rows shown and step on that move through pages, opening the page sizes and every page.
 - **parity**: Whether a count is odd or even, the filter group and grouping that the query bar's test fixtures stand in for.
+- **predicate**: The test a TanStack Query cache filter runs on each query, by which `scrollBackWhenRead` finds level and row reads still pending.
 - **prime**: A sample option and tag in the query bar's test catalog, `CATALOG` in `query-bar.fixtures.ts`, standing in for any caller's own.
 - **qualifier**: Adjective such as last or next in a relative date phrase, parsed from weekday text by the filters date parser.
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
-- **race**: Waiting for whichever of several promises settles first, with `Promise.race`, as `toBoundedReads` does between a read and a time limit.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
+- **reconnect**: A browser coming back online, after which `refetchOnReconnect` says whether to read again.
+- **refetch**: TanStack Query reading again a query it already holds, as `refetchOnWindowFocus` would.
 - **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
 - **removal**: A facet's Remove, which `use-removal-focus` remembers until the facet is gone so focus can follow to a neighbor.
 - **similar**: In the `SIMILAR_TO` operator, spelled near a value, as a fuzzy match.
