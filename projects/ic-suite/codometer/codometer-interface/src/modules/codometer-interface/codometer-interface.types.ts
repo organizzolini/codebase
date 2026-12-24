@@ -1,3 +1,5 @@
+import type { REPORT_FAILURE_KINDS } from "./codometer-interface.constants";
+
 // 🏷️ Types
 
 /** Code statistics by language, typed here for codometer.config.ts. */
@@ -318,7 +320,7 @@ interface PythonStatistics {
 }
 
 /** Input or limit: which run part failed; neither is a breach. */
-type ReportFailureKind = "input" | "limit";
+type ReportFailureKind = (typeof REPORT_FAILURE_KINDS)[number];
 
 /** Shell script statistics, counted by pattern rather than a parser. */
 interface ShellStatistics {

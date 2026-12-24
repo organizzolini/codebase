@@ -1,20 +1,14 @@
 // 📤 Exports
 
-export {
-  codometerReportSchema,
-  REPORT_GLOBS,
-} from "./modules/changes/changes.constants";
-export { ChangesModule } from "./modules/changes/changes.module";
-export { ChangesService } from "./modules/changes/changes.service";
+export { ComparisonModule } from "./modules/comparison/comparison.module";
+export { ComparisonService } from "./modules/comparison/comparison.service";
 export type {
-  CollectProjectRowsArguments,
-  CollectRowsArguments,
+  CompareArguments,
   MetricCollection,
   MetricRow,
   MetricSeverity,
   ProjectFailure,
-  ProjectReport,
-} from "./modules/changes/changes.types";
+} from "./modules/comparison/comparison.types";
 export { DeliveryModule } from "./modules/delivery/delivery.module";
 export { DeliveryService } from "./modules/delivery/delivery.service";
 export type {
@@ -69,3 +63,13 @@ export {
 export { RenderModule } from "./modules/render/render.module";
 export { RenderService } from "./modules/render/render.service";
 export type { RenderSectionArguments } from "./modules/render/render.types";
+export {
+  codometerReportSchema,
+  REPORT_GLOBS,
+} from "./modules/reports/reports.constants";
+export { ReportsModule } from "./modules/reports/reports.module";
+export { ReportsService } from "./modules/reports/reports.service";
+export type {
+  FindReportsArguments,
+  ReportLocation,
+} from "./modules/reports/reports.types";

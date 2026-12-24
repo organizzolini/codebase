@@ -14,12 +14,13 @@ import {
   throwUnknown,
 } from "@codometer/interface/testing";
 import {
-  ChangesService,
+  ComparisonService,
   DeliveryService,
   DocumentsService,
   RenderConfigurationService,
   RenderFormatService,
   RenderService,
+  ReportsService,
 } from "@codometer/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { Test } from "@nestjs/testing";
@@ -57,6 +58,7 @@ import type {
   MarkdownService,
   MetricCollection,
   MetricRow,
+  ReportLocation,
   ResolvedMarkdownDestination,
 } from "@codometer/output";
 
@@ -126,6 +128,13 @@ const customStatistic = {
   patterns: [],
 };
 
+/** Where the one project the mocked reports name keeps both sides. */
+const location: ReportLocation = {
+  afterPath: "/repository/codometer-report.json",
+  beforePath: "/repository/.baseline/codometer-report.json",
+  project: "codebase",
+};
+
 const row: MetricRow = {
   baseValue: undefined,
   breach: undefined,
@@ -159,7 +168,8 @@ describe(RunService, () => {
   let measureService: MeasureService;
   let jsonService: JsonService;
   let markdownService: MarkdownService;
-  let changesService: ChangesService;
+  let reportsService: ReportsService;
+  let comparisonService: ComparisonService;
   let listingService: ConfigurationListingService;
   let renderConfigurationService: RenderConfigurationService;
   let output: CapturedOutput;
@@ -172,7 +182,8 @@ describe(RunService, () => {
       new DeliveryService(jsonService, markdownService),
       new ReportService(),
       new DestinationsService(),
-      changesService,
+      reportsService,
+      comparisonService,
       new DocumentsService(createMock<LoggerService>()),
       new RenderService(new RenderFormatService()),
       listingService,
@@ -229,7 +240,8 @@ describe(RunService, () => {
     measureService = createMock<MeasureService>();
     jsonService = createMock<JsonService>();
     markdownService = createMock<MarkdownService>();
-    changesService = createMock<ChangesService>();
+    reportsService = createMock<ReportsService>();
+    comparisonService = createMock<ComparisonService>();
     listingService = createMock<ConfigurationListingService>();
     renderConfigurationService = createMock<RenderConfigurationService>();
     output = captureOutput();
@@ -241,7 +253,8 @@ describe(RunService, () => {
     vi.mocked(jsonService.sync).mockReturnValue(true);
     vi.mocked(markdownService.renderBlock).mockReturnValue("block");
     vi.mocked(markdownService.sync).mockReturnValue(true);
-    vi.mocked(changesService.collect).mockReturnValue({
+    vi.mocked(reportsService.find).mockReturnValue([location]);
+    vi.mocked(comparisonService.compare).mockReturnValue({
       failures: [],
       rows: [row],
     } satisfies MetricCollection);
@@ -256,7 +269,7 @@ describe(RunService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RunService, {
       mocks: [
-        ChangesService,
+        ComparisonService,
         ConfigurationListingService,
         ConfigurationService,
         DeliveryService,
@@ -266,6 +279,7 @@ describe(RunService, () => {
         RenderConfigurationService,
         RenderService,
         ReportService,
+        ReportsService,
       ],
     });
 
@@ -1051,13 +1065,69 @@ describe(RunService, () => {
       ).toHaveLength(2);
     });
 
+    it("joins every project found, each from its own two sides, in order", async () => {
+      const projects = ["lexico", "logging"];
+      vi.mocked(reportsService.find).mockReturnValue(
+        projects.map((project) => ({
+          afterPath: `/repository/${project}/after.json`,
+          beforePath: `/repository/${project}/before.json`,
+          project,
+        })),
+      );
+      // Each side says which file it was read from, so a swap shows.
+      vi.mocked(reportsService.read).mockImplementation((filePath) => ({
+        failures: [{ kind: "input", reason: filePath, subject: "read" }],
+        targets: [],
+      }));
+      vi.mocked(comparisonService.compare).mockImplementation(
+        ({ after, before, project }) => ({
+          failures: [
+            ...(after?.failures ?? []),
+            ...(before?.failures ?? []),
+          ].map((failure) => ({ ...failure, project })),
+          rows: [{ ...row, project }],
+        }),
+      );
+
+      const collection = await report({
+        output: temporaryFile("section.md"),
+      });
+
+      expect(collection.rows.map((each) => each.project)).toStrictEqual(
+        projects,
+      );
+      expect(
+        collection.failures.map((failure) => failure.reason),
+      ).toStrictEqual([
+        "/repository/lexico/after.json",
+        "/repository/lexico/before.json",
+        "/repository/logging/after.json",
+        "/repository/logging/before.json",
+      ]);
+    });
+
+    it("compares against nothing where there is no baseline side", async () => {
+      vi.mocked(reportsService.find).mockReturnValue([
+        { ...location, beforePath: undefined },
+      ]);
+
+      await report({ output: temporaryFile("section.md") });
+
+      expect(reportsService.read).toHaveBeenCalledExactlyOnceWith(
+        location.afterPath,
+      );
+      expect(comparisonService.compare).toHaveBeenCalledWith(
+        expect.objectContaining({ before: undefined }),
+      );
+    });
+
     it("passes the baseline through to collection, measured from the directory it is given", async () => {
       await report(
         { baseline: ".baseline", output: temporaryFile("section.md") },
         "/repository",
       );
 
-      expect(changesService.collect).toHaveBeenCalledWith({
+      expect(reportsService.find).toHaveBeenCalledWith({
         baselineDirectory: ".baseline",
         workingDirectory: "/repository",
       });
@@ -1069,7 +1139,7 @@ describe(RunService, () => {
         "/repository",
       );
 
-      expect(changesService.collect).toHaveBeenCalledWith({
+      expect(reportsService.find).toHaveBeenCalledWith({
         baselineDirectory: undefined,
         workingDirectory: "/repository/packages",
       });

@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { RenderFormatService } from "./render-format.service";
 import { HEADING, TABLE_HEADER } from "./render.constants";
 
-import type { MetricRow, ProjectFailure } from "../changes/changes.types";
+import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
 import type { RenderSectionArguments } from "./render.types";
 
 /** Renders codometer's measured changes as the body of the report. */
@@ -105,7 +105,7 @@ export class RenderService {
   }
 
   /**
-   * Names what the run could not do, above the table. A failed target has no row, so this is the only place it appears.
+   * Names what the run could not do, above the table. A failed input measures nothing, so only this says it failed.
    */
   private renderFailures(failures: readonly ProjectFailure[]): string[] {
     if (failures.length === 0) return [];

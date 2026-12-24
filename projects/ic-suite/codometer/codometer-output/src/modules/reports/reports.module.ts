@@ -2,10 +2,10 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { ChangesService } from "./changes.service";
+import { ReportsService } from "./reports.service";
 
 /**
- * Diffs codometer reports and joins them to a baseline.
+ * Finds codometer's reports on disk and reads them.
  *
  * Imports `LoggerModule` itself, since this library has no root module.
  * `LoggerModule` is `@Global()`, so `LoggerService` resolves wherever this
@@ -13,8 +13,8 @@ import { ChangesService } from "./changes.service";
  */
 @Module({
   controllers: [],
-  exports: [ChangesService],
+  exports: [ReportsService],
   imports: [LoggerModule],
-  providers: [ChangesService],
+  providers: [ReportsService],
 })
-export class ChangesModule {}
+export class ReportsModule {}

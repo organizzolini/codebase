@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { MetricRow, ProjectFailure } from "../changes/changes.types";
+import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
 
 /** Arguments for rendering the whole section. */
 export interface RenderSectionArguments {

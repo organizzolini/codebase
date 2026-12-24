@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { RenderFormatService } from "./render-format.service";
 import { RenderService } from "./render.service";
 
-import type { MetricRow, ProjectFailure } from "../changes/changes.types";
+import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
 
 /** Builds a row with only the fields a case cares about. */
 function buildRow(overrides: Partial<MetricRow> = {}): MetricRow {
@@ -145,7 +145,7 @@ describe(RenderService, () => {
 
     it("opens a project's block when it has a measurement failure", () => {
       const failure: ProjectFailure = {
-        kind: "target",
+        kind: "input",
         project: "logger",
         reason: "the build output is missing",
         subject: "Compiled JavaScript",
@@ -164,7 +164,7 @@ describe(RenderService, () => {
 
     it("gives a project with only a failure a block with no table", () => {
       const failure: ProjectFailure = {
-        kind: "target",
+        kind: "input",
         project: "logger",
         reason: "broken",
         subject: "Compiled JavaScript",
@@ -343,7 +343,7 @@ describe(RenderService, () => {
     it("groups more than one failure under the same project", () => {
       const failures: ProjectFailure[] = [
         {
-          kind: "target",
+          kind: "input",
           project: "logger",
           reason: "broken build",
           subject: "Compiled JavaScript",
