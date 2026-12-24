@@ -1,5 +1,6 @@
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
+  QueryMenuOptions,
   QuerySortOrder,
   QueryStripAdditions,
 } from "../query-strip/query-strip.types";
@@ -14,8 +15,12 @@ export interface QueryAttribute extends QueryCatalogOption {
    * Free values, filtered by operator rather than picked.
    */
   continuous?:
+    | (QueryRangeLimits & {
+        kind: "number";
+        /** Compares in words instead of ranging; a new rule takes the first. */
+        operators?: readonly QueryNumberOperator[] | undefined;
+      })
     | undefined
-    | { kind: "number" }
     | { kind: "text"; operators: readonly QueryOperator[] };
   /**
    * A set of options to pick from.
@@ -39,6 +44,14 @@ export interface QueryAttributeRow extends QueryCatalogNodeOption {
   parents?: readonly string[] | undefined;
   select?: QueryAttribute["select"];
   strips?: QueryAttribute["strips"] | undefined;
+}
+
+/** A strip whose facets replace one pick each. */
+export interface QueryBarFacetStripProperties extends QueryBarStripProperties {
+  /**
+   * Gives facet menus the ellipsis, acting on all of the strip's picks.
+   */
+  bulkFacets?: boolean | undefined;
 }
 
 /** Icons in place of the strips' own, by strip; null draws none. */
@@ -79,6 +92,10 @@ export interface QueryBarStripProperties {
    */
   icon?: LucideIcon | null | undefined;
   /**
+   * How the strip's menus search and open.
+   */
+  menus?: QueryMenuOptions | undefined;
+  /**
    * Hands over the whole next query, with only this strip's slice changed.
    */
   onChange: (next: QueryState) => void;
@@ -91,10 +108,16 @@ export interface QueryCatalog {
    * One per slug, in the order the strips list them.
    */
   attributes: readonly QueryAttribute[];
+  /** The levels drawn while the query lists none. */
+  defaultGroup?: readonly (readonly string[])[] | undefined;
   /**
    * How results order when the query names no sort.
    */
   defaultSort?: QuerySortLevel | undefined;
+  /** Draws a listed level's facet; absent, its entries name it. */
+  describeLevel?:
+    | ((entries: readonly string[]) => QueryPickLook | undefined)
+    | undefined;
   displays: readonly QueryCatalogOption[];
   /**
    * Sets of sorts of which one applies at a time.
@@ -111,6 +134,8 @@ export interface QueryCatalog {
   metrics?: readonly QueryCatalogOption[] | undefined;
   /** The page sizes offered. */
   pageSizes?: readonly number[] | undefined;
+  /** One pick always stays: the last cannot be removed or cleared. */
+  requiresSelect?: boolean | undefined;
   /**
    * The text attribute the search box writes to; no box without it.
    */
@@ -128,6 +153,8 @@ export interface QueryCatalogLimits {
   filterNodes?: number | undefined;
   /** Filters narrowing a grouping, over all its levels. */
   groupingFilters?: number | undefined;
+  /** Levels in a grouping that lists what each holds. */
+  groupingLevels?: number | undefined;
 }
 
 /** A link beside an option's note, such as a reference page. */
@@ -151,6 +178,8 @@ export interface QueryCatalogOption {
    * An option's own options; it can still be picked unless a folder.
    */
   children?: readonly QueryCatalogOption[] | undefined;
+  /** A branch open from the start. */
+  defaultOpen?: boolean | undefined;
   /** Listed, never picked; so is all beneath. */
   disabled?: boolean | undefined;
   /** A parent that only opens, never picked. */
@@ -168,6 +197,8 @@ export interface QueryCatalogOption {
    * What the option adds to its name.
    */
   note?: string | undefined;
+  /** A branch whose box picks every leaf beneath, never itself. */
+  picksLeaves?: boolean | undefined;
   /**
    * A view's: what picking it sets, else the view is Custom.
    */
@@ -175,12 +206,15 @@ export interface QueryCatalogOption {
   slug: string;
   /** Picked only by itself, never in bulk. */
   solo?: boolean | undefined;
+  /** Its facet's full text, as a path: the tooltip. */
+  title?: string | undefined;
 }
 
 /** A comparison of one attribute with some values. */
 export interface QueryFilterCondition {
   field: string;
-  operator: QueryOperator;
+  /** Worded comparisons are their application's to send. */
+  operator: Exclude<QueryOperator, Exclude<QueryNumberOperator, "BETWEEN">>;
   values: string[];
 }
 
@@ -219,21 +253,35 @@ export interface QueryInputShape {
   viewing?: { view: string };
 }
 
+/** How a number is compared; a between takes both ends. */
+export type QueryNumberOperator =
+  | "BETWEEN"
+  | "EQ"
+  | "GT"
+  | "GTE"
+  | "LT"
+  | "LTE"
+  | "NEQ"
+  | "NOT_BETWEEN";
+
 /** How a condition compares, named as the GraphQL enum is. */
 export type QueryOperator =
-  | "BETWEEN"
   | "CONTAINS"
   | "IS"
   | "MATCHES"
   | "MEANS"
   | "SIMILAR_TO"
-  | "STARTS_WITH";
+  | "STARTS_WITH"
+  | QueryNumberOperator;
 
 /** The values a change adds and takes away, each once. */
 export interface QueryPickChanges {
   added: readonly string[];
   removed: readonly string[];
 }
+
+/** How a pick's facet is drawn. */
+export type QueryPickLook = Pick<QueryCatalogOption, "icon" | "name" | "title">;
 
 /** A range's bounds, either open when absent. */
 export interface QueryRangeBounds {
@@ -245,6 +293,14 @@ export interface QueryRangeBounds {
 export interface QueryRangeFilter extends QueryRangeBounds {
   /** Everything not in [start, end), records with no value included. */
   outside?: boolean;
+}
+
+/** What a range's typed bounds must keep to. */
+export interface QueryRangeLimits {
+  maximum?: number | undefined;
+  minimum?: number | undefined;
+  /** The spacing of allowed values; any when absent. */
+  step?: number | undefined;
 }
 
 /** An optional query slice, which the bar may remove. */
@@ -271,11 +327,21 @@ export interface QueryState {
    */
   folded?: readonly QueryFoldableStrip[] | undefined;
   /**
-   * The levels, and the `group/filter` references narrowing any of them.
+   * `levels` of one attribute each, narrowed by `attribute/option` filters; or
+   * `lists` of the attributes and options each level holds.
    */
   grouping?:
     | undefined
-    | { filters?: readonly string[]; levels: readonly string[] };
+    | {
+        filters?: never;
+        levels?: never;
+        lists: readonly (readonly string[])[];
+      }
+    | {
+        filters?: readonly string[];
+        levels: readonly string[];
+        lists?: never;
+      };
   layout: string;
   /**
    * Each opened heading's page, by its `>`-joined path; never sent.

@@ -98,7 +98,7 @@ describe(QueryPager, () => {
       ["51 to 60", "false"],
     ]);
 
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "51" } });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "51" } });
     fireEvent.click(within(tree).getByRole("treeitem", { name: "51 to 60" }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ page: 3, size: 25 });

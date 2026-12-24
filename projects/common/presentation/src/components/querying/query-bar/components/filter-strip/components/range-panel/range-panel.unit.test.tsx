@@ -145,4 +145,29 @@ describe(RangePanel, () => {
 
     expect(onApply).toHaveBeenCalledExactlyOnceWith({});
   });
+
+  describe("a range with limits", () => {
+    it.each([
+      ["25", 0],
+      ["-1", 0],
+      ["1.5", 0],
+      ["24", 1],
+    ])("writes From %s %i times", (value, times) => {
+      const onApply = vi.fn<(next: QueryRangeFilter) => void>();
+
+      render(
+        <RangePanel
+          bounds={{}}
+          limits={{ maximum: 24, minimum: 0, step: 1 }}
+          onApply={onApply}
+        />,
+      );
+      fireEvent.change(screen.getByRole("spinbutton", { name: "From" }), {
+        target: { value },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+      expect(onApply).toHaveBeenCalledTimes(times);
+    });
+  });
 });
