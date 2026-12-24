@@ -10,7 +10,7 @@ export type AnalyticalSort = readonly [...string[], string];
 /** One analytical statement and how it runs, beyond the memory cap. */
 export interface AnalyticalStatement {
   /** Final `order by` terms. From code, never input. Ends unique. */
-  readonly sort?: AnalyticalSort;
+  readonly sort: AnalyticalSort;
   /** The statement to run, without its final `order by`. */
   readonly sql: string;
   /** DuckDB threads for this statement; `ducklake.threads` when unset. */

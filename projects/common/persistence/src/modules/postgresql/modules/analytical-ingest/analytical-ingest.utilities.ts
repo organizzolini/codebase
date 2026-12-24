@@ -85,19 +85,17 @@ export async function installAnalyticalIngest(
 }
 
 /**
- * Runs one statement on `<schema>_analytical`, capped and spilled, in one transaction,
- * singly per process. The schema comes from configuration, never a parameter.
+ * Runs one statement on `<schema>_analytical`, capped, spilled and sorted, in one
+ * transaction, singly per process. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,
 >(
   dataSource: DataSource,
-  statement: AnalyticalStatement | string,
+  statement: AnalyticalStatement,
   parameters: readonly unknown[] = [],
 ): Promise<Row[]> {
-  const sorted = sortedStatement(
-    typeof statement === "string" ? { sql: statement } : statement,
-  );
+  const sorted = sortedStatement(statement);
   await takeQueryPlace();
   try {
     return await queryInTransaction<Row>(dataSource, sorted, parameters);
@@ -331,15 +329,16 @@ async function setDatabaseDuckLakePath(
 
 /** The statement ending in its sort, on a line no comment reaches. */
 function sortedStatement(statement: AnalyticalStatement): AnalyticalStatement {
-  const { sort, sql } = statement;
-  if (sort === undefined) return statement;
   // Widened, since a cast or plain JavaScript can pass no term.
-  const terms: readonly string[] = sort;
+  const terms: readonly string[] = statement.sort;
   if (terms.length === 0 || terms.some((term) => term.trim() === "")) {
     throw new Error("The analytical query needs a sort");
   }
 
-  return { ...statement, sql: `${sql}\norder by ${terms.join(", ")}` };
+  return {
+    ...statement,
+    sql: `${statement.sql}\norder by ${terms.join(", ")}`,
+  };
 }
 
 /** Waits until fewer than the limit are running. */
