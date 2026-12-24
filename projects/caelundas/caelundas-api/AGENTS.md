@@ -30,7 +30,7 @@ Module edges run one way: `calendar-events` reads `events`, `filtering`, `pagina
 
 ## Analytical SQL
 
-A `tags` read is one statement over `caelundas_analytical`. A `calendarEvents` read is two: the dataset's most common zone, and one statement compiled by `EventsQueryService`, run through `queryAnalytical` from `@codebase/persistence`. An events page then reads its records from Postgres. The statement is a CTE an input, leaving out any whose input asks nothing:
+A `tags` read is one statement over `caelundas_analytical`. A `calendarEvents` read is two: the dataset's most common zone, which each process keeps for a minute, and one statement compiled by `EventsQueryService`, run through `queryAnalytical` from `@codebase/persistence`. An events page then reads its records from Postgres. The statement is a CTE an input, leaving out any whose input asks nothing:
 
 ```sql
 with filtering as materialized (select … from calendar_events e where …),
@@ -46,6 +46,7 @@ The SQL must parse in both Postgres and DuckDB. Compare ids with `=` joined by `
 
 - **pg_duckdb corrupts its heap** on some shapes: run `events.module.integration.test.ts`, which replays the month view that killed production, on every change to the statements.
 - **The 384 MB cap** (`duckdb.max_memory`) is held by operators, not rows: count numbers, never text, distinct.
+- **Two DuckLake threads** a read (`ANALYTICAL_QUERY_THREADS`): on three, the century `heavy-grouped` benchmark read runs out of the cap, even at 512 MB.
 
 The analytical tables are filled by ingest, so a write shows up only after its next run. `testing/comparison/answers.json` holds digests of earlier answers, which `reads.ts` asks for in today's inputs; a changed digest means a changed API result.
 
