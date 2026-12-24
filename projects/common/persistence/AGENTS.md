@@ -60,7 +60,7 @@ src/
       modules/postgresql-seed/      # The postgresql-seed command behind every `seed` target: nx run start, migrate, sync, and ingest, with --filter templates
       modules/postgresql-refresh/   # Refreshes the target schema's materialized views after a sync, those read first
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
-    graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
+    graph-repository/               # GraphRepository, a TypeORM Repository with TreeRepository-shaped walks of a @Graph node entity, and GraphRepositoryModule.forFeature
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
       modules/postgresql-credentials/
       modules/postgresql-dump/
@@ -124,6 +124,13 @@ grants when a migrating application of the project (API or CLI) starts
 (`runMigrationsLocked`), and it cannot read DuckLake tables. Never give it
 `pg_read_all_data` or DuckLake access: DuckDB reads server files as the
 database server, so either would expose them.
+
+CI never runs `docker:push`, only a release does, and a failure there stops every
+project's release. After changing `infrastructure/docker-compose.yml`, unset
+`SSL_CERT_FILE`, as in a release, and pipe `docker compose build --print` into
+`docker buildx bake --check -f -` on a `docker-container` builder. It builds
+nothing, and refuses with `additional privileges requested` a file outside the
+workspace, which a newer Docker Compose than the runner's allows on its own.
 
 ## Rules this package holds
 

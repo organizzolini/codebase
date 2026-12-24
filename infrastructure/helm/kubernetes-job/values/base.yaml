@@ -27,6 +27,6 @@ resources:
   requests:
     cpu: 100m
     memory: 128Mi
+  # No CPU limit: a pod may use any CPU the node has idle, and requests share it out when busy
   limits:
-    cpu: 100m
     memory: 128Mi

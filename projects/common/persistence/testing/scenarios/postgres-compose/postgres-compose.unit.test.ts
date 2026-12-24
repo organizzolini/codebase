@@ -69,8 +69,12 @@ describe("the Postgres compose files", () => {
     expect(text.match(/cache_to:/gu)).toHaveLength(1);
   });
 
-  it("leaves publishing to the deployment's push", () => {
+  it("leaves the released tags to the deployment's push", () => {
     expect(read("../project.json")).not.toContain("docker push");
+    // CI's own push names the Docker files' Git tree, a tag no release writes.
+    expect(
+      read("../scripts/publish-postgres-image.sh").match(/docker push .+/gu),
+    ).toStrictEqual(['docker push "${repository}:postgres-${tree}"']);
   });
 
   it("trusts the certificate only when the secret holds one", () => {

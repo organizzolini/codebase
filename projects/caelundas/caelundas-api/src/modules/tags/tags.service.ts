@@ -286,7 +286,7 @@ export class TagsService {
    * Reads the whole tag graph: each root with the tags beneath it, then every path, ancestor and child.
    */
   public async index(): Promise<TagIndex> {
-    const roots = await this.tagRepository.getRoots();
+    const trees = await this.tagRepository.findTrees();
     const found = {
       ancestors: new Map<string, Set<string>>(),
       children: new Map<string, Set<string>>(),
@@ -296,11 +296,8 @@ export class TagsService {
       paths: new Map<string, TagPath[]>(),
     };
 
-    for (const root of roots) {
-      this.recordTree(
-        await this.tagRepository.findDescendantsTree(root),
-        found,
-      );
+    for (const tree of trees) {
+      this.recordTree(tree, found);
     }
 
     const primary = new Map<string, TagPath>();
@@ -331,7 +328,7 @@ export class TagsService {
       nodes: found.nodes,
       paths: found.paths,
       primary,
-      roots: roots.map(({ id }) => id),
+      roots: trees.map(({ id }) => id),
     };
   }
 

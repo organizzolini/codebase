@@ -208,6 +208,14 @@ tests:
           path: spec.template.spec.containers[0].resources.limits.memory
           value: 1536Mi
 
+  - it: requests cpu without limiting it
+    template: templates/job.yaml
+    asserts:
+      - exists:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+      - notExists:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+
   - it: prints the follow and cleanup commands for the release
     release:
       name: ingest-1900-1902

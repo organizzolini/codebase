@@ -109,7 +109,7 @@ Key exports and responsibilities:
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
-  at a time per process, so an API's three replicas run three at once, each statement
+  at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
   when a query fails, or drops it when the repair fails. `{ sql, threads }` sets
@@ -124,8 +124,9 @@ for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
 (`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
 (the official `postgres` image plus the extensions and pgvector), tagged
 `persistence-postgres:local`. Compose builds the `local` target itself, and the
-Testcontainers harness starts that tag, so build it first on a machine that runs
-integration tests:
+Testcontainers harness starts that tag when it exists. Otherwise it pulls the image CI
+published for the commit's Docker files, which needs linux/amd64 and a login to ghcr.io.
+Build it on any other machine, and after every change to the Docker files:
 
 ```bash
 pnpm exec nx run persistence:postgres-image:build   # both targets, host platform
@@ -153,9 +154,9 @@ pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgre
 
 The release's `push-images` step pushes it with the extension image, in one
 `docker:push`, so it changes only when an image input does. No pull request
-pushes it, so a branch that changes the Dockerfile has to build its own. The
-release does not test it: CI's Test Common leg, which a merge requires, runs
-`postgres-image:test` and the integration tests on its own build.
+pushes that tag, so a branch that changes the Dockerfile has to build its own. The
+release does not test it: CI's `🐘 Postgres Image` job runs `postgres-image:test`
+before it publishes an image, and the test legs a merge requires fail without one.
 
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
@@ -177,12 +178,15 @@ release's `push-images` step moves it only when what goes into the image changes
 `inputs` of the `docker` target in `project.json`, which are the Dockerfile,
 `trust-ca-bundle.sh`, `cron-scheduler`, and that Compose file. It then pushes and tags this package's version
 (`package.json`); otherwise the deployed tag stays. Add any new file either image copies or mounts in
-to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
-which exports every layer to the registry cache
-`ghcr.io/organizzolini/persistence:buildcache-<git tree of infrastructure/docker>`.
-The test legs and the release's Compose build read it, so neither compiles DuckDB
-cold, and runs with different images never overwrite each other's. Only runs on
-`main` also write the shared `buildcache` tag, which every build falls back to. The `ghcr-pull` Secret in
+to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:publish`,
+which tests the `local` image and pushes it as
+`ghcr.io/organizzolini/persistence:postgres-<git tree of infrastructure/docker>`. The test legs
+pull that image when a test starts a database, and wait for the job only while the tag is missing.
+The job ends at once when the tag exists, except on a push to `main` that changes the folder. It
+also exports every layer to the registry cache `buildcache-<the same tree>`, which the release's
+Compose build reads, so it does not compile DuckDB cold and runs with different images never
+overwrite each other's. Only runs on `main` also write the shared `buildcache` tag, which every
+build falls back to. The `ghcr-pull` Secret in
 the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 
@@ -402,15 +406,19 @@ table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
 GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
 ```
 
-Outside Nest, `createGraphRepository(dataSource, Tag)` builds the same. A source is the
-parent and a target the child (`directed: true` only); a walk includes the node it starts
-from, takes a node, a key, or a list of either, and ends on a cycle.
+Outside Nest, `new GraphRepository(Tag, dataSource.manager)` builds the same one, and
+`manager.withRepository(tags)` walks inside a transaction.
+
+A source is the parent and a target the child (`directed: true` only); a walk takes
+a node, a key, or a list of either, and ends on a cycle.
 
 | Method                                                         | Returns                                             |
 | -------------------------------------------------------------- | --------------------------------------------------- |
 | `findRoots`, `findLeaves`                                      | The nodes with no parents, or no children           |
+| `findTrees`                                                    | Every root with `children` nested, in two queries   |
 | `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
 | `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
+| `getDescendants`, `getAncestors`                               | The same without the start                          |
 | `countDescendants`, `countAncestors`                           | How many there are                                  |
 | `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
 | `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |
@@ -531,7 +539,8 @@ generated column or view:
 ### Integration tests
 
 `@codebase/persistence/testing` starts a throwaway `persistence-postgres:local`
-(built by `persistence:postgres-image:build`, never pulled), laid out the way the
+(built by `persistence:postgres-image:build`, or the
+[published image](#postgres-extension-image) when it is not built), laid out the way the
 local container is: a `<project>_username` role owning a `<project>_testing` database with a
 `<project>` schema in it. It then builds the schema by running the project's
 real migrations, so every integration suite exercises them too.

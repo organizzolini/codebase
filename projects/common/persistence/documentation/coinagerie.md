@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **admin**: The Testcontainers login on the `postgres` database, given as `admin` by `startPostgresContainer`, the only role that may schedule a pg_cron job for another role.
 - **also**:
 - **analytical**: The DuckDB and DuckLake extension set, pg_duckdb and pg_ducklake, built into `persistence-postgres:local` and switched on per database; `analytical.conf` in the chart's files folder holds its server settings, and the `analytical` option of `startPostgresContainer` in `postgres-container.utilities.ts` gives a test database it.
+- **beneath**:
 - **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
@@ -57,7 +58,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **psql**:
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quit**: The psql command that stops a sourced extension script, so `cron_scheduler--1.0.sql` loads only through `CREATE EXTENSION`.
-- **quoter**:
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
 - **reaper**: The helper container testcontainers starts to remove a run's containers afterwards, pulled from `REAPER_CONTAINER_IMAGE`.
 - **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.

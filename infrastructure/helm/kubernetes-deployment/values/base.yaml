@@ -1,8 +1,8 @@
 # Default values for kubernetes-deployment.
 # This is a YAML-formatted file.
 
-# So one pod restarting leaves the others serving
-replicaCount: 3
+# So one pod restarting leaves the other serving
+replicaCount: 2
 
 image:
   repository: my-application
@@ -54,10 +54,10 @@ probes:
 # Environment variables
 env: []
 
-# Every container states what it needs and may use; a release with its own numbers overrides these
+# Every container states what it needs; a release with its own numbers overrides these. No CPU limit: a pod may use any
+# CPU the node has idle, and requests share it out when busy.
 resources:
   limits:
-    cpu: 100m
     memory: 128Mi
   requests:
     cpu: 100m

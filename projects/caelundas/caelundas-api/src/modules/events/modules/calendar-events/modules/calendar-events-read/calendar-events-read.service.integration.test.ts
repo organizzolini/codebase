@@ -34,7 +34,7 @@ import type {
 /**
  * A digest of every answer, recorded from the in-memory implementation at
  * `a6a7c71ecf`, with its covered-duration fix for nested events, and every read
- * in the dataset's most common zone.
+ * in New York's zone.
  * Sorts by name are recorded from the statement, which orders by code point.
  * With `RECORD_ANSWERS` set, the answers are written to {@link RECORDED}.
  */
@@ -190,7 +190,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     );
   });
 
-  it("answers every request as the in-memory code did, a zone and a statement a read and no names", async () => {
+  it("answers every request as the in-memory code did, one statement a read and no names", async () => {
     expect.hasAssertions();
 
     const events = application.database.module.get(EventsService, {
@@ -229,7 +229,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         .readUIntBE(0, 6);
 
       if (!reads.some(({ errors }) => errors !== undefined)) {
-        const expected = name.startsWith("tags ") ? 1 : 2 * reads.length;
+        const expected = name.startsWith("tags ") ? 1 : reads.length;
         counts.push([name, statements.mock.calls.length, expected]);
       }
     }

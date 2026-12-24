@@ -2,6 +2,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
+import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -16,6 +17,11 @@ import { EventsService } from "./events.service";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
 import type { Repository } from "typeorm";
+
+vi.mock("@codebase/persistence", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  queryAnalytical: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
+}));
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
@@ -205,6 +211,34 @@ describe(EventsService, () => {
       expect(query).toHaveBeenCalledExactlyOnceWith("select facets", [
         "2026-03-01",
       ]);
+    });
+  });
+
+  describe("query", () => {
+    it("runs the statement on two threads", async () => {
+      expect.hasAssertions();
+
+      const dataSource = {};
+      const { instance } = await buildTestingModule(EventsService, {
+        providers: [
+          NaturalOrderService,
+          { provide: TagsService, useValue: {} },
+          { provide: EventsQueryService, useValue: {} },
+          {
+            provide: getRepositoryToken(CalendarEvent),
+            useValue: { manager: { dataSource } },
+          },
+          { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
+        ],
+      });
+
+      await instance.query("select $1", ["a"]);
+
+      expect(queryAnalytical).toHaveBeenCalledExactlyOnceWith(
+        dataSource,
+        { sql: "select $1", threads: 2 },
+        ["a"],
+      );
     });
   });
 
