@@ -518,6 +518,41 @@ describe("classification of what moved with its folder", () => {
     },
   );
 
+  it.each([
+    ["a", "b"],
+    ["b", "a"],
+  ])(
+    "gives a folder to s/%s, most of it, over all of the smaller s/%s",
+    async (big, small) => {
+      expect.hasAssertions();
+
+      const files = ["dates", "events", "names", "titles"];
+      const result = await classify({
+        before: {
+          [`s/${big}/${big}.module.ts`]: moduleOf("Big") + body("big"),
+          ...Object.fromEntries(
+            files.map((file) => [`s/${big}/${file}.ts`, body(file)]),
+          ),
+          [`s/${small}/${small}.module.ts`]: moduleOf("Small") + body("small"),
+        },
+        change: ({ move, remove, write }) => {
+          for (const file of files) {
+            move(`s/${big}/${file}.ts`, `s/new/${file}.ts`);
+          }
+
+          move(`s/${small}/${small}.module.ts`, "s/new/references/one.ts");
+          remove(`s/${big}`);
+          write({ "s/new/new.module.ts": rewritten });
+        },
+      });
+
+      expect(rows(result).toSorted()).toStrictEqual([
+        `deleted module ${small} s/${small}/${small}.module.ts`,
+        "updated module new s/new/new.module.ts",
+      ]);
+    },
+  );
+
   it("gives a folder to neither of two modules with equal claims", async () => {
     expect.hasAssertions();
 

@@ -116,13 +116,13 @@ export class PairingService {
   }
 
   /**
-   * Gives each new folder to its strongest claim: by share, then count, then depth. Equal sharing both go without.
+   * Gives each new folder to its strongest claim: by count, then share, then depth. Equal claimants both go without.
    */
   private giveFolders(claims: FolderClaim[]): ItemPair[] {
     const ranked = claims.toSorted(
       (one, other) =>
-        other.share - one.share ||
         other.count - one.count ||
+        other.share - one.share ||
         other.depth - one.depth,
     );
     const levels = this.groupBy(
