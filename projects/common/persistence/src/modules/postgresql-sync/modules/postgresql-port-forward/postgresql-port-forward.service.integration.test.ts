@@ -17,7 +17,7 @@ import { PostgresqlPortForwardService } from "./postgresql-port-forward.service"
 const FAKE_KUBECTL = `#!/bin/sh
 if [ "$1" = "get" ]; then
   echo "$3" >> "$FAKE_KUBECTL_DIRECTORY/secrets.read"
-  if [ "$FAKE_KUBECTL_MODE" = "reader-only" ] && [ "$3" != "postgres-reader" ]; then
+  if [ "$FAKE_KUBECTL_MODE" = "reader-only" ] && [ "$3" != "fixture-postgres-reader" ]; then
     echo "Error from server (Forbidden): secrets \\"$3\\" is forbidden" >&2
     exit 1
   fi
@@ -117,9 +117,13 @@ describe(PostgresqlPortForwardService, () => {
   });
 
   it.each([
-    ["read", ["read"], ["postgres-reader"]],
+    ["read", ["read"], ["fixture-postgres-reader"]],
     ["write", ["write"], ["fixture-postgres"]],
-    ["both", ["read", "write"], ["postgres-reader", "fixture-postgres"]],
+    [
+      "both",
+      ["read", "write"],
+      ["fixture-postgres-reader", "fixture-postgres"],
+    ],
   ] as const)(
     "reads only the Secrets of the access it is given: %s",
     async (_name, access, secrets) => {
@@ -149,7 +153,7 @@ describe(PostgresqlPortForwardService, () => {
     onTestFinished(forward.close);
 
     expect(forward.connect("staging", "read").username).toBe(
-      "postgres-reader_username",
+      "fixture-postgres-reader_username",
     );
     expect(forward.connect("production", "write").username).toBe(
       "fixture_username",

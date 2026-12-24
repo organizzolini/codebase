@@ -224,9 +224,9 @@ module "cluster_reader" {
     [module.kubernetes.platform_namespace],
     [for database in module.database : database.namespace],
   )
-  postgres_reader_secret_name = module.kubernetes.postgres_reader_secret_name
-  server                      = local.server
-  certificate_authority_data  = base64encode(local.ca)
+  postgres_reader_secret_names = [for database in module.database : database.reader_secret_name]
+  server                       = local.server
+  certificate_authority_data   = base64encode(local.ca)
 
   # The ClusterRole references nothing that waits for the cluster.
   depends_on = [module.linode.cluster_ready_id]

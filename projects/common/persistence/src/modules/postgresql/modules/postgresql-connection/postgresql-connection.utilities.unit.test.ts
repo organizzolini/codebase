@@ -393,7 +393,7 @@ describe("database utilities", () => {
         "set local search_path to fixture",
         "migrate",
         expect.stringContaining(
-          "grant usage on schema fixture to postgres_reader",
+          "grant usage on schema fixture to fixture_reader",
         ),
         "commit",
         "release",
@@ -418,9 +418,7 @@ describe("database utilities", () => {
           sourceOf(recordingRunner(calls), calls, undefined, schema),
         );
 
-        expect(calls.some((call) => call.includes("postgres_reader"))).toBe(
-          false,
-        );
+        expect(calls.some((call) => call.includes("_reader"))).toBe(false);
       },
     );
 

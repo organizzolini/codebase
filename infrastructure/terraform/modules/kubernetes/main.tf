@@ -41,13 +41,6 @@ module "postgres_pull_secret" {
   registry_token    = var.registry_token
 }
 
-# The login the Postgres chart gives its read-only role, which the cluster-reader account may read.
-module "postgres_reader_secret" {
-  source = "../../../../projects/common/persistence/infrastructure/terraform/postgres-reader-secret"
-
-  namespace = kubernetes_namespace_v1.organizzolini.metadata[0].name
-}
-
 resource "kubernetes_secret_v1" "cloudflared_token" {
   metadata {
     name      = "cloudflared-token"
