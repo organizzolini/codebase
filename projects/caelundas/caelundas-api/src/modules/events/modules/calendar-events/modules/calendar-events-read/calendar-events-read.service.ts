@@ -3,9 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { TagsService } from "../../../../../tags/tags.service";
-import { MILLISECONDS_PER_MINUTE } from "../../../../events.constants";
 import { EventsService } from "../../../../events.service";
-import { DEFAULT_TIMEZONE } from "../../../events-query/events-query.constants";
+import { TIMEZONE } from "../../../events-query/events-query.constants";
 import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { PaginationService } from "../../../pagination/pagination.service";
@@ -50,9 +49,6 @@ export class CalendarEventsReadService {
   ) {}
 
   // 🔐 Private Fields
-
-  /** The zone last read, and when it was asked for. */
-  private zone: null | { askedAt: number; value: Promise<string> } = null;
 
   // 🔑 Public Fields
 
@@ -128,38 +124,6 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
-  /** The dataset's most common zone, which takes a scan of every event. */
-  private async loadZone(): Promise<string> {
-    const statement = this.eventsQueryService.compileZone();
-    const [row] = await this.run<{ timezone: string }>(statement);
-
-    return row?.timezone ?? DEFAULT_TIMEZONE;
-  }
-
-  /**
-   * The zone every read is in, kept a minute, as often as the analytical ingest
-   * runs; a failed load retries next call.
-   */
-  private async readZone(): Promise<string> {
-    const now = Date.now();
-
-    if (
-      this.zone === null ||
-      now - this.zone.askedAt >= MILLISECONDS_PER_MINUTE
-    ) {
-      this.zone = {
-        askedAt: now,
-        value: this.loadZone().catch((error: unknown) => {
-          this.zone = null;
-
-          throw error;
-        }),
-      };
-    }
-
-    return this.zone.value;
-  }
-
   /** Runs one compiled statement. */
   private async run<T extends object = EventsRow>(
     statement: EventsStatement,
@@ -170,10 +134,10 @@ export class CalendarEventsReadService {
   }
 
   /** What the page's statement compiles from. */
-  private async toQuery(
+  private toQuery(
     parsed: ParsedCalendarEventsInput,
     context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
-  ): Promise<EventsQuery> {
+  ): EventsQuery {
     const { catalog, index } = context;
     const { grouping, selection } = parsed;
     const grouped = grouping.length > 0;
@@ -192,7 +156,7 @@ export class CalendarEventsReadService {
       sort: parsed.sort,
       spanDates: parsed.overlapDates,
       tags: grouped ? selection.tags : [],
-      zone: await this.readZone(),
+      zone: TIMEZONE,
     };
   }
 
@@ -231,7 +195,7 @@ export class CalendarEventsReadService {
       index,
       context.catalog,
     );
-    const query = await this.toQuery(parsed, context);
+    const query = this.toQuery(parsed, context);
     const rows = await this.run(this.eventsQueryService.compile(query));
     const options = { index, parsed };
     const events =

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -40,7 +40,6 @@ import type { Provider } from "@nestjs/common";
 /** The service under test, its statements faked: each compiled query names its rows. */
 async function create(
   answer: (query: EventsQuery) => EventsRow[] = () => [],
-  zone = "UTC",
 ): Promise<{
   compile: ReturnType<typeof vi.fn<(query: EventsQuery) => unknown>>;
   events: Record<string, ReturnType<typeof vi.fn>>;
@@ -57,7 +56,7 @@ async function create(
     findRecords: vi.fn<() => unknown>().mockResolvedValue([]),
     query: vi.fn<(sql: string) => Promise<unknown>>(async (sql) => {
       const query = compiled[Number(sql)];
-      const rows = query === undefined ? [{ timezone: zone }] : answer(query);
+      const rows = query === undefined ? [] : answer(query);
 
       return await Promise.resolve(rows);
     }),
@@ -67,7 +66,6 @@ async function create(
     parameters: [],
     sql: String(compiled.push(query) - 1),
   }));
-  const compileZone = (): unknown => ({ parameters: [], sql: "zone" });
   const providers: Provider[] = [
     ...TAGS_PROVIDERS,
     CalendarEventsFilterService,
@@ -83,7 +81,7 @@ async function create(
     PaginationService,
     SelectionService,
     SortingService,
-    { provide: EventsQueryService, useValue: { compile, compileZone } },
+    { provide: EventsQueryService, useValue: { compile } },
     { provide: EventsService, useValue: events },
     { provide: MeasuresService, useValue: measures },
     {
@@ -102,10 +100,6 @@ async function create(
 }
 
 describe(CalendarEventsReadService, () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
@@ -117,10 +111,10 @@ describe(CalendarEventsReadService, () => {
     expect(instance).toBeInstanceOf(CalendarEventsReadService);
   });
 
-  it("answers an empty page in the dataset's busiest zone", async () => {
+  it("answers an empty page in New York's zone, in one statement", async () => {
     expect.hasAssertions();
 
-    const { compile, events, service } = await create(() => [], "Asia/Kolkata");
+    const { compile, events, service } = await create();
 
     await expect(service.read({})).resolves.toStrictEqual({
       eventPage: {
@@ -129,45 +123,12 @@ describe(CalendarEventsReadService, () => {
         totalCount: 0,
       },
       groupPage: null,
-      timezone: "Asia/Kolkata",
+      timezone: "America/New_York",
     });
     expect(compile).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ zone: "Asia/Kolkata" }),
+      expect.objectContaining({ zone: "America/New_York" }),
     );
-    expect(events["query"]).toHaveBeenCalledTimes(2);
-  });
-
-  it("remembers the zone for a minute, for reads made together too", async () => {
-    expect.hasAssertions();
-
-    vi.useFakeTimers({ toFake: ["Date"] });
-
-    const { events, service } = await create();
-    const countZoneReads = (): number =>
-      events["query"]?.mock.calls.filter(([sql]) => sql === "zone").length ?? 0;
-
-    await Promise.all([service.read({}), service.read({})]);
-    vi.advanceTimersByTime(59_999);
-    await service.read({});
-
-    expect(countZoneReads()).toBe(1);
-
-    vi.advanceTimersByTime(1);
-    await service.read({});
-
-    expect(countZoneReads()).toBe(2);
-  });
-
-  it("reads the zone again after a failed read", async () => {
-    expect.hasAssertions();
-
-    const { events, service } = await create(() => [], "Asia/Kolkata");
-    events["query"]?.mockRejectedValueOnce(new Error("no connection"));
-
-    await expect(service.read({})).rejects.toThrow("no connection");
-    await expect(service.read({})).resolves.toMatchObject({
-      timezone: "Asia/Kolkata",
-    });
+    expect(events["query"]).toHaveBeenCalledOnce();
   });
 
   it("reads records for the ids of the event rows, in their order", async () => {

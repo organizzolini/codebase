@@ -51,7 +51,7 @@ with 384 MB. The cap is set with `ALTER DATABASE` on the throwaway database, sin
 `ALTER SYSTEM`. The API reads the cap for every DuckLake session.
 
 **B's cap is the shipped one:** `analytical.conf` sets 384 MB, in a 3 GB pod that
-holds a query from each of the API's three replicas. A shipped until then; a century
+holds a query from each of the API's replicas. A shipped until then; a century
 `heavy` or `heavy-grouped` request runs out of memory there.
 
 **Method.** Each request is the whole GraphQL round trip, timed by `curl`. The cold
@@ -173,7 +173,7 @@ before. Century `heavy` and `heavy-grouped` still fail at A.
 Not restricted: the tag filter's link subquery, the tag facets, the tag sort and the
 distinct tag counts still read links without a `start` range.
 
-### After two threads, a kept zone, and the tag graph in two queries
+### After two threads, a fixed zone, and the tag graph in two queries
 
 Measured on 2026-12-24 on 5,000,000 events and 28,323,105 tag links, with Postgres at the
 pod's 3 GB and the node's 4 CPUs, on a 4 CPU virtual machine that also ran the API. Postgres
@@ -191,8 +191,8 @@ at the 384 MB cap, in milliseconds:
 | heavy | 186 | 98 | 779 | 442 |
 | heavy-grouped | 246 | 154 | 1356 | 865 |
 
-- **Zone.** Each request scanned every event for the most common zone, about 45 ms. Each API
-  process now keeps it for a minute.
+- **Zone.** Each request scanned every event for the most common zone, about 45 ms. All are in
+  New York's, so the API no longer looks.
 - **Tag graph.** Each request read it with two queries a root, in turn; it now takes two.
 - **Threads.** Two DuckLake threads instead of one. Four would halve most reads, but on three
   or four the century `heavy-grouped` read runs out of memory, at 384 MB and at 512 MB. It
