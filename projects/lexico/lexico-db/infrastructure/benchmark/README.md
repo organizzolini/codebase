@@ -1,0 +1,173 @@
+# Dictionary search benchmark
+
+<!-- cspell:words celer fortun habe puell puellam puellamque quelea tabul -->
+
+`nx run lexico-db:benchmark` times the searches of the `/dictionary` page on
+DuckLake (spec #3556, task #3573). It copies a loaded Lexico database, which it
+only reads, into a throwaway analytical Postgres (2 CPUs, 3 GB, the
+`analytical.conf` settings) in its own compose project on port 5441.
+
+## Decision: two steps
+
+**Postgres finds the matches with its own indexes, and DuckDB filters, groups and
+pages them.** One step, DuckDB alone, misses the target of a warm p95 under
+500 ms at a full dictionary's row counts: _puellamque_ takes 2.0 to 2.4 s, and
+_bellun_ and _love_ 0.5 to 0.7 s. Two steps stay at or under 95 ms.
+
+Read those figures with their limits:
+
+- They ran in 1 GB with a 96 MB query cap, the settings of the day. The container
+  has since grown to 3 GB and the cap to 384 MB.
+- The Postgres step ran as the container's administrator, over copied heap
+  tables with the indexes in [indexes.sql](indexes.sql).
+- One step was timed with one DuckLake thread. The fastest form found with two
+  threads took 1.1 to 1.3 s for _puellamque_; _bellun_ and _love_ were not tried
+  that way.
+- Postgres alone, in a separate check on the same rows that is not tabled here,
+  answered the same searches in 36 to 103 ms and filter and group in 17 ms. The
+  maintainer chose to keep the copies for filters and groups.
+
+So the analytical copies need `lexemes` and `inflections`, not `words`,
+`word_lexemes` or `translations` (#3576).
+
+## Data
+
+- **Slice.** Real data scraped from Wiktionary on 2026-12-23 with
+  `lexico-cli wiktionary`, then `dictionary` and the repository's library texts
+  (169,706 tokens). Lemma ranges, each from the prefix to the prefix followed by
+  _z_: _puell_, _bell_, _am_ (cut off after 5 minutes), _lup_, _fortun_,
+  _tabul_, _sine_, _voc_, _cant_, _laud_, _port_, _fer_, _ab_, _que_, _habe_,
+  _bon_, _celer_, _duo_, _hic_, _Rom_ and _amo_; also _su_ to _suc_, _gr_ to
+  _gre_ and _ma_ to _mag_.
+- **Slice rows.** 5,791 lexemes (1,758 scraped, 4,033 manual, mostly Roman
+  numerals) and 5,791 inflections, 36,645 words, 39,059 word links and 6,506
+  translations. The 27 translations without a lexeme are not copied.
+- **Full row counts.** Wiktionary's category "Latin lemmas" held 46,339 pages.
+  The slice's 1,635 scraped pages gave 1,758 lexemes, so a full dictionary has
+  about 49,800 scraped lexemes. `BENCHMARK_COPIES=28` repeats the scraped rows
+  28 times and the manual ones once: 53,257 lexemes, 915,630 words, 982,952 word
+  links and 72,008 translations.
+- **A copied row is a repeat of a real one.** It has its own ids and links and
+  unchanged text. It measures scanning cost, not how a full dictionary matches:
+  every count under "full" is the slice's matches, repeated.
+- **Repeats flatter DuckDB.** It stores repeated text as a dictionary and can
+  evaluate a function once per distinct value. In the files of the default copy
+  order, `words.data` is not encoded that way, so the largest scan is timed
+  fairly; `lexemes.lemma` and `translations` are, so one step's scans of those
+  are cheaper here than on a real dictionary.
+
+## Timings
+
+Milliseconds, for what one call costs: in two steps the Postgres statement, then
+in every form `begin` through `commit` with `queryAnalytical`'s settings and
+bound values. _First_ is a new session's first call, so it includes DuckDB
+starting. Median and p95 are over the 10 warm calls after it, so the p95 is the
+slowest of them. _Peak_ is the backend's peak resident memory in MB. Both sets
+ran on a 4-core machine at a load of 0.85 to 3.4, the benchmark's own work included.
+
+_matches_ and _similar_ are `text matches` and `text is similar to`, over lemmas,
+forms and translations. _matches_ filters to nouns; groups are by declension.
+The last row filters and groups with no search.
+
+| Search                     | Term         | Lexemes, slice  | First | Median | p95 | Peak | Lexemes, full     | First | Median |  p95 | Peak |
+| -------------------------- | ------------ | --------------- | ----: | -----: | --: | ---: | ----------------- | ----: | -----: | ---: | ---: |
+| one step: matches, page    | _am_         | 172             |   103 |     42 |  44 |   79 | 4789              |   256 |    229 |  307 |   89 |
+| one step: matches, page    | _puellamque_ | 4               |   221 |    135 | 174 |   82 | 112               |  1736 |   1743 | 2395 |  107 |
+| one step: matches, page    | _bellun_     | 6               |   147 |     72 |  87 |   80 | 168               |   564 |    446 |  537 |  102 |
+| one step: matches, page    | _love_       | 17              |   163 |     69 |  79 |   80 | 476               |   531 |    482 |  594 |   97 |
+| one step: matches, groups  | _am_         | 172 in 6 groups |   105 |     52 |  60 |   79 | 4789 in 6 groups  |   256 |    218 |  273 |   92 |
+| one step: matches, groups  | _puellamque_ | 4 in 2 groups   |   214 |    152 | 177 |   81 | 112 in 2 groups   |  1907 |   1921 | 2325 |  110 |
+| one step: matches, groups  | _bellun_     | 6 in 4 groups   |   134 |     66 |  95 |   81 | 168 in 4 groups   |   431 |    462 |  507 |  109 |
+| one step: matches, groups  | _love_       | 17 in 5 groups  |   175 |     70 |  89 |   80 | 476 in 5 groups   |   528 |    483 |  564 |  100 |
+| one step: similar, page    | _am_         | 0               |    96 |     39 |  45 |   74 | 0                 |   341 |    298 |  332 |   90 |
+| one step: similar, page    | _puellamque_ | 6               |   199 |    129 | 164 |   79 | 168               |  1787 |   1825 | 2002 |  107 |
+| one step: similar, page    | _bellun_     | 19              |   121 |     59 |  80 |   78 | 532               |   603 |    557 |  614 |  102 |
+| one step: similar, page    | _love_       | 0               |   120 |     51 |  62 |   75 | 0                 |   715 |    607 |  698 |   94 |
+| two steps: matches, page   | _am_         | 172             |    97 |     25 |  37 |   73 | 4789              |   152 |     77 |   88 |  116 |
+| two steps: matches, page   | _puellamque_ | 3               |    88 |     24 |  34 |   74 | 84                |   123 |     48 |   51 |  110 |
+| two steps: matches, page   | _bellun_     | 6               |    98 |     21 |  28 |   73 | 168               |   132 |     66 |   80 |  108 |
+| two steps: matches, page   | _love_       | 17              |    92 |     25 |  30 |   73 | 476               |    95 |     41 |   48 |  102 |
+| two steps: matches, groups | _am_         | 172 in 6 groups |    85 |     30 |  39 |   75 | 4789 in 6 groups  |   151 |     83 |   95 |  117 |
+| two steps: matches, groups | _puellamque_ | 3 in 2 groups   |   101 |     28 |  37 |   76 | 84 in 2 groups    |   104 |     55 |   65 |  114 |
+| two steps: matches, groups | _bellun_     | 6 in 4 groups   |   110 |     28 |  37 |   76 | 168 in 4 groups   |   147 |     70 |   74 |  112 |
+| two steps: matches, groups | _love_       | 17 in 5 groups  |    95 |     27 |  37 |   76 | 476 in 5 groups   |   103 |     44 |   49 |  107 |
+| two steps: similar, page   | _am_         | 0               |   103 |     14 |  24 |   68 | 0                 |    90 |     30 |   36 |   80 |
+| two steps: similar, page   | _puellamque_ | 5               |    98 |     20 |  24 |   72 | 140               |   106 |     45 |   49 |  106 |
+| two steps: similar, page   | _bellun_     | 19              |   112 |     20 |  26 |   71 | 532               |   128 |     56 |   62 |  107 |
+| two steps: similar, page   | _love_       | 0               |    76 |     18 |  23 |   69 | 0                 |    97 |     30 |   34 |   95 |
+| filter and group           |              | 558 in 6 groups |    80 |     18 |  22 |   69 | 14787 in 6 groups |    64 |     19 |   28 |   75 |
+
+## How the two forms differ
+
+- **Similarity.** One step uses Damerau-Levenshtein distance. Two steps use what
+  today's search uses: `pg_trgm` candidates, then Levenshtein distance. The
+  trigram threshold drops some near spellings: for _puellamque_ it misses
+  _quelea_ (two edits from _puellam_), so it finds 3 nouns, not 4.
+- **The same rules otherwise**: lemma 1, form 0.9, enclitic 0.8, lemma prefix
+  0.7, similar 0.4 less 0.1 an edit; translation 1, prefix 0.8, part or stem 0.6.
+  No cap on rows. A term of under 3 letters has no similar tier. The host left
+  after an enclitic is matched by prefix and similarity too, as today.
+- **Nothing is left out.** Today's Latin search drops lemmas with no translation
+  and its English search drops proper nouns; neither form here does.
+- **Macrons.** Text is compared lower-cased, without stripping macrons. The API
+  strips them from translations, which keep them.
+
+## What was tried to keep one step
+
+Times are for _puellamque_ on the full row counts, one step's page unless said
+otherwise, at a load of 1.4 to 1.9. These were ad hoc statements that the
+benchmark does not run. _Unchanged_ is [matches-page.sql](queries/matches-page.sql)
+as it is, timed without `begin` or `commit`.
+
+| Change                                                                            | Effect                                                                             |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Unchanged                                                                         | 2.4 s                                                                              |
+| `ducklake.threads = 2` (the project role may set it; `duckdb.threads` it may not) | 1.3 s                                                                              |
+| `case` so the length bound runs before the distance                               | 2.1 s; 1.1 s with 2 threads                                                        |
+| One subquery computing each word's distance once                                  | 3.5 s, slower                                                                      |
+| Words stored sorted by length, filtered on a stored length                        | 0.4 s, not real: sorting put the repeats together, so they were dictionary-encoded |
+| Length bound before `damerau_levenshtein` (one term, words alone)                 | 2.6 s to 1.65 s                                                                    |
+| One cross join of the two terms, not a scan each (words alone)                    | 1.9 s against 2.4 s for one scan with `or`                                         |
+| Prefix as a range, not `starts_with` (words alone)                                | 87 ms to 79 ms                                                                     |
+| `lower()` on each word (words alone)                                              | 42 ms to 77 ms                                                                     |
+
+Sorting words by length cannot save much on real words either: 67% of them have
+the 5 to 12 letters that _puellamque_ and _puellam_ allow, so at most a third
+could be skipped.
+
+## What the ingest and the API must know
+
+- **pg_ducklake cannot read a Postgres enum column.** An `insert` into DuckLake
+  from one fails with `Invalid PhysicalType for GetTypeIdSize`, even through
+  `::text` or a view. `lexemes.part_of_speech` and the `inflections` attributes
+  are enums, so the ingest must stage them as text in Postgres first (a table or
+  materialized view). Virtual columns copy; `tsvector` columns cannot.
+- **`stem()` does not load without network access**: DuckDB tries to download its
+  `fts` extension. Two steps need no stems in DuckDB, as Postgres matches them.
+  One step would need them stored: a virtual column
+  `translate(strip(to_tsvector('english', data))::text, '''', '')` works.
+- **A statement that reads DuckLake runs wholly in DuckDB.** A DuckDB function
+  such as `damerau_levenshtein` needs a Postgres declaration on the search path
+  ([functions.sql](functions.sql)), and Postgres functions such as
+  `to_tsvector` are not there.
+- **A bound value can reach DuckDB without a type**, which fails with
+  `Could not convert DuckDB type: UNKNOWN`. Pass it through a function, such as
+  `lower($1)`; an integer is `cast(lower($1) as integer)`.
+
+## Running it
+
+```bash
+nx run lexico-db:benchmark
+BENCHMARK_COPIES=28 nx run lexico-db:benchmark
+```
+
+It needs Docker, `psql`, the root `.env` and the `persistence-postgres:local`
+image (`nx run persistence:postgres-image:build`). The source is the database
+that `LEXICO_POSTGRES_HOST`, `_PORT`, `_DATABASE`, `_USERNAME`, `_PASSWORD` and
+`_SCHEMA` name, by default the local `lexico_development`; with a full
+dictionary there, leave `BENCHMARK_COPIES` at 1.
+
+Other variables: `BENCHMARK_WARM_RUNS` (default 10), `BENCHMARK_PORT` (5441),
+`BENCHMARK_OUT` (`output/lexico-benchmark`, which gets `summary.md`,
+`results.csv` and `facts.txt`) and `BENCHMARK_KEEP=1` to keep the container. A
+run takes under a minute for the slice and about three at the full counts.

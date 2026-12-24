@@ -42,6 +42,7 @@ export async function startLexicoGraphqlApplication(
   modules: NonNullable<ModuleMetadata["imports"]>,
 ): Promise<LexicoGraphqlApplication> {
   const database = await startDatabaseTestingModule({
+    analytical: true,
     database: LexicoDatabaseModule,
     entities: [],
     imports: [

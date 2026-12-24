@@ -49,6 +49,12 @@ nx run lexico-cli:start:clear
 | `literature` | Lines and tokens for loaded texts |
 | `clear` | Empties ingested tables so a run can start clean |
 
+Each lemma stores how often its spellings occur in the library. `dictionary`
+and `literature` (with or without `--relink`) recount this after their last
+write, as does `clear` when it empties the literature and keeps the dictionary.
+A run that skips a failing page or text still recounts; a run that fails does
+not, so run it again.
+
 The lemma range on `dictionary` is what makes a long scrape restartable: a run
 that stops partway is resumed by pointing `--startLemma` at where it left off
 rather than starting over.
@@ -62,20 +68,14 @@ input is a terminal; otherwise the command takes its default of no bound or
 ## Moving data between databases
 
 This application does not copy tables between databases. The database
-package's command line does, with `nx run persistence:start:postgresql-export` and
-`nx run persistence:start:postgresql-import`. It has no default schema, so name the Lexico
-schema with `--schema lexico`, or qualify each table as `lexico.words`.
-A relative `--file` resolves from `projects/common/persistence`, so this keeps the dump
-in this project's `data/` directory, where `*.dump` is gitignored:
-
-```bash
-nx run persistence:start:postgresql-export --args="--source-uri postgresql://user:password@localhost:5432/lexico_development --schema lexico --table words --data --ddl --file ../lexico/lexico-cli/data/lexico.dump"
-```
+package's command line does. Its README has the
+[export and import commands for all of Lexico's tables](../../common/persistence/README.md#moving-the-lexico-dictionary),
+which keep the dump in this project's `data/` directory, where `*.dump` is
+gitignored, and documents
+[every option](../../common/persistence/README.md#moving-data-between-databases).
 
 `import --clean` runs without asking, so run `import --dry-run` with the same
-options first to see what it would drop or truncate. See the
-[persistence README](../../common/persistence/README.md#moving-data-between-databases) for
-every option.
+options first.
 
 ## How it works
 

@@ -70,6 +70,7 @@ export { PrepositionInflection } from "./modules/dictionary/modules/inflection/p
 export { UninflectedInflection } from "./modules/dictionary/modules/inflection/uninflected.entities";
 export { VerbInflection } from "./modules/dictionary/modules/inflection/verb-inflection.entities";
 export { Lexeme } from "./modules/dictionary/modules/lexeme/lexeme.entities";
+export { refreshLexemeFrequencies } from "./modules/dictionary/modules/lexeme/lexeme.utilities";
 export type { PartOfSpeech } from "./modules/dictionary/modules/lexeme/part-of-speech.entities";
 export { partsOfSpeech as partOfSpeechEnumValues } from "./modules/dictionary/modules/lexeme/part-of-speech.entities";
 export { PrincipalPart } from "./modules/dictionary/modules/lexeme/principal-part.entities";

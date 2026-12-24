@@ -4,6 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **analytical**: The DuckLake side of Lexico's database, which the test database must have for its migrations to run.
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
 - **book**: Division of a literary work used as a text locator, such as book one of Vergil's Aeneid in literature fixtures.
 - **cano**: Latin verb "to sing" seeded as the one-candidate word in the word-card fixture, whose first-person singular form the card describes.

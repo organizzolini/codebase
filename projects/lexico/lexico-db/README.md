@@ -41,6 +41,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
+- [documentation/analytical-tables.md](documentation/analytical-tables.md): The DuckLake copies and their ingest
 
 ## Conformetry
 
@@ -110,6 +111,12 @@ morphology does not fit one flat row. A form is an `AdjectivalForm`,
 `AdverbInflection`, `NounInflection`, `PrepositionInflection`,
 `VerbInflection`, or `UninflectedInflection`.
 
+`Lexeme` also holds its `firstLetter`, generated from the lemma, and its
+`frequency`, the library tokens spelled as one of its words. Call
+`refreshLexemeFrequencies(manager)` after an import to bring frequencies up to
+date. A merging `lexico-db:sync` takes the source's counts, so recount after it:
+`nx run lexico-cli:start:literature --args="--relink"`.
+
 ### Literature
 
 | Entity | Holds |
@@ -166,6 +173,15 @@ migration lands ready to review. Every migration ships a `-up.sql` and
 readable in a diff — those files are linted by `sqlfluff` and checked by
 `squawk` like any other SQL in the repository.
 
+## Analytical copies
+
+`lexico_analytical` holds DuckLake copies of `lexemes` and `inflections`, kept
+current by a pg_cron job; see
+[documentation/analytical-tables.md](documentation/analytical-tables.md). The
+migrations therefore need a database with DuckLake, as the
+[persistence README](../../common/persistence/README.md) sets up, so a test
+harness that runs them passes `analytical: true`.
+
 ## Moving local data out of `postgres`.`public`
 
 Lexico's tables used to live in the shared container's default `postgres`
@@ -200,7 +216,7 @@ maintainer's call once the counts below match.
    [Moving data between databases](../../common/persistence/README.md#moving-data-between-databases):
 
    ```bash
-   pnpm exec nx run persistence:start:postgresql-export --args="--source-uri postgresql://postgres:postgres@localhost:5432/postgres --schema public --table authors --table forms --table inflections --table lexemes --table lines --table principal_parts --table pronunciations --table texts --table tokens --table translations --table word_forms --table word_lexemes --table words --data --file ../../data/lexico-public.dump"
+   pnpm exec nx run persistence:start:postgresql-export --args="--source-uri postgresql://postgres:postgres@localhost:5432/postgres --schema public --table authors --table forms --table inflections --table lexemes --table lines --table principal_parts --table pronunciations --table texts --table tokens --table translations --table word_forms --table word_lexemes --table words --data --file ../../../data/lexico-public.dump"
    ```
 
 4. **Build the empty schema** with the migration, as `lexico_username`:
@@ -245,6 +261,14 @@ maintainer's call once the counts below match.
    }
 
    diff <(row_counts postgres public) <(row_counts lexico_development lexico)
+   ```
+
+7. **Recount the frequencies**, which the restore leaves at 0. This also marks
+   the [analytical copies](documentation/analytical-tables.md) as changed, since
+   a restore with triggers disabled does not:
+
+   ```bash
+   nx run lexico-cli:start:literature --args="--relink"
    ```
 
 Restored rows keep their version 4 ids; rows written afterwards get the

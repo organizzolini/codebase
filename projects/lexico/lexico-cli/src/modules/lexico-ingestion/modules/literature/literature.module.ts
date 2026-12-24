@@ -13,6 +13,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { NumeralsModule } from "../../../numerals/numerals.module";
 import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.module";
+import { LexemeFrequencyModule } from "../lexeme-frequency/lexeme-frequency.module";
 
 import { LiteratureCommand } from "./literature.command";
 import { LiteratureService } from "./literature.service";
@@ -29,6 +30,7 @@ import { LiteratureWordLinkingModule } from "./modules/literature-word-linking/l
   exports: [LiteratureCommand, LiteratureService],
   imports: [
     IngestionOptionsModule,
+    LexemeFrequencyModule,
     LexicoDatabaseModule,
     TypeOrmModule.forFeature([Author, Text, Line, Token, Word]),
     LiteratureAttributesModule,

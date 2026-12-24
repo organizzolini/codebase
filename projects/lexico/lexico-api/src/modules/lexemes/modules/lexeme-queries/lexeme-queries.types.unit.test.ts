@@ -33,7 +33,7 @@ type LexemeTypeWithSingleRelations = Omit<
 > & { forms: FormType; inflection: InflectionType };
 
 /** `Lexeme` with a column added that no GraphQL type has decided on. */
-type LexemeWithNewColumn = Lexeme & { frequency: number };
+type LexemeWithNewColumn = Lexeme & { register: string };
 
 /** `Lexeme` with its `lemma` column retyped from text to a number. */
 type LexemeWithNumericLemma = Omit<Lexeme, "lemma"> & { lemma: number };
@@ -73,10 +73,20 @@ describe("graphql object shape suite", () => {
 
   it("rejects a GraphQL type once a database-only or resolved exclusion is removed", () => {
     expectTypeOf<
-      GraphQLObjectViolations<Lexeme, LexemeType, never, LexemeRelationField>
+      GraphQLObjectViolations<
+        Lexeme,
+        LexemeType,
+        Exclude<LexemeDatabaseOnlyField, "wordLexemes">,
+        LexemeRelationField
+      >
     >().toEqualTypeOf<{ missingFields: "wordLexemes" }>();
     expectTypeOf<LexemeType>().not.toExtend<
-      GraphQLObjectOf<Lexeme, LexemeType, never, LexemeRelationField>
+      GraphQLObjectOf<
+        Lexeme,
+        LexemeType,
+        Exclude<LexemeDatabaseOnlyField, "wordLexemes">,
+        LexemeRelationField
+      >
     >();
 
     expectTypeOf<
@@ -120,7 +130,7 @@ describe("graphql object shape suite", () => {
         LexemeDatabaseOnlyField,
         LexemeRelationField
       >
-    >().toEqualTypeOf<{ missingFields: "frequency" }>();
+    >().toEqualTypeOf<{ missingFields: "register" }>();
   });
 
   it("rejects a relation retyped with a different cardinality or nullability", () => {
