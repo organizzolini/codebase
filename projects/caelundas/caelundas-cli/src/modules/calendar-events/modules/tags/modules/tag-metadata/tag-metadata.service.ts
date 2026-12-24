@@ -111,13 +111,16 @@ export class TagMetadataService {
     index: number,
     isField: boolean,
   ): TagFields {
+    // Selecting or sorting by `duration` means the event's own column.
+    const isColumn = isField && tag.name !== "Duration";
+
     return {
       icon: tag.icon,
       isDefaultGroup: tag.name === "Event Type" && isField,
       isFilterable: true,
       isGroupable: true,
-      isSelectable: isField,
-      isSortable: isField,
+      isSelectable: isColumn,
+      isSortable: isColumn,
       note: tag.note,
       rank: index + 1,
       section: tag.section ?? null,

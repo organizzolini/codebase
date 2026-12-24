@@ -85,14 +85,14 @@ describe(TagMetadataService, () => {
     expect(shared).toStrictEqual([]);
   });
 
-  it("offers a field in every menu, and only Event Type by default", () => {
+  it("offers a field in every menu, and only Event Type by default, but Duration as no column", () => {
     for (const { name } of subject.taxonomy) {
       expect(subject.tagFields([name])).toMatchObject({
         isDefaultGroup: name === "Event Type",
         isFilterable: true,
         isGroupable: true,
-        isSelectable: true,
-        isSortable: true,
+        isSelectable: name !== "Duration",
+        isSortable: name !== "Duration",
       });
     }
   });
