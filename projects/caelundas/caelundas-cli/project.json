@@ -112,6 +112,20 @@
     "typecheck": {},
     "typecheck-code": {},
     "vitest": {
+      "configurations": {
+        "coverage": {
+          "command": "pnpm exec vitest run --config configuration/vitest.config.ts --coverage --coverage.provider=v8 --exclude 'testing/**/*.end-to-end.test.ts'"
+        },
+        "pipeline": {
+          "command": "pnpm exec vitest run --config configuration/vitest.config.ts --exclude 'src/**' --maxWorkers=100% end-to-end.test.ts"
+        },
+        "pipeline-1": {
+          "command": "pnpm exec vitest run --config configuration/vitest.config.ts --exclude 'src/**' --maxWorkers=100% --shard=1/2 end-to-end.test.ts"
+        },
+        "pipeline-2": {
+          "command": "pnpm exec vitest run --config configuration/vitest.config.ts --exclude 'src/**' --maxWorkers=100% --shard=2/2 end-to-end.test.ts"
+        }
+      },
       "dependsOn": ["download-ephemeris"]
     },
     "yaml-lint": {}

@@ -116,7 +116,7 @@ Inspect: `psql` with the `CAELUNDAS_POSTGRES_*` values, then `set search_path to
 
 **Read model**: a tag's depth, root and path are read from `tags` and `tag_trees` (there are no derived tag tables). `CalendarEventsService.upsert` follows its transaction with `CaelundasDatabaseService.refreshViews` from `caelundas-db`, so a run leaves `tag_trees` current; a failed refresh keeps the committed events, and a later run's refresh repairs `tag_trees`. The analytical copies follow through pg_cron, or `nx run caelundas-db:ingest` from a shell.
 
-**Tests**: integration and end-to-end suites start a Testcontainers Postgres through `startCaelundasDatabase` in `testing/support/database.ts`, which runs the real migration and connects through `CaelundasDatabaseModule` from `CAELUNDAS_POSTGRES_*`. Docker must be running.
+**Tests**: integration and end-to-end suites under `src` start a Testcontainers Postgres through `startCaelundasDatabase` in `testing/support/database.ts`, which runs the real migration and connects through `CaelundasDatabaseModule` from `CAELUNDAS_POSTGRES_*`. Docker must be running. The end-to-end files under `testing/` run detection without a database: `vitest:pipeline` runs them, and `vitest:coverage` leaves them out.
 
 ## Kubernetes Deployment
 

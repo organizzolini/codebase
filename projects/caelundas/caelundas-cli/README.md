@@ -299,7 +299,7 @@ member leaves or another body joins, which begins a larger stellium.
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
-Aries`, and **peak transit** its stay in the first or second 15° of a sign,
+  Aries`, and **peak transit** its stay in the first or second 15° of a sign,
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
   and peak ingresses, and each classifies only under its decan, `sign_transit_decan_second-decan`, or its half,
@@ -531,9 +531,14 @@ nx run caelundas-cli:vitest
 
 ```bash
 nx run caelundas-cli:vitest:unit          # Fast tests only
-nx run caelundas-cli:vitest:end-to-end    # Full pipeline, against a Testcontainers Postgres
+nx run caelundas-cli:vitest:pipeline      # Detection over real ephemeris windows, without a database
+nx run caelundas-cli:vitest:end-to-end    # The pipeline tests and the command, against a Testcontainers Postgres
 nx run caelundas-cli:vitest:integration   # Ingest services, against a Testcontainers Postgres
 ```
+
+The default run measures coverage without the pipeline tests, the end-to-end files under
+`testing/`, which take most of the suite's time. Run `vitest:pipeline` after a change to
+detection. CI runs its halves, `pipeline-1` and `pipeline-2`, on runners of their own.
 
 ## Development
 
