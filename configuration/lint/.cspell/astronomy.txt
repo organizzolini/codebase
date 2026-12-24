@@ -37,6 +37,8 @@ Capricornus
 Caroli
 Cassiopeiae
 coeli
+contraparallel
+contraparallels
 CSPICE
 Cursa
 Cyice
