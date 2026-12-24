@@ -18,6 +18,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { FilteringSqlService } from "../numbers-query/modules/filtering-sql/filtering-sql.service";
 import { GroupingSqlService } from "../numbers-query/modules/grouping-sql/grouping-sql.service";
+import { NumberPageSqlService } from "../numbers-query/modules/number-page-sql/number-page-sql.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { selectionOf } from "../numbers/numbers.utilities";
 import { ViewsService } from "../requests/modules/views/views.service";
@@ -34,7 +35,11 @@ const build = async (): Promise<CatalogService> => {
 
 const filtering = new FilteringSqlService();
 const grouping = new GroupingSqlService(filtering);
-const numbersQuery = new NumbersQueryService(filtering, grouping);
+const numbersQuery = new NumbersQueryService(
+  filtering,
+  grouping,
+  new NumberPageSqlService(),
+);
 
 /** Whether the query runs rather than refuses. */
 const isAccepted = (work: () => unknown): boolean => {

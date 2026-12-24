@@ -1,4 +1,26 @@
+import type { REPORT_FAILURE_KINDS } from "./codometer-interface.constants";
+
 // 🏷️ Types
+
+/** One thing a branch created, updated, deleted or moved. */
+export interface ChangedItem {
+  change: CodometerChangeKind;
+  /** Lines changed in the files it owns; a declaration's, in its file. */
+  edits: number;
+  name: string;
+  /** A file in the diff to link to. */
+  path: string;
+  project: string;
+  /** The change type's label. */
+  type: string;
+}
+
+/** Something a change report could not read or measure. */
+export interface ChangeFailure {
+  project: string;
+  reason: string;
+  subject: string;
+}
 
 /** Code statistics by language, typed here for codometer.config.ts. */
 export interface CodeStatisticsResult {
@@ -24,6 +46,22 @@ export interface CodeStatisticsResult {
   toml: TomlStatistics;
   typescript: TypescriptStatistics;
   yaml: YamlStatistics;
+}
+
+/** One thing that can happen to an item between two trees. */
+export type CodometerChangeKind = "created" | "deleted" | "moved" | "updated";
+
+/** A branch's changed items, and its projects on both sides. */
+export interface CodometerChangeReport {
+  /** What could not be read or measured, and the project holding it. */
+  failures: ChangeFailure[];
+  items: ChangedItem[];
+  /** The source of each touched project. */
+  metrics: ProjectMetrics[];
+  /** Compiled output of each project, `bytes` metrics only. */
+  sizes: ProjectMetrics[];
+  /** Changed files no listed item accounts for. */
+  unlisted: string[];
 }
 
 /** Language a `comment` selector narrows to; JSDoc goes by `kind`. */
@@ -125,6 +163,15 @@ export interface CustomStatisticResultInstance {
 
 /** What a metric's number counts: bytes, or a unitless count. */
 export type MetricUnit = "bytes" | null;
+
+/** One project's report before the branch and after it. */
+export interface ProjectMetrics {
+  /** Undefined when not measured. */
+  after: CodometerReport | undefined;
+  /** Undefined for a new project, or with nothing to compare with. */
+  before: CodometerReport | undefined;
+  project: string;
+}
 
 /** Something the run could not do, and what it acted on. */
 export interface ReportFailure {
@@ -318,7 +365,7 @@ interface PythonStatistics {
 }
 
 /** Input or limit: which run part failed; neither is a breach. */
-type ReportFailureKind = "input" | "limit";
+type ReportFailureKind = (typeof REPORT_FAILURE_KINDS)[number];
 
 /** Shell script statistics, counted by pattern rather than a parser. */
 interface ShellStatistics {

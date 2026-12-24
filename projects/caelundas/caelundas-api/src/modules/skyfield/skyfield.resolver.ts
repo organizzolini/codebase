@@ -1,7 +1,7 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { SkyfieldCatalogService } from "./modules/skyfield-catalog/skyfield-catalog.service";
 import { SkyfieldInput } from "./modules/skyfield-input/skyfield-input.entities";
+import { SkyfieldSkyService } from "./modules/skyfield-sky/skyfield-sky.service";
 import { SkyfieldEntity } from "./skyfield.entities";
 
 import type { GraphQLData } from "@codebase/interface";
@@ -13,25 +13,23 @@ import type { GraphQLData } from "@codebase/interface";
 export class SkyfieldResolver {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly skyfieldCatalogService: SkyfieldCatalogService,
-  ) {}
+  constructor(private readonly skyfieldSkyService: SkyfieldSkyService) {}
 
   // 🔎 Queries
 
   /**
-   * The skyfield for a place and a window size.
+   * The sky for a place and a moment.
    */
   @Query(() => SkyfieldEntity, {
     description:
-      "The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.",
+      "The real sky for a place and a moment, as equatorial coordinates.",
     name: "skyfield",
   })
   public skyfield(
     @Arguments("input", { type: () => SkyfieldInput })
     input: GraphQLData<SkyfieldInput>,
   ): GraphQLData<SkyfieldEntity> {
-    return this.skyfieldCatalogService.build(input);
+    return this.skyfieldSkyService.findSkyfield(input);
   }
 
   // 🖋️ Mutations

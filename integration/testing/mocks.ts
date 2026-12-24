@@ -14,6 +14,12 @@ import type { createProcessesFake } from "@codebase/processes/testing";
 /** Workspaces go in this project, never the OS temp directory. */
 export const TEMPORARY_ROOT = path.resolve(import.meta.dirname, "../tmp");
 
+/** The environment without `GIT_*`: a hook's `GIT_DIR` overrides `git -C`. */
+export const environmentWithoutGit = (): NodeJS.ProcessEnv =>
+  Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+  );
+
 /** A task-database directory under `.nx`, for a test to fill. */
 export interface TaskDatabaseWorkspace {
   /** Writes one file that is not a database, and the companions named by suffix. */

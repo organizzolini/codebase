@@ -3,10 +3,11 @@ import {
   toLoadStatus,
   toNodes,
 } from "../../../query-menu-nodes/query-menu-nodes.utilities";
-import { CATEGORY_PREFIX } from "../../query-bar.constants";
+import { CATEGORY_PREFIX, NUMBER_OPERATORS } from "../../query-bar.constants";
 import {
   countFilterNodes,
   findDiscrete,
+  findNumberLimits,
   findOption,
   toChanges,
 } from "../../query-bar.utilities";
@@ -16,10 +17,12 @@ import {
   toDiscreteRule,
   toKindBranch,
   toMoveMenu,
+  toNumberRule,
   toRangeBounds,
   toRangeRule,
   toReplacedRules,
   toTextRule,
+  toWithoutKind,
 } from "./components/move-menu/move-menu.utilities";
 import { isTextRule } from "./components/text-panel/text-panel.utilities";
 import {
@@ -36,7 +39,6 @@ import type {
   QueryAttributeRow,
   QueryCatalog,
   QueryFilterRule,
-  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { FilterFacetContext } from "./filter-strip.types";
 import type { ReactNode } from "react";
@@ -64,7 +66,7 @@ export function toChangedRules(
         others.push(
           isText
             ? toTextRule(field, listTextOperators(attribute))
-            : toRangeRule(field),
+            : toNumberRule(field, attribute),
         );
       }
 
@@ -217,9 +219,11 @@ export function toOpener(
   texts: ReadonlySet<QueryFilterRule>;
   toLimit: FilterFacetContext["toLimit"];
   toPicked: (toggled: readonly string[]) => QueryFilterRule[];
+  /** The attributes whose numbers are compared in words. */
+  worded: ReadonlySet<string>;
 } {
   const { attributes } = catalog;
-  const { discrete, kinds } = toKinds(attributes);
+  const { discrete, kinds, worded } = toKinds(attributes);
   const branches = toNodes(rows);
   const items = toBranches(branches, discrete, false);
   const targets = toBranches(branches, discrete, true);
@@ -250,6 +254,7 @@ export function toOpener(
     // The caller's rows make no rule.
     toPicked: (toggled) =>
       toChangedRules(rules, splitCallerValues(toggled).catalog, attributes),
+    worded,
   };
 }
 
@@ -262,7 +267,7 @@ export function toPickedValues(
   const ticked = new Set<string>();
 
   for (const rule of rules) {
-    if (rule.operator === "BETWEEN") {
+    if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
       picked.push(`${RANGE_PREFIX}${rule.field}`);
     } else if (texts.has(rule)) {
       picked.push(`${TEXT_PREFIX}${rule.field}`);
@@ -290,6 +295,7 @@ export function toRangeFacet(
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field } = rule;
   const option = findOption(catalog.attributes, field);
+  const limits = findNumberLimits(catalog.attributes, field);
   const [start = "", end = ""] = rule.values;
   let label = end === "" ? "any value" : `below ${end}`;
 
@@ -333,7 +339,7 @@ export function toRangeFacet(
         key: "bounds",
         label,
         panel: (close) =>
-          renderPanel(bounds, toBlocked, (next: QueryRangeFilter) => {
+          renderPanel({ bounds, limits }, toBlocked, (next) => {
             close();
 
             const isBounded =
@@ -426,14 +432,21 @@ function toBranches(
 function toKinds(attributes: readonly QueryAttribute[]): {
   discrete: ReadonlyMap<string, string | undefined>;
   kinds: ReadonlyMap<string, readonly QueryAttribute[]>;
+  worded: ReadonlySet<string>;
 } {
   const discrete = new Map<string, string | undefined>();
   const kinds = new Map<string, QueryAttribute[]>();
+  const worded = new Set<string>();
 
   for (const attribute of attributes) {
     if (!attribute.strips.includes("filter")) continue;
 
     const { continuous } = attribute;
+
+    if (continuous?.kind === "number" && continuous.operators) {
+      worded.add(attribute.slug);
+    }
+
     let prefix = continuous?.kind === "number" ? RANGE_PREFIX : undefined;
 
     const operators = continuous?.kind === "text" ? continuous.operators : [];
@@ -450,7 +463,7 @@ function toKinds(attributes: readonly QueryAttribute[]): {
     }
   }
 
-  return { discrete, kinds };
+  return { discrete, kinds, worded };
 }
 
 /** The filter slugs of an attribute's menu values. */
@@ -484,25 +497,4 @@ function toToggledRules(
   }
 
   return next;
-}
-
-/** The rules less those of an attribute's range, or of its text. */
-function toWithoutKind(
-  rules: readonly QueryFilterRule[],
-  attribute: QueryAttribute | undefined,
-  { field, isText }: Readonly<{ field: string; isText: boolean }>,
-): QueryFilterRule[] {
-  const others: QueryFilterRule[] = [];
-
-  for (const rule of rules) {
-    // An IS beside options picks them, so it is no text rule.
-    const isPick = rule.operator === "IS" && attribute?.discrete;
-    const isTicked = isText
-      ? rule.operator !== "BETWEEN" && !isPick
-      : rule.operator === "BETWEEN";
-
-    if (rule.field !== field || !isTicked) others.push(rule);
-  }
-
-  return others;
 }

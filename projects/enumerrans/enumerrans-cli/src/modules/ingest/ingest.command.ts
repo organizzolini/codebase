@@ -36,14 +36,14 @@ export class IngestCommand extends CommandRunner {
 
   /** Parses `--max`, the largest number to ingest, as a whole number. */
   @Option({
-    description: `Largest number to ingest, ${DEFAULT_MAX} by default, at most ${MAX_NUMBER}`,
+    description: `Largest number to ingest, ${DEFAULT_MAX.toLocaleString("en-US")} by default, at most ${MAX_NUMBER.toLocaleString("en-US")}`,
     flags: "--max <n>",
   })
   parseMaximum(value: string): number {
     const maximum = Number(value);
     if (!/^[1-9][0-9]*$/.test(value) || maximum > MAX_NUMBER) {
       throw new RangeError(
-        `--max must be a whole number from 1 to ${MAX_NUMBER}, got ${value}`,
+        `--max must be a whole number from 1 to ${MAX_NUMBER.toLocaleString("en-US")}, got ${value}`,
       );
     }
 

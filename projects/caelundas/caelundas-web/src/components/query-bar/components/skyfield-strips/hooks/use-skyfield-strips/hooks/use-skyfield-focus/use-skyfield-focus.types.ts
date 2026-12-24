@@ -1,8 +1,8 @@
-import type { UseSkyfieldTargetResult } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.types";
+import type { UseSkyfieldTargetResult } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
 import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldDetailsSnapshot,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { QueryStripModel } from "../../../../../query-strip/query-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 

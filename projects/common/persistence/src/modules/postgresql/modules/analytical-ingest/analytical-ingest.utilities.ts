@@ -13,11 +13,14 @@ import {
   MAX_CONCURRENT_ANALYTICAL_QUERIES,
   RECYCLE_DUCKLAKE_SQL,
   RECYCLE_TIMEOUT_MILLISECONDS,
+  RESET_DUCKLAKE_THREADS_SQL,
   SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL,
   SET_DUCKLAKE_MEMORY_LIMIT_SQL,
   SET_DUCKLAKE_SPILL_DIRECTORY_SQL,
+  setDuckLakeThreadsSql,
 } from "./analytical-ingest.constants";
 
+import type { AnalyticalStatement } from "../../postgresql.types";
 import type { QueryRunner } from "typeorm";
 
 // 🌎 Public Functions
@@ -82,19 +85,23 @@ export async function installAnalyticalIngest(
 }
 
 /**
- * Runs `sql` on `<schema>_analytical`, capped and spilled, in one transaction,
- * one at a time per process. The schema comes from configuration, never a parameter.
+ * Runs one statement on `<schema>_analytical`, capped and spilled, in one transaction,
+ * singly per process. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,
 >(
   dataSource: DataSource,
-  sql: string,
+  statement: AnalyticalStatement | string,
   parameters: readonly unknown[] = [],
 ): Promise<Row[]> {
   await takeQueryPlace();
   try {
-    return await queryInTransaction<Row>(dataSource, sql, parameters);
+    return await queryInTransaction<Row>(
+      dataSource,
+      typeof statement === "string" ? { sql: statement } : statement,
+      parameters,
+    );
   } finally {
     giveBackQueryPlace();
   }
@@ -139,10 +146,16 @@ function giveBackQueryPlace(): void {
 /** Caps and spills the session, runs the query on it, then frees its memory. */
 async function queryCapped<Row extends object>(
   runner: QueryRunner,
-  sql: string,
+  { sql, threads }: AnalyticalStatement,
   parameters: readonly unknown[],
 ): Promise<Row[]> {
   await runner.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
+  // Set every time, since the session keeps the last query's threads.
+  await runner.query(
+    threads === undefined
+      ? RESET_DUCKLAKE_THREADS_SQL
+      : setDuckLakeThreadsSql(threads),
+  );
   await runner.query(SET_DUCKLAKE_SPILL_DIRECTORY_SQL);
   const rows = (await runner.query(sql, [...parameters])) as Row[];
   // Before the commit, after which the pooler may hand the session to another client.
@@ -179,10 +192,10 @@ async function queryCronDatabase(
   }
 }
 
-/** Runs `sql` in a transaction, repairing the session on failure. */
+/** Runs the statement in a transaction, repairing the session on failure. */
 async function queryInTransaction<Row extends object>(
   dataSource: DataSource,
-  sql: string,
+  statement: AnalyticalStatement,
   parameters: readonly unknown[],
 ): Promise<Row[]> {
   const { options } = dataSource;
@@ -200,7 +213,7 @@ async function queryInTransaction<Row extends object>(
     await runner.query(postgresSetLocalSearchPath(analytical));
     // So a hung query fails and frees its place.
     await runner.query(SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL);
-    const rows = await queryCapped<Row>(runner, sql, parameters);
+    const rows = await queryCapped<Row>(runner, statement, parameters);
     await runner.commitTransaction();
     return rows;
   } catch (error) {

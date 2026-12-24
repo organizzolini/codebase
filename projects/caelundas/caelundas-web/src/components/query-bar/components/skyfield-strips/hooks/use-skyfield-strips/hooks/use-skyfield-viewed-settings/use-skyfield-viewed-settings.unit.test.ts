@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { publishSkyfieldCameraPose } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { DEFAULT_OPTIONS } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { publishSkyfieldCameraPose } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { DEFAULT_OPTIONS } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldViewedSettings } from "./use-skyfield-viewed-settings";
 

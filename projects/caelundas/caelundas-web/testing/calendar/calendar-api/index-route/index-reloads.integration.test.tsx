@@ -2,9 +2,9 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
+import { setViewportWidth } from "../../../browser/viewport";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import { renderCalendarRoute } from "../../../render-route";
-import { setViewportWidth } from "../../../viewport";
 import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
 import {
   BUILDER_WAIT,

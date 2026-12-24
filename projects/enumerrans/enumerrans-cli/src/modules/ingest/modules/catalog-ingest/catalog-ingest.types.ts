@@ -2,12 +2,6 @@ import type { METRICS } from "@codebase/enumerrans-core";
 
 // 🏷️ Types
 
-/** The catalog ids the filters need, by slug. */
-export interface CatalogIds {
-  readonly groups: ReadonlyMap<string, string>;
-  readonly tags: ReadonlyMap<string, string>;
-}
-
 /** One node of a metric's expression tree, named by its path. */
 export interface ExpressionNode {
   readonly kind: "measure" | "operator";

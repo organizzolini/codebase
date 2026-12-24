@@ -19,6 +19,7 @@ import {
 } from "./filtering-sql.constants";
 import {
   boundsAt,
+  carriedTagsOf,
   checkBelow,
   checkFilterable,
   columnOf,
@@ -241,11 +242,6 @@ export class FilteringSqlService {
 
   // 🌎 Public Methods
 
-  /** The condition of a tag below a checked branch, or `other`, binding nothing. */
-  public branchCondition(branch: string, pick: string): string {
-    return this.branchSql(branch, [pick]);
-  }
-
   /** Refuses a heading a path could not open. @throws as `compile` does. */
   public checkHeadings(headings: readonly string[]): void {
     const bindings: Bindings = { parameters: [], placeholders: new Map() };
@@ -270,5 +266,21 @@ export class FilteringSqlService {
       condition: conditions.join(" and ") || "true",
       parameters: bindings.parameters,
     };
+  }
+
+  /**
+   * A heading's condition, a tag below a checked branch or `other`, binding
+   * nothing and reading the fewest columns.
+   */
+  public headingCondition(branch: string, pick: string): string {
+    const columns = (tags: readonly string[]): string =>
+      this.tagSql([...new Set(tags.flatMap((tag) => carriedTagsOf(tag)))]);
+    if (pick !== OTHER) return `(${columns([pick])})`;
+
+    const fitsNone = `not ${columns(childrenOf(branch))}`;
+
+    return CARRIED_BRANCHES.includes(branch)
+      ? `((${this.tagSql([branch])} and ${fitsNone}))`
+      : `(${fitsNone})`;
   }
 }

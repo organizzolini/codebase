@@ -5,6 +5,7 @@ const FORMAT_JSON = "json";
 
 // 🔑 Public Constants
 
+import type { CodometerChangeKind } from "./codometer-interface.types";
 import type {
   CodometerAnalysis,
   CodometerCompression,
@@ -40,6 +41,14 @@ export const CODOMETER_ANALYSES = [
   "language",
   "size",
 ] as const satisfies readonly CodometerAnalysis[];
+
+/** Changes a type may list, in report order. */
+export const CODOMETER_CHANGE_KINDS = [
+  "created",
+  "updated",
+  "deleted",
+  "moved",
+] as const satisfies readonly CodometerChangeKind[];
 
 /** Compressions an input may ask its size to be measured under. */
 export const CODOMETER_COMPRESSIONS = [

@@ -28,6 +28,7 @@ import {
   KEPT_READ_MILLISECONDS,
   MAXIMUM_RETRIES,
   responseSchema,
+  UNAVAILABLE_STATUSES,
 } from "./events-api.constants";
 
 import type {
@@ -177,7 +178,7 @@ export function metricCatalogOptions(): ReadOptions<MetricsQuery["metrics"]> {
   };
 }
 
-/** Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports. */
+/** Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports, else what its status says. */
 export async function queryApi<
   TResult,
   TVariables extends Record<string, unknown>,
@@ -201,22 +202,19 @@ export async function queryApi<
     method: "POST",
   });
 
-  try {
-    const body = responseSchema.parse(await response.json());
+  const { data, message } = responseSchema.parse(await response.text());
 
-    if (body.errors?.[0] !== undefined) {
-      throw new Error(body.errors[0].message);
-    }
-
-    return schema.parse(body.data);
-  } catch (error) {
-    // Marks a server failure, which is worth reading again.
-    if (response.status >= 500 && error instanceof Error) {
-      error.cause = response;
-    }
-
-    throw error;
+  if (response.ok && message === undefined && data !== undefined) {
+    return schema.parse(data);
   }
+
+  throw new Error(
+    message ??
+      (UNAVAILABLE_STATUSES.has(response.status)
+        ? `The calendar service is unavailable (${response.status}). It may be restarting — try again in a moment.`
+        : `The calendar service did not answer as expected (${response.status}).`),
+    { cause: response },
+  );
 }
 
 /** Reads each `calendarEvents` call through the client, together. */
@@ -370,7 +368,8 @@ function facetsOptions(
 function isRetried(failureCount: number, error: Error): boolean {
   return (
     failureCount < MAXIMUM_RETRIES &&
-    (error instanceof TypeError || error.cause instanceof Response)
+    (error instanceof TypeError ||
+      (error.cause instanceof Response && error.cause.status >= 500))
   );
 }
 

@@ -1,4 +1,4 @@
-import { FIELD_DEFINITIONS } from "../groups/fields.constants";
+import { FIELD_DEFINITIONS } from "../fields/fields.constants";
 
 import { BELOW_ONE } from "./buckets.constants";
 
