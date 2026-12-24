@@ -2,17 +2,16 @@ import { cn } from "cn";
 
 import { Skeleton } from "../../../../../../ui/skeleton";
 import { TableCell, TableRow } from "../../../../../../ui/table";
-import { toIndent } from "../../../../query-results.utilities";
+import { toCardGrid, toIndent } from "../../../../query-results.utilities";
 
 import {
   BAR_CLASS_NAME,
-  CARD_GRID_CLASS_NAME,
   HEADING_ROW_HEIGHT,
   MOST_SKELETONS,
   ROW_HEIGHT,
 } from "./level-skeleton.constants";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -47,7 +46,7 @@ export function LevelSkeleton(
   properties: Readonly<LevelSkeletonProperties>,
 ): ReactNode {
   const {
-    cardMinimumWidth = "12rem",
+    cardMinimumWidth,
     className,
     columnCount,
     depth,
@@ -66,9 +65,6 @@ export function LevelSkeleton(
     (_, place) => place,
   );
   const isHeadings = holds === "headings";
-  const grid: CSSProperties & Record<"--query-card-width", string> = {
-    "--query-card-width": cardMinimumWidth,
-  };
 
   // 💪 Handlers
 
@@ -144,8 +140,9 @@ export function LevelSkeleton(
     >
       <ul
         aria-hidden="true"
-        className={isHeadings ? "flex flex-col gap-2" : CARD_GRID_CLASS_NAME}
-        style={isHeadings ? undefined : grid}
+        {...(isHeadings
+          ? { className: "flex flex-col gap-2" }
+          : toCardGrid(cardMinimumWidth))}
       >
         {places.map((place) => (
           <li

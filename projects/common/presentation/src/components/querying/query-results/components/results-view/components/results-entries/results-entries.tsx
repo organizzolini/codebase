@@ -1,6 +1,5 @@
 import { TableCell, TableRow } from "../../../../../../ui/table";
-import { toIndent } from "../../../../query-results.utilities";
-import { CARD_GRID_CLASS_NAME } from "../../../level-footer/components/level-skeleton/level-skeleton.constants";
+import { toCardGrid, toIndent } from "../../../../query-results.utilities";
 
 import type { QueryResultsSettings } from "../../../../query-results.types";
 import type { CSSProperties, ReactNode } from "react";
@@ -27,7 +26,7 @@ export function ResultsEntries<TRow>(
   properties: Readonly<ResultsEntriesProperties<TRow>>,
 ): ReactNode {
   const { className, path, rows, settings } = properties;
-  const { cardMinimumWidth = "12rem", layout, rowKey } = settings;
+  const { cardMinimumWidth, layout, rowKey } = settings;
 
   // 🪝 Hooks
 
@@ -35,9 +34,6 @@ export function ResultsEntries<TRow>(
   // The application draws the cells, so the row indents its row header.
   const indent: CSSProperties & Record<"--query-indent", string> = {
     "--query-indent": toIndent(path.length),
-  };
-  const grid: CSSProperties & Record<"--query-card-width", string> = {
-    "--query-card-width": cardMinimumWidth,
   };
 
   // 💪 Handlers
@@ -65,10 +61,7 @@ export function ResultsEntries<TRow>(
       className={className}
       data-testid="results-entries"
     >
-      <ul
-        className={CARD_GRID_CLASS_NAME}
-        style={grid}
-      >
+      <ul {...toCardGrid(cardMinimumWidth)}>
         {rows.map((row) => (
           <li key={rowKey(row)}>{settings.renderCard(row)}</li>
         ))}

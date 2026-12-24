@@ -548,6 +548,27 @@ describe(QueryResults, () => {
     },
   );
 
+  it("holds a heading's height through a page turned from before it is read", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 0, 800),
+    );
+    const reads = serveReads();
+    reads.counts.rows = 120;
+    renderPage({ ...GROUPED, layout: "list", open: { "color/red": 1 } }, reads);
+    const next = await screen.findByRole("button", { name: "Next page" });
+    const release = reads.hold();
+
+    fireEvent.click(next);
+    // No entries are drawn to measure this time.
+    fireEvent.click(next);
+
+    expect(screen.getByTestId("level-skeleton").style.minHeight).toBe("800px");
+
+    release();
+    await screen.findByText("item-101");
+    vi.restoreAllMocks();
+  });
+
   it.each([
     ["table", "rows"],
     ["list", "cards"],

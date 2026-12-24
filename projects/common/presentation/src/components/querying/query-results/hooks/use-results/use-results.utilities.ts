@@ -22,13 +22,20 @@ export function findHeldTotal(
   request: string,
 ): number | undefined {
   const { noun, value } = settings;
-  const kind = value.grouping?.levels?.length ? "levels" : "rows";
   const level = { page: 1, query: value, size: 0 };
 
-  return findPageTotal(
-    client,
-    toReadKey({ kind, level, noun, path: [], request }),
-  );
+  // Only the application knows whether a view groups the query; one of the two
+  // is ever read.
+  for (const kind of ["levels", "rows"] as const) {
+    const total = findPageTotal(
+      client,
+      toReadKey({ kind, level, noun, path: [], request }),
+    );
+
+    if (total !== undefined) return total;
+  }
+
+  return undefined;
 }
 
 /**

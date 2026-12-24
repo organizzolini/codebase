@@ -233,6 +233,23 @@ describe(useResults, () => {
     },
   );
 
+  it("counts the headings the client holds of a query its view groups", () => {
+    const client = createQueryClient();
+    const { readLevel } = serveReads();
+    const value = { ...VALUE, viewing: { view: "by-color" } };
+    const { queryKey } = toLevelOptions(
+      { noun: "items", readLevel, value },
+      [],
+    );
+    client.setQueryData(queryKey, { headings: [], total: 7 });
+
+    const { result } = renderHook(() => useResults("items", value), {
+      wrapper: withClient(client),
+    });
+
+    expect(result.current.total).toBe(7);
+  });
+
   it("counts from whichever page the client holds, past one in flight", () => {
     const client = createQueryClient();
     const { readRows } = serveReads();

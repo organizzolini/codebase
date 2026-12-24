@@ -20,20 +20,20 @@ export function useKeptHeight(
   const [kept, setKept] = useState<{ height: number; page: number }>();
 
   // 🏗 Setup
+  const height = kept?.page === page ? kept.height : 0;
 
   // 💪 Handlers
   const turn = (pagination: { page: number; size: number }): void => {
     const footer = end.current;
     if (footer !== null) {
-      setKept({
-        height:
-          layout === "table"
-            ? toRowsHeight(footer, pathKey)
-            : // The entries are all a card level draws before its footer.
-              (footer.previousElementSibling?.getBoundingClientRect().height ??
-              0),
-        page: pagination.page,
-      });
+      const measured =
+        layout === "table"
+          ? toRowsHeight(footer, pathKey)
+          : // The entries are all a card level draws before its footer.
+            footer.previousElementSibling?.getBoundingClientRect().height;
+
+      // A page turned from before it is read has no entries, so its own is held.
+      setKept({ height: measured ?? height, page: pagination.page });
     }
     onTurn(pagination);
   };
@@ -41,7 +41,7 @@ export function useKeptHeight(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { end, height: kept?.page === page ? kept.height : 0, turn };
+  return { end, height, turn };
 }
 
 // 🔏 Private Functions

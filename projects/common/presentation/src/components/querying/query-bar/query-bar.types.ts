@@ -30,11 +30,11 @@ export interface QueryAttribute extends QueryCatalogOption {
    * The slugs of attributes the Group, Select and Sort menus list it beneath.
    */
   parents?: readonly string[] | undefined;
+  /** Makes its filter required, giving the default rule. */
+  required?: undefined | { rule: QueryFilterRule };
   /**
    * The Select menu's branch for it, and a note shown there instead.
    */
-  /** Makes its filter required, giving the default rule. */
-  required?: undefined | { rule: QueryFilterRule };
   select?:
     | undefined
     | { heading?: string | undefined; note?: string | undefined };
