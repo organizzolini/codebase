@@ -21,7 +21,7 @@ no `--directory`, and knows nothing of workspaces or sibling projects.
 cd packages/widgets && codometer --config codometer.config.ts --check limits
 codometer --config codometer.config.ts --output-json --output-markdown
 codometer --config codometer.config.ts --check limits,reports
-codometer changes --base main --config codometer.config.ts
+codometer compare --base main --config codometer.config.ts
 ```
 
 ```yaml
@@ -45,8 +45,9 @@ none turns another on.
 - `--output-*` beside `--check reports` is refused: nothing is stale in a
   report the same run wrote.
 - `codometer configuration --limits --config <path>` lists declared limits.
-- `codometer changes --base <ref> --config <path>` lists what a branch created,
-  updated, deleted and moved. It reads git, needs no build, and never gates.
+- `codometer compare --base <ref> --config <path>` lists what a branch created,
+  updated, deleted and moved. Both flags are required. It reads git, needs no
+  build, and never gates.
 
 ## Guardrails
 
@@ -71,7 +72,7 @@ none turns another on.
 | Budget the length of comment blocks                                       | [comment-budgets.md](references/counters/comment-budgets.md) |
 | Cap directory breadth or depth                                            | [tree-ceilings.md](references/counters/tree-ceilings.md)     |
 | Declare JSON or markdown output, or a custom `write`                      | [outputs.md](references/outputs.md)                          |
-| Declare what `changes --base` lists, or act on its refusal                | [changes.md](references/changes.md)                          |
+| Declare what `compare` lists, or act on its refusal                       | [changes.md](references/changes.md)                          |
 
 After a measurement, judge what a change added with the `codometer-review`
 skill.

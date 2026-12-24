@@ -1,14 +1,5 @@
 // 📤 Exports
 
-export { ComparisonModule } from "./modules/comparison/comparison.module";
-export { ComparisonService } from "./modules/comparison/comparison.service";
-export type {
-  CompareArguments,
-  MetricCollection,
-  MetricRow,
-  MetricSeverity,
-  ProjectFailure,
-} from "./modules/comparison/comparison.types";
 export { DeliveryModule } from "./modules/delivery/delivery.module";
 export { DeliveryService } from "./modules/delivery/delivery.service";
 export type {
@@ -56,24 +47,10 @@ export type {
 } from "./modules/render-configuration/render-configuration.types";
 export { RenderFormatModule } from "./modules/render-format/render-format.module";
 export { RenderFormatService } from "./modules/render-format/render-format.service";
-export {
-  CODOMETER_MARKERS,
-  HEADING,
-  TABLE_HEADER,
-} from "./modules/render/render.constants";
+export { CODOMETER_MARKERS, HEADING } from "./modules/render/render.constants";
 export { RenderModule } from "./modules/render/render.module";
 export { RenderService } from "./modules/render/render.service";
-export type {
-  RenderChangesArguments,
-  RenderSectionArguments,
-} from "./modules/render/render.types";
-export {
-  codometerReportSchema,
-  REPORT_GLOBS,
-} from "./modules/reports/reports.constants";
+export type { RenderChangesArguments } from "./modules/render/render.types";
+export { codometerReportSchema } from "./modules/reports/reports.constants";
 export { ReportsModule } from "./modules/reports/reports.module";
 export { ReportsService } from "./modules/reports/reports.service";
-export type {
-  FindReportsArguments,
-  ReportLocation,
-} from "./modules/reports/reports.types";

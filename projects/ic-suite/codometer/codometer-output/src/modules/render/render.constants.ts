@@ -15,14 +15,8 @@ export const CODOMETER_MARKERS = {
   start: "<!-- codometer-changes:start -->",
 };
 
-/** Column headers for a project's metrics table. */
-export const TABLE_HEADER = [
-  "| | Metric | Value | `main` | Change |",
-  "|--|--------|-------|--------|--------|",
-];
-
 /** Column headers for a metrics table set against the branch's base. */
-export const BEFORE_TABLE_HEADER = [
+export const METRIC_TABLE_HEADER = [
   "| | Metric | Value | Before | Change |",
   "|--|--------|-------|--------|--------|",
 ];

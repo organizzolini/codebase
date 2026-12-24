@@ -8,7 +8,7 @@ import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 import { ProjectsService } from "../projects/projects.service";
 import { SnapshotsService } from "../snapshots/snapshots.service";
 
-import { matchesAny } from "./items.utilities";
+import { isCounted, matchesAny } from "./items.utilities";
 import { NamesService } from "./modules/names/names.service";
 
 import type { SyntaxTree } from "../../../syntax/syntax.types";
@@ -49,15 +49,6 @@ export class ItemsService {
     return parts.map((_, index) => parts.slice(0, index + 1).join("/"));
   }
 
-  /** Whether a file on `ignore` still declares items of a type. */
-  private counts(
-    state: ItemSearchState,
-    type: ResolvedCodometerChangeType,
-    filePath: string,
-  ): boolean {
-    return type.countsIgnored || !matchesAny(state.settings.ignore, filePath);
-  }
-
   /** The items the files of the tree declare, a closed folder's aside. */
   private findFileItems(
     state: ItemSearchState,
@@ -72,7 +63,7 @@ export class ItemsService {
           this.reaches(state, type, filePath) &&
           matchesAny(type.files, filePath) &&
           !matchesAny(type.exclude, filePath) &&
-          this.counts(state, type, filePath),
+          isCounted(state.settings.ignore, type, filePath),
       );
 
       if (reaching.length > 0 && closed(filePath) === undefined) {
@@ -106,7 +97,9 @@ export class ItemsService {
           (type) =>
             matchesAny(type.folders, folder) &&
             !matchesAny(type.exclude, folder) &&
-            held.some((filePath) => this.counts(state, type, filePath)),
+            held.some((filePath) =>
+              isCounted(state.settings.ignore, type, filePath),
+            ),
         )
         .map((type) => ({
           extent: { kind: type.extent, path: folder },

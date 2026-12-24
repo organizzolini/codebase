@@ -3,12 +3,10 @@ import path from "node:path";
 import { ConfigurationService, DEFAULT_INPUT_NAME } from "@codometer/input";
 import {
   CODOMETER_MARKERS,
-  ComparisonService,
   DeliveryService,
   DocumentsService,
   RenderConfigurationService,
   RenderService,
-  ReportsService,
 } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
@@ -26,7 +24,7 @@ import {
 
 import type { MeasurementResult } from "../measure/measure.types";
 import type {
-  ChangesRunOptions,
+  CompareRunOptions,
   ConfigurationRun,
   ConfigurationRunOptions,
   MeasuredDirectory,
@@ -43,14 +41,10 @@ import type {
   ResolvedCodometerConfiguration,
 } from "@codometer/input";
 import type { CodometerChangeReport } from "@codometer/interface";
-import type {
-  DocumentDestination,
-  MetricCollection,
-  ReportLocation,
-} from "@codometer/output";
+import type { DocumentDestination } from "@codometer/output";
 
 /**
- * The whole run behind `codometer measure`, `changes` and `configuration`.
+ * The whole run behind `codometer measure`, `compare` and `configuration`.
  *
  * Takes the working directory as an argument, never logs, and hands its host
  * what it found: what to log, what to print, and whether the run failed. A
@@ -66,8 +60,6 @@ export class RunService {
     private readonly deliveryService: DeliveryService,
     private readonly reportService: ReportService,
     private readonly destinationsService: DestinationsService,
-    private readonly reportsService: ReportsService,
-    private readonly comparisonService: ComparisonService,
     private readonly documentsService: DocumentsService,
     private readonly renderService: RenderService,
     private readonly listingService: ConfigurationListingService,
@@ -103,20 +95,6 @@ export class RunService {
         },
       ],
     };
-  }
-
-  /** Reads one project's reports, where each side has one, and joins them. */
-  private compareReports(location: ReportLocation): MetricCollection {
-    const { afterPath, beforePath, project } = location;
-
-    return this.comparisonService.compare({
-      after: this.reportsService.read(afterPath),
-      before:
-        beforePath === undefined
-          ? undefined
-          : this.reportsService.read(beforePath),
-      project,
-    });
   }
 
   /** Says what failed a run as plain lines: each failing limit, each part that could not be measured, each stale report. */
@@ -298,7 +276,7 @@ export class RunService {
   }
 
   /** The file and document the options name for a change report. */
-  private readDestination(options: ChangesRunOptions): DocumentDestination {
+  private readDestination(options: CompareRunOptions): DocumentDestination {
     return {
       markdown: this.configurationService.parseOptionalOption(options.markdown),
       output: this.configurationService.parseOptionalOption(options.output),
@@ -307,33 +285,9 @@ export class RunService {
 
   // 🌎 Public Methods
 
-  /** Diffs every project's report against the baseline, from the directory the options name beneath the working directory. */
-  collectChanges(
-    options: ChangesRunOptions,
-    workingDirectory: string,
-  ): MetricCollection {
-    const directory = this.configurationService.parseOptionalOption(
-      options.directory,
-    );
-
-    const collections = this.reportsService
-      .find({
-        baselineDirectory: this.configurationService.parseOptionalOption(
-          options.baseline,
-        ),
-        workingDirectory: path.resolve(workingDirectory, directory ?? ""),
-      })
-      .map((location) => this.compareReports(location));
-
-    return {
-      failures: collections.flatMap((collection) => collection.failures),
-      rows: collections.flatMap((collection) => collection.rows),
-    };
-  }
-
   /** Renders what a branch changed, by the change types it was compared with, and emits it within `--maximum-characters`. */
-  async emitChangeReport(
-    options: ChangesRunOptions,
+  async emitChanges(
+    options: CompareRunOptions,
     report: CodometerChangeReport,
     types: ResolvedCodometerChangeType[],
   ): Promise<void> {
@@ -359,30 +313,9 @@ export class RunService {
     await this.documentsService.emit({
       body,
       destination: this.readDestination(options),
-      label: "codometer changes",
+      label: "codometer compare",
       markers: CODOMETER_MARKERS,
       maximumCharacters,
-    });
-  }
-
-  /** Renders what `collectChanges` found and puts it where the options say: a file, a document, or standard output. */
-  async emitChanges(
-    options: ChangesRunOptions,
-    collection: MetricCollection,
-  ): Promise<void> {
-    const body = this.renderService.renderSection({
-      baselineUrl: this.configurationService.parseOptionalOption(
-        options.baselineUrl,
-      ),
-      failures: collection.failures,
-      rows: collection.rows,
-    });
-
-    await this.documentsService.emit({
-      body,
-      destination: this.readDestination(options),
-      label: "codometer changes",
-      markers: CODOMETER_MARKERS,
     });
   }
 

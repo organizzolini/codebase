@@ -1,6 +1,6 @@
 # 🔀 What a branch changed
 
-`codometer changes --base <ref>` lists what a branch created, updated, deleted
+`codometer compare --base <ref>` lists what a branch created, updated, deleted
 and moved. You declare the things worth listing. It reads both sides through
 git, so it needs no build and no saved report.
 
@@ -11,7 +11,7 @@ this guide commits the [corpus](../../README.md#the-corpus) to `main` and then
 changes it on a branch:
 
 ```bash
-codometer changes --config <examples>/changes/codometer.config.ts --base main
+codometer compare --config <examples>/changes/codometer.config.ts --base main
 ```
 
 It exits 0 and prints the section below. A comparison that cannot run exits 1
@@ -88,12 +88,6 @@ The `reporting.sql` row becomes this, linked to the file that changed:
 ```markdown
 | 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `codebase` |
 ```
-
-## Without `--base`
-
-`codometer changes --baseline <folder>` still prints the older report: each
-project's `codometer-report.json` against the copy under that folder. With
-`--base`, `--baseline` is read for bundle sizes only.
 
 ## Next
 

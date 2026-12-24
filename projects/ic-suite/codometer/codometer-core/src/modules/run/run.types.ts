@@ -12,8 +12,8 @@ import type {
   RunDestinations,
 } from "@codometer/output";
 
-/** Options accepted by the changes run; a valueless flag arrives as `true`. */
-export interface ChangesRunOptions {
+/** Options accepted by the compare run; a valueless flag arrives as `true`. */
+export interface CompareRunOptions {
   base?: unknown;
   baseline?: unknown;
   baselineUrl?: unknown;

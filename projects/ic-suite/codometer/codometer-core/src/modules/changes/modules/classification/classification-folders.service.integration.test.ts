@@ -334,4 +334,248 @@ describe("classification of what moved with its folder", () => {
 
     expect(rows(result)).toStrictEqual(["updated page page.tsx b/page.tsx"]);
   });
+
+  it("pairs a component moved to another project beside its rewritten test", async () => {
+    expect.hasAssertions();
+
+    // Long enough that git still reads it as the same file after one edit.
+    const component = `export function LevelStatus({ level }) {\n  const name = level.name;\n  const count = level.works.length;\n  const label = name + " holds " + count + " works";\n\n  return <span title={label}>{name}</span>;\n}\n`;
+    const result = await classify({
+      before: {
+        "shared/project.json": "{}\n",
+        "web/level-status/level-status.test.ts": body("old"),
+        "web/level-status/level-status.tsx": component,
+        "web/project.json": "{}\n",
+      },
+      change: ({ move, remove, write }) => {
+        move(
+          "web/level-status/level-status.tsx",
+          "shared/level-status/level-status.tsx",
+        );
+        remove("web/level-status/level-status.test.ts");
+        write({
+          "shared/level-status/level-status.test.ts": body("new"),
+          "shared/level-status/level-status.tsx": component.replace(
+            "<span ",
+            "<span role='status' ",
+          ),
+        });
+      },
+      types: TYPES.filter(({ label }) => label === "module").map((type) => ({
+        ...type,
+        files: ["**/*.tsx"],
+        label: "component",
+        name: { ...type.name, from: "declaration" as const },
+        selector: "FunctionDeclaration",
+      })),
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated component LevelStatus shared/level-status/level-status.tsx",
+    ]);
+  });
+
+  it("pairs nothing by ignored files renamed into another item's folder", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/a/a.module.ts": moduleOf("A"),
+        "s/a/one.test.ts": body("one"),
+        "s/a/two.test.ts": body("two"),
+      },
+      change: ({ git, move, write }) => {
+        move("s/a/one.test.ts", "s/b/one.test.ts");
+        move("s/a/two.test.ts", "s/b/two.test.ts");
+        git("rm", "--quiet", "s/a/a.module.ts");
+        write({ "s/b/b.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "created module b s/b/b.module.ts",
+      "deleted module a s/a/a.module.ts",
+    ]);
+  });
+
+  it("pairs a module with the folder of its name holding half its files", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/calendar/calendar.module.ts": moduleOf("Calendar") + body("old"),
+        "s/calendar/dates.ts": body("dates"),
+      },
+      change: ({ move, remove, write }) => {
+        move("s/calendar/dates.ts", "s/e/calendar/dates.ts");
+        remove("s/calendar/calendar.module.ts");
+        write({ "s/e/calendar/calendar.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated module calendar s/e/calendar/calendar.module.ts",
+    ]);
+  });
+
+  it("does not give a module half a folder under another name", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/calendar/calendar.module.ts": moduleOf("Calendar") + body("old"),
+        "s/calendar/dates.ts": body("dates"),
+      },
+      change: ({ move, remove, write }) => {
+        move("s/calendar/dates.ts", "s/e/names/dates.ts");
+        remove("s/calendar/calendar.module.ts");
+        write({ "s/e/names/names.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "created module names s/e/names/names.module.ts",
+      "deleted module calendar s/calendar/calendar.module.ts",
+    ]);
+  });
+
+  it.each([
+    ["two other names", "bar", "baz"],
+    ["its own name twice", "a/foo", "b/foo"],
+  ])(
+    "claims a folder split in half for neither of %s",
+    async (_, first, second) => {
+      expect.hasAssertions();
+
+      const name = (folder: string): string => folder.split("/").at(-1) ?? "";
+      const moduleFile = (folder: string): string =>
+        `s/${folder}/${name(folder)}.module.ts`;
+      const result = await classify({
+        before: {
+          "s/foo/dates.ts": body("dates"),
+          "s/foo/events.ts": body("events"),
+          "s/foo/foo.module.ts": moduleOf("Foo") + body("old"),
+          "s/foo/names.ts": body("names"),
+        },
+        change: ({ move, remove, write }) => {
+          // Two of the four go each way, the module file among them.
+          move("s/foo/dates.ts", `s/${first}/days.ts`);
+          move("s/foo/events.ts", `s/${first}/entries.ts`);
+          move("s/foo/names.ts", `s/${second}/titles.ts`);
+          move("s/foo/foo.module.ts", `s/${second}/old.ts`);
+          write({
+            [moduleFile(first)]: rewritten,
+            [moduleFile(second)]: moduleOf("Other"),
+          });
+          remove("s/foo");
+        },
+      });
+
+      expect(rows(result).toSorted()).toStrictEqual(
+        [
+          `created module ${name(first)} ${moduleFile(first)}`,
+          `created module ${name(second)} ${moduleFile(second)}`,
+          "deleted module foo s/foo/foo.module.ts",
+        ].toSorted(),
+      );
+    },
+  );
+
+  it.each([
+    ["half", ["dates"], "a", "b"],
+    ["half", ["dates"], "b", "a"],
+    ["two thirds", ["dates", "events"], "a", "b"],
+    ["two thirds", ["dates", "events"], "b", "a"],
+  ])(
+    "gives a folder to the module all of which moved there over %s of s/%s",
+    async (_, files, part, whole) => {
+      expect.hasAssertions();
+
+      const result = await classify({
+        before: {
+          [`s/${part}/foo/foo.module.ts`]: moduleOf("Foo") + body("part"),
+          ...Object.fromEntries(
+            files.map((file) => [`s/${part}/foo/${file}.ts`, body(file)]),
+          ),
+          [`s/${whole}/foo/foo.module.ts`]: moduleOf("Foo") + body("whole"),
+          [`s/${whole}/foo/names.ts`]: body("names"),
+        },
+        change: ({ move, remove }) => {
+          for (const file of files) {
+            move(`s/${part}/foo/${file}.ts`, `s/c/foo/${file}.ts`);
+          }
+
+          move(`s/${whole}/foo/foo.module.ts`, "s/c/foo/foo.module.ts");
+          move(`s/${whole}/foo/names.ts`, "s/c/foo/names.ts");
+          remove(`s/${part}/foo`);
+        },
+      });
+
+      expect(rows(result).toSorted()).toStrictEqual([
+        `deleted module foo s/${part}/foo/foo.module.ts`,
+        "updated module foo s/c/foo/foo.module.ts",
+      ]);
+    },
+  );
+
+  it.each([
+    ["a", "b"],
+    ["b", "a"],
+  ])(
+    "gives a folder to s/%s, most of it, over all of the smaller s/%s",
+    async (big, small) => {
+      expect.hasAssertions();
+
+      const files = ["dates", "events", "names", "titles"];
+      const result = await classify({
+        before: {
+          [`s/${big}/${big}.module.ts`]: moduleOf("Big") + body("big"),
+          ...Object.fromEntries(
+            files.map((file) => [`s/${big}/${file}.ts`, body(file)]),
+          ),
+          [`s/${small}/${small}.module.ts`]: moduleOf("Small") + body("small"),
+        },
+        change: ({ move, remove, write }) => {
+          for (const file of files) {
+            move(`s/${big}/${file}.ts`, `s/new/${file}.ts`);
+          }
+
+          move(`s/${small}/${small}.module.ts`, "s/new/references/one.ts");
+          remove(`s/${big}`);
+          write({ "s/new/new.module.ts": rewritten });
+        },
+      });
+
+      expect(rows(result).toSorted()).toStrictEqual([
+        `deleted module ${small} s/${small}/${small}.module.ts`,
+        "updated module new s/new/new.module.ts",
+      ]);
+    },
+  );
+
+  it("gives a folder to neither of two modules with equal claims", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/a/foo/dates.ts": body("dates"),
+        "s/a/foo/foo.module.ts": moduleOf("Foo") + body("left"),
+        "s/b/foo/foo.module.ts": moduleOf("Foo") + body("right"),
+        "s/b/foo/names.ts": body("names"),
+      },
+      change: ({ move, remove, write }) => {
+        move("s/a/foo/dates.ts", "s/c/foo/dates.ts");
+        move("s/b/foo/names.ts", "s/c/foo/names.ts");
+        remove("s/a/foo");
+        remove("s/b/foo");
+        write({ "s/c/foo/foo.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result).toSorted()).toStrictEqual([
+      "created module foo s/c/foo/foo.module.ts",
+      "deleted module foo s/a/foo/foo.module.ts",
+      "deleted module foo s/b/foo/foo.module.ts",
+    ]);
+  });
 });

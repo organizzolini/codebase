@@ -103,6 +103,16 @@ describe(ChangeTableService, () => {
     expect(what).toBe("`api/catalog`, `web/catalog`, `other`");
   });
 
+  it("joins a name that starts with a slash to its project with one", () => {
+    const [what] = renderCells([
+      buildItem({ name: "/", project: "web" }),
+      buildItem({ name: "/", project: "site" }),
+      buildItem({ name: "/texts", project: "web" }),
+    ]);
+
+    expect(what).toBe("`web/`, `site/`, `/texts`");
+  });
+
   it("uses the shortest unique end of the path where the project is shared too", () => {
     const [what] = renderCells(
       [

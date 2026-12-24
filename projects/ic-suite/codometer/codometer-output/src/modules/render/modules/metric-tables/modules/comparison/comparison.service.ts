@@ -3,7 +3,6 @@ import { Injectable } from "@nestjs/common";
 import type {
   CompareArguments,
   ComparedMetric,
-  MetricCollection,
   MetricRow,
   MetricSeverity,
 } from "./comparison.types";
@@ -143,7 +142,7 @@ export class ComparisonService {
   /**
    * Joins one project's two reports. A baseline metric is removed only if this run rebuilt the project and its input did not fail.
    */
-  compare(args: CompareArguments): MetricCollection {
+  compare(args: CompareArguments): MetricRow[] {
     const { after, before, project } = args;
     // Only the values are taken from the baseline. Whatever the run on `main`
     // could not measure is that run's problem and was reported there; repeating
@@ -165,12 +164,6 @@ export class ComparisonService {
       rows.push(this.buildBaselineRow(metric, project, removed));
     }
 
-    return {
-      failures: (after?.failures ?? []).map((failure) => ({
-        ...failure,
-        project,
-      })),
-      rows,
-    };
+    return rows;
   }
 }

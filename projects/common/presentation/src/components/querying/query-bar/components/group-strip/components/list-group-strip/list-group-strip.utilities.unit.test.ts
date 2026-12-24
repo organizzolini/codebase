@@ -4,7 +4,7 @@ import { CATALOG } from "../../../../query-bar.fixtures";
 
 import {
   toAddedLevels,
-  toBulkChanges,
+  toBulkLevelChanges,
   toLevelLimit,
   toLevelLook,
   toRemovedLevels,
@@ -115,12 +115,15 @@ describe("list group strip utilities", () => {
     });
   });
 
-  describe(toBulkChanges, () => {
+  describe(toBulkLevelChanges, () => {
     it("takes a dropped group's options with it, and keeps a counted one's", () => {
       expect(
-        toBulkChanges(["parity/even"], ["parity/even", "parity", "primes"]),
+        toBulkLevelChanges(
+          ["parity/even"],
+          ["parity/even", "parity", "primes"],
+        ),
       ).toStrictEqual({ added: ["primes"], removed: [] });
-      expect(toBulkChanges(["parity/even"], [])).toStrictEqual({
+      expect(toBulkLevelChanges(["parity/even"], [])).toStrictEqual({
         added: [],
         removed: ["parity/even", "parity"],
       });

@@ -38,7 +38,7 @@ not recognized and falls back to an empty configuration.
 
 `codometer configuration --limits --config <path>` lists every limit declared by
 the configuration files beneath a directory without measuring anything, and
-`codometer changes` reports on a branch, as below. To write or edit a
+`codometer compare` reports on a branch, as below. To write or edit a
 configuration, open [configuration.md](configuration.md).
 
 `.gitignore` is already in force through file discovery, including the ones
@@ -113,7 +113,7 @@ just wrote into.
 ## Listing what a branch changed
 
 ```bash
-codometer changes --base main --config codometer.config.ts
+codometer compare --base main --config codometer.config.ts
 ```
 
 It prints one markdown section, in this order:
@@ -127,14 +127,14 @@ It prints one markdown section, in this order:
    under Problems.
 5. The source metrics that changed, in the projects the branch touched.
 
-On a stacked branch, give the parent branch as `--base`. `codometer changes
+On a stacked branch, give the parent branch as `--base`. `codometer compare
 --base` reads both sides through git, so it needs git 2.34 or later and the
 history back to that point, and leaves the index and working tree alone. It
 needs no build. What counts as an item is declared in [changes.md](changes.md).
 
 | Flag                       | Purpose                                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
-| `--base <ref>`             | Compare with the point where the branch left this ref                     |
+| `--base <ref>`             | **Required.** Compare with the point where the branch left this ref       |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit                  |
 | `--config <path>`          | **Required.** Declares `changes`; read from where the command runs        |
 | `-d, --directory <path>`   | Where the comparison runs                                                 |

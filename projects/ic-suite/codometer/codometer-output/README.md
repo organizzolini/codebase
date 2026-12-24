@@ -4,7 +4,7 @@
 
 **Markdown badge rendering and JSON report formatting for Codometer measurements.**
 
-It also renders the section `codometer changes` writes for a pull request, and
+It also renders the section `codometer compare` writes for a pull request, and
 shortens it to a character limit. See
 [what a branch changed](../codometer-cli/README.md#what-a-branch-changed).
 

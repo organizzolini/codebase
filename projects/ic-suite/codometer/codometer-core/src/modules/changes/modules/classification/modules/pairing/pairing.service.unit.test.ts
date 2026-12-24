@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -11,6 +12,7 @@ import { PairingService } from "./pairing.service";
 
 import type { TreeItem } from "../../../items/items.types";
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
+import type { ResolvedCodometerChangeType } from "@codometer/input";
 
 /** A `folders` item, whose path is its folder and which has no code. */
 function folder(name: string, at: string): TreeItem {
@@ -68,6 +70,16 @@ describe(PairingService, () => {
             files.map((file) => [String(file.before), String(file.after)]),
           ),
           root: "",
+        },
+        settings: {
+          ignore: [],
+          projects: { configuration: "c.ts", marker: "**/project.json" },
+          types: [
+            createMock<ResolvedCodometerChangeType>({
+              countsIgnored: false,
+              label: "thing",
+            }),
+          ],
         },
       })
       .map((each) => `${written(each.before)}>${written(each.after)}`);
@@ -197,5 +209,27 @@ describe(PairingService, () => {
         ["s/old/b.md"],
       ),
     ).toStrictEqual(["old@s/old>old@s/old", ">new@s/new"]);
+  });
+
+  it("lets a folder that loses one take another it holds by itself", () => {
+    const moved = ["a", "b"].map((file) =>
+      renamed(`s/x/${file}`, `s/n/in/${file}`),
+    );
+    const files = [
+      ...moved,
+      renamed("s/x/c", "s/n/c"),
+      ...["d", "e", "f", "g"].map((file) =>
+        renamed(`s/y/${file}`, `s/n/${file}`),
+      ),
+    ];
+
+    expect(
+      pair(
+        [folder("x", "s/x"), folder("y", "s/y")],
+        [folder("outer", "s/n"), folder("inner", "s/n/in")],
+        files,
+        files.map((file) => String(file.before)),
+      ).toSorted(),
+    ).toStrictEqual(["x@s/x>inner@s/n/in", "y@s/y>outer@s/n"]);
   });
 });
