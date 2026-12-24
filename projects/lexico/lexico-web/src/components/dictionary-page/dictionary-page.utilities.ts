@@ -65,11 +65,13 @@ export function describeFailure(
 }
 
 /** The text a query searches for, or none. */
-export function findSearch({ filtering }: QueryState): string {
-  const rule = filtering?.rules.find(
-    ({ either, negated, operator }) =>
-      (either === SEARCH_EITHER || operator === "MATCHES") && negated !== true,
-  );
+export function findSearch({
+  filtering,
+}: Pick<QueryState, "filtering">): string {
+  const rules = filtering?.rules.filter(({ negated }) => negated !== true);
+  const rule =
+    rules?.find(({ either }) => either === SEARCH_EITHER) ??
+    rules?.find(({ operator }) => operator === "MATCHES");
 
   return rule?.values[0]?.trim() ?? "";
 }
