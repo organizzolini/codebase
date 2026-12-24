@@ -23,6 +23,12 @@ import type {
 } from "../../../../../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../../../../../testing/temporary-workspace";
 
+// Each attempt reads the lock from disk, so the real wait's thousands are slow.
+vi.mock("./local-services-lock.constants", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  LOCK_WAIT_ATTEMPTS: 3,
+}));
+
 /** A process id above any the kernel hands out. */
 const GONE_PROCESS = 99_999_999;
 
