@@ -8,7 +8,7 @@ import {
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { DERIVED_FIELD_IDS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 
 import type {
   CalendarEventsResultFieldsFragment,
@@ -362,24 +362,16 @@ function toFilterRuleItem(
   };
 }
 
-/** Converts `EventGroupingInput` levels into a partial `{ grouping }` object. */
+/** The grouping as the request's partial `{ grouping }` object. */
 function toGroupingPart(
   grouping: CalendarEventsInputQuery["grouping"],
 ): Pick<CalendarEventsVariables, "grouping"> {
-  const result: string[][] = [];
+  const levels: string[][] = [];
 
-  for (const level of new Set(grouping?.levels)) {
-    const raw = level.tags?.length ? level.tags : [level.parent ?? level.field];
-    const entries: string[] = [];
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const level of grouping ?? []) levels.push([...level]);
 
-    for (const entry of raw) {
-      entries.push(entry.replace(/^(end|during)-/u, "$1_"));
-    }
-
-    result.push(entries);
-  }
-
-  return result.length > 0 ? { grouping: result } : {};
+  return levels.length > 0 ? { grouping: levels } : {};
 }
 
 /** A value's metric and number, as a map's entry. */

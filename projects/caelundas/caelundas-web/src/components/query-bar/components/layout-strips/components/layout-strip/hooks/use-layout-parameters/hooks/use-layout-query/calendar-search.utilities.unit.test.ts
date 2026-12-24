@@ -10,19 +10,19 @@ import {
 import { setViewportWidth } from "../../../../../../../../../../../testing/viewport";
 import { findFacets } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { BASE_COLUMNS } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import { ALL_TAGS_FIELD } from "../../../../../../../../hooks/use-group-query/event-groups.constants";
 import { DERIVED_FIELD_ID_SET } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 
 import {
   createEventGroupFields,
   createTagOptions,
+  defaultGroup,
   describeRoot,
   getCalendarReloadKey,
-  getDefaultGrouping,
+  isDefaultGroup,
   listOfferedValues,
   readCalendarSearch,
-  resolveEventGrouping,
   validateCalendarSearch,
 } from "./calendar-search.utilities";
 
@@ -91,7 +91,7 @@ describe("calendar search", () => {
     it("opens a stale link on its defaults, ignoring the keys it no longer knows", () => {
       const stale = {
         ad: "c",
-        color: { field: "type" },
+        color: ["type"],
         colors: false,
         columns: ["name"],
         compare: true,
@@ -639,32 +639,24 @@ describe("calendar search", () => {
       });
     });
 
-    describe(getDefaultGrouping, () => {
+    describe(defaultGroup, () => {
       it("opens on the tag roots, then each depth of tags beneath them", () => {
-        const grouping = getDefaultGrouping(fields);
+        const grouping = defaultGroup(fields);
         const roots = fields
           .filter((field) => !field.isDerived)
           .map((field) => field.id);
 
         expect(roots.length).toBeGreaterThan(1);
-        expect(grouping.map((level) => level.depth)).toStrictEqual([
-          undefined,
-          1,
-          2,
-          3,
-        ]);
-        expect(grouping.every((level) => level.field === ALL_TAGS_FIELD)).toBe(
-          true,
-        );
-        expect(grouping[0]?.tags).toStrictEqual(roots);
-        expect(grouping[2]?.tags).toStrictEqual([
+        expect(grouping).toHaveLength(4);
+        expect(grouping[0]).toStrictEqual(roots);
+        expect(grouping[2]).toStrictEqual([
           "aspect_simple_major",
           "planetary_direction_retrograde",
         ]);
       });
 
       it("is no grouping when the data has no tag root", () => {
-        expect(getDefaultGrouping([])).toStrictEqual([]);
+        expect(defaultGroup([])).toStrictEqual([]);
       });
 
       it("excludes non-groupable roots and values, deduplicates multi-parent tags, and omits empty depths", () => {
@@ -728,18 +720,32 @@ describe("calendar search", () => {
           }),
         ]);
 
-        expect(getDefaultGrouping(customFields)).toStrictEqual([
-          { field: ALL_TAGS_FIELD, tags: ["body"] },
-          { depth: 2, field: ALL_TAGS_FIELD, tags: ["body_venus"] },
+        expect(defaultGroup(customFields)).toStrictEqual([
+          ["body"],
+          ["body_venus"],
         ]);
 
         expect(
-          getDefaultGrouping(
+          defaultGroup(
             createEventGroupFields([
               facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
             ]),
           ),
         ).toStrictEqual([]);
+      });
+    });
+
+    describe(isDefaultGroup, () => {
+      it("takes only the default's own levels, in order", () => {
+        const grouping = defaultGroup(fields);
+
+        expect(isDefaultGroup(grouping, defaultGroup(fields))).toBe(true);
+        expect(isDefaultGroup(grouping.slice(0, 1), defaultGroup(fields))).toBe(
+          false,
+        );
+        expect(
+          isDefaultGroup(grouping.toReversed(), defaultGroup(fields)),
+        ).toBe(false);
       });
     });
 
@@ -788,193 +794,6 @@ describe("calendar search", () => {
         expect(field?.nodes[0]?.icon).toMatchObject({
           props: { label: "Major" },
         });
-      });
-    });
-
-    describe(resolveEventGrouping, () => {
-      it("drops fields the data lacks and repeats, with no cap on the levels", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "moon" },
-              { field: "month" },
-              { field: "month" },
-              { field: "body" },
-              { field: "hour" },
-              { field: "year" },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([
-          { field: "month" },
-          { field: "body" },
-          { field: "hour" },
-          { field: "year" },
-        ]);
-      });
-
-      it("keeps a parent only when it is a tag with tags beneath it", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              {
-                field: "aspect",
-                parent: "aspect_harmonic_harmonic-1_conjunct",
-              },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([]);
-        expect(
-          resolveEventGrouping(
-            [{ field: "aspect", parent: "aspect_simple_major" }],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "aspect", parent: "aspect_simple_major" }]);
-      });
-
-      it("gives a derived field no parent", () => {
-        expect(
-          resolveEventGrouping(
-            [{ field: "day", parent: "aspect_simple" }],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "day" }]);
-      });
-
-      it("lets a field repeat only straight after itself, one tag deeper", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "aspect" },
-              { field: "aspect", parent: "aspect_simple" },
-              { field: "aspect", parent: "aspect_simple_major" },
-            ],
-            fields,
-          ),
-        ).toHaveLength(3);
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "aspect" },
-              { field: "month" },
-              { field: "aspect", parent: "aspect_simple" },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "aspect" }, { field: "month" }]);
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "aspect" },
-              { field: "aspect", parent: "aspect_simple_major" },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "aspect" }]);
-      });
-
-      it("strips unknown grouping tag keys and drops levels whose tags are all absent", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              {
-                field: "aspect",
-                tags: ["aspect_simple", "aspect_missing_tag"],
-              },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "aspect", tags: ["aspect_simple"] }]);
-        expect(
-          resolveEventGrouping(
-            [{ field: "aspect", tags: ["aspect_missing_tag"] }],
-            fields,
-          ),
-        ).toStrictEqual([]);
-      });
-
-      it("drops the same level twice", () => {
-        expect(
-          resolveEventGrouping(
-            [
-              { field: "aspect", parent: "aspect_simple" },
-              { field: "aspect", parent: "aspect_simple" },
-            ],
-            fields,
-          ),
-        ).toStrictEqual([{ field: "aspect", parent: "aspect_simple" }]);
-      });
-
-      it("keeps only known tags in level.tags, deduplicated, and drops levels left empty", () => {
-        const flagged = createEventGroupFields([
-          facet({
-            id: "body",
-            name: "Body",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "body_luminary_sun",
-                name: "Sun",
-                names: ["Sun"],
-                path: "sun",
-              }),
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "body_point_hidden",
-                isGroupable: false,
-                name: "Hidden",
-                names: ["Hidden"],
-                path: "hidden",
-              }),
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "body_planet_mars",
-                name: "Mars",
-                names: ["Mars"],
-                path: "mars",
-              }),
-            ],
-          }),
-        ]);
-
-        expect(
-          resolveEventGrouping(
-            [
-              {
-                field: "body",
-                parent: null,
-                tags: [
-                  "body_luminary_sun",
-                  "body_point_south-lunar-node",
-                  "body_point_hidden",
-                  "body_planet_mars",
-                  "body_luminary_sun",
-                ],
-              },
-              {
-                field: "body",
-                tags: [
-                  "body_point_south-lunar-node",
-                  "body_point_lunar-perigee",
-                ],
-              },
-            ],
-            flagged,
-          ),
-        ).toStrictEqual([
-          {
-            field: "body",
-            tags: [
-              "body_luminary_sun",
-              "body_point_hidden",
-              "body_planet_mars",
-            ],
-          },
-        ]);
       });
     });
   });

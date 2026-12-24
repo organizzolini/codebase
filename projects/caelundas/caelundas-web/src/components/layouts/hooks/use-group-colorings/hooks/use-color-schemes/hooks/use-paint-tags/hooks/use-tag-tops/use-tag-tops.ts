@@ -1,7 +1,6 @@
 import { useCallback } from "react";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { TagNode } from "../../../../../../calendar-color-schemes.types";
 import type { UseTagTopsResult } from "./use-tag-tops.types";
 
@@ -39,51 +38,36 @@ export function useTagTops(): UseTagTopsResult {
   );
 
   /**
-   * The tags a depth beneath the root holds.
-   */
-  const pickTopsAtDepth = useCallback(
-    (
-      depth: number,
-      tree: Readonly<{ depths: readonly number[]; field: EventGroupField }>,
-    ): Set<string> => {
-      const tops = new Set<string>();
-
-      for (const [index, option] of tree.field.options.entries()) {
-        if (tree.depths[index] === depth - 1) {
-          tops.add(option.value);
-        }
-      }
-
-      return tops;
-    },
-    [],
-  );
-
-  /**
-   * Tags a level colors: those picked, else parent's children, else its depth.
+   * Tags a level colors: a lone root's or parent's children, else own.
    */
   const pickTops = useCallback(
     (
-      level: EventGroupLevelInput,
+      level: readonly string[],
       tree: Readonly<{
         depths: readonly number[];
         field: EventGroupField;
         roots: readonly TagNode[];
       }>,
     ): Set<string> => {
-      if (
-        level.tags !== undefined &&
-        level.tags !== null &&
-        level.tags.length > 0
-      ) {
-        return new Set(level.tags);
+      const [only, ...rest] = level;
+
+      if (only === undefined || rest.length > 0) return new Set(level);
+
+      if (only !== tree.field.id) {
+        const children = findChildIds(tree.roots, only);
+
+        return children.size === 0 ? new Set(level) : children;
       }
 
-      return level.parent === undefined || level.parent === null
-        ? pickTopsAtDepth(level.depth ?? 1, tree)
-        : findChildIds(tree.roots, level.parent);
+      const tops = new Set<string>();
+
+      for (const [index, option] of tree.field.options.entries()) {
+        if (tree.depths[index] === 0) tops.add(option.value);
+      }
+
+      return tops;
     },
-    [findChildIds, pickTopsAtDepth],
+    [findChildIds],
   );
 
   // ♻️ Lifecycle

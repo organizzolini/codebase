@@ -14,7 +14,7 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Sign",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }];
+const GROUPING = [["id-Aspect", "id-Sign"]];
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -82,7 +82,7 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [BOTH],
-        grouping: [{ field: "month" }],
+        grouping: [["month"]],
       }),
     );
 
@@ -137,7 +137,7 @@ describe(useClusterInput, () => {
     expect(result.current.edges.blocks).toStrictEqual([]);
   });
 
-  it("matches single explicit parent tags and depth-2 levels when tags are provided", async () => {
+  it("splits a level of one slug by the tags beneath it", async () => {
     const fields = createEventGroupFields(await findFixtureFacets());
     const tags = createTagTree(fields);
     const conjunct = {
@@ -153,26 +153,11 @@ describe(useClusterInput, () => {
       ],
     };
 
-    const singleRoot = renderHook(() =>
-      useClusterInput({
-        ...OPTIONS,
-        events: [conjunct],
-        grouping: [{ field: "tags", tags: ["aspect"] }],
-        tags,
-      }),
-    );
-
-    expect(singleRoot.result.current.groupOf(conjunct)).toStrictEqual({
-      id: "/0:aspect",
-      key: "aspect",
-      label: "Aspect",
-    });
-
     const depthTwo = renderHook(() =>
       useClusterInput({
         ...OPTIONS,
         events: [conjunct],
-        grouping: [{ depth: 2, field: "aspect" }],
+        grouping: [["aspect_simple"]],
         tags,
       }),
     );

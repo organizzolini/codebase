@@ -83,7 +83,7 @@ describe(Layouts, () => {
     async (layout, testId) => {
       serveCalendarApi();
 
-      const grouping = [{ field: "body" }];
+      const grouping = [["body"]];
       const loadedMetrics = createLoadedMetrics();
       const tree = await readMetricTree({
         compare: true,

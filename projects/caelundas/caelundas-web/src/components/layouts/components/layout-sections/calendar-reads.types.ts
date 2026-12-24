@@ -1,7 +1,7 @@
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
-  EventGroupLevelInput,
+  EventGrouping,
   EventsReadQuery,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
@@ -24,7 +24,7 @@ export interface LoadQueries {
    * The filter as the API reads it; null when none.
    */
   filter: EventFilterGroupInput | null;
-  grouping: EventGroupLevelInput[];
+  grouping: EventGrouping;
   selected: EventsReadQuery;
 }
 
@@ -58,7 +58,7 @@ export interface TreeInputs {
    * Groupable parent tag keys from facets for scoping default all-tags levels.
    */
   groupableParents?: readonly string[] | undefined;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The open groups the layout reads.
    */

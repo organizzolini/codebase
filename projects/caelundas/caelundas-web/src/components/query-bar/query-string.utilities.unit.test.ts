@@ -130,6 +130,7 @@ describe("query string", () => {
       ).toStrictEqual({
         display: undefined,
         fold: undefined,
+        group: undefined,
         page: undefined,
         sort: undefined,
         ...search,
@@ -150,6 +151,7 @@ describe("query string", () => {
       expect(toQueryString({ state }, context)).toStrictEqual({
         display: undefined,
         fold: undefined,
+        group: undefined,
         page: 2,
         sort: undefined,
       });
@@ -246,7 +248,7 @@ describe("query string", () => {
     it("ticks no comparison while grouped by dates, the link keeping it", () => {
       const previous: CalendarSearch = {
         display: ["colors", "compare"],
-        group: [{ field: "month" }],
+        group: [["month"]],
       };
 
       expect(read(previous, "charts").display).toStrictEqual(["colors"]);

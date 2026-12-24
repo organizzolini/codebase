@@ -72,16 +72,14 @@ async function readMenuLabels(submenu: string): Promise<string[]> {
 
 // Aspect's children, then the bodies, as a link holds them.
 const NESTED_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "aspect" }, { field: "body" }]),
+  JSON.stringify([["aspect"], ["body"]]),
 );
 
 // Grouped by body alone, as the rows these tests count are.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([{ field: "body" }]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
 
 // Grouped by Planetary's children, which every event below is tagged with, so one group holds every event once, as the markers these tests count are.
-const ONE_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "planetary" }]),
-);
+const ONE_GROUPING = encodeURIComponent(JSON.stringify([["planetary"]]));
 
 // The fixture's events, each tagged Direction, the one tag beneath Planetary.
 const ONE_GROUP_EVENTS = FIXTURE_EVENTS.map((event) => ({
@@ -644,11 +642,7 @@ describe("calendar timeline", () => {
 
   it("nests a tag grouped below its root's children under each tag between", async () => {
     const grouping = encodeURIComponent(
-      JSON.stringify([
-        { field: "aspect" },
-        { field: "aspect", parent: "aspect_simple" },
-        { field: "aspect", parent: "aspect_simple_major" },
-      ]),
+      JSON.stringify([["aspect"], ["aspect_simple"], ["aspect_simple_major"]]),
     );
 
     await renderCalendarRoute(
@@ -720,13 +714,9 @@ describe("calendar timeline", () => {
       expect(endPeriods.some((name) => name.startsWith("Year"))).toBe(false);
     });
 
-    it("keeps to three levels when a timing is picked past the third", async () => {
+    it("adds a fourth level when a timing is picked past three", async () => {
       const group = encodeURIComponent(
-        JSON.stringify([
-          { field: "weekday" },
-          { field: "hour" },
-          { field: "planetary" },
-        ]),
+        JSON.stringify([["weekday"], ["hour"], ["planetary"]]),
       );
 
       await renderCalendarRoute(
@@ -764,9 +754,10 @@ describe("calendar timeline", () => {
       });
 
       expect(router?.state.location.search.group).toStrictEqual([
-        { field: "weekday" },
-        { field: "hour" },
-        { field: "planetary", tags: ["planetary_direction"] },
+        ["weekday"],
+        ["hour"],
+        ["planetary"],
+        ["end_hour"],
       ]);
     });
   });

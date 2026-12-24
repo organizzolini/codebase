@@ -42,7 +42,7 @@ function createProperties(): MetricLayoutProperties {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: [{ field: "year" }, { field: "month" }],
+    grouping: [["year"], ["month"]],
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -136,7 +136,7 @@ describe("charts layout", () => {
       const onDispatch = vi.fn<() => void>();
       const loaded = {
         ...createProperties(),
-        grouping: [{ field: "year" }, { field: "month" }],
+        grouping: [["year"], ["month"]],
       };
       const properties = { ...loaded, tree: await readMetricTree(loaded) };
       const { rerender } = renderWithCatalog(
@@ -202,7 +202,7 @@ describe("charts layout", () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
           extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
-          group: [{ field: "weekday" }],
+          group: [["weekday"]],
           metrics: ["events"],
         }),
       );
@@ -235,7 +235,7 @@ describe("charts layout", () => {
     it("sends zero preview calls for leaf tags on Charts", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          group: [{ field: "body" }],
+          group: [["body"]],
           metrics: ["events"],
         }),
       );
@@ -254,7 +254,7 @@ describe("charts layout", () => {
     it("previews groupable parent tags on Charts via the route loader facets", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          group: [{ field: "tags" }],
+          group: [["tags"]],
           metrics: ["events"],
         }),
       );
@@ -333,7 +333,7 @@ describe("charts layout", () => {
   it(
     "orders every chart by a sort, even one by a metric no chart shows",
     async () => {
-      const group = encodeURIComponent(JSON.stringify([{ field: "month" }]));
+      const group = encodeURIComponent(JSON.stringify([["month"]]));
       const sort = encodeURIComponent(
         JSON.stringify([{ field: "count", order: "ASCENDING" }]),
       );

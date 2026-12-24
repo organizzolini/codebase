@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTestQueryClient } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { toDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import {
+  createEventGroupFields,
+  defaultGroup,
+} from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import {
   readEvents,
@@ -17,7 +21,7 @@ const READ = {
   end: new Date("2026-04-01T00:00:00.000Z"),
   start: new Date("2026-03-01T00:00:00.000Z"),
 };
-const GROUPING = [{ field: "tags" }];
+const GROUPING = [["tags"]];
 const CONTEXT = { grouping: GROUPING, visible: READ };
 
 const client = createTestQueryClient();
@@ -353,7 +357,7 @@ describe("calendar reads", () => {
         chosen: CHOSEN,
         facets,
         filter: null,
-        grouping: GROUPING,
+        grouping: defaultGroup(createEventGroupFields(facets)),
       };
 
       expect(
@@ -368,7 +372,7 @@ describe("calendar reads", () => {
       expect(
         resolveTreeInputs(
           { layout: "table" },
-          { ...context, grouping: [{ field: "year" }] },
+          { ...context, grouping: [["year"]] },
         ).groupableParents,
       ).toBeUndefined();
     });

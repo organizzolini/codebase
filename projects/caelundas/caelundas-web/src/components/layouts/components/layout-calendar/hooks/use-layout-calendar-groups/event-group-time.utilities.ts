@@ -9,7 +9,7 @@ import {
   MILLISECONDS_PER_DAY,
   TIME_KEY_VALUE_PATTERNS,
   TIME_PERIOD_IDS,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 

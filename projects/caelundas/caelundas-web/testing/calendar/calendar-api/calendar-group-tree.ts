@@ -2,7 +2,7 @@ import { readGroupTree } from "../../../src/components/calendar-page/components/
 import { toMetricInputQuery } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 import { createTestQueryClient } from "../../api/query-client";
 
-import type { EventGroupLevelInput } from "../../../src/components/calendar-frame/events-api.types";
+import type { EventGrouping } from "../../../src/components/calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type {
   GroupLevelsQuery,
@@ -33,7 +33,7 @@ export async function readCalendarTree(
 export async function readMetricTree(
   layout: Readonly<{
     compare: boolean;
-    grouping: readonly EventGroupLevelInput[];
+    grouping: EventGrouping;
     loadedMetrics: LoadedMetrics;
     previews?: readonly string[] | undefined;
     sort?: readonly SortLevelInput[] | undefined;

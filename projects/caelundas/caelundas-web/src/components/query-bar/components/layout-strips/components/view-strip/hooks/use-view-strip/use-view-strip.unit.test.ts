@@ -93,23 +93,17 @@ describe(useViewStrip, () => {
 
   it("groups Synodic by stage in cycle order, then by body", () => {
     expect(SYNODIC?.search.group).toStrictEqual([
-      {
-        field: "planetary",
-        tags: [
-          "planetary_synodic_conjunction",
-          "planetary_synodic_rise-and-set",
-          "planetary_synodic_visibility",
-          "planetary_synodic_widening",
-          "planetary_synodic_elongation",
-          "planetary_synodic_brightest",
-          "planetary_synodic_opposition",
-          "planetary_synodic_closing",
-        ],
-      },
-      {
-        field: "body",
-        tags: SIGNS?.search.group?.[1]?.tags,
-      },
+      [
+        "planetary_synodic_conjunction",
+        "planetary_synodic_rise-and-set",
+        "planetary_synodic_visibility",
+        "planetary_synodic_widening",
+        "planetary_synodic_elongation",
+        "planetary_synodic_brightest",
+        "planetary_synodic_opposition",
+        "planetary_synodic_closing",
+      ],
+      SIGNS?.search.group?.[1],
     ]);
   });
 
@@ -131,7 +125,7 @@ describe(useViewStrip, () => {
 
     expect(result.current.menu.value).toStrictEqual([]);
 
-    await setSearch({ ...lunarSearch, group: [{ field: "sign" }] });
+    await setSearch({ ...lunarSearch, group: [["sign"]] });
 
     await waitFor(() => {
       expect(result.current.facets[0]?.label).toBe("Custom");

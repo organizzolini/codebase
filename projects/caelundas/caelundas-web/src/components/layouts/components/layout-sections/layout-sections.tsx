@@ -7,7 +7,7 @@ import type {
 } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
@@ -30,7 +30,7 @@ export interface LayoutSectionsProperties {
   facets: readonly FacetFieldsFragment[];
   firstPosition?: number | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   lastDay?: string | undefined;
   layout: "table" | "timeline";
   layoutClassName?: string | undefined;

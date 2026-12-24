@@ -1,6 +1,6 @@
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type { SkyfieldParameters } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
-import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { EventGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventFilterQuery } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
 
@@ -29,7 +29,7 @@ export interface QueryParameters {
    * The levels the table and the timeline group events by, outermost
    * first, empty for none; each layout's default when absent.
    */
-  group?: readonly EventGroupLevelInput[] | undefined;
+  group?: EventGrouping | undefined;
   /**
    * How many top-level rows a page holds; 100 when absent.
    */

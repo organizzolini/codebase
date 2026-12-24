@@ -2,11 +2,11 @@ import { createElement } from "react";
 
 import { useEventGroupTags } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
 import { useQueryMenuItems } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
-import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { FilterValueEditor } from "../../../../components/filter-value-editor/filter-value-editor";
 import { DATE_RANGE_EDITOR } from "../../../use-filter-query/event-filters.constants";
 import { useEventFilterTree } from "../use-event-filter-tree/use-event-filter-tree";
 import { VALUE_SEPARATOR } from "../use-filter-cascader/use-filter-cascader.constants";
+import { toTaggedIds } from "../use-filter-cascader/use-filter-cascader.utilities";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 
 import type { QueryFacetSegmentModel } from "../../../../../query-strip/query-strip.types";
@@ -33,7 +33,6 @@ export function useFilterValue(
 
   // 🪝 Hooks
   const { findAncestorValues, keepHiddenValues } = useQueryMenuItems();
-  const { toTaggedIds } = useGroupStripItems();
   const { pluralize } = useEventGroupTags();
   const { getArity } = useFilterRules();
   const { readRuleValues } = useEventFilterTree();

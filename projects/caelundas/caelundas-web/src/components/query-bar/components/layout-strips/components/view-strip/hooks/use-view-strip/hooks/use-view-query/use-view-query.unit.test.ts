@@ -27,7 +27,7 @@ describe(useViewQuery, () => {
   it("reads the filter, group and sort the link names", async () => {
     const { wrapper } = await createSearchWrapper({
       filter: EMPTY_EVENT_FILTER,
-      group: [{ field: "type" }],
+      group: [["type"]],
       sort: [{ field: "name", order: "ASCENDING" }],
     });
     const { result } = renderHook(() => useViewQuery(), { wrapper });
@@ -38,7 +38,7 @@ describe(useViewQuery, () => {
 
     expect(result.current.value).toStrictEqual({
       filter: EMPTY_EVENT_FILTER,
-      group: [{ field: "type" }],
+      group: [["type"]],
       sort: [{ field: "name", order: "ASCENDING" }],
     });
   });

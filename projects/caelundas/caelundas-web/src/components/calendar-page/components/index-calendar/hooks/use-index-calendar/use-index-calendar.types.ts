@@ -4,9 +4,9 @@ import type {
 } from "../../../../../../graphql/generated/operations";
 import type { PageData } from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
+import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types

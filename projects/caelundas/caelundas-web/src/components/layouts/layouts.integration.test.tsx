@@ -55,7 +55,7 @@ function withBusyEvents(
   return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
 }
 
-const DAY = encodeURIComponent(JSON.stringify([{ field: "during-day" }]));
+const DAY = encodeURIComponent(JSON.stringify([["during_day"]]));
 
 /**
  * The grouping the link holds, as the last rendered router holds it.
@@ -367,7 +367,7 @@ describe("calendar views", () => {
   });
 
   // A date group picked in the table stays in the link for every layout; the ones that divide by date leave it unused.
-  it("keeps a date group through a visit to the month, which sets it aside", async () => {
+  it("drops a date group on a visit to the month, which cannot draw it", async () => {
     await renderCalendarRoute(
       `/?layout=table&layout.date=2026-03-04&group=${DAY}`,
     );
@@ -384,15 +384,7 @@ describe("calendar views", () => {
       );
     }, BUILDER_WAIT);
 
-    expect(readGroup()).toStrictEqual([{ field: "during-day" }]);
-
-    await pickCalendarLayout("Table");
-
-    await waitFor(async () => {
-      await expect(readGroupNames()).resolves.toContain("During / Day options");
-    }, BUILDER_WAIT);
-
-    expect(readGroup()).toStrictEqual([{ field: "during-day" }]);
+    expect(readGroup()).toBeUndefined();
   });
 
   it.each([
@@ -437,7 +429,7 @@ describe("calendar views", () => {
 
       expect(loadCalendar).toHaveBeenCalledTimes(1);
       await expect(readLoadedGrouping()).resolves.toStrictEqual([
-        { field: "during-day" },
+        ["during_day"],
       ]);
 
       await resizeTo(1280);
@@ -446,9 +438,9 @@ describe("calendar views", () => {
         expect(loadCalendar).toHaveBeenCalledTimes(2);
       }, BUILDER_WAIT);
 
-      await expect(readLoadedGrouping()).resolves.not.toContainEqual({
-        field: "during-day",
-      });
+      await expect(readLoadedGrouping()).resolves.not.toContainEqual([
+        "during_day",
+      ]);
 
       await waitFor(async () => {
         await expect(readGroupNames()).resolves.not.toContain(
@@ -456,7 +448,7 @@ describe("calendar views", () => {
         );
       }, BUILDER_WAIT);
 
-      expect(readGroup()).toStrictEqual([{ field: "during-day" }]);
+      expect(readGroup()).toStrictEqual([["during_day"]]);
     });
 
     it("reloads when a rotation turns the month into the table, which groups by the date", async () => {
@@ -478,7 +470,7 @@ describe("calendar views", () => {
       }, BUILDER_WAIT);
 
       await expect(readLoadedGrouping()).resolves.toStrictEqual([
-        { field: "during-day" },
+        ["during_day"],
       ]);
 
       await waitFor(async () => {

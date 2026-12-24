@@ -83,7 +83,7 @@ describe(useFilterQuery, () => {
   });
 
   it("leaves the grouping as it is when a rule on a grouped root changes or goes", async () => {
-    const group = [{ field: "body", tags: ["sun", "moon"] }];
+    const group = [["sun", "moon"]];
     const rule = fieldRule("body", "is_any_of", ["sun", "moon"]);
     const { getSearch, result } = await setup({
       filter: filterGroup("and", rule),

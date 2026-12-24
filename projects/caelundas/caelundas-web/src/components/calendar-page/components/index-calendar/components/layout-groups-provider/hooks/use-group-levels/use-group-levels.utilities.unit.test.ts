@@ -216,7 +216,7 @@ describe("use-group-levels utilities", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           extras: { compareToPrevious: true, metrics: ["events"] },
-          grouping: { levels: [{ field: "body" }] },
+          grouping: [["body"]],
         },
       );
 
@@ -264,12 +264,7 @@ describe("use-group-levels utilities", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           groupableParents: ["aspect"],
-          grouping: {
-            levels: [
-              { field: "tags", tags: ["aspect", "temporality"] },
-              { depth: 1, field: "tags", tags: ["aspect_simple"] },
-            ],
-          },
+          grouping: [["aspect", "temporality"], ["aspect_simple"]],
         },
       );
 
@@ -342,7 +337,7 @@ describe("use-group-levels utilities", () => {
             ],
             zeroIfEmpty: ["events", "duration", "unique-names"],
           },
-          grouping: { levels: [{ field: "body" }] },
+          grouping: [["body"]],
         },
       );
 

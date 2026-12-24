@@ -4,17 +4,13 @@ import { findFixtureFacets } from "../../../testing/calendar/calendar-facets";
 import { DAG_FIXTURE_TAGS } from "../../../testing/calendar/calendar-fixture";
 import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
-import {
-  createTagTree,
-  readGroupKeys,
-  readLevelGroupKeys,
-} from "./event-group-keys.utilities";
+import { createTagTree, readGroupKeys } from "./event-group-keys.utilities";
 
 import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   TagTree,
-} from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../query-bar/hooks/use-group-query/event-groups.types";
 
 let TAGS: TagTree = { ancestors: new Map(), nodes: new Map() };
 let DAG_TAGS: TagTree = { ancestors: new Map(), nodes: new Map() };
@@ -456,47 +452,8 @@ describe("event group keys utilities", () => {
     });
   });
 
-  describe(readLevelGroupKeys, () => {
-    it("resolves depth > 1 with shallower-leaf fallback like GroupingService.pickByDepth", () => {
-      const conjunct = makeEvent({
-        tagIds: ["aspect_harmonic_harmonic-1_conjunct"],
-      });
-      const simpleOnly = makeEvent({ tagIds: ["aspect_simple"] });
-      const marsLeaf = makeEvent({ tagIds: ["body_planet_mars"] });
-      const dagVenus = makeEvent({ tagIds: ["body_planet_venus"] });
-
-      expect(
-        readLevelGroupKeys(conjunct, { depth: 2, field: "aspect" }, TAGS),
-      ).toStrictEqual(["aspect_simple_major"]);
-      expect(
-        readLevelGroupKeys(simpleOnly, { depth: 2, field: "aspect" }, TAGS),
-      ).toStrictEqual(["aspect_simple"]);
-      expect(
-        readLevelGroupKeys(marsLeaf, { depth: 2, field: "body" }, TAGS),
-      ).toStrictEqual(["body_planet_mars"]);
-      expect(
-        readLevelGroupKeys(dagVenus, { depth: 2, field: "body" }, DAG_TAGS),
-      ).toStrictEqual(["body_planet_venus"]);
-    });
-
-    it("matches a single explicit parent tag in level.tags without expanding its children", () => {
-      const conjunct = makeEvent({
-        tagIds: ["aspect_harmonic_harmonic-1_conjunct"],
-      });
-
-      expect(
-        readLevelGroupKeys(conjunct, { field: "tags", tags: ["aspect"] }, TAGS),
-      ).toStrictEqual(["aspect"]);
-      expect(
-        readLevelGroupKeys(
-          conjunct,
-          { field: "aspect", tags: ["aspect_simple"] },
-          TAGS,
-        ),
-      ).toStrictEqual(["aspect_simple"]);
-    });
-
-    it("resolves parent levels and derived time fields including legacy prefixes", () => {
+  describe("the keys of a level of one slug", () => {
+    it("reads the tags beneath a tag and the derived time fields", () => {
       const event = makeEvent({
         end: new Date("2026-04-05T23:45:00.000Z"),
         start: new Date("2026-03-04T15:20:00.000Z"),
@@ -504,19 +461,16 @@ describe("event group keys utilities", () => {
         timezone: "UTC",
       });
 
-      expect(
-        readLevelGroupKeys(
-          event,
-          { field: "aspect", parent: "aspect_simple" },
-          TAGS,
-        ),
-      ).toStrictEqual(["aspect_simple_major"]);
-      expect(
-        readLevelGroupKeys(event, { field: "end-month" }, TAGS),
-      ).toStrictEqual(["end_month_2026_04"]);
-      expect(
-        readLevelGroupKeys(event, { field: "during-month" }, TAGS),
-      ).toStrictEqual(["during_month_2026_03", "during_month_2026_04"]);
+      expect(readGroupKeys(event, ["aspect_simple"], TAGS)).toStrictEqual([
+        "aspect_simple_major",
+      ]);
+      expect(readGroupKeys(event, ["end_month"], TAGS)).toStrictEqual([
+        "end_month_2026_04",
+      ]);
+      expect(readGroupKeys(event, ["during_month"], TAGS)).toStrictEqual([
+        "during_month_2026_03",
+        "during_month_2026_04",
+      ]);
     });
   });
 });

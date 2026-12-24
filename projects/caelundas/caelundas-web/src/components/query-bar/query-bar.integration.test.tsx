@@ -26,9 +26,7 @@ vi.mock(import("../../router"), async (importOriginal) => {
 // Each test renders the whole route, which a loaded continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 45_000 });
 
-const GROUP = encodeURIComponent(
-  JSON.stringify([{ field: "year" }, { field: "month" }]),
-);
+const GROUP = encodeURIComponent(JSON.stringify([["year"], ["month"]]));
 const TABLE = `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${GROUP}`;
 const FILTER = encodeURIComponent(
   JSON.stringify(filterGroup("and", fieldRule("text", "contains", "ingress"))),
@@ -103,7 +101,7 @@ describe("folding the query strips", () => {
 
     await waitFor(() => {
       expect(
-        within(group).getByRole("button", { name: /2 Facets/u }).title,
+        within(group).getByRole("button", { name: /2 facets/u }).title,
       ).toBe("Start / Year, Start / Month");
     }, BUILDER_WAIT);
 
@@ -111,7 +109,7 @@ describe("folding the query strips", () => {
       within(select).getByRole("button", { name: /3 facets,/u }),
     ).toBeDefined();
 
-    fireEvent.click(within(group).getByRole("button", { name: /2 Facets/u }));
+    fireEvent.click(within(group).getByRole("button", { name: /2 facets/u }));
 
     await within(group).findByRole("button", { name: "Start / Year options" });
 
@@ -128,7 +126,7 @@ describe("folding the query strips", () => {
 
     await within(group).findByRole("button", { name: "Start / Month options" });
     await foldFrom(group, "Start / Month options");
-    await within(group).findByRole("button", { name: /2 Facets/u });
+    await within(group).findByRole("button", { name: /2 facets/u });
 
     expect(readLink()["fold"]).toBe("group");
 
@@ -137,7 +135,7 @@ describe("folding the query strips", () => {
 
     const reloaded = await findStrip("group-strip");
 
-    await within(reloaded).findByRole("button", { name: /2 Facets/u });
+    await within(reloaded).findByRole("button", { name: /2 facets/u });
 
     expect(within(reloaded).getAllByRole("button")).toHaveLength(2);
   });

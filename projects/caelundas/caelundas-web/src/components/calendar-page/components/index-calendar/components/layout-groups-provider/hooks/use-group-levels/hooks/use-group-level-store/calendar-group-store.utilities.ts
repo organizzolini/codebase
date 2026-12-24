@@ -1,12 +1,10 @@
-import { toEventGroupingInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { METRIC_SORT_PATTERN } from "../../../../../../../../../query-bar/query-string.constants";
 import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
-  EventGroupLevelInput,
-  EventsReadQuery,
+  EventGrouping,
   GroupPageRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
@@ -37,15 +35,6 @@ export function applyPages(
   pages: readonly GroupPageRead[],
 ): GroupLevelsStore {
   return mergePages(previous.key === key ? previous : emptyStore(key), pages);
-}
-
-/**
- * How many levels a grouping makes in the tree; the color-by field is not one.
- */
-export function countGroupLevels(
-  grouping: EventsReadQuery["grouping"],
-): number {
-  return grouping?.levels?.length ?? 0;
 }
 
 /**
@@ -186,7 +175,7 @@ export function toGroupLevelsQuery(
     filter?: EventFilterGroupInput | null | undefined;
     /** Groupable parent tag keys for scoping default all-tags levels. */
     groupableParents?: readonly string[] | undefined;
-    grouping: readonly EventGroupLevelInput[];
+    grouping: EventGrouping;
     /** The top level's page, from 1; the first when absent. */
     page?: number | undefined;
     pageSize: number;
@@ -203,7 +192,7 @@ export function toGroupLevelsQuery(
     ...(options.groupableParents === undefined
       ? {}
       : { groupableParents: [...options.groupableParents] }),
-    grouping: toEventGroupingInput(options.grouping),
+    grouping: options.grouping,
     page: options.page ?? 1,
     pageSize: options.pageSize,
     select: options.select,

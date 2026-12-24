@@ -1,9 +1,9 @@
 // 🏷️ Types
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
-import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { QueryParameters } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 
 /**
  * How the link is cleaned of the tags a menu leaves out.
@@ -20,9 +20,9 @@ export interface UseUnofferedTagsResult {
    * The grouping without the levels that name an unoffered tag.
    */
   cleanGrouping: (
-    grouping: readonly EventGroupLevelInput[] | undefined,
+    grouping: EventGrouping | undefined,
     unoffered: ReadonlySet<string>,
-  ) => readonly EventGroupLevelInput[] | undefined;
+  ) => EventGrouping | undefined;
   /**
    * The sorts without those by an unoffered tag, none when all went.
    */

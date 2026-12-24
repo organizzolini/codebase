@@ -3,10 +3,10 @@ import type {
   SortLevelInput,
   SortOrder,
 } from "../../../../../../graphql/generated/operations";
-import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
+import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -88,7 +88,7 @@ export interface EventQueryTag {
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
   filter: EventFilterQuery;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * Whether the link names no grouping, which means every tag root.
    */
@@ -98,7 +98,7 @@ export interface EventQueryValue {
    */
   layout: LayoutName;
   onFilterChange: (filter: EventFilterQuery) => void;
-  onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
+  onGroupingChange: (grouping: EventGrouping) => void;
   onSortChange: (sort: SortLevelInput[] | undefined) => void;
   sort: readonly SortLevelInput[] | undefined;
 }

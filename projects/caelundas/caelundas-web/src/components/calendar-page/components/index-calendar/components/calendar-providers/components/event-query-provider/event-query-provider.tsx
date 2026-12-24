@@ -1,11 +1,11 @@
 import { EMPTY_EVENT_FILTER } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { useGroupQuery } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/use-group-query";
+import { useGroupQuery } from "../../../../../../../query-bar/hooks/use-group-query/use-group-query";
 import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -46,7 +46,7 @@ export function EventQueryProvider(
   } = properties;
 
   // 🪝 Hooks
-  const grouping = useGroupQuery({ layout });
+  const grouping = useGroupQuery();
 
   // 🏗 Setup
   const eventQuery = {

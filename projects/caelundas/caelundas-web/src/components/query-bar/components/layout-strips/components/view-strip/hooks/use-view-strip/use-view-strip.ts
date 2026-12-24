@@ -122,12 +122,7 @@ function deriveViewStrip(
 
 /** Serializes a view's filter, group and sort independent of key order. */
 function toSelectionKey(selection: Readonly<ViewQuery>): string {
-  const group: unknown[] = [];
   const sort: unknown[] = [];
-
-  for (const level of selection.group ?? []) {
-    group.push([level.field, level.parent, level.depth, level.tags]);
-  }
 
   for (const one of selection.sort ?? []) {
     sort.push([one.field, one.order]);
@@ -137,7 +132,7 @@ function toSelectionKey(selection: Readonly<ViewQuery>): string {
     selection.filter === undefined
       ? "unset"
       : toEventFilterInput(selection.filter),
-    group,
+    selection.group ?? [],
     sort,
   ]);
 }

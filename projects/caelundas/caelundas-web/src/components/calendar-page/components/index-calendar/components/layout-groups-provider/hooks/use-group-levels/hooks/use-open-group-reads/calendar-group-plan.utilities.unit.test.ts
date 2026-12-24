@@ -22,13 +22,13 @@ import {
 
 import type {
   CalendarEventsRead,
-  EventGroupLevelInput,
+  EventGrouping,
   GroupNodeRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
-const GROUPING = [{ field: "year" }, { field: "month" }];
+const GROUPING = [["year"], ["month"]];
 const MARCH = { "layout.date": "2026-03-15" } as const;
 const METRICS = ["unique-names", "duration"];
 // The link names the duration metric in full; `duration` is the column.
@@ -39,7 +39,7 @@ async function plan(
   search: CalendarSearch,
   context: Readonly<{
     filter?: ReturnType<typeof toEventFilterInput>;
-    grouping?: readonly EventGroupLevelInput[];
+    grouping?: EventGrouping;
   }> = {},
 ): Promise<ReturnType<typeof planGroupTree>> {
   serveCalendarApi();
@@ -133,7 +133,7 @@ describe(planGroupTree, () => {
       days: ["2026-03-01", "2026-03-31"],
       extras: { columns: ["group", "name", "duration"] },
       filter: null,
-      grouping: { levels: GROUPING },
+      grouping: GROUPING,
       page: 2,
       pageSize: 25,
       select: { columns: ["name", "duration"] },
@@ -196,7 +196,7 @@ describe(planGroupTree, () => {
     } as const;
 
     const comparable = await plan(compared, {
-      grouping: [{ field: "weekday" }],
+      grouping: [["weekday"]],
     });
     const ruledOut = await plan(compared);
 

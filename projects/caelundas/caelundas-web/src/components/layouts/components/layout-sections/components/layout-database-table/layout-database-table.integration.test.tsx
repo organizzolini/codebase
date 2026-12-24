@@ -45,9 +45,7 @@ function eventRows(): HTMLElement[] {
  * The link of a table grouped by year, then month, over March 2026, with the groups it holds open.
  */
 function levelsLink(open: readonly string[] = []): string {
-  const group = encodeURIComponent(
-    JSON.stringify([{ field: "year" }, { field: "month" }]),
-  );
+  const group = encodeURIComponent(JSON.stringify([["year"], ["month"]]));
   const opened =
     open.length === 0
       ? ""
@@ -77,7 +75,7 @@ async function readEventNames(): Promise<string[]> {
  * The table's address for the seeded March, one group, a duration column, and the sorts as a JSON search parameter.
  */
 function tableLink(sort: unknown, columns = ["name", "duration"]): string {
-  const group = encodeURIComponent(JSON.stringify([{ field: "year" }]));
+  const group = encodeURIComponent(JSON.stringify([["year"]]));
 
   return `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}&select=${encodeURIComponent(JSON.stringify(columns))}&sort=${encodeURIComponent(JSON.stringify(sort))}`;
 }
@@ -268,7 +266,7 @@ describe("table layout", () => {
     });
 
     it("keeps a group opened on one page of the top level open in the link when the strip moves to another page", async () => {
-      const days = encodeURIComponent(JSON.stringify([{ field: "day" }]));
+      const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
         `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${days}&limit=1`,
@@ -296,7 +294,7 @@ describe("table layout", () => {
     });
 
     it("keeps the strip on the last totals while the next page's top level is read, then shows the new ones", async () => {
-      const days = encodeURIComponent(JSON.stringify([{ field: "day" }]));
+      const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
         `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${days}&limit=1`,
@@ -443,7 +441,7 @@ describe("table layout", () => {
         ],
       });
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${encodeURIComponent(JSON.stringify([{ field: "year" }]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
+        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${encodeURIComponent(JSON.stringify([["year"]]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
         { api: readServedApi() },
       );
 
@@ -471,7 +469,7 @@ describe("table layout", () => {
 
     it("keeps every tag on an open group's events with colors on, so names tint", async () => {
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${encodeURIComponent(JSON.stringify([{ field: "year" }]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
+        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${encodeURIComponent(JSON.stringify([["year"]]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
       );
       await screen.findAllByTestId("event-database");
 

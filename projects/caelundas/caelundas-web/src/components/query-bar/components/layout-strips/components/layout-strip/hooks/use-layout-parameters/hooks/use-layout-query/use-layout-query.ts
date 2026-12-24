@@ -1,9 +1,12 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { toOfferedGrouping } from "../../../../../../../../hooks/use-group-query/event-group-layouts.utilities";
 import { toAllDayDisplay } from "../../../../../../../../query-string.utilities";
 
 import { layoutSearchSchema } from "./calendar-search.schemas";
 
+import type { EventGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { LayoutName } from "../../layout-names.types";
 import type {
   LayoutQueryChange,
   LayoutQueryValue,
@@ -36,6 +39,10 @@ export function useLayoutQuery(): UseLayoutQueryResult {
         ...("layout" in change
           ? { display: toAllDayDisplay(previous.display, "grouped") }
           : {}),
+        // And without the periods it cannot group by.
+        ...(change.layout === undefined || previous.group === undefined
+          ? {}
+          : { group: toLayoutGroup(previous.group, change.layout) }),
         ...change,
       }),
     });
@@ -62,6 +69,16 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 }
 
 // 🔏 Private Functions
+
+/** The link's grouping as a layout can draw it, none when nothing is left. */
+function toLayoutGroup(
+  group: EventGrouping,
+  layout: LayoutName,
+): EventGrouping | undefined {
+  const offered = toOfferedGrouping(group, layout);
+
+  return offered.length === 0 ? undefined : offered;
+}
 
 /**
  * The layout keys a parsed link names, none being absent rather than undefined.

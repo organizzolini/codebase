@@ -1,4 +1,4 @@
-import { ROW_PATH_SEPARATOR } from "../../../../../../../query-bar/components/group-strip/group-strip.constants";
+import { ROW_PATH_SEPARATOR } from "../../../../../../../query-bar/query-string.constants";
 
 // 🔐 Private Constants
 

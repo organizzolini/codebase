@@ -23,7 +23,7 @@ function createOptions(
     compare: false,
     days: DAYS,
     filter: null,
-    grouping: [{ field: "body" }],
+    grouping: [["body"]],
     ...change,
   };
 }
@@ -266,11 +266,11 @@ describe("calendar metrics", () => {
       const api = serveCalendarApi();
       const comparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: [{ field: "weekday" }] }),
+        createOptions({ compare: true, grouping: [["weekday"]] }),
       );
       const nonComparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: [{ field: "month" }] }),
+        createOptions({ compare: true, grouping: [["month"]] }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(2);
@@ -338,7 +338,7 @@ describe("calendar metrics", () => {
             readMetrics: ["events", "duration"],
           },
           compare: true,
-          grouping: [{ field: "weekday" }],
+          grouping: [["weekday"]],
         }),
       );
 
@@ -356,7 +356,7 @@ describe("calendar metrics", () => {
 
       await readLayoutMetrics(
         client,
-        createOptions({ grouping: [{ field: "weekday" }] }),
+        createOptions({ grouping: [["weekday"]] }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(1);

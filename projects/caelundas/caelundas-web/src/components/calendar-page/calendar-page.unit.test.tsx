@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
+import { facet } from "../../../testing/calendar/calendar-builders";
 import { createSearchWrapper } from "../../../testing/render-with-search";
 
 import { CalendarPage } from "./calendar-page";
@@ -42,13 +43,16 @@ describe(CalendarPage, () => {
   it("drops unoffered tags from the link in place", async () => {
     serveCalendarApi();
     const { getSearch, wrapper } = await createSearchWrapper({
-      group: ["missing"],
+      group: [["missing"]],
     });
 
     render(
       <CalendarPage
-        group={[{ field: "missing" }]}
-        loaded={LOADED}
+        group={[["missing"]]}
+        loaded={{
+          ...LOADED,
+          facets: [facet({ id: "missing", isGroupable: false, name: "No" })],
+        }}
       />,
       { wrapper },
     );

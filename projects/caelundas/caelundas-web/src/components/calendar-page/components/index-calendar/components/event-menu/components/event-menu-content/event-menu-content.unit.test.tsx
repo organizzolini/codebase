@@ -114,18 +114,12 @@ describe(EventMenuContent, () => {
 
     expect(query.onGroupingChange).toHaveBeenCalledTimes(1);
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      {
-        field: "body",
-        tags: ["body_luminary_sun", "body_planet_mars"],
-      },
-      {
-        field: "aspect",
-        tags: [
-          "aspect_simple",
-          "aspect_simple_major",
-          "aspect_harmonic_harmonic-1_conjunct",
-        ],
-      },
+      ["body_luminary_sun", "body_planet_mars"],
+      [
+        "aspect_simple",
+        "aspect_simple_major",
+        "aspect_harmonic_harmonic-1_conjunct",
+      ],
     ]);
   });
 
@@ -169,11 +163,8 @@ describe(EventMenuContent, () => {
   it("removes grouped descendants without removing unrelated groups", async () => {
     const query = createQueryValue({
       grouping: [
-        { field: "body", tags: ["body_luminary_sun"] },
-        {
-          field: "aspect",
-          tags: ["aspect_simple_major", "aspect_harmonic_harmonic-1_conjunct"],
-        },
+        ["body_luminary_sun"],
+        ["aspect_simple_major", "aspect_harmonic_harmonic-1_conjunct"],
       ],
       isDefaultGrouping: false,
     });
@@ -199,7 +190,7 @@ describe(EventMenuContent, () => {
     );
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "body", tags: ["body_luminary_sun"] },
+      ["body_luminary_sun"],
     ]);
   });
 
@@ -346,7 +337,7 @@ describe(EventMenuContent, () => {
 
   it("counts grouped tags outside the event in a branch", async () => {
     const query = createQueryValue({
-      grouping: [{ field: "body", tags: ["body_luminary_sun"] }],
+      grouping: [["body_luminary_sun"]],
       isDefaultGrouping: false,
     });
 

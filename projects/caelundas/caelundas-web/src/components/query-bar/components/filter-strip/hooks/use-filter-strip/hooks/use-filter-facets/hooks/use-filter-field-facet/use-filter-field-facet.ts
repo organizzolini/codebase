@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
-import { useGroupLevels } from "../../../../../../../../hooks/use-group-levels/use-group-levels";
 import { DERIVED_FIELD_ID_SET } from "../../../../../use-filter-query/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../../../use-filter-cascader/use-filter-cascader.constants";
+import { createTagParent } from "../../../use-filter-cascader/use-filter-cascader.utilities";
 
 import type {
   EventFilterField,
@@ -20,7 +20,6 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useFilterFieldFacet(): UseFilterFieldFacetResult {
   // 🪝 Hooks
-  const { createTagParent } = useGroupLevels();
 
   // 🏗 Setup
 
@@ -51,7 +50,7 @@ export function useFilterFieldFacet(): UseFilterFieldFacetResult {
         ? others
         : [{ ...createTagParent(roots), value: TAG_PARENT_VALUE }, ...others];
     },
-    [createTagParent],
+    [],
   );
 
   // ♻️ Lifecycle

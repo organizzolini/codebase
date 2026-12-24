@@ -122,4 +122,18 @@ describe(useLayoutQuery, () => {
     expect(getSearch()).not.toHaveProperty("layout.scale");
     expect(getSearch().page).toBeUndefined();
   });
+
+  it("drops the date groups a layout cannot draw as the layout changes", async () => {
+    const { getSearch, result } = await setup({
+      group: [["during_day"], ["body", "end_month"]],
+      layout: "table",
+    });
+
+    await act(async () => {
+      result.current.onChange({ layout: "calendar-month" });
+      await Promise.resolve();
+    });
+
+    expect(getSearch().group).toStrictEqual([["body"]]);
+  });
 });

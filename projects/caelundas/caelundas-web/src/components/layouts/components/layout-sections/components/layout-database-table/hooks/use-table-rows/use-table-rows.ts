@@ -30,7 +30,9 @@ export function useTableRows(
   const { getLevelIcons } = useLevelIcons();
 
   // 🏗 Setup
-  const levelsKey = grouping.map((level) => level.field).join("|");
+  const levelsKey = grouping
+    .map((level) => (level.length === 1 ? level[0] : ""))
+    .join("|");
   const levelIcons = useMemo(
     () => getLevelIcons(levelsKey),
     [getLevelIcons, levelsKey],

@@ -45,8 +45,6 @@ import type {
   CalendarEventsRead,
   EventFilterGroupInput,
   EventFilterRuleInput,
-  EventGroupingInput,
-  EventGroupLevelInput,
   EventPageRead,
   EventsDataset,
   EventSelectionInput,
@@ -295,31 +293,6 @@ export function toEventFilterInput(
   }
 
   return joinInputs(node.combinator === "or" ? "OR" : "AND", groups, rules);
-}
-
-/** Writes the grouping as the API's grouping input, or `null` when there is none. */
-export function toEventGroupingInput(
-  grouping: readonly EventGroupLevelInput[],
-): EventGroupingInput | null {
-  if (grouping.length === 0) {
-    return null;
-  }
-
-  const levels: EventGroupLevelInput[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { depth, field, parent, tags } of grouping) {
-    const picked = tags ?? [];
-
-    levels.push({
-      ...(depth === undefined ? {} : { depth }),
-      field,
-      ...(parent === undefined ? {} : { parent }),
-      ...(picked.length === 0 ? {} : { tags: [...picked] }),
-    });
-  }
-
-  return { levels };
 }
 
 /** The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown. */

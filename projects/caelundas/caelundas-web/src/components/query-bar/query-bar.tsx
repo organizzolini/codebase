@@ -1,19 +1,29 @@
-import { MousePointer2 } from "lucide-react";
+import { ListTree, MousePointer2 } from "lucide-react";
 import { useMemo } from "react";
 
-import { DisplayStrip, SelectStrip, SortStrip } from "@codebase/presentation";
+import {
+  DisplayStrip,
+  GroupStrip,
+  SelectStrip,
+  SortStrip,
+} from "@codebase/presentation";
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
-import { GroupStrip } from "./components/group-strip/group-strip";
 import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutStrips } from "./components/layout-strips/layout-strips";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
+import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
 import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
-import { DISPLAY_MENUS } from "./query-string.constants";
+import {
+  DISPLAY_MENUS,
+  GROUP_MENUS,
+  PICKER_MENUS,
+  SORT_MENUS,
+} from "./query-string.constants";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type { PageData } from "../calendar-frame/events-api.types";
@@ -59,6 +69,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     sorting: query.value.sorting?.levels,
   });
   const sky = useSkyRows({ layout });
+  const grouping = useGroupCapabilities(layout);
 
   // 🏗 Setup
   const filterStrip = (
@@ -123,11 +134,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
                 className="contents"
                 icon={MousePointer2}
                 menus={{
-                  noteBranches: true,
-                  pickOnEnter: true,
+                  ...PICKER_MENUS,
                   placeholder:
                     layout === "table" ? "Select..." : "Select metrics",
-                  revealPicks: true,
                 }}
                 onChange={query.onChange}
                 value={query.value}
@@ -135,12 +144,21 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
               />
             </div>
           ) : null}
-          <GroupStrip
+          <div
             className="contents"
-            facets={facets}
-            fold={folds.group}
-            layout={layout}
-          />
+            data-testid="group-strip"
+          >
+            <GroupStrip
+              {...grouping}
+              catalog={catalog}
+              className="contents"
+              icon={ListTree}
+              menus={GROUP_MENUS}
+              onChange={query.onChange}
+              value={query.value}
+              wholeTreeLevels
+            />
+          </div>
           <div
             className="contents"
             data-testid="sort-strip"
@@ -148,12 +166,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             <SortStrip
               catalog={catalog}
               className="contents"
-              menus={{
-                noteBranches: true,
-                pickOnEnter: true,
-                placeholder: "Sort by...",
-                revealPicks: true,
-              }}
+              menus={SORT_MENUS}
               onChange={query.onChange}
               value={query.value}
               bulkFacets

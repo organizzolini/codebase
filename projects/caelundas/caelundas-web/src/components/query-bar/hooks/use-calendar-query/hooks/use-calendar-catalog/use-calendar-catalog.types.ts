@@ -2,9 +2,10 @@ import type {
   FacetFieldsFragment,
   SortLevelInput,
 } from "../../../../../../graphql/generated/operations";
+import type { UseEventGroupTagsResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
-import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type {
   CascaderNode,
   QueryCatalog,
@@ -31,6 +32,24 @@ export interface CalendarCatalogSources {
   sorting?: readonly SortLevelInput[] | undefined;
   /** The facet tree's rows, the tag roots beneath the first. */
   tags: readonly CascaderNode[];
+}
+
+/** What names a level. */
+export interface DescribeLevelSources {
+  fields: readonly EventGroupField[];
+  /** The default's levels, which draw as one named Tags. */
+  standing: readonly (readonly string[])[];
+  summarizeTags: UseEventGroupTagsResult["summarizeTags"];
+}
+
+/** A level's name, icon and path. */
+export type LevelLook = ReturnType<NonNullable<QueryCatalog["describeLevel"]>>;
+
+/** One field's share of a level's name. */
+export interface LevelPart {
+  icon: EventGroupField["icon"];
+  name: string;
+  path: string;
 }
 
 /** What the catalog hook takes. */

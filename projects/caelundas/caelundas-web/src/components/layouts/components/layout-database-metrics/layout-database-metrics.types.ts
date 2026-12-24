@@ -4,7 +4,7 @@ import type {
   SortLevelInput,
 } from "../../../../graphql/generated/operations";
 import type {
-  EventGroupLevelInput,
+  EventGrouping,
   MetricDirection,
 } from "../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
@@ -56,7 +56,7 @@ export interface MetricChange {
 export interface MetricLayoutOptions {
   anchor: Date;
   compare: boolean;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The last day measured, as `YYYY-MM-DD`; the anchor's whole month when absent.
    */

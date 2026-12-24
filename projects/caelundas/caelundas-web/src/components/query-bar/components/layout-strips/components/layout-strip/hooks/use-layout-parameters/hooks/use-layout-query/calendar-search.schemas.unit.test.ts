@@ -74,7 +74,7 @@ describe("calendar search schemas", () => {
         display: ["compare", "emojis", "all-day-expanded"],
         filter: { combinator: "and", id: "f", rules: [], type: "group" },
         fold: "group",
-        group: [{ field: "type" }],
+        group: [["type"]],
         layout: "table",
         "layout.date": "2026-03-01",
         "layout.end": "2026-04-30",
@@ -159,34 +159,37 @@ describe("calendar search schemas", () => {
       }
     });
 
-    it("reads an empty or unparsable grouping as none", () => {
-      expect(read({ group: [] })["group"]).toBeUndefined();
-      expect(read({ group: [1] })["group"]).toBeUndefined();
-      expect(read({ group: "type" })["group"]).toBeUndefined();
+    it.each([
+      { group: [] },
+      { group: [[]] },
+      { group: [1] },
+      { group: "type" },
+      { group: [["a", 2]] },
+      { group: [{ field: "type" }] },
+      { group: Array.from({ length: 17 }, () => ["a"]) },
+      { group: [Array.from({ length: 257 }, () => "a")] },
+    ])("refuses the grouping $group", (search) => {
+      expect(calendarSearchSchema.safeParse(search).success).toBe(false);
     });
 
-    it("keeps the first three levels of a grouping, the most the strip nests", () => {
-      const levels = ["a", "b", "c", "d", "e"].map((field) => ({
-        field,
-      }));
+    it("reads each level's slugs, at any depth, as the link names them", () => {
+      const group = [["sign_zodiac_aries"], ["sign_zodiac_taurus"], ["a", "b"]];
 
-      expect(read({ group: levels })["group"]).toStrictEqual(
-        levels.slice(0, 3),
-      );
-    });
-
-    it("reads the tags a grouping level picks, and forgets what is not a list of ids", () => {
+      expect(read({ group })["group"]).toStrictEqual(group);
       expect(
-        read({
-          group: [
-            { field: "type", tags: ["a", "b"] },
-            { field: "planet", tags: [1, 2] },
-          ],
-        })["group"],
-      ).toMatchObject([
-        { field: "type", tags: ["a", "b"] },
-        { field: "planet" },
-      ]);
+        read({ group: Array.from({ length: 16 }, () => ["a"]) })["group"],
+      ).toHaveLength(16);
+    });
+
+    it("refuses a period its layout does not offer", () => {
+      const group = [["during_day"]];
+
+      expect(
+        calendarSearchSchema.safeParse({ group, layout: "calendar-month" })
+          .success,
+      ).toBe(false);
+      expect(read({ group, layout: "table" })["group"]).toStrictEqual(group);
+      expect(read({ group })["group"]).toStrictEqual(group);
     });
 
     it("reads the folded strips in the strips' order, ignoring what it does not know", () => {

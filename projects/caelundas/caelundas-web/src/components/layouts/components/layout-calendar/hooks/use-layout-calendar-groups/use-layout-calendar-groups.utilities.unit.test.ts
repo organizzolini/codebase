@@ -5,7 +5,7 @@ import { DAG_FIXTURE_TAGS } from "../../../../../../../testing/calendar/calendar
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 import {
   createEventGroupFields,
-  getDefaultGrouping,
+  defaultGroup,
 } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { toKeyedGroups } from "./use-layout-calendar-groups.utilities";
@@ -16,7 +16,7 @@ describe("event group tree utilities", () => {
       colorOf: undefined,
       colors: undefined,
       fields: [],
-      grouping: [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }],
+      grouping: [["id-Aspect", "id-Sign"]],
     };
 
     it("puts an event in the group of each key it has, sorted by rank", () => {
@@ -71,10 +71,7 @@ describe("event group tree utilities", () => {
       };
       const [aspect] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
-        grouping: [
-          { field: "tags", tags: ["id-Aspect", "id-Sign"] },
-          { field: "s", tags: ["fire"] },
-        ],
+        grouping: [["id-Aspect", "id-Sign"], ["fire"]],
       });
 
       expect(
@@ -110,10 +107,7 @@ describe("event group tree utilities", () => {
       const [aspect] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         colors: new Map([["id-Aspect", "blue"]]),
-        grouping: [
-          { field: "tags", tags: ["id-Aspect", "id-Sign"] },
-          { field: "s", tags: ["fire"] },
-        ],
+        grouping: [["id-Aspect", "id-Sign"], ["fire"]],
       });
 
       expect(aspect?.children).toMatchObject([{ color: "blue" }]);
@@ -125,7 +119,7 @@ describe("event group tree utilities", () => {
 
     it("nests default scoped tags grouping with real facets and preserves below-root paths", async () => {
       const fields = createEventGroupFields(await findFixtureFacets());
-      const grouping = getDefaultGrouping(fields);
+      const grouping = defaultGroup(fields);
       const event = {
         ...createRecord("conjunction", "2026-03-04T15:20:00Z", undefined, []),
         tags: [
@@ -201,7 +195,7 @@ describe("event group tree utilities", () => {
       const fields = createEventGroupFields(
         await findFixtureFacets({ tags: DAG_FIXTURE_TAGS }),
       );
-      const grouping = getDefaultGrouping(fields);
+      const grouping = defaultGroup(fields);
       const event = {
         ...createRecord("dag", "2026-03-04T15:20:00Z", undefined, []),
         tags: [
@@ -252,7 +246,7 @@ describe("event group tree utilities", () => {
       expect(directVenus?.children).toStrictEqual([]);
     });
 
-    it("supports single-root explicit tags and depth-2 grouping with shallower-leaf fallback", async () => {
+    it("splits a level of one slug by the tags beneath it, a shallower leaf going to Other", async () => {
       const fields = createEventGroupFields(await findFixtureFacets());
       const conjunct = {
         ...createRecord("conjunct", "2026-03-04T15:20:00Z", undefined, []),
@@ -279,30 +273,16 @@ describe("event group tree utilities", () => {
         ],
       };
 
-      const singleRoot = toKeyedGroups([conjunct], {
-        colorOf: undefined,
-        colors: undefined,
-        fields,
-        grouping: [{ field: "tags", tags: ["aspect"] }],
-      });
-
-      expect(
-        singleRoot.map(({ key, label }) => ({ key, label })),
-      ).toStrictEqual([{ key: "aspect", label: "Aspect" }]);
-
       const depthTwo = toKeyedGroups([conjunct, simpleOnly], {
         colorOf: undefined,
         colors: undefined,
         fields,
-        grouping: [{ depth: 2, field: "aspect" }],
+        grouping: [["aspect_simple"]],
       });
 
       expect(depthTwo.map(({ key, label }) => ({ key, label }))).toStrictEqual([
-        { key: "aspect_simple", label: "Simple" },
-        {
-          key: "aspect_simple_major",
-          label: "Major",
-        },
+        { key: "aspect_simple_major", label: "Major" },
+        { key: null, label: "Other" },
       ]);
     });
   });

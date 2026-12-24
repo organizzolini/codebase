@@ -4,7 +4,6 @@ import { readGroupBatch } from "./group-pages-api.utilities";
 import {
   applyEvents,
   applyPages,
-  countGroupLevels,
   emptyStore,
   findMissing,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -63,7 +62,7 @@ export async function readGroupTree(
 ): Promise<GroupTree> {
   const { isEveryPage, open, signal } = options;
   const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
-  const levelCount = countGroupLevels(query.grouping);
+  const levelCount = query.grouping?.length ?? 0;
   const key = JSON.stringify(query);
   let store = emptyStore(key);
 

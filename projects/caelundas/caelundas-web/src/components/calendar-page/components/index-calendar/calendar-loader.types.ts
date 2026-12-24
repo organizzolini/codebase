@@ -3,7 +3,7 @@ import type {
   CalendarEventRecord,
   DateSpan,
   EventFilterGroupInput,
-  EventGroupLevelInput,
+  EventGrouping,
   EventsDataset,
   PageData,
 } from "../../../calendar-frame/events-api.types";
@@ -36,7 +36,7 @@ export interface CalendarData {
   /**
    * The levels each event's `groups` were read for; the first colors events.
    */
-  grouping: EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The open groups of a grouped month, timeline, table, charts or totals, read as the layout reads them; null on every other layout.
    */

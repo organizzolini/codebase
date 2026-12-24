@@ -287,7 +287,7 @@ describe(QueryBar, () => {
     });
 
     it("offers the comparison on a metric layout, disabled while grouped by dates", async () => {
-      await renderBar({ layout: "charts" }, { group: [{ field: "month" }] });
+      await renderBar({ layout: "charts" }, { group: [["month"]] });
       await openDisplay();
 
       const compare = row(/^Compare to previous period/u);

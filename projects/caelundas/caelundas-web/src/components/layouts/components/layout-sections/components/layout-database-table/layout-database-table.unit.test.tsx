@@ -210,7 +210,7 @@ describe(LayoutDatabaseTable, () => {
 
   it("shows the loading state while a grouped table has no tree from the load", () => {
     useGroupLevels.mockReturnValue({ ...levels([]), groups: null });
-    renderTable({ grouping: [{ field: "type" }], tree: null });
+    renderTable({ grouping: [["type"]], tree: null });
 
     expect(
       screen.getByTestId("layout-database-table").getAttribute("aria-busy"),
@@ -261,7 +261,7 @@ describe(LayoutDatabaseTable, () => {
   });
 
   it("opens no group at first, and shows just the headers", () => {
-    renderTable({ grouping: [{ field: "type" }] });
+    renderTable({ grouping: [["type"]] });
 
     expect(groupRows()).toHaveLength(2);
     expect(eventRows()).toHaveLength(0);
@@ -285,7 +285,7 @@ describe(LayoutDatabaseTable, () => {
   });
 
   it("opens and closes a group when its header is pressed", () => {
-    renderTable({ grouping: [{ field: "type" }] });
+    renderTable({ grouping: [["type"]] });
 
     fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
@@ -305,7 +305,7 @@ describe(LayoutDatabaseTable, () => {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
       facets: FACETS,
-      grouping: [{ field: "type" }],
+      grouping: [["type"]],
       onNavigationChange: () => {},
       timeZone: "UTC",
       tree: LOADED_TREE,
@@ -415,7 +415,7 @@ describe(LayoutDatabaseTable, () => {
           loadMoreEvents,
         ),
       );
-      render(tree(many, { grouping: [{ field: "type" }] }));
+      render(tree(many, { grouping: [["type"]] }));
       fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
       expect(eventRows()).toHaveLength(100);
@@ -430,7 +430,7 @@ describe(LayoutDatabaseTable, () => {
     });
 
     it("draws from the tree the load read, whatever the link's own columns and days say", () => {
-      const grouping = [{ field: "type" }];
+      const grouping = [["type"]];
       const { rerender } = render(tree(many, { grouping }));
 
       rerender(
@@ -444,7 +444,7 @@ describe(LayoutDatabaseTable, () => {
 
     it("lists only the groups the API read", () => {
       useGroupLevels.mockReturnValue(levels([leaf("/0:aspect", [FIRST])]));
-      render(tree([], { grouping: [{ field: "type" }] }));
+      render(tree([], { grouping: [["type"]] }));
 
       expect(
         screen.getAllByRole("button", { name: /Aspect|Ingress/u }),

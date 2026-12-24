@@ -36,7 +36,7 @@ function createProperties(
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     className: "charts",
     compare: false,
-    grouping: [{ field: "year" }, { field: "month" }],
+    grouping: [["year"], ["month"]],
     loadedMetrics: createLoadedMetrics({
       data: {
         timezone: "America/New_York",

@@ -34,7 +34,7 @@ describe(useTagGlyph, () => {
   it("gives each body a view offers a symbol of its own", () => {
     const keys = new Set(
       VIEWS.flatMap(({ search }) => search.group ?? [])
-        .flatMap(({ tags }) => tags ?? [])
+        .flat()
         .filter((tag) => tag.startsWith("body_")),
     );
     const names = [...keys].map((key) =>

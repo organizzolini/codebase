@@ -33,3 +33,8 @@ export const TAG_PARENTS = z.object({
   parents: z.array(z.string()),
   path: z.string().optional(),
 });
+
+/** The folder flag carried onto a menu node. */
+export const TAG_NODE_DATA = z.object({
+  folder: z.boolean().optional(),
+});

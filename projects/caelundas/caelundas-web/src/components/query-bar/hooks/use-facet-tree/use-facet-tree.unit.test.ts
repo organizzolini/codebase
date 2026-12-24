@@ -7,7 +7,7 @@ import {
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../testing/calendar/calendar-facets";
-import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
+import { ALL_TAGS_FIELD } from "../use-group-query/event-groups.constants";
 
 import { useFacetTree } from "./use-facet-tree";
 
@@ -103,7 +103,7 @@ describe(useFacetTree, () => {
     expect(values).not.toContain("duration");
   });
 
-  it("lists leaf tags under each root for Group, a shared tag keyed by its path", () => {
+  it("lists leaf tags under each root for Group, a shared tag under each parent", () => {
     const facets = [
       facet({
         id: "root",
@@ -141,7 +141,7 @@ describe(useFacetTree, () => {
     const [tags] = build("group", facets);
 
     expect(JSON.stringify(outline(tags?.children ?? []))).toContain(
-      "shared@@shared_shared",
+      '["shared","Shared",[]]',
     );
     expect(JSON.stringify(outline(build("group", fixture)))).toContain(
       "body_luminary_sun",
@@ -389,8 +389,8 @@ describe(useFacetTree, () => {
       const underPlanet = planet?.children?.[0]?.children?.[0];
       const underBenefic = benefic?.children?.[0];
 
-      expect(underPlanet?.value).toBe("venus@@planet_personal_venus");
-      expect(underBenefic?.value).toBe("venus@@benefic_venus");
+      expect(underPlanet?.value).toBe("venus");
+      expect(underBenefic?.value).toBe("venus");
       expect(underPlanet?.description).toBe("1 event · also Benefic");
       expect(underBenefic?.description).toBe("Love · 1 event · also Personal");
     });
@@ -604,7 +604,7 @@ describe(useFacetTree, () => {
     expect(labels.match(/"KID"/g)).toHaveLength(1);
   });
 
-  it("gives a tag beneath a shared one a value of its own under each parent", () => {
+  it("lists a tag beneath a shared one under each parent", () => {
     const tag = (
       depth: number,
       id: string,
@@ -631,10 +631,7 @@ describe(useFacetTree, () => {
       parents.flatMap((parent) =>
         valuesOf(parent.children?.[0]?.children ?? []),
       ),
-    ).toStrictEqual([
-      "3-body@@compound_stellium_3-body",
-      "3-body@@harmonic-1_stellium_3-body",
-    ]);
+    ).toStrictEqual(["3-body", "3-body"]);
   });
 
   it("lists the Date folder alone without tag roots", () => {

@@ -243,9 +243,7 @@ describe("index", () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "duration"]));
 
     // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
-    const tags = encodeURIComponent(
-      JSON.stringify([{ field: "aspect" }, { field: "body" }]),
-    );
+    const tags = encodeURIComponent(JSON.stringify([["aspect"], ["body"]]));
     const SIMPLE = "/0:aspect_simple";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
@@ -317,7 +315,7 @@ describe("index", () => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
             // A date grouping rules the comparison out, so the levels are tags.
-            group: [{ field: "aspect" }, { field: "body" }],
+            group: [["aspect"], ["body"]],
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
@@ -407,7 +405,7 @@ describe("index", () => {
     });
 
     it("ends with a group open and its children drawn when it was opened while a month's reload ran", async () => {
-      const body = encodeURIComponent(JSON.stringify([{ field: "body" }]));
+      const body = encodeURIComponent(JSON.stringify([["body"]]));
 
       await renderCalendarRoute(
         `/?layout=calendar-month&layout.date=2026-03-04&group=${body}`,
@@ -458,9 +456,10 @@ describe("index", () => {
     });
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
-      await renderCalendarRoute(createLevelsLink("calendar-month"), {
-        api: { groupPagesDelay: 300 },
-      });
+      await renderCalendarRoute(
+        createLevelsLink("calendar-month", { group: [["body"]] }),
+        { api: { groupPagesDelay: 300 } },
+      );
       await settle();
 
       await pickCalendarLayout("Table");
@@ -468,15 +467,21 @@ describe("index", () => {
       const table = await screen.findByTestId("layout-database-table");
 
       expect(table.getAttribute("aria-busy")).toBe("true");
-      expect(within(table).queryByRole("button", { name: /2026/u })).toBeNull();
+      expect(
+        within(table).queryByRole("button", { name: /Mercury/u }),
+      ).toBeNull();
 
-      await within(table).findByRole("button", { name: /2026/u }, BUILDER_WAIT);
+      await within(table).findByRole(
+        "button",
+        { name: /Mercury/u },
+        BUILDER_WAIT,
+      );
 
       expect(table.getAttribute("aria-busy")).toBeNull();
     });
 
     it("renders the second page's groups when the Page strip moves to it", async () => {
-      const days = encodeURIComponent(JSON.stringify([{ field: "day" }]));
+      const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
         `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${days}&limit=1`,
@@ -604,12 +609,7 @@ describe("index", () => {
         ),
       );
       const group = encodeURIComponent(
-        JSON.stringify([
-          {
-            field: "body",
-            tags: ["body_planet_mars", "body_planet_venus"],
-          },
-        ]),
+        JSON.stringify([["body_planet_mars", "body_planet_venus"]]),
       );
       const open = encodeURIComponent(JSON.stringify(["/0:body_planet_mars"]));
       const sort = encodeURIComponent(

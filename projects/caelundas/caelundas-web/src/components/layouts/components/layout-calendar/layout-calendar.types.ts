@@ -1,13 +1,13 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
   EventSpan,
   LoadedGroup,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { EventGroupField } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { GridLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { EventGroupField } from "../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/time-label/time-label.types";
@@ -71,7 +71,7 @@ export interface CalendarGroupsValue {
   /**
    * The levels the groups nest by.
    */
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The top level with the levels loaded beneath it; none before the first read, or without a grouping.
    */
@@ -120,7 +120,7 @@ export interface CalendarLayoutProperties {
   /**
    * The levels the groups nest by, whose first colors the hour grid's blocks.
    */
-  grouping?: readonly EventGroupLevelInput[];
+  grouping?: EventGrouping;
   layout: GridLayoutName;
   onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;

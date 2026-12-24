@@ -9,30 +9,25 @@ import {
   EVENT_COUNT_NOUNS,
 } from "../../components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
 import {
-  ROW_PATH_SEPARATOR,
-  TAG_PARENT,
-} from "../../components/group-strip/group-strip.constants";
-import { isOfferedGroup } from "../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
-import {
-  ALL_TAGS_FIELD,
-  DERIVED_EDGES,
-  DERIVED_GROUPS,
-} from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
-import {
   createEventGroupFields,
   listOfferedValues,
 } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { isOfferedGroup } from "../use-group-query/event-group-layouts.utilities";
+import {
+  DERIVED_EDGES,
+  DERIVED_GROUPS,
+} from "../use-group-query/event-groups.constants";
 
-import { FACET_MENUS } from "./use-facet-tree.constants";
+import { FACET_MENUS, TAG_PARENT } from "./use-facet-tree.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   OfferedValue,
   TagMenuFlag,
 } from "../../../calendar-frame/events-api.types";
-import type { TagItemRow } from "../../components/group-strip/group-strip.types";
-import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../use-group-query/event-groups.types";
 import type {
+  TagItemRow,
   UseFacetTreeProperties,
   UseFacetTreeResult,
 } from "./use-facet-tree.types";
@@ -69,7 +64,7 @@ export function useFacetTree(
     // The Sort and Select lists hold only the Tag row; they offer no derived period.
     return capability === "group"
       ? rows
-      : rows.filter((row) => row.value === ALL_TAGS_FIELD);
+      : rows.filter((row) => row.value === TAG_PARENT.value);
   }, [capability, fields, isLimited, layout, selected]);
 
   // 🏗 Setup
@@ -164,10 +159,7 @@ function buildTree(
       flag,
     );
     const children = nestTagItems(
-      dropListedRows(
-        toTagItemRows(offered, describeTagItems(offered), leaves),
-        leaves,
-      ),
+      dropListedRows(toTagItemRows(offered, describeTagItems(offered)), leaves),
     );
     const item = toFieldItem(field, children, flag);
 
@@ -370,12 +362,11 @@ function toFieldItem(
 }
 
 /**
- * Each offered tag as a row at its depth, its value holding its path where a menu lists a tag under every parent.
+ * Each offered tag as a row at its depth, valued by its id however many parents list it.
  */
 function toTagItemRows(
   offered: readonly OfferedValue[],
   descriptions: readonly string[],
-  leaves: boolean,
 ): TagItemRow[] {
   const rows: TagItemRow[] = [];
 
@@ -393,9 +384,7 @@ function toTagItemRows(
         }),
         keywords: [value.name, value.names.join(NAME_SEPARATOR)],
         label: value.name,
-        value: leaves
-          ? `${value.id}${ROW_PATH_SEPARATOR}${value.path}`
-          : value.id,
+        value: value.id,
       },
     });
   }

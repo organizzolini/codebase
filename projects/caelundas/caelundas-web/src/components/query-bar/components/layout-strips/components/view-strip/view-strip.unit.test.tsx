@@ -60,7 +60,7 @@ const OMITTED_BODIES = EXPECTED_BODIES.filter(
 function bodyGroup(
   search: undefined | ViewSearch,
 ): NonNullable<ViewSearch["group"]>[number] | undefined {
-  return search?.group?.find((group) => group.field === "body");
+  return search?.group?.find((level) => level[0]?.startsWith("body_"));
 }
 
 function parseHrefSearch(
@@ -152,8 +152,9 @@ describe(ViewStrip, () => {
       );
 
       return (view.search.group ?? [])
-        .map((level) => level.field)
-        .filter((field) => field !== "body" && !named.has(field));
+        .flat()
+        .map((slug) => slug.split("_")[0] ?? slug)
+        .filter((root) => root !== "body" && !named.has(root));
     });
 
     expect(missing).toStrictEqual([]);
@@ -190,50 +191,47 @@ describe(ViewStrip, () => {
         type: "group",
       },
       group: [
-        {
-          field: "aspect",
-          tags: [
-            "aspect_harmonic_harmonic-1_conjunct",
-            "aspect_harmonic_harmonic-6_sextile",
-            "aspect_harmonic_harmonic-4_square",
-            "aspect_harmonic_harmonic-3_trine",
-            "aspect_harmonic_harmonic-2_opposite",
-            "aspect_harmonic_harmonic-12_semisextile",
-            "aspect_harmonic_harmonic-8_semisquare",
-            "aspect_harmonic_harmonic-8_sesquiquadrate",
-            "aspect_harmonic_harmonic-12_quincunx",
-            "aspect_harmonic_harmonic-11_undecile",
-            "aspect_harmonic_harmonic-10_decile",
-            "aspect_harmonic_harmonic-9_novile",
-            "aspect_harmonic_harmonic-7_septile",
-            "aspect_harmonic_harmonic-5_quintile",
-            "aspect_harmonic_harmonic-10_tredecile",
-            "aspect_harmonic_harmonic-5_biquintile",
-            "aspect_compound_triple_grand-trine",
-            "aspect_compound_triple_hammer",
-            "aspect_compound_triple_t-square",
-            "aspect_compound_triple_yod",
-            "aspect_compound_quadruple_boomerang",
-            "aspect_compound_quadruple_butterfly",
-            "aspect_compound_quadruple_cradle",
-            "aspect_compound_quadruple_grand-cross",
-            "aspect_compound_quadruple_hourglass",
-            "aspect_compound_quadruple_kite",
-            "aspect_compound_quadruple_mystic-rectangle",
-            "aspect_compound_quintuple_pentagram",
-            "aspect_compound_sextuple_hexagram",
-            "aspect_compound_stellium_3-body",
-            "aspect_compound_stellium_4-body",
-            "aspect_compound_stellium_5-body",
-            "aspect_compound_stellium_6-body",
-            "aspect_compound_stellium_7-body",
-            "aspect_compound_stellium_8-body",
-            "aspect_compound_stellium_9-body",
-            "aspect_compound_stellium_10-body",
-            "aspect_compound_stellium_11-body",
-            "aspect_compound_stellium_12-body",
-          ],
-        },
+        [
+          "aspect_harmonic_harmonic-1_conjunct",
+          "aspect_harmonic_harmonic-6_sextile",
+          "aspect_harmonic_harmonic-4_square",
+          "aspect_harmonic_harmonic-3_trine",
+          "aspect_harmonic_harmonic-2_opposite",
+          "aspect_harmonic_harmonic-12_semisextile",
+          "aspect_harmonic_harmonic-8_semisquare",
+          "aspect_harmonic_harmonic-8_sesquiquadrate",
+          "aspect_harmonic_harmonic-12_quincunx",
+          "aspect_harmonic_harmonic-11_undecile",
+          "aspect_harmonic_harmonic-10_decile",
+          "aspect_harmonic_harmonic-9_novile",
+          "aspect_harmonic_harmonic-7_septile",
+          "aspect_harmonic_harmonic-5_quintile",
+          "aspect_harmonic_harmonic-10_tredecile",
+          "aspect_harmonic_harmonic-5_biquintile",
+          "aspect_compound_triple_grand-trine",
+          "aspect_compound_triple_hammer",
+          "aspect_compound_triple_t-square",
+          "aspect_compound_triple_yod",
+          "aspect_compound_quadruple_boomerang",
+          "aspect_compound_quadruple_butterfly",
+          "aspect_compound_quadruple_cradle",
+          "aspect_compound_quadruple_grand-cross",
+          "aspect_compound_quadruple_hourglass",
+          "aspect_compound_quadruple_kite",
+          "aspect_compound_quadruple_mystic-rectangle",
+          "aspect_compound_quintuple_pentagram",
+          "aspect_compound_sextuple_hexagram",
+          "aspect_compound_stellium_3-body",
+          "aspect_compound_stellium_4-body",
+          "aspect_compound_stellium_5-body",
+          "aspect_compound_stellium_6-body",
+          "aspect_compound_stellium_7-body",
+          "aspect_compound_stellium_8-body",
+          "aspect_compound_stellium_9-body",
+          "aspect_compound_stellium_10-body",
+          "aspect_compound_stellium_11-body",
+          "aspect_compound_stellium_12-body",
+        ],
       ],
       sort: [
         { field: "aspect", order: "ASCENDING" },
@@ -245,14 +243,8 @@ describe(ViewStrip, () => {
   it("lists every body and point once, in rank order, in the Signs and Synodic views", () => {
     expect(EXPECTED_BODIES).toHaveLength(89);
     expect(new Set(EXPECTED_BODIES).size).toBe(89);
-    expect(bodyGroup(SIGNS?.search)).toStrictEqual({
-      field: "body",
-      tags: EXPECTED_BODIES,
-    });
-    expect(bodyGroup(SYNODIC?.search)).toStrictEqual({
-      field: "body",
-      tags: EXPECTED_BODIES,
-    });
+    expect(bodyGroup(SIGNS?.search)).toStrictEqual(EXPECTED_BODIES);
+    expect(bodyGroup(SYNODIC?.search)).toStrictEqual(EXPECTED_BODIES);
   });
 
   it("omits the south lunar node and the lunar perigee from every view, as the CLI never emits them", () => {
@@ -291,7 +283,7 @@ describe(ViewStrip, () => {
         ],
         type: "group",
       },
-      group: [{ field: "yearly" }],
+      group: [["yearly"]],
       sort: [{ field: "yearly", order: "ASCENDING" }],
     });
   });
@@ -319,7 +311,7 @@ describe(ViewStrip, () => {
         ],
         type: "group",
       },
-      group: [{ field: "daily" }],
+      group: [["daily"]],
       sort: [{ field: "daily", order: "ASCENDING" }],
     });
   });
@@ -347,7 +339,7 @@ describe(ViewStrip, () => {
         ],
         type: "group",
       },
-      group: [{ field: "lunar" }],
+      group: [["lunar"]],
       sort: [{ field: "lunar", order: "ASCENDING" }],
     });
   });
@@ -375,7 +367,7 @@ describe(ViewStrip, () => {
         ],
         type: "group",
       },
-      group: [{ field: "eclipse" }],
+      group: [["eclipse"]],
       sort: [{ field: "eclipse", order: "ASCENDING" }],
     });
   });
@@ -404,23 +396,17 @@ describe(ViewStrip, () => {
         type: "group",
       },
       group: [
-        {
-          field: "planetary",
-          tags: [
-            "planetary_synodic_conjunction",
-            "planetary_synodic_rise-and-set",
-            "planetary_synodic_visibility",
-            "planetary_synodic_widening",
-            "planetary_synodic_elongation",
-            "planetary_synodic_brightest",
-            "planetary_synodic_opposition",
-            "planetary_synodic_closing",
-          ],
-        },
-        {
-          field: "body",
-          tags: EXPECTED_BODIES,
-        },
+        [
+          "planetary_synodic_conjunction",
+          "planetary_synodic_rise-and-set",
+          "planetary_synodic_visibility",
+          "planetary_synodic_widening",
+          "planetary_synodic_elongation",
+          "planetary_synodic_brightest",
+          "planetary_synodic_opposition",
+          "planetary_synodic_closing",
+        ],
+        EXPECTED_BODIES,
       ],
       sort: [
         { field: "planetary", order: "ASCENDING" },
@@ -460,7 +446,7 @@ describe(ViewStrip, () => {
 
     await setSearch({
       ...signsSearch,
-      group: [{ field: "sign" }],
+      group: [["sign"]],
     });
 
     await waitFor(() => {

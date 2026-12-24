@@ -1,10 +1,10 @@
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
-  EventGroupLevelInput,
+  EventGrouping,
   TagMenuFlag,
 } from "../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { QueryParameters } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { UseUnofferedTagsResult } from "./use-unoffered-tags.types";
 
 // 🧩 Hook
@@ -55,23 +55,27 @@ function cleanColumns(
 }
 
 /**
- * The grouping without the levels that name an unoffered tag and keep none of their picks; the same list when none was left out.
+ * The grouping without the unoffered tags, emptied levels going; the same list when none was left out.
  */
 function cleanGrouping(
-  grouping: readonly EventGroupLevelInput[] | undefined,
+  grouping: EventGrouping | undefined,
   unoffered: ReadonlySet<string>,
-): readonly EventGroupLevelInput[] | undefined {
-  const kept: EventGroupLevelInput[] = [];
+): EventGrouping | undefined {
+  const kept: (readonly string[])[] = [];
 
   for (const level of grouping ?? []) {
-    const next = keepLevel(level, unoffered);
+    const next = keepPicks(level, unoffered);
 
-    if (next !== undefined) {
+    if (next.length > 0) {
       kept.push(next);
     }
   }
 
-  return grouping === undefined || isSame(kept, grouping) ? grouping : kept;
+  if (grouping === undefined || isSame(kept, grouping)) {
+    return grouping;
+  }
+
+  return kept.length === 0 ? undefined : kept;
 }
 
 /**
@@ -144,33 +148,6 @@ function isUnofferedSort(
   unoffered: ReadonlySet<string>,
 ): boolean {
   return unoffered.has(sort.field);
-}
-
-/**
- * A level without the tags the menu leaves out, or nothing when it names only such tags.
- */
-function keepLevel(
-  level: EventGroupLevelInput,
-  unoffered: ReadonlySet<string>,
-): EventGroupLevelInput | undefined {
-  if (
-    (level.tags === undefined && unoffered.has(level.field)) ||
-    unoffered.has(level.parent ?? "")
-  ) {
-    return undefined;
-  }
-
-  if (!Array.isArray(level.tags)) {
-    return level;
-  }
-
-  const tags = keepPicks(level.tags, unoffered);
-
-  if (tags.length === 0) {
-    return undefined;
-  }
-
-  return tags === level.tags ? level : { ...level, tags: [...tags] };
 }
 
 /**

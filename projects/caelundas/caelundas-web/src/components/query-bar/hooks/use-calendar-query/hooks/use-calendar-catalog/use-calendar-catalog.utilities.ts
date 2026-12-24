@@ -14,14 +14,12 @@ import {
 } from "../../../../query-string.constants";
 import { defaultSort } from "../../../../query-string.utilities";
 
-import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
+import { toTagOptions } from "./group-catalog.utilities";
+
 import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { CalendarCatalogSources } from "./use-calendar-catalog.types";
-import type {
-  CascaderNode,
-  QueryCatalog,
-  QueryCatalogOption,
-} from "@codebase/presentation";
+import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -44,6 +42,7 @@ export function toCalendarCatalog(
     fields: [],
     groups: [],
     layouts: [],
+    limits: { groupingLevels: 16 },
     ...toPicks(sources),
     sorts: [...offered, ...carried],
     views: [],
@@ -291,35 +290,6 @@ function toSortOptions(
   }
 
   return sorts;
-}
-
-/** The facet tree's rows as catalog options, those beneath a root titled. */
-function toTagOptions(
-  nodes: readonly CascaderNode[],
-  toPath: (trail: string[]) => string[],
-  above: readonly string[] = [],
-): QueryCatalogOption[] {
-  const options: QueryCatalogOption[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const node of nodes) {
-    const trail = [...above, node.label];
-
-    options.push({
-      ...(node.children && {
-        children: toTagOptions(node.children, toPath, trail),
-      }),
-      ...(Object.hasOwn(node.data ?? {}, "folder") ? { folder: true } : {}),
-      icon: node.icon,
-      ...(node.keywords && { keywords: node.keywords }),
-      name: node.label,
-      note: node.description,
-      slug: node.value,
-      ...(above.length === 0 ? {} : { title: toPath(trail).join(" › ") }),
-    });
-  }
-
-  return options;
 }
 
 /** A tag no menu offers, named and drawn as any other. */

@@ -75,7 +75,7 @@ describe("layout menu", () => {
     });
   });
 
-  it("draws a row of the Layout menu as the Group menu's, and of the Display menu as the Sort menu's", async () => {
+  it("draws a row of the Group and the Display menus as the Sort menu's", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
 
     const toolbar = await findToolbar();
@@ -92,14 +92,12 @@ describe("layout menu", () => {
 
       return row?.className ?? "";
     };
+    // Group, Display and Sort are the shared strips, drawn by the shared tree.
     const group = await classesOfFirstRow("Group");
-
-    await expect(classesOfFirstRow("Layout")).resolves.toBe(group);
-
-    // Display and Sort are the shared strips, drawn by the shared tree.
     const sort = await classesOfFirstRow("Sort");
 
     await expect(classesOfFirstRow("Display")).resolves.toBe(sort);
+    expect(group).toBe(sort);
   });
 
   it("keeps the menu open on a pick, so the next pick is one press away", async () => {

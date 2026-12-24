@@ -1,4 +1,3 @@
-import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
 import type {
   EventFilterField,
   EventFilterQuery,
@@ -10,9 +9,6 @@ import type { CascaderNode } from "@codebase/presentation";
 
 /** Describes one tag option. */
 export type DescribeTagOption = UseEventFilterFieldsResult["describeTagOption"];
-
-/** The group strip tools the Filter list borrows. */
-export type GroupStripTools = Pick<UseGroupLevelsResult, "createTagParent">;
 
 /**
  * An option's node and how far beneath its root it sits.

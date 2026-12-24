@@ -75,7 +75,7 @@ describe(useLayoutTimelineRows, () => {
     const options = {
       events: [],
       expanded: new Set(["moon"]),
-      grouping: [{ field: "sign" }],
+      grouping: [["sign"]],
       groups: [UNREAD_PARENT],
     };
     const loading = renderHook(() =>

@@ -228,18 +228,13 @@ describe("calendar events api", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
-          grouping: {
-            levels: [
-              { field: "body" },
-              { field: "aspect", parent: "aspect_simple" },
-              {
-                field: "tags",
-                tags: ["body_planet_mars", "body_luminary_sun"],
-              },
-              { field: "end-month" },
-              { field: "during-day" },
-            ],
-          },
+          grouping: [
+            ["body"],
+            ["aspect_simple"],
+            ["body_planet_mars", "body_luminary_sun"],
+            ["end_month"],
+            ["during_day"],
+          ],
         }).grouping,
       ).toStrictEqual([
         ["body"],

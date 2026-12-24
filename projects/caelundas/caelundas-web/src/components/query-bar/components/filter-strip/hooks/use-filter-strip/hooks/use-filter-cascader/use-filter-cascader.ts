@@ -2,10 +2,7 @@ import { useCallback } from "react";
 
 import { flattenFilterRules } from "@codebase/presentation";
 
-import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
-import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
-import { TAG_NODE_DATA } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.constants";
-import { ROW_PATH_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
+import { ROW_PATH_SEPARATOR } from "../../../../../../query-string.constants";
 import {
   DERIVED_FIELD_ID_SET,
   DERIVED_FIELD_IDS,
@@ -16,10 +13,12 @@ import {
   ADD_FIELD_PREFIX,
   COMBINATOR,
   OPTION_DEPTH,
+  TAG_NODE_DATA,
   TAG_PARENT_VALUE,
   TAG_PARENTS,
   VALUE_SEPARATOR,
 } from "./use-filter-cascader.constants";
+import { createTagParent, isOfferedRow } from "./use-filter-cascader.utilities";
 
 import type {
   EventFilterField,
@@ -29,7 +28,6 @@ import type {
 } from "../../../use-filter-query/event-filters.types";
 import type {
   DescribeTagOption,
-  GroupStripTools,
   OptionEntry,
   UseFilterCascaderResult,
 } from "./use-filter-cascader.types";
@@ -43,21 +41,19 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useFilterCascader(): UseFilterCascaderResult {
   // 🪝 Hooks
   const { describeTagOption } = useEventFilterFields();
-  const { createTagParent } = useGroupLevels();
-  const { isOfferedRow } = useGroupStripItems();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const createItems = useCallback(
     (fields: readonly EventFilterField[]): CascaderNode[] =>
-      createFilterItems(fields, describeTagOption, { createTagParent }),
-    [createTagParent, describeTagOption],
+      createFilterItems(fields, describeTagOption),
+    [describeTagOption],
   );
   const isValue = useCallback(
     (node: CascaderNode): boolean =>
       !node.value.startsWith(`field${VALUE_SEPARATOR}`) && isOfferedRow(node),
-    [isOfferedRow],
+    [],
   );
 
   // ♻️ Lifecycle
@@ -78,9 +74,7 @@ export function useFilterCascader(): UseFilterCascaderResult {
 function createFilterItems(
   fields: readonly EventFilterField[],
   describeOption: DescribeTagOption,
-  tools: GroupStripTools,
 ): CascaderNode[] {
-  const { createTagParent } = tools;
   const roots: CascaderNode[] = [];
   const others: CascaderNode[] = [];
 

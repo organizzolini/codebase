@@ -47,11 +47,12 @@ export function useCalendarQuery(
   const { state: value } = toCalendarQuery(search, { layout, metricCatalog });
 
   // 💪 Handlers
+  // A new selection, grouping or sort is a history entry; a look is not.
   const onChange: UseCalendarQueryResult["onChange"] = (next) => {
     void navigate({
       replace:
-        JSON.stringify([next.selecting, next.sorting]) ===
-        JSON.stringify([value.selecting, value.sorting]),
+        JSON.stringify([next.grouping, next.selecting, next.sorting]) ===
+        JSON.stringify([value.grouping, value.selecting, value.sorting]),
       search: (previous) =>
         toQueryString(
           { state: next },

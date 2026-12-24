@@ -22,7 +22,7 @@ import {
 } from "../../../../../testing/render-route";
 
 // Grouped by body alone: Mars, Mercury and Venus each hold an event on the fourth of March.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([{ field: "body" }]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
 
 // The first of a list the test has already waited for.
 function first(elements: readonly HTMLElement[]): HTMLElement {
@@ -201,9 +201,7 @@ describe("calendar layouts read their groups one level at a time", () => {
   });
 
   it("opens a pill to its children, reading them for the days shown", async () => {
-    const nested = encodeURIComponent(
-      JSON.stringify([{ field: "aspect" }, { field: "body" }]),
-    );
+    const nested = encodeURIComponent(JSON.stringify([["aspect"], ["body"]]));
 
     await renderCalendarRoute(
       `/?layout=calendar-month&layout.date=2026-03-04&group=${nested}${openGroups("/0:aspect_simple")}`,
@@ -482,9 +480,7 @@ describe("calendar layouts read their groups one level at a time", () => {
     });
 
     it("nests an opened block's events under its subgroups, from each event's own keys", async () => {
-      const nested = encodeURIComponent(
-        JSON.stringify([{ field: "body" }, { field: "aspect" }]),
-      );
+      const nested = encodeURIComponent(JSON.stringify([["body"], ["aspect"]]));
       const squares = Array.from({ length: 5 }, (_, index): FixtureEvent => ({
         end: `2026-03-04T14:0${String(index)}:00.000Z`,
         id: `event-square-${String(index)}`,

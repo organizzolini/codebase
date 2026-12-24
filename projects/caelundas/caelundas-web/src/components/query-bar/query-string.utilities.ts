@@ -3,14 +3,18 @@ import { resolveMetrics } from "../layouts/components/layout-database-metrics/ho
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
 import {
-  isComparable,
-  pickOfferedGroups,
-} from "./components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
-import {
   parseFoldedStrips,
   toFoldSearch,
 } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import {
+  defaultGroup,
+  isDefaultGroup,
+} from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  isComparable,
+  toOfferedGrouping,
+} from "./hooks/use-group-query/event-group-layouts.utilities";
 import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
@@ -21,13 +25,14 @@ import {
 } from "./query-string.constants";
 
 import type { SortLevelInput } from "../../graphql/generated/operations";
+import type { EventGrouping } from "../calendar-frame/events-api.types";
 import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { MetricCatalog } from "../layouts/components/layout-database-metrics/layout-database-metrics.types";
-import type { EventGroupField } from "./components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { EventGroupField } from "./hooks/use-group-query/event-groups.types";
 import type { QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
@@ -142,6 +147,8 @@ export function toCalendarQuery(
 ): { state: QueryState } {
   const folded = parseFoldedStrips(search.fold);
   const selecting = toSelecting(search.select, layout, metricCatalog);
+  // A link with no layout may name date groups the screen's layout cannot draw.
+  const levels = toOfferedGrouping(search.group ?? [], layout);
 
   return {
     state: {
@@ -149,6 +156,7 @@ export function toCalendarQuery(
       layout,
       ...(folded.length === 0 ? {} : { folded }),
       ...(selecting === undefined ? {} : { selecting }),
+      ...(levels.length === 0 ? {} : { grouping: { levels } }),
       ...(search.sort === undefined
         ? {}
         : { sorting: { levels: search.sort } }),
@@ -183,7 +191,7 @@ export function toColumnsSearch(
   };
 }
 
-/** The link of a state over the previous one; a new sort or column returns to the first page. */
+/** The link of a state over the previous one; a new grouping, sort or column returns to the first page. */
 export function toQueryString(
   { state }: Readonly<{ state: QueryState }>,
   {
@@ -201,11 +209,15 @@ export function toQueryString(
   const sort = toSortSearch(state.sorting?.levels);
   const isSortChanged =
     JSON.stringify(sort) !== JSON.stringify(toSortSearch(previous.sort));
+  const group = toGroupSearch(state.grouping?.levels, fields);
+  const isGroupChanged =
+    JSON.stringify(group) !== JSON.stringify(previous.group);
   const search: CalendarSearch = {
     ...previous,
     display: toDisplaySearch(previous, state.display, layout),
     fold: toFoldSearch(parseFoldedStrips(state.folded?.join(","))),
-    page: isSortChanged ? undefined : previous.page,
+    group,
+    page: isSortChanged || isGroupChanged ? undefined : previous.page,
     sort,
   };
   return toSelectSearch(search, state.selecting, {
@@ -297,6 +309,16 @@ function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
   return isSame(display, defaultDisplay()) ? undefined : display;
 }
 
+/** The link's grouping: none for no level, or for the default. */
+function toGroupSearch(
+  levels: EventGrouping | undefined,
+  fields: readonly EventGroupField[],
+): EventGrouping | undefined {
+  if (levels === undefined || levels.length === 0) return undefined;
+
+  return isDefaultGroup(levels, defaultGroup(fields)) ? undefined : levels;
+}
+
 /**
  * The link's selection with these metrics, none for the layout's defaults, its columns kept.
  */
@@ -369,9 +391,7 @@ function toShownDisplay(
   layout: LayoutName,
 ): DisplaySlug[] {
   const offered = OFFERED_DISPLAYS[layout];
-  const comparable = isComparable(
-    pickOfferedGroups(search.group ?? [], layout),
-  );
+  const comparable = isComparable(search.group ?? []);
 
   return (search.display ?? defaultDisplay()).filter(
     (slug) => offered.includes(slug) && (slug !== "compare" || comparable),

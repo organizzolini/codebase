@@ -79,24 +79,14 @@ describe(useUnofferedTags, () => {
     it("drops the levels that name an unoffered tag or root, and its picks", () => {
       expect(
         cleanGrouping(
-          [
-            { field: "root", parent: "hidden" },
-            { field: "root", tags: ["hidden"] },
-            { field: "root", tags: ["hidden", "shown"] },
-            { field: "other" },
-            { field: "day" },
-          ],
+          [["hidden"], ["hidden"], ["hidden", "shown"], ["other"], ["day"]],
           HIDDEN,
         ),
-      ).toStrictEqual([
-        { field: "root", tags: ["shown"] },
-        { field: "other" },
-        { field: "day" },
-      ]);
+      ).toStrictEqual([["shown"], ["other"], ["day"]]);
     });
 
     it("returns the same grouping when nothing was left out", () => {
-      const grouping = [{ field: "day" }, { field: "root", tags: ["shown"] }];
+      const grouping = [["day"], ["shown"]];
 
       expect(cleanGrouping(grouping, HIDDEN)).toBe(grouping);
       expect(cleanGrouping(undefined, HIDDEN)).toBeUndefined();
@@ -154,7 +144,7 @@ describe(useUnofferedTags, () => {
                 id: "group:root",
               })),
             },
-            group: [{ field: "root", tags: ["hidden"] }],
+            group: [["hidden"]],
           },
           fields,
         ),
@@ -185,11 +175,11 @@ describe(useUnofferedTags, () => {
         dropUnofferedTags(
           {
             filter: filterOf("root", "shown"),
-            group: [{ field: "root", tags: ["root", "shown"] }],
+            group: [["root", "shown"]],
           },
           fields,
         ),
-      ).toStrictEqual({ group: [{ field: "root", tags: ["shown"] }] });
+      ).toStrictEqual({ group: [["shown"]] });
     });
 
     it("names only what changed, by each menu's flag", () => {
@@ -197,14 +187,14 @@ describe(useUnofferedTags, () => {
         dropUnofferedTags(
           {
             filter: filterOf("hidden"),
-            group: [{ field: "root", parent: "hidden" }],
+            group: [["hidden"]],
             select: ["name", "hidden"],
             sort: [{ field: "hidden", order: "ASCENDING" }],
           },
           FIELDS,
         ),
       ).toStrictEqual({
-        group: [],
+        group: undefined,
         select: ["name"],
         sort: undefined,
       });
@@ -217,10 +207,7 @@ describe(useUnofferedTags, () => {
         select: ["name"],
       });
       expect(
-        dropUnofferedTags(
-          { group: [{ field: "day" }], select: ["name"] },
-          FIELDS,
-        ),
+        dropUnofferedTags({ group: [["day"]], select: ["name"] }, FIELDS),
       ).toBeUndefined();
     });
 

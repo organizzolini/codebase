@@ -9,16 +9,16 @@ import { CalendarGroupsContext } from "../../src/components/layouts/components/l
 
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
   EventSpan,
   LoadedGroup,
 } from "../../src/components/calendar-frame/events-api.types";
-import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../src/components/query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 const NO_FAILED: ReadonlySet<string> = new Set();
 const NO_FIELDS: readonly EventGroupField[] = [];
-const NO_GROUPING: readonly EventGroupLevelInput[] = [];
+const NO_GROUPING: EventGrouping = [];
 
 /** The open groups a harness starts with, and its pill keys. */
 export interface CalendarGroupsHarnessProperties {
@@ -26,7 +26,7 @@ export interface CalendarGroupsHarnessProperties {
   /** The fields that name the groups of loaded events. */
   fields?: readonly EventGroupField[];
   /** The levels the groups are read by. */
-  grouping?: readonly EventGroupLevelInput[];
+  grouping?: EventGrouping;
   groups: null | readonly LoadedGroup[];
   /** The ids open to begin with. */
   open?: readonly string[];

@@ -11,7 +11,7 @@ import { createRecord } from "../../../../../../../testing/calendar/calendar-rec
 import { CalendarAllDay } from "./calendar-all-day";
 
 import type {
-  EventGroupLevelInput,
+  EventGrouping,
   LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "./calendar-all-day.types";
@@ -25,7 +25,7 @@ const SPANS = [
   { first: "2026-03-03", last: "2026-03-05" },
 ];
 
-const FLAT = [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }];
+const FLAT = [["id-Aspect", "id-Sign"]];
 
 /** A group of one event running through both days, read unless said otherwise. */
 function group(
@@ -110,7 +110,7 @@ function Stepped(): ReactNode {
 function ui(
   properties: Readonly<{
     days?: readonly Date[];
-    grouping?: readonly EventGroupLevelInput[];
+    grouping?: EventGrouping;
     groups?: null | readonly LoadedGroup[];
     mode: AllDayMode;
     onModeChange?: (mode: AllDayMode) => void;

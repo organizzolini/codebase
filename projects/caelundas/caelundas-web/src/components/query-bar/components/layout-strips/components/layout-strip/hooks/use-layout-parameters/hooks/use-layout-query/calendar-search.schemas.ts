@@ -2,15 +2,13 @@ import { z } from "zod";
 
 import { SKYFIELD_KEYS } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { capOpenGroups } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
+import { findUnofferedPeriod } from "../../../../../../../../hooks/use-group-query/event-group-layouts.utilities";
 import {
   displaySchema,
+  groupSchema,
   sortSchema,
 } from "../../../../../../../../query-string.constants";
 import { FILTER_OPERATORS } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import {
-  MAXIMUM_GROUP_DEPTH,
-  MAXIMUM_GROUP_LEVELS,
-} from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import { FOLDABLE_STRIPS } from "../../../../../../../query-strip/query-strip.constants";
 import {
   parseLayoutName,
@@ -28,10 +26,6 @@ import type { FoldableStrip } from "../../../../../../../query-strip/query-strip
 // 🔐 Private Constants
 
 const calendarDateSchema = z.iso.date();
-
-// A depth out of range is forgotten rather than the level dropped: the
-// level's depth is brought within its root's tree once the tree is read.
-const groupDepthSchema = z.number().int().min(1).max(MAXIMUM_GROUP_DEPTH);
 
 const filterValueSchema = z.union([
   z.array(z.union([z.null(), z.number(), z.string()])),
@@ -61,25 +55,6 @@ const filterGroupSchema = z.object({
     return z.array(z.union([filterRuleSchema, filterGroupSchema]));
   },
   type: z.literal("group"),
-});
-
-const groupLevelSchema = z.object({
-  depth: z
-    .unknown()
-    .transform((depth) => groupDepthSchema.safeParse(depth).data)
-    .optional(),
-  field: z.string().min(1),
-  // The tag whose children the level groups by; anything but an id is
-  // forgotten, which groups by the root's own.
-  parent: z
-    .unknown()
-    .transform((parent) => z.string().min(1).safeParse(parent).data)
-    .optional(),
-  // Anything but a list of ids is forgotten, like a depth out of range.
-  tags: z
-    .unknown()
-    .transform((tags) => z.array(z.string()).safeParse(tags).data)
-    .optional(),
 });
 
 const skySearchValueSchema = z.union([z.boolean(), z.number(), z.string()]);
@@ -120,16 +95,7 @@ const queryShape = {
     return filter === undefined ? undefined : normalizeEventFilter(filter);
   }),
   fold: forgiving((value) => toFoldSearch(parseFoldedStrips(value))),
-  // Unparsable levels are dropped, and a grouping holds at most the levels it nests.
-  group: forgiving((value) => {
-    const levels = z
-      .array(z.unknown())
-      .safeParse(value)
-      .data?.flatMap((level) => groupLevelSchema.safeParse(level).data ?? [])
-      .slice(0, MAXIMUM_GROUP_LEVELS);
-
-    return levels === undefined || levels.length === 0 ? undefined : levels;
-  }),
+  group: groupSchema.optional(),
   limit: positiveInteger,
   // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
   open: forgiving((value) => {
@@ -184,7 +150,13 @@ export const pageSearchSchema = z.object({ ...layoutShape, ...queryShape });
  */
 export const calendarSearchSchema = z.preprocess(
   (search) => withOldSkyKeys(search),
-  z.object({ ...layoutShape, ...queryShape, ...skyShape }),
+  z
+    .object({ ...layoutShape, ...queryShape, ...skyShape })
+    // A link's layout cannot draw every period; a layout change drops them.
+    .refine(
+      ({ group, layout }) => findUnofferedPeriod(group, layout) === undefined,
+      { message: "The layout does not offer this period.", path: ["group"] },
+    ),
 );
 
 // 🌎 Public Functions

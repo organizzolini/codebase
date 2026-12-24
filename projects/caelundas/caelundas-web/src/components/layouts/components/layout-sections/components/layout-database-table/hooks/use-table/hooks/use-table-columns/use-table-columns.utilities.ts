@@ -4,7 +4,7 @@ import {
   DEFAULT_COLUMN_IDS,
 } from "../../../../layout-database-table.constants";
 
-import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 
 // 🌎 Public Functions

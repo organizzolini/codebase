@@ -165,22 +165,9 @@ export interface EventFilterRuleInput {
 }
 
 /**
- * Grouping levels and optional color level carried through client state.
+ * Each level's slugs, as the link and the API's grouping take them.
  */
-export interface EventGroupingInput {
-  colorBy?: EventGroupLevelInput | null | undefined;
-  levels?: EventGroupLevelInput[] | null | undefined;
-}
-
-/**
- * One grouping level carried through client state before translation to `calendarEvents.grouping`.
- */
-export interface EventGroupLevelInput {
-  depth?: null | number | undefined;
-  field: string;
-  parent?: null | string | undefined;
-  tags?: null | string[] | undefined;
-}
+export type EventGrouping = readonly (readonly string[])[];
 
 /**
  * One page answered: events and place.
@@ -224,7 +211,7 @@ export interface EventsReadQuery {
   /** Only the events starting or ending on one of `days`. */
   edgesOnly?: boolean | undefined;
   filter?: EventFilterGroupInput | null | undefined;
-  grouping?: EventGroupingInput | null | undefined;
+  grouping?: EventGrouping | undefined;
   select?: EventSelectionInput | null | undefined;
   sort?: null | SortLevelInput[] | undefined;
 }
@@ -396,7 +383,7 @@ export interface OpenGroupCallContext {
   extras?: GroupExtras | undefined;
   /** Groupable parent tag keys for scoping default all-tags levels. */
   groupableParents?: readonly string[] | undefined;
-  grouping?: EventGroupingInput | null | undefined;
+  grouping?: EventGrouping | undefined;
   isLeaf?: boolean | undefined;
   pagination?: PaginationInput | undefined;
 }

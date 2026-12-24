@@ -388,7 +388,7 @@ describe("index", () => {
     await router.navigate({
       search: (previous) => ({
         ...previous,
-        group: [{ field: "sign" }],
+        group: [["sign"]],
       }),
       to: "/",
     });
@@ -405,7 +405,7 @@ describe("index", () => {
 
   it("names the start's and the end's period as the link holds them, a bare id being the start's", async () => {
     const group = encodeURIComponent(
-      JSON.stringify([{ field: "month" }, { field: "end-month" }]),
+      JSON.stringify([["month"], ["end_month"]]),
     );
 
     await renderCalendarRoute(
@@ -606,14 +606,8 @@ describe("index", () => {
   it("renders cleanly when a link carries absent tags in group, filter, sort, or select", async () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([
-        {
-          field: "sign",
-          tags: ["sign_zodiac_aries", "sign_zodiac_taurus"],
-        },
-        {
-          field: "body",
-          tags: ["body_luminary_sun", "body_point_south-lunar-node"],
-        },
+        ["sign_zodiac_aries", "sign_zodiac_taurus"],
+        ["body_luminary_sun", "body_point_south-lunar-node"],
       ]),
     );
     const staleSort = encodeURIComponent(
@@ -646,7 +640,7 @@ describe("index", () => {
 
   it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
     const blockedGroup = encodeURIComponent(
-      JSON.stringify([{ field: "body", tags: ["body_planet_mars"] }]),
+      JSON.stringify([["body_planet_mars"]]),
     );
 
     await renderCalendarRoute(

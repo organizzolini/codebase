@@ -44,7 +44,7 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const ROOTS = [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }];
+const ROOTS = [["id-Aspect", "id-Sign"]];
 
 /** Events of 4 March from one hour to another, under the tag roots given. */
 function between(

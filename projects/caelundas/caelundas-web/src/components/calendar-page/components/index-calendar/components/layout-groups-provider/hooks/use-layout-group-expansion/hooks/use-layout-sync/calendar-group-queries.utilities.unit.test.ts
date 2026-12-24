@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  toEventFilterInput,
-  toEventGroupingInput,
-} from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import {
   BASE_COLUMNS,
@@ -20,19 +17,19 @@ import {
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
-const GROUPING = [{ field: "year" }];
+const GROUPING = [["year"]];
 const METRIC_OPTIONS = {
   compare: false,
   days: ["2026-03-01", "2026-03-31"],
   filter: null,
-  grouping: [{ field: "year" }, { field: "month" }],
+  grouping: [["year"], ["month"]],
   readMetrics: ["events", "duration"],
   sort: undefined,
 } as const;
 const NAME_COLUMN = BASE_COLUMNS[0];
 const TABLE_OPTIONS: ToTableQueryOptions = {
   anchor: new Date("2026-03-15T12:00:00.000Z"),
-  grouping: [{ field: "year" }],
+  grouping: [["year"]],
   hasColors: true,
   shown: [GROUP_COLUMN, ...BASE_COLUMNS.slice(0, 1)],
 };
@@ -60,7 +57,7 @@ describe("calendar group queries utilities", () => {
         days: ["2026-02-21", "2026-04-15"],
         extras: { days: true, spans: MARCH_SPANS },
         filter: null,
-        grouping: toEventGroupingInput(GROUPING),
+        grouping: GROUPING,
         page: 1,
         pageSize: 500,
         select: undefined,
@@ -91,7 +88,7 @@ describe("calendar group queries utilities", () => {
         layout: "calendar-week",
       });
 
-      expect(query.grouping).toStrictEqual(toEventGroupingInput(GROUPING));
+      expect(query.grouping).toStrictEqual(GROUPING);
       expect(query.extras).toStrictEqual({
         spans: [
           { first: "2026-02-28", last: "2026-03-02" },
@@ -112,7 +109,7 @@ describe("calendar group queries utilities", () => {
         layout: "calendar-day",
       });
 
-      expect(query.grouping).toStrictEqual(toEventGroupingInput(GROUPING));
+      expect(query.grouping).toStrictEqual(GROUPING);
       expect(query.extras).toStrictEqual({
         spans: [{ first: "2026-03-03", last: "2026-03-05" }],
       });
@@ -159,7 +156,7 @@ describe("calendar group queries utilities", () => {
         days: ["2026-03-01", "2026-03-31"],
         extras: { compareToPrevious: false, metrics: ["events", "duration"] },
         filter: null,
-        grouping: toEventGroupingInput(METRIC_OPTIONS.grouping),
+        grouping: METRIC_OPTIONS.grouping,
         page: 1,
         pageSize: 500,
         select: undefined,
@@ -171,7 +168,7 @@ describe("calendar group queries utilities", () => {
       expect(toMetricInputQuery(METRIC_OPTIONS)).toMatchObject({
         days: ["2026-03-01", "2026-03-31"],
         extras: { compareToPrevious: false, metrics: ["events", "duration"] },
-        grouping: { levels: [{ field: "year" }, { field: "month" }] },
+        grouping: [["year"], ["month"]],
         select: undefined,
       });
     });
@@ -240,7 +237,7 @@ describe("calendar group queries utilities", () => {
         days: ["2026-03-01", "2026-03-31"],
         extras: { columns: ["group", NAME_COLUMN?.id] },
         filter: toEventFilterInput(undefined),
-        grouping: { levels: [{ field: "year" }] },
+        grouping: [["year"]],
         page: 1,
         pageSize: 100,
         select: { columns: ["name", "start", "end"] },
@@ -311,14 +308,14 @@ describe("calendar group queries utilities", () => {
       expect(
         toTimelineInputQuery({
           anchor: ANCHOR,
-          grouping: [{ field: "year" }],
+          grouping: [["year"]],
           scale: "month",
         }),
       ).toStrictEqual({
         days: ["2026-02-28", "2026-04-01"],
         extras: undefined,
         filter: null,
-        grouping: toEventGroupingInput([{ field: "year" }]),
+        grouping: [["year"]],
         page: 1,
         pageSize: 500,
         select: undefined,
@@ -329,7 +326,7 @@ describe("calendar group queries utilities", () => {
     it("reads the days around the month the timeline shows", () => {
       const query = toTimelineInputQuery({
         anchor: ANCHOR,
-        grouping: [{ field: "year" }],
+        grouping: [["year"]],
         scale: "month",
       });
 
@@ -340,7 +337,7 @@ describe("calendar group queries utilities", () => {
       const days = (scale: "day" | "week" | "year"): unknown =>
         toTimelineInputQuery({
           anchor: ANCHOR,
-          grouping: [{ field: "year" }],
+          grouping: [["year"]],
           scale,
         }).days;
 
@@ -352,7 +349,7 @@ describe("calendar group queries utilities", () => {
     it("reads no counts or selection, and as many rows a page as a calendar's", () => {
       const query = toTimelineInputQuery({
         anchor: ANCHOR,
-        grouping: [{ field: "year" }],
+        grouping: [["year"]],
         scale: "month",
       });
 
@@ -364,7 +361,7 @@ describe("calendar group queries utilities", () => {
     it("leaves a metric sort out, which the web leaves out of a group read", () => {
       const query = toTimelineInputQuery({
         anchor: ANCHOR,
-        grouping: [{ field: "year" }],
+        grouping: [["year"]],
         scale: "month",
         sort: [
           { field: "events", order: "ASCENDING" },

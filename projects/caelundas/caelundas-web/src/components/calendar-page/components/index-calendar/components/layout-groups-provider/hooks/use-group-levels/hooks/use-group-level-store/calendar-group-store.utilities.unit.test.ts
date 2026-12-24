@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  toEventFilterInput,
-  toEventGroupingInput,
-} from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 
 import {
   applyEvents,
   applyPages,
-  countGroupLevels,
   emptyStore,
   findMissing,
   mergePages,
@@ -160,18 +156,6 @@ describe("calendar group store utilities", () => {
     });
   });
 
-  describe(countGroupLevels, () => {
-    it("counts the levels of a grouping, none without one", () => {
-      expect(countGroupLevels(null)).toBe(0);
-      expect(
-        countGroupLevels({
-          colorBy: { field: "month" },
-          levels: [{ field: "month" }, { field: "year" }],
-        }),
-      ).toBe(2);
-    });
-  });
-
   describe(mergePages, () => {
     it("keeps the levels read when an older page or a first page lands again", () => {
       const second: GroupPageRead = {
@@ -224,7 +208,7 @@ describe("calendar group store utilities", () => {
     const base = {
       days: ["2026-03-01", "2026-03-31"] as const,
       extras: { columns: ["group"] },
-      grouping: [{ field: "year" }],
+      grouping: [["year"]],
       pageSize: 50,
       select: { columns: ["name"] },
       sort: undefined,
@@ -235,7 +219,7 @@ describe("calendar group store utilities", () => {
         days: ["2026-03-01", "2026-03-31"],
         extras: { columns: ["group"] },
         filter: toEventFilterInput(undefined),
-        grouping: toEventGroupingInput([{ field: "year" }]),
+        grouping: [["year"]],
         page: 1,
         pageSize: 50,
         select: { columns: ["name"] },

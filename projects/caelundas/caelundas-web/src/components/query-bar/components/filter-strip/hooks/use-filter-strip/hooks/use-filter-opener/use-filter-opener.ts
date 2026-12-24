@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
 import { useQueryMenuItems } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items";
-import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { TAG_PARENT_VALUE } from "../use-filter-cascader/use-filter-cascader.constants";
+import { toTaggedIds } from "../use-filter-cascader/use-filter-cascader.utilities";
 
 import type {
   UseFilterOpenerOptions,
@@ -22,7 +22,6 @@ export function useFilterOpener(
   // 🪝 Hooks
   const { createFilterItems, isValue, toFilterQuery, toFilterValue } = cascader;
   const { keepHiddenValues } = useQueryMenuItems();
-  const { toTaggedIds } = useGroupStripItems();
 
   // 🏗 Setup
   const items = useMemo(

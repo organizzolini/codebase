@@ -151,7 +151,7 @@ describe("totals layout", () => {
       const loaded = {
         anchor: new Date("2026-03-01T12:00:00.000Z"),
         compare: false,
-        grouping: [{ field: "year" }, { field: "month" }],
+        grouping: [["year"], ["month"]],
         loadedMetrics: createLoadedMetrics(),
         onNavigationChange: vi.fn<() => void>(),
         sort: undefined,
@@ -195,7 +195,7 @@ describe("totals layout", () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
           extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
-          group: [{ field: "weekday" }],
+          group: [["weekday"]],
           metrics: ["events"],
         }),
       );
@@ -233,7 +233,7 @@ describe("totals layout", () => {
     it("sends zero preview round-trips when Totals is grouped by parent tags", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
-          group: [{ field: "tags", tags: ["aspect", "body"] }],
+          group: [["aspect", "body"]],
           metrics: ["events"],
         }),
       );

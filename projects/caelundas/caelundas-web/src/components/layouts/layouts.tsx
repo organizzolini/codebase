@@ -1,7 +1,7 @@
 import { LayoutSkyfield } from "../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/layout-skyfield";
-import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
 import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";
@@ -23,7 +23,7 @@ import type {
 } from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -87,7 +87,7 @@ export interface LayoutsProperties {
   /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */

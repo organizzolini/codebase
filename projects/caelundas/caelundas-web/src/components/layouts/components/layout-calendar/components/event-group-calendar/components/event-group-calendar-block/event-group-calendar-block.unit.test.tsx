@@ -8,8 +8,8 @@ import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const GROUPING = [
-  { field: "tags", tags: ["id-Aspect", "id-Sign"] },
-  { field: "s", tags: ["Fire", "Earth"] },
+  ["id-Aspect", "id-Sign"],
+  ["Fire", "Earth"],
 ];
 
 function nested(id: string, sub: string): CalendarEventRecord {

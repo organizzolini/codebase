@@ -121,6 +121,25 @@ export const DISPLAY_MENUS = {
   placeholder: "Search displays...",
 } as const;
 
+/** How the Select, Group and Sort menus take and show picks. */
+export const PICKER_MENUS = {
+  noteBranches: true,
+  pickOnEnter: true,
+  revealPicks: true,
+} as const;
+
+/** How the Group menu searches. */
+export const GROUP_MENUS = {
+  ...PICKER_MENUS,
+  placeholder: "Group by...",
+} as const;
+
+/** How the Sort menu searches. */
+export const SORT_MENUS = {
+  ...PICKER_MENUS,
+  placeholder: "Sort by...",
+} as const;
+
 /** Why the comparison cannot be ticked while grouped by dates. */
 export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
@@ -139,6 +158,15 @@ export const SORT_KEYS: ReadonlySet<string> = new Set([
   "name",
   "start",
 ]);
+
+/** The link's `group`: each level the slugs it groups by, outermost first. */
+export const groupSchema = z
+  .array(z.array(z.string().min(1)).min(1).max(256))
+  .min(1)
+  .max(16);
+
+/** Joins a tag's id and its row's path in a menu. */
+export const ROW_PATH_SEPARATOR = "@@";
 
 /** The link's `sort` levels, spelled as the API takes them. */
 export const sortSchema = z.array(

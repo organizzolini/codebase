@@ -12,7 +12,7 @@ import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api
 import type { CalendarMonthBandProperties } from "./calendar-month-band";
 import type { ReactNode } from "react";
 
-const GROUPING = [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }];
+const GROUPING = [["id-Aspect", "id-Sign"]];
 const MONTH = { first: "2026-03-01", last: "2026-03-31" };
 const GROUPS = [createLoadedGroup("Aspect", { events: [], spanCounts: [2] })];
 

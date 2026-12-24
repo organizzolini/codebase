@@ -11,9 +11,7 @@ vi.setConfig({ testTimeout: 30_000 });
  * The link of a table grouped by year, then month, over March 2026, with the groups it holds open.
  */
 function levelsLink(open: readonly string[] = []): string {
-  const group = encodeURIComponent(
-    JSON.stringify([{ field: "year" }, { field: "month" }]),
-  );
+  const group = encodeURIComponent(JSON.stringify([["year"], ["month"]]));
   const opened =
     open.length === 0
       ? ""

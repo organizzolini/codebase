@@ -1,10 +1,10 @@
-import type { EventGroupLevelInput } from "../../src/components/calendar-frame/events-api.types";
+import type { EventGrouping } from "../../src/components/calendar-frame/events-api.types";
 import type { LayoutName } from "../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 /** What a grouped link holds beyond its layout. */
 export interface LevelsLinkOptions {
   extra?: string;
-  group?: readonly EventGroupLevelInput[];
+  group?: EventGrouping;
   metrics?: readonly string[];
   open?: readonly string[];
 }
@@ -17,7 +17,7 @@ export function createLevelsLink(
   options: Readonly<LevelsLinkOptions> = {},
 ): string {
   const group = encodeURIComponent(
-    JSON.stringify(options.group ?? [{ field: "year" }, { field: "month" }]),
+    JSON.stringify(options.group ?? [["year"], ["month"]]),
   );
   const open =
     options.open === undefined

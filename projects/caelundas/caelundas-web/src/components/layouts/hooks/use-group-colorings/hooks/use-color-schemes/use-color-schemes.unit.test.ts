@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
 import {
   createEventGroupFields,
-  getDefaultGrouping,
+  defaultGroup,
 } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { COLOR_PALETTE } from "../../calendar-color-schemes.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
@@ -78,13 +78,13 @@ describe(useColorSchemes, () => {
   });
 
   it("falls back to the event kind for a field the data lacks", () => {
-    expect(
-      createColorScheme([{ field: "tag-missing" }], FIELDS).legend,
-    ).toHaveLength(EVENT_COLOR_RULES.length);
+    expect(createColorScheme([["tag-missing"]], FIELDS).legend).toHaveLength(
+      EVENT_COLOR_RULES.length,
+    );
   });
 
   it("gives each tag at a depth beneath a root a palette color of its own, in the tree's order", () => {
-    const scheme = createColorScheme([{ depth: 1, field: "body" }], FIELDS);
+    const scheme = createColorScheme([["body"]], FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
       "Mars",
@@ -99,7 +99,7 @@ describe(useColorSchemes, () => {
   });
 
   it("colors an event by its tag", () => {
-    const scheme = createColorScheme([{ depth: 1, field: "body" }], FIELDS);
+    const scheme = createColorScheme([["body"]], FIELDS);
 
     expect(scheme.colorOf(event(["body", "body_planet_venus"]))).toBe(
       COLOR_PALETTE[4],
@@ -107,7 +107,7 @@ describe(useColorSchemes, () => {
   });
 
   it("colors by tag root under the default grouping, the tags beneath each root in shades of it", () => {
-    const scheme = createColorScheme(getDefaultGrouping(FIELDS), FIELDS);
+    const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
     expect(scheme.legend.filter((entry) => entry.depth === 0)).toHaveLength(
       FIELDS.filter((field) => !field.isDerived).length,
@@ -126,7 +126,7 @@ describe(useColorSchemes, () => {
   });
 
   it("colors an event by the first root it has a tag of, and none by none", () => {
-    const scheme = createColorScheme(getDefaultGrouping(FIELDS), FIELDS);
+    const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
     expect(scheme.colorOf(event(["body_planet_venus", "aspect_simple"]))).toBe(
       scheme.legend.find((entry) => entry.label === "Simple")?.color,
@@ -135,7 +135,7 @@ describe(useColorSchemes, () => {
   });
 
   it("nests colors: tags beneath a group's tag take colors near it, indented in the legend", () => {
-    const scheme = createColorScheme([{ depth: 1, field: "aspect" }], FIELDS);
+    const scheme = createColorScheme([["aspect"]], FIELDS);
     const colorOfTag = (label: string): string | undefined =>
       scheme.legend.find((entry) => entry.label === label)?.color;
 
@@ -153,7 +153,7 @@ describe(useColorSchemes, () => {
   });
 
   it("takes the color of an event's deepest colored tag, falling outward to its ancestors", () => {
-    const scheme = createColorScheme([{ depth: 1, field: "aspect" }], FIELDS);
+    const scheme = createColorScheme([["aspect"]], FIELDS);
     const colorOfTag = (label: string): string | undefined =>
       scheme.legend.find((entry) => entry.label === label)?.color;
 
@@ -176,7 +176,7 @@ describe(useColorSchemes, () => {
   });
 
   it("keeps an event's kind color when it has no tag in the field colored by, and ignores any color it carries", () => {
-    const scheme = createColorScheme([{ depth: 1, field: "body" }], FIELDS);
+    const scheme = createColorScheme([["body"]], FIELDS);
     const ingress = {
       ...event(["other"]),
       tags: [
@@ -198,23 +198,14 @@ describe(useColorSchemes, () => {
   });
 
   it("colors only the tags picked, when some are", () => {
-    const scheme = createColorScheme(
-      [{ field: "body", tags: ["body_planet_venus"] }],
-      FIELDS,
-    );
+    const scheme = createColorScheme([["body_planet_venus"]], FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual(["Venus"]);
     expect(scheme.legend[0]?.color).toBe(COLOR_PALETTE[0]);
   });
 
   it("falls to a later level's field for an event the first level has no tag for", () => {
-    const scheme = createColorScheme(
-      [
-        { depth: 1, field: "aspect" },
-        { depth: 1, field: "body" },
-      ],
-      FIELDS,
-    );
+    const scheme = createColorScheme([["aspect"], ["body"]], FIELDS);
 
     expect(scheme.colorOf(event(["body_planet_venus"]))).toBe(
       COLOR_PALETTE[1 + 4],
@@ -223,8 +214,8 @@ describe(useColorSchemes, () => {
   });
 
   it("lists the weekdays and the hours ahead, a color each", () => {
-    const weekday = createColorScheme([{ field: "weekday" }], FIELDS);
-    const hour = createColorScheme([{ field: "hour" }], FIELDS);
+    const weekday = createColorScheme([["weekday"]], FIELDS);
+    const hour = createColorScheme([["hour"]], FIELDS);
 
     expect(weekday.legend.map((entry) => entry.label)).toContain("Wednesday");
     // 2026-03-04 is a Wednesday (weekday 3).
@@ -235,7 +226,7 @@ describe(useColorSchemes, () => {
   });
 
   it("colors a period by its own text, the same each time, with no legend", () => {
-    const scheme = createColorScheme([{ field: "month" }], FIELDS);
+    const scheme = createColorScheme([["month"]], FIELDS);
 
     expect(scheme.legend).toStrictEqual([]);
     expect(scheme.colorOf(event([], "2026-03-01T00:00:00Z"))).toBe(
@@ -247,21 +238,18 @@ describe(useColorSchemes, () => {
   });
 
   it("falls back to a derived second level when the first tag level does not match", () => {
-    const scheme = createColorScheme(
-      [{ depth: 1, field: "body" }, { field: "weekday" }],
-      FIELDS,
-    );
+    const scheme = createColorScheme([["body"], ["weekday"]], FIELDS);
     // 2026-03-04 is a Wednesday (weekday 3).
     const sample = event([], "2026-03-04T00:00:00Z");
 
     expect(scheme.colorOf(event(["body_planet_venus"]))).toBe(COLOR_PALETTE[4]);
     expect(scheme.colorOf(sample)).toBe(
-      createColorScheme([{ field: "weekday" }], FIELDS).legend[3]?.color,
+      createColorScheme([["weekday"]], FIELDS).legend[3]?.color,
     );
   });
 
   it("colors the first level of a tag root when no depth is given", () => {
-    const scheme = createColorScheme([{ field: "body" }], FIELDS);
+    const scheme = createColorScheme([["body"]], FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toContain("Mars");
   });

@@ -1,6 +1,5 @@
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
@@ -287,11 +286,7 @@ export function toOpenGroupCall(
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
   const remaining = context.isLeaf
     ? []
-    : resolveRemainingGrouping(
-        context,
-        steps,
-        readNextLevelField(context.grouping, steps.length),
-      );
+    : resolveRemainingGrouping(context, steps);
 
   const call = assembleOpenCall(context.base, {
     filtering: buildPathFiltering(context.base, steps),
@@ -439,19 +434,10 @@ function initExpandWave(
   };
 }
 
-/** Reads the grouping field at `depth`, or undefined when past the last level. */
-function readNextLevelField(
-  grouping: OpenGroupCallContext["grouping"],
-  depth: number,
-): string | undefined {
-  return grouping?.levels?.[depth]?.field;
-}
-
-/** Computes remaining grouping levels for an opened path, scoping all-tags levels to the opened parent. */
+/** Computes remaining grouping levels for an opened path, scoping the default's to the opened parent. */
 function resolveRemainingGrouping(
   context: Readonly<OpenGroupCallContext>,
   steps: readonly OpenGroupStep[],
-  nextField: string | undefined,
 ): string[][] {
   const baseGrouping = context.base.grouping ?? [];
 
@@ -460,18 +446,14 @@ function resolveRemainingGrouping(
   }
 
   const lastStep = steps.at(-1);
+  // Only the default names groupable parents.
+  const parents = context.groupableParents;
 
-  if (lastStep === undefined || nextField !== ALL_TAGS_FIELD) {
+  if (lastStep === undefined || parents === undefined) {
     return baseGrouping.slice(steps.length, steps.length + 1);
   }
 
-  if (lastStep.key === null) {
-    return [];
-  }
-
-  const parents = context.groupableParents;
-
-  return parents === undefined || parents.includes(lastStep.key)
+  return lastStep.key !== null && parents.includes(lastStep.key)
     ? [[lastStep.key]]
     : [];
 }

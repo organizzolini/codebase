@@ -140,7 +140,7 @@ describe(useTableRows, () => {
   describe("a grouped table", () => {
     const grouped: UseTableRowsOptions = {
       ...OPTIONS,
-      grouping: [{ field: "year" }, { field: "month" }],
+      grouping: [["year"], ["month"]],
     };
 
     /**

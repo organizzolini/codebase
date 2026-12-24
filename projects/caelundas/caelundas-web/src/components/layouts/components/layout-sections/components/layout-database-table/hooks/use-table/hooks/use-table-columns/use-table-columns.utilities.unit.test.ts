@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { resolveColumns } from "./use-table-columns.utilities";
 
-import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 const FIELDS = [
   {
