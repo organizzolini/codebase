@@ -7,8 +7,7 @@
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
   synchronizes them.
-- **This overrides the line above, which the project template fixes:**
-  `DatabaseModule` applies the pending migrations at start, under an advisory
+- **Exception:** `DatabaseModule` applies the pending migrations at start, under an advisory
   lock, and never synchronizes. Register each in `MEANDERAW_DATABASE_MIGRATIONS`,
   and keep it safe while old pods run: add only, and drop something in a later
   release.
