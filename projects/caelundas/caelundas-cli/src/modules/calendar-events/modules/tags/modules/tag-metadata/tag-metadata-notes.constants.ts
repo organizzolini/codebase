@@ -1,22 +1,14 @@
 // 🔐 Private Constants
 
-import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
-import {
-  ELEMENT_BY_SIGN,
-  MODALITY_BY_SIGN,
-  SYNODIC_STAGE_BY_PHASE,
-} from "../../../tag-paths/tag-dimensions.constants";
-import { tagSlugPath } from "../../tags.utilities";
-
 import type {
   OrbitalPointKind,
   Sign,
 } from "../../../../../ephemeris/ephemeris.types";
-import type { PointSubgroup } from "../../tags.types";
+
+// 🔑 Public Constants
 
 /** The animal or figure each sign is drawn as, by sign. */
-const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
+export const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
   aquarius: "the Water Bearer",
   aries: "the Ram",
   cancer: "the Crab",
@@ -31,11 +23,8 @@ const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
   virgo: "the Maiden",
 };
 
-/** The modality of each sign, by sign. */
-const MODALITIES: Readonly<Record<Sign, string>> = MODALITY_BY_SIGN;
-
 /** What each aspect is, named by its angle. */
-const ASPECT_NOTES: Readonly<Record<string, string>> = {
+export const ASPECT_NOTES: Readonly<Record<string, string>> = {
   Biquintile: "Bodies 144° apart: a creative, gifted link.",
   Conjunct: "Bodies at the same longitude, 0°: their energies merge.",
   Decile: "Bodies 36° apart: a faint, creative link.",
@@ -55,7 +44,7 @@ const ASPECT_NOTES: Readonly<Record<string, string>> = {
 };
 
 /** What each compound aspect pattern is. */
-const PATTERN_NOTES: Readonly<Record<string, string>> = {
+export const PATTERN_NOTES: Readonly<Record<string, string>> = {
   Boomerang:
     "A yod with a fourth body opposite its apex and semisextile its base.",
   Butterfly:
@@ -75,7 +64,7 @@ const PATTERN_NOTES: Readonly<Record<string, string>> = {
 };
 
 /** What each harmonic divides the circle into, by ordinal. */
-const HARMONIC_NOTES: readonly (readonly [string, string])[] = [
+export const HARMONIC_NOTES: readonly (readonly [string, string])[] = [
   ["1st", "the conjunction, a circle undivided"],
   ["2nd", "the opposition, a circle in halves"],
   ["3rd", "the trine, a circle in thirds"],
@@ -91,7 +80,7 @@ const HARMONIC_NOTES: readonly (readonly [string, string])[] = [
 ];
 
 /** What each body is. */
-const BODY_NOTES: Readonly<Record<string, string>> = {
+export const BODY_NOTES: Readonly<Record<string, string>> = {
   Astraea: "The asteroid of justice and innocence.",
   Ceres: "The asteroid of nurture and harvest.",
   Chiron: "The wounded healer, between Saturn and Uranus.",
@@ -130,7 +119,7 @@ const BODY_NOTES: Readonly<Record<string, string>> = {
 };
 
 /** What each point is, beyond the planets' orbital points. */
-const POINT_NOTES: Readonly<Record<string, string>> = {
+export const POINT_NOTES: Readonly<Record<string, string>> = {
   "Andromeda Galaxy": "The nearest large galaxy, M31, in Andromeda.",
   "Cmb Dipole Apex":
     "The direction of our motion against the cosmic microwave background.",
@@ -178,7 +167,7 @@ export const ORBITAL_POINT_NOTES: Readonly<
 };
 
 /** What each phase of a planet's cycle is. */
-const PHASE_NOTES: Readonly<Record<string, string>> = {
+export const PHASE_NOTES: Readonly<Record<string, string>> = {
   "Eastern Brightest": "The planet shines brightest in the evening sky.",
   "Eastern Elongation": "The planet stands farthest east of the Sun.",
   "Evening Closing":
@@ -205,7 +194,7 @@ const PHASE_NOTES: Readonly<Record<string, string>> = {
 };
 
 /** What each synodic stage means, whichever planet it is of. */
-const STAGE_NOTES: Readonly<Record<string, string>> = {
+export const STAGE_NOTES: Readonly<Record<string, string>> = {
   Brightest: "The planet shines at its brightest.",
   Closing:
     "The span the planet closes on the Sun, from greatest elongation or opposition to set.",
@@ -216,274 +205,4 @@ const STAGE_NOTES: Readonly<Record<string, string>> = {
   Visibility: "The span the planet is seen at one end of the day.",
   Widening:
     "The span the planet widens from the Sun, from rise to greatest elongation or opposition.",
-};
-
-const HEXADECAN_SIXTEENTHS: Readonly<Record<string, number>> = {
-  Eleventh: 11,
-  Fifteenth: 15,
-  Fifth: 5,
-  First: 1,
-  Ninth: 9,
-  Seventh: 7,
-  Third: 3,
-  Thirteenth: 13,
-};
-
-/** Notes by slug path, for nodes that are not generated. */
-const PATH_NOTES: Readonly<Record<string, string>> = {
-  aspect_simple_declination_contraparallel:
-    "Declinations equal and opposite: acts like an opposition.",
-  aspect_simple_declination_parallel:
-    "Equal declinations: acts like a conjunction.",
-  daily_solar_daylight: "The Sun is above the horizon.",
-  daily_solar_night: "The Sun is more than 18° below the horizon.",
-  "daily_twilight_astronomical-dawn":
-    "The Sun is 18° below the horizon, rising: the sky begins to lighten.",
-  "daily_twilight_astronomical-dusk":
-    "The Sun is 18° below the horizon, setting: the sky is fully dark.",
-  "daily_twilight_astronomical-twilight":
-    "The span between 18° and 12° below the horizon.",
-  "daily_twilight_civil-dawn":
-    "The Sun is 6° below the horizon, rising: light enough to see outdoors.",
-  "daily_twilight_civil-dusk":
-    "The Sun is 6° below the horizon, setting: lights are needed outdoors.",
-  "daily_twilight_nautical-dawn":
-    "The Sun is 12° below the horizon, rising: the horizon shows at sea.",
-  "daily_twilight_nautical-dusk":
-    "The Sun is 12° below the horizon, setting: the sea horizon fades.",
-  "daily_twilight_nautical-twilight":
-    "The span between 12° and 6° below the horizon.",
-  eclipse_lunar_partial: "Only part of the Moon enters the Earth's shadow.",
-  eclipse_lunar_penumbral:
-    "The Moon passes through the outer edge of the Earth's shadow.",
-  eclipse_lunar_total: "The whole Moon enters the Earth's shadow.",
-  eclipse_phase_beginning: "The eclipse begins.",
-  eclipse_phase_ending: "The eclipse ends.",
-  eclipse_phase_maximum: "The eclipse is at its greatest.",
-  eclipse_solar_annular:
-    "The Moon is too far to cover the Sun, leaving a ring.",
-  eclipse_solar_hybrid:
-    "The eclipse shifts between annular and total along its path.",
-  eclipse_solar_partial: "The Moon covers only part of the Sun.",
-  eclipse_solar_total: "The Moon covers the whole Sun.",
-  lunar_apsides_advancing: "The Moon is drawing nearer the Earth.",
-  lunar_apsides_retreating: "The Moon is drawing farther from the Earth.",
-  "lunar_phase_first-quarter": "Half the Moon is lit, waxing.",
-  lunar_phase_full: "The whole face of the Moon is lit.",
-  "lunar_phase_last-quarter": "Half the Moon is lit, waning.",
-  lunar_phase_new: "The Moon is between the Earth and the Sun, dark.",
-  "lunar_phase_waning-crescent": "A thin crescent, shrinking to new.",
-  "lunar_phase_waning-gibbous": "More than half lit, shrinking from full.",
-  "lunar_phase_waxing-crescent": "A thin crescent, growing from new.",
-  "lunar_phase_waxing-gibbous": "More than half lit, growing to full.",
-  planetary_synodic_martian: "Mars's cycle of visibility with the Sun.",
-  planetary_synodic_mercurian: "Mercury's cycle of visibility with the Sun.",
-  planetary_synodic_venusian: "Venus's cycle of visibility with the Sun.",
-  sign_dignity_detriment: "The planet sits opposite its home sign: weak.",
-  sign_dignity_domicile: "The planet sits in its home sign: strong.",
-  sign_dignity_exaltation: "The planet sits in the sign where it is honored.",
-  sign_dignity_fall: "The planet sits opposite its exaltation: lowered.",
-  sign_dignity_peregrine:
-    "The planet holds no dignity or debility in the sign.",
-  "sign_transit_decan_first-decan": "The first ten degrees of a sign.",
-  "sign_transit_decan_second-decan": "The middle ten degrees of a sign.",
-  "sign_transit_decan_third-decan": "The last ten degrees of a sign.",
-  "sign_transit_half_first-half": "The first fifteen degrees of a sign.",
-  "sign_transit_half_second-half": "The last fifteen degrees of a sign.",
-  sign_zodiac_modality_cardinal:
-    "Signs that start a season: Aries, Cancer, Libra, Capricorn.",
-  sign_zodiac_modality_fixed:
-    "Signs in the middle of a season: Taurus, Leo, Scorpio, Aquarius.",
-  sign_zodiac_modality_mutable:
-    "Signs that end a season: Gemini, Virgo, Sagittarius, Pisces.",
-  sign_zodiac_polarity_negative: "Earth and water signs: receptive.",
-  sign_zodiac_polarity_positive: "Fire and air signs: outward.",
-  yearly_eighths_beltane:
-    "Midway from the spring equinox to the summer solstice.",
-  yearly_eighths_imbolc:
-    "Midway from the winter solstice to the spring equinox.",
-  yearly_eighths_lammas:
-    "Midway from the summer solstice to the autumn equinox.",
-  yearly_eighths_samhain:
-    "Midway from the autumn equinox to the winter solstice.",
-  yearly_helios_advancing: "The Sun's days are growing longer.",
-  yearly_helios_aphelion: "The Earth is farthest from the Sun.",
-  yearly_helios_perihelion: "The Earth is nearest the Sun.",
-  yearly_helios_retreating: "The Sun's days are growing shorter.",
-  yearly_light_brightening: "Days are growing longer.",
-  yearly_light_brighter: "Days are longer than nights.",
-  yearly_light_darkening: "Days are growing shorter.",
-  yearly_light_darker: "Nights are longer than days.",
-  "yearly_quarters_equinox_autumnal-equinox":
-    "Day and night are equal, as the year turns toward winter.",
-  "yearly_quarters_equinox_vernal-equinox":
-    "Day and night are equal, as the year turns toward summer.",
-  "yearly_quarters_solstice_summer-solstice": "The longest day of the year.",
-  "yearly_quarters_solstice_winter-solstice": "The shortest day of the year.",
-  yearly_season_autumn:
-    "The season from the autumn equinox to the winter solstice.",
-  yearly_season_spring:
-    "The season from the spring equinox to the summer solstice.",
-  yearly_season_summer:
-    "The season from the summer solstice to the autumn equinox.",
-  yearly_season_winter:
-    "The season from the winter solstice to the spring equinox.",
-  "yearly_wheel_beltane-to-litha":
-    "From the midpoint of spring to the summer solstice.",
-  "yearly_wheel_imbolc-to-ostara":
-    "From the midpoint of winter to the spring equinox.",
-  "yearly_wheel_lammas-to-mabon":
-    "From the midpoint of summer to the autumn equinox.",
-  "yearly_wheel_litha-to-lammas":
-    "From the summer solstice to the midpoint of summer.",
-  "yearly_wheel_mabon-to-samhain":
-    "From the autumn equinox to the midpoint of autumn.",
-  "yearly_wheel_ostara-to-beltane":
-    "From the spring equinox to the midpoint of spring.",
-  "yearly_wheel_samhain-to-yule":
-    "From the midpoint of autumn to the winter solstice.",
-  "yearly_wheel_yule-to-imbolc":
-    "From the winter solstice to the midpoint of winter.",
-};
-
-// 🔑 Public Constants
-
-/** The icon slug and note of each subgroup of `body_point`. */
-export const POINT_SUBGROUP_METADATA: Record<
-  PointSubgroup,
-  readonly [icon: string, note: string]
-> = {
-  "Deep Sky": ["sparkles", "Fixed places in the deep sky, precessed to date."],
-  Lunar: [
-    "moon-star",
-    "Points of the Moon's orbit, mean, true and osculating.",
-  ],
-  "Planetary Apsis": [
-    "orbit",
-    "Where each planet comes nearest the Sun and lies farthest from it.",
-  ],
-  "Planetary Focus": ["focus", "The empty focus of each planet's orbit."],
-  "Planetary Node": [
-    "waypoints",
-    "Where each planet's orbit crosses the ecliptic.",
-  ],
-  "Solar Apsis": [
-    "sun",
-    "Where the Earth comes nearest the Sun and lies farthest.",
-  ],
-};
-
-/** A leaf's note when it has no metadata entry, by slug path. */
-export const TAG_NOTES: Readonly<Record<string, string>> = {
-  ...PATH_NOTES,
-  ...Object.fromEntries(
-    Object.entries(ASPECT_NOTES).flatMap(([name, note]) =>
-      ["Major", "Minor", "Specialty"].map(
-        (kind) =>
-          [tagSlugPath(["Aspect", "Simple", kind, name]), note] as const,
-      ),
-    ),
-  ),
-  ...Object.fromEntries(
-    Object.entries(PATTERN_NOTES).flatMap(([name, note]) =>
-      ["Triple", "Quadruple", "Quintuple", "Sextuple"].map(
-        (kind) =>
-          [tagSlugPath(["Aspect", "Compound", kind, name]), note] as const,
-      ),
-    ),
-  ),
-  ...Object.fromEntries(
-    Object.entries(HEXADECAN_SIXTEENTHS).map(
-      ([name, sixteenths]) =>
-        [
-          tagSlugPath(["Yearly", "Hexadecan", `${name} Hexadecan`]),
-          `The point ${String(sixteenths)}/16 of the way round the year.`,
-        ] as const,
-    ),
-  ),
-  ...Object.fromEntries(
-    SOLAR_INTERVAL_NAMES.map(
-      (name) =>
-        [
-          tagSlugPath(["Yearly", "Interval", name]),
-          name.startsWith("Post-")
-            ? `From ${name.slice(5)} to the hexadecan after it.`
-            : `From the hexadecan before ${name.slice(4)} to it.`,
-        ] as const,
-    ),
-  ),
-  ...Object.fromEntries(
-    HARMONIC_NOTES.map(
-      ([ordinal, note], index) =>
-        [
-          tagSlugPath(["Aspect", "Harmonic", `Harmonic ${String(index + 1)}`]),
-          `The aspects of the ${ordinal} harmonic: ${note}.`,
-        ] as const,
-    ),
-  ),
-  ...Object.fromEntries(
-    Array.from(
-      { length: 12 },
-      (_value, index) =>
-        [
-          tagSlugPath([
-            "Aspect",
-            "Compound",
-            "Stellium",
-            `${String(index + 3)} Body`,
-          ]),
-          `${String(index + 3)} bodies bunched together in one place.`,
-        ] as const,
-    ),
-  ),
-  ...Object.fromEntries(
-    Object.entries(BODY_NOTES).flatMap(([name, note]) => [
-      [
-        tagSlugPath(["Aspect", "Compound", "Focal Body", `${name} Focal`]),
-        `The pattern points at ${name}.`,
-      ] as const,
-      ...[
-        ["Asteroid"],
-        ["Luminary"],
-        ["Planet", "Inner", "Personal"],
-        ["Planet", "Inner", "Social"],
-        ["Planet", "Outer"],
-        ["Point"],
-      ].map(
-        (bodyClass) =>
-          [tagSlugPath(["Body", ...bodyClass, name]), note] as const,
-      ),
-    ]),
-  ),
-  ...Object.fromEntries(
-    Object.entries(POINT_NOTES).map(
-      ([name, note]) => [tagSlugPath(["Body", "Point", name]), note] as const,
-    ),
-  ),
-  ...Object.fromEntries(
-    Object.entries(STAGE_NOTES).map(
-      ([stage, note]) =>
-        [tagSlugPath(["Planetary", "Synodic", stage]), note] as const,
-    ),
-  ),
-  // A phase named like its stage is that stage, so its own note replaces the stage's.
-  ...Object.fromEntries(
-    Object.entries(PHASE_NOTES).map(([phase, note]) => {
-      const stage = SYNODIC_STAGE_BY_PHASE[phase.toLowerCase()] ?? phase;
-      const stagePath = ["Planetary", "Synodic", stage];
-      return [
-        tagSlugPath(phase === stage ? stagePath : [...stagePath, phase]),
-        note,
-      ] as const;
-    }),
-  ),
-  ...Object.fromEntries(
-    signs.map((sign) => {
-      const name = `${sign.charAt(0).toUpperCase()}${sign.slice(1)}`;
-      return [
-        tagSlugPath(["Sign", "Zodiac", name]),
-        `The sign of ${SIGN_FIGURES[sign]}, a ${MODALITIES[sign].toLowerCase()} ${ELEMENT_BY_SIGN[sign].toLowerCase()} sign.`,
-      ] as const;
-    }),
-  ),
 };

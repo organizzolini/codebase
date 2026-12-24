@@ -4,12 +4,11 @@ import _ from "lodash";
 
 import { Tag } from "@codebase/caelundas-db";
 
-import { TagParentsService } from "../tag-paths/modules/tag-parents/tag-parents.service";
 import { TagPathsService } from "../tag-paths/tag-paths.service";
 
 import { TagMetadataService } from "./modules/tag-metadata/tag-metadata.service";
 import { TAG_EDGE_ENTITY } from "./tags.constants";
-import { tagSlug } from "./tags.utilities";
+import { tagSlug, tagSlugPath } from "./tags.utilities";
 
 import type { KnownTags, TagEdgeRow, TagPath } from "./tags.types";
 import type {
@@ -20,8 +19,7 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Turns the paths events are classified under into nodes of the stored
- * `tags` graph, inserting any node or edge that is missing. A node declared
- * under several parents gets an edge from each.
+ * `tags` graph, inserting any field, value or edge that is missing.
  */
 @Injectable()
 export class TagsService {
@@ -30,7 +28,6 @@ export class TagsService {
   constructor(
     @InjectRepository(Tag) private readonly tagRepository: GraphRepository<Tag>,
     private readonly tagMetadataService: TagMetadataService,
-    private readonly tagParentsService: TagParentsService,
     private readonly tagPathsService: TagPathsService,
   ) {}
 
@@ -39,30 +36,6 @@ export class TagsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Records the node among a parent's children, so a sibling with its name or slug is caught here and not by the database.
-   */
-  private claimSibling(
-    known: KnownTags,
-    parentId: string,
-    node: { id: string; name: string },
-  ): void {
-    const named = known.ids.get(
-      this.tagPathsService.tagNodeKey(parentId, node.name),
-    );
-
-    if (named !== undefined && named !== node.id) {
-      throw new Error(
-        `🚫 The tag "${node.name}" is already a different child of ${parentId}.`,
-      );
-    }
-    this.claimSlug(known.slugs, parentId, node.name);
-    known.ids.set(
-      this.tagPathsService.tagNodeKey(parentId, node.name),
-      node.id,
-    );
-  }
 
   /**
    * Records a new node's slug among its siblings; throws when one has it.
@@ -87,29 +60,6 @@ export class TagsService {
   }
 
   /**
-   * Gives the node an edge from each other parent its path declares, saving the parents on the way.
-   */
-  private async ensureExtraParents(
-    manager: EntityManager,
-    node: { id: string; name: string; path: TagPath },
-    known: KnownTags,
-  ): Promise<void> {
-    for (const parentPath of this.tagParentsService.otherParents(node.path)) {
-      const parentId = await this.ensurePath(manager, parentPath, known);
-
-      if (
-        !known.edges.has(this.tagPathsService.tagEdgeKey(parentId, node.id))
-      ) {
-        this.claimSibling(known, parentId, node);
-        await manager
-          .getRepository<TagEdgeRow>(TAG_EDGE_ENTITY)
-          .insert({ sourceNode: parentId, targetNode: node.id });
-        known.edges.add(this.tagPathsService.tagEdgeKey(parentId, node.id));
-      }
-    }
-  }
-
-  /**
    * The id of a path's last node, saving missing nodes on the way down and recording them in `known`.
    */
   private async ensurePath(
@@ -119,10 +69,16 @@ export class TagsService {
   ): Promise<string> {
     let parentId: null | string = null;
     let id = "";
-    let leaf = "";
 
-    for (const [index, name] of path.entries()) {
-      const nodePath = path.slice(0, index + 1);
+    const [field, value] = path;
+    const nodePaths: TagPath[] = [[field]];
+
+    if (value !== undefined) {
+      nodePaths.push(path);
+    }
+
+    for (const nodePath of nodePaths) {
+      const name = nodePath[1] ?? nodePath[0];
       const stored = known.ids.get(
         this.tagPathsService.tagNodeKey(parentId, name),
       );
@@ -138,16 +94,12 @@ export class TagsService {
         await this.syncFields(manager, { id, path: nodePath }, known);
       }
       parentId = id;
-      leaf = name;
     }
-    await this.ensureExtraParents(manager, { id, name: leaf, path }, known);
 
     return id;
   }
 
-  /**
-   * Records a stored node and the tags beneath it, under each parent they were found under.
-   */
+  /** Records a stored node and the tags beneath it. */
   private readTree(
     known: KnownTags,
     node: GraphDescendantsTree<Tag>,
@@ -170,11 +122,8 @@ export class TagsService {
       isSortable: node.isSortable,
       note: node.note ?? null,
       rank: node.rank,
+      section: node.section ?? null,
     });
-
-    if (parentId !== null) {
-      known.edges.add(this.tagPathsService.tagEdgeKey(parentId, node.id));
-    }
 
     for (const child of node.children) {
       this.readTree(known, child, node.id);
@@ -186,21 +135,19 @@ export class TagsService {
    */
   private async saveNode(
     manager: EntityManager,
-    node: { name: string; parentId: null | string; path: readonly string[] },
+    node: { name: string; parentId: null | string; path: TagPath },
     known: KnownTags,
   ): Promise<string> {
     const { name, parentId, path } = node;
+    const [field, value] = path;
     const slug = this.claimSlug(known.slugs, parentId, name);
-    const { icon, note } = this.tagMetadataService.tagMetadata(path);
-    const rank = this.tagPathsService.tagRank(path);
+    const fields = this.tagMetadataService.tagFields(path);
     const saved = await manager.getRepository(Tag).save(
       manager.create(Tag, {
-        ...this.tagMetadataService.tagMenuFlags(path),
-        icon,
-        key: this.tagPathsService.tagKey(path),
+        ...fields,
+        // Only a field or a value is saved, so a path's key is its slugs.
+        key: tagSlugPath(value === undefined ? [field] : [field, value]),
         name,
-        note,
-        rank,
         slug,
       }),
     );
@@ -209,32 +156,23 @@ export class TagsService {
       await manager
         .getRepository<TagEdgeRow>(TAG_EDGE_ENTITY)
         .insert({ sourceNode: parentId, targetNode: saved.id });
-      known.edges.add(this.tagPathsService.tagEdgeKey(parentId, saved.id));
     }
     known.ids.set(this.tagPathsService.tagNodeKey(parentId, name), saved.id);
-    known.fields.set(saved.id, {
-      ...this.tagMetadataService.tagMenuFlags(path),
-      icon,
-      note,
-      rank,
-    });
+    known.fields.set(saved.id, fields);
 
     return saved.id;
   }
 
   /**
-   * Brings a stored node's menu flags, rank, icon, and note to what its path declares, so a rerun updates them.
+   * Brings a stored node's menu flags, rank, section, icon, and note to what its path declares, so a rerun updates them.
    */
   private async syncFields(
     manager: EntityManager,
-    node: { id: string; path: readonly string[] },
+    node: { id: string; path: TagPath },
     known: KnownTags,
   ): Promise<void> {
-    const wanted = {
-      ...this.tagMetadataService.tagMenuFlags(node.path),
-      ...this.tagMetadataService.tagMetadata(node.path),
-      rank: this.tagPathsService.tagRank(node.path),
-    };
+    const wanted = this.tagMetadataService.tagFields(node.path);
+
     if (!_.isEqual(known.fields.get(node.id), wanted)) {
       await manager.getRepository(Tag).update(node.id, wanted);
       known.fields.set(node.id, wanted);
@@ -251,13 +189,11 @@ export class TagsService {
     paths: readonly TagPath[],
   ): Promise<Map<string, string>> {
     const known: KnownTags = {
-      edges: new Set(),
       fields: new Map(),
       ids: new Map(),
       slugs: new Map(),
     };
 
-    // A node is found under each of its parents, or as a root when it has none.
     for (const root of await this.tagRepository.getRoots()) {
       this.readTree(
         known,

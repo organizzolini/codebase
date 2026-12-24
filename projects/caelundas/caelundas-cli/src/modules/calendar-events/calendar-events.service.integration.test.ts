@@ -22,7 +22,6 @@ import {
   startCaelundasDatabase,
 } from "../../../testing/support/database";
 import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
-import { buildTagPathsService } from "../../../testing/support/tag-paths";
 import { tagRepository } from "../../../testing/support/tag-repository";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
@@ -70,8 +69,6 @@ function tagged(
 
 /** Two minutes: one upsert of over a batch of events took 23 s on a loaded CI run (temporary). */
 const BULK_UPSERT_TIMEOUT_MILLISECONDS = 120_000;
-
-const tagPaths = buildTagPathsService();
 
 /** Every upsert refreshes the tag trees, over twenty seconds on a loaded CI run. */
 const UPSERT_TIMEOUT_MILLISECONDS = 60_000;
@@ -570,38 +567,33 @@ describe(
         ]);
       });
 
-      it("saves each node of a nested path once, under its ancestors and its nature and harmonic", async () => {
+      it("saves each value once, under its one field, however many events carry it", async () => {
         expect.hasAssertions();
 
-        const nestedTags = ["Simple Aspect", "Major Aspect", "Trine"];
+        const aspectTags = ["Simple Aspect", "Major Aspect", "Trine"];
 
         await service.upsert(
-          [tagged("Nested one", "2026-07-10T00:00:00Z", nestedTags)],
+          [tagged("Valued one", "2026-07-10T00:00:00Z", aspectTags)],
           philadelphia,
         );
         await service.upsert(
-          [tagged("Nested two", "2026-07-11T00:00:00Z", nestedTags)],
+          [tagged("Valued two", "2026-07-11T00:00:00Z", aspectTags)],
           philadelphia,
         );
-        const leaves = await tags.findBy({ name: "Trine" });
-        const [leaf] = leaves;
+        const trines = await tags.findBy({ name: "Trine" });
+        const [trine] = trines;
         const ancestors =
-          leaf === undefined ? [] : await treeOf(leaf, "ancestors");
+          trine === undefined ? [] : await treeOf(trine, "ancestors");
 
-        expect(leaves).toHaveLength(1);
-        expect(ancestors).toStrictEqual([
-          "Aspect",
-          "Harmonic",
-          "Harmonic 3",
-          "Major",
-          "Nature",
-          "Simple",
-          "Soft",
-          "Trine",
-        ]);
+        expect(trines).toHaveLength(1);
+        expect(trine).toMatchObject({
+          key: "simple-aspect_trine",
+          section: "Major",
+        });
+        expect(ancestors).toStrictEqual(["Simple Aspect", "Trine"]);
       });
 
-      it("tags an Aries event with its sign, element, modality and polarity side by side", async () => {
+      it("links an Aries ingress to every value that applies", async () => {
         expect.hasAssertions();
 
         const start = "2026-09-10T00:00:00Z";
@@ -630,162 +622,26 @@ describe(
         );
 
         expect(row?.tags).toStrictEqual(
-          expect.arrayContaining(["Aries", "Cardinal", "Fire", "Positive"]),
-        );
-        expect(roots).toStrictEqual(["Sign", "Sign", "Sign", "Sign"]);
-      });
-
-      it("lists a sign under its element, modality and polarity too, adding each edge once however often it is carried", async () => {
-        expect.hasAssertions();
-
-        const countEdges = async (): Promise<number> => {
-          const [row] = await database.dataSource.query<{ count: string }[]>(
-            `select count(*) from tag_edges`,
-          );
-
-          return Number(row?.count);
-        };
-        const events = [
-          tagged("Leo ingress", "2026-09-20T00:00:00Z", [
-            "Astronomy",
-            "Astrology",
-            "Ingress",
-            "Sun",
-            "Leo",
+          expect.arrayContaining([
+            "Aries",
+            "Cardinal",
+            "Domicile",
+            "Fire",
+            "Malefic",
+            "Mars",
+            "Perfective",
+            "Personal",
+            "Planet",
+            "Positive",
+            "Sign Transit",
+            "Whole",
           ]),
-        ];
-
-        await service.upsert(events, philadelphia);
-        const edges = await countEdges();
-        await service.upsert(events, philadelphia);
-        const leo = await tags.findOneByOrFail({ name: "Leo" });
-        const parents = await database.dataSource.query<{ name: string }[]>(
-          `select p."name" from tag_edges e join tags p on p.id = e.source_node
-        where e.target_node = $1 order by p."name"`,
-          [leo.id],
         );
-        const fire = await tags.findOneByOrFail({ name: "Fire" });
-        const under = await treeOf(fire, "descendants");
-
-        expect(parents.map(({ name }) => name)).toStrictEqual([
-          "Fire",
-          "Fixed",
-          "Positive",
-          "Zodiac",
-        ]);
-        await expect(countEdges()).resolves.toBe(edges);
-        expect(under).toStrictEqual(["Aries", "Fire", "Leo"]);
-      });
-
-      it("files a planetary phase under its Synodic stage, with its planet", async () => {
-        expect.hasAssertions();
-
-        const start = "2026-09-12T00:00:00Z";
-        await service.upsert(
-          [
-            tagged("Mars solar opposition", start, [
-              "Astronomy",
-              "Astrology",
-              "Planetary Phase",
-              "Martian",
-              "Solar Opposition",
-            ]),
-          ],
-          philadelphia,
-        );
-        const [row] = await findStoredEvents(database.dataSource, {
-          end: moment.utc("2026-09-13T00:00:00Z"),
-          latitude: philadelphia.latitude,
-          longitude: philadelphia.longitude,
-          start: moment.utc(start),
-        });
-        const [opposition] = await tags.findBy({ name: "Solar Opposition" });
-        const ancestors =
-          opposition === undefined ? [] : await treeOf(opposition, "ancestors");
-
-        expect(row?.tags).toStrictEqual(
-          expect.arrayContaining(["Mars", "Martian", "Solar Opposition"]),
-        );
-        expect(ancestors).toStrictEqual([
-          "Opposition",
-          "Planetary",
-          "Solar Opposition",
-          "Synodic",
-        ]);
-      });
-
-      it("puts Venus under Planet and Benefic as one node, however many events carry it", async () => {
-        expect.hasAssertions();
-
-        const start = "2026-10-10T00:00:00Z";
-        await service.upsert(
-          [
-            tagged("Venus one", start, ["Astronomy", "Astrology", "Venus"]),
-            tagged("Venus two", "2026-10-11T00:00:00Z", [
-              "Astronomy",
-              "Astrology",
-              "Venus",
-            ]),
-          ],
-          philadelphia,
-        );
-        const venus = await tags.findBy({ name: "Venus" });
-        const [node] = venus;
-        const parents = await database.dataSource.query<{ name: string }[]>(
-          `select p."name" from tag_edges e join tags p on p.id = e.source_node
-        where e.target_node = $1 order by p."name"`,
-          [node?.id],
-        );
-        const ancestors =
-          node === undefined ? [] : await treeOf(node, "ancestors");
-
-        expect(venus).toHaveLength(1);
-        expect(parents.map(({ name }) => name)).toStrictEqual([
-          "Benefic",
-          "Personal",
-          "Planet",
-        ]);
-        expect(ancestors).toStrictEqual([
-          "Benefic",
-          "Body",
-          "Inner",
-          "Personal",
-          "Planet",
-          "Polarity",
-          "Venus",
-        ]);
-      });
-
-      it("gives a node that already exists its other parent when an event carries it again", async () => {
-        expect.hasAssertions();
-
-        const [saturn] = await tags.findBy({ name: "Saturn" });
-        const edges = database.dataSource.getRepository("TagEdge");
-
-        expect(saturn).toBeUndefined();
-
-        await service.upsert(
-          [tagged("Saturn one", "2026-10-12T00:00:00Z", ["Saturn"])],
-          philadelphia,
-        );
-        const [created] = await tags.findBy({ name: "Saturn" });
-        await edges.delete({ targetNode: created?.id });
-        const social = await tags.findOneByOrFail({ name: "Social" });
-        await edges.insert({ sourceNode: social.id, targetNode: created?.id });
-        await service.upsert(
-          [tagged("Saturn two", "2026-10-13T00:00:00Z", ["Saturn"])],
-          philadelphia,
-        );
-        const parents = await database.dataSource.query<{ name: string }[]>(
-          `select p."name" from tag_edges e join tags p on p.id = e.source_node
-        where e.target_node = $1 order by p."name"`,
-          [created?.id],
-        );
-
-        expect(parents.map(({ name }) => name)).toStrictEqual([
-          "Malefic",
-          "Planet",
-          "Social",
+        expect(roots).toStrictEqual([
+          "Sign",
+          "Element",
+          "Modality",
+          "Sign Polarity",
         ]);
       });
 
@@ -838,7 +694,7 @@ describe(
         });
       });
 
-      it("stores each tag's menu flags and restores them when a rerun finds them changed", async () => {
+      it("stores each tag's menu flags and section and restores them when a rerun finds them changed", async () => {
         expect.hasAssertions();
 
         await service.upsert(
@@ -846,29 +702,30 @@ describe(
           philadelphia,
         );
 
-        const sign = await tags.findOneByOrFail({ name: "Element" });
-        const aries = await tags.findOneByOrFail({ name: "Aries" });
+        const element = await tags.findOneByOrFail({ key: "element" });
+        const aries = await tags.findOneByOrFail({ key: "sign_aries" });
 
-        expect(sign).toMatchObject({
-          isFilterable: false,
-          isGroupable: true,
+        expect(element).toMatchObject({
+          isFilterable: true,
           isSelectable: true,
           isSortable: true,
+          section: "Sign",
         });
-        expect(aries).toMatchObject({ isFilterable: true, isGroupable: true });
+        expect(aries).toMatchObject({
+          isFilterable: true,
+          isSelectable: false,
+          section: null,
+        });
 
-        await tags.update(sign.id, { isFilterable: true, isSortable: false });
+        await tags.update(element.id, { isSortable: false, section: "Other" });
         await service.upsert(
           [tagged("Flagged two", "2026-05-16T00:00:00Z", ["Aries"])],
           philadelphia,
         );
 
         await expect(
-          tags.findOneByOrFail({ name: "Element" }),
-        ).resolves.toMatchObject({
-          isFilterable: false,
-          isSortable: true,
-        });
+          tags.findOneByOrFail({ key: "element" }),
+        ).resolves.toMatchObject({ isSortable: true, section: "Sign" });
       });
 
       it("refuses two siblings whose names slug alike", async () => {
@@ -903,60 +760,21 @@ describe(
         ).rejects.toThrow('share the slug "group-clash" under');
       });
 
-      it("seeds the full known taxonomy including rare tags and excludes never-emitted keys", async () => {
+      it("seeds the full known taxonomy once, and a rerun changes nothing", async () => {
         expect.hasAssertions();
 
         await service.seedKnownTags();
-
-        const stored = await tags.find();
+        const stored = await tags.find({ order: { key: "asc" } });
+        await service.seedKnownTags();
         const keys = new Set(stored.map(({ key }) => key));
 
-        expect(keys).toContain("aspect_compound_stellium_12-body");
-        expect(keys).toContain("eclipse_solar_hybrid");
-        expect(keys).toContain("eclipse_lunar_penumbral");
-        expect(keys).toContain("body_point_north-lunar-node");
-        expect(keys).not.toContain("body_point_south-lunar-node");
-        expect(keys).not.toContain("body_point_lunar-perigee");
-        expect(keys).toContain("aspect_compound_triple_hammer");
-        expect(keys).toContain("aspect_compound_quadruple_mystic-rectangle");
-        expect(keys).toContain(
-          "planetary_synodic_conjunction_solar-conjunction",
-        );
-      });
-
-      it("refuses to give a node a parent that already has a different child of its name", async () => {
-        expect.hasAssertions();
-
-        const resolver = database.module.get(TagsService, { strict: false });
-        const now = moment.utc("2026-10-10T00:00:00Z");
-        const venusPaths = tagPaths
-          .classifyEvent({
-            end: now,
-            start: now,
-            tags: ["Astronomy", "Astrology", "Venus"],
-          })
-          .filter((path) => path.at(-1) === "Venus");
-        const resolve = async (): Promise<Map<string, string>> =>
-          database.dataSource.transaction(async (manager) =>
-            resolver.resolve(manager, venusPaths),
-          );
-
-        await resolve();
-        const edges = database.dataSource.getRepository<{
-          sourceNode: string;
-          targetNode: string;
-        }>("TagEdge");
-        const venus = await tags.findOneByOrFail({ name: "Venus" });
-        const benefic = await tags.findOneByOrFail({ name: "Benefic" });
-        await edges.delete({ sourceNode: benefic.id, targetNode: venus.id });
-        const saved = await tags.save(
-          tags.create({ key: "twin-venus", name: "Venus", slug: "venus" }),
-        );
-        await edges.insert({ sourceNode: benefic.id, targetNode: saved.id });
-
-        await expect(resolve()).rejects.toThrow(
-          'The tag "Venus" is already a different child of',
-        );
+        expect(keys).toContain("compound-size_12-bodies");
+        expect(keys).toContain("eclipse-type_penumbral");
+        expect(keys).toContain("body_north-lunar-node");
+        expect(keys).not.toContain("body_south-lunar-node");
+        await expect(
+          tags.find({ order: { key: "asc" } }),
+        ).resolves.toStrictEqual(stored);
       });
     });
   },

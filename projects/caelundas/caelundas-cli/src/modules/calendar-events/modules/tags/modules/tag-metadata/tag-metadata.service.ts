@@ -1,21 +1,36 @@
 import { Injectable } from "@nestjs/common";
+import _ from "lodash";
 
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { orbitalPoints } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { tagSlugPath } from "../../tags.utilities";
-
-import { ORBITAL_POINT_NOTES, TAG_NOTES } from "./tag-metadata-notes.constants";
 import {
-  GROUPABLE_TAGS,
-  TAG_ICON_BY_NAME,
-  TAG_MENU_EXCLUSIONS,
-  TAG_METADATA,
-} from "./tag-metadata.constants";
+  aspectBodies,
+  COMPOUND_ASPECT_BODIES,
+} from "../../../../../perfective/modules/aspects/aspects.constants";
+import {
+  BODY_KIND_BY_BODY,
+  BODY_SECTION_BY_TYPE,
+  BODY_TYPE_ICON_BY_CLASS,
+  ORDERED_BODIES,
+} from "../../../tag-paths/tag-dimensions.constants";
 
-import type { TagMenuFlags, TagMetadata } from "../../tags.types";
+import {
+  BODY_NOTES,
+  ORBITAL_POINT_NOTES,
+  POINT_NOTES,
+} from "./tag-metadata-notes.constants";
+import { TAG_TAXONOMY } from "./tag-metadata.constants";
+
+import type { Body } from "../../../../../ephemeris/ephemeris.types";
+import type {
+  TagDefinition,
+  TagFieldDefinition,
+  TagFields,
+  TagPath,
+} from "../../tags.types";
 
 /**
- * Reads the menu flags, icon and note a tag node is stored with.
+ * Holds the taxonomy of fields and values, and reads what each tag is stored with.
  */
 @Injectable()
 export class TagMetadataService {
@@ -24,93 +39,134 @@ export class TagMetadataService {
   constructor(
     private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {
-    this.orbitalPointNotes = Object.fromEntries(
-      orbitalPoints.map(({ kind, name, planet }) => [
-        tagSlugPath([
-          "Body",
-          "Point",
-          this.ephemerisConstantsService.bodyDisplayName(name),
+    const named: Readonly<Record<string, TagDefinition[]>> = {
+      Body: this.bodyValues(),
+      "Focal Body": this.focalValues(),
+    };
+    this.taxonomy = TAG_TAXONOMY.map((field) => ({
+      ...field,
+      values: named[field.name] ?? field.values,
+    }));
+    this.fieldsByPath = new Map(
+      this.taxonomy.flatMap((field, index) => [
+        [field.name, this.fieldsOf(field, index, true)],
+        ...field.values.map((value, place): [string, TagFields] => [
+          `${field.name}\u0000${value.name}`,
+          this.fieldsOf(value, place, false),
         ]),
-        ORBITAL_POINT_NOTES[kind](
-          this.ephemerisConstantsService.bodyDisplayName(planet),
-        ),
       ]),
     );
   }
 
   // 🔐 Private Fields
 
-  /** The note of every planet's orbital points, by slug path. */
-  private readonly orbitalPointNotes: Readonly<Record<string, string>>;
+  /** What each known tag is stored with, by its names. */
+  private readonly fieldsByPath: ReadonlyMap<string, TagFields>;
 
   // 🔑 Public Fields
 
+  /** Every field with its values, in rank order. */
+  public readonly taxonomy: readonly TagFieldDefinition[];
+
   // 🔏 Private Methods
 
-  /**
-   * The icon of the nearest ancestor of `path` with a metadata entry.
-   */
-  private inheritedIcon(path: readonly string[]): null | string {
-    for (let length = path.length - 1; length > 0; length -= 1) {
-      const inherited = TAG_METADATA[tagSlugPath(path.slice(0, length))]?.[0];
+  /** A body's note: its own, or what a planet's orbital point is. */
+  private bodyNote(body: Body): string {
+    const name = this.ephemerisConstantsService.bodyDisplayName(body);
+    const orbital = orbitalPoints.find((point) => point.name === body);
 
-      if (inherited !== undefined) {
-        return inherited;
-      }
-    }
-
-    return null;
+    return orbital === undefined
+      ? (BODY_NOTES[name] ?? POINT_NOTES[name] ?? "")
+      : ORBITAL_POINT_NOTES[orbital.kind](
+          this.ephemerisConstantsService.bodyDisplayName(orbital.planet),
+        );
   }
 
-  /**
-   * The icon of the node at `path`: its own entry, else one for its name or its last word, else the nearest ancestor's.
-   */
-  private tagIcon(path: readonly string[]): null | string {
-    const name = path.at(-1) ?? "";
-    const own =
-      TAG_METADATA[tagSlugPath(path)]?.[0] ??
-      TAG_ICON_BY_NAME[name] ??
-      TAG_ICON_BY_NAME[name.slice(name.lastIndexOf(" ") + 1)];
+  /** Every body events carry, sectioned by its type. */
+  private bodyValues(): TagDefinition[] {
+    const carried = new Set<Body>(aspectBodies);
 
-    return own ?? this.inheritedIcon(path);
+    return ORDERED_BODIES.filter((body) => carried.has(body)).map((body) => {
+      const name = this.ephemerisConstantsService.bodyDisplayName(body);
+      const [type, bodyClass = type] = BODY_KIND_BY_BODY[body];
+
+      return {
+        icon:
+          { Aphelion: "arrow-up-right", Perihelion: "arrow-down-left" }[
+            name.slice(name.lastIndexOf(" ") + 1)
+          ] ??
+          { Moon: "moon", Sun: "sun" }[name] ??
+          BODY_TYPE_ICON_BY_CLASS[bodyClass] ??
+          (type === "Asteroid" ? "mountain" : "map-pin"),
+        name,
+        note: this.bodyNote(body),
+        section: BODY_SECTION_BY_TYPE[type],
+      };
+    });
+  }
+
+  /** What a tag is stored with; only a field heads a menu and sorts. */
+  private fieldsOf(
+    tag: TagDefinition,
+    index: number,
+    isField: boolean,
+  ): TagFields {
+    return {
+      icon: tag.icon,
+      isDefaultGroup: tag.name === "Event Type" && isField,
+      isFilterable: true,
+      isGroupable: true,
+      isSelectable: isField,
+      isSortable: isField,
+      note: tag.note,
+      rank: index + 1,
+      section: tag.section ?? null,
+    };
+  }
+
+  /** The focal body values, in body order. */
+  private focalValues(): TagDefinition[] {
+    const focal = new Set(COMPOUND_ASPECT_BODIES);
+
+    return ORDERED_BODIES.filter((body) => focal.has(body)).map((body) => {
+      const name = this.ephemerisConstantsService.bodyDisplayName(body);
+
+      return {
+        icon: "crosshair",
+        name: `${name} Focal`,
+        note: `The pattern points at ${name}.`,
+      };
+    });
   }
 
   // 🌎 Public Methods
 
-  /**
-   * Whether each menu offers the node at `path`: every tag is grouped by, leaves included; structural tags are only grouped and sorted, applied ones filtered and grouped.
-   */
-  public tagMenuFlags(path: readonly string[]): TagMenuFlags {
-    const key = tagSlugPath(path);
-    const offers = (flag: keyof typeof TAG_MENU_EXCLUSIONS): boolean =>
-      !TAG_MENU_EXCLUSIONS[flag].includes(key);
-    const isStructural = GROUPABLE_TAGS.has(key);
-
-    return {
-      isDefaultGroup: offers("isDefaultGroup"),
-      isFilterable: offers("isFilterable"),
-      isGroupable: true,
-      isSelectable: offers("isSelectable"),
-      isSortable: isStructural && offers("isSortable"),
-    };
+  /** Every field and value the taxonomy holds, each field before its values. */
+  public knownTagPaths(): TagPath[] {
+    return this.taxonomy.flatMap((field): TagPath[] => [
+      [field.name],
+      ...field.values.map((value): TagPath => [field.name, value.name]),
+    ]);
   }
 
   /**
-   * The icon and note of the node at `path`, from its metadata entry or the notes.
+   * What the tag at `path` is stored with; an unknown raw tag is a root with no icon or note that does not sort.
    */
-  public tagMetadata(path: readonly string[]): TagMetadata {
-    const key = tagSlugPath(path);
-    const [, note = null] = TAG_METADATA[key] ?? [];
+  public tagFields(path: TagPath): TagFields {
+    const known = this.fieldsByPath.get(path.join("\u0000"));
 
-    return {
-      icon: this.tagIcon(path),
-      note:
-        note ??
-        TAG_NOTES[key] ??
-        this.orbitalPointNotes[key] ??
-        (key.startsWith("planetary_synodic_") && path.length > 3
-          ? "A phase of the planet's cycle with the Sun."
-          : null),
-    };
+    return _.clone(
+      known ?? {
+        icon: null,
+        isDefaultGroup: true,
+        isFilterable: true,
+        isGroupable: true,
+        isSelectable: true,
+        isSortable: false,
+        note: null,
+        rank: 0,
+        section: null,
+      },
+    );
   }
 }

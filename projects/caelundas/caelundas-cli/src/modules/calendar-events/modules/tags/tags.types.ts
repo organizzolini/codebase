@@ -4,6 +4,9 @@ import type { StoredCalendarEvent } from "../../calendar-events.types";
 /** The orbital group an asteroid sits in beneath `body_asteroid`. */
 export type AsteroidSubgroup = "Centaur" | "Main Belt" | "Trans-Neptunian";
 
+/** The kind of body a body is. */
+export type BodyType = "Asteroid" | "Luminary" | "Planet" | "Point";
+
 /** What classifying an event reads: raw tags, start and end. */
 export type ClassifiableEvent = Pick<
   StoredCalendarEvent,
@@ -16,9 +19,8 @@ export interface ClassifiedCalendarEvent {
   paths: readonly TagPath[];
 }
 
-/** Stored tags by id, parent and slug, and their edges. */
+/** Stored tags by id, parent and slug. */
 export interface KnownTags {
-  edges: Set<string>;
   fields: Map<string, TagFields>;
   ids: Map<string, string>;
   slugs: Map<string, string>;
@@ -33,6 +35,15 @@ export type PointSubgroup =
   | "Planetary Node"
   | "Solar Apsis";
 
+/** A tag as the taxonomy declares it. */
+export interface TagDefinition {
+  icon: string;
+  name: string;
+  note: string;
+  /** Its section in its field's list, or a field's menu heading. */
+  section?: string;
+}
+
 /** One row of `tag_edges`: a parent and its child. */
 export interface TagEdgeRow {
   sourceNode: string;
@@ -42,8 +53,15 @@ export interface TagEdgeRow {
 /** An element of the signs. */
 export type TagElement = "Air" | "Earth" | "Fire" | "Water";
 
+/** A field, under its menu heading, with its values. */
+export interface TagFieldDefinition extends TagDefinition {
+  section: string;
+  values: readonly TagDefinition[];
+}
+
 /** What a stored tag holds that a rerun may update. */
-export type TagFields = TagMenuFlags & TagMetadata & { rank: number };
+export type TagFields = TagMenuFlags &
+  TagMetadata & { rank: number; section: null | string };
 
 /**
  * Raw tag strings and the paths each stands for.
@@ -67,5 +85,5 @@ export interface TagMetadata {
   note: null | string;
 }
 
-/** Node's names from the root down, e.g. `["Type", "Aspect"]`. */
-export type TagPath = readonly [string, ...string[]];
+/** A field, or a field and one of its values, e.g. `["Body", "Mars"]`. */
+export type TagPath = readonly [field: string, value?: string];

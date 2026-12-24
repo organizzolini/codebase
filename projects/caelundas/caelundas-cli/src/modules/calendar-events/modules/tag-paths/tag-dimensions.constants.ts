@@ -1,9 +1,11 @@
 // 🔐 Private Constants
 
+import _ from "lodash";
 import { z } from "zod";
 
 import { MINUTES_PER_DAY } from "../../../../caelundas-cli.constants";
 import {
+  asteroids,
   calculatedPoints,
   deepSkyPoints,
   namedCalculatedPoints,
@@ -24,6 +26,7 @@ import type {
 } from "../../../perfective/modules/aspects/aspects.types";
 import type {
   AsteroidSubgroup,
+  BodyType,
   PointSubgroup,
   TagElement,
 } from "../tags/tags.types";
@@ -83,32 +86,26 @@ export const POLARITY_BY_ELEMENT: Readonly<Record<TagElement, string>> = {
   Water: "Negative",
 };
 
-/** Where beneath Yearly, and in which season, each annual solar cycle point sits. */
-export const KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT: Readonly<
-  Record<string, readonly [kind: readonly string[], season: string]>
+/** The year division and season of each annual solar cycle point. */
+export const DIVISION_AND_SEASON_BY_SOLAR_CYCLE_POINT: Readonly<
+  Record<string, readonly [division: string, season: string]>
 > = {
-  "Autumnal Equinox": [["Quarters", "Equinox"], "Autumn"],
-  Beltane: [["Eighths"], "Spring"],
-  "Eleventh Hexadecan": [["Hexadecan"], "Autumn"],
-  "Fifteenth Hexadecan": [["Hexadecan"], "Winter"],
-  "Fifth Hexadecan": [["Hexadecan"], "Summer"],
-  "First Hexadecan": [["Hexadecan"], "Spring"],
-  Imbolc: [["Eighths"], "Winter"],
-  Lammas: [["Eighths"], "Summer"],
-  "Ninth Hexadecan": [["Hexadecan"], "Autumn"],
-  Samhain: [["Eighths"], "Autumn"],
-  "Seventh Hexadecan": [["Hexadecan"], "Summer"],
-  "Summer Solstice": [["Quarters", "Solstice"], "Summer"],
-  "Third Hexadecan": [["Hexadecan"], "Spring"],
-  "Thirteenth Hexadecan": [["Hexadecan"], "Winter"],
-  "Vernal Equinox": [["Quarters", "Equinox"], "Spring"],
-  "Winter Solstice": [["Quarters", "Solstice"], "Winter"],
-};
-
-/** The half of a sign each raw peak tag names. */
-export const HALF_NAME_BY_RAW_TAG: Readonly<Record<string, string>> = {
-  "After Peak": "Second Half",
-  "Before Peak": "First Half",
+  "Autumnal Equinox": ["Quarters", "Autumn"],
+  Beltane: ["Eighths", "Spring"],
+  "Eleventh Hexadecan": ["Hexadecans", "Autumn"],
+  "Fifteenth Hexadecan": ["Hexadecans", "Winter"],
+  "Fifth Hexadecan": ["Hexadecans", "Summer"],
+  "First Hexadecan": ["Hexadecans", "Spring"],
+  Imbolc: ["Eighths", "Winter"],
+  Lammas: ["Eighths", "Summer"],
+  "Ninth Hexadecan": ["Hexadecans", "Autumn"],
+  Samhain: ["Eighths", "Autumn"],
+  "Seventh Hexadecan": ["Hexadecans", "Summer"],
+  "Summer Solstice": ["Quarters", "Summer"],
+  "Third Hexadecan": ["Hexadecans", "Spring"],
+  "Thirteenth Hexadecan": ["Hexadecans", "Winter"],
+  "Vernal Equinox": ["Quarters", "Spring"],
+  "Winter Solstice": ["Quarters", "Winter"],
 };
 
 /** Signs each planet is dignified or debilitated in, strongest first; the outer three by modern rulership, their exaltations being disputed. */
@@ -201,15 +198,8 @@ export const SYNODIC_STAGE_BY_PHASE: Readonly<Record<string, string>> = {
   "western elongation": "Elongation",
 };
 
-/** The subgroups of `body_asteroid`, in rank order. */
-export const ASTEROID_SUBGROUPS: readonly AsteroidSubgroup[] = [
-  "Main Belt",
-  "Centaur",
-  "Trans-Neptunian",
-];
-
 /**
- * Where each minor planet sits beneath `body_asteroid`, and its rank there:
+ * Where each minor planet sits among the asteroids, and its rank there:
  * the classical four, then discovery year.
  */
 export const ASTEROID_PLACEMENT: Record<
@@ -237,7 +227,7 @@ export const ASTEROID_PLACEMENT: Record<
   vesta: { rank: 3, subgroup: "Main Belt" },
 };
 
-/** The subgroups of `body_point`, in rank order. */
+/** The classes of point, in rank order. */
 export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
   "Lunar",
   "Solar Apsis",
@@ -247,7 +237,7 @@ export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
   "Deep Sky",
 ];
 
-/** Where each point sits beneath `body_point`: its subgroup. */
+/** The class of each point. */
 export const POINT_SUBGROUP_BY_POINT: Record<
   "lilith" | CalculatedPoint,
   PointSubgroup
@@ -286,45 +276,88 @@ export const POINT_NAMES = [
   ...deepSkyPoints,
 ];
 
-/** Where each body sits beneath Body: its class, and a planet's kind. */
-export const BODY_CLASS_BY_BODY: Record<Body, readonly string[]> = {
-  ...z
-    .record(z.enum(["lilith", ...calculatedPoints]), z.array(z.string()))
-    .parse(
-      Object.fromEntries(
-        ["lilith", ...calculatedPoints].map((point) => [point, ["Point"]]),
-      ),
+/** The type and class of every point. */
+const POINT_KINDS = z
+  .record(
+    z.enum(["lilith", ...calculatedPoints]),
+    z.tuple([z.literal("Point"), z.enum(POINT_SUBGROUPS)]),
+  )
+  .parse(
+    Object.fromEntries(
+      Object.entries(POINT_SUBGROUP_BY_POINT).map(([point, subgroup]) => [
+        point,
+        ["Point", subgroup],
+      ]),
     ),
-  astraea: ["Asteroid"],
-  ceres: ["Asteroid"],
-  chiron: ["Asteroid"],
-  eris: ["Asteroid"],
-  gonggong: ["Asteroid"],
-  haumea: ["Asteroid"],
-  hebe: ["Asteroid"],
-  hygiea: ["Asteroid"],
-  ixion: ["Asteroid"],
-  juno: ["Asteroid"],
-  jupiter: ["Planet", "Inner", "Social"],
-  makemake: ["Asteroid"],
-  mars: ["Planet", "Inner", "Personal"],
-  mercury: ["Planet", "Inner", "Personal"],
+  );
+
+/** The type and class of every asteroid. */
+const ASTEROID_KINDS = z
+  .record(
+    z.enum(asteroids).exclude(["lilith"]),
+    z.tuple([z.literal("Asteroid"), z.string()]),
+  )
+  .parse(
+    Object.fromEntries(
+      Object.entries(ASTEROID_PLACEMENT).map(([asteroid, { subgroup }]) => [
+        asteroid,
+        ["Asteroid", subgroup],
+      ]),
+    ),
+  );
+
+/** Each body's type and, but for a luminary, its class. */
+export const BODY_KIND_BY_BODY: Record<
+  Body,
+  readonly [type: BodyType, bodyClass?: string]
+> = {
+  ...POINT_KINDS,
+  ...ASTEROID_KINDS,
+  jupiter: ["Planet", "Social"],
+  mars: ["Planet", "Personal"],
+  mercury: ["Planet", "Personal"],
   moon: ["Luminary"],
   neptune: ["Planet", "Outer"],
-  nessus: ["Asteroid"],
-  orcus: ["Asteroid"],
-  pallas: ["Asteroid"],
-  pholus: ["Asteroid"],
   pluto: ["Planet", "Outer"],
-  quaoar: ["Asteroid"],
-  saturn: ["Planet", "Inner", "Social"],
-  sedna: ["Asteroid"],
+  saturn: ["Planet", "Social"],
   sun: ["Luminary"],
-  typhon: ["Asteroid"],
   uranus: ["Planet", "Outer"],
-  venus: ["Planet", "Inner", "Personal"],
-  vesta: ["Asteroid"],
+  venus: ["Planet", "Personal"],
 };
+
+/** The section of Body that holds each body type. */
+export const BODY_SECTION_BY_TYPE: Readonly<Record<BodyType, string>> = {
+  Asteroid: "Asteroids",
+  Luminary: "Luminaries",
+  Planet: "Planets",
+  Point: "Points",
+};
+
+/** The icon a body takes from its class, when not its type's. */
+export const BODY_TYPE_ICON_BY_CLASS: Readonly<Record<string, string>> = {
+  Outer: "telescope",
+  Personal: "user",
+  Social: "users",
+};
+
+/** Every body in rank order: luminaries, planets, asteroids, points. */
+export const ORDERED_BODIES: readonly Body[] = [
+  "sun",
+  "moon",
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+  "uranus",
+  "neptune",
+  "pluto",
+  ..._.sortBy(
+    asteroids.filter((asteroid) => asteroid !== "lilith"),
+    (asteroid) => ASTEROID_PLACEMENT[asteroid].rank,
+  ),
+  ...POINT_NAMES,
+];
 
 /**
  * The nature (hard, soft or neutral) and harmonic of each simple aspect.
