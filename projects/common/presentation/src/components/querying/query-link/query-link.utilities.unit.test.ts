@@ -571,6 +571,51 @@ describe("query-link utilities", () => {
       expect(read({}).filtering).toStrictEqual({ rules: [ROWS] });
     });
 
+    describe("a link naming a view", () => {
+      const rule: QueryFilterRule = {
+        field: "parity",
+        operator: "IS",
+        values: ["even"],
+      };
+      const catalog: QueryCatalog = {
+        ...REQUIRED_CATALOG,
+        views: [
+          {
+            children: [
+              {
+                name: "Even",
+                query: { filtering: { rules: [rule] } },
+                slug: "even",
+              },
+            ],
+            name: "Patterns",
+            slug: "patterns",
+          },
+        ],
+      };
+      const viewed: QueryState = { ...EMPTY_QUERY, viewing: { view: "even" } };
+
+      it("keeps the view's own rules beside the default", () => {
+        expect(withRequiredFilters(viewed, catalog).filtering).toStrictEqual({
+          rules: [ROWS, rule],
+        });
+      });
+
+      it("leaves out the view's rules once the link has its own", () => {
+        const value = { ...viewed, filtering: { rules: [ROWS] } };
+
+        expect(withRequiredFilters(value, catalog)).toBe(value);
+      });
+
+      it("gives a view the catalog lacks the default alone", () => {
+        const value = { ...viewed, viewing: { view: "missing" } };
+
+        expect(withRequiredFilters(value, catalog).filtering).toStrictEqual({
+          rules: [ROWS],
+        });
+      });
+    });
+
     it.each<[string, QueryFilterRule]>([
       ["an alternative", { ...ROWS, either: "search", values: ["5"] }],
       ["a rule with no value", { ...ROWS, values: [""] }],

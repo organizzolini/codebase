@@ -3,6 +3,7 @@ import {
   RELEVANCE_SORT,
   SCORED_OPERATORS,
 } from "../query-bar/query-bar.constants";
+import { findOption } from "../query-bar/query-bar.utilities";
 
 import {
   OPEN_COUNTED_PAGE,
@@ -236,13 +237,18 @@ export function withOpenPaths(
 }
 
 /**
- * The query with the default of each required filter it lacks, else itself.
+ * The query with the default of each required filter it lacks, else itself. With
+ * no filter of its own, it starts from its view's, which a filter replaces.
  */
 export function withRequiredFilters(
   state: QueryState,
   catalog: QueryCatalog,
 ): QueryState {
-  const rules = state.filtering?.rules ?? [];
+  const {
+    filtering = findOption(catalog.views, state.viewing?.view ?? "")?.query
+      ?.filtering,
+  } = state;
+  const rules = filtering?.rules ?? [];
   const met = new Set<string>();
   const missing: QueryFilterRule[] = [];
 

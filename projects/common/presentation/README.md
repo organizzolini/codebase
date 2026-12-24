@@ -128,7 +128,9 @@ Each slug is listed once.
 
 An attribute with `required: { rule }` requires its filter. The default `rule` is on that
 attribute, has a value and names no `either`. `withRequiredFilters(state, catalog)` adds
-each missing default ahead of the other rules, else returns `state` itself. Call it on
+each missing default ahead of the other rules, else returns `state` itself. A link that
+names a view and no filter starts from the view's rules, since a query's own filter
+replaces its view's. Call it on
 the query read from the link, before anything reads by it: a loader, `useResults`,
 `QueryResults` and the bar. An application that reads worded comparisons itself calls it
 after adding them.
