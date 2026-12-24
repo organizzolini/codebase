@@ -185,6 +185,8 @@ describe(PostgresqlSeedCommand, () => {
     ["1st=1", NUMBERS, "--limit 1st=1 must be <name>=<value>"],
     ["maximum=1000", DATES, "no --filter of fixture-db names {maximum}"],
     ["start=2026-03-01", NUMBERS, "no --filter of fixture-db names {start}"],
+    ["slug=a", "tags=slug = '{slug}'", "write {slug} outside quotes"],
+    ["slug=a", "tags=x = 'it''s' and slug like '%{slug}%'", "outside quotes"],
   ])("refuses --limit %s", async (limit, filter, message) => {
     expect.hasAssertions();
 

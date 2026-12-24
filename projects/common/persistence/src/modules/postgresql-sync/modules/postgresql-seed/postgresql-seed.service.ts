@@ -96,7 +96,13 @@ export class PostgresqlSeedService {
     const filters = filter.map((template) =>
       template.replaceAll(
         POSTGRESQL_SEED_PLACEHOLDER,
-        (_placeholder, name: string) => {
+        (placeholder, name: string, offset: number) => {
+          // Inside a string, the value's own quotes would end it.
+          if (template.slice(0, offset).split("'").length % 2 === 0) {
+            throw new PostgresqlSeedError(
+              `--filter ${template}: write ${placeholder} outside quotes`,
+            );
+          }
           const value = values.get(name);
           if (value === undefined) {
             throw new PostgresqlSeedError(

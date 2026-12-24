@@ -816,7 +816,7 @@ A project declares its limits in its `seed` target, as `--filter` templates in
 `options.args` with `{name}` placeholders, and their defaults there as `--limit`
 too: a later value for a name wins, so a caller's after `--` replaces the
 default. `{start}` and `{end}` alone have a built-in default. Each placeholder
-is filled as one quoted SQL literal, so write it without quotes:
+is filled as one quoted SQL literal, and one inside quotes is refused:
 `language = {language}`, `date {start}`, or for a list such as `ids=1,2,3`,
 `id = any(string_to_array({ids}, ',')::int[])`. A name is a letter, then letters,
 digits, `_`, or `-`. A value, which also reaches a shell, holds only letters,
