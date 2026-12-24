@@ -1,11 +1,19 @@
 import fs from "node:fs";
+import { setTimeout } from "node:timers/promises";
 
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import { ExecutionService } from "@codebase/processes";
 
-import { superseded, SUPERSEDED_LINE } from "./main-tip.constants";
+import {
+  MERGE_QUEUE_BRANCHES,
+  QUEUE_POLL_LIMIT,
+  QUEUE_POLL_MILLISECONDS,
+  superseded,
+  SUPERSEDED_LINE,
+  WAITING_MESSAGE,
+} from "./main-tip.constants";
 
 import type { Environment } from "../../deployment.types";
 
@@ -31,6 +39,23 @@ export class MainTipService {
 
   // 🔏 Private Methods
 
+  /** Reports whether the merge queue holds a group. */
+  private isQueueBusy(): boolean {
+    return (
+      this.execution
+        .requireSuccess(
+          this.execution.execute([
+            "git",
+            "ls-remote",
+            "origin",
+            MERGE_QUEUE_BRANCHES,
+          ]),
+          "git ls-remote origin",
+        )
+        .trim() !== ""
+    );
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -54,6 +79,23 @@ export class MainTipService {
     const tip = this.execution.execute(["git", "rev-parse", "FETCH_HEAD"]);
 
     return tip.stdout.trim() !== base;
+  }
+
+  /**
+   * Waits until the merge queue empties, `main` moves, or a group would have
+   * timed out, then reports whether `main` moved.
+   */
+  public async hasMovedOnceQueueEmpties(base: string): Promise<boolean> {
+    for (let look = 0; look < QUEUE_POLL_LIMIT; look += 1) {
+      if (!this.isQueueBusy() || this.hasMovedFrom(base)) {
+        break;
+      }
+
+      if (look === 0) console.info(WAITING_MESSAGE);
+      await setTimeout(QUEUE_POLL_MILLISECONDS);
+    }
+
+    return this.hasMovedFrom(base);
   }
 
   /**
