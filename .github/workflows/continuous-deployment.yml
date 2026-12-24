@@ -54,8 +54,8 @@ jobs:
             timeout: 12
           # Runs take 3.8 minutes at the median and 23.5 at most. A cold
           # analytical image build measured about 60 minutes, and 🔖 Tag Codebase
-          # waits up to 32 for the merge queue. The rest of 128 keeps a release
-          # without a registry cache from being killed before its push.
+          # waits up to 32 for the merge queue. 128 leaves room so a release
+          # without a registry cache is not killed before its push.
           - id: push-releases
             name: Releases
             emoji: 🦸
