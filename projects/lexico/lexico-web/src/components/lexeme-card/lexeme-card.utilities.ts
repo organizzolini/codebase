@@ -8,7 +8,7 @@ import {
 } from "@codebase/presentation";
 
 import {
-  DEFAULT_LEXICO_API_URL,
+  lexicoApiUrlSchema,
   MATCH_KINDS,
   READING_FIELDS,
 } from "./lexeme-card.constants";
@@ -238,7 +238,7 @@ function normalize(word: string): string {
 
 /** Where the lexico API serves GraphQL, as the environment names it. */
 function toApiUrl(): string {
-  return process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL;
+  return lexicoApiUrlSchema.parse(process.env["LEXICO_API_URL"]);
 }
 
 /**
