@@ -121,6 +121,18 @@ export function parseSkyfieldTarget(
     : undefined;
 }
 
+/** The link change into or out of the Skyfield layout: the whole ecliptic on the way in, the default drift on the way out. */
+export function toLayoutViewSearch(
+  from: unknown,
+  to: unknown,
+): Partial<SkyfieldParameters> {
+  const enters = parseLayoutName(to) === "skyfield";
+
+  return enters === (parseLayoutName(from) === "skyfield")
+    ? {}
+    : toTargetSearch(enters ? { kind: "sky", slug: "whole" } : undefined);
+}
+
 /** Writes a camera pose as link keys, leaving a default out. */
 export function toPoseSearch(
   pose: Readonly<SkyfieldCameraPose>,
@@ -141,6 +153,18 @@ export function toPoseSearch(
     "skyfield.lon": lon === DEFAULT_OBSERVER.longitudeDegrees ? undefined : lon,
     "skyfield.vFov":
       vFov === DEFAULT_OPTIONS.verticalFieldOfViewDegrees ? undefined : vFov,
+  };
+}
+
+/** Writes a target as link keys, or none, leaving the view to it. */
+export function toTargetSearch(
+  target: SkyfieldTarget | undefined,
+): Partial<SkyfieldParameters> {
+  return {
+    "skyfield.altBottom": undefined,
+    "skyfield.focus": target && formatSkyfieldTarget(target),
+    "skyfield.lon": undefined,
+    "skyfield.vFov": undefined,
   };
 }
 

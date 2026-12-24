@@ -148,7 +148,8 @@ The app draws the skyfield (the star-field behind the calendar) on a canvas. The
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
 `skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
 `useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
-drifts the backdrop behind the others, publishing a `{ background, frame, options, scene }` drawing each frame;
+drifts the backdrop behind the others, gliding between the two when the other's sky arrives
+(`blendFrames`), and publishing a `{ background, frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 `skyfield-projection.utilities.ts` alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
@@ -191,6 +192,8 @@ draw, or a star or constellation figure the drawn sky lacks), lists the aspects
 and eclipses held now, and clears it with × or Escape (an open menu or dialog,
 or a text field, takes Escape first). While focused the Altitude, Longitude and Zoom strips read
 the camera on screen and step from it: a pan releases the focus, a zoom keeps it.
+A layout change that enters or leaves the Skyfield layout (`toLayoutViewSearch`)
+resets the view's keys: `sky:whole` on the way in, none on the way out.
 
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then

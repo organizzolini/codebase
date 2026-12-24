@@ -21,6 +21,7 @@ import {
 
 import { prefersReducedMotion } from "./hooks/use-skyfield-motion/skyfield-camera.utilities";
 import {
+  beginTransition,
   createPlaybackListener,
   renderMotionFrame,
   startMotionLoop,
@@ -104,10 +105,13 @@ export function useSkyfieldCamera(
 
   useSyncEffect(() => {
     const motion = motionReference.current;
+
+    beginTransition(motion, sky);
+
     const animates = syncIncomingSky(sky, motion, target);
 
     renderMotionFrame(motion);
-    if (animates) {
+    if (animates || motion.transition !== undefined) {
       startMotionLoop(motion);
     }
   }, [sky, target.active]);

@@ -71,6 +71,8 @@ export interface SkyfieldMotionState {
   targetBodies: Map<string, SkyPoint>;
   targetCamera: SkyfieldCameraState;
   targetSidereal: number | undefined;
+  /** Set while the view glides into or out of the Skyfield layout. */
+  transition: SkyfieldTransition | undefined;
   viewport: undefined | Viewport;
 }
 
@@ -79,6 +81,16 @@ export interface SkyfieldProjected {
   canvas: HTMLCanvasElement;
   view: SkyfieldView;
   wheelShapes: readonly SkyfieldShape[];
+}
+
+/** A glide from the last layout's view to wherever this one's stands. */
+export interface SkyfieldTransition {
+  from: SkyfieldFrame;
+  /** From 0 to 1, before easing. */
+  progress: number;
+  startedAt: number | undefined;
+  /** The turn at the last frame. */
+  turnDegrees: number;
 }
 
 /** Inputs for the skyfield camera animator. */

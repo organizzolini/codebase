@@ -14,6 +14,7 @@ import {
   TUNING_MARGIN_PIXELS,
 } from "./skyfield-projection.constants";
 
+import type { SkyfieldTransition } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   ScreenPoint,
   SkyfieldFrame,
@@ -22,6 +23,37 @@ import type {
 } from "./use-skyfield-view.types";
 
 // 🌎 Public Functions
+
+/** The view part of the way through a glide, slow at both ends, turning the shorter way at the start and keeping to it. */
+export function blendFrames(
+  transition: SkyfieldTransition | undefined,
+  to: SkyfieldFrame,
+): SkyfieldFrame {
+  if (transition === undefined) {
+    return to;
+  }
+
+  const { from, progress } = transition;
+  const eased = progress ** 2 * (3 - 2 * progress);
+  const rest = 1 - eased;
+  const turn = to.rotationDegrees - from.rotationDegrees;
+
+  // The goal moves too: the turn nearest the last never flips to the other way.
+  transition.turnDegrees =
+    turn - 360 * Math.round((turn - transition.turnDegrees) / 360);
+
+  return {
+    ...to,
+    outerPolarDegrees: Math.max(from.outerPolarDegrees, to.outerPolarDegrees),
+    pole: {
+      x: from.pole.x * rest + to.pole.x * eased,
+      y: from.pole.y * rest + to.pole.y * eased,
+    },
+    rotationDegrees: from.rotationDegrees + transition.turnDegrees * eased,
+    scale: from.scale ** rest * to.scale ** eased,
+    zoom: from.zoom ** rest * to.zoom ** eased,
+  };
+}
 
 /** The backdrop: the window's height spans the field of view, pole above. */
 export function computeBackdropView(
@@ -104,24 +136,30 @@ export function computePolarView(
   };
 }
 
-/** The backdrop zoomed out until its whole star ring fits the window. */
-export function computeTuningView(backdrop: SkyfieldFrame): SkyfieldFrame {
+/** The backdrop zoomed out until its whole star ring fits the window, on a square of its background. */
+export function computeTuningView(
+  backdrop: SkyfieldFrame,
+  background: string,
+): { background: string; frame: SkyfieldFrame } {
   const { pole, viewport } = backdrop;
   // The ring passes the window's farthest corner, and its nearest edge.
   const outer =
     Math.hypot(viewport.width / 2, viewport.height - pole.y) +
     RING_MARGIN_PIXELS;
   const inner = Math.max(0, -pole.y - RING_MARGIN_PIXELS);
-  const fit =
-    Math.min(viewport.width, viewport.height) /
-    (2 * (outer + TUNING_MARGIN_PIXELS));
+  const smaller = Math.min(viewport.width, viewport.height);
+  const side = `${String(smaller)}px`;
+  const fit = smaller / (2 * (outer + TUNING_MARGIN_PIXELS));
 
   return {
-    ...backdrop,
-    pole: backdrop.center,
-    scale: backdrop.scale * fit,
-    tuning: { backdrop, inner: inner * fit, outer: outer * fit },
-    zoom: fit,
+    background: `${background} center / ${side} ${side} no-repeat`,
+    frame: {
+      ...backdrop,
+      pole: backdrop.center,
+      scale: backdrop.scale * fit,
+      tuning: { backdrop, inner: inner * fit, outer: outer * fit },
+      zoom: fit,
+    },
   };
 }
 

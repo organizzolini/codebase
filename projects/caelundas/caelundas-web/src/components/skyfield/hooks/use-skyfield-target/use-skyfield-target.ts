@@ -11,6 +11,7 @@ import {
   formatSkyfieldTarget,
   parseSkyfieldTarget,
   toPoseSearch,
+  toTargetSearch,
 } from "./skyfield-target.utilities";
 
 import type {
@@ -54,12 +55,7 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
         publishLiveSkyfieldCamera(pose, "follow");
       }
 
-      change({
-        "skyfield.altBottom": undefined,
-        "skyfield.focus": formatSkyfieldTarget(next),
-        "skyfield.lon": undefined,
-        "skyfield.vFov": undefined,
-      });
+      change(toTargetSearch(next));
     },
     [change, target],
   );

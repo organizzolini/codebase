@@ -38,7 +38,7 @@ export function CalendarFrame(
       className={className}
       data-testid="calendar-frame"
     >
-      <Skyfield className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" />
+      <Skyfield className="transition-opacity duration-700 motion-reduce:transition-none pointer-events-none fixed inset-0 -z-10 overflow-hidden" />
       {children}
     </div>
   );

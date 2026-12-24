@@ -293,18 +293,21 @@ describe("skyfield focus", () => {
     expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(1);
   });
 
-  it("keeps the focus across the month layout and back", async () => {
+  it("drops the focus on the way out, and frames the whole ecliptic on the way in", async () => {
     await renderSky(`${SKY_LINK}&skyfield.focus=body:mars`);
     await settleCamera();
 
     await pickCalendarLayout("Month");
     await screen.findByRole("grid", { name: "March 2026" });
+
+    expect(readLinkSearch()).not.toHaveProperty(["skyfield.focus"]);
+
     await pickCalendarLayout("Skyfield");
     await screen.findByTestId("skyfield-explorer-surface");
     await settleCamera();
 
-    expect(readFocus().button).toBe("Mars");
-    expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(1);
+    expect(readFocus().button).toBe("Whole sky");
+    expect(readFocus().focus).toBe("sky:whole");
   });
 
   it.each([true, false])(

@@ -78,6 +78,7 @@ function createMotionState(
     targetBodies: new Map(),
     targetCamera: camera,
     targetSidereal: 120,
+    transition: undefined,
     viewport: { height: 600, width: 800 },
   };
 }

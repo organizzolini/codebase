@@ -18,6 +18,7 @@ import {
   BODY_SETTLE_PIXELS,
   CAMERA_DAMPING_RATE,
   SETTLE_EPSILON,
+  TRANSITION_MILLISECONDS,
 } from "../../use-skyfield-camera.constants";
 
 import type {
@@ -36,6 +37,25 @@ import type {
 } from "../../use-skyfield-camera.types";
 
 // 🌎 Public Functions
+
+/** Moves a glide between layouts on to this moment, ending it once it has arrived. */
+export function advanceTransition(
+  motion: SkyfieldMotionState,
+  now: number,
+): void {
+  const { transition } = motion;
+
+  if (transition === undefined) {
+    return;
+  }
+
+  transition.startedAt ??= now;
+  transition.progress = (now - transition.startedAt) / TRANSITION_MILLISECONDS;
+
+  if (transition.progress >= 1) {
+    motion.transition = undefined;
+  }
+}
 
 /** Turns the backdrop about the pole at the link's speed, saying whether it stays still instead. */
 export function driftSidereal(
@@ -211,16 +231,6 @@ export function shouldLockSidereal(
       playback.currentTimeMs > playback.rangeStartMs ||
       motion.lockedRangeStartMs === playback.rangeStartMs)
   );
-}
-
-/** The tuning view's ground: a square as wide as the window's lesser side. */
-export function toTuningGround(
-  gradient: string,
-  { height, width }: Readonly<{ height: number; width: number }>,
-): string {
-  const side = `${String(Math.min(width, height))}px`;
-
-  return `${gradient} center / ${side} ${side} no-repeat`;
 }
 
 /** Turns the sky toward a newly arrived sky's sidereal angle, unless playback holds the dome's orientation. */

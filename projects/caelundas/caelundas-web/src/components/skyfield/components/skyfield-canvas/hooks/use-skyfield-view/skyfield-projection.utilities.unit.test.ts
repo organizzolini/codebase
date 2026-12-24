@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  blendFrames,
   computeBackdropView,
   computeEclipticLongitude,
   computePolarView,
@@ -12,6 +13,7 @@ import {
   unprojectScreenPoint,
 } from "./skyfield-projection.utilities";
 
+import type { SkyfieldTransition } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   ScreenPoint,
   SkyfieldFrame,
@@ -187,10 +189,80 @@ describe("skyfield-projection.utilities", () => {
     });
   });
 
+  describe(blendFrames, () => {
+    const from = {
+      ...FRAME,
+      pole: { x: 100, y: 0 },
+      rotationDegrees: 350,
+      scale: 400,
+      zoom: 4,
+    };
+    const to = {
+      ...FRAME,
+      pole: { x: 300, y: 200 },
+      rotationDegrees: 10,
+      scale: 100,
+      zoom: 1,
+    };
+
+    const glide = (progress: number): SkyfieldTransition => ({
+      from,
+      progress,
+      startedAt: 0,
+      turnDegrees: 0,
+    });
+
+    it("is the view itself with no glide under way", () => {
+      expect(blendFrames(undefined, to)).toBe(to);
+    });
+
+    it("starts from the one view and arrives at the other", () => {
+      expect(blendFrames(glide(0), to)).toMatchObject({
+        pole: from.pole,
+        rotationDegrees: 350,
+        scale: 400,
+      });
+      // A whole turn on, which draws the same.
+      expect(blendFrames(glide(1), to)).toMatchObject({
+        pole: to.pole,
+        rotationDegrees: 370,
+        scale: 100,
+      });
+    });
+
+    it("zooms evenly and turns the shorter way between", () => {
+      const half = blendFrames(glide(0.5), to);
+
+      expect(half).toMatchObject({
+        pole: { x: 200, y: 100 },
+        rotationDegrees: 360,
+      });
+      expect(half.scale).toBeCloseTo(200, 9);
+      expect(half.zoom).toBeCloseTo(2, 9);
+    });
+  });
+
+  describe("blendFrames toward a moving goal", () => {
+    it("keeps turning the way it started once the other way is shorter", () => {
+      const transition = {
+        from: FRAME,
+        progress: 0.5,
+        startedAt: 0,
+        turnDegrees: 0,
+      };
+      const turnTo = (rotationDegrees: number): number =>
+        blendFrames(transition, { ...FRAME, rotationDegrees }).rotationDegrees;
+      const start = turnTo(FRAME.rotationDegrees + 175);
+
+      expect(turnTo(FRAME.rotationDegrees + 185) - start).toBeCloseTo(5, 9);
+      expect(turnTo(FRAME.rotationDegrees - 170) - start).toBeCloseTo(7.5, 9);
+    });
+  });
+
   describe(computeTuningView, () => {
     it("fits the whole ring and its margin in the middle of the window", () => {
       const backdrop = computeBackdropView(BACKDROP_SETTINGS, VIEWPORT);
-      const tuning = computeTuningView(backdrop);
+      const { background, frame: tuning } = computeTuningView(backdrop, "red");
       // The ring passes the farthest corner by 24 pixels; the margin is 30.
       const extent = Math.hypot(600, 800 - backdrop.pole.y) + 24 + 30;
 
@@ -198,11 +270,12 @@ describe("skyfield-projection.utilities", () => {
       expect(tuning.zoom).toBeCloseTo(800 / (2 * extent), 12);
       expect(tuning.scale).toBeCloseTo(backdrop.scale * tuning.zoom, 12);
       expect(tuning.rotationDegrees).toBe(backdrop.rotationDegrees);
+      expect(background).toBe("red center / 800px 800px no-repeat");
     });
 
     it("carries the star rings in its own pixels", () => {
       const backdrop = computeBackdropView(BACKDROP_SETTINGS, VIEWPORT);
-      const { tuning, zoom } = computeTuningView(backdrop);
+      const { tuning, zoom } = computeTuningView(backdrop, "red").frame;
       const outer = Math.hypot(600, 800 - backdrop.pole.y) + 24;
 
       expect(tuning?.outer).toBeCloseTo(outer * zoom, 9);

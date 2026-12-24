@@ -34,6 +34,7 @@ describe(useSkyfieldMotion, () => {
           targetBodies: new Map(),
           targetCamera: target,
           targetSidereal: undefined,
+          transition: undefined,
           viewport: undefined,
         },
       },

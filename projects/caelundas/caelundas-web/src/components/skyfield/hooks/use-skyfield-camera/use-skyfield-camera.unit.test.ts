@@ -306,6 +306,119 @@ describe(useSkyfieldCamera, () => {
     }
   });
 
+  it("glides into the Skyfield layout from the backdrop, and back out to its drift", () => {
+    const run = controlFrames();
+    const backdrop = { ...buildSky({}), interactive: false };
+    const frame = (): undefined | { poleY: number; scale: number } => {
+      const drawn = getSkyfieldDrawing()?.frame;
+
+      return drawn && { poleY: drawn.pole.y, scale: drawn.scale };
+    };
+    let sky: SkyfieldCommitted = backdrop;
+    let options = createSkyfieldOptions({ interactive: false });
+
+    router.search = {};
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+    const outside = frame();
+
+    options = createSkyfieldOptions({ interactive: true });
+    router.search = { layout: "skyfield", "skyfield.focus": "sky:whole" };
+    rerender();
+
+    // Held until the layout's own sky arrives.
+    expect(frame()).toStrictEqual(outside);
+
+    sky = buildSky({ mars: [300, 200] });
+    rerender();
+
+    expect(frame()?.poleY).toBeCloseTo(outside?.poleY ?? Number.NaN, 6);
+    expect(frame()?.scale).toBeCloseTo(outside?.scale ?? Number.NaN, 6);
+
+    run(45);
+    const between = frame();
+
+    expect(between?.poleY).toBeGreaterThan(100);
+    expect(between?.poleY).toBeLessThan(300);
+    expect(run()).toBe(0);
+    expect(cameraOf()?.poleY).toBeCloseTo(400, 1);
+    expect(cameraOf()?.zoom).toBeCloseTo(0.4, 3);
+
+    options = createSkyfieldOptions({ interactive: false });
+    router.search = { layout: "month" };
+    sky = { ...backdrop };
+    rerender();
+
+    expect(frame()?.poleY).toBeCloseTo(400, 1);
+    // It arrives, and drifts on.
+    expect(run(120)).toBe(1);
+    expect(frame()).toStrictEqual(outside);
+  });
+
+  it("glides back from where it was when the layout is left on the way in", () => {
+    const run = controlFrames();
+    const backdrop = { ...buildSky({}), interactive: false };
+    const poleY = (): number =>
+      getSkyfieldDrawing()?.frame.pole.y ?? Number.NaN;
+    let sky: SkyfieldCommitted = backdrop;
+    let options = createSkyfieldOptions({ interactive: false });
+
+    router.search = {};
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+    const outside = poleY();
+
+    options = createSkyfieldOptions({ interactive: true });
+    router.search = { layout: "skyfield", "skyfield.focus": "sky:whole" };
+    sky = buildSky({});
+    rerender();
+    run(45);
+    const between = poleY();
+
+    options = createSkyfieldOptions({ interactive: false });
+    router.search = {};
+    rerender();
+
+    expect(poleY()).toBe(between);
+
+    sky = { ...backdrop };
+    rerender();
+
+    expect(poleY()).toBeCloseTo(between, 6);
+
+    run(45);
+
+    expect(poleY()).toBeLessThan(between);
+    expect(poleY()).toBeGreaterThan(outside);
+
+    run(75);
+
+    expect(poleY()).toBeCloseTo(outside, 6);
+  });
+
+  it("changes layouts at once under reduced motion", () => {
+    const run = controlFrames();
+    const backdrop = { ...buildSky({}), interactive: false };
+    let sky: SkyfieldCommitted = backdrop;
+    let options = createSkyfieldOptions({ interactive: false });
+
+    reduceMotion();
+    router.search = {};
+
+    const { rerender } = renderHook(() => useSkyfieldCamera({ options, sky }));
+
+    options = createSkyfieldOptions({ interactive: true });
+    router.search = { layout: "skyfield", "skyfield.focus": "sky:whole" };
+    sky = buildSky({});
+    rerender();
+    run(1);
+
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      pole: { x: 500, y: 400 },
+      zoom: 0.4,
+    });
+  });
+
   it("drifts the backdrop on, starting again only from another angle", () => {
     const run = controlFrames();
     const turn = (): number =>

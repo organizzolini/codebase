@@ -5,12 +5,40 @@ import {
   mergeSkyfieldChange,
   nameSkyfieldTarget,
   parseSkyfieldTarget,
+  toLayoutViewSearch,
   toPoseSearch,
 } from "./skyfield-target.utilities";
 
 const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
 
 describe("skyfield-target.utilities", () => {
+  describe(toLayoutViewSearch, () => {
+    const view = {
+      "skyfield.altBottom": undefined,
+      "skyfield.lon": undefined,
+      "skyfield.vFov": undefined,
+    };
+
+    it.each([
+      ["frames the whole ecliptic", "month", "skyfield", "sky:whole"],
+      ["frames the whole ecliptic", undefined, "skyfield", "sky:whole"],
+      ["goes back to the default drift", "skyfield", "week", undefined],
+      ["goes back to the default drift", "skyfield", undefined, undefined],
+    ])("%s from %s to %s", (_, from, to, focus) => {
+      expect(toLayoutViewSearch(from, to)).toStrictEqual({
+        ...view,
+        "skyfield.focus": focus,
+      });
+    });
+
+    it.each([
+      ["month", "week"],
+      ["skyfield", "skyfield"],
+    ])("leaves the view alone from %s to %s", (from, to) => {
+      expect(toLayoutViewSearch(from, to)).toStrictEqual({});
+    });
+  });
+
   describe(parseSkyfieldTarget, () => {
     it.each([
       "body:mars",
@@ -143,19 +171,28 @@ describe("skyfield-target.utilities", () => {
     it("keeps the focus on a zoom", () => {
       expect(
         mergeSkyfieldChange(focused, { "skyfield.vFov": 60 }, pose),
-      ).toStrictEqual({ ...focused, "skyfield.vFov": 60 });
+      ).toStrictEqual({
+        ...focused,
+        "skyfield.vFov": 60,
+      });
     });
 
     it("writes the default zoom while focused", () => {
       expect(
         mergeSkyfieldChange(focused, { "skyfield.vFov": undefined }, pose),
-      ).toStrictEqual({ ...focused, "skyfield.vFov": 90 });
+      ).toStrictEqual({
+        ...focused,
+        "skyfield.vFov": 90,
+      });
     });
 
     it("keeps the focus on any other change", () => {
       expect(
         mergeSkyfieldChange(focused, { "skyfield.stars": false }, pose),
-      ).toStrictEqual({ ...focused, "skyfield.stars": false });
+      ).toStrictEqual({
+        ...focused,
+        "skyfield.stars": false,
+      });
     });
 
     it("applies a change that sets the focus as given", () => {

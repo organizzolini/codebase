@@ -148,6 +148,10 @@ and rewritten when a setting next changes.
   `season:spring`, `apsis:perihelion` or `apsis:aphelion`, and `sky:whole`. A
   value that names none of these is ignored. A change to `skyfield.altBottom`
   or `skyfield.lon` releases it, keeping the view.
+- Changing to the Skyfield layout focuses `sky:whole`, and changing to another
+  goes back to the default drift, dropping the focus: both clear
+  `skyfield.altBottom`, `skyfield.lon` and `skyfield.vFov`. The view glides between the two, unless
+  the reader prefers reduced motion. A link opened in either draws as written.
 - `skyfield.debug=true` draws the zoomed-out tuning view.
 
 ## Stars and constellations

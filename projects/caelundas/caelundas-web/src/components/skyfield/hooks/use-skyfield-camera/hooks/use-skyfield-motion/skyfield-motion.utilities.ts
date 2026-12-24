@@ -1,6 +1,7 @@
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { getSkyfieldPlayback } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
+  blendFrames,
   computeBackdropView,
   computePolarView,
   computeTuningView,
@@ -10,6 +11,7 @@ import { clampNumber } from "../../../use-skyfield-overrides/skyfield-geometry.u
 import {
   findSkyfieldStar,
   getSkyfieldDetails,
+  getSkyfieldDrawing,
   publishSkyfieldCameraPose,
   publishSkyfieldDrawing,
 } from "../../../use-skyfield-overrides/skyfield-store.utilities";
@@ -22,6 +24,7 @@ import {
 } from "../../use-skyfield-camera.constants";
 
 import {
+  advanceTransition,
   driftSidereal,
   easeMotion,
   listDrawnBodies,
@@ -31,7 +34,6 @@ import {
   resetMotionState,
   sampleAndApplyPlaybackFrame,
   shortestAngleDelta,
-  toTuningGround,
   updateTargetSidereal,
 } from "./skyfield-camera.utilities";
 
@@ -48,6 +50,29 @@ import type {
 } from "../../use-skyfield-camera.types";
 
 // 🌎 Public Functions
+
+/** Starts a glide from the view on screen when the other layout's sky takes over. */
+export function beginTransition(
+  motion: SkyfieldMotionState,
+  sky: SkyfieldCommitted | undefined,
+): void {
+  if (!motion.sky || !sky || prefersReducedMotion()) {
+    motion.transition = undefined;
+
+    return;
+  }
+
+  const from = getSkyfieldDrawing()?.frame;
+
+  if (from && motion.sky.interactive !== sky.interactive) {
+    motion.transition = {
+      from,
+      progress: 0,
+      startedAt: undefined,
+      turnDegrees: 0,
+    };
+  }
+}
 
 /** Creates the initial mutable camera and body motion state for `useSkyfieldCamera`. */
 export function createInitialMotionState(
@@ -72,6 +97,7 @@ export function createInitialMotionState(
     targetBodies: new Map(),
     targetCamera: target,
     targetSidereal: undefined,
+    transition: undefined,
     viewport: undefined,
   };
 }
@@ -137,16 +163,19 @@ export function renderMotionFrame(
 
   // Drawn here: helpers would pass the call depth limit.
   const { options, sky, viewport } = ready;
-  const background = `linear-gradient(${options.backgroundTopColor}, ${options.backgroundBottomColor})`;
+  const gradient = `linear-gradient(${options.backgroundTopColor}, ${options.backgroundBottomColor})`;
   const siderealDegrees =
     motion.currentSidereal ?? sky.sky.localSiderealDegrees;
-  const frame = options.interactive
+  const view = options.interactive
     ? computePolarView(motion.camera, viewport, { siderealDegrees })
     : computeBackdropView({ ...options, siderealDegrees }, viewport);
+  const { background, frame } = options.debug
+    ? computeTuningView(view, gradient)
+    : { background: gradient, frame: view };
 
   publishSkyfieldDrawing({
     background,
-    frame,
+    frame: blendFrames(motion.transition, frame),
     options,
     scene: {
       almanac: motion.almanac,
@@ -155,10 +184,6 @@ export function renderMotionFrame(
       sky: sky.sky,
       symbols: motion.symbols,
     },
-    ...(options.debug && {
-      background: toTuningGround(background, viewport),
-      frame: computeTuningView(frame),
-    }),
   });
 
   if (options.interactive) {
@@ -168,7 +193,7 @@ export function renderMotionFrame(
   }
 }
 
-/** Runs the one animation loop: easing until all settles in the Skyfield layout, drifting behind the others. */
+/** Runs the one animation loop: easing until all settles in the Skyfield layout, drifting behind the others, and gliding between the two. */
 export function startMotionLoop(motion: SkyfieldMotionState): void {
   if (motion.frameId !== 0) {
     return;
@@ -178,14 +203,12 @@ export function startMotionLoop(motion: SkyfieldMotionState): void {
 
   const step = (now: number): void => {
     const elapsed = (now - lastTimestamp) / 1000;
+
+    advanceTransition(motion, now);
+
     const drift = motion.options?.interactive === false && motion.options;
 
-    // Too small a turn to see yet, or a playback frame is to ease and draw.
-    if (
-      drift
-        ? elapsed * drift.pixelsPerSecond < DRIFT_STEP_PIXELS
-        : SKYFIELD_DETAILS_STORE.playbackDrawing
-    ) {
+    if (skipsFrame(motion, drift, elapsed)) {
       motion.frameId = requestAnimationFrame(step);
 
       return;
@@ -208,7 +231,10 @@ export function startMotionLoop(motion: SkyfieldMotionState): void {
       : easeMotion(motion, Math.min(0.05, Math.max(0.001, elapsed)));
 
     renderMotionFrame(motion);
-    motion.frameId = settled ? 0 : requestAnimationFrame(step);
+    motion.frameId =
+      settled && motion.transition === undefined
+        ? 0
+        : requestAnimationFrame(step);
   };
 
   motion.frameId = requestAnimationFrame(step);
@@ -381,4 +407,16 @@ function shiftCamera(
       shortestAngleDelta(from.longitudeDegrees, to.longitudeDegrees),
     zoom: (camera.zoom * to.zoom) / from.zoom,
   };
+}
+
+/** Whether the drift since the last paint is too small to see, or a playback frame is to ease and draw. */
+function skipsFrame(
+  motion: SkyfieldMotionState,
+  drift: false | Readonly<{ pixelsPerSecond: number }>,
+  elapsed: number,
+): boolean {
+  return drift
+    ? motion.transition === undefined &&
+        elapsed * drift.pixelsPerSecond < DRIFT_STEP_PIXELS
+    : SKYFIELD_DETAILS_STORE.playbackDrawing;
 }
