@@ -31,6 +31,11 @@ ADMIN_PASSWORD="$(grep -E '^POSTGRES_PASSWORD=' "$ENV_FILE" | cut -d= -f2- | tr 
 # The searches: an ambiguous prefix, an enclitic, a misspelling, and an English word.
 TERMS=(am puellamque bellun love)
 PART_OF_SPEECH=noun
+# The embedding sizes `means` is timed at.
+VECTOR_SIZES=(256 512 1024)
+# Where `measure` reads its query files, and what a run does before its commit.
+QUERIES="$HERE/queries"
+EPILOGUE=""
 
 TMP="$(mktemp -d)"
 mkdir -p "$OUT"
@@ -129,7 +134,7 @@ SQL
 
 # A query file as psql sends it: without its semicolon, so `\bind` can follow.
 statement() {
-  sed '$ s/;$//' "$HERE/queries/$1.sql"
+  sed '$ s/;$//' "$QUERIES/$1.sql"
 }
 
 # One session: the first run, then the warm ones, with bound values. A run's time is
@@ -148,7 +153,7 @@ measure() {
       fi
       prologue
       if [ "$run" -eq 1 ]; then echo "\\o $rows"; fi
-      printf '%s\n' "$(statement "$query")" "$binding \\g" '\o /dev/null' 'commit;' '\timing off'
+      printf '%s\n' "$(statement "$query")" "$binding \\g" '\o /dev/null' "$EPILOGUE" 'commit;' '\timing off'
     done
     echo "\\o $TMP/peak.txt"
     echo "select (regexp_match(pg_read_file('/proc/' || pg_backend_pid() || '/status'), 'VmHWM:\\s+(\\d+)'))[1];"
@@ -175,6 +180,24 @@ measure() {
   esac
   printf '| %s | %s | %s | %.0f | %.0f | %.0f | %s |\n' \
     "${find:+$find + }$query" "$term" "$size" "$first" "$median" "$p95" "$peak" | tee -a "$SUMMARY"
+}
+
+# `means` at each vector size, over that size's copy. The vectors are random, so the
+# figures are for speed only. A run frees DuckLake's memory, as queryAnalytical does.
+measure_means() {
+  local QUERIES="$HERE/means" EPILOGUE="select ducklake.raw_query('SET memory_limit = ''16MB''');"
+  local size ingest bytes vector query binding
+  for size in "${VECTOR_SIZES[@]}"; do
+    ingest="$(psql_admin -At -v size="$size" -f "$QUERIES/ingest.sql" 2>>"$LOG" | awk '/^Time: / {print $2}')"
+    bytes="$(psql_admin -At -c "select sum(listed['data_file_size_bytes']::bigint) from ducklake.list_files('lexico_analytical', 'lexeme_embeddings') as listed")"
+    echo "means $size: ingest ms $ingest, ducklake bytes $bytes" | tee -a "$OUT/facts.txt"
+    vector="$(psql_admin -At -c "select array_to_json(benchmark.unit_vector($size))")"
+    for query in means-closest means-filtered means-groups means-page; do
+      binding="\\bind '$vector'"
+      if [ "$query" = means-filtered ]; then binding+=" '$PART_OF_SPEECH'"; fi
+      measure "$query" "$size" "$binding"
+    done
+  done
 }
 
 # The query's stems, from the stemmer that stored the translations'. Asked of Postgres
@@ -226,6 +249,7 @@ main() {
     measure matched-page "$term" "\\bind :ids :scores ''" find-similar "\\bind '$term' '$host' $edits $host_edits"
   done
   measure groups - "\\bind '$PART_OF_SPEECH'"
+  measure_means
   echo "results: $RESULTS and $SUMMARY"
 }
 

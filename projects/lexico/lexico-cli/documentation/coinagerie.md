@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **agr**: Abbreviated praenomen key for Agrippa in the manual praenomen table, expanded only to its masculine form.
 - **ambrose**:
 - **ammianus**: Short literature slug that the literature constants map to the full author name Ammianus Marcellinus.
+- **analytical**: The DuckDB copies of dictionary tables, which a test database installs so lexico-db migrations can run.
 - **ap**: Abbreviated praenomen key for Appius, which the manual praenomen table expands to feminine Appia or masculine Appius.
 - **apicius**: Author slug for the Roman cookery writer Apicius, whose appendicula and excerpta texts the library ingests from Open Greek and Latin.
 - **apollinaris**:
@@ -36,6 +37,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decimus**:
 - **degree**: Comparison grade of an adjective or adverb, such as positive, comparative, or superlative, set on manual inflections.
 - **dictionary**: Main ingestion stage that parses cached Wiktionary pages into lexemes, forms, and translations, run by the dictionary command.
+- **dimension**: One of the numbers of a meaning vector; lexico-db fixes how many the embeddings command asks for.
 - **diphthong**: Pair of vowels ae or oe, which medieval spelling writes as e, so word linking tries that reading only after stricter spellings fail.
 - **disambiguator**: Numeric index that tells apart lexemes sharing a lemma, saved on each lexeme and used to reload it by lemma.
 - **division**:
@@ -45,6 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **epigraphik**: Prefix of Epigraphik-Datenbank Clauss-Slaby, the inscription source whose command, provider, and chunk schema this CLI reads.
 - **eucherius**:
 - **eugippius**:
+- **exhaust**: To spend the whole daily request quota of the hosted model, which ends the embeddings command cleanly.
 - **floruit**:
 - **fundort**:
 - **hilary**:
@@ -95,6 +98,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **priscillian**:
 - **pronunciation**: Module and service that derive phonemic and phonetic spellings for each Wiktionary entry, in classical or ecclesiastical mode.
 - **prudentius**:
+- **quota**: The requests a day the hosted model allows, after which the embeddings command stops until tomorrow.
 - **recognise**: Token linked to a dictionary Word, so counted among a Text's recognised words.
 - **relink**: Link ingested literature words to the dictionary again, without reading any text, run by the literature command with its relink flag.
 - **remigius**:

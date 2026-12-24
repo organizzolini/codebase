@@ -51,6 +51,11 @@ export type {
   PrepositionCase,
   VerbConjugation,
 } from "./modules/dictionary/dictionary.types";
+export { EMBEDDING_DIMENSIONS } from "./modules/dictionary/modules/embedding/embedding.constants";
+export {
+  LexemeEmbedding,
+  QueryEmbedding,
+} from "./modules/dictionary/modules/embedding/embedding.entities";
 export {
   AdjectivalForm,
   AdverbForm,

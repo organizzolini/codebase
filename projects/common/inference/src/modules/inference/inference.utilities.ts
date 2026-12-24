@@ -137,7 +137,7 @@ export function parseEmbeddings(
   };
 }
 
-/** Waits out a retry delay, ending early when the caller's signal aborts. */
+/** Waits out a delay, ending early when the caller's signal aborts. */
 export async function pause(
   delay: number,
   signal: AbortSignal | undefined,

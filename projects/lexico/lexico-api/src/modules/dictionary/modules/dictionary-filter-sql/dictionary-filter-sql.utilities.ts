@@ -3,6 +3,13 @@
 import { GraphQLError } from "graphql";
 
 import { ConditionOperator } from "@codebase/interface";
+import {
+  type DataSource,
+  Lexeme,
+  Translation,
+  Word,
+  WordLexeme,
+} from "@codebase/lexico-db";
 
 import { COMBINING_DIACRITICS_PATTERN } from "../search/modules/macrons/macrons.constants";
 import {
@@ -21,6 +28,7 @@ import { NO_SCORES } from "./dictionary-filter-sql.constants";
 
 import type {
   DictionaryExpression,
+  FilterTables,
   FilterWriter,
   TextMatches,
   TextSource,
@@ -56,6 +64,19 @@ export function encliticTier(
     score: String(SCORE_ENCLITIC),
     source: "lemma",
   });
+}
+
+/** The schema-qualified tables, as the entities name them. */
+export function filterTables(dataSource: DataSource): FilterTables {
+  const path = (entity: Parameters<DataSource["getMetadata"]>[0]): string =>
+    dataSource.getMetadata(entity).tablePath;
+
+  return {
+    lexemes: path(Lexeme),
+    translations: path(Translation),
+    wordLexemes: path(WordLexeme),
+    words: path(Word),
+  };
 }
 
 /** A column only some inflections have; empty for the rest. */

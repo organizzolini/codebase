@@ -1,4 +1,5 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 
 import {
   ConditionOperator,
@@ -24,7 +25,9 @@ import type { GraphQLData } from "@codebase/interface";
 export class CatalogService {
   // 🏗 Dependency Injection
 
-  public constructor() {}
+  public constructor(
+    @Inject(ConfigService) private readonly configuration: ConfigService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -32,16 +35,28 @@ export class CatalogService {
 
   // 🔏 Private Methods
 
+  /** Whether the service that reads meanings is set up. */
+  private isMeaningOffered(): boolean {
+    return ["OPENROUTER_API_KEY", "OPENROUTER_EMBEDDING_MODEL"].every((name) =>
+      Boolean(this.configuration.get<string>(name)),
+    );
+  }
+
   /** A discrete attribute matches options; a filterable other one, text. */
   private operatorsOf({
     options,
+    slug,
     strips,
   }: DictionaryAttributeDefinition): ConditionOperator[] {
     if (options) {
       return [ConditionOperator.IS];
     }
 
-    return strips.includes(QueryStrip.FILTER) ? [...TEXT_OPERATORS] : [];
+    if (!strips.includes(QueryStrip.FILTER)) return [];
+
+    return slug === "translation" && this.isMeaningOffered()
+      ? [...TEXT_OPERATORS, ConditionOperator.MEANS]
+      : [...TEXT_OPERATORS];
   }
 
   // 🌎 Public Methods

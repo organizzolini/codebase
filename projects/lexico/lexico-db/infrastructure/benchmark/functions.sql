@@ -7,3 +7,10 @@ begin
     raise exception 'damerau_levenshtein runs only in DuckDB';
 end
 $function$;
+
+create function lexico_analytical.list_cosine_similarity(source real[], target real[]) returns real
+language plpgsql as $function$
+begin
+    raise exception 'list_cosine_similarity runs only in DuckDB';
+end
+$function$;

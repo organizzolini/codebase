@@ -125,6 +125,67 @@ load of 2.3 to 3.8. Postgres finds text matches; DuckDB does everything else.
 matches a large part of the dictionary: _a_ alone matches 45,088 of the 53,257
 lemmas.
 
+## Search by meaning
+
+Task #3588: can `means` (spec #3556) stay under a warm p95 of 500 ms? **Yes at
+512 numbers a vector, not at 1,024.** The benchmark gives each of the 53,257
+lemmas a random unit vector, so these figures say nothing about what `means`
+finds. Each statement ([means](means)) takes the closest 200 lemmas of one model
+with no index, from a `lexeme_embeddings` shaped as the real copy is, joined to
+`lexemes`: all of them, nouns only, counted by part of speech, and a page of 50.
+
+Measured as the other searches are, except that a run also frees DuckLake's
+memory before its commit, as `queryAnalytical` does. Milliseconds and MB. The
+first four figures are from one whole run on 2026-12-24 at a load of 0.6 to 1.3.
+_Loaded_ is the p95 of an earlier whole run, without the model filter, while
+other work shared the machine, at a load of 0.9 to 5.5.
+
+| Numbers | Statement   | First | Median |     p95 | Peak | Loaded p95 |
+| ------: | ----------- | ----: | -----: | ------: | ---: | ---------: |
+|     256 | closest 200 |   222 |    169 |     221 |  138 |        283 |
+|     256 | nouns only  |   216 |    166 |     196 |  136 |        289 |
+|     256 | by part     |   258 |    175 |     206 |  139 |        332 |
+|     256 | page of 50  |   227 |    162 |     197 |  137 |        405 |
+|     512 | closest 200 |   383 |    325 |     359 |  204 |        469 |
+|     512 | nouns only  |   333 |    265 |     300 |  206 |    **629** |
+|     512 | by part     |   356 |    345 |     384 |  202 |    **536** |
+|     512 | page of 50  |   401 |    302 |     344 |  196 |    **577** |
+|   1,024 | closest 200 |   741 |    658 | **710** |  289 |    **813** |
+|   1,024 | nouns only  |   580 |    550 | **629** |  284 |    **924** |
+|   1,024 | by part     |   664 |    676 | **758** |  257 |    **859** |
+|   1,024 | page of 50  |   719 |    688 | **739** |  291 |    **696** |
+
+| Numbers | On disk | Ingest       |
+| ------: | ------: | ------------ |
+|     256 |   55 MB | 0.5 to 0.8 s |
+|     512 |  110 MB | 1.0 to 1.5 s |
+|   1,024 |  219 MB | 2.1 to 2.6 s |
+
+- **512 is the decision for a quiet machine, not a busy one.** Its p95 stayed at
+  or under 389 ms in every run of this part alone, at loads of 0.9 to 6. Whole
+  runs on a busy machine took it past 500 ms: to 629 ms above, and to 890 ms at
+  a load near 8, where 256 reached 559 ms. 1,024 missed in every run.
+- **The cap held.** Every statement ran under the 384 MB DuckDB limit, and no
+  backend's resident memory passed 291 MB.
+- **DuckLake 1.1.0 has no fixed-size array.** A `FLOAT[3]` column fails with
+  `unsupported type`. A Postgres `real[]` column is stored as a list, and
+  inserting from one works.
+- **The statements use `list_cosine_similarity`**, the same measure. A statement
+  Postgres parses cannot name an array's length, so `array_cosine_similarity`
+  finds no matching function. Through `ducklake.query`, casting each list to an
+  array was no faster at 1,024 (0.69 to 0.79 s against 0.59 to 0.69 s).
+- **The query vector is bound as text**, `[0.1,…]`, and read by
+  `cast(lower($1) as real[])`. `ducklake.query` takes no bound value.
+- **The ingest must shrink the row groups.** At its 256 MB, inserting 512 or
+  1,024 numbers a lemma into a new table runs out of memory. With
+  `parquet_row_group_size` 8192 all three sizes fit. DuckLake refuses the option
+  on a table made in the same transaction, which is how a migration makes one and
+  how the ingest rebuilds a lost one, so migration `1798300000000` sets it for
+  the database's whole DuckLake catalogue.
+- That option costs the other searches nothing that shows. In two whole runs with
+  it and two without, at full row counts, every two-step p95 was 31 to 123 ms
+  with it and 32 to 101 ms without.
+
 ## How the two forms differ
 
 - **Similarity.** One step uses Damerau-Levenshtein distance. Two steps use what
@@ -198,4 +259,4 @@ dictionary there, leave `BENCHMARK_COPIES` at 1.
 Other variables: `BENCHMARK_WARM_RUNS` (default 10), `BENCHMARK_PORT` (5441),
 `BENCHMARK_OUT` (`output/lexico-benchmark`, which gets `summary.md`,
 `results.csv` and `facts.txt`) and `BENCHMARK_KEEP=1` to keep the container. A
-run takes under a minute for the slice and about three at the full counts.
+run takes under a minute for the slice and about four at the full counts.

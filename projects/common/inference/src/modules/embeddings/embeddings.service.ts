@@ -47,7 +47,9 @@ export class EmbeddingsService {
     texts: string[],
     options: EmbedOptions,
   ): Promise<InferenceResult<EmbeddingResult>> {
-    await this.rateLimiter.acquire();
+    await this.rateLimiter.acquire(options.signal);
+
+    const timeout = AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS);
 
     const response = await fetch(`${OPENROUTER_BASE_URL}/embeddings`, {
       body: JSON.stringify({
@@ -61,7 +63,9 @@ export class EmbeddingsService {
         "Content-Type": "application/json",
       },
       method: "POST",
-      signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
+      signal: options.signal
+        ? AbortSignal.any([timeout, options.signal])
+        : timeout,
     });
 
     if (!response.ok) {

@@ -50,6 +50,7 @@ export type LexemeMatchKind =
   | "exact-form"
   | "exact-lemma"
   | "fuzzy"
+  | "meaning"
   | "prefix"
   | "translation-exact"
   | "translation-prefix";
