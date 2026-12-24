@@ -90,6 +90,7 @@ export class DatabaseService {
     records: readonly Pick<MeanderRecord, "attributes" | "code">[],
   ): Promise<void> {
     const registered = await manager.getRepository(Characteristic).find({
+      order: { key: "ASC" },
       select: { key: true },
     });
     const known = new Set(registered.map(({ key }) => key));
@@ -231,7 +232,7 @@ export class DatabaseService {
     await within.transaction(async (manager) => {
       const held = await manager
         .getRepository(Characteristic)
-        .find({ select: { key: true } });
+        .find({ order: { key: "ASC" }, select: { key: true } });
       const heldKeys = new Set(held.map((row) => row.key));
 
       // An upsert burns an identity value per row even when the row exists, so
