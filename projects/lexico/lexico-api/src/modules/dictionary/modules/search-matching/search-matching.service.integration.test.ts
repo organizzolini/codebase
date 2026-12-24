@@ -121,8 +121,8 @@ describe("search matching integration suite", () => {
     ["puellamque", ["puella WORD_EXACT", "-que ENCLITIC"]],
     ["sine", ["si LEMMA_EXACT", "sine LEMMA_EXACT"]],
     ["tabula", ["tabula1 PREFIX", "tabula2 PREFIX"]],
-    ["bellun", ["bellum FUZZY", "bellus FUZZY"]],
-    ["fortunx", ["fortuna FUZZY", "fortunae FUZZY"]],
+    ["bellun", ["bellum FUZZY 1", "bellus FUZZY 1"]],
+    ["fortunx", ["fortuna FUZZY 1", "fortunae FUZZY 2"]],
     ["vocabant", ["voco WORD_EXACT"]],
     [
       "cantoque",
@@ -133,7 +133,7 @@ describe("search matching integration suite", () => {
         "cantor PREFIX",
         "cantorum PREFIX",
         "cantosum PREFIX",
-        "canti FUZZY",
+        "canti FUZZY 1",
       ],
     ],
     // A translation starting with the text outranks a lemma that does.
@@ -145,7 +145,7 @@ describe("search matching integration suite", () => {
         "cantor TRANSLATION_PREFIX",
         "cantorum TRANSLATION_PREFIX",
         "cantosum PREFIX",
-        "canti FUZZY",
+        "canti FUZZY 1",
       ],
     ],
     ["laudove", ["laudo LEMMA_EXACT", "-ve ENCLITIC"]],
@@ -186,7 +186,9 @@ describe("search matching integration suite", () => {
     );
 
     expect(
-      lemmas.map(({ lemma, match }) => `${lemma} ${String(match?.source)}`),
+      lemmas.map(({ lemma, match }) =>
+        [lemma, match?.source, match?.distance].filter(Boolean).join(" "),
+      ),
     ).toStrictEqual(expected);
   });
 });

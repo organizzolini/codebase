@@ -6,7 +6,6 @@ import { ENTITY_ID_PATTERN, LOAD_CHUNK_SIZE } from "./pagination.constants";
 
 import type {
   ConnectionQuery,
-  CursorClaim,
   CursorPosition,
   IdentifiedEntity,
   PageLimits,
@@ -36,41 +35,10 @@ export class PaginationService {
   // 🔏 Private Methods
 
   /**
-   * Reads the row a cursor claims to name, or null when the cursor is absent or
-   * not one the connection hands out.
-   */
-  private decodeCursor<
-    Node extends IdentifiedEntity,
-    Row extends IdentifiedEntity,
-  >(
-    query: ConnectionQuery<Node, Row>,
-    cursor: null | string | undefined,
-  ): CursorClaim | null {
-    if (query.cursor === undefined) {
-      const id = this.readCursorId(cursor);
-      return id === null ? null : { id };
-    }
-    return typeof cursor === "string" ? query.cursor.decode(cursor) : null;
-  }
-
-  /** Encodes the cursor a connection hands out for the row at a position. */
-  private encodeCursor<
-    Node extends IdentifiedEntity,
-    Row extends IdentifiedEntity,
-  >(query: ConnectionQuery<Node, Row>, position: CursorPosition): string {
-    return query.cursor === undefined
-      ? this.graphqlServerService.toCursor({ id: position.id })
-      : query.cursor.encode(position);
-  }
-
-  /**
    * Loads a page's entities in chunks, keeping page order, so no statement binds too many ids for Postgres.
    */
-  private async loadInOrder<
-    Node extends IdentifiedEntity,
-    Row extends IdentifiedEntity,
-  >(
-    query: ConnectionQuery<Node, Row>,
+  private async loadInOrder<Node extends IdentifiedEntity>(
+    query: ConnectionQuery<Node>,
     positions: readonly CursorPosition[],
   ): Promise<Node[]> {
     if (positions.length === 0) {
@@ -83,10 +51,7 @@ export class PaginationService {
     }
     const loaded = await Promise.all(
       chunks.map(async (chunk) =>
-        query.load(
-          chunk.map((position) => position.id),
-          new Map(chunk.map((position) => [position.id, position.key])),
-        ),
+        query.load(chunk.map((position) => position.id)),
       ),
     );
     const byId = new Map(loaded.flat().map((node) => [node.id, node]));
@@ -99,14 +64,11 @@ export class PaginationService {
   /**
    * Reads a page's needs from a filtered query in one statement, so the filter runs once.
    */
-  private async readPage<
-    Node extends IdentifiedEntity,
-    Row extends IdentifiedEntity,
-  >(
-    query: ConnectionQuery<Node, Row>,
+  private async readPage<Node extends IdentifiedEntity>(
+    query: ConnectionQuery<Node>,
     page: {
-      readonly after: CursorClaim | null;
-      readonly before: CursorClaim | null;
+      readonly after: null | string;
+      readonly before: null | string;
       readonly limits: PageLimits;
     },
   ): Promise<PageRead> {
@@ -115,8 +77,8 @@ export class PaginationService {
     const filtered = builder
       .select(`${builder.alias}.id`, "id")
       .addSelect(query.sortKey, "key");
-    const after = this.selectClaimedRow("after", page.after);
-    const before = this.selectClaimedRow("before", page.before);
+    const after = this.selectCursorRow("after", page.after);
+    const before = this.selectCursorRow("before", page.before);
     const fromBack = limits.first === null && limits.last !== null;
     const direction = fromBack ? "DESC" : "ASC";
     const limit = limits.first ?? limits.last;
@@ -155,26 +117,22 @@ export class PaginationService {
   }
 
   /**
-   * Selects the filtered row a cursor claims, as a CTE holding that row or none, matched by id and any claimed sort key.
+   * Selects the filtered row a cursor names, as a CTE holding that row or none.
    */
-  private selectClaimedRow(
+  private selectCursorRow(
     name: "after" | "before",
-    claim: CursorClaim | null,
+    id: null | string,
   ): SqlCondition {
-    if (claim === null) {
+    if (id === null) {
       return {
         parameters: {},
         sql: `SELECT "id", "key" FROM "filtered" WHERE FALSE`,
       };
     }
 
-    const keyed = "key" in claim;
     return {
-      parameters: {
-        [`${name}CursorId`]: claim.id,
-        [`${name}CursorKey`]: claim.key,
-      },
-      sql: `SELECT "id", "key" FROM "filtered" WHERE "id" = :${name}CursorId${keyed ? ` AND "key" = :${name}CursorKey` : ""}`,
+      parameters: { [`${name}CursorId`]: id },
+      sql: `SELECT "id", "key" FROM "filtered" WHERE "id" = :${name}CursorId`,
     };
   }
 
@@ -193,11 +151,8 @@ export class PaginationService {
   /**
    * Pages a filtered query into a Relay connection in SQL, matching load-everything-then-slice results. Unknown cursors are ignored; `first` applies before `last`.
    */
-  public async paginateQuery<
-    Node extends IdentifiedEntity,
-    Row extends IdentifiedEntity = Node,
-  >(
-    query: ConnectionQuery<Node, Row>,
+  public async paginateQuery<Node extends IdentifiedEntity>(
+    query: ConnectionQuery<Node>,
     pagination: PaginationParameters = {},
   ): Promise<Connection<Node>> {
     const limits: PageLimits = {
@@ -205,15 +160,12 @@ export class PaginationService {
       last: this.readCount(pagination.last),
     };
     const read = await this.readPage(query, {
-      after: this.decodeCursor(query, pagination.after),
-      before: this.decodeCursor(query, pagination.before),
+      after: this.readCursorId(pagination.after),
+      before: this.readCursorId(pagination.before),
       limits,
     });
     const page = this.slicePage(read.window, limits);
     const nodes = await this.loadInOrder(query, page.ids);
-    const keys = new Map(
-      page.ids.map((position) => [position.id, position.key]),
-    );
     const startsAfterFirstRow =
       read.after !== null && (read.before === null || read.hasRowBefore);
 
@@ -221,7 +173,7 @@ export class PaginationService {
       edges: nodes.map((node) =>
         this.graphqlServerService.createEdge(
           node,
-          this.encodeCursor(query, { id: node.id, key: keys.get(node.id) }),
+          this.graphqlServerService.toCursor({ id: node.id }),
         ),
       ),
       hasNextPage: read.before !== null || page.hasNext,
