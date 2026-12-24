@@ -53,8 +53,8 @@ const CALENDAR_EVENTS = `
   query ($filtering: [FilterItemInput!], $grouping: [[String!]!], $sorting: [SortLevelInput!], $selection: [String!], $pagination: PaginationInput) {
     calendarEvents(filtering: $filtering, grouping: $grouping, sorting: $sorting, selection: $selection, pagination: $pagination) {
       timezone
-      groupPage { totalCount pageInfo { count size page } nodes { levels { key label } values { field value } } }
-      eventPage { totalCount pageInfo { count size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone tags { id name path depth slug } } }
+      groupPage { totalCount pageInfo { count limit: size page } nodes { levels { key label } values { field value } } }
+      eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone tags { id name path depth slug } } }
     }
   }
 `;
