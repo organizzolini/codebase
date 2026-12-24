@@ -664,6 +664,10 @@ problem.
 
 With neither `--markdown` nor `--output`, the section is printed.
 
+`--markdown` replaces what stands between the two markers. Each needs a line of
+its own, with nothing but spaces or tabs beside it; otherwise the section is
+appended.
+
 The section holds, in this order:
 
 1. **Problems**, if any: breached limits, and what could not be read or measured.

@@ -25,14 +25,14 @@ export class DocumentsService {
 
   // 🔏 Private Methods
 
-  /** Where a marker has a line to itself, as `wrap` writes it, so a name quoting one is passed over. */
+  /** Where a marker has a line to itself, spaces and tabs aside, so a name quoting one is passed over. */
   private findMarker(document: string, marker: string): number {
     let at = document.indexOf(marker);
 
     while (at !== -1) {
+      const lead = document.slice(document.lastIndexOf("\n", at) + 1, at);
       const rest = document.slice(at + marker.length);
-      const startsLine = at === 0 || document[at - 1] === "\n";
-      if (startsLine && /^\r?(?:\n|$)/.test(rest)) break;
+      if (/^[\t ]*$/.test(lead) && /^[\t ]*\r?(?:\n|$)/.test(rest)) break;
       at = document.indexOf(marker, at + 1);
     }
 

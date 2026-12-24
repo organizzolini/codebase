@@ -96,6 +96,25 @@ describe(DocumentsService, () => {
       );
     });
 
+    it.each([
+      ["indented", "  <!-- report:start -->", "\t<!-- report:end -->"],
+      ["trailed by spaces", "<!-- report:start -->  ", "<!-- report:end -->\t"],
+      [
+        "both, with CRLF",
+        " <!-- report:start --> \r",
+        " <!-- report:end --> \r",
+      ],
+    ])(
+      "replaces a section whose markers are %s, and again changes nothing",
+      (_case, start, end) => {
+        const document = `Prose.\n\n${start}\nold\n${end}\n\nMore.`;
+        const once = service.splice(document, section, MARKERS);
+
+        expect(once).toBe(`Prose.\n\n${section}\n\nMore.`);
+        expect(service.splice(once, section, MARKERS)).toBe(once);
+      },
+    );
+
     it("keeps prose written after the section", () => {
       const document = `## Summary\n\n${section}\n\n## Footer`;
 
