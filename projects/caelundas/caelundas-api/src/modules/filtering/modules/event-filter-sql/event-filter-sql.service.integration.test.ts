@@ -300,8 +300,8 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       const parameters: unknown[] = [];
       const matched = compiler.match({ dates, filter, index }, parameters);
       const rows = await events.query<{ name: string }>(
-        { parameters, sql: matched.sql },
-        null,
+        matched.sql,
+        parameters,
       );
 
       expect(matched.sql).toContain("select min(b.start)");
