@@ -60,11 +60,21 @@ export class DictionaryCommand extends CommandRunner {
   // 🔐 Private Fields
 
   private readonly errorLogFilePath: string;
+  /** Page titles this run has finished ingesting. */
+  private readonly ingestedWords = new Set<string>();
   private readonly inProgressWords = new Set<string>();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Finds the page of a word as written, or else without its macrons. */
+  private async findPage(word: string): Promise<null | WiktionaryPage> {
+    const page = await this.pagesService.findPage(word);
+    const plain = word.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "");
+    if (page || plain === word) return page;
+    return this.pagesService.findPage(plain);
+  }
 
   /** A capitalized page shares its lemma with its lowercase twin, so its lexemes number above the twin's. */
   private async getDisambiguatorOffset(word: string): Promise<number> {
@@ -78,6 +88,24 @@ export class DictionaryCommand extends CommandRunner {
   private async getWordChoices(start?: string): Promise<CommandOptionChoice[]> {
     const words = await this.pagesService.findWords({ start });
     return words.map((word) => ({ title: word, value: word }));
+  }
+
+  /**
+   * Ingests a referenced word once per run. A stored lexeme may be half saved, so only
+   * a word without a page, such as a manual entry, is trusted as it stands.
+   */
+  private async ingestReferencedWord(word: string): Promise<void> {
+    const page = await this.findPage(word);
+    if (!page) {
+      // Throws for the missing page unless a lexeme stands in for it.
+      if (!(await this.lexemesService.existsByLemma(word))) {
+        await this.ingestLexeme(word);
+      }
+      return;
+    }
+    if (this.inProgressWords.has(page.word)) return;
+    if (this.ingestedWords.has(page.word)) return;
+    await this.ingestLexeme(page.word, page);
   }
 
   /**
@@ -106,14 +134,6 @@ export class DictionaryCommand extends CommandRunner {
 
     translation.data = translation.data.replaceAll(/\{\*(.+?)\*\}/g, "").trim();
     await this.translationsService.saveTranslations([translation]);
-  }
-
-  /** Loads the page of a referenced word, which may carry macrons or other capitals. */
-  private async loadPage(word: string): Promise<WiktionaryPage> {
-    const plain = word.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "");
-    const page = await this.pagesService.findPage(plain);
-    if (!page) throw new Error(`Missing wiktionary page for word: ${word}`);
-    return page;
   }
 
   /**
@@ -171,13 +191,7 @@ export class DictionaryCommand extends CommandRunner {
         saved.translations ?? [],
       );
     for (const referenceWord of referencedWords) {
-      if (!this.inProgressWords.has(referenceWord)) {
-        const referenceExists =
-          await this.lexemesService.existsByLemma(referenceWord);
-        if (!referenceExists) {
-          await this.ingestLexeme(referenceWord);
-        }
-      }
+      await this.ingestReferencedWord(referenceWord);
     }
 
     const translations =
@@ -257,6 +271,7 @@ export class DictionaryCommand extends CommandRunner {
     }
 
     this.logger.info("📖 Processing lexemes", undefined, { count: total });
+    this.ingestedWords.clear();
 
     let current = 0;
     let words: string[] = [];
@@ -287,7 +302,8 @@ export class DictionaryCommand extends CommandRunner {
   ): Promise<void> {
     this.inProgressWords.add(word);
     try {
-      const page = wiktionaryPage ?? (await this.loadPage(word));
+      const page = wiktionaryPage ?? (await this.findPage(word));
+      if (!page) throw new Error(`Missing wiktionary page for word: ${word}`);
 
       if (!page.html) {
         throw new Error(`Missing HTML in the page for word: ${word}`);
@@ -317,6 +333,7 @@ export class DictionaryCommand extends CommandRunner {
 
         await this.processTranslationReferences(saved);
       }
+      this.ingestedWords.add(word);
       this.logger.info("📝 Ingested lexeme", undefined, {
         word,
         ...progressData,

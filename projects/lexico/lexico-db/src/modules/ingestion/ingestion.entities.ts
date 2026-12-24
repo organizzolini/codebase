@@ -5,7 +5,7 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 // 🧬 Entities
 
 /**
- * One scraped text of a library source, before it is read into authors and works.
+ * One scraped file of a library source, before it is read into authors and works.
  */
 @Entity({
   comment: "A file scraped from a library source",

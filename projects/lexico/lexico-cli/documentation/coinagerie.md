@@ -112,6 +112,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **slaby**: Name part of Epigraphik-Datenbank Clauss-Slaby, the EDCS source whose command and chunk schema live in this project.
 - **spot**:
 - **sulpicius**:
+- **synonym**: A word of the same meaning, which a translation names with a `{*word*}` marker that is replaced by that word's translations.
 - **terence**: Literature constants slug expanded to publius terentius afer, the comic playwright whose name the constants supply.
 - **tertullian**:
 - **tibullus**: Literature constants slug expanded to albius tibullus, the elegiac poet whose name the constants supply for lookups.

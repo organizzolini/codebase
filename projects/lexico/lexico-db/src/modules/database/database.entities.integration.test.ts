@@ -4,6 +4,10 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
+import { Lexeme } from "../dictionary/modules/lexeme/lexeme.entities";
+import { PrincipalPart } from "../dictionary/modules/lexeme/principal-part.entities";
+import { Pronunciation } from "../dictionary/modules/lexeme/pronunciation.entities";
+import { Translation } from "../dictionary/modules/lexeme/translation.entities";
 import { Author, Line, Text, Token } from "../literature/literature.entities";
 
 import {
@@ -503,6 +507,49 @@ describe("entity integration schema", () => {
       /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/,
     );
   });
+
+  it.each([
+    [
+      "translations",
+      Translation,
+      (): object => new Translation("love"),
+    ] as const,
+    [
+      "principalParts",
+      PrincipalPart,
+      (): object =>
+        Object.assign(new PrincipalPart(), { name: "genitive", text: ["a"] }),
+    ] as const,
+    [
+      "pronunciations",
+      Pronunciation,
+      (): object =>
+        Object.assign(new Pronunciation(), { variant: "classical" as const }),
+    ] as const,
+  ])(
+    "deletes the row of a %s entry its lexeme drops",
+    async (relation, entity, child) => {
+      const lexemes = integrationDataSource.getRepository(Lexeme);
+      const rows = integrationDataSource.getRepository(entity);
+      const before = await rows.count();
+      const { id } = await lexemes.save(
+        Object.assign(new Lexeme(), {
+          lemma: relation,
+          partOfSpeech: "noun" as const,
+          [relation]: [child()],
+        }),
+      );
+      const saved = await lexemes.findOneOrFail({
+        relations: { [relation]: true },
+        where: { id },
+      });
+
+      await lexemes.save(Object.assign(saved, { [relation]: [] }));
+
+      await expect(rows.count()).resolves.toBe(before);
+      await lexemes.delete(id);
+    },
+  );
 
   it("stores line and token indexes as bigints that read back as numbers", async () => {
     const columns: { column_name: string; data_type: string }[] =

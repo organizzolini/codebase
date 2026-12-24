@@ -6,6 +6,8 @@
 /** One lexeme section: a part of speech, its headword line and meaning. */
 export interface WiktionarySection {
   forms?: readonly [singular: string, plural: string];
+  /** A second principal part. */
+  genitive?: string;
   heading?: string;
   headword: string;
   meaning: string;
@@ -43,6 +45,7 @@ function heading(level: 3 | 4, text: string): string {
 /** One lexeme: its heading, headword line, meaning and forms. */
 function section({
   forms,
+  genitive,
   heading: partOfSpeech = "Noun",
   headword,
   meaning,
@@ -54,7 +57,9 @@ function section({
   return [
     heading(3, partOfSpeech),
     `<p><strong class="Latn headword" lang="la">${headword}</strong>`,
-    ' <span class="gender">m</span></p>',
+    ' <span class="gender">m</span>',
+    genitive ? ` <i>genitive</i> <b class="Latn">${genitive}</b>` : "",
+    "</p>",
     `<ol><li>${meaning}${link}</li></ol>`,
     forms ? formTable(forms) : "",
   ].join("");

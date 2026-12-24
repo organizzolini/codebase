@@ -60,6 +60,8 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
   let info: MockInstance<LoggerService["info"]>;
   /** How each word's article answers; a word not named has a plain one. */
   let answers: Record<string, () => Response>;
+  /** The category whose listing cannot be fetched. */
+  let failing: string;
 
   beforeAll(async () => {
     container = await startPostgresContainer({
@@ -88,11 +90,14 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
     await dataSource.query("DELETE FROM lexico.wiktionary_pages");
     vi.restoreAllMocks();
     answers = {};
+    failing = "";
     info = vi.spyOn(LoggerService.prototype, "info");
     vi.stubGlobal("fetch", async (input: string) => {
       const url = new URL(input);
       if (url.pathname === "/w/index.php") {
-        return new Response(listing(url));
+        return url.searchParams.get("title") === `Category:${failing}`
+          ? new Response("", { status: 503 })
+          : new Response(listing(url));
       }
       const word = decodeURIComponent(url.pathname.replace("/wiki/", ""));
       const answer = answers[word];
@@ -233,6 +238,14 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
     const page = await storedWord("amo");
 
     expect(page.html).toContain("<p>love</p>");
+  });
+
+  it("stops at a category it cannot list, with nothing logged past it", async () => {
+    failing = "Latin_lemmas";
+
+    await expect(command.run([])).rejects.toThrow("HTTP 503");
+
+    expect(positions()).toStrictEqual(["comparative/altior"]);
   });
 
   it("refuses a category it does not know", async () => {

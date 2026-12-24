@@ -227,10 +227,12 @@ describe(DictionaryCommand, () => {
     expect(appendFileSyncMock).toHaveBeenCalledTimes(1);
   });
 
-  it("should look a referenced word up without its macrons", async () => {
+  it("should look a word up as written, then without its macrons", async () => {
+    pagesService.findPage.mockResolvedValueOnce(null);
+
     await command.ingestLexeme("amō");
 
-    expect(pagesService.findPage).toHaveBeenCalledWith("amo");
+    expect(pagesService.findPage.mock.calls).toStrictEqual([["amō"], ["amo"]]);
   });
 
   it.each([
@@ -379,7 +381,6 @@ describe(DictionaryCommand, () => {
     translationsService.extractTranslationReferences.mockReturnValueOnce([
       "ref-word",
     ]);
-    lexemesService.existsByLemma.mockResolvedValueOnce(false);
     translationsService.findTranslationsWithReferences.mockResolvedValueOnce([
       new Translation("{*amare*}", savedLexeme),
     ]);
@@ -404,7 +405,10 @@ describe(DictionaryCommand, () => {
       }
     ).processTranslationReferences(savedLexeme);
 
-    expect(ingestLexemeSpy).toHaveBeenCalledWith("ref-word");
+    expect(ingestLexemeSpy).toHaveBeenCalledWith(
+      "ref-word",
+      pageOf("ref-word"),
+    );
     expect(ingestTranslationReferenceSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -768,7 +772,7 @@ describe(DictionaryCommand, () => {
   });
 
   describe("processTranslationReferences", () => {
-    it("should skip recursive ingestion for in-progress and existing reference words", async () => {
+    it("should skip recursive ingestion for in-progress, finished, and page-less words", async () => {
       const savedLexeme = new Lexeme();
       savedLexeme.id = "saved";
       savedLexeme.lemma = "amo";
@@ -785,12 +789,21 @@ describe(DictionaryCommand, () => {
           inProgressWords: Set<string>;
         }
       ).inProgressWords.add("in-progress");
+      (
+        command as unknown as {
+          ingestedWords: Set<string>;
+        }
+      ).ingestedWords.add("finished");
 
       translationsService.extractTranslationReferences.mockReturnValueOnce([
         "in-progress",
-        "existing-word",
+        "finished",
+        "manual-word",
       ]);
-      lexemesService.existsByLemma.mockResolvedValueOnce(true);
+      pagesService.findPage.mockImplementation(
+        async (word) =>
+          await Promise.resolve(word === "manual-word" ? null : pageOf(word)),
+      );
       translationsService.findTranslationsWithReferences.mockResolvedValueOnce(
         [],
       );
@@ -806,9 +819,7 @@ describe(DictionaryCommand, () => {
       ).processTranslationReferences(savedLexeme);
 
       expect(lexemesService.existsByLemma).toHaveBeenCalledTimes(1);
-      expect(lexemesService.existsByLemma).toHaveBeenCalledWith(
-        "existing-word",
-      );
+      expect(lexemesService.existsByLemma).toHaveBeenCalledWith("manual-word");
       expect(ingestLexemeSpy).not.toHaveBeenCalled();
     });
 

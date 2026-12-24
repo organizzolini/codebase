@@ -643,14 +643,16 @@ describe(WiktionaryCommand, () => {
       "fetchCategoryPage",
     ).mockRejectedValue(new Error("category failure"));
 
-    await (
-      command as unknown as {
-        ingestCategory: (
-          category: "lemma",
-          startPath?: string,
-        ) => Promise<void>;
-      }
-    ).ingestCategory("lemma", "/wiki/start");
+    await expect(
+      (
+        command as unknown as {
+          ingestCategory: (
+            category: "lemma",
+            startPath?: string,
+          ) => Promise<void>;
+        }
+      ).ingestCategory("lemma", "/wiki/start"),
+    ).rejects.toThrow("category failure");
 
     expect(logger.error).toHaveBeenCalledWith(
       "🌐 Failed ingesting category",

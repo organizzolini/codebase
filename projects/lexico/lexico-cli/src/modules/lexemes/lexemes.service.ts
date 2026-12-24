@@ -167,10 +167,7 @@ export class LexemesService {
       this.logger.debug(
         "🏷️ Skipping word without a principal-part name",
         undefined,
-        {
-          partOfSpeech,
-          word,
-        },
+        { partOfSpeech, word },
       );
       return null;
     }

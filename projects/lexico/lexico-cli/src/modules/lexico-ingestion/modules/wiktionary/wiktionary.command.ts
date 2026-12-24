@@ -161,17 +161,7 @@ export class WiktionaryCommand extends CommandRunner {
           url: `${this.host}${urlPath}`,
         });
         const $ = await this.fetchCategoryPage(urlPath);
-
-        let isPastEnd = false;
-        for (const a of $(
-          "#mw-pages div.mw-category > div.mw-category-group > ul > li a",
-        )) {
-          if (this.isPastEnd($(a).text(), endLemma)) {
-            isPastEnd = true;
-            break;
-          }
-          await this.processWiktionaryCategoryLink(a, $, category);
-        }
+        const isPastEnd = await this.ingestListedWords($, category, endLemma);
 
         urlPath = isPastEnd
           ? ""
@@ -184,7 +174,24 @@ export class WiktionaryCommand extends CommandRunner {
       this.logger.info("🗂️ Ingested category", undefined, { category });
     } catch (error: unknown) {
       this.handleCategoryError(category, urlPath, error);
+      // Later categories would log positions past this gap, so the run stops here.
+      throw error;
     }
+  }
+
+  /** Ingests the words one listing page names, and says whether it reached the end bound. */
+  private async ingestListedWords(
+    $: cheerio.CheerioAPI,
+    category: Category,
+    endLemma: string | undefined,
+  ): Promise<boolean> {
+    for (const a of $(
+      "#mw-pages div.mw-category > div.mw-category-group > ul > li a",
+    )) {
+      if (this.isPastEnd($(a).text(), endLemma)) return true;
+      await this.processWiktionaryCategoryLink(a, $, category);
+    }
+    return false;
   }
 
   /**
