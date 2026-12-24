@@ -256,4 +256,37 @@ describe(EnumerationService, () => {
       );
     });
   });
+
+  describe("the edge budget", () => {
+    it.each(["3", "24"])("accepts DRAW_EDGE_BUDGET %s", (budget) => {
+      expect(
+        environmentSchema.parse({ DRAW_EDGE_BUDGET: budget }).DRAW_EDGE_BUDGET,
+      ).toBe(Number(budget));
+    });
+
+    it.each(["2", "25"])("refuses DRAW_EDGE_BUDGET %s", (budget) => {
+      expect(() =>
+        environmentSchema.parse({ DRAW_EDGE_BUDGET: budget }),
+      ).toThrow("DRAW_EDGE_BUDGET");
+    });
+
+    it("draws its first shape at 3 edges, and none below", async () => {
+      // Below the schema, which refuses 2.
+      const shapesAt = async (budget: number): Promise<unknown> => {
+        const { instance } = await buildTestingModule(
+          EnumerationService,
+          moduleOptions((key) =>
+            key === "DRAW_EDGE_BUDGET" ? budget : undefined,
+          ),
+        );
+
+        return instance.shapes();
+      };
+
+      await expect(shapesAt(2)).resolves.toStrictEqual([]);
+      await expect(shapesAt(3)).resolves.toStrictEqual([
+        { columns: 1, rows: 2 },
+      ]);
+    });
+  });
 });

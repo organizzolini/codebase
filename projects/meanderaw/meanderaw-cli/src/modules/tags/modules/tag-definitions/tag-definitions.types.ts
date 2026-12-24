@@ -16,7 +16,5 @@ export interface TagDefinition {
   readonly value: null | number;
 }
 
-/**
- * A tag's kind: a `group` of tags, a yes/no `flag`, a `number` with value tags, or one `value`.
- */
+/** A `group` of tags, `flag`, `number` with values, or `value`. */
 export type TagKind = "flag" | "group" | "number" | "value";

@@ -125,10 +125,13 @@ export class PatternsService {
 
   // 🌎 Public Methods
 
+  // A rerun changes nothing, but it still marks the tables changed, so the
+  // next refresh copies them to DuckLake again.
   /**
-   * In the caller's transaction, brings the tags and trees up to date, drops links to tags gone, then rewrites the pattern links and views. A rerun changes nothing.
+   * Syncs tags and trees, drops dangling links, and rewrites pattern links
+   * and views, in the caller's transaction.
    */
-  public async write(manager: EntityManager): Promise<void> {
+  public async refreshTagsAndPatterns(manager: EntityManager): Promise<void> {
     const ids = await this.tagsService.sync(manager);
     const links = this.table(manager, MeanderTag);
 

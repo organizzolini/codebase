@@ -15,7 +15,7 @@ const manager = createMock<EntityManager>();
 
 /** The command's collaborators: a data source whose transaction hands out one manager, and the step. */
 const collaborators = (
-  write = vi.fn<PatternsService["write"]>(),
+  write = vi.fn<PatternsService["refreshTagsAndPatterns"]>(),
 ): TestingModuleOptions => ({
   providers: [
     {
@@ -28,7 +28,7 @@ const collaborators = (
     },
     {
       provide: PatternsService,
-      useValue: createMock<PatternsService>({ write }),
+      useValue: createMock<PatternsService>({ refreshTagsAndPatterns: write }),
     },
   ],
 });
@@ -48,7 +48,7 @@ describe(PatternsCommand, () => {
   });
 
   it("writes the patterns once, in one transaction", async () => {
-    const write = vi.fn<PatternsService["write"]>();
+    const write = vi.fn<PatternsService["refreshTagsAndPatterns"]>();
     const { instance } = await buildTestingModule(
       PatternsCommand,
       collaborators(write),

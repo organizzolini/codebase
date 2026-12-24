@@ -16,9 +16,7 @@ export const LETTERS_SLUG = "letters";
 /** The one tag a filter must keep. */
 export const ROWS_SLUG = "rows";
 
-/**
- * The keys that sit at the root, under no group. A new key must be listed here unless it is a letter, a comparison or a pattern.
- */
+/** Root keys, beside the letters, comparisons and patterns. */
 export const ROOT_ATTRIBUTE_KEYS: ReadonlySet<string> = new Set([
   "bettiNumber0Count",
   "bettiNumber1Count",
@@ -66,9 +64,7 @@ export const ROOT_ATTRIBUTE_KEYS: ReadonlySet<string> = new Set([
   "westForkCount",
 ]);
 
-/**
- * A letter count's key: the letter, its positional form if any, its orientation and its script.
- */
+/** A letter count's key: letter, position, orientation and script. */
 export const LETTER_KEY_PATTERN = new RegExp(
   `^(?<letter>[a-z][A-Za-z]*?)(?:Final|Initial|Isolated|Medial)?(?:${LETTER_ORIENTATION_NAMES.join("|")})(?<script>[A-Z][a-z]+)Count$`,
   "u",

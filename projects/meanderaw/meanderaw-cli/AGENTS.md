@@ -49,7 +49,7 @@ pins; `draw-pool.service.integration.test.ts` and
 on every run and for any number of workers.
 
 **A draw is one transaction on one connection.** `DrawRunService` deletes, writes through
-`DrawWriteService`, and runs `PatternsService.write` last. Delete, never `TRUNCATE`: it
+`DrawWriteService`, and runs `PatternsService.refreshTagsAndPatterns` last. Delete, never `TRUNCATE`: it
 takes an exclusive lock, so readers would not keep the old rows until the commit. Only
 `VACUUM ANALYZE` comes after it. A draw writes no file.
 
@@ -68,7 +68,7 @@ key that is not a letter, a comparison or a pattern must be listed in `ROOT_ATTR
 **A named pattern is one entry of `PATTERN_DEFINITIONS`** (`meanderaw-db`): tag rules that decide
 its links, and a view filtering on its tag. It must agree with its evaluator, which
 `patterns.service.integration.test.ts` checks at sixteen edges and on the historical corpus.
-`PatternsService.write(manager)` brings tags, trees, links and views up to date; call it last in a draw's transaction.
+`PatternsService.refreshTagsAndPatterns(manager)` brings tags, trees, links and views up to date; call it last in a draw's transaction.
 
 **A hardcoded row is measured, never labelled.** The historical corpus keeps only each
 entry's Code and shape; the directory a drawing was once filed under is gone, so a hardcoded

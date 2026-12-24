@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner } from "nest-commander";
 import { DataSource } from "typeorm";
 
+import { inMeanderWriteTransaction } from "@codebase/meanderaw-db";
 import { LoggerService } from "@codebase/observability";
 
 import { PatternsService } from "./patterns.service";
@@ -39,8 +40,8 @@ export class PatternsCommand extends CommandRunner {
 
   /** Runs the step in its own transaction. */
   async run(): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
-      await this.patternsService.write(manager);
+    await inMeanderWriteTransaction(this.dataSource, async (manager) => {
+      await this.patternsService.refreshTagsAndPatterns(manager);
     });
 
     this.logger.log("✨ Wrote the pattern views and links");

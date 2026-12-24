@@ -253,7 +253,9 @@ describe("drawCommand --code mode", () => {
     ];
     const before = await state();
     const patterns = database.module.get(PatternsService, { strict: false });
-    vi.spyOn(patterns, "write").mockRejectedValueOnce(new Error("💥 midway"));
+    vi.spyOn(patterns, "refreshTagsAndPatterns").mockRejectedValueOnce(
+      new Error("💥 midway"),
+    );
 
     await expect(command.run([], { code: WHIRL })).rejects.toThrow("💥 midway");
 

@@ -9,12 +9,9 @@ import type { DrawWorkerItem } from "../../draw-pool.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 
 /**
- * Spells one batch of a shape's orbit minima, or measures one batch of Codes into
- * database rows. This is the costly part of a draw run, so `DrawPoolService`
- * spreads it across threads.
- *
- * Nothing here touches the database or the pool, so the same code runs in a
- * worker thread or in-process.
+ * Spells a batch of a shape's orbit minima, or measures a batch of Codes into
+ * rows. This costly part of a draw, which `DrawPoolService` spreads across
+ * threads, touches no database or pool, so it runs in a worker or in-process.
  */
 @Injectable()
 export class DrawWorkerService {

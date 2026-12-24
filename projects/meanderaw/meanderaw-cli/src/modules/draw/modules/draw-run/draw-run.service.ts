@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
+import { inMeanderWriteTransaction } from "@codebase/meanderaw-db";
 import { LoggerService } from "@codebase/observability";
 
 import { TagsService } from "../../../tags/tags.service";
@@ -70,31 +71,45 @@ export class DrawRunService {
   // 🌎 Public Methods
 
   /**
-   * Draws every meander: replaces every row, a batch at a time, the pattern
-   * links and views last. Others read the old ones until it commits.
+   * Replaces every meander, a batch at a time, pattern links and views last.
+   * Others read the old ones until it commits.
    */
   public async run(): Promise<void> {
-    const counts = await this.dataSource.transaction(async (manager) => {
-      await this.drawWriteService.clear(manager);
-      const ids = await this.tagsService.sync(manager);
-      let hardcoded = 0;
-      let total = 0;
+    const counts = await inMeanderWriteTransaction(
+      this.dataSource,
+      async (manager) => {
+        await this.drawWriteService.clear(manager);
+        const ids = await this.tagsService.sync(manager);
+        let hardcoded = 0;
+        let total = 0;
 
-      for await (const meanders of this.drawEnumerationService.batches()) {
-        const slugs = meanders.map((meander) =>
-          this.tagsService.toSlugs(meander),
+        for await (const meanders of this.drawEnumerationService.batches()) {
+          const slugs = meanders.map((meander) =>
+            this.tagsService.toSlugs(meander),
+          );
+          hardcoded += await this.write(manager, ids, { meanders, slugs });
+          total += meanders.length;
+        }
+
+        await this.drawWriteService.pruneTagsAndRestartNumbering(
+          manager,
+          total,
         );
-        hardcoded += await this.write(manager, ids, { meanders, slugs });
-        total += meanders.length;
-      }
+        await this.patternsService.refreshTagsAndPatterns(manager);
 
-      await this.drawWriteService.finish(manager, total);
-      await this.patternsService.write(manager);
+        return { enumerated: total - hardcoded, hardcoded, total };
+      },
+    );
 
-      return { enumerated: total - hardcoded, hardcoded, total };
-    });
-
-    await this.drawWriteService.vacuum();
+    try {
+      await this.drawWriteService.vacuum();
+    } catch (error) {
+      // The draw is committed, so failing here would only redraw it all.
+      // Postgres reclaims what this left on its own, later.
+      this.logger.warn("🧹 Skipped the vacuum after a draw", undefined, {
+        error: String(error instanceof Error ? error.message : error),
+      });
+    }
     this.logger.log("✨ Generated every meander", undefined, counts);
   }
 }

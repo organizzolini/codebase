@@ -104,7 +104,9 @@ describe(DrawCodeService, () => {
       expect(drawWriteService.dropUnusedValueTags).toHaveBeenCalledWith(
         manager,
       );
-      expect(patternsService.write).toHaveBeenCalledWith(manager);
+      expect(patternsService.refreshTagsAndPatterns).toHaveBeenCalledWith(
+        manager,
+      );
     });
 
     it("keeps the row a Code is already stored in", async () => {

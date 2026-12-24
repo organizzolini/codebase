@@ -58,7 +58,7 @@ describe(PatternsService, () => {
 
   const write = async (): Promise<void> => {
     await database.dataSource.transaction(async (manager) => {
-      await service.write(manager);
+      await service.refreshTagsAndPatterns(manager);
     });
   };
 
@@ -256,7 +256,7 @@ describe(PatternsService, () => {
            WHERE slug IN ('rows-1', 'betti-number-0-count-2')`,
         );
 
-        await service.write(manager);
+        await service.refreshTagsAndPatterns(manager);
 
         expect(clasps).not.toStrictEqual([]);
         await expect(meandersOf(manager, "clasps")).resolves.toStrictEqual(

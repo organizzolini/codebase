@@ -2,9 +2,6 @@
 
 // 🔑 Public Constants
 
-/** The generated edge entity of `Tag`, which has no class to name. */
-export const TAG_EDGE_ENTITY = "TagEdge";
-
 /** Tags per statement, under Postgres's 65,535 bind-parameter limit. */
 export const TAG_WRITE_CHUNK_SIZE = 500;
 

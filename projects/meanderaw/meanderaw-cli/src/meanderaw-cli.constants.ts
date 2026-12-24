@@ -5,7 +5,10 @@ import { z } from "zod";
 import { LoggerService } from "@codebase/observability";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
-import { EDGE_BUDGET } from "./modules/enumeration/enumeration.constants";
+import {
+  EDGE_BUDGET,
+  MINIMUM_EDGE_BUDGET,
+} from "./modules/enumeration/enumeration.constants";
 
 import type { NestApplicationOptions } from "@nestjs/common";
 import type { CommandFactory } from "nest-commander";
@@ -38,7 +41,14 @@ export const WORKER_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
 
 // 🌱 Add environment schema fields here
 export const environmentSchema = z.object({
-  DRAW_EDGE_BUDGET: z.coerce.number().int().positive().default(EDGE_BUDGET),
+  // Below 3 no shape fits, so a draw would store the historical meanders alone;
+  // above 24 a shape outgrows memory.
+  DRAW_EDGE_BUDGET: z.coerce
+    .number()
+    .int()
+    .min(MINIMUM_EDGE_BUDGET)
+    .max(EDGE_BUDGET)
+    .default(EDGE_BUDGET),
   DRAW_MAXIMUM_COLUMNS: z.coerce
     .number()
     .int()

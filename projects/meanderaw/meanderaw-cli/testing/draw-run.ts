@@ -27,6 +27,7 @@ import { DrawEnumerationService } from "../src/modules/draw/modules/draw-run/mod
 import { DrawPoolService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
 import { DrawWorkerService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
 import { DrawWriteService } from "../src/modules/draw/modules/draw-write/draw-write.service";
+import { PatternsCommand } from "../src/modules/draw/modules/patterns/patterns.command";
 import { PatternsModule } from "../src/modules/draw/modules/patterns/patterns.module";
 import { PatternsService } from "../src/modules/draw/modules/patterns/patterns.service";
 import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
@@ -57,6 +58,8 @@ export interface DrawRunFixture {
   evaluators: CharacteristicsService;
   /** The pattern step a draw runs last. */
   patterns: PatternsService;
+  /** The `patterns` command, a writer of its own. */
+  patternsCommand: PatternsCommand;
   /** Builds the row a Code describes, as the draw run would write it. */
   records: DrawRecordService;
   repository: Repository<Meander>;
@@ -103,6 +106,7 @@ export async function startDrawRun(
       DrawWriteService,
       CorpusService,
       HistoricalCorpusService,
+      PatternsCommand,
       ...mocks,
     ],
     validate: (config) =>
@@ -122,6 +126,7 @@ export async function startDrawRun(
     enumeration: database.module.get(EnumerationService),
     evaluators: database.module.get(CharacteristicsService),
     patterns: database.module.get(PatternsService, { strict: false }),
+    patternsCommand: await database.module.resolve(PatternsCommand),
     records: database.module.get(DrawRecordService),
     repository: database.repository(Meander),
     service: database.module.get(MeanderawDatabaseService),

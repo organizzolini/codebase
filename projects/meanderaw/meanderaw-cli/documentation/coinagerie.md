@@ -4,7 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **analytical**: A test database option that adds pg_duckdb and pg_ducklake, which the migrations' DuckLake copies need.
+- **analytical**: Of the `meanderaw_analytical` DuckLake copy the ingest keeps for DuckDB; as a test database option, adds what making it needs.
 - **arcade**: A pattern characteristic for a unit with no cross or bare dot, computed by IsArcadeCharacteristicService for each unit.
 - **arm**: One arm of a letter's ink, a stroke end the letter utilities count and sum through LetterUtilitiesService.reduce.
 - **border**: An edge of the unit's grid, which the top and bottom border touch-count characteristics check for ink touching it.

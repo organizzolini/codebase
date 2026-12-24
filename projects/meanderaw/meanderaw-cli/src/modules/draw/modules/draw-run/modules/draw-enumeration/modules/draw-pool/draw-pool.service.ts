@@ -82,8 +82,8 @@ export class DrawPoolService implements OnModuleDestroy {
   }
 
   /**
-   * One thread under source runs under the SWC loader the `start` target uses,
-   * which a thread needs passing again. Its failure rejects every reply it owes.
+   * One thread. Under source it needs the `start` target's SWC loader again.
+   * Its failure rejects every reply owed.
    */
   private hire(): DrawPoolThread {
     const extension = path.extname(fileURLToPath(import.meta.url));

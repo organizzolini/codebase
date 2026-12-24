@@ -15,8 +15,8 @@ import { PatternsService } from "../patterns/patterns.service";
 const TYPED = `09x02y${"0".repeat(18)}`;
 
 /**
- * Draws every meander into a throwaway Postgres at a small budget: what a draw leaves, that
- * a second one leaves the same, and that others see the old set until it commits.
+ * Draws into a throwaway Postgres at a small budget: what a draw leaves,
+ * repeats, and hides until it commits.
  */
 describe("drawRunService draw run", () => {
   let drawRun: DrawRunFixture;
@@ -128,13 +128,15 @@ describe("drawRunService draw run", () => {
       ).resolves.toMatchObject({ number: 3043 });
 
       const patterns = drawRun.patterns;
-      const write = patterns.write.bind(patterns);
+      const write = patterns.refreshTagsAndPatterns.bind(patterns);
       let during: unknown;
-      vi.spyOn(patterns, "write").mockImplementationOnce(async (manager) => {
-        await write(manager);
-        // Every row is written and nothing committed yet.
-        during = await snapshot(drawRun.dataSource);
-      });
+      vi.spyOn(patterns, "refreshTagsAndPatterns").mockImplementationOnce(
+        async (manager) => {
+          await write(manager);
+          // Every row is written and nothing committed yet.
+          during = await snapshot(drawRun.dataSource);
+        },
+      );
 
       await drawRun.drawRunService.run();
 
@@ -176,6 +178,96 @@ describe("drawRunService draw run", () => {
     await drawRun.command.run([], { code: "04x03y6354c69c8a39" });
 
     await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(before);
+  });
+
+  it("leaves numbering alone when it fails after restarting the sequence", async () => {
+    const numberOf = async (code: string): Promise<number> => {
+      await drawRun.command.run([], { code });
+
+      const drawn = await drawRun.repository.findOneByOrFail({ code });
+
+      return drawn.number;
+    };
+    const last = await numberOf(`09x02y${"1".repeat(18)}`);
+    vi.spyOn(drawRun.patterns, "refreshTagsAndPatterns").mockRejectedValueOnce(
+      new Error("💥 after the restart"),
+    );
+
+    await expect(drawRun.drawRunService.run()).rejects.toThrow(
+      "💥 after the restart",
+    );
+
+    await expect(numberOf(`09x02y${"2".repeat(18)}`)).resolves.toBe(last + 1);
+  });
+
+  it(
+    "makes a second writer wait for the draw, and both succeed",
+    async () => {
+      const typed = `09x02y${"3".repeat(18)}`;
+      const writer = drawRun.writer;
+      const insert = writer.insert.bind(writer);
+      let others: Promise<unknown> = Promise.resolve();
+      vi.spyOn(writer, "insert").mockImplementationOnce(async (...written) => {
+        // Two more writers start while the draw holds what it has written.
+        others = Promise.all([
+          drawRun.command.run([], { code: typed }),
+          drawRun.patternsCommand.run(),
+        ]);
+        await expect
+          .poll(async () => count("pg_locks WHERE NOT granted"), {
+            timeout: 30_000,
+          })
+          .toBeGreaterThanOrEqual(2);
+        await insert(...written);
+      });
+
+      await drawRun.drawRunService.run();
+      await others;
+
+      await expect(
+        drawRun.repository.findOneByOrFail({ code: typed }),
+      ).resolves.toMatchObject({ number: 3043 });
+      const drawn = await drawRun.dataSource.query<{ slug: string }[]>(
+        `SELECT tag.slug FROM meanderaw.meander_tags AS link
+         INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
+         WHERE link.meander_number = 3043
+           AND tag.slug NOT IN (SELECT slug FROM meanderaw.views)`,
+      );
+      const { characteristics, columns, rows } = drawRun.records.record(typed);
+
+      expect(drawn.map(({ slug }) => slug).toSorted()).toStrictEqual(
+        drawRun.tags.toSlugs({ characteristics, columns, rows }).toSorted(),
+      );
+      // Every tag under itself, and every child under its parent.
+      await expect(
+        count("meanderaw.tag_trees WHERE ancestor_id = descendant_id"),
+      ).resolves.toBe(await count("meanderaw.tags"));
+      await expect(
+        count(
+          `meanderaw.tag_edges AS edge WHERE NOT EXISTS
+            (SELECT 1 FROM meanderaw.tag_trees AS tree
+             WHERE tree.ancestor_id = edge.source_node
+               AND tree.descendant_id = edge.target_node)`,
+        ),
+      ).resolves.toBe(0);
+    },
+    DRAW_RUN_TIMEOUT_MILLISECONDS,
+  );
+
+  it("succeeds, with a warning, when the vacuum after its commit fails", async () => {
+    const logger = vi.spyOn(LoggerService.prototype, "warn");
+    vi.spyOn(drawRun.writer, "vacuum").mockRejectedValueOnce(
+      new Error("💥 no vacuum"),
+    );
+
+    await expect(drawRun.drawRunService.run()).resolves.toBeUndefined();
+
+    expect(logger).toHaveBeenCalledWith(
+      "🧹 Skipped the vacuum after a draw",
+      undefined,
+      { error: "💥 no vacuum" },
+    );
+    await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(first);
   });
 
   it("is provided the writer and patterns it draws through", () => {

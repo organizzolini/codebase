@@ -50,7 +50,8 @@ its row and number; only its links are written again. It rewrites every meander'
 `patterns` (`--args="patterns"`) draws nothing: it rewrites the named patterns' links and their
 saved views from the tags already stored, in one transaction, so a changed definition needs no redraw.
 `PATTERN_DEFINITIONS` in `@codebase/meanderaw-db` holds each pattern once, as a list of tags a meander
-must or must not hold. Running it twice changes nothing.
+must or must not hold. Running it twice changes no row, but it
+still marks the tables changed, so the next refresh copies them to DuckLake again.
 
 **There is nothing else to pass.** `--type`, `--modifier` and the parameters it carried
 (`--strands`, `--branches`, `--direction`, `--flip`, `--offset`), `--sub-family`,

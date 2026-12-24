@@ -7,11 +7,10 @@ import {
   MeanderCharacteristic,
   MeanderTag,
   Tag,
+  TAG_EDGE_ENTITY,
   TagTree,
   View,
 } from "@codebase/meanderaw-db";
-
-import { TAG_EDGE_ENTITY } from "../../../tags/tags.constants";
 
 import type { NumberedMeander } from "../draw-run/modules/draw-enumeration/draw-enumeration.types";
 import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
@@ -115,11 +114,24 @@ export class DrawWriteService {
     );
   }
 
+  /** Writes a batch's meanders, then links each to its tags. */
+  async insert(
+    manager: EntityManager,
+    meanders: readonly NumberedMeander[],
+    tagIds: readonly (readonly (null | number)[])[],
+  ): Promise<void> {
+    await this.insertMeanders(manager, meanders);
+    await this.insertLinks(manager, meanders, tagIds);
+  }
+
   /**
-   * Drops the value tags nothing links to, and has the next meander numbered
-   * after the `last` one. Both roll back with the draw, unlike `setval`.
+   * Drops unlinked value tags, and numbers the next meander after `last`. Both
+   * roll back with the draw, unlike `setval`.
    */
-  async finish(manager: EntityManager, last: number): Promise<void> {
+  async pruneTagsAndRestartNumbering(
+    manager: EntityManager,
+    last: number,
+  ): Promise<void> {
     await this.dropUnusedValueTags(manager);
     const [sequence] = await manager.query<{ name: string }[]>(
       `SELECT pg_get_serial_sequence($1, 'number') AS name`,
@@ -129,16 +141,6 @@ export class DrawWriteService {
     await manager.query(
       `ALTER SEQUENCE ${sequence?.name} RESTART WITH ${Math.trunc(last) + 1}`,
     );
-  }
-
-  /** Writes a batch's meanders, then links each to its tags. */
-  async insert(
-    manager: EntityManager,
-    meanders: readonly NumberedMeander[],
-    tagIds: readonly (readonly (null | number)[])[],
-  ): Promise<void> {
-    await this.insertMeanders(manager, meanders);
-    await this.insertLinks(manager, meanders, tagIds);
   }
 
   /** Replaces one meander's links, pattern links included, with `tagIds`. */

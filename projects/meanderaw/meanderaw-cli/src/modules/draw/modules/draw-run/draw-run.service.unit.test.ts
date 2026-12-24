@@ -78,14 +78,16 @@ describe(DrawRunService, () => {
         provide: DrawWriteService,
         useValue: createMock<DrawWriteService>({
           clear: step("clear"),
-          finish: step("finish"),
           insert,
+          pruneTagsAndRestartNumbering: step("finish"),
           vacuum: step("vacuum"),
         }),
       },
       {
         provide: PatternsService,
-        useValue: createMock<PatternsService>({ write: step("patterns") }),
+        useValue: createMock<PatternsService>({
+          refreshTagsAndPatterns: step("patterns"),
+        }),
       },
       {
         provide: TagsService,

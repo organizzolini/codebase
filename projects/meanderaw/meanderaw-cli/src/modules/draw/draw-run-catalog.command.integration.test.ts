@@ -25,9 +25,8 @@ const RETIRED: CharacteristicRecord = {
 };
 
 /**
- * `DrawCommand`'s catalog sync, over a database an earlier run left a
- * characteristic in that no evaluator now claims. Only `--code` syncs the
- * catalog, since a full draw run fills no characteristic table.
+ * `DrawCommand`'s catalog sync over a characteristic no evaluator claims. Only
+ * `--code` syncs it, as a full draw fills no characteristic table.
  */
 describe("drawCommand catalog", () => {
   let drawRun: DrawRunFixture;

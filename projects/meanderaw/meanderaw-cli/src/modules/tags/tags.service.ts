@@ -2,18 +2,14 @@ import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 import { In } from "typeorm";
 
-import { refreshTagTrees, Tag } from "@codebase/meanderaw-db";
+import { refreshTagTrees, Tag, TAG_EDGE_ENTITY } from "@codebase/meanderaw-db";
 
 import {
   PATTERNS_SLUG,
   ROWS_SLUG,
 } from "./modules/tag-definitions/tag-definitions.constants";
 import { TagDefinitionsService } from "./modules/tag-definitions/tag-definitions.service";
-import {
-  TAG_EDGE_ENTITY,
-  TAG_WRITE_CHUNK_SIZE,
-  UnknownTagError,
-} from "./tags.constants";
+import { TAG_WRITE_CHUNK_SIZE, UnknownTagError } from "./tags.constants";
 
 import type { TagDefinition } from "./modules/tag-definitions/tag-definitions.types";
 import type {
@@ -225,7 +221,8 @@ export class TagsService {
   }
 
   /**
-   * In the caller's transaction, makes the graph hold every attribute, keeping the values already stored and every id, and drops the rest. Links are the caller's to write.
+   * Makes the graph hold every attribute, keeping stored values and ids, in the
+   * caller's transaction. Links are the caller's.
    */
   public async sync(manager: EntityManager): Promise<TagIds> {
     const stored = await manager.getRepository(Tag).find();
