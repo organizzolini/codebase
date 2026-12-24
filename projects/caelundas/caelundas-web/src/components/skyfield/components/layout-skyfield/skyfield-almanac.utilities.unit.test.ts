@@ -454,6 +454,32 @@ describe(scanSkyfieldCalendarEvents, () => {
     ]);
   });
 
+  it.each(["year-event_pre-beltane", "year-event_post-vernal-equinox"])(
+    "draws every sixteenth of the wheel when filtering on %s",
+    (key) => {
+      const { wheel } = scanSkyfieldCalendarEvents([], NOON, {
+        filter: {
+          combinator: "and",
+          id: "sixteenths",
+          rules: [
+            {
+              id: "span",
+              operator: "is_any_of",
+              path: ["tag:year-event"],
+              type: "rule",
+              value: [key],
+            },
+          ],
+          type: "group",
+        },
+      });
+
+      expect(wheel).toStrictEqual(
+        expect.arrayContaining(["eighths", "hexadecans", "intervals"]),
+      );
+    },
+  );
+
   it("unlocks the eighths for a Wheel span, on the day and from a filter", () => {
     const event = makeEvent("wheel-1", "Litha to Lammas", [
       "year-division_wheel-eighths",

@@ -274,8 +274,11 @@ export const SKYFIELD_YEAR_PATTERN =
 
 /** Wheel of the Year tokens seeded from year filter hints. */
 export const SKYFIELD_YEARLY_HINT_PATTERNS = [
-  [/(?:eighths|sixteenths|imbolc|beltane|lammas|samhain)/u, "eighths"],
-  [/(?:hexadecan|sixteenths)/u, "hexadecans"],
-  [/sixteenths/u, "intervals"],
+  [
+    /(?:eighths|sixteenths|imbolc|beltane|lammas|samhain|event_(?:pre|post)-)/u,
+    "eighths",
+  ],
+  [/(?:hexadecan|sixteenths|event_(?:pre|post)-)/u, "hexadecans"],
+  [/(?:sixteenths|event_(?:pre|post)-)/u, "intervals"],
   [/solar-apsis/u, "helios"],
 ] as const;
