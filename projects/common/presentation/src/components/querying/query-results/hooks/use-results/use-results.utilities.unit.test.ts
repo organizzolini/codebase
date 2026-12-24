@@ -29,6 +29,22 @@ const OPENED: QueryState = {
   pagination: { page: 1, size: 2 },
 };
 
+/** A promise, and what settles it. */
+function deferred(): {
+  promise: Promise<void>;
+  reject: (error: Error) => void;
+  resolve: () => void;
+} {
+  let resolve = (): void => {};
+  let reject = (_error: Error): void => {};
+  const promise = new Promise<void>((settle, refuse) => {
+    resolve = settle;
+    reject = refuse;
+  });
+
+  return { promise, reject, resolve };
+}
+
 /** The server's HTML of results drawn from what was read ahead of them. */
 function draw(
   value: QueryState,
@@ -198,6 +214,107 @@ describe("use-results utilities", () => {
 
       expect(ahead.levels).toHaveLength(1);
       expect(ahead.rows).toHaveLength(1);
+    });
+  });
+
+  describe("bounds on reading ahead", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("makes no more reads than allowed", async () => {
+      const reads = serveReads();
+
+      const ahead = await readResults({
+        depth: 1,
+        maximumReads: 2,
+        readLevel: reads.readLevel,
+        readRows: reads.readRows,
+        value: OPENED,
+      });
+
+      expect(reads.levelRequests).toHaveLength(1);
+      expect(reads.rowRequests.map(({ path }) => path)).toStrictEqual([
+        ["color/red"],
+      ]);
+      expect(ahead.rows).toHaveLength(1);
+    });
+
+    it.each<[string, (answer: () => void, fail: () => void) => void]>([
+      ["answers", (answer) => answer()],
+      ["fails", (_, fail) => fail()],
+    ])(
+      "leaves out a read that %s once the time is up",
+      async (_, settleLate) => {
+        vi.useFakeTimers();
+        const reads = serveReads();
+        const late = deferred();
+        const reading = readResults({
+          depth: 1,
+          readLevel: reads.readLevel,
+          readRows: async (query, path) => {
+            if (path[0] === "color/red") await late.promise;
+
+            return reads.readRows(query, path);
+          },
+          timeLimit: 1000,
+          value: OPENED,
+        });
+
+        await vi.advanceTimersByTimeAsync(1000);
+        const ahead = await reading;
+
+        settleLate(
+          () => late.resolve(),
+          () => late.reject(new Error("The API is down.")),
+        );
+        await vi.advanceTimersByTimeAsync(1);
+
+        expect(ahead.levels).toHaveLength(1);
+        expect(ahead.rows).toHaveLength(1);
+        expect(vi.getTimerCount()).toBe(0);
+      },
+    );
+
+    it("reads no deeper once the time is up", async () => {
+      vi.useFakeTimers();
+      const reads = serveReads();
+      const late = deferred();
+      const reading = readResults({
+        depth: 1,
+        readLevel: async (query, path) => {
+          await late.promise;
+
+          return reads.readLevel(query, path);
+        },
+        readRows: reads.readRows,
+        timeLimit: 1000,
+        value: OPENED,
+      });
+
+      await vi.advanceTimersByTimeAsync(1000);
+      const ahead = await reading;
+      late.resolve();
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(ahead.levels).toStrictEqual([]);
+      expect(reads.rowRequests).toStrictEqual([]);
+    });
+
+    it("leaves no timer behind reads that finish in time", async () => {
+      vi.useFakeTimers();
+      const reads = serveReads();
+
+      const ahead = await readResults({
+        depth: 1,
+        readLevel: reads.readLevel,
+        readRows: reads.readRows,
+        timeLimit: 1000,
+        value: OPENED,
+      });
+
+      expect(ahead.rows).toHaveLength(2);
+      expect(vi.getTimerCount()).toBe(0);
     });
   });
 

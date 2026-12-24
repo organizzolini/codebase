@@ -19,6 +19,7 @@ import {
 } from "./use-results.constants";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
+import type { QueryLevelPage } from "../../../query-link/query-link.types";
 import type {
   QueryLevelAnswer,
   QueryReadCache,
@@ -31,12 +32,13 @@ import type {
 // 🌎 Public Functions
 
 /**
- * Reads ahead the first level or rows of a query, then what each open heading holds. A failed read is left out.
+ * Reads ahead the first level or rows of a query, then what each open heading holds. Failed, late and excess reads are left out.
  */
 export async function readResults<TRow>(
   options: Readonly<QueryResultsAheadOptions<TRow>>,
 ): Promise<QueryResultsAhead<TRow>> {
-  const { depth, pageSizes, readLevel, readRows, value } = options;
+  const { depth, pageSizes, readLevel, readRows, value } =
+    toBoundedReads(options);
   const defaultPageSize = toDefaultPageSize(pageSizes);
   const request = toRequest(toQueryInput(value));
   const ahead: QueryResultsAhead<TRow> = { levels: [], request, rows: [] };
@@ -45,18 +47,23 @@ export async function readResults<TRow>(
   // A level at a time, in loops, keeps the call stacks shallow.
   for (let reached = 0; paths.length > 0; reached += 1) {
     const isHeadings = reached < depth;
-    const keys: string[] = [];
+    const levels: QueryLevelPage[] = [];
     const reads: Promise<QueryLevelAnswer | QueryRowsAnswer<TRow>>[] = [];
 
     for (const path of paths) {
       const level = toLevelPage(value, path, defaultPageSize);
-      const asked = toLevelAsked(level, { isHeadings, path, request });
-      keys.push(toReadKeys(asked).key);
+      levels.push(level);
       reads.push((isHeadings ? readLevel : readRows)(level.query, path));
     }
 
     const outcomes = await Promise.allSettled(reads);
-    paths = keepAnswers(ahead, outcomes, { keys, paths, value });
+    paths = keepAnswers(ahead, outcomes, {
+      isHeadings,
+      levels,
+      paths,
+      request,
+      value,
+    });
   }
 
   return ahead;
@@ -137,20 +144,27 @@ function keepAnswers<TRow>(
     QueryLevelAnswer | QueryRowsAnswer<TRow>
   >[],
   asked: Readonly<{
-    keys: readonly string[];
+    isHeadings: boolean;
+    levels: readonly QueryLevelPage[];
     paths: readonly (readonly string[])[];
+    request: string;
     value: QueryState;
   }>,
 ): (readonly string[])[] {
-  const { keys, paths, value } = asked;
+  const { isHeadings, levels, paths, request, value } = asked;
   const opened: (readonly string[])[] = [];
 
   // A failed read is left out: the page asks it again, and says why.
   for (const [index, outcome] of outcomes.entries()) {
-    if (outcome.status === "rejected") continue;
+    const level = levels[index];
+    const path = paths[index] ?? [];
+
+    if (outcome.status === "rejected" || level === undefined) continue;
 
     const answer = outcome.value;
-    const key = keys[index] ?? "";
+    const { key } = toReadKeys(
+      toLevelAsked(level, { isHeadings, path, request }),
+    );
 
     if ("rows" in answer) {
       ahead.rows.push([key, answer]);
@@ -160,8 +174,8 @@ function keepAnswers<TRow>(
     ahead.levels.push([key, answer]);
 
     for (const { filter } of answer.headings) {
-      const beneath = [...(paths[index] ?? []), filter];
-      if (value.open?.[toPathKey(beneath)] !== undefined) opened.push(beneath);
+      const child = [...path, filter];
+      if (value.open?.[toPathKey(child)] !== undefined) opened.push(child);
     }
   }
 
@@ -179,4 +193,44 @@ function scrollToHeading(kept: string): void {
       heading.scrollIntoView({ block: "nearest" });
     }
   }
+}
+
+/** The options, their reads refused past the most allowed or once time is up. */
+function toBoundedReads<TRow>(
+  options: Readonly<QueryResultsAheadOptions<TRow>>,
+): Readonly<QueryResultsAheadOptions<TRow>> {
+  const { maximumReads, readLevel, readRows, timeLimit } = options;
+  let readsLeft = maximumReads ?? Number.POSITIVE_INFINITY;
+  const deadline = Date.now() + (timeLimit ?? Number.POSITIVE_INFINITY);
+
+  /** One read, if the bounds still allow it. */
+  async function bound<TAnswer>(
+    read: () => Promise<TAnswer>,
+  ): Promise<TAnswer> {
+    const wait = deadline - Date.now();
+
+    if (readsLeft <= 0 || wait <= 0) throw new Error("Left to the page.");
+
+    readsLeft -= 1;
+
+    if (timeLimit === undefined) return read();
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(reject, wait, new Error("Left to the page."));
+    });
+
+    try {
+      // The race handles a read that fails after it is over.
+      return await Promise.race([read(), late]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return {
+    ...options,
+    readLevel: async (query, path) => bound(async () => readLevel(query, path)),
+    readRows: async (query, path) => bound(async () => readRows(query, path)),
+  };
 }

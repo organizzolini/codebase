@@ -51,11 +51,16 @@ export interface QueryResultsAhead<TRow> {
 }
 
 /** What reading ahead takes of what draws the results. */
-export type QueryResultsAheadOptions<TRow> = Pick<
-  QueryResultsShared<TRow>,
-  "depth" | "readLevel" | "readRows" | "value"
-> &
-  Pick<QueryCatalog, "pageSizes">;
+export type QueryResultsAheadOptions<TRow> = Pick<QueryCatalog, "pageSizes"> &
+  Pick<
+    QueryResultsShared<TRow>,
+    "depth" | "readLevel" | "readRows" | "value"
+  > & {
+    /** The most reads made; none unbounded. */
+    maximumReads?: number;
+    /** Milliseconds after which reading stops. */
+    timeLimit?: number;
+  };
 
 /** What one page of results remembers. */
 export interface QueryResultsMemory<TRow> {

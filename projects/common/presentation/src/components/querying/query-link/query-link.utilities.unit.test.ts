@@ -437,6 +437,31 @@ describe("query-link utilities", () => {
       ).toStrictEqual(value);
     });
 
+    it("leaves out a selection equal to the default, though not the same one", () => {
+      const next = {
+        ...value,
+        selecting: { attributes: ["weight"] },
+        sorting: defaults.sorting,
+      };
+
+      expect(toChosen(next, value, defaults)).toStrictEqual(value);
+    });
+
+    it("keeps the default's attributes in another order", () => {
+      const next = {
+        ...value,
+        selecting: { attributes: ["b", "a"] },
+        sorting: defaults.sorting,
+      };
+
+      expect(
+        toChosen(next, value, {
+          ...defaults,
+          selecting: { attributes: ["a", "b"] },
+        }).selecting,
+      ).toStrictEqual(next.selecting);
+    });
+
     it("keeps what the reader chose", () => {
       const chosen = {
         ...value,

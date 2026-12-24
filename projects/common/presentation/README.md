@@ -172,8 +172,9 @@ on a server only needs its caches filled. `readResults({ depth, pageSizes,
 readLevel, readRows, value })` reads what a query shows: the first level or the rows, then
 what each open heading on the page holds. It returns plain data for
 `useResults(value, ahead)`, which counts the total from it too. A failed read is
-left out, and the page asks it again. A catalog that lists no views draws no View
-strip.
+left out, and the page asks it again. `maximumReads` and `timeLimit`
+(milliseconds) bound it: it answers with what has settled, and the page asks for
+the rest. A catalog that lists no views draws no View strip.
 
 ## Adding Components
 
