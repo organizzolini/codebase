@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import * as cheerio from "cheerio";
@@ -8,6 +8,7 @@ import { Author } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { PerseusLibraryTextExtractionService } from "./modules/perseus-library-text-extraction/perseus-library-text-extraction.service";
 import { PerseusLibraryService } from "./perseus-library.service";
@@ -18,8 +19,6 @@ import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { AnyNode } from "domhandler";
 
 const mkdirMock = vi.mocked(mkdir);
-const readdirMock = vi.mocked<(path: string) => Promise<unknown[]>>(readdir);
-const readFileMock = vi.mocked(readFile);
 const writeFileMock = vi.mocked(writeFile);
 
 vi.mock("node:fs/promises", async () => {
@@ -47,10 +46,13 @@ describe(PerseusLibraryService, () => {
       >(),
   } as unknown as PerseusLibraryTextExtractionService;
 
+  const librarySources = createMock<LibrarySourcesService>();
+
   const perseusLibraryProvider = new PerseusLibraryService(
     perseusLibraryTextExtractionProvider,
     logger,
     new LibraryService(),
+    librarySources,
   );
 
   beforeEach(() => {
@@ -60,7 +62,11 @@ describe(PerseusLibraryService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PerseusLibraryService, {
-      mocks: [LibraryService, PerseusLibraryTextExtractionService],
+      mocks: [
+        LibrarySourcesService,
+        LibraryService,
+        PerseusLibraryTextExtractionService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(PerseusLibraryService);
@@ -122,39 +128,29 @@ describe(PerseusLibraryService, () => {
     );
   });
 
-  it("should collect source xml paths and handle directory read errors", async () => {
-    readdirMock.mockResolvedValueOnce([
-      {
-        isFile: () => true,
-        name: "aeneid.xml",
-        parentPath: "/virtual/perseus",
-      },
-      {
-        isFile: () => false,
-        name: "folder",
-        parentPath: "/virtual/perseus",
-      },
-    ] as unknown[]);
-
+  it("should collect the stored xml paths and report when there are none", async () => {
+    librarySources.listPaths.mockResolvedValueOnce([
+      "data/aeneid.xml",
+      "README.md",
+    ]);
     const collectSourceXmlPaths = (
       perseusLibraryProvider as unknown as {
-        collectSourceXmlPaths: (
-          sourceDataDirectory: string,
-        ) => Promise<string[]>;
+        collectSourceXmlPaths: () => Promise<string[]>;
       }
     ).collectSourceXmlPaths.bind(perseusLibraryProvider);
 
-    const paths = await collectSourceXmlPaths("/virtual/perseus");
+    const paths = await collectSourceXmlPaths();
+    librarySources.listPaths.mockResolvedValueOnce([]);
+    const missing = await collectSourceXmlPaths();
 
-    readdirMock.mockRejectedValueOnce(new Error("missing"));
-    const missing = await collectSourceXmlPaths("/virtual/missing");
-
-    expect(paths).toStrictEqual(["/virtual/perseus/aeneid.xml"]);
+    expect(librarySources.listPaths).toHaveBeenCalledWith("perseus");
+    expect(paths).toStrictEqual(["data/aeneid.xml"]);
     expect(missing).toStrictEqual([]);
+    expect(logger.error).toHaveBeenCalledTimes(1);
   });
 
   it("should load source xml file and extract author and title", async () => {
-    readFileMock.mockResolvedValueOnce(
+    librarySources.readContent.mockResolvedValueOnce(
       `<TEI><titleStmt><author>Vergil</author><title>Aeneid</title></titleStmt></TEI>`,
     );
 
@@ -244,14 +240,12 @@ describe(PerseusLibraryService, () => {
           authorsMap: Map<string, Author>;
           dataPath: string;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           xmlPath: string;
         }) => Promise<void>;
       }
     ).processSourceXmlFile({
       authorsMap: new Map<string, Author>(),
       dataPath: "/virtual/library",
-      sourceDataDirectory: "/virtual/perseus",
       xmlPath: "/virtual/perseus/aeneid.xml",
     });
 
@@ -296,7 +290,6 @@ describe(PerseusLibraryService, () => {
           authorsMap: Map<string, Author>;
           dataPath: string;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           xmlPath: string;
         }) => Promise<void>;
       }
@@ -304,7 +297,6 @@ describe(PerseusLibraryService, () => {
       authorsMap: new Map<string, Author>(),
       dataPath: "/virtual/library",
       options: { author: "other" },
-      sourceDataDirectory: "/virtual/perseus",
       xmlPath: "/virtual/perseus/aeneid.xml",
     });
 
@@ -357,15 +349,13 @@ describe(PerseusLibraryService, () => {
           authorsMap: Map<string, Author>;
           dataPath: string;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           xmlPath: string;
         }) => Promise<void>;
       }
     ).processSourceXmlFile({
       authorsMap,
       dataPath: "/virtual/library",
-      sourceDataDirectory: "/virtual/perseus-source",
-      xmlPath: "/virtual/perseus-source/phi0959/phi006/perseus-lat2/source.xml",
+      xmlPath: "phi0959/phi006/perseus-lat2/source.xml",
     });
 
     expect(writeSourceTextForAuthorSpy).toHaveBeenCalledWith(
@@ -419,7 +409,6 @@ describe(PerseusLibraryService, () => {
           authorsMap: Map<string, Author>;
           dataPath: string;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           xmlPath: string;
         }) => Promise<void>;
       },
@@ -433,7 +422,6 @@ describe(PerseusLibraryService, () => {
           dataPath: string;
           index: number;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           total: number;
           xmlPath: string;
         }) => Promise<void>;
@@ -442,7 +430,6 @@ describe(PerseusLibraryService, () => {
       authorsMap: new Map<string, Author>(),
       dataPath: "/virtual/library",
       index: 0,
-      sourceDataDirectory: "/virtual/perseus",
       total: 2,
       xmlPath: "/virtual/perseus/aeneid.xml",
     });
@@ -475,7 +462,6 @@ describe(PerseusLibraryService, () => {
           authorsMap: Map<string, Author>;
           dataPath: string;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           xmlPath: string;
         }) => Promise<void>;
       },
@@ -489,7 +475,6 @@ describe(PerseusLibraryService, () => {
           dataPath: string;
           index: number;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           total: number;
           xmlPath: string;
         }) => Promise<void>;
@@ -498,7 +483,6 @@ describe(PerseusLibraryService, () => {
       authorsMap: new Map<string, Author>(),
       dataPath: "/virtual/library",
       index: 1,
-      sourceDataDirectory: "/virtual/perseus",
       total: 2,
       xmlPath: "/virtual/perseus/bad.xml",
     });
@@ -738,9 +722,7 @@ describe(PerseusLibraryService, () => {
 
     vi.spyOn(
       perseusLibraryProvider as unknown as {
-        collectSourceXmlPaths: (
-          sourceDataDirectory: string,
-        ) => Promise<string[]>;
+        collectSourceXmlPaths: () => Promise<string[]>;
       },
       "collectSourceXmlPaths",
     ).mockResolvedValue(["/virtual/perseus/aeneid.xml"]);
@@ -752,7 +734,6 @@ describe(PerseusLibraryService, () => {
           dataPath: string;
           index: number;
           options?: { author?: string; text?: string };
-          sourceDataDirectory: string;
           total: number;
           xmlPath: string;
         }) => Promise<void>;
@@ -777,9 +758,7 @@ describe(PerseusLibraryService, () => {
 
     vi.spyOn(
       perseusLibraryProvider as unknown as {
-        collectSourceXmlPaths: (
-          sourceDataDirectory: string,
-        ) => Promise<string[]>;
+        collectSourceXmlPaths: () => Promise<string[]>;
       },
       "collectSourceXmlPaths",
     ).mockResolvedValue([
@@ -795,7 +774,6 @@ describe(PerseusLibraryService, () => {
             dataPath: string;
             index: number;
             options?: { author?: string; text?: string };
-            sourceDataDirectory: string;
             total: number;
             xmlPath: string;
           }) => Promise<void>;

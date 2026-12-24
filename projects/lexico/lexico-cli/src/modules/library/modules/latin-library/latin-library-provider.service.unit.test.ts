@@ -1,4 +1,4 @@
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import * as cheerio from "cheerio";
@@ -8,6 +8,7 @@ import { Author, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LatinLibraryBuilderService } from "./latin-library-builder.service";
 import { LatinLibraryProviderService } from "./latin-library-provider.service";
@@ -17,8 +18,6 @@ import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { AnyNode } from "domhandler";
 
 const mkdirMock = vi.mocked(mkdir);
-const readFileMock = vi.mocked(readFile);
-const statMock = vi.mocked(stat);
 const writeFileMock = vi.mocked(writeFile);
 
 vi.mock("node:fs/promises", async () => {
@@ -51,10 +50,13 @@ describe(LatinLibraryProviderService, () => {
     parseWorkParagraphs: vi.fn<($work: cheerio.CheerioAPI) => string[]>(),
   } as unknown as LatinLibraryBuilderService;
 
+  const librarySources = createMock<LibrarySourcesService>();
+
   const latinLibraryProvider = new LatinLibraryProviderService(
     latinLibraryBuilder,
     logger,
     new LibraryService(),
+    librarySources,
   );
 
   beforeEach(() => {
@@ -64,7 +66,11 @@ describe(LatinLibraryProviderService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LatinLibraryProviderService, {
-      mocks: [LatinLibraryBuilderService, LibraryService],
+      mocks: [
+        LatinLibraryBuilderService,
+        LibrarySourcesService,
+        LibraryService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(LatinLibraryProviderService);
@@ -233,12 +239,9 @@ describe(LatinLibraryProviderService, () => {
 
     vi.spyOn(
       latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
+        readStoredPage: (urlString: string, host: string) => Promise<string>;
       },
-      "readSourceCacheFile",
+      "readStoredPage",
     ).mockResolvedValue("<html><body></body></html>");
 
     latinLibraryBuilder.extractAuthorPageMetadata = vi
@@ -283,12 +286,9 @@ describe(LatinLibraryProviderService, () => {
 
     vi.spyOn(
       latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
+        readStoredPage: (urlString: string, host: string) => Promise<string>;
       },
-      "readSourceCacheFile",
+      "readStoredPage",
     ).mockResolvedValue("<html><body></body></html>");
 
     latinLibraryBuilder.extractAuthorPageMetadata = vi
@@ -556,15 +556,12 @@ describe(LatinLibraryProviderService, () => {
     work.title = "Aeneid";
     work.metadata = { sourceUrl: "aeneid.html" };
 
-    const readSourceCacheFileSpy = vi
+    const readStoredPageSpy = vi
       .spyOn(
         latinLibraryProvider as unknown as {
-          readSourceCacheFile: (
-            urlString: string,
-            host: string,
-          ) => Promise<string>;
+          readStoredPage: (urlString: string, host: string) => Promise<string>;
         },
-        "readSourceCacheFile",
+        "readStoredPage",
       )
       .mockResolvedValue("<html><body></body></html>");
 
@@ -589,7 +586,7 @@ describe(LatinLibraryProviderService, () => {
     });
 
     expect(result).toBe(false);
-    expect(readSourceCacheFileSpy).toHaveBeenCalledTimes(1);
+    expect(readStoredPageSpy).toHaveBeenCalledTimes(1);
   });
 
   it("should write work markdown when content is valid", async () => {
@@ -606,12 +603,9 @@ describe(LatinLibraryProviderService, () => {
 
     vi.spyOn(
       latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
+        readStoredPage: (urlString: string, host: string) => Promise<string>;
       },
-      "readSourceCacheFile",
+      "readStoredPage",
     ).mockResolvedValue("<html><body><p>arma virumque cano</p></body></html>");
 
     latinLibraryBuilder.parseWorkParagraphs = vi
@@ -928,7 +922,9 @@ describe(LatinLibraryProviderService, () => {
     expect(logger.error).toHaveBeenCalledWith(
       "📕 Failed fetching work",
       undefined,
-      { title: "Aeneid" },
+      {
+        title: "Aeneid",
+      },
     );
   });
 
@@ -963,65 +959,48 @@ describe(LatinLibraryProviderService, () => {
     );
   });
 
-  it("should normalize cache source paths for root and trailing-slash urls", async () => {
-    readFileMock.mockResolvedValue("<html></html>");
+  it.each([
+    ["", ["index.html"]],
+    ["authors/", ["authors/index.html"]],
+    ["/vergil/aeneid.html", ["vergil/aeneid.html"]],
+    ["addison", ["addison", "addison/index.html"]],
+  ])("should read the stored page of %j", async (href, asked) => {
+    librarySources.findContent.mockReset();
+    librarySources.findContent.mockImplementation(
+      async (_source, pagePath) =>
+        await Promise.resolve(
+          pagePath === asked.at(-1) ? "<html></html>" : null,
+        ),
+    );
 
-    await (
+    const page = await (
       latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
+        readStoredPage: (urlString: string, host: string) => Promise<string>;
       }
-    ).readSourceCacheFile(
-      "https://www.thelatinlibrary.com/",
+    ).readStoredPage(
+      `https://www.thelatinlibrary.com/${href}`,
       "https://www.thelatinlibrary.com/",
     );
 
-    await (
-      latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
-      }
-    ).readSourceCacheFile(
-      "https://www.thelatinlibrary.com/authors/",
-      "https://www.thelatinlibrary.com/",
-    );
-
-    expect(readFileMock).toHaveBeenNthCalledWith(
-      1,
-      expect.stringContaining("data/latin-library-source/index.html"),
-      "utf8",
-    );
-    expect(readFileMock).toHaveBeenNthCalledWith(
-      2,
-      expect.stringContaining("data/latin-library-source/authors/index.html"),
-      "utf8",
+    expect(page).toBe("<html></html>");
+    expect(librarySources.findContent.mock.calls).toStrictEqual(
+      asked.map((pagePath) => ["latin-library", pagePath]),
     );
   });
 
-  it("should read index.html when a cached source path is a directory", async () => {
-    statMock.mockResolvedValue({ isDirectory: () => true } as never);
-    readFileMock.mockResolvedValue("<html></html>");
+  it("should fail when a page is not stored", async () => {
+    librarySources.findContent.mockResolvedValue(null);
 
-    await (
-      latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
-      }
-    ).readSourceCacheFile(
-      "https://www.thelatinlibrary.com/addison",
-      "https://www.thelatinlibrary.com/",
-    );
-
-    expect(readFileMock).toHaveBeenCalledWith(
-      expect.stringContaining("data/latin-library-source/addison/index.html"),
-      "utf8",
-    );
+    await expect(
+      (
+        latinLibraryProvider as unknown as {
+          readStoredPage: (urlString: string, host: string) => Promise<string>;
+        }
+      ).readStoredPage(
+        "https://www.thelatinlibrary.com/gone.html",
+        "https://www.thelatinlibrary.com/",
+      ),
+    ).rejects.toThrow("No stored page gone.html");
   });
 
   it("should resolve links on a directory-style author page against that directory", async () => {
@@ -1033,12 +1012,9 @@ describe(LatinLibraryProviderService, () => {
 
     vi.spyOn(
       latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
+        readStoredPage: (urlString: string, host: string) => Promise<string>;
       },
-      "readSourceCacheFile",
+      "readStoredPage",
     ).mockResolvedValue("<html><body></body></html>");
     latinLibraryBuilder.extractAuthorPageMetadata = vi
       .fn<(...parameters: unknown[]) => unknown>()
@@ -1270,12 +1246,9 @@ describe(LatinLibraryProviderService, () => {
 
     vi.spyOn(
       latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
+        readStoredPage: (urlString: string, host: string) => Promise<string>;
       },
-      "readSourceCacheFile",
+      "readStoredPage",
     ).mockResolvedValue(
       `<table><tr><td><a href="exp.html">Expanded</a></td></tr></table>`,
     );
@@ -1311,12 +1284,9 @@ describe(LatinLibraryProviderService, () => {
 
     vi.spyOn(
       latinLibraryProvider as unknown as {
-        readSourceCacheFile: (
-          urlString: string,
-          host: string,
-        ) => Promise<string>;
+        readStoredPage: (urlString: string, host: string) => Promise<string>;
       },
-      "readSourceCacheFile",
+      "readStoredPage",
     ).mockResolvedValue(
       `<table><tr><td><a href="exp.html">Expanded</a></td></tr></table>`,
     );
@@ -1542,7 +1512,7 @@ describe(LatinLibraryProviderService, () => {
 
   it("should ingest from cache and cleanup metadata", async () => {
     mkdirMock.mockResolvedValue(undefined);
-    readFileMock.mockResolvedValue("<html></html>");
+    librarySources.findContent.mockResolvedValue("<html></html>");
 
     const author = new Author();
     author.metadata = { nickname: "vergil", sourceUrl: "vergil.html" };
@@ -1593,7 +1563,7 @@ describe(LatinLibraryProviderService, () => {
 
   it("should ingest without options and call writeAuthorTexts without options", async () => {
     mkdirMock.mockResolvedValue(undefined);
-    readFileMock.mockResolvedValue("<html></html>");
+    librarySources.findContent.mockResolvedValue("<html></html>");
 
     const authorWithNickname = new Author();
     authorWithNickname.metadata = {
@@ -1659,7 +1629,7 @@ describe(LatinLibraryProviderService, () => {
 
   it("should only process matching author metadata when ingest receives author option", async () => {
     mkdirMock.mockResolvedValue(undefined);
-    readFileMock.mockResolvedValue("<html></html>");
+    librarySources.findContent.mockResolvedValue("<html></html>");
 
     const vergil = new Author();
     vergil.metadata = { nickname: "Vergil", sourceUrl: "vergil.html" };

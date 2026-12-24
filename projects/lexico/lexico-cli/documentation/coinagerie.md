@@ -28,6 +28,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunction**: Part-of-speech tag for conjunctions, which the part-of-speech constants also assign to idioms, particles, and phrases.
 - **coquinaria**: Title of the Apicius text De Re Coquinaria, an ingested Latin cookery book under the apicius data folder.
 - **corpus**: Ingested collection of Latin texts, such as the data/library corpus from Open Greek and Latin, and the Corpus Scriptorum provider.
+- **crawl**: The Latin Library scrape's walk from one author page through every link it reaches.
 - **csel**: Short name for the Corpus Scriptorum Ecclesiasticorum Latinorum, the ecclesiastical corpus whose XML this command downloads and caches.
 - **curtius**: Literature constants slug for Curtius Rufus, expanded to quintus curtius rufus for literature ingestion lookups.
 - **cyprian**:
@@ -113,6 +114,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **spot**:
 - **sulpicius**:
 - **synonym**: A word of the same meaning, which a translation names with a `{*word*}` marker that is replaced by that word's translations.
+- **tei**: Text Encoding Initiative, the XML format of the Perseus and CSEL files.
 - **terence**: Literature constants slug expanded to publius terentius afer, the comic playwright whose name the constants supply.
 - **tertullian**:
 - **tibullus**: Literature constants slug expanded to albius tibullus, the elegiac poet whose name the constants supply for lookups.

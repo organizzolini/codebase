@@ -1,15 +1,7 @@
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile } from "node:fs/promises";
 
-import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
@@ -19,17 +11,12 @@ import {
 } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LatinLibraryCommand } from "./latin-library.command";
 
-import type { LoggerService } from "@codebase/observability";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-
-const appendFileMock = vi.mocked(appendFile);
-const mkdirMock = vi.mocked(mkdir);
-const readFileMock = vi.mocked(readFile);
-const writeFileMock = vi.mocked(writeFile);
 
 vi.mock("node:fs/promises", async () => {
   const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
@@ -39,12 +26,18 @@ vi.mock("node:fs/promises", async () => {
   return mockFileSystem();
 });
 
+type Fetch = (url: string) => Promise<Response>;
+
 describe(LatinLibraryCommand, () => {
+  const librarySources = createMock<LibrarySourcesService>();
+  const providers = [
+    { provide: LibrarySourcesService, useValue: librarySources },
+  ];
   let command: LatinLibraryCommand;
   let logger: BuiltTestingModule<LatinLibraryCommand>["logger"];
 
   beforeAll(async () => {
-    const built = await buildTestingModule(LatinLibraryCommand);
+    const built = await buildTestingModule(LatinLibraryCommand, { providers });
 
     command = built.instance;
     logger = built.logger;
@@ -52,50 +45,65 @@ describe(LatinLibraryCommand, () => {
 
   beforeEach(() => {
     resetCommandTestHarness();
-    mkdirMock.mockResolvedValue(undefined);
-    appendFileMock.mockResolvedValue(undefined);
-
+    vi.mocked(appendFile).mockResolvedValue(undefined);
+    librarySources.save.mockResolvedValue(undefined);
+    librarySources.selectRange.mockImplementation((paths) => paths);
     mockErrorLogEntries(logger);
     setErrorLogFilePath(command, "/tmp/latin-library-errors.log");
   });
 
-  describe("constructor bootstrap", () => {
-    afterEach(() => {
-      vi.resetModules();
-    });
-
-    it("creates the output directory when it does not exist", async () => {
-      vi.resetModules();
-
-      const { LatinLibraryCommand: LatinLibraryCommandForBootstrap } =
-        await import("./latin-library.command");
-
-      const bootstrapLogger: DeepMocked<LoggerService> =
-        createMock<LoggerService>();
-      bootstrapLogger.createTimestampedOutputLogFilePath.mockReturnValue(
-        "/tmp/latin-library-errors.log",
-      );
-
-      const bootstrapCommand = new LatinLibraryCommandForBootstrap(
-        bootstrapLogger,
-      );
-
-      expect(bootstrapCommand).toBeDefined();
-      expect(
-        bootstrapLogger.createTimestampedOutputLogFilePath,
-      ).toHaveBeenCalledWith("latin-library");
-    });
-  });
-
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(LatinLibraryCommand);
+    const { instance } = await buildTestingModule(LatinLibraryCommand, {
+      providers,
+    });
 
     expect(instance).toBeInstanceOf(LatinLibraryCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(LatinLibraryCommand);
+    await expectLoggerContext(LatinLibraryCommand, { providers });
   });
+
+  const HOST = "https://www.thelatinlibrary.com/";
+
+  interface Internals {
+    getRelativePath: (urlString: string, host: string) => string;
+    processCategoryHref: (
+      href: string,
+      finalAuthorUrls: string[],
+      fetched: Set<string>,
+    ) => Promise<void>;
+    processLink: (
+      href: string,
+      baseUrl: string,
+      enqueue: (url: string) => void,
+    ) => void;
+    shouldSkipLink: (href: string) => boolean;
+  }
+
+  const internals = (): Internals => command as unknown as Internals;
+
+  /** Serves each URL's body; any other is not found. */
+  const serve = (pages: Record<string, string>): void => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<Fetch>(async (url) => {
+        const page = pages[url];
+        return await Promise.resolve(
+          page === undefined
+            ? new Response("", { status: 404 })
+            : new Response(page),
+        );
+      }),
+    );
+  };
+
+  /** An index whose author table links to `hrefs`. */
+  const index = (...hrefs: string[]): string =>
+    `<p><table><tr>${hrefs.map((href) => `<td><a href="${href}">a</a></td>`).join("")}</tr></table></p>`;
+
+  const savedPaths = (): unknown[] =>
+    librarySources.save.mock.calls.map((call) => call[1]);
 
   it.each([
     ["index.html", true],
@@ -104,662 +112,107 @@ describe(LatinLibraryCommand, () => {
     ["vergil/aeneid.html", false],
     ["vergil/aeneid", false],
   ] as const)("should determine skip state for %s", (href, expectedValue) => {
-    const shouldSkipLink = (
-      command as unknown as {
-        shouldSkipLink: (href: string) => boolean;
-      }
-    ).shouldSkipLink.bind(command);
-
-    expect(shouldSkipLink(href)).toBe(expectedValue);
+    expect(internals().shouldSkipLink(href)).toBe(expectedValue);
   });
 
-  it("should derive relative paths and base urls", () => {
-    const getRelativePath = (
-      command as unknown as {
-        getRelativePath: (urlString: string, host: string) => string;
-      }
-    ).getRelativePath.bind(command);
-
-    const getBaseUrl = (
-      command as unknown as {
-        getBaseUrl: (urlString: string) => string;
-      }
-    ).getBaseUrl.bind(command);
-
-    expect(
-      getRelativePath(
-        "https://www.thelatinlibrary.com/",
-        "https://www.thelatinlibrary.com/",
-      ),
-    ).toBe("index.html");
-    expect(
-      getRelativePath(
-        "https://www.thelatinlibrary.com/vergil/",
-        "https://www.thelatinlibrary.com/",
-      ),
-    ).toBe("vergil/index.html");
-    expect(
-      getRelativePath(
-        "https://www.thelatinlibrary.com/vergil/aeneid",
-        "https://www.thelatinlibrary.com/",
-      ),
-    ).toBe("vergil/aeneid.html");
-
-    expect(getBaseUrl("https://www.thelatinlibrary.com/vergil")).toBe(
-      "https://www.thelatinlibrary.com/vergil/",
-    );
-    expect(
-      getBaseUrl("https://www.thelatinlibrary.com/vergil/index.html"),
-    ).toBe("https://www.thelatinlibrary.com/vergil/index.html");
+  it.each([
+    ["", "index.html"],
+    ["vergil/", "vergil/index.html"],
+    ["vergil/aeneid", "vergil/aeneid.html"],
+    ["/vergil.html", "vergil.html"],
+  ])("stores %j at %s", (href, expected) => {
+    expect(internals().getRelativePath(`${HOST}${href}`, HOST)).toBe(expected);
   });
 
-  it("should read cached page before downloading", async () => {
-    readFileMock.mockResolvedValueOnce("cached html");
-
-    const result = await (
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      }
-    ).fetchAndCachePage(
-      "https://www.thelatinlibrary.com/vergil/index.html",
-      "https://www.thelatinlibrary.com/",
-    );
-
-    expect(result).toBe("cached html");
-    expect(logger.info).not.toHaveBeenCalledWith(
-      "📥 Downloading",
-      expect.anything(),
-      expect.anything(),
-    );
-  });
-
-  it("should download page on cache miss and return empty string on download failure", async () => {
-    readFileMock.mockRejectedValueOnce(new Error("missing"));
-
-    vi.spyOn(
-      command as unknown as {
-        downloadAndSaveLatinLibraryFile: (
-          parsedUrl: URL,
-          targetPath: string,
-        ) => Promise<string>;
-      },
-      "downloadAndSaveLatinLibraryFile",
-    ).mockResolvedValueOnce("downloaded html");
-
-    const firstResult = await (
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      }
-    ).fetchAndCachePage(
-      "https://www.thelatinlibrary.com/vergil/index.html",
-      "https://www.thelatinlibrary.com/",
-    );
-
-    expect(firstResult).toBe("downloaded html");
-    expect(logger.info).toHaveBeenCalledWith("📥 Downloading", undefined, {
-      url: "https://www.thelatinlibrary.com/vergil/index.html",
-    });
-
-    readFileMock.mockRejectedValueOnce(new Error("missing"));
-    vi.spyOn(
-      command as unknown as {
-        downloadAndSaveLatinLibraryFile: (
-          parsedUrl: URL,
-          targetPath: string,
-        ) => Promise<string>;
-      },
-      "downloadAndSaveLatinLibraryFile",
-    ).mockRejectedValueOnce(new Error("network error"));
-
-    const secondResult = await (
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      }
-    ).fetchAndCachePage(
-      "https://www.thelatinlibrary.com/ovid/index.html",
-      "https://www.thelatinlibrary.com/",
-    );
-
-    expect(secondResult).toBe("");
-    expect(logger.error).toHaveBeenCalledWith(
-      "📥 Failed downloading",
-      expect.any(String),
-      { url: "https://www.thelatinlibrary.com/ovid/index.html" },
-    );
-  });
-
-  it("should process link and enqueue only allowed in-host urls", () => {
+  it("should enqueue only allowed links on the same host", () => {
     const enqueue = vi.fn<(url: string) => void>();
 
-    const processLink = (
-      command as unknown as {
-        processLink: (
-          href: string,
-          baseUrl: string,
-          enqueue: (url: string) => void,
-        ) => void;
-      }
-    ).processLink.bind(command);
-
-    processLink(
+    for (const href of [
       "index.html",
-      "https://www.thelatinlibrary.com/vergil/",
-      enqueue,
-    );
-    processLink(
       "mailto:hi@example.com",
-      "https://www.thelatinlibrary.com/vergil/",
-      enqueue,
-    );
-    processLink(
       "https://example.com/outside.html",
-      "https://www.thelatinlibrary.com/vergil/",
-      enqueue,
-    );
-    processLink("/ll1/skip.html", "https://www.thelatinlibrary.com/", enqueue);
-    processLink(
+      "/ll1/skip.html",
       "aeneid.html",
-      "https://www.thelatinlibrary.com/vergil/",
-      enqueue,
-    );
+    ]) {
+      internals().processLink(href, `${HOST}vergil/`, enqueue);
+    }
 
-    expect(enqueue).toHaveBeenCalledTimes(1);
-    expect(enqueue).toHaveBeenCalledWith(
-      "https://www.thelatinlibrary.com/vergil/aeneid.html",
-    );
+    expect(enqueue.mock.calls).toStrictEqual([[`${HOST}vergil/aeneid.html`]]);
   });
 
-  it("should process queue url and append error log on failure", async () => {
-    const fetchAndCachePageSpy = vi
-      .spyOn(
-        command as unknown as {
-          fetchAndCachePage: (
-            urlString: string,
-            host: string,
-          ) => Promise<string>;
-        },
-        "fetchAndCachePage",
-      )
-      .mockRejectedValueOnce(new Error("queue failure"));
+  it("should read category links, fixing the unlinked Biblia Sacra", async () => {
+    serve({
+      [`${HOST}christian.html`]:
+        '<table><tr><td><a>Biblia Sacra</a></td><td><a href="/a.html">A</a></td><td><a href="classics.html">Skip</a></td></tr></table>',
+    });
+    const authorUrls: string[] = [];
 
-    await (
-      command as unknown as {
-        processQueueUrl: (
-          urlString: string,
-          host: string,
-          enqueue: (url: string) => void,
-        ) => Promise<void>;
-      }
-    ).processQueueUrl(
-      "https://www.thelatinlibrary.com/vergil/",
-      "https://www.thelatinlibrary.com/",
-      vi.fn<(url: string) => void>(),
+    await internals().processCategoryHref(
+      "christian.html",
+      authorUrls,
+      new Set(),
     );
 
-    expect(fetchAndCachePageSpy).toHaveBeenCalledTimes(1);
-    expect(logger.error).toHaveBeenCalledTimes(1);
-    expect(appendFileMock).toHaveBeenCalledTimes(1);
+    expect(authorUrls).toStrictEqual(["bible.html", "a.html"]);
   });
 
-  it("should process queue url html and extract links", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockResolvedValueOnce(
-      '<html><body><a href="aeneid.html">Aeneid</a></body></html>',
-    );
-
-    const enqueue = vi.fn<(url: string) => void>();
-
-    await (
-      command as unknown as {
-        processQueueUrl: (
-          urlString: string,
-          host: string,
-          enqueue: (url: string) => void,
-        ) => Promise<void>;
-      }
-    ).processQueueUrl(
-      "https://www.thelatinlibrary.com/vergil/",
-      "https://www.thelatinlibrary.com/",
-      enqueue,
-    );
-
-    expect(enqueue).toHaveBeenCalledWith(
-      "https://www.thelatinlibrary.com/vergil/aeneid.html",
-    );
-  });
-
-  it("should ignore anchors without href when parsing html links", () => {
-    const enqueue = vi.fn<(url: string) => void>();
-
-    (
-      command as unknown as {
-        parseHtmlForLinks: (
-          html: string,
-          baseUrl: string,
-          enqueue: (url: string) => void,
-        ) => void;
-      }
-    ).parseHtmlForLinks(
-      '<html><body><a>no href</a><a href="aeneid.html">Aeneid</a></body></html>',
-      "https://www.thelatinlibrary.com/vergil/",
-      enqueue,
-    );
-
-    expect(enqueue).toHaveBeenCalledTimes(1);
-    expect(enqueue).toHaveBeenCalledWith(
-      "https://www.thelatinlibrary.com/vergil/aeneid.html",
-    );
-  });
-
-  it("should not parse links for non-html extension queue urls", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockResolvedValueOnce(
-      '<html><body><a href="aeneid.html">Aeneid</a></body></html>',
-    );
-
-    const parseHtmlForLinksSpy = vi.spyOn(
-      command as unknown as {
-        parseHtmlForLinks: (
-          html: string,
-          baseUrl: string,
-          enqueue: (url: string) => void,
-        ) => void;
-      },
-      "parseHtmlForLinks",
-    );
-
-    await (
-      command as unknown as {
-        processQueueUrl: (
-          urlString: string,
-          host: string,
-          enqueue: (url: string) => void,
-        ) => Promise<void>;
-      }
-    ).processQueueUrl(
-      "https://www.thelatinlibrary.com/archive.pdf",
-      "https://www.thelatinlibrary.com/",
-      vi.fn<(url: string) => void>(),
-    );
-
-    expect(parseHtmlForLinksSpy).not.toHaveBeenCalled();
-  });
-
-  it("should return early when queue fetch returns empty html", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockResolvedValueOnce("");
-
-    const parseHtmlForLinksSpy = vi.spyOn(
-      command as unknown as {
-        parseHtmlForLinks: (
-          html: string,
-          baseUrl: string,
-          enqueue: (url: string) => void,
-        ) => void;
-      },
-      "parseHtmlForLinks",
-    );
-
-    await (
-      command as unknown as {
-        processQueueUrl: (
-          urlString: string,
-          host: string,
-          enqueue: (url: string) => void,
-        ) => Promise<void>;
-      }
-    ).processQueueUrl(
-      "https://www.thelatinlibrary.com/vergil/",
-      "https://www.thelatinlibrary.com/",
-      vi.fn<(url: string) => void>(),
-    );
-
-    expect(parseHtmlForLinksSpy).not.toHaveBeenCalled();
-  });
-
-  it("should extract author urls and flatten category urls", async () => {
-    const authorUrls = (
-      command as unknown as {
-        getAuthorUrls: (indexHtml: string) => string[];
-      }
-    ).getAuthorUrls(
-      '<p><table><tr><td><a href="vergil/">Vergil</a></td><td><a href="index.html">Index</a></td><td><a href="christian.html">Christian</a></td></tr></table></p>',
-    );
-
-    expect(authorUrls).toStrictEqual(["vergil/", "christian.html"]);
-
-    vi.spyOn(
-      command as unknown as {
-        processCategoryHref: (
-          href: string,
-          host: string,
-          finalAuthorUrls: string[],
-        ) => Promise<void>;
-      },
-      "processCategoryHref",
-    ).mockImplementation(async (_href, _host, finalAuthorUrls) => {
-      await Promise.resolve();
-      finalAuthorUrls.push("bible.html");
+  it("fetches a repeated author page and a page stored under one path once", async () => {
+    serve({
+      [`${HOST}a.html`]: '<a href="a">again</a><a href="b.html">b</a>',
+      [`${HOST}b.html`]: '<a href="a.html#top">back</a>',
+      [HOST]: index("a.html", "a.html"),
     });
 
-    const finalAuthorUrls = await (
-      command as unknown as {
-        getFinalAuthorUrls: (
-          host: string,
-          authorUrls: string[],
-        ) => Promise<string[]>;
-      }
-    ).getFinalAuthorUrls("https://www.thelatinlibrary.com/", authorUrls);
+    await command.run();
 
-    expect(finalAuthorUrls).toStrictEqual(["vergil/", "bible.html"]);
+    expect(savedPaths()).toStrictEqual(["index.html", "a.html", "b.html"]);
   });
 
-  it("should enqueue author urls with trailing slash normalization", () => {
-    const queue: string[] = [];
+  it("follows the stored links of a page it cannot fetch", async () => {
+    serve({ [`${HOST}b.html`]: "b", [HOST]: index("a.html") });
+    librarySources.findContent.mockResolvedValueOnce('<a href="b.html">b</a>');
 
-    (
-      command as unknown as {
-        enqueueAuthorUrls: (
-          finalAuthorUrls: string[],
-          host: string,
-          enqueue: (url: string) => void,
-        ) => void;
-      }
-    ).enqueueAuthorUrls(
-      ["vergil", "ovid/", "catullus.html"],
-      "https://www.thelatinlibrary.com/",
-      (url) => {
-        queue.push(url);
-      },
-    );
+    await command.run();
 
-    expect(queue).toStrictEqual([
-      "https://www.thelatinlibrary.com/vergil/",
-      "https://www.thelatinlibrary.com/ovid/",
-      "https://www.thelatinlibrary.com/catullus.html",
-    ]);
+    expect(savedPaths()).toStrictEqual(["index.html", "b.html"]);
   });
 
-  it("should fix malformed Biblia Sacra link in category page", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockResolvedValueOnce(
-      '<table><tr><td><a>Biblia Sacra</a></td><td><a href="classics.html">Skip</a></td></tr></table>',
-    );
-
-    const finalAuthorUrls: string[] = [];
-
-    await (
-      command as unknown as {
-        processCategoryHref: (
-          href: string,
-          host: string,
-          output: string[],
-        ) => Promise<void>;
-      }
-    ).processCategoryHref(
-      "christian.html",
-      "https://www.thelatinlibrary.com/",
-      finalAuthorUrls,
-    );
-
-    expect(finalAuthorUrls).toStrictEqual(["bible.html"]);
-  });
-
-  it("should normalize leading slash links found in category pages", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockResolvedValueOnce(
-      '<table><tr><td><a href="/vergil.html">Vergil</a></td></tr></table>',
-    );
-
-    const finalAuthorUrls: string[] = [];
-
-    await (
-      command as unknown as {
-        processCategoryHref: (
-          href: string,
-          host: string,
-          output: string[],
-        ) => Promise<void>;
-      }
-    ).processCategoryHref(
-      "christian.html",
-      "https://www.thelatinlibrary.com/",
-      finalAuthorUrls,
-    );
-
-    expect(finalAuthorUrls).toStrictEqual(["vergil.html"]);
-  });
-
-  it("should append stringified non-Error failures in queue processing", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockRejectedValueOnce("queue failed");
-
-    await (
-      command as unknown as {
-        processQueueUrl: (
-          urlString: string,
-          host: string,
-          enqueue: (url: string) => void,
-        ) => Promise<void>;
-      }
-    ).processQueueUrl(
-      "https://www.thelatinlibrary.com/vergil/",
-      "https://www.thelatinlibrary.com/",
-      vi.fn<(url: string) => void>(),
-    );
-
-    expect(logger.error).toHaveBeenCalledWith(
-      "📜 Failed processing",
-      expect.any(String),
-      { urlString: "https://www.thelatinlibrary.com/vergil/" },
-    );
-    expect(appendFileMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("should fall back to error message when stack trace is empty", async () => {
-    const queueError = new Error("queue failure without stack");
-    queueError.stack = "";
-
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockRejectedValueOnce(queueError);
-
-    await (
-      command as unknown as {
-        processQueueUrl: (
-          urlString: string,
-          host: string,
-          enqueue: (url: string) => void,
-        ) => Promise<void>;
-      }
-    ).processQueueUrl(
-      "https://www.thelatinlibrary.com/vergil/",
-      "https://www.thelatinlibrary.com/",
-      vi.fn<(url: string) => void>(),
-    );
-
-    expect(appendFileMock).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.stringContaining("queue failure without stack"),
-    );
-  });
-
-  it("should download and save page content and warn on non-ok responses", async () => {
-    vi.useFakeTimers();
-
+  it("logs a broken connection and a link it cannot read, and goes on", async () => {
+    serve({
+      [`${HOST}b.html`]: '<a href="http://[">broken</a>',
+      [HOST]: index("a.html", "b.html"),
+    });
+    const served = globalThis.fetch;
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn<(...parameters: unknown[]) => unknown>()
-        .mockResolvedValueOnce({
-          ok: true,
-          text: async () => await Promise.resolve("<html>ok</html>"),
-        })
-        .mockResolvedValueOnce({
-          ok: false,
-          statusText: "Not Found",
-        }),
+      vi.fn<Fetch>(async (url) => {
+        if (url.endsWith("a.html")) throw new Error("reset");
+        return await served(url);
+      }),
     );
-
-    const firstPromise = (
-      command as unknown as {
-        downloadAndSaveLatinLibraryFile: (
-          parsedUrl: URL,
-          targetPath: string,
-        ) => Promise<string>;
-      }
-    ).downloadAndSaveLatinLibraryFile(
-      new URL("https://www.thelatinlibrary.com/vergil/index.html"),
-      "/tmp/vergil/index.html",
-    );
-
-    await vi.runAllTimersAsync();
-    const firstResult = await firstPromise;
-
-    const secondResult = await (
-      command as unknown as {
-        downloadAndSaveLatinLibraryFile: (
-          parsedUrl: URL,
-          targetPath: string,
-        ) => Promise<string>;
-      }
-    ).downloadAndSaveLatinLibraryFile(
-      new URL("https://www.thelatinlibrary.com/ovid/index.html"),
-      "/tmp/ovid/index.html",
-    );
-
-    expect(firstResult).toBe("<html>ok</html>");
-    expect(secondResult).toBe("");
-    expect(mkdirMock).toHaveBeenCalledTimes(1);
-    expect(writeFileMock).toHaveBeenCalledWith(
-      "/tmp/vergil/index.html",
-      "<html>ok</html>",
-      "utf8",
-    );
-    expect(logger.warn).toHaveBeenCalledWith("📥 Failed fetching", undefined, {
-      url: "https://www.thelatinlibrary.com/ovid/index.html",
-    });
-
-    vi.useRealTimers();
-  });
-
-  it("should run crawler and complete workflow", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockResolvedValueOnce("<html><body></body></html>");
-
-    vi.spyOn(
-      command as unknown as {
-        getAuthorUrls: (indexHtml: string) => string[];
-      },
-      "getAuthorUrls",
-    ).mockReturnValueOnce(["vergil/"]);
-
-    vi.spyOn(
-      command as unknown as {
-        getFinalAuthorUrls: (
-          host: string,
-          authorUrls: string[],
-        ) => Promise<string[]>;
-      },
-      "getFinalAuthorUrls",
-    ).mockResolvedValueOnce(["vergil/"]);
-
-    const processQueueUrlSpy = vi
-      .spyOn(
-        command as unknown as {
-          processQueueUrl: (
-            urlString: string,
-            host: string,
-            enqueue: (url: string) => void,
-          ) => Promise<void>;
-        },
-        "processQueueUrl",
-      )
-      .mockResolvedValue(undefined);
+    librarySources.findContent.mockResolvedValueOnce(null);
 
     await command.run();
 
-    expect(mkdirMock).toHaveBeenCalledTimes(1);
-    expect(processQueueUrlSpy).toHaveBeenCalledTimes(1);
-    expect(logger.info).toHaveBeenCalledWith("🕷️ Scraped The Latin Library");
+    expect(savedPaths()).toStrictEqual(["index.html", "b.html"]);
+    expect(vi.mocked(appendFile)).toHaveBeenCalledTimes(2);
   });
 
-  it("should process duplicated author urls only once in run queue", async () => {
-    vi.spyOn(
-      command as unknown as {
-        fetchAndCachePage: (urlString: string, host: string) => Promise<string>;
-      },
-      "fetchAndCachePage",
-    ).mockResolvedValueOnce("<html><body></body></html>");
+  it("stops when a listing cannot be fetched", async () => {
+    serve({});
 
-    vi.spyOn(
-      command as unknown as {
-        getAuthorUrls: (indexHtml: string) => string[];
-      },
-      "getAuthorUrls",
-    ).mockReturnValueOnce(["vergil/", "vergil/"]);
+    await expect(command.run()).rejects.toThrow("author listing");
+  });
 
-    vi.spyOn(
-      command as unknown as {
-        getFinalAuthorUrls: (
-          host: string,
-          authorUrls: string[],
-        ) => Promise<string[]>;
-      },
-      "getFinalAuthorUrls",
-    ).mockResolvedValueOnce(["vergil/", "vergil/"]);
+  it("stops when a page cannot be saved", async () => {
+    serve({ [HOST]: index() });
+    librarySources.save.mockRejectedValueOnce(new Error("no database"));
 
-    const processQueueUrlSpy = vi
-      .spyOn(
-        command as unknown as {
-          processQueueUrl: (
-            urlString: string,
-            host: string,
-            enqueue: (url: string) => void,
-          ) => Promise<void>;
-        },
-        "processQueueUrl",
-      )
-      .mockResolvedValue(undefined);
+    await expect(command.run()).rejects.toThrow("no database");
+  });
 
-    await command.run();
-
-    expect(processQueueUrlSpy).toHaveBeenCalledTimes(1);
-    expect(processQueueUrlSpy).toHaveBeenCalledWith(
-      "https://www.thelatinlibrary.com/vergil/",
-      "https://www.thelatinlibrary.com/",
-      expect.any(Function),
-    );
+  it("takes its bounds as written", () => {
+    expect(command.parseStart("a.html")).toBe("a.html");
+    expect(command.parseEnd("b.html")).toBe("b.html");
   });
 });

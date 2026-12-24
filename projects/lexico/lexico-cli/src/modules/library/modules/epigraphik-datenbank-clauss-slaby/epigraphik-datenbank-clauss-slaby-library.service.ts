@@ -11,6 +11,9 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
+
 import {
   epigraphikDatenbankRecordSchema,
   MINIMUM_RECORDS_FOR_WARNING,
@@ -29,7 +32,10 @@ import type {
 export class EpigraphikDatenbankClaussSlabyLibraryService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {}
+  constructor(
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly logger: LoggerService,
+  ) {}
 
   readonly name = "epigraphik-datenbank-clauss-slaby";
 
@@ -118,14 +124,15 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     file: string;
     index: number;
     run: EdcsRun;
-    sourceDataDirectory: string;
     total: number;
   }): Promise<void> {
-    const { file, index, run, sourceDataDirectory, total } = args;
+    const { file, index, run, total } = args;
     this.logger.info("📜 Starting processing chunk", undefined, { file });
     try {
-      const filePath = path.join(sourceDataDirectory, file);
-      const fileContent = await fs.readFile(filePath, "utf8");
+      const fileContent = await this.librarySourcesService.readContent(
+        LIBRARY_SOURCES.edcs,
+        file,
+      );
       const data = JSON.parse(fileContent) as { data: unknown[] };
       for (const [recordIndex, item] of data.data.entries()) {
         const parsed = epigraphikDatenbankRecordSchema.safeParse(item);
@@ -159,36 +166,31 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
   private async processSourceChunkStage(
     chunkFiles: string[],
     run: EdcsRun,
-    sourceDataDirectory: string,
   ): Promise<void> {
     for (const [index, file] of chunkFiles.entries()) {
       await this.processSourceChunkFile({
         file,
         index,
         run,
-        sourceDataDirectory,
         total: chunkFiles.length,
       });
     }
   }
 
   /**
-   * Loads source data required by EDCS library ingestion.
+   * The stored chunks, in path order.
    */
-  private async readSourceChunkFiles(
-    sourceDataDirectory: string,
-  ): Promise<null | string[]> {
-    try {
-      const files = await fs.readdir(sourceDataDirectory);
-      return files.filter((file) => file.endsWith(".json"));
-    } catch {
+  private async readSourceChunkFiles(): Promise<string[]> {
+    const paths = await this.librarySourcesService.listPaths(
+      LIBRARY_SOURCES.edcs,
+    );
+    const chunkFiles = paths.filter((file) => file.endsWith(".json"));
+    if (chunkFiles.length === 0) {
       this.logger.error(
-        "📁 Failed reading the source directory. Did you run the epigraphik-datenbank-clauss-slaby command first?",
-        undefined,
-        { sourceDataDirectory },
+        "📁 Found no stored chunks. Did you run the epigraphik-datenbank-clauss-slaby command first?",
       );
-      return null;
     }
+    return chunkFiles;
   }
 
   /**
@@ -260,14 +262,14 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
   // 🌎 Public Methods
 
   /**
-   * Parse inscriptions from Epigraphik-Datenbank Clauss-Slaby JSON files and group them by province.
+   * Parse inscriptions from the stored Epigraphik-Datenbank Clauss-Slaby chunks and group them by province.
    */
   async ingest(options?: {
     author?: string;
     text?: string;
   }): Promise<Author[]> {
     this.logger.info(
-      "🗂️ Ingesting Epigraphik-Datenbank Clauss-Slaby from local data",
+      "🗂️ Ingesting Epigraphik-Datenbank Clauss-Slaby from the stored chunks",
     );
     const authorSlug = "epigraphik-datenbank-clauss-slaby";
     if (options?.author && authorSlug !== options.author) return [];
@@ -275,17 +277,9 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
       path.resolve("data", "library", this.name),
       authorSlug,
     );
-    const sourceDataDirectory = path.resolve(
-      "data",
-      "epigraphik-datenbank-clauss-slaby-source",
-    );
-    this.logger.info(
-      "🗂️ Reading Epigraphik-Datenbank Clauss-Slaby chunks",
-      undefined,
-      { sourceDataDirectory },
-    );
-    const chunkFiles = await this.readSourceChunkFiles(sourceDataDirectory);
-    if (!chunkFiles) return [];
+    const chunkFiles = await this.readSourceChunkFiles();
+    // Before the output is cleared: no chunks must not empty it.
+    if (chunkFiles.length === 0) return [];
     if (!options?.text) {
       await fs.rm(authorDirectory, { force: true, recursive: true });
     }
@@ -303,7 +297,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
       options,
       records: 0,
     };
-    await this.processSourceChunkStage(chunkFiles, run, sourceDataDirectory);
+    await this.processSourceChunkStage(chunkFiles, run);
     this.reportAttributeCoverage(run);
     return [author];
   }

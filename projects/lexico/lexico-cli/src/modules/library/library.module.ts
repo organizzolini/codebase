@@ -11,6 +11,7 @@ import { CorpusScriptorumEcclesiasticorumLatinorumLibraryService } from "./modul
 import { EpigraphikDatenbankClaussSlabyLibraryService } from "./modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby-library.service";
 import { LatinLibraryBuilderService } from "./modules/latin-library/latin-library-builder.service";
 import { LatinLibraryProviderService } from "./modules/latin-library/latin-library-provider.service";
+import { LibrarySourcesModule } from "./modules/library-sources/library-sources.module";
 import { PerseusLibraryTextExtractionModule } from "./modules/perseus/modules/perseus-library-text-extraction/perseus-library-text-extraction.module";
 import { PerseusLibraryService } from "./modules/perseus/perseus-library.service";
 
@@ -24,6 +25,7 @@ import type { LibrarySourceProvider } from "./library.types";
   exports: [LibraryCommand, LibraryService],
   imports: [
     IngestionOptionsModule,
+    LibrarySourcesModule,
     LoggerModule,
     PerseusLibraryTextExtractionModule,
   ],

@@ -1,17 +1,20 @@
 import * as fs from "node:fs/promises";
-import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
-import { Command, CommandRunner } from "nest-commander";
+import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
+
 import { perseusTreeResponseSchema } from "./perseus.constants";
 
+import type { LibrarySourceRange } from "../library-sources/library-sources.types";
 import type { PerseusTreeNode } from "./perseus.types";
 
 /**
- * Downloads and caches Latin XML sources from the Perseus canonical-latinLit repository.
+ * Downloads Latin XML sources from the Perseus canonical-latinLit repository.
  */
 @Command({
   description: "Run the perseus command",
@@ -21,7 +24,10 @@ import type { PerseusTreeNode } from "./perseus.types";
 export class PerseusCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly logger: LoggerService,
+  ) {
     super();
     this.logger.setContext(PerseusCommand.name);
 
@@ -32,7 +38,6 @@ export class PerseusCommand extends CommandRunner {
   // 🔐 Private Fields
 
   private readonly errorLogFilePath: string;
-  private readonly sourceDataDirectory = path.resolve("data", "perseus-source");
   private readonly sourceHost =
     "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/";
 
@@ -53,42 +58,18 @@ export class PerseusCommand extends CommandRunner {
   }
 
   /**
-   * Download source xml file if missing for Perseus source ingestion.
+   * Fetches one XML file and stores it. A failed fetch keeps the stored row.
    */
-  private async downloadSourceXmlFileIfMissing(xmlPath: string): Promise<void> {
-    const targetPath = path.join(this.sourceDataDirectory, xmlPath);
-    try {
-      await fs.access(targetPath);
-      this.logger.info("⏭️ Skipping already downloaded", undefined, {
-        xmlPath,
-      });
-      return;
-    } catch {
-      // file does not exist
-    }
-    await fs.mkdir(path.dirname(targetPath), { recursive: true });
+  private async downloadSourceXmlFile(xmlPath: string): Promise<void> {
     this.logger.info("📥 Downloading", undefined, { xmlPath });
-    try {
-      await this.fetchAndWriteXmlFile(this.sourceHost + xmlPath, targetPath);
-    } catch (error: unknown) {
-      await this.appendSourceDownloadErrorLog(xmlPath, error);
-    }
-  }
-
-  /**
-   * Fetch and write xml file for Perseus source ingestion.
-   */
-  private async fetchAndWriteXmlFile(
-    fileUrl: string,
-    targetPath: string,
-  ): Promise<void> {
-    const response = await fetch(fileUrl);
-    if (!response.ok) {
-      this.logger.warn("📥 Failed fetching", undefined, { fileUrl });
-      return;
-    }
-    const xmlContent = await response.text();
-    await fs.writeFile(targetPath, xmlContent, "utf8");
+    const content = await this.fetchXmlFile(xmlPath);
+    if (content === null) return;
+    // Outside the fetch's catch: a database that cannot save stops the run.
+    await this.librarySourcesService.save(
+      LIBRARY_SOURCES.perseus,
+      xmlPath,
+      content,
+    );
     await new Promise((resolve) => {
       setTimeout(resolve, 100);
     });
@@ -96,21 +77,23 @@ export class PerseusCommand extends CommandRunner {
 
   /**
    * Fetch source xml paths for Perseus source ingestion.
+   *
+   * @throws When the tree cannot be listed.
    */
-  private async fetchSourceXmlPaths(): Promise<null | string[]> {
+  private async fetchSourceXmlPaths(): Promise<string[]> {
     const treeUrl =
       "https://api.github.com/repos/PerseusDL/canonical-latinLit/git/trees/master?recursive=1";
     this.logger.info("🌳 Fetching Perseus tree", undefined, { treeUrl });
     const treeResponse = await fetch(treeUrl);
     if (!treeResponse.ok) {
-      this.logger.error(`🌳 Failed fetching the Perseus tree`);
-      return null;
+      throw new Error(
+        `Failed fetching the Perseus tree: HTTP ${treeResponse.status.toString()}`,
+      );
     }
     const treeData: unknown = await treeResponse.json();
     const parsedTreeResponse = perseusTreeResponseSchema.safeParse(treeData);
     if (!parsedTreeResponse.success) {
-      this.logger.error("🌳 Failed parsing the Perseus tree response");
-      return null;
+      throw new Error("Failed parsing the Perseus tree response");
     }
 
     const treeNodes: PerseusTreeNode[] = parsedTreeResponse.data.tree;
@@ -125,22 +108,63 @@ export class PerseusCommand extends CommandRunner {
       .map((node) => node.path);
   }
 
+  /**
+   * The file's XML, or `null` when it cannot be fetched.
+   */
+  private async fetchXmlFile(xmlPath: string): Promise<null | string> {
+    try {
+      const response = await fetch(this.sourceHost + xmlPath);
+      if (response.ok) return await response.text();
+      this.logger.warn("📥 Failed fetching", undefined, {
+        fileUrl: this.sourceHost + xmlPath,
+      });
+    } catch (error: unknown) {
+      await this.appendSourceDownloadErrorLog(xmlPath, error);
+    }
+    return null;
+  }
+
   // 🌎 Public Methods
 
+  /** Bounds the scrape after this file, so ranges can be scraped side by side. */
+  @Option({
+    description: "The last file path to scrape",
+    flags: "--end <path>",
+  })
+  parseEnd(end: string): string {
+    return end;
+  }
+
+  /** Bounds the scrape before this file, so a stopped run continues from it. */
+  @Option({
+    description: "The first file path to scrape",
+    flags: "--start <path>",
+  })
+  parseStart(start: string): string {
+    return start;
+  }
+
   /**
-   * Discovers eligible Perseus XML files and stores missing files in the local cache.
+   * Stores every eligible Perseus XML file from `start` to `end`, in path order.
    */
-  async run(): Promise<void> {
-    const xmlPaths = await this.fetchSourceXmlPaths();
-    if (!xmlPaths) return;
+  async run(
+    _arguments: string[] = [],
+    options: LibrarySourceRange = {},
+  ): Promise<void> {
+    const xmlPaths = this.librarySourcesService.selectRange(
+      await this.fetchSourceXmlPaths(),
+      options,
+    );
 
     this.logger.info("🗂️ Found Latin XML files in Perseus repo", undefined, {
       count: xmlPaths.length,
     });
-    await fs.mkdir(this.sourceDataDirectory, { recursive: true });
 
     for (const xmlPath of xmlPaths) {
-      await this.downloadSourceXmlFileIfMissing(xmlPath);
+      this.logger.info("📍 Reached position", undefined, {
+        position: xmlPath,
+      });
+      await this.downloadSourceXmlFile(xmlPath);
     }
 
     this.logger.info("📥 Downloaded Perseus source files");

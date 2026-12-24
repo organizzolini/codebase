@@ -70,6 +70,28 @@ reach it, so a stopped run continues with `--start` at the last one logged. A
 such as `participle/amans`, over the categories `comparative`, `lemma`,
 `participle` and `superlative` in that order; a word alone bounds all four.
 
+`perseus`, `latin-library`, `corpus-scriptorum-ecclesiasticorum-latinorum` and
+`epigraphik-datenbank-clauss-slaby` store what they scrape in `library_sources`,
+which `library` reads. Each fetches everything in its range and adds or replaces
+each row as it arrives; a file that fails to fetch keeps the stored copy, while a
+listing that fails to fetch, or a row that cannot be saved, stops the run. They
+take `--start` and `--end`, ends included, and log each position in that form.
+Paths are compared byte by byte, and a bound need not name one.
+
+| Command                                        | Position                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| `perseus`                                      | A file's path in its repository, such as `data/phi0474/phi013/…`                |
+| `corpus-scriptorum-ecclesiasticorum-latinorum` | A file's path in its repository                                                 |
+| `latin-library`                                | An author page's path, such as `cato.html` or `addison/index.html`              |
+| `epigraphik-datenbank-clauss-slaby`            | A record number, counted from 0; records are read and stored in chunks of 1,000 |
+
+`latin-library` always reads the index and category pages, which name the author
+pages, then everything linked from the author pages in its range.
+
+```bash
+nx run lexico-cli:start:latin-library -- --start=cato.html --end=ennius.html
+```
+
 A value given to a flag on `library` or `literature` is validated, and an unknown
 one fails the run. A missing value — a bare `--start`, or an omitted
 `--provider`, `--author`, or `--text` on `library` and `literature` — is asked for

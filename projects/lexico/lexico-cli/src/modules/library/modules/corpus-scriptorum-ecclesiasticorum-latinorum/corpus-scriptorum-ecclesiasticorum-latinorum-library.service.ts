@@ -10,6 +10,8 @@ import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { LibraryService } from "../../library.service";
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 /**
  * Service for ingesting CSEL (Corpus Scriptorum Ecclesiasticorum Latinorum) texts.
@@ -21,6 +23,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   constructor(
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
+    private readonly librarySourcesService: LibrarySourcesService,
   ) {}
 
   readonly name = "corpus-scriptorum-ecclesiasticorum-latinorum";
@@ -75,25 +78,19 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   }
 
   /**
-   * Extracts normalized content for CSEL library text generation.
+   * The stored XML files, in path order.
    */
-  private async collectSourceXmlPaths(
-    sourceDataDirectory: string,
-  ): Promise<null | string[]> {
-    try {
-      const allFiles = await fs.readdir(sourceDataDirectory, {
-        recursive: true,
-        withFileTypes: true,
-      });
-      return allFiles
-        .filter((file) => file.isFile() && file.name.endsWith(".xml"))
-        .map((file) => path.join(file.parentPath, file.name));
-    } catch {
+  private async collectSourceXmlPaths(): Promise<string[]> {
+    const paths = await this.librarySourcesService.listPaths(
+      LIBRARY_SOURCES.csel,
+    );
+    const xmlPaths = paths.filter((xmlPath) => xmlPath.endsWith(".xml"));
+    if (xmlPaths.length === 0) {
       this.logger.error(
-        `📁 Failed reading the source directory. Did you run the corpus-scriptorum-ecclesiasticorum-latinorum command first?`,
+        `📁 Found no stored XML files. Did you run the corpus-scriptorum-ecclesiasticorum-latinorum command first?`,
       );
-      return null;
     }
+    return xmlPaths;
   }
 
   /**
@@ -215,7 +212,6 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
    */
   private async parseSourceXmlFile(args: {
     options: undefined | { author?: string; text?: string };
-    sourceDataDirectory: string;
     xmlPath: string;
   }): Promise<null | {
     $: cheerio.CheerioAPI;
@@ -229,13 +225,15 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
       titleSlug: string;
     };
   }> {
-    const { options, sourceDataDirectory, xmlPath } = args;
-    const xmlContent = await fs.readFile(xmlPath, "utf8");
+    const { options, xmlPath } = args;
+    const xmlContent = await this.librarySourcesService.readContent(
+      LIBRARY_SOURCES.csel,
+      xmlPath,
+    );
     const $ = cheerio.load(xmlContent, { xml: true });
     const resolved = this.resolveSourceXmlMetadata({
       $,
       options,
-      sourceDataDirectory,
       xmlPath,
     });
     if (!resolved) {
@@ -252,24 +250,14 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     dataPath: string;
     index: number;
     options: undefined | { author?: string; text?: string };
-    sourceDataDirectory: string;
     totalFiles: number;
     xmlPath: string;
   }): Promise<void> {
-    const {
-      authorsMap,
-      dataPath,
-      index,
-      options,
-      sourceDataDirectory,
-      totalFiles,
-      xmlPath,
-    } = args;
+    const { authorsMap, dataPath, index, options, totalFiles, xmlPath } = args;
     this.logger.info("📜 Starting processing", undefined, { xmlPath });
     try {
       const parsedFile = await this.parseSourceXmlFile({
         options,
-        sourceDataDirectory,
         xmlPath,
       });
       if (!parsedFile) {
@@ -313,7 +301,6 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   private resolveSourceXmlMetadata(args: {
     $: cheerio.CheerioAPI;
     options: undefined | { author?: string; text?: string };
-    sourceDataDirectory: string;
     xmlPath: string;
   }): null | {
     authorSlug: string;
@@ -324,7 +311,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     textSlug: string;
     titleSlug: string;
   } {
-    const { $, options, sourceDataDirectory, xmlPath } = args;
+    const { $, options, xmlPath } = args;
     const rawAuthor =
       $("titleStmt author").first().text().trim() || "Unknown Author";
     const rawTitle =
@@ -335,7 +322,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     const titleSlug = _.kebabCase(rawTitle);
     const textSlug = `${authorSlug}/${titleSlug}`;
     if (this.checkTextFilter(options, authorSlug, textSlug)) return null;
-    const relativeSourcePath = path.relative(sourceDataDirectory, xmlPath);
+    const relativeSourcePath = xmlPath;
     return {
       authorSlug,
       metadata,
@@ -398,23 +385,14 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     author?: string;
     text?: string;
   }): Promise<Author[]> {
-    this.logger.info("🗂️ Ingesting CSEL from local data");
+    this.logger.info("🗂️ Ingesting CSEL from the stored files");
 
-    const sourceDataDirectory = path.resolve(
-      "data",
-      "corpus-scriptorum-ecclesiasticorum-latinorum-source",
-    );
+    const xmlPaths = await this.collectSourceXmlPaths();
+    if (xmlPaths.length === 0) return [];
 
-    const xmlPaths = await this.collectSourceXmlPaths(sourceDataDirectory);
-    if (!xmlPaths) return [];
-
-    this.logger.info(
-      "🗂️ Found Latin XML files in local CSEL cache",
-      undefined,
-      {
-        count: xmlPaths.length,
-      },
-    );
+    this.logger.info("🗂️ Found stored Latin XML files", undefined, {
+      count: xmlPaths.length,
+    });
 
     const dataPath = path.resolve("data", "library", this.name);
     await fs.mkdir(dataPath, { recursive: true });
@@ -430,7 +408,6 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
         dataPath,
         index,
         options,
-        sourceDataDirectory,
         totalFiles: xmlPaths.length,
         xmlPath,
       });

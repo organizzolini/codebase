@@ -10,6 +10,8 @@ import { Author, Text } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { LibraryService } from "../../library.service";
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LatinLibraryBuilderService } from "./latin-library-builder.service";
 
@@ -26,6 +28,7 @@ export class LatinLibraryProviderService {
     private readonly builder: LatinLibraryBuilderService,
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
+    private readonly librarySourcesService: LibrarySourcesService,
   ) {}
 
   readonly name = "thelatinlibrary";
@@ -154,10 +157,7 @@ export class LatinLibraryProviderService {
         authors.push(author);
         continue;
       }
-      const catHtml = await this.readSourceCacheFile(
-        new URL(href, host).href,
-        host,
-      );
+      const catHtml = await this.readStoredPage(new URL(href, host).href, host);
       const $cat = cheerio.load(catHtml);
       cheerioTableParser($cat);
       $cat("table a").each((_index, a) => {
@@ -196,16 +196,13 @@ export class LatinLibraryProviderService {
 
     this.logger.info("👤 Starting author metadata", undefined, { nickname });
     const authorUrlObject = new URL(authorPath, host);
-    // A page named like a folder (/addison) is cached as addison/index.html, and its relative links resolve inside that folder.
+    // A page named like a folder (/addison) is stored as addison/index.html, and its relative links resolve inside that folder.
     if (
       !authorUrlObject.pathname.endsWith("/") &&
       !path.extname(authorUrlObject.pathname)
     )
       authorUrlObject.pathname += "/";
-    const authorText = await this.readSourceCacheFile(
-      authorUrlObject.href,
-      host,
-    );
+    const authorText = await this.readStoredPage(authorUrlObject.href, host);
     const $ = cheerio.load(authorText);
     const additionalMetadata = this.builder.extractAuthorPageMetadata(
       $,
@@ -299,25 +296,28 @@ export class LatinLibraryProviderService {
   }
 
   /**
-   * Loads source data required by Latin Library provider ingestion.
+   * The stored page a URL names; a folder's is its `index.html`.
+   *
+   * @throws When neither is stored.
    */
-  private async readSourceCacheFile(
+  private async readStoredPage(
     urlString: string,
     host: string,
   ): Promise<string> {
-    const parsed = new URL(urlString, host);
-    let relative = parsed.pathname;
-    if (relative.startsWith("/")) relative = relative.slice(1);
-    if (!relative) relative = "index.html";
+    let relative = new URL(urlString, host).pathname;
     if (relative.endsWith("/")) relative += "index.html";
-    let targetPath = path.resolve("data", "latin-library-source", relative);
-    try {
-      const stats = await fs.stat(targetPath);
-      if (stats.isDirectory()) targetPath = path.join(targetPath, "index.html");
-    } catch {
-      // A missing path falls through, so the read reports it.
+    relative = path.posix.join(".", relative);
+
+    for (const pagePath of [relative, `${relative}/index.html`]) {
+      const content = await this.librarySourcesService.findContent(
+        LIBRARY_SOURCES.latinLibrary,
+        pagePath,
+      );
+      if (content !== null) return content;
     }
-    return fs.readFile(targetPath, "utf8");
+    throw new Error(
+      `No stored page ${relative}. Did you run the latin-library command first?`,
+    );
   }
 
   /**
@@ -400,7 +400,7 @@ export class LatinLibraryProviderService {
       return false;
     }
 
-    const workHtml = await this.readSourceCacheFile(workPath, host);
+    const workHtml = await this.readStoredPage(workPath, host);
     const $work = cheerio.load(workHtml);
     const paragraphs = this.builder.parseWorkParagraphs($work);
     if (!this.libraryService.hasValidTextContent(paragraphs)) {
@@ -428,8 +428,8 @@ export class LatinLibraryProviderService {
     text?: string;
   }): Promise<Author[]> {
     const host = "https://www.thelatinlibrary.com/";
-    this.logger.info("🗂️ Reading Latin Library from local cache");
-    const indexHtml = await this.readSourceCacheFile(host, host);
+    this.logger.info("🗂️ Reading the stored Latin Library pages");
+    const indexHtml = await this.readStoredPage(host, host);
     const rootAuthors = this.buildRootAuthors(indexHtml);
     const authors = await this.expandCategoryAuthors(rootAuthors, host);
     authors.sort((a, b) =>

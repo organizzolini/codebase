@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 // `obj` is the field name the EDCS API returns, not an abbreviation this code chose.
@@ -8,14 +8,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type Author, textCollection } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
+
 import { EpigraphikDatenbankClaussSlabyLibraryService } from "./epigraphik-datenbank-clauss-slaby-library.service";
 
 import type { LoggerService } from "@codebase/observability";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 
 const mkdirMock = vi.mocked(mkdir);
-const readdirMock = vi.mocked<(path: string) => Promise<string[]>>(readdir);
-const readFileMock = vi.mocked(readFile);
 const writeFileMock = vi.mocked(writeFile);
 
 vi.mock("node:fs/promises", async () => {
@@ -85,12 +85,19 @@ const sampleRecords = {
 describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
   const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
 
-  const provider = new EpigraphikDatenbankClaussSlabyLibraryService(logger);
+  const librarySources = createMock<LibrarySourcesService>();
+
+  const provider = new EpigraphikDatenbankClaussSlabyLibraryService(
+    librarySources,
+    logger,
+  );
 
   /** Runs ingest over one chunk of the sample records and returns the Authors. */
   async function ingestSample(options?: { text?: string }): Promise<Author[]> {
-    readdirMock.mockResolvedValueOnce(["chunk-0.json"]);
-    readFileMock.mockResolvedValueOnce(JSON.stringify(sampleRecords));
+    librarySources.listPaths.mockResolvedValueOnce(["chunk-0.json"]);
+    librarySources.readContent.mockResolvedValueOnce(
+      JSON.stringify(sampleRecords),
+    );
     return provider.ingest(options ? { ...options } : undefined);
   }
 
@@ -112,7 +119,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     const { instance } = await buildTestingModule(
       EpigraphikDatenbankClaussSlabyLibraryService,
       {
-        mocks: [],
+        mocks: [LibrarySourcesService],
       },
     );
 
@@ -228,14 +235,14 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
           },
         })),
       });
-    readdirMock.mockResolvedValueOnce(
+    librarySources.listPaths.mockResolvedValueOnce(
       Array.from(
         { length: chunkCount },
         (_unused, index) => `chunk-${index}.json`,
       ),
     );
     for (let index = 0; index < chunkCount; index++) {
-      readFileMock.mockResolvedValueOnce(chunk(index));
+      librarySources.readContent.mockResolvedValueOnce(chunk(index));
     }
 
     const authors = await provider.ingest();
@@ -262,8 +269,8 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
   });
 
   it("should log and skip a duplicate EDCS id instead of overwriting it", async () => {
-    readdirMock.mockResolvedValueOnce(["chunk-0.json"]);
-    readFileMock.mockResolvedValueOnce(
+    librarySources.listPaths.mockResolvedValueOnce(["chunk-0.json"]);
+    librarySources.readContent.mockResolvedValueOnce(
       JSON.stringify({
         data: [
           {
@@ -294,13 +301,18 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     expect(logger.warn).toHaveBeenCalledWith(
       "📄 Skipped duplicate EDCS id",
       undefined,
-      { id: "edcs 1", slug: "epigraphik-datenbank-clauss-slaby/roma/edcs-1" },
+      {
+        id: "edcs 1",
+        slug: "epigraphik-datenbank-clauss-slaby/roma/edcs-1",
+      },
     );
   });
 
   it("should rethrow a write failure that is not a duplicate", async () => {
-    readdirMock.mockResolvedValueOnce(["chunk-0.json"]);
-    readFileMock.mockResolvedValueOnce(JSON.stringify(sampleRecords));
+    librarySources.listPaths.mockResolvedValueOnce(["chunk-0.json"]);
+    librarySources.readContent.mockResolvedValueOnce(
+      JSON.stringify(sampleRecords),
+    );
     writeFileMock.mockRejectedValueOnce(new Error("disk full"));
 
     await provider.ingest();
@@ -313,8 +325,8 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
   });
 
   it("should log attribute coverage and warn when an attribute is missing nearly everywhere", async () => {
-    readdirMock.mockResolvedValueOnce(["chunk-0.json"]);
-    readFileMock.mockResolvedValueOnce(
+    librarySources.listPaths.mockResolvedValueOnce(["chunk-0.json"]);
+    librarySources.readContent.mockResolvedValueOnce(
       JSON.stringify({
         data: Array.from({ length: 20 }, (_unused, index) => ({
           obj: {
@@ -335,7 +347,10 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "📊 Measured EDCS attribute coverage",
       undefined,
-      { missing: { find_spot: 20 }, records: 20 },
+      {
+        missing: { find_spot: 20 },
+        records: 20,
+      },
     );
     expect(logger.warn).toHaveBeenCalledWith(
       expect.stringContaining("missing on nearly every record"),
@@ -354,17 +369,14 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     );
   });
 
-  it("should return empty when chunk files cannot be read", async () => {
-    readdirMock.mockRejectedValueOnce(new Error("missing"));
+  it("should leave the written texts alone when no chunk is stored", async () => {
+    librarySources.listPaths.mockResolvedValueOnce([]);
 
     const authors = await provider.ingest();
 
     expect(authors).toStrictEqual([]);
-    expect(logger.error).toHaveBeenCalledWith(
-      expect.any(String),
-      undefined,
-      expect.objectContaining({ sourceDataDirectory: expect.any(String) }),
-    );
+    expect(vi.mocked(rm)).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalledTimes(1);
   });
 
   it("should return empty when author filter does not match", async () => {

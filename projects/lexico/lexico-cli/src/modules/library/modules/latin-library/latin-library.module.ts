@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { LibrarySourcesModule } from "../library-sources/library-sources.module";
+
 import { LatinLibraryCommand } from "./latin-library.command";
 
 /**
@@ -8,7 +10,7 @@ import { LatinLibraryCommand } from "./latin-library.command";
 @Module({
   controllers: [],
   exports: [LatinLibraryCommand],
-  imports: [],
+  imports: [LibrarySourcesModule],
   providers: [LatinLibraryCommand],
 })
 export class LatinLibraryModule {}

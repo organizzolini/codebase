@@ -4,6 +4,12 @@ import type { z } from "zod";
 
 // 🏷️ Types
 
+/** The record numbers that bound a scrape, both included. */
+export interface EdcsRange {
+  end?: number;
+  start?: number;
+}
+
 /** Where one run writes, plus its running counts. */
 export interface EdcsRun {
   author: Author;

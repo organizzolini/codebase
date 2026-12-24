@@ -4,12 +4,17 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import cheerioTableParser from "cheerio-tableparser";
-import { Command, CommandRunner } from "nest-commander";
+import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
+
+import type { LibrarySourceRange } from "../library-sources/library-sources.types";
+
 /**
- * Crawls The Latin Library and stores source HTML pages under `data/latin-library-source`.
+ * Crawls The Latin Library and stores its HTML pages in `library_sources`.
  */
 @Command({
   description: "Run the latin-library command",
@@ -19,7 +24,10 @@ import { LoggerService } from "@codebase/observability";
 export class LatinLibraryCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly logger: LoggerService,
+  ) {
     super();
     this.logger.setContext(LatinLibraryCommand.name);
 
@@ -29,11 +37,8 @@ export class LatinLibraryCommand extends CommandRunner {
 
   // 🔐 Private Fields
 
+  private readonly concurrency = 5;
   private readonly errorLogFilePath: string;
-  private readonly sourceDataDirectory = path.resolve(
-    "data",
-    "latin-library-source",
-  );
   private readonly sourceHost = "https://www.thelatinlibrary.com/";
 
   // 🔑 Public Fields
@@ -41,71 +46,100 @@ export class LatinLibraryCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
-   * Handles an internal workflow step for Latin Library source crawling.
+   * Fetches and stores every author page and all it links to, one level of
+   * links at a time.
    */
-  private async downloadAndSaveLatinLibraryFile(
-    parsedUrl: URL,
-    targetPath: string,
-  ): Promise<string> {
-    const response = await fetch(parsedUrl.href);
-    if (!response.ok) {
-      this.logger.warn("📥 Failed fetching", undefined, {
-        url: parsedUrl.href,
-      });
-      return "";
-    }
-    const text = await response.text();
-    await fs.mkdir(path.dirname(targetPath), { recursive: true });
-    await fs.writeFile(targetPath, text, "utf8");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100);
-    });
-    return text;
-  }
+  private async crawlAuthor(
+    authorUrl: string,
+    visited: Set<string>,
+    fetched: Set<string>,
+  ): Promise<void> {
+    const queue: string[] = [];
+    const enqueue = (url: string): void => {
+      // Normalize URL (strip hash)
+      const parsed = new URL(url);
+      parsed.hash = "";
+      const normalized = parsed.href;
 
-  /**
-   * Handles an internal workflow step for Latin Library source crawling.
-   */
-  private enqueueAuthorUrls(
-    finalAuthorUrls: string[],
-    host: string,
-    enqueue: (url: string) => void,
-  ): void {
-    for (const authorHref of finalAuthorUrls) {
-      let authorUrl = new URL(authorHref, host).href;
-      if (!authorHref.endsWith("/") && !path.extname(authorHref)) {
-        authorUrl += "/";
+      if (!visited.has(normalized)) {
+        visited.add(normalized);
+        queue.push(normalized);
       }
-      enqueue(authorUrl);
+    };
+    enqueue(authorUrl);
+
+    while (queue.length > 0) {
+      await Promise.all(
+        queue
+          .splice(0, this.concurrency)
+          .map(async (url) => this.processQueueUrl(url, fetched, enqueue)),
+      );
     }
   }
 
   /**
-   * Loads source data required by Latin Library source crawling.
+   * The page at a URL, stored as it is fetched; one that cannot be fetched
+   * keeps its row, whose links are still followed. A page this run already
+   * holds reads as empty.
    */
-  private async fetchAndCachePage(
-    urlString: string,
-    host: string,
+  private async fetchAndStorePage(
+    url: URL,
+    fetched: Set<string>,
   ): Promise<string> {
-    const parsed = new URL(urlString, host);
-    const relative = this.getRelativePath(urlString, host);
-    const targetPath = path.join(this.sourceDataDirectory, relative);
+    const pagePath = this.getRelativePath(url.href, this.sourceHost);
+    if (fetched.has(pagePath)) return "";
+    fetched.add(pagePath);
 
-    try {
-      return await fs.readFile(targetPath, "utf8");
-    } catch {
-      // File does not exist, continue to download
+    const html = await this.fetchPage(url);
+    if (html === null) {
+      return (
+        (await this.librarySourcesService.findContent(
+          LIBRARY_SOURCES.latinLibrary,
+          pagePath,
+        )) ?? ""
+      );
     }
+    await this.storePage(pagePath, html);
+    return html;
+  }
 
-    this.logger.info("📥 Downloading", undefined, { url: parsed.href });
+  /**
+   * Fetches a page every author is listed by, and stores it.
+   *
+   * @throws When it cannot be fetched, as the authors it names would be missed.
+   */
+  private async fetchListingPage(
+    urlString: string,
+    fetched: Set<string>,
+  ): Promise<string> {
+    const url = new URL(urlString, this.sourceHost);
+    const html = await this.fetchPage(url);
+    if (html === null) {
+      throw new Error(`Failed fetching the author listing ${url.href}`);
+    }
+    const pagePath = this.getRelativePath(url.href, this.sourceHost);
+    fetched.add(pagePath);
+    await this.storePage(pagePath, html);
+    return html;
+  }
+
+  /**
+   * The page's HTML, or `null` when it cannot be fetched.
+   */
+  private async fetchPage(url: URL): Promise<null | string> {
+    this.logger.info("📥 Downloading", undefined, { url: url.href });
     try {
-      return await this.downloadAndSaveLatinLibraryFile(parsed, targetPath);
-    } catch (error) {
+      const response = await fetch(url.href);
+      if (response.ok) return await response.text();
+      this.logger.warn("📥 Failed fetching", undefined, { url: url.href });
+    } catch (error: unknown) {
+      const { logLine } = this.logger.buildErrorLogEntry(url.href, error);
       this.logger.error("📥 Failed downloading", String(error), {
-        url: parsed.href,
+        url: url.href,
       });
-      return "";
+      await fs.appendFile(this.errorLogFilePath, logLine);
     }
+    return null;
   }
 
   /**
@@ -147,8 +181,8 @@ export class LatinLibraryCommand extends CommandRunner {
    * Resolves derived values needed by Latin Library source crawling.
    */
   private async getFinalAuthorUrls(
-    host: string,
     authorUrls: string[],
+    fetched: Set<string>,
   ): Promise<string[]> {
     const categoryHrefs = new Set([
       "christian.html",
@@ -162,7 +196,7 @@ export class LatinLibraryCommand extends CommandRunner {
 
     for (const href of authorUrls) {
       if (categoryHrefs.has(href)) {
-        await this.processCategoryHref(href, host, finalAuthorUrls);
+        await this.processCategoryHref(href, finalAuthorUrls, fetched);
       } else {
         finalAuthorUrls.push(href);
       }
@@ -181,7 +215,7 @@ export class LatinLibraryCommand extends CommandRunner {
     if (!relative) relative = "index.html";
     if (relative.endsWith("/")) relative += "index.html";
     else if (!path.extname(relative)) relative += ".html";
-    return relative;
+    return path.posix.join(".", relative);
   }
 
   /**
@@ -266,6 +300,24 @@ export class LatinLibraryCommand extends CommandRunner {
     return skipPaths.some((p) => nextParsed.pathname.startsWith(p));
   }
 
+  /** Each author page's URL, by the path it is stored at. */
+  private async listAuthorPages(
+    fetched: Set<string>,
+  ): Promise<Map<string, string>> {
+    const indexHtml = await this.fetchListingPage(this.sourceHost, fetched);
+    const hrefs = await this.getFinalAuthorUrls(
+      this.getAuthorUrls(indexHtml),
+      fetched,
+    );
+    return new Map(
+      hrefs.map((href) => {
+        let url = new URL(href, this.sourceHost).href;
+        if (!href.endsWith("/") && !path.extname(href)) url += "/";
+        return [this.getRelativePath(url, this.sourceHost), url];
+      }),
+    );
+  }
+
   /**
    * Parses and normalizes inputs for Latin Library source crawling.
    */
@@ -289,13 +341,10 @@ export class LatinLibraryCommand extends CommandRunner {
    */
   private async processCategoryHref(
     href: string,
-    host: string,
     finalAuthorUrls: string[],
+    fetched: Set<string>,
   ): Promise<void> {
-    const catHtml = await this.fetchAndCachePage(
-      new URL(href, host).href,
-      host,
-    );
+    const catHtml = await this.fetchListingPage(href, fetched);
     const $cat = cheerio.load(catHtml);
 
     $cat("table a").each((_index, a) => {
@@ -344,17 +393,14 @@ export class LatinLibraryCommand extends CommandRunner {
    */
   private async processQueueUrl(
     urlString: string,
-    host: string,
+    fetched: Set<string>,
     enqueue: (url: string) => void,
   ): Promise<void> {
-    try {
-      const html = await this.fetchAndCachePage(urlString, host);
-      if (!html) return;
+    const html = await this.fetchAndStorePage(new URL(urlString), fetched);
+    if (!html || !this.isParsableHtmlExtension(urlString)) return;
 
-      if (this.isParsableHtmlExtension(urlString)) {
-        const baseUrl = this.getBaseUrl(urlString);
-        this.parseHtmlForLinks(html, baseUrl, enqueue);
-      }
+    try {
+      this.parseHtmlForLinks(html, this.getBaseUrl(urlString), enqueue);
     } catch (error: unknown) {
       const { logLine } = this.logger.buildErrorLogEntry(urlString, error);
       this.logger.error("📜 Failed processing", String(error), {
@@ -373,59 +419,73 @@ export class LatinLibraryCommand extends CommandRunner {
     return this.isInvalidExtension(href);
   }
 
+  /** Adds or replaces the page's row, pausing before the next fetch. */
+  private async storePage(pagePath: string, html: string): Promise<void> {
+    await this.librarySourcesService.save(
+      LIBRARY_SOURCES.latinLibrary,
+      pagePath,
+      html,
+    );
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    });
+  }
+
   // 🌎 Public Methods
 
+  /** Bounds the scrape after this file, so ranges can be scraped side by side. */
+  @Option({
+    description: "The last author page to scrape",
+    flags: "--end <path>",
+  })
+  parseEnd(end: string): string {
+    return end;
+  }
+
+  /** Bounds the scrape before this file, so a stopped run continues from it. */
+  @Option({
+    description: "The first author page to scrape",
+    flags: "--start <path>",
+  })
+  parseStart(start: string): string {
+    return start;
+  }
+
   /**
-   * Crawls The Latin Library and caches discovered HTML pages locally.
+   * Stores the author listing, then everything linked from each author page
+   * from `start` to `end`, in path order.
    */
-  async run(): Promise<void> {
-    const host = this.sourceHost;
+  async run(
+    _arguments: string[] = [],
+    options: LibrarySourceRange = {},
+  ): Promise<void> {
     this.logger.info("🕷️ Starting to scrape The Latin Library", undefined, {
-      host,
+      host: this.sourceHost,
     });
 
-    await fs.mkdir(this.sourceDataDirectory, { recursive: true });
-
-    // 1. Fetch index
-    const indexHtml = await this.fetchAndCachePage(host, host);
-
-    const authorUrls = this.getAuthorUrls(indexHtml);
-    const finalAuthorUrls = await this.getFinalAuthorUrls(host, authorUrls);
-
-    // 3. Visit authors and find text URLs (using BFS to crawl all sub-pages)
-    const queue: string[] = [];
-    const visited = new Set<string>();
-
-    const enqueue = (url: string): void => {
-      // Normalize URL (strip hash)
-      const parsed = new URL(url);
-      parsed.hash = "";
-      const normalized = parsed.href;
-
-      if (!visited.has(normalized)) {
-        visited.add(normalized);
-        queue.push(normalized);
-      }
-    };
-
-    this.enqueueAuthorUrls(finalAuthorUrls, host, enqueue);
-
+    const fetched = new Set<string>();
+    const authorPages = await this.listAuthorPages(fetched);
+    const positions = this.librarySourcesService.selectRange(
+      [...authorPages.keys()],
+      options,
+    );
     this.logger.info(
       "🕸️ Queueing author root pages for deep crawl",
       undefined,
-      { count: queue.length },
+      {
+        count: positions.length,
+      },
     );
 
-    const worker = async (): Promise<void> => {
-      while (queue.length > 0) {
-        const urlString = queue.shift();
-        if (!urlString) continue;
-        await this.processQueueUrl(urlString, host, enqueue);
-      }
-    };
-
-    // Process queue with concurrency
-    await Promise.all(Array.from({ length: 5 }, async () => worker()));
+    const visited = new Set<string>();
+    for (const position of positions) {
+      this.logger.info("📍 Reached position", undefined, { position });
+      await this.crawlAuthor(
+        authorPages.get(position) ?? this.sourceHost,
+        visited,
+        fetched,
+      );
+    }
 
     this.logger.info("🕷️ Scraped The Latin Library");
   }

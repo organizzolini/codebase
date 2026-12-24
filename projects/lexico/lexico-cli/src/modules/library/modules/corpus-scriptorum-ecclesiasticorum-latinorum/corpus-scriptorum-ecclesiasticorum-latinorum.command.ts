@@ -1,17 +1,20 @@
 import * as fs from "node:fs/promises";
-import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
-import { Command, CommandRunner } from "nest-commander";
+import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
+
 import { corpusScriptorumTreeResponseSchema } from "./corpus-scriptorum-ecclesiasticorum-latinorum.constants";
 
+import type { LibrarySourceRange } from "../library-sources/library-sources.types";
 import type { CorpusScriptorumTreeNode } from "./corpus-scriptorum-ecclesiasticorum-latinorum.types";
 
 /**
- * Downloads and caches Latin XML sources from the OpenGreekAndLatin CSEL repository.
+ * Downloads Latin XML sources from the OpenGreekAndLatin CSEL repository.
  */
 @Command({
   description: "Run the corpus-scriptorum-ecclesiasticorum-latinorum command",
@@ -21,7 +24,10 @@ import type { CorpusScriptorumTreeNode } from "./corpus-scriptorum-ecclesiastico
 export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly logger: LoggerService,
+  ) {
     super();
     this.logger.setContext(
       CorpusScriptorumEcclesiasticorumLatinorumCommand.name,
@@ -34,122 +40,127 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
   // 🔐 Private Fields
 
   private readonly errorLogFilePath: string;
-  private readonly sourceDataDirectory = path.resolve(
-    "data",
-    "corpus-scriptorum-ecclesiasticorum-latinorum-source",
-  );
   private readonly sourceHost =
     "https://raw.githubusercontent.com/OpenGreekAndLatin/csel-dev/master/";
-
-  /**
-   * Downloads one XML file unless it is already present in the local source cache.
-   */
-  private async downloadSourceXmlFileIfMissing(xmlPath: string): Promise<void> {
-    const targetPath = path.join(this.sourceDataDirectory, xmlPath);
-
-    try {
-      await fs.access(targetPath);
-      this.logger.info("⏭️ Skipping already downloaded", undefined, {
-        xmlPath,
-      });
-      return;
-    } catch {
-      // file does not exist
-    }
-
-    await fs.mkdir(path.dirname(targetPath), { recursive: true });
-    this.logger.info("📥 Downloading", undefined, { xmlPath });
-
-    try {
-      const fileUrl = this.sourceHost + xmlPath;
-      await this.fetchAndWriteXmlFile(fileUrl, targetPath);
-    } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(xmlPath, error);
-      this.logger.error("📥 Failed downloading", String(error), { xmlPath });
-      await fs.appendFile(this.errorLogFilePath, logLine);
-    }
-  }
-
-  /**
-   * Loads source data required by CSEL source ingestion.
-   */
-  private async fetchAndWriteXmlFile(
-    fileUrl: string,
-    targetPath: string,
-  ): Promise<void> {
-    const response = await fetch(fileUrl);
-    if (!response.ok) {
-      this.logger.warn("📥 Failed fetching", undefined, { fileUrl });
-      return;
-    }
-
-    const xmlContent = await response.text();
-    await fs.writeFile(targetPath, xmlContent, "utf8");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100);
-    }); // polite delay
-  }
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
   /**
+   * Fetches one XML file and stores it. A failed fetch keeps the stored row.
+   */
+  private async downloadSourceXmlFile(xmlPath: string): Promise<void> {
+    this.logger.info("📥 Downloading", undefined, { xmlPath });
+    const content = await this.fetchXmlFile(xmlPath);
+    if (content === null) return;
+    // Outside the fetch's catch: a database that cannot save stops the run.
+    await this.librarySourcesService.save(
+      LIBRARY_SOURCES.csel,
+      xmlPath,
+      content,
+    );
+    await new Promise((resolve) => {
+      setTimeout(resolve, 100);
+    }); // polite delay
+  }
+
+  /**
    * Loads the Git tree payload used to discover downloadable XML blobs.
+   *
+   * @throws When the tree cannot be listed.
    */
   private async fetchTree(
     treeUrl: string,
-  ): Promise<CorpusScriptorumTreeNode[] | null> {
+  ): Promise<CorpusScriptorumTreeNode[]> {
     this.logger.info("🌳 Fetching CSEL tree", undefined, { treeUrl });
     const treeResponse = await fetch(treeUrl);
 
     if (!treeResponse.ok) {
-      this.logger.error(`🌳 Failed fetching the CSEL tree`);
-      return null;
+      throw new Error(
+        `Failed fetching the CSEL tree: HTTP ${treeResponse.status.toString()}`,
+      );
     }
 
     const treeData: unknown = await treeResponse.json();
     const parsedTreeResponse =
       corpusScriptorumTreeResponseSchema.safeParse(treeData);
     if (!parsedTreeResponse.success) {
-      this.logger.error("🌳 Failed parsing the CSEL tree response");
-      return null;
+      throw new Error("Failed parsing the CSEL tree response");
     }
 
     return parsedTreeResponse.data.tree;
   }
 
+  /**
+   * The file's XML, or `null` when it cannot be fetched.
+   */
+  private async fetchXmlFile(xmlPath: string): Promise<null | string> {
+    const fileUrl = this.sourceHost + xmlPath;
+    try {
+      const response = await fetch(fileUrl);
+      if (response.ok) return await response.text();
+      this.logger.warn("📥 Failed fetching", undefined, { fileUrl });
+    } catch (error: unknown) {
+      const { logLine } = this.logger.buildErrorLogEntry(xmlPath, error);
+      this.logger.error("📥 Failed downloading", String(error), { xmlPath });
+      await fs.appendFile(this.errorLogFilePath, logLine);
+    }
+    return null;
+  }
+
   // 🌎 Public Methods
 
+  /** Bounds the scrape after this file, so ranges can be scraped side by side. */
+  @Option({
+    description: "The last file path to scrape",
+    flags: "--end <path>",
+  })
+  parseEnd(end: string): string {
+    return end;
+  }
+
+  /** Bounds the scrape before this file, so a stopped run continues from it. */
+  @Option({
+    description: "The first file path to scrape",
+    flags: "--start <path>",
+  })
+  parseStart(start: string): string {
+    return start;
+  }
+
   /**
-   * Downloads all eligible CSEL Latin XML source files into the local cache.
+   * Stores every eligible CSEL Latin XML file from `start` to `end`, in path order.
    */
-  async run(): Promise<void> {
-    const treeUrl =
-      "https://api.github.com/repos/OpenGreekAndLatin/csel-dev/git/trees/master?recursive=1";
-    const tree = await this.fetchTree(treeUrl);
-
-    if (!tree) {
-      return;
-    }
-
-    const xmlPaths = tree
-      .filter(
-        (node) =>
-          node.type === "blob" &&
-          node.path.startsWith("data/") &&
-          node.path.endsWith(".xml") &&
-          !node.path.endsWith("__cts__.xml"),
-      )
-      .map((node) => node.path);
+  async run(
+    _arguments: string[] = [],
+    options: LibrarySourceRange = {},
+  ): Promise<void> {
+    const tree = await this.fetchTree(
+      "https://api.github.com/repos/OpenGreekAndLatin/csel-dev/git/trees/master?recursive=1",
+    );
+    const xmlPaths = this.librarySourcesService.selectRange(
+      tree
+        .filter(
+          (node) =>
+            node.type === "blob" &&
+            node.path.startsWith("data/") &&
+            node.path.endsWith(".xml") &&
+            !node.path.endsWith("__cts__.xml"),
+        )
+        .map((node) => node.path),
+      options,
+    );
 
     this.logger.info("🗂️ Found Latin XML files in CSEL repo", undefined, {
       count: xmlPaths.length,
     });
-    await fs.mkdir(this.sourceDataDirectory, { recursive: true });
 
     for (const xmlPath of xmlPaths) {
-      await this.downloadSourceXmlFileIfMissing(xmlPath);
+      this.logger.info("📍 Reached position", undefined, {
+        position: xmlPath,
+      });
+      await this.downloadSourceXmlFile(xmlPath);
     }
 
     this.logger.info("📥 Downloaded CSEL source files");

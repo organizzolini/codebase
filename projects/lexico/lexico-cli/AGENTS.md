@@ -31,6 +31,7 @@ src/modules/
       corpus-scriptorum-ecclesiasticorum-latinorum/
       epigraphik-datenbank-clauss-slaby/
       latin-library/
+      library-sources/                     # Keeps the scraped files in library_sources
       perseus/
   lexemes/                                 # Creates and saves Lexeme entities
     modules/
