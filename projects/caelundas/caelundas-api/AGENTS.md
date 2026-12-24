@@ -14,7 +14,7 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 
 - `cors/` — works out the CORS options the browser's preflight is answered with (`CorsService`).
 - `events/` — reads the calendar's events, tag facets and dataset summary from `caelundas_analytical` (`EventsService`): `query` runs a statement through `queryAnalytical`, `findFacets` counts through `EventsQueryService.compileFacets`, and `findRecords` loads one page's full records from Postgres. `events.entities.ts` holds `CalendarEvent` and `CalendarEventTag`. `events/modules/` holds:
-  - `events-query/` — `EventsQueryService` compiles a `calendarEvents` read (`compile`) to one statement, and the facet counts (`compileFacets`), and writes the statement that reads the zone (`compileZone`), with `events-span/` (`EventsSpanService`: the zone and the span each event is measured over).
+  - `events-query/` — `EventsQueryService` compiles a `calendarEvents` read (`compile`) to one statement and the facet counts (`compileFacets`), with `events-span/` (`EventsSpanService`: the zone and the span each event is measured over).
   - `calendar-events/` — serves `calendarEvents` (`CalendarEventsResolver`) and imports `calendar-events-read/` (`CalendarEventsReadService`) and `calendar-tags/` (`CalendarTagsResolver`) for `tags`: composes `events`, `filtering`, `grouping`, `sorting`, `selection`, `pagination`, `measures`, and `tags`, `calendar-events/modules/calendar-events-input/` (`CalendarEventsInputService`, with `calendar-events-filter/` / `CalendarEventsFilterService`) validates and translates the five `calendarEvents` and `tags` inputs (`filtering`, `grouping`, `sorting`, `selection`, `pagination`) and rejects `tag:`-prefixed keys; `calendar-events/modules/calendar-events-read/` (`CalendarEventsReadModule`, `CalendarEventsReadService`) runs the query: one page of events or of groups; `calendar-events/modules/calendar-tags/` (`CalendarTagsModule`, `CalendarTagsResolver`, `CalendarTagsService`) serves the `tags` query.
   - `grouping/` — validates grouping levels, enforces `isGroupable`, and names each group key (`GroupingService`), with `grouping-sql/` (`GroupingSqlService`: compiles each level to an `event_id`, `group_key` relation over the analytical tables), `grouping-periods/` (`GroupingPeriodsService`: normalizes period fields, and reads one `during_*` key back into its period).
   - `pagination/` (`PaginationService`: validates `PaginationInput` and slices top-level rows into `groupPage` when grouped or `eventPage` otherwise), `selection/` (`SelectionService`: enforces `isSelectable`, validates columns `name`, `start`, `end`, `duration`, and filters returned event columns and tag subtrees), and `sorting/` (`SortingService`: resolves each sort level, enforces `isSortable`, ranks tags from facets, and orders events in SQL).
@@ -30,7 +30,7 @@ Module edges run one way: `calendar-events` reads `events`, `filtering`, `pagina
 
 ## Analytical SQL
 
-A `tags` read is one statement over `caelundas_analytical`. A `calendarEvents` read is two: the dataset's most common zone, and one statement compiled by `EventsQueryService`, run through `queryAnalytical` from `@codebase/persistence`. An events page then reads its records from Postgres. The statement is a CTE an input, leaving out any whose input asks nothing:
+A `tags` read is one statement over `caelundas_analytical`. A `calendarEvents` read is one too, always in New York's zone (`TIMEZONE`), where every ingestion observes from, compiled by `EventsQueryService`, run through `queryAnalytical` from `@codebase/persistence`. An events page then reads its records from Postgres. The statement is a CTE an input, leaving out any whose input asks nothing:
 
 ```sql
 with filtering as materialized (select … from calendar_events e where …),
@@ -46,6 +46,7 @@ The SQL must parse in both Postgres and DuckDB. Compare ids with `=` joined by `
 
 - **pg_duckdb corrupts its heap** on some shapes: run `events.module.integration.test.ts`, which replays the month view that killed production, on every change to the statements.
 - **The 384 MB cap** (`duckdb.max_memory`) is held by operators, not rows: count numbers, never text, distinct.
+- **Two DuckLake threads** a read (`ANALYTICAL_QUERY_THREADS`): on three, a century of 5,000,000 events, grouped by `sign` with `covered-duration`, `median-duration`, `start` and `end`, runs out of the cap, even at 512 MB.
 
 The analytical tables are filled by ingest, so a write shows up only after its next run. `testing/comparison/answers.json` holds digests of earlier answers, which `reads.ts` asks for in today's inputs; a changed digest means a changed API result.
 

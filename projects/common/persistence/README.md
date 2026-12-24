@@ -109,7 +109,7 @@ Key exports and responsibilities:
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
-  at a time per process, so an API's three replicas run three at once, each statement
+  at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
   when a query fails, or drops it when the repair fails. `{ sql, threads }` sets
@@ -406,15 +406,19 @@ table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
 GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
 ```
 
-Outside Nest, `createGraphRepository(dataSource, Tag)` builds the same. A source is the
-parent and a target the child (`directed: true` only); a walk includes the node it starts
-from, takes a node, a key, or a list of either, and ends on a cycle.
+Outside Nest, `new GraphRepository(Tag, dataSource.manager)` builds the same one, and
+`manager.withRepository(tags)` walks inside a transaction.
+
+A source is the parent and a target the child (`directed: true` only); a walk takes
+a node, a key, or a list of either, and ends on a cycle.
 
 | Method                                                         | Returns                                             |
 | -------------------------------------------------------------- | --------------------------------------------------- |
 | `findRoots`, `findLeaves`                                      | The nodes with no parents, or no children           |
+| `findTrees`                                                    | Every root with `children` nested, in two queries   |
 | `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
 | `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
+| `getDescendants`, `getAncestors`                               | The same without the start                          |
 | `countDescendants`, `countAncestors`                           | How many there are                                  |
 | `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
 | `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |

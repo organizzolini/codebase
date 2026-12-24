@@ -11,7 +11,9 @@ import {
 } from "../render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 
 import { GraphRepositoryError } from "./graph-repository.constants";
-import { createGraphRepository } from "./graph-repository.utilities";
+import { GraphRepository } from "./graph-repository.entities";
+
+import type { EntityManager } from "typeorm";
 
 class MetadataDataSource extends DataSource {
   async build(): Promise<void> {
@@ -19,13 +21,16 @@ class MetadataDataSource extends DataSource {
   }
 }
 
-describe(createGraphRepository, () => {
-  it("throws GraphRepositoryError for an entity with no directed edge", () => {
-    const dataSource = createMock<DataSource>({
-      getRepository: () => ({ metadata: { name: "Plain" } }),
-    });
+/** A manager whose one entity has this name and these key columns. */
+function managerOf(name: string, primaryColumns: object[]): EntityManager {
+  return createMock<EntityManager>({
+    dataSource: { getMetadata: () => ({ name, primaryColumns }) },
+  });
+}
 
-    expect(() => createGraphRepository(dataSource, "Plain")).toThrow(
+describe(GraphRepository, () => {
+  it("throws GraphRepositoryError for an entity with no directed edge", () => {
+    expect(() => new GraphRepository("Plain", managerOf("Plain", []))).toThrow(
       GraphRepositoryError,
     );
   });
@@ -34,16 +39,15 @@ describe(createGraphRepository, () => {
     ["no primary column", []],
     ["a composite key", [{ databaseName: "a" }, { databaseName: "b" }]],
   ])("throws GraphRepositoryError for a node with %s", (_name, columns) => {
-    const dataSource = createMock<DataSource>({
-      getRepository: () => ({
-        manager: { dataSource: {} },
-        metadata: { name: "Network", primaryColumns: columns },
-      }),
-    });
+    expect(
+      () => new GraphRepository(Pipeline, managerOf("Pipeline", columns)),
+    ).toThrow("needs exactly one numeric or text primary key");
+  });
 
-    expect(() => createGraphRepository(dataSource, Network)).toThrow(
-      GraphRepositoryError,
-    );
+  it("throws GraphRepositoryError for an undirected graph", () => {
+    expect(
+      () => new GraphRepository(Network, managerOf("Network", [{}])),
+    ).toThrow("is an undirected @Graph");
   });
 
   it("reads no children from edge rows that name no target", async () => {
@@ -59,7 +63,7 @@ describe(createGraphRepository, () => {
       { sourceNode: "a" },
     ]);
 
-    const repository = createGraphRepository(dataSource, Pipeline);
+    const repository = new GraphRepository(Pipeline, dataSource.manager);
 
     await expect(repository.getChildren("a")).resolves.toStrictEqual([]);
   });

@@ -1,15 +1,13 @@
 export { GraphRepositoryError } from "./modules/graph-repository/graph-repository.constants";
+export { GraphRepository } from "./modules/graph-repository/graph-repository.entities";
 export { GraphRepositoryModule } from "./modules/graph-repository/graph-repository.module";
 export type {
   GraphAncestorsTree,
   GraphDescendantsTree,
   GraphFindOptions,
   GraphKey,
-  GraphNavigation,
   GraphNodes,
-  GraphRepository,
 } from "./modules/graph-repository/graph-repository.types";
-export { createGraphRepository } from "./modules/graph-repository/graph-repository.utilities";
 export { PostgresqlErdModelService as PostgresqlErdService } from "./modules/postgresql-erd/modules/postgresql-erd-model/postgresql-erd-model.service";
 export { POSTGRESQL_ERD_MODEL_SCHEMA } from "./modules/postgresql-erd/postgresql-erd.constants";
 export { PostgresqlErdModule } from "./modules/postgresql-erd/postgresql-erd.module";

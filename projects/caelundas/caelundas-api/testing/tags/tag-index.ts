@@ -73,7 +73,6 @@ export async function createTagIndex(
 export async function createTags(
   roots: readonly TagSpec[],
 ): Promise<{ index: TagIndex; service: TagsService }> {
-  const trees = new Map(roots.map((root) => [root.id, toTree(root)]));
   const { instance } = await buildTestingModule(TagsService, {
     providers: [
       FacetsService,
@@ -81,15 +80,10 @@ export async function createTags(
       {
         provide: getRepositoryToken(Tag),
         useValue: {
-          findDescendantsTree: async (root: { id: string }) => {
+          findTrees: async () => {
             await Promise.resolve();
 
-            return trees.get(root.id);
-          },
-          getRoots: async () => {
-            await Promise.resolve();
-
-            return [...trees.values()];
+            return roots.map((root) => toTree(root));
           },
         },
       },

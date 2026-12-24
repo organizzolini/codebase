@@ -49,14 +49,24 @@ tests:
           path: spec.ports[0].port
           value: 80
 
-  - it: runs three replicas that prefer different nodes
+  - it: requests cpu without limiting it
+    set:
+      image.tag: 1.0.0
+    template: templates/deployment.yaml
+    asserts:
+      - exists:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+      - notExists:
+          path: spec.template.spec.containers[0].resources.limits.cpu
+
+  - it: runs two replicas that prefer different nodes
     set:
       image.tag: 1.0.0
     template: templates/deployment.yaml
     asserts:
       - equal:
           path: spec.replicas
-          value: 3
+          value: 2
       - equal:
           path: spec.template.spec.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm
           value:

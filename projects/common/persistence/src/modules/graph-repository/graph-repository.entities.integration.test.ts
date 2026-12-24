@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing";
 import { getRepositoryToken, TypeOrmModule } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
@@ -12,10 +12,9 @@ import { postgresDataSourceOptions } from "../postgresql/modules/postgresql-conn
 import { withGeneratedEdges } from "../render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 
 import { GraphRepositoryError } from "./graph-repository.constants";
+import { GraphRepository } from "./graph-repository.entities";
 import { GraphRepositoryModule } from "./graph-repository.module";
-import { createGraphRepository } from "./graph-repository.utilities";
 
-import type { GraphRepository } from "./graph-repository.types";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 
 // 🧪 Tests
@@ -32,7 +31,7 @@ const EDGES = [
   [4, 5],
 ];
 
-describe(createGraphRepository, () => {
+describe(GraphRepository, () => {
   let container: StartedPostgresContainer;
   let dataSource: DataSource;
   let shelves: GraphRepository<ShelfTag>;
@@ -58,7 +57,7 @@ describe(createGraphRepository, () => {
       synchronize: true,
     });
     await dataSource.initialize();
-    shelves = createGraphRepository(dataSource, ShelfTag);
+    shelves = new GraphRepository(ShelfTag, dataSource.manager);
     await shelves.insert(
       [1, 2, 3, 4, 5, 6].map((id) => ({ id, name: `shelf ${String(id)}` })),
     );
@@ -107,8 +106,6 @@ describe(createGraphRepository, () => {
     await expect(names(shelves.getDescendants([2, 3]))).resolves.toStrictEqual([
       4, 5,
     ]);
-    await expect(names(shelves.getRoots())).resolves.toStrictEqual([1, 6]);
-    await expect(names(shelves.getLeaves())).resolves.toStrictEqual([5, 6]);
   });
 
   it("accepts a node row as well as its key", async () => {
@@ -133,6 +130,22 @@ describe(createGraphRepository, () => {
     ).toStrictEqual([4, 4]);
     expect(up.parents.map(({ id }) => id).toSorted()).toStrictEqual([2, 3]);
     expect(up.parents[0]?.parents[0]?.id).toBe(1);
+  });
+
+  it("nests every root's tree at once, in two queries", async () => {
+    expect.hasAssertions();
+
+    const query = vi.spyOn(dataSource.driver, "createQueryRunner");
+    const trees = await shelves.findTrees({ order: { id: "ASC" } });
+    const queries = query.mock.calls.length;
+    query.mockRestore();
+
+    expect(queries).toBe(2);
+    expect(trees.map(({ id }) => id)).toStrictEqual([1, 6]);
+    expect(trees).toStrictEqual([
+      await shelves.findDescendantsTree(1),
+      await shelves.findDescendantsTree(6),
+    ]);
   });
 
   it("builds the walk as a query to extend", async () => {
@@ -187,10 +200,28 @@ describe(createGraphRepository, () => {
     );
   });
 
+  it("walks inside a transaction, seeing its uncommitted edges", async () => {
+    expect.hasAssertions();
+
+    await dataSource.transaction(async (manager) => {
+      await manager
+        .getRepository("ShelfLink")
+        .insert({ sourceNode: 5, targetNode: 6 });
+      const inside = manager.withRepository(shelves);
+
+      await expect(names(inside.getChildren(5))).resolves.toStrictEqual([6]);
+      await expect(names(shelves.getChildren(5))).resolves.toStrictEqual([]);
+
+      await manager
+        .getRepository("ShelfLink")
+        .delete({ sourceNode: 5, targetNode: 6 });
+    });
+  });
+
   it("refuses an entity that declares no generated edge", () => {
     expect.hasAssertions();
 
-    expect(() => createGraphRepository(dataSource, Widget)).toThrow(
+    expect(() => new GraphRepository(Widget, dataSource.manager)).toThrow(
       GraphRepositoryError,
     );
   });
@@ -198,7 +229,7 @@ describe(createGraphRepository, () => {
   it("refuses an entity named by a string, which cannot declare an edge", () => {
     expect.hasAssertions();
 
-    expect(() => createGraphRepository(dataSource, "ShelfTag")).toThrow(
+    expect(() => new GraphRepository("ShelfTag", dataSource.manager)).toThrow(
       GraphRepositoryError,
     );
   });
@@ -206,7 +237,7 @@ describe(createGraphRepository, () => {
   it("refuses an undirected graph, which has no parents or children", () => {
     expect.hasAssertions();
 
-    expect(() => createGraphRepository(dataSource, Network)).toThrow(
+    expect(() => new GraphRepository(Network, dataSource.manager)).toThrow(
       GraphRepositoryError,
     );
   });

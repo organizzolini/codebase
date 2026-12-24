@@ -258,7 +258,7 @@ export class TagsService {
     };
 
     // A node is found under each of its parents, or as a root when it has none.
-    for (const root of await this.tagRepository.getRoots()) {
+    for (const root of await this.tagRepository.findRoots()) {
       this.readTree(
         known,
         await this.tagRepository.findDescendantsTree(root),
