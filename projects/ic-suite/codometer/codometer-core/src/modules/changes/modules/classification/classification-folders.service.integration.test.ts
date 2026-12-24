@@ -480,4 +480,67 @@ describe("classification of what moved with its folder", () => {
       );
     },
   );
+
+  it.each([
+    ["half", ["dates"], "a", "b"],
+    ["half", ["dates"], "b", "a"],
+    ["two thirds", ["dates", "events"], "a", "b"],
+    ["two thirds", ["dates", "events"], "b", "a"],
+  ])(
+    "gives a folder to the module all of which moved there over %s of s/%s",
+    async (_, files, part, whole) => {
+      expect.hasAssertions();
+
+      const result = await classify({
+        before: {
+          [`s/${part}/foo/foo.module.ts`]: moduleOf("Foo") + body("part"),
+          ...Object.fromEntries(
+            files.map((file) => [`s/${part}/foo/${file}.ts`, body(file)]),
+          ),
+          [`s/${whole}/foo/foo.module.ts`]: moduleOf("Foo") + body("whole"),
+          [`s/${whole}/foo/names.ts`]: body("names"),
+        },
+        change: ({ move, remove }) => {
+          for (const file of files) {
+            move(`s/${part}/foo/${file}.ts`, `s/c/foo/${file}.ts`);
+          }
+
+          move(`s/${whole}/foo/foo.module.ts`, "s/c/foo/foo.module.ts");
+          move(`s/${whole}/foo/names.ts`, "s/c/foo/names.ts");
+          remove(`s/${part}/foo`);
+        },
+      });
+
+      expect(rows(result).toSorted()).toStrictEqual([
+        `deleted module foo s/${part}/foo/foo.module.ts`,
+        "updated module foo s/c/foo/foo.module.ts",
+      ]);
+    },
+  );
+
+  it("gives a folder to neither of two modules with equal claims", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/a/foo/dates.ts": body("dates"),
+        "s/a/foo/foo.module.ts": moduleOf("Foo") + body("left"),
+        "s/b/foo/foo.module.ts": moduleOf("Foo") + body("right"),
+        "s/b/foo/names.ts": body("names"),
+      },
+      change: ({ move, remove, write }) => {
+        move("s/a/foo/dates.ts", "s/c/foo/dates.ts");
+        move("s/b/foo/names.ts", "s/c/foo/names.ts");
+        remove("s/a/foo");
+        remove("s/b/foo");
+        write({ "s/c/foo/foo.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result).toSorted()).toStrictEqual([
+      "created module foo s/c/foo/foo.module.ts",
+      "deleted module foo s/a/foo/foo.module.ts",
+      "deleted module foo s/b/foo/foo.module.ts",
+    ]);
+  });
 });
