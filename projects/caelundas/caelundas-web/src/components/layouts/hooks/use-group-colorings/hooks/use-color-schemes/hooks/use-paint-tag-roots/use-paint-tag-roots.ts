@@ -1,14 +1,10 @@
 import { useCallback } from "react";
 
-import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
-import type {
-  CalendarEventRecord,
-  EventGroupLevelInput,
-} from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,
@@ -76,7 +72,6 @@ export function usePaintTagRoots(
   const paintTagRoots = useCallback(
     (
       fields: readonly EventGroupField[],
-      level: EventGroupLevelInput,
       paint: Readonly<{
         offset: number;
         readDepth: UseTagOptionResult["readDepth"];
@@ -87,12 +82,9 @@ export function usePaintTagRoots(
 
       // Loops rather than mapping callbacks keep the call stacks shallow.
       for (const field of fields) {
-        if (
-          level.depth === undefined &&
-          field.id.startsWith(TAG_FIELD_PREFIX)
-        ) {
+        if (!field.isDerived) {
           const color = pickColor(paint.offset + painted.length);
-          const rootId = field.id.slice(TAG_FIELD_PREFIX.length);
+          const rootId = field.id;
           const depths: number[] = [];
 
           for (const option of field.options) {

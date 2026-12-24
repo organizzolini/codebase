@@ -1,34 +1,24 @@
-import { METRIC_SLUG_PATTERN } from "../../../../layout-database-metrics.constants";
+import { METRIC_SORT_PATTERN } from "../../../../../../../query-bar/query-string.constants";
 
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 
 // 🌎 Public Functions
 
 /**
  * A sort's metric: its own, event count or first start, else none.
  */
-export function getSortMetric(sort: QuerySortLevel): string | undefined {
-  if (sort.sortKey === "COUNT") {
+export function getSortMetric({ field }: SortLevelInput): string | undefined {
+  if (field === "count") {
     return "events";
   }
 
-  if (sort.sortKey === "START") {
+  if (field === "start") {
     return "first-start";
   }
 
-  if (sort.sortKey === "DURATION") {
-    return "duration";
-  }
-
-  if (
-    sort.sortKey !== "METRIC" ||
-    sort.metric === undefined ||
-    sort.metric === null
-  ) {
-    return undefined;
-  }
-
-  return METRIC_SLUG_PATTERN.test(sort.metric) ? sort.metric : undefined;
+  return field === "duration" || METRIC_SORT_PATTERN.test(field)
+    ? field
+    : undefined;
 }
 
 // 🔏 Private Functions

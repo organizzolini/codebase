@@ -8,7 +8,7 @@ import {
   parseSkyfieldTarget,
 } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
-import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
+import { LAYOUT_ICONS } from "../../../../../../hooks/use-layout-parameters/layout-names.constants";
 
 import { findSkyfieldHiddenReason } from "./skyfield-focus-menu.utilities";
 import {
@@ -20,11 +20,11 @@ import {
 
 import type { SkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldNamedStar } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
-import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   UseSkyfieldFocusParameters,
   UseSkyfieldFocusResult,
 } from "./use-skyfield-focus.types";
+import type { QueryMenuModel } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🧩 Hook
@@ -61,12 +61,7 @@ export function useSkyfieldFocus(
   };
 
   // 💪 Handlers
-  const pressClear = (): void => {
-    leaveClearButton();
-    clear();
-  };
   const menu: QueryMenuModel = {
-    cascade: false,
     items,
     multiple: false,
     onValueChange: (next) => {
@@ -98,7 +93,6 @@ export function useSkyfieldFocus(
         !overlayReference.current &&
         !typing
       ) {
-        leaveClearButton();
         clear();
       }
     };
@@ -131,36 +125,21 @@ export function useSkyfieldFocus(
                   iconOnly: true,
                   key: "clear",
                   label: CLEAR_LABEL,
-                  onPress: pressClear,
+                  onPress: clear,
                 },
               ]
             : [],
           title: hidden ? `${name}, ${HIDDEN_TITLES[hidden]}` : name,
         },
       ],
-      hint: undefined,
       icon: Crosshair,
       menu,
-      names: [name],
       title: "Focus",
     },
   };
 }
 
 // 🔏 Private Functions
-
-/** Moves the keyboard off the clear button, which goes with the focus. */
-function leaveClearButton(): void {
-  const pressed = document.activeElement;
-
-  // The strip's first button takes its place.
-  if (pressed?.getAttribute("aria-label") === CLEAR_LABEL) {
-    pressed
-      .closest('[data-slot="query-facet"]')
-      ?.querySelector("button")
-      ?.focus();
-  }
-}
 
 /** What the strip shows as focused, a star by the name the API gave it. */
 function nameFocus(

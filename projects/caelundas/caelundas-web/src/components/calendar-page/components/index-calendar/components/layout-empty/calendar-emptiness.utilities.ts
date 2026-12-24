@@ -2,7 +2,7 @@ import { readCalendarEvents } from "../../../../../calendar-frame/events-api.uti
 import {
   isEdgesLayout,
   isMetricLayout,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+} from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
   toDays,
   toEventDays,
@@ -17,7 +17,7 @@ import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
 } from "../../../../../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   CalendarEmptiness,
   EmptinessContext,
@@ -121,8 +121,8 @@ async function describeEmptiness(
     [
       toCalendarEventsInput({
         days,
-        pagination: { limit: 1, page: 1 },
-        sort: [{ sortDirection: "DESC", sortKey: "END" }],
+        pagination: { page: 1, size: 1 },
+        sort: [{ field: "end", order: "DESCENDING" }],
       }),
     ],
     signal,
@@ -217,7 +217,7 @@ async function readShownEventDays(
       toCalendarEventsInput({
         days,
         filter: withoutEndingOn(context.filter, days[0]),
-        pagination: { limit: 1, page: 1 },
+        pagination: { page: 1, size: 1 },
       }),
     ],
     context.signal,

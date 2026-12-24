@@ -42,29 +42,20 @@ describe(useTagTops, () => {
     it("takes the tags the level picks", () => {
       const { pickTops } = renderHook(() => useTagTops()).result.current;
 
-      expect([...pickTops({ field: "tag", tags: ["c"] }, TREE)]).toStrictEqual([
-        "c",
-      ]);
+      expect([...pickTops(["c"], TREE)]).toStrictEqual(["c"]);
     });
 
-    it("takes the tags at the depth of the level when it has no parent", () => {
+    it("takes the root's own tags for a level of the root alone", () => {
       const { pickTops } = renderHook(() => useTagTops()).result.current;
 
-      expect([...pickTops({ depth: 2, field: "tag" }, TREE)]).toStrictEqual([
-        "b",
-      ]);
-      expect([...pickTops({ field: "tag" }, TREE)]).toStrictEqual(["a"]);
+      expect([...pickTops(["tag"], TREE)]).toStrictEqual(["a"]);
     });
 
     it("takes the children of the parent at any depth", () => {
       const { pickTops } = renderHook(() => useTagTops()).result.current;
 
-      expect([...pickTops({ field: "tag", parent: "b" }, TREE)]).toStrictEqual([
-        "c",
-      ]);
-      expect([...pickTops({ field: "tag", parent: "a" }, TREE)]).toStrictEqual([
-        "b",
-      ]);
+      expect([...pickTops(["b"], TREE)]).toStrictEqual(["c"]);
+      expect([...pickTops(["a"], TREE)]).toStrictEqual(["b"]);
     });
   });
 });

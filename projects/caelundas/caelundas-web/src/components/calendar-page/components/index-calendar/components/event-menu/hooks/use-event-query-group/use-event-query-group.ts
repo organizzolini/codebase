@@ -1,23 +1,25 @@
 import { createElement, useCallback } from "react";
 
-import { isOfferedGroup } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
+import { isOfferedGroup } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
-} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { useEventGroupFields } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-strip/hooks/use-event-group-fields/use-event-group-fields";
-import { useGroupStripChange } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-strip/hooks/use-group-strip-replace/hooks/use-group-strip-change/use-group-strip-change";
-import { useGroupLevels } from "../../../../../../../query-bar/hooks/use-group-levels/use-group-levels";
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
-import type {
-  CalendarEventRecord,
-  EventGroupLevelInput,
-} from "../../../../../../../calendar-frame/events-api.types";
-import type { DerivedGroupDefinition } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import {
+  addPick,
+  expandLevel,
+  moveToEnd,
+  removePick,
+  toRootGrouping,
+} from "./use-event-query-group.utilities";
+
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type { DerivedGroupDefinition } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryItem,
   EventQuerySections,
@@ -36,10 +38,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
   // 🪝 Hooks
   const { buildTagItems } = useEventQueryTags();
   const { formatPeriodValue, listEventTags } = useEventQueryMenu();
-  const { getRootGrouping } = useEventGroupFields();
-  const { listDescendantIds } = useEventGroupTags();
-  const { toGroupingChange } = useGroupStripChange();
-  const { toGroupValue } = useGroupLevels();
+  const { listChildTags, listDescendantIds } = useEventGroupTags();
 
   // 🏗 Setup
 
@@ -50,46 +49,32 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       query: Readonly<EventQueryValue>,
     ): EventQuerySections => {
       const { fields, isDefaultGrouping, layout, onGroupingChange } = query;
-      // The default's menu ticks every tag root, so a change edits that list.
+      const context = { fields, listChildTags };
+      // The default ticks, and a change edits, the tags beneath each root.
       const grouping = isDefaultGrouping
-        ? getRootGrouping(fields)
+        ? toRootGrouping(fields).map((level) => expandLevel(level, context))
         : query.grouping;
-      const ticked = toGroupValue(grouping, fields);
+      const ticked = grouping.flat();
       const sections: EventQuerySections = {
         onTagsChange: (changes) => {
-          const next = new Set(ticked);
+          let next = grouping;
 
           for (const change of changes) {
-            if (change.checked) {
-              next.add(change.id);
-            } else {
-              next.delete(change.id);
-            }
+            next = (change.checked ? addPick : removePick)(
+              next,
+              change.id,
+              context,
+            );
           }
 
-          onGroupingChange(toGroupingChange([...next], { fields, grouping }));
+          onGroupingChange(next);
         },
         tags: [],
         timings: [],
       };
       const select = (id: string) => (): void => {
-        // Without its level, the value is new again, so it is placed last.
-        const without: EventGroupLevelInput[] = [];
-
-        for (const level of grouping) {
-          if (!toGroupValue([level], fields).includes(id)) {
-            without.push(level);
-          }
-        }
-
-        onGroupingChange(
-          toGroupingChange([...ticked.filter((value) => value !== id), id], {
-            fields,
-            grouping: without,
-          }),
-        );
+        onGroupingChange(moveToEnd(grouping, id, context));
       };
-
       sections.tags = buildTagItems(listEventTags(event, fields), {
         describe: (tag) => ({
           checked: ticked.includes(tag.id),
@@ -101,17 +86,19 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       });
 
       for (const group of DERIVED_GROUPS) {
-        if (!isOfferedGroup(group.id, layout)) {
+        const slug = group.id.replace("-", "_");
+
+        if (!isOfferedGroup(slug, layout)) {
           continue;
         }
 
         const item: EventQueryItem = {
-          checked: ticked.includes(group.id),
+          checked: ticked.includes(slug),
           detail: detailDerivedGroup(event, group, formatPeriodValue),
           icon: createElement(TagIcon, { name: group.icon }),
-          id: group.id,
+          id: slug,
           label: `${DERIVED_EDGES[group.edge].label} · ${group.periodLabel}`,
-          onSelect: select(group.id),
+          onSelect: select(slug),
         };
 
         sections.timings.push(item);
@@ -119,7 +106,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
 
       return sections;
     },
-    [getRootGrouping, listDescendantIds, toGroupingChange, toGroupValue],
+    [listChildTags, listDescendantIds],
   );
 
   // ♻️ Lifecycle

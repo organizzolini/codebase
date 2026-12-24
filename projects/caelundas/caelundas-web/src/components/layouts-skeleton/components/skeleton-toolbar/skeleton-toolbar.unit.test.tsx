@@ -31,8 +31,8 @@ describe(SkeletonToolbar, () => {
     ["table", "md:h-38"],
     ["charts", "md:h-38"],
     ["totals", "md:h-38"],
-    ["month", "md:h-29"],
-    ["week", "md:h-29"],
+    ["calendar-month", "md:h-29"],
+    ["calendar-week", "md:h-29"],
     ["timeline", "md:h-29"],
   ] as const)(
     "holds six rows on a phone and the %s view's rows on a tablet",

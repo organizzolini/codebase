@@ -3,8 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { DATE_PATTERN, NUMBER_PATTERN } from "./event-filter-values.constants";
 
 // A rule's values come from the builder or a hand-edited link, so each reader
-// keeps only what its field can use and answers "nothing" for the rest, which
-// leaves the rule out of the query.
+// answers "nothing" for what its field cannot use, and the rule is refused.
 
 /**
  * Reads the values a rule was given, keeping what its field can use.
@@ -93,20 +92,24 @@ export class EventFilterValuesService {
   }
 
   /**
-   * Reads distinct whole numbers in bounds, in first-appearance order.
+   * Reads distinct whole numbers in bounds, in first-appearance order, or
+   * `null` when one is none.
    */
   public readIntegers(
     values: readonly string[],
     bounds: Readonly<{ maximum: number; minimum: number }>,
-  ): number[] {
+  ): null | number[] {
     const integers = new Set<number>();
 
     for (const value of values) {
       const integer = this.readInteger(value);
 
-      if (integer >= bounds.minimum && integer <= bounds.maximum) {
-        integers.add(integer);
+      // Negated, as `NaN` fails every comparison.
+      if (!(integer >= bounds.minimum && integer <= bounds.maximum)) {
+        return null;
       }
+
+      integers.add(integer);
     }
 
     return [...integers];

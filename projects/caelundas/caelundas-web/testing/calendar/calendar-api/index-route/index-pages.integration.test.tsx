@@ -2,14 +2,23 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
-import { fieldRule, filterGroup } from "../../../event-filters";
+import {
+  dateParameter,
+  dateRule,
+  filterRule,
+  monthParameter,
+} from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import {
   forgetCachedReads,
   readOpenLink,
   renderCalendarRoute,
 } from "../../../render-route";
-import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
+import {
+  createBusyEvents,
+  createDailyEvents,
+  FIXTURE_EVENTS,
+} from "../../calendar-fixture";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
@@ -28,7 +37,6 @@ import {
 } from "../calendar-api";
 
 import {
-  ALL_EVENTS,
   createGate,
   getRenderedRouter,
   settle,
@@ -93,10 +101,15 @@ function readGroupOpenKeys(): string[][] {
     .toSorted((left, right) => left.length - right.length);
 }
 
+/** More days than one page of 100 rows holds. */
+const MANY_DAYS = createDailyEvents("2026-01-01T17:00:00.000Z", 150);
+
 describe("index", () => {
   describe("sky link parameters", () => {
     it("keeps them through the calendar's own navigation", async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01&skyfield.lat=51.5");
+      await renderCalendarRoute(
+        `/?${dateParameter("2026-03-01")}&skyfield.lat=51.5`,
+      );
       const router = getRenderedRouter();
       const toolbar = await findToolbar();
 
@@ -105,13 +118,13 @@ describe("index", () => {
       await screen.findByRole("grid", { name: "April 2026" });
 
       expect(router.state.location.search).toMatchObject({
-        "layout.date": "2026-04-01",
+        filter: [dateRule("2026-03-29", "2026-05-02")],
         "skyfield.lat": 51.5,
       });
     });
 
     it("does not run the loader again for a change to them alone", async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01");
+      await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
       const api = readServedApi();
       const router = getRenderedRouter();
 
@@ -134,7 +147,9 @@ describe("index", () => {
     });
 
     it("still runs the loader for a change to the calendar", async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01&skyfield.lat=51.5");
+      await renderCalendarRoute(
+        `/?${dateParameter("2026-03-01")}&skyfield.lat=51.5`,
+      );
       const api = readServedApi();
       const router = getRenderedRouter();
 
@@ -147,7 +162,10 @@ describe("index", () => {
       const loads = api.requests.calendarEvents.length;
 
       await router.navigate({
-        search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
+        search: (previous) => ({
+          ...previous,
+          filter: [dateRule("2026-04-01")],
+        }),
         to: "/",
       });
 
@@ -160,7 +178,7 @@ describe("index", () => {
   describe("loading every page", () => {
     it("reads a week's pages in order and draws the events of all of them", async () => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-12${ALL_EVENTS}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-12")}`,
         {
           api: {
             events: [
@@ -199,7 +217,7 @@ describe("index", () => {
 
     it("draws the week with the events of every page, and reads no page once it has settled", async () => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-12${ALL_EVENTS}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-12")}`,
         {
           api: {
             delay: 100,
@@ -243,29 +261,27 @@ describe("index", () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "duration"]));
 
     // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
-    const tags = encodeURIComponent(
-      JSON.stringify([{ field: "tag:aspect" }, { field: "tag:body" }]),
-    );
+    const tags = encodeURIComponent(JSON.stringify([["aspect"], ["body"]]));
     const SIMPLE = "/0:aspect_simple";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
       [
         "month",
-        `/?layout=month&layout.date=2026-03-04&group=${tags}${openSimple}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${tags}${openSimple}`,
         SIMPLE,
         /^Mars/u,
       ],
       [
         "timeline",
-        `/?layout=timeline&layout.date=2026-03-04&group=${tags}${openSimple}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${tags}${openSimple}`,
         SIMPLE,
         /^Mars/u,
       ],
       [
         "table",
         createLevelsLink("table", {
-          extra: `&select.columns=${columns}`,
+          extra: `&select=${columns}`,
           open: [YEAR],
         }),
         YEAR,
@@ -274,7 +290,7 @@ describe("index", () => {
       [
         "charts",
         createLevelsLink("charts", {
-          extra: `&select.metrics=${encodeURIComponent('["events"]')}`,
+          extra: `&select=${encodeURIComponent('["events"]')}`,
           open: [YEAR],
         }),
         YEAR,
@@ -283,7 +299,7 @@ describe("index", () => {
       [
         "totals",
         createLevelsLink("totals", {
-          extra: `&select.metrics=${encodeURIComponent('["events"]')}`,
+          extra: `&select=${encodeURIComponent('["events"]')}`,
           open: [YEAR],
         }),
         YEAR,
@@ -317,7 +333,7 @@ describe("index", () => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
             // A date grouping rules the comparison out, so the levels are tags.
-            group: [{ field: "tag:aspect" }, { field: "tag:body" }],
+            group: [["aspect"], ["body"]],
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
@@ -407,10 +423,10 @@ describe("index", () => {
     });
 
     it("ends with a group open and its children drawn when it was opened while a month's reload ran", async () => {
-      const body = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
+      const body = encodeURIComponent(JSON.stringify([["body"]]));
 
       await renderCalendarRoute(
-        `/?layout=month&layout.date=2026-03-04&group=${body}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${body}`,
         {
           api: { groupPagesDelay: 300 },
         },
@@ -422,7 +438,10 @@ describe("index", () => {
 
       const first = vi.mocked(loadCalendar).mock.calls.length;
       const reloaded = getRenderedRouter().navigate({
-        search: (previous) => ({ ...previous, "layout.date": "2026-03-05" }),
+        search: (previous) => ({
+          ...previous,
+          filter: [dateRule("2026-03-05")],
+        }),
         to: "/",
       });
 
@@ -458,9 +477,10 @@ describe("index", () => {
     });
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
-      await renderCalendarRoute(createLevelsLink("month"), {
-        api: { groupPagesDelay: 300 },
-      });
+      await renderCalendarRoute(
+        createLevelsLink("calendar-month", { group: [["body"]] }),
+        { api: { groupPagesDelay: 300 } },
+      );
       await settle();
 
       await pickCalendarLayout("Table");
@@ -468,18 +488,25 @@ describe("index", () => {
       const table = await screen.findByTestId("layout-database-table");
 
       expect(table.getAttribute("aria-busy")).toBe("true");
-      expect(within(table).queryByRole("button", { name: /2026/u })).toBeNull();
+      expect(
+        within(table).queryByRole("button", { name: /Mercury/u }),
+      ).toBeNull();
 
-      await within(table).findByRole("button", { name: /2026/u }, BUILDER_WAIT);
+      await within(table).findByRole(
+        "button",
+        { name: /Mercury/u },
+        BUILDER_WAIT,
+      );
 
       expect(table.getAttribute("aria-busy")).toBeNull();
     });
 
     it("renders the second page's groups when the Page strip moves to it", async () => {
-      const days = encodeURIComponent(JSON.stringify([{ field: "day" }]));
+      const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${days}&limit=1`,
+        `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&group=${days}`,
+        { api: { events: MANY_DAYS } },
       );
 
       const table = await screen.findByTestId("layout-database-table");
@@ -511,17 +538,8 @@ describe("index", () => {
 
   describe("views as plain links of tag keys", () => {
     it("renders the same page when picking Signs as when pasting its URL", async () => {
-      const allEvents = encodeURIComponent(
-        JSON.stringify({
-          combinator: "and",
-          id: "root",
-          rules: [],
-          type: "group",
-        }),
-      );
-
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&filter=${allEvents}`,
+        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}`,
       );
       await settle();
 
@@ -575,11 +593,12 @@ describe("index", () => {
     });
 
     it("opens a link with none of filter, group and sort on Signs at once, without waiting for facets", async () => {
+      // A bare link follows today, which the fixtures put in March 2026.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
       vi.mocked(loadCalendar).mockClear();
 
-      await renderCalendarRoute(
-        "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
-      );
+      await renderCalendarRoute("/?layout=table");
       await settle();
 
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
@@ -590,34 +609,28 @@ describe("index", () => {
       expect(screen.getByTestId("layout-database-table").textContent).toContain(
         "Aries",
       );
+      vi.useRealTimers();
     });
 
     it("loads a link written with tag keys against the mocked API serving keys", async () => {
       const filter = encodeURIComponent(
-        JSON.stringify(
-          filterGroup(
-            "and",
-            fieldRule("tag:aspect", "is_any_of", [
-              "aspect_harmonic_harmonic-1_conjunct",
-            ]),
-          ),
-        ),
+        JSON.stringify([
+          filterRule("aspect", "IS_ANY_OF", [
+            "aspect_harmonic_harmonic-1_conjunct",
+          ]),
+          dateRule("2026-03-01", "2026-03-30"),
+        ]),
       );
       const group = encodeURIComponent(
-        JSON.stringify([
-          {
-            field: "tag:body",
-            tags: ["body_planet_mars", "body_planet_venus"],
-          },
-        ]),
+        JSON.stringify([["body_planet_mars", "body_planet_venus"]]),
       );
       const open = encodeURIComponent(JSON.stringify(["/0:body_planet_mars"]));
       const sort = encodeURIComponent(
-        JSON.stringify([{ direction: "asc", key: "tag", tag: "tag:body" }]),
+        JSON.stringify([{ field: "body", order: "ASCENDING" }]),
       );
 
       await renderCalendarRoute(
-        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&filter=${filter}&group=${group}&open=${open}&sort=${sort}`,
+        `/?layout=table&filter=${filter}&group=${group}&open=${open}&sort=${sort}`,
       );
       await settle();
 
@@ -638,6 +651,9 @@ describe("index", () => {
     });
 
     it("does not abort the opening Signs load of a bare link when a skyfield update arrives", async () => {
+      // A bare link follows today, which the fixtures put in March 2026.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
       expect.hasAssertions();
 
       const original = await vi.importActual<typeof CalendarLoader>(
@@ -658,10 +674,7 @@ describe("index", () => {
           return original.loadCalendar(client, search, signal);
         },
       );
-      await renderCalendarRoute(
-        "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
-        { waitForLoad: false },
-      );
+      await renderCalendarRoute("/?layout=table", { waitForLoad: false });
       const router = getRenderedRouter();
 
       await waitFor(() => {
@@ -701,6 +714,7 @@ describe("index", () => {
       expect(screen.getByTestId("layout-database-table").textContent).toContain(
         "Aries",
       );
+      vi.useRealTimers();
     });
   });
 });

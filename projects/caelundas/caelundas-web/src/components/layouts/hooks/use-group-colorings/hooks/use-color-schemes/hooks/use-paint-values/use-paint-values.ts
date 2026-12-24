@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { WEEKDAY_LABELS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { EMPTY_TAG_TREE } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { EMPTY_TAG_TREE } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { WEEKDAY_LABELS } from "../../../../../../../query-bar/query-string.constants";
 import { readGroupKeys } from "../../../../../../event-group-keys.utilities";
 import {
   COLOR_PALETTE,
@@ -10,7 +10,7 @@ import {
 
 import { useEventGroupLabels } from "./hooks/use-event-group-labels/use-event-group-labels";
 
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,

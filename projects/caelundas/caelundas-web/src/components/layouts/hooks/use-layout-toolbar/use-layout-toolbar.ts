@@ -1,5 +1,5 @@
 import { useLayouts } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layouts/use-layouts";
-import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 
 import { useToolbarFilters } from "./hooks/use-toolbar-filters/use-toolbar-filters";
 import { useToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation";
@@ -19,7 +19,7 @@ export function useLayoutToolbar(
 ): UseLayoutToolbarResult {
   const {
     compact = false,
-    layout = "month",
+    layout = "calendar-month",
     scale = DEFAULT_TIMELINE_SCALE,
   } = properties;
 

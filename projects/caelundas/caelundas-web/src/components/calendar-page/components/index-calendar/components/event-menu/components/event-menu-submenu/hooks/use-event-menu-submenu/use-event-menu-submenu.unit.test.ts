@@ -39,8 +39,17 @@ describe(useEventMenuSubmenu, () => {
     const tree = result.current.toEventTagTree(items);
 
     expect(tree).toHaveLength(1);
+    // A root that cannot be taken keeps no box, and still opens.
+    expect(tree[0]).toMatchObject({ checkable: false, defaultOpen: true });
+    expect(tree[0]?.children?.[0]).toMatchObject({
+      checkable: true,
+      partial: true,
+      trailing: "1/2",
+    });
     expect(tree[0]?.children?.[0]?.children?.[0]?.label).toBe("Full");
-    expect(result.current.toEventTagChanges(items, ["0", "1"])).toStrictEqual([
+    expect(
+      result.current.toEventTagChanges(items, ["root", "transit"]),
+    ).toStrictEqual([
       { checked: true, id: "transit" },
       { checked: false, id: "full" },
     ]);

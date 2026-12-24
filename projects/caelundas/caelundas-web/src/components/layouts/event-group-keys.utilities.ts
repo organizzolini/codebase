@@ -1,25 +1,21 @@
 import { PATH_SEPARATOR } from "../calendar-frame/events-api.constants";
-import { TAG_FIELD_PREFIX } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   TAG_KEY_COLLATOR,
   TIME_PERIOD_SET,
-} from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+} from "../query-bar/hooks/use-group-query/event-groups.constants";
 
 import {
   matchTimeEntry,
   ownerOfTimeKey,
 } from "./components/layout-calendar/hooks/use-layout-calendar-groups/event-group-time.utilities";
 
-import type {
-  CalendarEventRecord,
-  EventGroupLevelInput,
-} from "../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   TagTree,
   TagTreeNode,
   TagTreePlace,
-} from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🌎 Public Functions
 
@@ -33,7 +29,7 @@ export function createTagTree(fields: readonly EventGroupField[]): TagTree {
   };
 
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (!field.isDerived) {
       indexFieldTags(field, state);
     }
   }
@@ -95,41 +91,6 @@ export function readGroupKeys(
     : matchTimeEntry(event, owner, normalized);
 }
 
-/** Computes an event's group keys for a UI grouping level, preserving depth and explicit picks. */
-export function readLevelGroupKeys(
-  event: CalendarEventRecord,
-  level: EventGroupLevelInput,
-  tags: TagTree,
-): string[] {
-  if (typeof level.parent === "string" && level.parent !== "") {
-    return readChildrenKeys(event, level.parent, tags);
-  }
-
-  const picked = level.tags ?? [];
-
-  if (picked.length > 0) {
-    return readNamedEntries(event, picked, tags);
-  }
-
-  if (level.field.startsWith(TAG_FIELD_PREFIX)) {
-    return readTagsByDepth(
-      event,
-      {
-        depth: level.depth,
-        root: level.field.slice(TAG_FIELD_PREFIX.length),
-      },
-      tags,
-    );
-  }
-
-  const normalized = level.field.replace(/^(end|during)-/u, "$1_");
-  const owner = TIME_PERIOD_SET.has(normalized)
-    ? normalized
-    : ownerOfTimeKey(normalized);
-
-  return owner === undefined ? [] : matchTimeEntry(event, owner, normalized);
-}
-
 // 🔏 Private Functions
 
 /** Every tag key an event carries directly or through its ancestors in `tags`. */
@@ -150,30 +111,6 @@ function closeEventTags(
   return closed;
 }
 
-/** Finds the lowest-rank placement matching `target.root` at `target.depth` (exact or shallower). */
-function findPlace(
-  places: readonly TagTreePlace[],
-  target: Readonly<{ depth: number; isExact: boolean; root: string }>,
-): TagTreePlace | undefined {
-  let best: TagTreePlace | undefined;
-
-  for (const place of places) {
-    const matchesDepth = target.isExact
-      ? place.depth === target.depth
-      : place.depth > 0 && place.depth < target.depth;
-
-    if (
-      place.root === target.root &&
-      matchesDepth &&
-      (best === undefined || place.rank < best.rank)
-    ) {
-      best = place;
-    }
-  }
-
-  return best;
-}
-
 /** Records one tag root field and its depth-first values into `state`. */
 function indexFieldTags(
   field: EventGroupField,
@@ -184,7 +121,7 @@ function indexFieldTags(
     order: number;
   },
 ): void {
-  const rootKey = field.id.slice(TAG_FIELD_PREFIX.length);
+  const rootKey = field.id;
   const stack: string[] = [rootKey];
 
   recordTagPlace(
@@ -214,40 +151,6 @@ function indexFieldTags(
     stack.length = value.depth;
     stack.push(value.id);
   }
-}
-
-/** Inserts a tag key into parallel sorted arrays by natural path order. */
-function insertSortedTag(
-  bucket: { keys: string[]; paths: string[] },
-  key: string,
-  keyPath: string,
-): void {
-  let position = bucket.keys.length;
-
-  while (
-    position > 0 &&
-    TAG_KEY_COLLATOR.compare(String(bucket.paths[position - 1]), keyPath) > 0
-  ) {
-    position -= 1;
-  }
-
-  bucket.keys.splice(position, 0, key);
-  bucket.paths.splice(position, 0, keyPath);
-}
-
-/** Whether no direct tag on `event` sits beneath `id` in `tags`. */
-function isEventLeafTag(
-  id: string,
-  event: CalendarEventRecord,
-  tags: TagTree,
-): boolean {
-  for (const direct of event.tags) {
-    if (direct.id !== id && tags.ancestors.get(direct.id)?.has(id) === true) {
-      return false;
-    }
-  }
-
-  return true;
 }
 
 /** Links a child tag key under its parent and updates its ancestor closure. */
@@ -338,9 +241,7 @@ function readNamedEntries(
   const tagKeys = new Set<string>();
   const timeKeys = new Set<string>();
 
-  for (const rawEntry of entries) {
-    const entry = rawEntry.replace(/^tag:/u, "");
-
+  for (const entry of entries) {
     if (tags.nodes.has(entry)) {
       if (eventTags.has(entry)) {
         tagKeys.add(entry);
@@ -379,37 +280,6 @@ function readSingleTagKey(
   }
 
   return closeEventTags(event, tags).has(entry) ? [entry] : [];
-}
-
-/** Resolves an event's tags at `depth` beneath `root`, with shallower-leaf fallback. */
-function readTagsByDepth(
-  event: CalendarEventRecord,
-  target: Readonly<{ depth: null | number | undefined; root: string }>,
-  tags: TagTree,
-): string[] {
-  const depth = target.depth ?? 1;
-  const eventTags = closeEventTags(event, tags);
-  const bucket = { keys: [] as string[], paths: [] as string[] };
-
-  for (const id of eventTags) {
-    const node = tags.nodes.get(id);
-
-    if (node === undefined) {
-      continue;
-    }
-
-    const chosen =
-      findPlace(node.places, { depth, isExact: true, root: target.root }) ??
-      (isEventLeafTag(id, event, tags)
-        ? findPlace(node.places, { depth, isExact: false, root: target.root })
-        : undefined);
-
-    if (chosen !== undefined) {
-      insertSortedTag(bucket, id, chosen.path);
-    }
-  }
-
-  return bucket.keys;
 }
 
 /** Appends a deduplicated placement onto a tag's metadata entry. */

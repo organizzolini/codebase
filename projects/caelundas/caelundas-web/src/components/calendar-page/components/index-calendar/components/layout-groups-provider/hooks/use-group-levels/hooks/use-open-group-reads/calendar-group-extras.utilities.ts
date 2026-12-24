@@ -1,5 +1,5 @@
 import {
-  EXTRA_CALL_LIMIT,
+  EXTRA_CALL_SIZE,
   TIME_KEY_PATTERN,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
@@ -330,7 +330,7 @@ function pushPreviewCall(
 ): PreviewSlot {
   const shared = {
     grouping: [[key]],
-    pagination: { page: 1, size: EXTRA_CALL_LIMIT },
+    pagination: { page: 1, size: EXTRA_CALL_SIZE },
     selection: context.selection,
   };
   const currentIndex = context.calls.length;

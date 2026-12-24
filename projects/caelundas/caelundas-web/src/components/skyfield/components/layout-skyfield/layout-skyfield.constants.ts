@@ -267,3 +267,10 @@ export const SKYFIELD_YEARLY_HINT_PATTERNS = [
   [/interval/u, "intervals"],
   [/helios/u, "helios"],
 ] as const;
+
+/** The operators whose values may name tags the sky draws. */
+export const HINT_OPERATORS: ReadonlySet<string> = new Set([
+  "CONTAINS",
+  "IS_ANY_OF",
+  "NOT_CONTAINS",
+]);

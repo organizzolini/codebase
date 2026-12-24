@@ -5,7 +5,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
-import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { PlacedGroupsView } from "./calendar-open-groups.types";
 
 // 🌎 Public Functions

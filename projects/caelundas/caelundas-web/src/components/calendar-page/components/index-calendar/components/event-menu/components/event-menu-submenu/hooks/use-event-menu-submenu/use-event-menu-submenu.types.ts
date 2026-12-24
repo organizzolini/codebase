@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { EventQueryItem } from "../../../../event-menu.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
 /**
@@ -20,7 +20,7 @@ export interface UseEventMenuSubmenuResult {
     next: readonly string[],
   ) => { checked: boolean; id: string }[];
   /**
-   * Builds the event's indented rows into the shared picker's tree.
+   * Builds the event's indented rows into the shared menu's tree.
    */
-  toEventTagTree: (items: readonly EventQueryItem[]) => CascaderNode[];
+  toEventTagTree: (items: readonly EventQueryItem[]) => QueryMenuNode[];
 }

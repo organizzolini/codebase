@@ -1,0 +1,36 @@
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
+import type { QueryState } from "@codebase/presentation";
+
+// 🏷️ Types
+
+/** The data and layout the link is read against. */
+export interface UseCalendarQueryProperties {
+  facets: readonly FacetFieldsFragment[];
+  /** The layout drawn, which may lag the link's. */
+  layout: LayoutName;
+}
+
+/**
+ * The link's query as the shared strips hold it, and its writer.
+ */
+export interface UseCalendarQueryResult {
+  /** The table's columns in the link's order; none for the defaults. */
+  columns: readonly string[] | undefined;
+  /** Writes a change to the link, its days kept unless given new ones. */
+  onChange: (
+    next: QueryState,
+    edit?: Readonly<{ dates: null | readonly [string, string] }>,
+  ) => void;
+  /** Writes the table's columns, as its heads order them. */
+  onColumnsChange: (columns: readonly string[]) => void;
+  /** Writes the table's page and page size. */
+  onPageChange: (pagination: NonNullable<QueryState["pagination"]>) => void;
+  /** The table's page and page size the link holds. */
+  pagination: NonNullable<QueryState["pagination"]>;
+  /** The link a state would write over the previous one. */
+  toSearch: (next: QueryState, previous: CalendarSearch) => CalendarSearch;
+  /** What the link holds now. */
+  value: QueryState;
+}

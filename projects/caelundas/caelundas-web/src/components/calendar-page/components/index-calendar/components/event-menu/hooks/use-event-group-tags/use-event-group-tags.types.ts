@@ -2,7 +2,7 @@ import type { FacetValueFieldsFragment } from "../../../../../../../../graphql/g
 import type {
   EventGroupField,
   TagSummary,
-} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🏷️ Types
 
@@ -39,7 +39,10 @@ export interface UseEventGroupTagsResult {
    * What a facet says of a level's tags.
    */
   summarizeTags: (
-    field: Pick<EventGroupField, "icon" | "id" | "label" | "nodes" | "values">,
+    field: Pick<
+      EventGroupField,
+      "icon" | "id" | "isDerived" | "label" | "nodes" | "values"
+    >,
     ids: readonly string[],
   ) => TagSummary;
 }

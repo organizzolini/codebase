@@ -1,9 +1,18 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { EventGroupField } from "../use-group-query/event-groups.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
+import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🏷️ Types
+
+/**
+ * One tag's row in a menu, with its depth beneath the root.
+ */
+export interface TagItemRow {
+  depth: number;
+  id: string;
+  node: QueryCatalogOption;
+}
 
 /**
  * What the tree is built from.
@@ -12,7 +21,7 @@ export interface UseFacetTreeProperties {
   /**
    * The menu the tree is for.
    */
-  capability: "group" | "select" | "sort";
+  capability: "filter" | "group" | "select" | "sort";
   facets: readonly FacetFieldsFragment[];
   /**
    * Whether the selected columns limit the tag roots listed.
@@ -39,5 +48,5 @@ export interface UseFacetTreeResult {
   /**
    * The Tag row, then Start and End rows.
    */
-  items: CascaderNode[];
+  items: QueryCatalogOption[];
 }

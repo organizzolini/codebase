@@ -59,29 +59,29 @@ describe(useEventQuerySort, () => {
     start?.onSelect();
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "ASC", sortKey: "ORDER" },
-      { sortDirection: "ASC", sortKey: "START" },
+      { field: "group", order: "ASCENDING" },
+      { field: "start", order: "ASCENDING" },
     ]);
   });
 
   it("shows a sort's direction and flips it", () => {
     const query = createQueryValue({
-      sort: [{ sortDirection: "ASC", sortKey: "DURATION" }],
+      sort: [{ field: "duration", order: "ASCENDING" }],
     });
     const duration = buildSortSections(QUERY_EVENT, query).timings[0];
 
-    expect(duration).toMatchObject({ checked: true, direction: "ASC" });
+    expect(duration).toMatchObject({ checked: true, direction: "ASCENDING" });
 
     duration?.onSelect();
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "DESC", sortKey: "DURATION" },
+      { field: "duration", order: "DESCENDING" },
     ]);
   });
 
   it("sorts by the tags beneath a branch tag", () => {
     const query = createQueryValue({
-      sort: [{ sortDirection: "ASC", sortKey: "END" }],
+      sort: [{ field: "end", order: "ASCENDING" }],
     });
     const major = buildSortSections(QUERY_EVENT, query).tags.find(
       (item) => item.label === "Major",
@@ -90,8 +90,8 @@ describe(useEventQuerySort, () => {
     major?.onSelect();
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "ASC", sortKey: "END" },
-      { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple_major" },
+      { field: "end", order: "ASCENDING" },
+      { field: "aspect_simple_major", order: "ASCENDING" },
     ]);
   });
 });

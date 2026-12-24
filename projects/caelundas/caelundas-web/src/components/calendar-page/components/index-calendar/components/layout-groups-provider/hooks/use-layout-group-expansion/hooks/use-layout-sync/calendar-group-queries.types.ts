@@ -1,9 +1,9 @@
+import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TableInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
-import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -18,9 +18,9 @@ export type ToTableQueryOptions = Partial<TableInputs> &
      */
     filter?: EventFilterGroupInput | null | undefined;
     /**
-     * Groupable parent tag keys for scoping default `tag:*` levels.
+     * Groupable parent tag keys for scoping default all-tags levels.
      */
     groupableParents?: readonly string[] | undefined;
-    grouping: readonly EventGroupLevelInput[];
-    sort?: readonly QuerySortLevel[] | undefined;
+    grouping: EventGrouping;
+    sort?: readonly SortLevelInput[] | undefined;
   };

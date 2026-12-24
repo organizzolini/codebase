@@ -10,7 +10,7 @@ import type {
 
 function renderNavigation(
   anchor: Date,
-  layout: "day" | "week" = "week",
+  layout: "calendar-day" | "calendar-week" = "calendar-week",
 ): {
   rerender: () => void;
   result: { current: ReturnType<typeof useToolbarNavigation> };
@@ -43,7 +43,7 @@ describe(useToolbarNavigation, () => {
     const { result } = renderHook(() =>
       useToolbarNavigation({
         anchor: new Date(),
-        layout: "week",
+        layout: "calendar-week",
         timeZone: "UTC",
       }),
     );
@@ -64,10 +64,13 @@ describe(useToolbarNavigation, () => {
 
   it("tells a day a layout shows from one it does not", () => {
     vi.useFakeTimers({ now: new Date("2026-03-04T12:00:00.000Z") });
-    const shown = renderNavigation(new Date("2026-03-04T00:00:00.000Z"), "day");
+    const shown = renderNavigation(
+      new Date("2026-03-04T00:00:00.000Z"),
+      "calendar-day",
+    );
     const hidden = renderNavigation(
       new Date("2026-03-05T00:00:00.000Z"),
-      "day",
+      "calendar-day",
     );
     vi.useRealTimers();
 
@@ -76,22 +79,22 @@ describe(useToolbarNavigation, () => {
   });
 
   it("shows the day a day view opens on, and no other", () => {
-    expect(isDayShown("2026-10-22", { layout: "day" })).toBe(true);
-    expect(isDayShown("2026-10-21", { layout: "day" })).toBe(false);
-    expect(isDayShown("2026-10-23", { layout: "day" })).toBe(false);
+    expect(isDayShown("2026-10-22", { layout: "calendar-day" })).toBe(true);
+    expect(isDayShown("2026-10-21", { layout: "calendar-day" })).toBe(false);
+    expect(isDayShown("2026-10-23", { layout: "calendar-day" })).toBe(false);
   });
 
   it("shows the whole week around the day it opens on", () => {
-    expect(isDayShown("2026-10-18", { layout: "week" })).toBe(true);
-    expect(isDayShown("2026-10-24", { layout: "week" })).toBe(true);
-    expect(isDayShown("2026-10-17", { layout: "week" })).toBe(false);
-    expect(isDayShown("2026-10-25", { layout: "week" })).toBe(false);
+    expect(isDayShown("2026-10-18", { layout: "calendar-week" })).toBe(true);
+    expect(isDayShown("2026-10-24", { layout: "calendar-week" })).toBe(true);
+    expect(isDayShown("2026-10-17", { layout: "calendar-week" })).toBe(false);
+    expect(isDayShown("2026-10-25", { layout: "calendar-week" })).toBe(false);
   });
 
   it("shows the days of the month around the day it opens on", () => {
-    expect(isDayShown("2026-10-01", { layout: "month" })).toBe(true);
-    expect(isDayShown("2026-10-31", { layout: "month" })).toBe(true);
-    expect(isDayShown("2026-12-15", { layout: "month" })).toBe(false);
+    expect(isDayShown("2026-10-01", { layout: "calendar-month" })).toBe(true);
+    expect(isDayShown("2026-10-31", { layout: "calendar-month" })).toBe(true);
+    expect(isDayShown("2026-12-15", { layout: "calendar-month" })).toBe(false);
   });
 
   it("follows the table's days and the timeline's scale", () => {
@@ -113,14 +116,14 @@ describe(useToolbarNavigation, () => {
     const ahead = renderHook(() =>
       useToolbarNavigation({
         anchor: new Date("2026-03-05T00:00:00.000Z"),
-        layout: "day",
+        layout: "calendar-day",
         timeZone: "Pacific/Kiritimati",
       }),
     );
     const behind = renderHook(() =>
       useToolbarNavigation({
         anchor: new Date("2026-03-04T00:00:00.000Z"),
-        layout: "day",
+        layout: "calendar-day",
         timeZone: "Pacific/Kiritimati",
       }),
     );

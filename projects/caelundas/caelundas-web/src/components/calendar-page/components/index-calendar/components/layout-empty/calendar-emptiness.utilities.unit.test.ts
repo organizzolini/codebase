@@ -25,7 +25,7 @@ const SETTLE = {
     start: new Date("2026-03-10T00:00:00.000Z"),
   },
 };
-const PAGE = { count: 1, limit: 500, page: 1 };
+const PAGE = { count: 1, page: 1, size: 500 };
 // Starts before the shown days and ends after them, so no edge of a day holds it.
 const RUNS_THROUGH = {
   end: "2026-03-31T12:00:00.000Z",
@@ -108,7 +108,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "month" },
+        { layout: "calendar-month" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -125,7 +125,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "week" },
+        { layout: "calendar-week" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -136,7 +136,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "week" },
+        { layout: "calendar-week" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [INSIDE] }),
@@ -168,7 +168,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "week" },
+        { layout: "calendar-week" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -184,7 +184,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "day" },
+        { layout: "calendar-day" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -201,7 +201,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "day" },
+        { layout: "calendar-day" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),

@@ -169,6 +169,20 @@ export function createBusyEvents(start: string, count: number): FixtureEvent[] {
   });
 }
 
+/** One event a day from an instant, so grouping by day makes more rows than a page holds. */
+export function createDailyEvents(
+  start: string,
+  count: number,
+): FixtureEvent[] {
+  const first = new Date(start).getTime();
+
+  return createBusyEvents(start, count).map((event, index) => {
+    const at = new Date(first + index * 86_400_000).toISOString();
+
+    return { ...event, end: at, start: at };
+  });
+}
+
 /**
  * The tree with Venus and Mars each under two parents.
  */

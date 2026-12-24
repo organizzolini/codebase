@@ -1,5 +1,5 @@
 import { COUNT_PAGE_SIZE } from "../../../../../../../../../calendar-frame/events-api.constants";
-import { DERIVED_FIELD_IDS } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { DATE_FIELD } from "../../../../../../../../../query-bar/query-string.constants";
 import {
   toCalendarInputQuery,
   toMetricInputQuery,
@@ -16,11 +16,11 @@ import type {
   GroupNodeRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
-import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   GridLayoutName,
   LayoutName,
-} from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree.types";
 
 // 🌎 Public Functions
@@ -40,7 +40,7 @@ export function appendCountCalls(
   const selection = ["events"];
 
   for (const { first, last } of spans) {
-    const field = DERIVED_FIELD_IDS.date;
+    const field = DATE_FIELD;
 
     into.push({
       filtering: [
@@ -149,7 +149,7 @@ export function planGroupTree(
   } = inputs;
   const { scale, sort, table } = inputs;
   // A link that names no layout, and no window to measure, reads as the month.
-  const layout = search.layout ?? "month";
+  const layout = search.layout ?? "calendar-month";
 
   if (grouping.length === 0 || layout === "skyfield") {
     return null;
@@ -269,7 +269,9 @@ export function toSpanRead(
 function readGridLayout(
   layout: LayoutName | undefined,
 ): GridLayoutName | undefined {
-  return layout === "month" || layout === "week" || layout === "day"
+  return layout === "calendar-month" ||
+    layout === "calendar-week" ||
+    layout === "calendar-day"
     ? layout
     : undefined;
 }

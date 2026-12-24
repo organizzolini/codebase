@@ -1,4 +1,4 @@
-import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
+import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
 import type { ToolbarNavigation } from "../use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types

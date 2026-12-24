@@ -15,7 +15,7 @@ function group(
   return {
     children,
     count: 1,
-    events: { events: [], page: { count, limit: 1, page: 1, total: count } },
+    events: { events: [], page: { count, page: 1, size: 1, total: count } },
     hasChildren: children.length > 0,
     id,
     key: id,
@@ -26,7 +26,7 @@ function group(
 
 describe("use layout paging utilities", () => {
   describe(readOnLevels, () => {
-    const level = { count: 2, limit: 1, page: 1, total: 2 };
+    const level = { count: 2, page: 1, size: 1, total: 2 };
 
     it("reads on the top level and each open level with pages left", () => {
       const loadMore = vi.fn<(parent: string) => void>();
@@ -52,7 +52,7 @@ describe("use layout paging utilities", () => {
       const loadMore = vi.fn<(parent: string) => void>();
       const loadMoreEvents = vi.fn<(parent: string) => void>();
       const failed = new Set(["", "a"]);
-      const level = { count: 2, limit: 1, page: 1, total: 2 };
+      const level = { count: 2, page: 1, size: 1, total: 2 };
 
       readOnLevels({
         failed,

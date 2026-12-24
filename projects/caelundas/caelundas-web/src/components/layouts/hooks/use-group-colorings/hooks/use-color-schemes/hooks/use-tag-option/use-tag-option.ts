@@ -1,4 +1,4 @@
-import type { EventFilterOption } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { EventFilterOption } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseTagOptionResult } from "./use-tag-option.types";
 
 // 🧩 Hook

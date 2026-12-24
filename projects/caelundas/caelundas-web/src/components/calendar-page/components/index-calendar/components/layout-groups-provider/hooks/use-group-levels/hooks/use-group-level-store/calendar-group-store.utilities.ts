@@ -1,13 +1,12 @@
-import { toEventGroupingInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { METRIC_SORT_PATTERN } from "../../../../../../../../../query-bar/query-string.constants";
 import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 
+import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
-  EventGroupLevelInput,
-  EventsReadQuery,
+  EventGrouping,
   GroupPageRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
@@ -36,15 +35,6 @@ export function applyPages(
   pages: readonly GroupPageRead[],
 ): GroupLevelsStore {
   return mergePages(previous.key === key ? previous : emptyStore(key), pages);
-}
-
-/**
- * How many levels a grouping makes in the tree; the color-by field is not one.
- */
-export function countGroupLevels(
-  grouping: EventsReadQuery["grouping"],
-): number {
-  return grouping?.levels?.length ?? 0;
 }
 
 /**
@@ -183,14 +173,14 @@ export function toGroupLevelsQuery(
     extras: GroupLevelsQuery["extras"];
     /** The filter as the API reads it: written by the caller, so its call stack is not under every read. */
     filter?: EventFilterGroupInput | null | undefined;
-    /** Groupable parent tag keys for scoping default `tag:*` levels. */
+    /** Groupable parent tag keys for scoping default all-tags levels. */
     groupableParents?: readonly string[] | undefined;
-    grouping: readonly EventGroupLevelInput[];
+    grouping: EventGrouping;
     /** The top level's page, from 1; the first when absent. */
     page?: number | undefined;
     pageSize: number;
     select: GroupLevelsQuery["select"];
-    sort: readonly QuerySortLevel[] | undefined;
+    sort: readonly SortLevelInput[] | undefined;
   }>,
 ): GroupLevelsQuery {
   const sort = toGroupSort(options.sort);
@@ -202,7 +192,7 @@ export function toGroupLevelsQuery(
     ...(options.groupableParents === undefined
       ? {}
       : { groupableParents: [...options.groupableParents] }),
-    grouping: toEventGroupingInput(options.grouping),
+    grouping: options.grouping,
     page: options.page ?? 1,
     pageSize: options.pageSize,
     select: options.select,
@@ -260,12 +250,12 @@ function inferHasChildren(
  * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
  */
 function toGroupSort(
-  sort: readonly QuerySortLevel[] | undefined,
-): QuerySortLevel[] {
-  const levels: QuerySortLevel[] = [];
+  sort: readonly SortLevelInput[] | undefined,
+): SortLevelInput[] {
+  const levels: SortLevelInput[] = [];
 
   for (const level of sort ?? []) {
-    if (level.sortKey !== "METRIC") {
+    if (!METRIC_SORT_PATTERN.test(level.field)) {
       levels.push(level);
     }
   }
