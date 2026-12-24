@@ -108,7 +108,7 @@ Key exports and responsibilities:
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
-  at a time per process, so an API's three replicas run three at once, each statement
+  at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
   when a query fails, or drops it when the repair fails. `{ sql, threads }` sets
