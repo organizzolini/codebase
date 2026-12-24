@@ -25,6 +25,20 @@ export class DocumentsService {
 
   // 🔏 Private Methods
 
+  /** Where a marker has a line to itself, as `wrap` writes it, so a name quoting one is passed over. */
+  private findMarker(document: string, marker: string): number {
+    let at = document.indexOf(marker);
+
+    while (at !== -1) {
+      const rest = document.slice(at + marker.length);
+      const startsLine = at === 0 || document[at - 1] === "\n";
+      if (startsLine && /^\r?(?:\n|$)/.test(rest)) break;
+      at = document.indexOf(marker, at + 1);
+    }
+
+    return at;
+  }
+
   /** Reads a document, treating an absent one as empty. */
   private async readDocument(documentPath: string): Promise<string> {
     try {
@@ -86,11 +100,11 @@ export class DocumentsService {
    * absent, and leaves the author's prose either side of it alone.
    */
   splice(document: string, section: string, markers: DocumentMarkers): string {
-    const start = document.indexOf(markers.start);
+    const start = this.findMarker(document, markers.start);
     const before = (
       start === -1 ? document : document.slice(0, start)
     ).trimEnd();
-    const end = document.indexOf(markers.end);
+    const end = this.findMarker(document, markers.end);
     const after =
       end === -1 ? "" : document.slice(end + markers.end.length).trimStart();
 
