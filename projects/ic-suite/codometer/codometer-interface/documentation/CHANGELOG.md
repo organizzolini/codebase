@@ -1,3 +1,7 @@
+## 0.0.147 (2026-12-24)
+
+This was a version bump only for codometer-interface to align it with other projects, there were no code changes.
+
 ## 0.0.146 (2026-12-24)
 
 This was a version bump only for codometer-interface to align it with other projects, there were no code changes.
