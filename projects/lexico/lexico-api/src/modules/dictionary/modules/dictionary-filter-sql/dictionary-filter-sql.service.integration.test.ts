@@ -211,7 +211,10 @@ describe("dictionary filter SQL integration suite", () => {
       score: null | number;
     }>(
       database.dataSource,
-      `with filtered as (${sql}) select lexemes.lemma, filtered.score from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id`,
+      {
+        sort: ["lexemes.lemma", "lexemes.id"],
+        sql: `with filtered as (${sql}) select lexemes.lemma, filtered.score from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id`,
+      },
       parameters,
     );
     const scores = Object.fromEntries(

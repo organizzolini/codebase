@@ -16,6 +16,7 @@ import { TagsService } from "../tags/tags.service";
 import { EventsService } from "./events.service";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
+import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { Repository } from "typeorm";
 
 vi.mock("@codebase/persistence", async (importOriginal) => ({
@@ -27,14 +28,12 @@ const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 const COMPILE_FACETS = vi.fn<EventsQueryService["compileFacets"]>(() => ({
   parameters: ["2026-03-01"],
+  sort: ["tag_id"],
   sql: "select facets",
 }));
 
 /** The SQL runner, its rows untyped. */
-type Query = (
-  sql: string,
-  parameters?: readonly unknown[],
-) => Promise<object[]>;
+type Query = (statement: EventsStatement) => Promise<object[]>;
 
 /** Builds the service over the given events and links, its SQL answered in turn. */
 async function build(
@@ -216,9 +215,11 @@ describe(EventsService, () => {
         null,
         index,
       );
-      expect(query).toHaveBeenCalledExactlyOnceWith("select facets", [
-        "2026-03-01",
-      ]);
+      expect(query).toHaveBeenCalledExactlyOnceWith({
+        parameters: ["2026-03-01"],
+        sort: ["tag_id"],
+        sql: "select facets",
+      });
     });
   });
 
@@ -240,11 +241,15 @@ describe(EventsService, () => {
         ],
       });
 
-      await instance.query("select $1", ["a"]);
+      await instance.query({
+        parameters: ["a"],
+        sort: ["id"],
+        sql: "select $1",
+      });
 
       expect(queryAnalytical).toHaveBeenCalledExactlyOnceWith(
         dataSource,
-        { sql: "select $1", threads: 2 },
+        { sort: ["id"], sql: "select $1", threads: 2 },
         ["a"],
       );
     });

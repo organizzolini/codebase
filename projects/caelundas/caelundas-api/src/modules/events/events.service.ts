@@ -18,6 +18,7 @@ import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
+import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -132,14 +133,8 @@ export class EventsService {
     filter: EventFilterGroup | null,
     index: TagIndex,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const { parameters, sql } = this.eventsQueryService.compileFacets(
-      dates,
-      filter,
-      index,
-    );
     const rows = await this.query<{ count: string; tag_id: string }>(
-      sql,
-      parameters,
+      this.eventsQueryService.compileFacets(dates, filter, index),
     );
     const counts = new Map(
       rows.map(({ count, tag_id }) => [tag_id, Number(count)]),
@@ -181,13 +176,14 @@ export class EventsService {
   /**
    * Runs SQL over the analytical tables.
    */
-  public async query<Row extends object>(
-    sql: string,
-    parameters: readonly unknown[] = [],
-  ): Promise<Row[]> {
+  public async query<Row extends object>({
+    parameters,
+    sort,
+    sql,
+  }: EventsStatement): Promise<Row[]> {
     return queryAnalytical<Row>(
       this.calendarEventRepository.manager.dataSource,
-      { sql, threads: ANALYTICAL_QUERY_THREADS },
+      { sort, sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,
     );
   }

@@ -110,4 +110,52 @@ describe(DictionaryLevelsService, () => {
       instance.level({ pagination: { page: 1, size: 5 } }),
     ).rejects.toThrow("No gender option stores unheard-of.");
   });
+
+  it.each<[string, { field: string; order: "ascending" }[], string[]]>([
+    ["the catalog's order", [], []],
+    [
+      "their count",
+      [{ field: "count", order: "ascending" }],
+      ["heading_count asc"],
+    ],
+  ])(
+    "gives headings by %s a final sort ending in the heading",
+    async (_, sorts, first) => {
+      vi.mocked(queryAnalytical).mockResolvedValue([]);
+      const { instance } = await buildTestingModule(DictionaryLevelsService, {
+        providers: [
+          {
+            provide: DictionaryFilterSqlService,
+            useValue: createMock<DictionaryFilterSqlService>({
+              expressionOf: () => ({ joins: [], value: "gender" }),
+            }),
+          },
+          {
+            provide: DictionaryRequestsService,
+            useValue: createMock<DictionaryRequestsService>({
+              matched: async () =>
+                await Promise.resolve({ parameters: [], sql: "with matched" }),
+              read: () => ({
+                chosen: [],
+                levels: ["gender"],
+                pagination: { page: 1, size: 5 },
+                path: [],
+                sorts,
+              }),
+            }),
+          },
+          {
+            provide: getRepositoryToken(Lexeme),
+            useValue: createMock<Repository<Lexeme>>(),
+          },
+        ],
+      });
+
+      await instance.level({ pagination: { page: 1, size: 5 } });
+
+      expect(vi.mocked(queryAnalytical).mock.lastCall?.[1]).toMatchObject({
+        sort: [...first, "heading_order nulls last", "heading nulls last"],
+      });
+    },
+  );
 });

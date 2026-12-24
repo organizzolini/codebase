@@ -94,14 +94,14 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
   ): Promise<number[]> {
     const { condition, parameters } = service.compile(root, path);
     const select = (relation: string): string =>
-      `select n."value" from enumerrans_analytical.${relation} as n where ${condition} order by 1`;
+      `select n."value" from enumerrans_analytical.${relation} as n where ${condition}`;
     const transactional = await database.dataSource.query<{ value: string }[]>(
-      select("numbers_source"),
+      `${select("numbers_source")} order by 1`,
       parameters,
     );
     const analytical = await queryAnalytical<{ value: string }>(
       database.dataSource,
-      select("numbers"),
+      { sort: [`n."value"`], sql: select("numbers") },
       parameters,
     );
 

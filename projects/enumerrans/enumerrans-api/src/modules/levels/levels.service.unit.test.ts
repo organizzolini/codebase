@@ -15,7 +15,8 @@ const setting = vi.fn<(sql: string) => void>();
 const runner = {
   commitTransaction: vi.fn<() => void>(),
   query: (sql: string, parameters?: unknown[]): unknown => {
-    if (sql === "statement") return statement(sql, parameters);
+    if (sql === "statement\norder by position")
+      return statement(sql, parameters);
     setting(sql);
     return [];
   },
@@ -47,7 +48,11 @@ describe(LevelsService, () => {
     statement.mockReset();
     setting.mockReset();
     compileLevel.mockReset();
-    compileLevel.mockReturnValue({ parameters: [1], sql: "statement" });
+    compileLevel.mockReturnValue({
+      parameters: [1],
+      sort: ["position"],
+      sql: "statement",
+    });
   });
 
   it("resolves with its dependencies", async () => {
@@ -87,7 +92,10 @@ describe(LevelsService, () => {
       ],
       pageInfo: { page: 2, size: 5, total: 9 },
     });
-    expect(statement).toHaveBeenCalledExactlyOnceWith("statement", [1]);
+    expect(statement).toHaveBeenCalledExactlyOnceWith(
+      "statement\norder by position",
+      [1],
+    );
     expect(compileLevel).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         metrics: ["mean-divisor-sum"],

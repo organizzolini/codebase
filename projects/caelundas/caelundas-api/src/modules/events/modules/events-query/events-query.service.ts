@@ -31,6 +31,7 @@ import type { TagIndex } from "../../../tags/tags.types";
 import type { Page } from "../pagination/pagination.types";
 import type { OrderKey } from "../sorting/sorting.types";
 import type {
+  EventsClauses,
   EventsMatch,
   EventsQuery,
   EventsStatement,
@@ -38,6 +39,7 @@ import type {
   GroupsContext,
   SpannedClauses,
 } from "./events-query.types";
+import type { AnalyticalSort } from "@codebase/persistence";
 
 /**
  * Compiles a calendar events read to one statement over the analytical tables,
@@ -96,20 +98,23 @@ export class EventsQueryService {
   private compileEvents(
     query: EventsQuery,
     context: EventsStatementContext,
-  ): string {
+  ): EventsClauses {
     const keys = this.sortingService.compileOrder(query.sort, context.places);
     const columns = keys.map(
       ({ expression }, at) => `, ${expression} as o${String(at)}`,
     );
     const sorting = `select m.id, m.name, m.start${columns.join("")} from filtering m${context.placed("m")}`;
-    const order = [
+    const sort: AnalyticalSort = [
       ...keys.map(({ direction }, at) => `o${String(at)} ${direction}`),
       "start",
       "name",
       "id",
-    ].join(", ");
+    ];
 
-    return `, sorting as (${sorting}), ${this.compilePagination(query.page, order, "id, total")}`;
+    return {
+      sort,
+      sql: `, sorting as (${sorting}), ${this.compilePagination(query.page, sort, "id, total")}`,
+    };
   }
 
   /**
@@ -150,7 +155,7 @@ export class EventsQueryService {
   private compileGroups(
     query: EventsQuery,
     context: EventsStatementContext,
-  ): string {
+  ): EventsClauses {
     const metrics = this.listMetrics(query);
     const measures = this.measuresService.collectMeasures(
       metrics,
@@ -176,12 +181,20 @@ export class EventsQueryService {
         : []),
     ];
 
-    // The whole set is one row: nothing to order or page.
+    // The whole set is one row, nothing to page: any column orders it.
     if (keys.length === 0) {
-      return `, ${clauses.join(", ")} select * from ${relation}`;
+      return {
+        sort: ["1"],
+        sql: `, ${clauses.join(", ")} select * from ${relation}`,
+      };
     }
 
-    return `, ${clauses.join(", ")}, ${this.compileSorting(query, { places: context.places, relation })}`;
+    const sorted = this.compileSorting(query, {
+      places: context.places,
+      relation,
+    });
+
+    return { sort: sorted.sort, sql: `, ${clauses.join(", ")}, ${sorted.sql}` };
   }
 
   /** `measures`: each group of `grouping`, measured. */
@@ -233,16 +246,17 @@ export class EventsQueryService {
    */
   private compilePagination(
     { page, size }: Page,
-    order: string,
+    sort: AnalyticalSort,
     selected = "*",
   ): string {
+    const order = sort.join(", ");
     const skipped = Math.min((page - 1) * size, Number.MAX_SAFE_INTEGER);
     const offset =
       page === 1
         ? ""
         : ` offset cast(least(${String(skipped)}, floor(greatest((select count(*) from sorting) - 1, 0) / ${String(size)}) * ${String(size)}) as bigint)`;
 
-    return `pagination as (select *, (select count(*) from sorting) as total from sorting order by ${order} limit ${String(size)}${offset}) select ${selected} from pagination order by ${order}`;
+    return `pagination as (select *, (select count(*) from sorting) as total from sorting order by ${order} limit ${String(size)}${offset}) select ${selected} from pagination`;
   }
 
   /** `sorting` and `pagination` of the groups of `relation`. */
@@ -252,7 +266,7 @@ export class EventsQueryService {
       places: ReadonlyMap<string, string>;
       relation: string;
     }>,
-  ): string {
+  ): EventsClauses {
     const { keys, labelled } = this.groupOrderService.compile({
       grouping: query.grouping,
       index: query.index,
@@ -266,15 +280,20 @@ export class EventsQueryService {
     const columns = keys.map(
       ({ expression }, at) => `${expression} as o${String(at)}`,
     );
-    const order = [
+    const sort: AnalyticalSort = [
       ...keys.map(
         ({ direction }: OrderKey, at) =>
           `o${String(at)} ${direction} nulls last`,
       ),
-      ...query.grouping.map((_, at) => `k${String(at)}`),
-    ].join(", ");
+      // The groups' keys, which together name one row.
+      ...query.grouping.slice(0, -1).map((_, at) => `k${String(at)}`),
+      `k${String(query.grouping.length - 1)}`,
+    ];
 
-    return `sorting as (select *, ${columns.join(", ")} from ${from}), ${this.compilePagination(query.page, order)}`;
+    return {
+      sort,
+      sql: `sorting as (select *, ${columns.join(", ")} from ${from}), ${this.compilePagination(query.page, sort)}`,
+    };
   }
 
   /**
@@ -391,7 +410,7 @@ export class EventsQueryService {
       ? this.compileEvents(read, context)
       : this.compileGroups(read, context);
 
-    return { parameters, sql: `${filtering}${rest}` };
+    return { parameters, sort: rest.sort, sql: `${filtering}${rest.sql}` };
   }
 
   /**
@@ -412,6 +431,8 @@ export class EventsQueryService {
 
     return {
       parameters,
+      // One row a tag.
+      sort: ["tag_id"],
       sql: `with ${filtering}measures as (${toFacetCountsSql(links)}) select tag_id, count from measures`,
     };
   }
