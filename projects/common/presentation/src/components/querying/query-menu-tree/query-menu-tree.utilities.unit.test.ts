@@ -166,6 +166,32 @@ describe("query-menu-tree utilities", () => {
       expect(listRows(many, { open: [], query: " " }).isCut).toBe(false);
     });
 
+    it("notes a shared name's branch even when its twin is cut", () => {
+      const toBranch = (label: string): QueryMenuNode => ({
+        children: [
+          ...Array.from({ length: 199 }, (_, at) => ({
+            label: `Row ${label} ${String(at)}`,
+            value: `${label}-${String(at)}`,
+          })),
+          { label: "Row shared", value: `${label}-shared` },
+        ],
+        label,
+        value: label,
+      });
+      const { isCut, rows } = listRows([toBranch("A"), toBranch("B")], {
+        noteBranches: true,
+        open: [],
+        query: "row",
+      });
+
+      expect(isCut).toBe(true);
+      expect(rows.at(-1)?.node).toMatchObject({
+        label: "Row shared",
+        note: "A",
+      });
+      expect(rows[0]?.node.note).toBeUndefined();
+    });
+
     it("draws only the top rows while nothing is open", () => {
       expect(
         listRows(ITEMS, { open: [], query: "" }).rows.map(
