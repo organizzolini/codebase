@@ -37,6 +37,8 @@ export interface EventQueryItem {
   disabled?: boolean | undefined;
   icon?: ReactNode;
   id: string;
+  /** What a search finds a tag by besides its name. */
+  keywords?: readonly string[] | undefined;
   label: string;
   onSelect: () => void;
 }

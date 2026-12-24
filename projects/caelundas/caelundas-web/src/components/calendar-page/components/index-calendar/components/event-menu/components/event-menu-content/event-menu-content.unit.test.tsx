@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ContextMenu } from "@codebase/presentation";
@@ -65,7 +65,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: "Filter by tags beneath Simple",
+        name: "Simple options",
       }),
     );
     fireEvent.click(
@@ -98,7 +98,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: "Group by tags beneath Simple",
+        name: "Simple options",
       }),
     );
     fireEvent.click(
@@ -138,7 +138,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: "Sort by tags beneath Aspect",
+        name: "Aspect options",
       }),
     );
     fireEvent.click(
@@ -175,7 +175,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: "Group by tags beneath Simple",
+        name: "Simple options",
       }),
     );
     fireEvent.click(
@@ -209,7 +209,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: "Sort by tags beneath Aspect",
+        name: "Aspect options",
       }),
     );
     fireEvent.click(
@@ -245,7 +245,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: "Filter by tags beneath Simple",
+        name: "Simple options",
       }),
     );
     fireEvent.click(
@@ -274,7 +274,10 @@ describe(EventMenuContent, () => {
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Major" }));
+    const major = await screen.findByRole("treeitem", { name: "Major" });
+    fireEvent.click(
+      within(major).queryAllByTestId("query-option-box")[0] ?? major,
+    );
 
     expect(query.onSortChange).toHaveBeenCalledWith([
       { field: "aspect_simple_major", order: "DESCENDING" },
@@ -294,7 +297,10 @@ describe(EventMenuContent, () => {
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Simple" }));
+    const row = await screen.findByRole("treeitem", { name: "Simple" });
+
+    // A branch row opens on a press; its own box takes the tag.
+    fireEvent.click(within(row).getAllByTestId("query-option-box")[0] ?? row);
 
     expect(query.onFilterChange).toHaveBeenCalledWith([
       filterRule("aspect", "IS_ANY_OF", ["aspect_simple"]),
@@ -335,7 +341,7 @@ describe(EventMenuContent, () => {
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(
-      await screen.findByRole("button", { name: "Sort by tags beneath Body" }),
+      await screen.findByRole("button", { name: "Body options" }),
     );
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", {

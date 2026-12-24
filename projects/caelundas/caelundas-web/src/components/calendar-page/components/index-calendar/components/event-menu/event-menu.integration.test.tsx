@@ -7,7 +7,10 @@ import {
 } from "../../../../../../../testing/calendar/calendar-fixture";
 import { findDayCell } from "../../../../../../../testing/calendar/calendar-page";
 import { dateParameter } from "../../../../../../../testing/event-filters";
-import { renderCalendarRoute } from "../../../../../../../testing/render-route";
+import {
+  readLinkSearch,
+  renderCalendarRoute,
+} from "../../../../../../../testing/render-route";
 
 // Each test renders the whole route, which a slow runner needs time for.
 vi.setConfig({ testTimeout: 30_000 });
@@ -151,4 +154,34 @@ describe("the event menu on every surface", () => {
     expect(screen.queryByText("Group by")).toBeNull();
     expect(screen.getByText("Filter by")).toBeDefined();
   });
+
+  it.each([
+    ["Group by", "group"],
+    ["Sort by", "sort"],
+    ["Filter by", "filter"],
+  ])(
+    "changes the link's %s levels by a tag ticked in the menu",
+    async (section, parameter) => {
+      await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
+
+      const [pill] = await findPills(
+        "Mars Conjunct Venus",
+        await findDayCell("2026-03-04"),
+      );
+
+      rightClick(pill);
+      fireEvent.click(await screen.findByRole("menuitem", { name: section }));
+
+      const row = await screen.findByRole("treeitem", { name: "Major" });
+      fireEvent.click(
+        within(row).queryAllByTestId("query-option-box")[0] ?? row,
+      );
+
+      await waitFor(() => {
+        expect(JSON.stringify(readLinkSearch()[parameter])).toContain(
+          "aspect_simple_major",
+        );
+      });
+    },
+  );
 });

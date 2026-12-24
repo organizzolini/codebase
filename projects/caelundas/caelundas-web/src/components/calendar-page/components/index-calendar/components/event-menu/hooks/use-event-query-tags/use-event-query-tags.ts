@@ -31,6 +31,7 @@ export function useEventQueryTags(): UseEventQueryTagsResult {
         depth: getTagDepth(tag),
         disabled: !rule.isEnabled(tag),
         icon: tag.icon,
+        keywords: [tag.value?.path ?? tag.id, ...(tag.value?.names ?? [])],
         label: tag.name,
       });
     }
