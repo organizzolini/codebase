@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.0.1](https://github.com/organizzolini/codebase/compare/v8.0.0...v8.0.1) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 start the skyfield glide with the layout change ([#3824](https://github.com/organizzolini/codebase/issues/3824)) ([b5a9e2e](https://github.com/organizzolini/codebase/commit/b5a9e2e5f750a9e70c11087b8d817b757b9691d4)), closes [#3821](https://github.com/organizzolini/codebase/issues/3821), references [#3806](https://github.com/organizzolini/codebase/issues/3806)
+
 ## [8.0.0](https://github.com/organizzolini/codebase/compare/v7.29.0...v8.0.0) (2026-12-24)
 
 ### ⚠ BREAKING CHANGES

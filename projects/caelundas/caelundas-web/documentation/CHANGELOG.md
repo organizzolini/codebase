@@ -1,3 +1,9 @@
+## 0.0.85 (2026-12-24)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 start the skyfield glide with the layout change ([#3824](https://github.com/organizzolini/codebase/pull/3824), [#3821](https://github.com/organizzolini/codebase/issues/3821))
+
 ## 0.0.84 (2026-12-24)
 
 ### 🩹 Fixes
