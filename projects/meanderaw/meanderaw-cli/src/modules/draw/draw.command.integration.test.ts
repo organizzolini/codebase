@@ -41,8 +41,6 @@ import { DrawCodeService } from "./modules/draw-code/draw-code.service";
 import { DrawRecordService } from "./modules/draw-record/draw-record.service";
 import { DrawRunService } from "./modules/draw-run/draw-run.service";
 import { DrawWriteService } from "./modules/draw-write/draw-write.service";
-import { PatternsModule } from "./modules/patterns/patterns.module";
-import { PatternsService } from "./modules/patterns/patterns.service";
 
 import type { Repository } from "typeorm";
 
@@ -74,7 +72,6 @@ describe("drawCommand --code mode", () => {
         CodeModule,
         DrawingModule,
         MatrixModule,
-        PatternsModule,
         TagsModule,
       ],
       migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
@@ -199,7 +196,7 @@ describe("drawCommand --code mode", () => {
     const { attributes, columns, rows } = database.module
       .get(DrawRecordService)
       .record(WHIRL);
-    const expected = [...tags.toSlugs({ attributes, columns, rows }), "whirl"];
+    const expected = tags.toSlugs({ attributes, columns, rows });
     const held = await links();
 
     expect(held).toStrictEqual(expect.arrayContaining(expected));
@@ -250,8 +247,8 @@ describe("drawCommand --code mode", () => {
       ),
     ];
     const before = await state();
-    const patterns = database.module.get(PatternsService, { strict: false });
-    vi.spyOn(patterns, "refreshTagsAndPatterns").mockRejectedValueOnce(
+    const tags = database.module.get(TagsService, { strict: false });
+    vi.spyOn(tags, "refreshTrees").mockRejectedValueOnce(
       new Error("💥 midway"),
     );
 

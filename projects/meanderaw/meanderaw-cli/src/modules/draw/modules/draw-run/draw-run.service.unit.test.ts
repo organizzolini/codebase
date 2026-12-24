@@ -15,7 +15,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TagsService } from "../../../tags/tags.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
-import { PatternsService } from "../patterns/patterns.service";
 
 import { DrawRunService } from "./draw-run.service";
 import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
@@ -84,16 +83,11 @@ describe(DrawRunService, () => {
         }),
       },
       {
-        provide: PatternsService,
-        useValue: createMock<PatternsService>({
-          refreshTagsAndPatterns: step("patterns"),
-        }),
-      },
-      {
         provide: TagsService,
         useValue: createMock<TagsService>({
           addValues: step("values"),
           id: () => 7,
+          refreshTrees: step("trees"),
           sync: async () => {
             await step("tags")();
 
@@ -132,7 +126,7 @@ describe(DrawRunService, () => {
     await expectLoggerContext(DrawRunService, moduleOptions());
   });
 
-  it("writes everything in one transaction, the patterns last, then vacuums", async () => {
+  it("writes everything in one transaction, the tag trees last, then vacuums", async () => {
     await service.run();
 
     expect(steps).toStrictEqual([
@@ -144,7 +138,7 @@ describe(DrawRunService, () => {
       "values",
       "insert",
       "finish",
-      "patterns",
+      "trees",
       "commit",
       "vacuum",
     ]);

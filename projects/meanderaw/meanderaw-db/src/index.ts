@@ -37,9 +37,3 @@ export {
   TagTree,
 } from "./modules/database/modules/tag/tag.entities";
 export { refreshTagTrees } from "./modules/database/modules/tag/tag.utilities";
-export { PATTERN_DEFINITIONS } from "./modules/database/modules/view/pattern-definitions.constants";
-export { View } from "./modules/database/modules/view/view.entities";
-export type {
-  PatternDefinition,
-  PatternRule,
-} from "./modules/database/modules/view/view.types";

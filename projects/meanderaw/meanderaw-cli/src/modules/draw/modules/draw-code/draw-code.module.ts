@@ -6,7 +6,6 @@ import { AttributesModule } from "../../../attributes/attributes.module";
 import { TagsModule } from "../../../tags/tags.module";
 import { DrawRecordModule } from "../draw-record/draw-record.module";
 import { DrawWriteModule } from "../draw-write/draw-write.module";
-import { PatternsModule } from "../patterns/patterns.module";
 
 import { DrawCodeService } from "./draw-code.service";
 
@@ -21,7 +20,6 @@ import { DrawCodeService } from "./draw-code.service";
     DrawRecordModule,
     DrawWriteModule,
     MeanderawDatabaseModule,
-    PatternsModule,
     TagsModule,
   ],
   providers: [DrawCodeService],

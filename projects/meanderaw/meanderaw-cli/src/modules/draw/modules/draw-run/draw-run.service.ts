@@ -5,7 +5,6 @@ import { LoggerService } from "@codebase/observability";
 
 import { TagsService } from "../../../tags/tags.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
-import { PatternsService } from "../patterns/patterns.service";
 
 import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
 
@@ -14,7 +13,7 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Executes a full draw run in one transaction on one connection: replaces the
- * meanders, their tags, and the pattern views, or changes nothing.
+ * meanders and their tags, or changes nothing.
  */
 @Injectable()
 export class DrawRunService {
@@ -27,8 +26,6 @@ export class DrawRunService {
     private readonly drawEnumerationService: DrawEnumerationService,
     @Inject(DrawWriteService)
     private readonly drawWriteService: DrawWriteService,
-    @Inject(PatternsService)
-    private readonly patternsService: PatternsService,
     @Inject(TagsService)
     private readonly tagsService: TagsService,
     private readonly logger: LoggerService,
@@ -72,8 +69,8 @@ export class DrawRunService {
   // 🌎 Public Methods
 
   /**
-   * Replaces every meander, a batch at a time, pattern links and views last.
-   * Others read the old ones until it commits.
+   * Replaces every meander, a batch at a time, the tag trees last. Others read
+   * the old ones until it commits.
    */
   public async run(): Promise<void> {
     const counts = await this.databaseService.inWriteTransaction(
@@ -96,7 +93,7 @@ export class DrawRunService {
           manager,
           total,
         );
-        await this.patternsService.refreshTagsAndPatterns(manager);
+        await this.tagsService.refreshTrees(manager);
 
         return { enumerated: total - hardcoded, hardcoded, total };
       },

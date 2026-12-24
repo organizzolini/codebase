@@ -54,14 +54,14 @@ This project was generated from the [nestjs-database-project](../../../configura
 
 **The meander's shape.** The Postgres schema for
 [meanderaw-cli](../meanderaw-cli/README.md) and the apps that read the meanders: the TypeORM
-entities for a meander row, the catalog of characteristics, the tags and saved views, and the
+entities for a meander row, the catalog of characteristics, the tags, and the
 bridges from a meander to each, with the migrations that build their tables.
 
 The tables are built by migration, never by synchronizing. `DatabaseModule` applies the
 pending migrations as an application starts; `nx run meanderaw-db:migration:run` does so by
 hand.
 
-Each write marks the database, and a job copies the meanders, tags and views each minute into
+Each write marks the database, and a job copies the meanders and tags each minute into
 DuckLake tables in `meanderaw_analytical`, so Postgres needs `pg_duckdb`, `pg_ducklake` and
 `pg_cron`.
 

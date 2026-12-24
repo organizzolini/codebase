@@ -123,13 +123,6 @@ erDiagram
     int ancestorId PK "not nullable"
     int descendantId PK "not nullable"
   }
-  views {
-    string slug PK "not nullable"
-    string name "not nullable"
-    string note "not nullable"
-    json query "not nullable"
-    int rank "not nullable"
-  }
 ```
 
 <!-- postgresql-erd:end -->

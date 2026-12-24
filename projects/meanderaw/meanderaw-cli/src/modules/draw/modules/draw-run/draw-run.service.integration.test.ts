@@ -9,7 +9,6 @@ import {
 } from "../../../../../testing/draw-run";
 import { snapshot } from "../../../../../testing/draw-snapshot";
 import { DrawWriteService } from "../draw-write/draw-write.service";
-import { PatternsService } from "../patterns/patterns.service";
 
 /** A `--code` drawing no enumeration or corpus holds: nine columns of nothing. */
 const TYPED = `09x02y${"0".repeat(18)}`;
@@ -77,8 +76,7 @@ describe("drawRunService draw run", () => {
       const links = await drawRun.dataSource.query<{ slug: string }[]>(
         `SELECT tag.slug FROM meanderaw.meander_tags AS link
          INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
-         WHERE link.meander_number = $1
-           AND tag.slug NOT IN (SELECT slug FROM meanderaw.views)`,
+         WHERE link.meander_number = $1`,
         [meander.number],
       );
 
@@ -129,16 +127,14 @@ describe("drawRunService draw run", () => {
         number: 3043,
       });
 
-      const patterns = drawRun.patterns;
-      const write = patterns.refreshTagsAndPatterns.bind(patterns);
+      const tags = drawRun.tags;
+      const write = tags.refreshTrees.bind(tags);
       let during: unknown;
-      vi.spyOn(patterns, "refreshTagsAndPatterns").mockImplementationOnce(
-        async (manager) => {
-          await write(manager);
-          // Every row is written and nothing committed yet.
-          during = await snapshot(drawRun.dataSource);
-        },
-      );
+      vi.spyOn(tags, "refreshTrees").mockImplementationOnce(async (manager) => {
+        await write(manager);
+        // Every row is written and nothing committed yet.
+        during = await snapshot(drawRun.dataSource);
+      });
 
       await drawRun.drawRunService.run();
 
@@ -195,10 +191,9 @@ describe("drawRunService draw run", () => {
         return drawn.number;
       };
       const last = await numberOf(`09x02y${"1".repeat(18)}`);
-      vi.spyOn(
-        drawRun.patterns,
-        "refreshTagsAndPatterns",
-      ).mockRejectedValueOnce(new Error("💥 after the restart"));
+      vi.spyOn(drawRun.tags, "refreshTrees").mockRejectedValueOnce(
+        new Error("💥 after the restart"),
+      );
 
       await expect(drawRun.drawRunService.run()).rejects.toThrow(
         "💥 after the restart",
@@ -217,16 +212,13 @@ describe("drawRunService draw run", () => {
       const insert = writer.insert.bind(writer);
       let others: Promise<unknown> = Promise.resolve();
       vi.spyOn(writer, "insert").mockImplementationOnce(async (...written) => {
-        // Two more writers start while the draw holds what it has written.
-        others = Promise.all([
-          drawRun.command.run([], { code: typed }),
-          drawRun.patternsCommand.run(),
-        ]);
+        // A second writer starts while the draw holds what it has written.
+        others = drawRun.command.run([], { code: typed });
         await expect
           .poll(async () => count("pg_locks WHERE NOT granted"), {
             timeout: 30_000,
           })
-          .toBeGreaterThanOrEqual(2);
+          .toBeGreaterThanOrEqual(1);
         await insert(...written);
       });
 
@@ -241,8 +233,7 @@ describe("drawRunService draw run", () => {
       const drawn = await drawRun.dataSource.query<{ slug: string }[]>(
         `SELECT tag.slug FROM meanderaw.meander_tags AS link
          INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
-         WHERE link.meander_number = 3043
-           AND tag.slug NOT IN (SELECT slug FROM meanderaw.views)`,
+         WHERE link.meander_number = 3043`,
       );
       const { attributes, columns, rows } = drawRun.records.record(typed);
 
@@ -283,8 +274,7 @@ describe("drawRunService draw run", () => {
     await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(first);
   });
 
-  it("is provided the writer and patterns it draws through", () => {
+  it("is provided the writer it draws through", () => {
     expect(drawRun.writer).toBeInstanceOf(DrawWriteService);
-    expect(drawRun.patterns).toBeInstanceOf(PatternsService);
   });
 });

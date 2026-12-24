@@ -202,18 +202,14 @@ export class TagDefinitionsService {
     return [...this.indexed().bySlug.values()];
   }
 
-  /**
-   * The slug a meander holding `value` under `key` links to: none for zero, false or a pattern, which pattern definitions link instead.
-   */
+  /** The slug a meander holding `value` under `key` links to: none for zero or false. */
   public linkSlug(key: string, value: boolean | number): string | undefined {
     const definition = this.indexed().byKey.get(key);
 
     if (definition === undefined) {
       throw new UnplacedAttributeError(key);
     }
-    if (definition.parentSlug === PATTERNS_SLUG || value === false) {
-      return undefined;
-    }
+    if (value === false) return undefined;
     if (value === true) return definition.slug;
 
     return this.valueSlug(definition, value);

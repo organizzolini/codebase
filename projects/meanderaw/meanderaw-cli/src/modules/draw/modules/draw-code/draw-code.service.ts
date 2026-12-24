@@ -6,7 +6,6 @@ import { AttributesService } from "../../../attributes/attributes.service";
 import { TagsService } from "../../../tags/tags.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
-import { PatternsService } from "../patterns/patterns.service";
 
 import type { CodeDrawingOptions } from "./draw-code.types";
 import type { MeanderRecord } from "@codebase/meanderaw-db";
@@ -29,8 +28,6 @@ export class DrawCodeService {
     private readonly drawWriteService: DrawWriteService,
     @Inject(MeanderawDatabaseService)
     private readonly databaseService: MeanderawDatabaseService,
-    @Inject(PatternsService)
-    private readonly patternsService: PatternsService,
     @Inject(TagsService)
     private readonly tagsService: TagsService,
   ) {}
@@ -69,8 +66,8 @@ export class DrawCodeService {
   // 🌎 Public Methods
 
   /**
-   * Draws the one meander `options` names in one transaction: its row, its tags
-   * and the pattern links, or nothing.
+   * Draws the one meander `options` names in one transaction: its row and its
+   * tags, or nothing.
    */
   async draw(options: CodeDrawingOptions): Promise<Meander> {
     const { code, columns, repeats, rows } = options;
@@ -88,7 +85,7 @@ export class DrawCodeService {
       const meander = await this.store(manager, record);
       await this.tag(manager, meander, record);
       await this.drawWriteService.dropUnusedValueTags(manager);
-      await this.patternsService.refreshTagsAndPatterns(manager);
+      await this.tagsService.refreshTrees(manager);
 
       return meander;
     });

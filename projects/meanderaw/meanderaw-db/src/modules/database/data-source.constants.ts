@@ -18,7 +18,6 @@ import {
   ShapeCount,
 } from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
 import { MeanderTag, Tag, TagTree } from "./modules/tag/tag.entities";
-import { View } from "./modules/view/view.entities";
 
 // 🔐 Private Constants
 
@@ -37,7 +36,6 @@ export const DATABASE_ENTITIES = [
   ShapeCount,
   Tag,
   TagTree,
-  View,
 ] as const;
 
 /** All migrations in order, which `DatabaseModule` applies at start. */

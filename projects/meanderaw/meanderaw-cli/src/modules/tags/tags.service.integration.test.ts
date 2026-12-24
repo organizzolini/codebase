@@ -5,6 +5,7 @@ import {
   MEANDERAW_DATABASE_ENTITIES,
   MEANDERAW_DATABASE_MIGRATIONS,
   MeanderawDatabaseModule,
+  MeanderTag,
   refreshTagTrees,
   Tag,
   TagTree,
@@ -106,7 +107,7 @@ describe(TagsService, () => {
   it("links one Code to exactly its tags, adding its values", async () => {
     expect.hasAssertions();
 
-    // An arcade, whose pattern its definition links rather than `toSlugs`.
+    // An arcade, so it links to a pattern like any yes-or-no attribute.
     const record = records.record("03x03y4658cc3bb");
     const slugs = service.toSlugs(record);
 
@@ -120,6 +121,7 @@ describe(TagsService, () => {
       [
         "rows-3",
         "columns-3",
+        "arcade",
         "betti-number-0-count-2",
         "betti-number-1-count-2",
         "bottom-border-touch-count-1",
@@ -203,7 +205,7 @@ describe(TagsService, () => {
     });
   });
 
-  it("removes a tag whose attribute is gone, and restores changed fields", async () => {
+  it("removes a tag whose attribute is gone, with its links, and restores changed fields", async () => {
     expect.hasAssertions();
 
     const { manager } = database.dataSource;
@@ -223,6 +225,7 @@ describe(TagsService, () => {
       value: 4,
     });
     await manager.update(Tag, { slug: "dot-count" }, { name: "Renamed" });
+    await manager.insert(MeanderTag, { meanderNumber: 1, tagId: stale.id });
 
     const after = await sync();
 
@@ -240,6 +243,9 @@ describe(TagsService, () => {
     ).resolves.toStrictEqual([]);
     await expect(
       manager.countBy(TagTree, { descendantId: stale.id }),
+    ).resolves.toBe(0);
+    await expect(
+      manager.countBy(MeanderTag, { tagId: stale.id }),
     ).resolves.toBe(0);
   });
 

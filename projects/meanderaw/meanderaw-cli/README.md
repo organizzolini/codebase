@@ -37,21 +37,17 @@ decided by whether a Code was named:
 | Invocation                                                                   | What it does                                                                                                                                                |
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nx run meanderaw-cli:start`                                                 | Regenerates every meander the application can draw, as rows in that database — clearing the rows already there first, so it runs against the database as-is |
-| `nx run meanderaw-cli:start --args="--rows <n> --columns <n> --code <code>"` | That one, as a single row in the same database, with its tags and pattern links                                                                             |
+| `nx run meanderaw-cli:start --args="--rows <n> --columns <n> --code <code>"` | That one, as a single row in the same database, with its tags                                                                                               |
 
 The three flags of the single-drawing mode go together: `--code` is what
 selects that mode over the draw run, and it is refused without both `--rows` and
 `--columns`, since passing none of the three is how the draw run is asked for.
 
 A single drawing is one transaction: the row and its tags, or nothing. A Code already stored keeps
-its row and number; only its links are written again. It rewrites every meander's pattern links, as
-`patterns` does, so at full size it takes minutes.
+its row and number; only its links are written again.
 
-`patterns` (`--args="patterns"`) draws nothing: it rewrites the named patterns' links and their
-saved views from the tags already stored, in one transaction, so a changed definition needs no redraw.
-`PATTERN_DEFINITIONS` in `@codebase/meanderaw-db` holds each pattern once, as a list of tags a meander
-must or must not hold. Running it twice changes no row, but it
-still marks the tables changed, so the next refresh copies them to DuckLake again.
+A pattern is linked like any other yes-or-no attribute, by the draw alone, so a changed definition
+needs a redraw.
 
 **There is nothing else to pass.** `--type`, `--modifier` and the parameters it carried
 (`--strands`, `--branches`, `--direction`, `--flip`, `--offset`), `--sub-family`,
@@ -77,7 +73,7 @@ A full draw is one transaction on one connection:
 
 1. Delete every meander, tag link and attribute row, and the count tables' marker.
 2. Bring `tags` up to date, then write the meanders and their links a batch at a time.
-3. Drop the value tags nothing holds, then write the pattern links and views.
+3. Drop the value tags nothing holds, then rebuild the tag trees.
 4. After the commit, `VACUUM ANALYZE` the written tables.
 
 Until the commit everyone else reads the old rows, and any failure leaves them as they

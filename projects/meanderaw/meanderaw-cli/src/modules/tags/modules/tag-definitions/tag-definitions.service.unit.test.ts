@@ -76,7 +76,7 @@ describe(TagDefinitionsService, () => {
     expect(service.valueDefinition("density-0.3333")).toBeUndefined();
   });
 
-  it("links zero, false and patterns to nothing", async () => {
+  it("links zero and false to nothing", async () => {
     expect.hasAssertions();
 
     const service = await definitionsOver([
@@ -87,7 +87,7 @@ describe(TagDefinitionsService, () => {
 
     expect(service.linkSlug("dotCount", 0)).toBeUndefined();
     expect(service.linkSlug("isClosedLoop", false)).toBeUndefined();
-    expect(service.linkSlug("isArcade", true)).toBeUndefined();
+    expect(service.linkSlug("isArcade", true)).toBe("arcade");
     expect(service.linkSlug("isClosedLoop", true)).toBe("closed-loop");
   });
 

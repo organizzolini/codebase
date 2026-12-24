@@ -27,12 +27,12 @@ describe(TagsService, () => {
       mocks: [TagDefinitionsService],
     });
     mock(TagDefinitionsService).linkSlug.mockImplementation((key, value) =>
-      key === "isArcade" ? undefined : `${key}-${String(value)}`,
+      key === "isCross" ? undefined : `${key}-${String(value)}`,
     );
 
     expect(
       instance.toSlugs({
-        attributes: { dotCount: 2, isArcade: true, isClosedLoop: true },
+        attributes: { dotCount: 2, isClosedLoop: true, isCross: true },
         columns: 3,
         rows: 4,
       }),
@@ -64,5 +64,20 @@ describe(TagsService, () => {
 
     expect(instance.id(ids, "rows")).toBe(3);
     expect(() => instance.id(ids, "gone")).toThrow(UnknownTagError);
+  });
+
+  it("rebuilds the tag trees on the caller's connection", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(TagsService, {
+      mocks: [TagDefinitionsService],
+    });
+    const manager = createMock<EntityManager>();
+
+    await instance.refreshTrees(manager);
+
+    expect(manager.query).toHaveBeenCalledWith(
+      expect.stringContaining("tag_trees"),
+    );
   });
 });

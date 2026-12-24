@@ -13,7 +13,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **corpus**: The historical set of meander Codes ingested from the retired file tree, split by CorpusService into preserved and enumerated halves.
 - **db**:
 - **degree**: The number of ink edges meeting a point, which path and end characteristics read to find degree-one ends and degree-two runs.
-- **disagreement**: A meander whose pattern links differ from what its evaluators hold, which the patterns integration test lists.
 - **divide**: The operator of an attribute expression that divides its first operand by its second.
 - **filterable**: Offered by the Filter strip, as a tag's isFilterable flag says, which TagsService sets for every tag.
 - **fork**: A point with three branches of ink, which IsForkCharacteristicService and the fork submatrix count for each unit.

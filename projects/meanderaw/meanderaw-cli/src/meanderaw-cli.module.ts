@@ -7,7 +7,6 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./meanderaw-cli.constants";
 import { DrawModule } from "./modules/draw/draw.module";
-import { PatternsModule } from "./modules/draw/modules/patterns/patterns.module";
 
 /**
  * Root NestJS application module.
@@ -23,7 +22,6 @@ import { PatternsModule } from "./modules/draw/modules/patterns/patterns.module"
     DiscoveryModule,
     LoggerModule,
     DrawModule,
-    PatternsModule,
     // 🏛️ Registered even though `DrawModule` already provides the renderer: this keeps
     // the reverse direction, parsing a finished drawing back into Codes, resolvable.
     //

@@ -49,7 +49,7 @@ pins; `draw-pool.service.integration.test.ts` and
 on every run and for any number of workers.
 
 **A draw is one transaction on one connection.** `DrawRunService` deletes, writes through
-`DrawWriteService`, and runs `PatternsService.refreshTagsAndPatterns` last. Delete, never `TRUNCATE`: it
+`DrawWriteService`, and rebuilds the tag trees last. Delete, never `TRUNCATE`: it
 takes an exclusive lock, so readers would not keep the old rows until the commit. Only
 `VACUUM ANALYZE` comes after it. A draw writes no file.
 
@@ -60,18 +60,14 @@ constants. A combined one is an expression tree under `modules/attribute-express
 its only definition, which `AttributeExpressionsService` evaluates; never write it an
 evaluator too. A _pattern attribute_ is a combined boolean such as `isWhirl`, listed in
 `PATTERN_ATTRIBUTE_KEYS`. A meander can hold several patterns or none. Adding one means
-adding its tree and its key, never a motif service or a stored column.
+adding its tree and its key, never a motif service or a stored column. Links are written
+only by a draw, so a changed definition needs a redraw.
 
 **Every attribute is also a tag.** `TagsService.sync` writes the catalog, `rows` and
 `columns` into `tags` under `modules/tags/`, and `addValues` adds a tag per value found. A new
 key that is not a letter, a comparison or a pattern must be listed in `ROOT_ATTRIBUTE_KEYS`.
-`toSlugs` leaves pattern tags to their definitions. A value's slug spells its point as `-`
+A value's slug spells its point as `-`
 (`density-0-25`), since a query's path names tags by slug.
-
-**A named pattern is one entry of `PATTERN_DEFINITIONS`** (`meanderaw-db`): tag rules that decide
-its links, and a view filtering on its tag. It must agree with its evaluator, which
-`patterns.service.integration.test.ts` checks at sixteen edges and on the historical corpus.
-`PatternsService.refreshTagsAndPatterns(manager)` brings tags, trees, links and views up to date; call it last in a draw's transaction.
 
 **A hardcoded row is measured, never labelled.** The historical corpus keeps only each
 entry's Code and shape; the directory a drawing was once filed under is gone, so a hardcoded
@@ -148,7 +144,7 @@ This application has **one default command, `draw`**, so `start` runs it,
 and it always writes the database `MEANDERAW_POSTGRES_DATABASE` names. With no arguments it
 delegates to `DrawRunService`, which replaces that database's meander rows with every meander
 the application can draw. With `--rows`, `--columns`, and `--code`, `DrawCodeService` draws that
-one in one transaction: catalog, row, tags, pattern links and tag trees. A meander without tags
+one in one transaction: catalog, row, tags and tag trees. A meander without tags
 cannot be shown, so nothing stores one without them.
 
 **Nothing but `start` runs the command**, so no aggregate target — `guard-code`, `lint-code`,
@@ -179,12 +175,12 @@ is passed to that helper as `database`.
 (see [Drawing in the Cluster](#drawing-in-the-cluster)). `nx run meanderaw-cli:docker` builds the image.
 Even `--help` connects to Postgres first.
 
-The other command, `patterns`, draws nothing; there is no other flag — see "One Command" and
-"Output" in [README.md](./README.md).
+There is no other command or flag — see "One Command" and "Output" in
+[README.md](./README.md).
 
 ## Drawing in the Cluster
 
-**Start a run**: Actions, then **meanderaw-cli**, then **Run workflow**. The `environment` input picks the database, `staging` by default or `production`. The `command` input is `draw` (replace every meander, then link the named patterns) or `patterns` (link them again). The `edges` input is the draw's edge budget, 16 by default; 24 is the whole corpus. The workflow installs one release per environment, `meanderaw-cli-<environment>`, into the `meanderaw` namespace. It refuses while that release's Job is running, and otherwise removes the finished release first, with its Job and logs. A green run means the Job was created, not that it finished: follow it with the commands in the run summary. The CLI applies pending migrations as it starts, and writes through `postgres-rw`.
+**Start a run**: Actions, then **meanderaw-cli**, then **Run workflow**. The `environment` input picks the database, `staging` by default or `production`. The `edges` input is the draw's edge budget, 16 by default; 24 is the whole corpus. The workflow installs one release per environment, `meanderaw-cli-<environment>`, into the `meanderaw` namespace. It refuses while that release's Job is running, and otherwise removes the finished release first, with its Job and logs. A green run means the Job was created, not that it finished: follow it with the commands in the run summary. The CLI applies pending migrations as it starts, and writes through `postgres-rw`.
 
 **Failure**: a draw is one transaction, so a failed one leaves the old meanders, and the pod retries once (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The draw sits idle in its transaction for minutes while it spells a shape, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.
 

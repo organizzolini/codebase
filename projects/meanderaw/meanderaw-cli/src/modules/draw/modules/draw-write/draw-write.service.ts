@@ -10,7 +10,6 @@ import {
   Tag,
   TAG_EDGE_ENTITY,
   TagTree,
-  View,
 } from "@codebase/meanderaw-db";
 
 import type { NumberedMeander } from "../draw-run/modules/draw-enumeration/draw-enumeration.types";
@@ -145,7 +144,7 @@ export class DrawWriteService {
     );
   }
 
-  /** Replaces one meander's links, pattern links included. */
+  /** Replaces one meander's links. */
   async relink(manager: EntityManager, links: MeanderLinks): Promise<void> {
     await manager
       .getRepository(MeanderTag)
@@ -161,7 +160,6 @@ export class DrawWriteService {
       Tag,
       TAG_EDGE_ENTITY,
       TagTree,
-      View,
       MeanderCharacteristic,
       AggregateMarker,
     ].map((entity) => this.table(entity));

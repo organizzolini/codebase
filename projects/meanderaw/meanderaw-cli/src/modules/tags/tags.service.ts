@@ -2,7 +2,12 @@ import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 import { In } from "typeorm";
 
-import { refreshTagTrees, Tag, TAG_EDGE_ENTITY } from "@codebase/meanderaw-db";
+import {
+  MeanderTag,
+  refreshTagTrees,
+  Tag,
+  TAG_EDGE_ENTITY,
+} from "@codebase/meanderaw-db";
 
 import {
   PATTERNS_SLUG,
@@ -139,12 +144,13 @@ export class TagsService {
     const [kept, removed] = _.partition(stored, ({ slug }) => slugs.has(slug));
     const ids: TagIds = new Map(kept.map(({ id, slug }) => [slug, id]));
 
-    // Their edges cascade.
+    // Their edges cascade, and their links do not.
     for (const chunk of _.chunk(removed, TAG_WRITE_CHUNK_SIZE)) {
-      await manager.delete(
-        Tag,
-        chunk.map(({ id }) => id),
-      );
+      const gone = chunk.map(({ id }) => id);
+      await manager
+        .getRepository(MeanderTag)
+        .delete({ tagId: In<number>(gone) });
+      await manager.delete(Tag, gone);
     }
     await this.updateTags(manager, kept, definitions);
     await this.insertTags(
@@ -189,7 +195,7 @@ export class TagsService {
   // 🌎 Public Methods
 
   /**
-   * Inserts the value tags among `slugs` that `ids` lacks, and records their ids there. Call `refreshTagTrees` after the last call, before committing.
+   * Inserts the value tags among `slugs` that `ids` lacks, and records their ids there. Call `refreshTrees` after the last call, before committing.
    */
   public async addValues(
     manager: EntityManager,
@@ -220,6 +226,11 @@ export class TagsService {
     return id;
   }
 
+  /** Rebuilds `tag_trees` from the edges, in the caller's transaction. */
+  public async refreshTrees(manager: EntityManager): Promise<void> {
+    await refreshTagTrees(manager);
+  }
+
   /**
    * Makes the graph hold every attribute, keeping stored values and ids, in the
    * caller's transaction. Links are the caller's.
@@ -235,7 +246,7 @@ export class TagsService {
   }
 
   /**
-   * The slugs a meander links to: its rows, its columns, and each attribute or value it holds. Pattern links come from pattern definitions.
+   * The slugs a meander links to: its rows, its columns, and each attribute or value it holds.
    */
   public toSlugs(meander: TaggableMeander): string[] {
     return Object.entries({

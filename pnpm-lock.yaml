@@ -5241,9 +5241,6 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@codebase/interface':
-        specifier: workspace:*
-        version: link:../../common/interface
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../common/testing

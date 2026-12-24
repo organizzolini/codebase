@@ -27,9 +27,6 @@ import { DrawEnumerationService } from "../src/modules/draw/modules/draw-run/mod
 import { DrawPoolService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
 import { DrawWorkerService } from "../src/modules/draw/modules/draw-run/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
 import { DrawWriteService } from "../src/modules/draw/modules/draw-write/draw-write.service";
-import { PatternsCommand } from "../src/modules/draw/modules/patterns/patterns.command";
-import { PatternsModule } from "../src/modules/draw/modules/patterns/patterns.module";
-import { PatternsService } from "../src/modules/draw/modules/patterns/patterns.service";
 import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
 import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
 import { TagsModule } from "../src/modules/tags/tags.module";
@@ -56,10 +53,6 @@ export interface DrawRunFixture {
   enumeration: EnumerationService;
   /** The evaluators the draw run measures with, to recompute what a row should hold. */
   evaluators: AttributesService;
-  /** The pattern step a draw runs last. */
-  patterns: PatternsService;
-  /** The `patterns` command, a writer of its own. */
-  patternsCommand: PatternsCommand;
   /** Builds the row a Code describes, as the draw run would write it. */
   records: DrawRecordService;
   repository: Repository<Meander>;
@@ -89,7 +82,6 @@ export async function startDrawRun(
       SymmetryModule,
       DrawingModule,
       MatrixModule,
-      PatternsModule,
       TagsModule,
     ],
     migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
@@ -105,7 +97,6 @@ export async function startDrawRun(
       DrawWriteService,
       CorpusService,
       HistoricalCorpusService,
-      PatternsCommand,
       ...mocks,
     ],
     validate: (config) =>
@@ -124,8 +115,6 @@ export async function startDrawRun(
     drawRunService: database.module.get(DrawRunService),
     enumeration: database.module.get(EnumerationService),
     evaluators: database.module.get(AttributesService),
-    patterns: database.module.get(PatternsService, { strict: false }),
-    patternsCommand: await database.module.resolve(PatternsCommand),
     records: database.module.get(DrawRecordService),
     repository: database.repository(Meander),
     service: database.module.get(MeanderawDatabaseService),

@@ -8,7 +8,6 @@ import { AttributesService } from "../../../attributes/attributes.service";
 import { TagsService } from "../../../tags/tags.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
-import { PatternsService } from "../patterns/patterns.service";
 
 import { DrawCodeService } from "./draw-code.service";
 
@@ -32,7 +31,6 @@ describe(DrawCodeService, () => {
       DrawRecordService,
       DrawWriteService,
       MeanderawDatabaseService,
-      PatternsService,
       TagsService,
     ],
   };
@@ -40,8 +38,8 @@ describe(DrawCodeService, () => {
   let databaseService: MeanderawDatabaseService;
   let drawRecordService: DrawRecordService;
   let drawWriteService: DrawWriteService;
-  let patternsService: PatternsService;
   let service: DrawCodeService;
+  let tagsService: TagsService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(DrawCodeService, moduleOptions);
@@ -50,9 +48,9 @@ describe(DrawCodeService, () => {
     databaseService = built.mock(MeanderawDatabaseService);
     drawRecordService = built.mock(DrawRecordService);
     drawWriteService = built.mock(DrawWriteService);
-    patternsService = built.mock(PatternsService);
 
     const tags = built.mock(TagsService);
+    tagsService = tags;
     vi.mocked(tags.sync).mockResolvedValue(new Map([["rows", 3]]));
     vi.mocked(tags.toSlugs).mockReturnValue(["rows"]);
     vi.mocked(tags.id).mockReturnValue(3);
@@ -88,7 +86,7 @@ describe(DrawCodeService, () => {
       );
     });
 
-    it("saves the row, links its tags and writes the patterns on one connection", async () => {
+    it("saves the row, links its tags and refreshes their trees on one connection", async () => {
       await expect(service.draw({ code: "01x02y00" })).resolves.toBe(
         savedMeander,
       );
@@ -101,9 +99,7 @@ describe(DrawCodeService, () => {
       expect(drawWriteService.dropUnusedValueTags).toHaveBeenCalledWith(
         manager,
       );
-      expect(patternsService.refreshTagsAndPatterns).toHaveBeenCalledWith(
-        manager,
-      );
+      expect(tagsService.refreshTrees).toHaveBeenCalledWith(manager);
     });
 
     it("keeps the row a Code is already stored in", async () => {
