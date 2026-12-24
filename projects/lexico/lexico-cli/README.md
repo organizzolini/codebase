@@ -60,7 +60,9 @@ not, so run it again.
 `wiktionary` fetches every page in its range and adds or replaces each row as it
 arrives; a page that fails to fetch, or has no Latin section, keeps the stored
 copy. A category listing that fails to fetch stops the run, so no later position
-is logged past the gap. `dictionary` reads the stored pages in order of lowercase word.
+is logged past the gap. `dictionary` reads the stored pages in order of lowercase word. It saves each
+word whole or not at all. A word that fails is logged, and the translations that
+name it keep their `{*word*}` marker.
 
 Both take `--start` and `--end`, ends included, and log each position as they
 reach it, so a stopped run continues with `--start` at the last one logged. A

@@ -21,6 +21,7 @@ import { LoggerModule, LoggerService } from "@codebase/observability";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
 import { wiktionaryHtml } from "../../../../../testing/wiktionary";
+import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 
 import { DictionaryCommand } from "./dictionary.command";
@@ -350,6 +351,191 @@ describe("dictionary command", { timeout: 60_000 }, () => {
     await expect(dictionary()).resolves.toMatchObject([
       { lemma: "aqua", translations: ["Synonym of hic", "This"] },
       { lemma: "hic", translations: ["This"] },
+    ]);
+  });
+
+  /** A page with a meaning of its own that also names another word. */
+  const naming = (
+    word: string,
+    otherMeaning: string,
+    reference: string,
+  ): readonly [string, string] => [
+    word,
+    wiktionaryHtml(word, {
+      headword: word,
+      meaning: "synonym of",
+      otherMeaning,
+      reference,
+    }),
+  ];
+
+  const CYCLE: Pages = [
+    naming("aqua", "water", "hora"),
+    naming("hora", "hour", "roma"),
+    naming("roma", "city", "aqua"),
+  ];
+
+  const snapshot = async (): Promise<unknown[]> => [
+    await dictionary(),
+    await rowCounts(),
+  ];
+
+  /** Stores `CYCLE`, ingests it without stopping, and empties the dictionary again. */
+  const ingestCycle = async (): Promise<unknown[]> => {
+    await store(CYCLE);
+    const error = vi.spyOn(LoggerService.prototype, "error");
+    await command.ingestAll();
+    expect(error).not.toHaveBeenCalled();
+    const whole = await snapshot();
+    await clear();
+    return whole;
+  };
+
+  it.each(["aqua", "hora", "roma"])(
+    "matches an unstopped run of a cycle when stopped after %s",
+    async (position) => {
+      const whole = await ingestCycle();
+
+      await command.ingestAll(undefined, position);
+      await command.ingestAll(position);
+
+      await expect(snapshot()).resolves.toStrictEqual(whole);
+    },
+  );
+
+  it.each(["prepareTranslationsForSave" as const, "saveTranslations" as const])(
+    "matches an unstopped run of a cycle when the process stops at any %s",
+    async (method) => {
+      const whole = await ingestCycle();
+      const translations = application.get(TranslationsService, {
+        strict: false,
+      });
+      let stopped = true;
+
+      for (let commits = 0; stopped; commits++) {
+        await clear();
+        info.mockClear();
+        const real = translations[method].bind(translations);
+        let calls = 0;
+        let position: unknown;
+        const spy = vi.spyOn(translations, method);
+        spy.mockImplementation(((...parameters: Parameters<typeof real>) => {
+          if (calls++ < commits) return Reflect.apply(real, null, parameters);
+          position ??= positions().at(-1);
+          throw new Error("dead");
+        }) as never);
+        // A dead process commits nothing more.
+        const lexemes = application.get(LexemesService, { strict: false });
+        const transaction = lexemes.transaction.bind(lexemes);
+        const gate = vi.spyOn(lexemes, "transaction");
+        gate.mockImplementation(async (work) => {
+          await transaction(async (manager) => {
+            await work(manager);
+            if (position !== undefined) throw new Error("dead");
+          });
+        });
+        await command.ingestAll();
+        spy.mockRestore();
+        gate.mockRestore();
+        stopped = position !== undefined;
+
+        if (stopped) await command.ingestAll(String(position));
+
+        await expect(snapshot()).resolves.toStrictEqual(whole);
+      }
+    },
+  );
+
+  it("completes every word that names a page it cannot save", async () => {
+    await store([
+      [
+        "amor",
+        wiktionaryHtml("amor", { headword: "amor", meaning: "affection" }),
+      ],
+      [
+        "aqua",
+        wiktionaryHtml(
+          "aqua",
+          {
+            headword: "aqua",
+            meaning: "synonym of",
+            reference: "roma",
+          },
+          { heading: "Verb", headword: "aqua", meaning: "to water" },
+        ),
+      ],
+      naming("hora", "hour", "roma"),
+      naming("roma", "city", "amor"),
+    ]);
+    const translations = application.get(TranslationsService, {
+      strict: false,
+    });
+    const real = translations.prepareTranslationsForSave.bind(translations);
+    vi.spyOn(translations, "prepareTranslationsForSave").mockImplementation(
+      (saved, parsed) => {
+        if (saved.lemma === "roma") throw new Error("cannot save");
+        return real(saved, parsed);
+      },
+    );
+    const error = vi.spyOn(LoggerService.prototype, "error");
+
+    await command.ingestAll();
+
+    await expect(dictionary()).resolves.toMatchObject([
+      { lemma: "amor", translations: ["Affection"] },
+      { lemma: "aqua", translations: ["Synonym of roma {*roma*}"] },
+      { lemma: "aqua", translations: ["To water"] },
+      { lemma: "hora", translations: ["Hour", "Synonym of roma {*roma*}"] },
+    ]);
+    // Once when first named, and once at its own position.
+    expect(error.mock.calls.map((call) => call[2])).toStrictEqual([
+      { word: "roma" },
+      { word: "roma" },
+    ]);
+  });
+
+  it("leaves no row of a word that fails part way", async () => {
+    await store([
+      [
+        "aqua",
+        wiktionaryHtml(
+          "aqua",
+          { headword: "aqua", meaning: "water" },
+          { heading: "Verb", headword: "aqua", meaning: "to water" },
+        ),
+      ],
+    ]);
+    const translations = application.get(TranslationsService, {
+      strict: false,
+    });
+    const real = translations.prepareTranslationsForSave.bind(translations);
+    vi.spyOn(translations, "prepareTranslationsForSave").mockImplementation(
+      (saved, parsed) => {
+        if (saved.partOfSpeech === "verb") throw new Error("cannot save");
+        return real(saved, parsed);
+      },
+    );
+
+    await command.ingestAll();
+
+    await expect(rowCounts()).resolves.toStrictEqual(
+      Object.fromEntries(
+        Object.keys(await rowCounts()).map((table) => [table, "0"]),
+      ),
+    );
+  });
+
+  it("holds once a meaning that a word shares with the one it names", async () => {
+    await store([
+      naming("aqua", "city", "roma"),
+      ["roma", wiktionaryHtml("roma", { headword: "roma", meaning: "city" })],
+    ]);
+
+    await command.ingestAll();
+
+    await expect(dictionary()).resolves.toMatchObject([
+      { lemma: "aqua", translations: ["City", "Synonym of roma"] },
+      { lemma: "roma", translations: ["City"] },
     ]);
   });
 });

@@ -11,6 +11,8 @@ export interface WiktionarySection {
   heading?: string;
   headword: string;
   meaning: string;
+  /** A meaning of its own, listed before `meaning`. */
+  otherMeaning?: string;
   /** Words the meaning refers to, as in "alternative spelling of". */
   reference?: string;
 }
@@ -49,6 +51,7 @@ function section({
   heading: partOfSpeech = "Noun",
   headword,
   meaning,
+  otherMeaning,
   reference,
 }: WiktionarySection): string {
   const link = reference
@@ -60,7 +63,7 @@ function section({
     ' <span class="gender">m</span>',
     genitive ? ` <i>genitive</i> <b class="Latn">${genitive}</b>` : "",
     "</p>",
-    `<ol><li>${meaning}${link}</li></ol>`,
+    `<ol>${otherMeaning ? `<li>${otherMeaning}</li>` : ""}<li>${meaning}${link}</li></ol>`,
     forms ? formTable(forms) : "",
   ].join("");
 }

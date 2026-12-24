@@ -421,7 +421,11 @@ describe(LexemesService, () => {
     const result = await service.saveParsedLexeme(lexeme);
 
     expect(result).toBe(savedLexeme);
-    expect(saveLexemeRelationsSpy).toHaveBeenCalledWith(lexeme, savedLexeme);
+    expect(saveLexemeRelationsSpy).toHaveBeenCalledWith(
+      lexeme,
+      savedLexeme,
+      undefined,
+    );
     expect(logger.debug).toHaveBeenCalledWith("🔑 Upserted lexeme", undefined, {
       disambiguator: 0,
       lemma: "amo",
@@ -770,12 +774,16 @@ describe(LexemesService, () => {
 
     expect(
       principalPartsService.ingestLexemePrincipalParts,
-    ).toHaveBeenCalledWith(savedLexeme, lexeme.principalParts);
+    ).toHaveBeenCalledWith(savedLexeme, lexeme.principalParts, undefined);
     expect(formsService.ingestLexemeForms).toHaveBeenCalledWith(
       lexeme.forms,
       savedLexeme,
+      undefined,
     );
-    expect(wordsService.ingestLexemeWords).toHaveBeenCalledWith(savedLexeme);
+    expect(wordsService.ingestLexemeWords).toHaveBeenCalledWith(
+      savedLexeme,
+      undefined,
+    );
   });
 
   it("should ingest pronunciations and skip forms ingestion when no forms exist", async () => {
@@ -801,7 +809,7 @@ describe(LexemesService, () => {
 
     expect(
       pronunciationService.ingestLexemePronunciations,
-    ).toHaveBeenCalledWith(savedLexeme, []);
+    ).toHaveBeenCalledWith(savedLexeme, [], undefined);
     expect(formsService.ingestLexemeForms).not.toHaveBeenCalled();
   });
 

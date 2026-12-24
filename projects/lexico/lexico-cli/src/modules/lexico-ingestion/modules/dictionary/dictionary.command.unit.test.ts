@@ -30,6 +30,7 @@ import { WiktionaryPagesService } from "./modules/wiktionary-pages/wiktionary-pa
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
+import type { EntityManager } from "typeorm";
 
 const appendFileSyncMock = vi.mocked(appendFileSync);
 const existsSyncMock = vi.mocked(existsSync);
@@ -53,7 +54,9 @@ describe(DictionaryCommand, () => {
     parseLexemes:
       vi.fn<(page: WiktionaryPage, offset?: number) => Promise<Lexeme[]>>(),
     saveParsedLexeme: vi.fn<(lexeme: Lexeme) => Promise<Lexeme | null>>(),
+    transaction: vi.fn<LexemesService["transaction"]>(),
   };
+  const manager = createMock<EntityManager>();
 
   const translationsService = {
     extractTranslationReferences: vi.fn<(data: unknown) => string[]>(),
@@ -120,6 +123,9 @@ describe(DictionaryCommand, () => {
     lexemesService.findLexemesByLemmaWithTranslations.mockResolvedValue([]);
     lexemesService.parseLexemes.mockResolvedValue([]);
     lexemesService.saveParsedLexeme.mockResolvedValue(null);
+    lexemesService.transaction.mockImplementation(async (work) => {
+      await work(manager);
+    });
 
     translationsService.extractTranslationReferences.mockReturnValue([]);
     translationsService.findTranslationsWithReferences.mockResolvedValue([]);
@@ -366,28 +372,30 @@ describe(DictionaryCommand, () => {
     );
   });
 
-  it("should process translation references by ingesting missing lexemes", async () => {
-    const savedLexeme = new Lexeme();
-    savedLexeme.id = "saved";
-    savedLexeme.lemma = "amo";
-    savedLexeme.partOfSpeech = "verb";
-    savedLexeme.disambiguator = 0;
-    savedLexeme.principalParts = [];
-    savedLexeme.pronunciations = [];
-    savedLexeme.forms = [];
-    savedLexeme.translations = [];
-    savedLexeme.inflection = null;
-
-    translationsService.extractTranslationReferences.mockReturnValueOnce([
-      "ref-word",
-    ]);
-    translationsService.findTranslationsWithReferences.mockResolvedValueOnce([
-      new Translation("{*amare*}", savedLexeme),
-    ]);
-
+  it("should ingest a named word that is not stored", async () => {
+    lexemesService.existsByLemma.mockResolvedValueOnce(false);
     const ingestLexemeSpy = vi
       .spyOn(command, "ingestLexeme")
       .mockResolvedValue(undefined);
+
+    await (
+      command as unknown as {
+        ingestReferencedWord: (word: string) => Promise<void>;
+      }
+    ).ingestReferencedWord("ref-word");
+
+    expect(ingestLexemeSpy).toHaveBeenCalledWith(
+      "ref-word",
+      pageOf("ref-word"),
+    );
+  });
+
+  it("should expand every translation that carries a marker", async () => {
+    const savedLexeme = new Lexeme();
+    savedLexeme.id = "saved";
+    translationsService.findTranslationsWithReferences.mockResolvedValueOnce([
+      new Translation("{*amare*}", savedLexeme),
+    ]);
     const ingestTranslationReferenceSpy = vi
       .spyOn(
         command as unknown as {
@@ -405,10 +413,6 @@ describe(DictionaryCommand, () => {
       }
     ).processTranslationReferences(savedLexeme);
 
-    expect(ingestLexemeSpy).toHaveBeenCalledWith(
-      "ref-word",
-      pageOf("ref-word"),
-    );
     expect(ingestTranslationReferenceSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -439,8 +443,14 @@ describe(DictionaryCommand, () => {
     await command.ingestLexeme("amo", pageOf("amo"), { current: 1, total: 2 });
 
     expect(lexemesService.parseLexemes).toHaveBeenCalledTimes(1);
-    expect(lexemesService.saveParsedLexeme).toHaveBeenCalledWith(savedLexeme);
-    expect(processTranslationReferencesSpy).toHaveBeenCalledWith(savedLexeme);
+    expect(lexemesService.saveParsedLexeme).toHaveBeenCalledWith(
+      savedLexeme,
+      manager,
+    );
+    expect(processTranslationReferencesSpy).toHaveBeenCalledWith(
+      savedLexeme,
+      manager,
+    );
   });
 
   it("should skip translation-reference processing when parsed lexeme is not saved", async () => {
@@ -670,10 +680,11 @@ describe(DictionaryCommand, () => {
 
         expect(
           lexemesService.findLexemesByLemmaWithTranslations,
-        ).toHaveBeenCalledWith("amare");
+        ).toHaveBeenCalledWith("amare", undefined);
         expect(translationsService.saveTranslations).toHaveBeenNthCalledWith(
           1,
           [expect.objectContaining({ data: "to love" })],
+          undefined,
         );
       });
 
@@ -719,9 +730,10 @@ describe(DictionaryCommand, () => {
         ).ingestTranslationReference(targetTranslation);
 
         expect(translationsService.saveTranslations).toHaveBeenCalledTimes(1);
-        expect(translationsService.saveTranslations).toHaveBeenCalledWith([
-          targetTranslation,
-        ]);
+        expect(translationsService.saveTranslations).toHaveBeenCalledWith(
+          [targetTranslation],
+          undefined,
+        );
       });
 
       it("should handle missing regex capture groups by treating the reference as empty", async () => {
@@ -737,7 +749,6 @@ describe(DictionaryCommand, () => {
         parentLexeme.inflection = null;
 
         const targetTranslation = new Translation("{*amare*}", parentLexeme);
-        const newTranslations: Translation[] = [];
 
         lexemesService.findLexemesByLemmaWithTranslations.mockResolvedValueOnce(
           [],
@@ -748,18 +759,16 @@ describe(DictionaryCommand, () => {
             processTranslationMatch: (
               match: RegExpMatchArray,
               translation: Translation,
-              mappedTranslations: Translation[],
-            ) => Promise<void>;
+            ) => Promise<Translation[] | undefined>;
           }
         ).processTranslationMatch(
           ["{*amare*}"] as unknown as RegExpMatchArray,
           targetTranslation,
-          newTranslations,
         );
 
         expect(
           lexemesService.findLexemesByLemmaWithTranslations,
-        ).toHaveBeenCalledWith("");
+        ).toHaveBeenCalledWith("", undefined);
         expect(logger.warn).toHaveBeenCalledWith(
           "🔑 Missing lexeme for reference",
           undefined,
@@ -772,87 +781,47 @@ describe(DictionaryCommand, () => {
   });
 
   describe("processTranslationReferences", () => {
-    it("should skip recursive ingestion for in-progress, finished, and page-less words", async () => {
-      const savedLexeme = new Lexeme();
-      savedLexeme.id = "saved";
-      savedLexeme.lemma = "amo";
-      savedLexeme.partOfSpeech = "verb";
-      savedLexeme.disambiguator = 0;
-      savedLexeme.principalParts = [];
-      savedLexeme.pronunciations = [];
-      savedLexeme.forms = [];
-      savedLexeme.translations = [];
-      savedLexeme.inflection = null;
-
-      (
-        command as unknown as {
-          inProgressWords: Set<string>;
-        }
-      ).inProgressWords.add("in-progress");
-      (
-        command as unknown as {
-          ingestedWords: Set<string>;
-        }
-      ).ingestedWords.add("finished");
-
-      translationsService.extractTranslationReferences.mockReturnValueOnce([
-        "in-progress",
-        "finished",
-        "manual-word",
-      ]);
-      pagesService.findPage.mockImplementation(
-        async (word) =>
-          await Promise.resolve(word === "manual-word" ? null : pageOf(word)),
+    it("should not ingest a word that is stored, in progress, or has failed", async () => {
+      const state = command as unknown as {
+        failedWords: Set<string>;
+        ingestReferencedWord: (word: string) => Promise<void>;
+        inProgressWords: Set<string>;
+      };
+      state.failedWords.add("failed");
+      state.inProgressWords.add("in-progress");
+      lexemesService.existsByLemma.mockImplementation(
+        async (word) => await Promise.resolve(word === "stored"),
       );
-      translationsService.findTranslationsWithReferences.mockResolvedValueOnce(
-        [],
-      );
-
       const ingestLexemeSpy = vi
         .spyOn(command, "ingestLexeme")
         .mockResolvedValue(undefined);
 
-      await (
-        command as unknown as {
-          processTranslationReferences: (saved: Lexeme) => Promise<void>;
-        }
-      ).processTranslationReferences(savedLexeme);
+      for (const word of ["failed", "in-progress", "stored"]) {
+        await state.ingestReferencedWord(word);
+      }
 
-      expect(lexemesService.existsByLemma).toHaveBeenCalledTimes(1);
-      expect(lexemesService.existsByLemma).toHaveBeenCalledWith("manual-word");
       expect(ingestLexemeSpy).not.toHaveBeenCalled();
+      state.failedWords.clear();
+      state.inProgressWords.clear();
     });
 
-    it("should extract references from an empty list when saved translations are null", async () => {
-      const savedLexeme = new Lexeme();
-      savedLexeme.id = "saved";
-      savedLexeme.lemma = "amo";
-      savedLexeme.partOfSpeech = "verb";
-      savedLexeme.disambiguator = 0;
-      savedLexeme.principalParts = [];
-      savedLexeme.pronunciations = [];
-      savedLexeme.forms = [];
-      (
-        savedLexeme as unknown as {
-          translations?: null | Translation[];
-        }
-      ).translations = null;
-      savedLexeme.inflection = null;
+    it("should log a named word that fails, without failing", async () => {
+      const state = command as unknown as {
+        failedWords: Set<string>;
+        ingestReferencedWord: (word: string) => Promise<void>;
+      };
+      lexemesService.existsByLemma.mockResolvedValueOnce(false);
+      pagesService.findPage.mockResolvedValue(null);
 
-      translationsService.extractTranslationReferences.mockReturnValueOnce([]);
-      translationsService.findTranslationsWithReferences.mockResolvedValueOnce(
-        [],
+      await state.ingestReferencedWord("absent");
+
+      expect(state.failedWords).toContain("absent");
+      expect(logger.error).toHaveBeenCalledWith(
+        "📄 Failed processing page",
+        undefined,
+        { word: "absent" },
       );
-
-      await (
-        command as unknown as {
-          processTranslationReferences: (saved: Lexeme) => Promise<void>;
-        }
-      ).processTranslationReferences(savedLexeme);
-
-      expect(
-        translationsService.extractTranslationReferences,
-      ).toHaveBeenCalledWith([]);
+      state.failedWords.clear();
     });
   });
 });

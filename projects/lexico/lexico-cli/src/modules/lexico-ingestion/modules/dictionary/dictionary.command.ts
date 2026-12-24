@@ -22,6 +22,7 @@ import type {
   CommandOptionValue,
 } from "../../lexico-ingestion.types";
 import type { DictionaryCommandOptions } from "./dictionary.types";
+import type { EntityManager } from "typeorm";
 
 /**
  * Ingests stored Wiktionary pages into lexemes, resolves cross-translation references,
@@ -60,13 +61,34 @@ export class DictionaryCommand extends CommandRunner {
   // 🔐 Private Fields
 
   private readonly errorLogFilePath: string;
-  /** Page titles this run has finished ingesting. */
-  private readonly ingestedWords = new Set<string>();
+  /** Named words this run could not ingest, so their markers stay. */
+  private readonly failedWords = new Set<string>();
   private readonly inProgressWords = new Set<string>();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The text with its answered markers removed, and the translations they stand for. */
+  private async expandMarkers(
+    translation: Translation,
+    matches: RegExpMatchArray[],
+    manager?: EntityManager,
+  ): Promise<{ copies: Translation[]; data: string }> {
+    const copies: Translation[] = [];
+    let data = translation.data;
+    for (const match of matches) {
+      const found = await this.processTranslationMatch(
+        match,
+        translation,
+        manager,
+      );
+      if (!found) continue;
+      data = data.replace(match[0], "");
+      copies.push(...found);
+    }
+    return { copies, data: data.trim() };
+  }
 
   /** Finds the page of a word as written, or else without its macrons. */
   private async findPage(word: string): Promise<null | WiktionaryPage> {
@@ -91,28 +113,31 @@ export class DictionaryCommand extends CommandRunner {
   }
 
   /**
-   * Ingests a referenced word once per run. A stored lexeme may be half saved, so only
-   * a word without a page, such as a manual entry, is trusted as it stands.
+   * Ingests a named word that is not stored yet. Words are saved whole, so a stored one
+   * is finished. A failure is logged here and does not fail the word naming it.
    */
   private async ingestReferencedWord(word: string): Promise<void> {
-    const page = await this.findPage(word);
-    if (!page) {
-      // Throws for the missing page unless a lexeme stands in for it.
-      if (!(await this.lexemesService.existsByLemma(word))) {
-        await this.ingestLexeme(word);
-      }
-      return;
+    if (this.failedWords.has(word)) return;
+    if (await this.lexemesService.existsByLemma(word)) return;
+    try {
+      const page = await this.findPage(word);
+      const title = page?.word ?? word;
+      if (this.inProgressWords.has(title)) return;
+      await this.ingestLexeme(title, page ?? undefined);
+    } catch (error: unknown) {
+      this.failedWords.add(word);
+      this.logFailure(word, error);
     }
-    if (this.inProgressWords.has(page.word)) return;
-    if (this.ingestedWords.has(page.word)) return;
-    await this.ingestLexeme(page.word, page);
   }
 
   /**
-   * Handles an internal workflow step for dictionary ingestion.
+   * Replaces each `{*word*}` marker with that word's translations. A lexeme holds each
+   * text once; `held` are the texts it has. A failed word keeps its marker.
    */
   private async ingestTranslationReference(
     translation: Translation,
+    held = new Set<string>(),
+    manager?: EntityManager,
   ): Promise<void> {
     const matches = [...translation.data.matchAll(/\{\*(.+?)\*\}/g)];
     if (matches.length === 0) {
@@ -122,18 +147,35 @@ export class DictionaryCommand extends CommandRunner {
       return;
     }
 
-    const newTranslations: Translation[] = [];
-
-    for (const match of matches) {
-      await this.processTranslationMatch(match, translation, newTranslations);
+    const { copies, data } = await this.expandMarkers(
+      translation,
+      matches,
+      manager,
+    );
+    const added = copies.filter((copy) => {
+      if (held.has(copy.data)) return false;
+      held.add(copy.data);
+      return true;
+    });
+    if (added.length > 0) {
+      await this.translationsService.saveTranslations(added, manager);
     }
 
-    if (newTranslations.length > 0) {
-      await this.translationsService.saveTranslations(newTranslations);
+    if (data === translation.data) return;
+    if (held.has(data)) {
+      await this.translationsService.deleteTranslation(translation, manager);
+      return;
     }
+    held.add(data);
+    translation.data = data;
+    await this.translationsService.saveTranslations([translation], manager);
+  }
 
-    translation.data = translation.data.replaceAll(/\{\*(.+?)\*\}/g, "").trim();
-    await this.translationsService.saveTranslations([translation]);
+  /** Records a word that could not be ingested, and lets the run carry on. */
+  private logFailure(word: string, error: unknown): void {
+    const { logLine } = this.logger.buildErrorLogEntry(word, error);
+    this.logger.error("📄 Failed processing page", undefined, { word });
+    fs.appendFileSync(this.errorLogFilePath, logLine);
   }
 
   /**
@@ -148,19 +190,21 @@ export class DictionaryCommand extends CommandRunner {
   }
 
   /**
-   * Processes one workflow step for dictionary ingestion.
+   * The translations a marker stands for: none if no lexeme answers to it, and
+   * undefined to keep the marker because its word failed.
    */
   private async processTranslationMatch(
     match: RegExpMatchArray,
     translation: Translation,
-    newTranslations: Translation[],
-  ): Promise<void> {
+    manager?: EntityManager,
+  ): Promise<Translation[] | undefined> {
     let reference = match[1] ?? "";
     if (/\(.*\)/.test(reference)) reference = reference.replace(/ ?\(.*\)/, "");
 
     const lexemes =
       await this.lexemesService.findLexemesByLemmaWithTranslations(
         this.normalize(reference),
+        manager,
       );
 
     const lexeme =
@@ -170,34 +214,33 @@ export class DictionaryCommand extends CommandRunner {
       ) ?? lexemes[0];
 
     if (!lexeme) {
+      if (this.failedWords.has(reference)) return undefined;
       this.logger.warn("🔑 Missing lexeme for reference", undefined, {
         reference,
       });
-      return;
+      return [];
     }
 
-    const mapped = (lexeme.translations ?? []).map(
+    return (lexeme.translations ?? []).map(
       (t) => new Translation(t.data, translation.lexeme),
     );
-    newTranslations.push(...mapped);
   }
 
   /**
    * Processes one workflow step for dictionary ingestion.
    */
-  private async processTranslationReferences(saved: Lexeme): Promise<void> {
-    const referencedWords =
-      this.translationsService.extractTranslationReferences(
-        saved.translations ?? [],
-      );
-    for (const referenceWord of referencedWords) {
-      await this.ingestReferencedWord(referenceWord);
-    }
-
+  private async processTranslationReferences(
+    saved: Lexeme,
+    manager?: EntityManager,
+  ): Promise<void> {
     const translations =
-      await this.translationsService.findTranslationsWithReferences(saved.id);
+      await this.translationsService.findTranslationsWithReferences(
+        saved.id,
+        manager,
+      );
+    const held = new Set((saved.translations ?? []).map((t) => t.data));
     for (const translation of translations) {
-      await this.ingestTranslationReference(translation);
+      await this.ingestTranslationReference(translation, held, manager);
     }
   }
 
@@ -213,9 +256,7 @@ export class DictionaryCommand extends CommandRunner {
     try {
       await this.ingestLexeme(word, undefined, { current, total });
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(word, error);
-      this.logger.error("📄 Failed processing page", undefined, { word });
-      fs.appendFileSync(this.errorLogFilePath, logLine);
+      this.logFailure(word, error);
     }
   }
 
@@ -271,7 +312,7 @@ export class DictionaryCommand extends CommandRunner {
     }
 
     this.logger.info("📖 Processing lexemes", undefined, { count: total });
-    this.ingestedWords.clear();
+    this.failedWords.clear();
 
     let current = 0;
     let words: string[] = [];
@@ -327,13 +368,21 @@ export class DictionaryCommand extends CommandRunner {
         page,
         await this.getDisambiguatorOffset(word),
       );
-      for (const lexeme of parsedLexemes) {
-        const saved = await this.lexemesService.saveParsedLexeme(lexeme);
-        if (!saved) continue;
-
-        await this.processTranslationReferences(saved);
+      // Named words first, each to its own end, so no transaction waits on another.
+      for (const reference of this.translationsService.extractTranslationReferences(
+        parsedLexemes.flatMap((lexeme) => lexeme.translations ?? []),
+      )) {
+        await this.ingestReferencedWord(reference);
       }
-      this.ingestedWords.add(word);
+      await this.lexemesService.transaction(async (manager) => {
+        for (const lexeme of parsedLexemes) {
+          const saved = await this.lexemesService.saveParsedLexeme(
+            lexeme,
+            manager,
+          );
+          if (saved) await this.processTranslationReferences(saved, manager);
+        }
+      });
       this.logger.info("📝 Ingested lexeme", undefined, {
         word,
         ...progressData,
