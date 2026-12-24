@@ -7,6 +7,7 @@ import { CATEGORY_PREFIX, NUMBER_OPERATORS } from "../../query-bar.constants";
 import {
   countFilterNodes,
   findDiscrete,
+  findNumberLimits,
   findOption,
   toChanges,
 } from "../../query-bar.utilities";
@@ -294,10 +295,7 @@ export function toRangeFacet(
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field } = rule;
   const option = findOption(catalog.attributes, field);
-  const continuous = catalog.attributes.find(
-    (attribute) => attribute.slug === field,
-  )?.continuous;
-  const limits = continuous?.kind === "number" ? continuous : undefined;
+  const limits = findNumberLimits(catalog.attributes, field);
   const [start = "", end = ""] = rule.values;
   let label = end === "" ? "any value" : `below ${end}`;
 

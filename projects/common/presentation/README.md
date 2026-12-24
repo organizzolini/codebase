@@ -161,7 +161,7 @@ A numeric attribute that lists `continuous.operators` is compared in words
 `BETWEEN` is sent by `toQueryInput`; the application sends the others.
 
 A grouping may instead be `lists` of the attributes and options each level holds,
-edited by `GroupStrip wholeTreeLevels`; the application sends those too.
+edited by `GroupStrip listedLevels`; the application sends those too.
 
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.
 

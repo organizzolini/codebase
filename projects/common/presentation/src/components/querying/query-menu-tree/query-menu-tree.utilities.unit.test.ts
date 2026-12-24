@@ -6,9 +6,10 @@ import {
   listRelations,
   listRows,
   nestRows,
+  pressInputOrLink,
   readKey,
-  toCounts,
   toggleValue,
+  toRowId,
 } from "./query-menu-tree.utilities";
 
 import type { QueryMenuNode } from "./query-menu-tree.types";
@@ -149,30 +150,6 @@ describe("query-menu-tree utilities", () => {
     });
   });
 
-  describe(toCounts, () => {
-    it("counts the picked leaves beneath a node, and says nothing when none are", () => {
-      expect(toCounts(PARITY, ["deep", "prime"])).toBe("1/2");
-      expect(toCounts(PARITY, ["prime"])).toBeUndefined();
-    });
-
-    it("counts a branch that is picked itself, though never the node", () => {
-      const boxed: QueryMenuNode = {
-        checkable: true,
-        children: [{ ...PARITY, checkable: true }],
-        label: "All",
-        value: "all",
-      };
-
-      expect(toCounts(boxed, ["parity", "all"])).toBe("1/3");
-    });
-
-    it("counts a leaf listed twice once", () => {
-      const twice = { children: [PARITY, PARITY], label: "T", value: "t" };
-
-      expect(toCounts(twice, ["deep"])).toBe("1/2");
-    });
-  });
-
   describe(listRows, () => {
     it("draws only the top rows while nothing is open", () => {
       expect(
@@ -286,6 +263,28 @@ describe("query-menu-tree utilities", () => {
         descendants: ["two"],
         leaves: ["two"],
       });
+    });
+  });
+
+  describe(pressInputOrLink, () => {
+    it("leaves a row with neither an input nor a link", () => {
+      const [row] = listRows(ITEMS, { open: [], query: "" });
+
+      expect(
+        row &&
+          pressInputOrLink(document.createElement("div"), row, {
+            altKey: false,
+            ctrlKey: false,
+            metaKey: false,
+            shiftKey: false,
+          }),
+      ).toBe(false);
+    });
+  });
+
+  describe(toRowId, () => {
+    it("encodes a key, so that an id holds no space or quote", () => {
+      expect(toRowId("menu", 'a b"')).toBe("menu-a%20b%22");
     });
   });
 });

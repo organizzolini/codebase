@@ -1,12 +1,16 @@
 import { useEffect, useId, useState } from "react";
 
-import { isUnloaded, readKey } from "../../query-menu-tree.utilities";
+import {
+  isUnloaded,
+  pressInputOrLink,
+  readKey,
+  toRowId,
+} from "../../query-menu-tree.utilities";
 
 import {
+  isBoxKey,
   isRowKey,
-  pressHeld,
   toEndMove,
-  toRowId,
 } from "./use-query-menu-highlight.utilities";
 
 import type { QueryMenuRow } from "../../query-menu-tree.types";
@@ -58,7 +62,7 @@ export function useQueryMenuHighlight(
       action = readKey(key, reachable, index);
     }
 
-    if (action === undefined) {
+    if (action === undefined || isBoxKey(event)) {
       return;
     }
 
@@ -72,7 +76,9 @@ export function useQueryMenuHighlight(
         `[id="${toRowId(idPrefix, held.key)}"]`,
       );
       const isHeld =
-        key === "Enter" && element !== null && pressHeld(element, held, event);
+        key === "Enter" &&
+        element !== null &&
+        pressInputOrLink(element, held, event);
 
       if (!isHeld) {
         // Enter picks by a box that can be ticked; else it opens the branch.

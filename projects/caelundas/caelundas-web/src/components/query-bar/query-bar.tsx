@@ -156,7 +156,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
               menus={GROUP_MENUS}
               onChange={query.onChange}
               value={query.value}
-              wholeTreeLevels
+              listedLevels
             />
           </div>
           <div

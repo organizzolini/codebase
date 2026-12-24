@@ -1,5 +1,6 @@
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   renderHook,
@@ -62,5 +63,32 @@ describe(useQueryMenuHighlight, () => {
     });
 
     expect(result.current.highlighted).toBe("even");
+  });
+
+  it.each([
+    ["composing Enter", { isComposing: true, key: "Enter" }],
+    ["composing Down", { isComposing: true, key: "ArrowDown" }],
+    ["Alt and Down", { altKey: true, key: "ArrowDown" }],
+    ["Meta and Down", { key: "ArrowDown", metaKey: true }],
+    ["Ctrl and Down", { ctrlKey: true, key: "ArrowDown" }],
+  ])("leaves %s to the box", (_name, init) => {
+    cleanup();
+
+    const onMove = vi.fn<(key: string) => void>();
+    const onPress = vi.fn<(row: QueryMenuRow) => void>();
+    const { result } = renderHook(() =>
+      useQueryMenuHighlight(ROWS, {
+        isCapped: () => false,
+        leads: true,
+        onMove,
+        onPress,
+      }),
+    );
+
+    render(createElement("input", { onKeyDown: result.current.onKeyDown }));
+
+    expect(fireEvent.keyDown(screen.getByRole("textbox"), init)).toBe(true);
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onPress).not.toHaveBeenCalled();
   });
 });

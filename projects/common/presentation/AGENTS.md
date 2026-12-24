@@ -108,9 +108,11 @@ button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names non
 rows, and `COUNT_FORMAT` writes its counts.
 
 `querying/query-link/` keeps the query in the page's link, without a router:
-`readQuery` reads it, dropping each invalid part, `findUnknownSlug` checks it
-against the catalog, `toChosen` leaves out defaults, and its hooks take `value`
-and `onChange`, which the page wires to its router.
+`readQuery` reads it, dropping each invalid part (it restores no worded
+comparison but `BETWEEN`, and no `lists`: an application using those reads and
+sends them itself), `findUnknownSlug` checks it against the catalog, `toChosen`
+leaves out defaults, and its hooks take `value` and `onChange`, which the page
+wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
@@ -136,23 +138,26 @@ others, which are the application's to send. `continuous` also takes `minimum`,
 
 A grouping is `levels`, one attribute each with `filters` narrowing them, or
 `lists`, each level holding any attributes (`attribute`) and options
-(`attribute/option`). `GroupStrip wholeTreeLevels` edits `lists`, every level's
+(`attribute/option`). `GroupStrip listedLevels` edits `lists`, every level's
 menu the whole tree; `catalog.defaultGroup` is drawn while the query lists none,
 `describeLevel` names a level, and `limits.groupingLevels` caps them.
-`toQueryInput` leaves `lists` out, and `readQuery` does not read them.
+`toQueryInput` leaves `lists` out.
 
 **Selecting.** `requiresSelect` keeps one pick, and an attribute or option with
-`picksLeaves` has a box that picks every leaf beneath. A picked attribute Select
-does not offer is still drawn, by its `name` and `title`. A catalog opens a
-branch with `defaultOpen`.
+`picksLeaves` has a box that picks every leaf beneath. An attribute with no
+`strips` names a pick Select does not offer: it is drawn by its `name` and
+`title`, and `findUnknownSlug` knows it. A catalog opens a branch with
+`defaultOpen`.
 
-**Catalog attributes and options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`
-and `category` (a branch, open at first, gathering those that share it); an
-attribute's `select.heading` nests its categories in the Select menu. Options
-nest through `children`, one allowed under several parents; a parent can be
-picked unless `folder`. A `solo` option is picked only by itself: no ellipsis menu's
-children, descendants or leaves takes it. An attribute has one `category`. A view's `query` is what picking it sets, and the strip
-says Custom once filter, group, sort or another slice it sets differs.
+**Catalog attributes and options** take a `note`, searched `keywords`, `links`,
+`icon`, `disabled` and `category` (a branch, open at first, gathering those that
+share it); an attribute's `select.heading` nests its categories in the Select
+menu. Options nest through `children`, one allowed under several parents; a
+parent can be picked unless `folder`. A `solo` option is picked only by itself:
+no ellipsis menu's children, descendants or leaves takes it, nor a box picking
+leaves. An attribute has one `category`. A view's `query` is what picking it
+sets, and the strip says Custom once filter, group, sort or another slice it
+sets differs.
 
 **Attributes beneath attributes.** `parents` names the attributes one is listed
 beneath in the Group, Select and Sort menus (`toAttributeTree`, in

@@ -1,17 +1,12 @@
 import { cn } from "cn";
 import { useId } from "react";
 
-import { toRowId } from "../../hooks/use-query-menu-highlight/use-query-menu-highlight.utilities";
-import {
-  hasBox,
-  isUnloaded,
-  toChecked,
-  toCounts,
-} from "../../query-menu-tree.utilities";
+import { hasBox, isUnloaded, toRowId } from "../../query-menu-tree.utilities";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
 import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
+import { toChecked, toCounts } from "./query-option.utilities";
 
 import type {
   QueryMenuNestedRow,

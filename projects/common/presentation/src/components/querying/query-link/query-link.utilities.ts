@@ -291,6 +291,9 @@ function toOffered({
 
   for (const attribute of attributes) {
     for (const strip of attribute.strips) offered[strip].push(attribute);
+
+    // An attribute no strip offers is there to name a pick.
+    if (attribute.strips.length === 0) offered.select.push(attribute);
   }
 
   return offered;

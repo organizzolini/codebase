@@ -1,5 +1,9 @@
 import { findOption, toChanges } from "../../../../query-bar.utilities";
-import { toPartialNodes, toPlacedNodes } from "../../group-strip.utilities";
+import {
+  toClearedChanges,
+  toPartialNodes,
+  toPlacedNodes,
+} from "../../group-strip.utilities";
 
 import { OPTION_TAIL } from "./list-group-strip.constants";
 
@@ -20,7 +24,7 @@ import type {
 
 /**
  * The levels after ticks: each joins its group's level, preferring the one
- * picked from, else adds a level; a group's box replaces its options.
+ * picked from, which takes one held elsewhere; else adds a level.
  */
 export function toAddedLevels(
   levels: readonly (readonly string[])[],
@@ -52,12 +56,7 @@ export function toBulkChanges(
 
   for (const entry of ticked) counted.add(entry.replace(OPTION_TAIL, ""));
 
-  const { added, removed } = toChanges([...counted], next);
-  const cleared = ticked.filter((entry) =>
-    removed.includes(entry.replace(OPTION_TAIL, "")),
-  );
-
-  return { added, removed: [...new Set([...removed, ...cleared])] };
+  return toClearedChanges(toChanges([...counted], next), ticked);
 }
 
 /** The most levels and options a grouping takes, asked of additions. */
@@ -81,7 +80,12 @@ export function toLevelLimit(
         next.length > Math.max(count, levels.length) ||
         // A group's own box adds no option, so only an option is capped.
         (added.some((entry) => isOption(entry)) &&
-          next.flat().filter((entry) => isOption(entry)).length > options)
+          next.flat().filter((entry) => isOption(entry)).length >
+            // A grouping already past the most may still move its options.
+            Math.max(
+              options,
+              levels.flat().filter((entry) => isOption(entry)).length,
+            ))
       );
     },
     reason: [
@@ -206,6 +210,9 @@ function placeEntry(draft: LevelDraft, entry: string): void {
 
       if (held.replace(OPTION_TAIL, "") === group && isPreferred)
         target = level;
+
+      // An entry another level already holds moves to the level picked from.
+      if (held === entry) target = draft.here ?? target;
     }
   }
 
