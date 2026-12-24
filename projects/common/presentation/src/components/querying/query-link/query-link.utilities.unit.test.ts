@@ -159,6 +159,31 @@ describe("query-link utilities", () => {
       ).toStrictEqual({ rules });
     });
 
+    it("keeps comparisons with all their numbers, or none", () => {
+      const rules = [
+        { field: "hour", operator: "EQ", values: ["9"] },
+        { field: "hour", operator: "NOT_BETWEEN", values: ["1", "2"] },
+        { field: "hour", operator: "BETWEEN", values: [] },
+      ];
+
+      expect(
+        readQuery({ filtering: { rules } }, OPTIONS).filtering,
+      ).toStrictEqual({ rules });
+    });
+
+    it.each([
+      ["EQ", ["nine"]],
+      ["EQ", [""]],
+      ["EQ", ["1", "2"]],
+      ["NOT_BETWEEN", ["1"]],
+    ])("drops a %s rule of %j", (operator, values) => {
+      const rules = [{ field: "hour", operator, values }];
+
+      expect(
+        readQuery({ filtering: { rules } }, OPTIONS).filtering,
+      ).toBeUndefined();
+    });
+
     it("drops the filters of a link with no valid rule", () => {
       const query = readQuery(
         { filtering: { rules: [{ field: "weight", start: 1 }] } },

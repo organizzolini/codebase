@@ -5,6 +5,10 @@ import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
+import {
+  isComparison,
+  toNumberFacet,
+} from "./components/number-panel/number-panel.utilities";
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
   TextPanel,
@@ -134,7 +138,9 @@ export function FilterStrip(
       toLimit,
     };
 
-    if (rule.operator === "BETWEEN") {
+    if (isComparison(rule, catalog.attributes)) {
+      facets.push(toNumberFacet(rule, context));
+    } else if (rule.operator === "BETWEEN") {
       facets.push(toRangeFacet(rule, context));
     } else if (texts.has(rule)) {
       facets.push(toTextFacet(rule, context));

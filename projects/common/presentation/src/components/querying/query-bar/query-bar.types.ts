@@ -24,7 +24,11 @@ export interface QueryAttribute extends QueryCatalogOption {
    */
   continuous?:
     | undefined
-    | (QueryRangeLimits & { kind: "number" })
+    | (QueryRangeLimits & {
+        kind: "number";
+        /** Compares in words instead of ranging; a new rule takes the first. */
+        operators?: readonly QueryNumberOperator[] | undefined;
+      })
     | { kind: "text"; operators: readonly QueryOperator[] };
   /**
    * A set of options to pick from.
@@ -209,7 +213,8 @@ export interface QueryCatalogOption {
 /** A comparison of one attribute with some values. */
 export interface QueryFilterCondition {
   field: string;
-  operator: QueryOperator;
+  /** Worded comparisons are their application's to send. */
+  operator: Exclude<QueryOperator, Exclude<QueryNumberOperator, "BETWEEN">>;
   values: string[];
 }
 
@@ -248,9 +253,20 @@ export interface QueryInputShape {
   viewing?: { view: string };
 }
 
+/** How a number is compared; a between takes both ends. */
+export type QueryNumberOperator =
+  | "BETWEEN"
+  | "EQ"
+  | "GT"
+  | "GTE"
+  | "LT"
+  | "LTE"
+  | "NEQ"
+  | "NOT_BETWEEN";
+
 /** How a condition compares, named as the GraphQL enum is. */
 export type QueryOperator =
-  | "BETWEEN"
+  | QueryNumberOperator
   | "CONTAINS"
   | "IS"
   | "MATCHES"

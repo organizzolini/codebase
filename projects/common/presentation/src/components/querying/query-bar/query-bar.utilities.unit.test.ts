@@ -17,6 +17,7 @@ import {
 import type {
   QueryFilterRule,
   QueryInputShape,
+  QueryState,
   QueryOperator,
 } from "./query-bar.types";
 
@@ -503,6 +504,38 @@ describe("query-bar utilities", () => {
       ],
     ])("counts the parts of %s", (_name, rules, count) => {
       expect(countFilterNodes(rules)).toBe(count);
+    });
+  });
+
+  describe("comparison rules", () => {
+    const query = (
+      operator: "EQ" | "NOT_BETWEEN",
+      values: string[],
+    ): QueryState => ({
+      ...EMPTY_QUERY,
+      filtering: { rules: [{ field: "hour", operator, values }] },
+    });
+
+    it("sends nothing while a comparison has no value", () => {
+      expect(toQueryInput(query("EQ", []))).not.toHaveProperty("filtering");
+    });
+
+    it("refuses to send a worded comparison, which no node holds", () => {
+      expect(() => toQueryInput(query("EQ", ["9"]))).toThrow(
+        "No filter node compares hour.",
+      );
+    });
+
+    it.each([
+      ["EQ", 3],
+      ["NOT_BETWEEN", 2],
+    ] as const)("counts %s as %i nodes", (operator, count) => {
+      expect(
+        countFilterNodes(
+          query(operator, ["1", "2"].slice(0, operator === "EQ" ? 1 : 2))
+            .filtering?.rules ?? [],
+        ),
+      ).toBe(count);
     });
   });
 });

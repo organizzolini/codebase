@@ -1,4 +1,4 @@
-import { nameOf } from "../../../../query-bar.utilities";
+import { isNumberOperator, nameOf } from "../../../../query-bar.utilities";
 import {
   listTextOperators,
   toMoveMenu,
@@ -24,7 +24,7 @@ export function isTextRule(
   { field, operator }: QueryFilterRule,
   attributes: readonly QueryAttribute[],
 ): boolean {
-  if (operator !== "IS") return operator !== "BETWEEN";
+  if (operator !== "IS") return !isNumberOperator(operator);
 
   for (const { continuous, discrete, slug } of attributes) {
     if (slug === field) {

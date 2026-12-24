@@ -8,6 +8,7 @@ import {
   countFilterNodes,
   findDiscrete,
   findOption,
+  isNumberOperator,
   toChanges,
 } from "../../query-bar.utilities";
 
@@ -16,10 +17,12 @@ import {
   toDiscreteRule,
   toKindBranch,
   toMoveMenu,
+  toNumberRule,
   toRangeBounds,
   toRangeRule,
   toReplacedRules,
   toTextRule,
+  toWithoutKind,
 } from "./components/move-menu/move-menu.utilities";
 import { isTextRule } from "./components/text-panel/text-panel.utilities";
 import {
@@ -63,7 +66,7 @@ export function toChangedRules(
         others.push(
           isText
             ? toTextRule(field, listTextOperators(attribute))
-            : toRangeRule(field),
+            : toNumberRule(field, attribute),
         );
       }
 
@@ -261,7 +264,7 @@ export function toPickedValues(
   const ticked = new Set<string>();
 
   for (const rule of rules) {
-    if (rule.operator === "BETWEEN") {
+    if (isNumberOperator(rule.operator)) {
       picked.push(`${RANGE_PREFIX}${rule.field}`);
     } else if (texts.has(rule)) {
       picked.push(`${TEXT_PREFIX}${rule.field}`);
@@ -487,25 +490,4 @@ function toToggledRules(
   }
 
   return next;
-}
-
-/** The rules less those of an attribute's range, or of its text. */
-function toWithoutKind(
-  rules: readonly QueryFilterRule[],
-  attribute: QueryAttribute | undefined,
-  { field, isText }: Readonly<{ field: string; isText: boolean }>,
-): QueryFilterRule[] {
-  const others: QueryFilterRule[] = [];
-
-  for (const rule of rules) {
-    // An IS beside options picks them, so it is no text rule.
-    const isPick = rule.operator === "IS" && attribute?.discrete;
-    const isTicked = isText
-      ? rule.operator !== "BETWEEN" && !isPick
-      : rule.operator === "BETWEEN";
-
-    if (rule.field !== field || !isTicked) others.push(rule);
-  }
-
-  return others;
 }

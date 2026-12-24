@@ -1,5 +1,6 @@
 import {
   DEFAULT_PAGE_SIZE,
+  NUMBER_OPERATORS,
   PAGE_KEEPING_SLICES,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
@@ -13,6 +14,8 @@ import type {
   QueryFilterNode,
   QueryFilterRule,
   QueryFoldableStrip,
+  QueryNumberOperator,
+  QueryOperator,
   QueryInputShape,
   QueryPickChanges,
   QuerySliceKey,
@@ -29,7 +32,10 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   for (const rule of rules) {
     if (isUnset(rule)) continue;
 
-    count += rule.operator === "BETWEEN" ? 1 : toSentValues(rule).length + 1;
+    const isRange =
+      rule.operator === "BETWEEN" || rule.operator === "NOT_BETWEEN";
+
+    count += isRange ? 1 : toSentValues(rule).length + 1;
     count += rule.negated === true ? 1 : 0;
   }
 
@@ -66,6 +72,13 @@ export function findOption(
   }
 
   return undefined;
+}
+
+/** Whether an operator compares numbers. */
+export function isNumberOperator(
+  operator: QueryOperator,
+): operator is QueryNumberOperator {
+  return Object.hasOwn(NUMBER_OPERATORS, operator);
 }
 
 /** Whether a rule with a value scores its matches, so relevance can sort. */
@@ -344,6 +357,11 @@ function toClause(
   { field, negated, operator }: QueryFilterRule,
   values: string[],
 ): QueryFilterNode {
+  if (operator !== "BETWEEN" && isNumberOperator(operator)) {
+    // Leaving it out would show results it should have removed.
+    throw new Error(`No filter node compares ${field}.`);
+  }
+
   const node = { condition: { field, operator, values } };
 
   return negated === true ? { not: node } : node;

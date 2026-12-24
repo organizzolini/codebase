@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { NUMBER_OPERATORS } from "../query-bar/query-bar.constants";
+import { isNumberOperator } from "../query-bar/query-bar.utilities";
+
 import type {
   QueryFilterRule,
   QueryFoldableStrip,
@@ -34,9 +37,16 @@ const boundSchema = z
 const OPERATORS = {
   BETWEEN: "BETWEEN",
   CONTAINS: "CONTAINS",
+  EQ: "EQ",
+  GT: "GT",
+  GTE: "GTE",
   IS: "IS",
+  LT: "LT",
+  LTE: "LTE",
   MATCHES: "MATCHES",
   MEANS: "MEANS",
+  NEQ: "NEQ",
+  NOT_BETWEEN: "NOT_BETWEEN",
   SIMILAR_TO: "SIMILAR_TO",
   STARTS_WITH: "STARTS_WITH",
 } as const satisfies { [Operator in QueryOperator]: Operator };
@@ -63,10 +73,17 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z
     operator: z.enum(OPERATORS),
     values: z.array(z.string()),
   })
+  // Numbers come all or none; only a range leaves a side open.
   .refine(
     ({ operator, values }) =>
-      operator !== "BETWEEN" ||
-      z.tuple([boundSchema, boundSchema]).safeParse(values).success,
+      !isNumberOperator(operator) ||
+      values.length === 0 ||
+      (values.length === NUMBER_OPERATORS[operator].count &&
+        values.every(
+          (value) =>
+            boundSchema.safeParse(value).success &&
+            (operator === "BETWEEN" || value !== ""),
+        )),
   );
 
 // 🔑 Public Constants
