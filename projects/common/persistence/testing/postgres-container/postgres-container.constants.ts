@@ -2,6 +2,12 @@
 
 // 🔑 Public Constants
 
+/** Twice pg_cron's launcher loop, so a new run has its row. */
+export const CRON_LAUNCHER_SETTLE_MILLISECONDS = 2000;
+
+/** How long `pauseCronJob` waits, by default, for a job's runs to end. */
+export const CRON_PAUSE_TIMEOUT_MILLISECONDS = 30_000;
+
 /** The analytical image `nx run persistence:postgres-image:build` builds; it is never pulled. */
 export const POSTGRES_CONTAINER_IMAGE = "persistence-postgres:local";
 

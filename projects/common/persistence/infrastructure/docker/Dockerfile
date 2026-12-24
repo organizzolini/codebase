@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# The Postgres extensions: pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap and
-# this repository's own cron_scheduler (SQL only, in cron-scheduler/),
+# The Postgres extensions: pg_duckdb, pg_ducklake, pg_cron and this
+# repository's own cron_scheduler (SQL only, in cron-scheduler/),
 # built for the cluster's Postgres minor on Debian trixie. Platform-neutral: build for
 # the host, or for linux/amd64, the cluster's architecture.
 
@@ -24,7 +24,6 @@
 #   shared_preload_libraries = 'pg_duckdb,pg_ducklake,pg_cron'
 # pg_ducklake registers a background worker, so it must be preloaded. pg_cron
 # wants `cron.database_name` set to the database that holds its jobs.
-# pg_roaringbitmap needs no preload.
 
 ARG POSTGRES_TAG=18.4-trixie
 
@@ -32,8 +31,6 @@ ARG POSTGRES_TAG=18.4-trixie
 ARG PG_DUCKLAKE_COMMIT=deb1f2f3b96e28939d9ab2d87a351da1373fe567
 # pg_cron v1.6.8.
 ARG PG_CRON_COMMIT=5cedfa472ccc83567aa23ec645925ed8489a7797
-# pg_roaringbitmap v1.3.0.
-ARG PG_ROARINGBITMAP_COMMIT=9183dc7eb8a15c06541f10ec8a9039c94b282167
 # pgvector v0.8.7, the version compose and Testcontainers used before this image.
 ARG PGVECTOR_COMMIT=f37c13f68b57d2c3472b2214fbcff699d6d34876
 # curl 8.24.0, linked statically into pg_duckdb (see below).
@@ -76,7 +73,7 @@ RUN --mount=type=secret,id=ca-bundle,mode=0444 \
       "zlib1g-dev=1:1.3.dfsg+really1.3.1-1+deb13u1" && \
     rm -rf /var/lib/apt/lists/*
 
-# vcpkg supplies CRoaring and libpq 18 (declared in pg_ducklake/vcpkg.json),
+# vcpkg supplies what pg_ducklake/vcpkg.json declares, libpq 18 among it,
 # pinned to the commit upstream's CI uses. It downloads its own cmake, as the
 # trixie one is too old for its ports; the system ninja serves arm64, which
 # vcpkg has no ninja download for.
@@ -136,13 +133,6 @@ RUN --mount=type=secret,id=ca-bundle,mode=0444 \
     --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
     . /tmp/trust-ca-bundle.sh && fetch_commit https://github.com/citusdata/pg_cron "${PG_CRON_COMMIT}" pg_cron && \
     make -C pg_cron -j"${BUILD_JOBS}" && make -C pg_cron install DESTDIR=/out
-
-# Declared here, not above, so changing it keeps the DuckDB layers cached.
-ARG PG_ROARINGBITMAP_COMMIT
-RUN --mount=type=secret,id=ca-bundle,mode=0444 \
-    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
-    . /tmp/trust-ca-bundle.sh && fetch_commit https://github.com/ChenHuajun/pg_roaringbitmap "${PG_ROARINGBITMAP_COMMIT}" pg_roaringbitmap && \
-    make -C pg_roaringbitmap -j"${BUILD_JOBS}" && make -C pg_roaringbitmap install DESTDIR=/out
 
 # OPTFLAGS is emptied: pgvector defaults to -march=native, which dies with an
 # illegal instruction on any CPU other than the builder's.

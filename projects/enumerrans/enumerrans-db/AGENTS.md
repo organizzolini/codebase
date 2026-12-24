@@ -9,8 +9,11 @@
   synchronizes them.
 - **Exception:** `DatabaseModule` applies the pending migrations at start, under
   an advisory lock, reading the `ENUMERRANS_DATABASE_MIGRATIONS` glob, so every
-  migration must stay a file an image can build and must stay expand-only, since
-  old pods run while the first new pod migrates.
+  migration must stay a file an image can build and must be safe while old pods
+  run beside the first new pod: add only, and drop something in a later release,
+  once no running pod reads it.
+- `1797200000001` is the baseline that replaced the first three migrations. It
+  does nothing where `enumerrans.numbers` exists, so never add a change to it.
 - `tag_trees` is a plain view, `(ancestor_id, descendant_id)` over `tag_edges`
   with each tag under itself and each pair once. `number_tags` references `tags`
   only, never `numbers`.
