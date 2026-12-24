@@ -1,9 +1,65 @@
 import { numberOperatorSchema } from "../../query-string.constants";
 
-import type { FilterRule } from "../../../calendar-frame/events-api.types";
+import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
+
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../calendar-frame/events-api.types";
+import type { EventGroupField } from "../use-group-query/event-groups.types";
+import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
+
+/** The first view filtering, grouping and sorting as the link does. */
+export function findViewSlug({
+  group,
+  rules,
+  sort,
+}: Readonly<
+  Pick<ViewSearch, "group" | "sort"> & { rules: readonly QueryFilterRule[] }
+>): string | undefined {
+  const key = JSON.stringify([rules, group ?? [], sort ?? []]);
+
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const { id, search } of VIEWS) {
+    const viewed = [
+      toQueryRules(search.filter ?? []),
+      search.group ?? [],
+      search.sort ?? [],
+    ];
+
+    if (JSON.stringify(viewed) === key) return id;
+  }
+
+  return undefined;
+}
+
+/**
+ * The link's levels as the group strip's references: a tag's key under the first root holding it.
+ */
+export function toGroupLists(
+  levels: EventGrouping,
+  fields: readonly EventGroupField[],
+): string[][] {
+  const references = new Map<string, string>();
+
+  for (const field of fields) {
+    for (const { id } of field.values) {
+      if (!references.has(id)) references.set(id, `${field.id}/${id}`);
+    }
+  }
+
+  // A loop rather than a nested mapping keeps the call stacks shallow.
+  const lists: string[][] = [];
+
+  for (const level of levels) {
+    lists.push(level.map((key) => references.get(key) ?? key));
+  }
+
+  return lists;
+}
 
 /** The shared strip's rules as the link spells them. */
 export function toLinkRules(rules: readonly QueryFilterRule[]): FilterRule[] {

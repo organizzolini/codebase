@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
-import { parseLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { subscribeSkyfieldPlaybackFrame } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { clampNumber } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import {

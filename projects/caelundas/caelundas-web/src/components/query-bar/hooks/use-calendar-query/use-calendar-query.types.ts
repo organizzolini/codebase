@@ -1,5 +1,6 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { QueryState } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -21,6 +22,12 @@ export interface UseCalendarQueryResult {
   onChange: (next: QueryState) => void;
   /** Writes the table's columns, as its heads order them. */
   onColumnsChange: (columns: readonly string[]) => void;
+  /** Writes the table's page and page size. */
+  onPageChange: (pagination: NonNullable<QueryState["pagination"]>) => void;
+  /** The table's page and page size the link holds. */
+  pagination: NonNullable<QueryState["pagination"]>;
+  /** The link a state would write over the previous one. */
+  toSearch: (next: QueryState, previous: CalendarSearch) => CalendarSearch;
   /** What the link holds now. */
   value: QueryState;
 }

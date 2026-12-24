@@ -7,7 +7,6 @@ import { QueryOptionExpandButton } from "./components/query-option-expand-button
 import { QueryOptionName } from "./components/query-option-name/query-option-name";
 import { QueryOptionNote } from "./components/query-option-note/query-option-note";
 import { QueryOptionSymbol } from "./components/query-option-symbol/query-option-symbol";
-import { QueryOptionLink } from "./query-option-link";
 import { INPUT_SLOT, ROW_CLASS_NAME } from "./query-option.constants";
 
 import type { QueryMenuRow } from "../../../../hooks/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
@@ -85,23 +84,6 @@ export function QueryOption(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (model.search !== undefined) {
-    return (
-      <div
-        className={properties.className ?? "contents"}
-        data-testid="query-option"
-      >
-        <QueryOptionLink
-          isHighlighted={Boolean(isHighlighted)}
-          model={model}
-          onHighlight={onHighlight}
-          onPress={onPress}
-          row={row}
-        />
-      </div>
-    );
-  }
-
   // 🎨 Markup
   return (
     <div

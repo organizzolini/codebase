@@ -8,7 +8,7 @@ import type {
   FilterRule,
   PageData,
 } from "../../../calendar-frame/events-api.types";
-import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LoadedMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 

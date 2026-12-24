@@ -23,7 +23,7 @@ import {
   createTagTree,
   readGroupKeys,
 } from "../../../layouts/event-group-keys.utilities";
-import { createEventGroupFields } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 import { findMissing } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -631,7 +631,7 @@ describe(loadCalendar, () => {
         page: 1,
         size: 100,
       });
-      expect(data.page).toMatchObject({ count: 1, limit: 100, page: 1 });
+      expect(data.page).toMatchObject({ count: 1, page: 1, size: 100 });
       expect(data.page?.total).toBe(data.events.length);
     });
 
@@ -641,8 +641,8 @@ describe(loadCalendar, () => {
         ...MARCH,
         filter: [monthRule("2026-03-15")],
         layout: "table",
-        limit: 1,
         page: 2,
+        size: 1,
       });
 
       expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
@@ -650,7 +650,7 @@ describe(loadCalendar, () => {
         size: 1,
       });
       expect(data.events).toHaveLength(1);
-      expect(data.page).toMatchObject({ limit: 1, page: 2 });
+      expect(data.page).toMatchObject({ page: 2, size: 1 });
     });
 
     it("reads the table's days as the data's zone midnights, so an evening is on its own day", async () => {
@@ -807,7 +807,7 @@ describe(loadCalendar, () => {
       expect(
         readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(data.page).toMatchObject({ limit: 100, page: 1 });
+      expect(data.page).toMatchObject({ page: 1, size: 100 });
     });
   });
 
@@ -1203,9 +1203,9 @@ describe(loadCalendar, () => {
         ...GROUPED,
         filter: [monthRule("2026-03-15")],
         layout: "table",
-        limit: 1,
         page: 1,
         select: ["name", "duration"],
+        size: 1,
       });
 
       expect(layoutCalendarCalls(api)[0]).toMatchObject({
@@ -1226,7 +1226,7 @@ describe(loadCalendar, () => {
         filter: [monthRule("2026-03-15")],
         group: [["month"]],
         layout: "table",
-        limit: 1,
+        size: 1,
       });
 
       expect(layoutCalendarCalls(api)).toHaveLength(1);

@@ -74,7 +74,7 @@ async function renderChartWithStrip(
         tree={tree}
       />
     </LayoutGroupsProvider>,
-    { group: grouping },
+    { group: grouping, layout: "charts" },
   );
 }
 

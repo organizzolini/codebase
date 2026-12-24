@@ -11,8 +11,8 @@ import {
   readDates,
   readRules,
 } from "../../../query-bar/components/date-facet/date-facet.utilities";
-import { filterSchema } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
-import { parseLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { filterSchema } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
   getEmptySkyfieldPlayback,
   getSkyfieldPlayback,

@@ -10,6 +10,7 @@ import {
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   createBusyEvents,
+  createDailyEvents,
   FIXTURE_EVENTS,
 } from "../../../../../../../testing/calendar/calendar-fixture";
 import {
@@ -79,6 +80,9 @@ function tableLink(sort: unknown, columns = ["name", "duration"]): string {
 
   return `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}&select=${encodeURIComponent(JSON.stringify(columns))}&sort=${encodeURIComponent(JSON.stringify(sort))}`;
 }
+
+/** More days than one page of 100 rows holds. */
+const MANY_DAYS = createDailyEvents("2026-01-01T17:00:00.000Z", 150);
 
 describe("table layout", () => {
   it("shows a duration for each event, and Instant for one that lasts no time", async () => {
@@ -193,7 +197,7 @@ describe("table layout", () => {
         ),
       ).toHaveLength(0);
       // The one year group is the top level's whole total.
-      expect(strip.textContent).toBe("Page1 to 1 of 1");
+      expect(strip.textContent).toBe("Page‹1 to 1 of 1›");
     });
 
     it("reads every level beneath the top at once on Expand all, and opens the groups it brings in, in the link too", async () => {
@@ -269,7 +273,8 @@ describe("table layout", () => {
       const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
-        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${days}&limit=1`,
+        `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&group=${days}`,
+        { api: { events: MANY_DAYS } },
       );
 
       const table = await screen.findByTestId("layout-database-table");
@@ -297,8 +302,8 @@ describe("table layout", () => {
       const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
-        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${days}&limit=1`,
-        { api: { delay: 400 } },
+        `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&group=${days}`,
+        { api: { delay: 400, events: MANY_DAYS } },
       );
 
       const strip = await screen.findByTestId("page-strip");

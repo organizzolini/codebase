@@ -14,24 +14,18 @@ import {
   readDateView,
   readRules,
 } from "../../../query-bar/components/date-facet/date-facet.utilities";
+import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import {
   createEventGroupFields,
   defaultGroup,
   isDefaultGroup,
-} from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
   isEdgesLayout,
   isMetricLayout,
-} from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import {
-  isLinkComparing,
-  toOfferedGrouping,
-} from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
-import {
-  METRIC_SORT_PATTERN,
-  SORT_KEYS,
-} from "../../../query-bar/query-string.constants";
+} from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { METRIC_SORT_PATTERN } from "../../../query-bar/query-string.constants";
 import {
   readDisplay,
   readSelectedColumns,
@@ -47,10 +41,7 @@ import {
   DRAWN_PLACES,
 } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
-import {
-  BASE_COLUMNS,
-  GROUP_COLUMN,
-} from "./components/layout-database-table/layout-database-table.constants";
+import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
 import type {
   FacetFieldsFragment,
@@ -66,8 +57,8 @@ import type {
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
-import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type {
   LoadQueries,
   TableInputs,
@@ -207,7 +198,7 @@ export function resolveTreeInputs(
       ),
     ],
     ...(previews && previews.length > 0 ? { previews } : {}),
-    sort: resolveSortLevels(search.sort, facets, chosen),
+    sort: search.sort ?? [],
     table: resolveTableInputs(search, facets),
   };
 }
@@ -243,19 +234,6 @@ function collectFacetPreviewKeys(
   }
 }
 
-/** Whether a sort level's tag and metric are permitted by `sortable` and `metrics`. */
-function isAllowedSort(
-  { field }: SortLevelInput,
-  sortable: ReadonlySet<string> | undefined,
-  metrics: readonly string[] | undefined,
-): boolean {
-  if (METRIC_SORT_PATTERN.test(field)) {
-    return metrics?.includes(field) ?? true;
-  }
-
-  return SORT_KEYS.has(field) || (sortable?.has(field) ?? true);
-}
-
 /** Whether facets are present and the grouping is their default. */
 function isDefaultOfData(
   grouping: EventGrouping,
@@ -282,56 +260,6 @@ function isGroupedLayout(
   );
 }
 
-/** The grouping without the slugs that no date group or tag answers to. */
-function keepKnownSlugs(
-  grouping: EventGrouping = [],
-  facets: readonly FacetFieldsFragment[],
-): EventGrouping {
-  if (facets.length === 0) {
-    return grouping;
-  }
-
-  const known = listFacetTags(facets);
-
-  for (const facet of facets) {
-    // A date group's slug is its facet id with an underscore.
-    if (facet.isDerived) known.add(facet.id.replace("-", "_"));
-  }
-
-  const kept: string[][] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const level of grouping) {
-    const slugs = level.filter((slug) => known.has(slug));
-
-    if (slugs.length > 0) kept.push(slugs);
-  }
-
-  return kept;
-}
-
-/** Non-derived tag keys in `facets`, optionally restricted by a menu flag. */
-function listFacetTags(
-  facets: readonly FacetFieldsFragment[],
-  flag?: "isSelectable" | "isSortable",
-): Set<string> {
-  const keys = new Set<string>();
-
-  for (const facet of facets) {
-    if (facet.isDerived) {
-      continue;
-    }
-
-    for (const item of [facet, ...facet.values]) {
-      if (flag === undefined || item[flag]) {
-        keys.add(item.id);
-      }
-    }
-  }
-
-  return keys;
-}
-
 /** Tag keys from `facets` that are groupable and have at least one child tag. */
 function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
   const keys = new Set<string>();
@@ -345,7 +273,7 @@ function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
   return [...keys];
 }
 
-/** The grouping for any view: the link's, else the default. */
+/** The grouping for any view: the link's as written, else the default. */
 function resolveGrouping(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
@@ -353,66 +281,10 @@ function resolveGrouping(
   grouping: EventGrouping;
   isDefaultGrouping: boolean;
 } {
-  const fields = createEventGroupFields(facets);
-  const offered =
-    search.layout === undefined
-      ? search.group
-      : toOfferedGrouping(search.group ?? [], search.layout);
-  const named = keepKnownSlugs(offered, facets);
-  const standard = defaultGroup(fields);
-  const grouping = named.length > 0 ? named : standard;
+  const standard = defaultGroup(createEventGroupFields(facets));
+  const grouping = search.group?.length ? search.group : standard;
 
   return { grouping, isDefaultGrouping: isDefaultGroup(grouping, standard) };
-}
-
-/** Keeps base columns and known selectable tag columns for API queries when `facets` are loaded. */
-function resolveSelectableColumnIds(
-  picked: readonly string[] | undefined,
-  facets: readonly FacetFieldsFragment[],
-): readonly string[] | undefined {
-  if (picked === undefined || picked.length === 0) {
-    return undefined;
-  }
-
-  if (facets.length === 0) {
-    return picked;
-  }
-
-  const allowed = listFacetTags(facets, "isSelectable");
-
-  for (const column of BASE_COLUMNS) {
-    allowed.add(column.id);
-  }
-
-  const kept = new Set<string>();
-
-  for (const id of picked) {
-    if (allowed.has(id)) {
-      kept.add(id);
-    }
-  }
-
-  return [...kept];
-}
-
-/** Sort levels whose tag is sortable in `facets` and metric is allowed by `chosen` (`false` drops all metric sorts). */
-function resolveSortLevels(
-  rawSort: CalendarSearch["sort"],
-  facets: readonly FacetFieldsFragment[],
-  chosen: ChosenMetrics | false | null,
-): SortLevelInput[] {
-  const sortable =
-    facets.length === 0 ? undefined : listFacetTags(facets, "isSortable");
-  const metrics = chosen === false ? [] : chosen?.readMetrics;
-  const kept: SortLevelInput[] = [];
-
-  for (const level of rawSort ?? []) {
-    if (isAllowedSort(level, sortable, metrics)) {
-      kept.push(level);
-    }
-  }
-
-  return kept;
 }
 
 /** What the table's tree is read by: the columns it shows, the colors, the last day, and the page it stands on. */
@@ -420,10 +292,7 @@ function resolveTableInputs(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
 ): TableInputs {
-  const columnIds = resolveSelectableColumnIds(
-    readSelectedColumns(search.select),
-    facets,
-  );
+  const columnIds = readSelectedColumns(search.select);
 
   return {
     columnIds,
@@ -451,7 +320,7 @@ function toDayInputs(
 /** The page of a list the link asks for: the rows a page holds, and which. */
 function toPageQuery(search: CalendarSearch): PageQuery {
   return {
-    limit: search.limit ?? DEFAULT_PAGE_SIZE,
+    limit: search.size ?? DEFAULT_PAGE_SIZE,
     page: search.page ?? 1,
   };
 }
@@ -486,7 +355,11 @@ function toQueries(
   }>,
 ): EventsReadQuery {
   // The metric layouts order a metric sort; the API rejects it on events and ungrouped reads.
-  const sort = resolveSortLevels(search.sort, context.facets, false);
+  const sort: SortLevelInput[] = [];
+
+  for (const level of search.sort ?? []) {
+    if (!METRIC_SORT_PATTERN.test(level.field)) sort.push(level);
+  }
 
   return {
     days: toDays(context.read),
@@ -496,10 +369,7 @@ function toQueries(
     select:
       search.layout === "table"
         ? toEventSelectInput(
-            resolveSelectableColumnIds(
-              readSelectedColumns(search.select),
-              context.facets,
-            ),
+            readSelectedColumns(search.select),
             readDisplay(search.display).colors,
           )
         : undefined,

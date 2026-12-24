@@ -4,8 +4,9 @@ import type {
 } from "../../../../../../graphql/generated/operations";
 import type { UseEventGroupTagsResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
-import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
+import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type {
   CascaderNode,
   QueryAttribute,
@@ -73,3 +74,15 @@ export interface UseCalendarCatalogResult {
   /** What the Filter strip offers. */
   filterCatalog: QueryCatalog;
 }
+
+/** A preset view: its name, note and icon, and what it writes. */
+export interface ViewLink {
+  description: string;
+  icon: string;
+  id: string;
+  name: string;
+  search: ViewSearch;
+}
+
+/** What a view writes: its filter, grouping and sort. */
+export type ViewSearch = Pick<CalendarSearch, "filter" | "group" | "sort">;

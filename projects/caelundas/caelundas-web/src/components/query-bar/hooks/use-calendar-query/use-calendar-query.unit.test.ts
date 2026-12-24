@@ -37,6 +37,9 @@ describe(useCalendarQuery, () => {
       columns: undefined,
       onChange: expect.any(Function),
       onColumnsChange: expect.any(Function),
+      onPageChange: expect.any(Function),
+      pagination: { page: 1, size: 100 },
+      toSearch: expect.any(Function),
       value: expect.objectContaining({ layout: "table" }),
     });
   });
@@ -71,7 +74,7 @@ describe(useCalendarQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch()).toStrictEqual({ fold: "sort", page: 2 });
+    expect(getSearch()).toStrictEqual({ fold: ["sort"], page: 2 });
   });
 
   it("writes the columns a table head orders as a new history entry", async () => {
@@ -83,5 +86,49 @@ describe(useCalendarQuery, () => {
     });
 
     expect(getSearch()).toStrictEqual({ select: ["end", "name"] });
+  });
+
+  it("writes a page and its size, leaving the defaults out", async () => {
+    const { getSearch, result } = await renderCalendarQuery({
+      layout: "table",
+    });
+    const write = async (page: number, size: number): Promise<void> => {
+      await act(async () => {
+        result.current.onPageChange({ page, size });
+        await Promise.resolve();
+      });
+    };
+
+    await write(2, 250);
+
+    expect(getSearch()).toStrictEqual({ layout: "table", page: 2, size: 250 });
+
+    await write(1, 100);
+
+    expect(getSearch()).toStrictEqual({ layout: "table" });
+  });
+
+  it("derives the view from the link, Custom after an edit", async () => {
+    const { result } = await renderCalendarQuery({});
+
+    expect(result.current.value.viewing).toStrictEqual({ view: "all-events" });
+
+    await act(async () => {
+      result.current.onChange({
+        ...result.current.value,
+        sorting: { levels: [{ field: "name", order: "DESCENDING" }] },
+      });
+      await Promise.resolve();
+    });
+
+    expect(result.current.value.viewing).toBeUndefined();
+  });
+
+  it("writes a state over a previous link, keeping its other keys", async () => {
+    const { result } = await renderCalendarQuery({});
+
+    expect(
+      result.current.toSearch(result.current.value, { "skyfield.lat": 10 }),
+    ).toMatchObject({ "skyfield.lat": 10 });
   });
 });

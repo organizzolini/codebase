@@ -3,7 +3,7 @@ import {
   addCalendarDays,
   getLayoutDays,
 } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { LAYOUT_LABELS } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { LAYOUT_LABELS } from "../../../../../../../../hooks/use-layout-parameters/layout-names.constants";
 
 import {
   DATE_PICKER_MODES,
@@ -16,7 +16,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,

@@ -2,18 +2,21 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { createEventGroupFields } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../layouts/components/layout-sections/calendar-reads.constants";
+import { PAGE_SIZES } from "../../query-string.constants";
 import {
   readSelectedColumns,
   toCalendarQuery,
   toColumnsSearch,
   toQueryString,
 } from "../../query-string.utilities";
+import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type {
   UseCalendarQueryProperties,
   UseCalendarQueryResult,
 } from "./use-calendar-query.types";
+import type { QueryState } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -29,14 +32,16 @@ export function useCalendarQuery(
   const navigate = useNavigate({ from: "/" });
   const search = useSearch({
     from: "/",
-    select: ({ display, filter, fold, group, layout, select, sort }) => ({
-      display,
-      filter,
-      fold,
-      group,
-      layout,
-      select,
-      sort,
+    select: (current) => ({
+      display: current.display,
+      filter: current.filter,
+      fold: current.fold,
+      group: current.group,
+      layout: current.layout,
+      page: current.page,
+      select: current.select,
+      size: current.size,
+      sort: current.sort,
     }),
     structuralSharing: true,
   });
@@ -52,12 +57,10 @@ export function useCalendarQuery(
   });
 
   // 💪 Handlers
-  // A new selection, grouping or sort is a history entry; a look or a filter is not.
+  // A new view, selection, grouping or sort is a history entry; a look or a filter is not.
   const onChange: UseCalendarQueryResult["onChange"] = (next) => {
     void navigate({
-      replace:
-        JSON.stringify([next.grouping, next.selecting, next.sorting]) ===
-        JSON.stringify([value.grouping, value.selecting, value.sorting]),
+      replace: JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value)),
       search: (previous) =>
         toQueryString(
           { state: next },
@@ -65,6 +68,24 @@ export function useCalendarQuery(
         ),
     });
   };
+  const onPageChange: UseCalendarQueryResult["onPageChange"] = ({
+    page,
+    size,
+  }) => {
+    void navigate({
+      replace: false,
+      search: (previous) => ({
+        ...previous,
+        page: page > 1 ? page : undefined,
+        size:
+          size === DEFAULT_PAGE_SIZE
+            ? undefined
+            : PAGE_SIZES.find((offered) => offered === size),
+      }),
+    });
+  };
+  const toSearch: UseCalendarQueryResult["toSearch"] = (next, previous) =>
+    toQueryString({ state: next }, { fields, layout, metricCatalog, previous });
   const onColumnsChange: UseCalendarQueryResult["onColumnsChange"] = (
     columns,
   ) => {
@@ -82,6 +103,24 @@ export function useCalendarQuery(
       layout === "table" ? readSelectedColumns(search.select) : undefined,
     onChange,
     onColumnsChange,
+    onPageChange,
+    pagination: {
+      page: search.page ?? 1,
+      size: search.size ?? DEFAULT_PAGE_SIZE,
+    },
+    toSearch,
     value,
   };
+}
+
+// 🔏 Private Functions
+
+/** What of a state, when it changes, is a new history entry. */
+function toEntry({
+  grouping,
+  selecting,
+  sorting,
+  viewing,
+}: QueryState): unknown[] {
+  return [grouping, selecting, sorting, viewing];
 }

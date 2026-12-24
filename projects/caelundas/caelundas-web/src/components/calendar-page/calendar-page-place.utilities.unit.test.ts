@@ -10,8 +10,8 @@ import type { GroupTree } from "./components/index-calendar/components/layout-gr
 
 describe("calendar page place", () => {
   describe(findPagePlace, () => {
-    const TOP_PAGE = { count: 3, limit: 10, page: 2, total: 25 };
-    const TABLE_PAGE = { count: 1, limit: 10, page: 1, total: 4 };
+    const TOP_PAGE = { count: 3, page: 2, size: 10, total: 25 };
+    const TABLE_PAGE = { count: 1, page: 1, size: 10, total: 4 };
     const groups = {
       query: {} as GroupTree["query"],
       store: {

@@ -14,7 +14,11 @@ import {
   readOpenLink,
   renderCalendarRoute,
 } from "../../../render-route";
-import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
+import {
+  createBusyEvents,
+  createDailyEvents,
+  FIXTURE_EVENTS,
+} from "../../calendar-fixture";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
@@ -96,6 +100,9 @@ function readGroupOpenKeys(): string[][] {
     .map((call) => readCalendarEventsOpenKeys(call.filtering))
     .toSorted((left, right) => left.length - right.length);
 }
+
+/** More days than one page of 100 rows holds. */
+const MANY_DAYS = createDailyEvents("2026-01-01T17:00:00.000Z", 150);
 
 describe("index", () => {
   describe("sky link parameters", () => {
@@ -498,7 +505,8 @@ describe("index", () => {
       const days = encodeURIComponent(JSON.stringify([["day"]]));
 
       await renderCalendarRoute(
-        `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${days}&limit=1`,
+        `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&group=${days}`,
+        { api: { events: MANY_DAYS } },
       );
 
       const table = await screen.findByTestId("layout-database-table");

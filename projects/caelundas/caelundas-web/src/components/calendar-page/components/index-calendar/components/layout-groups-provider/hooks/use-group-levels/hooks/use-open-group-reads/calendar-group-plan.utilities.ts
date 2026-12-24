@@ -16,11 +16,11 @@ import type {
   GroupNodeRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
-import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   GridLayoutName,
   LayoutName,
-} from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree.types";
 
 // 🌎 Public Functions

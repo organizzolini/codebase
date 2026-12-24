@@ -5,8 +5,8 @@ import {
 } from "../../../../../../../calendar-frame/events-api.utilities";
 import { resolveMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { getSortMetric } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
-import { isMetricLayout } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { isComparing } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
+import { isMetricLayout } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
   shiftPreviousDays,
   toCalendarEventsInput,
@@ -16,6 +16,7 @@ import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-m
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
+import type { MetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
   ChooseMetricsOptions,
   ChosenMetrics,
@@ -43,16 +44,7 @@ export async function chooseMetrics(
     await readShared(client, metricCatalogOptions(), signal),
   );
   const metrics = resolveMetrics(catalog, layout, linked);
-  // A sort by a metric not shown still needs its numbers, so they are read too.
-  const wanted = new Set(metrics);
-
-  for (const level of sort) {
-    const metric = getSortMetric(level);
-
-    if (metric !== undefined && catalog.bySlug.has(metric)) {
-      wanted.add(metric);
-    }
-  }
+  const wanted = listReadMetrics({ catalog, linked, metrics, sort });
 
   const zeroIfEmpty: string[] = [];
 
@@ -124,6 +116,37 @@ function isZeroIfEmptyMetric(metric: MetricFieldsFragment): boolean {
     metric.measures.length === 1 &&
     metric.measures[0] === "covered-duration"
   );
+}
+
+/**
+ * The metrics read: those shown, those a sort orders by, and unknown ones.
+ */
+function listReadMetrics({
+  catalog,
+  linked,
+  metrics,
+  sort,
+}: Readonly<{
+  catalog: MetricCatalog;
+  linked: ChooseMetricsOptions["linked"];
+  metrics: readonly string[];
+  sort: ChooseMetricsOptions["sort"];
+}>): Set<string> {
+  const wanted = new Set(metrics);
+
+  // An unknown slug is read as well, for the API to refuse.
+  for (const slug of linked ?? []) {
+    if (!catalog.bySlug.has(slug)) wanted.add(slug);
+  }
+
+  // A sort by a metric not shown still needs its numbers.
+  for (const level of sort) {
+    const metric = getSortMetric(level);
+
+    if (metric !== undefined) wanted.add(metric);
+  }
+
+  return wanted;
 }
 
 /**

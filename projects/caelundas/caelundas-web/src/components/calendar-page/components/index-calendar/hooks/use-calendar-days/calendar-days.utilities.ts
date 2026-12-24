@@ -1,5 +1,5 @@
 import { DAYS_PER_WEEK } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
-import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 
 import {
   BUFFER_DAYS,
@@ -21,7 +21,7 @@ import type {
   GridLayoutName,
   LayoutName,
   TimelineScale,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LayoutDays, LayoutDaysOptions } from "./calendar-days.types";
 
 // 🌎 Public Functions

@@ -24,7 +24,7 @@ import type { MetricLayoutOptions } from "../../../../../../../../../layouts/com
 import type {
   GridLayoutName,
   TimelineScale,
-} from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { LoadedMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";

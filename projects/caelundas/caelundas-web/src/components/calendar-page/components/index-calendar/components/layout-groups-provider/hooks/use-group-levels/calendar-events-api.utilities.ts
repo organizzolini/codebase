@@ -384,7 +384,7 @@ function toMetricName(field: string): string {
   return field === TOTAL_DURATION_NAME ? "duration" : field;
 }
 
-/** Where a raw page sits, its size as the web's `limit`. */
+/** Where a raw page sits among its pages. */
 function toPageData({
   pageInfo,
   totalCount,
@@ -394,7 +394,7 @@ function toPageData({
 }>): PageData {
   const { count, page, size } = pageInfo;
 
-  return { count, limit: size, page, total: totalCount };
+  return { count, page, size, total: totalCount };
 }
 
 /** Converts page / limit fields into a partial `{ pagination }` object. */

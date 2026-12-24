@@ -8,7 +8,7 @@ import { LayoutGroupsContext } from "../../../calendar-page/components/index-cal
 
 import { useGroupCapabilities } from "./use-group-capabilities";
 
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseGroupCapabilitiesResult } from "./use-group-capabilities.types";
 
 function labelsOf(facets: UseGroupCapabilitiesResult["facets"]): {

@@ -8,7 +8,7 @@ import {
   parseSkyfieldTarget,
 } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
-import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
+import { LAYOUT_ICONS } from "../../../../../../hooks/use-layout-parameters/layout-names.constants";
 
 import { findSkyfieldHiddenReason } from "./skyfield-focus-menu.utilities";
 import {

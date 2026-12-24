@@ -92,7 +92,7 @@ describe("folding the query strips", () => {
     expect(
       within(strip).queryByRole("button", { name: "Start options" }),
     ).toBeNull();
-    expect(readLink()["fold"]).toBe("select");
+    expect(readLink()["fold"]).toStrictEqual(["select"]);
 
     fireEvent.click(count);
 
@@ -103,7 +103,9 @@ describe("folding the query strips", () => {
   });
 
   it("opens a shared link folded, as it was left, and folds Group and Select apart", async () => {
-    await renderCalendarRoute(`${TABLE}&fold=select,group`);
+    await renderCalendarRoute(
+      `${TABLE}&fold=${encodeURIComponent(JSON.stringify(["select", "group"]))}`,
+    );
 
     const group = await findStrip("group-strip");
     const select = await findStrip("select-strip");
@@ -122,7 +124,7 @@ describe("folding the query strips", () => {
 
     await within(group).findByRole("button", { name: "Start / Year options" });
 
-    expect(readLink()["fold"]).toBe("select");
+    expect(readLink()["fold"]).toStrictEqual(["select"]);
     expect(
       within(select).getByRole("button", { name: /3 facets,/u }),
     ).toBeDefined();
@@ -137,10 +139,12 @@ describe("folding the query strips", () => {
     await foldFrom(group, "Start / Month options");
     await within(group).findByRole("button", { name: /2 facets/u });
 
-    expect(readLink()["fold"]).toBe("group");
+    expect(readLink()["fold"]).toStrictEqual(["group"]);
 
     cleanup();
-    await renderCalendarRoute(`${TABLE}&fold=group`);
+    await renderCalendarRoute(
+      `${TABLE}&fold=${encodeURIComponent(JSON.stringify(["group"]))}`,
+    );
 
     const reloaded = await findStrip("group-strip");
 
@@ -163,7 +167,7 @@ describe("folding the query strips", () => {
     await foldFrom(sort, "Tag order options");
     await within(sort).findByRole("button", { name: /1 facet,/u });
 
-    expect(readLink()["fold"]).toBe("sort");
+    expect(readLink()["fold"]).toStrictEqual(["sort"]);
     expect(api.requests.calendarEvents).toHaveLength(loads);
 
     const filters = await findStrip("filter-strip");
@@ -176,7 +180,7 @@ describe("folding the query strips", () => {
     fireEvent.click(facet ?? filters);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
     await waitFor(() => {
-      expect(readLink()["fold"]).toBe("sort,filter");
+      expect(readLink()["fold"]).toStrictEqual(["sort", "filter"]);
     });
 
     expect(api.requests.calendarEvents).toHaveLength(loads);
@@ -193,6 +197,29 @@ describe("folding the query strips", () => {
     await foldFrom(select, "Events options");
     await within(select).findByRole("button", { name: /2 facets,/u });
 
-    expect(readLink()["fold"]).toBe("select");
+    expect(readLink()["fold"]).toStrictEqual(["select"]);
+  });
+
+  it("draws a row of the Layout, Group and Display menus as the Sort menu's", async () => {
+    await renderCalendarRoute(TABLE);
+
+    const classesOfFirstRow = async (menu: string): Promise<string> => {
+      fireEvent.click(await screen.findByRole("button", { name: menu }));
+
+      const list = await screen.findByLabelText(`${menu} menu`);
+      const [row] = await within(list).findAllByTestId("query-option");
+
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await waitFor(() => {
+        expect(screen.queryByLabelText(`${menu} menu`)).toBeNull();
+      });
+
+      return row?.className ?? "";
+    };
+    const sort = await classesOfFirstRow("Sort");
+
+    await expect(classesOfFirstRow("Layout")).resolves.toBe(sort);
+    await expect(classesOfFirstRow("Group")).resolves.toBe(sort);
+    await expect(classesOfFirstRow("Display")).resolves.toBe(sort);
   });
 });

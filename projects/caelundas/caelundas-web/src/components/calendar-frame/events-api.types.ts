@@ -420,8 +420,8 @@ export interface OpenGroupStep {
  */
 export interface PageData {
   count: number;
-  limit: number;
   page: number;
+  size: number;
   total: number;
 }
 

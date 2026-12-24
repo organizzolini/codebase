@@ -1,4 +1,4 @@
-import { parseLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_ASPECT_STYLES } from "../../components/layout-skyfield/layout-skyfield.constants";
 import {
   roundAngle,

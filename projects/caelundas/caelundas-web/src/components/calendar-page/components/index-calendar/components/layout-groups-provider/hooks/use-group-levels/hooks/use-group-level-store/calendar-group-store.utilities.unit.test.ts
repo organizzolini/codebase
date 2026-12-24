@@ -20,7 +20,7 @@ import type {
 
 const EVENTS: EventPageRead = {
   events: [],
-  page: { count: 1, limit: 100, page: 1, total: 0 },
+  page: { count: 1, page: 1, size: 100, total: 0 },
 };
 
 /**
@@ -29,7 +29,7 @@ const EVENTS: EventPageRead = {
 function level(parent: string, nodes: GroupNodeRead[]): GroupPageRead {
   return {
     nodes,
-    page: { count: 1, limit: 100, page: 1, total: nodes.length },
+    page: { count: 1, page: 1, size: 100, total: nodes.length },
     parent,
   };
 }
@@ -78,11 +78,11 @@ describe("calendar group store utilities", () => {
     it("appends a later page and ignores one that is not later", () => {
       const first = {
         ...EVENTS,
-        page: { count: 2, limit: 1, page: 1, total: 2 },
+        page: { count: 2, page: 1, size: 1, total: 2 },
       };
       const second = {
         ...EVENTS,
-        page: { count: 2, limit: 1, page: 2, total: 2 },
+        page: { count: 2, page: 2, size: 1, total: 2 },
       };
       const kept = applyEvents(
         applyEvents(emptyStore("k"), "k", { parent: "/0:a", read: first }),
@@ -131,12 +131,12 @@ describe("calendar group store utilities", () => {
     it("appends a later page of a level", () => {
       const first: GroupPageRead = {
         nodes: [node("/0:a", false)],
-        page: { count: 2, limit: 1, page: 1, total: 2 },
+        page: { count: 2, page: 1, size: 1, total: 2 },
         parent: "",
       };
       const second: GroupPageRead = {
         nodes: [node("/0:b", false)],
-        page: { count: 2, limit: 1, page: 2, total: 2 },
+        page: { count: 2, page: 2, size: 1, total: 2 },
         parent: "",
       };
       const both = mergePages(mergePages(emptyStore("k"), [first]), [second]);
@@ -160,12 +160,12 @@ describe("calendar group store utilities", () => {
     it("keeps the levels read when an older page or a first page lands again", () => {
       const second: GroupPageRead = {
         nodes: [node("/0:b", false)],
-        page: { count: 2, limit: 1, page: 2, total: 2 },
+        page: { count: 2, page: 2, size: 1, total: 2 },
         parent: "",
       };
       const first: GroupPageRead = {
         nodes: [node("/0:a", false)],
-        page: { count: 2, limit: 1, page: 1, total: 2 },
+        page: { count: 2, page: 1, size: 1, total: 2 },
         parent: "",
       };
       const store = mergePages(mergePages(emptyStore("k"), [first]), [second]);

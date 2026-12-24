@@ -258,7 +258,7 @@ describe("charts layout", () => {
     it("previews groupable parent tags on Charts via the route loader facets", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          group: [["tags"]],
+          group: [["planetary", "aspect", "body", "sign", "element"]],
           metrics: ["events"],
         }),
       );

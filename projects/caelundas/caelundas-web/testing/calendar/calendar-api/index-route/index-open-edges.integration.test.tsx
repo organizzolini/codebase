@@ -9,7 +9,7 @@ import type { FixtureEvent } from "../../calendar-fixture";
 // The calendar draws a group closed until the link opens it.
 const OPEN_MERCURY = `&group=${encodeURIComponent(
   JSON.stringify([["body"]]),
-)}&open=${encodeURIComponent("/0:body_planet_mercury")}`;
+)}&open=${encodeURIComponent(JSON.stringify(["/0:body_planet_mercury"]))}`;
 
 const OPEN: FixtureEvent = {
   end: "2026-03-05T17:00:00.000Z",

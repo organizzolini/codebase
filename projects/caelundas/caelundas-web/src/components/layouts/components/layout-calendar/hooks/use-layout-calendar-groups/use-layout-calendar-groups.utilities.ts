@@ -2,7 +2,7 @@ import { PATH_SEPARATOR } from "../../../../../calendar-frame/events-api.constan
 import {
   defaultGroup,
   isDefaultGroup,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   createTagTree,
   readGroupKeys,

@@ -56,27 +56,9 @@ describe("empty groups", () => {
     ]);
   });
 
-  it("ignores the removed hideEmpty parameter of an old link, drawing every bar", async () => {
-    await renderCalendarRoute(
-      `/?layout=charts&${monthParameter("2026-03-04")}&group=${GROUP}&select=%5B%22events%22%5D&hideEmpty=true`,
-      { api: { emptyGroups: true, groupsLikeMetrics: true } },
-    );
-
-    await waitFor(() => {
-      expect(readBars().length).toBeGreaterThan(0);
-    }, BUILDER_WAIT);
-
-    expect(readBars()).toStrictEqual([
-      "Alpha: 6",
-      "Beta: 4",
-      "Zero: 0",
-      "Hollow: 0",
-    ]);
-  });
-
   it("shows every subtotal card on the totals, empty ones too", async () => {
     await renderCalendarRoute(
-      `/?layout=totals&${monthParameter("2026-03-04")}&group=${GROUP}&hideEmpty=true`,
+      `/?layout=totals&${monthParameter("2026-03-04")}&group=${GROUP}`,
       { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 

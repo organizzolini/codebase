@@ -6,7 +6,7 @@ import { createSearchWrapper } from "../../../../../testing/render-with-search";
 import { useSkyRows } from "./use-sky-rows";
 
 import type { RenderedSearch } from "../../../../../testing/render-with-search";
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseSkyRowsResult } from "./use-sky-rows.types";
 import type { QueryMenuNode } from "@codebase/presentation";
 

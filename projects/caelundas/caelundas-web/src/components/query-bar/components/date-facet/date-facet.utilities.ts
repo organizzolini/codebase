@@ -6,11 +6,11 @@ import {
 import { DATE_FIELD } from "../../query-string.constants";
 
 import type { FilterRule } from "../../../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../hooks/use-layout-parameters/layout-names.types";
 
 // 🌎 Public Functions
 

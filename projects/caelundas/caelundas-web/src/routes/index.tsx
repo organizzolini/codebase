@@ -11,11 +11,12 @@ import {
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
+import { OPENING_VIEW_SEARCH } from "../components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import {
+  describeLinkError,
   readCalendarSearch,
   validateCalendarSearch,
-} from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { OPENING_VIEW_SEARCH } from "../components/query-bar/components/layout-strips/components/view-strip/view-strip.constants";
+} from "../components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -73,12 +74,16 @@ export const Route = createFileRoute("/")({
 // 🧩 Component
 
 /**
- * Renders a failed load, with a retry.
+ * Renders a link that cannot be read, else a failed load with a retry.
  */
 function IndexError(
   properties: Readonly<Pick<ErrorComponentProps, "error" | "reset">>,
 ): ReactNode {
   const { error, reset } = properties;
+
+  const fault = describeLinkError(error);
+
+  if (fault !== undefined) return <LayoutError error={fault} />;
 
   return (
     <LayoutError
@@ -141,13 +146,9 @@ function IndexPage(): ReactNode {
       <h1 className="sr-only">Caelundas</h1>
       <CalendarPage
         className="contents"
-        filter={search.filter}
-        group={search.group}
         isFetching={isFetching}
         isWide={isWide}
         loaded={data}
-        select={search.select}
-        sort={search.sort}
       />
     </section>
   );

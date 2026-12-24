@@ -2,6 +2,7 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
+import { VIEWS } from "../../../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type {
@@ -117,6 +118,9 @@ const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
 );
 
+const VIEW_GROUP_KEYS: ReadonlySet<string> = new Set(
+  VIEWS.flatMap(({ search }) => search.group?.flat() ?? []),
+);
 const COLUMN_NAMES: ReadonlySet<string> = new Set([
   "duration",
   "end",
@@ -1687,6 +1691,9 @@ function validateGrouping(
       }
 
       const tag = tree.byId.get(entry);
+
+      // The stored taxonomy holds every tag a preset view names.
+      if (tag === undefined && VIEW_GROUP_KEYS.has(entry)) continue;
 
       if (tag === undefined) {
         throw new Error(`Unknown grouping entry "${entry}".`);

@@ -2,8 +2,8 @@ import type {
   CalendarEventRecord,
   EventGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
-import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { TagTree } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarGroupsValue } from "../../../../layout-calendar.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";

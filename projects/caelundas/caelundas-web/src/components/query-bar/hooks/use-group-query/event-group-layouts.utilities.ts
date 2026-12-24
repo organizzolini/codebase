@@ -5,7 +5,7 @@ import {
 } from "./event-groups.constants";
 
 import type { EventGrouping } from "../../../calendar-frame/events-api.types";
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type {
   DerivedGroupDefinition,
   EventGroupField,

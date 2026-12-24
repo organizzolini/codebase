@@ -2,7 +2,7 @@ import { readCalendarEvents } from "../../../../../calendar-frame/events-api.uti
 import {
   isEdgesLayout,
   isMetricLayout,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+} from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
   toDays,
   toEventDays,
@@ -17,7 +17,7 @@ import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
 } from "../../../../../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   CalendarEmptiness,
   EmptinessContext,

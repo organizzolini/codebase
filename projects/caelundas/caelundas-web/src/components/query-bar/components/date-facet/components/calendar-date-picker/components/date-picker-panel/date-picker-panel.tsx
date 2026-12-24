@@ -11,7 +11,7 @@ import { DatePickerWeeks } from "./components/date-picker-weeks/date-picker-week
 import { useCalendarDatePicker } from "./hooks/use-calendar-date-picker/use-calendar-date-picker";
 import { LAYOUT_UNITS } from "./hooks/use-calendar-date-picker/use-calendar-date-picker.constants";
 
-import type { LayoutName } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,

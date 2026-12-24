@@ -472,7 +472,7 @@ describe("index", () => {
 
       for (const change of [
         { "skyfield.lat": 51.5 },
-        { fold: "sort" },
+        { fold: ["sort" as const] },
         { open: ["/0:2026"] },
       ]) {
         await router.navigate({

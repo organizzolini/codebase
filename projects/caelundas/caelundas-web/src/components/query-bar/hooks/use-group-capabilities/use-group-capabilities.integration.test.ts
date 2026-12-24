@@ -144,7 +144,7 @@ describe("the Group strip's locked facets", () => {
 
   it("counts the locked facets when folded", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}${BODY}&fold=group`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}${BODY}&fold=${encodeURIComponent(JSON.stringify(["group"]))}`,
     );
 
     const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);

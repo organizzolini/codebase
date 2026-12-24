@@ -1,8 +1,8 @@
 import { periodDates } from "../src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { OPENING_VIEW_SEARCH } from "../src/components/query-bar/components/layout-strips/components/view-strip/view-strip.constants";
+import { OPENING_VIEW_SEARCH } from "../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 
 import type { FilterRule } from "../src/components/calendar-frame/events-api.types";
-import type { LayoutName } from "../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../src/components/query-bar/hooks/use-layout-parameters/layout-names.types";
 
 /** The `filter=` search parameter of a link showing one day, or two ends. */
 export function dateParameter(first: string, last: string = first): string {

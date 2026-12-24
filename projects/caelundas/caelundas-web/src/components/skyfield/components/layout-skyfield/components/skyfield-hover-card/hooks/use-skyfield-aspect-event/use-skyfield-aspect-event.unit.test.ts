@@ -355,7 +355,7 @@ describe(useSkyfieldAspectEvent, () => {
             timezone: "UTC",
           },
         ],
-        page: { count: 1, limit: 500, page: 1, total: 1 },
+        page: { count: 1, page: 1, size: 500, total: 1 },
       },
       groupPage: null,
       timezone: "UTC",

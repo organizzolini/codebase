@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import {
   defaultGroup,
   isDefaultGroup,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 import { useEventColors } from "../use-event-colors/use-event-colors";
 

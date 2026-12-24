@@ -540,7 +540,7 @@ describe("index", () => {
     expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
 
-  it("drops a tag the Sort menu leaves out from the link, in place", async () => {
+  it("shows the API's refusal of a tag sort, keeping the link", async () => {
     const sort = [
       { field: "aspect_harmonic_harmonic-4_square", order: "ASCENDING" },
     ];
@@ -558,13 +558,13 @@ describe("index", () => {
       },
     );
     const router = getRenderedRouter();
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
-    await waitFor(() => {
-      expect(router.state.location.search).not.toHaveProperty("sort");
-    });
+    expect(error.textContent).toContain("isSortable");
+    expect(router.state.location.search).toHaveProperty("sort", sort);
   });
 
-  it("drops a tag column the Select menu leaves out from the link, in place", async () => {
+  it("shows the API's refusal of a tag column, keeping the link", async () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "body"]));
 
     await renderCalendarRoute(
@@ -578,13 +578,13 @@ describe("index", () => {
       },
     );
     const router = getRenderedRouter();
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
-    await waitFor(() => {
-      expect(router.state.location.search.select).toStrictEqual(["name"]);
-    });
+    expect(error.textContent).toContain("isSelectable");
+    expect(router.state.location.search.select).toStrictEqual(["name", "body"]);
   });
 
-  it("renders cleanly when a link carries absent tags in group, filter, sort, or select", async () => {
+  it("shows the API's refusal of an absent tag in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([
         ["sign_zodiac_aries", "sign_zodiac_taurus"],
@@ -612,8 +612,9 @@ describe("index", () => {
       `${staleFilter}&layout=table&display=%5B%5D&group=${staleGroup}&sort=${staleSort}&select=${staleColumns}`,
     );
 
-    await screen.findAllByText("Aries", {}, BUILDER_WAIT);
-    expect(screen.queryByTestId("layout-error")).toBeNull();
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
+
+    expect(error.textContent).toContain('Unknown tag "removed_root".');
   });
 
   it("renders LayoutError when a link names a flag-blocked tag in group", async () => {

@@ -111,7 +111,9 @@ async function findGroupToggle(): Promise<HTMLElement> {
 
 // The groups a link holds open: none starts open, so a test names the ones it draws.
 function openGroups(...ids: string[]): string {
-  return ids.map((id) => `&open=${encodeURIComponent(id)}`).join("");
+  return ids.length === 0
+    ? ""
+    : `&open=${encodeURIComponent(JSON.stringify(ids))}`;
 }
 
 /**

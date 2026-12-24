@@ -177,12 +177,6 @@ describe("skyfield", () => {
     });
   });
 
-  it("still reads the observer from a link that spells the keys sky", async () => {
-    await expect(
-      findOptions(`/?${dateParameter("2026-03-01")}&sky.lat=60&sky.lon=10`),
-    ).resolves.toMatchObject({ latitudeDegrees: 60, longitudeDegrees: 10 });
-  });
-
   it("asks for the figures the link names, and none for an empty list", async () => {
     await expect(
       findRequest(

@@ -12,7 +12,7 @@ import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CROWDING_LIMITS } from "./use-layout-calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 
 function event(
   id: string,

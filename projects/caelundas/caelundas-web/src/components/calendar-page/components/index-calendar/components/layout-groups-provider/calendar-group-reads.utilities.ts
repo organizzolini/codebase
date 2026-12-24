@@ -182,7 +182,7 @@ function holdEmpty(
 ): GroupLevelsStore {
   const events = new Map(store.events);
   const levels = new Map(store.levels);
-  const page = { count: 1, limit, page: 1, total: 0 };
+  const page = { count: 1, page: 1, size: limit, total: 0 };
   const parents = asked.top ? [TOP_LEVEL, ...asked.parents] : asked.parents;
 
   for (const parent of parents) {

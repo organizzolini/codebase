@@ -64,7 +64,7 @@ async function renderBar(
 }
 
 async function renderFolded(
-  fold?: string,
+  fold: string[],
 ): ReturnType<typeof renderWithSearch> {
   return renderBar({ layout: "table" }, { filter: [], fold });
 }
@@ -169,7 +169,7 @@ describe(QueryBar, () => {
   it("draws Layout, Display, View, then the rest, in that order", async () => {
     await renderBar({
       layout: "table",
-      page: { count: 2, limit: 100, page: 1, total: 150 },
+      page: { count: 2, page: 1, size: 100, total: 150 },
     });
 
     const names = listGroups();
@@ -181,14 +181,21 @@ describe(QueryBar, () => {
   it("draws Page after View and before Select, in the table only", async () => {
     await renderBar({
       layout: "table",
-      page: { count: 2, limit: 100, page: 1, total: 150 },
+      page: { count: 2, page: 1, size: 100, total: 150 },
     });
 
-    const names = listGroups();
-
-    expect(names.indexOf("Page")).toBe(names.indexOf("View") + 1);
-    expect(names.indexOf("Select")).toBe(names.indexOf("Page") + 1);
-    expect(names.indexOf("Select")).toBeLessThan(names.indexOf("Group"));
+    // The shared Page strip groups its arrows apart.
+    expect(listGroups()).toStrictEqual([
+      "Layout",
+      "Display",
+      "View",
+      "Page",
+      "Page pager",
+      "Select",
+      "Group",
+      "Sort",
+      "Filter",
+    ]);
   });
 
   it("words the sort menu's search, and opens its tag order and Metrics", async () => {
@@ -286,7 +293,10 @@ describe(QueryBar, () => {
     });
 
     it("offers the comparison on a metric layout, disabled while grouped by dates", async () => {
-      await renderBar({ layout: "charts" }, { group: [["month"]] });
+      await renderBar(
+        { layout: "charts" },
+        { group: [["month"]], layout: "charts" },
+      );
       await openDisplay();
 
       const compare = row(/^Compare to previous period/u);
@@ -298,7 +308,7 @@ describe(QueryBar, () => {
     });
 
     it("folds where the link says, beside the other strips", async () => {
-      await renderBar({ layout: "table" }, { fold: "display" });
+      await renderBar({ layout: "table" }, { fold: ["display"] });
 
       expect(
         within(screen.getByTestId("display-strip")).getByRole("button", {
@@ -310,7 +320,7 @@ describe(QueryBar, () => {
 
   describe("folding", () => {
     it("folds the strips the link names, and no others", async () => {
-      await renderFolded("select,sort");
+      await renderFolded(["select", "sort"]);
 
       expect(
         within(screen.getByTestId("select-strip")).getAllByRole("button"),
@@ -328,7 +338,7 @@ describe(QueryBar, () => {
     });
 
     it("writes a strip folded from a facet's menu beside the ones already folded", async () => {
-      const { getSearch } = await renderFolded("select");
+      const { getSearch } = await renderFolded(["select"]);
 
       fireEvent.click(
         within(screen.getByTestId("sort-strip")).getByRole("button", {
@@ -338,12 +348,12 @@ describe(QueryBar, () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
 
       await waitFor(() => {
-        expect(getSearch().fold).toBe("select,sort");
+        expect(getSearch().fold).toStrictEqual(["select", "sort"]);
       });
     });
 
     it("writes the link without a strip once it is unfolded, and drops it when none is left", async () => {
-      const { getSearch } = await renderFolded("select");
+      const { getSearch } = await renderFolded(["select"]);
 
       fireEvent.click(screen.getByRole("button", { name: /3 facets,/u }));
 

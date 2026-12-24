@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { findFixtureFacets } from "../../../testing/calendar/calendar-facets";
 import { DAG_FIXTURE_TAGS } from "../../../testing/calendar/calendar-fixture";
-import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { createTagTree, readGroupKeys } from "./event-group-keys.utilities";
 

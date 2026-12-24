@@ -1,15 +1,15 @@
 import { hashKey, noop } from "@tanstack/react-query";
 
 import { readDateView } from "../query-bar/components/date-facet/date-facet.utilities";
-import { getCalendarReloadKey } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { readOpeningLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { getCalendarReloadKey } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readOpeningLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 
 import { PAGE_KEY } from "./calendar-page-query.constants";
 import { loadCalendar } from "./components/index-calendar/calendar-loader.utilities";
 import { parseCalendarDate } from "./components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type { ReadOptions } from "../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./components/index-calendar/calendar-loader.types";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -27,11 +27,7 @@ export function calendarPageOptions(
   return {
     queryFn: async ({ signal }): Promise<CalendarData> =>
       loadCalendar(client, search, signal),
-    queryKey: [
-      PAGE_KEY,
-      getCalendarReloadKey({ ...search }),
-      day.toDateString(),
-    ],
+    queryKey: [PAGE_KEY, getCalendarReloadKey(search), day.toDateString()],
     // Each read retries itself; the page only composes them.
     retry: false,
     // A failed load waits for Retry rather than be read again on mounting.

@@ -123,8 +123,8 @@ export function createLoadedGroup(
             events,
             page: {
               count: events.length,
-              limit: 500,
               page: 1,
+              size: 500,
               total: events.length,
             },
           },

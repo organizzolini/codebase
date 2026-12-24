@@ -1,33 +1,34 @@
-import { ListTree, MousePointer2 } from "lucide-react";
+import { ListTree } from "lucide-react";
 
 import {
   DisplayStrip,
   FilterStrip,
   GroupStrip,
-  SelectStrip,
   SortStrip,
 } from "@codebase/presentation";
 
 import { useDateFacet } from "./components/date-facet/hooks/use-date-facet/use-date-facet";
-import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { LayoutStrips } from "./components/layout-strips/layout-strips";
+import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { PageStrip } from "./components/page-strip/page-strip";
+import { SelectStrip } from "./components/select-strip/select-strip";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
+import { ViewStrip } from "./components/view-strip/view-strip";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
+import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
 import {
   DISPLAY_MENUS,
   FILTER_MENUS,
   GROUP_MENUS,
-  PICKER_MENUS,
   SORT_MENUS,
 } from "./query-string.constants";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type { PageData } from "../calendar-frame/events-api.types";
 import type { FilterDateRange } from "./components/date-facet/date-facet.types";
-import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -91,28 +92,36 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       className={className}
       data-testid="query-bar"
     >
-      <LayoutStrips
-        className="contents"
-        display={
-          <div
-            className="contents"
-            data-testid="display-strip"
-          >
-            <DisplayStrip
-              catalog={catalog}
-              className="contents"
-              items={sky.items}
-              menus={DISPLAY_MENUS}
-              onChange={query.onChange}
-              onPick={sky.onPick}
-              picked={sky.picked}
-              value={query.value}
-            />
-          </div>
-        }
-        layout={layout}
-        page={page}
+      <LayoutStrip
+        catalog={catalog}
+        value={query.value}
       />
+      <div
+        className="contents"
+        data-testid="display-strip"
+      >
+        <DisplayStrip
+          catalog={catalog}
+          className="contents"
+          items={sky.items}
+          menus={DISPLAY_MENUS}
+          onChange={query.onChange}
+          onPick={sky.onPick}
+          picked={sky.picked}
+          value={query.value}
+        />
+      </div>
+      <ViewStrip
+        catalog={catalog}
+        query={query}
+      />
+      {layout === "table" && page ? (
+        <PageStrip
+          catalog={catalog}
+          page={page}
+          query={query}
+        />
+      ) : null}
       {layout === "skyfield" ? (
         <>
           {filterStrip}
@@ -121,24 +130,12 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       ) : (
         <>
           {layout === "table" || isMetricLayout(layout) ? (
-            <div
-              className="contents"
-              data-testid="select-strip"
-            >
-              <SelectStrip
-                catalog={catalog}
-                className="contents"
-                icon={MousePointer2}
-                menus={{
-                  ...PICKER_MENUS,
-                  placeholder:
-                    layout === "table" ? "Select..." : "Select metrics",
-                }}
-                onChange={query.onChange}
-                value={query.value}
-                bulkFacets
-              />
-            </div>
+            <SelectStrip
+              catalog={catalog}
+              layout={layout}
+              onChange={query.onChange}
+              value={query.value}
+            />
           ) : null}
           <div
             className="contents"

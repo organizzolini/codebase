@@ -78,16 +78,6 @@ async function readGroupNames(): Promise<string[]> {
 }
 
 /**
- * The grouping the last load returned.
- */
-async function readLoadedGrouping(): Promise<unknown> {
-  const result = vi.mocked(loadCalendar).mock.results.at(-1)?.value;
-  const loaded = await result;
-
-  return loaded.grouping;
-}
-
-/**
  * Resizes the window, as a rotation would.
  */
 async function resizeTo(width: number): Promise<void> {
@@ -275,11 +265,11 @@ describe("calendar views", () => {
     await expect(findDayCell("2026-04-10")).resolves.toBeDefined();
   });
 
-  it("falls back to the month for a view it does not know", async () => {
+  it("shows the error screen for a layout it does not know", async () => {
     await renderCalendarRoute(`/?layout=year&${dateParameter("2026-03-01")}`);
 
     await expect(
-      screen.findByRole("grid", { name: "March 2026" }),
+      screen.findByText("This link could not be read"),
     ).resolves.toBeDefined();
   });
 
@@ -401,90 +391,25 @@ describe("calendar views", () => {
     },
   );
 
-  describe("a width change with no layout in the link", () => {
-    const NO_LAYOUT = `/?${dateParameter("2026-03-04")}&group=${DAY}`;
-
-    it("reloads when a rotation turns the table into the month, which sets the date group aside", async () => {
-      setViewportWidth(375);
+  it.each([
+    { from: 375, to: 1280 },
+    { from: 1280, to: 375 },
+  ])(
+    "reloads when a link with no layout turns from $from to $to pixels wide",
+    async ({ from, to }) => {
+      setViewportWidth(from);
       vi.mocked(loadCalendar).mockClear();
-      await renderCalendarRoute(NO_LAYOUT);
+      await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
 
-      await waitFor(async () => {
-        await expect(readGroupNames()).resolves.toContain(
-          "During / Day options",
-        );
+      await waitFor(() => {
+        expect(loadCalendar).toHaveBeenCalledTimes(1);
       }, BUILDER_WAIT);
 
-      expect(loadCalendar).toHaveBeenCalledTimes(1);
-      await expect(readLoadedGrouping()).resolves.toStrictEqual([
-        ["during_day"],
-      ]);
-
-      await resizeTo(1280);
+      await resizeTo(to);
 
       await waitFor(() => {
         expect(loadCalendar).toHaveBeenCalledTimes(2);
       }, BUILDER_WAIT);
-
-      await expect(readLoadedGrouping()).resolves.not.toContainEqual([
-        "during_day",
-      ]);
-
-      await waitFor(async () => {
-        await expect(readGroupNames()).resolves.not.toContain(
-          "During / Day options",
-        );
-      }, BUILDER_WAIT);
-
-      expect(readGroup()).toStrictEqual([["during_day"]]);
-    });
-
-    it("reloads when a rotation turns the month into the table, which groups by the date", async () => {
-      vi.mocked(loadCalendar).mockClear();
-      await renderCalendarRoute(NO_LAYOUT);
-
-      await waitFor(async () => {
-        await expect(readGroupNames()).resolves.not.toContain(
-          "During / Day options",
-        );
-      }, BUILDER_WAIT);
-
-      expect(loadCalendar).toHaveBeenCalledTimes(1);
-
-      await resizeTo(375);
-
-      await waitFor(() => {
-        expect(loadCalendar).toHaveBeenCalledTimes(2);
-      }, BUILDER_WAIT);
-
-      await expect(readLoadedGrouping()).resolves.toStrictEqual([
-        ["during_day"],
-      ]);
-
-      await waitFor(async () => {
-        await expect(readGroupNames()).resolves.toContain(
-          "During / Day options",
-        );
-      }, BUILDER_WAIT);
-    });
-
-    it("does not reload when the link names the layout", async () => {
-      vi.mocked(loadCalendar).mockClear();
-      await renderCalendarRoute(
-        `/?layout=table&${monthParameter("2026-03-04")}&group=${DAY}`,
-      );
-      await waitFor(async () => {
-        await expect(readGroupNames()).resolves.toContain(
-          "During / Day options",
-        );
-      }, BUILDER_WAIT);
-
-      await resizeTo(375);
-      await new Promise((done) => {
-        setTimeout(done, 500);
-      });
-
-      expect(loadCalendar).toHaveBeenCalledTimes(1);
-    });
-  });
+    },
+  );
 });

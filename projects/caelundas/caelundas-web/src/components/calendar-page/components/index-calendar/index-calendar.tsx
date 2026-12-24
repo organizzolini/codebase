@@ -1,7 +1,7 @@
 import { Layouts } from "../../../layouts/layouts";
 import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
-import { LAYOUT_PERIODS } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { useCalendarQuery } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query";
+import { LAYOUT_PERIODS } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { QueryBar } from "../../../query-bar/query-bar";
 import { findPagePlace } from "../../calendar-page-place.utilities";
 
@@ -10,8 +10,8 @@ import { CalendarSymbolsContext } from "./components/event-glyphs/calendar-symbo
 import { LayoutEmpty } from "./components/layout-empty/layout-empty";
 import { useIndexCalendar } from "./hooks/use-index-calendar/use-index-calendar";
 
-import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { UseLayoutParametersResult } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { UseLayoutParametersResult } from "../../../query-bar/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { CalendarData } from "./calendar-loader.types";
 import type { ReactNode } from "react";
 

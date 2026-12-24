@@ -129,7 +129,7 @@ function leaf(
     count: page?.total ?? events.length,
     events: {
       events: [...events],
-      page: page ?? { count: 1, limit: 100, page: 1, total: events.length },
+      page: page ?? { count: 1, page: 1, size: 100, total: events.length },
     },
     hasChildren: false,
     id,
@@ -407,8 +407,8 @@ describe(LayoutDatabaseTable, () => {
           [
             leaf("/0:aspect", many.slice(0, 100), {
               count: 3,
-              limit: 100,
               page: 1,
+              size: 100,
               total: 250,
             }),
           ],

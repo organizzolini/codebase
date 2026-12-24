@@ -8,7 +8,7 @@ import {
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
-import { readOpeningLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { readOpeningLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
 import {
@@ -29,7 +29,7 @@ import type {
   DateSpan,
   EventsDataset,
 } from "../../../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./calendar-loader.types";
 import type { ChosenMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { QueryClient } from "@tanstack/react-query";

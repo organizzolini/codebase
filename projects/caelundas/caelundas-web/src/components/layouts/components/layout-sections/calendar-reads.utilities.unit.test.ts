@@ -7,7 +7,7 @@ import { toDays } from "../../../calendar-page/components/index-calendar/hooks/u
 import {
   createEventGroupFields,
   defaultGroup,
-} from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import {
   readEvents,
@@ -15,7 +15,7 @@ import {
   resolveTreeInputs,
 } from "./calendar-reads.utilities";
 
-import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 const ANCHOR = new Date("2026-03-15T12:00:00.000Z");
 const READ = {
@@ -44,7 +44,7 @@ describe("calendar reads", () => {
       expect(queries.selected.days).toStrictEqual(toDays(READ));
     });
 
-    it("drops sort tags and selected columns the loaded facets lack, keeping every filter rule", () => {
+    it("sends every sort, column and filter rule as written, for the API to judge", () => {
       const value = (
         id: string,
         path: string,
@@ -122,6 +122,7 @@ describe("calendar reads", () => {
           filterRule("temporality", "GT", [1]),
           dateRule("2026-03-15"),
         ],
+        group: [["sign", "nope"]],
         layout: "table",
         select: ["name", "sign", "hidden_select", "unknown"],
         sort: [
@@ -157,30 +158,28 @@ describe("calendar reads", () => {
           { filterOperator: "GT", path: ["temporality"], values: ["1"] },
         ],
       });
-      expect(queries.selected.sort).toStrictEqual([
-        { field: "sign", order: "ASCENDING" },
-        { field: "count", order: "DESCENDING" },
-      ]);
+      expect(queries.selected.sort).toStrictEqual(search.sort);
       expect(queries.selected.select).toStrictEqual({
         columns: ["name"],
-        tags: ["sign"],
+        tags: ["sign", "hidden_select", "unknown"],
       });
-      expect(inputs.sort).toStrictEqual([
-        { field: "sign", order: "ASCENDING" },
-        { field: "count", order: "DESCENDING" },
-      ]);
-      expect(inputs.table.columnIds).toStrictEqual(["name", "sign"]);
+      expect(inputs.sort).toStrictEqual(search.sort);
+      expect(inputs.table.columnIds).toStrictEqual(search.select);
+      expect(queries.grouping).toStrictEqual(search.group);
     });
 
-    it("drops unknown metric sorts from tree inputs when a metric catalog is chosen", () => {
+    it("leaves a metric sort out of the events read, which the API refuses there", () => {
+      const sort: CalendarSearch["sort"] = [
+        { field: "events", order: "DESCENDING" },
+        { field: "unknown_tag", order: "ASCENDING" },
+      ];
+
+      const queries = resolveQueries(
+        { layout: "totals", sort },
+        { facets: [], read: READ },
+      );
       const inputs = resolveTreeInputs(
-        {
-          layout: "totals",
-          sort: [
-            { field: "events", order: "DESCENDING" },
-            { field: "removed-metric", order: "ASCENDING" },
-          ],
-        },
+        { layout: "totals", sort },
         {
           anchor: ANCHOR,
           chosen: { metrics: ["events"], readMetrics: ["events"] },
@@ -190,9 +189,8 @@ describe("calendar reads", () => {
         },
       );
 
-      expect(inputs.sort).toStrictEqual([
-        { field: "events", order: "DESCENDING" },
-      ]);
+      expect(queries.selected.sort).toStrictEqual([sort[1]]);
+      expect(inputs.sort).toStrictEqual(sort);
     });
   });
 
@@ -402,7 +400,7 @@ describe("calendar reads", () => {
       const api = serveCalendarApi();
       const read = await readEvents(
         client,
-        { layout: "table", limit: 2 },
+        { layout: "table", size: 2 },
         {
           ...CONTEXT,
           grouping: [],
@@ -410,7 +408,7 @@ describe("calendar reads", () => {
         },
       );
 
-      expect(read.page).toMatchObject({ limit: 2, page: 1 });
+      expect(read.page).toMatchObject({ page: 1, size: 2 });
       expect(api.requests.calendarEvents).toHaveLength(1);
     });
 
@@ -427,7 +425,7 @@ describe("calendar reads", () => {
       );
       const read = await readEvents(
         client,
-        { layout: "table", limit: 10 },
+        { layout: "table", size: 10 },
         {
           selected: tableQueries.selected,
           ...CONTEXT,

@@ -1,6 +1,6 @@
-import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
+import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutSkyfield } from "../skyfield/components/layout-skyfield/layout-skyfield";
 
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
@@ -33,7 +33,7 @@ import type { FilterDateRange } from "../query-bar/components/date-facet/date-fa
 import type {
   LayoutName,
   TimelineScale,
-} from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
 import type { ReactNode } from "react";

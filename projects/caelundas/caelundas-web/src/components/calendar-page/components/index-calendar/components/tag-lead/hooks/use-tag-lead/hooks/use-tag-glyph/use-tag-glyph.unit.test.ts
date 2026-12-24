@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { VIEWS } from "../../../../../../../../../query-bar/components/layout-strips/components/view-strip/view-strip.constants";
+import { VIEWS } from "../../../../../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 
 import { useTagGlyph } from "./use-tag-glyph";
 

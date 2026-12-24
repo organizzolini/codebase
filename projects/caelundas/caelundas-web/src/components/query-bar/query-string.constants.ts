@@ -3,13 +3,28 @@ import { z } from "zod";
 
 import { TagIcon } from "../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 
-import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { DisplaySlug } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
-import type { QueryAttribute } from "@codebase/presentation";
+import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
+import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
+import type {
+  QueryAttribute,
+  QueryFoldableStrip,
+} from "@codebase/presentation";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** The foldable strips, in link order. */
+export const FOLDABLE_STRIPS = [
+  "display",
+  "select",
+  "group",
+  "sort",
+  "filter",
+] as const satisfies readonly QueryFoldableStrip[];
+
+/** The rows a page of the table can hold. */
+export const PAGE_SIZES = [100, 250, 500, 1000] as const;
 
 /**
  * The columns every event has, with what each shows.
@@ -161,9 +176,9 @@ export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
 
 /**
- * Sort fields that are a metric's alone: tag keys hold no hyphen.
+ * A metric sort: hyphens, no underscore.
  */
-export const METRIC_SORT_PATTERN = /^events$|-/u;
+export const METRIC_SORT_PATTERN = /^events$|^[^_]*-[^_]*$/u;
 
 /** The sort fields the calendar names itself, not tag or metric. */
 export const SORT_KEYS: ReadonlySet<string> = new Set([

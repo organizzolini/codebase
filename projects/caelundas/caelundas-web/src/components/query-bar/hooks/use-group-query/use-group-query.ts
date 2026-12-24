@@ -2,7 +2,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { NO_LEVELS } from "./event-groups.constants";
 
-import type { QueryParameters } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { QueryParameters } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseGroupQueryResult } from "./use-group-query.types";
 
 // 🧩 Hook

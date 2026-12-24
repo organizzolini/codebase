@@ -39,7 +39,7 @@ describe(useIndexCalendar, () => {
     const { result } = renderHook(
       () =>
         useIndexCalendar({
-          page: { count: 3, limit: 25, page: 2, total: 60 },
+          page: { count: 3, page: 2, size: 25, total: 60 },
           query: useCalendarQuery({ facets: [] }),
           search: {
             display: ["compare"],

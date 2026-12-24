@@ -236,7 +236,7 @@ describe("query strips", () => {
       const events: SortLevelInput = { field: "events", order: "ASCENDING" };
       const { getSearch } = await renderStrip(
         [events],
-        { select: ["events", "progressive-events"] },
+        { layout: "charts", select: ["events", "progressive-events"] },
         "charts",
       );
 

@@ -445,8 +445,8 @@ describe("calendar events api", () => {
       );
       expect(firstRead[2]?.eventPage?.page).toStrictEqual({
         count: 1,
-        limit: 10,
         page: 1,
+        size: 10,
         total: 1,
       });
 

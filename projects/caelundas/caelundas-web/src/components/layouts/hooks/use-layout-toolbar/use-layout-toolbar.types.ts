@@ -3,7 +3,7 @@ import type { FilterDateRange } from "../../../query-bar/components/date-facet/d
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+} from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 

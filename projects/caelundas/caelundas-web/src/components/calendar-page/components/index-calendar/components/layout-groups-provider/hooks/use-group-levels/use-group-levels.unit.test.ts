@@ -41,8 +41,8 @@ vi.mock(import("../../group-pages-api.utilities"), async (importOriginal) => ({
   readGroupBatch,
 }));
 
-const TWO_PAGES = { count: 2, limit: 1, page: 1, total: 2 };
-const SECOND_PAGE = { count: 2, limit: 1, page: 2, total: 2 };
+const TWO_PAGES = { count: 2, page: 1, size: 1, total: 2 };
+const SECOND_PAGE = { count: 2, page: 2, size: 1, total: 2 };
 
 /** What the API answers, by parent and page: `/0:a@1`. */
 const answers = new Map<string, GroupBatchRead>();

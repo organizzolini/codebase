@@ -121,24 +121,16 @@ describe("metric layouts", () => {
     expect(screen.getByRole("group", { name: "Sort" })).toBeDefined();
   });
 
-  it("reads the metrics the link names, and drops the names it does not know", async () => {
-    const metrics = encodeURIComponent('["SPANS","unknown-slug","events"]');
+  it("shows the API's refusal of a metric it does not know", async () => {
+    const metrics = encodeURIComponent('["unknown-slug","events"]');
 
     await renderCalendarRoute(
       `/?layout=totals&${monthParameter("2026-03-04")}&select=${metrics}`,
     );
 
-    await screen.findByTestId("layout-database-totals");
+    const error = await screen.findByTestId("layout-error");
 
-    await waitFor(() => {
-      const totals = readServedApi().requests.calendarEvents.find(
-        isCalendarEventsTotalsCall,
-      );
-
-      expect(readCalendarEventsMetrics(totals?.selection)).toStrictEqual([
-        "events",
-      ]);
-    });
+    expect(error.textContent).toContain('Unknown selection "unknown-slug"');
   });
 
   it("reads the catalog once, and lists every metric with its note", async () => {

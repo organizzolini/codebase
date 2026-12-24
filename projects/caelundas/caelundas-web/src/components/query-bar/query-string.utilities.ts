@@ -8,25 +8,24 @@ import {
   toDateRule,
 } from "./components/date-facet/date-facet.utilities";
 import {
-  parseFoldedStrips,
-  toFoldSearch,
-} from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
-import {
-  defaultGroup,
-  isDefaultGroup,
-} from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import {
+  findViewSlug,
+  toGroupLists,
   toLinkRules,
   toQueryRules,
 } from "./hooks/use-calendar-query/use-calendar-query.utilities";
 import {
+  findDerivedGroup,
   isComparable,
-  toOfferedGrouping,
 } from "./hooks/use-group-query/event-group-layouts.utilities";
+import {
+  defaultGroup,
+  isDefaultGroup,
+} from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
+  FOLDABLE_STRIPS,
   METRIC_SORT_PATTERN,
   OFFERED_DISPLAYS,
   SORT_KEYS,
@@ -38,11 +37,15 @@ import type { EventGrouping } from "../calendar-frame/events-api.types";
 import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { MetricCatalog } from "../layouts/components/layout-database-metrics/layout-database-metrics.types";
-import type { CalendarSearch } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { DisplaySlug } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { EventGroupField } from "./hooks/use-group-query/event-groups.types";
-import type { QueryFilterRule, QueryState } from "@codebase/presentation";
+import type { CalendarSearch } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
+import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
+import type {
+  QueryFilterRule,
+  QueryFoldableStrip,
+  QueryState,
+} from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -159,17 +162,16 @@ export function toCalendarQuery(
     metricCatalog: Readonly<MetricCatalog>;
   }>,
 ): { state: QueryState } {
-  const folded = parseFoldedStrips(search.fold);
   const rules = toQueryRules(readRules(search.filter));
   const selecting = toSelecting(search.select, layout, metricCatalog);
-  // A link with no layout may name date groups the screen's layout cannot draw.
-  const levels = toOfferedGrouping(search.group ?? [], layout);
+  const levels = search.group ?? [];
+  const view = findViewSlug({ group: levels, rules, sort: search.sort });
 
   return {
     state: {
       display: toShownDisplay(search, layout),
       layout,
-      ...(folded.length === 0 ? {} : { folded }),
+      ...(search.fold === undefined ? {} : { folded: search.fold }),
       ...(rules.length === 0 ? {} : { filtering: { rules } }),
       ...(selecting === undefined
         ? {}
@@ -180,6 +182,7 @@ export function toCalendarQuery(
       ...(search.sort === undefined
         ? {}
         : { sorting: { levels: search.sort } }),
+      ...(view === undefined ? {} : { viewing: { view } }),
     },
   };
 }
@@ -243,8 +246,10 @@ export function toQueryString(
     ...previous,
     display: toDisplaySearch(previous, state.display, layout),
     filter,
-    fold: toFoldSearch(parseFoldedStrips(state.folded?.join(","))),
+    fold: toFold(state.folded),
     group,
+    // Only a layout the link names draws date groups.
+    ...(previous.layout === undefined && hasDateGroup(group) ? { layout } : {}),
     page: toKeptPage(previous, { filter, group, sort }),
     sort,
   };
@@ -285,6 +290,15 @@ function dropHiddenSorts(
       // `duration`, also a column, is read as the column.
       METRIC_SORT_PATTERN.test(field) ||
       (SORT_KEYS.has(field) ? keys.includes(field) : tags.includes(field)),
+  );
+}
+
+/** Whether any level groups by a date. */
+function hasDateGroup(group: EventGrouping | undefined): boolean {
+  return (
+    group?.some((level) =>
+      level.some((slug) => findDerivedGroup(slug) !== undefined),
+    ) === true
   );
 }
 
@@ -338,22 +352,13 @@ function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
   return isSame(display, defaultDisplay()) ? undefined : display;
 }
 
-/**
- * The link's levels as the group strip's references: a tag's key under the first root holding it.
- */
-function toGroupLists(
-  levels: EventGrouping,
-  fields: readonly EventGroupField[],
-): string[][] {
-  const references = new Map<string, string>();
+/** The folded strips as the link lists them, in the strips' order; none for none. */
+function toFold(
+  folded: readonly QueryFoldableStrip[] | undefined,
+): CalendarSearch["fold"] {
+  const strips = FOLDABLE_STRIPS.filter((strip) => folded?.includes(strip));
 
-  for (const field of fields) {
-    for (const { id } of field.values) {
-      if (!references.has(id)) references.set(id, `${field.id}/${id}`);
-    }
-  }
-
-  return levels.map((level) => level.map((key) => references.get(key) ?? key));
+  return strips.length === 0 ? undefined : strips;
 }
 
 /** The link's grouping: none for no level, or for the default. */

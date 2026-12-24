@@ -1,8 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
-
 import { QueryOption } from "./query-option";
 
 import type { QueryMenuRow } from "../../../../hooks/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.types";
@@ -282,39 +280,6 @@ describe(QueryOption, () => {
       fireEvent.keyDown(field, { key: "Enter" });
 
       expect(onPress).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("with a link search", () => {
-    it("renders a router link inside a custom className wrapper", async () => {
-      const { wrapper } = await createSearchWrapper();
-
-      render(
-        <QueryOption
-          className="linked-option"
-          model={{
-            ...MODEL,
-            isPicked: true,
-            search: {
-              filter: [],
-              group: undefined,
-              sort: undefined,
-            },
-          }}
-          onPress={vi.fn<() => void>()}
-          onToggleOpen={vi.fn<() => void>()}
-          row={LEAF}
-        />,
-        { wrapper },
-      );
-
-      expect(screen.getByTestId("query-option").className).toBe(
-        "linked-option",
-      );
-
-      const link = await screen.findByRole("link", { name: /Aries/u });
-
-      expect(link.getAttribute("aria-current")).toBe("page");
     });
   });
 });

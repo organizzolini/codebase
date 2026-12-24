@@ -3,8 +3,8 @@ import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { FilterRule } from "../../../../../../../calendar-frame/events-api.types";
-import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

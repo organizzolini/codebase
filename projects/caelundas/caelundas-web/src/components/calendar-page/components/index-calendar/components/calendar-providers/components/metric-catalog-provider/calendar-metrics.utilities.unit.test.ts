@@ -36,7 +36,7 @@ describe("calendar metrics", () => {
   });
 
   describe(chooseMetrics, () => {
-    it("chooses the link's metrics the catalog has, else the layout's defaults", async () => {
+    it("shows the link's metrics the catalog has, and reads an unknown one for the API to refuse", async () => {
       serveCalendarApi();
 
       await expect(
@@ -47,7 +47,7 @@ describe("calendar metrics", () => {
         }),
       ).resolves.toStrictEqual({
         metrics: ["progressive-events"],
-        readMetrics: ["progressive-events"],
+        readMetrics: ["progressive-events", "unknown-slug"],
         zeroIfEmpty: ["progressive-events"],
       });
       await expect(
@@ -58,7 +58,7 @@ describe("calendar metrics", () => {
         }),
       ).resolves.toStrictEqual({
         metrics: CATALOG.defaults.totals,
-        readMetrics: CATALOG.defaults.totals,
+        readMetrics: [...CATALOG.defaults.totals, "unknown-slug"],
         zeroIfEmpty: [
           "events",
           "unique-names",
@@ -141,7 +141,7 @@ describe("calendar metrics", () => {
         }),
       ).resolves.toStrictEqual({
         metrics: ["unique-names"],
-        readMetrics: ["unique-names", "events"],
+        readMetrics: ["unique-names", "events", "unknown-metric"],
         zeroIfEmpty: ["unique-names", "events"],
       });
     });

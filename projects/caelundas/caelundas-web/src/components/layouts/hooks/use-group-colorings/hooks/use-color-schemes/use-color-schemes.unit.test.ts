@@ -5,7 +5,7 @@ import { findFixtureFacets } from "../../../../../../../testing/calendar/calenda
 import {
   createEventGroupFields,
   defaultGroup,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { COLOR_PALETTE } from "../../calendar-color-schemes.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 

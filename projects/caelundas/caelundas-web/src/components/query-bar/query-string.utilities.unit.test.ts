@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
 import { CATALOG } from "../../../testing/metrics/metric-catalog";
 
-import { createEventGroupFields } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { METRIC_SORT_PATTERN, sortSchema } from "./query-string.constants";
 import {
   defaultDisplay,
@@ -18,8 +18,8 @@ import {
   toQueryString,
 } from "./query-string.utilities";
 
-import type { CalendarSearch } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { CalendarSearch } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { QueryState } from "@codebase/presentation";
 
 const FIELDS = createEventGroupFields([
@@ -86,7 +86,10 @@ describe("query string", () => {
     it("reads the sort and the folded strips into the state", () => {
       expect(
         toCalendarQuery(
-          { fold: "sort", sort: [{ field: "name", order: "ASCENDING" }] },
+          {
+            fold: ["sort" as const],
+            sort: [{ field: "name", order: "ASCENDING" }],
+          },
           { ...CONTEXT, layout: "timeline" },
         ).state,
       ).toStrictEqual({
@@ -101,6 +104,7 @@ describe("query string", () => {
       expect(read({}, "timeline")).toStrictEqual({
         display: ["colors"],
         layout: "timeline",
+        viewing: { view: "all-events" },
       });
     });
   });
@@ -111,7 +115,7 @@ describe("query string", () => {
       [{ sort: [{ field: "count", order: "DESCENDING" as const }] }],
       [
         {
-          fold: "select,sort",
+          fold: ["select" as const, "sort" as const],
           sort: [
             { field: "group", order: "ASCENDING" as const },
             { field: "name", order: "ASCENDING" as const },

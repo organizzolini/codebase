@@ -12,18 +12,18 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The load's error and the retry handler.
+ * The error, and the retry that a broken link lacks.
  */
 export interface LayoutErrorProperties {
   className?: string;
   error: unknown;
-  onRetry: () => void;
+  onRetry?: (() => void) | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders a failed load, with a retry for when it may pass on a second try.
+ * Renders a failed load, with a retry, or a link that cannot be read; either leads back to the calendar.
  */
 export function LayoutError(
   properties: Readonly<LayoutErrorProperties>,
@@ -48,11 +48,26 @@ export function LayoutError(
     >
       <Empty className="h-dvh">
         <EmptyHeader>
-          <EmptyTitle>The events could not be loaded</EmptyTitle>
-          <EmptyDescription>{String(error)}</EmptyDescription>
+          <EmptyTitle>
+            {onRetry === undefined
+              ? "This link could not be read"
+              : "The events could not be loaded"}
+          </EmptyTitle>
+          <EmptyDescription className="whitespace-pre-wrap">
+            {String(error)}
+          </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button onClick={onRetry}>Retry</Button>
+          {onRetry === undefined ? null : (
+            <Button onClick={onRetry}>Retry</Button>
+          )}
+          {/* A whole load, so the calendar opens as a first visit does. */}
+          <a
+            className="underline"
+            href="/"
+          >
+            Open the calendar
+          </a>
         </EmptyContent>
       </Empty>
     </div>

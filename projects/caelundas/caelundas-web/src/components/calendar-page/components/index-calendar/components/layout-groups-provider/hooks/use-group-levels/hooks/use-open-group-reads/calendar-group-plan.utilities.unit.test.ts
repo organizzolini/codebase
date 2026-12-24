@@ -28,7 +28,7 @@ import type {
   EventGrouping,
   GroupNodeRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
 const GROUPING = [["year"], ["month"]];
@@ -129,9 +129,9 @@ describe(planGroupTree, () => {
   it("reads the table's tree by the table's query, with its columns, page and rows, to the first page", async () => {
     const planned = await plan({
       layout: "table",
-      limit: 25,
       page: 2,
       select: ["name", "duration"],
+      size: 25,
     });
 
     expect(planned?.query).toStrictEqual({
@@ -324,7 +324,7 @@ describe(planGroupTree, () => {
               values: [{ metric: "events", previous: null, value }],
             },
           ],
-          page: { count: 1, limit: 1000, page: 1, total: 1 },
+          page: { count: 1, page: 1, size: 1000, total: 1 },
         },
         timezone: "UTC",
         values: [],

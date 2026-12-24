@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type {
   SkyColorControl,
   SkySliderControl,

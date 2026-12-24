@@ -1,7 +1,7 @@
 import { dateParameter } from "../event-filters";
 
 import type { EventGrouping } from "../../src/components/calendar-frame/events-api.types";
-import type { LayoutName } from "../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../src/components/query-bar/hooks/use-layout-parameters/layout-names.types";
 
 /** What a grouped link holds beyond its layout. */
 export interface LevelsLinkOptions {

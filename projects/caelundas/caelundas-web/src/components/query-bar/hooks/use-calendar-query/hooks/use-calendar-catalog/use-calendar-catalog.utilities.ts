@@ -4,20 +4,23 @@ import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constan
 import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
-import { isMetricLayout } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import {
   COLUMN_OPTIONS,
   COMPARE_UNAVAILABLE_NOTE,
   DISPLAY_OPTIONS,
   OFFERED_DISPLAYS,
+  PAGE_SIZES,
   SORT_OPTIONS,
 } from "../../../../query-string.constants";
 import { defaultSort } from "../../../../query-string.utilities";
+import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
+import { toGroupLists, toQueryRules } from "../../use-calendar-query.utilities";
 
+import { VIEWS } from "./calendar-views.constants";
 import { toTagOptions } from "./group-catalog.utilities";
 
-import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
+import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { CalendarCatalogSources } from "./use-calendar-catalog.types";
 import type {
   QueryAttribute,
@@ -46,11 +49,40 @@ export function toCalendarCatalog(
     defaultSort: defaultSort()[0],
     layouts: [],
     limits: { groupingLevels: 16 },
+    pageSizes: [...PAGE_SIZES],
     ...picks,
     attributes: [...picks.attributes, ...tags],
     sorts: [...offered, ...carried],
     views: [],
   };
+}
+
+/** Each preset view, with what picking it sets; the table draws every group one names. */
+export function toViewOptions(
+  fields: readonly EventGroupField[],
+): QueryCatalogOption[] {
+  const views: QueryCatalogOption[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const { description, icon, id, name, search } of VIEWS) {
+    const { filter, group, sort } = search;
+
+    views.push({
+      icon: createElement(TagIcon, { name: icon }),
+      name,
+      note: description,
+      query: {
+        ...(filter?.length
+          ? { filtering: { rules: toQueryRules(filter) } }
+          : {}),
+        ...(group && { grouping: { lists: toGroupLists(group, fields) } }),
+        ...(sort && { sorting: { levels: [...sort] } }),
+      },
+      slug: id,
+    });
+  }
+
+  return views;
 }
 
 // 🔏 Private Functions

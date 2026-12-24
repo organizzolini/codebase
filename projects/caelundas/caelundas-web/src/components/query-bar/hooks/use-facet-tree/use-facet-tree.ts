@@ -5,10 +5,6 @@ import { getSelectedColumnIds } from "../../../calendar-frame/events-api.utiliti
 import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
-  createEventGroupFields,
-  listOfferedValues,
-} from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
 } from "../../query-string.constants";
@@ -17,6 +13,10 @@ import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
 } from "../use-group-query/event-groups.constants";
+import {
+  createEventGroupFields,
+  listOfferedValues,
+} from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { FACET_MENUS, TAG_PARENT } from "./use-facet-tree.constants";
 

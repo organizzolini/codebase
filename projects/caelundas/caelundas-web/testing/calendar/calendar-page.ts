@@ -133,6 +133,12 @@ export async function pickCalendarLayout(label: string): Promise<void> {
     : name;
 
   fireEvent.click(await findLayoutOption(layout));
+  // The menu closes on a pick, so the next one opens it again.
+  await waitFor(() => {
+    if (screen.queryByLabelText("Layout menu") !== null) {
+      throw new Error("The Layout menu is still open");
+    }
+  }, BUILDER_WAIT);
 }
 
 /**

@@ -5,8 +5,8 @@ import {
   readDateView,
   toFilterSearch,
 } from "../../../../../query-bar/components/date-facet/date-facet.utilities";
-import { createEventGroupFields } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { readOpeningLayout } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { DATE_FIELD } from "../../../../../query-bar/query-string.constants";
 import { readDisplay } from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
@@ -46,7 +46,7 @@ export function useIndexCalendar(
   const firstPosition =
     page === null || page === undefined
       ? undefined
-      : (page.page - 1) * page.limit + 1;
+      : (page.page - 1) * page.size + 1;
   const sort = value.sorting?.levels;
 
   // 💪 Handlers

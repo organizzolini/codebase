@@ -38,7 +38,7 @@ describe(useGroupQuery, () => {
 
   it("writes a grouping from the first page, as a new history entry", async () => {
     const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper({
-      fold: "group",
+      fold: ["group"],
       page: 3,
     });
     const { result } = renderHook(() => useGroupQuery(), { wrapper });
@@ -50,7 +50,7 @@ describe(useGroupQuery, () => {
     });
 
     expect(getSearch()).toMatchObject({
-      fold: "group",
+      fold: ["group"],
       group: [["type"]],
     });
     expect(getSearch()).not.toHaveProperty("filter");
@@ -89,7 +89,7 @@ describe(useGroupQuery, () => {
 
   it("clears the grouping to the default on reset", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
-      fold: "group",
+      fold: ["group"],
       group: [["type"]],
     });
     const { result } = renderHook(() => useGroupQuery(), { wrapper });
@@ -100,6 +100,6 @@ describe(useGroupQuery, () => {
     });
 
     expect(getSearch().group).toBeUndefined();
-    expect(getSearch().fold).toBe("group");
+    expect(getSearch().fold).toStrictEqual(["group"]);
   });
 });

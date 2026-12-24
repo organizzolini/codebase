@@ -331,19 +331,4 @@ describe("skyfield focus", () => {
       expect(document.activeElement).toBe(held ? target : document.body);
     },
   );
-
-  it("ignores a focus it cannot read", async () => {
-    await renderSky(SKY_LINK);
-
-    const unfocused = await settleCamera();
-
-    await act(async () => {
-      await navigateCalendarRoute(`${SKY_LINK}&skyfield.focus=nonsense`);
-    });
-
-    await expect(settleCamera()).resolves.toStrictEqual(unfocused);
-    expect(readFocus().button).toBe("Skyfield");
-    expect(readFocus().title).toBe("Skyfield");
-    expect(readFocus().focus).toBe("nonsense");
-  });
 });
