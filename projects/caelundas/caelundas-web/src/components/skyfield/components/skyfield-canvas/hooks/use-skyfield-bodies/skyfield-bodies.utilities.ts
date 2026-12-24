@@ -109,17 +109,9 @@ export function shapeChords(
       ),
     });
     badges.push(
-      ...shapeBadge(
-        { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
-        {
-          color: row.color,
-          iconY: -6.5,
-          symbols:
-            SKYFIELD_ASPECT_EMOJIS[row.compoundSlug ?? row.slug] ?? row.glyph,
-          text: `${separationDegrees.toFixed(1)}°`,
-          textY: 4,
-        },
-        { backed: true, scale, symbols },
+      ...shapeAspectBadge(
+        { end, row, separationDegrees, start },
+        { scale, symbols },
       ),
     );
   }
@@ -162,17 +154,39 @@ export function shapeChords(
 
 // 🔏 Private Functions
 
+/** An aspect's symbol and separation, halfway along its chord. */
+function shapeAspectBadge(
+  { end, row, separationDegrees, start }: SkyfieldView["aspects"][number],
+  { scale, symbols }: Readonly<{ scale: number; symbols: CalendarSymbols }>,
+): SkyfieldShape[] {
+  const slug = row.compoundSlug ?? row.slug;
+
+  return shapeBadge(
+    { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+    {
+      color: row.color,
+      iconY: -6.5,
+      name: slug,
+      symbols: SKYFIELD_ASPECT_EMOJIS[slug] ?? row.glyph,
+      text: `${separationDegrees.toFixed(1)}°`,
+      textY: 4,
+    },
+    { backed: true, scale, symbols },
+  );
+}
+
 /** Outlined words with icons or emoji; a backed one has a disc keeping its icon clear. */
 function shapeBadge(
   point: ScreenPoint,
-  { color, iconY, symbols: emoji, text, textY }: SkyfieldBadge,
+  { color, iconY, name, symbols: emoji, text, textY }: SkyfieldBadge,
   {
     backed,
     scale,
     symbols,
   }: Readonly<{ backed: boolean; scale: number; symbols: CalendarSymbols }>,
 ): SkyfieldShape[] {
-  const icons = symbols === "glyphs" ? resolveSkyfieldIconFiles(emoji) : [];
+  const icons =
+    symbols === "glyphs" ? resolveSkyfieldIconFiles(emoji, name) : [];
   const glyphs = icons.length > 0;
   const start = -(icons.length * 13 + text.length * 6.2 + 3) / 2;
   const badge: SkyfieldMark = {

@@ -73,6 +73,15 @@ describe("skyfield canvas utilities", () => {
       ]);
       expect(resolveSkyfieldIconFiles("?")).toStrictEqual([]);
     });
+
+    it("tells a stellium of five from a pentagram by its name", () => {
+      expect(resolveSkyfieldIconFiles("⭐", "5 body")).toMatchObject([
+        { file: "quintuple-stellium-icon.svg" },
+      ]);
+      expect(resolveSkyfieldIconFiles("⭐")).toMatchObject([
+        { file: "pentagram-icon.png" },
+      ]);
+    });
   });
 
   describe(splitEventLabelSymbols, () => {

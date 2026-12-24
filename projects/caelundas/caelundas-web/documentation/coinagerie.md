@@ -37,6 +37,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **average**:
 - **away**:
 - **band**: The bar above the month, or above each of its weeks, that lists as groups the events running through every day of its span, so no day cell repeats them.
+- **belt**: Part of Main Belt, the asteroids orbiting between Mars and Jupiter, a tag with its own icon.
 - **beltane**: Cross-quarter festival date, which the calendar marks with a flower glyph and its own icon image.
 - **beneath**:
 - **benefic**:
@@ -47,6 +48,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **boomerang**: Emoji-keyed glyph image that the calendar draws for one event category, mapped from the boomerang emoji.
 - **border**: Outline drawn around table date and group surfaces, through class names that set their edges in the calendar.
 - **brief**:
+- **brighten**: Names a glyph for growing light, kept in `src/assets/icons/unused/` because no event or tag draws it.
+- **brighter**: Names a glyph for more light, kept in `src/assets/icons/unused/` because no event or tag draws it.
 - **brightness**: Glyph for the maximum brightness event, keyed by a bright emoji and drawn from maximum-brightness-icon.svg.
 - **butterfly**: Emoji-keyed icon image, butterfly-icon.png, the calendar shows for one of its event label symbols.
 - **camera**: Interactive altitude, longitude, and zoom transform smoothly animated in `useSkyfieldCamera`.
@@ -56,6 +59,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cartesian**:
 - **ccw**:
 - **celestial**:
+- **centaur**: A minor planet orbiting between Jupiter and Neptune, such as Chiron, and the tag and icon that group them.
+- **century**: The longest length an event is tagged with, beneath Progressive, with its own icon.
 - **chiron**: Centaur asteroid whose symbol maps to chiron-icon.svg in the calendar glyph constants and utility tests.
 - **chord**:
 - **civil**: Twilight stage of dawn or dusk labeled Civil Dawn or Civil Dusk, each with its own calendar glyph icon.
@@ -76,9 +81,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
 - **dag**:
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
+- **darken**: Names a glyph for fading light, kept in `src/assets/icons/unused/` because no event or tag draws it.
+- **darker**: Names a glyph for less light, kept in `src/assets/icons/unused/` because no event or tag draws it.
 - **dasharray**:
 - **dawn**: Twilight start of morning, labeled Astronomical or Civil Dawn, each with its glyph in calendar icon constants.
 - **daylight**: Event label for the sun above the horizon, mapped to day-icon.svg as its calendar glyph.
+- **decade**: A length of ten years an event is tagged with, beneath Progressive, with its own icon.
 - **decan**: Ten-degree third of a zodiac sign, numbered and drawn with the decan digit keycap in calendar glyphs.
 - **decile**: Aspect of 36 degrees, one tenth of the circle, drawn with its own decile-36 icon image in calendar glyphs.
 - **declination**: Celestial north-south angle (`declinationDegrees`) used for stars, bodies, and focus targeting in `skyfield-details.utilities.ts`.
@@ -103,6 +111,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered in the Eclipse Frame filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
+- **eighth**: One of the points halfway between a solstice and an equinox, such as Beltane, and the tag and icon that group them.
 - **either**:
 - **elapse**:
 - **elongation**: Angular distance of a planet from the Sun, its stage shown by east or west arrow glyphs on the calendar.
@@ -137,6 +146,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **guess**:
 - **halo**:
 - **hammer**: The event glyph for the hammer emoji, mapped to its PNG icon file in the calendar icon table.
+- **hard**: The nature of an aspect that brings tension, such as a square. Everyday "hard" means difficult; here it is a class with its own tag and icon.
 - **harmonic**: A numbered aspect family, such as Harmonic 4, whose tags the calendar filters and groups under Type.
 - **haumea**: The event glyph for the trans-Neptunian dwarf planet Haumea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **hebe**: The event glyph for the minor planet Hebe, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -191,6 +201,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **meridian**: A sign boundary drawn pole to pole across the whole skyfield, in the pie view.
 - **microtask**: The queued callback a test image uses to finish loading just after it is made.
 - **midpoint**: Center ecliptic longitude (`midpointLongitude`) of each zodiac sign in `ZODIAC_SIGNS` used when focusing a sign.
+- **modality**: How a sign acts, one of cardinal, fixed or mutable, and the tag and icon that group the three.
 - **monday**:
 - **monochrome**:
 - **moon**: Tag path naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
@@ -201,6 +212,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nautical**: Sun-altitude twilight events, the Dawn, Dusk and Evening variants, each mapped to its own SVG icon.
 - **nebula**: A cloud of gas and dust in space, as in the Crab Nebula and Orion Nebula deep-sky points.
 - **neptune**: A planet whose glyph and icon label its events, as in Moon sextile Neptune.
+- **neptunian**: Part of Trans-Neptunian, the bodies orbiting beyond Neptune, such as Eris, a tag with its own icon.
 - **nessus**: The event glyph for the minor planet Nessus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **nonuple**: Stellium label for a cluster of nine bodies, mapped to a symbol in the stellium constants.
 - **north**: The lunar north node glyph, mapped to its own SVG icon, and the north pole facing the sky view.
@@ -299,6 +311,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sprite**: The one glow image drawn once and copied behind every bright star.
 - **square**: The 90-degree aspect, a harmonic-four pattern, shown in event names beside its glyph.
 - **star**: Celestial point in the night sky, as in the morning-star and evening-star icons and the sky backdrop.
+- **station**: The moment a planet stands still before it turns, drawn as an S ahead of the direction it turns to.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
 - **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
@@ -315,6 +328,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
 - **terrestrial**:
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
+- **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the tag and icon for bodies past Neptune.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Signs view filters by.
 - **trapeze**: Four-body aspect pattern that no code in this project uses, so only this glossary names it.
 - **tredecile**:

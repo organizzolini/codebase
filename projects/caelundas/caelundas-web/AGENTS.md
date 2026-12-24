@@ -299,10 +299,15 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   no menu passes its own classes. A slider, color or button group sits at the
   row's right, so no row is taller for its input.
 - **Tag glyphs.** A tag with an astrological symbol leads with it, from
-  `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`), and a tag that names a category
-  (Dignity, Season, Temporality) keeps a plain icon. A point that belongs to a body joins
+  `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`). `FILE_BY_TAG_NAME` names the artwork
+  of a tag whose symbol is shared or missing (Forming, Season, Decan, Hours); with no emoji
+  it is drawn under the emojis setting too. Any other tag (Dignity, Interval) keeps a plain icon. A point that belongs to a body joins
   the two symbols, as in ♂☊ for Mars's north node. `useTagGlyph` reads the tag's key before
   its label, as same-named tags differ only by key: a transit's Full is not the Full Moon.
+- **Shared event symbols.** Events that share a symbol are told apart by name:
+  `FILE_BY_EVENT_NAME` draws a one-symbol event (Winter, Post-Beltane), and
+  `FILES_BY_NAMED_SYMBOL` picks a symbol's files by words in the name (1️⃣ "in decan" is a stay,
+  not an ingress). Artwork no event or tag uses waits in `src/assets/icons/unused/`.
 - **Node menus.** In the Group, Sort and Filter pickers every row reads, left
   to right: a caret (a tag with tags beneath it), a box (a tag that can be
   picked), the tag's icon and name with its note beneath, the count of its

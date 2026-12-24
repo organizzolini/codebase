@@ -12,7 +12,7 @@ export type GlyphPart =
  */
 export interface UseEventIconsResult {
   /**
-   * Splits an event's symbols into icons, one per symbol in order.
+   * Splits an event's symbols into icons in order, or gives the one file named in their place.
    */
-  toGlyphParts: (glyphs: string, name?: string) => GlyphPart[];
+  toGlyphParts: (glyphs: string, name?: string, file?: string) => GlyphPart[];
 }

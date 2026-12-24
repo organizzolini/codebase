@@ -24,7 +24,7 @@ describe(EventGlyphs, () => {
       ),
     ).toStrictEqual([
       "mars-icon.svg",
-      "conjunction-0-icon.png",
+      "conjunction-0-icon.svg",
       "venus-icon.svg",
     ]);
     expect(screen.getByTestId("event-glyphs").textContent).toContain("🎯");

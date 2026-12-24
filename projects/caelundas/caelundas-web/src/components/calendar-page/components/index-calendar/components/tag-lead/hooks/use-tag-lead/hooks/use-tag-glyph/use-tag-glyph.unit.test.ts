@@ -2,18 +2,49 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { VIEWS } from "../../../../../../../../../query-bar/components/layout-strips/components/view-strip/view-strip.constants";
+import { URL_BY_FILE } from "../../../../../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
+import { FILE_BY_TAG_NAME } from "../../../../tag-lead-icons.constants";
 
 import { useTagGlyph } from "./use-tag-glyph";
+
+function file(label: string, id?: string): string | undefined {
+  return renderHook(() => useTagGlyph(label, id)).result.current.file;
+}
 
 function glyph(label: string, id?: string): string | undefined {
   return renderHook(() => useTagGlyph(label, id)).result.current.glyph;
 }
 
 describe(useTagGlyph, () => {
+  it("serves every icon file a tag is named", () => {
+    expect(
+      Object.values(FILE_BY_TAG_NAME).filter(
+        (name) => URL_BY_FILE[name] === undefined,
+      ),
+    ).toStrictEqual([]);
+  });
+
+  it("gives a tag its own icon file by its id, else its label", () => {
+    expect(file("Season", "yearly_season")).toBe("seasons-icon.svg");
+    expect(file("Sign / Dignity / Fall")).toBe("fall-icon.svg");
+    expect(file("Post-Beltane")).toBe("beltane-to-third-hexadecan-icon.svg");
+    expect(file("Trans-Neptunian", "body_asteroid_trans-neptunian")).toBe(
+      "trans-neptunian-icon.svg",
+    );
+    expect(file("Interval", "yearly_interval")).toBeUndefined();
+  });
+
+  it("tells same-named tags apart by their parent", () => {
+    expect(file("Phase", "lunar_phase")).toBe("lunar-phase-icon.svg");
+    expect(file("Phase", "eclipse_phase")).toBeUndefined();
+    expect(file("Polarity", "sign_zodiac_polarity")).toBe("polarity-icon.svg");
+    expect(file("Polarity", "body_planet_polarity")).toBeUndefined();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useTagGlyph("Venus"));
 
-    expect(result.current).toStrictEqual({ glyph: "♀" });
+    expect(result.current).toStrictEqual({ file: undefined, glyph: "♀" });
   });
 
   it("gives the symbol of a body, a sign, and an aspect", () => {

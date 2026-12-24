@@ -10,6 +10,8 @@ export interface SkyfieldBadge {
   color: string;
   /** Height of the icons above the point. */
   iconY: number;
+  /** The aspect's name, which tells apart what shares a symbol. */
+  name?: string | undefined;
   symbols: string;
   text: string;
   /** Height of the words' baseline. */
