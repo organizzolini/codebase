@@ -45,16 +45,20 @@ export class SkyfieldCatalogService implements OnModuleInit {
   // 🔏 Private Methods
 
   /** Stars as they are served, brightest first. */
-  private serveStars(stars: Iterable<Star>): GraphQLData<SkyfieldStarEntity>[] {
-    return Array.from(stars, (star) => ({
-      color: this.skyfieldColorsService.colorFromIndex(star.colorIndex),
-      colorIndex: star.colorIndex,
-      declinationDegrees: star.declinationDegrees,
-      hipparcosNumber: star.hipparcosNumber,
-      magnitude: star.magnitude,
-      name: star.name,
-      rightAscensionHours: star.rightAscensionHours,
-    })).toSorted((a, b) => a.magnitude - b.magnitude);
+  private serveStars(
+    stars: readonly Star[],
+  ): GraphQLData<SkyfieldStarEntity>[] {
+    return stars
+      .map((star) => ({
+        color: this.skyfieldColorsService.colorFromIndex(star.colorIndex),
+        colorIndex: star.colorIndex,
+        declinationDegrees: star.declinationDegrees,
+        hipparcosNumber: star.hipparcosNumber,
+        magnitude: star.magnitude,
+        name: star.name,
+        rightAscensionHours: star.rightAscensionHours,
+      }))
+      .toSorted((a, b) => a.magnitude - b.magnitude);
   }
 
   /** A constellation with the distinct stars of its figure. */
@@ -70,7 +74,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
         .filter((star) => star !== undefined)
         .map((star) => [star.hipparcosNumber, star]),
     );
-    const stars = this.serveStars(byNumber.values());
+    const stars = this.serveStars([...byNumber.values()]);
 
     return {
       brightestMagnitude: stars[0]?.magnitude,
