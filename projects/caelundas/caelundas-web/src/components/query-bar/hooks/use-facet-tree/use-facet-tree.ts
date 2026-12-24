@@ -1,27 +1,28 @@
 import { createElement, useMemo } from "react";
 
+import { NAME_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import { getSelectedColumnIds } from "../../../calendar-frame/events-api.utilities";
 import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
-import { TAG_FIELD_PREFIX } from "../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { isOfferedGroup } from "../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
+import { isOfferedGroup } from "../use-group-query/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
-} from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
-import { createEventGroupFields } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useGroupStripItems } from "../use-group-strip-items/use-group-strip-items";
+} from "../use-group-query/event-groups.constants";
+import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
-import { FACET_MENUS } from "./use-facet-tree.constants";
+import {
+  FACET_MENUS,
+  HEADING_PREFIX,
+  SECTION_PREFIX,
+} from "./use-facet-tree.constants";
 
-import type { TagMenuFlag } from "../../../calendar-frame/events-api.types";
-import type { EventFilterOption } from "../../components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
-import type { SectionedNode } from "../use-group-strip-items/use-group-strip-items.types";
+import type { EventGroupField } from "../use-group-query/event-groups.types";
 import type {
+  SectionedRow,
   UseFacetTreeProperties,
   UseFacetTreeResult,
 } from "./use-facet-tree.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -40,13 +41,10 @@ export function useFacetTree(
   } = properties;
 
   // 🪝 Hooks
-  const { nestBySection } = useGroupStripItems();
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  /** Each listed field under its heading, with its values in Group. */
   const items = useMemo(() => {
-    const flag = FACET_MENUS[capability];
-    const tagged: SectionedNode[] = [];
-    const periods = new Map<string, CascaderNode>();
+    const tagged: SectionedRow[] = [];
+    const periods = new Map<string, QueryCatalogOption>();
     const listed = listFields(
       keepOfferedFields(fields, layout),
       capability,
@@ -54,32 +52,26 @@ export function useFacetTree(
     );
 
     for (const field of listed) {
-      const item = toFieldItem(
+      const row = toFieldRow(
         field,
         nestBySection(
-          toValueEntries(field, capability),
-          `section:${field.id}:`,
+          toValueRows(field, capability),
+          `${SECTION_PREFIX}${field.id}:`,
         ),
-        flag,
+        capability,
       );
 
-      if (item === undefined) {
-        continue;
-      }
-
-      if (capability === "group" && field.id.startsWith(TAG_FIELD_PREFIX)) {
-        item.value = field.id.slice(TAG_FIELD_PREFIX.length);
-      }
+      if (row === undefined) continue;
 
       if (field.edge === undefined) {
-        tagged.push({ node: item, section: field.section });
+        tagged.push({ row, section: field.section });
       } else {
-        periods.set(field.id, item);
+        periods.set(field.id, row);
       }
     }
 
-    return attachDateRows(nestBySection(tagged, "heading:"), periods);
-  }, [capability, fields, isLimited, layout, nestBySection, selected]);
+    return attachDateRows(nestBySection(tagged, HEADING_PREFIX), periods);
+  }, [capability, fields, isLimited, layout, selected]);
 
   // 🏗 Setup
 
@@ -94,23 +86,23 @@ export function useFacetTree(
 // 🔏 Private Functions
 
 /**
- * A Date folder of the During, Start and End rows that have periods, each period in picker order.
+ * The rows, then a Date folder of the During, Start and End rows that have periods, each period in picker order.
  */
 function attachDateRows(
-  rows: readonly CascaderNode[],
-  periods: ReadonlyMap<string, CascaderNode>,
-): CascaderNode[] {
-  const dates: CascaderNode[] = [];
+  rows: readonly QueryCatalogOption[],
+  periods: ReadonlyMap<string, QueryCatalogOption>,
+): QueryCatalogOption[] {
+  const dates: QueryCatalogOption[] = [];
 
   // Walking the catalog, not the facets, fixes the order whatever the API sends.
   for (const edge of ["during", "start", "end"] as const) {
-    const children: CascaderNode[] = [];
+    const children: QueryCatalogOption[] = [];
 
     for (const group of DERIVED_GROUPS) {
-      const node = periods.get(group.id);
+      const row = periods.get(group.id);
 
-      if (group.edge === edge && node !== undefined) {
-        children.push(node);
+      if (group.edge === edge && row !== undefined) {
+        children.push(row);
       }
     }
 
@@ -119,12 +111,12 @@ function attachDateRows(
 
       dates.push({
         children,
-        data: { folder: true },
-        description,
+        folder: true,
         icon: createElement(TagIcon, { name: icon }),
         keywords: [label],
-        label,
-        value,
+        name: label,
+        note: description,
+        slug: value,
       });
     }
   }
@@ -137,12 +129,12 @@ function attachDateRows(
     ...rows,
     {
       children: dates,
-      data: { folder: true },
-      description: "Periods an event covers, starts in or ends in.",
+      folder: true,
       icon: createElement(TagIcon, { name: "calendar" }),
       keywords: ["Date"],
-      label: "Date",
-      value: "date",
+      name: "Date",
+      note: "Periods an event covers, starts in or ends in.",
+      slug: "date",
     },
   ];
 }
@@ -183,7 +175,7 @@ function listFields(
 
   // A loop rather than `filter` keeps the call stack shallow.
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (!field.isDerived) {
       if (selected === undefined || selected.includes(field.id)) {
         listed.push(field);
       }
@@ -200,75 +192,99 @@ function listFields(
 }
 
 /**
+ * Rows under a folder for each section, where its first row falls; rows with none stay beside.
+ */
+function nestBySection(
+  sectioned: readonly SectionedRow[],
+  prefix: string,
+): QueryCatalogOption[] {
+  const rows: QueryCatalogOption[] = [];
+  const folders = new Map<string, QueryCatalogOption[]>();
+
+  for (const { row, section } of sectioned) {
+    if (typeof section !== "string") {
+      rows.push(row);
+      continue;
+    }
+
+    let children = folders.get(section);
+
+    if (children === undefined) {
+      children = [];
+      folders.set(section, children);
+      rows.push({
+        children,
+        defaultOpen: true,
+        folder: true,
+        keywords: [section],
+        name: section,
+        slug: `${prefix}${section}`,
+      });
+    }
+
+    children.push(row);
+  }
+
+  return rows;
+}
+
+/**
  * One field's row with its values beneath it, left out when the menu offers neither.
  */
-function toFieldItem(
+function toFieldRow(
   field: EventGroupField,
-  children: readonly CascaderNode[],
-  flag: TagMenuFlag,
-): CascaderNode | undefined {
-  const offered = field.menus[flag];
+  children: QueryCatalogOption[],
+  capability: UseFacetTreeProperties["capability"],
+): QueryCatalogOption | undefined {
+  const offered = field.menus[FACET_MENUS[capability]];
 
-  if (
-    field.id.startsWith(TAG_FIELD_PREFIX) &&
-    !offered &&
-    children.length === 0
-  ) {
+  if (!offered && children.length === 0) {
     return undefined;
   }
 
   return {
-    ...(children.length === 0 ? {} : { children: [...children] }),
-    ...(offered ? {} : { data: { folder: true } }),
-    description: field.description,
+    ...(children.length === 0 ? {} : { children }),
+    ...(offered ? {} : { folder: true }),
     ...(field.icon === undefined ? {} : { icon: field.icon }),
     keywords: [field.label, field.section].filter(
       (word) => typeof word === "string",
     ),
-    label: field.menuLabel ?? field.label,
-    value: field.id,
+    name: field.menuLabel ?? field.label,
+    note: field.description,
+    slug: field.id,
   };
 }
 
 /**
- * The values the menu lists under a field: only the Group menu's, as none is a column or a sort.
+ * The values the menu lists under a field: the Filter and Group menus', as none is a column or a sort.
  */
-function toValueEntries(
+function toValueRows(
   field: EventGroupField,
   capability: UseFacetTreeProperties["capability"],
-): SectionedNode[] {
-  const entries: SectionedNode[] = [];
+): SectionedRow[] {
+  const rows: SectionedRow[] = [];
 
-  if (capability !== "group") {
-    return entries;
+  if (capability !== "filter" && capability !== "group") {
+    return rows;
   }
 
   for (const [index, value] of field.values.entries()) {
     const option = field.options[index];
 
     if (value[FACET_MENUS[capability]] && option !== undefined) {
-      entries.push({
-        node: toValueItem(option, value.note),
+      rows.push({
+        row: {
+          icon: option.icon,
+          keywords: option.keywords,
+          name: value.name,
+          note: [value.note, option.description].filter(Boolean).join(" · "),
+          slug: value.id,
+          title: `${field.label}${NAME_SEPARATOR}${value.name}`,
+        },
         section: value.section,
       });
     }
   }
 
-  return entries;
-}
-
-/**
- * One value's row: its note and event count beneath its name, its icon and what search finds it by.
- */
-function toValueItem(
-  option: EventFilterOption,
-  note: null | string | undefined,
-): CascaderNode {
-  return {
-    description: [note, option.description].filter(Boolean).join(" · "),
-    ...(option.icon === undefined ? {} : { icon: option.icon }),
-    ...(option.keywords === undefined ? {} : { keywords: option.keywords }),
-    label: option.label,
-    value: option.value,
-  };
+  return rows;
 }

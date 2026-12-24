@@ -216,9 +216,7 @@ describe(useTagGlyph, () => {
   });
 
   it("reads a tag's id where its label says otherwise, as a column's does", () => {
-    expect(glyph("Body Type › Luminary", "tag:body-type_luminary")).toBe(
-      "☀️🌙",
-    );
+    expect(glyph("Body Type › Luminary", "body-type_luminary")).toBe("☀️🌙");
     expect(glyph("Retrograde Station", "station_stations-retrograde")).toBe(
       "↩️",
     );

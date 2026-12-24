@@ -1,8 +1,8 @@
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { AllDayMode } from "../../../../components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../../components/time-label/time-label.types";
 import type { UseLayoutCalendarClustersResult } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.types";
@@ -20,7 +20,7 @@ export interface UseCalendarGridRenderersProperties {
   events: readonly CalendarEventRecord[];
   fields: readonly EventGroupField[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;
   onOpenDay: DayOpener | undefined;
   timeZone: string;

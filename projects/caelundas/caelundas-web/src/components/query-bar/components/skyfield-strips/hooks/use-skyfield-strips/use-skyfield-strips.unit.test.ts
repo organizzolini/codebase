@@ -20,8 +20,10 @@ describe(useSkyfieldStrips, () => {
       "Focus",
       "Play",
     ]);
-    expect(result.current.strips[0]?.names).toStrictEqual(["45°"]);
-    expect(result.current.strips[1]?.names).toStrictEqual(["-74°"]);
-    expect(result.current.strips[2]?.names).toStrictEqual(["1×"]);
+    expect(
+      result.current.strips
+        .slice(0, 3)
+        .map((strip) => strip.facets[0]?.segments?.[0]?.label),
+    ).toStrictEqual(["45°", "-74°", "1×"]);
   });
 });

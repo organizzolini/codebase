@@ -74,25 +74,33 @@ Size: 92.3 MB (92,269,231 bytes), on `nginxinc/nginx-unprivileged:1.30.6-alpine3
 ## Link parameters
 
 The page link holds the query and the layout. One key drives each query strip:
-`layout` (with `layout.date`, `layout.end`, `layout.scale` and the rest of
-`layout.*`), `filter`, `group`, `sort`, `select.columns`, `select.metrics`,
-`page` and `limit`, and `fold` lists the folded strips. The API sorts,
-selects and pages. A tag is named by its key: a field (`sign`) or one of its values
-(`sign_aries`).
+`layout`, `display`, `filter`, `group`, `sort`, `select` (columns, tags and metrics),
+`page`, `size` (100, 250, 500 or 1000) and `fold`, a list of the folded strips.
+The API sorts, selects and pages. The link is read strictly: an unknown key or a
+value that does not parse shows an error screen with "Open the calendar" and
+reads no events. Old links are not translated. A tag is
+named by its key: a field (`sign`) or one of its values (`sign_aries`). A tag, column or metric the API
+does not know shows its refusal.
+
+`filter` is a flat list of rules in the API's shape, all of which events must
+match: `{"field","operator","values"}`. The fields are a tag field
+(`IS_ANY_OF`, `IS_NONE_OF`), `weekday` (the same, `0` to `6`), `text`
+(`CONTAINS`, `NOT_CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NE`, `GT`,
+`LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one
+rule is the date rule, and it alone names the days shown; with none, the layout
+opens on today. A rule with empty `values` is unfinished and not sent. A link
+with a value that fails these shows the error screen.
 
 ## Skyfield link parameters
 
-The backdrop reads these from the page link; a value that does not parse falls
-back to its default. The toolbar's Display menu sets every one of them
+The backdrop reads these from the page link; a value that does not parse shows
+the error screen. The toolbar's Display menu sets every one of them
 but `skyfield.debug`, reading the link and writing it back as a control moves, and
 removes a key set back to its default. Its Default button removes them all
 but `skyfield.debug`. Colors are text of three or six hexadecimal digits,
 with or without the `#`. Write the `#` as `%23`, for example `skyfield.top=%23102040`:
 the router reads an all-digit value such as `123456` or `1e5` as a number,
-which cannot be told from the color it was meant to be, so a number falls back
-to the default. A link from before the rename may still spell every key `sky`
-or `sky.*`: it is read as the `skyfield` key, which wins when both are present,
-and rewritten when a setting next changes.
+which cannot be told from the color it was meant to be, so a number is refused.
 
 - `skyfield=off` removes the backdrop.
 - `skyfield.lat` and `skyfield.lon` move the observer, the north pole (90) and New

@@ -4,7 +4,7 @@ import { getLayoutDays } from "../../../../../calendar-page/components/index-cal
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
 import type { LayoutDaysOptions } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.types";
-import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type {
   ToolbarNavigation,
   UseToolbarNavigationProperties,

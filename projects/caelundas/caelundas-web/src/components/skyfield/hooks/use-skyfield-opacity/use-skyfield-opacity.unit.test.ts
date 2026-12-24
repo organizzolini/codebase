@@ -44,7 +44,7 @@ describe(useSkyfieldOpacity, () => {
 
     expect(result.current).toStrictEqual({ skyOpacity: 1 });
 
-    router.search = { layout: "month", "skyfield.opacity": 0.2 };
+    router.search = { layout: "calendar-month", "skyfield.opacity": 0.2 };
     rerender();
 
     expect(result.current).toStrictEqual({ skyOpacity: 0.2 });

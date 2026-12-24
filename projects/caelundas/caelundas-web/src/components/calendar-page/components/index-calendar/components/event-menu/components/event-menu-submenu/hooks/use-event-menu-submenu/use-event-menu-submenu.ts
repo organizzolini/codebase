@@ -2,13 +2,12 @@ import { createElement, useCallback } from "react";
 
 import { ContextMenuCheckboxItem } from "@codebase/presentation";
 
-import { useNodeMenu } from "../../../../../../../../../query-menu-tree/hooks/use-node-menu/use-node-menu";
 import { DIRECTION_MARKS } from "../../event-menu-submenu.constants";
 import { useEventTagChanges } from "../use-event-tag-changes/use-event-tag-changes";
 
 import type { EventQueryItem } from "../../../../event-menu.types";
 import type { UseEventMenuSubmenuResult } from "./use-event-menu-submenu.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
 // 🧩 Hook
@@ -18,7 +17,6 @@ import type { ReactElement } from "react";
  */
 export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   // 🪝 Hooks
-  const { toCountText } = useNodeMenu();
   const { toEventTagChanges } = useEventTagChanges();
 
   // 🏗 Setup
@@ -54,29 +52,26 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
     [],
   );
   const toEventTagTree = useCallback(
-    (items: readonly EventQueryItem[]): CascaderNode[] => {
-      const fields: CascaderNode[] = [];
+    (items: readonly EventQueryItem[]): QueryMenuNode[] => {
+      const fields: QueryMenuNode[] = [];
+      let values: QueryMenuNode[] = [];
 
+      // A field's row comes first, then the values it holds.
       for (const [index, item] of items.entries()) {
-        const node: CascaderNode = {
-          children: [],
-          icon: item.icon,
-          label: item.label,
-          trailing:
-            item.count === undefined
-              ? undefined
-              : toCountText(item.count.picked, item.count.total),
-          value: String(index),
-        };
+        if (item.depth) {
+          values.push(toEventTagNode(item));
+          continue;
+        }
 
-        // A value goes under the field row above it.
-        const siblings = item.depth ? fields.at(-1)?.children : undefined;
-        (siblings ?? fields).push(node);
+        values = [];
+        fields.push(
+          toEventTagNode(item, items[index + 1]?.depth ? values : undefined),
+        );
       }
 
       return fields;
     },
-    [toCountText],
+    [],
   );
 
   // ♻️ Lifecycle
@@ -87,4 +82,37 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
     toEventTagChanges,
     toEventTagTree,
   };
+}
+
+// 🔏 Private Functions
+
+/**
+ * One row as the shared menu draws it: a branch takes only its own box, so what lies beneath stays open to a pick.
+ */
+function toEventTagNode(
+  item: Readonly<EventQueryItem>,
+  children?: QueryMenuNode[],
+): QueryMenuNode {
+  const picked = item.count?.picked ?? 0;
+  const node: QueryMenuNode = {
+    icon: item.icon,
+    keywords: item.keywords,
+    label: item.label,
+    // Picks beneath that the event does not carry count too.
+    partial: picked > 0,
+    trailing:
+      picked === 0
+        ? undefined
+        : `${String(picked)}/${String(item.count?.total)}`,
+    value: item.id,
+  };
+
+  return children === undefined
+    ? { ...node, disabled: item.disabled }
+    : {
+        ...node,
+        checkable: item.disabled !== true,
+        children,
+        defaultOpen: true,
+      };
 }

@@ -3,7 +3,6 @@ import { useCallback, useMemo, useState } from "react";
 
 import { groupPageOptions } from "../../../../calendar-group-reads.utilities";
 import {
-  countGroupLevels,
   findMissing,
   pruneOpenIds,
 } from "../use-group-level-store/calendar-group-store.utilities";
@@ -173,7 +172,7 @@ function withOpened(
   open: readonly string[],
 ): ReadonlyMap<string, AskedParent> {
   const missing = findMissing(tree.store, open, {
-    levelCount: countGroupLevels(tree.query.grouping),
+    levelCount: tree.query.grouping?.length ?? 0,
   });
   const added = [
     ...missing.parents.map((parent) => [parent, false] as const),

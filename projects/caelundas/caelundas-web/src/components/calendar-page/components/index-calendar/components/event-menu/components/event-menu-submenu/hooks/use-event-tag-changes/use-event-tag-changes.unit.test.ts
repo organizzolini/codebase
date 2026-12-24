@@ -22,13 +22,13 @@ describe(useEventTagChanges, () => {
     ];
 
     expect(
-      result.current.toEventTagChanges(items, ["0", "1", "1"]),
+      result.current.toEventTagChanges(items, ["sign", "leo", "leo"]),
     ).toStrictEqual([
       { checked: true, id: "sign" },
       { checked: true, id: "leo" },
       { checked: false, id: "aries" },
     ]);
-    expect(result.current.toEventTagChanges(items, ["1"])).toStrictEqual([
+    expect(result.current.toEventTagChanges(items, ["leo"])).toStrictEqual([
       { checked: true, id: "leo" },
       { checked: false, id: "aries" },
     ]);
@@ -48,7 +48,7 @@ describe(useEventTagChanges, () => {
       },
     ];
 
-    expect(result.current.toEventTagChanges(items, ["0"])).toStrictEqual([]);
+    expect(result.current.toEventTagChanges(items, ["sign"])).toStrictEqual([]);
   });
 
   it("returns the same function across renders", () => {

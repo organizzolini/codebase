@@ -25,7 +25,7 @@ function createOptions(
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: [{ field: "year" }, { field: "month" }],
+    grouping: [["year"], ["month"]],
     loadedMetrics: createLoadedMetrics({
       data: {
         timezone: "America/New_York",
@@ -182,7 +182,7 @@ describe(useLayoutDatabaseCharts, () => {
     result.current.charts[0]?.onSort?.();
 
     expect(onSortChange).toHaveBeenCalledWith([
-      expect.objectContaining({ sortDirection: "ASC" }),
+      expect.objectContaining({ order: "ASCENDING" }),
     ]);
 
     const without = renderHook(

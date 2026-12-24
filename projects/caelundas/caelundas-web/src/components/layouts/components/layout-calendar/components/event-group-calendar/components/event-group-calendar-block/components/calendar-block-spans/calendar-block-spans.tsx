@@ -12,7 +12,7 @@ import {
 import { EventGroupCalendarCard } from "../../../event-group-calendar-card/event-group-calendar-card";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupNode } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

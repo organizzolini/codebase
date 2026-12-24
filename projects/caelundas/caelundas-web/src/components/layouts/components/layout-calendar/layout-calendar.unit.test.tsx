@@ -8,11 +8,11 @@ import { createRecord } from "../../../../../testing/calendar/calendar-records";
 import { LayoutCalendar } from "./layout-calendar";
 
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
-import type { GridLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { GridLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DayOpener } from "./components/time-label/time-label.types";
 
-const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+const GROUPING = [["id-Aspect", "id-Sign"]];
 
 function renderGrid(
   properties: {
@@ -30,7 +30,7 @@ function renderGrid(
       compact={false}
       events={properties.events ?? []}
       grouping={GROUPING}
-      layout={properties.layout ?? "month"}
+      layout={properties.layout ?? "calendar-month"}
       onAllDayModeChange={properties.onAllDayModeChange}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={onNavigationChange}
@@ -56,7 +56,7 @@ describe(LayoutCalendar, () => {
         className="layout-calendar"
         compact={false}
         events={[]}
-        layout="month"
+        layout="calendar-month"
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         timeZone="America/New_York"
@@ -100,7 +100,7 @@ describe(LayoutCalendar, () => {
   it("opens a day from the week's day heading, and no heading elsewhere", () => {
     const onOpenDay = vi.fn<DayOpener>();
 
-    renderGrid({ layout: "week", onOpenDay });
+    renderGrid({ layout: "calendar-week", onOpenDay });
     fireEvent.click(screen.getByRole("button", { name: "Open 2026-03-04" }));
 
     expect(onOpenDay).toHaveBeenCalledWith("day", "2026-03-04");
@@ -113,7 +113,7 @@ describe(LayoutCalendar, () => {
       events: [
         createRecord("long", "2026-03-02T08:00:00Z", "2026-03-06T08:00:00Z"),
       ],
-      layout: "week",
+      layout: "calendar-week",
       onAllDayModeChange,
     });
 
@@ -131,7 +131,7 @@ describe(LayoutCalendar, () => {
       events: [
         createRecord("long", "2026-03-02T08:00:00Z", "2026-03-06T08:00:00Z"),
       ],
-      layout: "week",
+      layout: "calendar-week",
     });
 
     expect(document.querySelector("[data-edge=start]")).not.toBeNull();
@@ -144,7 +144,7 @@ describe(LayoutCalendar, () => {
       events: ["00", "02", "05", "07", "10"].map((minute) =>
         createRecord(`at-${minute}`, `2026-03-04T10:${minute}:00Z`),
       ),
-      layout: "week",
+      layout: "calendar-week",
     });
 
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
@@ -164,7 +164,7 @@ describe(LayoutCalendar, () => {
           createRecord(id, "2026-03-04T10:45:00Z"),
         ),
       ],
-      layout: "week",
+      layout: "calendar-week",
     });
 
     expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();

@@ -1,12 +1,14 @@
-import type { FacetValueFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
-import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
-  QuerySortLevel,
-  SortDirection,
-} from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+  FacetValueFieldsFragment,
+  SortLevelInput,
+  SortOrder,
+} from "../../../../../../graphql/generated/operations";
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../../../calendar-frame/events-api.types";
+import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -28,13 +30,15 @@ export interface EventQueryItem {
    * The event's own value, shown beside the name.
    */
   detail?: string | undefined;
-  direction?: SortDirection | undefined;
+  direction?: SortOrder | undefined;
   /**
    * Whether the action cannot take this row: it is drawn grayed and does nothing.
    */
   disabled?: boolean | undefined;
   icon?: ReactNode;
   id: string;
+  /** What a search finds a tag by besides its name. */
+  keywords?: readonly string[] | undefined;
   label: string;
   onSelect: () => void;
 }
@@ -48,8 +52,8 @@ export interface EventQueryPick {
    * Whether the rule holds many values, one added or removed at a time.
    */
   multi: boolean;
-  operator: string;
-  value: (number | string)[] | number | string;
+  operator: FilterRule["operator"];
+  values: readonly string[];
 }
 
 /**
@@ -78,8 +82,8 @@ export interface EventQueryTag {
 /** The link's query as the menu reads it, and where it writes. */
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
-  filter: EventFilterQuery;
-  grouping: readonly EventGroupLevelInput[];
+  filter: readonly FilterRule[];
+  grouping: EventGrouping;
   /**
    * Whether the link names no grouping, which means the default grouping.
    */
@@ -88,10 +92,10 @@ export interface EventQueryValue {
    * The layout shown, whose date groups the menu lists.
    */
   layout: LayoutName;
-  onFilterChange: (filter: EventFilterQuery) => void;
-  onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
-  onSortChange: (sort: QuerySortLevel[] | undefined) => void;
-  sort: readonly QuerySortLevel[] | undefined;
+  onFilterChange: (filter: FilterRule[]) => void;
+  onGroupingChange: (grouping: EventGrouping) => void;
+  onSortChange: (sort: SortLevelInput[] | undefined) => void;
+  sort: readonly SortLevelInput[] | undefined;
 }
 
 /**
@@ -99,6 +103,6 @@ export interface EventQueryValue {
  */
 export interface SortChoice {
   select: (token: string) => () => void;
-  sorts: readonly QuerySortLevel[];
+  sorts: readonly SortLevelInput[];
   tokens: readonly string[];
 }

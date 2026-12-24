@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { filterRule } from "../../../../../testing/event-filters";
+
 import { scanSkyfieldCalendarEvents } from "./skyfield-almanac.utilities";
 
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
-import type {
-  EventFilterNode,
-  EventFilterQuery,
-} from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 
 const NOON = Date.parse("2026-06-21T12:00:00.000Z");
 
@@ -141,26 +139,15 @@ describe(scanSkyfieldCalendarEvents, () => {
   });
 
   it("seeds bodies, signs, and wheel tokens from filter hints even on quiet days", () => {
-    const filter: EventFilterQuery = {
-      combinator: "and",
-      id: "almanac-test-filter",
-      rules: [
-        {
-          id: "r1",
-          operator: "is_any_of",
-          path: ["tag:sign"],
-          type: "rule",
-          value: [
-            "eclipse_lunar-eclipse",
-            "moon-phase_full",
-            "year-division_wheel-sixteenths",
-            "sign_aries",
-            "body_mars",
-          ],
-        },
-      ],
-      type: "group",
-    };
+    const filter = [
+      filterRule("sign", "IS_ANY_OF", [
+        "eclipse_lunar-eclipse",
+        "moon-phase_full",
+        "year-division_wheel-sixteenths",
+        "sign_aries",
+        "body_mars",
+      ]),
+    ];
 
     const result = scanSkyfieldCalendarEvents([], NOON, { filter });
 
@@ -229,20 +216,12 @@ describe(scanSkyfieldCalendarEvents, () => {
       ]),
     ];
 
-    const filter: EventFilterQuery = {
-      combinator: "and",
-      id: "hint-filter",
-      rules: [
-        {
-          id: "r1",
-          operator: "is_any_of",
-          path: ["tag:sign"],
-          type: "rule",
-          value: ["event-type_sign-transit", "solar-apsis_perihelion"],
-        },
-      ],
-      type: "group",
-    };
+    const filter = [
+      filterRule("sign", "IS_ANY_OF", [
+        "event-type_sign-transit",
+        "solar-apsis_perihelion",
+      ]),
+    ];
 
     const result = scanSkyfieldCalendarEvents(events, NOON, { filter });
 
@@ -253,28 +232,14 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(result.signs).toHaveLength(12);
     expect(result.wheel).toContain("helios");
 
-    // Handles non-array filter values, unknown body/sign hints, and timeMs <= 0 fallback
-    const edgeFilter: EventFilterQuery = {
-      combinator: "and",
-      id: "edge-filter",
-      rules: [
-        {
-          id: "r-scalar",
-          operator: "is",
-          path: ["name"],
-          type: "rule",
-          value: "not-an-array",
-        },
-        {
-          id: "r-unknown",
-          operator: "is_any_of",
-          path: ["tag:body"],
-          type: "rule",
-          value: ["body_vulcan", "sign_ophiuchus", "year-division_eighths"],
-        },
-      ],
-      type: "group",
-    };
+    // Handles unknown body/sign hints, and timeMs <= 0 fallback
+    const edgeFilter = [
+      filterRule("body", "IS_ANY_OF", [
+        "body_vulcan",
+        "sign_ophiuchus",
+        "year-division_eighths",
+      ]),
+    ];
 
     const edge = scanSkyfieldCalendarEvents(
       [
@@ -304,20 +269,9 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(activeInterval.wheel).toContain("intervals");
 
     // Synodic filter seeds Sun, Mercury, Venus, Mars; range-window bodies stay plotted when inactive at timeMs
-    const synodicFilter: EventFilterQuery = {
-      combinator: "and",
-      id: "view-synodic",
-      rules: [
-        {
-          id: "syn-0",
-          operator: "is_any_of",
-          path: ["tag:event-type"],
-          type: "rule",
-          value: ["event-type_synodic-phase"],
-        },
-      ],
-      type: "group",
-    };
+    const synodicFilter = [
+      filterRule("event-type", "IS_ANY_OF", ["event-type_synodic-phase"]),
+    ];
     const synodicGap = scanSkyfieldCalendarEvents(
       [
         makeEvent(
@@ -340,27 +294,13 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(synodicGap.bodyEvents.size).toBe(0);
 
     // Explicit Body filter keeps excluded bodies (such as Moon) out even when events involve them
-    const bodyFilter: EventFilterQuery = {
-      combinator: "and",
-      id: "view-aspects-no-moon",
-      rules: [
-        {
-          id: "body-picked",
-          operator: "is_any_of",
-          path: ["tag:body"],
-          type: "rule",
-          value: ["body_sun", "body-type_planet"],
-        },
-        {
-          id: "aspect-picked",
-          operator: "is_any_of",
-          path: ["tag:aspect"],
-          type: "rule",
-          value: ["event-type_simple-aspect", "event-type_compound-aspect"],
-        },
-      ],
-      type: "group",
-    };
+    const bodyFilter = [
+      filterRule("body", "IS_ANY_OF", ["body_sun", "body-type_planet"]),
+      filterRule("aspect", "IS_ANY_OF", [
+        "event-type_simple-aspect",
+        "event-type_compound-aspect",
+      ]),
+    ];
     const filtered = scanSkyfieldCalendarEvents(
       [
         makeEvent("moon-jup", "Moon trine Jupiter", [
@@ -391,27 +331,17 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(filtered.aspects.map((a) => a.eventId)).toStrictEqual(["sun-jup"]);
 
     // Body `is_none_of` excludes the named bodies and classes instead of plotting them
-    const excludeFilter: EventFilterQuery = {
-      combinator: "and",
-      id: "view-aspects-exclude",
-      rules: [
-        {
-          id: "body-excluded",
-          operator: "is_none_of",
-          path: ["tag:body"],
-          type: "rule",
-          value: ["body_moon", "body-type_asteroid", "body-type_point"],
-        },
-        {
-          id: "aspect-picked",
-          operator: "is_any_of",
-          path: ["tag:aspect"],
-          type: "rule",
-          value: ["event-type_simple-aspect", "event-type_compound-aspect"],
-        },
-      ],
-      type: "group",
-    };
+    const excludeFilter = [
+      filterRule("body", "IS_NONE_OF", [
+        "body_moon",
+        "body-type_asteroid",
+        "body-type_point",
+      ]),
+      filterRule("aspect", "IS_ANY_OF", [
+        "event-type_simple-aspect",
+        "event-type_compound-aspect",
+      ]),
+    ];
     const excluded = scanSkyfieldCalendarEvents(
       [
         makeEvent("sun-saturn", "Sun square Saturn", [
@@ -458,20 +388,7 @@ describe(scanSkyfieldCalendarEvents, () => {
     "draws every sixteenth of the wheel when filtering on %s",
     (key) => {
       const { wheel } = scanSkyfieldCalendarEvents([], NOON, {
-        filter: {
-          combinator: "and",
-          id: "sixteenths",
-          rules: [
-            {
-              id: "span",
-              operator: "is_any_of",
-              path: ["tag:year-event"],
-              type: "rule",
-              value: [key],
-            },
-          ],
-          type: "group",
-        },
+        filter: [filterRule("year-event", "IS_ANY_OF", [key])],
       });
 
       expect(wheel).toStrictEqual(
@@ -486,20 +403,11 @@ describe(scanSkyfieldCalendarEvents, () => {
     ]);
     const scanned = scanSkyfieldCalendarEvents([event], NOON);
     const hinted = scanSkyfieldCalendarEvents([], NOON, {
-      filter: {
-        combinator: "and",
-        id: "filter",
-        rules: [
-          {
-            id: "rule",
-            operator: "is_any_of",
-            path: ["tag:year-division"],
-            type: "rule",
-            value: ["year-division_wheel-eighths"],
-          },
-        ],
-        type: "group",
-      },
+      filter: [
+        filterRule("year-division", "IS_ANY_OF", [
+          "year-division_wheel-eighths",
+        ]),
+      ],
     });
 
     expect(scanned.wheel).toContain("eighths");
@@ -609,20 +517,9 @@ describe(scanSkyfieldCalendarEvents, () => {
       ],
       NOON,
       {
-        filter: {
-          combinator: "and",
-          id: "direction",
-          rules: [
-            {
-              id: "rule",
-              operator: "is_any_of",
-              path: ["tag:direction"],
-              type: "rule",
-              value: ["direction_retrograde"],
-            },
-          ],
-          type: "group",
-        },
+        filter: [
+          filterRule("direction", "IS_ANY_OF", ["direction_retrograde"]),
+        ],
       },
     );
 
@@ -642,20 +539,7 @@ describe(scanSkyfieldCalendarEvents, () => {
     ["lunar-day_moonrise", []],
   ])("seeds the bodies a filter on %s names", (key, expected) => {
     const { bodies, wheel } = scanSkyfieldCalendarEvents([], NOON, {
-      filter: {
-        combinator: "and",
-        id: "filter",
-        rules: [
-          {
-            id: "rule",
-            operator: "is_any_of",
-            path: ["tag:body"],
-            type: "rule",
-            value: [key],
-          },
-        ],
-        type: "group",
-      },
+      filter: [filterRule("body", "IS_ANY_OF", [key])],
     });
 
     expect(bodies).toStrictEqual(expected);
@@ -679,27 +563,14 @@ describe(scanSkyfieldCalendarEvents, () => {
   });
 
   it("keeps a focused body plotted, but never against a filter", () => {
-    const rule = (
-      operator: "contains_any_of" | "is_none_of",
-      tag: string,
-    ): EventFilterNode => ({
-      id: tag,
-      operator,
-      path: ["tag:body"],
-      type: "rule" as const,
-      value: [tag],
-    });
     const scan = (include: string, exclude?: string): readonly string[] =>
       scanSkyfieldCalendarEvents([], NOON, {
-        filter: {
-          combinator: "and",
-          id: "focus",
-          rules: [
-            rule("contains_any_of", include),
-            ...(exclude === undefined ? [] : [rule("is_none_of", exclude)]),
-          ],
-          type: "group",
-        },
+        filter: [
+          filterRule("body", "IS_ANY_OF", [include]),
+          ...(exclude === undefined
+            ? []
+            : [filterRule("body", "IS_NONE_OF", [exclude])]),
+        ],
         focusBodySlugs: ["mars"],
       }).bodies;
 
@@ -708,5 +579,49 @@ describe(scanSkyfieldCalendarEvents, () => {
       "mars",
     );
     expect(scan("body-type_luminary")).not.toContain("mars");
+  });
+
+  it("plots only the bodies a body filter names, a comparison naming none", () => {
+    const events = [
+      makeEvent("aspect", "Venus Square Mars", [
+        "body_venus",
+        "body_mars",
+        "simple-aspect_square",
+      ]),
+      makeEvent("phase", "Full Moon", ["moon-phase_full"]),
+      makeEvent("season", "Spring", ["season_spring", "sign_x"]),
+    ];
+    const { aspects, bodies, bodyEvents, signs, wheel } =
+      scanSkyfieldCalendarEvents(events, NOON, {
+        filter: [
+          filterRule("body", "IS_ANY_OF", ["body_venus"]),
+          filterRule("hour", "GT", [3]),
+        ],
+      });
+
+    expect(bodies).toStrictEqual(["venus"]);
+    expect(aspects).toStrictEqual([]);
+    expect(bodyEvents.has("moon")).toBe(false);
+    expect(signs).toStrictEqual([]);
+    expect(wheel).toContain("spring");
+  });
+
+  it("draws one eclipse for an event tagged twice, and one chord for a two body pattern", () => {
+    const events = [
+      makeEvent("eclipse", "Solar Eclipse", [
+        "eclipse_solar-eclipse",
+        "eclipse_total",
+      ]),
+      makeEvent("pattern", "Venus Mars Stellium", [
+        "body_venus",
+        "body_mars",
+        "compound-aspect_stellium",
+      ]),
+    ];
+    const { aspects, eclipses } = scanSkyfieldCalendarEvents(events, NOON);
+
+    expect(eclipses).toHaveLength(1);
+    expect(aspects).toHaveLength(1);
+    expect(aspects[0]?.slug).toBe("stellium");
   });
 });

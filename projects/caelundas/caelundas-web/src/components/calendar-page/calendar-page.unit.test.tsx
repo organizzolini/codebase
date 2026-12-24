@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
@@ -17,7 +17,7 @@ const LOADED: CalendarData = {
   filter: undefined,
   grouping: [],
   groups: null,
-  layout: "month",
+  layout: "calendar-month",
   metrics: null,
   page: null,
 };
@@ -39,22 +39,16 @@ describe(CalendarPage, () => {
     expect(screen.getByTestId("index-calendar")).toBeDefined();
   });
 
-  it("drops unoffered tags from the link in place", async () => {
+  it("leaves a link naming a tag no menu offers as it is", async () => {
     serveCalendarApi();
-    const { getSearch, wrapper } = await createSearchWrapper({
-      group: ["tag:missing"],
+    const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper({
+      group: [["missing"]],
     });
+    const before = getHistoryLength();
 
-    render(
-      <CalendarPage
-        group={[{ field: "tag:missing" }]}
-        loaded={LOADED}
-      />,
-      { wrapper },
-    );
+    render(<CalendarPage loaded={LOADED} />, { wrapper });
 
-    await waitFor(() => {
-      expect(getSearch().group).toBeUndefined();
-    });
+    expect(getSearch().group).toStrictEqual([["missing"]]);
+    expect(getHistoryLength()).toBe(before);
   });
 });

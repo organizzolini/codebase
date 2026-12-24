@@ -7,6 +7,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../../../testing/api/caelundas-api";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
+import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
 import {
   advanceSkyfieldPlayback,
@@ -248,22 +249,11 @@ describe(useSkyfield, () => {
     const api = serveCalendarApi();
 
     await renderSky({
-      filter: {
-        combinator: "and",
-        id: "calendar-signs-filter",
-        rules: [
-          {
-            id: "r1",
-            operator: "is_any_of",
-            path: ["tag:sign-portion"],
-            type: "rule",
-            value: ["sign-portion_whole"],
-          },
-        ],
-        type: "group",
-      },
+      filter: [
+        filterRule("sign-portion", "IS_ANY_OF", ["sign-portion_whole"]),
+        dateRule("2026-12-18"),
+      ],
       layout: "skyfield",
-      "layout.date": "2026-12-18",
       "skyfield.signPie": true,
       "skyfield.stars": false,
     });
@@ -340,7 +330,16 @@ describe(useSkyfield, () => {
       expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
     });
 
-    router.search = { layout: "skyfield", "layout.date": "2026-12-01" };
+    router.search = {
+      filter: [
+        {
+          field: "date",
+          operator: "BETWEEN",
+          values: ["2026-12-01", "2026-12-01"],
+        },
+      ],
+      layout: "skyfield",
+    };
     rerender();
 
     // Before the API answers, at the angle it will answer.
@@ -409,17 +408,9 @@ describe(useSkyfield, () => {
 
   it("asks again for a focus only when it adds a plotted body", async () => {
     const api = serveCalendarApi();
-    const filter = {
-      rules: [
-        {
-          field: "tags",
-          operator: "contains_any_of",
-          type: "rule",
-          value: ["simple-aspect_square"],
-        },
-      ],
-      type: "group",
-    };
+    const filter = [
+      filterRule("aspect", "IS_ANY_OF", ["simple-aspect_square"]),
+    ];
 
     router.search = { filter, layout: "skyfield" };
     router.previous = undefined;
@@ -454,19 +445,11 @@ describe(useSkyfield, () => {
     const api = serveCalendarApi();
 
     await renderSky({
-      filter: {
-        rules: [
-          {
-            field: "tags",
-            operator: "contains_any_of",
-            type: "rule",
-            value: ["simple-aspect_square"],
-          },
-        ],
-        type: "group",
-      },
+      filter: [
+        filterRule("aspect", "IS_ANY_OF", ["simple-aspect_square"]),
+        dateRule("2026-12-18"),
+      ],
       layout: "skyfield",
-      "layout.date": "2026-12-18",
       "skyfield.focus": "aspect:trine:mars:venus",
     });
 

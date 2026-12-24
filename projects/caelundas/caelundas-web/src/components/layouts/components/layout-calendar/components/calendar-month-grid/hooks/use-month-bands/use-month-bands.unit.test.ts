@@ -67,4 +67,19 @@ describe(useMonthBands, () => {
     expect(result.current.getBarMode("month")).toBe("contracted");
     expect(result.current.getBarMode("2026-03-08")).toBe("contracted");
   });
+
+  it("takes a new state from the link over what its bars hold", () => {
+    const { rerender, result } = renderHook(
+      (initial: "contracted" | "grouped") =>
+        useMonthBands(initial, "2026-03-01", WEEKS),
+      { initialProps: "grouped" },
+    );
+
+    act(() => {
+      result.current.setBarMode("month")("expanded");
+    });
+    rerender("contracted");
+
+    expect(result.current.getBarMode("month")).toBe("contracted");
+  });
 });

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { DERIVED_GROUP_ICONS } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { DERIVED_GROUP_ICONS } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 
 import type { UseLevelIconsResult } from "./use-level-icons.types";
 
@@ -20,7 +20,7 @@ export function useLevelIcons(): UseLevelIconsResult {
       const icons: (string | undefined)[] = [];
 
       for (const field of levelsKey === "" ? [] : levelsKey.split("|")) {
-        icons.push(derived.get(field));
+        icons.push(derived.get(field.replace("_", "-")));
       }
 
       return icons;

@@ -1,14 +1,10 @@
 import { createElement } from "react";
 
-import {
-  DISCRETE_OPERATORS,
-  TAG_FIELD_PREFIX,
-} from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { useEventQueryFilterRules } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
+import { useEventQueryFilterRules } from "./hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { useTimingPicks } from "./hooks/use-timing-picks/use-timing-picks";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -107,7 +103,7 @@ function toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick {
   return {
     fieldId: tag.field.id,
     multi: true,
-    operator: DISCRETE_OPERATORS.isAnyOf,
-    value: tag.value?.id ?? tag.field.id.slice(TAG_FIELD_PREFIX.length),
+    operator: "IS_ANY_OF",
+    values: [tag.id],
   };
 }

@@ -10,7 +10,7 @@ import {
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
 import { OPEN_END } from "../../../../../../../calendar-frame/events-api.constants";
-import { createEventGroupFields } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventQueryMenu } from "./use-event-query-menu";
 
@@ -25,9 +25,9 @@ describe(useEventQueryMenu, () => {
       expect(
         listEventTags(QUERY_EVENT, fields).map((tag) => [tag.id, tag.name]),
       ).toStrictEqual([
-        ["tag:body", "Body"],
+        ["body", "Body"],
         ["body_mars", "Mars"],
-        ["tag:simple-aspect", "Simple Aspect"],
+        ["simple-aspect", "Simple Aspect"],
         ["simple-aspect_conjunct", "Conjunct"],
       ]);
     });

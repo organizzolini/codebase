@@ -11,15 +11,15 @@ import { findFixtureFacets } from "../../../../../testing/calendar/calendar-face
 import { useFacetTree } from "./use-facet-tree";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryCatalogOption } from "@codebase/presentation";
 
 function build(
   capability: UseFacetTreeProperties["capability"],
   facets: readonly FacetFieldsFragment[],
   selected?: readonly string[],
-): CascaderNode[] {
+): QueryCatalogOption[] {
   return renderHook(() =>
     useFacetTree({
       capability,
@@ -31,17 +31,17 @@ function build(
 }
 
 /** A tree as `[value, label, children]` rows, folders marked with a `*`. */
-function outline(nodes: readonly CascaderNode[]): unknown[] {
+function outline(nodes: readonly QueryCatalogOption[]): unknown[] {
   return nodes.map((node) => [
-    node.data === undefined ? node.value : `${node.value}*`,
-    node.label,
+    node.folder ? `${node.slug}*` : node.slug,
+    node.name,
     outline(node.children ?? []),
   ]);
 }
 
 /** The values of a level of an outline. */
-function valuesOf(nodes: readonly CascaderNode[]): unknown[] {
-  return nodes.map((node) => node.value);
+function valuesOf(nodes: readonly QueryCatalogOption[]): unknown[] {
+  return nodes.map((node) => node.slug);
 }
 
 describe(useFacetTree, () => {
@@ -63,7 +63,7 @@ describe(useFacetTree, () => {
     const rows = build("group", fixture);
     const [event, body] = rows;
 
-    expect(rows.map((row) => row.label)).toStrictEqual([
+    expect(rows.map((row) => row.name)).toStrictEqual([
       "Event",
       "Body",
       "Sign",
@@ -71,17 +71,17 @@ describe(useFacetTree, () => {
       "Planetary",
       "Date",
     ]);
-    expect(event?.value).toBe("heading:Event");
-    expect(event?.data).toStrictEqual({ folder: true });
+    expect(event?.slug).toBe("heading:Event");
+    expect(event?.folder).toBe(true);
     expect(valuesOf(body?.children ?? [])).toStrictEqual([
       "body",
       "body-type",
       "body-polarity",
     ]);
     expect(outline(body?.children?.[0]?.children ?? [])).toStrictEqual([
-      ["section:tag:body:Luminaries*", "Luminaries", [["body_sun", "Sun", []]]],
+      ["section:body:Luminaries*", "Luminaries", [["body_sun", "Sun", []]]],
       [
-        "section:tag:body:Planets*",
+        "section:body:Planets*",
         "Planets",
         [
           ["body_mercury", "Mercury", []],
@@ -102,7 +102,7 @@ describe(useFacetTree, () => {
     (capability) => {
       const rows = build(capability, fixture);
 
-      expect(rows.map((row) => row.label)).toStrictEqual([
+      expect(rows.map((row) => row.name)).toStrictEqual([
         "Event",
         "Body",
         "Sign",
@@ -110,19 +110,19 @@ describe(useFacetTree, () => {
         "Planetary",
       ]);
       expect(outline(rows[1]?.children ?? [])).toStrictEqual([
-        ["tag:body", "Body", []],
-        ["tag:body-type", "Body Type", []],
-        ["tag:body-polarity", "Body Polarity", []],
+        ["body", "Body", []],
+        ["body-type", "Body Type", []],
+        ["body-polarity", "Body Polarity", []],
       ]);
     },
   );
 
   it("limits the fields to those the selected columns name", () => {
-    const rows = build("sort", fixture, ["tag:body", "tag:direction"]);
+    const rows = build("sort", fixture, ["body", "direction"]);
 
     expect(rows.flatMap((row) => valuesOf(row.children ?? []))).toStrictEqual([
-      "tag:body",
-      "tag:direction",
+      "body",
+      "direction",
     ]);
   });
 
@@ -131,7 +131,7 @@ describe(useFacetTree, () => {
     const planets = body?.children?.[0]?.children?.[1];
     const mars = planets?.children?.[2];
 
-    expect(mars?.label).toBe("Mars");
+    expect(mars?.name).toBe("Mars");
     expect(mars?.keywords).toStrictEqual([
       "Mars",
       "Body / Mars",
@@ -156,8 +156,8 @@ describe(useFacetTree, () => {
     const [mars, moon] = bodies?.children ?? [];
 
     expect(mars?.icon).toBeDefined();
-    expect(mars?.description).toBe("War · 3 events");
-    expect(moon?.description).toBe("1 event");
+    expect(mars?.note).toBe("War · 3 events");
+    expect(moon?.note).toBe("1 event");
   });
 
   it("leaves out a value the Group menu does not offer", () => {
@@ -195,8 +195,8 @@ describe(useFacetTree, () => {
       ["body*", "Body", [["body_mars", "Mars", []]]],
     ]);
     expect(outline(build("sort", facets))).toStrictEqual([
-      ["tag:hidden", "Hidden", []],
-      ["tag:body", "Body", []],
+      ["hidden", "Hidden", []],
+      ["body", "Body", []],
     ]);
   });
 
@@ -208,11 +208,11 @@ describe(useFacetTree, () => {
     const [time, dates, ...rest] = build("group", facets);
 
     expect(rest).toStrictEqual([]);
-    expect(time?.value).toBe("heading:Time");
+    expect(time?.slug).toBe("heading:Time");
     expect(valuesOf(time?.children ?? [])).toStrictEqual(["temporality"]);
-    expect(dates?.label).toBe("Date");
-    expect(dates?.value).toBe("date");
-    expect(dates?.children?.map((row) => row.label)).toStrictEqual([
+    expect(dates?.name).toBe("Date");
+    expect(dates?.slug).toBe("date");
+    expect(dates?.children?.map((row) => row.name)).toStrictEqual([
       "During",
       "Start",
       "End",
@@ -224,10 +224,10 @@ describe(useFacetTree, () => {
     const [during, start, end] = dates?.children ?? [];
 
     expect({
-      date: dates?.description,
-      during: during?.description,
-      end: end?.description,
-      start: start?.description,
+      date: dates?.note,
+      during: during?.note,
+      end: end?.note,
+      start: start?.note,
     }).toStrictEqual({
       date: "Periods an event covers, starts in or ends in.",
       during: "Periods an event covers.",
@@ -240,14 +240,14 @@ describe(useFacetTree, () => {
     const [dates] = build("group", DERIVED_FACETS);
     const during = dates?.children?.[0];
 
-    expect(during?.value).toBe("edge:during");
-    expect(during?.children?.map((row) => row.label)).toStrictEqual([
+    expect(during?.slug).toBe("edge:during");
+    expect(during?.children?.map((row) => row.name)).toStrictEqual([
       "Year",
       "Month",
       "Week",
       "Day",
     ]);
-    expect(during?.children?.map((row) => row.value)).toStrictEqual([
+    expect(during?.children?.map((row) => row.slug)).toStrictEqual([
       "during-year",
       "during-month",
       "during-week",
@@ -259,12 +259,12 @@ describe(useFacetTree, () => {
     const [dates] = build("group", DERIVED_FACETS.toReversed());
     const [, start] = dates?.children ?? [];
 
-    expect(dates?.children?.map((row) => row.label)).toStrictEqual([
+    expect(dates?.children?.map((row) => row.name)).toStrictEqual([
       "During",
       "Start",
       "End",
     ]);
-    expect(start?.children?.map((row) => row.label)).toStrictEqual([
+    expect(start?.children?.map((row) => row.name)).toStrictEqual([
       "Year",
       "Month",
       "Week",
@@ -277,7 +277,7 @@ describe(useFacetTree, () => {
   it("shows no Date folder when the facets hold no date field", () => {
     const listed = build("group", [facet({ id: "body", name: "Body" })]);
 
-    expect(listed.map((row) => row.label)).toStrictEqual(["Body"]);
+    expect(listed.map((row) => row.name)).toStrictEqual(["Body"]);
   });
 
   it("lists nothing when the API offers no field", () => {
@@ -287,7 +287,7 @@ describe(useFacetTree, () => {
   it("lists the Date folder alone without tag fields", () => {
     const rows = build("group", DERIVED_FACETS);
 
-    expect(rows.map((row) => row.label)).toStrictEqual(["Date"]);
+    expect(rows.map((row) => row.name)).toStrictEqual(["Date"]);
   });
 
   it("leaves a derived field the page has no period for out of the Group tree", () => {
@@ -297,7 +297,7 @@ describe(useFacetTree, () => {
   });
 
   describe("for a layout", () => {
-    const withLayout = (layout: LayoutName): CascaderNode[] =>
+    const withLayout = (layout: LayoutName): QueryCatalogOption[] =>
       renderHook(() =>
         useFacetTree({ capability: "group", facets: DERIVED_FACETS, layout }),
       ).result.current.items;
@@ -315,8 +315,8 @@ describe(useFacetTree, () => {
 
       expect(
         dates?.children?.map((row) => [
-          row.label,
-          row.children?.map((period) => period.value),
+          row.name,
+          row.children?.map((period) => period.slug),
         ]),
       ).toStrictEqual([
         ["Start", ["weekday", "hour"]],
@@ -324,7 +324,7 @@ describe(useFacetTree, () => {
       ]);
     });
 
-    it.each(["month", "week", "day"] as const)(
+    it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
       "lists no Date folder in %s",
       (layout) => {
         expect(withLayout(layout)).toStrictEqual([]);
@@ -336,11 +336,11 @@ describe(useFacetTree, () => {
         useFacetTree({
           capability: "group",
           facets: [facet({ id: "body", name: "Body" }), ...DERIVED_FACETS],
-          layout: "month",
+          layout: "calendar-month",
         }),
       ).result.current.items;
 
-      expect(rows.map((row) => row.label)).toStrictEqual(["Body"]);
+      expect(rows.map((row) => row.name)).toStrictEqual(["Body"]);
     });
   });
 });

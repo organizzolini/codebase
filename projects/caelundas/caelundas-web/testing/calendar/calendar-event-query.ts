@@ -1,7 +1,6 @@
 import { vi } from "vitest";
 
-import { EMPTY_EVENT_FILTER } from "../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { createEventGroupFields } from "../../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../src/components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 
@@ -73,7 +72,7 @@ export function createQueryValue(
 ): EventQueryValue {
   return {
     fields: createEventGroupFields([...QUERY_FACETS, ...DERIVED_FACETS]),
-    filter: EMPTY_EVENT_FILTER,
+    filter: [],
     grouping: [],
     isDefaultGrouping: true,
     layout: "table",

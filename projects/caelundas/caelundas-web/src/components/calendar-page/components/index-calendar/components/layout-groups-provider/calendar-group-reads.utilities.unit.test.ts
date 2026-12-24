@@ -42,7 +42,7 @@ function toQuery(
   return toGroupLevelsQuery({
     days: ["2026-03-01", "2026-05-31"],
     extras: undefined,
-    grouping: fields.map((field) => ({ field })),
+    grouping: fields.map((field) => [field]),
     page: options.page,
     pageSize: options.pageSize ?? 100,
     select: undefined,
@@ -403,7 +403,7 @@ describe(readGroupTree, () => {
       client,
       {
         days: ["2026-03-01", "2026-05-31"],
-        grouping: { levels: [{ field: "month" }, { field: "day" }] },
+        grouping: [["month"], ["day"]],
       },
       { isEveryPage: false, open },
     );

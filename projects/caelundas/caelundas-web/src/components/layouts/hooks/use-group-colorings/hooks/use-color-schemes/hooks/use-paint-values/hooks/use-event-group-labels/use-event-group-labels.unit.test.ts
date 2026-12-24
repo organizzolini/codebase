@@ -27,7 +27,7 @@ describe(useEventGroupLabels, () => {
     });
 
     it("leaves a key of a field with no format as it is", () => {
-      expect(formatDerivedKey("tag:tag-body", "Mars")).toBe("Mars");
+      expect(formatDerivedKey("tag-body", "Mars")).toBe("Mars");
     });
 
     it("returns its result", () => {

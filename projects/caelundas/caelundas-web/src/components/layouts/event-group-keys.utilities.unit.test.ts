@@ -2,19 +2,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { facetValue } from "../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../testing/calendar/calendar-facets";
-import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
-import {
-  createTagIndex,
-  readGroupKeys,
-  readLevelGroupKeys,
-} from "./event-group-keys.utilities";
+import { createTagIndex, readGroupKeys } from "./event-group-keys.utilities";
 
 import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   TagIndex,
-} from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../query-bar/hooks/use-group-query/event-groups.types";
 
 let TAGS: TagIndex = { fieldByValue: new Map(), nodes: new Map() };
 
@@ -37,8 +33,8 @@ function makeEvent(
     name: "Event",
     note: "",
     start,
-    tags: tagIds.map((id, depth) => ({
-      depth,
+    tags: tagIds.map((id) => ({
+      depth: 1,
       id,
       name: id,
       names: [id],
@@ -56,7 +52,8 @@ function makeTagField(
 ): EventGroupField {
   return {
     description: label,
-    id: `tag:${id}`,
+    id,
+    isDerived: false,
     label,
     menus: {
       isFilterable: true,
@@ -381,39 +378,30 @@ describe("event group keys utilities", () => {
     });
   });
 
-  describe(readLevelGroupKeys, () => {
+  describe("a level of slugs", () => {
     it("groups by every value of the level's field", () => {
       const conjunction = makeEvent({
         tagIds: ["body_mars", "body_venus", "body-type_planet"],
       });
 
-      expect(
-        readLevelGroupKeys(conjunction, { field: "tag:body" }, TAGS),
-      ).toStrictEqual(["body_venus", "body_mars"]);
-      expect(
-        readLevelGroupKeys(conjunction, { field: "tag:sign" }, TAGS),
-      ).toStrictEqual([]);
+      expect(readGroupKeys(conjunction, ["body"], TAGS)).toStrictEqual([
+        "body_venus",
+        "body_mars",
+      ]);
+      expect(readGroupKeys(conjunction, ["sign"], TAGS)).toStrictEqual([]);
     });
 
-    it("keeps to the picked values, and takes a picked field as itself", () => {
+    it("keeps to the picked values, and makes one group of a field among others", () => {
       const conjunction = makeEvent({
         tagIds: ["body_mars", "body_venus"],
       });
 
-      expect(
-        readLevelGroupKeys(
-          conjunction,
-          { field: "tag:body", tags: ["body_mars"] },
-          TAGS,
-        ),
-      ).toStrictEqual(["body_mars"]);
-      expect(
-        readLevelGroupKeys(
-          conjunction,
-          { field: "tag:*", tags: ["body"] },
-          TAGS,
-        ),
-      ).toStrictEqual(["body"]);
+      expect(readGroupKeys(conjunction, ["body_mars"], TAGS)).toStrictEqual([
+        "body_mars",
+      ]);
+      expect(readGroupKeys(conjunction, ["body", "sign"], TAGS)).toStrictEqual([
+        "body",
+      ]);
     });
 
     it("resolves derived time fields including legacy prefixes", () => {
@@ -423,12 +411,25 @@ describe("event group keys utilities", () => {
         timezone: "UTC",
       });
 
-      expect(
-        readLevelGroupKeys(event, { field: "end-month" }, TAGS),
-      ).toStrictEqual(["end_month_2026_04"]);
-      expect(
-        readLevelGroupKeys(event, { field: "during-month" }, TAGS),
-      ).toStrictEqual(["during_month_2026_03", "during_month_2026_04"]);
+      expect(readGroupKeys(event, ["end_month"], TAGS)).toStrictEqual([
+        "end_month_2026_04",
+      ]);
+      expect(readGroupKeys(event, ["during_month"], TAGS)).toStrictEqual([
+        "during_month_2026_03",
+        "during_month_2026_04",
+      ]);
+    });
+
+    it("reads a level naming periods by their hyphenated spelling", () => {
+      const event = makeEvent({ end: new Date("2026-04-05T23:45:00.000Z") });
+
+      expect(readGroupKeys(event, ["end-month"], TAGS)).toStrictEqual([
+        "end_month_2026_04",
+      ]);
+      expect(readGroupKeys(event, ["during-month"], TAGS)).toStrictEqual([
+        "during_month_2026_03",
+        "during_month_2026_04",
+      ]);
     });
   });
 });

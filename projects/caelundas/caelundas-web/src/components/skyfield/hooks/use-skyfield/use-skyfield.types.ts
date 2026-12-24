@@ -4,7 +4,7 @@ import type {
   SkyfieldInput,
   SkyfieldSkyFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { FilterRule } from "../../../calendar-frame/events-api.types";
 import type { SkyfieldBodyDetail } from "./skyfield.types";
 
 /** A sky the API answered. */
@@ -21,7 +21,7 @@ export type SkyfieldOptions = Omit<
   "constellationCards" | "skyOpacity" | "starCards"
 > & {
   /** Calendar filter used client-side to scan loaded `calendarEvents`. */
-  filter?: EventFilterQuery | undefined;
+  filter?: readonly FilterRule[] | undefined;
   /** Bodies the focus keeps plotted after their events end. */
   focusBodySlugs?: readonly string[] | undefined;
   /** The Skyfield layout, rather than the backdrop behind another. */

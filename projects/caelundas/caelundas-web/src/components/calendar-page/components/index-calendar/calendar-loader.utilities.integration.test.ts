@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { findDayCell } from "../../../../../testing/calendar/calendar-page";
 import {
-  filterGroup,
+  dateRule,
   filterLink,
-  tagRule,
+  filterRule,
+  monthRule,
 } from "../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 
@@ -14,10 +15,10 @@ import { renderCalendarRoute } from "../../../../../testing/render-route";
 describe("calendar states", () => {
   it("clears the filters from the notice that blames them", async () => {
     await renderCalendarRoute(
-      filterLink(
-        "2026-04-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["body_mercury"])),
-      ),
+      filterLink([
+        filterRule("body", "IS_ANY_OF", ["body_mercury"]),
+        dateRule("2026-04-01"),
+      ]),
     );
 
     fireEvent.click(
@@ -33,10 +34,7 @@ describe("calendar states", () => {
 
   it("clears the filters from the notice a grouped table shows when they match nothing", async () => {
     await renderCalendarRoute(
-      `${filterLink(
-        "2026-04-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["body_mercury"])),
-      )}&layout=table`,
+      `${filterLink([filterRule("body", "IS_ANY_OF", ["body_mercury"]), monthRule("2026-04-01")])}&layout=table`,
     );
 
     fireEvent.click(
@@ -53,7 +51,7 @@ describe("calendar states", () => {
 
   it("offers the jump to the data from the notice a grouped table shows outside it", async () => {
     await renderCalendarRoute(
-      `${filterLink("2030-06-01", filterGroup("and"))}&layout=table`,
+      `${filterLink([dateRule("2030-06-01")])}&layout=table`,
     );
 
     await expect(

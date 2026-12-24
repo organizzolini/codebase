@@ -9,7 +9,14 @@ import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 export const FACET_MENUS: Readonly<
   Record<UseFacetTreeProperties["capability"], TagMenuFlag>
 > = {
+  filter: "isFilterable",
   group: "isGroupable",
   select: "isSelectable",
   sort: "isSortable",
 };
+
+/** Leads the slug of a menu heading, which only gathers fields. */
+export const HEADING_PREFIX = "heading:";
+
+/** Leads the slug of a section, which only gathers a field's values. */
+export const SECTION_PREFIX = "section:";

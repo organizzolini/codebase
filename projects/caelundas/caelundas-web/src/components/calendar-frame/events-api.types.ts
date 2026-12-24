@@ -7,7 +7,6 @@ import type {
   PaginationInput,
   SortLevelInput,
 } from "../../graphql/generated/operations";
-import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
@@ -165,20 +164,9 @@ export interface EventFilterRuleInput {
 }
 
 /**
- * Grouping levels and optional color level carried through client state.
+ * Each level's slugs, as the link and the API's grouping take them.
  */
-export interface EventGroupingInput {
-  colorBy?: EventGroupLevelInput | null | undefined;
-  levels?: EventGroupLevelInput[] | null | undefined;
-}
-
-/**
- * One grouping level carried through client state before translation to `calendarEvents.grouping`.
- */
-export interface EventGroupLevelInput {
-  field: string;
-  tags?: null | string[] | undefined;
-}
+export type EventGrouping = readonly (readonly string[])[];
 
 /**
  * One page answered: events and place.
@@ -222,9 +210,18 @@ export interface EventsReadQuery {
   /** Only the events starting or ending on one of `days`. */
   edgesOnly?: boolean | undefined;
   filter?: EventFilterGroupInput | null | undefined;
-  grouping?: EventGroupingInput | null | undefined;
+  grouping?: EventGrouping | undefined;
   select?: EventSelectionInput | null | undefined;
-  sort?: null | QuerySortLevel[] | undefined;
+  sort?: null | SortLevelInput[] | undefined;
+}
+
+/**
+ * One filter rule as the link and the API spell it.
+ */
+export interface FilterRule {
+  field: string;
+  operator: FilterOperator;
+  values: string[];
 }
 
 /**
@@ -377,6 +374,7 @@ export interface OpenGroupCallContext {
   base: CalendarEventsVariables;
   /** What the level's count reads count. */
   extras?: GroupExtras | undefined;
+  grouping?: EventGrouping | undefined;
   isLeaf?: boolean | undefined;
   pagination?: PaginationInput | undefined;
 }
@@ -402,18 +400,18 @@ export interface OpenGroupStep {
  */
 export interface PageData {
   count: number;
-  limit: number;
   page: number;
+  size: number;
   total: number;
 }
 
 /**
- * A page's place from 1 and row limit; `flat` counts events.
+ * A page's place from 1 and size in rows; `flat` counts events.
  */
 export interface PageQuery {
   flat?: boolean;
-  limit: number;
   page: number;
+  size: number;
 }
 
 /**

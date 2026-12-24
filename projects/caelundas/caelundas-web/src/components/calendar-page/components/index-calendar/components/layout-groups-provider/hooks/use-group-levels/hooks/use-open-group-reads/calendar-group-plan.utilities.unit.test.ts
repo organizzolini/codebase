@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { createTestQueryClient } from "../../../../../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import {
+  dateRule,
+  monthRule,
+} from "../../../../../../../../../../../testing/event-filters";
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
-import { EMPTY_EVENT_FILTER } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { toSortLevels } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { readSelectedMetrics } from "../../../../../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { chooseMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
 import {
@@ -22,30 +25,32 @@ import {
 
 import type {
   CalendarEventsRead,
-  EventGroupLevelInput,
+  EventGrouping,
   GroupNodeRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
-const GROUPING = [{ field: "year" }, { field: "month" }];
-const MARCH = { "layout.date": "2026-03-15" } as const;
+const GROUPING = [["year"], ["month"]];
+const MARCH = { filter: [dateRule("2026-03-15")] } as const;
 const METRICS = ["unique-names", "duration"];
+// The link names the duration metric in full; `duration` is the column.
+const SELECT = ["unique-names", "total-duration"];
 
 /** The tree a load plans for a link: the metrics chosen from the catalog for a metric layout, its inputs, then the plan. */
 async function plan(
   search: CalendarSearch,
   context: Readonly<{
     filter?: ReturnType<typeof toEventFilterInput>;
-    grouping?: readonly EventGroupLevelInput[];
+    grouping?: EventGrouping;
   }> = {},
 ): Promise<ReturnType<typeof planGroupTree>> {
   serveCalendarApi();
 
   const chosen = await chooseMetrics(client, {
     layout: search.layout,
-    linked: search["select.metrics"],
-    sort: toSortLevels(search.sort),
+    linked: readSelectedMetrics(search.select),
+    sort: search.sort ?? [],
   });
   const inputs = resolveTreeInputs(search, {
     anchor: ANCHOR,
@@ -65,7 +70,7 @@ describe(planGroupTree, () => {
     client.clear();
   });
 
-  it.each([undefined, "month"] as const)(
+  it.each([undefined, "calendar-month"] as const)(
     "reads the month's tree by the month's query, to the last page, for %s",
     async (layout) => {
       const planned = await plan({ ...MARCH, layout });
@@ -75,7 +80,7 @@ describe(planGroupTree, () => {
           anchor: ANCHOR,
           filter: null,
           grouping: GROUPING,
-          layout: "month",
+          layout: "calendar-month",
           sort: [],
         }),
       );
@@ -90,8 +95,8 @@ describe(planGroupTree, () => {
   it("reads the timeline's tree by the timeline's query, over its scale, to the last page", async () => {
     const planned = await plan({
       ...MARCH,
+      filter: [dateRule("2026-03-15", "2026-03-21")],
       layout: "timeline",
-      "layout.scale": "week",
     });
 
     expect(planned?.query).toStrictEqual(
@@ -105,7 +110,10 @@ describe(planGroupTree, () => {
     );
     expect(planned?.options.isEveryPage).toBe(true);
 
-    const monthly = await plan({ ...MARCH, layout: "timeline" });
+    const monthly = await plan({
+      filter: [monthRule("2026-03-15")],
+      layout: "timeline",
+    });
 
     expect(monthly?.query).toStrictEqual(
       toTimelineInputQuery({
@@ -120,18 +128,17 @@ describe(planGroupTree, () => {
 
   it("reads the table's tree by the table's query, with its columns, page and rows, to the first page", async () => {
     const planned = await plan({
-      ...MARCH,
       layout: "table",
-      limit: 25,
       page: 2,
-      "select.columns": ["name", "duration"],
+      select: ["name", "duration"],
+      size: 25,
     });
 
     expect(planned?.query).toStrictEqual({
       days: ["2026-03-01", "2026-03-31"],
       extras: { columns: ["group", "name", "duration"] },
       filter: null,
-      grouping: { levels: GROUPING },
+      grouping: GROUPING,
       page: 2,
       pageSize: 25,
       select: { columns: ["name", "duration"] },
@@ -143,8 +150,8 @@ describe(planGroupTree, () => {
   it("selects every tag for the table's colors only while they are on, and counts the default columns when the link names none", async () => {
     const planned = await plan({
       ...MARCH,
+      display: [],
       layout: "table",
-      "layout.colors": false,
     });
 
     expect(planned?.query.select).toStrictEqual({
@@ -161,9 +168,9 @@ describe(planGroupTree, () => {
     async (layout) => {
       const planned = await plan({
         ...MARCH,
+        filter: [dateRule("2026-03-15", "2026-03-20")],
         layout,
-        "layout.end": "2026-03-20",
-        "select.metrics": METRICS,
+        select: SELECT,
       });
 
       expect(planned?.query).toStrictEqual(
@@ -188,13 +195,13 @@ describe(planGroupTree, () => {
   it("compares only when the link compares and the grouping allows", async () => {
     const compared = {
       ...MARCH,
+      display: ["colors", "compare"] as ("colors" | "compare")[],
       layout: "totals",
-      "layout.compare": true,
-      "select.metrics": METRICS,
+      select: SELECT,
     } as const;
 
     const comparable = await plan(compared, {
-      grouping: [{ field: "weekday" }],
+      grouping: [["weekday"]],
     });
     const ruledOut = await plan(compared);
 
@@ -205,13 +212,13 @@ describe(planGroupTree, () => {
   });
 
   it("reads by the filter as the API's input and the sorts it orders, none by a metric", async () => {
-    const filter = toEventFilterInput(EMPTY_EVENT_FILTER);
+    const filter = toEventFilterInput([]);
     const search: CalendarSearch = {
       ...MARCH,
-      layout: "month",
+      layout: "calendar-month",
       sort: [
-        { direction: "asc", key: "name" },
-        { direction: "desc", key: "metric", metric: "events" },
+        { field: "name", order: "ASCENDING" },
+        { field: "events", order: "DESCENDING" },
       ],
     };
     const planned = await plan(search, { filter });
@@ -220,7 +227,7 @@ describe(planGroupTree, () => {
     expect(planned?.query.sort).toHaveLength(1);
   });
 
-  it.each(["week", "day"] as const)(
+  it.each(["calendar-week", "calendar-day"] as const)(
     "reads the %s's tree by the calendar's query, to the last page",
     async (layout) => {
       const planned = await plan({ ...MARCH, layout });
@@ -238,9 +245,9 @@ describe(planGroupTree, () => {
   );
 
   it.each([
-    "month",
-    "week",
-    "day",
+    "calendar-month",
+    "calendar-week",
+    "calendar-day",
     "timeline",
     "table",
     "charts",
@@ -255,7 +262,11 @@ describe(planGroupTree, () => {
     const OPEN = ["/0:2026", "2026-03-04/0:2026/1:2026-03"];
 
     it("holds the groups open on a day for the month alone, which draws them there", async () => {
-      const month = await plan({ ...MARCH, layout: "month", open: OPEN });
+      const month = await plan({
+        ...MARCH,
+        layout: "calendar-month",
+        open: OPEN,
+      });
       const table = await plan({ ...MARCH, layout: "table", open: OPEN });
       const timeline = await plan({ ...MARCH, layout: "timeline", open: OPEN });
 
@@ -267,7 +278,7 @@ describe(planGroupTree, () => {
       expect(timeline?.options.open).toStrictEqual(["/0:2026"]);
     });
 
-    it.each(["week", "day"] as const)(
+    it.each(["calendar-week", "calendar-day"] as const)(
       "holds for the %s the groups open in an all-day column, and none open only in an hour-grid block",
       async (layout) => {
         const planned = await plan({
@@ -283,7 +294,7 @@ describe(planGroupTree, () => {
     it("leaves out a group whose parent the link does not hold open, which the page never seeds", async () => {
       const planned = await plan({
         ...MARCH,
-        layout: "month",
+        layout: "calendar-month",
         open: ["/0:2026/1:2026-03"],
       });
 
@@ -312,7 +323,7 @@ describe(planGroupTree, () => {
               values: [{ metric: "events", previous: null, value }],
             },
           ],
-          page: { count: 1, limit: 1000, page: 1, total: 1 },
+          page: { count: 1, page: 1, size: 1000, total: 1 },
         },
         timezone: "UTC",
         values: [],

@@ -7,11 +7,11 @@ import { stubChartSize } from "../../../../../../../testing/metrics/chart-size";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
 import { renderWithSearch } from "../../../../../../../testing/render-with-search";
 import { LayoutGroupsProvider } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider";
-import { GroupStrip } from "../../../../../query-bar/components/group-strip/group-strip";
+import { QueryBar } from "../../../../../query-bar/query-bar";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
+import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {
@@ -25,11 +25,7 @@ vi.mock("@codebase/presentation", async () => {
 // continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUPING: EventGroupLevelInput[] = [
-  { field: "year" },
-  { field: "month" },
-  { field: "day" },
-];
+const GROUPING: EventGrouping = [["year"], ["month"], ["day"]];
 
 /**
  * The chart's drawn pieces, in the order of its series: each stack position across the bars, the first bar's piece then the second's.
@@ -48,7 +44,7 @@ function readBars(): string[] {
 }
 
 async function renderChartWithStrip(
-  grouping: EventGroupLevelInput[] = GROUPING,
+  grouping: EventGrouping = GROUPING,
 ): Promise<void> {
   serveCalendarApi();
 
@@ -61,7 +57,7 @@ async function renderChartWithStrip(
 
   await renderWithSearch(
     <LayoutGroupsProvider>
-      <GroupStrip
+      <QueryBar
         facets={[]}
         layout="charts"
       />
@@ -76,7 +72,7 @@ async function renderChartWithStrip(
         tree={tree}
       />
     </LayoutGroupsProvider>,
-    { group: grouping },
+    { group: grouping, layout: "charts" },
   );
 }
 
@@ -125,7 +121,7 @@ describe("charts segments", () => {
   ])(
     "draws a bar per value of the %s field, an event counted under each it has",
     async (field, bars) => {
-      await renderChartWithStrip([{ field: `tag:${field}` }]);
+      await renderChartWithStrip([[field]]);
 
       await waitFor(() => {
         expect(readBars()).toStrictEqual(bars);

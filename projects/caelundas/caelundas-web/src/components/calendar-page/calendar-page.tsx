@@ -1,15 +1,9 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
-
 import { useIndexParts } from "../layouts-skeleton/hooks/use-index-parts/use-index-parts";
-import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useLayoutParameters } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
-import { findLoadedFor } from "../query-bar/components/layout-strips/components/page-strip/calendar-page-place.utilities";
-import { useUnofferedTags } from "../query-bar/hooks/use-facet-tree/hooks/use-unoffered-tags/use-unoffered-tags";
+import { useLayoutParameters } from "../query-bar/hooks/use-layout-parameters/use-layout-parameters";
 
+import { findLoadedFor } from "./calendar-page-place.utilities";
 import { IndexCalendar } from "./components/index-calendar/index-calendar";
 
-import type { CalendarSearch } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./components/index-calendar/calendar-loader.types";
 import type { ReactNode } from "react";
 
@@ -20,66 +14,31 @@ import type { ReactNode } from "react";
  */
 export interface CalendarPageProperties {
   className?: string;
-  columns?: CalendarSearch["select.columns"];
-  filter?: CalendarSearch["filter"];
-  group?: CalendarSearch["group"];
   isFetching?: boolean;
   isWide?: boolean;
   loaded: CalendarData;
-  sort?: CalendarSearch["sort"];
 }
 
 // 🧩 Component
 
 /**
- * Resolves default layout, time zone, and tag pruning around the calendar view.
+ * Resolves the default layout and time zone around the calendar view.
  */
 export function CalendarPage(
   properties: Readonly<CalendarPageProperties>,
 ): ReactNode {
-  const {
-    className,
-    columns,
-    filter,
-    group,
-    isFetching = false,
-    isWide = true,
-    loaded,
-    sort,
-  } = properties;
+  const { className, isFetching = false, isWide = true, loaded } = properties;
 
   // 🪝 Hooks
   const { getDefaultLayout, readTimeZone } = useIndexParts();
-  const { dropUnofferedTags } = useUnofferedTags();
   const timeZone = readTimeZone(loaded.dataset);
   const layoutHandlers = useLayoutParameters(timeZone);
-  const navigate = useNavigate({ from: "/" });
 
   // 🏗 Setup
   const layout = layoutHandlers.params.layout ?? getDefaultLayout(isWide);
-  // What the link names that the menus leave out; the page drops it from the link.
-  const unoffered = useMemo(
-    () =>
-      dropUnofferedTags(
-        { filter, group, "select.columns": columns, sort },
-        createEventGroupFields(loaded.facets),
-      ),
-    [columns, dropUnofferedTags, filter, group, loaded.facets, sort],
-  );
-
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // A link naming a tag a menu leaves out is rewritten without it, in place.
-  useEffect(() => {
-    if (unoffered !== undefined) {
-      void navigate({
-        replace: true,
-        search: (previous) => ({ ...previous, ...unoffered }),
-      });
-    }
-  }, [navigate, unoffered]);
-
   // 🏁 Early Returns
 
   // 🎨 Markup

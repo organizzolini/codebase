@@ -2,15 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
-import {
-  createEventGroupFields,
-  getDefaultGrouping,
-} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 
 import { toKeyedGroups } from "./use-layout-calendar-groups.utilities";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 describe("event group tree utilities", () => {
   describe(toKeyedGroups, () => {
@@ -18,12 +16,7 @@ describe("event group tree utilities", () => {
       colorOf: undefined,
       colors: undefined,
       fields: [],
-      grouping: [
-        {
-          field: "tag:*",
-          tags: ["event-type_direction", "event-type_eclipse"],
-        },
-      ],
+      grouping: [["event-type_direction", "event-type_eclipse"]],
     };
 
     it("puts an event in the group of each key it has, sorted by rank", () => {
@@ -86,13 +79,7 @@ describe("event group tree utilities", () => {
       };
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
-        grouping: [
-          {
-            field: "tag:*",
-            tags: ["event-type_direction", "event-type_eclipse"],
-          },
-          { field: "tag:s", tags: ["fire"] },
-        ],
+        grouping: [["event-type_direction", "event-type_eclipse"], ["fire"]],
       });
 
       expect(
@@ -132,13 +119,7 @@ describe("event group tree utilities", () => {
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         colors: new Map([["event-type_direction", "blue"]]),
-        grouping: [
-          {
-            field: "tag:*",
-            tags: ["event-type_direction", "event-type_eclipse"],
-          },
-          { field: "tag:s", tags: ["fire"] },
-        ],
+        grouping: [["event-type_direction", "event-type_eclipse"], ["fire"]],
       });
 
       expect(direction?.children).toMatchObject([{ color: "blue" }]);
@@ -177,7 +158,7 @@ describe("event group tree utilities", () => {
           colorOf: undefined,
           colors: undefined,
           fields: createEventGroupFields(await findFixtureFacets()),
-          grouping: [{ field: "tag:body" }],
+          grouping: [["body"]],
         },
       );
 
@@ -202,7 +183,7 @@ describe("event group tree utilities", () => {
           colorOf: undefined,
           colors: undefined,
           fields,
-          grouping: [...getDefaultGrouping(fields), { field: "tag:body" }],
+          grouping: [...defaultGroup(fields), ["body"]],
         },
       );
 

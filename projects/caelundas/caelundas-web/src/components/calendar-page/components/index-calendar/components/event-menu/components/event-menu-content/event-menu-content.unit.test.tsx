@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ContextMenu } from "@codebase/presentation";
@@ -7,6 +7,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
+import { filterRule } from "../../../../../../../../../testing/event-filters";
 
 import { EventMenuContent } from "./event-menu-content";
 
@@ -51,7 +52,7 @@ describe(EventMenuContent, () => {
 
   it("flips an existing sort when its field is picked", async () => {
     const query = createQueryValue({
-      sort: [{ sortDirection: "ASC", sortKey: "TAG", tag: "tag:body" }],
+      sort: [{ field: "body", order: "ASCENDING" }],
     });
 
     render(
@@ -64,10 +65,14 @@ describe(EventMenuContent, () => {
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Body" }));
+    fireEvent.click(
+      within(await screen.findByRole("treeitem", { name: "Body" })).getByTestId(
+        "query-option-box",
+      ),
+    );
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "DESC", sortKey: "TAG", tag: "tag:body" },
+      { field: "body", order: "DESCENDING" },
     ]);
   });
 
@@ -87,23 +92,14 @@ describe(EventMenuContent, () => {
     fireEvent.click(await screen.findByText("Mars"));
 
     expect(query.onFilterChange).toHaveBeenCalledTimes(1);
-    expect(query.onFilterChange).toHaveBeenCalledWith({
-      ...query.filter,
-      rules: [
-        {
-          id: "menu-tag:body",
-          operator: "is_any_of",
-          path: ["tag:body"],
-          type: "rule",
-          value: ["body_mars"],
-        },
-      ],
-    });
+    expect(query.onFilterChange).toHaveBeenCalledWith([
+      filterRule("body", "IS_ANY_OF", ["body_mars"]),
+    ]);
   });
 
   it("counts grouped values outside the event on the field's row", async () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:body", tags: ["body_sun"] }],
+      grouping: [["body_sun"]],
       isDefaultGrouping: false,
     });
 

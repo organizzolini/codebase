@@ -10,12 +10,12 @@ import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-b
 
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ReactNode } from "react";
 
@@ -36,7 +36,7 @@ export interface EventGroupCalendarBlockProperties {
   fields: readonly EventGroupField[];
   group: CalendarGroupReference;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: readonly EventGroupLevelInput[] | undefined;
+  grouping?: EventGrouping | undefined;
   members: readonly CalendarEventRecord[];
   timeZone: string;
 }

@@ -43,7 +43,9 @@ describe(useEventMenuSubmenu, () => {
       "Leo",
       "Aries",
     ]);
-    expect(result.current.toEventTagChanges(items, ["0", "1"])).toStrictEqual([
+    expect(
+      result.current.toEventTagChanges(items, ["sign", "leo"]),
+    ).toStrictEqual([
       { checked: true, id: "leo" },
       { checked: false, id: "aries" },
     ]);

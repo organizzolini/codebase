@@ -1,10 +1,9 @@
-import { TAG_FIELD_PREFIX } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
 } from "../../../../layout-database-table.constants";
 
-import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 
 // 🌎 Public Functions
@@ -24,10 +23,8 @@ export function findColumn(
   }
 
   for (const field of fields) {
-    const root = field.id.replace(TAG_FIELD_PREFIX, "");
-
     if (field.id === id) {
-      return { id, kind: "tag", label: field.label, prefix: root };
+      return { id, kind: "tag", label: field.label, prefix: field.id };
     }
   }
 

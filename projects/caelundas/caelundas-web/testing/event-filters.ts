@@ -1,61 +1,73 @@
-import type {
-  EventFilterNode,
-  EventFilterQuery,
-  EventFilterRule,
-} from "../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import { periodDates } from "../src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import {
+  OPENING_VIEW_ID,
+  VIEWS,
+} from "../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 
-/**
- * A rule on any field by its id, complete unless a test leaves something
- * out, such as `fieldRule("hour", "between", [22, 23])`.
- */
-export function fieldRule(
+import type { FilterRule } from "../src/components/calendar-frame/events-api.types";
+import type { LayoutName } from "../src/components/query-bar/hooks/use-layout-parameters/layout-names.types";
+
+/** The `filter=` search parameter of a link showing one day, or two ends. */
+export function dateParameter(first: string, last: string = first): string {
+  return `filter=${encodeURIComponent(JSON.stringify([dateRule(first, last)]))}`;
+}
+
+/** The date rule of a day, or of a first and last day. */
+export function dateRule(first: string, last: string = first): FilterRule {
+  return filterRule("date", "BETWEEN", [first, last]);
+}
+
+/** The calendar's address for some rules, written as the router writes it. */
+export function filterLink(rules: readonly unknown[]): string {
+  return `/?filter=${encodeURIComponent(JSON.stringify(rules))}`;
+}
+
+/** A rule on a field, such as `filterRule("hour", "BETWEEN", [22, 23])`. */
+export function filterRule(
   field: string,
-  operator: string,
-  value: EventFilterRule["value"],
-  overrides: Partial<EventFilterRule> = {},
-): EventFilterRule {
-  return {
-    id: `${field}-${operator}`,
-    operator,
-    path: [field],
-    type: "rule",
-    value,
-    ...overrides,
-  };
+  operator: FilterRule["operator"],
+  values: readonly (number | string)[],
+): FilterRule {
+  return { field, operator, values: values.map(String) };
 }
 
-/**
- * Nodes under one combinator.
- */
-export function filterGroup(
-  combinator: "and" | "or",
-  ...rules: EventFilterNode[]
-): EventFilterQuery {
-  return { combinator, id: `group-${combinator}`, rules, type: "group" };
+/** The `filter=` parameter of the month holding a day. */
+export function monthParameter(day: string): string {
+  return periodParameter("table", day);
 }
 
-/**
- * The calendar's address for a day with a filter, written the way the router
- * writes a search parameter that holds an object.
- */
-export function filterLink(date: string, filter: unknown): string {
-  return `/?layout.date=${date}&filter=${encodeURIComponent(JSON.stringify(filter))}`;
+/** The date rule of the month holding a day, as a range layout takes it. */
+export function monthRule(day: string): FilterRule {
+  return dateRule(...periodDates("table", day));
 }
 
-/**
- * A rule on a tag field by its key and value keys, such as
- * `tagRule("body", "is_any_of", ["body_mars"])`.
- */
-export function tagRule(
-  field: string,
-  operator: string,
-  tags: readonly string[],
-): EventFilterRule {
-  return {
-    id: `rule-${field}-${operator}-${tags.join("-")}`,
-    operator,
-    path: [`tag:${field}`],
-    type: "rule",
-    value: [...tags],
-  };
+/** The parameters of the Signs view over the month holding a day, as a link naming only days once opened. */
+export function signsParameters(day: string): string {
+  const {
+    filter = [],
+    group,
+    sort,
+  } = VIEWS.find((view) => view.id === OPENING_VIEW_ID)?.search ?? {};
+  const entries = { filter: [...filter, monthRule(day)], group, sort };
+
+  return Object.entries(entries)
+    .map(
+      ([key, value]) => `${key}=${encodeURIComponent(JSON.stringify(value))}`,
+    )
+    .join("&");
+}
+
+/** The `filter=` parameter of the week holding a day. */
+export function weekParameter(day: string): string {
+  return periodParameter("calendar-week", day);
+}
+
+/** The `filter=` parameter of the year holding a day. */
+export function yearParameter(day: string): string {
+  return dateParameter(`${day.slice(0, 4)}-01-01`, `${day.slice(0, 4)}-12-31`);
+}
+
+/** The `filter=` parameter showing the week, month or year holding a day. */
+function periodParameter(layout: LayoutName, day: string): string {
+  return dateParameter(...periodDates(layout, day));
 }

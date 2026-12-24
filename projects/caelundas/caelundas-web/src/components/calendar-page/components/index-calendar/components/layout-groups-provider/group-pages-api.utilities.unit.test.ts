@@ -42,7 +42,7 @@ function openCall(
 
 const MARCH_ASPECTS: OpenGroupCallQuery = {
   days: ["2026-03-01", "2026-03-31"],
-  grouping: { levels: [{ field: "tag:simple-aspect" }] },
+  grouping: [["simple-aspect"]],
 };
 
 /** One group of an answer, by its events, on a day when counted by day. */
@@ -115,9 +115,7 @@ describe("group pages api", () => {
       const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: {
-            levels: [{ field: "tag:simple-aspect" }, { field: "tag:body" }],
-          },
+          grouping: [["simple-aspect"], ["body"]],
         },
         [{ key: "simple-aspect_conjunct" }],
       );
@@ -144,14 +142,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: {
-              levels: [
-                { field: "month" },
-                { field: "end-day" },
-                { field: "during-month" },
-                { field: "tag:body" },
-              ],
-            },
+            grouping: [["month"], ["end_day"], ["during_month"], ["body"]],
           },
           [
             { key: "month_2026_03" },
@@ -180,9 +171,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: {
-              levels: [{ field: "tag:simple-aspect" }, { field: "tag:body" }],
-            },
+            grouping: [["simple-aspect"], ["body"]],
           },
           [{ key: null }],
         ).filtering,
@@ -203,15 +192,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: {
-              levels: [
-                {
-                  field: "tag:*",
-                  tags: ["body_mars", "body_sun"],
-                },
-                { field: "tag:sign" },
-              ],
-            },
+            grouping: [["body_mars", "body_sun"], ["sign"]],
           },
           [{ key: null }],
         ).filtering,
@@ -233,10 +214,8 @@ describe("group pages api", () => {
       const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
-          extras: { columns: ["group", "name", "tag:sign"] },
-          grouping: {
-            levels: [{ field: "tag:simple-aspect" }, { field: "tag:body" }],
-          },
+          extras: { columns: ["group", "name", "sign"] },
+          grouping: [["simple-aspect"], ["body"]],
           select: { columns: ["name", "start"] },
         },
         [{ key: "simple-aspect_conjunct" }, { key: "body_mars" }],
@@ -281,9 +260,7 @@ describe("group pages api", () => {
               { first: "2026-03-02", last: "2026-03-08" },
             ],
           },
-          grouping: {
-            levels: [{ field: "tag:planet" }, { field: "tag:sign" }],
-          },
+          grouping: [["planet"], ["sign"]],
         },
         {
           events: [],
@@ -362,11 +339,9 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: {
-            levels: [{ field: "tag:simple-aspect" }, { field: "tag:body" }],
-          },
+          grouping: [["simple-aspect"], ["body"]],
         },
-        { depth: 3, page: { limit: 100, page: 1 }, parents: [] },
+        { depth: 3, page: { page: 1, size: 100 }, parents: [] },
       );
 
       expect(pages.map((read) => read.parent)).toStrictEqual([
@@ -426,12 +401,12 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: { levels: [{ field: "tag:body" }] },
+          grouping: [["body"]],
         },
         {
           depth: 1,
-          extras: { columns: ["group", "number", "name", "tag:sign"] },
-          page: { limit: 100, page: 1 },
+          extras: { columns: ["group", "number", "name", "sign"] },
+          page: { page: 1, size: 100 },
           parents: [],
         },
       );
@@ -481,7 +456,7 @@ describe("group pages api", () => {
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { days: true },
-        page: { limit: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -528,7 +503,7 @@ describe("group pages api", () => {
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { days: true },
-        page: { limit: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -563,7 +538,7 @@ describe("group pages api", () => {
             { first: "2026-03-08", last: "2026-03-14" },
           ],
         },
-        page: { limit: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -585,11 +560,9 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: {
-            levels: [{ field: "tag:simple-aspect" }, { field: "tag:body" }],
-          },
+          grouping: [["simple-aspect"], ["body"]],
         },
-        { depth: 1, page: { limit: 100, page: 1 }, parents: [] },
+        { depth: 1, page: { page: 1, size: 100 }, parents: [] },
       );
 
       expect(readBody(stub)).toContain('"grouping":[["simple-aspect"]]');
@@ -610,7 +583,7 @@ describe("group pages api", () => {
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { compareToPrevious: true, days: true, metrics: ["events"] },
-        page: { limit: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -704,7 +677,7 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: { levels: [{ field: "tag:simple-aspect" }] },
+          grouping: [["simple-aspect"]],
         },
         {
           depth: 1,
@@ -712,7 +685,7 @@ describe("group pages api", () => {
             compareToPrevious: true,
             metrics: ["events", "unique-names"],
           },
-          page: { limit: 100, page: 1 },
+          page: { page: 1, size: 100 },
           parents: [],
         },
       );
@@ -768,10 +741,10 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: { levels: [{ field: "tag:body" }] },
-          sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
+          grouping: [["body"]],
+          sort: [{ field: "name", order: "ASCENDING" }],
         },
-        { depth: 4, page: { limit: 100, page: 1 }, parents: [] },
+        { depth: 4, page: { page: 1, size: 100 }, parents: [] },
       );
 
       expect(stub).toHaveBeenCalledTimes(2);
@@ -794,13 +767,11 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: {
-            levels: [{ field: "tag:simple-aspect" }, { field: "tag:body" }],
-          },
+          grouping: [["simple-aspect"], ["body"]],
         },
         {
           depth: 1,
-          page: { limit: 100, page: 1 },
+          page: { page: 1, size: 100 },
           parents: ["/0:simple-aspect_conjunct"],
         },
       );
@@ -840,7 +811,7 @@ describe("group pages api", () => {
           client,
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: { levels: [{ field: "tag:body" }] },
+            grouping: [["body"]],
           },
           { events: [{ page: 1, parent: "/0:body_mars" }], levels: [] },
         ),

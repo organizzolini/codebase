@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
 import { CalendarPage } from "../components/calendar-page/calendar-page";
@@ -7,15 +7,16 @@ import {
   calendarPageOptions,
   dropHiddenPages,
   primeCalendarPage,
+  readOpeningView,
 } from "../components/calendar-page/calendar-page-query.utilities";
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
 import {
+  describeLinkError,
   readCalendarSearch,
   validateCalendarSearch,
-} from "../components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { OPENING_VIEW_SEARCH } from "../components/query-bar/components/layout-strips/components/view-strip/view-strip.constants";
+} from "../components/query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -29,19 +30,23 @@ import type { ReactNode } from "react";
 //
 // The page is a query, so the loader only starts it; a later link keeps the page up while its answer loads.
 export const Route = createFileRoute("/")({
-  beforeLoad: ({ cause, context: { queryClient }, preload, search }) => {
+  beforeLoad: async ({ cause, context: { queryClient }, preload, search }) => {
     if (
       cause !== "stay" &&
       search.filter === undefined &&
       search.group === undefined &&
       search.sort === undefined
     ) {
-      redirect({
-        replace: true,
-        search: { ...search, ...OPENING_VIEW_SEARCH },
-        throw: true,
-        to: "/",
-      });
+      const view = await readOpeningView(queryClient, search);
+
+      if (view !== undefined) {
+        redirect({
+          replace: true,
+          search: { ...search, ...view },
+          throw: true,
+          to: "/",
+        });
+      }
     }
 
     // Here, as the router runs no loader for a link that arrives during the first load.
@@ -55,7 +60,7 @@ export const Route = createFileRoute("/")({
     }
   },
   component: IndexPage,
-  errorComponent: IndexError,
+  errorComponent: IndexFailure,
   // The tab is named for the application, not for the project it is built in.
   head: () => ({ meta: [{ title: "Caelundas" }] }),
   // Awaited by the router, which shows the skeleton meanwhile.
@@ -73,17 +78,40 @@ export const Route = createFileRoute("/")({
 // 🧩 Component
 
 /**
- * Renders a failed load, with a retry.
+ * Renders a link that cannot be read, else a failed load with a retry.
  */
 function IndexError(
   properties: Readonly<Pick<ErrorComponentProps, "error" | "reset">>,
 ): ReactNode {
   const { error, reset } = properties;
 
+  const fault = describeLinkError(error);
+
+  if (fault !== undefined) return <LayoutError error={fault} />;
+
   return (
     <LayoutError
       error={error}
       onRetry={reset}
+    />
+  );
+}
+
+/**
+ * Renders what stopped the route itself; a retry reloads, which opens the link afresh.
+ */
+function IndexFailure(
+  properties: Readonly<Pick<ErrorComponentProps, "error">>,
+): ReactNode {
+  const { error } = properties;
+  const { history } = useRouter();
+
+  return (
+    <IndexError
+      error={error}
+      reset={() => {
+        history.go(0);
+      }}
     />
   );
 }
@@ -141,13 +169,9 @@ function IndexPage(): ReactNode {
       <h1 className="sr-only">Caelundas</h1>
       <CalendarPage
         className="contents"
-        columns={search["select.columns"]}
-        filter={search.filter}
-        group={search.group}
         isFetching={isFetching}
         isWide={isWide}
         loaded={data}
-        sort={search.sort}
       />
     </section>
   );

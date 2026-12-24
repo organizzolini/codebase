@@ -1,20 +1,16 @@
-import { TAG_FIELD_PREFIX } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { TIME_PERIOD_SET } from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { TIME_PERIOD_SET } from "../query-bar/hooks/use-group-query/event-groups.constants";
 
 import {
   matchTimeEntry,
   ownerOfTimeKey,
 } from "./components/layout-calendar/hooks/use-layout-calendar-groups/event-group-time.utilities";
 
-import type {
-  CalendarEventRecord,
-  EventGroupLevelInput,
-} from "../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
   EventGroupField,
   TagIndex,
   TagIndexNode,
-} from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🌎 Public Functions
 
@@ -26,7 +22,7 @@ export function createTagIndex(fields: readonly EventGroupField[]): TagIndex {
   };
 
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (!field.isDerived) {
       indexFieldTags(field, state);
     }
   }
@@ -64,34 +60,6 @@ export function readGroupKeys(
     : matchTimeEntry(event, owner, normalized);
 }
 
-/** Computes an event's group keys for a UI grouping level: its picks, else every value of its field. */
-export function readLevelGroupKeys(
-  event: CalendarEventRecord,
-  level: EventGroupLevelInput,
-  tags: TagIndex,
-): string[] {
-  const picked = level.tags ?? [];
-
-  if (picked.length > 0) {
-    return readNamedEntries(event, picked, tags);
-  }
-
-  if (level.field.startsWith(TAG_FIELD_PREFIX)) {
-    return readChildrenKeys(
-      event,
-      level.field.slice(TAG_FIELD_PREFIX.length),
-      tags,
-    );
-  }
-
-  const normalized = level.field.replace(/^(end|during)-/u, "$1_");
-  const owner = TIME_PERIOD_SET.has(normalized)
-    ? normalized
-    : ownerOfTimeKey(normalized);
-
-  return owner === undefined ? [] : matchTimeEntry(event, owner, normalized);
-}
-
 // 🔏 Private Functions
 
 /** Every tag key an event carries, and the field of each value. */
@@ -122,7 +90,7 @@ function indexFieldTags(
     nodes: Map<string, TagIndexNode>;
   },
 ): void {
-  const fieldKey = field.id.slice(TAG_FIELD_PREFIX.length);
+  const fieldKey = field.id;
   const children: string[] = [];
 
   for (const value of [{ id: fieldKey, name: field.label }, ...field.values]) {
@@ -174,9 +142,7 @@ function readNamedEntries(
   const tagKeys = new Set<string>();
   const timeKeys = new Set<string>();
 
-  for (const rawEntry of entries) {
-    const entry = rawEntry.replace(/^tag:/u, "");
-
+  for (const entry of entries) {
     if (tags.nodes.has(entry)) {
       if (eventTags.has(entry)) {
         tagKeys.add(entry);

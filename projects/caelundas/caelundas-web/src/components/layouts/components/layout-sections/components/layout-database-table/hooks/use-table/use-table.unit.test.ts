@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useTable } from "./use-table";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../layout-database-table.types";
 
 vi.hoisted(() => {
@@ -110,7 +110,8 @@ function record(id: string, start: string): CalendarEventRecord {
 const FIELDS: EventGroupField[] = [
   {
     description: "",
-    id: "tag:body",
+    id: "body",
+    isDerived: false,
     label: "Body",
     menus: ALL_MENUS,
     options: [],
@@ -118,7 +119,7 @@ const FIELDS: EventGroupField[] = [
   },
 ];
 const TAG_COLUMN: TableColumn = {
-  id: "tag:body",
+  id: "body",
   kind: "tag",
   label: "Body",
   prefix: "body",
@@ -196,7 +197,7 @@ describe(useTable, () => {
     });
 
     it("keeps the order of the ids and names a tag field", () => {
-      expect(resolveColumns(["tag:body", "end"], FIELDS)).toStrictEqual([
+      expect(resolveColumns(["body", "end"], FIELDS)).toStrictEqual([
         TAG_COLUMN,
         {
           icon: "calendar-arrow-up",

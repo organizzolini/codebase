@@ -2,8 +2,7 @@ import { useCallback } from "react";
 
 import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 
-import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,
@@ -22,45 +21,51 @@ export function usePaintTags(): UsePaintTagsResult {
 
   // 💪 Handlers
   /**
-   * Gives each value a level groups by the next palette color.
+   * Gives each group of a level the next palette color.
    */
   const paintTags = useCallback(
     (
-      level: EventGroupLevelInput,
-      field: EventGroupField,
+      level: readonly string[],
+      fields: readonly EventGroupField[],
       offset: number,
     ): LevelPainter => {
-      const picked = new Set(level.tags);
+      const picked = new Set(level);
       const colors = new Map<string, string>();
       const legend: ColorLegendEntry[] = [];
-
-      for (const option of field.options) {
-        if (picked.size > 0 && !picked.has(option.value)) {
-          continue;
-        }
-
+      const takeColor = (key: string, label: string): string => {
         const color = String(
-          COLOR_PALETTE[(offset + colors.size) % COLOR_PALETTE.length],
+          COLOR_PALETTE[(offset + legend.length) % COLOR_PALETTE.length],
         );
 
-        colors.set(option.value, color);
-        legend.push({ color, key: option.value, label: option.label });
+        legend.push({ color, key, label });
+
+        return color;
+      };
+
+      for (const field of fields) {
+        const isWhole = picked.has(field.id);
+        const own =
+          isWhole && level.length === 1
+            ? field.values
+            : field.values.filter((value) => picked.has(value.id));
+
+        // Among other slugs a field is one group, which all its values share.
+        if (isWhole && level.length > 1) {
+          const shared = takeColor(field.id, field.label);
+
+          for (const { id } of field.values) colors.set(id, shared);
+        }
+
+        for (const { id, name } of own) colors.set(id, takeColor(id, name));
       }
 
       return {
-        colorOf: (event) => {
-          for (const tag of event.tags) {
-            const color = colors.get(tag.id);
-
-            if (color !== undefined) {
-              return color;
-            }
-          }
-
-          return null;
-        },
+        colorOf: (event) =>
+          event.tags
+            .map((tag) => colors.get(tag.id))
+            .find((color) => color !== undefined) ?? null,
         legend,
-        tops: colors.size,
+        tops: legend.length,
       };
     },
     [],

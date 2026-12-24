@@ -8,13 +8,19 @@ import {
   serveCalendarApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../../../testing/calendar/calendar-fixture";
-import { EMPTY_EVENT_FILTER } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import {
+  dateRule,
+  filterRule,
+} from "../../../../../../../testing/event-filters";
 import { loadCalendar } from "../../calendar-loader.utilities";
 
 import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 
 // A week, whose hour grid reads its events flat; a grouped month reads none.
-const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
+const MARCH = {
+  filter: [dateRule("2026-03-15")],
+  layout: "calendar-week",
+} as const;
 
 const client = createTestQueryClient();
 
@@ -27,7 +33,6 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
     const data = await loadCalendar(client, {
       ...MARCH,
-      filter: EMPTY_EVENT_FILTER,
     });
     const call = api.requests.calendarEvents.find(
       isCalendarEventsEventPageCall,
@@ -43,21 +48,10 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
     const data = await loadCalendar(client, {
       ...MARCH,
-      filter: {
-        combinator: "and",
-        id: "group",
-        rules: [
-          {
-            id: "rule",
-            operator: "is_any_of",
-            path: ["tag:body"],
-            type: "rule",
-            value: ["body_venus"],
-          },
-        ],
-        type: "group",
-      },
-      "layout.date": "2026-03-04",
+      filter: [
+        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        dateRule("2026-03-04"),
+      ],
     });
     const call = api.requests.calendarEvents.find(
       isCalendarEventsEventPageCall,
@@ -89,8 +83,7 @@ describe(loadCalendar, () => {
       const MARCH_12 = "2026-03-12T14:00:00.000Z";
       const BUSY = {
         ...MARCH,
-        filter: EMPTY_EVENT_FILTER,
-        "layout.date": "2026-03-12",
+        filter: [dateRule("2026-03-12")],
       } as const;
 
       it("reads a flat week's events only where they start or end on its days, on every page", async () => {
@@ -147,9 +140,9 @@ describe(loadCalendar, () => {
         });
         const data = await loadCalendar(client, {
           ...BUSY,
-          layout: "day",
-          "layout.date": "2026-03-12",
-          sort: [{ direction: "asc", key: "start" }],
+          filter: [dateRule("2026-03-12")],
+          layout: "calendar-day",
+          sort: [{ field: "start", order: "ASCENDING" }],
         });
 
         expect(
@@ -176,8 +169,8 @@ describe(loadCalendar, () => {
         });
         const data = await loadCalendar(client, {
           ...BUSY,
-          layout: "day",
-          "layout.date": "2026-03-12",
+          filter: [dateRule("2026-03-12")],
+          layout: "calendar-day",
         });
 
         // Four pages of the starts-or-ends read, then the one-row probe for events running through the day.
@@ -206,8 +199,8 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, {
           ...BUSY,
-          layout: "day",
-          "layout.date": "2026-03-12",
+          filter: [dateRule("2026-03-12")],
+          layout: "calendar-day",
         });
 
         expect(data.events.map((event) => event.id)).toStrictEqual(["visible"]);
@@ -247,9 +240,9 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH, undefined],
-      ["an ungrouped week", { ...MARCH, layout: "week" }, []],
-      ["a grouped day", { ...MARCH, layout: "day" }, undefined],
-      ["an ungrouped day", { ...MARCH, layout: "day" }, []],
+      ["an ungrouped week", { ...MARCH, layout: "calendar-week" }, []],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }, undefined],
+      ["an ungrouped day", { ...MARCH, layout: "calendar-day" }, []],
     ] as const)(
       "names nothing for %s holding only an event running through it",
       async (_, link, tags) => {
@@ -269,7 +262,7 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "day" }],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "names the empty notice for %s holding only an event that ends at the midnight it opens on",
       async (_, link) => {
@@ -286,7 +279,7 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "day" }],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "names the filter for %s when it hides an event ending later than one at the midnight it opens on",
       async (_, link) => {
@@ -295,20 +288,10 @@ describe(loadCalendar, () => {
         // Neither fixture holds a tag, so the filter hides both.
         const data = await loadCalendar(client, {
           ...link,
-          filter: {
-            combinator: "and",
-            id: "group",
-            rules: [
-              {
-                id: "rule",
-                operator: "is_any_of",
-                path: ["tag:body"],
-                type: "rule",
-                value: ["body_venus"],
-              },
-            ],
-            type: "group",
-          },
+          filter: [
+            filterRule("body", "IS_ANY_OF", ["body_venus"]),
+            ...link.filter,
+          ],
         });
 
         expect(data.groups).not.toBeNull();
@@ -319,7 +302,7 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "day" }],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "draws no empty notice for %s holding only an event that starts on its first day",
       async (_, link) => {

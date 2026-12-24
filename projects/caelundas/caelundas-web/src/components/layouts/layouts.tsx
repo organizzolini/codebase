@@ -1,6 +1,6 @@
-import { isComparing } from "../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
-import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
+import { DEFAULT_TIMELINE_SCALE } from "../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutSkyfield } from "../skyfield/components/layout-skyfield/layout-skyfield";
 
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
@@ -17,21 +17,23 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./layouts.constants";
 
-import type { FacetFieldsFragment } from "../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
+  FilterRule,
 } from "../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
-import type { EventFilterQuery } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { DateRangeValue } from "../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
+import type { FilterDateRange } from "../query-bar/components/date-facet/date-facet.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
+} from "../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
 import type { ReactNode } from "react";
@@ -68,7 +70,7 @@ export interface LayoutsProperties {
   /**
    * The filter the metric layouts measure under, and the groups of the table, timeline and calendar are read under; none when absent.
    */
-  eventFilter?: EventFilterQuery | undefined;
+  eventFilter?: readonly FilterRule[] | undefined;
   events: readonly CalendarEventRecord[];
   /**
    * The tag fields the data has, which name the groups.
@@ -85,7 +87,7 @@ export interface LayoutsProperties {
   /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -121,7 +123,7 @@ export interface LayoutsProperties {
   /**
    * Called with the table's new sorts.
    */
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
   /**
    * The span the timeline shows at once; a month when absent.
    */
@@ -129,7 +131,7 @@ export interface LayoutsProperties {
   /**
    * How the table and timeline order their groups; as the API gives them when absent.
    */
-  sort?: readonly QuerySortLevel[] | undefined;
+  sort?: readonly SortLevelInput[] | undefined;
   timeZone: string;
   /**
    * The groups the load read for the picked layout; none while the layout's own load is still to land.
@@ -149,7 +151,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     events: loadedEvents,
     facets,
     grouping,
-    layout = "month",
+    layout = "calendar-month",
     scale = DEFAULT_TIMELINE_SCALE,
     timeZone,
     tree,

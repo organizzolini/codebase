@@ -4,8 +4,10 @@ import { ChartPlot } from "../../../chart-plot/chart-plot";
 import { ChartBarRow } from "./components/chart-bar-row/chart-bar-row";
 import { ChartSortButton } from "./components/chart-sort-button/chart-sort-button";
 
-import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { SortDirection } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  MetricFieldsFragment,
+  SortOrder,
+} from "../../../../../../../../graphql/generated/operations";
 import type { ChartBar } from "../../layout-database-charts.types";
 import type { ReactNode } from "react";
 
@@ -23,7 +25,7 @@ export interface MetricChartProperties {
    */
   onSort?: (() => void) | undefined;
   onToggle: (id: string, color?: string) => void;
-  sortDirection?: SortDirection | undefined;
+  sortDirection?: SortOrder | undefined;
 }
 
 // 🧩 Component

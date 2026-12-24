@@ -38,7 +38,7 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `view-strip.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
 3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
@@ -86,8 +86,7 @@ renders or calls it: a component renders its children from
 `<component>/components/<child>/`, and a component or hook calls its hooks from
 `<unit>/hooks/<use-child>/`. A unit several others share sits at their nearest
 shared owner, and a hook the route calls sits with the component that most owns its
-concept (`use-filter-query` in the filter strip, `use-layout-parameters` in the layout
-strip). A hook never owns a component, and there are no topic folders: `src/` has no
+concept (`use-calendar-query` in the query bar, beside `use-layout-parameters`). A hook never owns a component, and there are no topic folders: `src/` has no
 `hooks/` folder.
 
 ```text
@@ -105,9 +104,8 @@ src/
                                  # event-card, event-row-list, pill, and tag-pills
     layouts-skeleton/            # The skeleton each layout shows while it loads
     page-not-found/
-    query-bar/                   # The query bar: layout-strips (layout, display, view, page),
-                                 # filter, group, select, sort, query-strip and query-facet-button
-    query-menu-tree/             # The menu tree every strip and the event menu share
+    query-bar/                   # The query bar: presentation's strips on the calendar's catalog
+                                 # (components/) and the link's hooks (hooks/)
   graphql/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
@@ -167,8 +165,8 @@ or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the
 writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
-the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
-are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
+the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+are in the query bar's Display strip (`useSkyRows`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
 hexadecimal the link always held, and each option's label says what it sets ("Skyfield
@@ -177,8 +175,8 @@ is the zodiac everywhere: `useSkyfieldSettings` reads the keys through
 `readSkyfieldOverrides` and writes them with `navigate({ replace: true })`, the
 `use-skyfield-controls` mappings remove a key set back to its default, and the
 Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
-data (`use-display-strip.constants.ts`): checkbox, button group, slider or color
-picker, drawn by the query menu tree's input parts and written to the link as a
+data (`use-sky-rows.constants.ts`): checkbox, slider or color
+picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
@@ -219,18 +217,18 @@ Page, Select, Group, Sort and Filter, each a labelled row of facets (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The layouts are month, week, day, timeline, table, charts and totals, listed in
-  `src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
+  `src/components/query-bar/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
-- Charts and Totals measure the events of the table's days (`layout.date` and `layout.end`,
+- Charts and Totals measure the events of the table's days (the date rule's,
   the same days and the same filter and grouping) instead of listing them. `calendarEvents`
   returns one level of their groups (`CalendarGroup`), the only level a read sends, so the same grouping gives the labels the tree has, and a
   compare-only group exists even with no current event.
   The page load reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
   and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, reading a second time on `shiftPreviousDays(days)` when comparing) and the groups of the same
   days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
-  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` load the page anew.
+  holds the totals and `tree` the groups. `compare` in `display` and the metrics in `select` load the page anew.
   Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
   bar or card from its `values`, stacked by any subgroups read, and opening it
   (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
@@ -243,21 +241,14 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
   status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
   `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts
-  show a skeleton, or the error with Retry, and ask for nothing. The `select.metrics`
-  search parameter lists metric slugs (`total-duration`), and so does a `metric`
-  sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
-  (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
-  the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `layout.compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
+  show a skeleton, or the error with Retry, and ask for nothing. The `select`
+  search parameter names metrics by slug (`average-duration`); `chooseMetrics` also reads a slug the loaded catalog lacks, so the API refuses it.
+  `compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
-  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event (a link still carrying the
-  removed `hideEmpty` is read and the parameter ignored). A Group level that
-  picks tags narrows the events through a real Filter rule instead (see below),
-  never by pruning. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The
-  clustering of crowded hours in the day and week views is always on (the retired
-  `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
+  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event A Group level that
+  picks tags never narrows the events: the rest show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The clustering of crowded hours in the day and week views is always on. A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
   (`src/components/layouts/components/layout-database-metrics/`): `DURATION` is minutes
   written as years down to minutes, `COUNT` a separated number (a change names the
@@ -265,36 +256,24 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
   groups metrics by unit (Counts, Durations, Share of time, Times); the Charts hide
   the `INSTANT` ones; `additive` says a stack adds up to its bar. Their Select strip
-  lists metrics, there is no Page strip, and Sort may order by a metric (`key:
-  "metric"`).
-- **Group levels own Filter rules.** A level that picks values of one field
-  (`{ field: "tag:<field>", tags }`, what the Group menu and the event menu's
-  Group by write) is mirrored as a top-level Filter rule `is_any_of` on that
-  field, id `group:<field>`, so events outside the picks are excluded for real
-  and the rule shows as a facet the user may edit or remove. The default (no
-  `group`), an empty grouping and a level of a whole field own no rule. Both
-  directions are in `useGroupQuery` (its `useGroupRules`), in the same `navigate`
-  call as the edit: its `onChange` runs `applyGroupRules` over the link's filter
-  (or the default view's when the link has none), and `useFilterQuery`'s
-  `onChange` syncs the grouping, so a changed owned rule moves its level's values
-  and a removed or emptied one makes the level the whole field. A rule is owned
-  while its id begins `group:` and it is a plain not-negated "is any of" on one
-  field, not naming the field itself, at the top level of an AND (an OR is
-  wrapped in an AND first); edit it into anything else and it is an ordinary
-  rule. So a rule edited to the field itself ("any Body") stays in the filter,
-  unowned, and its level becomes the whole field. The View strip's views set
-  filter and group together and bypass this.
-- **One strip, one facet.** Select, Group, Sort and Filter are all drawn by
-  `QueryStripView` over the model `useQueryStrip` builds (its button, facets
-  and fold, wrapped as one by `useStripLines`) with `QueryFacet` as the facet:
-  connected buttons of field, operator or value, and an ellipsis menu. A strip's facets flow beside its button and
-  wrap like text rather than taking a line each.
-- **One row size.** Every strip's menu (Layout, Display, View, Page, Select,
-  Group, Sort, Filter) draws its rows with the one `QueryOption`, which alone
-  sets the row (at least 2.75rem high, 0.5rem of padding), its 16px icon (the
-  symbol's `[&_svg]:size-4`), the name in `text-sm` and the note in `text-xs`;
-  no menu passes its own classes. A slider, color or button group sits at the
-  row's right, so no row is taller for its input.
+  lists metrics, there is no Page strip, and Sort may order by a metric (its
+  slug as the sort's `field`).
+- **Group and Filter are unlinked.** Grouping writes `group` alone and
+  filtering writes `filter` alone; an event in none of the picked groups shows
+  under Other. A view names in its own filter what it narrows to.
+- **Values in the Group strip.** The strip holds a value as `field/key`, the
+  link and the API as the bare key. `query-string.utilities.ts` converts both ways.
+- **The strips are presentation's.** The query bar keeps no strip, facet or
+  menu tree of its own: it composes the exported strips of
+  [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
+  calendar's catalog (`useCalendarCatalog`) and query state (`useCalendarQuery`).
+  Rows, boxes, ellipsis menus, search keys and facets behave as that file says;
+  `query-string.constants.ts` sets each strip's `menus`. What a strip lacks is
+  added there, not here.
+- **The Display strip** `display` names what is ticked
+  (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
+  all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
+  (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
 - **Tag glyphs.** A tag with an astrological symbol leads with it, from
   `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`). `FILE_BY_TAG_NAME` names the artwork
   of a tag whose symbol or lucide icon is shared or missing (Forming, Season, Eclipse, Hours); with no emoji
@@ -310,29 +289,27 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the parallel and contraparallel (∥, ⋕) each have their own artwork. Artwork no event or tag uses waits in `src/assets/icons/unused/`.
 - **Fields, values, headings and sections.** A tag is a field (Body) or one
   value of one field (Mars), keyed `body` and `body_mars`. The Filter, Group,
-  Sort and Select menus (`QueryMenuTree`) list headings (Body, Aspect, Lunar)
+  Sort and Select menus list headings (Body, Aspect, Lunar)
   as folders that cannot be picked, then fields, then values, with section
-  folders inside a field that has them; headings and sections are never tags or
-  in a link. A field row means the field in Group, Sort and Select and any of
-  its values in Filter; values are filtered and grouped, never sorted or
-  selected. A press on a parent row outside its box only opens or closes it. A
-  field with values picked shows a count of them ("3/12", hidden at 0). Search
-  finds a value by its name, field, section or heading.
+  folders inside a field that has them (`useFacetTree`); headings and sections
+  are never tags or in a link. A field row means the field in Group, Sort and
+  Select and any of its values in Filter; values are filtered and grouped, never
+  sorted or selected. No branch has an ellipsis menu (`plain`), as a field picked
+  whole already takes its values.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any facet's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
-  it. `fold=select,group` in the link lists the folded strips (unknown names
-  are ignored, `getCalendarReloadKey` leaves it out, so folding never reloads).
+  it. `fold=["group","select"]` in the link lists the folded strips
+  (`getCalendarReloadKey` leaves it out, so folding never reloads).
   A strip with no facet to fold stays plain. Unselecting a table column also
   drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes
   the page back to the first.
 - **Deviations from the query spec (#2755).** The `selection` argument is sent only
   for the table layout (`toQueries`), since month, week and timeline need
-  names, times and tags whatever the Select strip says. A `metric` sort is applied
-  only on the metric layouts: `toQueriedSort` leaves catalog `METRIC` levels out of
-  event and non-metric group reads, while `toGroupSort` drops leading catalog `METRIC`
-  levels when building `calendarEvents` group queries so `toMetricSort` can sort them client-side. The Sort strip offers a metric sort only on the metric layouts
-  (charts, totals), never on those three; a link carrying one keeps it in the
-  link and the facet, and it takes effect on a metric layout. A month cell's
+  names, times and tags whatever the Select strip says. A metric sort is applied
+  only on the metric layouts: `toQueries` leaves metric sorts out of the
+  events read, while `toGroupSort` drops metric sorts
+  when building `calendarEvents` group queries so `toMetricSort` can sort them client-side. The Sort strip offers a metric sort only on the metric layouts
+  (charts, totals), never on those three; a link carrying one on another layout shows the error screen. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
 - Three widths are told apart, in `useWideViewport` (`src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/`): a
@@ -356,7 +333,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `during_day` too. Those count reads go out with the level's (`appendCountCalls`), every later page of one with them. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `layout.ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `during_day` too. Those count reads go out with the level's (`appendCountCalls`), every later page of one with them. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
@@ -389,9 +366,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   While the top level is unread each column draws three placeholder pills, and an open group's card draws one for its
   unread contents, as a month cell does.
   The row
-  has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
-  icon and count pills; none Name, pills with icon, name and count; `e` Card,
-  every group open as a card), which a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
+  has three states, kept in the link's `display` (`all-day-contracted` Icon, one slim row of
+  icon and count pills; neither Name, pills with icon, name and count; `all-day-expanded` Card,
+  every group open as a card), which the Display strip also ticks, a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
   draws the icon of the state the row is in; a click steps to the next (Icon to
   Name to Card and back), a right click lists the three with the current one
   checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. A click or a menu pick resets every card of its bar (`usePlaceMode`), open in Card and closed in Icon and Name, whatever was opened one by one; a bar that arrives in Card, from a link or a step to another week, opens only the places with no choice of their own. In Icon a pill that is pressed opens its
@@ -403,8 +380,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   starfield shows through it in light and dark, while its fill keeps its color. A group
   of exactly one event is drawn as a group like any other, with its pill or card and a count of
   one. Each group is colored by its own key in the scheme (`createColorScheme`; a
-  level of a field gives each value a palette color), nothing when
-  `layout.colors=false`.
+  field that is a level's only entry gives each value a palette color), nothing when
+  `display` lacks `colors`.
 - Everything a mouse can do on an event, a finger can too. A tap opens and closes the hover card
   (`useTapTooltip`, which the locked facets share), since the vendored tooltip answers only a mouse and the
   keyboard; a long press opens the right-click menu and no card; and a swipe that starts on an event
@@ -419,9 +396,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   as a right click outside it opens nothing, and reads the link's query from `EventQueryContext`,
   which `EventQueryProvider` provides; with no provider it only holds its
   children, so tests and standalone uses are unchanged. Group appends the item
-  as the innermost level through `toGroupingChange` (one already grouped moves
+  as the innermost level through `moveToEnd` (one already grouped moves
   to the end), Sort appends an ascending sort or flips one, and Filter adds the
-  value to its field's `is_any_of` rule, or removes it when it is ticked. Timings
+  value to its field's `IS_ANY_OF` rule, or removes it when it is ticked. Timings
   group by every start and end period; sort by Start, End and Duration; and
   filter only by the day (the Date rule, overlapping), the start's weekday and
   hour, and the duration, as the other periods have no filter field. Hover
@@ -433,10 +410,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `EventMenuItems`). A box inside another's menu adds none
   (`EventQueryNestedContext`), so a right click on a pill in a box opens one
   menu. A group's own block or card, a count marker and a row title stand for
-  no single event, so they have none. All three submenus use `QueryMenuTree`
-  over the event's fields and values (`buildTagItems`): Group offers both,
-  Sort fields, Filter a field's values. Timings follow; the submenu scrolls
-  within `SUBMENU_CLASS_NAME`.
+  no single event, so they have none. All three submenus use presentation's
+  `QueryMenuTree` over the event's fields and values (`buildTagItems`), every
+  field open. The search box takes the focus as the submenu opens; the menu
+  never reads its keys (`keepMenuKeys`). Group offers both, Sort fields, Filter
+  a field's values, and a row that cannot be picked is grayed. Timings follow;
+  the submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups its events only where they are crowded, a day at a time
   (`useClusterEvents`): where more than `CROWDING_LIMITS` (4 in the week and on a
   phone's day, 12 in the day) stand side by side, edge blocks included and each at
@@ -469,11 +448,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
   (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
-  kept by what it sends. The table, Charts and Totals show the whole month
-  of the date, or from the date through the day the `layout.end` search
-  parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
+  kept by what it sends. The table, Charts and Totals show the date rule's days,
+  else the month holding today, up to 366 days; the arrows step a whole month, or
   a range by its own length.
-- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `limit`.
+- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `size`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `size`.
 - **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-reads`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities.ts`) plans
   the query each layout's tree is read by, and none for an ungrouped load: the
   month's, week's and day's are read every page (`toCalendarInputQuery`), the month's with its days'
@@ -516,13 +494,13 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
   charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice. When a tree was read (a grouped layout), a grouped week or day shows it only when no kept edge event is loaded and no top-level group has a positive span count (`hasGroupedEvents`, `hasRunThrough`), since the groups' date counts include an event ending at the opening midnight; any other grouped layout shows it only when its top-level total is zero. An ungrouped week or day, with no kept edge event, reads one row running through its days (`readShownEventDays`) before it shows the notice, and any other ungrouped layout judges the events read; an ungrouped metric layout has none.
 - **The page is a query.** `calendarPageOptions` (`calendar-page-query.utilities.ts`) keys it by
-  `getCalendarReloadKey` and the day it anchors on (so a link with no `layout.date` loads anew on
+  `getCalendarReloadKey` and the day it anchors on (so a link with no date rule loads anew on
   another day). The key is the link's calendar search with `layout` as the layout the page opens
-  on, without what that layout's load does not read. Never in it: `fold`, `layout.ad`,
-  `layout.symbols` and `open` (a load reads the open groups, but a change to `open` alone loads
-  nothing; `useGroupLevels` reads those). Only on the table: `layout.colors`, `select.columns`,
-  `page` and `limit`. Only on the timeline: `layout.scale`. Only on Charts and Totals:
-  `layout.compare` and `select.metrics`. With no window to measure, the link reads as the month.
+  on, without what that layout's load does not read. Never in it: `fold`, `display`
+  and `open` (a load reads the open groups, but a change to `open` alone loads
+  nothing; `useGroupLevels` reads those). Only on the table: whether `display` has `colors`, the columns in `select`,
+  `page` and `size`. Only on Charts and Totals:
+  whether `display` has `compare`, and the metrics in `select`. With no window to measure, the link reads as the month.
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
 - `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
   `aria-busy`, while another loads (a failed link shows the skeleton on Retry instead), and one
@@ -541,7 +519,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   by each of its values, or by the ones ticked (`tags`); picking every value
   settles into the whole field. A level may instead
   be a date group (see Date groups below). The menu lists them as During, Start and End
-  folders in a Date row at the top of the menu (`useGroupStripItems`). They are computed
+  folders in a Date row at the top of the menu. They are computed
   by the API, never tags; how long an event lasts is the Duration field.
   `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
   into `calendarEvents`'s `grouping` input (`[[String!]!]`), and the client computes each event's group keys
@@ -551,11 +529,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   with no key at a level, or with none of the values ticked, gather in a last
   "Other" group.
 - Without a `group` search parameter, or with an empty or unparsable one,
-  every view groups by the default fields (`getDefaultGrouping`: Event Type);
+  every view groups by the default fields (`defaultGroup`: Event Type);
   its facet cannot be removed, and removing the last facet returns to it and
-  drops the parameter. An empty `sort` is the "Tag order" sort, which cannot
-  be removed either. Levels that do not parse or name a field the data lacks
-  are dropped one by one.
+  drops the parameter. The sort follows the same rule: an empty `sort` is the
+  "Tag order" sort. A `group` or `sort` that does not parse is a bad link,
+  and the API refuses a name it does not know.
 - **Date groups.** The During, Start and End folders each list the periods of an
   event's time, from `DERIVED_GROUPS` in `event-groups.constants.ts`. During lists
   Year, Month, Week and Day, the periods it covers; Start and End list Year, Month,
@@ -582,7 +560,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   is disabled: `isComparable` is false for such a level. Weekday, Hour and tag levels
   stay comparable, as every period has the same weekdays and hours. The Display strip's
   Compare to previous period row then shows with no tick and disabled, with its note, and
-  `layout.compare` stays as the link has it, so the comparison returns when the date
+  `compare` stays in the link's `display`, so the comparison returns when the date
   group goes. `Layouts` passes `compare` to the metric layouts only when `isComparing`
   finds a comparable `loaded.grouping`, so no comparison is requested either.
 - Events are colored by a level picked the way a grouping's level is: the
@@ -595,13 +573,13 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   period. An event with several values, such as an aspect between two planets,
   takes the first in the legend's order; one with none keeps the color of its
   kind, the API storing no color of its own. With no `color`, events are colored by type, kind by kind
-  (`EVENT_COLOR_RULES`); `layout.colors=false` draws none.
+  (`EVENT_COLOR_RULES`); a `display` without `colors` draws none.
 - The timeline is the vendored ReUI Gantt, composed in `LayoutTimeline`:
   one row per group of the tree, nested only under its parent group and
   collapsible, so a tag with no group of its own has no row, and a column counting each
-  row's events. The `layout.scale` search parameter holds the span it shows, from a
+  row's events. The span it shows comes from the date rule, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
-  apart) to a year in months, and a load reads only the span the scale shows.
+  apart) to a year in months, and a load reads only that span.
   A grouped timeline's rows come from the loaded tree, which reads every page of every level over
   the span the scale shows and no flat page: a closed group is its title and count with no bars, and
   an open leaf's events are all read before the load lands. While an open group's subgroups or events
@@ -622,68 +600,43 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
-- The Filter button opens a searchable tree of every offered field's values
-  (the shared query menu), ticking a value adds it to that field's rule. Each
-  rule is one facet drawn by the shared parts (`useFilterStrip` builds the model,
-  `QueryStripView` draws it): its field button, an operation button and a value
-  button, then an ellipsis with Fold and Remove. The facets wrap onto more rows
-  at every width, a phone's too, and the date navigator is joined to the Filter
-  button as everywhere.
-- The Filter menu also lists the fields with no set of values to pick (Hour,
-  Duration, Text) as rows that add a draft rule on that field; the date range
-  and weekday stay in the date menu. Clearing the row's box removes the rule.
-- A rule whose field is picked but has no value yet is a draft: `useFilterQuery`
-  holds it in state and writes the link only when the finished rules change, so
-  a draft does not reload the calendar and never reaches the URL
-  (`omitDraftRules`, `toEventFilterInput` leaves unfinished rules out). A rule
-  naming a field the data lacks keeps a plain button that can be removed.
-- A filter facet's field button opens the list of every offered field, tag
-  fields under their headings, with round radios and the rule's field picked.
-  Picking one switches the rule to that field with its default operator and no
-  values; a rule already on that field moves to this spot with its own operator
-  and values and is removed from its old one (`moveRuleField`). The operation
-  button is a flat searchable menu of the field's operators with icons (the
-  generated `FilterOperator` enum's), and the value button a tree searched as
-  "Search signs..." or an input panel for a number, text or day. The date range
-  is pinned: it shows while the strip is folded and cannot be folded or removed.
-- The View strip's views (`view-strip.constants.ts`: Aspects, Compound
+- The Filter strip is presentation's `FilterStrip` over `filterCatalog`
+  (`useCalendarCatalog`), with the date facet as its one extra facet. A rule
+  with no value yet is kept in the link and not sent. The catalog also lists the
+  fields with no set of values to pick (Hour, Duration and Text).
+- The View strip's views (`calendar-views.constants.ts`: Aspects, Compound
   Aspects, Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
-  All Events) are constant links (`search: { filter, group, sort }`, typed with
-  `calendar-search.schemas.ts`), and each menu item is a TanStack Router
-  `<Link>` to the current location with `filter`, `group` and `sort` replaced.
-  Every view is always listed. Every view but All Events keeps its Event Type,
-  Direction or Eclipse values and omits `temporality_boundary`, a moment a span
-  starts or ends on. Signs keeps whole transits (`sign-portion_whole`) and
-  groups by Sign, then Body. Aspects and Compound Aspects omit asteroids,
-  points and the Moon and group by their field. Retrogrades groups by
-  Direction, Solar by Event Type then Year Division, Terrestrial and Lunar by
-  Event Type, Synodic by Synodic Stage then Body, and Eclipses by Eclipse. Each
-  sorts by tag order: the fields it groups by, Aspects and Compound Aspects
-  then Body. The date, layout and display are untouched; a menu item is active
-  and the facet shows its name while the link's three equal the view's, else
-  Custom. A link with none of `filter`, `group` and `sort` redirects in place
-  to Signs (`OPENING_VIEW_SEARCH`) inside the route's `beforeLoad`, with no
-  wait for facets; an omitted `filter` when `group` or `sort` is set means
-  unfiltered.
-- A link holds keys, a field's or a value's: `tag:<field>` fields, filter
-  values, `group` `tags`, `sort` `tag`, `select.columns` and `open` group ids.
-  Display names come from the API's facets. Each tag has four flags the API
-  passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`;
-  absent means on) and each menu offers only its own. `caelundas-api` rejects a
-  tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
-  error, so a direct link naming one in `group` fails the page load and shows
-  `LayoutError`. `isFilterable` is menu-only: `filter` keeps every pick and the
-  menu only hides the value, a pick of which is still named (`valueNames`).
-  Once a page's facets have loaded, `dropUnofferedTags` (`useUnofferedTags`)
-  rewrites the link in place without unoffered tags in group levels, sorts and
-  columns. Each tag's count is of the events in the days the view shows (the
-  facets are read for those days and kept per range of days), not of the whole
-  dataset.
-- Each facet is an OR within itself, and facets are ANDed: a tag rule is `is_any_of` (any listed value) or `is_none_of` (none). An intersection is a second facet.
+  All Events) are constant links (`search: { filter, group, sort }`, the
+  filter naming no days, so a pick keeps them). A view shows only the tags the
+  database has, and a view whose kept tags it lacks is not offered
+  (`listKnownViews`). Every view but All Events also omits
+  `temporality_boundary`, a moment a span starts or ends on. Signs keeps whole
+  transits (`sign-portion_whole`) and groups by Sign, then Body. Aspects and
+  Compound Aspects omit asteroids, points and the Moon and group by their
+  field; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
+  by. The date, layout and display are untouched; the strip says Custom once
+  the three differ from every view. A link with none of `filter`, `group` and
+  `sort` redirects in place to Signs inside the route's `beforeLoad`, after
+  reading the tags (`readOpeningView`); an omitted `filter` when `group` or
+  `sort` is set means unfiltered.
+- A link holds keys, a field's or a value's, everywhere (filter fields and
+  values, `group`, `sort` `field`, `select` and `open` group ids), and display
+  `name`s come from the API's facets. A level of one field alone makes a group
+  per value and is one facet; a level of several values is a count of its
+  field's plural (`summarizeTags`). Each tag has four flags the API passes on
+  (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent means on)
+  and each menu offers only its own. `caelundas-api` rejects a tag that
+  `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400 error, so a
+  direct link naming one in `group` fails the page load and shows `LayoutError`.
+  `isFilterable` is menu-only: `filter` keeps every pick. Each tag's count is of
+  the events in the days the view shows (the facets are read for those days and
+  kept per range of days), not of the whole dataset.
+- Each facet is an OR within itself, and facets are ANDed: a tag or weekday rule is any of (any listed value) or none of. An intersection is a second facet.
 - The fields come from the data: one per tag field, offering its values, so a
-  new field needs no code change. Date range, weekday, hour, duration in
-  minutes and text search follow them; a tag field named like one of those is
-  left to the derived field.
+  new field needs no code change. Weekday, hour, duration in minutes and
+  text follow them; a tag field named like one of those is left to the derived field.
+  Hour and duration offer equals, not equals, greater than, less than, at least, at
+  most, between and not between; a new duration rule opens as "is at least".
 - Date, weekday, and hour are read in each event's own zone by the API, from
   the read model's `start_local_day` and `start_local_hour`.
 - An [open edge](../caelundas-db/AGENTS.md#open-edges) reaches the web as null, and
@@ -707,40 +660,49 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   covered dates. It is announced as a status. When the filters are what
   emptied the period, "No events match the filters" offers Clear filters.
   While a reload runs the page is marked busy and the notice waits.
-- **The period is a filter.** The web has no period input: `toCalendarEventsInput` and
-  `findFacets` place the required date rule (`field: "date"`, `operator: "BETWEEN"`, the first
-  and last local day) first in `filtering`, so `calendarEvents` and `tags` receive the visible window via `filtering` (and `metrics` takes no arguments). The
-  days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
-  worked out here by `getLayoutDays`, a day wider either side. The date
-  control beside the strip opens the date picker that sets them. A `date` rule in a
-  link's own `filter` is left out of the read (`toCalendarEventsInput`): the layout's days
-  stand in its place, as the control shows them.
-- The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
-  one that does not parse falls back to today.
-- The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
-  dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
-  query's filter input, leaving out unfinished rules, and a
-  month the filters empty says so apart from one with no events at all.
+- **The period is a filter.** The link's one `date` rule names the days shown: there
+  is no other date key. With none, the layout's period holding today is shown and no
+  rule is written. Calendar layouts snap the rule to their period when the layout
+  changes or the days are edited (`snapDates`); the table, Charts, Totals, timeline and
+  skyfield keep the range. The table, Charts and Totals take at most 366 days
+  (`isYearBounded`): `snapDates` caps what a control writes, and the schema refuses a longer
+  link. No click may write a link the schema refuses, so every control writes through the
+  strips' one `onChange`, never a writer of its own. The timeline's
+  scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
+  strip, holds the picker and the arrows. `calendarEvents` and `tags` receive the visible
+  window, a day wider either side, as a `date` rule first in `filtering`.
+- The `filter` search parameter is a flat list of rules in the API's shape, validated
+  by `filterSchema` in `query-string.constants.ts`: a value that fails shows the error
+  screen, and nothing is dropped or translated. `toQueryRules` and `toLinkRules` turn it
+  into the shared strip's rules and back, and `toEventFilterInput` in
+  `events-api.utilities.ts` into the query's filter input, leaving out the date rule and
+  unfinished rules. A month the filters empty says so apart from one with no events at all.
 
 ### Link keys
 
 Each key is named for the strip or area it drives, read by one hook:
-`useLayoutParameters` owns `layout` and `layout.*` (`date`, `days`, `scale`,
-`compare`, `colors`, `symbols`, `ad`), the `use*Query` hooks own the strips'
-keys (`filter`, `group`, `sort`, `select.columns`, `select.metrics`, `fold`,
-`page`, `limit`; a view is the strips' keys set together) and
+`useLayoutParameters` owns `layout` and `display`, the `use*Query` hooks own the strips'
+keys (`filter`, `group`, `sort`, `select`, `fold`,
+`page`, `size`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag, it
 uses the field's or value's key (such as `sign`, `sign_aries` or
 `synodic-stage_conjunction`), never a
-database UUID. Old links need not keep working,
-apart from the retired layouts above. Sort, select and page are answered by
+database UUID. Old links are not translated. Sort, select and page are answered by
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
-(`toMetricSort`, while `toQueriedSort` and `toGroupSort` omit it from API calls even though `calendarEvents` accepts catalog metrics on grouped queries). The link and the strips
-keep the sort keys `order`, `name`, `count`, `duration`, `start`, `end`, `tag` and
-`metric`, so old links parse unchanged; `toCalendarEventsInput` (`toSortingPart`) writes them as the
-API's two keys: `order` is a tag sort with no tag, and `name`, `count`,
-`duration`, `start` and `end` are metric sorts of the same slug.
+(`toMetricSort`, while `toQueries` and `toGroupSort` omit it from API calls). The link's `sort` is the API's own
+`{ field, order }` levels (`group` is the tag order, a tag key sorts by that tag), written by the shared Sort strip
+through `toCalendarQuery` and `toQueryString` and offered by `toCalendarCatalog`; any other spelling is a bad link.
+
+`select` is one list for the table and the metric layouts: column names, tag
+keys and metric slugs, in the order shown. A layout reads only its own kind and
+shows its defaults when the list names none. Metric slugs are `events` or
+hyphenated, which no tag key is; the duration metric is written
+`total-duration`, since `duration` is the column.
+
+The table's Select menu lists the columns, then the tag fields under their open
+headings, and its facets and the table heads keep the link's one order. The metric
+layouts list unit headings whose boxes tick their metrics, and the last metric
+cannot be removed.
 
 ### Verified at each width
 
@@ -762,7 +724,7 @@ is never taller than the room beside its button, a phone on its side included; i
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
+`src/components/query-bar/hooks/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region

@@ -1,16 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_FILTER_OPERATOR_LABELS } from "@codebase/presentation";
 import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../testing/api/query-client";
-import {
-  fieldRule,
-  filterGroup,
-  tagRule,
-} from "../../../testing/event-filters";
+import { dateRule, filterRule } from "../../../testing/event-filters";
 import { TagsDocument } from "../../graphql/generated/operations";
-import { FILTER_OPERATORS } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
 import {
@@ -20,28 +14,8 @@ import {
   getSelectedColumnIds,
   queryApi,
   toEventFilterInput,
-  toEventGroupingInput,
   toEventSelectInput,
 } from "./events-api.utilities";
-
-import type { FilterOperator } from "../../graphql/generated/operations";
-
-// A record over the generated type: the API's enum gaining or losing a member
-// fails to compile here until the list is brought up to date.
-const API_OPERATORS: Readonly<Record<FilterOperator, true>> = {
-  BETWEEN: true,
-  CONTAINS: true,
-  EQ: true,
-  GT: true,
-  GTE: true,
-  IS_ANY_OF: true,
-  IS_NONE_OF: true,
-  LT: true,
-  LTE: true,
-  NEQ: true,
-  NOT_BETWEEN: true,
-  NOT_CONTAINS: true,
-};
 
 /**
  * Stands in for `fetch`, answering with a JSON body.
@@ -219,7 +193,7 @@ describe("events api", () => {
         await expect(
           findEventPage(client, {
             days: ["2026-01-01", "2026-01-31"],
-            page: { limit: 10, page: 1 },
+            page: { page: 1, size: 10 },
           }),
         ).rejects.toThrow("Missing eventPage in calendarEvents response.");
       });
@@ -289,270 +263,58 @@ describe("events api", () => {
   });
 
   describe(toEventFilterInput, () => {
-    it("names the operators the API's enum offers, once each", () => {
-      expect(Object.values(FILTER_OPERATORS).toSorted()).toStrictEqual(
-        Object.keys(API_OPERATORS).toSorted(),
-      );
-    });
-
-    it("names each operator as the vendored ReUI filters catalog does", () => {
-      for (const [name, operator] of Object.entries(FILTER_OPERATORS)) {
-        expect(DEFAULT_FILTER_OPERATOR_LABELS).toHaveProperty(name);
-        expect(operator).toBe(name.toUpperCase());
-      }
-    });
-
-    it("reconciles unknown tag fields when knownTags is provided", () => {
-      const knownTags = new Set(["sign-portion", "sign-portion_whole"]);
-
+    it("writes the rules as one and group, with their values as given", () => {
       expect(
-        toEventFilterInput(
-          filterGroup(
-            "and",
-            tagRule("sign-portion", "is_any_of", ["sign-portion_whole"]),
-            tagRule("temporality", "is_none_of", ["temporality_boundary"]),
-            fieldRule("tag:temporality", "gt", 1),
-            fieldRule("tag:temporality", "neq", 1),
-            fieldRule("hour", "between", [22, 23]),
-          ),
-          knownTags,
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["tag:sign-portion"],
-            values: ["sign-portion_whole"],
-          },
-          {
-            filterOperator: "IS_NONE_OF",
-            path: [],
-            values: ["temporality_boundary"],
-          },
-          {
-            filterOperator: "IS_ANY_OF",
-            path: [],
-            values: ["temporality"],
-          },
-          {
-            filterOperator: "IS_NONE_OF",
-            path: [],
-            values: ["temporality"],
-          },
-          { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
-        ],
-      });
-      expect(
-        toEventFilterInput(
-          filterGroup("and", {
-            ...fieldRule("tag:temporality", "not_between", [1, 3]),
-            negated: true,
-          }),
-          knownTags,
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_NONE_OF",
-            negated: true,
-            path: [],
-            values: ["temporality"],
-          },
-        ],
-      });
-    });
-
-    it("writes nothing for an empty tree or none", () => {
-      expect(toEventFilterInput(filterGroup("and"))).toBeNull();
-      expect(toEventFilterInput(undefined)).toBeNull();
-    });
-
-    it("writes one is-any-of rule over two values of a field", () => {
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "and",
-            tagRule("body-type", "is_any_of", [
-              "body-type_planet",
-              "body-type_asteroid",
-            ]),
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["tag:body-type"],
-            values: ["body-type_planet", "body-type_asteroid"],
-          },
-        ],
-      });
-    });
-
-    it("writes a group's rules with the combinator in capitals and values as text", () => {
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "or",
-            tagRule("body", "is_any_of", ["body_mars"]),
-            fieldRule("hour", "between", [22, 23]),
-            fieldRule("duration-minutes", "gt", 90),
-            fieldRule("text", "contains", "ingress"),
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "OR",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["tag:body"],
-            values: ["body_mars"],
-          },
-          { filterOperator: "BETWEEN", path: ["hour"], values: ["22", "23"] },
-          { filterOperator: "GT", path: ["duration-minutes"], values: ["90"] },
-          { filterOperator: "CONTAINS", path: ["text"], values: ["ingress"] },
-        ],
-      });
-    });
-
-    it("splits nested groups from rules and keeps a negation", () => {
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "and",
-            filterGroup("or", tagRule("body", "is_any_of", ["body_sun"])),
-            {
-              ...tagRule("simple-aspect", "is_any_of", [
-                "simple-aspect_conjunct",
-              ]),
-              negated: true,
-            },
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "AND",
-        groups: [
-          {
-            combinator: "OR",
-            rules: [
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["tag:body"],
-                values: ["body_sun"],
-              },
-            ],
-          },
-        ],
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            negated: true,
-            path: ["tag:simple-aspect"],
-            values: ["simple-aspect_conjunct"],
-          },
-        ],
-      });
-    });
-
-    it("leaves out the rules that are not finished, and the groups they empty", () => {
-      const unfinished = filterGroup(
-        "and",
-        fieldRule("tag:body", "", ["body_mars"]),
-        fieldRule("tag:body", "bogus", ["body_mars"]),
-        fieldRule("tag:body", "constructor", ["body_mars"]),
-        fieldRule("tag:body", "__proto__", ["body_mars"]),
-        fieldRule("tag:body", "is_any_of", []),
-        fieldRule("tag:body", "is_any_of", undefined),
-        fieldRule("tag:body", "is_any_of", [null]),
-        fieldRule("hour", "between", [22, null]),
-        fieldRule("text", "contains", ""),
-        filterGroup("or"),
-      );
-
-      expect(toEventFilterInput(unfinished)).toBeNull();
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "or",
-            fieldRule("tag:body", "is_any_of", []),
-            tagRule("body", "is_any_of", ["body_saturn"]),
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "OR",
-        rules: [
-          {
-            filterOperator: "IS_ANY_OF",
-            path: ["tag:body"],
-            values: ["body_saturn"],
-          },
-        ],
-      });
-    });
-
-    it("writes a lone rule as a group of one", () => {
-      expect(
-        toEventFilterInput(tagRule("body", "is_none_of", ["body_moon"])),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_NONE_OF",
-            path: ["tag:body"],
-            values: ["body_moon"],
-          },
-        ],
-      });
-    });
-
-    it("writes a group that holds only nested groups with no rules of its own", () => {
-      expect(
-        toEventFilterInput(
-          filterGroup(
-            "or",
-            filterGroup("and", tagRule("body", "is_any_of", ["body_sun"])),
-          ),
-        ),
-      ).toStrictEqual({
-        combinator: "OR",
-        groups: [
-          {
-            combinator: "AND",
-            rules: [
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["tag:body"],
-                values: ["body_sun"],
-              },
-            ],
-          },
-        ],
-      });
-    });
-  });
-
-  describe(toEventGroupingInput, () => {
-    it("writes nothing for no grouping", () => {
-      expect(toEventGroupingInput([])).toBeNull();
-    });
-
-    it("writes the levels in order, a tag field or its picked values", () => {
-      expect(
-        toEventGroupingInput([
-          { field: "tag:tag-aspect" },
-          { field: "tag:tag-body", tags: ["tag-mars", "tag-venus"] },
-          { field: "month" },
+        toEventFilterInput([
+          filterRule("body", "IS_NONE_OF", ["body_moon"]),
+          filterRule("hour", "NOT_BETWEEN", [22, 23]),
+          filterRule("duration-minutes", "GT", [1.5]),
+          filterRule("text", "NOT_CONTAINS", ["ingress"]),
         ]),
       ).toStrictEqual({
-        levels: [
-          { field: "tag:tag-aspect" },
-          { field: "tag:tag-body", tags: ["tag-mars", "tag-venus"] },
-          { field: "month" },
+        combinator: "AND",
+        rules: [
+          {
+            filterOperator: "IS_NONE_OF",
+            path: ["body"],
+            values: ["body_moon"],
+          },
+          {
+            filterOperator: "NOT_BETWEEN",
+            path: ["hour"],
+            values: ["22", "23"],
+          },
+          {
+            filterOperator: "GT",
+            path: ["duration-minutes"],
+            values: ["1.5"],
+          },
+          {
+            filterOperator: "NOT_CONTAINS",
+            path: ["text"],
+            values: ["ingress"],
+          },
         ],
       });
+    });
+
+    it("leaves out the date rule and the unfinished rules", () => {
+      expect(
+        toEventFilterInput([
+          dateRule("2026-03-04"),
+          filterRule("body", "IS_ANY_OF", []),
+          filterRule("hour", "EQ", [0]),
+        ]),
+      ).toStrictEqual({
+        combinator: "AND",
+        rules: [{ filterOperator: "EQ", path: ["hour"], values: ["0"] }],
+      });
+    });
+
+    it("writes nothing for no rules to send", () => {
+      expect(toEventFilterInput(undefined)).toBeNull();
+      expect(toEventFilterInput([])).toBeNull();
+      expect(toEventFilterInput([dateRule("2026-03-04")])).toBeNull();
     });
   });
 
@@ -576,10 +338,10 @@ describe("events api", () => {
     describe(toEventSelectInput, () => {
       it("splits the columns shown into event columns and tags", () => {
         expect(
-          toEventSelectInput(["name", "tag:body", "venus", "duration"], false),
+          toEventSelectInput(["name", "body", "venus", "duration"], false),
         ).toStrictEqual({
           columns: ["name", "duration"],
-          tags: ["tag:body", "venus"],
+          tags: ["body", "venus"],
         });
       });
 
@@ -591,7 +353,7 @@ describe("events api", () => {
       });
 
       it("leaves the tags whole when colors are on, which read them", () => {
-        expect(toEventSelectInput(["name", "tag:body"], true)).toStrictEqual({
+        expect(toEventSelectInput(["name", "body"], true)).toStrictEqual({
           columns: ["name"],
         });
       });

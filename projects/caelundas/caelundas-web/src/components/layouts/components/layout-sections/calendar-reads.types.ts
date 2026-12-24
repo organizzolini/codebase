@@ -1,13 +1,13 @@
+import type { SortLevelInput } from "../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
-  EventGroupLevelInput,
+  EventGrouping,
   EventsReadQuery,
+  FilterRule,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { TimelineScale } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
+import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { TableColumn } from "./components/layout-database-table/layout-database-table.types";
 
 // 🏷️ Types
@@ -19,12 +19,12 @@ export interface LoadQueries {
   /**
    * The filter the link holds, or the default view's.
    */
-  effectiveFilter: EventFilterQuery | undefined;
+  effectiveFilter: readonly FilterRule[] | undefined;
   /**
    * The filter as the API reads it; null when none.
    */
   filter: EventFilterGroupInput | null;
-  grouping: EventGroupLevelInput[];
+  grouping: EventGrouping;
   selected: EventsReadQuery;
 }
 
@@ -54,12 +54,12 @@ export interface TreeInputs {
   compare: boolean;
   days: readonly [string, string];
   filter: EventFilterGroupInput | null;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The open groups the layout reads.
    */
   open: readonly string[];
   scale: TimelineScale;
-  sort: readonly QuerySortLevel[];
+  sort: readonly SortLevelInput[];
   table: TableInputs;
 }

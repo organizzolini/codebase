@@ -3,10 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { setViewportWidth } from "../../../browser/viewport";
 import {
-  fieldRule,
-  filterGroup,
+  dateParameter,
+  dateRule,
   filterLink,
-  tagRule,
+  filterRule,
+  monthParameter,
 } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
 import { FIXTURE_TAGS } from "../../calendar-fixture";
@@ -14,16 +15,15 @@ import {
   BUILDER_TEST,
   BUILDER_WAIT,
   findDisplayRow,
-  findDisplaySymbol,
   findMonthEvent,
-  findPickedDisplaySymbol,
   findToolbar,
+  getFieldRow,
   queryMonthEvent,
   queryMonthEvents,
 } from "../../calendar-page";
 import { isCalendarEventsEventPageCall, readServedApi } from "../calendar-api";
 
-import { ALL_EVENTS, getRenderedRouter } from "./calendar-route-helpers";
+import { getRenderedRouter } from "./calendar-route-helpers";
 
 // The route helper builds its own router, so the one it built is kept for
 // a test that navigates it.
@@ -62,10 +62,10 @@ async function findPillTrigger(): Promise<HTMLElement> {
 describe("index", () => {
   it("restores the filters a link holds", async () => {
     await renderCalendarRoute(
-      filterLink(
-        "2026-03-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["body_venus"])),
-      ),
+      filterLink([
+        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        dateRule("2026-03-01"),
+      ]),
     );
 
     await expect(
@@ -80,13 +80,10 @@ describe("index", () => {
 
   it("filters by a value of another field the events carry", async () => {
     await renderCalendarRoute(
-      filterLink(
-        "2026-03-01",
-        filterGroup(
-          "and",
-          tagRule("body-polarity", "is_any_of", ["body-polarity_benefic"]),
-        ),
-      ),
+      filterLink([
+        filterRule("body-polarity", "IS_ANY_OF", ["body-polarity_benefic"]),
+        dateRule("2026-03-01"),
+      ]),
     );
 
     await expect(
@@ -105,10 +102,10 @@ describe("index", () => {
     "keeps the filters when moving to another month, the group read answered %s the loader's other reads",
     async (_when, api) => {
       await renderCalendarRoute(
-        filterLink(
-          "2026-03-01",
-          filterGroup("and", tagRule("body", "is_any_of", ["body_mercury"])),
-        ),
+        filterLink([
+          filterRule("body", "IS_ANY_OF", ["body_mercury"]),
+          dateRule("2026-03-01"),
+        ]),
         { api },
       );
 
@@ -127,10 +124,10 @@ describe("index", () => {
 
   it("does not blame the filters for a month with no events at all", async () => {
     await renderCalendarRoute(
-      filterLink(
-        "2026-05-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["body_venus"])),
-      ),
+      filterLink([
+        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        dateRule("2026-05-01"),
+      ]),
     );
 
     await expect(
@@ -139,23 +136,16 @@ describe("index", () => {
     expect(screen.queryByText("No events match the filters")).toBeNull();
   });
 
-  it("restores nested groups and negated rules from a link", async () => {
+  it("restores rules and a negated one from a link", async () => {
     await renderCalendarRoute(
-      filterLink(
-        "2026-03-01",
-        filterGroup(
-          "and",
-          filterGroup(
-            "or",
-            tagRule("body", "is_any_of", ["body_sun"]),
-            tagRule("body", "is_any_of", ["body_venus"]),
-          ),
-          {
-            ...tagRule("simple-aspect", "is_any_of", ["simple-aspect"]),
-            negated: true,
-          },
-        ),
-      ),
+      filterLink([
+        filterRule("body", "IS_ANY_OF", ["body_sun", "body_venus"]),
+        {
+          ...filterRule("simple-aspect", "IS_ANY_OF", ["simple-aspect"]),
+          negated: true,
+        },
+        dateRule("2026-03-01"),
+      ]),
     );
 
     await expect(
@@ -164,20 +154,17 @@ describe("index", () => {
     expect(queryMonthEvent(/^Mars Conjunct Venus/u)).toBeNull();
   });
 
-  it("ignores a filter in the link that does not parse", async () => {
+  it("shows the error screen for a filter in the old tree shape", async () => {
     await renderCalendarRoute(
-      filterLink("2026-03-01", { combinator: "xor", type: "group" }),
+      `/?filter=${encodeURIComponent(JSON.stringify({ rules: [], type: "group" }))}`,
     );
 
-    await expect(findMonthEvent(/^Sun Ingress Aries/u)).resolves.toBeDefined();
+    await expect(screen.findByRole("alert")).resolves.toBeDefined();
   });
 
   it("ignores the rules that are not finished", async () => {
     await renderCalendarRoute(
-      filterLink(
-        "2026-03-01",
-        filterGroup("and", tagRule("body", "is_any_of", [])),
-      ),
+      filterLink([filterRule("body", "IS_ANY_OF", []), dateRule("2026-03-01")]),
     );
 
     await expect(findMonthEvent(/^Sun Ingress Aries/u)).resolves.toBeDefined();
@@ -185,7 +172,7 @@ describe("index", () => {
   });
 
   it("opens the Filter list over the calendar, with attributes to search", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     fireEvent.click(
       within(await findToolbar()).getByRole("button", {
@@ -196,32 +183,24 @@ describe("index", () => {
     await expect(
       screen.findByPlaceholderText("Filter by..."),
     ).resolves.toBeDefined();
-    await expect(
-      screen.findByRole("checkbox", { name: "Body" }),
-    ).resolves.toBeDefined();
+    await waitFor(() => {
+      expect(getFieldRow("Body")).toBeDefined();
+    });
   });
 
   it(
     "filters the calendar by a value ticked in the Filter list",
     BUILDER_TEST,
     async () => {
-      await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+      await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
       fireEvent.click(
         within(await findToolbar()).getByRole("button", {
           name: /^Filter(,|$)/u,
         }),
       );
-      const box = await screen.findByRole(
-        "checkbox",
-        { name: "Body" },
-        BUILDER_WAIT,
-      );
+      const body = await waitFor(() => getFieldRow("Body"), BUILDER_WAIT);
 
-      expect(box).toBeDefined();
-
-      fireEvent.click(
-        await screen.findByRole("button", { name: "Expand Body" }),
-      );
+      fireEvent.keyDown(body, { key: "ArrowRight" });
       fireEvent.click(
         await screen.findByRole(
           "treeitem",
@@ -254,15 +233,12 @@ describe("index", () => {
     BUILDER_TEST,
     async () => {
       await renderCalendarRoute(
-        filterLink(
-          "2026-03-01",
-          filterGroup(
-            "and",
-            tagRule("body", "is_any_of", ["body_venus"]),
-            tagRule("sign", "is_any_of", ["sign_aries"]),
-            tagRule("simple-aspect", "is_any_of", []),
-          ),
-        ),
+        filterLink([
+          filterRule("body", "IS_ANY_OF", ["body_venus"]),
+          filterRule("sign", "IS_ANY_OF", ["sign_aries"]),
+          filterRule("simple-aspect", "IS_ANY_OF", []),
+          dateRule("2026-03-01"),
+        ]),
       );
 
       const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
@@ -302,10 +278,10 @@ describe("index", () => {
   it("draws the pills beside the count on a phone", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
-      filterLink(
-        "2026-03-01",
-        filterGroup("and", tagRule("body", "is_any_of", ["body_venus"])),
-      ),
+      filterLink([
+        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        dateRule("2026-03-01"),
+      ]),
     );
 
     const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
@@ -317,7 +293,7 @@ describe("index", () => {
   });
 
   it("turns the colors off and on again from the Display menu", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     await screen.findByRole("grid", { name: "March 2026" });
 
     // The switch starts on; each click turns it the other way.
@@ -334,32 +310,36 @@ describe("index", () => {
         expect(
           screen
             .getByRole("treeitem", { name: new RegExp(`^${label}`, "u") })
-            .getAttribute("aria-selected"),
+            .getAttribute("aria-checked"),
         ).toBe(String(isSelected));
       });
     }
   });
 
   it("switches the symbols to emojis and back from the Display menu", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     await screen.findByRole("heading", { level: 1 });
 
-    for (const name of ["Emojis", "Glyphs"]) {
-      fireEvent.click(await findDisplaySymbol(name));
+    for (const isChecked of [true, false]) {
+      fireEvent.click(await findDisplayRow("Emojis"));
 
-      // The link now holds the pick, and the button group reads it back.
-      const picked = await findPickedDisplaySymbol(name);
-
-      expect(picked.getAttribute("aria-pressed")).toBe("true");
+      // The link now holds the pick, and the box reads it back.
+      await waitFor(() => {
+        expect(
+          screen
+            .getByRole("treeitem", { name: /^Emojis/u })
+            .getAttribute("aria-checked"),
+        ).toBe(String(isChecked));
+      });
     }
   });
 
   it("searches the events' text from a link", async () => {
     await renderCalendarRoute(
-      filterLink(
-        "2026-03-01",
-        filterGroup("and", fieldRule("text", "contains", "ingress")),
-      ),
+      filterLink([
+        filterRule("text", "CONTAINS", ["ingress"]),
+        dateRule("2026-03-01"),
+      ]),
     );
 
     await expect(findMonthEvent(/^Sun Ingress Aries/u)).resolves.toBeDefined();
@@ -367,7 +347,7 @@ describe("index", () => {
   });
 
   it("draws the group strip from the link at once, not from the reload still running", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-04${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-04")}`);
     const router = getRenderedRouter();
 
     await screen.findByRole("button", { name: "Open the week of 2026-03-12" });
@@ -375,7 +355,7 @@ describe("index", () => {
     // While the loader runs, its grouping is still the default's, which the strip would name by its internal id.
     let sawInternalId = false;
     const observer = new MutationObserver(() => {
-      sawInternalId ||= document.body.textContent.includes("tag:*");
+      sawInternalId ||= document.body.textContent.includes("tags");
     });
 
     observer.observe(document.body, {
@@ -386,7 +366,7 @@ describe("index", () => {
     await router.navigate({
       search: (previous) => ({
         ...previous,
-        group: [{ field: "tag:sign" }],
+        group: [["sign"]],
       }),
       to: "/",
     });
@@ -403,11 +383,11 @@ describe("index", () => {
 
   it("names the start's and the end's period as the link holds them, a bare id being the start's", async () => {
     const group = encodeURIComponent(
-      JSON.stringify([{ field: "month" }, { field: "end-month" }]),
+      JSON.stringify([["month"], ["end_month"]]),
     );
 
     await renderCalendarRoute(
-      `/?layout.date=2026-03-04&layout=table&group=${group}`,
+      `/?${monthParameter("2026-03-04")}&layout=table&group=${group}`,
     );
 
     const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
@@ -430,7 +410,9 @@ describe("index", () => {
   });
 
   it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-04&layout.symbols=emojis");
+    await renderCalendarRoute(
+      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%5D`,
+    );
     const router = getRenderedRouter();
 
     fireEvent.click(
@@ -441,9 +423,9 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        layout: "week",
-        "layout.date": "2026-03-12",
-        "layout.symbols": "emojis",
+        display: ["emojis", "colors"],
+        filter: [dateRule("2026-03-08", "2026-03-14")],
+        layout: "calendar-week",
       });
     });
 
@@ -453,16 +435,16 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        layout: "day",
-        "layout.date": "2026-03-12",
-        "layout.symbols": "emojis",
+        display: ["emojis", "colors"],
+        filter: [dateRule("2026-03-12")],
+        layout: "calendar-day",
       });
     });
   });
 
   it("opens a day's level from its right-click menu, keeping the rest of the link", async () => {
     await renderCalendarRoute(
-      "/?layout.date=2026-03-04&layout.symbols=emojis&layout.ad=c",
+      `/?${dateParameter("2026-03-04")}&display=%5B%22emojis%22%2C%22colors%22%2C%22all-day-contracted%22%5D`,
     );
     const router = getRenderedRouter();
 
@@ -475,14 +457,16 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        layout: "day",
-        "layout.date": "2026-03-12",
-        "layout.symbols": "emojis",
+        display: ["emojis", "colors"],
+        filter: [dateRule("2026-03-12")],
+        layout: "calendar-day",
       });
     });
 
     // The all-day state belongs to the layout it was set in, so the day opens in Name.
-    expect(router.state.location.search).not.toHaveProperty("layout.ad");
+    expect(router.state.location.search).toMatchObject({
+      display: ["emojis", "colors"],
+    });
 
     fireEvent.contextMenu(
       await screen.findByRole("button", { name: "Open 2026-03-12" }),
@@ -493,14 +477,14 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        layout: "month",
-        "layout.date": "2026-03-12",
+        filter: [dateRule("2026-03-01", "2026-04-04")],
+        layout: "calendar-month",
       });
     });
   });
 
   it("filters and sorts by an event's tags from its right-click menu in the month, which lists no timing to group by", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     const router = getRenderedRouter();
 
     fireEvent.contextMenu(await findPillTrigger());
@@ -541,8 +525,8 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search.sort).toStrictEqual([
-        { direction: "asc", key: "order" },
-        { direction: "asc", key: "duration" },
+        { field: "group", order: "ASCENDING" },
+        { field: "duration", order: "ASCENDING" },
       ]);
     });
 
@@ -553,17 +537,11 @@ describe("index", () => {
     expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
 
-  it("drops a tag the Sort menu leaves out from the link, in place", async () => {
-    const sort = [
-      {
-        direction: "asc",
-        key: "tag",
-        tag: "simple-aspect_square",
-      },
-    ];
+  it("shows the API's refusal of a tag sort, keeping the link", async () => {
+    const sort = [{ field: "simple-aspect_square", order: "ASCENDING" }];
 
     await renderCalendarRoute(
-      `/?layout.date=2026-03-01&sort=${encodeURIComponent(JSON.stringify(sort))}`,
+      `/?${dateParameter("2026-03-01")}&sort=${encodeURIComponent(JSON.stringify(sort))}`,
       {
         api: {
           tags: FIXTURE_TAGS.map((tag) =>
@@ -575,17 +553,17 @@ describe("index", () => {
       },
     );
     const router = getRenderedRouter();
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
-    await waitFor(() => {
-      expect(router.state.location.search).not.toHaveProperty("sort");
-    });
+    expect(error.textContent).toContain("isSortable");
+    expect(router.state.location.search).toHaveProperty("sort", sort);
   });
 
-  it("drops a tag column the Select menu leaves out from the link, in place", async () => {
-    const columns = encodeURIComponent(JSON.stringify(["name", "tag:body"]));
+  it("shows the API's refusal of a tag column, keeping the link", async () => {
+    const columns = encodeURIComponent(JSON.stringify(["name", "body"]));
 
     await renderCalendarRoute(
-      `/?layout=table&layout.colors=false&layout.date=2026-03-01&select.columns=${columns}${ALL_EVENTS}`,
+      `/?layout=table&display=%5B%5D&${monthParameter("2026-03-01")}&select=${columns}`,
       {
         api: {
           tags: FIXTURE_TAGS.map((tag) =>
@@ -595,60 +573,50 @@ describe("index", () => {
       },
     );
     const router = getRenderedRouter();
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
-    await waitFor(() => {
-      expect(router.state.location.search["select.columns"]).toStrictEqual([
-        "name",
-      ]);
-    });
+    expect(error.textContent).toContain("isSelectable");
+    expect(router.state.location.search.select).toStrictEqual(["name", "body"]);
   });
 
-  it("renders cleanly when a link carries absent tags in group, filter, sort, or select", async () => {
+  it("shows the refusal of an absent tag in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([
-        {
-          field: "tag:sign",
-          tags: ["sign_aries", "sign_taurus"],
-        },
-        {
-          field: "tag:body",
-          tags: ["body_sun", "body_south-lunar-node"],
-        },
+        ["sign_aries", "sign_taurus"],
+        ["body_sun", "body_south-lunar-node"],
       ]),
     );
     const staleSort = encodeURIComponent(
       JSON.stringify([
-        { direction: "asc", key: "tag", tag: "tag:sign" },
-        { direction: "asc", key: "tag", tag: "tag:removed_root" },
+        { field: "sign", order: "ASCENDING" },
+        { field: "removed_root", order: "ASCENDING" },
       ]),
     );
-    const staleFilter = filterLink(
-      "2026-03-01",
-      filterGroup(
-        "and",
-        tagRule("sign", "is_any_of", ["sign-portion_whole"]),
-        tagRule("temporality", "is_none_of", ["temporality_boundary"]),
-      ),
-    );
+    const staleFilter = filterLink([
+      filterRule("sign", "IS_ANY_OF", ["sign-portion_whole"]),
+      filterRule("temporality", "IS_NONE_OF", ["temporality_boundary"]),
+      dateRule("2026-03-01"),
+    ]);
     const staleColumns = encodeURIComponent(
-      JSON.stringify(["name", "tag:body", "tag:removed_root"]),
+      JSON.stringify(["name", "body", "removed_root"]),
     );
 
     await renderCalendarRoute(
-      `${staleFilter}&layout=table&layout.colors=false&group=${staleGroup}&sort=${staleSort}&select.columns=${staleColumns}`,
+      `${staleFilter}&layout=table&display=%5B%5D&group=${staleGroup}&sort=${staleSort}&select=${staleColumns}`,
     );
 
-    await screen.findAllByText("Aries", {}, BUILDER_WAIT);
-    expect(screen.queryByTestId("layout-error")).toBeNull();
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
+
+    expect(error.textContent).toContain(
+      'select: No column, tag or metric is named "removed_root".',
+    );
   });
 
   it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
-    const blockedGroup = encodeURIComponent(
-      JSON.stringify([{ field: "tag:body", tags: ["body_mars"] }]),
-    );
+    const blockedGroup = encodeURIComponent(JSON.stringify([["body_mars"]]));
 
     await renderCalendarRoute(
-      `/?layout=table&layout.date=2026-03-01&group=${blockedGroup}`,
+      `/?layout=table&${monthParameter("2026-03-01")}&group=${blockedGroup}`,
       {
         api: {
           tags: FIXTURE_TAGS.map((tag) =>
@@ -669,10 +637,10 @@ describe("index", () => {
   });
 
   it("keeps a link filtering by a tag the Filter menu leaves out", async () => {
-    const hiddenFilter = filterLink(
-      "2026-03-01",
-      filterGroup("and", tagRule("body", "is_any_of", ["body_venus"])),
-    );
+    const hiddenFilter = filterLink([
+      filterRule("body", "IS_ANY_OF", ["body_venus"]),
+      dateRule("2026-03-01"),
+    ]);
 
     await renderCalendarRoute(hiddenFilter, {
       api: {
@@ -696,7 +664,7 @@ describe("index", () => {
 
   it("keeps the all-day state in the link, and never loads again for it", async () => {
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&${dateParameter("2026-03-04")}`,
     );
     const router = getRenderedRouter();
     const api = readServedApi();
@@ -706,7 +674,9 @@ describe("index", () => {
     );
     await screen.findByRole("button", { name: /^W\d+: Card/u });
 
-    expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
+    expect(router.state.location.search).toMatchObject({
+      display: ["colors", "all-day-expanded"],
+    });
     // The week's page, then one for each of its two event types.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),

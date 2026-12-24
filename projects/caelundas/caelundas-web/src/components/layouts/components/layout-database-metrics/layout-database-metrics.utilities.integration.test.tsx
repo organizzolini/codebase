@@ -23,7 +23,11 @@ import {
   pickCalendarLayout,
   readCalendarLayout,
 } from "../../../../../testing/calendar/calendar-page";
-import { filterGroup, tagRule } from "../../../../../testing/event-filters";
+import {
+  filterRule,
+  monthParameter,
+  monthRule,
+} from "../../../../../testing/event-filters";
 import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 
@@ -46,7 +50,9 @@ describe("metric layouts", () => {
   ] as const)(
     "opens the %s layout on the metrics of the date's month",
     async (view, label) => {
-      await renderCalendarRoute(`/?layout=${view}&layout.date=2026-03-04`);
+      await renderCalendarRoute(
+        `/?layout=${view}&${monthParameter("2026-03-04")}`,
+      );
 
       await expect(
         screen.findByTestId(`layout-database-${view}`),
@@ -85,10 +91,10 @@ describe("metric layouts", () => {
   );
 
   it("lists Charts and Totals among the layouts, and opens them from the menu", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-04");
+    await renderCalendarRoute(`/?${monthParameter("2026-03-04")}`);
 
-    await expect(findLayoutOption("layout:charts")).resolves.toBeDefined();
-    await expect(findLayoutOption("layout:totals")).resolves.toBeDefined();
+    await expect(findLayoutOption("charts")).resolves.toBeDefined();
+    await expect(findLayoutOption("totals")).resolves.toBeDefined();
 
     await pickCalendarLayout("Totals");
 
@@ -99,7 +105,9 @@ describe("metric layouts", () => {
   });
 
   it("lists the metrics in the Select strip, with no Page strip", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
+    );
 
     await screen.findByTestId("layout-database-charts");
 
@@ -113,53 +121,24 @@ describe("metric layouts", () => {
     expect(screen.getByRole("group", { name: "Sort" })).toBeDefined();
   });
 
-  it("reads the metrics the link names, and drops the names it does not know", async () => {
-    const metrics = encodeURIComponent('["SPANS","unknown-slug","events"]');
+  it("shows the link's refusal of a metric there is none of", async () => {
+    const metrics = encodeURIComponent('["unknown-slug","events"]');
 
     await renderCalendarRoute(
-      `/?layout=totals&layout.date=2026-03-04&select.metrics=${metrics}`,
+      `/?layout=totals&${monthParameter("2026-03-04")}&select=${metrics}`,
     );
 
-    await screen.findByTestId("layout-database-totals");
+    const error = await screen.findByTestId("layout-error");
 
-    await waitFor(() => {
-      const totals = readServedApi().requests.calendarEvents.find(
-        isCalendarEventsTotalsCall,
-      );
-
-      expect(readCalendarEventsMetrics(totals?.selection)).toStrictEqual([
-        "progressive-events",
-        "events",
-      ]);
-    });
-  });
-
-  it("still opens a link that names a metric by its old name", async () => {
-    await renderCalendarRoute(
-      "/?layout=totals&layout.date=2026-03-04&select.metrics=TOTAL_DURATION_MINUTES",
+    expect(error.textContent).toContain(
+      'select: No column, tag or metric is named "unknown-slug".',
     );
-
-    await screen.findByTestId("layout-database-totals");
-
-    await waitFor(() => {
-      const totals = readServedApi().requests.calendarEvents.find(
-        isCalendarEventsTotalsCall,
-      );
-
-      expect(readCalendarEventsMetrics(totals?.selection)).toStrictEqual([
-        "duration",
-      ]);
-    });
-
-    expect(
-      within(screen.getByRole("group", { name: "Select" })).getByText(
-        "Duration",
-      ),
-    ).toBeDefined();
   });
 
   it("reads the catalog once, and lists every metric with its note", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
+    );
     await screen.findAllByTestId("metric-chart");
 
     expect(readServedApi().requests.catalog).toBe(1);
@@ -173,9 +152,12 @@ describe("metric layouts", () => {
   });
 
   it("fails the load when the catalog could not be read, and reads it again on retry", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04", {
-      api: { catalogError: "The catalog is down" },
-    });
+    await renderCalendarRoute(
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
+      {
+        api: { catalogError: "The catalog is down" },
+      },
+    );
 
     const alert = await screen.findByRole("alert");
 
@@ -193,13 +175,10 @@ describe("metric layouts", () => {
   it.each(["charts", "totals"] as const)(
     "asks for the %s metrics under the Filter strip's rules",
     async (view) => {
-      const filter = filterGroup(
-        "and",
-        tagRule("body", "is_any_of", ["body_mars"]),
-      );
+      const filter = [filterRule("body", "IS_ANY_OF", ["body_mars"])];
 
       await renderCalendarRoute(
-        `/?layout=${view}&layout.date=2026-03-04&filter=${encodeURIComponent(JSON.stringify(filter))}`,
+        `/?layout=${view}&filter=${encodeURIComponent(JSON.stringify([...filter, monthRule("2026-03-04")]))}`,
       );
       await screen.findByTestId(`layout-database-${view}`);
 
@@ -222,7 +201,9 @@ describe("metric layouts", () => {
   );
 
   it("removes a metric from the Select strip, and asks again for the rest", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
+    );
     await screen.findAllByTestId("metric-chart");
 
     fireEvent.click(screen.getByRole("button", { name: "Events options" }));
@@ -247,7 +228,9 @@ describe("metric layouts", () => {
   });
 
   it("compares with the period before when the Display menu says so", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
+    );
     await screen.findAllByTestId("metric-chart");
 
     fireEvent.click(await findDisplayRow("Compare to previous period"));
@@ -274,7 +257,7 @@ describe("metric layouts", () => {
 
   it("compares from the start when the link says so", async () => {
     await renderCalendarRoute(
-      "/?layout=totals&layout.date=2026-03-04&layout.compare=true",
+      `/?layout=totals&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D`,
     );
     await screen.findAllByTestId("totals-card");
 
@@ -289,7 +272,7 @@ describe("metric layouts", () => {
   });
 
   it("offers the comparison on the metric layouts only", async () => {
-    await renderCalendarRoute("/?layout=table&layout.date=2026-03-04");
+    await renderCalendarRoute(`/?layout=table&${monthParameter("2026-03-04")}`);
 
     await findDisplayRow("Colors");
 
@@ -298,7 +281,7 @@ describe("metric layouts", () => {
 
   it("registers the metrics' groups, so a pill can expand them all, none being open", async () => {
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&filter=${encodeURIComponent(JSON.stringify(filterGroup("and")))}`,
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
     );
     await screen.findAllByTestId("metric-chart");
 
@@ -315,9 +298,12 @@ describe("metric layouts", () => {
   });
 
   it("fails the load when the metrics could not be read, and loads again on retry", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04", {
-      api: { metricsError: "The metrics are down" },
-    });
+    await renderCalendarRoute(
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
+      {
+        api: { metricsError: "The metrics are down" },
+      },
+    );
 
     const alert = await screen.findByRole("alert");
 
@@ -339,7 +325,9 @@ describe("metric layouts", () => {
   it.each(["charts", "totals"] as const)(
     "sends the %s the one metrics request of the load, and none after the page has settled",
     async (view) => {
-      await renderCalendarRoute(`/?layout=${view}&layout.date=2026-03-04`);
+      await renderCalendarRoute(
+        `/?layout=${view}&${monthParameter("2026-03-04")}`,
+      );
       await screen.findAllByTestId(LOADED_TEST_ID[view]);
       // Settled: the groups are read, and then a while passes with no more reads.
       await waitFor(() => {
@@ -373,7 +361,7 @@ describe("metric layouts", () => {
     const metrics = encodeURIComponent('["events","first-start"]');
 
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&select.metrics=${metrics}`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&select=${metrics}`,
       {
         api: { metricsGate: gate },
       },
@@ -425,7 +413,7 @@ describe("metric layouts", () => {
   });
 
   it("shows the Totals' skeleton, not the month, from the moment it is picked until its load lands", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-04");
+    await renderCalendarRoute(`/?${monthParameter("2026-03-04")}`);
     await screen.findByRole("grid", { name: "March 2026" });
 
     await pickCalendarLayout("Totals");
@@ -447,10 +435,13 @@ describe("metric layouts", () => {
   });
 
   it("shows the skeleton of the layout while the first load runs", async () => {
-    await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04", {
-      api: { hang: true },
-      waitForLoad: false,
-    });
+    await renderCalendarRoute(
+      `/?layout=charts&${monthParameter("2026-03-04")}`,
+      {
+        api: { hang: true },
+        waitForLoad: false,
+      },
+    );
 
     await expect(screen.findByRole("status")).resolves.toBeDefined();
     expect(screen.getByRole("status").dataset["layout"]).toBe("bars");

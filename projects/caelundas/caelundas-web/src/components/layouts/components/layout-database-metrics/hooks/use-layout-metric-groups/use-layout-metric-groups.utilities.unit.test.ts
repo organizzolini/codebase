@@ -105,16 +105,14 @@ describe("use-layout-metric-groups utilities", () => {
 
   describe(toMetricSort, () => {
     it("keeps the leading metric sorts, the API's order holding from the first other", () => {
-      const metric = {
-        metric: "events",
-        sortDirection: "DESC",
-        sortKey: "METRIC",
-      } as const;
+      const metric = { field: "events", order: "DESCENDING" } as const;
 
-      expect(toMetricSort([metric, { sortKey: "NAME" }, metric])).toStrictEqual(
-        [metric],
-      );
-      expect(toMetricSort([{ sortKey: "NAME" }, metric])).toStrictEqual([]);
+      expect(
+        toMetricSort([metric, { field: "name", order: "ASCENDING" }, metric]),
+      ).toStrictEqual([metric]);
+      expect(
+        toMetricSort([{ field: "name", order: "ASCENDING" }, metric]),
+      ).toStrictEqual([]);
     });
 
     it("keeps none for no sort", () => {

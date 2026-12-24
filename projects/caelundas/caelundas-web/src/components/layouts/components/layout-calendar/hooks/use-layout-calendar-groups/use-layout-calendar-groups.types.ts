@@ -1,13 +1,13 @@
 import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupsValue } from "../../layout-calendar.types";
 
 // 🏷️ Types
@@ -48,7 +48,7 @@ export interface KeyedGroupsView {
   /**
    * The levels the groups nest by.
    */
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
 }
 
 /**

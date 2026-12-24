@@ -1,6 +1,6 @@
 import {
   createTagIndex,
-  readLevelGroupKeys,
+  readGroupKeys,
 } from "../../../../event-group-keys.utilities";
 
 import { formatTimeKey } from "./event-group-time.utilities";
@@ -13,7 +13,7 @@ import type { CalendarEventRecord } from "../../../../../calendar-frame/events-a
 import type {
   EventGroupNode,
   TagIndex,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
   KeyedGroupMeta,
@@ -41,7 +41,7 @@ export function toKeyedGroups(
     for (const event of events) {
       metaByEvent.set(
         event,
-        describeKeys(readLevelGroupKeys(event, current, tags), event, tags),
+        describeKeys(readGroupKeys(event, current, tags), event, tags),
       );
     }
 

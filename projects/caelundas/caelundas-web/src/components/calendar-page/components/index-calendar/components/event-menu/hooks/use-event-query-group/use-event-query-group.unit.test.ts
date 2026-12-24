@@ -9,7 +9,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
-import { createEventGroupFields } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventQueryGroup } from "./use-event-query-group";
 
@@ -53,7 +53,7 @@ describe(useEventQueryGroup, () => {
     const { timings } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
     // Wednesday 4 PM to Friday 4 PM in New York: three days, from the first to the last.
-    expect(timings.find((item) => item.id === "during-day")).toMatchObject({
+    expect(timings.find((item) => item.id === "during_day")).toMatchObject({
       detail: "Mar 4, 2026 – Mar 6, 2026",
       label: "During · Day",
     });
@@ -65,7 +65,7 @@ describe(useEventQueryGroup, () => {
       createQueryValue(),
     );
 
-    expect(timings.find((item) => item.id === "during-day")).toMatchObject({
+    expect(timings.find((item) => item.id === "during_day")).toMatchObject({
       detail: "Mar 4, 2026",
     });
   });
@@ -77,7 +77,7 @@ describe(useEventQueryGroup, () => {
     );
 
     // Saturday 00:00 in New York: the event ends on Saturday, so it covers Wednesday to Saturday.
-    expect(timings.find((item) => item.id === "during-day")).toMatchObject({
+    expect(timings.find((item) => item.id === "during_day")).toMatchObject({
       detail: "Mar 4, 2026 – Mar 7, 2026",
     });
   });
@@ -92,7 +92,7 @@ describe(useEventQueryGroup, () => {
       createQueryValue(),
     );
 
-    expect(timings.find((item) => item.id === "during-month")).toMatchObject({
+    expect(timings.find((item) => item.id === "during_month")).toMatchObject({
       detail: "January 2026 – February 2026",
     });
   });
@@ -123,24 +123,24 @@ describe(useEventQueryGroup, () => {
 
   it("appends a period as the innermost level", () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:body" }],
+      grouping: [["body"]],
       isDefaultGrouping: false,
     });
     const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "end-month",
+      (item) => item.id === "end_month",
     );
 
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:body" },
-      { field: "end-month" },
+      ["body"],
+      ["end_month"],
     ]);
   });
 
   it("moves a period already grouped to the end", () => {
     const query = createQueryValue({
-      grouping: [{ field: "month" }, { field: "tag:body" }],
+      grouping: [["month"], ["body"]],
       isDefaultGrouping: false,
     });
     const month = buildGroupSections(QUERY_EVENT, query).timings.find(
@@ -151,15 +151,12 @@ describe(useEventQueryGroup, () => {
 
     month?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:body" },
-      { field: "month" },
-    ]);
+    expect(query.onGroupingChange).toHaveBeenCalledWith([["body"], ["month"]]);
   });
 
   it("groups by one value of a field alone", () => {
     const query = createQueryValue({
-      grouping: [{ field: "end-day" }],
+      grouping: [["end_day"]],
       isDefaultGrouping: false,
     });
     const mars = buildGroupSections(QUERY_EVENT, query).tags.find(
@@ -169,14 +166,14 @@ describe(useEventQueryGroup, () => {
     mars?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "end-day" },
-      { field: "tag:body", tags: ["body_mars"] },
+      ["end_day"],
+      ["body_mars"],
     ]);
   });
 
   it("groups by a whole field from its row", () => {
     const query = createQueryValue({
-      grouping: [{ field: "end-day" }],
+      grouping: [["end_day"]],
       isDefaultGrouping: false,
     });
     const body = buildGroupSections(QUERY_EVENT, query).tags.find(
@@ -186,8 +183,8 @@ describe(useEventQueryGroup, () => {
     body?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "end-day" },
-      { field: "tag:body" },
+      ["end_day"],
+      ["body"],
     ]);
   });
 
@@ -204,7 +201,7 @@ describe(useEventQueryGroup, () => {
 
   it("counts how many of a field's values are grouped by, apart from the field's own pick", () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:body", tags: ["body_sun"] }],
+      grouping: [["body_sun"]],
       isDefaultGrouping: false,
     });
     const body = buildGroupSections(QUERY_EVENT, query).tags.find(
@@ -232,7 +229,7 @@ describe(useEventQueryGroup, () => {
   it("lists no period in a month, as its days divide the events already", () => {
     const { timings } = buildGroupSections(
       QUERY_EVENT,
-      createQueryValue({ layout: "month" }),
+      createQueryValue({ layout: "calendar-month" }),
     );
 
     expect(timings).toStrictEqual([]);
@@ -247,8 +244,8 @@ describe(useEventQueryGroup, () => {
     expect(timings.map((item) => item.id)).toStrictEqual([
       "weekday",
       "hour",
-      "end-weekday",
-      "end-hour",
+      "end_weekday",
+      "end_hour",
     ]);
   });
 });

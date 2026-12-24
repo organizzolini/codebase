@@ -13,7 +13,7 @@ const NAVIGATION = {
 };
 
 const BINDING = {
-  layout: "month",
+  layout: "calendar-month",
   onApply: () => {},
   range: { from: "2026-03-01", to: "2026-03-31" },
   timeZone: "UTC",
@@ -26,7 +26,7 @@ function renderFilters(
     useToolbarFilters({
       anchor: new Date("2026-03-15T00:00:00Z"),
       createDatePicker: () => undefined,
-      layout: "month",
+      layout: "calendar-month",
       navigation: NAVIGATION,
       scale: "month",
       timeZone: "UTC",
@@ -41,7 +41,7 @@ describe(useToolbarFilters, () => {
       useToolbarFilters({
         anchor: new Date("2026-03-15T00:00:00Z"),
         createDatePicker: () => undefined,
-        layout: "month",
+        layout: "calendar-month",
         navigation: NAVIGATION,
         scale: "month",
         timeZone: "UTC",
@@ -80,7 +80,7 @@ describe(useToolbarFilters, () => {
 
     expect(createDatePicker).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        layout: "month",
+        layout: "calendar-month",
         onRangeChange,
         timeZone: "UTC",
       }),

@@ -1,7 +1,7 @@
 import type {
   EventGroupField,
   TagSummary,
-} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🏷️ Types
 

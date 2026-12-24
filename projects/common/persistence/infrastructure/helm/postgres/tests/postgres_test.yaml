@@ -72,7 +72,7 @@ tests:
     template: templates/databases.yaml
     asserts:
       - hasDocuments:
-          count: 4
+          count: 6
       - isKind:
           of: Database
         documentIndex: 0
@@ -132,6 +132,50 @@ tests:
             - name: pg_ducklake
               ensure: present
         documentIndex: 3
+
+  - it: gives meanderaw a role, and a production and a staging database with DuckLake
+    asserts:
+      - template: templates/cluster.yaml
+        contains:
+          path: spec.managed.roles
+          content:
+            name: meanderaw_username
+            ensure: present
+            login: true
+            inRoles:
+              - cron_scheduler
+              - ducklake_superuser
+            passwordSecret:
+              name: meanderaw-postgres
+      - template: templates/databases.yaml
+        equal:
+          path: spec.name
+          value: meanderaw_production
+        documentIndex: 4
+      - template: templates/databases.yaml
+        equal:
+          path: spec.name
+          value: meanderaw_staging
+        documentIndex: 5
+      - template: templates/databases.yaml
+        equal:
+          path: spec.schemas[0].name
+          value: meanderaw
+        documentIndex: 4
+      - template: templates/databases.yaml
+        contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 4
+      - template: templates/databases.yaml
+        contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 5
 
   - it: gives every project's databases and role DuckLake
     values:
@@ -201,6 +245,13 @@ tests:
           value: transaction
       - isNotNull:
           path: spec.pgbouncer.parameters.max_prepared_statements
+
+  - it: pooler holds six pods of every API at ten connections each
+    template: templates/pooler.yaml
+    asserts:
+      - equal:
+          path: spec.pgbouncer.parameters.max_client_conn
+          value: "300"
 
   - it: pooler keeps each client's own search_path
     template: templates/pooler.yaml

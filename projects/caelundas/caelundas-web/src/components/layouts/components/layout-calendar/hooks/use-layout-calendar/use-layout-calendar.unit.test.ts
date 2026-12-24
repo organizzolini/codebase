@@ -47,7 +47,7 @@ describe(useLayoutCalendar, () => {
         events: EVENTS,
         fields: NO_FIELDS,
         grouping: GROUPING,
-        layout: "week",
+        layout: "calendar-week",
         opening: OPENING,
         timeZone: "UTC",
       }),
@@ -61,7 +61,7 @@ describe(useLayoutCalendar, () => {
   });
 
   it("keeps its frame and grid across a rerender", () => {
-    const { rerender, result } = setup("week");
+    const { rerender, result } = setup("calendar-week");
     const first = result.current;
 
     rerender();
@@ -72,14 +72,16 @@ describe(useLayoutCalendar, () => {
   });
 
   it("scrolls the content of a phone's week", () => {
-    expect(setup("week", true).result.current.contentClassName).toBe(
+    expect(setup("calendar-week", true).result.current.contentClassName).toBe(
       "overflow-auto",
     );
-    expect(setup("day", true).result.current.contentClassName).toBeUndefined();
+    expect(
+      setup("calendar-day", true).result.current.contentClassName,
+    ).toBeUndefined();
   });
 
   it("frames the month, the week and the day as the scale they are", () => {
-    expect(setup("month").result.current.frame.view).toBe("month");
-    expect(setup("day").result.current.frame.view).toBe("day");
+    expect(setup("calendar-month").result.current.frame.view).toBe("month");
+    expect(setup("calendar-day").result.current.frame.view).toBe("day");
   });
 });

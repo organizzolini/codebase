@@ -37,7 +37,7 @@ describe("calendar group extras utilities", () => {
           levels: [
             {
               nodes: [],
-              page: { count: 1, limit: 100, page: 1, total: 0 },
+              page: { count: 1, page: 1, size: 100, total: 0 },
               parent: "",
             },
           ],

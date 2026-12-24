@@ -1,19 +1,34 @@
-import { useMemo } from "react";
+import { ListTree } from "lucide-react";
 
-import { FilterStrip } from "./components/filter-strip/filter-strip";
-import { GroupStrip } from "./components/group-strip/group-strip";
-import { LayoutStrips } from "./components/layout-strips/layout-strips";
+import {
+  DisplayStrip,
+  FilterStrip,
+  GroupStrip,
+  SortStrip,
+} from "@codebase/presentation";
+
+import { toDateFacet } from "./components/date-facet/date-facet.utilities";
+import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
-import { SortStrip } from "./components/sort-strip/sort-strip";
-import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
-import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
+import { ViewStrip } from "./components/view-strip/view-strip";
+import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
+import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
+import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
+import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
+import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
+import {
+  DISPLAY_MENUS,
+  FILTER_MENUS,
+  GROUP_MENUS,
+  SORT_MENUS,
+} from "./query-string.constants";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type { PageData } from "../calendar-frame/events-api.types";
-import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
-import type { EventFilterQuery } from "./components/filter-strip/hooks/use-filter-query/event-filters.types";
-import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { FilterDateRange } from "./components/date-facet/date-facet.types";
+import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -23,8 +38,6 @@ export interface QueryBarProperties {
   className?: string;
   /** The days the layout shows, drawn as the Filter strip's date range. */
   date?: FilterDateRange | undefined;
-  /** The filter the calendar opens on, which a link naming none stands for. */
-  effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
   layout: LayoutName;
   /** Where the table's page sits; no Page strip without it. */
@@ -35,26 +48,35 @@ export interface QueryBarProperties {
 
 /** Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then filter. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { className, date, effectiveFilter, facets, layout, page } = properties;
+  const { className, date, facets, layout, page } = properties;
 
   // 🪝 Hooks
-  const { onChange, value } = useFoldQuery();
-  const { createStripFolds } = useQueryStrip();
-  const folds = useMemo(
-    () => createStripFolds(value, onChange),
-    [createStripFolds, onChange, value],
-  );
+  const query = useCalendarQuery({ facets, layout });
+  const { catalog, filterCatalog } = useCalendarCatalog({
+    facets,
+    layout,
+    selecting: query.value.selecting,
+    sorting: query.value.sorting?.levels,
+  });
+  const sky = useSkyRows({ layout });
+  const grouping = useGroupCapabilities(layout);
 
   // 🏗 Setup
+  const dates = date === undefined ? [] : [toDateFacet(date)];
   const filterStrip = (
-    <FilterStrip
+    <div
       className="contents"
-      date={date}
-      effectiveFilter={effectiveFilter}
-      facets={facets}
-      fold={folds.filter}
-      layout={layout}
-    />
+      data-testid="filter-strip"
+    >
+      <FilterStrip
+        catalog={filterCatalog}
+        className="contents"
+        facets={{ after: [], before: dates }}
+        menus={FILTER_MENUS}
+        onChange={query.onChange}
+        value={query.value}
+      />
+    </div>
   );
 
   // 💪 Handlers
@@ -69,11 +91,36 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       className={className}
       data-testid="query-bar"
     >
-      <LayoutStrips
-        className="contents"
-        layout={layout}
-        page={page}
+      <LayoutStrip
+        catalog={catalog}
+        value={query.value}
       />
+      <div
+        className="contents"
+        data-testid="display-strip"
+      >
+        <DisplayStrip
+          catalog={catalog}
+          className="contents"
+          items={sky.items}
+          menus={DISPLAY_MENUS}
+          onChange={query.onChange}
+          onPick={sky.onPick}
+          picked={sky.picked}
+          value={query.value}
+        />
+      </div>
+      <ViewStrip
+        catalog={catalog}
+        query={query}
+      />
+      {layout === "table" && page ? (
+        <PageStrip
+          catalog={catalog}
+          page={page}
+          query={query}
+        />
+      ) : null}
       {layout === "skyfield" ? (
         <>
           {filterStrip}
@@ -81,25 +128,41 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         </>
       ) : (
         <>
-          <SelectStrip
+          {layout === "table" || isMetricLayout(layout) ? (
+            <SelectStrip
+              catalog={catalog}
+              layout={layout}
+              onChange={query.onChange}
+              value={query.value}
+            />
+          ) : null}
+          <div
             className="contents"
-            facets={facets}
-            fold={folds.select}
-            layout={layout}
-          />
-          <GroupStrip
+            data-testid="group-strip"
+          >
+            <GroupStrip
+              {...grouping}
+              catalog={catalog}
+              className="contents"
+              icon={ListTree}
+              menus={GROUP_MENUS}
+              onChange={query.onChange}
+              value={query.value}
+              listedLevels
+            />
+          </div>
+          <div
             className="contents"
-            effectiveFilter={effectiveFilter}
-            facets={facets}
-            fold={folds.group}
-            layout={layout}
-          />
-          <SortStrip
-            className="contents"
-            facets={facets}
-            fold={folds.sort}
-            layout={layout}
-          />
+            data-testid="sort-strip"
+          >
+            <SortStrip
+              catalog={catalog}
+              className="contents"
+              menus={SORT_MENUS}
+              onChange={query.onChange}
+              value={query.value}
+            />
+          </div>
           {filterStrip}
         </>
       )}

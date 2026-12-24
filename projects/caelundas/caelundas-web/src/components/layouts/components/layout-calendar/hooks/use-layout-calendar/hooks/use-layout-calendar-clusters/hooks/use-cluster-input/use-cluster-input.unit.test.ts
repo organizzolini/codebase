@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
-import { createEventGroupFields } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { createTagIndex } from "../../../../../../../../event-group-keys.utilities";
 import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 
@@ -14,12 +14,7 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Eclipse",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [
-  {
-    field: "tag:event-type",
-    tags: ["event-type_direction", "event-type_eclipse"],
-  },
-];
+const GROUPING = [["event-type_direction", "event-type_eclipse"]];
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -89,7 +84,7 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [BOTH],
-        grouping: [{ field: "month" }],
+        grouping: [["month"]],
       }),
     );
 
@@ -155,7 +150,7 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [square],
-        grouping: [{ field: "tag:event-type" }],
+        grouping: [["event-type"]],
         tags,
       }),
     );

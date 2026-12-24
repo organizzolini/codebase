@@ -6,7 +6,7 @@ import { TagLead } from "../../../tag-lead/tag-lead";
 import type {
   EventGroupField,
   TagSummary,
-} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseEventGroupTagsResult } from "./use-event-group-tags.types";
 
 // 🧩 Hook

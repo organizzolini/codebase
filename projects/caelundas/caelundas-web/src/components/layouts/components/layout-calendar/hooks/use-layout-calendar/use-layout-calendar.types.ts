@@ -2,7 +2,7 @@ import type { CalendarEventRecord } from "../../../../../calendar-frame/events-a
 import type {
   EventGroupField,
   TagIndex,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   CalendarLayoutProperties,
   LayoutCalendarGeometry,
