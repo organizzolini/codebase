@@ -106,7 +106,9 @@ describe("drawRunService draw run", () => {
     "lets another connection read the old rows until the commit, then writes the same ones again",
     async () => {
       // A meander and a value only the old set holds.
-      await drawRun.service.syncCharacteristics(drawRun.evaluators.catalog());
+      await drawRun.service.syncCharacteristics(
+        drawRun.evaluators.characteristicRows(),
+      );
       await drawRun.command.run([], { code: TYPED });
       const before = await snapshot(drawRun.dataSource);
 

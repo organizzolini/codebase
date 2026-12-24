@@ -58,8 +58,8 @@ export class AttributeDefinitionsService {
     return {
       ...(isFlag ? VALUE_FLAGS : NUMBER_FIELD_FLAGS),
       expression: this.expressionsService.expression(key) ?? null,
+      isNumber: !isFlag,
       key,
-      kind: isFlag ? "flag" : "number",
       link: ("link" in metadata ? metadata.link : undefined) ?? null,
       name: name.replace(/^Is /u, ""),
       note: description,
@@ -77,8 +77,8 @@ export class AttributeDefinitionsService {
       ({ description, flags, key, name }): AttributeDefinition => ({
         ...flags,
         expression: null,
+        isNumber: true,
         key,
-        kind: "number",
         link: null,
         name,
         note: description,
@@ -93,8 +93,8 @@ export class AttributeDefinitionsService {
       ({ description, flags, name, section, slug }): AttributeDefinition => ({
         ...flags,
         expression: null,
+        isNumber: false,
         key: null,
-        kind: "field",
         link: null,
         name,
         note: description,
@@ -164,8 +164,8 @@ export class AttributeDefinitionsService {
     return {
       ...VALUE_FLAGS,
       expression: null,
+      isNumber: false,
       key: null,
-      kind: "value",
       link: null,
       name: String(value),
       note: null,
@@ -211,7 +211,7 @@ export class AttributeDefinitionsService {
       VALUE_SLUG_PATTERN.exec(slug)?.groups ?? {};
     const attribute = this.indexed().bySlug.get(number);
 
-    if (attribute?.kind !== "number") return undefined;
+    if (attribute?.isNumber !== true) return undefined;
 
     // Only the spelling `linkSlug` writes, so no value has two slugs.
     const read = Number(value.replace("-", "."));

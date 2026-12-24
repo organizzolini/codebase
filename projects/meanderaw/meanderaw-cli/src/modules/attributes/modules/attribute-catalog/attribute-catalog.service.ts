@@ -9,7 +9,7 @@ import {
 } from "./attribute-catalog.constants";
 import { AttributeDefinitionsService } from "./modules/attribute-definitions/attribute-definitions.service";
 
-import type { AttributeExpression as ExpressionTree } from "../attribute-expressions/attribute-expressions.types";
+import type { ExpressionTree } from "../attribute-expressions/attribute-expressions.types";
 import type {
   AttributeFields,
   AttributeIds,
@@ -58,7 +58,11 @@ export class AttributeCatalogService {
       return JSON.stringify([tree.kind, tree.value, []]);
     }
     if (tree.kind === "attribute") {
-      return JSON.stringify([tree.kind, this.id(keys, tree.attribute), []]);
+      return JSON.stringify([
+        tree.kind,
+        this.attributeId(keys, tree.attribute),
+        [],
+      ]);
     }
 
     return JSON.stringify([
@@ -75,15 +79,15 @@ export class AttributeCatalogService {
   ): AttributeFields {
     const {
       expression: _expression,
+      isNumber: _isNumber,
       key: _key,
-      kind: _kind,
       parentSlug,
       ...own
     } = definition;
 
     return {
       ...own,
-      parentId: parentSlug === null ? null : this.id(ids, parentSlug),
+      parentId: parentSlug === null ? null : this.attributeId(ids, parentSlug),
     };
   }
 
@@ -157,6 +161,19 @@ export class AttributeCatalogService {
     for (const { slug } of removed) ids.delete(slug);
   }
 
+  /** Deletes whole trees: operands and closure rows cascade, and `expression_id` is set null. */
+  private async removeRoots(
+    manager: EntityManager,
+    roots: readonly AttributeExpression[],
+  ): Promise<void> {
+    for (const chunk of _.chunk(roots, ATTRIBUTE_WRITE_CHUNK_SIZE)) {
+      await manager.delete(
+        AttributeExpression,
+        chunk.map(({ id }) => id),
+      );
+    }
+  }
+
   /** Saves a tree node beneath its parent, then its operands in order. */
   private async saveNode(
     manager: EntityManager,
@@ -174,7 +191,9 @@ export class AttributeCatalogService {
     const node = await manager.getTreeRepository(AttributeExpression).save(
       manager.create(AttributeExpression, {
         attributeId:
-          tree.kind === "attribute" ? this.id(keys, tree.attribute) : null,
+          tree.kind === "attribute"
+            ? this.attributeId(keys, tree.attribute)
+            : null,
         kind: tree.kind,
         operator: tree.kind === "operator" ? tree.operator : null,
         parent,
@@ -261,17 +280,10 @@ export class AttributeCatalogService {
       });
       if (current !== undefined) kept.add(current);
     }
-
-    // Operands and closure rows cascade, and `expression_id` is set null.
-    const dropped = nodes.filter(
-      ({ id, parentId }) => parentId === null && !kept.has(id),
+    await this.removeRoots(
+      manager,
+      nodes.filter(({ id, parentId }) => parentId === null && !kept.has(id)),
     );
-    for (const chunk of _.chunk(dropped, ATTRIBUTE_WRITE_CHUNK_SIZE)) {
-      await manager.delete(
-        AttributeExpression,
-        chunk.map(({ id }) => id),
-      );
-    }
   }
 
   /**
@@ -306,7 +318,9 @@ export class AttributeCatalogService {
   }
 
   /** Every definition, and one for each stored value of a number still defined. */
-  private wanted(stored: readonly Attribute[]): AttributeDefinition[] {
+  private wantedDefinitions(
+    stored: readonly Attribute[],
+  ): AttributeDefinition[] {
     const wanted = [...this.definitionsService.definitions()];
 
     for (const { slug } of stored) {
@@ -338,7 +352,7 @@ export class AttributeCatalogService {
   }
 
   /** An attribute's id; throws for a slug that has none. */
-  public id(ids: AttributeIds, slug: string): string {
+  public attributeId(ids: AttributeIds, slug: string): string {
     const id = ids.get(slug);
 
     if (id === undefined) throw new UnknownAttributeError(slug);
@@ -353,12 +367,12 @@ export class AttributeCatalogService {
     const stored = await manager
       .getRepository(Attribute)
       .find({ order: { slug: "ASC" } });
-    const definitions = this.wanted(stored);
+    const definitions = this.wantedDefinitions(stored);
     const ids = await this.syncAttributes(manager, definitions, stored);
     // A tree's leaf names a key, whose attribute this resolves to.
     const keys: AttributeIds = new Map(
       definitions.flatMap(({ key, slug }) =>
-        key === null ? [] : [[key, this.id(ids, slug)]],
+        key === null ? [] : [[key, this.attributeId(ids, slug)]],
       ),
     );
     await this.syncExpressions(manager, keys, definitions);

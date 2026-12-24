@@ -135,6 +135,15 @@ describe(AttributeExpressionsService, () => {
     ).toStrictEqual({ edgeCount: 2 });
   });
 
+  it("refuses a tree that reads itself, naming the attribute", () => {
+    expect(() =>
+      evaluated({}, [
+        definition("edgeCount", "number", sum("dotCount", 1)),
+        definition("dotCount", "number", sum("edgeCount", 1)),
+      ]),
+    ).toThrow(/edgeCount.*reads itself/u);
+  });
+
   it("refuses a reference to an attribute it has no value or tree for", () => {
     expect(() =>
       evaluated({}, [

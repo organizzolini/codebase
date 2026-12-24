@@ -6,7 +6,7 @@ import { AttributeContextService } from "./attribute-context.service";
 import { UnitColumnsAttributeService } from "./unit-columns-attribute.service";
 
 /**
- * NestJS module providing AttributeContextService. Exports {@link AttributeContextService}.
+ * Provides what attributes are measured from: {@link AttributeContextService}, and {@link UnitColumnsAttributeService}, the unit's width.
  */
 @Module({
   controllers: [],

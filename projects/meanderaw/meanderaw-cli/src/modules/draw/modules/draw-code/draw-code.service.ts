@@ -50,7 +50,7 @@ export class DrawCodeService {
     // Saving the relation inserts the links it lacks and deletes the others.
     await manager.save(Meander, {
       attributes: slugs.map((slug) => ({
-        id: this.catalogService.id(ids, slug),
+        id: this.catalogService.attributeId(ids, slug),
       })),
       id: meander.id,
     });
@@ -82,7 +82,7 @@ export class DrawCodeService {
 
     return this.databaseService.inWriteTransaction(async (manager) => {
       await this.databaseService.syncCharacteristics(
-        this.attributesService.catalog(),
+        this.attributesService.characteristicRows(),
         manager,
       );
       const meander = await this.store(manager, record);

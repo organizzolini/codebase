@@ -1,9 +1,9 @@
 import type { AttributeMetadata } from "../../attributes.types";
 import type {
-  AttributeExpression,
   AttributeOperand,
   AttributeOperator,
   CombinedAttribute,
+  ExpressionTree,
 } from "./attribute-expressions.types";
 
 // 🌎 Public Functions
@@ -11,7 +11,7 @@ import type {
 /** Every operand holds. */
 export function allOf(
   ...operands: readonly AttributeOperand[]
-): AttributeExpression {
+): ExpressionTree {
   return operation("and", operands);
 }
 
@@ -19,7 +19,7 @@ export function allOf(
 export function atLeast(
   left: AttributeOperand,
   right: AttributeOperand,
-): AttributeExpression {
+): ExpressionTree {
   return operation("atLeast", [left, right]);
 }
 
@@ -27,7 +27,7 @@ export function atLeast(
 export function atMost(
   left: AttributeOperand,
   right: AttributeOperand,
-): AttributeExpression {
+): ExpressionTree {
   return operation("atMost", [left, right]);
 }
 
@@ -43,7 +43,7 @@ export function combined(
 export function difference(
   left: AttributeOperand,
   right: AttributeOperand,
-): AttributeExpression {
+): ExpressionTree {
   return operation("subtract", [left, right]);
 }
 
@@ -51,19 +51,19 @@ export function difference(
 export function equals(
   left: AttributeOperand,
   right: AttributeOperand,
-): AttributeExpression {
+): ExpressionTree {
   return operation("equal", [left, right]);
 }
 
 /** Whether the operand does not hold. */
-export function negation(operand: AttributeOperand): AttributeExpression {
+export function negation(operand: AttributeOperand): ExpressionTree {
   return operation("not", [operand]);
 }
 
 /** The operands multiplied together. */
 export function product(
   ...operands: readonly AttributeOperand[]
-): AttributeExpression {
+): ExpressionTree {
   return operation("multiply", operands);
 }
 
@@ -71,14 +71,12 @@ export function product(
 export function quotient(
   left: AttributeOperand,
   right: AttributeOperand,
-): AttributeExpression {
+): ExpressionTree {
   return operation("divide", [left, right]);
 }
 
 /** The operands added together. */
-export function sum(
-  ...operands: readonly AttributeOperand[]
-): AttributeExpression {
+export function sum(...operands: readonly AttributeOperand[]): ExpressionTree {
   return operation("add", operands);
 }
 
@@ -88,7 +86,7 @@ export function sum(
 function operation(
   operator: AttributeOperator,
   operands: readonly AttributeOperand[],
-): AttributeExpression {
+): ExpressionTree {
   return {
     children: operands.map((operand) => toExpression(operand)),
     kind: "operator",
@@ -97,7 +95,7 @@ function operation(
 }
 
 /** The node an operand stands for. */
-function toExpression(operand: AttributeOperand): AttributeExpression {
+function toExpression(operand: AttributeOperand): ExpressionTree {
   if (typeof operand === "number") return { kind: "number", value: operand };
 
   return typeof operand === "string"

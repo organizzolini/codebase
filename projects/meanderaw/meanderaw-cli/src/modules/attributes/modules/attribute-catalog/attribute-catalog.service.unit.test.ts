@@ -71,7 +71,9 @@ describe(AttributeCatalogService, () => {
     });
     const ids = new Map([["rows", "3"]]);
 
-    expect(instance.id(ids, "rows")).toBe("3");
-    expect(() => instance.id(ids, "gone")).toThrow(UnknownAttributeError);
+    expect(instance.attributeId(ids, "rows")).toBe("3");
+    expect(() => instance.attributeId(ids, "gone")).toThrow(
+      UnknownAttributeError,
+    );
   });
 });

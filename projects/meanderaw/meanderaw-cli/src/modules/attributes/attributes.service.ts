@@ -118,7 +118,9 @@ export class AttributesService implements OnApplicationBootstrap {
       byKey.set(evaluator.metadata.key, evaluator);
     }
 
-    return ATTRIBUTE_KEYS.flatMap((key) => this.measurer(key, byKey.get(key)));
+    return ATTRIBUTE_KEYS.flatMap((key) =>
+      this.evaluatorFor(key, byKey.get(key)),
+    );
   }
 
   /** One evaluator's value for a context, keyed by its attribute. */
@@ -127,6 +129,26 @@ export class AttributesService implements OnApplicationBootstrap {
     context: AttributeContext,
   ): [string, AttributeValue] {
     return [evaluator.metadata.key, evaluator.compute(context)];
+  }
+
+  /** The evaluator a key needs: none when a tree defines it, else one. */
+  private evaluatorFor(
+    key: AttributeKey,
+    evaluator: AttributeEvaluator | undefined,
+  ): readonly AttributeEvaluator[] {
+    if (this.combined.has(key)) {
+      if (evaluator === undefined) return [];
+      throw new AttributeRegistryError(
+        `Attribute "${key}" has both an evaluator and an expression`,
+      );
+    }
+    if (evaluator === undefined) {
+      throw new AttributeRegistryError(
+        `No evaluator is registered for attribute "${key}"`,
+      );
+    }
+
+    return [evaluator];
   }
 
   /** Every evaluator in key-list order, discovering them the first time only. */
@@ -177,26 +199,6 @@ export class AttributesService implements OnApplicationBootstrap {
     );
   }
 
-  /** The evaluator a key needs: none when a tree defines it, else one. */
-  private measurer(
-    key: AttributeKey,
-    evaluator: AttributeEvaluator | undefined,
-  ): readonly AttributeEvaluator[] {
-    if (this.combined.has(key)) {
-      if (evaluator === undefined) return [];
-      throw new AttributeRegistryError(
-        `Attribute "${key}" has both an evaluator and an expression`,
-      );
-    }
-    if (evaluator === undefined) {
-      throw new AttributeRegistryError(
-        `No evaluator is registered for attribute "${key}"`,
-      );
-    }
-
-    return [evaluator];
-  }
-
   /** The value type a key's list promises. */
   private valueTypeOf(key: string): AttributeValueType<AttributeValue> {
     return BOOLEAN_ATTRIBUTE_KEY_SET.has(key) ? "boolean" : "number";
@@ -224,7 +226,7 @@ export class AttributesService implements OnApplicationBootstrap {
    * The catalog the draw run registers: one row per evaluator, in key-list
    * order, then `isReducible`, which is stored beside them.
    */
-  public catalog(): readonly CharacteristicRecord[] {
+  public characteristicRows(): readonly CharacteristicRecord[] {
     return [
       ...this.metadata().map(
         ({

@@ -57,7 +57,9 @@ export class DrawRunService {
     await this.drawWriteService.insert(
       manager,
       linked.map(({ meander, slugs }) => ({
-        attributeIds: slugs.map((slug) => this.catalogService.id(ids, slug)),
+        attributeIds: slugs.map((slug) =>
+          this.catalogService.attributeId(ids, slug),
+        ),
         meander,
       })),
     );

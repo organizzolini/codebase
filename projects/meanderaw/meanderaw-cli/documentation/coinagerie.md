@@ -24,7 +24,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lattice**: The rows-by-columns grid of points and edges that a Code spells, the structure every meander and attribute is measured on.
 - **letter**: A script glyph whose ink is measured by a letter service with sixteen orientation evaluators, held in the letter submatrix folder.
 - **meander**: Greek key or fret border motif that the meanderaw project generates as SVG from composable motif and modifier definitions.
-- **measurer**: The one evaluator AttributesService keeps for a key no expression defines.
 - **mesh**: A pattern attribute named for a mesh of crossed strands, defined by an expression tree.
 - **minima**: The canonical orbit minimum of each symmetry class, which draw pool cuts into batches for worker threads to draw.
 - **narrowest**: The fewest columns a row count is enumerated at, two past the single-column row limit.

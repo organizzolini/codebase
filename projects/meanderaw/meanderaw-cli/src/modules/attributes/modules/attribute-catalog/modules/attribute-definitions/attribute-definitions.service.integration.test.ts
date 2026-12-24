@@ -51,7 +51,9 @@ describe(AttributeDefinitionsService, () => {
     await module.init();
 
     service = instance;
-    catalog = module.get(AttributesService, { strict: false }).catalog();
+    catalog = module
+      .get(AttributesService, { strict: false })
+      .characteristicRows();
     definitions = service.definitions();
     bySlug = new Map(
       definitions.map((definition) => [definition.slug, definition]),

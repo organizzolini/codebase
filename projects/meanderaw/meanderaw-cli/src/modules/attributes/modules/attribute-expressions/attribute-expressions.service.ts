@@ -2,15 +2,16 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import {
   ATTRIBUTE_OPERATORS,
+  CyclicAttributeError,
   UnknownAttributeReferenceError,
 } from "./attribute-expressions.constants";
 import { CombinedAttributesService } from "./modules/combined-attributes/combined-attributes.service";
 
 import type { AttributeMetadata, AttributeValue } from "../../attributes.types";
 import type {
-  AttributeExpression,
   AttributeReference,
   EvaluationScope,
+  ExpressionTree,
 } from "./attribute-expressions.types";
 
 /**
@@ -46,10 +47,7 @@ export class AttributeExpressionsService {
   }
 
   /** The number a tree comes to. */
-  private evaluateNode(
-    node: AttributeExpression,
-    scope: EvaluationScope,
-  ): number {
+  private evaluateNode(node: ExpressionTree, scope: EvaluationScope): number {
     if (node.kind === "number") return node.value;
     if (node.kind === "attribute") return this.read(node.attribute, scope);
 
@@ -68,6 +66,10 @@ export class AttributeExpressionsService {
     if (definition === undefined && given === undefined) {
       throw new UnknownAttributeReferenceError(reference);
     }
+    if (scope.reading.has(reference)) {
+      throw new CyclicAttributeError(reference);
+    }
+    scope.reading.add(reference);
     const value =
       definition === undefined
         ? Number(given)
@@ -86,6 +88,7 @@ export class AttributeExpressionsService {
     const scope: EvaluationScope = {
       definitions: this.definitions(),
       known: new Map(),
+      reading: new Set(),
       values,
     };
 
@@ -102,7 +105,7 @@ export class AttributeExpressionsService {
   }
 
   /** The tree that defines a key; none for a measured one. */
-  public expression(key: string): AttributeExpression | undefined {
+  public expression(key: string): ExpressionTree | undefined {
     return this.definitions().get(key)?.expression;
   }
 

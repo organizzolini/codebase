@@ -52,7 +52,7 @@ describe(DrawCodeService, () => {
     catalogService = built.mock(AttributeCatalogService);
     vi.mocked(catalogService.sync).mockResolvedValue(new Map([["rows", "3"]]));
     vi.mocked(catalogService.toSlugs).mockReturnValue(["rows"]);
-    vi.mocked(catalogService.id).mockReturnValue("3");
+    vi.mocked(catalogService.attributeId).mockReturnValue("3");
     vi.mocked(drawRecordService.record).mockReturnValue(record);
     vi.mocked(databaseService.save).mockResolvedValue(savedMeander);
     vi.mocked(databaseService.inWriteTransaction).mockImplementation(

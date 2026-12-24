@@ -44,7 +44,7 @@ describe("drawCommand catalog", () => {
 
   it("deletes an attribute no evaluator claims, along with the values stored under it, and registers every evaluator's", async () => {
     await drawRun.service.syncCharacteristics([
-      ...drawRun.evaluators.catalog(),
+      ...drawRun.evaluators.characteristicRows(),
       RETIRED,
     ]);
     await drawRun.service.save(

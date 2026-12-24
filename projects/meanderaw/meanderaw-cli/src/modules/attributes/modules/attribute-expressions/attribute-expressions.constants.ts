@@ -19,6 +19,14 @@ export const ATTRIBUTE_OPERATORS: Readonly<
   subtract: ([left = 0, right = 0]) => left - right,
 };
 
+/** Thrown for a tree that reads itself, directly or through others. */
+export class CyclicAttributeError extends Error {
+  constructor(reference: string) {
+    super(`The expression of attribute "${reference}" reads itself`);
+    this.name = "CyclicAttributeError";
+  }
+}
+
 /** Thrown for a tree that reads an attribute with no value or tree. */
 export class UnknownAttributeReferenceError extends Error {
   constructor(reference: string) {

@@ -318,7 +318,7 @@ describe(AttributesService, () => {
   });
 
   it("catalogs one row per evaluator in key-list order, then isReducible, marking the pattern attributes", () => {
-    const catalog = service.catalog();
+    const catalog = service.characteristicRows();
 
     expect(catalog.map(({ key }) => key)).toStrictEqual([
       ...ATTRIBUTE_KEYS,

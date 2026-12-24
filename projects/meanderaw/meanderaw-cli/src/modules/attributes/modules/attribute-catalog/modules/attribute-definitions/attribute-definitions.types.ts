@@ -1,14 +1,15 @@
-import type { AttributeExpression } from "../../../attribute-expressions/attribute-expressions.types";
+import type { ExpressionTree } from "../../../attribute-expressions/attribute-expressions.types";
 
 // 🏷️ Types
 
 /** One attribute as its metadata describes it, before it has an id. */
 export interface AttributeDefinition extends AttributeFlags {
   /** The tree that combines it from others; none for a measured one. */
-  readonly expression: AttributeExpression | null;
+  readonly expression: ExpressionTree | null;
+  /** Whether it is a number, whose values are added as they are found. */
+  readonly isNumber: boolean;
   /** The attribute key or `rows` or `columns`; null for a field over flags, and for a number's value. */
   readonly key: null | string;
-  readonly kind: AttributeKind;
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;
@@ -32,6 +33,3 @@ export interface AttributeFlags {
   readonly isSortable: boolean;
   readonly isSortedDefault: boolean;
 }
-
-/** A `field` over flags, a `number` field with values, or a value of either: `flag` or `value`. */
-export type AttributeKind = "field" | "flag" | "number" | "value";

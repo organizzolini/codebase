@@ -86,7 +86,7 @@ describe(DrawRunService, () => {
         provide: AttributeCatalogService,
         useValue: createMock<AttributeCatalogService>({
           addValues: step("values"),
-          id: () => "7",
+          attributeId: () => "7",
           sync: async () => {
             await step("attributes")();
 
