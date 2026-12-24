@@ -61,6 +61,9 @@ export class Migration1798093295626 implements MigrationInterface {
       `COMMENT ON COLUMN "meanderaw"."attributes"."updated_by" IS 'Identifier of the user or process that last updated the record'`,
     );
     await queryRunner.query(
+      `COMMENT ON COLUMN "meanderaw"."attributes"."slug" IS 'The identifier, lower kebab case'`,
+    );
+    await queryRunner.query(
       `COMMENT ON COLUMN "meanderaw"."attributes"."note" IS 'A short note on what the row is or stands for'`,
     );
     await queryRunner.query(

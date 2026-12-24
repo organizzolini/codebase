@@ -41,6 +41,8 @@ comment on column meanderaw.attributes.updated_at is 'Timestamp when the record 
 
 comment on column meanderaw.attributes.updated_by is 'Identifier of the user or process that last updated the record';
 
+comment on column meanderaw.attributes.slug is 'The identifier, lower kebab case';
+
 comment on column meanderaw.attributes.note is 'A short note on what the row is or stands for';
 
 comment on column meanderaw.attributes.rank is 'The rank among the rows of its table';

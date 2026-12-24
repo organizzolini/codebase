@@ -20,6 +20,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command.
 - **plpgsql**: Postgres's procedural language, in which the ingest procedure and change-mark trigger are written.
 - **regclass**: The Postgres type naming a relation, which the ingest and the DuckLake calls take.
+- **sluggable**: Carrying the `slug` column the shared persistence Sluggable mixin adds, which names an attribute.
 - **smallint**: The two-byte integer type of a characteristic's catalog id and of the bridge column that points at it.
 - **subscriber**: TypeORM's list of entity event listeners, emptied on the cron database's data source.
 - **surrogate**: Describes an entity keyed by a database-assigned id that no column of the row implies, so a merge needs a separately named natural key to match it.

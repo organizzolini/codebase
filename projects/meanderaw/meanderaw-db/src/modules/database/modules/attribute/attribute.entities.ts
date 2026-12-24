@@ -16,8 +16,7 @@ import {
 import {
   Describable,
   PostgresqlUpdatableEntity,
-  SLUG_CHECK_EXPRESSION,
-  SLUG_CHECK_NAME,
+  Sluggable,
   Sortable,
 } from "@codebase/persistence";
 
@@ -31,13 +30,13 @@ import type { Relation } from "typeorm";
  *
  * A meander links to values only. A field's flags say how a query may use it. Its natural key is its `slug`.
  */
-@Check(SLUG_CHECK_NAME, SLUG_CHECK_EXPRESSION)
 @Entity({ name: "attributes" })
 @Index("attributes_expression_id", ["expressionId"], { unique: true })
 @Index("attributes_parent_id", ["parentId"])
 @Unique("attributes_natural_key", ["slug"])
-export class Attribute extends Sortable(
-  Describable(PostgresqlUpdatableEntity),
+export class Attribute extends Sluggable(
+  Sortable(Describable(PostgresqlUpdatableEntity)),
+  { unique: false },
 ) {
   /** Its values, when it is a field. */
   @OneToMany(() => Attribute, (attribute) => attribute.parent)
@@ -115,10 +114,6 @@ export class Attribute extends Sortable(
   /** The heading a field is listed under. */
   @Column("text", { nullable: true })
   section?: null | string;
-
-  /** Its unique kebab-case name; unlike `Sluggable`, only the natural key. */
-  @Column("varchar", { length: 128 })
-  slug!: string;
 
   /** The number a value stands for. */
   @Column("double precision", { nullable: true })
