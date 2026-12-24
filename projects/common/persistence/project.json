@@ -113,11 +113,11 @@
         "build": {
           "command": "docker build ${SSL_CERT_FILE:+--secret \"id=ca-bundle,src=$SSL_CERT_FILE\"} --target extension -t persistence:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker build ${SSL_CERT_FILE:+--secret \"id=ca-bundle,src=$SSL_CERT_FILE\"} --target local -t persistence-postgres:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
-        "pull": {
-          "command": "docker pull ghcr.io/organizzolini/persistence:local && docker tag ghcr.io/organizzolini/persistence:local persistence-postgres:local"
-        },
         "publish": {
           "command": "repository=ghcr.io/organizzolini/persistence && tree=$(git rev-parse HEAD:{projectRoot}/infrastructure/docker) && cached=\"--cache-from type=registry,ref=$repository:buildcache-$tree --cache-from type=registry,ref=$repository:buildcache\" && docker buildx build --target local --provenance=false --load -t persistence-postgres:local $cached --cache-to type=registry,ref=$repository:buildcache-$tree,mode=max $(test \"$GITHUB_EVENT_NAME\" = push && echo \"--cache-to type=registry,ref=$repository:buildcache,mode=max\") -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension $cached -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && {projectRoot}/infrastructure/docker/test-postgres-image.sh persistence-postgres:local && docker tag persistence-postgres:local $repository:postgres-$tree && docker push $repository:postgres-$tree"
+        },
+        "pull": {
+          "command": "docker pull ghcr.io/organizzolini/persistence:local && docker tag ghcr.io/organizzolini/persistence:local persistence-postgres:local"
         },
         "test": {
           "command": "{projectRoot}/infrastructure/docker/test-postgres-image.sh persistence-postgres:local"
