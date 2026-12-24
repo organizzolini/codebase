@@ -178,6 +178,32 @@ describe("query strips", () => {
       });
     });
 
+    it("keeps only a sort, and pressing its facet reverses nothing", async () => {
+      const { getSearch } = await renderStrip([NAME, COUNT]);
+
+      fireEvent.click(within(strip()).getByText("Count"));
+
+      expect(getSearch().sort).toStrictEqual([NAME, COUNT]);
+
+      fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: "Escape",
+      });
+      await choose("Count", "Only");
+
+      await waitFor(() => {
+        expect(getSearch().sort).toStrictEqual([COUNT]);
+      });
+    });
+
+    it.each(["charts", "table"] as const)(
+      "stands on the default Tag order in the %s",
+      async (layout) => {
+        await renderStrip(undefined, {}, layout);
+
+        expect(within(strip()).getByText("Tag order")).toBeDefined();
+      },
+    );
+
     it("reverses, moves and removes a sort, and the link follows", async () => {
       const { getSearch } = await renderStrip([NAME, COUNT]);
       const expectSort = async (sort: unknown): Promise<void> => {
@@ -392,6 +418,48 @@ describe("query strips", () => {
         errors.mockRestore();
       },
     );
+  });
+
+  describe("group strip", () => {
+    async function renderGroup(): ReturnType<typeof renderWithSearch> {
+      return renderWithSearch(
+        createElement(QueryBar, { facets: FACETS, layout: "table" }),
+      );
+    }
+
+    function groupStrip(): HTMLElement {
+      return screen.getByTestId("group-strip");
+    }
+
+    it("cannot remove the Tags facet, so some grouping always stays", async () => {
+      const { getSearch } = await renderGroup();
+
+      fireEvent.click(
+        within(groupStrip()).getByRole("button", { name: "Tags options" }),
+      );
+
+      const remove = screen.queryByRole("menuitem", { name: "Remove" });
+
+      expect(remove?.getAttribute("aria-disabled") ?? "true").toBe("true");
+      expect(getSearch().group).toBeUndefined();
+    });
+
+    it("replaces the default grouping when a root is picked", async () => {
+      const { getSearch } = await renderGroup();
+
+      fireEvent.click(
+        within(groupStrip()).getByRole("button", { name: "Group" }),
+      );
+      fireEvent.click(
+        within(
+          await screen.findByRole("treeitem", { name: /^Type/u }),
+        ).getByTestId("query-option-box"),
+      );
+
+      await waitFor(() => {
+        expect(getSearch().group).toStrictEqual([["type"]]);
+      });
+    });
   });
 
   describe("select strip", () => {

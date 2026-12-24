@@ -307,6 +307,18 @@ describe(QueryBar, () => {
       );
     });
 
+    it("offers the comparison while grouped by weekday and hour", async () => {
+      await renderBar(
+        { layout: "charts" },
+        { group: [["weekday"], ["hour"]], layout: "charts" },
+      );
+      await openDisplay();
+
+      expect(
+        row(/^Compare to previous period/u).getAttribute("aria-disabled"),
+      ).not.toBe("true");
+    });
+
     it("folds where the link says, beside the other strips", async () => {
       await renderBar({ layout: "table" }, { fold: ["display"] });
 

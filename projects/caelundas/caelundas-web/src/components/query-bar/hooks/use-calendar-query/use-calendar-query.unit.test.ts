@@ -6,6 +6,7 @@ import { createSearchWrapper } from "../../../../../testing/render-with-search";
 import { useCalendarQuery } from "./use-calendar-query";
 
 import type { RenderedSearch } from "../../../../../testing/render-with-search";
+import type { QueryState } from "@codebase/presentation";
 
 const PROPERTIES = { facets: [], layout: "table" } as const;
 
@@ -75,6 +76,39 @@ describe(useCalendarQuery, () => {
     });
 
     expect(getSearch()).toStrictEqual({ fold: ["sort"], page: 2 });
+  });
+
+  it("changes a look in place, a sort as a new history entry", async () => {
+    const { getHistoryLength, wrapper } = await createSearchWrapper({
+      layout: "charts",
+    });
+    const { result } = renderHook(
+      () => useCalendarQuery({ facets: [], layout: "charts" }),
+      { wrapper },
+    );
+    const write = async (change: Partial<QueryState>): Promise<void> => {
+      await act(async () => {
+        result.current.onChange({ ...result.current.value, ...change });
+        await Promise.resolve();
+      });
+    };
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const before = getHistoryLength();
+
+    await write({ display: ["colors", "compare"] });
+    await write({});
+
+    expect(getHistoryLength()).toBe(before);
+
+    await write({
+      sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+    });
+
+    expect(getHistoryLength()).toBe(before + 1);
   });
 
   it("writes the columns a table head orders as a new history entry", async () => {

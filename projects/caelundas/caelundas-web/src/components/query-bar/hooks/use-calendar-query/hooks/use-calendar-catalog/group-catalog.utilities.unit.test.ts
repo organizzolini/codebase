@@ -8,6 +8,7 @@ import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use
 
 import {
   toDescribeLevel,
+  toFilterAttributes,
   toGroupAttributes,
   toTitledOptions,
 } from "./group-catalog.utilities";
@@ -145,6 +146,51 @@ describe("the group catalog", () => {
 
       expect(option).not.toHaveProperty("title");
       expect(option?.children?.[0]?.title).toBe("Star › Sun");
+    });
+  });
+
+  describe(toFilterAttributes, () => {
+    const sun = { name: "Sun", note: "1 event", slug: "body_sun" };
+    const attributes = toFilterAttributes([
+      {
+        children: [
+          {
+            children: [sun],
+            keywords: ["Planet"],
+            name: "Body",
+            note: "What moves",
+            slug: "body",
+          },
+          { children: [sun], folder: true, name: "Sign", slug: "sign" },
+        ],
+        name: "Tag",
+        slug: "tags",
+      },
+    ]);
+
+    it("lists each tag root under Tags, itself first among its picks unless it is a folder", () => {
+      expect(attributes[0]).toMatchObject({
+        category: "Tags",
+        discrete: {
+          options: [{ slug: "body" }, sun],
+        },
+        keywords: ["Planet"],
+        name: "Body",
+        note: "What moves",
+        strips: ["filter"],
+      });
+      expect(
+        (attributes[1]?.discrete?.options ?? []).map(({ slug }) => slug),
+      ).toStrictEqual(["body_sun"]);
+    });
+
+    it("adds Weekday, Hour, Duration and Text, leaving the dates to the date range", () => {
+      expect(attributes.slice(2).map(({ slug }) => slug)).toStrictEqual([
+        "weekday",
+        "hour",
+        "duration-minutes",
+        "text",
+      ]);
     });
   });
 });
