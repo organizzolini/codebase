@@ -120,7 +120,7 @@ describe("events api", () => {
           name: "s",
           note: "d",
           start: period.start,
-          tagIds: ["body_luminary_sun"],
+          tagIds: ["body_sun"],
           timezone: "UTC",
         },
       ],
@@ -264,7 +264,7 @@ describe("events api", () => {
             values: ["2026-03-01", "2026-03-31"],
           },
         ],
-        grouping: [["aspect_simple"]],
+        grouping: [["simple-aspect_conjunct"]],
         selection: ["events"],
       },
       {
@@ -291,7 +291,7 @@ describe("events api", () => {
     expect(results[0]?.groupPage?.nodes[0]?.values).toStrictEqual([
       { metric: "events", previous: null, value: 2 },
       { metric: "name", previous: null, value: 2 },
-      { metric: "sign", previous: null, value: 2 },
+      { metric: "sign", previous: null, value: 1 },
     ]);
     expect(results[0]?.groupPage?.nodes.some((node) => node.key === null)).toBe(
       false,
@@ -404,7 +404,7 @@ describe("events api", () => {
             {
               field: "tag:body",
               operator: "IS_ANY_OF",
-              values: ["body_planet_mars"],
+              values: ["body_mars"],
             },
           ],
         },
@@ -418,7 +418,7 @@ describe("events api", () => {
             {
               field: "body",
               operator: "IS_ANY_OF",
-              values: ["tag:body_planet_mars"],
+              values: ["tag:body_mars"],
             },
           ],
         },
@@ -525,10 +525,8 @@ describe("events api", () => {
     ).rejects.toThrow('Unknown tag "unknown_sort_tag"');
 
     await expect(
-      readCalendarEvents(client, [
-        { grouping: [["body_point_south-lunar-node"]] },
-      ]),
-    ).rejects.toThrow('Unknown grouping entry "body_point_south-lunar-node"');
+      readCalendarEvents(client, [{ grouping: [["body_south-lunar-node"]] }]),
+    ).rejects.toThrow('Unknown grouping entry "body_south-lunar-node"');
   });
 
   it("groups and filters by during_week and preserves mixed METRIC + TAG sort priority", async () => {
@@ -573,7 +571,7 @@ describe("events api", () => {
             { field: "body", order: "ASCENDING" },
           ],
         },
-        // TAG precedes METRIC -> body tag ASC sorts Sun/Mars/Mercury/Venus order first
+        // TAG precedes METRIC -> body ASC sorts by rank: Sun, Mercury, Venus
         {
           filtering: [
             {
@@ -605,16 +603,16 @@ describe("events api", () => {
       metricThenTag?.eventPage?.events.map((event) => event.id),
     ).toStrictEqual([
       "event-mercury-retrograde",
-      "event-mars-conjunct-venus",
       "event-sun-ingress-aries",
+      "event-mars-conjunct-venus",
       "event-venus-ingress-aries",
     ]);
     expect(
       tagThenMetric?.eventPage?.events.map((event) => event.id),
     ).toStrictEqual([
-      "event-mars-conjunct-venus",
-      "event-mercury-retrograde",
       "event-sun-ingress-aries",
+      "event-mercury-retrograde",
+      "event-mars-conjunct-venus",
       "event-venus-ingress-aries",
     ]);
   });

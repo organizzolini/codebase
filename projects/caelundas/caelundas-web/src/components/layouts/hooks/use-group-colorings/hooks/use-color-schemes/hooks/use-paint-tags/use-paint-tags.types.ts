@@ -1,6 +1,5 @@
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LevelPainter } from "../../../../calendar-color-schemes.types";
-import type { UseTagOptionResult } from "../use-tag-option/use-tag-option.types";
 
 // 🏷️ Types
 
@@ -9,14 +8,11 @@ import type { UseTagOptionResult } from "../use-tag-option/use-tag-option.types"
  */
 export interface UsePaintTagsResult {
   /**
-   * Gives each tag a level colors a palette color.
+   * Gives each group of a level a palette color.
    */
   paintTags: (
     level: readonly string[],
-    field: EventGroupField,
-    paint: Readonly<{
-      offset: number;
-      readDepth: UseTagOptionResult["readDepth"];
-    }>,
+    fields: readonly EventGroupField[],
+    offset: number,
   ) => LevelPainter;
 }

@@ -8,7 +8,6 @@ import type {
   ChartBarOptions,
 } from "../../../../components/layout-database-charts/layout-database-charts.types";
 import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
-import type { UseChartSegmentsResult } from "../use-chart-segments/use-chart-segments.types";
 
 // 🏷️ Types
 
@@ -24,10 +23,6 @@ export interface UseChartBarsInput {
    * Writes how a value moved from the previous period's.
    */
   formatMetricChange: UseMetricValuesResult["formatMetricChange"];
-  /**
-   * Builds the pieces a group's bar is drawn from.
-   */
-  toSegments: UseChartSegmentsResult["toSegments"];
 }
 
 /**

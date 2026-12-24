@@ -124,6 +124,21 @@ export async function findToolbar(): Promise<HTMLElement> {
 }
 
 /**
+ * The open menu's field with a name, which its heading can share.
+ */
+export function getFieldRow(name: string): HTMLElement {
+  const row = screen
+    .getAllByRole("treeitem", { name })
+    .find((item) => item.getAttribute("aria-level") === "2");
+
+  if (row === undefined) {
+    throw new Error(`No field named ${name}`);
+  }
+
+  return row;
+}
+
+/**
  * Picks a layout by its label from the Layout menu.
  */
 export async function pickCalendarLayout(label: string): Promise<void> {

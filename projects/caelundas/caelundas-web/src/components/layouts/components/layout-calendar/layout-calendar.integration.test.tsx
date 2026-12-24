@@ -22,7 +22,7 @@ import {
   renderCalendarRoute,
 } from "../../../../../testing/render-route";
 
-// Grouped by body alone: Mars, Mercury and Venus each hold an event on the fourth of March.
+// Grouped by body alone: Mercury, Venus and Mars, in rank order, hold events on the fourth of March.
 const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
 
 // The first of a list the test has already waited for.
@@ -86,8 +86,8 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     await waitFor(() => {
       expect(readPills(cell)).toStrictEqual([
-        "Mars, 1 events",
         "Venus, 1 events",
+        "Mars, 1 events",
       ]);
     }, BUILDER_WAIT);
 
@@ -120,7 +120,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("draws an open group's events that run through a week in its band, and the others on the day stay pills", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_mercury")}`,
     );
 
     await waitFor(() => {
@@ -142,9 +142,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       readServedApi().requests.calendarEvents.some(
         (call) =>
           call.grouping === undefined &&
-          readCalendarEventsOpenKeys(call.filtering).includes(
-            "body_planet_mercury",
-          ),
+          readCalendarEventsOpenKeys(call.filtering).includes("body_mercury"),
       ),
     ).toBe(true);
   });
@@ -173,9 +171,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     // A shared link opens that day's group again, and no other's.
     await waitFor(() => {
-      expect(readOpenLink()).toStrictEqual([
-        "2026-03-16/0:body_planet_mercury",
-      ]);
+      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body_mercury"]);
     });
   });
 
@@ -203,11 +199,13 @@ describe("calendar layouts read their groups one level at a time", () => {
     }, BUILDER_WAIT);
   });
 
-  it("opens a pill to its children, reading them for the days shown", async () => {
-    const nested = encodeURIComponent(JSON.stringify([["aspect"], ["body"]]));
+  it("opens a pill to the next level's groups, reading them for the days shown", async () => {
+    const nested = encodeURIComponent(
+      JSON.stringify([["simple-aspect"], ["body"]]),
+    );
 
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${nested}${openGroups("/0:aspect_simple")}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${nested}${openGroups("/0:simple-aspect_conjunct")}`,
     );
 
     const cell = await findDayCell("2026-03-04");
@@ -220,7 +218,9 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     expect(
       readServedApi().requests.calendarEvents.filter((call) =>
-        readCalendarEventsOpenKeys(call.filtering).includes("aspect_simple"),
+        readCalendarEventsOpenKeys(call.filtering).includes(
+          "simple-aspect_conjunct",
+        ),
       ),
     ).not.toHaveLength(0);
   });
@@ -276,8 +276,8 @@ describe("calendar layouts read their groups one level at a time", () => {
         "Mercury, 1 events",
       ]);
       expect(readPills(await findDayCell("2026-03-04"))).toStrictEqual([
-        "Mars, 1 events",
         "Venus, 1 events",
+        "Mars, 1 events",
       ]);
     });
 
@@ -303,7 +303,7 @@ describe("calendar layouts read their groups one level at a time", () => {
         name: "Long Transit",
         note: "Mars runs through the spring",
         start: "2026-01-01T00:00:00.000Z",
-        tagIds: ["body_planet_mars"],
+        tagIds: ["body_mars"],
         timezone: "America/New_York",
       };
 
@@ -326,7 +326,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("draws an open group's whole-week event as a week band, and not in the days it runs through", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_mercury")}`,
       );
 
       // Mercury's retrograde fills the weeks of the first and the eighth.
@@ -342,8 +342,8 @@ describe("calendar layouts read their groups one level at a time", () => {
       const cell = await findDayCell("2026-03-04");
 
       expect(readPills(cell)).toStrictEqual([
-        "Mars, 1 events",
         "Venus, 1 events",
+        "Mars, 1 events",
       ]);
     });
 
@@ -354,7 +354,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       "starts its bands in the state the link names: %s",
       async (state, mode) => {
         await renderCalendarRoute(
-          `/?layout=calendar-month&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(["colors", state]))}&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
+          `/?layout=calendar-month&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(["colors", state]))}&group=${BODY_GROUPING}${openGroups("/0:body_mercury")}`,
         );
 
         await waitFor(() => {
@@ -388,12 +388,12 @@ describe("calendar layouts read their groups one level at a time", () => {
         name: "Venus Retrograde",
         note: "Venus appears to move backward",
         start: "2026-03-02T06:00:00.000Z",
-        tagIds: ["planetary_direction_retrograde", "body_planet_venus"],
+        tagIds: ["direction_retrograde", "body_venus"],
         timezone: "America/New_York",
       };
 
       await renderCalendarRoute(
-        `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_planet_venus")}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_venus")}`,
         { api: { events: [...FIXTURE_EVENTS, venusRetrograde] } },
       );
 
@@ -421,7 +421,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       // Expanded is written to the link, so a shared link reproduces it.
       await waitFor(() => {
         expect(readOpenLink()).toStrictEqual(
-          expect.arrayContaining(["/0:body_planet_venus", "a2026-03-04/*"]),
+          expect.arrayContaining(["/0:body_venus", "a2026-03-04/*"]),
         );
       });
 
@@ -453,7 +453,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       // Venus stays open everywhere but this week's days.
       await waitFor(() => {
         expect(readOpenLink()).toStrictEqual(
-          expect.arrayContaining(["/0:body_planet_venus", "!a2026-03-04/*"]),
+          expect.arrayContaining(["/0:body_venus", "!a2026-03-04/*"]),
         );
       });
     });
@@ -483,14 +483,16 @@ describe("calendar layouts read their groups one level at a time", () => {
     });
 
     it("nests an opened block's events under its subgroups, from each event's own keys", async () => {
-      const nested = encodeURIComponent(JSON.stringify([["body"], ["aspect"]]));
+      const nested = encodeURIComponent(
+        JSON.stringify([["body"], ["simple-aspect"]]),
+      );
       const squares = Array.from({ length: 5 }, (_, index): FixtureEvent => ({
         end: `2026-03-04T14:0${String(index)}:00.000Z`,
         id: `event-square-${String(index)}`,
         name: `Mars Square ${String(index)}`,
         note: "Mars squares Saturn",
         start: `2026-03-04T14:0${String(index)}:00.000Z`,
-        tagIds: ["aspect_harmonic_harmonic-4_square", "body_planet_mars"],
+        tagIds: ["simple-aspect_square", "body_mars"],
         timezone: "America/New_York",
       }));
 
@@ -507,7 +509,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
       fireEvent.click(first(block === undefined ? [] : [block]));
 
-      // The block's own pill names Mars; the aspect level beneath it, built from each event's keys, names Simple.
+      // The block's own pill names Mars; the aspect level beneath it, built from each event's keys, names Square.
       await waitFor(() => {
         const [opened] = screen.getAllByTestId("event-group-calendar-block");
 
@@ -515,13 +517,13 @@ describe("calendar layouts read their groups one level at a time", () => {
           within(first(opened === undefined ? [] : [opened]))
             .getAllByTestId("calendar-group-pill")
             .map((pill) => pill.textContent),
-        ).toStrictEqual(["Mars5", "Simple5"]);
+        ).toStrictEqual(["Mars5", "Square5"]);
       }, BUILDER_WAIT);
 
       // Each level opens by its own caret, and the block's own stays open.
       expect(screen.queryAllByTestId("calendar-block-event")).toHaveLength(0);
 
-      fireEvent.click(screen.getByRole("button", { name: "Simple, 5 events" }));
+      fireEvent.click(screen.getByRole("button", { name: "Square, 5 events" }));
 
       await waitFor(() => {
         expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(5);

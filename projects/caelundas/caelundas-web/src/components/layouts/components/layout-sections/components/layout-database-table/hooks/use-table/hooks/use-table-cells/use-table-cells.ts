@@ -44,7 +44,7 @@ export function useTableCells(): UseTableCellsResult {
     return format.format(date);
   }, []);
 
-  // The tags an event has beneath a path, each once, with their ids and names past it.
+  // The values an event has of a field, each once, with their ids and names.
   const getTagCellEntries = useCallback(
     (record: CalendarEventRecord, prefix: string): TagCellEntry[] => {
       const entries: TagCellEntry[] = [];
@@ -68,7 +68,7 @@ export function useTableCells(): UseTableCellsResult {
     [],
   );
 
-  // The names of the tags an event has at or beneath a path, a tag beneath it by its names past the prefix.
+  // The names of the values an event has of a field.
   const getTagCellText = useCallback(
     (record: CalendarEventRecord, prefix: string): string => {
       const names = new Set<string>();

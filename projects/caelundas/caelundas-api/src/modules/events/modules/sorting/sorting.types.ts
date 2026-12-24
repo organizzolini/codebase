@@ -29,11 +29,3 @@ export type SortLevel =
       direction: SortDirection;
       kind: (typeof RESERVED_SORT_FIELDS)[number];
     };
-
-/** How tags rank when sorting by a tag. */
-export interface TagRanks {
-  /** The tag path that begins every tag beneath a root or a tag. */
-  prefixes: ReadonlyMap<string, string>;
-  /** Each tag's place in tree order. */
-  ranks: ReadonlyMap<string, number>;
-}

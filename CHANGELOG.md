@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.4.0](https://github.com/organizzolini/codebase/compare/v8.3.1...v8.4.0) (2026-12-24)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ make every tag a field or one of its values ([#3899](https://github.com/organizzolini/codebase/issues/3899)) ([67eb751](https://github.com/organizzolini/codebase/commit/67eb751a7b3a6de2f6374c8901c10f1abcdf0ec6)), closes [#3878](https://github.com/organizzolini/codebase/issues/3878), references [organizzolini/codebase#3898](https://github.com/organizzolini/codebase/issues/3898) [organizzolini/codebase#3736](https://github.com/organizzolini/codebase/issues/3736) [organizzolini/codebase#3893](https://github.com/organizzolini/codebase/issues/3893)
+* **caelundas:** ✨ add year spans and parallels ([#3893](https://github.com/organizzolini/codebase/issues/3893)) ([80b67a1](https://github.com/organizzolini/codebase/commit/80b67a13fa099c3a86c1c198c673eb3bf5e1d9e2)), closes [#3873](https://github.com/organizzolini/codebase/issues/3873)
+* **persistence,caelundas:** ✨ read any graph through general graph methods ([#3912](https://github.com/organizzolini/codebase/issues/3912)) ([97263d3](https://github.com/organizzolini/codebase/commit/97263d3e8194fb823a0cd8dc832c6ba41ba24126)), closes [#3906](https://github.com/organizzolini/codebase/issues/3906), references [#3875](https://github.com/organizzolini/codebase/issues/3875)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from the graph repository ([#3914](https://github.com/organizzolini/codebase/issues/3914)) ([c7609e5](https://github.com/organizzolini/codebase/commit/c7609e5232cb24d4797fac5a516db95a16b1445c)), closes [#3913](https://github.com/organizzolini/codebase/issues/3913), references [#3875](https://github.com/organizzolini/codebase/issues/3875)
+
 ## [8.3.1](https://github.com/organizzolini/codebase/compare/v8.3.0...v8.3.1) (2026-12-24)
 
 ### 🐛 Bug Fixes

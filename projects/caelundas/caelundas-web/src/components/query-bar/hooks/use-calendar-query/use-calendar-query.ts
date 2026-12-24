@@ -95,7 +95,7 @@ export function useCalendarQuery(
   ) => {
     void navigate({
       replace: false,
-      search: (previous) => toColumnsSearch(previous, columns, fields),
+      search: (previous) => toColumnsSearch(previous, columns),
     });
   };
 

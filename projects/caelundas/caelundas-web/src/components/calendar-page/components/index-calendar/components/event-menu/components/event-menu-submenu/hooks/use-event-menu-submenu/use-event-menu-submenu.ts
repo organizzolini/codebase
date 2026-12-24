@@ -13,7 +13,7 @@ import type { ReactElement } from "react";
 // 🧩 Hook
 
 /**
- * Gives the event submenu's tag tree, tag change diffing, and timing item renderer.
+ * Gives the event submenu's fields and values, tag change diffing, and timing item renderer.
  */
 export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   // 🪝 Hooks
@@ -53,22 +53,23 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   );
   const toEventTagTree = useCallback(
     (items: readonly EventQueryItem[]): QueryMenuNode[] => {
-      const roots: QueryMenuNode[] = [];
-      // The rows open above the next one, outermost first.
-      const parents: { children: QueryMenuNode[]; node: QueryMenuNode }[] = [];
+      const fields: QueryMenuNode[] = [];
+      let values: QueryMenuNode[] = [];
 
+      // A field's row comes first, then the values it holds.
       for (const [index, item] of items.entries()) {
-        const depth = item.depth ?? 0;
-        const isBranch = (items[index + 1]?.depth ?? 0) > depth;
-        const children: QueryMenuNode[] = [];
-        const node = toEventTagNode(item, isBranch ? children : undefined);
+        if (item.depth) {
+          values.push(toEventTagNode(item));
+          continue;
+        }
 
-        parents.length = Math.min(depth, parents.length);
-        (parents.at(-1)?.children ?? roots).push(node);
-        parents.push({ children, node });
+        values = [];
+        fields.push(
+          toEventTagNode(item, items[index + 1]?.depth ? values : undefined),
+        );
       }
 
-      return roots;
+      return fields;
     },
     [],
   );
@@ -90,7 +91,7 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
  */
 function toEventTagNode(
   item: Readonly<EventQueryItem>,
-  children: QueryMenuNode[] | undefined,
+  children?: QueryMenuNode[],
 ): QueryMenuNode {
   const picked = item.count?.picked ?? 0;
   const node: QueryMenuNode = {

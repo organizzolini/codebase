@@ -54,16 +54,12 @@ export interface TableColumn {
   kind: "duration" | "end" | "group" | "name" | "number" | "start" | "tag";
   label: string;
   /**
-   * For a deep tag column, the tag's own name.
-   */
-  name?: string;
-  /**
-   * For a tag column, the path whose tags the cells name, a root's slug or a tag's whole path.
+   * For a tag column, the slug of the field whose values it names.
    */
   prefix?: string;
 }
 
-/** Events, tag roots, grouping, sorts, columns, days, and handlers. */
+/** Events, tag fields, grouping, sorts, columns, days, and handlers. */
 export interface TableLayoutProperties {
   anchor: Date;
   /**

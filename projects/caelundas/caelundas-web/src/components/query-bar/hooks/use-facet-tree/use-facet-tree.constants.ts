@@ -1,5 +1,3 @@
-import { ALL_TAGS_FIELD } from "../use-group-query/event-groups.constants";
-
 import type { TagMenuFlag } from "../../../calendar-frame/events-api.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
@@ -7,23 +5,18 @@ import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
 // 🔑 Public Constants
 
-/** The flag each menu reads, and whether it lists leaf tags. */
+/** The flag each menu reads. */
 export const FACET_MENUS: Readonly<
-  Record<
-    UseFacetTreeProperties["capability"],
-    { flag: TagMenuFlag; leaves: boolean }
-  >
+  Record<UseFacetTreeProperties["capability"], TagMenuFlag>
 > = {
-  filter: { flag: "isFilterable", leaves: true },
-  group: { flag: "isGroupable", leaves: true },
-  select: { flag: "isSelectable", leaves: false },
-  sort: { flag: "isSortable", leaves: false },
+  filter: "isFilterable",
+  group: "isGroupable",
+  select: "isSelectable",
+  sort: "isSortable",
 };
 
-/** The row above the tag roots. */
-export const TAG_PARENT = {
-  keywords: ["tags"],
-  name: "Tag",
-  note: "Every tag root, in order.",
-  slug: ALL_TAGS_FIELD,
-};
+/** Leads the slug of a menu heading, which only gathers fields. */
+export const HEADING_PREFIX = "heading:";
+
+/** Leads the slug of a section, which only gathers a field's values. */
+export const SECTION_PREFIX = "section:";

@@ -7,7 +7,6 @@ import {
 } from "../../event-filter-rule.entities";
 import {
   CALENDAR_FIELD_IDS,
-  DURATION_BUCKETS,
   HOURS,
   TAG_FIELD_PREFIX,
   WEEKDAYS,
@@ -26,7 +25,6 @@ import {
   join,
   negate,
   readNegation,
-  toBucket,
   toRefusal,
 } from "./event-filter-sql.utilities";
 
@@ -66,7 +64,7 @@ export class EventFilterSqlService {
 
   // 🔏 Private Methods
 
-  /** A date, hour, weekday, duration or text rule. */
+  /** A date, hour, weekday or text rule. */
   private compileCalendarRule(
     rule: EventFilterRule,
     parameters: unknown[],
@@ -74,9 +72,6 @@ export class EventFilterSqlService {
     switch (rule.path.join(".")) {
       case CALENDAR_FIELD_IDS.date: {
         return this.compileDateRule(rule, parameters);
-      }
-      case CALENDAR_FIELD_IDS.duration: {
-        return this.compileDurationRule(rule, parameters);
       }
       case CALENDAR_FIELD_IDS.hour: {
         return this.compileHourRule(rule, parameters);
@@ -120,38 +115,6 @@ export class EventFilterSqlService {
       `(e.end_local_day${cast} >= ${first} and e.start_local_day${cast} <= ${last})`,
       negated,
     );
-  }
-
-  /** The picked duration buckets. */
-  private compileDurationRule(
-    rule: EventFilterRule,
-    parameters: unknown[],
-  ): string {
-    const picked = DURATION_BUCKETS.filter(({ value }) =>
-      rule.values.includes(value),
-    );
-    const negated = readNegation(rule.operator, {
-      negative: DISCRETE_OPERATORS.IS_NONE_OF,
-      positive: DISCRETE_OPERATORS.IS_ANY_OF,
-    });
-    const known: ReadonlySet<string> = new Set(
-      DURATION_BUCKETS.map(({ value }) => value),
-    );
-
-    if (
-      picked.length === 0 ||
-      negated === null ||
-      !rule.values.every((value) => known.has(value))
-    ) {
-      throw toRefusal(
-        rule,
-        `takes is_any_of or is_none_of over ${[...known].join(", ")}`,
-      );
-    }
-
-    const tests = picked.map((bucket) => toBucket(bucket, parameters));
-
-    return negate(join(tests, "or"), negated);
   }
 
   /** Joins a group's conditions under its combinator; none when it holds none. */
@@ -246,7 +209,7 @@ export class EventFilterSqlService {
     ) {
       compiled = this.compileNumberRule(rule, parameters);
     } else if (
-      // Hour, weekday and duration are both: time keys, else the field's own.
+      // Hour and weekday are both: time keys, else the field's own.
       this.eventFilterTimeKeysService.isTimePeriod(fieldId) &&
       (!this.calendarFields.has(fieldId) ||
         rule.values.some((value) => this.isTimeKey(value)))
@@ -462,16 +425,6 @@ export class EventFilterSqlService {
 
     if (parsed === null) {
       return "true";
-    }
-
-    if (parsed.period === "duration") {
-      // A parsed bucket is always one of the buckets, so this joins one.
-      return join(
-        DURATION_BUCKETS.filter(({ value }) => value === parsed.bucket).map(
-          (bucket) => toBucket(bucket, parameters),
-        ),
-        "or",
-      );
     }
 
     const edge = parsed.edge === "end" ? "end" : "start";

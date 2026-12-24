@@ -34,16 +34,8 @@ import type { Provider } from "@nestjs/common";
 const TAGS: TagSpec[] = [
   {
     children: [
-      {
-        children: [
-          { id: "mars", key: "body_planet_mars", name: "Mars", rank: 1 },
-          { id: "venus", key: "body_planet_venus", name: "Venus", rank: 2 },
-        ],
-        id: "planet",
-        key: "body_planet",
-        name: "Planet",
-        rank: 1,
-      },
+      { id: "venus", key: "body_venus", name: "Venus", rank: 2 },
+      { id: "mars", key: "body_mars", name: "Mars", rank: 1 },
     ],
     id: "body",
     key: "body",
@@ -93,6 +85,13 @@ const TAGS: TagSpec[] = [
     name: "Structural",
     rank: 5,
   },
+  {
+    children: [{ id: "years", key: "duration_years", name: "Years", rank: 1 }],
+    id: "duration",
+    key: "duration",
+    name: "Duration",
+    rank: 6,
+  },
 ];
 
 /** Builds CalendarEventsInputService with its real parsing dependencies. */
@@ -132,6 +131,32 @@ describe(CalendarEventsInputService, () => {
     });
 
     expect(instance).toBeInstanceOf(CalendarEventsInputService);
+  });
+
+  it("reads Duration as a tag field in a filter and a grouping, not as the column", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const index = await createTagIndex(TAGS);
+    const parsed = service.parse(
+      {
+        filtering: [
+          {
+            field: "duration",
+            operator: FilterOperator.IS_ANY_OF,
+            values: ["duration_years"],
+          },
+        ],
+        grouping: [["duration"]],
+      },
+      index,
+      createSeedCatalog(),
+    );
+
+    expect(JSON.stringify(parsed.filter)).toContain("tag:duration");
+    expect(parsed.grouping).toStrictEqual([
+      { field: "tag:duration", tags: ["years"] },
+    ]);
   });
 
   describe("toFilterGroup", () => {
@@ -176,12 +201,12 @@ describe(CalendarEventsInputService, () => {
             items: [
               {
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_planet_mars"],
+                values: ["body_mars"],
               },
               {
                 negated: true,
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_planet_venus"],
+                values: ["body_venus"],
               },
             ],
             negated: true,
@@ -191,7 +216,7 @@ describe(CalendarEventsInputService, () => {
             items: [
               {
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_planet_mars"],
+                values: ["body_mars"],
               },
             ],
             negated: true,
@@ -218,12 +243,12 @@ describe(CalendarEventsInputService, () => {
                 filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
-                values: ["body_planet_mars"],
+                values: ["body_mars"],
               },
               {
                 filterOperator: FilterOperator.IS_ANY_OF,
                 path: [],
-                values: ["body_planet_venus"],
+                values: ["body_venus"],
               },
             ],
           },
@@ -235,7 +260,7 @@ describe(CalendarEventsInputService, () => {
                 filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
-                values: ["body_planet_mars"],
+                values: ["body_mars"],
               },
             ],
           },
@@ -280,7 +305,7 @@ describe(CalendarEventsInputService, () => {
           {
             field: "body",
             operator: FilterOperator.IS_ANY_OF,
-            values: ["body_planet_mars"],
+            values: ["body_mars"],
           },
         ],
         index,
@@ -307,7 +332,7 @@ describe(CalendarEventsInputService, () => {
               {
                 field: "tag:body",
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_planet_mars"],
+                values: ["body_mars"],
               },
             ],
           },
@@ -322,7 +347,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["tag:body_planet_mars"],
+                values: ["tag:body_mars"],
               },
             ],
           },
@@ -338,7 +363,7 @@ describe(CalendarEventsInputService, () => {
               {
                 field: "body",
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["tag:body_planet_mars"],
+                values: ["tag:body_mars"],
               },
             ],
           },
@@ -354,7 +379,7 @@ describe(CalendarEventsInputService, () => {
               {
                 field: "unknown_field",
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_planet_mars"],
+                values: ["body_mars"],
               },
             ],
           },
@@ -438,14 +463,14 @@ describe(CalendarEventsInputService, () => {
         /Unknown grouping entry/u,
       );
       expect(() =>
-        service.toGrouping([["body_planet_mars", "unknown_key"]], index),
+        service.toGrouping([["body_mars", "unknown_key"]], index),
       ).toThrow(/Unknown grouping entry/u);
-      expect(() =>
-        service.toGrouping([["body_planet"], ["blocked"]], index),
-      ).toThrow(/isGroupable/u);
+      expect(() => service.toGrouping([["body"], ["blocked"]], index)).toThrow(
+        /isGroupable/u,
+      );
       expect(() => service.toGrouping([["tag:body"]], index)).toThrow(/tag:/u);
       expect(() =>
-        service.toGrouping([["body_planet_mars", "tag:body"]], index),
+        service.toGrouping([["body_mars", "tag:body"]], index),
       ).toThrow(/tag:/u);
       expect(() =>
         service.toGrouping(
@@ -458,20 +483,19 @@ describe(CalendarEventsInputService, () => {
       ).toThrow(/at most 256 entries/u);
     });
 
-    it("parses parent tags, leaf tags, time periods, time keys and multi-entry picks one for each level", async () => {
+    it("parses fields, values, time periods, time keys and multi-entry picks one for each level", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createTagIndex(TAGS);
 
-      expect(
-        service.toGrouping([["body_planet"], ["month"]], index),
-      ).toStrictEqual([
-        { field: "tag:*", parent: "planet", tags: [] },
+      // A field gives a group per value.
+      expect(service.toGrouping([["body"], ["month"]], index)).toStrictEqual([
+        { field: "tag:body", tags: ["mars", "venus"] },
         { field: "month", tags: [] },
       ]);
-      expect(service.toGrouping([["body_planet_mars"]], index)).toStrictEqual([
-        { field: "tag:*", tags: ["mars"] },
+      expect(service.toGrouping([["body_mars"]], index)).toStrictEqual([
+        { field: "tag:mars", tags: ["mars"] },
       ]);
       expect(service.toGrouping([["during_month"]], index)).toStrictEqual([
         { field: "during_month", tags: [] },
@@ -480,7 +504,7 @@ describe(CalendarEventsInputService, () => {
         { field: "tag:*", tags: ["month_2026_03"] },
       ]);
       expect(
-        service.toGrouping([["body_planet_mars", "body_planet_venus"]], index),
+        service.toGrouping([["body_mars", "body_venus"]], index),
       ).toStrictEqual([{ field: "tag:*", tags: ["mars", "venus"] }]);
     });
   });
@@ -492,7 +516,7 @@ describe(CalendarEventsInputService, () => {
       const service = await create();
       const index = await createTagIndex(TAGS);
       const parsed = service.toSelection(
-        ["events", "duration", "body_planet", "total-duration", "events"],
+        ["events", "duration", "body", "total-duration", "events"],
         index,
         createSeedCatalog(),
       );
@@ -500,11 +524,11 @@ describe(CalendarEventsInputService, () => {
       expect(parsed.names).toStrictEqual([
         "events",
         "duration",
-        "body_planet",
+        "body",
         "total-duration",
       ]);
       expect(parsed.columns).toStrictEqual(["duration"]);
-      expect(parsed.tags).toStrictEqual(["body_planet"]);
+      expect(parsed.tags).toStrictEqual(["body"]);
       expect(parsed.metrics.map((metric) => metric.slug)).toStrictEqual([
         "events",
         "duration",

@@ -381,7 +381,11 @@ describe("calendar views", () => {
         await within(strip).findByRole("button", { name: /^Group/u }),
       );
 
-      await screen.findByText("Every tag root, in order.", {}, BUILDER_WAIT);
+      await screen.findByRole(
+        "treeitem",
+        { name: /^Event Type/u },
+        BUILDER_WAIT,
+      );
 
       expect(
         screen

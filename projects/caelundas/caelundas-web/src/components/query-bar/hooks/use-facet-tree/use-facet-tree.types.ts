@@ -6,12 +6,11 @@ import type { QueryCatalogOption } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * One tag's row in a menu, with its depth beneath the root.
+ * A row, and the heading it sits beneath.
  */
-export interface TagItemRow {
-  depth: number;
-  id: string;
-  node: QueryCatalogOption;
+export interface SectionedRow {
+  row: QueryCatalogOption;
+  section?: null | string | undefined;
 }
 
 /**
@@ -24,7 +23,7 @@ export interface UseFacetTreeProperties {
   capability: "filter" | "group" | "select" | "sort";
   facets: readonly FacetFieldsFragment[];
   /**
-   * Whether the selected columns limit the tag roots listed.
+   * Whether the selected columns limit the tag fields listed.
    */
   isLimited?: boolean;
   /**
@@ -46,7 +45,7 @@ export interface UseFacetTreeResult {
    */
   fields: EventGroupField[];
   /**
-   * The Tag row, then Start and End rows.
+   * The headings over the tag fields, then the Date folder.
    */
   items: QueryCatalogOption[];
 }

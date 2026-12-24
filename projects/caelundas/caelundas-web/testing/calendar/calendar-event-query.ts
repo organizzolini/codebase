@@ -6,51 +6,32 @@ import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 
 import type { CalendarEventRecord } from "../../src/components/calendar-frame/events-api.types";
 import type { EventQueryValue } from "../../src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.types";
-import type {
-  FacetFieldsFragment,
-  FacetValueFieldsFragment,
-} from "../../src/graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../src/graphql/generated/operations";
 
-/**
- * A tag of the fixture facets, one level beneath its parent's.
- */
-function createValue(
-  id: string,
-  name: string,
-  depth: number,
-  names: readonly string[],
-): FacetValueFieldsFragment {
-  return facetValue({
-    count: 1,
-    depth,
-    id,
-    name,
-    names: [...names],
-    path: names.join("_").toLowerCase(),
-  });
-}
-
-/** Two tag roots: Body with two planets, Aspect down to Conjunct. */
+/** Body with two bodies, and Simple Aspect with Conjunct under Major. */
 export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
   facet({
     id: "body",
+    isDefaultGroup: false,
     name: "Body",
+    section: "Body",
     values: [
-      createValue("body_luminary_sun", "Sun", 1, ["Sun"]),
-      createValue("body_planet_mars", "Mars", 1, ["Mars"]),
+      facetValue({ count: 1, id: "body_sun", name: "Sun" }),
+      facetValue({ count: 1, id: "body_mars", name: "Mars" }),
     ],
   }),
   facet({
-    id: "aspect",
-    name: "Aspect",
+    id: "simple-aspect",
+    isDefaultGroup: false,
+    name: "Simple Aspect",
+    section: "Aspect",
     values: [
-      createValue("aspect_simple", "Simple", 1, ["Simple"]),
-      createValue("aspect_simple_major", "Major", 2, ["Simple", "Major"]),
-      createValue("aspect_harmonic_harmonic-1_conjunct", "Conjunct", 3, [
-        "Simple",
-        "Major",
-        "Conjunct",
-      ]),
+      facetValue({
+        count: 1,
+        id: "simple-aspect_conjunct",
+        name: "Conjunct",
+        section: "Major",
+      }),
     ],
   }),
 ];
@@ -66,15 +47,15 @@ export const QUERY_EVENT: CalendarEventRecord = {
   start: new Date("2026-03-04T20:20:00.000Z"),
   tags: [
     {
-      depth: 3,
-      id: "aspect_harmonic_harmonic-1_conjunct",
+      depth: 1,
+      id: "simple-aspect_conjunct",
       name: "Conjunct",
-      names: ["Aspect", "Simple", "Major", "Conjunct"],
-      path: "aspect_simple_major_conjunct",
+      names: ["Simple Aspect", "Conjunct"],
+      path: "simple-aspect_conjunct",
     },
     {
       depth: 1,
-      id: "body_planet_mars",
+      id: "body_mars",
       name: "Mars",
       names: ["Body", "Mars"],
       path: "body_mars",

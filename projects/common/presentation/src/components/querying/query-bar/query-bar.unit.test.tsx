@@ -40,7 +40,6 @@ import type { ReactNode } from "react";
 
 /** Another strip folded beside each, which unfolding leaves. */
 const OTHER_STRIP = {
-  display: "sort",
   filter: "sort",
   group: "sort",
   select: "sort",
@@ -1062,34 +1061,12 @@ describe(QueryBar, () => {
     });
   });
 
-  it("replaces a display option from its facet", async () => {
-    const onChange = renderBar(FULL_QUERY);
+  it("draws no facet for a display option picked", () => {
+    renderBar(FULL_QUERY);
 
-    press(await openFacet("Display", "Notes"), "Compact");
-
-    expect(changed(onChange)).toStrictEqual({
-      ...FULL_QUERY,
-      display: ["compact"],
-    });
-  });
-
-  it("replaces one of two display options where it stands", async () => {
-    const onChange = renderBar({
-      ...FULL_QUERY,
-      display: ["compact", "other"],
-    });
-
-    press(await openFacet("Display", "other"), "Notes");
-
-    expect(changed(onChange).display).toStrictEqual(["compact", "notes"]);
-  });
-
-  it("removes a display option from its ellipsis", async () => {
-    const onChange = renderBar(FULL_QUERY);
-
-    await choose("Display", "Notes", "Remove");
-
-    expect(changed(onChange)).toStrictEqual({ ...FULL_QUERY, display: [] });
+    expect(screen.getByRole("group", { name: "Display" }).textContent).toBe(
+      "Display",
+    );
   });
 
   it("moves a selected tag among the tags only", async () => {
@@ -1108,16 +1085,15 @@ describe(QueryBar, () => {
   it("folds a strip from a facet, without returning to the first page", async () => {
     const onChange = renderBar(FULL_QUERY);
 
-    await choose("Display", "Notes", "Fold");
+    await choose("Select", "Digits", "Fold");
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      folded: ["display"],
+      folded: ["select"],
     });
   });
 
   it.each([
-    ["display", "Display"],
     ["filter", "Filter"],
     ["group", "Group"],
     ["select", "Select"],
@@ -1264,13 +1240,6 @@ describe(QueryBar, () => {
         opener: "Digits",
         pick: ["treeitem", /^Parity/u],
         strip: "Select",
-      },
-      {
-        initial: { display: ["notes"] },
-        next: "Compact",
-        opener: "Notes",
-        pick: ["treeitem", /^Compact/u],
-        strip: "Display",
       },
       {
         initial: { filtering: RULES },

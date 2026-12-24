@@ -129,7 +129,7 @@ describe("query-link utilities", () => {
             { field: "title", operator: "CONTAINS", values: [] },
           ],
         },
-        folded: ["sort", "display"],
+        folded: ["sort", "group"],
         grouping: { filters: ["color/red"], levels: ["color"] },
         layout: "rows",
         open: { "color/red>shape/round": 3 },

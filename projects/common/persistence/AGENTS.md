@@ -104,10 +104,9 @@ the Argo CD application tree, stays in the root `infrastructure` project.
 `infrastructure/docker/docker-compose.yml` is the local Postgres service
 (`nx run persistence:postgres:up`, `down`, `recreate`), with its init script
 inline; `infrastructure/terraform/postgres-backups-bucket` and
-`postgres-backups-secret` are the Terraform modules the `linode` and
-`organizzolini` roots instantiate for the backups bucket, its key, and the
-`postgres-backups` Secret. The bucket, key, and Secret are new, created through
-the modules, so the roots carry no `moved` blocks.
+`postgres-backups-secret` are the Terraform modules the root project's
+`modules/linode` and `modules/kubernetes` call for the backups bucket, its key,
+and the `postgres-backups` Secret.
 The root project's `infrastructure/terraform/modules/database` sets up one
 deployed project from its name: its namespace, the `ghcr-pull` Secret on the
 namespace's default service account, and the `<project>_username` role's

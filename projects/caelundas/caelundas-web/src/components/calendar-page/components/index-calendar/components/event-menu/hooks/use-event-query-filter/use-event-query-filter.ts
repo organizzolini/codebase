@@ -43,19 +43,6 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
     const picks = new Map<string, EventQueryPick>();
 
     const sections: EventQuerySections = {
-      onTagsChange: (changes) => {
-        let next = [...filter];
-
-        for (const change of changes) {
-          const pick = picks.get(change.id);
-
-          if (pick !== undefined && isPickOn(next, pick) !== change.checked) {
-            next = togglePick(next, pick);
-          }
-        }
-
-        onFilterChange(next);
-      },
       tags: buildTagItems(listEventTags(event, query.fields), {
         describe: (tag) => {
           const pick = toTagPick(tag);
@@ -101,14 +88,16 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
 // 🔏 Private Functions
 
 /**
- * Whether a filter takes the tag: one the event carries and the menu offers.
+ * Whether a filter takes the tag: the menu offers the field or value.
  */
 function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
-  return tag.value?.isFilterable === true;
+  return tag.value === undefined
+    ? tag.field.menus.isFilterable
+    : tag.value.isFilterable;
 }
 
 /**
- * The rule that adds the tag to its root's values.
+ * The rule that adds the tag to its field's values.
  */
 function toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick {
   return {

@@ -1,5 +1,5 @@
-// The calendar the mocked API serves: a few weeks around March 2026 with a gap until late June, one New York observer, a tag tree.
-// Tags carry their `_`-joined keys, such as `body_planet_mars`.
+// The calendar the mocked API serves: a few weeks around March 2026 with a gap until late June, one New York observer, flat tags.
+// A field, such as `body`, holds values keyed `<field>_<value>`, such as `body_mars`; nothing is deeper.
 
 /**
  * A fixture event, with the tags it was given directly.
@@ -20,20 +20,23 @@ export interface FixtureEvent {
 }
 
 /**
- * One node of the tag tree; a root has no parent.
+ * A field, or one value of it, listed in rank order.
  */
 export interface FixtureTag {
   /**
-   * The other parents of a tag under several, as Venus is under Benefic too.
-   */
-  alsoParentIds?: readonly string[];
-  /**
-   * The menus that leave the tag out, as the tag's flags say; every menu offers it when absent.
+   * Menus a test takes the tag out of, beyond those its flags already do.
    */
   hiddenFrom?: readonly ("default" | "filter" | "group" | "select" | "sort")[];
   id: string;
   name: string;
+  /**
+   * A value's field; null for a field.
+   */
   parentId: null | string;
+  /**
+   * A field's menu heading, or a value's section of its field's list.
+   */
+  section?: string;
 }
 
 const NEW_YORK = {
@@ -41,37 +44,63 @@ const NEW_YORK = {
 } as const;
 
 export const FIXTURE_TAGS: readonly FixtureTag[] = [
-  { id: "aspect", name: "Aspect", parentId: null },
-  { id: "aspect_simple", name: "Simple", parentId: "aspect" },
-  { id: "aspect_simple_major", name: "Major", parentId: "aspect_simple" },
+  { id: "event-type", name: "Event Type", parentId: null, section: "Event" },
   {
-    id: "aspect_harmonic_harmonic-1_conjunct",
-    name: "Conjunct",
-    parentId: "aspect_simple_major",
+    id: "event-type_sign-transit",
+    name: "Sign Transit",
+    parentId: "event-type",
   },
   {
-    id: "aspect_harmonic_harmonic-4_square",
-    name: "Square",
-    parentId: "aspect_simple_major",
+    id: "event-type_simple-aspect",
+    name: "Simple Aspect",
+    parentId: "event-type",
   },
-  { id: "planetary", name: "Planetary", parentId: null },
-  { id: "planetary_direction", name: "Direction", parentId: "planetary" },
+  { id: "event-type_direction", name: "Direction", parentId: "event-type" },
+  { id: "body", name: "Body", parentId: null, section: "Body" },
+  { id: "body_sun", name: "Sun", parentId: "body", section: "Luminaries" },
+  { id: "body_mercury", name: "Mercury", parentId: "body", section: "Planets" },
+  { id: "body_venus", name: "Venus", parentId: "body", section: "Planets" },
+  { id: "body_mars", name: "Mars", parentId: "body", section: "Planets" },
+  { id: "body_saturn", name: "Saturn", parentId: "body", section: "Planets" },
+  { id: "body-type", name: "Body Type", parentId: null, section: "Body" },
+  { id: "body-type_luminary", name: "Luminary", parentId: "body-type" },
+  { id: "body-type_planet", name: "Planet", parentId: "body-type" },
   {
-    id: "planetary_direction_retrograde",
-    name: "Retrograde Period",
-    parentId: "planetary_direction",
+    id: "body-polarity",
+    name: "Body Polarity",
+    parentId: null,
+    section: "Body",
   },
-  { hiddenFrom: ["default"], id: "body", name: "Body", parentId: null },
-  { id: "body_luminary_sun", name: "Sun", parentId: "body" },
-  { id: "body_planet_mercury", name: "Mercury", parentId: "body" },
-  { id: "body_planet_venus", name: "Venus", parentId: "body" },
-  { id: "body_planet_mars", name: "Mars", parentId: "body" },
-  { id: "body_planet_saturn", name: "Saturn", parentId: "body" },
-  { id: "sign", name: "Sign", parentId: null },
-  { id: "sign_transit_full", name: "Transit", parentId: "sign" },
-  { id: "sign_zodiac_aries", name: "Aries", parentId: "sign" },
-  { id: "element", name: "Element", parentId: null },
+  { id: "body-polarity_benefic", name: "Benefic", parentId: "body-polarity" },
+  { id: "body-polarity_malefic", name: "Malefic", parentId: "body-polarity" },
+  { id: "sign", name: "Sign", parentId: null, section: "Sign" },
+  { id: "sign_aries", name: "Aries", parentId: "sign" },
+  { id: "sign_cancer", name: "Cancer", parentId: "sign" },
+  { id: "element", name: "Element", parentId: null, section: "Sign" },
   { id: "element_fire", name: "Fire", parentId: "element" },
+  { id: "element_water", name: "Water", parentId: "element" },
+  { id: "sign-portion", name: "Sign Portion", parentId: null, section: "Sign" },
+  { id: "sign-portion_whole", name: "Whole", parentId: "sign-portion" },
+  {
+    id: "simple-aspect",
+    name: "Simple Aspect",
+    parentId: null,
+    section: "Aspect",
+  },
+  {
+    id: "simple-aspect_conjunct",
+    name: "Conjunct",
+    parentId: "simple-aspect",
+    section: "Major",
+  },
+  {
+    id: "simple-aspect_square",
+    name: "Square",
+    parentId: "simple-aspect",
+    section: "Major",
+  },
+  { id: "direction", name: "Direction", parentId: null, section: "Planetary" },
+  { id: "direction_retrograde", name: "Retrograde", parentId: "direction" },
 ];
 
 export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
@@ -81,7 +110,12 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Mercury Retrograde",
     note: "Mercury appears to move backward through the zodiac",
     start: "2026-02-26T06:48:00.000Z",
-    tagIds: ["planetary_direction_retrograde", "body_planet_mercury"],
+    tagIds: [
+      "event-type_direction",
+      "direction_retrograde",
+      "body_mercury",
+      "body-type_planet",
+    ],
     ...NEW_YORK,
   },
   {
@@ -91,9 +125,13 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "Mars and Venus meet at the same zodiacal longitude",
     start: "2026-03-04T15:20:00.000Z",
     tagIds: [
-      "aspect_harmonic_harmonic-1_conjunct",
-      "body_planet_mars",
-      "body_planet_venus",
+      "event-type_simple-aspect",
+      "simple-aspect_conjunct",
+      "body_mars",
+      "body_venus",
+      "body-type_planet",
+      "body-polarity_benefic",
+      "body-polarity_malefic",
     ],
     ...NEW_YORK,
   },
@@ -104,9 +142,11 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "The Sun enters Aries at the vernal equinox",
     start: "2026-03-20T14:46:00.000Z",
     tagIds: [
-      "sign_transit_full",
-      "body_luminary_sun",
-      "sign_zodiac_aries",
+      "event-type_sign-transit",
+      "sign-portion_whole",
+      "body_sun",
+      "body-type_luminary",
+      "sign_aries",
       "element_fire",
     ],
     ...NEW_YORK,
@@ -118,9 +158,12 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "Venus enters Aries",
     start: "2026-03-26T03:12:00.000Z",
     tagIds: [
-      "sign_transit_full",
-      "body_planet_venus",
-      "sign_zodiac_aries",
+      "event-type_sign-transit",
+      "sign-portion_whole",
+      "body_venus",
+      "body-type_planet",
+      "body-polarity_benefic",
+      "sign_aries",
       "element_fire",
     ],
     ...NEW_YORK,
@@ -132,9 +175,12 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "Mars and Saturn stand ninety degrees apart",
     start: "2026-04-10T22:05:00.000Z",
     tagIds: [
-      "aspect_harmonic_harmonic-4_square",
-      "body_planet_mars",
-      "body_planet_saturn",
+      "event-type_simple-aspect",
+      "simple-aspect_square",
+      "body_mars",
+      "body_saturn",
+      "body-type_planet",
+      "body-polarity_malefic",
     ],
     ...NEW_YORK,
   },
@@ -144,7 +190,14 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Sun Ingress Cancer",
     note: "The Sun enters Cancer at the summer solstice",
     start: "2026-06-21T08:24:00.000Z",
-    tagIds: ["sign_transit_full", "body_luminary_sun"],
+    tagIds: [
+      "event-type_sign-transit",
+      "sign-portion_whole",
+      "body_sun",
+      "body-type_luminary",
+      "sign_cancer",
+      "element_water",
+    ],
     ...NEW_YORK,
   },
 ];
@@ -182,18 +235,3 @@ export function createDailyEvents(
     return { ...event, end: at, start: at };
   });
 }
-
-/**
- * The tree with Venus and Mars each under two parents.
- */
-export const DAG_FIXTURE_TAGS: readonly FixtureTag[] = [
-  ...FIXTURE_TAGS.map((tag) =>
-    tag.id === "body_planet_venus"
-      ? { ...tag, alsoParentIds: ["body_planet_polarity_benefic"] }
-      : tag.id === "body_planet_mars"
-        ? { ...tag, alsoParentIds: ["body_planet_polarity_malefic"] }
-        : tag,
-  ),
-  { id: "body_planet_polarity_benefic", name: "Benefic", parentId: "body" },
-  { id: "body_planet_polarity_malefic", name: "Malefic", parentId: "body" },
-];

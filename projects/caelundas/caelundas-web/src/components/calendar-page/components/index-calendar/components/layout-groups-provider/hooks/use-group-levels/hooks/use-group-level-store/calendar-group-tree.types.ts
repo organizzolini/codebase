@@ -13,8 +13,6 @@ import type {
  */
 export type GroupLevelsQuery = EventsReadQuery & {
   extras?: GroupExtras | undefined;
-  /** Groupable parent tag keys for scoping default all-tags levels. */
-  groupableParents?: readonly string[] | undefined;
   /** What open groups' events are read by, where not as the groups. */
   leaf?: Pick<EventsReadQuery, "filter">;
   /** The page of the top level to read, from 1; the first when absent. */

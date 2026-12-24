@@ -67,7 +67,6 @@ export async function readGroupTree(
   let store = emptyStore(key);
 
   const scope = {
-    groupableParents: query.groupableParents,
     levelCount,
   };
 
@@ -205,7 +204,6 @@ function listMissing(
   store: GroupLevelsStore,
   open: readonly string[],
   scope: Readonly<{
-    groupableParents?: readonly string[] | undefined;
     levelCount: number;
   }>,
 ): { events: string[]; isAny: boolean; parents: string[]; top: boolean } {

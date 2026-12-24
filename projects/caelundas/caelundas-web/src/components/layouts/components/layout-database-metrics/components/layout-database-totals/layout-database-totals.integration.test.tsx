@@ -230,30 +230,6 @@ describe("totals layout", () => {
         "+2",
       );
     });
-
-    it("sends zero preview round-trips when Totals is grouped by parent tags", async () => {
-      await renderCalendarRoute(
-        createLevelsLink("totals", {
-          group: [["aspect", "body"]],
-          metrics: ["events"],
-        }),
-      );
-
-      const events = await screen.findByRole(
-        "article",
-        { name: "Events" },
-        BUILDER_WAIT,
-      );
-
-      await within(events).findByText("Body", {}, BUILDER_WAIT);
-
-      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
-      expect(
-        readServedApi().requests.calendarEvents.filter(
-          isCalendarEventsGroupCall,
-        ),
-      ).toHaveLength(1);
-    });
   });
 
   it("shows a card for each default metric over the table's days", async () => {

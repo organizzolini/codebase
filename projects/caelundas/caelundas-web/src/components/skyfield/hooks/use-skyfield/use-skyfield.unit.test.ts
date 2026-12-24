@@ -250,7 +250,7 @@ describe(useSkyfield, () => {
 
     await renderSky({
       filter: [
-        filterRule("sign", "IS_ANY_OF", ["sign_transit_full"]),
+        filterRule("sign-portion", "IS_ANY_OF", ["sign-portion_whole"]),
         dateRule("2026-12-18"),
       ],
       layout: "skyfield",
@@ -408,7 +408,9 @@ describe(useSkyfield, () => {
 
   it("asks again for a focus only when it adds a plotted body", async () => {
     const api = serveCalendarApi();
-    const filter = [filterRule("aspect", "IS_ANY_OF", ["aspect_major_square"])];
+    const filter = [
+      filterRule("aspect", "IS_ANY_OF", ["simple-aspect_square"]),
+    ];
 
     router.search = { filter, layout: "skyfield" };
     router.previous = undefined;
@@ -444,7 +446,7 @@ describe(useSkyfield, () => {
 
     await renderSky({
       filter: [
-        filterRule("aspect", "IS_ANY_OF", ["aspect_major_square"]),
+        filterRule("aspect", "IS_ANY_OF", ["simple-aspect_square"]),
         dateRule("2026-12-18"),
       ],
       layout: "skyfield",

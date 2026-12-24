@@ -7,7 +7,7 @@ import type { EventTagFieldsFragment } from "../../../../../../graphql/generated
  */
 export interface UseTagColorsResult {
   /**
-   * Gives a tag its tree's color, one per root.
+   * Gives a tag its field's color.
    */
   getTagColor: (tag: EventTagFieldsFragment) => string;
 }

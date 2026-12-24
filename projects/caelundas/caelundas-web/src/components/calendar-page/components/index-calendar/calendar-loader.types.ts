@@ -26,7 +26,7 @@ export interface CalendarData {
   emptiness: CalendarEmptiness | null;
   events: CalendarEventRecord[];
   /**
-   * Every tag root and the tags beneath it, which the filters offer.
+   * Every tag field and its values, which the filters offer.
    */
   facets: FacetFieldsFragment[];
   /**

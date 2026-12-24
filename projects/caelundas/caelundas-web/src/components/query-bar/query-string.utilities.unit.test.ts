@@ -35,17 +35,13 @@ const FIELDS = createEventGroupFields([
     values: [
       facetValue({
         count: 1,
-        depth: 1,
         id: "planet",
         name: "Planet",
-        path: "planet",
       }),
       facetValue({
         count: 1,
-        depth: 2,
         id: "venus",
         name: "Venus",
-        path: "planet_venus",
       }),
     ],
   }),
@@ -194,10 +190,8 @@ describe("query string", () => {
         values: [
           facetValue({
             count: 1,
-            depth: 1,
             id: "planet",
             name: "Planet",
-            path: "planet",
           }),
         ],
       }),
@@ -207,10 +201,8 @@ describe("query string", () => {
         values: [
           facetValue({
             count: 1,
-            depth: 1,
-            id: "planet",
-            name: "Planet",
-            path: "planet",
+            id: "aries",
+            name: "Aries",
           }),
         ],
       }),
@@ -224,7 +216,7 @@ describe("query string", () => {
       group: NonNullable<CalendarSearch["group"]>,
     ): QueryState["grouping"] => toCalendarQuery({ group }, context).grouping;
 
-    it("reads a tag's key under the first root holding it, and the rest as written", () => {
+    it("reads a value's key under its field, and the rest as written", () => {
       expect(
         lists([["planet", "body"], ["during_month"], ["nothing"]]),
       ).toStrictEqual({
@@ -236,14 +228,14 @@ describe("query string", () => {
       const state = {
         display: ["colors"],
         grouping: {
-          lists: [["body/planet", "sign/planet"], ["sign/planet"]],
+          lists: [["body/planet", "body/planet"], ["sign/aries"]],
         },
         layout: "table",
       };
 
       expect(
         toQueryString(state, { ...context, previous: {} }).group,
-      ).toStrictEqual([["planet"], ["planet"]]);
+      ).toStrictEqual([["planet"], ["aries"]]);
     });
 
     it("writes a link back as it was read", () => {
@@ -428,7 +420,7 @@ describe("query string", () => {
     });
 
     it("keeps the order a table head gave through a strip's tick", () => {
-      const moved = toColumnsSearch({}, ["end", "planet", "name"], FIELDS);
+      const moved = toColumnsSearch({}, ["end", "planet", "name"]);
       const ticked = select(moved, "table", [
         "end",
         "planet",
@@ -488,7 +480,7 @@ describe("query string", () => {
         expect(METRIC_SORT_PATTERN.test(field)).toBe(true);
       }
 
-      for (const field of ["group", "duration", "sign_zodiac_aries"]) {
+      for (const field of ["group", "duration", "sign_aries"]) {
         expect(METRIC_SORT_PATTERN.test(field)).toBe(false);
       }
     });
@@ -505,91 +497,11 @@ describe("query string", () => {
     });
 
     describe(defaultGroup, () => {
-      it("opens on the tag roots, then each depth of tags beneath them", () => {
-        const grouping = defaultGroup(fields);
-        const roots = fields
-          .filter((field) => !field.isDerived)
-          .map((field) => field.id);
-
-        expect(roots.length).toBeGreaterThan(1);
-        expect(grouping).toHaveLength(4);
-        expect(grouping[0]).toStrictEqual(roots);
-        expect(grouping[2]).toStrictEqual([
-          "aspect_simple_major",
-          "planetary_direction_retrograde",
-        ]);
+      it("opens on Event Type alone", () => {
+        expect(defaultGroup(fields)).toStrictEqual([["event-type"]]);
       });
 
-      it("is no grouping when the data has no tag root", () => {
-        expect(defaultGroup([])).toStrictEqual([]);
-      });
-
-      it("excludes non-groupable roots and values, deduplicates multi-parent tags, and omits empty depths", () => {
-        const customFields = createEventGroupFields([
-          facet({
-            id: "hidden",
-            isGroupable: false,
-            name: "Hidden",
-            values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "hidden_child",
-                name: "Hidden Child",
-                names: ["Hidden Child"],
-                path: "hidden-child",
-              }),
-            ],
-          }),
-          facet({
-            id: "body",
-            name: "Body",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "body_skip",
-                isGroupable: false,
-                name: "Skip",
-                names: ["Skip"],
-                path: "skip",
-              }),
-              facetValue({
-                count: 2,
-                depth: 2,
-                id: "body_venus",
-                name: "Venus",
-                names: ["Planet", "Venus"],
-                parents: ["Benefic"],
-                path: "planet_venus",
-              }),
-              facetValue({
-                count: 2,
-                depth: 2,
-                id: "body_venus",
-                name: "Venus",
-                names: ["Benefic", "Venus"],
-                parents: ["Planet"],
-                path: "benefic_venus",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "body_mars",
-                isGroupable: false,
-                name: "Mars",
-                names: ["Planet", "Mars"],
-                path: "planet_mars",
-              }),
-            ],
-          }),
-        ]);
-
-        expect(defaultGroup(customFields)).toStrictEqual([
-          ["body"],
-          ["body_venus"],
-        ]);
-
+      it("leaves out a default field the Group menu does not offer", () => {
         expect(
           defaultGroup(
             createEventGroupFields([
@@ -597,6 +509,7 @@ describe("query string", () => {
             ]),
           ),
         ).toStrictEqual([]);
+        expect(defaultGroup([])).toStrictEqual([]);
       });
     });
 
@@ -605,12 +518,8 @@ describe("query string", () => {
         const grouping = defaultGroup(fields);
 
         expect(isDefaultGroup(grouping, defaultGroup(fields))).toBe(true);
-        expect(isDefaultGroup(grouping.slice(0, 1), defaultGroup(fields))).toBe(
-          false,
-        );
-        expect(
-          isDefaultGroup(grouping.toReversed(), defaultGroup(fields)),
-        ).toBe(false);
+        expect(isDefaultGroup([], grouping)).toBe(false);
+        expect(isDefaultGroup([...grouping, ["body"]], grouping)).toBe(false);
       });
     });
   });

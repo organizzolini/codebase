@@ -39,7 +39,7 @@ flows one way:
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
 2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
+3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
@@ -230,7 +230,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
   holds the totals and `tree` the groups. `compare` in `display` and the metrics in `select` load the page anew.
   Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
-  bar or card from its `values`, stacked by the child tags `buildExtraCalls` fetches as `previews`, and opening it
+  bar or card from its `values`, stacked by any subgroups read, and opening it
   (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
   layout) shows its subgroups, which `useLayoutMetricGroups` takes in the group's place, reading any
   the load did not. A group the API has no values for draws as having no data. The loader reads no
@@ -247,7 +247,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
-  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event  A Group level that
+  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event A Group level that
   picks tags never narrows the events: the rest show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The clustering of crowded hours in the day and week views is always on. A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
   (`src/components/layouts/components/layout-database-metrics/`): `DURATION` is minutes
@@ -255,18 +255,14 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   metric's lowercased name, singular for one), `NONE` a percent on a 0 to 100 scale (a change in points) and
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
   groups metrics by unit (Counts, Durations, Share of time, Times); the Charts hide
-  the `INSTANT` ones; `additive` says a stack adds up to its bar. For Charts, `buildExtraCalls` builds
-  child-tag `calendarEvents` calls (`grouping: [[key]]`) to attach `previews` onto parent tag groups, so a closed bar stacks
-  by them; a preview is data of its parent, never a group of the table, so
-  the shared open groups gain no id. Their Select strip
+  the `INSTANT` ones; `additive` says a stack adds up to its bar. Their Select strip
   lists metrics, there is no Page strip, and Sort may order by a metric (its
   slug as the sort's `field`).
 - **Group and Filter are unlinked.** Grouping writes `group` alone and
   filtering writes `filter` alone; an event in none of the picked groups shows
   under Other. A view names in its own filter what it narrows to.
-- **Tags in the Group strip.** The strip holds a tag as `root/key`, the link and
-  the API as the bare key. `query-string.utilities.ts` converts both ways, and
-  reads a key under two roots as the first root's, in the facets' order.
+- **Values in the Group strip.** The strip holds a value as `field/key`, the
+  link and the API as the bare key. `query-string.utilities.ts` converts both ways.
 - **The strips are presentation's.** The query bar keeps no strip, facet or
   menu tree of its own: it composes the exported strips of
   [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
@@ -278,18 +274,29 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
   all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
+  Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.
 - **Tag glyphs.** A tag with an astrological symbol leads with it, from
   `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`). `FILE_BY_TAG_NAME` names the artwork
-  of a tag whose symbol is shared or missing (Forming, Season, Decan, Hours); with no emoji
-  it is drawn under the emojis setting too. Any other tag (Dignity, Interval) keeps a plain icon. A point that belongs to a body joins
-  the two symbols, as in ♂☊ for Mars's north node. `useTagGlyph` reads the tag's key before
-  its label, as same-named tags differ only by key: a transit's Full is not the Full Moon.
+  of a tag whose symbol or lucide icon is shared or missing (Forming, Season, Eclipse, Hours); with no emoji
+  it is drawn under the emojis setting too. Any other tag (Dignity, Duration) keeps a plain icon, and no lucide icon leads two tags. A point that belongs to a body joins
+  the two symbols, as in ♂☊ for Mars's north node. Both maps key by name, or by `Field / Value`
+  where a name alone is ambiguous (`Lunar Apsis / Advancing`). `useTagGlyph` reads the
+  tag's key before its label.
 - **Shared event symbols.** Events that share a symbol are told apart by name:
   `FILE_BY_EVENT_NAME` draws a one-symbol event (Winter, Post-Beltane), and
   `FILES_BY_NAMED_SYMBOL` picks a symbol's files by words in the name (1️⃣ "in decan" is a stay,
   not an ingress). `FILE_BY_ECLIPSE` gives a typed eclipse one icon, in place of its luminary
   and dragon, on events, tags and the skyfield. The Wheel spans, the light halves of the year, and
   the parallel and contraparallel (∥, ⋕) each have their own artwork. Artwork no event or tag uses waits in `src/assets/icons/unused/`.
+- **Fields, values, headings and sections.** A tag is a field (Body) or one
+  value of one field (Mars), keyed `body` and `body_mars`. The Filter, Group,
+  Sort and Select menus list headings (Body, Aspect, Lunar)
+  as folders that cannot be picked, then fields, then values, with section
+  folders inside a field that has them (`useFacetTree`); headings and sections
+  are never tags or in a link. A field row means the field in Group, Sort and
+  Select and any of its values in Filter; values are filtered and grouped, never
+  sorted or selected. No branch has an ellipsis menu (`plain`), as a field picked
+  whole already takes its values.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any facet's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=["group","select"]` in the link lists the folded strips
@@ -327,7 +334,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `during_day` too. Those count reads go out with the level's (`appendCountCalls`), every later page of one beside the previews. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `during_day` too. Those count reads go out with the level's (`appendCountCalls`), every later page of one with them. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
@@ -337,8 +344,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   groups the events it holds on the client with `readGroupKeys` /
   `readLevelGroupKeys` (`event-group-keys.utilities.ts`) and `toKeyedGroups` (in `use-layout-calendar-groups.utilities.ts`), and, save for which block holds it (below), an event falls in
   every group it has a key for, so a pill's count is its group's distinct events
-  and counts across pills can add up to more than the events. With no grouping in the link the default is every tag
-  root, Body and Temporality included, and a pill opens one tag depth at a time.
+  and counts across pills can add up to more than the events. With no grouping in the link the default is Event
+  Type.
   An event with no key at a level is drawn in an "Other" group, as the table does.
   Every layout orders groups the same way, the Sort in the link and then tag
   rank: `calendarEvents` orders each level a group page returns, and an hour-grid block
@@ -373,8 +380,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
   starfield shows through it in light and dark, while its fill keeps its color. A group
   of exactly one event is drawn as a group like any other, with its pill or card and a count of
-  one. Each group is colored by its own tag in the scheme (`createColorScheme`; a level
-  under a `parent` gives each child of that tag a palette color), nothing when
+  one. Each group is colored by its own key in the scheme (`createColorScheme`; a
+  field that is a level's only entry gives each value a palette color), nothing when
   `display` lacks `colors`.
 - Everything a mouse can do on an event, a finger can too. A tap opens and closes the hover card
   (`useTapTooltip`, which the locked facets share), since the vendored tooltip answers only a mouse and the
@@ -383,16 +390,16 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   vendored grids set for a drag, which is off here. A timeline bar's tap opens its dialog in place of a card.
 - Right clicking an event (a pill, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
-  has: its tags with the tags above them, then its timings. `EventMenu`
+  has: its values under their fields, then its timings. `EventMenu`
   (`src/components/calendar-page/components/index-calendar/components/event-menu/`) wraps each event in a
   `display: contents` box, whose trigger box (`triggerClassName`) must fill the
   whole surface the event is drawn on (a grid event's button, a pill's padding),
   as a right click outside it opens nothing, and reads the link's query from `EventQueryContext`,
   which `EventQueryProvider` provides; with no provider it only holds its
   children, so tests and standalone uses are unchanged. Group appends the item
-  as the innermost level through `toGroupingChange` (one already grouped moves
+  as the innermost level through `moveToEnd` (one already grouped moves
   to the end), Sort appends an ascending sort or flips one, and Filter adds the
-  tag to the root's `IS_ANY_OF` rule, or removes it when it is ticked. Timings
+  value to its field's `IS_ANY_OF` rule, or removes it when it is ticked. Timings
   group by every start and end period; sort by Start, End and Duration; and
   filter only by the day (the Date rule, overlapping), the start's weekday and
   hour, and the duration, as the other periods have no filter field. Hover
@@ -404,20 +411,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `EventMenuItems`). A box inside another's menu adds none
   (`EventQueryNestedContext`), so a right click on a pill in a box opens one
   menu. A group's own block or card, a count marker and a row title stand for
-  no single event, so they have none. All three submenus use presentation's `QueryMenuTree`
-  for the event's tag tree, built by `buildTagItems`: each root and the tags
-  the event carries, with their ancestors, every branch open. The search box
-  takes the focus as the submenu opens and finds a tag by name or path; the
-  menu never reads its keys (`keepMenuKeys`). A branch's ellipsis menu takes
-  only offered tags in that event's tree and updates the query once; tag picks
-  stay open for further editing. A branch that cannot be picked has no box and
-  a leaf that cannot is grayed. Group enables every tag its flags offer, Sort a
-  root with tags beneath or a tag with some beneath it, Filter a carried tag
-  that is no number (a root is a folder). The menu draws every tag at its depth
-  from the API's tag tree (with Element, Modality and Polarity sitting beneath
-  Zodiac in the data). A Group by row also counts the picks beneath it over
-  every tag beneath it, the event's or not (`countTag`). Timings follow; the
-  submenu scrolls within `SUBMENU_CLASS_NAME`.
+  no single event, so they have none. All three submenus use presentation's
+  `QueryMenuTree` over the event's fields and values (`buildTagItems`), every
+  field open. The search box takes the focus as the submenu opens; the menu
+  never reads its keys (`keepMenuKeys`). Group offers both, Sort fields, Filter
+  a field's values, and a row that cannot be picked is grayed. Timings follow;
+  the submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups its events only where they are crowded, a day at a time
   (`useClusterEvents`): where more than `CROWDING_LIMITS` (4 in the week and on a
   phone's day, 12 in the day) stand side by side, edge blocks included and each at
@@ -517,27 +516,24 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 
 - Every layout groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
-  out like a filter rule, a field and what to group it by. A tag root opens
-  the filter's own tag tree (the shared query menu tree), and
-  each tag ticked becomes a group of the events under it, so several tags are
-  one pick; with none ticked it groups by the root's first level, and a link
-  from before tags could be picked still names a `depth`. A level may instead
+  out like a filter rule, a field and what to group it by. A field level groups
+  by each of its values, or by the ones ticked (`tags`); picking every value
+  settles into the whole field. A level may instead
   be a date group (see Date groups below). The menu lists them as During, Start and End
-  folders in a Date row at the top of the menu (`useGroupStripItems`). They are computed
-  by the API, never tag links; how long an event lasts is the unit tags beneath `temporality_progressive` (Minutes to Centuries), picked like any tag.
+  folders in a Date row at the top of the menu. They are computed
+  by the API, never tags; how long an event lasts is the Duration field.
   `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
   into `calendarEvents`'s `grouping` input (`[[String!]!]`), and the client computes each event's group keys
   locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loaded tree, which `useGroupLevels` draws. An event
   falls in every group of a level it has a key for, so an event of two
-  planets is listed under both, and a group counts its distinct events. A
-  tag above the chosen depth stands for itself, and events with no key at a
-  level, or under none of the tags ticked, gather in a last "Other" group.
+  planets is listed under both, and a group counts its distinct events. Events
+  with no key at a level, or with none of the values ticked, gather in a last
+  "Other" group.
 - Without a `group` search parameter, or with an empty or unparsable one,
-  every view groups by Tags: every tag root, in order, one "Tags" facet
-  whose menu cannot remove it. Removing the last facet, or clearing every
-  root, returns to it, and the link drops the parameter. The sort follows
-  the same rule: an empty `sort` is the "Tag order" sort, which cannot be
-  removed. A `group` or `sort` that does not parse is a bad link,
+  every view groups by the default fields (`defaultGroup`: Event Type);
+  its facet cannot be removed, and removing the last facet returns to it and
+  drops the parameter. The sort follows the same rule: an empty `sort` is the
+  "Tag order" sort. A `group` or `sort` that does not parse is a bad link,
   and the API refuses a name it does not know.
 - **Date groups.** The During, Start and End folders each list the periods of an
   event's time, from `DERIVED_GROUPS` in `event-groups.constants.ts`. During lists
@@ -549,7 +545,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `DERIVED_GROUPS_BY_ID`, never from parsing its id. During puts an event in every
   period it covers, and weeks run Sunday to Saturday, keyed by their Sunday.
   `useGroupQuery(facets, { layout })` keeps only the levels the layout offers
-  (`pickOfferedGroups`, `isOfferedGroup`): every tag field, no date group in Month,
+  (`pickOfferedGroups`, `isOfferedGroup`): every field, no date group in Month,
   Week or Day, which already divide by date, only Start and End Weekday and Hour in
   the timeline, and every date group in Table, Charts and Totals. A level the layout
   does not offer is dormant: it stays in the link with no effect, and
@@ -569,12 +565,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   group goes. `Layouts` passes `compare` to the metric layouts only when `isComparing`
   finds a comparable `loaded.grouping`, so no comparison is requested either.
 - Events are colored by a level picked the way a grouping's level is: the
-  `color` search parameter holds one, a field and, for a tag root, the tags or
-  the depth of its tree, from the same fields the filters and the grouping
-  offer, and the Color menu's panel picks it, under its Color events switch, with the same field
-  picker and tag tree. The client evaluates each event's color keys locally with `readGroupKeys` / `readLevelGroupKeys` (and `usePaintValues` for derived fields);
+  `color` search parameter holds one, a field and, for a tag field, the values,
+  from the same fields the filters and the grouping offer, and the Color menu's
+  panel picks it, under its Color events switch, with the same picker. The client evaluates each event's color keys locally with `readGroupKeys` / `readLevelGroupKeys` (and `usePaintValues` for derived fields);
   `createColorScheme` (`useColorSchemes`) turns
-  them into colors, handing out the palette in the tree's order, from the
+  them into colors, handing out the palette in the field's order, from the
   weekdays, hours and durations known ahead, or from a key's own text for a
   period. An event with several values, such as an aspect between two planets,
   takes the first in the legend's order; one with none keeps the color of its
@@ -610,45 +605,37 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   (`useCalendarCatalog`), with the date facet as its one extra facet. A rule
   with no value yet is kept in the link and not sent. The catalog also lists the
   fields with no set of values to pick (Hour, Duration and Text).
-- The View strip's views (`calendar-views.constants.ts`: Aspects, Signs,
-  Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses, All Events) are
-  constant links in `_`-joined tag keys (`search: { filter, group, sort }`, the
+- The View strip's views (`calendar-views.constants.ts`: Aspects, Compound
+  Aspects, Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
+  All Events) are constant links (`search: { filter, group, sort }`, the
   filter naming no days, so a pick keeps them). A view shows only the tags the
   database has, and a view whose kept tags it lacks is not offered
-  (`listKnownViews`). Every view but All Events also omits the boundary moments
-  (`temporality` `IS_NONE_OF` `temporality_perfective_boundary`, a moment a span
-  starts or ends on, and each station), ANDed beside its kept tags. Signs groups
-  by each sign (`sign_zodiac_*`) then each body (`body_*`), Aspects by each
-  pattern leaf then each body, and Synodic by each stage
-  (`planetary_synodic_*`, in cycle order) then each body, sorted by their tag
-  orders. The date, layout and display are untouched; the strip says Custom once
+  (`listKnownViews`). Every view but All Events also omits
+  `temporality_boundary`, a moment a span starts or ends on. Signs keeps whole
+  transits (`sign-portion_whole`) and groups by Sign, then Body. Aspects and
+  Compound Aspects omit asteroids, points and the Moon and group by their
+  field; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
+  by. The date, layout and display are untouched; the strip says Custom once
   the three differ from every view. A link with none of `filter`, `group` and
   `sort` redirects in place to Signs inside the route's `beforeLoad`, after
   reading the tags (`readOpeningView`); an omitted `filter` when `group` or
   `sort` is set means unfiltered.
-- Tags are named by their `_`-joined key everywhere in the link (`<root>`
-  fields, filter values, `group` `parent` and `tags`, `sort` `field`,
-  `select` and `open` group ids), and display `name`s come from the
-  API's facets (which name same-named tags apart, such as "Synodic Conjunction"
-  and "Major Conjunction", drawn as given by the menus). A tag under two parents
-  (the API lists it once a path, with the same key and count, and `parents`
-  naming its other parents) is a row under each, and ticking it anywhere ticks it
-  everywhere. Event pills show it once. A level of one root is one facet, and a
-  facet of several tags is a count, as the plural of the nearest tag above them
-  all (`summarizeTags`). A link from before (`parent`, or a root alone) still
-  parses and groups as it did. Each tag has four flags the API passes on
+- A link holds keys, a field's or a value's, everywhere (filter fields and
+  values, `group`, `sort` `field`, `select` and `open` group ids), and display
+  `name`s come from the API's facets. A level of one field alone makes a group
+  per value and is one facet; a level of several values is a count of its
+  field's plural (`summarizeTags`). Each tag has four flags the API passes on
   (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent means on)
-  and each menu offers only its own; a tag a menu leaves out stays as a folder
-  when a tag beneath it is offered. `caelundas-api` rejects a tag that
+  and each menu offers only its own. `caelundas-api` rejects a tag that
   `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400 error, so a
   direct link naming one in `group` fails the page load and shows `LayoutError`.
   `isFilterable` is menu-only: `filter` keeps every pick. Each tag's count is of
   the events in the days the view shows (the facets are read for those days and
   kept per range of days), not of the whole dataset.
 - Each facet is an OR within itself, and facets are ANDed: a tag or weekday rule is any of (any listed value) or none of. An intersection is a second facet.
-- The fields come from the data: one per tag root, offering every tag beneath
-  it, so a new root needs no code change. Weekday, hour, duration in minutes and
-  text follow them; a tag root named like one of those is left to the derived field.
+- The fields come from the data: one per tag field, offering its values, so a
+  new field needs no code change. Weekday, hour, duration in minutes and
+  text follow them.
   Hour and duration offer equals, not equals, greater than, less than, at least, at
   most, between and not between; a new duration rule opens as "is at least".
 - Date, weekday, and hour are read in each event's own zone by the API, from
@@ -698,10 +685,9 @@ Each key is named for the strip or area it drives, read by one hook:
 `useLayoutParameters` owns `layout` and `display`, the `use*Query` hooks own the strips'
 keys (`filter`, `group`, `sort`, `select`, `fold`,
 `page`, `size`; a view is the strips' keys set together) and
-`useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag (a
-`<root>` field, filter values, `group` `parent` or `tags`, `sort` `field`,
-`select`, or `open` group paths), it uses the tag's `_`-joined key
-(such as `sign_zodiac_aries` or `planetary_synodic_conjunction`), never a
+`useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag, it
+uses the field's or value's key (such as `sign`, `sign_aries` or
+`synodic-stage_conjunction`), never a
 database UUID. Old links are not translated. Sort, select and page are answered by
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
 (`toMetricSort`, while `toQueries` and `toGroupSort` omit it from API calls). The link's `sort` is the API's own
@@ -714,8 +700,8 @@ shows its defaults when the list names none. Metric slugs are `events` or
 hyphenated, which no tag key is; the duration metric is written
 `total-duration`, since `duration` is the column.
 
-The table's Select menu lists the columns, then the tag roots under an open Tag
-row, and its facets and the table heads keep the link's one order. The metric
+The table's Select menu lists the columns, then the tag fields under their open
+headings, and its facets and the table heads keep the link's one order. The metric
 layouts list unit headings whose boxes tick their metrics, and the last metric
 cannot be removed.
 

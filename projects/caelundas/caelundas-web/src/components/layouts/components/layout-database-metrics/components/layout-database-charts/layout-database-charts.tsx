@@ -24,7 +24,7 @@ export interface LayoutDatabaseChartsProperties extends MetricLayoutProperties {
 // 🧩 Component
 
 /**
- * Renders a bar chart per metric: a bar per group shown, stacked by subgroup where the metric adds up.
+ * Renders a bar chart per metric: a bar per group shown.
  */
 export function LayoutDatabaseCharts(
   properties: Readonly<LayoutDatabaseChartsProperties>,
@@ -50,7 +50,7 @@ export function LayoutDatabaseCharts(
     open: shared,
     sort: properties.sort,
   });
-  const { charts, isEmpty, open, readError, toggle } = useLayoutDatabaseCharts(
+  const { charts, isEmpty, readError, toggle } = useLayoutDatabaseCharts(
     properties,
     { grouped, levels, read },
   );
@@ -66,7 +66,6 @@ export function LayoutDatabaseCharts(
         bars={bars}
         className="contents"
         metric={metric}
-        onOpen={open}
         onSort={onSort}
         onToggle={toggle}
         sortDirection={sortDirection}

@@ -1,17 +1,10 @@
 import { useCallback } from "react";
 
-import {
-  defaultGroup,
-  isDefaultGroup,
-} from "../../../../../query-bar/query-string.utilities";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 import { useEventColors } from "../use-event-colors/use-event-colors";
 
-import { usePaintNode } from "./hooks/use-paint-node/use-paint-node";
-import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-roots";
 import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
-import { useTagOption } from "./hooks/use-tag-option/use-tag-option";
 
 import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -27,16 +20,13 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the color scheme of a grouping: first-level tags take palette colors, deeper tags derive from them.
+ * Gives the color scheme of a grouping: each value of a level takes a palette color.
  */
 export function useColorSchemes(): UseColorSchemesResult {
   // 🪝 Hooks
   const { paintValues } = usePaintValues();
-  const { paintNode } = usePaintNode();
-  const { paintTags } = usePaintTags(paintNode);
-  const { paintTagRoots } = usePaintTagRoots(paintNode);
+  const { paintTags } = usePaintTags();
   const { getEventColor } = useEventColors();
-  const { readDepth } = useTagOption();
 
   // 🏗 Setup
 
@@ -47,20 +37,16 @@ export function useColorSchemes(): UseColorSchemesResult {
       fields: readonly EventGroupField[],
     ): ColorScheme => {
       const painters: LevelPainter[] = [];
-      const standard = defaultGroup(fields);
-      // The default colors by root; its deeper levels hold every root's tags.
-      const isDefault = isDefaultGroup(grouping, standard);
-      const levels = isDefault ? grouping.slice(0, 1) : grouping;
-      let offset = 0;
+      let used = 0;
 
-      for (const { field, level } of listPaints(levels, fields, isDefault)) {
-        const painter = field
-          ? field.options.length > 0
-            ? paintTags(level, field, { offset, readDepth })
-            : paintValues(field)
-          : paintTagRoots(fields, { offset, readDepth });
+      for (const { fields: painted, level } of listPaints(grouping, fields)) {
+        const [field] = painted;
+        const painter =
+          field?.isDerived === true
+            ? paintValues(field)
+            : paintTags(level, painted, used);
 
-        offset += painter.tops;
+        used += painter.tops;
         painters.push(painter);
       }
 
@@ -69,7 +55,6 @@ export function useColorSchemes(): UseColorSchemesResult {
           colorOf: getEventColor,
           legend: EVENT_COLOR_RULES.map((rule) => ({
             color: rule.color,
-            depth: 0,
             key: rule.path,
             label: rule.label,
           })),
@@ -91,7 +76,7 @@ export function useColorSchemes(): UseColorSchemesResult {
         legend: painters[0].legend,
       };
     },
-    [getEventColor, paintTagRoots, paintTags, paintValues, readDepth],
+    [getEventColor, paintTags, paintValues],
   );
 
   // ♻️ Lifecycle
@@ -125,31 +110,25 @@ function listNamedFields(
 
   return named;
 }
+
 /**
- * The levels that paint, each with its one field; none of those for tag roots. Each field, and the roots, paints once.
+ * The levels that paint, each with the fields it names; a field an earlier level painted alone paints once.
  */
 function listPaints(
   levels: EventGrouping,
   fields: readonly EventGroupField[],
-  isDefault: boolean,
 ): LevelPaint[] {
   const paints: LevelPaint[] = [];
   const seen = new Set<string>();
 
-  if (isDefault) {
-    return levels.map((level) => ({ field: undefined, level }));
-  }
-
   // Loops rather than callbacks keep the call stacks shallow.
   for (const level of levels) {
     const named = listNamedFields(level, fields);
-    // A level over several roots colors by the roots.
-    const field = named.length > 1 ? undefined : named[0];
-    const key = named.length > 1 ? "" : field?.id;
+    const key = JSON.stringify(named.map((field) => field.id));
 
-    if (key !== undefined && !seen.has(key)) {
+    if (named.length > 0 && !seen.has(key)) {
       seen.add(key);
-      paints.push({ field, level });
+      paints.push({ fields: named, level });
     }
   }
 

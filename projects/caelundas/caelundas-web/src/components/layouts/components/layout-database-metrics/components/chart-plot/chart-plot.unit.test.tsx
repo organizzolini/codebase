@@ -2,10 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  createChartBar,
-  createChartSegment,
-} from "../../../../../../../testing/metrics/chart-bars";
+import { createChartBar } from "../../../../../../../testing/metrics/chart-bars";
 import { stubChartSize } from "../../../../../../../testing/metrics/chart-size";
 import { getMetric } from "../../../../../../../testing/metrics/metric-catalog";
 
@@ -49,27 +46,24 @@ vi.mock("@codebase/presentation", async () => {
   return sizing.mockChartTooltip({
     active: true,
     label: "/0:alpha",
-    payload: [{ name: "0", value: 4 }],
+    payload: [{ name: "value", value: 6 }],
   } as unknown as TooltipContentProps);
 });
 
 function renderPlot(bars: readonly ChartBar[]): {
-  onOpen: ReturnType<typeof vi.fn>;
   onToggle: ReturnType<typeof vi.fn>;
 } {
-  const onOpen = vi.fn<(parent: string, id: string, color?: string) => void>();
   const onToggle = vi.fn<(id: string, color?: string) => void>();
 
   render(
     <ChartPlot
       bars={bars}
       metric={getMetric("events")}
-      onOpen={onOpen}
       onToggle={onToggle}
     />,
   );
 
-  return { onOpen, onToggle };
+  return { onToggle };
 }
 
 describe(ChartPlot, () => {
@@ -87,7 +81,6 @@ describe(ChartPlot, () => {
         bars={[createChartBar()]}
         className="chart-plot"
         metric={getMetric("events")}
-        onOpen={vi.fn<(parent: string, id: string, color?: string) => void>()}
         onToggle={vi.fn<(id: string, color?: string) => void>()}
       />,
     );
@@ -95,13 +88,13 @@ describe(ChartPlot, () => {
     expect(screen.getByTestId("chart-plot").className).toBe("chart-plot");
   });
 
-  it("draws a column chart with a bar for each piece of each group", () => {
+  it("draws a column for each group", () => {
     renderPlot([createChartBar(), createChartBar({ id: "/0:beta" })]);
 
     expect(document.querySelector(".recharts-surface")).not.toBeNull();
-    expect(
-      document.querySelectorAll(".recharts-bar-rectangle").length,
-    ).toBeGreaterThan(0);
+    expect(document.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(
+      2,
+    );
   });
 
   it("draws every bar when colors are off, compared or not", () => {
@@ -110,37 +103,30 @@ describe(ChartPlot, () => {
         color: undefined,
         previous: 5,
         previousText: "5",
-        segments: [createChartSegment({ color: undefined })],
       }),
     ]);
 
     expect(document.querySelectorAll(".recharts-bar")).toHaveLength(2);
   });
 
-  it("draws one series for each stack position, not for each piece, so opening many groups stays fast", () => {
-    // Fifty bars of two pieces each, every piece with an id of its own: the freeze came from a series per id.
+  it("draws one series however many groups show, so opening many stays fast", () => {
+    // The freeze this guards against came from a series per id.
     const bars = Array.from({ length: 50 }, (_, index) =>
-      createChartBar({
-        id: `/0:group-${String(index)}`,
-        segments: [
-          createChartSegment({ id: `a-${String(index)}` }),
-          createChartSegment({ id: `b-${String(index)}` }),
-        ],
-      }),
+      createChartBar({ id: `/0:group-${String(index)}` }),
     );
 
     renderPlot(bars);
 
-    expect(document.querySelectorAll(".recharts-bar")).toHaveLength(2);
+    expect(document.querySelectorAll(".recharts-bar")).toHaveLength(1);
   });
 
-  it("draws a pending bar's piece with the pulse class, and a loaded bar's piece with none", () => {
+  it("draws a pending bar with the pulse class, and a loaded bar with none", () => {
     recordedBars.length = 0;
     renderPlot([
       createChartBar({ pending: true }),
       createChartBar({ id: "/0:beta", pending: false }),
     ]);
-    const first = recordedBars.find((bar) => bar.stackId === "current");
+    const first = recordedBars.find((bar) => bar.dataKey === "value");
 
     if (typeof first?.shape !== "function") {
       throw new TypeError("No shape drawn");
@@ -163,11 +149,11 @@ describe(ChartPlot, () => {
   it("draws the previous period beside the bars when compared", () => {
     renderPlot([createChartBar({ previous: 5, previousText: "5" })]);
 
-    expect(document.querySelectorAll(".recharts-bar")).toHaveLength(3);
+    expect(document.querySelectorAll(".recharts-bar")).toHaveLength(2);
   });
 
   it("toggles the group a click on its bar names, and nothing when it names none", () => {
-    const { onOpen, onToggle } = renderPlot([
+    const { onToggle } = renderPlot([
       createChartBar(),
       createChartBar({ id: "/0:beta", target: undefined }),
     ]);
@@ -180,53 +166,11 @@ describe(ChartPlot, () => {
 
     expect(onToggle).toHaveBeenCalledWith("/0:alpha", "red");
     expect(onToggle).not.toHaveBeenCalledWith(undefined, expect.anything());
-    expect(onOpen).not.toHaveBeenCalled();
-  });
-
-  it("opens the subgroups of the piece a click names, not its bar's group, and toggles the bar for a piece with none", () => {
-    const { onOpen, onToggle } = renderPlot([
-      createChartBar({
-        segments: [
-          createChartSegment({ isExpandable: true }),
-          createChartSegment({ color: undefined, id: "two", label: "Two" }),
-        ],
-      }),
-    ]);
-
-    for (const rectangle of document.querySelectorAll(
-      ".recharts-bar-rectangle",
-    )) {
-      fireEvent.click(rectangle);
-    }
-
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith("/0:alpha", "one", "red");
-    expect(onToggle).toHaveBeenCalledExactlyOnceWith("/0:alpha", "red");
-  });
-
-  it("toggles the bar's own group when its one piece is the group itself", () => {
-    const { onOpen, onToggle } = renderPlot([
-      createChartBar({
-        segments: [createChartSegment({ id: "/0:alpha", isExpandable: true })],
-      }),
-    ]);
-
-    for (const rectangle of document.querySelectorAll(
-      ".recharts-bar-rectangle",
-    )) {
-      fireEvent.click(rectangle);
-    }
-
-    expect(onOpen).not.toHaveBeenCalled();
-    expect(onToggle).toHaveBeenCalledExactlyOnceWith("/0:alpha", "red");
   });
 
   it("toggles the bar's group from the previous period's bar", () => {
-    const { onOpen, onToggle } = renderPlot([
-      createChartBar({
-        previous: 5,
-        previousText: "5",
-        segments: [createChartSegment({ isExpandable: true })],
-      }),
+    const { onToggle } = renderPlot([
+      createChartBar({ previous: 5, previousText: "5" }),
     ]);
 
     const previous = document.querySelectorAll(".recharts-bar")[1];
@@ -237,7 +181,6 @@ describe(ChartPlot, () => {
       fireEvent.click(rectangle);
     }
 
-    expect(onOpen).not.toHaveBeenCalled();
     expect(onToggle).toHaveBeenCalledExactlyOnceWith("/0:alpha", "red");
   });
 
@@ -245,6 +188,6 @@ describe(ChartPlot, () => {
     renderPlot([createChartBar()]);
 
     expect(screen.getAllByText("Alpha").length).toBeGreaterThan(0);
-    expect(screen.getByText("4 (67%)")).toBeDefined();
+    expect(screen.getByText("6 (75%)")).toBeDefined();
   });
 });

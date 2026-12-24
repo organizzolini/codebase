@@ -132,7 +132,6 @@ export async function findGroupPages(
     );
     const levels = toGroupPages(answers, plan.levelSlots, wave.query);
     const extraBatch = buildExtraCalls(
-      bases,
       { extras: options.extras, levels },
       {
         answers: answers.slice(plan.calls.length),
@@ -144,7 +143,6 @@ export async function findGroupPages(
     applyExtraAnswers(
       extraBatch,
       await readCalendarEvents(client, extraBatch.calls, options.signal),
-      options.extras,
     );
     wave = advanceExpandWave(levels, answers, {
       eventSlots: plan.eventSlots,
@@ -157,7 +155,7 @@ export async function findGroupPages(
 
 /**
  * Reads group levels and leaf event pages together through `calendarEvents`,
- * with a follow-up for `previews`.
+ * with a follow-up for further counts.
  */
 export async function readGroupBatch(
   client: QueryClient,
@@ -259,7 +257,6 @@ export async function readGroupBatch(
   );
   const levels = toGroupPages(answers, plan.levelSlots, query);
   const extraBatch = buildExtraCalls(
-    bases,
     { extras: query.extras, levels },
     {
       answers: answers.slice(plan.calls.length),
@@ -271,7 +268,6 @@ export async function readGroupBatch(
   applyExtraAnswers(
     extraBatch,
     await readCalendarEvents(client, extraBatch.calls, options.signal),
-    query.extras,
   );
 
   return { events: collectEventPages(answers, plan.eventSlots), levels };
@@ -286,7 +282,7 @@ export function toOpenGroupCall(
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
   const remaining = context.isLeaf
     ? []
-    : resolveRemainingGrouping(context, steps);
+    : (context.base.grouping ?? []).slice(steps.length, steps.length + 1);
 
   const call = assembleOpenCall(context.base, {
     filtering: buildPathFiltering(context.base, steps),
@@ -432,30 +428,6 @@ function initExpandWave(
     },
     remaining: options.depth,
   };
-}
-
-/** Computes remaining grouping levels for an opened path, scoping the default's to the opened parent. */
-function resolveRemainingGrouping(
-  context: Readonly<OpenGroupCallContext>,
-  steps: readonly OpenGroupStep[],
-): string[][] {
-  const baseGrouping = context.base.grouping ?? [];
-
-  if (steps.length >= baseGrouping.length) {
-    return [];
-  }
-
-  const lastStep = steps.at(-1);
-  // Only the default names groupable parents.
-  const parents = context.groupableParents;
-
-  if (lastStep === undefined || parents === undefined) {
-    return baseGrouping.slice(steps.length, steps.length + 1);
-  }
-
-  return lastStep.key !== null && parents.includes(lastStep.key)
-    ? [[lastStep.key]]
-    : [];
 }
 
 /** Ensures `events` is selected on grouped calls. */

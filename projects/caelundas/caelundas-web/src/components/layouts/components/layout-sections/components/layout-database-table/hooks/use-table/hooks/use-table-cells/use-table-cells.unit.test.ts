@@ -26,25 +26,25 @@ const EVENT: CalendarEventRecord = {
   start: AT,
   tags: [
     {
-      depth: 0,
-      id: "aspect",
-      name: "Aspect",
-      names: ["Aspect"],
-      path: "aspect",
+      depth: 1,
+      id: "body_mars",
+      name: "Mars",
+      names: ["Body", "Mars"],
+      path: "body_mars",
     },
     {
       depth: 1,
-      id: "simple",
-      name: "Simple",
-      names: ["Aspect", "Simple"],
-      path: "aspect_simple",
+      id: "body_venus",
+      name: "Venus",
+      names: ["Body", "Venus"],
+      path: "body_venus",
     },
     {
-      depth: 2,
-      id: "major",
-      name: "Major",
-      names: ["Aspect", "Simple", "Major"],
-      path: "aspect_simple_major",
+      depth: 1,
+      id: "sign_aries",
+      name: "Aries",
+      names: ["Sign", "Aries"],
+      path: "sign_aries",
     },
   ],
   timezone: "UTC",
@@ -68,20 +68,21 @@ describe(useTableCells, () => {
   });
 
   describe(getTagCellEntries, () => {
-    it("lists the tags beneath a path, not the tag at it", () => {
-      expect(getTagCellEntries(EVENT, "aspect_simple")).toStrictEqual([
-        { id: "major", label: "Major" },
+    it("lists every value the event has of a field", () => {
+      expect(getTagCellEntries(EVENT, "body")).toStrictEqual([
+        { id: "body_mars", label: "Mars" },
+        { id: "body_venus", label: "Venus" },
       ]);
     });
 
-    it("is empty when no tag lies beneath the path", () => {
-      expect(getTagCellEntries(EVENT, "body")).toStrictEqual([]);
+    it("is empty when the event has no value of the field", () => {
+      expect(getTagCellEntries(EVENT, "element")).toStrictEqual([]);
     });
   });
 
   describe(getTagCellText, () => {
-    it("names the tags beneath a path by their path past it", () => {
-      expect(getTagCellText(EVENT, "aspect")).toBe("Simple, Simple / Major");
+    it("names every value the event has of a field", () => {
+      expect(getTagCellText(EVENT, "body")).toBe("Mars, Venus");
     });
   });
 

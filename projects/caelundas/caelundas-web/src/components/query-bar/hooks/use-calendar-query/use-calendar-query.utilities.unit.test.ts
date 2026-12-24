@@ -12,8 +12,8 @@ import {
 import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 
 const LINK = [
-  filterRule("body", "IS_ANY_OF", ["body_luminary_sun"]),
-  filterRule("sign", "IS_NONE_OF", ["sign_zodiac_aries"]),
+  filterRule("body", "IS_ANY_OF", ["body_sun"]),
+  filterRule("sign", "IS_NONE_OF", ["sign_aries"]),
   filterRule("text", "NOT_CONTAINS", ["ingress"]),
   filterRule("hour", "NOT_BETWEEN", [2, 4]),
 ];
@@ -22,12 +22,12 @@ describe("calendar query rules", () => {
   describe(toQueryRules, () => {
     it("holds a 'none of' and a 'does not contain' as negated", () => {
       expect(toQueryRules(LINK)).toStrictEqual([
-        { field: "body", operator: "IS", values: ["body_luminary_sun"] },
+        { field: "body", operator: "IS", values: ["body_sun"] },
         {
           field: "sign",
           negated: true,
           operator: "IS",
-          values: ["sign_zodiac_aries"],
+          values: ["sign_aries"],
         },
         {
           field: "text",
@@ -62,13 +62,23 @@ describe("calendar query rules", () => {
     it("names only the tags there are", () => {
       expect(
         view(
-          ["sign", "sign_transit_full", "body", "body_luminary_moon"],
+          [
+            "body",
+            "event-type",
+            "event-type_sign-transit",
+            "sign",
+            "sign-portion",
+            "sign-portion_whole",
+          ],
           "signs",
         ),
       ).toStrictEqual({
         // No boundary moment is tagged, so none needs omitting.
-        filter: [filterRule("sign", "IS_ANY_OF", ["sign_transit_full"])],
-        group: [["body_luminary_moon"]],
+        filter: [
+          filterRule("event-type", "IS_ANY_OF", ["event-type_sign-transit"]),
+          filterRule("sign-portion", "IS_ANY_OF", ["sign-portion_whole"]),
+        ],
+        group: [["sign"], ["body"]],
         sort: [
           { field: "sign", order: "ASCENDING" },
           { field: "body", order: "ASCENDING" },

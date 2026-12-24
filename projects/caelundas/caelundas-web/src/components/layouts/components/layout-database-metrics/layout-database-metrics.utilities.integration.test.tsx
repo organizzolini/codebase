@@ -175,7 +175,7 @@ describe("metric layouts", () => {
   it.each(["charts", "totals"] as const)(
     "asks for the %s metrics under the Filter strip's rules",
     async (view) => {
-      const filter = [filterRule("body", "IS_ANY_OF", ["body_planet_mars"])];
+      const filter = [filterRule("body", "IS_ANY_OF", ["body_mars"])];
 
       await renderCalendarRoute(
         `/?layout=${view}&filter=${encodeURIComponent(JSON.stringify([...filter, monthRule("2026-03-04")]))}`,
@@ -191,7 +191,7 @@ describe("metric layouts", () => {
           expect.arrayContaining([
             expect.objectContaining({
               field: "body",
-              values: ["body_planet_mars"],
+              values: ["body_mars"],
             }),
           ]),
         );
@@ -288,7 +288,7 @@ describe("metric layouts", () => {
     const group = await screen.findByRole("group", { name: "Group" });
 
     fireEvent.click(
-      within(group).getByRole("button", { name: "Tags options" }),
+      within(group).getByRole("button", { name: "Event Type options" }),
     );
 
     await expect(

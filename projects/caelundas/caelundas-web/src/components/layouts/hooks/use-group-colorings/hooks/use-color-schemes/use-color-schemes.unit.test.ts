@@ -30,8 +30,8 @@ function event(
     name: "Event",
     note: "",
     start: instant,
-    tags: tagIds.map((id, depth) => ({
-      depth,
+    tags: tagIds.map((id) => ({
+      depth: 1,
       id,
       name: id,
       names: [id],
@@ -69,7 +69,6 @@ describe(useColorSchemes, () => {
     expect(scheme.legend).toHaveLength(EVENT_COLOR_RULES.length);
     expect(scheme.legend[0]).toStrictEqual({
       color: EVENT_COLOR_RULES[0]?.color,
-      depth: 0,
       key: EVENT_COLOR_RULES[0]?.path,
       label: EVENT_COLOR_RULES[0]?.label,
     });
@@ -81,134 +80,98 @@ describe(useColorSchemes, () => {
     );
   });
 
-  it("gives each tag at a depth beneath a root a palette color of its own, in the tree's order", () => {
+  it("gives each value of the grouped field its own palette color, in rank order", () => {
     const scheme = createColorScheme([["body"]], FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
-      "Mars",
-      "Mercury",
-      "Saturn",
       "Sun",
+      "Mercury",
       "Venus",
+      "Mars",
+      "Saturn",
     ]);
     expect(scheme.legend.map((entry) => entry.color)).toStrictEqual(
       COLOR_PALETTE.slice(0, 5),
     );
   });
 
-  it("colors an event by its tag", () => {
+  it.each([
+    ["sign", ["Aries", "Cancer"]],
+    ["element", ["Fire", "Water"]],
+  ])("colors %s in its zodiac or element order", (field, labels) => {
+    const scheme = createColorScheme([[field]], FIELDS);
+
+    expect(scheme.legend.map((entry) => entry.label)).toStrictEqual(labels);
+    expect(scheme.legend.map((entry) => entry.color)).toStrictEqual(
+      COLOR_PALETTE.slice(0, labels.length),
+    );
+  });
+
+  it("colors an event by its value, the first it lists when it has two", () => {
     const scheme = createColorScheme([["body"]], FIELDS);
 
-    expect(scheme.colorOf(event(["body", "body_planet_venus"]))).toBe(
-      COLOR_PALETTE[4],
+    expect(scheme.colorOf(event(["body-type_planet", "body_venus"]))).toBe(
+      COLOR_PALETTE[2],
+    );
+    expect(scheme.colorOf(event(["body_mars", "body_venus"]))).toBe(
+      COLOR_PALETTE[3],
     );
   });
 
-  it("colors by tag root under the default grouping, the tags beneath each root in shades of it", () => {
-    const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
+  it("gives a field among a level's others one color, all its values sharing it", () => {
+    const scheme = createColorScheme([["body", "sign_aries"]], FIELDS);
 
-    expect(scheme.legend.filter((entry) => entry.depth === 0)).toHaveLength(
-      FIELDS.filter((field) => !field.isDerived).length,
-    );
-    expect(scheme.legend[0]).toMatchObject({
-      color: COLOR_PALETTE[0],
-      depth: 0,
-    });
-    expect(scheme.legend[1]).toMatchObject({ depth: 1, label: "Simple" });
-    expect(scheme.colorOf(event(["body_planet_venus"]))).toBe(
-      scheme.legend.find((entry) => entry.label === "Venus")?.color,
-    );
-    expect(scheme.colorOf(event(["body"]))).toBe(
-      scheme.legend.find((entry) => entry.label === "Body")?.color,
-    );
+    expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
+      "Body",
+      "Aries",
+    ]);
+    expect(scheme.colorOf(event(["body_mars"]))).toBe(COLOR_PALETTE[0]);
+    expect(scheme.colorOf(event(["body_venus"]))).toBe(COLOR_PALETTE[0]);
+    expect(scheme.colorOf(event(["sign_aries"]))).toBe(COLOR_PALETTE[1]);
   });
 
-  it("colors an event by the first root it has a tag of, and none by none", () => {
+  it("colors by Event Type under the default grouping", () => {
     const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
-    expect(scheme.colorOf(event(["body_planet_venus", "aspect_simple"]))).toBe(
-      scheme.legend.find((entry) => entry.label === "Simple")?.color,
+    expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
+      "Sign Transit",
+      "Simple Aspect",
+      "Direction",
+    ]);
+    expect(scheme.colorOf(event(["event-type_direction"]))).toBe(
+      COLOR_PALETTE[2],
     );
     expect(scheme.colorOf(event(["missing"]))).toBeNull();
   });
 
-  it("nests colors: tags beneath a group's tag take colors near it, indented in the legend", () => {
-    const scheme = createColorScheme([["aspect"]], FIELDS);
-    const colorOfTag = (label: string): string | undefined =>
-      scheme.legend.find((entry) => entry.label === label)?.color;
-
-    expect(
-      scheme.legend.map((entry) => [entry.label, entry.depth]),
-    ).toStrictEqual([
-      ["Simple", 0],
-      ["Major", 1],
-      ["Conjunct", 2],
-      ["Square", 2],
-    ]);
-    expect(colorOfTag("Simple")).toBe(COLOR_PALETTE[0]);
-    expect(colorOfTag("Major")).toMatch(/^oklch\(/);
-    expect(colorOfTag("Conjunct")).not.toBe(colorOfTag("Square"));
-  });
-
-  it("takes the color of an event's deepest colored tag, falling outward to its ancestors", () => {
-    const scheme = createColorScheme([["aspect"]], FIELDS);
-    const colorOfTag = (label: string): string | undefined =>
-      scheme.legend.find((entry) => entry.label === label)?.color;
-
-    expect(
-      scheme.colorOf(
-        event([
-          "aspect",
-          "aspect_simple",
-          "aspect_simple_major",
-          "aspect_harmonic_harmonic-1_conjunct",
-        ]),
-      ),
-    ).toBe(colorOfTag("Conjunct"));
-    expect(
-      scheme.colorOf(event(["aspect", "aspect_simple", "aspect_simple_major"])),
-    ).toBe(colorOfTag("Major"));
-    expect(scheme.colorOf(event(["aspect", "aspect_simple"]))).toBe(
-      COLOR_PALETTE[0],
-    );
-  });
-
-  it("keeps an event's kind color when it has no tag in the field colored by, and ignores any color it carries", () => {
+  it("keeps an event's kind color when it has no value in the field colored by, and ignores any color it carries", () => {
     const scheme = createColorScheme([["body"]], FIELDS);
-    const ingress = {
-      ...event(["other"]),
-      tags: [
-        {
-          depth: 2,
-          id: "transit",
-          name: "Full",
-          names: ["Sign", "Transit", "Full"],
-          path: "sign_transit_full",
-        },
-      ],
-    };
 
-    expect(scheme.colorOf(ingress)).toBe("#10b981");
+    expect(scheme.colorOf(event(["event-type_sign-transit"]))).toBe("#10b981");
     expect(
       scheme.colorOf(event([], "2026-03-01T00:00:00Z", "#123456")),
     ).toBeNull();
     expect(scheme.colorOf(event(["other"]))).toBeNull();
   });
 
-  it("colors only the tags picked, when some are", () => {
-    const scheme = createColorScheme([["body_planet_venus"]], FIELDS);
+  it("colors only the values picked, when some are", () => {
+    const scheme = createColorScheme([["body_venus"]], FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual(["Venus"]);
     expect(scheme.legend[0]?.color).toBe(COLOR_PALETTE[0]);
   });
 
-  it("falls to a later level's field for an event the first level has no tag for", () => {
-    const scheme = createColorScheme([["aspect"], ["body"]], FIELDS);
+  it("falls to a later level's field, on the colors after the first level's, for an event the first has no value for", () => {
+    const scheme = createColorScheme([["simple-aspect"], ["body"]], FIELDS);
 
-    expect(scheme.colorOf(event(["body_planet_venus"]))).toBe(
-      COLOR_PALETTE[1 + 4],
+    expect(scheme.colorOf(event(["body_venus"]))).toBe(COLOR_PALETTE[2 + 2]);
+    expect(scheme.colorOf(event(["simple-aspect_conjunct"]))).toBe(
+      COLOR_PALETTE[0],
     );
-    expect(scheme.colorOf(event(["aspect_simple"]))).toBe(COLOR_PALETTE[0]);
+    expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
+      "Conjunct",
+      "Square",
+    ]);
   });
 
   it("lists the weekdays and the hours ahead, a color each", () => {
@@ -240,15 +203,9 @@ describe(useColorSchemes, () => {
     // 2026-03-04 is a Wednesday (weekday 3).
     const sample = event([], "2026-03-04T00:00:00Z");
 
-    expect(scheme.colorOf(event(["body_planet_venus"]))).toBe(COLOR_PALETTE[4]);
+    expect(scheme.colorOf(event(["body_venus"]))).toBe(COLOR_PALETTE[2]);
     expect(scheme.colorOf(sample)).toBe(
       createColorScheme([["weekday"]], FIELDS).legend[3]?.color,
     );
-  });
-
-  it("colors the first level of a tag root when no depth is given", () => {
-    const scheme = createColorScheme([["body"]], FIELDS);
-
-    expect(scheme.legend.map((entry) => entry.label)).toContain("Mars");
   });
 });
