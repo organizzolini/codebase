@@ -907,6 +907,7 @@ export enum SearchMatchSource {
   Enclitic = 'ENCLITIC',
   Fuzzy = 'FUZZY',
   LemmaExact = 'LEMMA_EXACT',
+  Meaning = 'MEANING',
   Prefix = 'PREFIX',
   TranslationExact = 'TRANSLATION_EXACT',
   TranslationFulltext = 'TRANSLATION_FULLTEXT',

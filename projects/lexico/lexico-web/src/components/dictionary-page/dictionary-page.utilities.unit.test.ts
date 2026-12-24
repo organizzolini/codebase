@@ -1,6 +1,7 @@
 /* cspell:words rosarum */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as z from "zod/mini";
 
 import {
   DICTIONARY_CATALOG,
@@ -20,6 +21,8 @@ import {
   toLemmaResult,
   toQueryCatalog,
 } from "./dictionary-page.utilities";
+
+import type { ApiLemma } from "./dictionary-page.types";
 
 describe("dictionary-page utilities", () => {
   afterEach(() => {
@@ -58,6 +61,19 @@ describe("dictionary-page utilities", () => {
     expect(result.match).toStrictEqual({ distance: 1, kind: "fuzzy" });
     expect(result.matchedForms).toStrictEqual([]);
     expect(toLemmaResult(toLemma("rosa"), "").match).toBeUndefined();
+  });
+
+  it("maps a match by meaning, which is neither Latin nor a mention", () => {
+    const match = { ...FUZZY_MATCH, distance: null, source: "MEANING" };
+    const result = toLemmaResult(
+      {
+        ...toLemma("ignis"),
+        match: z.custom<ApiLemma["match"]>().parse(match),
+      },
+      "",
+    );
+
+    expect(result.match).toStrictEqual({ kind: "meaning" });
   });
 
   it("maps a lemma whose parts were not selected, which the API leaves null", () => {

@@ -40,6 +40,7 @@ export const connectionSchema = z.object({
 export const MATCH_KINDS: Readonly<Partial<Record<string, LexemeMatchKind>>> = {
   ENCLITIC: "enclitic",
   LEMMA_EXACT: "exact-lemma",
+  MEANING: "meaning",
   TRANSLATION_EXACT: "translation-exact",
   TRANSLATION_PREFIX: "translation-prefix",
   WORD_EXACT: "exact-form",
