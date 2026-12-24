@@ -14,9 +14,9 @@ import type {
   QueryFilterNode,
   QueryFilterRule,
   QueryFoldableStrip,
+  QueryInputShape,
   QueryNumberOperator,
   QueryOperator,
-  QueryInputShape,
   QueryPickChanges,
   QuerySliceKey,
   QuerySortLevel,
@@ -74,13 +74,6 @@ export function findOption(
   return undefined;
 }
 
-/** Whether an operator compares numbers. */
-export function isNumberOperator(
-  operator: QueryOperator,
-): operator is QueryNumberOperator {
-  return Object.hasOwn(NUMBER_OPERATORS, operator);
-}
-
 /** Whether a rule with a value scores its matches, so relevance can sort. */
 export function hasScoredRule(value: QueryState): boolean {
   for (const rule of value.filtering?.rules ?? []) {
@@ -97,6 +90,13 @@ export function hasScoredRule(value: QueryState): boolean {
   }
 
   return false;
+}
+
+/** Whether an operator compares numbers. */
+export function isNumberOperator(
+  operator: QueryOperator,
+): operator is QueryNumberOperator {
+  return Object.hasOwn(NUMBER_OPERATORS, operator);
 }
 
 /** The attributes a query names options of, whose names need loading. */

@@ -3,12 +3,10 @@ import { Filter } from "lucide-react";
 import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { NUMBER_OPERATORS } from "../../query-bar.constants";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
-import {
-  isComparison,
-  toNumberFacet,
-} from "./components/number-panel/number-panel.utilities";
+import { toNumericFacet } from "./components/number-panel/number-panel.utilities";
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
   TextPanel,
@@ -19,7 +17,6 @@ import {
   toChangedRules,
   toDiscreteFacet,
   toOpener,
-  toRangeFacet,
 } from "./filter-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -138,10 +135,8 @@ export function FilterStrip(
       toLimit,
     };
 
-    if (isComparison(rule, catalog.attributes)) {
-      facets.push(toNumberFacet(rule, context));
-    } else if (rule.operator === "BETWEEN") {
-      facets.push(toRangeFacet(rule, context));
+    if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
+      facets.push(toNumericFacet(rule, context));
     } else if (texts.has(rule)) {
       facets.push(toTextFacet(rule, context));
     } else {

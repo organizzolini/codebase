@@ -9,26 +9,18 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
-/** A strip whose facets replace one pick each. */
-export interface QueryBarFacetStripProperties extends QueryBarStripProperties {
-  /**
-   * Gives facet menus the ellipsis, acting on all of the strip's picks.
-   */
-  bulkFacets?: boolean | undefined;
-}
-
 /** One thing a query can name, and the strips that offer it. */
 export interface QueryAttribute extends QueryCatalogOption {
   /**
    * Free values, filtered by operator rather than picked.
    */
   continuous?:
-    | undefined
     | (QueryRangeLimits & {
         kind: "number";
         /** Compares in words instead of ranging; a new rule takes the first. */
         operators?: readonly QueryNumberOperator[] | undefined;
       })
+    | undefined
     | { kind: "text"; operators: readonly QueryOperator[] };
   /**
    * A set of options to pick from.
@@ -52,6 +44,14 @@ export interface QueryAttributeRow extends QueryCatalogNodeOption {
   parents?: readonly string[] | undefined;
   select?: QueryAttribute["select"];
   strips?: QueryAttribute["strips"] | undefined;
+}
+
+/** A strip whose facets replace one pick each. */
+export interface QueryBarFacetStripProperties extends QueryBarStripProperties {
+  /**
+   * Gives facet menus the ellipsis, acting on all of the strip's picks.
+   */
+  bulkFacets?: boolean | undefined;
 }
 
 /** Icons in place of the strips' own, by strip; null draws none. */
@@ -197,13 +197,13 @@ export interface QueryCatalogOption {
    * What the option adds to its name.
    */
   note?: string | undefined;
+  /** A branch whose box picks every leaf beneath, never itself. */
+  picksLeaves?: boolean | undefined;
   /**
    * A view's: what picking it sets, else the view is Custom.
    */
   query?: Partial<QueryState> | undefined;
   slug: string;
-  /** A branch whose box picks every leaf beneath, never itself. */
-  picksLeaves?: boolean | undefined;
   /** Picked only by itself, never in bulk. */
   solo?: boolean | undefined;
   /** Its facet's full text, as a path: the tooltip. */
@@ -266,13 +266,13 @@ export type QueryNumberOperator =
 
 /** How a condition compares, named as the GraphQL enum is. */
 export type QueryOperator =
-  | QueryNumberOperator
   | "CONTAINS"
   | "IS"
   | "MATCHES"
   | "MEANS"
   | "SIMILAR_TO"
-  | "STARTS_WITH";
+  | "STARTS_WITH"
+  | QueryNumberOperator;
 
 /** The values a change adds and takes away, each once. */
 export interface QueryPickChanges {
@@ -333,14 +333,14 @@ export interface QueryState {
   grouping?:
     | undefined
     | {
-        filters?: readonly string[];
-        levels: readonly string[];
-        lists?: never;
-      }
-    | {
         filters?: never;
         levels?: never;
         lists: readonly (readonly string[])[];
+      }
+    | {
+        filters?: readonly string[];
+        levels: readonly string[];
+        lists?: never;
       };
   layout: string;
   /**

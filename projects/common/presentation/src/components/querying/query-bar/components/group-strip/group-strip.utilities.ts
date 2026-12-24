@@ -22,31 +22,6 @@ import type {
 
 // 🌎 Public Functions
 
-/** Collapse all and Expand all over some levels, where either can act. */
-export function toLevelHandlers(
-  levels: readonly number[],
-  handlers: Readonly<LevelCapabilities>,
-): Pick<QueryFacetOptions, "onCollapseAll" | "onExpandAll"> {
-  const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
-  const collapsible = levels.filter((level) => canCollapse?.(level) !== false);
-  const opening = levels.filter((level) => canExpand?.(level) !== false);
-
-  return {
-    onCollapseAll:
-      onCollapseAll && collapsible.length > 0
-        ? () => {
-            for (const level of collapsible) onCollapseAll(level);
-          }
-        : undefined,
-    onExpandAll:
-      onExpandAll && opening.length > 0
-        ? () => {
-            for (const level of opening) onExpandAll(level);
-          }
-        : undefined,
-  };
-}
-
 /** A bulk pick's changes, where a level dropped takes its filters with it. */
 export function toBulkChanges(
   { filters, levels }: LevelPicks,
@@ -167,6 +142,31 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     },
     options,
     title: label,
+  };
+}
+
+/** Collapse all and Expand all over some levels, where either can act. */
+export function toLevelHandlers(
+  levels: readonly number[],
+  handlers: Readonly<LevelCapabilities>,
+): Pick<QueryFacetOptions, "onCollapseAll" | "onExpandAll"> {
+  const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
+  const collapsible = levels.filter((level) => canCollapse?.(level) !== false);
+  const opening = levels.filter((level) => canExpand?.(level) !== false);
+
+  return {
+    onCollapseAll:
+      onCollapseAll && collapsible.length > 0
+        ? () => {
+            for (const level of collapsible) onCollapseAll(level);
+          }
+        : undefined,
+    onExpandAll:
+      onExpandAll && opening.length > 0
+        ? () => {
+            for (const level of opening) onExpandAll(level);
+          }
+        : undefined,
   };
 }
 

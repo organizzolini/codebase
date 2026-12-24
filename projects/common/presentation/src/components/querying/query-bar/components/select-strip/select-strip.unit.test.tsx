@@ -97,6 +97,28 @@ function tick(branch: HTMLElement): void {
   fireEvent.click(box);
 }
 
+/** Columns and metrics in one run, metrics under a picking folder. */
+const MIXED: QueryCatalog = {
+  attributes: [
+    { name: "Name", slug: "name", strips: ["select"] },
+    { name: "Start", slug: "start", strips: ["select"] },
+    { name: "Minutes", picksLeaves: true, slug: "minutes", strips: [] },
+    { name: "Total", parents: ["minutes"], slug: "total", strips: ["select"] },
+    { name: "Mean", parents: ["minutes"], slug: "mean", strips: ["select"] },
+    { name: "Mars", slug: "mars", strips: [], title: "Body › Mars" },
+  ],
+  displays: [],
+  layouts: [],
+  views: [],
+};
+
+/** The names of the facets drawn, in order. */
+function facetNames(): (null | string)[] {
+  return screen
+    .queryAllByTestId("query-facet")
+    .map((facet) => facet.textContent);
+}
+
 describe("select strip", () => {
   beforeEach(() => {
     cleanup();
@@ -137,81 +159,54 @@ describe("select strip", () => {
     expect(within(tree).queryByRole("treeitem", { name: /^Shape/ })).toBeNull();
     expect(row(tree, /^Fields/)).toBeDefined();
   });
-});
 
-/** Columns and metrics of one run, the metrics under a folder that picks them. */
-const MIXED: QueryCatalog = {
-  attributes: [
-    { name: "Name", slug: "name", strips: ["select"] },
-    { name: "Start", slug: "start", strips: ["select"] },
-    { name: "Minutes", picksLeaves: true, slug: "minutes", strips: [] },
-    { name: "Total", parents: ["minutes"], slug: "total", strips: ["select"] },
-    { name: "Mean", parents: ["minutes"], slug: "mean", strips: ["select"] },
-    { name: "Mars", slug: "mars", strips: [], title: "Body › Mars" },
-  ],
-  displays: [],
-  layouts: [],
-  views: [],
-};
+  describe("over one ordered selection", () => {
+    it("draws picks in their order, even one it does not offer", () => {
+      render(
+        <Harness
+          catalog={MIXED}
+          initial={{
+            ...EMPTY_QUERY,
+            selecting: { attributes: ["total", "name", "mars", "start"] },
+          }}
+        />,
+      );
 
-/** The names of the facets drawn, in order. */
-function facetNames(): (null | string)[] {
-  return screen
-    .queryAllByTestId("query-facet")
-    .map((facet) => facet.textContent);
-}
+      expect(facetNames()).toStrictEqual(["Total", "Name", "Mars", "Start"]);
+      expect(screen.getByTitle("Body › Mars")).toBeDefined();
+    });
 
-describe("select strip over one ordered selection", () => {
-  beforeEach(() => {
-    cleanup();
-    emitted.length = 0;
-  });
+    it("takes every leaf from the box of a folder that picks them", async () => {
+      const tree = await openMenu("Select", ["name"], MIXED);
+      const folder = row(tree, /^Minutes/);
 
-  it("draws picks in their order, even one it does not offer", () => {
-    render(
-      <Harness
-        catalog={MIXED}
-        initial={{
-          ...EMPTY_QUERY,
-          selecting: { attributes: ["total", "name", "mars", "start"] },
-        }}
-      />,
-    );
+      fireEvent.click(within(folder).getByTestId("query-option-box"));
 
-    expect(facetNames()).toStrictEqual(["Total", "Name", "Mars", "Start"]);
-    expect(screen.getByTitle("Body › Mars")).toBeDefined();
-  });
+      expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual([
+        "name",
+        "total",
+        "mean",
+      ]);
+    });
 
-  it("takes every leaf from the box of a folder that picks them", async () => {
-    const tree = await openMenu("Select", ["name"], MIXED);
-    const folder = row(tree, /^Minutes/);
+    it("keeps the last pick where a selection is required", async () => {
+      render(
+        <Harness
+          catalog={{ ...MIXED, requiresSelect: true }}
+          initial={{ ...EMPTY_QUERY, selecting: { attributes: ["name"] } }}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Name options" }));
 
-    fireEvent.click(within(folder).getByTestId("query-option-box"));
+      const remove = await screen.findByRole("menuitem", { name: "Remove" });
 
-    expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual([
-      "name",
-      "total",
-      "mean",
-    ]);
-  });
+      expect(remove.getAttribute("aria-disabled")).toBe("true");
 
-  it("keeps the last pick where a selection is required", async () => {
-    render(
-      <Harness
-        catalog={{ ...MIXED, requiresSelect: true }}
-        initial={{ ...EMPTY_QUERY, selecting: { attributes: ["name"] } }}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Name options" }));
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+      fireEvent.click(screen.getByRole("button", { name: "Select" }));
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Name/u }));
 
-    const remove = await screen.findByRole("menuitem", { name: "Remove" });
-
-    expect(remove.getAttribute("aria-disabled")).toBe("true");
-
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    fireEvent.click(await screen.findByRole("treeitem", { name: /^Name/u }));
-
-    expect(emitted).toStrictEqual([]);
+      expect(emitted).toStrictEqual([]);
+    });
   });
 });

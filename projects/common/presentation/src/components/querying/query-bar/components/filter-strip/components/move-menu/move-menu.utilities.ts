@@ -1,5 +1,5 @@
-import { RANGE_PREFIX, TEXT_PREFIX } from "../../filter-strip.constants";
 import { isNumberOperator } from "../../../../query-bar.utilities";
+import { RANGE_PREFIX, TEXT_PREFIX } from "../../filter-strip.constants";
 import { TEXT_OPERATORS } from "../text-panel/text-panel.constants";
 
 import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";

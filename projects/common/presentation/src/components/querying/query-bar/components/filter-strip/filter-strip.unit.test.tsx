@@ -90,14 +90,6 @@ function apply(): HTMLButtonElement {
   return screen.getByRole("button", { name: "Apply" });
 }
 
-/** A comparison of Digits. */
-function compared(
-  operator: QueryNumberOperator,
-  ...values: string[]
-): QueryFilterRule {
-  return { field: "digits", operator, values };
-}
-
 /** The strip over one Digits comparison. */
 function compare(initial: QueryFilterRule): void {
   render(
@@ -106,6 +98,14 @@ function compare(initial: QueryFilterRule): void {
       initial={[initial]}
     />,
   );
+}
+
+/** A comparison of Digits. */
+function compared(
+  operator: QueryNumberOperator,
+  ...values: string[]
+): QueryFilterRule {
+  return { field: "digits", operator, values };
 }
 
 /** Types into a box of the open panel. */
@@ -889,7 +889,7 @@ describe("filter strip", () => {
       expect(rules()).toStrictEqual([compared("GTE")]);
     });
 
-    it("unticks a comparison from the opener", async () => {
+    it("clears a comparison ticked in the opener", async () => {
       compare(compared("EQ", "9"));
       const tree = await open("Filter");
 

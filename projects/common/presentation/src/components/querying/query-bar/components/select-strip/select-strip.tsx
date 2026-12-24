@@ -8,8 +8,8 @@ import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { toFold } from "../../query-bar.utilities";
 
-import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
-import { toSelectMenu } from "./select-strip.utilities";
+import { ATTRIBUTE_PREFIX } from "./select-strip.constants";
+import { toSelecting, toSelectMenu } from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarFacetStripProperties } from "../../query-bar.types";
@@ -40,31 +40,7 @@ export function SelectStrip(
   const handleChange = (next: readonly string[]): void => {
     if (catalog.requiresSelect === true && next.length === 0) return;
 
-    const attributes: string[] = [];
-    const metrics: string[] = [];
-
-    for (const entry of next) {
-      if (entry.startsWith(ATTRIBUTE_PREFIX)) {
-        attributes.push(entry.slice(ATTRIBUTE_PREFIX.length));
-      } else if (entry.startsWith(METRIC_PREFIX)) {
-        metrics.push(entry.slice(METRIC_PREFIX.length));
-      }
-    }
-
-    // A heading at a time, as the facets list them.
-    const ranked: string[][] = [];
-
-    for (const slug of attributes) {
-      (ranked[ranks.get(slug) ?? 0] ??= []).push(slug);
-    }
-
-    onChange({
-      ...value,
-      selecting: {
-        attributes: ranked.flat(),
-        ...(metrics.length === 0 ? {} : { metrics }),
-      },
-    });
+    onChange({ ...value, selecting: toSelecting(next, ranks) });
   };
   const facets: QueryFacetModel[] = [];
 
@@ -112,12 +88,12 @@ export function SelectStrip(
         ),
         options: {
           ...listed,
+          onMoveLeft: moves.onMoveLeft,
+          onMoveRight: moves.onMoveRight,
           onRemove:
             catalog.requiresSelect === true && values.length === 1
               ? undefined
               : listed.onRemove,
-          onMoveLeft: moves.onMoveLeft,
-          onMoveRight: moves.onMoveRight,
         },
         title,
       });

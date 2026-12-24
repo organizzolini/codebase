@@ -19,7 +19,11 @@ import {
   toFold,
 } from "../../query-bar.utilities";
 
-import { toPickedLevels, toReplaced } from "./sort-strip.utilities";
+import {
+  toBulkLevels,
+  toPickedLevels,
+  toReplaced,
+} from "./sort-strip.utilities";
 
 import type {
   QueryFacetModel,
@@ -99,21 +103,6 @@ export function SortStrip(
       handleLevels(next);
     }
   };
-
-  const handleBulkPick = (picked: readonly string[]): void => {
-    const own = { ...context, levels: chosen, standing: undefined };
-    const next = toPickedLevels(picked, own);
-
-    if (next !== undefined) {
-      // Asked for with others, the default is written in its own order.
-      handleLevels(
-        next.map((level) =>
-          level.field === standing?.field ? standing : level,
-        ),
-      );
-    }
-  };
-
   // Makes a handler rather than calling one, so the call stack stays shallow.
   const toReplaceHandler =
     (level: QuerySortLevel) =>
@@ -126,7 +115,14 @@ export function SortStrip(
   const items = toAttributeTree(sorting.listed, "sort").nodes;
   // Every pick, so that a facet's ellipsis acts as the opener's does.
   // Without the standing default, so that a bulk pick asks for it too.
-  const relations = { onValueChange: handleBulkPick, value: named };
+  const relations = {
+    onValueChange: (picked: readonly string[]): void => {
+      const next = toBulkLevels(picked, { ...context, levels: chosen });
+
+      if (next !== undefined) handleLevels(next);
+    },
+    value: named,
+  };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.

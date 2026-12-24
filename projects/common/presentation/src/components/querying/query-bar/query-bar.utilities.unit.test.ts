@@ -17,8 +17,8 @@ import {
 import type {
   QueryFilterRule,
   QueryInputShape,
-  QueryState,
   QueryOperator,
+  QueryState,
 } from "./query-bar.types";
 
 /** The interface's `QueryInput`, copied by shape: its optional slices, a required pagination. */

@@ -9,8 +9,8 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  CATALOG as FIXTURE,
   EMPTY_QUERY,
+  CATALOG as FIXTURE,
 } from "../../../../query-bar.fixtures";
 import { GroupStrip } from "../../group-strip";
 

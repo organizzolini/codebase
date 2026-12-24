@@ -1,13 +1,28 @@
+import {
+  toAttributeTree,
+  toGroupRows,
+} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
+import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
 import { findOption, toChanges } from "../../../../query-bar.utilities";
-import { toPartialNodes } from "../../group-strip.utilities";
+import {
+  toLevelHandlers,
+  toPartialNodes,
+  toPlacedNodes,
+} from "../../group-strip.utilities";
 
-import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
+import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
 import type {
+  QueryFacetModel,
+  QueryMenuModel,
+} from "../../../../../query-strip/query-strip.types";
+import type {
+  QueryAttributeRow,
   QueryCatalog,
   QueryCatalogLimits,
   QueryPickChanges,
   QueryPickLook,
 } from "../../../../query-bar.types";
+import type { LevelCapabilities } from "../../group-strip.types";
 import type {
   LevelDraft,
   TreeContext,
@@ -73,15 +88,13 @@ export function toLevelLimit(
 
   const count = groupingLevels ?? Number.POSITIVE_INFINITY;
   const options = groupingFilters ?? Number.POSITIVE_INFINITY;
-  // A group's own box adds no option, so only an option is capped.
-  const isOption = (entry: string): boolean => entry.includes("/");
-
   return {
     blocks: (added) => {
       const next = toAddedLevels(levels, added, at);
 
       return (
         next.length > Math.max(count, levels.length) ||
+        // A group's own box adds no option, so only an option is capped.
         (added.some((entry) => isOption(entry)) &&
           next.flat().filter((entry) => isOption(entry)).length > options)
       );
@@ -108,30 +121,9 @@ export function toLevelLook(
     return described;
   }
 
-  const parts = new Map<string, string[]>();
-
-  for (const entry of level) {
-    const group = groupOf(entry);
-    const attribute = findOption(attributes, group);
-    const name = attribute?.name ?? group;
-    const names = parts.get(name) ?? [];
-
-    parts.set(name, names);
-
-    if (entry !== group) {
-      const slug = entry.slice(group.length + 1);
-      // Walked here, as the options may not have loaded.
-      const offered = attributes.find((found) => found.slug === group);
-
-      names.push(
-        findOption(offered?.discrete?.options ?? [], slug)?.name ?? slug,
-      );
-    }
-  }
-
   const labels: string[] = [];
 
-  for (const [name, names] of parts) {
+  for (const [name, names] of toLevelParts(attributes, level)) {
     labels.push(names.length === 0 ? name : `${name}: ${names.join(", ")}`);
   }
 
@@ -139,6 +131,48 @@ export function toLevelLook(
     icon: findOption(attributes, groupOf(level[0] ?? ""))?.icon,
     name: labels.join(", "),
   };
+}
+
+/** A facet per level drawn, the default levels standing as one. */
+export function toListedFacets(
+  catalog: QueryCatalog,
+  context: Readonly<TreeContext>,
+  handlers: Readonly<
+    LevelCapabilities & {
+      onLevels: (levels: readonly (readonly string[])[]) => void;
+      standing: readonly (readonly string[])[];
+    }
+  >,
+): QueryFacetModel[] {
+  const { levels, onLoadOptions } = context;
+  const { onLevels, standing } = handlers;
+  const isStanding = standing.length > 0;
+  const drawn = isStanding ? [[...new Set(standing.flat())]] : levels;
+  const facets: QueryFacetModel[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const [index, level] of drawn.entries()) {
+    const look = toLevelLook(catalog, level);
+    const indexes = isStanding ? [...standing.keys()] : [index];
+
+    facets.push({
+      icon: look.icon,
+      // Levels may share a group: the strip keeps each by its place.
+      key: groupOf(level[0] ?? ""),
+      label: look.name,
+      menu: toTreeMenu(isStanding ? context : { ...context, at: index }),
+      onOpen: () => {
+        for (const entry of level) onLoadOptions?.(groupOf(entry));
+      },
+      options: {
+        ...(isStanding ? {} : toListOptions(levels, index, onLevels)),
+        ...toLevelHandlers(indexes, handlers),
+      },
+      title: look.title ?? look.name,
+    });
+  }
+
+  return facets;
 }
 
 /** The levels less what was cleared, from one level or all; empty ones go. */
@@ -184,7 +218,22 @@ export function toTreeMenu(context: Readonly<TreeContext>): QueryMenuModel {
   };
 }
 
+/** The whole tree of attributes, as every level's menu lists it. */
+export function toTreeNodes(
+  attributes: QueryCatalog["attributes"],
+  failedAttributes: readonly string[],
+): QueryMenuNode[] {
+  const rows = toGroupRows(attributes, true, failedAttributes);
+
+  return toPlacedNodes(toAttributeTree<QueryAttributeRow>(rows, "group").nodes);
+}
+
 // 🔏 Private Functions
+
+/** Whether an entry is an option, not a group. */
+function isOption(entry: string): boolean {
+  return entry.includes("/");
+}
 
 /** Moves an entry into the level holding its group, else into a new one. */
 function placeEntry(draft: LevelDraft, entry: string): void {
@@ -221,4 +270,33 @@ function placeEntry(draft: LevelDraft, entry: string): void {
   } else {
     target.push(entry);
   }
+}
+
+/** The options' names a level holds of each group, by the group's name. */
+function toLevelParts(
+  attributes: QueryCatalog["attributes"],
+  level: readonly string[],
+): Map<string, string[]> {
+  const parts = new Map<string, string[]>();
+
+  for (const entry of level) {
+    const group = groupOf(entry);
+    const attribute = findOption(attributes, group);
+    const name = attribute?.name ?? group;
+    const names = parts.get(name) ?? [];
+
+    parts.set(name, names);
+
+    if (entry !== group) {
+      const slug = entry.slice(group.length + 1);
+      // Walked here, as the options may not have loaded.
+      const offered = attributes.find((found) => found.slug === group);
+
+      names.push(
+        findOption(offered?.discrete?.options ?? [], slug)?.name ?? slug,
+      );
+    }
+  }
+
+  return parts;
 }
