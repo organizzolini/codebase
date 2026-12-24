@@ -406,7 +406,7 @@ a node, a key, or a list of either, and ends on a cycle.
 | `findTrees`                                                    | Every root with `children` nested, in two queries   |
 | `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
 | `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
-| `getDescendants`, `getAncestors` | The same without the start |
+| `getDescendants`, `getAncestors`                               | The same without the start                          |
 | `countDescendants`, `countAncestors`                           | How many there are                                  |
 | `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
 | `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |
