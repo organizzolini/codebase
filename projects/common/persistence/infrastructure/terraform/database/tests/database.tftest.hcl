@@ -11,6 +11,14 @@ override_resource {
   }
 }
 
+override_resource {
+  target          = random_password.reader
+  override_during = plan
+  values = {
+    result = "mock-reader-password"
+  }
+}
+
 variables {
   project            = "caelundas"
   platform_namespace = "organizzolini"
@@ -58,5 +66,29 @@ run "both_secrets_carry_the_one_generated_password" {
   assert {
     condition     = kubernetes_secret_v1.platform.metadata[0].name == "caelundas-postgres" && kubernetes_secret_v1.application.metadata[0].name == "caelundas-postgres"
     error_message = "Both secrets must be named <project>-postgres, the name the charts read."
+  }
+}
+
+run "the_read_only_login_has_its_own_secret_in_the_platform_namespace_alone" {
+  command = plan
+
+  assert {
+    condition     = output.reader_secret_name == "caelundas-postgres-reader" && kubernetes_secret_v1.reader.metadata[0].name == "caelundas-postgres-reader" && kubernetes_secret_v1.reader.metadata[0].namespace == "organizzolini"
+    error_message = "The read-only login's Secret must be <project>-postgres-reader, in the platform namespace."
+  }
+
+  assert {
+    condition     = kubernetes_secret_v1.reader.type == "kubernetes.io/basic-auth" && kubernetes_secret_v1.reader.data["username"] == "caelundas_reader" && kubernetes_secret_v1.reader.data["password"] == random_password.reader.result && kubernetes_secret_v1.reader.metadata[0].labels["cnpg.io/reload"] == "true"
+    error_message = "The Secret must be basic-auth for <project>_reader, with its own password, labeled for CloudNativePG to reload."
+  }
+
+  assert {
+    condition     = random_password.reader.length == 32 && !random_password.reader.special
+    error_message = "The read-only password must be 32 characters with no special ones."
+  }
+
+  assert {
+    condition     = kubernetes_secret_v1.application.data["username"] == "caelundas_username" && kubernetes_secret_v1.application.data["password"] != random_password.reader.result
+    error_message = "The application's namespace must hold the project's own login, never the read-only one."
   }
 }

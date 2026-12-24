@@ -24,6 +24,9 @@ export interface PostgresqlTransferPlan {
   /** Do everything but the writes, and say what they would be. */
   readonly dryRun: boolean;
 
+  /** A SQL condition per qualified table, limiting the rows copied. */
+  readonly filters: ReadonlyMap<string, string>;
+
   /** The local database, from the project's `<PROJECT>_POSTGRES_*` variables. */
   readonly local: PostgresConnection;
 
@@ -31,6 +34,9 @@ export interface PostgresqlTransferPlan {
 
   /** The project whose databases are synced. */
   readonly project: string;
+
+  /** Refresh the target schema's materialized views afterwards. */
+  readonly refreshViews: boolean;
 
   /** Where the tables are read from. */
   readonly source: PostgresqlTransferEndpoint;

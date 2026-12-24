@@ -9,7 +9,7 @@ import { LocalServicesService } from "./local-services.service";
  * CLI command that starts the Docker daemon, when this machine can run one,
  * and the Postgres container on it.
  *
- * Never fails for want of Docker. Safe to run again.
+ * Exits non-zero when Postgres was not started. Safe to run again.
  */
 @Command({
   description:
@@ -38,6 +38,8 @@ export class LocalServicesCommand extends CommandRunner {
 
   /** Starts the local services. */
   public async run(): Promise<void> {
-    await this.localServicesService.startLocalServices();
+    if (!(await this.localServicesService.startLocalServices())) {
+      process.exitCode = 1;
+    }
   }
 }

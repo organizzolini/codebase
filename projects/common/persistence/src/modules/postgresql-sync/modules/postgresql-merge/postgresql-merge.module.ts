@@ -3,9 +3,9 @@ import { Module } from "@nestjs/common";
 import { PostgresqlCredentialsModule } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.module";
 
 import { PostgresqlMergeCatalogModule } from "./modules/postgresql-merge-catalog/postgresql-merge-catalog.module";
+import { PostgresqlMergeLimitsModule } from "./modules/postgresql-merge-limits/postgresql-merge-limits.module";
 import { PostgresqlMergeLinksModule } from "./modules/postgresql-merge-links/postgresql-merge-links.module";
 import { PostgresqlMergeRowsModule } from "./modules/postgresql-merge-rows/postgresql-merge-rows.module";
-import { PostgresqlMergeSqlModule } from "./modules/postgresql-merge-sql/postgresql-merge-sql.module";
 import { PostgresqlMergeService } from "./postgresql-merge.service";
 
 /**
@@ -18,9 +18,9 @@ import { PostgresqlMergeService } from "./postgresql-merge.service";
   imports: [
     PostgresqlCredentialsModule,
     PostgresqlMergeCatalogModule,
+    PostgresqlMergeLimitsModule,
     PostgresqlMergeLinksModule,
     PostgresqlMergeRowsModule,
-    PostgresqlMergeSqlModule,
   ],
   providers: [PostgresqlMergeService],
 })

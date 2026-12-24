@@ -25,6 +25,19 @@ describe(useTagLead, () => {
     });
   });
 
+  it("leads a tag with its own icon file, and keeps its emoji where it has one", () => {
+    expect(leadOf("crown", "Domicile")).toStrictEqual({
+      file: "domicile-icon.svg",
+      kind: "glyph",
+      value: "",
+    });
+    expect(leadOf(undefined, "Forming")).toStrictEqual({
+      file: "aspect-forming-icon.svg",
+      kind: "glyph",
+      value: "➡️",
+    });
+  });
+
   it("leads Unique with the fingerprint icon, to an icon the tag has", () => {
     expect(leadOf("tag", "Unique")).toStrictEqual({
       kind: "icon",

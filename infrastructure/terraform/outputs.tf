@@ -4,6 +4,12 @@ output "kubeconfig" {
   sensitive   = true
 }
 
+output "cluster_reader_kubeconfig" {
+  description = "Kubeconfig of the read-only cluster-reader account: terraform output -raw cluster_reader_kubeconfig."
+  value       = module.cluster_reader.kubeconfig
+  sensitive   = true
+}
+
 output "terraform_state_bucket" {
   description = "Value for TERRAFORM_STATE_BUCKET once the state has moved."
   value       = module.linode.terraform_state_bucket

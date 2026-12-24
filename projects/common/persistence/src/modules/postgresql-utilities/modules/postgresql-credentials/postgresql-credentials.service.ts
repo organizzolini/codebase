@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { DataSource } from "typeorm";
 
 import { DEFAULT_POSTGRES_PORT } from "../../../postgresql/postgresql.constants";
 import {
@@ -13,8 +14,8 @@ import type { PostgresUriConnection } from "../../postgresql-utilities.types";
 import type { ExecutionResult } from "@codebase/processes";
 
 /**
- * Parses connection URIs, masks credentials in anything logged, and builds the
- * environment a client tool runs with.
+ * Parses connection URIs, masks credentials in anything logged, and turns a
+ * connection into a client tool's environment or a driver's data source.
  */
 @Injectable()
 export class PostgresqlCredentialsService {
@@ -41,6 +42,26 @@ export class PostgresqlCredentialsService {
   }
 
   // 🌎 Public Methods
+
+  /** A driver connection to `connection`, not yet opened. */
+  dataSource({
+    database,
+    host,
+    password,
+    port,
+    username,
+  }: PostgresUriConnection): DataSource {
+    return new DataSource({
+      applicationName: "database",
+      database,
+      host,
+      logging: false,
+      password,
+      port,
+      type: "postgres",
+      username,
+    });
+  }
 
   /**
    * What a failed client tool said: its error output, else why it did not

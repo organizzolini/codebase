@@ -13,6 +13,11 @@ export function enterWorkspace(
   vi.spyOn(process, "cwd").mockReturnValue(workspace.root);
   vi.stubEnv("HOME", workspace.home);
   vi.stubEnv("SHELL", shell);
+  // A cloud session sets this; a suite must never read a real kubeconfig.
+  vi.stubEnv("CLUSTER_READER_KUBECONFIG", undefined);
+  // A developer may have these; a suite must never sign in with them.
+  vi.stubEnv("GITHUB_PACKAGES_TOKEN", undefined);
+  vi.stubEnv("DOCKER_CONFIG", undefined);
   // These suites run under Nx, which sets this; the code under test reads it.
   vi.stubEnv("NX_TASK_TARGET_PROJECT", undefined);
 }

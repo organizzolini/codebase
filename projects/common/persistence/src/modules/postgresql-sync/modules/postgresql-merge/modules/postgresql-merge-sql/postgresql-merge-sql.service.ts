@@ -61,15 +61,21 @@ export class PostgresqlMergeSqlService {
   }
 
   /**
-   * Opens a cursor over `table` in match-key order, one row of JSON text per fetch,
-   * so one pass reads it all.
+   * Opens a match-key ordered cursor over `table`, or its rows meeting
+   * `limit`, one row of JSON text per fetch.
    */
   declareCursorSql(
     table: string,
-    { all, matchKey }: Pick<PostgresMergeColumns, "all" | "matchKey">,
+    {
+      all,
+      limit,
+      matchKey,
+    }: Pick<PostgresMergeColumns, "all" | "matchKey"> &
+      Pick<PostgresMergeTable, "limit">,
     cursor: string,
   ): string {
-    return `DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT to_jsonb(merge_page)::text AS row FROM (SELECT ${all.join(", ")} FROM ${table} ORDER BY ${matchKey.join(", ")}) AS merge_page`;
+    const where = limit === undefined ? "" : ` WHERE ${limit}`;
+    return `DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT to_jsonb(merge_page)::text AS row FROM (SELECT ${all.join(", ")} FROM ${table}${where} ORDER BY ${matchKey.join(", ")}) AS merge_page`;
   }
 
   /** The columns a page leaves out, which the deferred write fills. */

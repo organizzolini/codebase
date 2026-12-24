@@ -4,13 +4,17 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../testing/command-line-runner";
+import { PostgresqlTablesService } from "../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import { PostgresqlTransferService } from "./modules/postgresql-transfer/postgresql-transfer.service";
 import { PostgresqlSyncCommand } from "./postgresql-sync.command";
 
 import type { MockInstance } from "vitest";
 
-const moduleOptions = { mocks: [PostgresqlTransferService] };
+const moduleOptions = {
+  mocks: [PostgresqlTransferService],
+  providers: [PostgresqlTablesService],
+};
 
 /** The local database a project's default variables describe. */
 const DEFAULT_LOCAL = {
@@ -83,9 +87,11 @@ describe(PostgresqlSyncCommand, () => {
     expect(exitCode).toBe(0);
     expect(transfer).toHaveBeenCalledExactlyOnceWith({
       dryRun: false,
+      filters: new Map<string, string>(),
       local: DEFAULT_LOCAL,
       mode: "merge",
       project: "fixture",
+      refreshViews: false,
       source: "production",
       tables: undefined,
       target: "local",
@@ -112,19 +118,96 @@ describe(PostgresqlSyncCommand, () => {
         "--table",
         "fixture.parts",
         "--dry-run",
+        "--refresh-views",
       ],
       { FIXTURE_POSTGRES_PORT: "5433" },
     );
 
     expect(transfer).toHaveBeenCalledExactlyOnceWith({
       dryRun: true,
+      filters: new Map<string, string>(),
       local: { ...DEFAULT_LOCAL, port: 5433 },
       mode: "replace",
       project: "fixture",
+      refreshViews: true,
       source: "local",
       tables: ["widgets", "fixture.parts"],
       target: "staging",
     });
+  });
+
+  it("keys each --filter by its qualified table, splitting on the first =", async () => {
+    expect.hasAssertions();
+
+    const transfer = stubTransfer();
+
+    await runSync([
+      "--project",
+      "fixture",
+      "--source",
+      "production",
+      "--target",
+      "local",
+      "--filter",
+      "events=kind = 'a' or kind = 'b'",
+      "--filter",
+      "other.links=id >= 3",
+    ]);
+
+    expect(transfer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        filters: new Map([
+          ["fixture.events", "kind = 'a' or kind = 'b'"],
+          ["other.links", "id >= 3"],
+        ]),
+      }),
+    );
+  });
+
+  it.each([
+    [
+      "with --mode replace",
+      ["--mode", "replace", "--filter", "events=true"],
+      "--filter needs --mode merge: replace drops fixture.events",
+    ],
+    [
+      "given twice for one table",
+      ["--filter", "events=true", "--filter", "fixture.events=false"],
+      "--filter names fixture.events twice",
+    ],
+    [
+      "with no =",
+      ["--filter", "events"],
+      "--filter must be <table>=<condition>",
+    ],
+    [
+      "with no condition",
+      ["--filter", "events= "],
+      "--filter must be <table>=<condition>",
+    ],
+    [
+      "with no table",
+      ["--filter", "=true"],
+      "--filter must be <table>=<condition>",
+    ],
+  ])("refuses a --filter %s", async (_name, argv, message) => {
+    expect.hasAssertions();
+
+    const transfer = stubTransfer();
+
+    const { exitCode, stderr } = await runSync([
+      "--project",
+      "fixture",
+      "--source",
+      "local",
+      "--target",
+      "staging",
+      ...argv,
+    ]);
+
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain(message);
+    expect(transfer).not.toHaveBeenCalled();
   });
 
   it("syncs one cluster database to another", async () => {

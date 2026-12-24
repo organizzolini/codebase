@@ -73,6 +73,15 @@ describe("skyfield canvas utilities", () => {
       ]);
       expect(resolveSkyfieldIconFiles("?")).toStrictEqual([]);
     });
+
+    it("draws the file given in place of the symbol", () => {
+      expect(
+        resolveSkyfieldIconFiles("⭐⭐", "quintuple-stellium-icon.svg"),
+      ).toMatchObject([{ file: "quintuple-stellium-icon.svg" }]);
+      expect(resolveSkyfieldIconFiles("⭐")).toMatchObject([
+        { file: "pentagram-icon.svg" },
+      ]);
+    });
   });
 
   describe(splitEventLabelSymbols, () => {

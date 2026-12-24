@@ -20,11 +20,59 @@ tests:
           path: spec.managed.roles[0].passwordSecret.name
           value: caelundas-postgres
 
+  - it: declares each project's own read-only login, with no inherited role
+    template: templates/cluster.yaml
+    values:
+      - ../values/base.yaml
+      - fixtures/release.yaml
+      - fixtures/two-projects.yaml
+    asserts:
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: caelundas_reader
+            ensure: present
+            login: true
+            passwordSecret:
+              name: caelundas-postgres-reader
+          count: 1
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: caelundas_username
+            ensure: present
+            login: true
+            inRoles:
+              - cron_scheduler
+              - ducklake_superuser
+            passwordSecret:
+              name: caelundas-postgres
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: lexico_reader
+            ensure: present
+            login: true
+            passwordSecret:
+              name: lexico-postgres-reader
+          count: 1
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: lexico_username
+            ensure: present
+            login: true
+            inRoles:
+              - cron_scheduler
+              - ducklake_superuser
+            passwordSecret:
+              name: lexico-postgres
+
   - it: renders a Database per project database
     template: templates/databases.yaml
     asserts:
       - hasDocuments:
-          count: 4
+          count: 6
       - isKind:
           of: Database
         documentIndex: 0
@@ -85,6 +133,50 @@ tests:
               ensure: present
         documentIndex: 3
 
+  - it: gives meanderaw a role, and a production and a staging database with DuckLake
+    asserts:
+      - template: templates/cluster.yaml
+        contains:
+          path: spec.managed.roles
+          content:
+            name: meanderaw_username
+            ensure: present
+            login: true
+            inRoles:
+              - cron_scheduler
+              - ducklake_superuser
+            passwordSecret:
+              name: meanderaw-postgres
+      - template: templates/databases.yaml
+        equal:
+          path: spec.name
+          value: meanderaw_production
+        documentIndex: 4
+      - template: templates/databases.yaml
+        equal:
+          path: spec.name
+          value: meanderaw_staging
+        documentIndex: 5
+      - template: templates/databases.yaml
+        equal:
+          path: spec.schemas[0].name
+          value: meanderaw
+        documentIndex: 4
+      - template: templates/databases.yaml
+        contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 4
+      - template: templates/databases.yaml
+        contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 5
+
   - it: gives every project's databases and role DuckLake
     values:
       - ../values/base.yaml
@@ -112,11 +204,11 @@ tests:
         documentIndex: 2
       - template: templates/cluster.yaml
         equal:
-          path: spec.managed.roles[1].name
+          path: spec.managed.roles[2].name
           value: lexico_username
       - template: templates/cluster.yaml
         contains:
-          path: spec.managed.roles[1].inRoles
+          path: spec.managed.roles[2].inRoles
           content: ducklake_superuser
 
   - it: archives WAL through the Barman Cloud plugin
@@ -154,6 +246,13 @@ tests:
       - isNotNull:
           path: spec.pgbouncer.parameters.max_prepared_statements
 
+  - it: pooler holds six pods of every API at ten connections each
+    template: templates/pooler.yaml
+    asserts:
+      - equal:
+          path: spec.pgbouncer.parameters.max_client_conn
+          value: "300"
+
   - it: pooler keeps each client's own search_path
     template: templates/pooler.yaml
     asserts:
@@ -184,7 +283,7 @@ tests:
       - template: templates/cluster.yaml
         lengthEqual:
           path: spec.managed.roles
-          count: 4
+          count: 6
       - template: templates/databases.yaml
         hasDocuments:
           count: 3
@@ -315,7 +414,7 @@ tests:
             - cron_scheduler
             - ducklake_superuser
       - equal:
-          path: spec.managed.roles[1].inRoles
+          path: spec.managed.roles[2].inRoles
           value:
             - cron_scheduler
             - ducklake_superuser

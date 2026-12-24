@@ -56,6 +56,9 @@ export interface PostgresMergeStatements {
 
 /** One table's rows to merge, and both sessions. */
 export interface PostgresMergeTableWork {
+  /** Move the table's sequences past its rows once they are merged. */
+  readonly advance?: boolean;
+
   /** The source cursor's name, unique within the transaction. */
   readonly cursor: string;
 

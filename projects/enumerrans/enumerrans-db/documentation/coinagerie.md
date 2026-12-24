@@ -46,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
 - **perfection**: Only in Perfection family: perfect numbers and their variants and relatives.
+- **pgoption**: In `PGOPTIONS`, the libpq variable of server settings for each connection, which the `sync` target uses to set the schema search path.
 - **plpgsql**: The Postgres procedural language the guard triggers are written in.
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.

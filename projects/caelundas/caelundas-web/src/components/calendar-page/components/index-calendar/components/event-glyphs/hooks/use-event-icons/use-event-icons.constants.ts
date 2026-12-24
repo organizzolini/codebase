@@ -1,5 +1,21 @@
 // 🔐 Private Constants
 
+/** Each eclipse's icon, by its type and luminary. */
+export const FILE_BY_ECLIPSE: Readonly<Record<string, string>> = {
+  "Annular Solar": "annular-solar-eclipse-icon.svg",
+  "Hybrid Solar": "hybrid-solar-eclipse-icon.svg",
+  "Partial Lunar": "partial-lunar-eclipse-icon.svg",
+  "Partial Solar": "partial-solar-eclipse-icon.svg",
+  "Penumbral Lunar": "penumbral-lunar-eclipse-icon.svg",
+  "Total Lunar": "total-lunar-eclipse-icon.svg",
+  "Total Solar": "total-solar-eclipse-icon.svg",
+};
+
+/** The luminary of a typed eclipse draws the whole eclipse. */
+const ECLIPSE_FILES = Object.entries(FILE_BY_ECLIPSE).map(
+  ([eclipse, file]) => [`${eclipse} Eclipse`.toLowerCase(), [file]] as const,
+);
+
 // 🔑 Public Constants
 
 /**
@@ -64,53 +80,53 @@ export const FILE_BY_SYMBOL: Readonly<Record<string, string>> = {
   "🜃": "earth-element-icon.svg",
   "🜄": "water-icon.svg",
   // Aspects
-  "±": "biquintile-144-icon.png",
-  "∓": "tridecile-108-icon.png",
-  "∠": "octile-45-icon.png",
-  "⊥": "decile-36-icon.png",
-  "□": "square-90-icon.png",
-  "△": "trine-120-icon.png",
-  "☌": "conjunction-0-icon.png",
-  "☍": "opposition-180-icon.png",
-  "⚹": "sextile-60-icon.png",
-  "⚺": "semisextile-30-icon.png",
-  "⚻": "quincunx-150-icon.png",
-  "⚼": "trioctile-135-icon.png",
-  "⬠": "quintile-72-icon.png",
-  N: "novile-40-icon.png",
-  S: "septile-51.43-icon.png",
+  "±": "biquintile-144-icon.svg",
+  "∓": "tridecile-108-icon.svg",
+  "∠": "octile-45-icon.svg",
+  "⊥": "decile-36-icon.svg",
+  "□": "square-90-icon.svg",
+  "△": "trine-120-icon.svg",
+  "☌": "conjunction-0-icon.svg",
+  "☍": "opposition-180-icon.svg",
+  "⚹": "sextile-60-icon.svg",
+  "⚺": "semisextile-30-icon.svg",
+  "⚻": "quincunx-150-icon.svg",
+  "⚼": "trioctile-135-icon.svg",
+  "⬠": "quintile-72-icon.svg",
+  N: "novile-40-icon.svg",
+  S: "septile-51.43-icon.svg",
   U: "undecile-32.7-icon.svg",
   // Patterns and the stellium the data writes
-  "⊤": "t-square-icon.png",
-  "⏳": "hourglass-icon.png",
-  "⚛": "yod-icon.png",
-  "✨": "triple-stellium-icon.png",
-  "✳": "nonuple-stellium-icon.png",
-  "✴": "octuple-stellium-icon.png",
-  "❇": "decuple-stellium-icon.png",
-  "➕": "grand-cross-icon.png",
-  "⭐": "pentagram-icon.png",
-  "🌟": "quadruple-stellium-icon.png",
-  "🌠": "septuple-stellium-icon.png",
-  "🎆": "duodecuple-stellium-icon.png",
-  "🎇": "undecuple-stellium-icon.png",
-  "💫": "sextuple-stellium-icon.png",
-  "🔨": "hammer-icon.png",
-  "🔯": "hexagram-icon.png",
-  "🦋": "butterfly-icon.png",
-  "🪁": "kite-icon.png",
-  "🪃": "boomerang-icon.png",
-  "🚪": "mystic-rectangle-icon.png",
-  "🛏": "cradle-icon.png",
+  "⊤": "t-square-icon.svg",
+  "⏳": "hourglass-icon.svg",
+  "⚛": "yod-icon.svg",
+  "✨": "triple-stellium-icon.svg",
+  "✳": "nonuple-stellium-icon.svg",
+  "✴": "octuple-stellium-icon.svg",
+  "❇": "decuple-stellium-icon.svg",
+  "➕": "grand-cross-icon.svg",
+  "⭐": "pentagram-icon.svg",
+  "🌟": "quadruple-stellium-icon.svg",
+  "🌠": "septuple-stellium-icon.svg",
+  "🎆": "duodecuple-stellium-icon.svg",
+  "🎇": "undecuple-stellium-icon.svg",
+  "💫": "sextuple-stellium-icon.svg",
+  "🔨": "hammer-icon.svg",
+  "🔯": "hexagram-icon.svg",
+  "🦋": "butterfly-icon.svg",
+  "🪁": "kite-icon.svg",
+  "🪃": "boomerang-icon.svg",
+  "🚪": "mystic-rectangle-icon.svg",
+  "🛏": "cradle-icon.svg",
   // Lunar phases
-  "🌑": "new-moon-icon.png",
-  "🌒": "waxing-crescent-moon-icon.png",
-  "🌓": "first-quarter-moon-icon.png",
-  "🌔": "waxing-gibbous-moon-icon.png",
-  "🌕": "full-moon-icon.png",
-  "🌖": "waning-gibbous-moon-icon.png",
-  "🌗": "last-quarter-moon-icon.png",
-  "🌘": "waning-crescent-moon-icon.png",
+  "🌑": "new-moon-icon.svg",
+  "🌒": "waxing-crescent-moon-icon.svg",
+  "🌓": "first-quarter-moon-icon.svg",
+  "🌔": "waxing-gibbous-moon-icon.svg",
+  "🌕": "full-moon-icon.svg",
+  "🌖": "waning-gibbous-moon-icon.svg",
+  "🌗": "last-quarter-moon-icon.svg",
+  "🌘": "waning-crescent-moon-icon.svg",
   // Daily cycles and phases of the inner planets
   "⏫": "zenith-icon.svg",
   "⏬": "nadir-icon.svg",
@@ -118,38 +134,64 @@ export const FILE_BY_SYMBOL: Readonly<Record<string, string>> = {
   "🌇": "evening-star-icon.svg",
   "🔆": "maximum-brightness-icon.svg",
   "🔼": "rising-icon.svg",
-  "🔽": "setting-2-icon.svg",
+  "🔽": "setting-icon.svg",
   // Directions, ingresses, apsides and the planets' cycles
   "→": "ingress-icon.svg",
   "↥": "rising-icon.svg",
-  "↧": "setting-2-icon.svg",
+  "↧": "setting-icon.svg",
   "↩": "retrograde-icon.svg",
   "↪": "prograde-icon.svg",
   "⛰": "ingress-peak-icon.svg",
   "❄": "apoapsis-icon.svg",
   "➡": "east-elongation-icon.svg",
   "⬅": "west-elongation-icon.svg",
+  // An eclipse's phases and frames
+  "▶": "eclipse-beginning-icon.svg",
+  "◀": "eclipse-ending-icon.svg",
   "🌐": "geocentric-eclipse-icon.svg",
+  "🎯": "eclipse-maximum-icon.svg",
   "📍": "local-eclipse-icon.svg",
   "📏": "elongation-icon.svg",
   "🔥": "periapsis-icon.svg",
   // Seasons
-  "☃": "yule-icon.png",
-  "🌞": "litha-icon.png",
-  "🌸": "ostara-icon.png",
-  "🌼": "beltane-icon.png",
-  "🌾": "lammas-icon.png",
-  "🍂": "mabon-icon.png",
-  "🎃": "samhain-icon.png",
-  "🐑": "imbolc-icon.png",
+  "☃": "yule-icon.svg",
+  "🌞": "litha-icon.svg",
+  "🌸": "ostara-icon.svg",
+  "🌼": "beltane-icon.svg",
+  "🌾": "lammas-icon.svg",
+  "🍂": "mabon-icon.svg",
+  "🎃": "samhain-icon.svg",
+  "🐑": "imbolc-icon.svg",
+  // Deep-sky points, an orbit's empty focus, and what is mean or interpolated
+  "≈": "mean-or-interpolated-icon.svg",
+  "⊛": "great-attractor-icon.svg",
+  "◉": "empty-focus-icon.svg",
+  "✧": "cmb-dipole-apex-icon.svg",
+  "✵": "andromeda-galaxy-icon.svg",
+  "✷": "supergalactic-center-icon.svg",
+  "✸": "crab-nebula-icon.svg",
+  "✹": "shapley-attractor-icon.svg",
+  "✺": "galactic-center-icon.svg",
+  "✻": "galactic-north-pole-icon.svg",
+  "✼": "dipole-repeller-icon.svg",
+  "✽": "pleiades-icon.svg",
+  "❂": "orion-nebula-icon.svg",
+  "➶": "solar-apex-icon.svg",
 };
 
 /**
- * Symbols drawn as two icons: moon extremes and the dragon.
+ * Symbols drawn as several icons: the Moon's points and the dragon.
  */
 export const FILES_BY_COMPOSITE_SYMBOL: Readonly<
   Record<string, readonly string[]>
 > = {
+  "◒": ["moon-icon.svg", "periapsis-icon.svg", "mean-or-interpolated-icon.svg"],
+  "◔": [
+    "moon-icon.svg",
+    "north-node-icon.svg",
+    "mean-or-interpolated-icon.svg",
+  ],
+  "◕": ["moon-icon.svg", "apoapsis-icon.svg", "mean-or-interpolated-icon.svg"],
   "🌚": ["moon-icon.svg", "apoapsis-icon.svg"],
   "🌝": ["moon-icon.svg", "periapsis-icon.svg"],
   "🐉": ["north-node-icon.svg", "south-node-icon.svg"],
@@ -165,15 +207,52 @@ export const FILE_BY_DECAN: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Files for a shared symbol, by words in the event's name.
+ */
+export const FILES_BY_NAMED_SYMBOL: Readonly<
+  Record<
+    string,
+    readonly (readonly [words: string, files: readonly string[]])[]
+  >
+> = {
+  "1": [["in decan", ["first-decan-icon.svg"]]],
+  "2": [["in decan", ["second-decan-icon.svg"]]],
+  "3": [["in decan", ["third-decan-icon.svg"]]],
+  "↩": [["stationary", ["station-icon.svg", "retrograde-icon.svg"]]],
+  "↪": [["stationary", ["station-icon.svg", "prograde-icon.svg"]]],
+  "△": [["grand trine", ["grand-trine-icon.svg"]]],
+  "☀": ECLIPSE_FILES,
+  "⛰": [
+    ["in first half", ["first-half-icon.svg"]],
+    ["in second half", ["second-half-icon.svg"]],
+  ],
+  "⭐": [
+    ["5 body", ["quintuple-stellium-icon.svg"]],
+    ["stellium", ["quintuple-stellium-icon.svg"]],
+  ],
+  "🌄": [
+    ["closing", ["morning-closing-icon.svg"]],
+    ["widening", ["morning-widening-icon.svg"]],
+  ],
+  "🌇": [
+    ["closing", ["evening-closing-icon.svg"]],
+    ["widening", ["evening-widening-icon.svg"]],
+  ],
+  "🌙": ECLIPSE_FILES,
+  // A typed eclipse's icon stands for its dragon too
+  "🐉": ECLIPSE_FILES.map(([words]) => [words, []] as const),
+};
+
+/**
  * Icons keyed by event name, where a symbol is shared.
  */
 export const FILE_BY_EVENT_NAME: Readonly<Record<string, string>> = {
-  "5 Body": "quintuple-stellium-icon.png",
   "Astronomical Dawn": "astronomical-dawn-icon.svg",
   "Astronomical Dusk": "astronomical-dusk-icon.svg",
   "Astronomical Twilight": "astronomical-dusk-icon.svg",
   "Astronomical Twilight (Evening)": "astronomical-dusk-icon.svg",
   "Astronomical Twilight (Morning)": "astronomical-dawn-icon.svg",
+  Autumn: "autumn-icon.svg",
   "Civil Dawn": "civil-dawn-icon.svg",
   "Civil Dusk": "civil-dusk-icon.svg",
   "Civil Twilight (Evening)": "civil-dusk-icon.svg",
@@ -183,7 +262,8 @@ export const FILE_BY_EVENT_NAME: Readonly<Record<string, string>> = {
   "Fifteenth Hexadecan": "fifteenth-hexadecan-icon.svg",
   "Fifth Hexadecan": "fifth-hexadecan-icon.svg",
   "First Hexadecan": "first-hexadecan-icon.svg",
-  "Grand Trine": "grand-trine-icon.png",
+  "Moon Down": "moon-down-icon.svg",
+  "Moon Up": "moon-up-icon.svg",
   "Nautical Dawn": "nautical-dawn-icon.svg",
   "Nautical Dusk": "nautical-dusk-icon.svg",
   "Nautical Twilight": "nautical-dusk-icon.svg",
@@ -191,10 +271,29 @@ export const FILE_BY_EVENT_NAME: Readonly<Record<string, string>> = {
   "Nautical Twilight (Morning)": "nautical-dawn-icon.svg",
   Night: "night-icon.svg",
   "Ninth Hexadecan": "ninth-hexadecan-icon.svg",
+  "Post-Autumnal Equinox": "mabon-to-ninth-hexadecan-icon.svg",
+  "Post-Beltane": "beltane-to-third-hexadecan-icon.svg",
+  "Post-Imbolc": "imbolc-to-fifteenth-hexadecan-icon.svg",
+  "Post-Lammas": "lammas-to-seventh-hexadecan-icon.svg",
+  "Post-Samhain": "samhain-to-eleventh-hexadecan-icon.svg",
+  "Post-Summer Solstice": "litha-to-fifth-hexadecan-icon.svg",
+  "Post-Vernal Equinox": "ostara-to-first-hexadecan-icon.svg",
+  "Post-Winter Solstice": "yule-to-thirteenth-hexadecan-icon.svg",
+  "Pre-Autumnal Equinox": "seventh-hexadecan-to-mabon-icon.svg",
+  "Pre-Beltane": "first-hexadecan-to-beltane-icon.svg",
+  "Pre-Imbolc": "thirteenth-hexadecan-to-imbolc-icon.svg",
+  "Pre-Lammas": "fifth-hexadecan-to-lammas-icon.svg",
+  "Pre-Samhain": "ninth-hexadecan-to-samhain-icon.svg",
+  "Pre-Summer Solstice": "third-hexadecan-to-litha-icon.svg",
+  "Pre-Vernal Equinox": "fifteenth-hexadecan-to-ostara-icon.svg",
+  "Pre-Winter Solstice": "eleventh-hexadecan-to-yule-icon.svg",
   "Seventh Hexadecan": "seventh-hexadecan-icon.svg",
+  Spring: "spring-icon.svg",
+  Summer: "summer-icon.svg",
   "Third Hexadecan": "third-hexadecan-icon.svg",
   "Thirteenth Hexadecan": "thirteenth-hexadecan-icon.svg",
   Twilight: "civil-dusk-icon.svg",
+  Winter: "winter-icon.svg",
 };
 
 export const KEYCAP = "\u20E3";
@@ -203,8 +302,8 @@ export const KEYCAP = "\u20E3";
  * Arrow icons opening an aspect name: forming or dissolving.
  */
 export const FILE_BY_LEADING_SYMBOL: Readonly<Record<string, string>> = {
-  "➡": "waxing-icon.png",
-  "⬅": "waning-icon.png",
+  "➡": "aspect-forming-icon.svg",
+  "⬅": "aspect-dissolving-icon.svg",
 };
 
 /**

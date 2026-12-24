@@ -1,6 +1,14 @@
 // 🏷️ Types
 
 /**
+ * A symbol's place: whether it leads, and its event's name.
+ */
+export interface SymbolContext {
+  leading: boolean;
+  name?: string;
+}
+
+/**
  * A file's name and where it is served from.
  */
 export interface SymbolIcon {
@@ -18,7 +26,7 @@ export interface UseSymbolIconsResult {
   findSymbolFiles: (
     chars: readonly string[],
     index: number,
-    leading: boolean,
+    context: Readonly<SymbolContext>,
   ) => { files: readonly (string | undefined)[]; length: number };
   /**
    * Reads the symbol at an index: its icons and character count.
@@ -26,7 +34,7 @@ export interface UseSymbolIconsResult {
   readSymbol: (
     chars: readonly string[],
     index: number,
-    leading: boolean,
+    context: Readonly<SymbolContext>,
   ) => undefined | { icons: SymbolIcon[]; length: number };
   /**
    * Icons for the files, or nothing if any file is unknown.
