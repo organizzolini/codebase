@@ -70,7 +70,7 @@ export class PairingService {
   }
 
   /**
-   * The after folder item most of a folder's counted files were renamed into, if more than half of them. The deepest of equals.
+   * The after folder item more than half of a folder's counted files were renamed into, or half for its project's one of the same name. A split pairs neither.
    */
   private folderHolding(
     before: TreeItem,
@@ -85,23 +85,25 @@ export class PairingService {
     const moved = files.flatMap((file) =>
       file.after && file.before && weighed(file.before) ? [file.after] : [],
     );
-    let found: undefined | { count: number; item: TreeItem };
-
-    for (const item of candidates) {
+    const holding = candidates.flatMap((item) => {
       const folder = pathPrefixOf(item.extent.path);
       const count = moved.filter((each) => each.startsWith(folder)).length;
-      const better =
-        !found ||
-        count > found.count ||
-        (count === found.count &&
-          folder.length > pathPrefixOf(found.item.extent.path).length);
+      const sameName =
+        item.name === before.name && item.project === before.project;
+      const held = count > half || (sameName && count === half);
 
-      if (count > half && better) {
-        found = { count, item };
-      }
-    }
+      return count > 0 && held ? [{ count, folder, item }] : [];
+    });
+    const most = Math.max(...holding.map(({ count }) => count));
+    const best = holding
+      .filter(({ count }) => count === most)
+      .toSorted((one, other) => other.folder.length - one.folder.length);
+    const deepest = best[0];
 
-    return found?.item;
+    // Folders inside one another share files; any others split them.
+    return best.every(({ folder }) => deepest?.folder.startsWith(folder))
+      ? deepest?.item
+      : undefined;
   }
 
   /** Items by the key each has, in order; one without a key is left out. */

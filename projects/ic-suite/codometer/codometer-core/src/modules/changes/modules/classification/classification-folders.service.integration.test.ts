@@ -397,4 +397,87 @@ describe("classification of what moved with its folder", () => {
       "deleted module a s/a/a.module.ts",
     ]);
   });
+
+  it("pairs a module with the folder of its name holding half its files", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/calendar/calendar.module.ts": moduleOf("Calendar") + body("old"),
+        "s/calendar/dates.ts": body("dates"),
+      },
+      change: ({ move, remove, write }) => {
+        move("s/calendar/dates.ts", "s/e/calendar/dates.ts");
+        remove("s/calendar/calendar.module.ts");
+        write({ "s/e/calendar/calendar.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated module calendar s/e/calendar/calendar.module.ts",
+    ]);
+  });
+
+  it("does not give a module half a folder under another name", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/calendar/calendar.module.ts": moduleOf("Calendar") + body("old"),
+        "s/calendar/dates.ts": body("dates"),
+      },
+      change: ({ move, remove, write }) => {
+        move("s/calendar/dates.ts", "s/e/names/dates.ts");
+        remove("s/calendar/calendar.module.ts");
+        write({ "s/e/names/names.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "created module names s/e/names/names.module.ts",
+      "deleted module calendar s/calendar/calendar.module.ts",
+    ]);
+  });
+
+  it.each([
+    ["two other names", "bar", "baz"],
+    ["its own name twice", "a/foo", "b/foo"],
+  ])(
+    "claims a folder split in half for neither of %s",
+    async (_, first, second) => {
+      expect.hasAssertions();
+
+      const name = (folder: string): string => folder.split("/").at(-1) ?? "";
+      const moduleFile = (folder: string): string =>
+        `s/${folder}/${name(folder)}.module.ts`;
+      const result = await classify({
+        before: {
+          "s/foo/dates.ts": body("dates"),
+          "s/foo/events.ts": body("events"),
+          "s/foo/foo.module.ts": moduleOf("Foo") + body("old"),
+          "s/foo/names.ts": body("names"),
+        },
+        change: ({ move, remove, write }) => {
+          // Two of the four go each way, the module file among them.
+          move("s/foo/dates.ts", `s/${first}/days.ts`);
+          move("s/foo/events.ts", `s/${first}/entries.ts`);
+          move("s/foo/names.ts", `s/${second}/titles.ts`);
+          move("s/foo/foo.module.ts", `s/${second}/old.ts`);
+          write({
+            [moduleFile(first)]: rewritten,
+            [moduleFile(second)]: moduleOf("Other"),
+          });
+          remove("s/foo");
+        },
+      });
+
+      expect(rows(result).toSorted()).toStrictEqual(
+        [
+          `created module ${name(first)} ${moduleFile(first)}`,
+          `created module ${name(second)} ${moduleFile(second)}`,
+          "deleted module foo s/foo/foo.module.ts",
+        ].toSorted(),
+      );
+    },
+  );
 });
