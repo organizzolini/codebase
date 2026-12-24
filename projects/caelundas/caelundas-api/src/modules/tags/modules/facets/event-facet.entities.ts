@@ -81,22 +81,6 @@ export class EventFacetValueEntity extends EventFacetNodeEntity {
       "The events that carry the tag, among those that touch the days of the date filter, or all of them with none.",
   })
   count!: number;
-
-  @Field(() => Int, {
-    deprecationReason: "Tags are flat: every value is 1 deep.",
-  })
-  depth!: number;
-
-  @Field(() => [String], { deprecationReason: "Read name." })
-  names!: string[];
-
-  @Field(() => [String], {
-    deprecationReason: "Every value has one parent, its field.",
-  })
-  parents!: string[];
-
-  @Field(() => String, { deprecationReason: "Read slug." })
-  path!: string;
 }
 
 /**

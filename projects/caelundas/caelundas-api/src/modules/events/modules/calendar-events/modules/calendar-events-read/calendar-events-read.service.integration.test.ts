@@ -60,7 +60,7 @@ const CALENDAR_EVENTS = `
 
 const TAGS = `
   query ($filtering: [FilterItemInput!]) {
-    tags(filtering: $filtering) { id name slug values { id name path count depth } }
+    tags(filtering: $filtering) { id name slug values { id name slug count } }
   }
 `;
 

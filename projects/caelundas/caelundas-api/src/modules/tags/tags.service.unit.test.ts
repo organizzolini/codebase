@@ -116,19 +116,6 @@ describe(TagsService, () => {
     ]);
   });
 
-  it("answers the deprecated tree fields from the flat shape", async () => {
-    expect.hasAssertions();
-
-    const { index, service: instance } = await createTags([BODY]);
-
-    expect(instance.toFacets(index)[0]?.values[0]).toMatchObject({
-      depth: 1,
-      names: ["Mars"],
-      parents: [],
-      path: "mars",
-    });
-  });
-
   it("prefixes a repeated value name with its field, never counting fields", async () => {
     expect.hasAssertions();
 

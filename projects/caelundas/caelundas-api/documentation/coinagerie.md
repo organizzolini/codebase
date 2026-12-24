@@ -28,7 +28,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decade**: Ten years of events, a span the analytical reads are sized for.
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
-- **deprecation**: Marking a schema field as on its way out, with a one-line reason, while the web still reads it.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **discrete**: Picked from a set of separate tags or keys, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filter-rule.entities.ts` holds `is_any_of` and `is_none_of`.
 - **divide**:

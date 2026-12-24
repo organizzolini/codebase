@@ -128,7 +128,6 @@ type EventFacetValue {
   The events that carry the tag, among those that touch the days of the date filter, or all of them with none.
   """
   count: Int!
-  depth: Int! @deprecated(reason: "Tags are flat: every value is 1 deep.")
 
   """The slug of a lucide icon for the tag, if it has one."""
   icon: String
@@ -163,12 +162,9 @@ type EventFacetValue {
   The tag's display name; a value's is prefixed with its field's name when another value shares it.
   """
   name: String!
-  names: [String!]! @deprecated(reason: "Read name.")
 
   """What the tag means, if it says."""
   note: String
-  parents: [String!]! @deprecated(reason: "Every value has one parent, its field.")
-  path: String! @deprecated(reason: "Read slug.")
 
   """
   For display only: the heading a field sits under, or the section of its field's list a value sits in.

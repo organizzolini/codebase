@@ -65,7 +65,6 @@ export class FacetsService {
   ): GraphQLData<EventFacetValueEntity> {
     return {
       count,
-      depth: 1,
       icon: node.icon,
       id: node.key,
       isDefaultGroup: node.isDefaultGroup,
@@ -74,10 +73,7 @@ export class FacetsService {
       isSelectable: node.isSelectable,
       isSortable: node.isSortable,
       name: node.label,
-      names: [node.name],
       note: node.note,
-      parents: [],
-      path: node.slug,
       section: node.section,
       slug: node.slug,
     };

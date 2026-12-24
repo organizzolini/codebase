@@ -74,7 +74,6 @@ describe(FacetsService, () => {
       count: 2,
       id: "body_mars",
       name: "Body Mars",
-      names: ["Mars"],
       section: "Planets",
     });
   });
