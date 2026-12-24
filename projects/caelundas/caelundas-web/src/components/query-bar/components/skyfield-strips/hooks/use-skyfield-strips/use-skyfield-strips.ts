@@ -4,19 +4,19 @@ import {
   getEmptySkyfieldPlayback,
   getSkyfieldPlayback,
   subscribeSkyfieldPlayback,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+} from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   getEmptySkyfieldDetails,
   getSkyfieldAlmanac,
   getSkyfieldDetails,
   subscribeSkyfieldAlmanac,
   subscribeSkyfieldDetails,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { useSkyfieldTarget } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target";
+} from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   EMPTY_SKYFIELD_ALMANAC,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { useSkyfieldControls } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 

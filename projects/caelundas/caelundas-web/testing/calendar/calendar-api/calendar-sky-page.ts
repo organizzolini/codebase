@@ -7,10 +7,10 @@ import {
 } from "@testing-library/react";
 import { vi } from "vitest";
 
-import { readSkyfieldHitTarget } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-index.utilities";
-import { listSkyfieldHitItems } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-items.utilities";
-import { setSkyfieldPlaybackRange } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { measureLabels } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-wheel/skyfield-wheel.utilities";
+import { readSkyfieldHitTarget } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-index.utilities";
+import { listSkyfieldHitItems } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-items.utilities";
+import { setSkyfieldPlaybackRange } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { measureLabels } from "../../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-wheel/skyfield-wheel.utilities";
 import {
   getSkyfieldCameraPose,
   getSkyfieldDetails,
@@ -19,19 +19,19 @@ import {
   publishSkyfieldAlmanac,
   publishSkyfieldDetails,
   publishSkyfieldEvents,
-} from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { formatSkyfieldTarget } from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+} from "../../../src/components/skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { formatSkyfieldTarget } from "../../../src/components/skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
-} from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.constants";
 import { installRecordingContext } from "../../browser/recording-context";
 import { readLinkSearch, renderCalendarRoute } from "../../render-route";
 
 import { drawTargetSky, SKY_EVENTS, SKY_TAGS } from "./calendar-sky";
 
-import type { SkyfieldHitItem } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index.types";
-import type { SkyfieldCameraPose } from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldHitItem } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index.types";
+import type { SkyfieldCameraPose } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.types";
 
 /** The skyfield link on the events' day. */
 export const SKY_LINK = `/?layout=skyfield&layout.date=2026-03-04&layout.end=2026-03-10&sort=${encodeURIComponent('[{"direction":"asc","key":"start"}]')}`;

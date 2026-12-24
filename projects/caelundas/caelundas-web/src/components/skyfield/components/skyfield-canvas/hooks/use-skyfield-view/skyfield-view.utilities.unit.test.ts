@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  createSkyfieldFrame,
+  createSkyfieldScene,
+  createSkyfieldStar,
+} from "../../../../../../../testing/browser/skyfield-scene";
+
+import { projectSkyfield, toDiscFrame } from "./skyfield-view.utilities";
+
+/** A segment along the equator from hour 0 to hour 6. */
+const POINTS = [
+  [0, 0],
+  [6, 0],
+];
+
+const body = { color: "#ffffff", radius: 5 };
+
+/** The runs of one curve drawn as the ecliptic. */
+function runsOf(
+  ecliptic: number[][],
+  frame = createSkyfieldFrame(),
+): ReturnType<typeof projectSkyfield>["ecliptic"][number] | undefined {
+  return projectSkyfield(createSkyfieldScene({ ecliptic }), frame).ecliptic[0];
+}
+
+describe("skyfield view utilities", () => {
+  describe(projectSkyfield, () => {
+    it("places each star, NaN for one past the sky", () => {
+      const stars = [
+        createSkyfieldStar(),
+        createSkyfieldStar({ declinationDegrees: -80 }),
+      ];
+      const view = projectSkyfield(
+        createSkyfieldScene({ stars }),
+        createSkyfieldFrame(),
+      );
+
+      expect(view.stars.rows).toBe(stars);
+      expect([...view.stars.points]).toStrictEqual([
+        400,
+        200,
+        Number.NaN,
+        Number.NaN,
+      ]);
+    });
+
+    it("keeps a segment as one run", () => {
+      const curve = runsOf(POINTS);
+
+      expect(curve?.runs).toHaveLength(1);
+      expect(curve?.runs[0]?.[0]).toStrictEqual({ x: 400, y: 200 });
+      expect(curve?.runs[0]?.[1]?.x).toBeCloseTo(500);
+      expect(curve?.runs[0]?.[1]?.y).toBeCloseTo(300);
+      expect(curve?.visible).toBe(true);
+    });
+
+    it("splits a curve that leaves the sky into two runs", () => {
+      // -80 degrees lies 170 from the pole, past the sky's 135.
+      const curve = runsOf([
+        [0, 0],
+        [1, 0],
+        [2, -80],
+        [3, 0],
+        [4, 0],
+      ]);
+
+      expect(curve?.runs.map((run) => run.length)).toStrictEqual([2, 2]);
+    });
+
+    it("shows nothing of a lone point or a curve off the canvas", () => {
+      const off = createSkyfieldFrame({ pole: { x: 5000, y: 5000 } });
+
+      expect(runsOf([[0, 0]])).toMatchObject({ runs: [], visible: false });
+      expect(runsOf(POINTS, off)?.visible).toBe(false);
+    });
+
+    it("joins two bodies and measures the shorter way between them", () => {
+      const aspect = {
+        bodyASlug: "a",
+        bodyBSlug: "b",
+        bodySlugs: ["a", "b"],
+        color: "#00000a",
+        eventId: "1",
+        glyph: "□",
+        group: "minor",
+        name: "Square",
+        slug: "square",
+      } as const;
+      const separate = (first: number, second: number): number | undefined =>
+        projectSkyfield(
+          createSkyfieldScene(
+            {},
+            {
+              almanac: {
+                aspects: [aspect],
+                bodies: [],
+                bodyEvents: new Map(),
+                eclipses: [],
+                signs: [],
+                wheel: [],
+              },
+              bodies: [
+                { ...body, name: "A", point: [first, 0], slug: "a" },
+                { ...body, name: "B", point: [second, 0], slug: "b" },
+              ],
+            },
+          ),
+          createSkyfieldFrame(),
+        ).aspects[0]?.separationDegrees;
+
+      expect(separate(1, 23)).toBeLessThan(180);
+      expect(separate(0, 12)).toBeCloseTo(180);
+    });
+
+    it("leaves out a label whose point is past the sky", () => {
+      const view = projectSkyfield(
+        createSkyfieldScene({
+          signLabels: [
+            { point: [0, 0], sign: "aries" },
+            { point: [0, -80], sign: "leo" },
+          ],
+        }),
+        createSkyfieldFrame(),
+      );
+
+      expect(view.signLabels).toMatchObject([
+        { point: { x: 400, y: 200 }, row: { sign: "aries" } },
+      ]);
+    });
+  });
+
+  describe(toDiscFrame, () => {
+    it("is the square about the pole reaching the farthest corner", () => {
+      expect(toDiscFrame(createSkyfieldFrame())).toMatchObject({
+        pole: { x: 500, y: 500 },
+        viewport: { height: 1000, width: 1000 },
+      });
+    });
+  });
+});

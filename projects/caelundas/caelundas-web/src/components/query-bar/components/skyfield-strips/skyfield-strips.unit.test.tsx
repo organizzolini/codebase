@@ -16,11 +16,11 @@ import {
   publishSkyfieldAlmanac,
   publishSkyfieldCameraPose,
   publishSkyfieldDetails,
-} from "../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
+} from "../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
-} from "../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import { SkyfieldStrips } from "./skyfield-strips";
 

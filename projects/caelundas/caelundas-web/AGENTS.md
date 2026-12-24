@@ -93,17 +93,18 @@ strip). A hook never owns a component, and there are no topic folders: `src/` ha
 ```text
 src/
   components/                    # What the routes render, each with its own tree beneath it
-    calendar-frame/              # The root document shell wrapping routes over skyfield-backdrop and events-api
+    calendar-frame/              # The root document shell wrapping routes over the skyfield, and events-api
+    skyfield/                    # The sky behind the calendar and the Skyfield layout
     calendar-page/               # The `/` page wrapper and its index-calendar/ subtree:
                                  # loader (calendar-loader), providers (calendar-providers,
                                  # layout-groups-provider), emptiness notice (layout-empty), and shared
-                                 # primitives (event-glyphs, event-menu, tag-icon, tag-lead)
+                                 # primitives (event-glyphs, event-menu, tag-icon, tag-lead), and layout-error/
     layouts/                     # The routed layout switcher and toolbar; its components/ hold
                                  # calendar-toolbar, layout-calendar, layout-database-metrics,
                                  # layout-sections (layout-database-table, layout-timeline, calendar-reads),
                                  # event-card, event-row-list, pill, and tag-pills
     layouts-skeleton/            # The skeleton each layout shows while it loads
-    layout-error/, page-not-found/
+    page-not-found/
     query-bar/                   # The query bar: layout-strips (layout, display, view, page),
                                  # filter, group, select, sort, query-strip and query-facet-button
     query-menu-tree/             # The tag tree every strip and the event menu share

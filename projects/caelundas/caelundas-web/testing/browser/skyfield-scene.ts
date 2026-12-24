@@ -1,17 +1,17 @@
-import { paintSkyfieldCanvas } from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-paint/skyfield-paint.utilities";
-import { projectSkyfield } from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-view.utilities";
+import { paintSkyfieldCanvas } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-paint/skyfield-paint.utilities";
+import { projectSkyfield } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-view.utilities";
 
 import { installRecordingContext } from "./recording-context";
 
-import type { SkyfieldShape } from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
+import type { SkyfieldShape } from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
   SkyfieldFrame,
   SkyfieldView,
-} from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+} from "../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type {
   SkyfieldScene,
   SkyfieldStyle,
-} from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/skyfield-canvas.types";
+} from "../../src/components/skyfield/components/skyfield-canvas/skyfield-canvas.types";
 import type { SkyfieldSkyFieldsFragment } from "../../src/graphql/generated/operations";
 import type { RecordingContext } from "./recording-context";
 

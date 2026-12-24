@@ -1,17 +1,17 @@
 import { useSyncExternalStore } from "react";
 
-import { roundAngle } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { roundAngle } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   getDisplayedSkyfieldCameraPose,
   subscribeSkyfieldCameraPose,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
+} from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OPTIONS,
   UI_SYNC_INTERVAL_MILLISECONDS,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
-import type { SkyfieldCameraPose } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldCameraPose } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldSettings,
   UseSkyfieldViewedSettingsResult,

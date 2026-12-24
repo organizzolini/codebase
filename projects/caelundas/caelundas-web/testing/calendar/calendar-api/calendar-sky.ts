@@ -1,4 +1,4 @@
-import { eclipticToEquatorial } from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { eclipticToEquatorial } from "../../../src/components/skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import { FIXTURE_TAGS } from "../calendar-fixture";
 
 import type {

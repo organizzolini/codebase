@@ -1,44 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createBareSky } from "../../../testing/calendar/calendar-api/calendar-sky";
-
 import { CalendarFrame } from "./calendar-frame";
 
 vi.hoisted(() => {
   vi.resetModules();
 });
 
-const camera = vi.hoisted(() =>
-  vi.fn<(properties: unknown) => Record<string, never>>(() => ({})),
-);
-
-const drawn = {
-  bodies: [],
-  input: { height: 600, width: 800 },
-  sky: createBareSky(0),
-};
-
-vi.mock(
-  import("./components/skyfield-backdrop/hooks/use-skyfield/use-skyfield"),
-  () => ({
-    useSkyfield: () => ({ sky: drawn }),
-  }),
-);
-
-vi.mock(
-  import("./components/skyfield-backdrop/hooks/use-skyfield-opacity/use-skyfield-opacity"),
-  () => ({
-    useSkyfieldOpacity: () => ({ skyOpacity: 0.4 }),
-  }),
-);
-
-vi.mock(
-  import("./components/skyfield-backdrop/hooks/use-skyfield-camera/use-skyfield-camera"),
-  () => ({
-    useSkyfieldCamera: camera,
-  }),
-);
+vi.mock(import("../skyfield/skyfield"), () => ({
+  Skyfield: ({ className }) => (
+    <div
+      className={className}
+      data-testid="skyfield"
+    />
+  ),
+}));
 
 describe(CalendarFrame, () => {
   it("applies its class name", () => {
@@ -49,7 +25,7 @@ describe(CalendarFrame, () => {
     );
   });
 
-  it("renders route children over the backdrop", () => {
+  it("renders route children over a sky fixed behind the page", () => {
     render(
       <CalendarFrame>
         <span>Route content</span>
@@ -57,20 +33,8 @@ describe(CalendarFrame, () => {
     );
 
     expect(screen.getByText("Route content")).toBeDefined();
-  });
-
-  it("hands the camera the sky the hook builds, fixed behind the page", () => {
-    render(<CalendarFrame />);
-
-    const backdrop = screen.getByTestId("skyfield-backdrop");
-
-    expect(backdrop.className).toContain("fixed inset-0 -z-10");
-    expect(camera).toHaveBeenCalledWith({ sky: drawn });
-  });
-
-  it("dims the backdrop to the sky's opacity", () => {
-    render(<CalendarFrame />);
-
-    expect(screen.getByTestId("skyfield-backdrop").style.opacity).toBe("0.4");
+    expect(screen.getByTestId("skyfield").className).toContain(
+      "pointer-events-none fixed inset-0 -z-10",
+    );
   });
 });
