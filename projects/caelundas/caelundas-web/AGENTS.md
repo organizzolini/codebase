@@ -677,7 +677,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   is no other date key. With none, the layout's period holding today is shown and no
   rule is written. Calendar layouts snap the rule to their period when the layout
   changes or the days are edited (`snapDates`); the table, Charts, Totals, timeline and
-  skyfield keep the range, and refuse more than 366 days (the sky excepted). The timeline's
+  skyfield keep the range. The table, Charts and Totals take at most 366 days
+  (`isYearBounded`): `snapDates` caps what a control writes, and the schema refuses a longer
+  link. No click may write a link the schema refuses, so every control writes through the
+  strips' one `onChange`, never a writer of its own. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
   strip, holds the picker and the arrows. `calendarEvents` and `tags` receive the visible
   window, a day wider either side, as a `date` rule first in `filtering`.
