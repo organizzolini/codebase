@@ -22,7 +22,7 @@ import type {
 import type {
   QueryChosenDefaults,
   QueryLevelPage,
-  QueryReadOptions,
+  QueryLinkOptions,
   QueryUnknownSlug,
 } from "./query-link.types";
 
@@ -145,7 +145,7 @@ export function keepRequired(
  */
 export function readQuery(
   search: Record<string, unknown>,
-  options: Readonly<QueryReadOptions>,
+  options: Readonly<QueryLinkOptions>,
 ): QueryState {
   const { exclusiveSorts = [], layout, layouts } = options;
   const read = searchSchema.parse(search);

@@ -20,21 +20,21 @@ export interface QueryLevelPage {
   size: number;
 }
 
+/** What reading a link takes from its page. */
+export interface QueryLinkOptions {
+  /** Sets of sorts of which one applies at a time. */
+  exclusiveSorts?: readonly (readonly string[])[];
+  /** The layout of a link that names none of the layouts. */
+  layout: string;
+  layouts: readonly string[];
+}
+
 /** How a change to the query moves through history. */
 export interface QueryNavigationOptions {
   /** Replaces the history entry instead of adding one. */
   replace?: boolean;
   /** False keeps the reader where they are. */
   resetScroll?: boolean;
-}
-
-/** What reading a link takes from its page. */
-export interface QueryReadOptions {
-  /** Sets of sorts of which one applies at a time. */
-  exclusiveSorts?: readonly (readonly string[])[];
-  /** The layout of a link that names none of the layouts. */
-  layout: string;
-  layouts: readonly string[];
 }
 
 /** A slug a query names that the catalog lacks. */

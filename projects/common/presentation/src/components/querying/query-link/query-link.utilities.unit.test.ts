@@ -24,9 +24,9 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../query-bar/query-bar.types";
-import type { QueryReadOptions } from "./query-link.types";
+import type { QueryLinkOptions } from "./query-link.types";
 
-const OPTIONS: QueryReadOptions = { layout: "grid", layouts: ["grid", "rows"] };
+const OPTIONS: QueryLinkOptions = { layout: "grid", layouts: ["grid", "rows"] };
 
 const EMPTY: QueryCatalog = {
   attributes: [],
