@@ -315,7 +315,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   descendants picked over all of them ("3/12", hidden at 0), and, for a tag
   with tags beneath it, a ⋮ button (`useNodeMenu`, drawn by the query option's ellipsis menu)
   with Group, Sort or Filter "by descendants", then "by children" and "by leaves" indented beneath it
-  (the graph repository's `getChildren`, `getDescendants` and `getLeaves`),
+  (the graph repository's `getChildren`, `getDescendants` and `findLeaves`),
   each with an icon (a network for descendants) and a box: checked when all of
   its tags are picked, dashed when some are, empty when none (`toNodeStates`,
   `role="menuitemcheckbox"`). Pressing an item adds its tags to the picks, or

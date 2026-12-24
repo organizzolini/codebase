@@ -56,7 +56,7 @@ describe(TagsService, () => {
                 ...root,
                 children: [{ ...stored, children: [] }],
               }),
-            getRoots: vi
+            findRoots: vi
               .fn<() => Promise<object[]>>()
               .mockResolvedValue([root]),
           },
