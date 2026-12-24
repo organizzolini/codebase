@@ -82,7 +82,7 @@ export async function readEvents(
   }>,
 ): Promise<{ events: CalendarEventRecord[]; page: null | PageData }> {
   const { selected, signal } = context;
-  const paging = { limit: CALENDAR_PAGE_SIZE, signal };
+  const paging = { size: CALENDAR_PAGE_SIZE, signal };
 
   if (search.layout === "skyfield") {
     return {
@@ -320,7 +320,7 @@ function toDayInputs(
 /** The page of a list the link asks for: the rows a page holds, and which. */
 function toPageQuery(search: CalendarSearch): PageQuery {
   return {
-    limit: search.size ?? DEFAULT_PAGE_SIZE,
+    size: search.size ?? DEFAULT_PAGE_SIZE,
     page: search.page ?? 1,
   };
 }

@@ -20,7 +20,7 @@ import {
   readCalendarEvents,
 } from "./events-api.utilities";
 
-const PAGE = { flat: true, limit: 10, page: 1 };
+const PAGE = { flat: true, size: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
 

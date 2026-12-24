@@ -254,7 +254,7 @@ describe("calendar group queries utilities", () => {
 
     it("reads the page and the rows the link asks for, in groups and events alike", () => {
       expect(
-        toTableQuery({ ...TABLE_OPTIONS, pageQuery: { limit: 25, page: 3 } }),
+        toTableQuery({ ...TABLE_OPTIONS, pageQuery: { size: 25, page: 3 } }),
       ).toMatchObject({
         page: 3,
         pageSize: 25,

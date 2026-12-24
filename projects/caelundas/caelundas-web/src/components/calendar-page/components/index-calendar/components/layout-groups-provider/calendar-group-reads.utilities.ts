@@ -61,7 +61,7 @@ export async function readGroupTree(
   options: Readonly<GroupTreeOptions>,
 ): Promise<GroupTree> {
   const { isEveryPage, open, signal } = options;
-  const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
   const levelCount = query.grouping?.length ?? 0;
   const key = JSON.stringify(query);
   let store = emptyStore(key);
@@ -88,7 +88,7 @@ export async function readGroupTree(
       wave = buildNextWave(wave, answered, isEveryPage);
     }
 
-    store = holdEmpty(store, missing, limit);
+    store = holdEmpty(store, missing, size);
   }
 
   return { query, store };
@@ -108,7 +108,7 @@ export function toGroupPagesOptions(
   return {
     depth: options.depth,
     extras: query.extras,
-    page: { limit: query.pageSize ?? DEFAULT_PAGE_SIZE, page: options.page },
+    page: { size: query.pageSize ?? DEFAULT_PAGE_SIZE, page: options.page },
     parents: options.parents,
   };
 }
@@ -178,11 +178,11 @@ function buildNextWave(
 function holdEmpty(
   store: GroupLevelsStore,
   asked: Readonly<{ events: string[]; parents: string[]; top: boolean }>,
-  limit: number,
+  size: number,
 ): GroupLevelsStore {
   const events = new Map(store.events);
   const levels = new Map(store.levels);
-  const page = { count: 1, page: 1, size: limit, total: 0 };
+  const page = { count: 1, page: 1, size, total: 0 };
   const parents = asked.top ? [TOP_LEVEL, ...asked.parents] : asked.parents;
 
   for (const parent of parents) {

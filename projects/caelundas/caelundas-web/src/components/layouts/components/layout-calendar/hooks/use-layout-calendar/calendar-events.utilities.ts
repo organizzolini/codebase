@@ -41,9 +41,9 @@ export function keepEdgeEvents(
 export async function readEveryEvent(
   client: QueryClient,
   query: EventsReadQuery,
-  paging: Readonly<{ limit: number; signal?: AbortSignal | undefined }>,
+  paging: Readonly<{ size: number; signal?: AbortSignal | undefined }>,
 ): Promise<CalendarEventRecord[]> {
-  const { limit, signal } = paging;
+  const { signal, size } = paging;
   const events: CalendarEventRecord[] = [];
   const read = query.edgesOnly
     ? { ...query, filter: withEdgeFilter(query) }
@@ -57,7 +57,7 @@ export async function readEveryEvent(
         toCalendarEventsInput({
           ...read,
           grouping: undefined,
-          pagination: { limit, page },
+          pagination: { page, size },
         }),
       ],
       signal,

@@ -55,7 +55,7 @@ export function useSkyfieldAspectEvent(
   const dayOptions = calendarEventsOptions(
     toCalendarEventsInput({
       days: [day, day],
-      page: { limit: 500, page: 1 },
+      page: { size: 500, page: 1 },
     }),
   );
   const failedAt = client.getQueryState(dayOptions.queryKey)?.errorUpdatedAt;

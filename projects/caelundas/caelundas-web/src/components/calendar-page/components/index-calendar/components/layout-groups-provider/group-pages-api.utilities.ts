@@ -81,7 +81,7 @@ export async function findGroupPages(
             ...wave.query,
             base: bases.current,
             extras: options.extras,
-            pagination: { page: target.page, size: options.page.limit },
+            pagination: { page: target.page, size: options.page.size },
           },
           target.parent,
           plan.counts,
@@ -92,7 +92,7 @@ export async function findGroupPages(
                 {
                   ...wave.query,
                   base: bases.previous,
-                  pagination: { page: target.page, size: options.page.limit },
+                  pagination: { page: target.page, size: options.page.size },
                 },
                 target.parent,
               ),
@@ -116,7 +116,7 @@ export async function findGroupPages(
                 ...wave.query,
                 base: bases.leaf,
                 isLeaf: true,
-                pagination: { page: target.page, size: options.page.limit },
+                pagination: { page: target.page, size: options.page.size },
               },
               target.parent,
             ),
@@ -168,7 +168,7 @@ export async function readGroupBatch(
     signal?: AbortSignal | undefined;
   }>,
 ): Promise<GroupBatchRead> {
-  const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
   const bases = {
     current: toCalendarEventsInput(query),
     leaf: toCalendarEventsInput({
@@ -208,7 +208,7 @@ export async function readGroupBatch(
           ...query,
           base: bases.current,
           extras: query.extras,
-          pagination: { page: target.page, size: limit },
+          pagination: { page: target.page, size },
         },
         target.parent,
         plan.counts,
@@ -219,7 +219,7 @@ export async function readGroupBatch(
               {
                 ...query,
                 base: bases.previous,
-                pagination: { page: target.page, size: limit },
+                pagination: { page: target.page, size },
               },
               target.parent,
             ),
@@ -243,7 +243,7 @@ export async function readGroupBatch(
               ...query,
               base: bases.leaf,
               isLeaf: true,
-              pagination: { page: target.page, size: limit },
+              pagination: { page: target.page, size },
             },
             target.parent,
           ),
@@ -428,7 +428,7 @@ function initExpandWave(
       ...query,
       extras: options.extras,
       page: options.page.page,
-      pageSize: options.page.limit,
+      pageSize: options.page.size,
     },
     remaining: options.depth,
   };

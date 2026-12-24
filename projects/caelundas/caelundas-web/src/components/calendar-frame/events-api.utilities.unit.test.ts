@@ -193,7 +193,7 @@ describe("events api", () => {
         await expect(
           findEventPage(client, {
             days: ["2026-01-01", "2026-01-31"],
-            page: { limit: 10, page: 1 },
+            page: { size: 10, page: 1 },
           }),
         ).rejects.toThrow("Missing eventPage in calendarEvents response.");
       });

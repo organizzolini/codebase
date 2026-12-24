@@ -426,12 +426,12 @@ export interface PageData {
 }
 
 /**
- * A page's place from 1 and row limit; `flat` counts events.
+ * A page's place from 1 and size in rows; `flat` counts events.
  */
 export interface PageQuery {
   flat?: boolean;
-  limit: number;
   page: number;
+  size: number;
 }
 
 /**

@@ -334,14 +334,14 @@ describe("calendar events api", () => {
     it("maps pagination from pagination, page object, or page/pageSize fields", () => {
       expect(
         toCalendarEventsInput({
-          pagination: { limit: 15, page: 4 },
+          pagination: { size: 15, page: 4 },
         }).pagination,
       ).toStrictEqual({ page: 4, size: 15 });
 
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
-          page: { limit: 25, page: 2 },
+          page: { size: 25, page: 2 },
         }).pagination,
       ).toStrictEqual({ page: 2, size: 25 });
 

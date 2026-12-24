@@ -397,16 +397,16 @@ function toPageData({
   return { count, page, size, total: totalCount };
 }
 
-/** Converts page / limit fields into a partial `{ pagination }` object. */
+/** Converts page / size fields into a partial `{ pagination }` object. */
 function toPaginationPart(
   query: CalendarEventsInputQuery,
 ): Pick<CalendarEventsVariables, "pagination"> {
   const raw =
     typeof query.page === "object"
       ? query.page
-      : (query.pagination ?? { limit: query.pageSize, page: query.page });
+      : (query.pagination ?? { page: query.page, size: query.pageSize });
   const pagination: PaginationInput = {
-    ...(typeof raw.limit === "number" ? { size: raw.limit } : {}),
+    ...(typeof raw.size === "number" ? { size: raw.size } : {}),
     ...(typeof raw.page === "number" ? { page: raw.page } : {}),
   };
 

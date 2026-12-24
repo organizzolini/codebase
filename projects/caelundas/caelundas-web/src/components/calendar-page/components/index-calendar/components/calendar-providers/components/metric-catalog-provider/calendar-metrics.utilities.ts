@@ -71,7 +71,7 @@ export async function readLayoutMetrics(
     days,
     filter,
     metrics: chosen.readMetrics,
-    pagination: { limit: 1, page: 1 },
+    pagination: { size: 1, page: 1 },
   });
   const calls = comparing
     ? [
@@ -80,7 +80,7 @@ export async function readLayoutMetrics(
           days: shiftPreviousDays(days),
           filter,
           metrics: chosen.readMetrics,
-          pagination: { limit: 1, page: 1 },
+          pagination: { size: 1, page: 1 },
         }),
       ]
     : [currentCall];

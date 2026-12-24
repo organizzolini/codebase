@@ -154,7 +154,7 @@ export function toTableQuery(
     groupableParents: options.groupableParents,
     grouping: options.grouping,
     page: pageQuery?.page,
-    pageSize: pageQuery?.limit ?? DEFAULT_PAGE_SIZE,
+    pageSize: pageQuery?.size ?? DEFAULT_PAGE_SIZE,
     select: toEventSelectInput(columnIds, hasColors),
     sort: options.sort,
   });
