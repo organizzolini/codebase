@@ -13,7 +13,9 @@ check and configure the web API URL and CORS origin to match.
 
 The site builds as a static single-page app: no server functions, no server rendering of pages, and no code that runs on a server. Only the shell, `dist/client/index.html`, is rendered ahead of time, by the build, and the browser hydrates that one page at every path: `__root.tsx` therefore draws everything inside `ClientOnly`, so nothing in the shell depends on the address.
 
-The dictionary page reads through the shared query client of `@codebase/presentation`, which `getRouter()` puts in the router's context; its route loader reads only the catalog. Every page reads with `readApi` (`lexeme-card.utilities.ts`), which adds a time limit, honors the caller's signal and puts a failure in words a reader may see; a route loader passes its `abortController.signal`. It posts to `VITE_LEXICO_API_URL`, read at build time, and `vite.config.mts` fails a build given a bad one. A link's input is checked by the route's `validateSearch`, not again by the read.
+The dictionary page reads through the shared query client of `@codebase/presentation`, which `getRouter()` puts in the router's context; its route loader reads only the catalog. Every page reads with `readApi` (`lexeme-card.utilities.ts`), which adds a time limit, honors the caller's signal and puts a failure in words a reader may see; a route loader passes its `abortController.signal`. It posts to `VITE_LEXICO_API_URL`, read at build time, and `vite.config.mts` fails a build given a bad one, by the same `lexicoApiUrlSchema` (`src/lexico-web.constants.ts`, which Node loads, so it imports only `zod/mini`). A link's input is checked by the route's `validateSearch`, not again by the read.
+
+A route with a loader has a `pendingComponent`, the centered spinner. `__root.tsx` lets it show only on the way to another page: a change within a page, such as a library search, keeps the page until the new answer arrives.
 
 ## Tests
 

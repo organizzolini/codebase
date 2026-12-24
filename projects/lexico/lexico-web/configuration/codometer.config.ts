@@ -15,13 +15,13 @@ const compression = "gzip";
  * What this application is measured by.
  *
  * It overrides `inputs` because its build does not compile to one tree: the
- * four below partition it rather than overlapping, so the totals in the pull
- * request report add up. The entry chunk is what every visitor downloads, the
- * route chunks are what they download on navigation, and the server output
- * never reaches the browser at all but still shows cold-start cost. Measuring
- * only the entry chunk — as this configuration once did — reported 120 KB of a
- * 372 KB build. A single derived `**\/*.js` target would also miss the CSS
- * entirely.
+ * three below partition what the browser downloads rather than overlapping, so
+ * the totals in the pull request report add up. The entry chunk is what every
+ * visitor downloads, and the route chunks are what they download on navigation.
+ * The build's `dist/server` only draws the shell and is never shipped, so it is
+ * not measured. Measuring only the entry chunk — as this configuration once did
+ * — reported 120 KB of a 372 KB build. A single derived `**\/*.js` target would
+ * also miss the CSS entirely.
  *
  * Everything else — the convention counters, the Python command — is spread in
  * from the shared configuration rather than restated. Before this file did so it

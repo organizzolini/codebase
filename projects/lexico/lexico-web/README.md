@@ -69,8 +69,6 @@ when building or starting the site to point it somewhere other than
 fails on one that is not http or https. To serve a build, serve `dist/client` and
 answer every unknown path with its `index.html`, as
 [the nginx configuration](../../../infrastructure/docker/nginx/default.conf) does.
-`preview` listens on `127.0.0.1`; open it as `http://localhost:7797`, the origin
-the API's local configuration allows.
 GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
 types and Zod validators. Tests answer GraphQL through a typed `graphql.link`

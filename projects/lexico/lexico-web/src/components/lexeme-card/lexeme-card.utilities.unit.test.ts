@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@codebase/presentation";
 
 import { LibraryFacetsDocument } from "../../graphql/generated/operations";
-
 import {
   DEFAULT_LEXICO_API_URL,
   lexicoApiUrlSchema,
-  queryApi,
-} from "./lexeme-card.constants";
+} from "../../lexico-web.constants";
+
+import { queryApi } from "./lexeme-card.constants";
 import {
   chooseHeading,
   describeFrequency,

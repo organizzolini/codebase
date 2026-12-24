@@ -211,7 +211,7 @@ describe("dictionary-page utilities", () => {
     ).rejects.toStrictEqual(refusal);
   });
 
-  it("reads only the catalog for a link, even where `SSR` is true, as for the shell", async () => {
+  it("reads only the catalog, even where `SSR` is true, as for the shell", async () => {
     const api = serveDictionaryApi();
     const queryClient = createQueryClient();
     vi.stubEnv("SSR", true);

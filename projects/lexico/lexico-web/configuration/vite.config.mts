@@ -4,15 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import * as z from "zod/mini";
 
-// `lexicoApiUrlSchema`'s rule, which Node cannot load from `src/` beside its React imports.
-const apiUrlSchema = z.optional(
-  z.url({
-    error: "VITE_LEXICO_API_URL must be an http or https address.",
-    protocol: /^https?$/u,
-  }),
-);
+import { lexicoApiUrlSchema } from "../src/lexico-web.constants.ts";
 
 export default defineConfig({
   build: {
@@ -35,7 +28,7 @@ export default defineConfig({
     // A bad address fails the build, rather than ship a site that cannot read.
     {
       configResolved: ({ env }) => {
-        apiUrlSchema.parse(env["VITE_LEXICO_API_URL"]);
+        lexicoApiUrlSchema.parse(env["VITE_LEXICO_API_URL"]);
       },
       name: "lexico-api-url",
     },

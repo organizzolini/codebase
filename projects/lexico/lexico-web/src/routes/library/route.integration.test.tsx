@@ -1,12 +1,18 @@
 // cspell:ignore Eclogues Maro Metamorphoses Mynors Hirtel Fasti Carmina Praefatio Prae
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { delay, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import { lexicoApi } from "../../../testing/lexico-api";
+import { lexicoApi, toGate } from "../../../testing/lexico-api";
 import {
   AuthorEra,
   LibraryChildrenDocument,
@@ -818,6 +824,52 @@ describe("route", () => {
 
     expect({ ...router.state.location.search }).toStrictEqual({
       search: "Vergil",
+    });
+  });
+
+  it("shows a spinner on the way in while the first read is slow", async () => {
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, async () => gate.opened),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    act(() => {
+      void router.navigate({ to: "/library" });
+    });
+
+    await expect(
+      screen.findByRole("status", { name: "Loading" }, { timeout: 3000 }),
+    ).resolves.toBeDefined();
+
+    gate.open();
+
+    await expect(screen.findByText("Vergil")).resolves.toBeDefined();
+  });
+
+  it("keeps the page and its search box while a new search is slow", async () => {
+    const router = getRouter();
+    await renderRoute(router, "/library");
+    const box = await screen.findByRole("searchbox");
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, async () => gate.opened),
+    );
+
+    act(() => {
+      void router.navigate({ search: { search: "ecl" }, to: "/library" });
+    });
+    // Past the second the router waits before it shows a spinner.
+    await act(async () => delay(1500));
+
+    expect(screen.queryByRole("status", { name: "Loading" })).toBeNull();
+    expect(screen.getByRole("searchbox")).toBe(box);
+
+    gate.open();
+
+    await waitFor(() => {
+      expect(screen.queryByText("Ovid")).toBeNull();
     });
   });
 });

@@ -10,6 +10,7 @@ import { routeTree } from "./routeTree.gen";
  * on the server and once on the client.
  */
 export function getRouter(): Router<typeof routeTree> {
+  // This site builds static: the only server is the build's, drawing the shell.
   const queryClient = createQueryClient();
 
   return new Router({

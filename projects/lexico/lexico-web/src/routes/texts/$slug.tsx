@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef as useReference } from "react";
 
-import { useSidebar } from "@codebase/presentation";
+import { Spinner, useSidebar } from "@codebase/presentation";
 
 import { Reader } from "../../components/reader/reader";
 import { readerSearchSchema } from "../../components/reader/reader.constants";
@@ -51,6 +51,7 @@ export const Route = createFileRoute("/texts/$slug")({
     (await getText({ line: deps.line, slug: parameters.slug }, signal)) ??
     failNotFound(),
   loaderDeps: ({ search }: { search: ReaderSearch }) => ({ line: search.line }),
+  pendingComponent: TextPending,
   validateSearch: readerSearchSchema,
 });
 
@@ -105,6 +106,20 @@ function SlugPage(): ReactNode {
         line={line}
         text={text}
       />
+    </section>
+  );
+}
+
+// 🧩 Component
+
+/**
+ * What the page shows while its first read is slow.
+ */
+function TextPending(): ReactNode {
+  return (
+    <section className="flex justify-center p-8 max-md:pt-10">
+      <h1 className="sr-only">Reader</h1>
+      <Spinner />
     </section>
   );
 }

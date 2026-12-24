@@ -16,7 +16,7 @@ import {
 import { renderRoute } from "@codebase/testing/react";
 
 import { serveDictionaryApi } from "../../../testing/dictionary-api";
-import { lexicoApi } from "../../../testing/lexico-api";
+import { lexicoApi, toGate } from "../../../testing/lexico-api";
 import {
   AuthorEra,
   LexemeCardDocument,
@@ -468,6 +468,61 @@ describe("$slug", () => {
         to: "/texts/$slug",
       });
     });
+
+    await expect(screen.findByText("1.4")).resolves.toBeDefined();
+  });
+
+  it("shows a spinner on the way in while the first read is slow", async () => {
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(TextReaderDocument, async () => gate.opened),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    act(() => {
+      void router.navigate({
+        params: { slug: "vergil-aeneid-1" },
+        to: "/texts/$slug",
+      });
+    });
+
+    await expect(
+      screen.findByRole("status", { name: "Loading" }, { timeout: 3000 }),
+    ).resolves.toBeDefined();
+
+    gate.open();
+
+    await expect(screen.findByText("1.1")).resolves.toBeDefined();
+  });
+
+  it("keeps the lines on screen while a new line anchor is slow", async () => {
+    stubReader([
+      { after: null, page: FIRST_PAGE },
+      { after: "cursor-1", page: SECOND_PAGE },
+    ]);
+    const router = getRouter();
+    await renderRoute(router, "/texts/vergil-aeneid-1");
+    await screen.findByText("1.1");
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(TextReaderDocument, async () => gate.opened),
+    );
+
+    act(() => {
+      void router.navigate({
+        params: { slug: "vergil-aeneid-1" },
+        search: { line: 3 },
+        to: "/texts/$slug",
+      });
+    });
+    // Past the second the router waits before it shows a spinner.
+    await act(async () => delay(1500));
+
+    expect(screen.queryByRole("status", { name: "Loading" })).toBeNull();
+    expect(screen.getByText("1.1")).toBeDefined();
+
+    gate.open();
 
     await expect(screen.findByText("1.4")).resolves.toBeDefined();
   });
