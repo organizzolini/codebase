@@ -20,6 +20,7 @@ Read **inclusive** time for the project's own functions as well as self time. Se
 - **Limit a sweep to the families it asserts on**, and pass that limit to every pass. A harness option that reaches only the first pass leaves the later passes doing everything.
 - **Compute only what a family reads.** Name each family's inputs in one table, so a sweep of some families asks for no more.
 - **Share one expensive sweep** among the tests that read it: cache it per request and per family set, as the caelundas `runPipelineWindow` does.
+- **Shorten a simulated wait** by mocking its attempt count to a few. A fake `sleep` costs nothing, but each attempt still does its real work, such as reading a file, so thousands of them pass locally and time out on a busy runner.
 - **Measure before and after back to back**, on the same files and cores with nothing else running, and report both numbers. An earlier baseline does not compare: a machine's speed drifts by more than most changes save. Run each version again in the opposite order when the gain is within the spread of repeated runs, and check the files you did not touch: if their time moved too, the machine changed. A change that does not move the number is not an improvement.
 - **Split a file only when it is the long pole**, still running after every other worker has finished. Otherwise the same work moves to another worker, and the extra file adds its own import and setup, so the suite can get slower while its slowest file gets faster.
 
