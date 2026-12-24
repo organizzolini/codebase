@@ -104,10 +104,16 @@ export interface QueryCatalog {
    * One per slug, in the order the strips list them.
    */
   attributes: readonly QueryAttribute[];
+  /** The levels drawn while the query lists none. */
+  defaultGroup?: readonly (readonly string[])[] | undefined;
   /**
    * How results order when the query names no sort.
    */
   defaultSort?: QuerySortLevel | undefined;
+  /** Draws a listed level's facet; absent, its entries name it. */
+  describeLevel?:
+    | ((entries: readonly string[]) => QueryPickLook | undefined)
+    | undefined;
   displays: readonly QueryCatalogOption[];
   /**
    * Sets of sorts of which one applies at a time.
@@ -143,6 +149,8 @@ export interface QueryCatalogLimits {
   filterNodes?: number | undefined;
   /** Filters narrowing a grouping, over all its levels. */
   groupingFilters?: number | undefined;
+  /** Levels in a grouping that lists what each holds. */
+  groupingLevels?: number | undefined;
 }
 
 /** A link beside an option's note, such as a reference page. */
@@ -303,11 +311,21 @@ export interface QueryState {
    */
   folded?: readonly QueryFoldableStrip[] | undefined;
   /**
-   * The levels, and the `group/filter` references narrowing any of them.
+   * `levels` of one attribute each, narrowed by `attribute/option` filters; or
+   * `lists` of the attributes and options each level holds.
    */
   grouping?:
     | undefined
-    | { filters?: readonly string[]; levels: readonly string[] };
+    | {
+        filters?: readonly string[];
+        levels: readonly string[];
+        lists?: never;
+      }
+    | {
+        filters?: never;
+        levels?: never;
+        lists: readonly (readonly string[])[];
+      };
   layout: string;
   /**
    * Each opened heading's page, by its `>`-joined path; never sent.

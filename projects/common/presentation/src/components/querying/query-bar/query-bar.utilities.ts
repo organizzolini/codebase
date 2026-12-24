@@ -90,8 +90,12 @@ export function hasScoredRule(value: QueryState): boolean {
 export function listNamedAttributes(value: QueryState): string[] {
   const named = new Set<string>();
 
-  for (const reference of value.grouping?.filters ?? []) {
-    named.add(reference.slice(0, reference.indexOf("/")));
+  const { filters = [], lists = [] } = value.grouping ?? {};
+
+  for (const reference of [...filters, ...lists.flat()]) {
+    const end = reference.indexOf("/");
+
+    if (end !== -1) named.add(reference.slice(0, end));
   }
 
   for (const rule of value.filtering?.rules ?? []) {
@@ -284,7 +288,8 @@ export function toQueryInput(
 
   return {
     ...(clauses.length === 0 ? {} : { filtering: { root: { and: clauses } } }),
-    ...(grouping === undefined
+    // Listed levels are their application's to send.
+    ...(grouping?.levels === undefined
       ? {}
       : {
           grouping: {

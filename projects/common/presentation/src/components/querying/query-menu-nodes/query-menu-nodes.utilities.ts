@@ -151,7 +151,8 @@ export function toGroupRows(
           ? undefined
           : toNodes(offered, `${attribute.slug}/`),
       label: attribute.name,
-      lazy: offered === undefined,
+      // Without `discrete` there is nothing to load, so it is a leaf.
+      lazy: attribute.discrete !== undefined && offered === undefined,
       status: toLoadStatus(attribute, failedAttributes),
       value: attribute.slug,
     });
@@ -167,7 +168,7 @@ export function toLoadStatus(
   attribute: QueryAttribute | undefined,
   failedAttributes: readonly string[],
 ): string | undefined {
-  if (attribute === undefined || attribute.discrete?.options !== undefined) {
+  if (attribute?.discrete === undefined || attribute.discrete.options) {
     return undefined;
   }
 

@@ -22,24 +22,26 @@ import type {
 
 // 🌎 Public Functions
 
-/** A level's Collapse all and Expand all, each only where it can act. */
+/** Collapse all and Expand all over some levels, where either can act. */
 export function toLevelHandlers(
-  level: number,
+  levels: readonly number[],
   handlers: Readonly<LevelCapabilities>,
 ): Pick<QueryFacetOptions, "onCollapseAll" | "onExpandAll"> {
   const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
+  const collapsible = levels.filter((level) => canCollapse?.(level) !== false);
+  const opening = levels.filter((level) => canExpand?.(level) !== false);
 
   return {
     onCollapseAll:
-      onCollapseAll && canCollapse?.(level) !== false
+      onCollapseAll && collapsible.length > 0
         ? () => {
-            onCollapseAll(level);
+            for (const level of collapsible) onCollapseAll(level);
           }
         : undefined,
     onExpandAll:
-      onExpandAll && canExpand?.(level) !== false
+      onExpandAll && opening.length > 0
         ? () => {
-            onExpandAll(level);
+            for (const level of opening) onExpandAll(level);
           }
         : undefined,
   };

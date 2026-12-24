@@ -9,6 +9,10 @@ import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import {
+  ListGroupStrip,
+  type ListGroupStripProperties,
+} from "./components/list-group-strip/list-group-strip";
+import {
   toBulkChanges,
   toGrouping,
   toGroupOpener,
@@ -21,35 +25,18 @@ import {
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryAttributeRow,
-  QueryBarStripProperties,
   QueryPickChanges,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, what loads options, and what opens headings. */
-export interface GroupStripProperties extends QueryBarStripProperties {
+/** The list strip's properties, and which levels it edits. */
+export interface GroupStripProperties extends ListGroupStripProperties {
   /**
-   * Whether a level can collapse; every one can when absent.
+   * Levels span the tree and list what they hold, as `grouping.lists`.
    */
-  canCollapse?: ((level: number) => boolean) | undefined;
-  canExpand?: ((level: number) => boolean) | undefined;
-  /**
-   * Attributes whose options failed to load.
-   */
-  failedAttributes?: readonly string[] | undefined;
-  /** The opener's tooltip. */
-  hint?: string | undefined;
-  /**
-   * Given a level, counted from 0, the outermost.
-   */
-  onCollapseAll?: ((level: number) => void) | undefined;
-  onExpandAll?: ((level: number) => void) | undefined;
-  /**
-   * Called with an attribute's slug as a menu opens needing its options.
-   */
-  onLoadOptions?: ((attribute: string) => void) | undefined;
+  wholeTreeLevels?: boolean | undefined;
 }
 
 // 🧩 Component
@@ -104,7 +91,7 @@ export function GroupStrip(
   for (const [index, level] of levels.entries()) {
     const options = {
       ...toListOptions(levels, index, handleLevels),
-      ...toLevelHandlers(index, properties),
+      ...toLevelHandlers([index], properties),
     };
 
     facets.push(
@@ -124,6 +111,9 @@ export function GroupStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (properties.wholeTreeLevels === true) {
+    return <ListGroupStrip {...properties} />;
+  }
 
   // 🎨 Markup
   return (
