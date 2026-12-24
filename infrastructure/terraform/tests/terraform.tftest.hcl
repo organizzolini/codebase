@@ -135,7 +135,7 @@ run "the_kubernetes_and_database_modules_wire_the_namespaces_and_secrets" {
   }
 
   assert {
-    condition     = merge({ caelundas = [module.caelundas_database.namespace, module.caelundas_database.role] }, { for project, database in module.database : project => [database.namespace, database.role] }) == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"] }
+    condition     = merge({ caelundas = [module.caelundas_database.namespace, module.caelundas_database.role], enumerrans = [module.enumerrans_database.namespace, module.enumerrans_database.role] }, { for project, database in module.database : project => [database.namespace, database.role] }) == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"] }
     error_message = "The database module must create the caelundas, enumerrans and meanderaw namespaces and serve each project's role."
   }
 }

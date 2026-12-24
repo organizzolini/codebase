@@ -1,6 +1,12 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["caelundas-db", "caelundas-web", "persistence"],
+  "implicitDependencies": [
+    "caelundas-db",
+    "caelundas-web",
+    "enumerrans-db",
+    "enumerrans-web",
+    "persistence"
+  ],
   "name": "infrastructure",
   "projectType": "library",
   "sourceRoot": "infrastructure",

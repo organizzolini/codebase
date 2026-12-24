@@ -64,12 +64,6 @@ variable "node_type" {
   default     = "g6-standard-4"
 }
 
-variable "enumerrans_hostname" {
-  description = "Public host the tunnel serves Enumerrans on."
-  type        = string
-  default     = "enumerrans.organizzolini.net"
-}
-
 variable "owner" {
   description = "Account or organization that owns the repository."
   type        = string

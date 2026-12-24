@@ -44,6 +44,10 @@
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
+## Infrastructure
+
+The `enumerrans` namespace, its `ghcr-pull` image-pull Secret, and the `enumerrans_username` role's password come from [infrastructure/terraform/database](infrastructure/terraform/database/main.tf), which calls the `database` Terraform module every deployed project shares, described in [persistence](../../common/persistence/AGENTS.md#infrastructure). The one Terraform root, in [infrastructure](../../../infrastructure/README.md), calls the folder; it is never applied alone.
+
 ## Entity relationship diagram
 
 Run `nx run enumerrans-db:erd:write` to update

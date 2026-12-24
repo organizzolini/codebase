@@ -1,6 +1,6 @@
 # Without these, a plan destroys the live namespaces with everything in them and generates new
-# database passwords: caelundas's database moved into caelundas-db, and the others each had their
-# own copy of the database module.
+# database passwords: the caelundas and enumerrans databases moved into caelundas-db and
+# enumerrans-db.
 
 moved {
   from = module.database["caelundas"]
@@ -8,33 +8,8 @@ moved {
 }
 
 moved {
-  from = module.enumerrans_database.kubernetes_namespace_v1.enumerrans
-  to   = module.database["enumerrans"].kubernetes_namespace_v1.application
-}
-
-moved {
-  from = module.enumerrans_database.kubernetes_secret_v1.image_pull
-  to   = module.database["enumerrans"].module.image_pull_secret.kubernetes_secret_v1.image_pull
-}
-
-moved {
-  from = module.enumerrans_database.kubernetes_default_service_account_v1.default
-  to   = module.database["enumerrans"].kubernetes_default_service_account_v1.default
-}
-
-moved {
-  from = module.enumerrans_database.random_password.enumerrans_postgres
-  to   = module.database["enumerrans"].random_password.postgres
-}
-
-moved {
-  from = module.enumerrans_database.kubernetes_secret_v1.platform
-  to   = module.database["enumerrans"].kubernetes_secret_v1.platform
-}
-
-moved {
-  from = module.enumerrans_database.kubernetes_secret_v1.enumerrans
-  to   = module.database["enumerrans"].kubernetes_secret_v1.application
+  from = module.database["enumerrans"]
+  to   = module.enumerrans_database.module.database
 }
 
 # Each public host's record moved out of the cloudflare module into its project's public address.
@@ -46,5 +21,5 @@ moved {
 
 moved {
   from = module.cloudflare.cloudflare_dns_record.organizzolini_enumerrans
-  to   = module.enumerrans_address.cloudflare_dns_record.public_address
+  to   = module.enumerrans_address.module.public_address.cloudflare_dns_record.public_address
 }

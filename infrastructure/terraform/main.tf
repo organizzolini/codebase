@@ -140,10 +140,13 @@ module "caelundas_address" {
 }
 
 module "enumerrans_address" {
-  source = "./modules/public-address"
+  source = "../../projects/enumerrans/enumerrans-web/infrastructure/terraform/address"
 
-  project   = "enumerrans"
-  hostname  = var.enumerrans_hostname
+  # The folder names its provider, so the root has to pass it.
+  providers = {
+    cloudflare = cloudflare
+  }
+
   zone_id   = var.cloudflare_zone_id
   tunnel_id = module.cloudflare.tunnel_id
 }
@@ -241,11 +244,11 @@ module "cluster_reader" {
 
   namespace = module.kubernetes.platform_namespace
   port_forward_namespaces = concat(
-    [module.kubernetes.platform_namespace, module.caelundas_database.namespace],
+    [module.kubernetes.platform_namespace, module.caelundas_database.namespace, module.enumerrans_database.namespace],
     [for database in module.database : database.namespace],
   )
   postgres_reader_secret_names = concat(
-    [module.caelundas_database.reader_secret_name],
+    [module.caelundas_database.reader_secret_name, module.enumerrans_database.reader_secret_name],
     [for database in module.database : database.reader_secret_name],
   )
   server                     = local.server
@@ -266,9 +269,17 @@ module "caelundas_database" {
   registry_token     = var.ghcr_pull_token
 }
 
+module "enumerrans_database" {
+  source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
 module "database" {
   source   = "./modules/database"
-  for_each = toset(["enumerrans", "meanderaw"])
+  for_each = toset(["meanderaw"])
 
   project            = each.key
   platform_namespace = module.kubernetes.platform_namespace

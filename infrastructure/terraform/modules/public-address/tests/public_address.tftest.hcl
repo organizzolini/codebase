@@ -16,7 +16,7 @@ run "graphql_goes_to_the_api_before_everything_else_goes_to_the_web" {
   }
 
   assert {
-    condition     = output.ingress_rules[1].hostname == "caelundas.organizzolini.net" && !can(regex("graphql", jsonencode(output.ingress_rules[1]))) && output.ingress_rules[1].service == "http://caelundas-web.caelundas.svc.cluster.local:80"
+    condition     = output.ingress_rules[1].hostname == "caelundas.organizzolini.net" && output.ingress_rules[1].path == null && output.ingress_rules[1].service == "http://caelundas-web.caelundas.svc.cluster.local:80"
     error_message = "The second ingress rule must send the public host's other paths to the web on port 80."
   }
 }

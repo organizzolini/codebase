@@ -34,6 +34,8 @@ VITE_ENUMERRANS_API_URL=https://api.example.test/graphql nx run enumerrans-web:b
 The browser calls the API directly, so the API's `ENUMERRANS_API_CORS_ORIGINS` must allow this
 app's origin.
 
+The public host `enumerrans.organizzolini.net`, its DNS record and tunnel routes, come from [infrastructure/terraform/address](infrastructure/terraform/address/main.tf), which the one Terraform root in [infrastructure](../../../infrastructure/README.md) calls.
+
 ## Results
 
 The results are one table, or nested cards, by the layout. A grouped query draws headings;
