@@ -447,7 +447,7 @@ columns:
 | Mixin          | Adds                                                                                  | Options                   |
 | -------------- | ------------------------------------------------------------------------------------- | ------------------------- |
 | `Nameable`     | `name`, a unique Title Case `varchar`                                                 | `length` (128)            |
-| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128)            |
+| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128), `unique`  |
 | `Emotable`     | `emoji`, a `varchar` of emoji characters, checked by `emoji_characters`               | `length` (32), `required` |
 | `Describable`  | `note`, a `text`                                                                      | `required`                |
 | `Sortable`     | `rank`, a `bigint` read as a number                                                   | none                      |
@@ -459,7 +459,8 @@ export abstract class Subject extends Sluggable(
 ) {}
 ```
 
-`required` types the property as `string` and makes the column not null;
+`unique: false` leaves the slug's uniqueness to the entity, for one that names
+its own constraint, such as `<table>_natural_key`. `required` types the property as `string` and makes the column not null;
 otherwise it is nullable. The check constraint names and the patterns behind
 them (`EMOJI_CHECK_*`, `SLUG_CHECK_*`, `SYMBOL_CHECK_*`) are exported too, for
 an entity that checks another column against the same pattern. The checks are

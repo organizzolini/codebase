@@ -23,6 +23,7 @@ import type {
   LengthOptions,
   NameableColumns,
   SluggableColumns,
+  SluggableOptions,
   SortableColumns,
   SymbolizableColumns,
 } from "./shared-columns.types";
@@ -116,23 +117,23 @@ export function Nameable(
   return NameableEntity;
 }
 
-/** Adds a unique `slug`: the row's identifier, checked to be lower kebab case. */
+/** Adds a `slug`: a lower kebab case identifier, unique unless `unique` is false, for an entity whose own key covers it. */
 export function Sluggable<Parent extends AbstractConstructor>(
   Parent: Parent,
-  options?: LengthOptions,
+  options?: SluggableOptions,
 ): AbstractConstructor<InstanceOf<Parent> & SluggableColumns>;
 export function Sluggable(
   Parent: AbstractConstructor,
-  { length = DEFAULT_TEXT_LENGTH }: LengthOptions = {},
+  { length = DEFAULT_TEXT_LENGTH, unique = true }: SluggableOptions = {},
 ): AbstractConstructor<SluggableColumns> {
   /** The `slug` column and its check, added to the parent. */
   @Check(SLUG_CHECK_NAME, SLUG_CHECK_EXPRESSION)
   abstract class SluggableEntity extends Parent {
-    /** The row's unique kebab case identifier. */
+    /** The row's kebab case identifier. */
     @Column("varchar", {
       comment: "The identifier, lower kebab case",
       length,
-      unique: true,
+      unique,
     })
     slug!: string;
   }
