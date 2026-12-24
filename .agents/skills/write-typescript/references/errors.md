@@ -4,6 +4,7 @@
 
 - Validate untrusted input at the boundary with Zod: command-line arguments, environment, API payloads, files read from disk.
 - Type caught errors as `unknown`, then narrow.
+- Refuse input you cannot read, naming the part and what it takes. Returning `null` so the caller skips it answers a different question without saying so.
 - Never swallow an error: handle it, log it with context and rethrow, or let it propagate.
 - Prefer early returns over deep nesting.
 
