@@ -176,6 +176,7 @@ appended to their opener's menu; only the catalog's picks reach the query. The
 display and filter strips tick the rows in `picked` and hand `onPick` every one
 a menu change toggles. A strip of your own does the same by giving `QueryStrip`
 those three as `caller`. The group strip takes a `hint`, its opener's tooltip.
+The display strip ticks its picks in its menu alone, with no facet of its own and no fold.
 Lazy filter loading is then yours to wire.
 
 Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
