@@ -1,7 +1,7 @@
 import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [changes guide](./README.md).
-/** Four change types, one for each extent. */
+/** One change type for each extent, and one listing only some changes. */
 const codometerConfiguration: CodometerConfiguration = {
   changes: {
     // Never listed, under a type or under "Also changed".
@@ -44,6 +44,14 @@ const codometerConfiguration: CodometerConfiguration = {
         files: "sql/*.sql",
         label: "Report",
         plural: "Reports",
+      },
+      // 🔇 No edit of a stylesheet gets a row, and the report says so.
+      {
+        changes: ["created", "deleted"],
+        emoji: "🎨",
+        files: "css/*.css",
+        label: "Stylesheet",
+        plural: "Stylesheets",
       },
     ],
   },

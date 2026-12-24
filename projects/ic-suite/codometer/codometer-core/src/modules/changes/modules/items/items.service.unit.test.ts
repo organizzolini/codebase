@@ -172,6 +172,7 @@ describe(ItemsService, () => {
           type: "class",
         },
       ],
+      unreadTypes: [],
     });
   });
 
@@ -258,6 +259,7 @@ describe(ItemsService, () => {
           type: "skill",
         },
       ],
+      unreadTypes: [],
     });
   });
 
@@ -568,6 +570,7 @@ describe(ItemsService, () => {
         subject: "a.ts",
       },
     ]);
+    expect(search.unreadTypes).toStrictEqual(["class", "function"]);
   });
 
   it("finds no declaration in a language without a tree", () => {
@@ -575,7 +578,7 @@ describe(ItemsService, () => {
       find({ "a.yaml": "a: 1" }, [
         declarationType("ClassDeclaration", { files: ["*.yaml"] }),
       ]),
-    ).toStrictEqual({ failures: [], items: [] });
+    ).toStrictEqual({ failures: [], items: [], unreadTypes: [] });
   });
 
   it("neither follows a link nor reads it", () => {

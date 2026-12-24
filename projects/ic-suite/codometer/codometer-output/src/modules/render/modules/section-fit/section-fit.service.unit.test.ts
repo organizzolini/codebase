@@ -12,6 +12,9 @@ const FOOTER = "*Updated automatically when you push new commits.*";
 const NO_METRICS =
   "_All metrics are left out, because this description would be too long for GitHub._";
 
+const NO_UNCHANGED =
+  "_Types with no changes are left out, because this description would be too long for GitHub._";
+
 const TWO_FILES =
   "**Also changed:** 2 files, not listed, because this description would be too long for GitHub.";
 
@@ -25,6 +28,7 @@ const PARTS: SectionParts = {
   problems: ["> [!CAUTION]", "> - broken"],
   sizes: ["**Bundle sizes**", "", "- `web`: 1 kB"],
   table: ["| Type | What |", "| --- | --- |", row("first"), row("second")],
+  unchanged: ["<details>", "u".repeat(200), "</details>"],
   unlisted: [`**Also changed:** ${"a/long/path.sh, ".repeat(10)}`],
 };
 
@@ -37,16 +41,29 @@ const UNNAMED = [
 
 /** The document holding these parts, in order, the absent ones left out. */
 function compose(parts: Partial<SectionParts> = {}): string {
-  const { fold, problems, sizes, table, unlisted } = { ...PARTS, ...parts };
+  const { fold, problems, sizes, table, unchanged, unlisted } = {
+    ...PARTS,
+    ...parts,
+  };
 
-  return [[HEADING], problems, table, unlisted, sizes, fold, [FOOTER]]
+  return [
+    [HEADING],
+    problems,
+    table,
+    unlisted,
+    unchanged,
+    sizes,
+    fold,
+    [FOOTER],
+  ]
     .filter((block) => block.length > 0)
     .map((block) => block.join("\n"))
     .join("\n\n");
 }
 
 const WITHOUT_METRICS = { fold: [NO_METRICS] };
-const WITHOUT_FILES = { ...WITHOUT_METRICS, unlisted: [TWO_FILES] };
+const WITHOUT_UNCHANGED = { ...WITHOUT_METRICS, unchanged: [NO_UNCHANGED] };
+const WITHOUT_FILES = { ...WITHOUT_UNCHANGED, unlisted: [TWO_FILES] };
 const WITHOUT_LAST_NAMES = {
   ...WITHOUT_FILES,
   table: [...PARTS.table.slice(0, 3), "| second | left out |"],
@@ -93,8 +110,14 @@ describe(SectionFitService, () => {
     expect(fit(compose().length - 1)).toBe(compose(WITHOUT_METRICS));
   });
 
-  it("then leaves out the other changed files", () => {
+  it("then leaves out the types with no changes", () => {
     expect(fit(compose(WITHOUT_METRICS).length - 1)).toBe(
+      compose(WITHOUT_UNCHANGED),
+    );
+  });
+
+  it("then leaves out the other changed files", () => {
+    expect(fit(compose(WITHOUT_UNCHANGED).length - 1)).toBe(
       compose(WITHOUT_FILES),
     );
   });
@@ -120,7 +143,7 @@ describe(SectionFitService, () => {
   });
 
   it("never says an absent part was left out", () => {
-    const absent = { fold: [], unlisted: [] };
+    const absent = { fold: [], unchanged: [], unlisted: [] };
 
     expect(fit(1, absent, 0)).toBe(compose({ ...absent, table: UNNAMED }));
   });

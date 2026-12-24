@@ -78,6 +78,12 @@ describe(RenderService, () => {
 
 **Also changed:** ${link("scripts/run.sh")}
 
+<details>
+<summary>No changes in 1 type</summary>
+
+- 🧭 Agent skills
+</details>
+
 **Bundle sizes**, compared with the latest [\`main\`](${BASELINE_URL}):
 
 - \`web\`: 1.20 MB (+100.00 kB)
@@ -108,6 +114,7 @@ describe(RenderService, () => {
           metrics: [],
           sizes: [],
           unlisted: [],
+          unreadTypes: [],
         }),
       ).resolves.toBe(`## ⏲️ Codometer
 

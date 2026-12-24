@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 
+import { CODOMETER_CHANGE_KINDS } from "@codometer/interface";
 import { Inject, Injectable } from "@nestjs/common";
 
 import { RenderFormatService } from "../../../render-format/render-format.service";
 
 import {
   CHANGE_CELLS,
+  CHANGE_LIST_FORMAT,
   CHANGE_TABLE_HEADER,
   UNNAMED_CELL,
 } from "./change-table.constants";
@@ -13,6 +15,7 @@ import {
 import type {
   ChangeTypeName,
   RenderTableArguments,
+  RenderUnchangedArguments,
   RenderUnlistedArguments,
 } from "./change-table.types";
 import type { ChangedItem } from "@codometer/interface";
@@ -111,7 +114,11 @@ export class ChangeTableService {
     const [{ change, type }] = items;
     const { emoji, label, plural } = types.find(
       (candidate) => candidate.label === type,
-    ) ?? { emoji: "", label: type, plural: type };
+    ) ?? {
+      emoji: "",
+      label: type,
+      plural: type,
+    };
     const cells = [
       CHANGE_CELLS[change],
       `${emoji} ${items.length} ${items.length === 1 ? label : plural}`,
@@ -139,6 +146,19 @@ export class ChangeTableService {
         this.renderRow(row, types, renderWhat(row)),
       ),
     ];
+  }
+
+  /** A type by its plural, and the changes it lists when it leaves some out. */
+  private renderType({ changes, emoji, plural }: ChangeTypeName): string {
+    const listed = CODOMETER_CHANGE_KINDS.filter((kind) =>
+      changes.includes(kind),
+    );
+    const only =
+      listed.length === CODOMETER_CHANGE_KINDS.length
+        ? ""
+        : ` (${CHANGE_LIST_FORMAT.format(listed)})`;
+
+    return `- ${emoji} ${plural}${only}`;
   }
 
   /** The projects holding a row's items, the most items first, then by name. */
@@ -201,6 +221,25 @@ export class ChangeTableService {
     return this.renderRows(args, (row) =>
       this.renderNames(row, args.pullRequestUrl),
     );
+  }
+
+  /** A closed fold naming every type known to have no row, when another has one. */
+  public renderUnchanged({
+    items,
+    types,
+    unreadTypes,
+  }: RenderUnchangedArguments): string[] {
+    const known = new Set([...items.map(({ type }) => type), ...unreadTypes]);
+    const unchanged = types.filter(({ label }) => !known.has(label));
+    if (items.length === 0 || unchanged.length === 0) return [];
+
+    return [
+      "<details>",
+      `<summary>No changes in ${unchanged.length} ${unchanged.length === 1 ? "type" : "types"}</summary>`,
+      "",
+      ...unchanged.map((type) => this.renderType(type)),
+      "</details>",
+    ];
   }
 
   /** One line linking every changed file no item accounts for. */

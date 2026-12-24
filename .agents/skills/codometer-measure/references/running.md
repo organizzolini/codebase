@@ -122,10 +122,12 @@ It prints one markdown section, in this order:
 2. A row for each item created, updated, deleted or moved since the branch left
    `--base`.
 3. Also changed: the files no row covers.
-4. Bundle sizes that changed. They need each project's `codometer-report.json`
+4. No changes: a closed fold of the types with no row, when there is a row. A
+   type is left out while a file it reads is under Problems.
+5. Bundle sizes that changed. They need each project's `codometer-report.json`
    from a build, and `--baseline`; without it only a breached size is reported,
    under Problems.
-5. The source metrics that changed, in the projects the branch touched.
+6. The source metrics that changed, in the projects the branch touched.
 
 On a stacked branch, give the parent branch as `--base`. `codometer compare
 --base` reads both sides through git, so it needs git 2.34 or later and the

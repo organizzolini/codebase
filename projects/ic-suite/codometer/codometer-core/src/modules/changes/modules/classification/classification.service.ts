@@ -111,18 +111,27 @@ export class ClassificationService {
     );
     const items: Readable["items"] = { after: [], before: [] };
     const unreadableFolders: string[] = [];
+    const unreadTypes = new Set([
+      ...args.after.unreadTypes,
+      ...args.before.unreadTypes,
+    ]);
 
     for (const side of ["after", "before"] as const) {
       for (const item of args[side].items) {
         if (!needingTree.has(item.type) || !unreadable.has(item.path)) {
           items[side].push(item);
-        } else if (item.extent.kind === "folder") {
+          continue;
+        }
+
+        // The other side failed under a name that another type matches.
+        unreadTypes.add(item.type);
+        if (item.extent.kind === "folder") {
           unreadableFolders.push(item.extent.path);
         }
       }
     }
 
-    return { items, unreadable, unreadableFolders };
+    return { items, unreadable, unreadableFolders, unreadTypes };
   }
 
   /** Rule 9: by change, then type, then most edits, then name. */
@@ -205,6 +214,7 @@ export class ClassificationService {
         settings: args.settings,
         unreadable: readable.unreadable,
       }),
+      unreadTypes: [...readable.unreadTypes],
     };
   }
 }

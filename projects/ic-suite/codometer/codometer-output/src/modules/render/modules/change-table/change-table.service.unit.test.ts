@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
+import { CODOMETER_CHANGE_KINDS } from "@codometer/interface";
 
 import { RenderFormatService } from "../../../render-format/render-format.service";
 
@@ -9,7 +10,13 @@ import { ChangeTableService } from "./change-table.service";
 import type { ChangedItem } from "@codometer/interface";
 
 const PULL_REQUEST_URL = "https://example.test/pull/1";
-const TYPES = [{ emoji: "🧱", label: "module", plural: "modules" }];
+const MODULE = {
+  changes: CODOMETER_CHANGE_KINDS,
+  emoji: "🧱",
+  label: "module",
+  plural: "modules",
+};
+const TYPES = [MODULE];
 
 /** Builds an item with only the fields a case cares about. */
 function buildItem(overrides: Partial<ChangedItem>): ChangedItem {
@@ -168,6 +175,63 @@ describe(ChangeTableService, () => {
     expect(
       service.renderUnlisted({ pullRequestUrl: undefined, unlisted: [] }),
     ).toStrictEqual([]);
+  });
+
+  describe("renderUnchanged", () => {
+    const HOOK = { ...MODULE, emoji: "🪝", label: "hook", plural: "hooks" };
+    const PROJECT = {
+      // Configured in another order than they are said in.
+      changes: ["moved", "created", "deleted"] as const,
+      emoji: "📦",
+      label: "project",
+      plural: "projects",
+    };
+
+    it("folds every type with no row, in the configured order", () => {
+      expect(
+        service.renderUnchanged({
+          items: [buildItem({})],
+          types: [PROJECT, ...TYPES, HOOK],
+          unreadTypes: [],
+        }),
+      ).toStrictEqual([
+        "<details>",
+        "<summary>No changes in 2 types</summary>",
+        "",
+        "- 📦 projects (created, deleted or moved)",
+        "- 🪝 hooks",
+        "</details>",
+      ]);
+    });
+
+    it("leaves out a type that a file under Problems may hold", () => {
+      expect(
+        service.renderUnchanged({
+          items: [buildItem({})],
+          types: [PROJECT, ...TYPES, HOOK],
+          unreadTypes: ["project"],
+        }),
+      ).toStrictEqual([
+        "<details>",
+        "<summary>No changes in 1 type</summary>",
+        "",
+        "- 🪝 hooks",
+        "</details>",
+      ]);
+    });
+
+    it("says nothing when every type has a row, or none has", () => {
+      expect(
+        service.renderUnchanged({
+          items: [buildItem({})],
+          types: TYPES,
+          unreadTypes: [],
+        }),
+      ).toStrictEqual([]);
+      expect(
+        service.renderUnchanged({ items: [], types: TYPES, unreadTypes: [] }),
+      ).toStrictEqual([]);
+    });
   });
 
   it("calls an item with no name by its path", () => {

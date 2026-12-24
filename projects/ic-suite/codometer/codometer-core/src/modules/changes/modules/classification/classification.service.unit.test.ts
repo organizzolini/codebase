@@ -43,7 +43,7 @@ describe(ClassificationService, () => {
         PairingService,
       ],
     });
-    const search = { failures: [], items: [] };
+    const search = { failures: [], items: [], unreadTypes: [] };
 
     const snapshot = { directory: "nowhere", paths: [] };
     const nothing: ClassifyArguments = {
@@ -67,6 +67,7 @@ describe(ClassificationService, () => {
       failures: [],
       items: [],
       unlisted: [],
+      unreadTypes: [],
     });
   });
 });
