@@ -62,6 +62,11 @@ label. A _pattern characteristic_ is a compound boolean under `compound/pattern/
 enumerated space holds none, which is the design rather than a gap. Adding a pattern means
 adding an evaluator there and its key to that list, never a motif service or a stored column.
 
+**Every attribute is also a tag.** `TagsService.sync` writes the catalog, `rows` and
+`columns` into `tags` under `modules/tags/`, and `addValues` adds a tag per value found. A new
+key that is not a letter, a comparison or a pattern must be listed in `ROOT_ATTRIBUTE_KEYS`.
+`toSlugs` leaves pattern tags to their definitions.
+
 **A hardcoded row is measured, never labelled.** The historical corpus keeps only each
 entry's Code and shape; the directory a drawing was once filed under is gone, so a hardcoded
 meander holds a pattern for exactly the reason an enumerated one does.

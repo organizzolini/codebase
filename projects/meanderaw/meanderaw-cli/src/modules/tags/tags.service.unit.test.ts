@@ -1,0 +1,56 @@
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { TagDefinitionsService } from "./modules/tag-definitions/tag-definitions.service";
+import { UnknownTagError } from "./tags.constants";
+import { TagsService } from "./tags.service";
+
+import type { EntityManager } from "typeorm";
+
+describe(TagsService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(TagsService, {
+      mocks: [TagDefinitionsService],
+    });
+
+    expect(instance).toBeInstanceOf(TagsService);
+  });
+
+  it("links a meander's rows, columns and characteristics", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(TagsService, {
+      mocks: [TagDefinitionsService],
+    });
+    mock(TagDefinitionsService).linkSlug.mockImplementation((key, value) =>
+      key === "isArcade" ? undefined : `${key}-${String(value)}`,
+    );
+
+    expect(
+      instance.toSlugs({
+        characteristics: { dotCount: 2, isArcade: true, isClosedLoop: true },
+        columns: 3,
+        rows: 4,
+      }),
+    ).toStrictEqual(["columns-3", "rows-4", "dotCount-2", "isClosedLoop-true"]);
+  });
+
+  it("refuses to add a slug that is neither held nor a value", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(TagsService, {
+      mocks: [TagDefinitionsService],
+    });
+    mock(TagDefinitionsService).valueDefinition.mockReturnValue(undefined);
+    // Never reached: every slug is checked before anything is written.
+    const manager = createMock<EntityManager>();
+
+    await expect(
+      instance.addValues(manager, new Map(), ["closed-loop"]),
+    ).rejects.toThrow(UnknownTagError);
+  });
+});
