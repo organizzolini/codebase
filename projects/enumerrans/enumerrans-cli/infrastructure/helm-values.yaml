@@ -15,7 +15,7 @@ args:
   - main.js
   - ingest
   - --max
-  - "10000"
+  - "1000000"
 
 # The ingestion workflow replaces this with the database its `environment` input names.
 database: enumerrans_staging
@@ -23,7 +23,7 @@ database: enumerrans_staging
 resources:
   requests:
     cpu: 250m
-    # The ingest peaks at about 140 MiB for 10,000 numbers. The one node rarely
+    # The ingest peaks under 250 MiB for 1,000,000 numbers. The one node rarely
     # has 1Gi unreserved, and a pod that asks for more than it has never starts.
     memory: 384Mi
   limits:

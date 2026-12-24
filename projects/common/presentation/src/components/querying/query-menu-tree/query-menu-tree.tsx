@@ -6,11 +6,11 @@ import { useQueryMenuFocus } from "./hooks/use-query-menu-focus/use-query-menu-f
 import { useQueryMenuHighlight } from "./hooks/use-query-menu-highlight/use-query-menu-highlight";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
+import { QUERY_MENU_CUT_REASON } from "./query-menu-tree.constants";
 import {
   hasBox,
   listPickedBranches,
   listRows,
-  noteShared,
   readKey,
 } from "./query-menu-tree.utilities";
 
@@ -106,12 +106,11 @@ export function QueryMenuTree(
     onExpand,
     properties.revealPicks === true ? listPickedBranches(items, value) : [],
   );
-
-  const listed = listRows(items, { open: openKeys, query });
-  const rows =
-    properties.noteBranches === true && query.trim() !== ""
-      ? noteShared(items, listed)
-      : listed;
+  const { isCut, rows } = listRows(items, {
+    noteBranches: properties.noteBranches,
+    open: openKeys,
+    query,
+  });
   const { activeKey, moveTo, setActive, treeReference } =
     useQueryMenuFocus(rows);
 
@@ -184,7 +183,9 @@ export function QueryMenuTree(
         query={query}
       />
       <QueryMenuList
-        reason={picks.reason}
+        reason={[picks.reason, isCut && QUERY_MENU_CUT_REASON]
+          .filter(Boolean)
+          .join(" ")}
         rows={rows}
         status={status}
         tree={{

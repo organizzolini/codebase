@@ -34,6 +34,29 @@ describe(QueryMenuList, () => {
     expect(screen.getByRole("tree").textContent).toBe("No results");
   });
 
+  it("keeps its live region mounted, and changes only what it says", () => {
+    const { rerender } = render(
+      <QueryMenuList
+        rows={[]}
+        tree={TREE}
+      />,
+    );
+    const region = screen.getByRole("status");
+
+    expect(region.textContent).toBe("");
+
+    rerender(
+      <QueryMenuList
+        reason="Full."
+        rows={[]}
+        tree={TREE}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toBe(region);
+    expect(region.textContent).toBe("Full.");
+  });
+
   it("says why rows cannot be picked, outside the tree", () => {
     render(
       <QueryMenuList

@@ -9,6 +9,7 @@ import {
   postgresConnection,
   postgresDataSourceOptions,
   postgresEnvironment,
+  runMigrationsLocked,
 } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
 import {
@@ -212,8 +213,8 @@ export async function startPostgresContainer({
     port: container.getPort(),
   };
 
-  // 🎯 Migrated as the project's role, then disconnected; inline rather
-  // than a helper so a suite's call stack stays within the depth limit.
+  // 🎯 Migrated as the project's role, the way an application starts, every
+  // pending migration in one transaction; then disconnected.
   const dataSource = new DataSource(
     postgresDataSourceOptions(connection, { entities: [], migrations }),
   );
@@ -222,7 +223,7 @@ export async function startPostgresContainer({
     await dataSource.initialize();
 
     try {
-      await dataSource.runMigrations({ transaction: "each" });
+      await runMigrationsLocked(dataSource);
     } finally {
       await dataSource.destroy();
     }

@@ -1,6 +1,6 @@
 # 🧮 enumerrans-web
 
-**Explore the numbers from 1 to 10,000.**
+**Explore the numbers from 1 to 1,000,000.**
 
 A TanStack Start app that groups, filters and sorts the numbers `enumerrans-cli`
 ingested, and opens one page per number. It holds no data of its own: everything comes
@@ -105,7 +105,7 @@ back to the defaults.
 | Route             | Shows                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------ |
 | `/`               | The query bar over the results: headings by its grouping (else its view's) with numbers beneath. |
-| `/numbers/$value` | One number's page. A value outside 1 to 10,000 is not found.                                     |
+| `/numbers/$value` | One number's page. A value outside 1 to 1,000,000 is not found.                                  |
 
 ## Generate the API client
 

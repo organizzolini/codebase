@@ -25,7 +25,7 @@ import type { Relation } from "typeorm";
 /**
  * One row of `numbers`: a whole number and one column per field, all computed by `enumerrans-core`.
  *
- * Bigint columns are read as strings, since `pg` returns them so. A length is none for a sequence the caps left unresolved.
+ * Bigint columns are read as strings, since `pg` returns them so. A length is none for a sequence that is open or passes the search limit.
  */
 @Entity({ name: "numbers" })
 export class NumberEntity {
@@ -41,7 +41,7 @@ export class NumberEntity {
   @Column("bigint")
   abundancyNumerator!: string;
 
-  /** Steps of its aliquot sequence before it ends or is capped. */
+  /** Steps of its aliquot sequence; none when open or past our limit. */
   @Column("smallint", { nullable: true })
   aliquotLength?: null | number;
 
@@ -65,7 +65,7 @@ export class NumberEntity {
   @Column("bigint")
   infinitaryDivisorSum!: string;
 
-  /** Steps of its quasi-aliquot sequence before it ends or is capped. */
+  /** Steps of its quasi-aliquot sequence; none past our limit. */
   @Column("smallint", { nullable: true })
   quasiAliquotLength?: null | number;
 

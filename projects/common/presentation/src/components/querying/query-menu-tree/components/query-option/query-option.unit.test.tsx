@@ -362,7 +362,7 @@ describe("bulk picking from a branch", () => {
       expect(
         screen.queryByRole("button", { name: "Locked options" }),
       ).toBeNull();
-      expect(screen.queryByRole("status")).toBeNull();
+      expect(screen.getByRole("status").textContent).toBe("");
     });
 
     it("leaves disabled rows out of a branch's box, count and menu", () => {

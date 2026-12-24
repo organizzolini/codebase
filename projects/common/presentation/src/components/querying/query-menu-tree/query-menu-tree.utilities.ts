@@ -2,10 +2,12 @@ import {
   INPUT_SELECTOR,
   LINK_SELECTOR,
   QUERY_MENU_KEY_SEPARATOR,
+  QUERY_MENU_MATCH_LIMIT,
 } from "./query-menu-tree.constants";
 
 import type {
   Modifiers,
+  QueryMenuDrawn,
   QueryMenuKeyAction,
   QueryMenuLimit,
   QueryMenuNestedRow,
@@ -150,16 +152,29 @@ export function listRelations(
   };
 }
 
-/** The rows to draw: open branches as a tree, or the search's matches. */
+/** The rows to draw: open branches as a tree, or a search's first matches. */
 export function listRows(
   items: readonly QueryMenuNode[],
-  state: Readonly<{ open: readonly string[]; query: string }>,
-): QueryMenuRow[] {
+  state: Readonly<{
+    noteBranches?: boolean | undefined;
+    open: readonly string[];
+    query: string;
+  }>,
+): QueryMenuDrawn {
   const words = state.query.toLowerCase().split(/\s+/u).filter(Boolean);
 
-  return words.length === 0
-    ? listOpenRows(items, state.open)
-    : listMatches(items, words);
+  if (words.length === 0) {
+    return { isCut: false, rows: listOpenRows(items, state.open) };
+  }
+
+  const matches = listMatches(items, words);
+  const rows =
+    state.noteBranches === true ? noteShared(items, matches) : matches;
+
+  return {
+    isCut: rows.length > QUERY_MENU_MATCH_LIMIT,
+    rows: rows.slice(0, QUERY_MENU_MATCH_LIMIT),
+  };
 }
 
 /** The distinct values of some nodes. */
@@ -187,41 +202,6 @@ export function nestRows(rows: readonly QueryMenuRow[]): QueryMenuNestedRow[] {
   }
 
   return roots;
-}
-
-/** Matches sharing a name, each noting the branch it is listed beneath. */
-export function noteShared(
-  items: readonly QueryMenuNode[],
-  matches: readonly QueryMenuRow[],
-): QueryMenuRow[] {
-  const branches = new Map<QueryMenuNode, string>();
-  const pending = [...items];
-
-  // The loop also reaches what it appends.
-  for (const node of pending) {
-    for (const child of node.children ?? []) {
-      branches.set(child, node.label);
-      pending.push(child);
-    }
-  }
-
-  const rows: QueryMenuRow[] = [];
-
-  for (const row of matches) {
-    const branch = branches.get(row.node);
-    const isShared = matches.some(
-      (other) => other !== row && other.node.label === row.node.label,
-    );
-    const note = [branch, row.node.note].filter(Boolean).join(": ");
-
-    rows.push(
-      isShared && branch !== undefined
-        ? { ...row, node: { ...row.node, note } }
-        : row,
-    );
-  }
-
-  return rows;
 }
 
 /**
@@ -372,7 +352,7 @@ function isPress(key: string, row: QueryMenuRow): boolean {
   );
 }
 
-/** A flat row for each value matching the search, an enabled one if any. */
+/** A flat row per value matching the search, an enabled one if any. */
 function listMatches(
   items: readonly QueryMenuNode[],
   words: readonly string[],
@@ -460,6 +440,43 @@ function listOpenRows(
         pending.splice(at, 0, { depth: depth + 1, node: child, parent: key });
       }
     }
+  }
+
+  return rows;
+}
+
+/** Matches sharing a name, each noting the branch it is listed beneath. */
+function noteShared(
+  items: readonly QueryMenuNode[],
+  matches: readonly QueryMenuRow[],
+): QueryMenuRow[] {
+  const branches = new Map<QueryMenuNode, string>();
+  const counts = new Map<string, number>();
+  const pending = [...items];
+  const rows: QueryMenuRow[] = [];
+
+  // The loop also reaches what it appends.
+  for (const node of pending) {
+    for (const child of node.children ?? []) {
+      branches.set(child, node.label);
+      pending.push(child);
+    }
+  }
+
+  for (const { node } of matches) {
+    counts.set(node.label, (counts.get(node.label) ?? 0) + 1);
+  }
+
+  for (const row of matches) {
+    const branch = branches.get(row.node);
+    const note = [branch, row.node.note].filter(Boolean).join(": ");
+    const isShared = counts.get(row.node.label) !== 1;
+
+    rows.push(
+      isShared && branch !== undefined
+        ? { ...row, node: { ...row.node, note } }
+        : row,
+    );
   }
 
   return rows;

@@ -49,6 +49,18 @@ describe(IngestCommand, () => {
     );
   });
 
+  it("ingests and accepts a million, said as a person reads it", async () => {
+    const { instance } = await buildTestingModule(
+      IngestCommand,
+      testingModuleOptions,
+    );
+
+    expect([DEFAULT_MAX, MAX_NUMBER]).toStrictEqual([1_000_000, 1_000_000]);
+    expect(() => instance.parseMaximum("1000001")).toThrow(
+      "--max must be a whole number from 1 to 1,000,000, got 1000001",
+    );
+  });
+
   it("parses a whole --max", async () => {
     const { instance } = await buildTestingModule(
       IngestCommand,
@@ -71,7 +83,7 @@ describe(IngestCommand, () => {
     "0",
     "1.5",
     "abc",
-    "50001",
+    "1000001",
     "2147483648",
     "1e3",
     "0x10",

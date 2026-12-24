@@ -1,7 +1,14 @@
 import { GraphQLError } from "graphql";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { BUCKETS, TAGS } from "@codebase/enumerrans-core";
+import {
+  BUCKETS,
+  CARRIED_BRANCHES,
+  childrenOf,
+  FIELDS,
+  isBelow,
+  TAGS,
+} from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 import { queryAnalytical } from "@codebase/persistence";
 
@@ -20,6 +27,14 @@ import type {
 } from "../requests/requests.types";
 import type { NumbersRelation, NumbersStatement } from "./numbers-query.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+// Narrow enough that 300 numbers fill many buckets, so paging crosses them.
+vi.mock("./modules/number-page-sql/number-page-sql.constants", () => ({
+  ABUNDANCY_BUCKETS_PER_WHOLE: 8,
+  KEY_BUCKET_WIDTH: 16,
+  LOW_KEY_LIMIT: 4,
+  TIE_BUCKET_WIDTH: 32,
+}));
 
 /** Every ingested number. */
 const ALL = Array.from({ length: INGESTED_MAXIMUM }, (_, index) => index + 1);
@@ -173,6 +188,48 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       },
     );
 
+    const branches = TAGS.filter(({ isGroupable }) => isGroupable);
+
+    it.each(branches.map(({ slug }) => slug))(
+      "counts every chosen heading beneath %s as opening it lists",
+      async (slug) => {
+        expect.hasAssertions();
+
+        const chosen = TAGS.filter(
+          (tag) => !tag.isDisabled && isBelow(tag.slug, slug),
+        ).map((tag) => `${slug}/${tag.slug}`);
+        const found = await headings({
+          chosenHeadings: [...chosen, `${slug}/other`],
+          levels: [slug],
+        });
+
+        const counts = new Map(found);
+
+        // Over what was chosen, so a heading that went missing is noticed.
+        for (const path of [...chosen, `${slug}/other`]) {
+          const opened = await numbers({ levels: [slug], path: [path] });
+
+          expect([path, opened.total]).toStrictEqual([
+            path,
+            counts.get(path.slice(slug.length + 1)) ?? 0,
+          ]);
+        }
+      },
+    );
+
+    it("finds numbers carrying exactly the carried branches themselves", async () => {
+      expect.hasAssertions();
+
+      const rows = await database.dataSource.query<{ slug: string }[]>(
+        `select distinct t.slug from enumerrans.number_tags n join enumerrans.tags t on t.id = n.tag_id`,
+      );
+      const linked = rows
+        .map(({ slug }) => slug)
+        .filter((slug) => childrenOf(slug).length > 0);
+
+      expect(linked.toSorted()).toStrictEqual([...CARRIED_BRANCHES].toSorted());
+    });
+
     it("counts a number once under each child, however often it reaches one", async () => {
       expect.hasAssertions();
 
@@ -266,7 +323,11 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
 
         expect(paged).toStrictEqual(
           ["exact-ratio", "chosen-divisors", "divisor-averages", "other"].map(
-            (slug) => ({ count: 1, slug, total: 4 }),
+            (slug) => ({
+              count: 1,
+              slug,
+              total: 4,
+            }),
           ),
         );
       },
@@ -336,6 +397,31 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       // A disabled tag is never a heading.
       await expect(slugsOf("near-misses")).resolves.toStrictEqual([]);
       await expect(slugsOf("friendliness")).resolves.toHaveLength(3);
+    });
+
+    it("keeps a chosen other bucket, and a heading chosen twice once", async () => {
+      expect.hasAssertions();
+
+      const chosen = async (...chosenHeadings: string[]): Promise<LevelRow[]> =>
+        level({
+          chosenHeadings,
+          levels: ["aliquot-length-by-10"],
+          metrics: ["mean-divisor-sum", "mean-aliquot-sum"],
+        });
+      const once = await chosen(
+        "aliquot-length-by-10/other",
+        "aliquot-length-by-10/0",
+      );
+
+      expect(once.map(({ slug }) => slug)).toStrictEqual(["0", "other"]);
+      // Counts and means, which a doubled join would change.
+      await expect(
+        chosen(
+          "aliquot-length-by-10/other",
+          "aliquot-length-by-10/0",
+          "aliquot-length-by-10/0",
+        ),
+      ).resolves.toStrictEqual(once);
     });
 
     it("groups only the level the path has reached", async () => {
@@ -463,7 +549,10 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
 
       await expect(
         numbers({ page: { limit: 3, offset: 3 } }),
-      ).resolves.toStrictEqual({ total: INGESTED_MAXIMUM, values: [4, 5, 6] });
+      ).resolves.toStrictEqual({
+        total: INGESTED_MAXIMUM,
+        values: [4, 5, 6],
+      });
       await expect(
         numbers({
           page: { limit: 2, offset: 0 },
@@ -475,12 +564,79 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       });
     });
 
+    // What each sort orders a row of the source view by, written plainly.
+    const sortKeys: [string, string][] = [
+      ["value", `n."value"`],
+      ...FIELDS.map(({ column, slug }): [string, string] => [
+        slug,
+        `n."${column}"`,
+      ]),
+      [
+        "magnitude",
+        "case when n.magnitude_1_10 then 0 when n.magnitude_11_100 then 1 when n.magnitude_101_1000 then 2 end",
+      ],
+      [
+        "abundance",
+        "case when n.deficient then 0 when n.perfect then 1 when n.abundant then 2 end",
+      ],
+      [
+        "quasi-abundance",
+        "case when n.quasi_deficient then 0 when n.quasi_perfect then 1 when n.quasi_abundant then 2 end",
+      ],
+    ];
+    const filters: [string, FilterTreeNode | undefined, string][] = [
+      ["every number", undefined, "true"],
+      ["the composites", is("primality", "composite"), "n.composite"],
+      ["one number", between("divisor-sum", "1", "2"), "n.divisor_sum < 2"],
+      ["no number", between("divisor-sum", "0", "1"), "false"],
+    ];
+    const pages = [
+      [7, 0],
+      [13, 29],
+      [50, 137],
+      [25, 280],
+      [100, 299],
+      [10, 400],
+    ] as const;
+
+    it.each(sortKeys)(
+      "pages by %s as a plain order by, limit and offset does",
+      async (field, key) => {
+        expect.hasAssertions();
+
+        for (const order of ["ascending", "descending"] as const) {
+          const direction = order === "ascending" ? "asc" : "desc";
+          for (const [name, filter, condition] of filters) {
+            for (const [limit, offset] of pages) {
+              const expected = await database.dataSource.query<
+                { value: string }[]
+              >(
+                `select n.value from enumerrans_analytical.numbers_source as n where ${condition} order by ${key} ${direction} nulls last, n.value limit ${String(limit)} offset ${String(offset)}`,
+              );
+              const page = await numbers({
+                ...(filter === undefined ? {} : { filter }),
+                page: { limit, offset },
+                sorting: [{ field, order }],
+              });
+
+              expect(page.values, `${name}, ${order}, ${offset}`).toStrictEqual(
+                expected.map(({ value }) => Number(value)),
+              );
+            }
+          }
+        }
+      },
+    );
+
     it("keeps the total on a page past the end", async () => {
       expect.hasAssertions();
 
       await expect(
         numbers({ page: { limit: 10, offset: 400 } }),
-      ).resolves.toStrictEqual({ total: INGESTED_MAXIMUM, values: [] });
+      ).resolves.toStrictEqual({
+        total: INGESTED_MAXIMUM,
+        values: [],
+      });
     });
 
     it("breaks ties by the number, so pages neither repeat nor skip", async () => {

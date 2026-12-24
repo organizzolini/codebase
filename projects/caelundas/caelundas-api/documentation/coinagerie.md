@@ -75,6 +75,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **obl**: Short for obliquity, the tilt of Earth's axis in radians, in the ecliptic-to-equatorial conversion `eclipticToEquatorial` of `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **obliquity**: The tilt of Earth's axis, about 23.4 degrees, used to convert ecliptic longitude into right ascension and declination.
 - **pallas**: An asteroid, plotted as one of the celestial bodies in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
+- **pause**: Deactivating the analytical ingest's pg_cron job before the tests run that ingest themselves.
 - **percentile**:
 - **perihelion**: The point of Earth's orbit nearest the Sun, reached in early January, marked on the ecliptic by `SkyfieldWheelService`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `perihelion` holds the lunar perigee.
 - **phase**: The tag root holding `Forming` and `Dissolving`, the stages of an aspect that event queries leave out.

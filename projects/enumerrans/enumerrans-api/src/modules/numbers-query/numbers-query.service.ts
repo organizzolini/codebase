@@ -1,13 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import { childrenOf, TAGS } from "@codebase/enumerrans-core";
-
 import { COUNT_SORT, VALUE_SORT } from "../requests/requests.constants";
-import { fieldOf } from "../requests/requests.utilities";
 
 import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
-import { tagColumnOf } from "./modules/filtering-sql/filtering-sql.utilities";
 import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
+import { NumberPageSqlService } from "./modules/number-page-sql/number-page-sql.service";
 import { directionOf } from "./numbers-query.utilities";
 
 import type {
@@ -16,11 +13,11 @@ import type {
 } from "../requests/requests.types";
 import type { FilteringCondition } from "./modules/filtering-sql/filtering-sql.types";
 import type { GroupingSql } from "./modules/grouping-sql/grouping-sql.types";
+import type { SortKey } from "./modules/number-page-sql/number-page-sql.types";
 import type {
   LevelStatementInput,
   NumbersRelation,
   NumbersStatement,
-  SortKey,
 } from "./numbers-query.types";
 
 /**
@@ -34,6 +31,7 @@ export class NumbersQueryService {
   constructor(
     private readonly filteringSqlService: FilteringSqlService,
     private readonly groupingSqlService: GroupingSqlService,
+    private readonly numberPageSqlService: NumberPageSqlService,
   ) {}
 
   // 🔐 Private Fields
@@ -176,24 +174,6 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
     return { ...filtering, ...this.sortsOf(request.sorting ?? []) };
   }
 
-  /** What `sorting` orders numbers by; a sortable branch ranks the child carried. */
-  private sortKey(field: string): SortKey {
-    if (field === VALUE_SORT) return { columns: [], key: `s."value"` };
-
-    if (TAGS.some((tag) => tag.slug === field && tag.isSortable)) {
-      const columns = childrenOf(field).map((slug) => tagColumnOf(slug));
-      const cases = columns.map(
-        (column, index) => `when s."${column}" then ${String(index)}`,
-      );
-
-      return { columns, key: `case ${cases.join(" ")} end` };
-    }
-
-    const { column } = fieldOf(field);
-
-    return { columns: [column], key: `s."${column}"` };
-  }
-
   /**
    * The count level and the number level of a sorting.
    * @throws RangeError for two of either, or NOT_FOUND for an unknown field.
@@ -219,7 +199,10 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
       number:
         number === undefined
           ? undefined
-          : { ...this.sortKey(number.field), order: number.order },
+          : {
+              ...this.numberPageSqlService.sortKey(number.field),
+              order: number.order,
+            },
     };
   }
 
@@ -256,21 +239,17 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
     relation: NumbersRelation = "enumerrans_analytical.numbers",
   ): NumbersStatement {
     const { condition, number, parameters } = this.readRequest(request, []);
-    const order = [
-      ...(number ? [`"key" ${directionOf(number)} nulls last`] : []),
-      `"value"`,
-    ];
+    const sort = number ?? this.numberPageSqlService.sortKey(VALUE_SORT);
     const clauses = [
       this.filteringSql(
         relation,
-        [...new Set(["value", ...(number?.columns ?? [])])],
+        [...new Set(["value", ...sort.columns])],
         condition,
       ),
-      ...this.pageSql(request.page, {
-        key: number?.key,
-        order,
+      ...this.numberPageSqlService.compile(request.page, {
+        direction: directionOf({ order: number?.order ?? "ascending" }),
         parameters,
-        source: "filtering",
+        sort,
       }),
     ];
 
@@ -278,9 +257,9 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
       parameters,
       sql: `with ${clauses.join(",\n")}
 select t."total", p."value"::integer as "value"
-from (select count(*)::integer as "total" from "filtering") as t
+from (select coalesce(sum("rows"), 0)::integer as "total" from "histogram") as t
 left join "pagination" as p on true
-order by ${order.map((term) => `p.${term}`).join(", ")}`,
+order by p."position"`,
     };
   }
 }
