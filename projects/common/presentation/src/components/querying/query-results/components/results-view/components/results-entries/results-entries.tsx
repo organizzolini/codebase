@@ -1,5 +1,6 @@
 import { TableCell, TableRow } from "../../../../../../ui/table";
-import { toBusyClassName, toIndent } from "../../../../query-results.utilities";
+import { toIndent } from "../../../../query-results.utilities";
+import { CARD_GRID_CLASS_NAME } from "../../../level-footer/components/level-skeleton/level-skeleton.constants";
 
 import type { QueryResultsSettings } from "../../../../query-results.types";
 import type { CSSProperties, ReactNode } from "react";
@@ -11,8 +12,6 @@ import type { CSSProperties, ReactNode } from "react";
  */
 export interface ResultsEntriesProperties<TRow> {
   className?: string;
-  /** True while the next page is awaited. */
-  isBusy?: boolean;
   /** The slugs of the headings opened to reach these rows. */
   path: readonly string[];
   rows: readonly TRow[];
@@ -27,7 +26,7 @@ export interface ResultsEntriesProperties<TRow> {
 export function ResultsEntries<TRow>(
   properties: Readonly<ResultsEntriesProperties<TRow>>,
 ): ReactNode {
-  const { className, isBusy = false, path, rows, settings } = properties;
+  const { className, path, rows, settings } = properties;
   const { cardMinimumWidth = "12rem", layout, rowKey } = settings;
 
   // 🪝 Hooks
@@ -50,8 +49,7 @@ export function ResultsEntries<TRow>(
     return rows.map((row) => (
       <TableRow
         key={rowKey(row)}
-        aria-busy={isBusy || undefined}
-        className={toBusyClassName(isBusy, "[&>th]:ps-(--query-indent)")}
+        className="[&>th]:ps-(--query-indent)"
         style={indent}
       >
         {/* Under a heading, the first column is the carets'. */}
@@ -68,11 +66,7 @@ export function ResultsEntries<TRow>(
       data-testid="results-entries"
     >
       <ul
-        aria-busy={isBusy || undefined}
-        className={toBusyClassName(
-          isBusy,
-          "grid grid-cols-[repeat(auto-fill,minmax(min(var(--query-card-width),100%),1fr))] gap-2",
-        )}
+        className={CARD_GRID_CLASS_NAME}
         style={grid}
       >
         {rows.map((row) => (

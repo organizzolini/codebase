@@ -40,13 +40,13 @@ function Reading(properties: Readonly<ReadingProperties>): ReactNode {
         [path],
       )}
     >
-      {({ data, error, isLoading, retry }) => (
+      {({ data, error, isLoading, retry, total }) => (
         <button
           onClick={retry}
           type="button"
         >
           {data?.rows[0]?.id ?? "none"} {error?.message ?? "fine"}{" "}
-          {isLoading ? "loading" : "idle"}
+          {isLoading ? "loading" : "idle"} {total ?? "uncounted"}
         </button>
       )}
     </QueryRead>
@@ -88,8 +88,8 @@ describe(QueryRead, () => {
 
     renderReading({ onTotal, reads: serveReads() });
 
-    expect(shown()).toBe("none fine loading");
-    await showing("item-1 fine idle");
+    expect(shown()).toBe("none fine loading uncounted");
+    await showing("item-1 fine idle 3");
     await waitFor(() => {
       expect(onTotal).toHaveBeenCalledExactlyOnceWith(3);
     });
@@ -100,16 +100,16 @@ describe(QueryRead, () => {
     const readRows = vi.fn<Reads["readRows"]>().mockRejectedValue("offline");
 
     renderReading({ reads: { ...reads, readRows } });
-    await showing("none offline idle");
+    await showing("none offline idle uncounted");
 
     expect(readRows).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the last page's answer while another page is read", async () => {
+  it("holds no other page's answer, only the total, while a page is read", async () => {
     const reads = serveReads();
     reads.counts.rows = 60;
     const { rerender } = renderReading({ reads });
-    await showing("item-1 fine idle");
+    await showing("item-1 fine idle 60");
     const release = reads.hold();
 
     rerender(
@@ -119,9 +119,9 @@ describe(QueryRead, () => {
       />,
     );
 
-    expect(shown()).toBe("item-1 fine loading");
+    expect(shown()).toBe("none fine loading 60");
 
-    // Another query keeps nothing.
+    // Another query has its own total.
     rerender(
       <Reading
         path="a/c"
@@ -129,16 +129,16 @@ describe(QueryRead, () => {
       />,
     );
 
-    expect(shown()).toBe("none fine loading");
+    expect(shown()).toBe("none fine loading uncounted");
 
     release();
     await settle();
   });
 
-  it("keeps the last page beside the failure of the next", async () => {
+  it("keeps the total beside the failure of the next page", async () => {
     const reads = serveReads();
     const { rerender } = renderReading({ reads });
-    await showing("item-1 fine idle");
+    await showing("item-1 fine idle 3");
     reads.fail("Down.");
 
     rerender(
@@ -148,7 +148,7 @@ describe(QueryRead, () => {
       />,
     );
 
-    await showing("item-1 Down. idle");
+    await showing("none Down. idle 3");
 
     expect(reads.rowRequests).toHaveLength(2);
   });
@@ -157,12 +157,12 @@ describe(QueryRead, () => {
     const reads = serveReads();
     reads.fail("Down.");
     renderReading({ reads });
-    await showing("none Down. idle");
+    await showing("none Down. idle uncounted");
 
     reads.recover();
     fireEvent.click(screen.getByRole("button"));
 
-    await showing("item-1 fine idle");
+    await showing("item-1 fine idle 3");
     expect(reads.rowRequests).toHaveLength(2);
   });
 
@@ -170,7 +170,7 @@ describe(QueryRead, () => {
     const reads = serveReads();
     reads.fail("Down.");
     const { rerender } = renderReading({ reads });
-    await showing("none Down. idle");
+    await showing("none Down. idle uncounted");
     reads.recover();
     const release = reads.hold();
 
@@ -182,7 +182,7 @@ describe(QueryRead, () => {
     );
     rerender(<Reading reads={reads} />);
 
-    expect(shown()).toBe("none fine loading");
+    expect(shown()).toBe("none fine loading uncounted");
 
     release();
     await settle();

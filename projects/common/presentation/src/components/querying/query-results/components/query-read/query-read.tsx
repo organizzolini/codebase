@@ -1,7 +1,9 @@
-import { hashKey, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { toError } from "../../query-results.utilities";
+
+import { findPageTotal } from "./query-read.utilities";
 
 import type { QueryReading, QueryReadOptions } from "./query-read.types";
 import type { ReactNode } from "react";
@@ -23,7 +25,7 @@ export interface QueryReadProperties<TAnswer> {
 // 🧩 Component
 
 /**
- * Reads through the query client. Another page keeps the last answer until its own arrives.
+ * Reads through the query client. Another page keeps the total while its own answer is awaited.
  */
 export function QueryRead<TAnswer extends { total: number }>(
   properties: Readonly<QueryReadProperties<TAnswer>>,
@@ -32,16 +34,10 @@ export function QueryRead<TAnswer extends { total: number }>(
 
   // 🪝 Hooks
   const { data, error, isError, refetch } = useQuery(options);
-  const [last, setLast] = useState<{ data: TAnswer; scope: string }>();
+  const client = useQueryClient();
 
   // 🏗 Setup
-  // The key without its page: what a last page's answer may stand in for.
-  const scope = hashKey(options.queryKey.slice(0, 3));
-  if (data !== undefined && (last?.data !== data || last.scope !== scope)) {
-    setLast({ data, scope });
-  }
-  const held = data ?? (last?.scope === scope ? last.data : undefined);
-  const total = held?.total;
+  const total = data?.total ?? findPageTotal(client, options.queryKey);
 
   // 💪 Handlers
   const retry = (): void => {
@@ -57,9 +53,10 @@ export function QueryRead<TAnswer extends { total: number }>(
 
   // 🎨 Markup
   return children({
-    data: held,
+    data,
     error: isError ? toError(error) : undefined,
     isLoading: data === undefined && !isError,
     retry,
+    total,
   });
 }

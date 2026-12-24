@@ -15,12 +15,7 @@ import {
   toMemory,
   withClient,
 } from "./query-results.fixtures";
-import {
-  formatValue,
-  toBusyClassName,
-  toError,
-  toIndent,
-} from "./query-results.utilities";
+import { formatValue, toError, toIndent } from "./query-results.utilities";
 
 import type { QueryState } from "../query-bar/query-bar.types";
 import type { FakeReads, Item } from "./query-results.fixtures";
@@ -173,14 +168,6 @@ describe("query-results utilities", () => {
       );
 
       expect(reads.levelRequests).toHaveLength(2);
-    });
-  });
-
-  describe(toBusyClassName, () => {
-    it("dims only what is busy, keeping its other classes", () => {
-      expect(toBusyClassName(true, "row")).toBe("row opacity-50");
-      expect(toBusyClassName(true)).toBe("opacity-50");
-      expect(toBusyClassName(false, "row")).toBe("row");
     });
   });
 

@@ -1,4 +1,7 @@
-import { toReadKey } from "../../components/query-read/query-read.utilities";
+import {
+  findPageTotal,
+  toReadKey,
+} from "../../components/query-read/query-read.utilities";
 
 import {
   LONGEST_WAIT,
@@ -20,14 +23,12 @@ export function findHeldTotal(
 ): number | undefined {
   const { noun, value } = settings;
   const kind = value.grouping?.levels?.length ? "levels" : "rows";
-  // Every page has the same total, so none is named.
   const level = { page: 1, query: value, size: 0 };
-  const key = toReadKey({ kind, level, noun, path: [], request });
-  const pages = client.getQueriesData<{ total: number }>({
-    queryKey: key.slice(0, 3),
-  });
 
-  return pages.find(([, answer]) => answer !== undefined)?.[1]?.total;
+  return findPageTotal(
+    client,
+    toReadKey({ kind, level, noun, path: [], request }),
+  );
 }
 
 /**
@@ -81,7 +82,7 @@ function hasPendingRead(client: QueryClient): boolean {
   return reading > 0;
 }
 
-/** Scrolls no further than it takes to show the heading of a path key. */
+/** Shows a path key's heading, scrolling little, and gives it lost focus. */
 function scrollToHeading(kept: string): void {
   const headings = document.querySelectorAll<HTMLElement>(
     "[data-heading-path]",
@@ -90,6 +91,9 @@ function scrollToHeading(kept: string): void {
   for (const heading of headings) {
     if (heading.dataset["headingPath"] === kept) {
       heading.scrollIntoView({ block: "nearest" });
+      if (document.activeElement === document.body) {
+        heading.focus({ preventScroll: true });
+      }
     }
   }
 }

@@ -123,6 +123,12 @@ client around them, so a test or page needs a `QueryClientProvider`. A read's
 answer may depend only on what an API is sent of the query, its metrics and the
 path, which are its query key.
 
+A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
+many as its page size and 12 at most, hidden from assistive technology; the
+results are `aria-busy` and say Loading once. Only the total outlasts a page
+turn, and a heading's pager keeps its place by holding the height of the page
+left, with scroll anchoring off while a read is pending.
+
 The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
 them, the first is the default, which `toQueryInput` asks for when given them,
 and `QueryResults` reads and pages by.

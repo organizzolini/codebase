@@ -15,8 +15,6 @@ import type { ReactNode } from "react";
  */
 export interface HeadingLevelProperties<TRow> {
   className?: string | undefined;
-  /** True while a level above awaits its page. */
-  isBusy?: boolean;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach this level, outermost first. */
@@ -34,14 +32,7 @@ export interface HeadingLevelProperties<TRow> {
 export function HeadingLevel<TRow>(
   properties: Readonly<HeadingLevelProperties<TRow>>,
 ): ReactNode {
-  const {
-    className,
-    isBusy = false,
-    onTotal,
-    path,
-    settings,
-    title = "",
-  } = properties;
+  const { className, onTotal, path, settings, title = "" } = properties;
   const { defaultPageSize, depth, value } = settings;
 
   // 🪝 Hooks
@@ -65,7 +56,6 @@ export function HeadingLevel<TRow>(
       {(reading) => (
         <HeadingList
           className={className}
-          isBusy={isBusy}
           path={path}
           reading={reading}
           renderOpen={(next) =>

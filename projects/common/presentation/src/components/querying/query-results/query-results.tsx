@@ -1,3 +1,6 @@
+import { useIsFetching } from "@tanstack/react-query";
+
+import { Spinner } from "../../ui/spinner";
 import {
   toDefaultPageSize,
   toQueryInput,
@@ -36,8 +39,14 @@ export function QueryResults<TRow>(
   const { catalog, className, onTotal, ...shared } = properties;
 
   // 🪝 Hooks
+  // The levels and pages of rows being read, which this counts.
+  const reads = useIsFetching({
+    predicate: ({ queryKey: [noun, kind] }) =>
+      noun === shared.noun && (kind === "levels" || kind === "rows"),
+  });
 
   // 🏗 Setup
+  const isReading = reads > 0;
   const isGrouped = shared.depth > 0;
   const settings: QueryResultsSettings<TRow> = {
     ...shared,
@@ -73,16 +82,24 @@ export function QueryResults<TRow>(
       className={className}
       data-testid="query-results"
     >
-      {settings.layout === "table" ? (
-        <ResultsTable
-          columns={settings.columns}
-          isGrouped={isGrouped}
-        >
-          {content}
-        </ResultsTable>
-      ) : (
-        content
-      )}
+      {/* Outside the busy box, which would hold its words back. */}
+      {isReading ? <Spinner className="sr-only" /> : null}
+      {/* Nor may the browser scroll after a row that its skeletons replace. */}
+      <div
+        aria-busy={isReading || undefined}
+        className={isReading ? "[overflow-anchor:none]" : undefined}
+      >
+        {settings.layout === "table" ? (
+          <ResultsTable
+            columns={settings.columns}
+            isGrouped={isGrouped}
+          >
+            {content}
+          </ResultsTable>
+        ) : (
+          content
+        )}
+      </div>
     </div>
   );
 }

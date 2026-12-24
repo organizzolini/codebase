@@ -1,10 +1,15 @@
 import { TableCell, TableRow } from "../../../../ui/table";
 import { useHeadingPaging } from "../../../query-link/hooks/use-heading-paging/use-heading-paging";
-import { toLevelPage } from "../../../query-link/query-link.utilities";
+import {
+  toLevelPage,
+  toPathKey,
+} from "../../../query-link/query-link.utilities";
 import { QueryPager } from "../../../query-pager/query-pager";
 import { toIndent } from "../../query-results.utilities";
 
+import { LevelSkeleton } from "./components/level-skeleton/level-skeleton";
 import { LevelStatus } from "./components/level-status/level-status";
+import { useKeptHeight } from "./hooks/use-kept-height/use-kept-height";
 import { toLevelEnd } from "./level-footer.utilities";
 
 import type { QueryResultsSettings } from "../../query-results.types";
@@ -19,8 +24,12 @@ export interface LevelFooterProperties<TRow> {
   className?: string;
   /** Why the level could not be read. */
   error?: Error | undefined;
+  /** What the level holds, which its skeletons take the shape of. */
+  holds: "headings" | "rows";
   /** Whether the table starts with the carets' column. */
   isGrouped?: boolean;
+  /** Whether what is asked has no answer yet. */
+  isLoading?: boolean;
   /** Asks a failed level again. */
   onRetry: () => void;
   /** The slugs of the headings opened to reach this level. */
@@ -35,15 +44,17 @@ export interface LevelFooterProperties<TRow> {
 // 🧩 Component
 
 /**
- * Renders what ends a level: loading, empty or failed, or an opened heading's pager when it has more than one page.
+ * Renders what ends a level: skeletons until read, empty or failed, or an opened heading's pager.
  */
 export function LevelFooter<TRow>(
   properties: Readonly<LevelFooterProperties<TRow>>,
 ): ReactNode {
   const {
-    className,
+    className = "flex flex-col gap-2",
     error,
+    holds,
     isGrouped = false,
+    isLoading = false,
     onRetry,
     path,
     settings,
@@ -65,15 +76,36 @@ export function LevelFooter<TRow>(
     value,
   });
 
-  // 🏗 Setup
   const { page, size } = toLevelPage(value, path, defaultPageSize);
+  const { end, height, turn } = useKeptHeight({
+    layout,
+    onTurn: paginate,
+    page,
+    pathKey: toPathKey(path),
+  });
+
+  // 🏗 Setup
   const { hasStatus, isPaged, skipped } = toLevelEnd({
     error,
+    isLoading,
     page,
     path,
     size,
     total,
   });
+
+  const skeleton = isLoading ? (
+    <LevelSkeleton
+      cardMinimumWidth={settings.cardMinimumWidth}
+      columnCount={columns.length}
+      depth={path.length}
+      height={height}
+      holds={holds}
+      isGrouped={isGrouped}
+      layout={layout}
+      size={size}
+    />
+  ) : null;
 
   // The pager stays mounted through loading and failing, keeping its focus.
   const content =
@@ -85,11 +117,11 @@ export function LevelFooter<TRow>(
           noun={settings.noun}
           onRetry={onRetry}
           skipped={skipped}
-          total={total}
+          total={isLoading ? undefined : total}
         />
         {isPaged ? (
           <QueryPager
-            onChange={paginate}
+            onChange={turn}
             page={page}
             size={size}
             sizes={settings.pageSizes}
@@ -105,31 +137,38 @@ export function LevelFooter<TRow>(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (content === undefined) {
+  if (content === undefined && skeleton === null) {
     return null;
   }
 
   if (layout === "table") {
     return (
-      <TableRow>
-        {isGrouped ? <TableCell /> : null}
-        <TableCell
-          className="whitespace-normal"
-          colSpan={columns.length}
-          style={{ paddingInlineStart: toIndent(path.length) }}
-        >
-          {content}
-        </TableCell>
-      </TableRow>
+      <>
+        {skeleton}
+        {content === undefined ? null : (
+          <TableRow ref={end}>
+            {isGrouped ? <TableCell /> : null}
+            <TableCell
+              className="whitespace-normal"
+              colSpan={columns.length}
+              style={{ paddingInlineStart: toIndent(path.length) }}
+            >
+              {content}
+            </TableCell>
+          </TableRow>
+        )}
+      </>
     );
   }
 
   // 🎨 Markup
   return (
     <div
+      ref={end}
       className={className}
       data-testid="level-footer"
     >
+      {skeleton}
       {content}
     </div>
   );

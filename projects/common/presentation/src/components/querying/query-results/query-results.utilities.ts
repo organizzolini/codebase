@@ -9,11 +9,6 @@ export function formatValue(value: null | number | undefined): string {
     : String(Number(value.toFixed(4)));
 }
 
-/** Dims what awaits the next page. */
-export function toBusyClassName(isBusy: boolean, className = ""): string {
-  return isBusy ? `${className} opacity-50`.trim() : className;
-}
-
 /** What was thrown, as an Error. */
 export function toError(thrown: unknown): Error {
   return thrown instanceof Error ? thrown : new Error(String(thrown));

@@ -7,7 +7,7 @@ import type {
 
 /** What a read holds: its data or its error, or neither yet. */
 export interface QueryReading<TAnswer> {
-  /** The answer, or the last page's until it comes. */
+  /** The answer to what is asked, once it has come. */
   data: TAnswer | undefined;
   /** What the read failed with, once it has. */
   error: Error | undefined;
@@ -15,6 +15,8 @@ export interface QueryReading<TAnswer> {
   isLoading: boolean;
   /** Asks a failed read again. */
   retry: () => void;
+  /** How many there are, from any page held of this query. */
+  total: number | undefined;
 }
 
 /** What a read's answer depends on. */

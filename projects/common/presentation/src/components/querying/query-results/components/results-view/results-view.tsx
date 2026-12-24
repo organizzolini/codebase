@@ -15,8 +15,6 @@ import type { ReactNode } from "react";
  */
 export interface ResultsViewProperties<TRow> {
   className?: string;
-  /** True while a level above awaits its page. */
-  isBusy?: boolean;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach these rows. */
@@ -36,7 +34,6 @@ export function ResultsView<TRow>(
 ): ReactNode {
   const {
     className = "flex flex-col gap-2",
-    isBusy = false,
     onTotal,
     path,
     settings,
@@ -62,13 +59,12 @@ export function ResultsView<TRow>(
       onTotal={onTotal}
       options={toRowsRead(level, settings, path)}
     >
-      {({ data, error, isLoading, retry }) => {
+      {({ data, error, isLoading, retry, total }) => {
         // A failed page draws none of the last one.
         const content = (
           <>
             {error === undefined && data !== undefined ? (
               <ResultsEntries
-                isBusy={isBusy || isLoading}
                 path={path}
                 rows={data.rows}
                 settings={settings}
@@ -76,12 +72,14 @@ export function ResultsView<TRow>(
             ) : null}
             <LevelFooter
               error={error}
+              holds="rows"
               isGrouped={path.length > 0}
+              isLoading={isLoading}
               onRetry={retry}
               path={path}
               settings={settings}
               title={title}
-              total={data?.total}
+              total={total}
             />
           </>
         );

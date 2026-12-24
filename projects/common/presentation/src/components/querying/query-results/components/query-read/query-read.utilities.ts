@@ -17,8 +17,27 @@ import type {
   QueryReadOptions,
   QueryReadSettings,
 } from "./query-read.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
+
+/** The total of a level or its rows, from any page of it the client holds. */
+export function findPageTotal(
+  client: QueryClient,
+  queryKey: QueryReadKey,
+): number | undefined {
+  // Without its page and size: every page has the same total.
+  const pages = client.getQueriesData<{ total: number }>({
+    queryKey: queryKey.slice(0, 3),
+  });
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [, answer] of pages) {
+    if (answer !== undefined) return answer.total;
+  }
+
+  return undefined;
+}
 
 /** The query options of one page of the headings at a path. */
 export function toLevelOptions(

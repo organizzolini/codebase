@@ -6,11 +6,7 @@ import { Card, CardContent, CardHeader } from "../../../../../../ui/card";
 import { TableCell, TableRow } from "../../../../../../ui/table";
 import { nameOf } from "../../../../../query-bar/query-bar.utilities";
 import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
-import {
-  formatValue,
-  toBusyClassName,
-  toIndent,
-} from "../../../../query-results.utilities";
+import { formatValue, toIndent } from "../../../../query-results.utilities";
 
 import { BOX_CLASS_NAME } from "./heading-item.constants";
 
@@ -30,8 +26,6 @@ export interface HeadingItemProperties {
   /** How many headings this one is under. */
   depth: number;
   heading: QueryHeading;
-  /** True while the next page is awaited. */
-  isBusy?: boolean;
   isOpen: boolean;
   layout: "list" | "table";
   /** The metrics a metric's slug is named by. */
@@ -56,7 +50,6 @@ export function HeadingItem(
     columnCount,
     depth,
     heading,
-    isBusy = false,
     isOpen,
     layout,
     metrics,
@@ -101,8 +94,7 @@ export function HeadingItem(
     return (
       <>
         <TableRow
-          aria-busy={isBusy || undefined}
-          className={toBusyClassName(isBusy, "cursor-pointer")}
+          className="cursor-pointer"
           // A press on the button reaches the row, which takes one anywhere.
           onClick={handleToggle}
         >
@@ -144,8 +136,7 @@ export function HeadingItem(
       data-testid="heading-item"
     >
       <Card
-        aria-busy={isBusy || undefined}
-        className={toBusyClassName(isBusy, "gap-2 py-2")}
+        className="gap-2 py-2"
         size="sm"
       >
         <CardHeader className="px-2">
