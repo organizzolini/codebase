@@ -7,7 +7,6 @@ import {
   RATE_LIMIT_REQUESTS_PER_DAY,
   RATE_LIMIT_REQUESTS_PER_MINUTE,
 } from "./rate-limiter.constants";
-import { pause } from "./rate-limiter.utilities";
 
 /**
  * A token bucket at the free-model bounds: it makes callers wait for a free
@@ -76,7 +75,10 @@ export class RateLimiterService {
         ((1 - this.tokens) * MILLISECONDS_PER_MINUTE) /
           RATE_LIMIT_REQUESTS_PER_MINUTE,
       );
-      await pause(wait, signal);
+      // `acquire` frees an aborted caller at once; its turn ends after this wait.
+      await new Promise((resolve) => {
+        setTimeout(resolve, wait);
+      });
       signal?.throwIfAborted();
       this.refill();
     }
