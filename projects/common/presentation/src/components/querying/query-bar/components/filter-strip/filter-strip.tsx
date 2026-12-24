@@ -1,18 +1,23 @@
 import { Filter } from "lucide-react";
 
-import {
-  toCallerMenu,
-  toGroupNodes,
-} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { setSlice, toFold, toListOptions } from "../../query-bar.utilities";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { NUMBER_OPERATORS } from "../../query-bar.constants";
+import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
-import { toFieldFacet } from "./components/number-panel/number-panel.utilities";
+import { toNumberFacet } from "./components/number-panel/number-panel.utilities";
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
+  TextPanel,
+  type TextPanelProperties,
+} from "./components/text-panel/text-panel";
+import { toTextFacet } from "./components/text-panel/text-panel.utilities";
+import {
   toChangedRules,
-  toGroupFacet,
+  toDiscreteFacet,
   toOpener,
+  toRangeFacet,
 } from "./filter-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -26,22 +31,22 @@ import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, and what loads a group's filters. */
+/** The strip's properties, and what loads an attribute's options. */
 export interface FilterStripProperties extends QueryBarPickStripProperties {
   /**
-   * Groups whose filters failed to load.
+   * Attributes whose options failed to load.
    */
-  failedGroups?: readonly string[] | undefined;
+  failedAttributes?: readonly string[] | undefined;
   /**
-   * Called with a group's slug as a menu opens needing its filters.
+   * Called with an attribute's slug as a menu opens needing its options.
    */
-  onLoadFilters?: ((group: string) => void) | undefined;
+  onLoadOptions?: ((attribute: string) => void) | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the filter strip: a facet per group's filters or field's range or comparison, all of which the results must match.
+ * Renders the filter strip: a facet per options, range or text rule, all of which the results must match.
  */
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
@@ -49,11 +54,11 @@ export function FilterStrip(
   const {
     catalog,
     className,
-    failedGroups = [],
+    failedAttributes = [],
     icon = Filter,
     items = [],
     onChange,
-    onLoadFilters,
+    onLoadOptions,
     onPick,
     picked = [],
     value,
@@ -63,8 +68,12 @@ export function FilterStrip(
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
-  const opener = toOpener(catalog, rules);
-  const { ranges, targets, toLimit, toPicked } = opener;
+  const opener = toOpener(
+    catalog,
+    rules,
+    toGroupRows(catalog.attributes, false, failedAttributes),
+  );
+  const { targets, texts, toLimit, toPicked, worded } = opener;
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -76,26 +85,23 @@ export function FilterStrip(
       ),
     );
   };
-  const handleToggled = (_next: string[], toggled: string[]): void => {
-    handleRules(toChangedRules(rules, toggled, catalog.fields));
+  const handlePick = (next: readonly string[]): void => {
+    const { added, removed } = toChanges(opener.picked, next);
+    const toggled = [...added, ...removed];
+
+    if (toggled.length > 0) {
+      handleRules(toChangedRules(rules, toggled, catalog.attributes));
+    }
   };
-  const menu = toCallerMenu(
-    {
-      items: [...toGroupNodes(catalog.groups, false, failedGroups), ranges],
-      onChange: handleToggled,
-      value: opener.picked,
-    },
-    { items, onPick, picked },
-  );
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const [index, rule] of rules.entries()) {
     const context = {
       catalog,
-      failedGroups,
+      failedAttributes,
       index,
-      onLoadFilters,
+      onLoadOptions,
       onRules: handleRules,
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
@@ -118,16 +124,27 @@ export function FilterStrip(
           toBlocked={toBlocked}
         />
       ),
+      renderTextPanel: (panel: TextPanelProperties): ReactElement => (
+        <TextPanel
+          key={panel.value}
+          {...panel}
+        />
+      ),
       rules,
       targets,
+      texts,
       toLimit,
     };
 
-    facets.push(
-      "field" in rule
-        ? toFieldFacet(rule, context)
-        : toGroupFacet(rule, context),
-    );
+    if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
+      const isRange = rule.operator === "BETWEEN" && !worded.has(rule.field);
+      const toFacet = isRange ? toRangeFacet : toNumberFacet;
+      facets.push(toFacet(rule, context));
+    } else if (texts.has(rule)) {
+      facets.push(toTextFacet(rule, context));
+    } else {
+      facets.push(toDiscreteFacet(rule, context));
+    }
   }
 
   // ♻️ Lifecycle
@@ -138,6 +155,7 @@ export function FilterStrip(
   return (
     <QueryStrip
       added={properties.facets}
+      caller={{ items, onPick, picked }}
       className={className}
       fold={toFold(properties, "filter")}
       menus={properties.menus}
@@ -145,10 +163,12 @@ export function FilterStrip(
         facets,
         icon,
         menu: {
-          ...menu,
+          items: opener.items,
           limit: toLimit(toPicked),
           multiple: true,
-          onExpand: onLoadFilters,
+          onExpand: onLoadOptions,
+          onValueChange: handlePick,
+          value: opener.picked,
           verb: "Filter",
         },
         title: "Filter",

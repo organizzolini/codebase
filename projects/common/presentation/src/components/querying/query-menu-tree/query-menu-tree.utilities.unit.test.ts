@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   listDefaultOpen,
   listLeaves,
+  listRelations,
   listRows,
   nestRows,
   readKey,
@@ -154,6 +155,17 @@ describe("query-menu-tree utilities", () => {
       expect(toCounts(PARITY, ["prime"])).toBeUndefined();
     });
 
+    it("counts a branch that is picked itself, though never the node", () => {
+      const boxed: QueryMenuNode = {
+        checkable: true,
+        children: [{ ...PARITY, checkable: true }],
+        label: "All",
+        value: "all",
+      };
+
+      expect(toCounts(boxed, ["parity", "all"])).toBe("1/3");
+    });
+
     it("counts a leaf listed twice once", () => {
       const twice = { children: [PARITY, PARITY], label: "T", value: "t" };
 
@@ -255,6 +267,25 @@ describe("query-menu-tree utilities", () => {
     it("adds a value, or removes it when present", () => {
       expect(toggleValue(["a"], "b")).toStrictEqual(["a", "b"]);
       expect(toggleValue(["a", "b"], "a")).toStrictEqual(["b"]);
+    });
+  });
+
+  describe(listRelations, () => {
+    it("never takes a solo row in bulk", () => {
+      const relations = listRelations({
+        children: [
+          { label: "Two", value: "two" },
+          { label: "Text", solo: true, value: "text:parity" },
+        ],
+        label: "Parity",
+        value: "parity",
+      });
+
+      expect(relations).toStrictEqual({
+        children: ["two"],
+        descendants: ["two"],
+        leaves: ["two"],
+      });
     });
   });
 });

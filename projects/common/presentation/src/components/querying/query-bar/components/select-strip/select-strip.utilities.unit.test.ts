@@ -1,32 +1,95 @@
 import { describe, expect, it } from "vitest";
 
-import { toReordered, toSelectItems } from "./select-strip.utilities";
+import { toAttributeTree } from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { CATALOG } from "../../query-bar.fixtures";
+
+import { toSelectMenu } from "./select-strip.utilities";
+
+import type { QueryCatalog, QueryState } from "../../query-bar.types";
+
+// 🔐 Private Functions
+
+/** The menu as the strip asks for it, with no attribute beneath another. */
+function menuOf(
+  catalog: QueryCatalog,
+  selecting?: QueryState["selecting"],
+): ReturnType<typeof toSelectMenu> {
+  const { rows } = toAttributeTree(catalog.attributes, "select", "attribute:");
+
+  return toSelectMenu(catalog, selecting, rows);
+}
 
 describe("select-strip.utilities", () => {
-  describe(toReordered, () => {
-    it("puts the moved picks where they were, the others staying", () => {
-      expect(toReordered(["a", "x", "b", "c"], ["c", "a", "b"])).toStrictEqual([
-        "c",
-        "x",
-        "a",
-        "b",
+  describe(toSelectMenu, () => {
+    it("offers the metrics last, and only when there are any", () => {
+      const metrics = [{ name: "Mean", slug: "mean" }];
+      const labels = (catalog: typeof CATALOG): string[] =>
+        menuOf(catalog).items.map(({ label }) => label);
+
+      expect(labels({ ...CATALOG, metrics })).toStrictEqual([
+        "Fields",
+        "Tags",
+        "Metrics",
+      ]);
+      expect(labels(CATALOG)).toStrictEqual(["Fields", "Tags"]);
+    });
+
+    it("lists what is selected heading by heading, unknowns last", () => {
+      const selecting = {
+        attributes: ["prime", "gone", "digits"],
+        metrics: ["mean"],
+      };
+
+      expect(menuOf(CATALOG, selecting).values).toStrictEqual([
+        "attribute:digits",
+        "attribute:prime",
+        "attribute:gone",
+        "metric:mean",
       ]);
     });
-  });
 
-  describe(toSelectItems, () => {
-    it("gives no ellipsis to a branch of leaves", () => {
-      const leaf = { name: "Leaf", slug: "leaf" };
-      const [flat, deep] = toSelectItems([
-        { children: [leaf], name: "Flat", slug: "flat" },
-        {
-          children: [{ children: [leaf], name: "Flat", slug: "inner" }],
-          name: "Deep",
-          slug: "deep",
-        },
+    it("branches by heading as first met, listing the rest at the top", () => {
+      const select = { heading: "Parts" };
+      const catalog = {
+        ...CATALOG,
+        attributes: [
+          { name: "Stem", slug: "stem", strips: ["select" as const] },
+          { name: "Root", select, slug: "root", strips: ["select" as const] },
+          { name: "Gloss", slug: "gloss", strips: ["select" as const] },
+          { name: "Ending", select, slug: "end", strips: ["select" as const] },
+        ],
+      };
+
+      expect(
+        menuOf(catalog).items.map(({ children, label }) => [
+          label,
+          children?.map((child) => child.label),
+        ]),
+      ).toStrictEqual([
+        ["Stem", undefined],
+        ["Parts", ["Root", "Ending"]],
+        ["Gloss", undefined],
       ]);
+      expect(
+        menuOf(catalog, { attributes: ["gloss", "end", "stem"] }).values,
+      ).toStrictEqual(["attribute:gloss", "attribute:stem", "attribute:end"]);
+    });
 
-      expect([flat?.plain, deep?.plain]).toStrictEqual([true, undefined]);
+    it("shows the note given for selecting in place of its own", () => {
+      const catalog = {
+        ...CATALOG,
+        attributes: [
+          {
+            name: "Kind",
+            note: "Its own",
+            select: { note: "To select" },
+            slug: "kind",
+            strips: ["select" as const],
+          },
+        ],
+      };
+
+      expect(menuOf(catalog).items[0]?.note).toBe("To select");
     });
   });
 });

@@ -8,7 +8,9 @@ import type { LayoutName } from "../../../../components/layout-strips/components
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type {
   CascaderNode,
+  QueryAttribute,
   QueryCatalog,
+  QueryCatalogOption,
   QueryState,
 } from "@codebase/presentation";
 
@@ -20,17 +22,19 @@ export interface CalendarCatalogSources {
   comparable?: boolean | undefined;
   /** Every tag root with all its tags, offered or not. */
   fields: readonly EventGroupField[];
+  /** What Group offers, as attributes. */
+  groups: readonly QueryAttribute[];
   /** The sort keys offered; every one when absent. */
   keys?: readonly string[] | undefined;
   layout: LayoutName;
   metricCatalog: Readonly<MetricCatalog>;
-  /** The metrics a metric layout measures. */
-  metrics?: readonly string[] | undefined;
-  /** The table's tag tree of what can be selected. */
-  selectTags: readonly CascaderNode[];
+  /** The table's tag roots and tags that can be selected; none elsewhere. */
+  selectable: readonly QueryCatalogOption[];
+  /** What is selected: a metric layout's metrics, or the table's columns and tags. */
+  selected?: readonly string[] | undefined;
   /** The link's sort, whose fields are listed even where not offered. */
   sorting?: readonly SortLevelInput[] | undefined;
-  /** The facet tree's rows, the tag roots beneath the first. */
+  /** The Sort menu's tree, the tag roots beneath the first. */
   tags: readonly CascaderNode[];
 }
 

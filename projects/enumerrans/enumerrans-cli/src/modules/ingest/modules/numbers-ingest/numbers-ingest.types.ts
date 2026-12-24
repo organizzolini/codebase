@@ -21,3 +21,9 @@ export interface NumberRows {
   readonly divisorEdges: readonly EdgeRow[];
   readonly numbers: readonly IngestedNumber[];
 }
+
+/** One `number_tags` row, as the database stores it. */
+export interface NumberTagRow {
+  readonly tagId: string;
+  readonly value: string;
+}

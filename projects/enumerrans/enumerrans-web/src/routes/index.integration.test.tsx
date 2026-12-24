@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -17,13 +23,6 @@ import { getRouter } from "../router";
 
 import { Route } from "./index";
 
-/** The names of the strip's facets, in order. */
-function facetNames(): (null | string)[] {
-  return [...selectStrip().querySelectorAll("[data-slot=query-facet]")].map(
-    (facet) => facet.textContent,
-  );
-}
-
 /** A link's search, written the way the router writes a nested value. */
 function link(search: Record<string, unknown>): string {
   const parameters = Object.entries(search).map(
@@ -32,30 +31,6 @@ function link(search: Record<string, unknown>): string {
   );
 
   return `/?${parameters.join("&")}`;
-}
-
-/** Opens a facet's ellipsis menu. */
-async function openFacet(name: string): Promise<void> {
-  fireEvent.click(
-    within(selectStrip()).getByRole("button", { name: `${name} options` }),
-  );
-  await screen.findByRole("menu");
-}
-
-/** Renders a link, once its Select strip is drawn. */
-async function renderSelect(
-  search: string,
-): Promise<Awaited<ReturnType<typeof renderNumbersRoute>>> {
-  const rendered = await renderNumbersRoute(search);
-
-  await screen.findByRole("group", { name: "Select" });
-
-  return rendered;
-}
-
-/** The Select strip. */
-function selectStrip(): HTMLElement {
-  return screen.getByRole("group", { name: "Select" });
 }
 
 describe("index", () => {
@@ -140,8 +115,7 @@ describe("index", () => {
     );
     await screen.findByTestId("query-bar");
     const selecting = {
-      fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
-      tags: [],
+      attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
     };
 
     await router.navigate({
@@ -190,7 +164,7 @@ describe("index", () => {
 
   it("keeps an emptied selection in the link", async () => {
     const { router } = await renderNumbersRoute(
-      link({ selecting: { fields: ["digit-sum"], tags: [] } }),
+      link({ selecting: { attributes: ["digit-sum"] } }),
     );
     const strip = await screen.findByRole("group", { name: "Select" });
 
@@ -201,123 +175,45 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        selecting: { fields: [], tags: [] },
+        selecting: { attributes: [] },
       });
     });
   });
 
-  describe("the select strip over the link's three lists", () => {
-    const THREE = {
-      selecting: {
-        fields: ["digit-sum", "divisor-count"],
-        metrics: ["mean-digit-sum"],
-        tags: ["prime", "abundant"],
-      },
-    };
+  it("reopens a range's Outside from the link it wrote", async () => {
+    const { router } = await renderNumbersRoute(
+      link({
+        filtering: {
+          rules: [
+            { field: "digit-sum", operator: "BETWEEN", values: ["3", "6"] },
+          ],
+        },
+      }),
+    );
 
-    it("reads an existing link and leaves it byte for byte", async () => {
-      const search = link(THREE);
-      const { api, router } = await renderSelect(search);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "from 3 to below 6" }),
+    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
-      expect(facetNames()).toStrictEqual([
-        "Digit sum",
-        "Divisor count",
-        "Prime",
-        "Abundant",
-        "Mean digit sum",
-      ]);
-      expect(router.state.location.href).toBe(search);
-
-      await waitFor(() => {
-        expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
-          fields: ["digit-sum", "divisor-count"],
-          tags: ["prime", "abundant"],
-        });
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        filtering: { rules: [{ field: "digit-sum", negated: true }] },
       });
     });
 
-    it.each([
-      ["Digit sum", "Move left", "Move right"],
-      ["Divisor count", "Move right", "Move left"],
-      ["Prime", "Move left", "Move right"],
-      ["Abundant", "Move right", "Move left"],
-    ])("moves %s within its own list only", async (name, stuck, free) => {
-      await renderSelect(link(THREE));
-      await openFacet(name);
+    const written = router.state.location.href;
 
-      expect(
-        screen
-          .getByRole("menuitem", { name: stuck })
-          .getAttribute("aria-disabled"),
-      ).toBe("true");
-      expect(
-        screen
-          .getByRole("menuitem", { name: free })
-          .getAttribute("aria-disabled"),
-      ).not.toBe("true");
-    });
+    cleanup();
+    await renderNumbersRoute(written);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "outside 3 to below 6" }),
+    );
 
-    it("writes a move and a tick to the link as three lists", async () => {
-      const { router } = await renderSelect(link(THREE));
+    const outside = await screen.findByRole("checkbox", { name: "Outside" });
 
-      await openFacet("Prime");
-      fireEvent.click(screen.getByRole("menuitem", { name: "Move right" }));
-
-      await waitFor(() => {
-        expect(router.state.location.href).toBe(
-          link({
-            selecting: {
-              fields: ["digit-sum", "divisor-count"],
-              metrics: ["mean-digit-sum"],
-              tags: ["abundant", "prime"],
-            },
-          }),
-        );
-      });
-
-      fireEvent.click(
-        within(selectStrip()).getByRole("button", { name: "Select" }),
-      );
-      const tree = await screen.findByRole("tree");
-      fireEvent.click(within(tree).getByRole("treeitem", { name: /^Fields/u }));
-      fireEvent.click(
-        within(tree).getByRole("treeitem", { name: /^Repetend length/u }),
-      );
-
-      await waitFor(() => {
-        expect(router.state.location.href).toBe(
-          link({
-            selecting: {
-              fields: ["digit-sum", "divisor-count", "repetend-length"],
-              metrics: ["mean-digit-sum"],
-              tags: ["abundant", "prime"],
-            },
-          }),
-        );
-      });
-    });
-
-    it("offers Fields, Tags and Metrics as plain branches without boxes", async () => {
-      await renderSelect(link(THREE));
-      fireEvent.click(
-        within(selectStrip()).getByRole("button", { name: "Select" }),
-      );
-      const tree = await screen.findByRole("tree");
-      const rows = within(tree).getAllByRole("treeitem");
-
-      expect(rows.map((row) => row.getAttribute("aria-checked"))).toStrictEqual(
-        [null, null, null],
-      );
-      expect(
-        rows.map((row) => row.querySelector("[data-slot=checkbox]")),
-      ).toStrictEqual([null, null, null]);
-      expect(
-        within(tree).queryByRole("button", { name: /options|beneath/u }),
-      ).toBeNull();
-      expect(
-        within(tree).getByRole("treeitem", { name: /^Metrics/u }).textContent,
-      ).toContain("Worked out for each group.");
-    });
+    expect(outside.getAttribute("aria-checked")).toBe("true");
   });
 
   it("round-trips the query state through the URL", async () => {
@@ -325,9 +221,8 @@ describe("index", () => {
       grouping: { levels: ["parity"] },
       layout: "table",
       selecting: {
-        fields: ["digit-sum"],
+        attributes: ["digit-sum"],
         metrics: ["mean-digit-sum"],
-        tags: [],
       },
     };
     const { router } = await renderNumbersRoute(link(state));
@@ -436,7 +331,7 @@ describe("index", () => {
     await renderNumbersRoute(
       link({
         layout: "table",
-        selecting: { fields: ["divisor-count", "digit-sum"], tags: [] },
+        selecting: { attributes: ["divisor-count", "digit-sum"] },
       }),
     );
 
@@ -496,7 +391,7 @@ describe("index", () => {
 
   it("names a stale slug and offers the defaults", async () => {
     const { router } = await renderNumbersRoute(
-      link({ selecting: { fields: ["gone"], tags: [] } }),
+      link({ selecting: { attributes: ["gone"] } }),
       (api) => {
         api.fail("No field is named gone.", "NOT_FOUND");
       },

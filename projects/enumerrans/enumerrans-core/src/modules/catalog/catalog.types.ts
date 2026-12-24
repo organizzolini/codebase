@@ -2,26 +2,67 @@
 
 import type { TagSlug } from "../classify/classify.types";
 
-/** A root, or any tag a number can carry. */
-export type CatalogTagSlug = RootTagSlug | TagSlug;
-
-/** The tags that sit under the aliquot or quasi-aliquot roots. */
-export type FateTagSlug =
+/** A tag that no number carries, only its descendants. */
+export type BranchTagSlug =
+  | "abundance"
+  | "aliquot"
   | "aliquot-fate"
-  | "amicable"
-  | "aspiring"
-  | "betrothed"
+  | "chosen-divisors"
+  | "divisor-averages"
+  | "divisor-rich"
+  | "exact-ratio"
+  | "friendliness"
+  | "in-a-loop"
+  | "in-a-quasi-loop"
+  | "joins-a-loop"
+  | "joins-a-quasi-loop"
+  | "magnitude"
+  | "near-misses"
+  | "perfection"
+  | "primality"
+  | "quasi-abundance"
+  | "quasi-aliquot"
   | "quasi-aliquot-fate"
-  | "quasi-aspiring"
-  | "quasi-perfect"
-  | "quasi-sociable"
-  | "quasi-socially-aspiring"
-  | "quasi-terminates"
-  | "quasi-unresolved"
-  | "sociable"
-  | "socially-aspiring"
-  | "terminates"
-  | "unresolved";
+  | "quasi-touchability"
+  | "touchability";
+
+/** A bucket's bounds, excluding `end`; the lowest has no `start`. */
+export interface BucketBounds {
+  readonly end: number;
+  readonly start?: number;
+}
+
+/** A way of bucketing a field: equal steps, or powers of ten. */
+export type BucketDefinition = {
+  readonly field: FieldSlug;
+  readonly name: string;
+  readonly note: string;
+  readonly rank: number;
+  readonly slug: BucketSlug;
+} & (
+  | { readonly kind: "power-of-ten" }
+  | { readonly kind: "step"; readonly width: number }
+);
+
+/** Every bucket set's slug. */
+export type BucketSlug =
+  | "abundancy-by-0-1"
+  | "abundancy-by-0-5"
+  | "abundancy-by-1"
+  | "aliquot-length-by-10"
+  | "aliquot-sum-by-magnitude"
+  | "bi-unitary-divisor-sum-by-magnitude"
+  | "divisor-count-by-10"
+  | "divisor-sum-by-magnitude"
+  | "infinitary-divisor-sum-by-magnitude"
+  | "quasi-aliquot-length-by-10"
+  | "quasi-aliquot-sum-by-magnitude"
+  | "unitary-aliquot-sum-by-magnitude"
+  | "unitary-divisor-count-by-10"
+  | "unitary-divisor-sum-by-magnitude";
+
+/** A branch no number carries, or a tag one can. */
+export type CatalogTagSlug = BranchTagSlug | TagSlug;
 
 /** A field: one value per number, stored in a column of `numbers`. */
 export interface FieldDefinition {
@@ -63,11 +104,13 @@ export interface GroupDefinition {
   readonly isSortable: boolean;
   readonly kind: GroupKind;
   readonly name: string;
+  /** The tags among `tags` whose filters are not headings. */
+  readonly nestedTags?: readonly TagSlug[];
   readonly note: string;
   readonly rank: number;
   readonly slug: GroupSlug;
-  /** The root whose children are the group's filters. */
-  readonly tag?: RootTagSlug;
+  /** A tag group's filters, one per tag, in order. */
+  readonly tags?: readonly TagSlug[];
   /** The bucket size of a range group. */
   readonly width?: number;
 }
@@ -152,20 +195,17 @@ export interface OeisSequence {
   readonly rank: number;
 }
 
-/** A tag with no parent that also has its own tag group. */
-export type RootTagSlug =
-  | "abundance"
-  | "abundancy-records"
-  | "aliquot-fate"
-  | "friendliness"
-  | "perfection-family"
-  | "primality"
-  | "quasi-aliquot-fate"
-  | "quasi-untouchable"
-  | "untouchable";
-
-/** A tag, its DAG place and the OEIS IDs it cites. */
+/** A tag, its DAG place, menu flags and OEIS IDs. */
 export interface TagDefinition {
+  /** Whether menus show it but let nothing pick it. */
+  readonly isDisabled: boolean;
+  readonly isFilterable: boolean;
+  /** Whether it groups by its children. */
+  readonly isGroupable: boolean;
+  /** Whether it is a column of its children. */
+  readonly isSelectable: boolean;
+  /** Whether its children have a natural order. */
+  readonly isSortable: boolean;
   readonly name: string;
   readonly note: string;
   readonly oeis: readonly string[];
@@ -174,3 +214,9 @@ export interface TagDefinition {
   readonly rank: number;
   readonly slug: CatalogTagSlug;
 }
+
+/** A tag's menu flags. */
+export type TagFlags = Pick<
+  TagDefinition,
+  "isDisabled" | "isFilterable" | "isGroupable" | "isSelectable" | "isSortable"
+>;

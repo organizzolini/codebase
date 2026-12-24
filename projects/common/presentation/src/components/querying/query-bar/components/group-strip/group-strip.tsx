@@ -1,55 +1,40 @@
 import { Layers } from "lucide-react";
 
-import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
-import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  setSlice,
-  toFindGroup,
-  toFold,
-  toListOptions,
-} from "../../query-bar.utilities";
+  toAttributeTree,
+  toGroupRows,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import {
-  toAddedLevels,
+  ListGroupStrip,
+  type ListGroupStripProperties,
+} from "./components/list-group-strip/list-group-strip";
+import {
+  toBulkChanges,
+  toGrouping,
+  toGroupOpener,
   toLevelFacet,
-  toLevelLook,
-  toRemovedLevels,
-  toTreeMenu,
+  toLevelHandlers,
+  toPicks,
+  toToggleOrder,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
-  QueryBarStripProperties,
+  QueryAttributeRow,
   QueryPickChanges,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, what loads filters, and what opens headings. */
-export interface GroupStripProperties extends QueryBarStripProperties {
+/** The list strip's properties, and which levels it edits. */
+export interface GroupStripProperties extends ListGroupStripProperties {
   /**
-   * Whether a level can collapse; every one can when absent.
-   */
-  canCollapse?: ((level: number) => boolean) | undefined;
-  canExpand?: ((level: number) => boolean) | undefined;
-  /**
-   * Groups whose filters failed to load.
-   */
-  failedGroups?: readonly string[] | undefined;
-  /** The opener's tooltip. */
-  hint?: string | undefined;
-  /**
-   * Given a level, counted from 0, the outermost.
-   */
-  onCollapseAll?: ((level: number) => void) | undefined;
-  onExpandAll?: ((level: number) => void) | undefined;
-  /**
-   * Called with a group's slug as a menu opens needing its filters.
-   */
-  onLoadFilters?: ((group: string) => void) | undefined;
-  /**
-   * Levels span the tree: its menu each facet's, emptied ones going.
+   * Levels span the tree and list what they hold, as `grouping.lists`.
    */
   wholeTreeLevels?: boolean | undefined;
 }
@@ -57,7 +42,7 @@ export interface GroupStripProperties extends QueryBarStripProperties {
 // 🧩 Component
 
 /**
- * Renders the group strip: the levels results nest by, outermost first.
+ * Renders the group strip: the groups the results nest by, outermost first, each with all its headings or chosen ones.
  */
 export function GroupStrip(
   properties: Readonly<GroupStripProperties>,
@@ -65,76 +50,60 @@ export function GroupStrip(
   const {
     catalog,
     className,
-    failedGroups = [],
+    failedAttributes = [],
     hint,
     icon = Layers,
     onChange,
-    onLoadFilters,
+    onLoadOptions,
     value,
-    wholeTreeLevels = false,
   } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const chosen = value.grouping?.levels ?? [];
-  const standing = value.grouping ? [] : (catalog.defaultGroup ?? []);
-  const rules = {
-    findGroup: toFindGroup(catalog.groups),
-    wholeTree: wholeTreeLevels,
-  };
-  // The levels standing in for none draw as one, any pick replacing them.
-  const isStanding = standing.length > 0;
-  const drawn = isStanding ? [[...new Set(standing.flat())]] : chosen;
+  const levels = value.grouping?.levels ?? [];
+  const filters = value.grouping?.filters ?? [];
+  const { items, limit, picked } = toGroupOpener(
+    { filters, levels },
+    toAttributeTree<QueryAttributeRow>(
+      toGroupRows(catalog.attributes, true, failedAttributes),
+      "group",
+    ).nodes,
+    catalog.limits?.groupingFilters,
+  );
 
   // 💪 Handlers
-  const handleLevels = (next: readonly (readonly string[])[]): void => {
+  const handleLevels = (next: readonly string[]): void => {
     onChange(
-      setSlice(
-        value,
-        "grouping",
-        next.length === 0 ? undefined : { levels: next },
-      ),
+      setSlice(value, "grouping", toGrouping({ filters, levels: next })),
     );
   };
-  // A menu's changes, picked from the level at an index or from the opener.
-  const handleChanges = (changes: QueryPickChanges, at?: number): void => {
+  const handleChanges = (changes: QueryPickChanges): void => {
     if (changes.added.length > 0 || changes.removed.length > 0) {
-      const from = { ...rules, at };
-      const kept = toRemovedLevels(chosen, changes.removed, from);
+      const picks = toPicks({ filters, levels }, ...toToggleOrder(changes));
 
-      handleLevels(toAddedLevels(kept, changes.added, from));
+      onChange(setSlice(value, "grouping", toGrouping(picks)));
     }
   };
-  const tree = {
-    levels: chosen,
-    limits: catalog.limits,
-    nodes: toGroupNodes(catalog.groups, true, failedGroups),
-    onChanges: handleChanges,
-    onLoadFilters,
-    rules,
-  };
-  const opener = toTreeMenu(tree);
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [index, level] of drawn.entries()) {
-    const from = isStanding ? rules : { ...rules, at: index };
-    const menu = isStanding ? opener : toTreeMenu({ ...tree, rules: from });
+  for (const [index, level] of levels.entries()) {
+    const options = {
+      ...toListOptions(levels, index, handleLevels),
+      ...toLevelHandlers([index], properties),
+    };
 
     facets.push(
       toLevelFacet({
-        failedGroups,
-        handlers: properties,
-        indexes: isStanding ? [...standing.keys()] : [index],
+        catalog,
+        failedAttributes,
+        filters,
         level,
-        limit: menu.limit,
-        look: toLevelLook(catalog, level, rules.findGroup),
+        limit,
         onChanges: handleChanges,
-        onLoadFilters,
-        options: isStanding ? {} : toListOptions(chosen, index, handleLevels),
-        rules: from,
-        treeMenu: isStanding || wholeTreeLevels ? menu : undefined,
+        onLoadOptions,
+        options,
       }),
     );
   }
@@ -142,6 +111,9 @@ export function GroupStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (properties.wholeTreeLevels === true) {
+    return <ListGroupStrip {...properties} />;
+  }
 
   // 🎨 Markup
   return (
@@ -154,7 +126,24 @@ export function GroupStrip(
         facets,
         hint,
         icon,
-        menu: opener,
+        menu: {
+          items,
+          limit,
+          multiple: true,
+          onExpand: onLoadOptions,
+          onValueChange: (next) => {
+            handleChanges(toChanges(picked, next));
+          },
+          // Bulk picks count a narrowed level as picked, so keep its filters.
+          relations: {
+            onValueChange: (next) => {
+              handleChanges(toBulkChanges({ filters, levels }, next));
+            },
+            value: [...levels, ...filters],
+          },
+          value: picked,
+          verb: "Group",
+        },
         title: "Group",
       }}
     />

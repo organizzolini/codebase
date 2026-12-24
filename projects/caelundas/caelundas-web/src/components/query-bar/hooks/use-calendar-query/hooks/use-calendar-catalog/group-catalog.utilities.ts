@@ -1,6 +1,7 @@
 import { Tags } from "lucide-react";
 import { createElement } from "react";
 
+import { toLinkLevel } from "../../../../query-string.utilities";
 import { isFieldSlug } from "../../../use-group-query/event-group-layouts.utilities";
 import { DEFAULT_GROUP_LABEL } from "../../../use-group-query/event-groups.constants";
 
@@ -12,41 +13,11 @@ import type {
 } from "./use-calendar-catalog.types";
 import type {
   CascaderNode,
-  QueryCatalogGroup,
+  QueryAttribute,
   QueryCatalogOption,
 } from "@codebase/presentation";
 
 // 🌎 Public Functions
-
-/**
- * The groups of the facet tree's rows: Tag over each tag root, Date over each edge's periods.
- */
-export function toCatalogGroups(
-  rows: readonly CascaderNode[],
-): QueryCatalogGroup[] {
-  const groups: QueryCatalogGroup[] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const row of rows) {
-    const nested: QueryCatalogGroup[] = [];
-
-    for (const child of row.children ?? []) {
-      nested.push(
-        row.value === "date"
-          ? toEdgeGroup(child)
-          : { ...toGroup(child), filters: toTagOptions(child.children ?? []) },
-      );
-    }
-
-    groups.push({
-      ...toGroup(row),
-      children: nested,
-      defaultOpen: row.value === "tags",
-    });
-  }
-
-  return groups;
-}
 
 /**
  * Names a level: the default "Tags", else each field it groups by, with its tags.
@@ -56,10 +27,43 @@ export function toDescribeLevel(
 ): (slugs: readonly string[]) => LevelLook {
   const whole = new Set(sources.standing.flat());
 
-  return (slugs) =>
-    slugs.length === whole.size && slugs.every((slug) => whole.has(slug))
+  return (entries) => {
+    const slugs = toLinkLevel(entries);
+
+    return slugs.length === whole.size && slugs.every((slug) => whole.has(slug))
       ? describeDefault()
       : joinParts(listParts(slugs, sources));
+  };
+}
+
+/**
+ * The attributes of the Group rows: Tag over each root, Date over each edge's periods. Selectable roots list tags to select.
+ */
+export function toGroupAttributes(
+  rows: readonly CascaderNode[],
+  selectable: readonly QueryCatalogOption[],
+): QueryAttribute[] {
+  const attributes: QueryAttribute[] = [];
+  const offered = new Map(selectable.map((root) => [root.slug, root]));
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const row of rows) {
+    attributes.push({
+      ...toAttribute(row),
+      defaultOpen: row.value === "tags",
+      strips: [],
+    });
+
+    for (const child of row.children ?? []) {
+      if (row.value === "date") {
+        attributes.push(...toEdgeAttributes(child));
+      } else {
+        attributes.push(toRootAttribute(child, offered.get(child.value)));
+      }
+    }
+  }
+
+  return attributes;
 }
 
 /** The facet tree's rows as catalog options, those beneath a root titled. */
@@ -147,29 +151,51 @@ function listParts(
   });
 }
 
-/** A date edge, holding its periods by the API's underscored slugs. */
-function toEdgeGroup(row: CascaderNode): QueryCatalogGroup {
-  const periods: QueryCatalogGroup[] = [];
-
-  for (const period of row.children ?? []) {
-    periods.push({ ...toGroup(period), slug: period.value.replace("-", "_") });
-  }
-
-  return { ...toGroup(row), children: periods };
-}
-
-/** A row as a group with no tags, a folder where the row is one. */
-function toGroup(row: CascaderNode): QueryCatalogGroup {
-  const isFolder =
-    Object.hasOwn(row.data ?? {}, "folder") || row.value === "tags";
-
+/** A row as an attribute offered nowhere yet. */
+function toAttribute(row: CascaderNode): QueryAttribute {
   return {
-    filters: [],
-    ...(isFolder ? { folder: true } : {}),
     icon: row.icon,
     ...(row.keywords && { keywords: row.keywords }),
     name: row.label,
     note: row.description,
     slug: row.value,
+    strips: [],
   };
+}
+
+/** A date edge and its periods, each by the API's underscored slug. */
+function toEdgeAttributes(row: CascaderNode): QueryAttribute[] {
+  const attributes = [{ ...toAttribute(row), parents: ["date"] }];
+
+  for (const period of row.children ?? []) {
+    attributes.push({
+      ...toAttribute(period),
+      parents: [row.value],
+      slug: period.value.replace("-", "_"),
+      strips: ["group"],
+    });
+  }
+
+  return attributes;
+}
+
+/** A tag root: its tags are what Group picks, and what Select lists beneath. */
+function toRootAttribute(
+  row: CascaderNode,
+  selectable: QueryCatalogOption | undefined,
+): QueryAttribute {
+  const tags = toTagOptions(row.children ?? []);
+  const attribute: QueryAttribute = {
+    ...toAttribute(row),
+    ...(tags.length > 0 && { discrete: { options: tags } }),
+    parents: ["tags"],
+    strips: ["group"],
+  };
+
+  if (selectable === undefined) return attribute;
+
+  const { children, folder } = selectable;
+
+  // Select draws a root it cannot tick as a folder; Group boxes every root.
+  return { ...attribute, children, folder, strips: ["group", "select"] };
 }

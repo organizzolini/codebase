@@ -141,9 +141,14 @@ export function toAllDayDisplay(
 export function toCalendarQuery(
   search: Readonly<CalendarSearch>,
   {
+    fields,
     layout,
     metricCatalog,
-  }: Readonly<{ layout: LayoutName; metricCatalog: Readonly<MetricCatalog> }>,
+  }: Readonly<{
+    fields: readonly EventGroupField[];
+    layout: LayoutName;
+    metricCatalog: Readonly<MetricCatalog>;
+  }>,
 ): { state: QueryState } {
   const folded = parseFoldedStrips(search.fold);
   const selecting = toSelecting(search.select, layout, metricCatalog);
@@ -155,8 +160,12 @@ export function toCalendarQuery(
       display: toShownDisplay(search, layout),
       layout,
       ...(folded.length === 0 ? {} : { folded }),
-      ...(selecting === undefined ? {} : { selecting }),
-      ...(levels.length === 0 ? {} : { grouping: { levels } }),
+      ...(selecting === undefined
+        ? {}
+        : { selecting: { attributes: selecting } }),
+      ...(levels.length === 0
+        ? {}
+        : { grouping: { lists: toGroupLists(levels, fields) } }),
       ...(search.sort === undefined
         ? {}
         : { sorting: { levels: search.sort } }),
@@ -191,6 +200,16 @@ export function toColumnsSearch(
   };
 }
 
+/** A group level's references as the link's bare keys, each once. */
+export function toLinkLevel(level: readonly string[]): string[] {
+  const keys = new Set<string>();
+
+  // A `root/key` reference names its key after the slash; a bare one is whole.
+  for (const entry of level) keys.add(entry.slice(entry.indexOf("/") + 1));
+
+  return [...keys];
+}
+
 /** The link of a state over the previous one; a new grouping, sort or column returns to the first page. */
 export function toQueryString(
   { state }: Readonly<{ state: QueryState }>,
@@ -209,7 +228,10 @@ export function toQueryString(
   const sort = toSortSearch(state.sorting?.levels);
   const isSortChanged =
     JSON.stringify(sort) !== JSON.stringify(toSortSearch(previous.sort));
-  const group = toGroupSearch(state.grouping?.levels, fields);
+  const group = toGroupSearch(
+    state.grouping?.lists?.map((level) => toLinkLevel(level)),
+    fields,
+  );
   const isGroupChanged =
     JSON.stringify(group) !== JSON.stringify(previous.group);
   const search: CalendarSearch = {
@@ -220,7 +242,7 @@ export function toQueryString(
     page: isSortChanged || isGroupChanged ? undefined : previous.page,
     sort,
   };
-  return toSelectSearch(search, state.selecting, {
+  return toSelectSearch(search, state.selecting?.attributes, {
     fields,
     layout,
     metricCatalog,
@@ -309,6 +331,24 @@ function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
   return isSame(display, defaultDisplay()) ? undefined : display;
 }
 
+/**
+ * The link's levels as the group strip's references: a tag's key under the first root holding it.
+ */
+function toGroupLists(
+  levels: EventGrouping,
+  fields: readonly EventGroupField[],
+): string[][] {
+  const references = new Map<string, string>();
+
+  for (const field of fields) {
+    for (const { id } of field.values) {
+      if (!references.has(id)) references.set(id, `${field.id}/${id}`);
+    }
+  }
+
+  return levels.map((level) => level.map((key) => references.get(key) ?? key));
+}
+
 /** The link's grouping: none for no level, or for the default. */
 function toGroupSearch(
   levels: EventGrouping | undefined,
@@ -342,7 +382,7 @@ function toSelecting(
   select: readonly string[] | undefined,
   layout: LayoutName,
   metricCatalog: Readonly<MetricCatalog>,
-): QueryState["selecting"] {
+): readonly string[] | undefined {
   if (isMetricLayout(layout)) {
     const linked = readSelectedMetrics(select);
 
@@ -357,7 +397,7 @@ function toSelecting(
 /** The link with the strips' selection; an untouched one keeps its spelling and order. */
 function toSelectSearch(
   search: CalendarSearch,
-  selecting: QueryState["selecting"],
+  selecting: readonly string[] | undefined,
   {
     fields,
     layout,

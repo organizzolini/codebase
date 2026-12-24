@@ -10,3 +10,12 @@ export const OPERATOR_NAMES = {
 
 /** Leads the value of a numeric field in the filter menus. */
 export const RANGE_PREFIX = "range:";
+
+/** Leads the value of a text attribute in the filter menus. */
+export const TEXT_PREFIX = "text:";
+
+/** The submenus of attributes without options, by kind. */
+export const KINDS = [
+  { label: "Range", prefix: RANGE_PREFIX },
+  { label: "Text", prefix: TEXT_PREFIX },
+] as const;

@@ -48,17 +48,17 @@ const FIELDS = createEventGroupFields([
 const CONTEXT = { fields: FIELDS, metricCatalog: CATALOG };
 
 function read(search: CalendarSearch, layout: LayoutName): QueryState {
-  return toCalendarQuery(search, { layout, metricCatalog: CATALOG }).state;
+  return toCalendarQuery(search, { ...CONTEXT, layout }).state;
 }
 
 /** The link after the strips select something else over it. */
 function select(
   previous: CalendarSearch,
   layout: LayoutName,
-  selecting: NonNullable<QueryState["selecting"]>,
+  attributes: readonly string[],
 ): CalendarSearch {
   return toQueryString(
-    { state: { ...read(previous, layout), selecting } },
+    { state: { ...read(previous, layout), selecting: { attributes } } },
     { ...CONTEXT, layout, previous },
   );
 }
@@ -87,7 +87,7 @@ describe("query string", () => {
       expect(
         toCalendarQuery(
           { fold: "sort", sort: [{ field: "name", order: "ASCENDING" }] },
-          { layout: "timeline", metricCatalog: CATALOG },
+          { ...CONTEXT, layout: "timeline" },
         ).state,
       ).toStrictEqual({
         display: ["colors"],
@@ -171,6 +171,79 @@ describe("query string", () => {
       };
 
       expect(toQueryString({ state }, context).page).toBeUndefined();
+    });
+  });
+
+  describe("grouping", () => {
+    const groups = createEventGroupFields([
+      facet({
+        id: "body",
+        name: "Body",
+        values: [
+          facetValue({
+            count: 1,
+            depth: 1,
+            id: "planet",
+            name: "Planet",
+            path: "planet",
+          }),
+        ],
+      }),
+      facet({
+        id: "sign",
+        name: "Sign",
+        values: [
+          facetValue({
+            count: 1,
+            depth: 1,
+            id: "planet",
+            name: "Planet",
+            path: "planet",
+          }),
+        ],
+      }),
+    ]);
+    const context = {
+      fields: groups,
+      layout: "table" as const,
+      metricCatalog: CATALOG,
+    };
+    const lists = (
+      group: NonNullable<CalendarSearch["group"]>,
+    ): QueryState["grouping"] =>
+      toCalendarQuery({ group }, context).state.grouping;
+
+    it("reads a tag's key under the first root holding it, and the rest as written", () => {
+      expect(
+        lists([["planet", "body"], ["during_month"], ["nothing"]]),
+      ).toStrictEqual({
+        lists: [["body/planet", "body"], ["during_month"], ["nothing"]],
+      });
+    });
+
+    it("writes each reference back as its key, once in a level", () => {
+      const state = {
+        display: ["colors"],
+        grouping: {
+          lists: [["body/planet", "sign/planet"], ["sign/planet"]],
+        },
+        layout: "table",
+      };
+
+      expect(
+        toQueryString({ state }, { ...context, previous: {} }).group,
+      ).toStrictEqual([["planet"], ["planet"]]);
+    });
+
+    it("writes a link back as it was read", () => {
+      const group = [["sign", "planet"], ["during_month"]];
+      const next = toQueryString(toCalendarQuery({ group }, context), {
+        ...context,
+        previous: { group, page: 2 },
+      });
+
+      expect(next.group).toStrictEqual(group);
+      expect(next.page).toBe(2);
     });
   });
 
@@ -281,14 +354,12 @@ describe("query string", () => {
     const BOTH = ["sign", "name", "events", "total-duration"];
 
     it("is read by kind from one list, the table's and the Charts' own", () => {
-      expect(read({ select: BOTH }, "table").selecting).toStrictEqual([
-        "sign",
-        "name",
-      ]);
-      expect(read({ select: BOTH }, "charts").selecting).toStrictEqual([
-        "events",
-        "duration",
-      ]);
+      expect(
+        read({ select: BOTH }, "table").selecting?.attributes,
+      ).toStrictEqual(["sign", "name"]);
+      expect(
+        read({ select: BOTH }, "charts").selecting?.attributes,
+      ).toStrictEqual(["events", "duration"]);
       expect(
         read({ select: BOTH }, "calendar-month").selecting,
       ).toBeUndefined();
@@ -303,14 +374,12 @@ describe("query string", () => {
     });
 
     it("stands for a layout's defaults where the list names none of its kind", () => {
-      expect(read({ select: ["events"] }, "table").selecting).toStrictEqual([
-        "name",
-        "start",
-        "end",
-      ]);
-      expect(read({ select: ["sign"] }, "charts").selecting).toStrictEqual(
-        CATALOG.defaults.charts,
-      );
+      expect(
+        read({ select: ["events"] }, "table").selecting?.attributes,
+      ).toStrictEqual(["name", "start", "end"]);
+      expect(
+        read({ select: ["sign"] }, "charts").selecting?.attributes,
+      ).toStrictEqual(CATALOG.defaults.charts);
       expect(defaultSelect("table", CATALOG)).toStrictEqual([
         "name",
         "start",

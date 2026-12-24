@@ -1,70 +1,28 @@
 import { describe, expect, it } from "vitest";
 
-import { toFindGroup } from "../../query-bar.utilities";
-
 import {
-  toAddedLevels,
-  toLevelLimit,
+  toChangedPicks,
+  toGrouping,
   toPartialNodes,
-  toRemovedLevels,
+  toPicks,
+  toPlacedNodes,
 } from "./group-strip.utilities";
 
-import type { QueryPickChanges } from "../../query-bar.types";
-import type { LevelRules } from "./group-strip.types";
-
-const findGroup = toFindGroup([
-  {
-    filters: [
-      { name: "Even", slug: "even" },
-      { name: "Odd", slug: "odd" },
-    ],
-    levelPrefix: "parity/",
-    name: "Parity",
-    slug: "parity",
-  },
-  { levelPrefix: "primes/", name: "Primes", slug: "primes" },
-]);
-const one = { findGroup, wholeTree: false };
-const whole = { findGroup, wholeTree: true };
-
-/** The levels after a menu's changes, as the strip applies them. */
-function toChangedLevels(
-  levels: string[][],
-  { added, removed }: QueryPickChanges,
-  rules: LevelRules,
-): string[][] {
-  return toAddedLevels(toRemovedLevels(levels, removed, rules), added, rules);
-}
+import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 
 describe("group strip utilities", () => {
-  describe(toLevelLimit, () => {
-    it("caps nothing without limits", () => {
-      expect(toLevelLimit([["parity"]], one)).toBeUndefined();
-      expect(toLevelLimit([["parity"]], one, {})?.blocks).toBeUndefined();
-    });
+  describe(toGrouping, () => {
+    it("keeps only the filters of its levels, and nothing without levels", () => {
+      const filters = ["parity/even", "primes/two"];
 
-    it("blocks what would add a level past the most there may be", () => {
-      const limit = toLevelLimit([["parity"]], one, { groupingLevels: 1 });
-
-      expect(limit?.blocks(["primes"])).toBe(true);
-      expect(limit?.blocks(["parity/even"])).toBe(false);
-      expect(limit?.reason).toBe("Level limit for this grouping: 1.");
-    });
-
-    it("lets a grouping already past the most change without growing", () => {
-      const levels = [["parity"], ["primes"]];
-      const limit = toLevelLimit(levels, one, { groupingLevels: 1 });
-
-      expect(limit?.blocks(["parity/even"])).toBe(false);
-    });
-
-    it("blocks a filter past the most, never a group's own box", () => {
-      const limit = toLevelLimit([["parity/even"]], one, {
-        groupingFilters: 1,
+      expect(toGrouping({ filters, levels: ["parity"] })).toStrictEqual({
+        filters: ["parity/even"],
+        levels: ["parity"],
       });
-
-      expect(limit?.blocks(["parity/odd"])).toBe(true);
-      expect(limit?.blocks(["primes"])).toBe(false);
+      expect(toGrouping({ filters: [], levels: ["parity"] })).toStrictEqual({
+        levels: ["parity"],
+      });
+      expect(toGrouping({ filters, levels: [] })).toBeUndefined();
     });
   });
 
@@ -76,9 +34,7 @@ describe("group strip utilities", () => {
       ];
 
       expect(
-        toPartialNodes(groups, ["primes/two"], new Set(["primes"])).map(
-          (node) => node.partial,
-        ),
+        toPartialNodes(groups, ["primes/two"]).map((node) => node.partial),
       ).toStrictEqual([false, true]);
     });
   });
@@ -92,94 +48,145 @@ describe("group strip utilities", () => {
     };
 
     it.each([
-      ["a level", [nested], ["primes"], []],
-      ["a filter", [nested], ["primes/two"], ["primes"]],
-      ["a category's level", [category], ["primes"], []],
+      ["a level", [nested], ["primes"]],
+      ["a filter", [nested], ["primes/two"]],
+      ["a category's level", [category], ["primes"]],
     ])(
       "reads as partial when %s beneath is picked",
-      (_name, children, picked, narrowed) => {
+      (_name, children, picked) => {
         const groups = [{ children, label: "Parity", value: "parity" }];
 
-        expect(
-          toPartialNodes(groups, picked, new Set(narrowed))[0]?.partial,
-        ).toBe(true);
+        expect(toPartialNodes(groups, picked)[0]?.partial).toBe(true);
       },
     );
   });
 
-  describe("a menu's changes", () => {
+  describe(toPicks, () => {
+    const picks = { filters: ["parity/even"], levels: ["parity"] };
+
     it("widens a narrowed level from its box, and adds or removes others", () => {
+      expect(toPicks(picks, "parity")).toStrictEqual({
+        filters: [],
+        levels: ["parity"],
+      });
+      expect(toPicks(picks, "primes").levels).toStrictEqual([
+        "parity",
+        "primes",
+      ]);
       expect(
-        toChangedLevels(
-          [["parity/even"]],
-          { added: ["parity"], removed: [] },
-          one,
-        ),
-      ).toStrictEqual([["parity"]]);
-      expect(
-        toChangedLevels([["parity"]], { added: ["primes"], removed: [] }, one),
-      ).toStrictEqual([["parity"], ["primes"]]);
-      expect(
-        toChangedLevels([["parity"]], { added: [], removed: ["parity"] }, one),
+        toPicks({ filters: [], levels: ["parity"] }, "parity").levels,
       ).toStrictEqual([]);
     });
+
+    it("toggles a filter, adding its level", () => {
+      expect(toPicks(picks, "primes/two")).toStrictEqual({
+        filters: ["parity/even", "primes/two"],
+        levels: ["parity", "primes"],
+      });
+      expect(toPicks(picks, "parity/even").filters).toStrictEqual([]);
+    });
+  });
+
+  describe(toChangedPicks, () => {
+    const none = { filters: [], levels: [] };
 
     it("adds several groups and filters in any order", () => {
       expect(
-        toChangedLevels(
-          [["parity/even"]],
-          { added: ["primes/two", "parity/odd", "primes"], removed: [] },
-          one,
+        toChangedPicks(
+          { filters: ["parity/even"], levels: ["parity"] },
+          { added: ["parity/odd", "parity", "primes"], removed: [] },
         ),
-      ).toStrictEqual([["parity/even", "parity/odd"], ["primes/two"]]);
+      ).toStrictEqual({
+        filters: ["parity/odd"],
+        levels: ["parity", "primes"],
+      });
     });
 
-    it("widens a level emptied of filters, unless it is over the whole tree", () => {
-      const changes = { added: [], removed: ["parity/even"] };
+    it("clears several, a group after its filters", () => {
+      const picks = {
+        filters: ["parity/even", "parity/odd"],
+        levels: ["parity", "primes"],
+      };
 
-      expect(toChangedLevels([["parity/even"]], changes, one)).toStrictEqual([
-        ["parity"],
-      ]);
-      expect(toChangedLevels([["parity/even"]], changes, whole)).toStrictEqual(
-        [],
+      expect(
+        toChangedPicks(picks, {
+          added: [],
+          removed: ["primes", "parity/even", "parity/odd"],
+        }),
+      ).toStrictEqual({ filters: [], levels: ["parity"] });
+      expect(toChangedPicks(none, { added: [], removed: [] })).toStrictEqual(
+        none,
       );
-      // Another level still holds the group, so the emptied one goes.
-      expect(
-        toChangedLevels([["parity/even"], ["parity/odd"]], changes, one),
-      ).toStrictEqual([["parity/odd"]]);
+    });
+  });
+
+  describe(toPlacedNodes, () => {
+    const leaf = (value: string): { label: string; value: string } => ({
+      label: value,
+      value,
     });
 
-    it("drops a level cleared of its filters and its group at once", () => {
-      expect(
-        toChangedLevels(
-          [["parity/even", "parity/odd"], ["primes"]],
+    it("puts a nested row where its option is, at any depth", () => {
+      const parity = {
+        children: [
           {
-            added: [],
-            removed: ["primes", "parity", "parity/even", "parity/odd"],
+            children: [leaf("parity/loop"), leaf("parity/joins")],
+            defaultOpen: true,
+            label: "Kinds",
+            value: "category:parity/Kinds",
           },
-          one,
-        ),
-      ).toStrictEqual([]);
-    });
+          leaf("parity/unresolved"),
+          // What it nests: one in a category of its own, one with no option.
+          {
+            children: [leaf("loop")],
+            defaultOpen: true,
+            label: "Cycles",
+            value: "category:Cycles",
+          },
+          leaf("other"),
+        ],
+        label: "Parity",
+        nests: true,
+        value: "parity",
+      };
+      const [placed] = toPlacedNodes([parity]);
 
-    it("stands a group's box for the group once", () => {
       expect(
-        toChangedLevels(
-          [["parity/even"], ["primes"], ["parity/odd"]],
-          { added: ["parity"], removed: [] },
-          whole,
-        ),
-      ).toStrictEqual([["parity"], ["primes"]]);
+        placed?.children?.map((node) => [
+          node.value,
+          node.children?.map((child) => child.value),
+        ]),
+      ).toStrictEqual([
+        ["category:parity/Kinds", ["loop", "parity/joins"]],
+        ["parity/unresolved", undefined],
+        ["other", undefined],
+      ]);
     });
+  });
 
-    it("adds a new group right after the level picked from", () => {
-      expect(
-        toChangedLevels(
-          [["parity"], ["parity/odd"]],
-          { added: ["primes"], removed: [] },
-          { ...whole, at: 0 },
-        ),
-      ).toStrictEqual([["parity"], ["primes"], ["parity/odd"]]);
+  it("places a nested row under each parent sharing the options", () => {
+    const options = [
+      { label: "Loop", value: "parity/loop" },
+      { label: "Other", value: "parity/other" },
+    ];
+    const parity = (): QueryMenuNode => ({
+      children: [...options, { label: "Loop", value: "loop" }],
+      label: "Parity",
+      nests: true,
+      value: "parity",
     });
+    const placed = toPlacedNodes([
+      { children: [parity()], label: "A", value: "category:parent:a" },
+      { children: [parity()], label: "B", value: "category:parent:b" },
+    ]);
+
+    expect(
+      placed.map((folder) =>
+        folder.children?.[0]?.children?.map((node) => node.value),
+      ),
+    ).toStrictEqual([
+      ["loop", "parity/other"],
+      ["loop", "parity/other"],
+    ]);
   });
 });

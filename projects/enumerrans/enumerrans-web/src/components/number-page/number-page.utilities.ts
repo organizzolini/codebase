@@ -1,11 +1,13 @@
 import { notFound } from "@tanstack/react-router";
 
+import { toError } from "@codebase/presentation";
+
 import {
   CatalogDocument,
   NumberDocument,
 } from "../../graphql/generated/operations";
 import { ApiError } from "../numbers-page/numbers-page.constants";
-import { queryApi, toError } from "../numbers-page/numbers-page.utilities";
+import { queryApi } from "../numbers-page/numbers-page.utilities";
 
 import { MAX_NUMBER, NUMBER_PATTERN } from "./number-page.constants";
 

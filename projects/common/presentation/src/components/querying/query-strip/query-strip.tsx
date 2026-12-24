@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Button } from "../../ui/button";
 import { ButtonGroup } from "../../ui/button-group";
+import { toCallerMenu } from "../query-menu-nodes/query-menu-nodes.utilities";
 
 import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/query-facet-folded-button";
 import { QueryFacet } from "./components/query-facet/query-facet";
@@ -31,6 +32,10 @@ export interface QueryStripProperties {
    * The caller's own facets, drawn before and after the model's.
    */
   added?: QueryStripAdditions | undefined;
+  /**
+   * The caller's own rows of the opener's menu, ticked and picked apart.
+   */
+  caller?: Parameters<typeof toCallerMenu>[1] | undefined;
   className?: string | undefined;
   /**
    * How the strip folds; it does not when absent.
@@ -51,7 +56,14 @@ export interface QueryStripProperties {
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
-  const { added, className = "contents", fold, menus, model } = properties;
+  const {
+    added,
+    caller,
+    className = "contents",
+    fold,
+    menus,
+    model,
+  } = properties;
   const { closeOnPick, extra, hint, menu, panel, title } = model;
   const facets = [
     ...(added?.before ?? []),
@@ -68,6 +80,20 @@ export function QueryStrip(
   const counted = facets.filter((facet) => facet.pinned !== true);
   const folded = toFoldedStrip(fold, counted.length);
   const isAttached = facets.length > 0 || Boolean(extra);
+  const opened =
+    caller === undefined || menu === undefined
+      ? menu
+      : {
+          ...menu,
+          ...toCallerMenu(
+            {
+              items: menu.items,
+              onChange: menu.onValueChange,
+              value: menu.value,
+            },
+            caller,
+          ),
+        };
 
   // 💪 Handlers
 
@@ -103,7 +129,7 @@ export function QueryStrip(
               >
                 <QueryMenuPopover
                   closeOnPick={closeOnPick === true}
-                  menu={menu && { ...menus, ...menu }}
+                  menu={opened && { ...menus, ...opened }}
                   panel={panel}
                   title={title}
                   trigger={

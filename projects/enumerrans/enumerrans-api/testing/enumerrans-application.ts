@@ -19,8 +19,11 @@ import { NumberModule } from "../src/modules/number/number.module";
 import { NumbersModule } from "../src/modules/numbers/numbers.module";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, ModuleMetadata } from "@nestjs/common";
 import type { Server } from "node:http";
+
+/** The DuckLake table, as the migration's ingest job names it. */
+const ANALYTICAL_TABLES = ["numbers"];
 
 /** Starting Postgres and ingesting the numbers takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 240_000;
@@ -65,31 +68,60 @@ export interface EnumerransApplication {
 /** An error a response carries, with its code. */
 export type GraphqlError = z.infer<typeof errorSchema>;
 
-/** Starts the API on a migrated roaring database and fills it with the real ingest. */
-export async function startEnumerransApplication(): Promise<EnumerransApplication> {
-  const database = await startDatabaseTestingModule({
-    database: EnumerransDatabaseModule,
-    entities: [...ENUMERRANS_DATABASE_ENTITIES],
-    extensions: ["roaringbitmap"],
-    imports: [
-      GraphQLModule.forRoot<ApolloDriverConfig>({
-        autoSchemaFile: true,
-        driver: ApolloDriver,
-        playground: false,
-      }),
-      CatalogModule,
-      LevelsModule,
-      NumberModule,
-      NumbersModule,
-    ],
-    migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
-    project: "enumerrans",
-    validate: (config) => environmentSchema.parse(config),
+/**
+ * Runs the real `ingest` as its own process, with the database's environment,
+ * from inside the workspace so the swc hook resolves.
+ */
+export async function ingest(
+  environment: Readonly<Record<string, string>>,
+): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    execFile(
+      process.execPath,
+      [
+        "--import",
+        "@swc-node/register/esm-register",
+        "src/enumerrans-cli.main.ts",
+        "ingest",
+        "--max",
+        String(INGESTED_MAXIMUM),
+      ],
+      {
+        cwd: CLI_ROOT,
+        env: {
+          ...process.env,
+          ...environment,
+          SWC_NODE_PROJECT: "configuration/tsconfig.json",
+        },
+      },
+      (error) => {
+        if (error === null) {
+          resolve();
+        } else {
+          reject(
+            new Error(`The ingest failed: ${error.message}`, { cause: error }),
+          );
+        }
+      },
+    );
   });
+}
+
+/** Starts the API on the database `startNumbersDatabase` fills. */
+export async function startEnumerransApplication(): Promise<EnumerransApplication> {
+  const database = await startNumbersDatabase([
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      autoSchemaFile: true,
+      driver: ApolloDriver,
+      playground: false,
+    }),
+    CatalogModule,
+    LevelsModule,
+    NumberModule,
+    NumbersModule,
+  ]);
 
   try {
-    await ingest(database.container.environment);
-
     const application =
       database.module.createNestApplication<INestApplication<Server>>();
 
@@ -129,42 +161,57 @@ export async function startEnumerransApplication(): Promise<EnumerransApplicatio
 }
 
 /**
- * Runs the real `ingest` as its own process, with the database's environment,
- * from inside the workspace so the swc hook resolves.
+ * A database the real ingest filled, and its DuckLake table the real
+ * analytical ingest filled from it.
  */
-async function ingest(
-  environment: Readonly<Record<string, string>>,
-): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    execFile(
-      process.execPath,
-      [
-        "--import",
-        "@swc-node/register/esm-register",
-        "src/enumerrans-cli.main.ts",
-        "ingest",
-        "--max",
-        String(INGESTED_MAXIMUM),
-      ],
-      {
-        cwd: CLI_ROOT,
-        env: {
-          ...process.env,
-          ...environment,
-          SWC_NODE_PROJECT: "configuration/tsconfig.json",
-        },
-      },
-      (error) => {
-        if (error === null) {
-          resolve();
-        } else {
-          reject(
-            new Error(`The ingest failed: ${error.message}`, { cause: error }),
-          );
-        }
-      },
-    );
+export async function startNumbersDatabase(
+  imports: NonNullable<ModuleMetadata["imports"]>,
+): Promise<DatabaseTestingModule> {
+  const database = await startDatabaseTestingModule({
+    analytical: true,
+    database: EnumerransDatabaseModule,
+    entities: [...ENUMERRANS_DATABASE_ENTITIES],
+    extensions: ["roaringbitmap"],
+    imports,
+    migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
+    project: "enumerrans",
+    validate: (config) => environmentSchema.parse(config),
   });
+
+  try {
+    await ingest(database.container.environment);
+    await ingestAnalyticalData(database);
+
+    return database;
+  } catch (error) {
+    await database.close();
+    throw error;
+  }
+}
+
+/**
+ * Runs the ingest pg_cron runs. A backend that ingested before can lose the
+ * commit to a conflict, which a second try reads afresh.
+ */
+async function ingestAnalyticalData(
+  database: DatabaseTestingModule,
+): Promise<void> {
+  const run = async (): Promise<void> => {
+    await database.dataSource.query(
+      "call enumerrans_analytical.ingest_analytical_data('enumerrans', $1::text[])",
+      [ANALYTICAL_TABLES],
+    );
+  };
+
+  try {
+    await run();
+  } catch (error) {
+    if (!String(error).includes("Transaction conflict")) {
+      throw error;
+    }
+
+    await run();
+  }
 }
 
 /** Posts a document and returns the response's data and errors. */

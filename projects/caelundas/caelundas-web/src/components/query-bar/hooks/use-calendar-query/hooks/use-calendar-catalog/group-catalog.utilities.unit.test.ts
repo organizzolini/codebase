@@ -7,8 +7,8 @@ import {
 import { createEventGroupFields } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import {
-  toCatalogGroups,
   toDescribeLevel,
+  toGroupAttributes,
   toTagOptions,
 } from "./group-catalog.utilities";
 
@@ -46,7 +46,7 @@ describe("the group catalog", () => {
     });
 
     it("joins the root, the period and the tags of a mixed level", () => {
-      expect(describeLevel()(["body_sun", "during_day"])).toMatchObject({
+      expect(describeLevel()(["body/body_sun", "during_day"])).toMatchObject({
         name: "1 Body, During · Day",
         title: "Body › Sun, During · Day",
       });
@@ -58,39 +58,78 @@ describe("the group catalog", () => {
     });
   });
 
-  describe(toCatalogGroups, () => {
+  describe(toGroupAttributes, () => {
     it("gives a tag root its tags and a date edge its periods by the API's slug", () => {
-      const groups = toCatalogGroups([
+      const attributes = toGroupAttributes(
+        [
+          {
+            children: [
+              {
+                children: [{ label: "Sun", value: "body_sun" }],
+                label: "Body",
+                value: "body",
+              },
+              { label: "Sign", value: "sign" },
+            ],
+            label: "Tag",
+            value: "tags",
+          },
+          {
+            children: [
+              {
+                children: [{ label: "Day", value: "during-day" }],
+                label: "During",
+                value: "during",
+              },
+            ],
+            label: "Date",
+            value: "date",
+          },
+        ],
+        [],
+      );
+
+      expect(
+        attributes.map(({ parents, slug, strips }) => [slug, parents, strips]),
+      ).toStrictEqual([
+        ["tags", undefined, []],
+        ["body", ["tags"], ["group"]],
+        ["sign", ["tags"], ["group"]],
+        ["date", undefined, []],
+        ["during", ["date"], []],
+        ["during_day", ["during"], ["group"]],
+      ]);
+      expect(attributes[1]?.discrete?.options).toMatchObject([
+        { slug: "body_sun" },
+      ]);
+      expect(attributes[2]).not.toHaveProperty("discrete");
+    });
+
+    it("lists a root's selectable tags beneath it, and no box where it is a folder", () => {
+      const rows = [
         {
           children: [
-            {
-              children: [{ label: "Sun", value: "body_sun" }],
-              label: "Body",
-              value: "body",
-            },
+            { label: "Body", value: "body" },
+            { label: "Sign", value: "sign" },
           ],
           label: "Tag",
           value: "tags",
         },
+      ];
+      const [, body, sign] = toGroupAttributes(rows, [
         {
-          children: [
-            {
-              children: [{ label: "Day", value: "during-day" }],
-              label: "During",
-              value: "during",
-            },
-          ],
-          label: "Date",
-          value: "date",
+          children: [{ name: "Sun", slug: "body_sun" }],
+          name: "Body",
+          slug: "body",
         },
+        { folder: true, name: "Sign", slug: "sign" },
       ]);
 
-      expect(groups[0]?.children?.[0]?.filters).toMatchObject([
-        { slug: "body_sun" },
-      ]);
-      expect(groups[1]?.children?.[0]?.children).toMatchObject([
-        { slug: "during_day" },
-      ]);
+      expect(body).toMatchObject({
+        children: [{ slug: "body_sun" }],
+        strips: ["group", "select"],
+      });
+      expect(sign).toMatchObject({ folder: true, strips: ["group", "select"] });
     });
   });
 

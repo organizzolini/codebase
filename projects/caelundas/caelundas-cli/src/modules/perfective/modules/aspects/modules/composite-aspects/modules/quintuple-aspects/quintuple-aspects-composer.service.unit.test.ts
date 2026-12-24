@@ -49,6 +49,26 @@ describe(QuintupleAspectsComposerService, () => {
     expect(event).toBeNull();
   });
 
+  it("names a pentagram the same whatever order its bodies are found in", () => {
+    const orders: Body[][] = [
+      ["venus", "moon", "jupiter", "sun", "mars"],
+      ["mars", "sun", "jupiter", "moon", "venus"],
+    ];
+    const summaries = orders.map(
+      (found) =>
+        service.buildPentagramEvent(
+          found,
+          "forming",
+          moment.utc("2024-03-21T12:00:00.000Z"),
+        )?.summary,
+    );
+
+    expect(summaries).toStrictEqual([
+      "⭐♃♂️🌙☀️♀️ Jupiter, Mars, Moon, Sun, Venus pentagram",
+      "⭐♃♂️🌙☀️♀️ Jupiter, Mars, Moon, Sun, Venus pentagram",
+    ]);
+  });
+
   it("returns null when pentagram path has no starting body", () => {
     const orderedBodies = service.traversePentagramPath(
       new Map(),

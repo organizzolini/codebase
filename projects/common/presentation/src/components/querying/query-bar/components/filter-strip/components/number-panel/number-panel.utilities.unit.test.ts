@@ -1,29 +1,29 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../../../query-bar.fixtures";
 
-import { toFieldFacet } from "./number-panel.utilities";
+import { toNumberFacet } from "./number-panel.utilities";
 
-describe(toFieldFacet, () => {
-  it("draws the operator and value buttons of an unfinished rule", () => {
-    const rule = { field: "digits", operator: "gte", values: [] } as const;
-    const facet = toFieldFacet(rule, {
+describe(toNumberFacet, () => {
+  it("names a comparison in words, asking for its value", () => {
+    const rule = { field: "digits", operator: "LTE", values: [] } as const;
+    const facet = toNumberFacet(rule, {
       catalog: CATALOG,
-      failedGroups: [],
+      failedAttributes: [],
       index: 0,
-      onLoadFilters: undefined,
-      onRules: () => {},
+      onLoadOptions: undefined,
+      onRules: vi.fn<() => void>(),
       options: {},
-      renderPanel: () => {
-        throw new Error("A comparison draws no range.");
-      },
+      renderPanel: vi.fn<() => never>(),
+      renderTextPanel: vi.fn<() => never>(),
       rules: [rule],
       targets: [],
+      texts: new Set(),
       toLimit: () => undefined,
     });
 
-    expect(facet.segments?.map(({ label }) => label)).toStrictEqual([
-      "is at least",
+    expect(facet.segments?.map((segment) => segment.label)).toStrictEqual([
+      "is at most",
       "Enter...",
     ]);
   });

@@ -1,37 +1,116 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { useState } from "react";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { EMPTY_QUERY } from "../../query-bar.fixtures";
+import { EMPTY_QUERY, TREE_CATALOG } from "../../query-bar.fixtures";
 
 import { SelectStrip } from "./select-strip";
 
 import type { QueryCatalog, QueryState } from "../../query-bar.types";
+import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
-/** Two picks, and a heading over two more. */
-const CATALOG: QueryCatalog = {
-  displays: [],
-  fields: [],
-  groups: [],
-  layouts: [],
-  selects: [
-    { name: "Name", slug: "name" },
-    { name: "Start", slug: "start" },
-    {
-      children: [
-        { name: "Mars", slug: "mars", title: "Body › Mars" },
-        { name: "Venus", slug: "venus" },
-      ],
-      name: "Bodies",
-      picksLeaves: true,
-      slug: "bodies",
-    },
-  ],
-  views: [],
+/** The tree beneath a select heading. */
+const HEADED: QueryCatalog = {
+  ...TREE_CATALOG,
+  attributes: TREE_CATALOG.attributes.map((attribute) =>
+    attribute.slug === "size" || attribute.slug === "parity"
+      ? { ...attribute, select: { heading: "Fields" } }
+      : attribute,
+  ),
 };
 
 // 🔐 Private Functions
+
+/** Every query the strip handed over, in order. */
+const emitted: QueryState[] = [];
+
+/** The strip over a query it keeps. */
+function Harness(
+  properties: Readonly<{ catalog: QueryCatalog; initial: QueryState }>,
+): ReactNode {
+  const [value, setValue] = useState<QueryState>(properties.initial);
+
+  return (
+    <SelectStrip
+      catalog={properties.catalog}
+      onChange={(next) => {
+        emitted.push(next);
+        setValue(next);
+      }}
+      value={value}
+    />
+  );
+}
+
+/** Opens branches in turn, each inside the one before. */
+function open(tree: HTMLElement, ...names: readonly RegExp[]): HTMLElement {
+  let scope = tree;
+
+  for (const name of names) {
+    scope = row(scope, name);
+    fireEvent.click(scope);
+  }
+
+  return scope;
+}
+
+/** Opens the menu of the strip's opener, or of one of its facets. */
+async function openMenu(
+  name: string,
+  selected: readonly string[] = [],
+  catalog: QueryCatalog = HEADED,
+): Promise<HTMLElement> {
+  render(
+    <Harness
+      catalog={catalog}
+      initial={{ ...EMPTY_QUERY, selecting: { attributes: selected } }}
+    />,
+  );
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "Select" })).getByRole("button", {
+      name,
+    }),
+  );
+
+  return screen.findByRole("tree");
+}
+
+/** A row of a tree or of a branch, by the start of its name. */
+function row(scope: HTMLElement, name: RegExp): HTMLElement {
+  return within(scope).getByRole("treeitem", { name });
+}
+
+/** Ticks the box of a branch row. */
+function tick(branch: HTMLElement): void {
+  const [box] = within(branch).getAllByTestId("query-option-box");
+
+  if (box === undefined) throw new Error("No box");
+
+  fireEvent.click(box);
+}
+
+/** Columns and metrics in one run, metrics under a picking folder. */
+const MIXED: QueryCatalog = {
+  attributes: [
+    { name: "Name", slug: "name", strips: ["select"] },
+    { name: "Start", slug: "start", strips: ["select"] },
+    { name: "Minutes", picksLeaves: true, slug: "minutes", strips: [] },
+    { name: "Total", parents: ["minutes"], slug: "total", strips: ["select"] },
+    { name: "Mean", parents: ["minutes"], slug: "mean", strips: ["select"] },
+    { name: "Mars", slug: "mars", strips: [], title: "Body › Mars" },
+  ],
+  displays: [],
+  layouts: [],
+  views: [],
+};
 
 /** The names of the facets drawn, in order. */
 function facetNames(): (null | string)[] {
@@ -40,128 +119,94 @@ function facetNames(): (null | string)[] {
     .map((facet) => facet.textContent);
 }
 
-/** Opens a facet's ellipsis menu. */
-async function openOptions(name: string): Promise<void> {
-  fireEvent.click(screen.getByRole("button", { name: `${name} options` }));
-  await screen.findByRole("menu");
-}
-
-/** Renders the strip over a selection, returning what it hands over. */
-function renderStrip(
-  selecting?: readonly string[],
-  catalog: QueryCatalog = CATALOG,
-): (next: QueryState) => void {
-  const onChange = vi.fn<(next: QueryState) => void>();
-
-  render(
-    <SelectStrip
-      catalog={catalog}
-      onChange={onChange}
-      value={{ ...EMPTY_QUERY, ...(selecting && { selecting }) }}
-    />,
-  );
-
-  return onChange;
-}
-
-/** The selection last handed over. */
-function selected(
-  onChange: (next: QueryState) => void,
-): readonly string[] | undefined {
-  return vi.mocked(onChange).mock.lastCall?.[0].selecting;
-}
-
-describe(SelectStrip, () => {
-  it("draws the picks in the order listed, across the tree's branches", () => {
-    renderStrip(["mars", "start", "venus", "name"]);
-
-    expect(facetNames()).toStrictEqual(["Mars", "Start", "Venus", "Name"]);
-    expect(screen.getByTitle("Body › Mars")).toBeDefined();
+describe("select strip", () => {
+  beforeEach(() => {
+    cleanup();
+    emitted.length = 0;
   });
 
-  it("names a pick the tree lacks by its slug, or draws it as described", () => {
-    renderStrip(["gone"]);
-    renderStrip(["gone"], {
-      ...CATALOG,
-      describeSelect: (slug) => ({ name: slug.toUpperCase() }),
+  it("nests attributes beneath a heading's attributes", async () => {
+    const tree = await openMenu("Select");
+    const size = open(tree, /^Fields/, /^Size/);
+
+    expect(size.getAttribute("aria-checked")).toBeNull();
+    expect(row(size, /^Parity/).getAttribute("aria-level")).toBe("3");
+
+    const parity = open(size, /^Parity/);
+
+    tick(parity);
+    fireEvent.click(row(parity, /^Even/));
+
+    expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual([
+      "parity",
+      "even",
+    ]);
+  });
+
+  it("keeps a picked attribute as the folder of those beneath it", async () => {
+    const tree = await openMenu("Square", ["square", "parity"]);
+    const parity = row(open(tree, /^Fields/, /^Size/), /^Parity/);
+
+    expect(within(parity).queryByTestId("query-option-box")).toBeNull();
+    fireEvent.click(parity);
+
+    expect(row(parity, /^Even/)).toBeDefined();
+  });
+
+  it("drops a folder left empty from a facet's menu", async () => {
+    const tree = await openMenu("Even", ["even", "square"]);
+
+    expect(within(tree).queryByRole("treeitem", { name: /^Shape/ })).toBeNull();
+    expect(row(tree, /^Fields/)).toBeDefined();
+  });
+
+  describe("over one ordered selection", () => {
+    it("draws picks in their order, even one it does not offer", () => {
+      render(
+        <Harness
+          catalog={MIXED}
+          initial={{
+            ...EMPTY_QUERY,
+            selecting: { attributes: ["total", "name", "mars", "start"] },
+          }}
+        />,
+      );
+
+      expect(facetNames()).toStrictEqual(["Total", "Name", "Mars", "Start"]);
+      expect(screen.getByTitle("Body › Mars")).toBeDefined();
     });
 
-    expect(facetNames()).toStrictEqual(["gone", "GONE"]);
-  });
+    it("takes every leaf from the box of a folder that picks them", async () => {
+      const tree = await openMenu("Select", ["name"], MIXED);
+      const folder = row(tree, /^Minutes/);
 
-  it("draws no facet while no selection is named, nor for an empty one", () => {
-    renderStrip();
-    renderStrip([]);
+      fireEvent.click(within(folder).getByTestId("query-option-box"));
 
-    expect(facetNames()).toStrictEqual([]);
-  });
-
-  it("moves a pick past one of another branch", async () => {
-    const onChange = renderStrip(["mars", "start"]);
-
-    await openOptions("Start");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
-
-    expect(selected(onChange)).toStrictEqual(["start", "mars"]);
-  });
-
-  it("moves a pick only within its run", async () => {
-    const onChange = renderStrip(["name", "mars", "start"], {
-      ...CATALOG,
-      selectRun: (slug) => (slug === "mars" ? "body" : "column"),
+      expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual([
+        "name",
+        "total",
+        "mean",
+      ]);
     });
 
-    await openOptions("Start");
+    it("keeps the last pick where a selection is required", async () => {
+      render(
+        <Harness
+          catalog={{ ...MIXED, requiresSelect: true }}
+          initial={{ ...EMPTY_QUERY, selecting: { attributes: ["name"] } }}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Name options" }));
 
-    expect(
-      screen
-        .getByRole("menuitem", { name: "Move right" })
-        .getAttribute("aria-disabled"),
-    ).toBe("true");
+      const remove = await screen.findByRole("menuitem", { name: "Remove" });
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
+      expect(remove.getAttribute("aria-disabled")).toBe("true");
 
-    expect(selected(onChange)).toStrictEqual(["start", "mars", "name"]);
-  });
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+      fireEvent.click(screen.getByRole("button", { name: "Select" }));
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Name/u }));
 
-  it("empties the selection as the last pick is removed", async () => {
-    const onChange = renderStrip(["name"]);
-
-    await openOptions("Name");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
-
-    expect(selected(onChange)).toStrictEqual([]);
-  });
-
-  it("keeps the last pick where a selection is required", async () => {
-    const onChange = renderStrip(["name"], {
-      ...CATALOG,
-      requiresSelect: true,
+      expect(emitted).toStrictEqual([]);
     });
-
-    await openOptions("Name");
-
-    expect(
-      screen
-        .getByRole("menuitem", { name: "Remove" })
-        .getAttribute("aria-disabled"),
-    ).toBe("true");
-
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    fireEvent.click(await screen.findByRole("treeitem", { name: /^Name/u }));
-
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it("takes every leaf from the box of a heading that picks them, never itself", async () => {
-    const onChange = renderStrip(["name"]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Select" }));
-    const heading = await screen.findByRole("treeitem", { name: /^Bodies/u });
-    fireEvent.click(within(heading).getByTestId("query-option-box"));
-
-    expect(selected(onChange)).toStrictEqual(["name", "mars", "venus"]);
-    expect(within(heading).queryByRole("button")).toBeNull();
   });
 });

@@ -27,12 +27,12 @@ describe("query inputs schema", () => {
     const sdl = await new GraphqlSchemaService().print(QueryInputsTestModule);
 
     for (const name of [
+      "FilterConditionInput",
       "FilterNodeInput",
       "FilteringInput",
       "GroupingInput",
       "PaginationInput",
       "QueryInput",
-      "RangeInput",
       "SelectingInput",
       "SortLevelInput",
       "SortingInput",
@@ -41,5 +41,25 @@ describe("query inputs schema", () => {
       expect(sdl).toContain(`input ${name} {`);
     }
     expect(sdl).toContain("enum SortOrder {");
+    for (const operator of [
+      "BETWEEN",
+      "CONTAINS",
+      "IS",
+      "MATCHES",
+      "MEANS",
+      "SIMILAR_TO",
+      "STARTS_WITH",
+    ]) {
+      expect(sdl).toMatch(
+        new RegExp(String.raw`enum ConditionOperator \{[^}]*${operator}`),
+      );
+    }
+    const selecting = /input SelectingInput \{([^}]*)\}/.exec(sdl)?.[1];
+    expect(selecting).toContain("attributes: [String!]!\n");
+    expect(selecting).not.toMatch(/\b(?:fields|tags):/);
+    expect(/input FilterNodeInput \{([^}]*)\}/.exec(sdl)?.[1]).not.toMatch(
+      /\b(?:filter|range):/,
+    );
+    expect(sdl).not.toContain("RangeInput");
   });
 });

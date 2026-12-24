@@ -1,3 +1,5 @@
+import { RELEVANCE_DEFAULT, RELEVANCE_SORT } from "../../query-bar.constants";
+
 import type { QuerySortLevel } from "../../query-bar.types";
 import type { SortPickContext } from "./sort-strip.types";
 
@@ -27,22 +29,6 @@ export function toApplied(
   return applied;
 }
 
-/** The levels with one re-pointed, its field leaving any level of its own. */
-export function toMovedLevels(
-  levels: readonly QuerySortLevel[],
-  moved: QuerySortLevel,
-  field: string,
-): QuerySortLevel[] {
-  const next: QuerySortLevel[] = [];
-
-  for (const entry of levels) {
-    if (entry === moved) next.push({ ...moved, field });
-    else if (entry.field !== field) next.push(entry);
-  }
-
-  return next;
-}
-
 /** The levels to write after the opener's picks change, if they do. */
 export function toPickedLevels(
   picked: readonly string[],
@@ -67,7 +53,11 @@ export function toPickedLevels(
 
   // One at a time, so the last of an exclusive set is the one kept.
   for (const field of added) {
-    const level = { field, order: "ASCENDING" as const };
+    // Relevance reads best first.
+    const level =
+      field === RELEVANCE_SORT
+        ? RELEVANCE_DEFAULT
+        : { field, order: "ASCENDING" as const };
 
     next = toApplied([...next, level], field, exclusiveSorts);
   }
@@ -75,12 +65,31 @@ export function toPickedLevels(
   return next;
 }
 
-/** The levels with the default, asked for with others, in its own order. */
-export function toStanding(
-  levels: readonly QuerySortLevel[] | undefined,
+/** The levels with one sorting by another field. */
+export function toReplaced(
+  levels: readonly QuerySortLevel[],
+  { field, level }: Readonly<{ field: string; level: QuerySortLevel }>,
+  sets?: readonly (readonly string[])[],
+): QuerySortLevel[] {
+  const replacement =
+    field === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, field };
+  // The field leaves any level of its own.
+  const next: QuerySortLevel[] = [];
+
+  for (const entry of levels) {
+    if (entry === level) next.push(replacement);
+    else if (entry.field !== replacement.field) next.push(entry);
+  }
+
+  return toApplied(next, field, sets);
+}
+
+/** The levels of a bulk pick: the default, asked for, keeps its order. */
+export function toStandingKept(
+  levels: readonly QuerySortLevel[],
   standing: QuerySortLevel | undefined,
-): QuerySortLevel[] | undefined {
-  return levels?.map((level) =>
+): QuerySortLevel[] {
+  return levels.map((level) =>
     level.field === standing?.field ? standing : level,
   );
 }

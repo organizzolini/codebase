@@ -44,7 +44,11 @@ export function useCalendarQuery(
 
   // 🏗 Setup
   const layout = properties.layout ?? search.layout ?? "calendar-month";
-  const { state: value } = toCalendarQuery(search, { layout, metricCatalog });
+  const { state: value } = toCalendarQuery(search, {
+    fields,
+    layout,
+    metricCatalog,
+  });
 
   // 💪 Handlers
   // A new selection, grouping or sort is a history entry; a look is not.

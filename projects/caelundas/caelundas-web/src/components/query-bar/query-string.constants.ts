@@ -121,6 +121,12 @@ export const DISPLAY_MENUS = {
   placeholder: "Search displays...",
 } as const;
 
+/** How the skyfield's menus take picks. */
+export const SKYFIELD_MENUS = {
+  noteBranches: true,
+  pickOnEnter: true,
+} as const;
+
 /** How the Select, Group and Sort menus take and show picks. */
 export const PICKER_MENUS = {
   noteBranches: true,

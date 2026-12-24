@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
 
@@ -19,5 +19,5 @@ export interface UseQueryMenuFocusResult {
   /**
    * The element holding the rows.
    */
-  treeReference: RefObject<HTMLDivElement | null>;
+  treeReference: ReferenceObject<HTMLDivElement | null>;
 }

@@ -1,29 +1,42 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  toAttributeTree,
   toCallerMenu,
-  toGroupNodes,
+  toGroupRows,
   toLoadStatus,
   toNodes,
   toReplaceMenu,
   toSingle,
 } from "./query-menu-nodes.utilities";
 
+import type {
+  QueryAttribute,
+  QueryAttributeRow,
+} from "../query-bar/query-bar.types";
+
 describe("query menu nodes", () => {
-  describe(toGroupNodes, () => {
+  describe(toGroupRows, () => {
     it("lists a group's filters beneath it, else loads them on opening", () => {
       expect(
-        toGroupNodes(
-          [
-            {
-              filters: [{ name: "Even", slug: "even" }],
-              levelPrefix: "parity/",
-              name: "Parity",
-              slug: "parity",
-            },
-            { name: "Primes", slug: "primes" },
-          ],
-          true,
+        toNodes(
+          toGroupRows(
+            [
+              {
+                discrete: { options: [{ name: "Even", slug: "even" }] },
+                name: "Parity",
+                slug: "parity",
+                strips: ["group"],
+              },
+              {
+                discrete: {},
+                name: "Primes",
+                slug: "primes",
+                strips: ["group"],
+              },
+            ],
+            true,
+          ),
         ),
       ).toMatchObject([
         {
@@ -52,14 +65,6 @@ describe("query menu nodes", () => {
           value: "tag:prime",
         },
       ]);
-    });
-  });
-
-  describe("an option's keywords", () => {
-    it("go to its menu node", () => {
-      expect(
-        toNodes([{ keywords: ["body_mars"], name: "Mars", slug: "mars" }]),
-      ).toMatchObject([{ keywords: ["body_mars"] }]);
     });
   });
 
@@ -93,10 +98,38 @@ describe("query menu nodes", () => {
       ]);
     });
 
+    it("keeps a solo option out of a branch's bulk picks", () => {
+      const [group] = toNodes([
+        {
+          children: [
+            { name: "A", slug: "a" },
+            { name: "Rest", slug: "rest", solo: true },
+          ],
+          folder: true,
+          name: "G",
+          slug: "g",
+        },
+      ]);
+
+      expect(group?.children).toMatchObject([
+        { value: "a" },
+        { solo: true, value: "rest" },
+      ]);
+    });
+
     it("keeps the ellipsis off a branch over leaves alone", () => {
-      const [group] = toGroupNodes(
-        [{ filters: [{ name: "A", slug: "a" }], name: "G", slug: "g" }],
-        true,
+      const [group] = toNodes(
+        toGroupRows(
+          [
+            {
+              discrete: { options: [{ name: "A", slug: "a" }] },
+              name: "G",
+              slug: "g",
+              strips: ["group"],
+            },
+          ],
+          true,
+        ),
       );
 
       expect(group?.plain).toBe(true);
@@ -110,17 +143,6 @@ describe("query menu nodes", () => {
           (node) => node.value,
         ),
       ).toStrictEqual(["loose", "folder"]);
-    });
-  });
-
-  describe(toSingle, () => {
-    it("hands over the one value, and nothing when there is none", () => {
-      const onPick = vi.fn<(value: string) => void>();
-
-      toSingle(onPick)(["a", "b"]);
-      toSingle(onPick)([]);
-
-      expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
     });
   });
 
@@ -162,14 +184,77 @@ describe("query menu nodes", () => {
     });
   });
 
+  it("draws a nesting pick as a leaf once all it nests are picked", () => {
+    const nested = { label: "B", value: "b" };
+    const items = [
+      {
+        checkable: true,
+        children: [nested],
+        label: "A",
+        nests: true,
+        value: "a",
+      },
+      nested,
+    ];
+    const picks = { current: "c", picked: ["b", "c"] };
+
+    expect(toReplaceMenu(items, picks, () => {}).items).toStrictEqual([
+      { label: "A", nests: true, value: "a" },
+    ]);
+  });
+
   describe(toLoadStatus, () => {
     it("says only an absent group of filters is loading or failed", () => {
-      const group = { name: "Primes", slug: "primes" };
+      const group: QueryAttribute = {
+        discrete: {},
+        name: "Primes",
+        slug: "primes",
+        strips: ["group"],
+      };
 
       expect(toLoadStatus(group, [])).toBe("Loading…");
       expect(toLoadStatus(group, ["primes"])).toBe("Could not load");
-      expect(toLoadStatus({ ...group, filters: [] }, [])).toBeUndefined();
+      expect(
+        toLoadStatus({ ...group, discrete: { options: [] } }, []),
+      ).toBeUndefined();
       expect(toLoadStatus(undefined, [])).toBeUndefined();
+    });
+  });
+
+  describe(toAttributeTree, () => {
+    const strips = ["sort" as const];
+    const all: QueryAttributeRow[] = [
+      { name: "A", parents: ["b"], slug: "a", strips },
+      { name: "B", parents: ["a", "b", "c"], slug: "b", strips },
+    ];
+
+    it("drops an unknown parent and any closing a cycle", () => {
+      expect(toAttributeTree(all, "sort").nodes).toMatchObject([
+        { children: [{ value: "a" }], value: "b" },
+      ]);
+    });
+
+    it("leaves out a parent with nothing offered beneath it", () => {
+      expect(toAttributeTree(all, "group").rows).toStrictEqual([]);
+    });
+  });
+
+  describe("an option's keywords", () => {
+    it("go to its menu node", () => {
+      expect(
+        toNodes([{ keywords: ["body_mars"], name: "Mars", slug: "mars" }]),
+      ).toMatchObject([{ keywords: ["body_mars"] }]);
+    });
+  });
+
+  describe(toSingle, () => {
+    it("hands over the one value, and nothing when there is none", () => {
+      const onPick = vi.fn<(value: string) => void>();
+
+      toSingle(onPick)(["a", "b"]);
+      toSingle(onPick)([]);
+
+      expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
     });
   });
 

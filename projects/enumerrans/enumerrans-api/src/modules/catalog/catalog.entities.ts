@@ -1,6 +1,8 @@
-import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
+import { Field, Int, ObjectType } from "@nestjs/graphql";
 
-import { ViewEntity } from "../views/views.entities";
+import { CatalogAttribute, CatalogLimits } from "@codebase/interface";
+
+import { ViewEntity } from "../requests/modules/views/views.entities";
 
 // 🧬 Entities
 
@@ -20,60 +22,14 @@ export class CatalogFieldEntity {
   slug!: string;
 }
 
-/** A way to slice the numbers. Its filters are listed by the level query, with counts. */
+/** What a way to slice the numbers cites; the rest is its attribute. */
 @ObjectType("CatalogGroup")
 export class CatalogGroupEntity {
-  @Field(() => String, { nullable: true })
-  field?: null | string;
-
-  @Field(() => Boolean)
-  isFilterable!: boolean;
-
-  @Field(() => Boolean)
-  isGroupable!: boolean;
-
-  @Field(() => Boolean)
-  isSelectable!: boolean;
-
-  @Field(() => Boolean)
-  isSortable!: boolean;
-
-  @Field(() => String, {
-    description:
-      "How it slices: tag, field-value, field-range or number-range.",
-  })
-  kind!: string;
-
-  @Field(() => String)
-  name!: string;
-
-  @Field(() => String)
-  note!: string;
-
   @Field(() => [String], { description: "The OEIS sequences it cites." })
   oeis!: string[];
 
-  @Field(() => Int)
-  rank!: number;
-
   @Field(() => String)
   slug!: string;
-
-  @Field(() => Float, {
-    description: "The bucket size of a range group.",
-    nullable: true,
-  })
-  width?: null | number;
-}
-
-/** The most of each part a query may hold. */
-@ObjectType("CatalogLimits")
-export class CatalogLimitsEntity {
-  @Field(() => Int, { description: "Nodes of a filter tree, its root one." })
-  filterNodes!: number;
-
-  @Field(() => Int, { description: "Filters narrowing a grouping." })
-  groupingFilters!: number;
 }
 
 /** A total over a set of numbers. */
@@ -136,9 +92,26 @@ export class CatalogOeisEntity {
   rank!: number;
 }
 
-/** A property a number has or lacks. */
+/** A node of the tag graph: a property, or a branch of them. */
 @ObjectType("CatalogTag")
 export class CatalogTagEntity {
+  @Field(() => Boolean, {
+    description: "Whether menus show it but let nothing pick it.",
+  })
+  isDisabled!: boolean;
+
+  @Field(() => Boolean)
+  isFilterable!: boolean;
+
+  @Field(() => Boolean, { description: "Whether it groups by its children." })
+  isGroupable!: boolean;
+
+  @Field(() => Boolean, { description: "Whether it is a column." })
+  isSelectable!: boolean;
+
+  @Field(() => Boolean, { description: "Whether its children are ordered." })
+  isSortable!: boolean;
+
   @Field(() => String)
   name!: string;
 
@@ -148,11 +121,8 @@ export class CatalogTagEntity {
   @Field(() => [String], { description: "The OEIS sequences it cites." })
   oeis!: string[];
 
-  @Field(() => [String], { description: "The tags it sits under." })
+  @Field(() => [String], { description: "The slugs of the tags it is under." })
   parents!: string[];
-
-  @Field(() => Int)
-  rank!: number;
 
   @Field(() => String)
   slug!: string;
@@ -161,14 +131,19 @@ export class CatalogTagEntity {
 /** The number explorer's catalog: everything a query can name. */
 @ObjectType("Catalog")
 export class CatalogEntity {
+  @Field(() => [CatalogAttribute], {
+    description: "Every tag, bucket set and field, one per slug.",
+  })
+  attributes!: CatalogAttribute[];
+
   @Field(() => [CatalogFieldEntity])
   fields!: CatalogFieldEntity[];
 
   @Field(() => [CatalogGroupEntity])
   groups!: CatalogGroupEntity[];
 
-  @Field(() => CatalogLimitsEntity)
-  limits!: CatalogLimitsEntity;
+  @Field(() => CatalogLimits)
+  limits!: CatalogLimits;
 
   @Field(() => [CatalogMeasureEntity])
   measures!: CatalogMeasureEntity[];

@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "projects/affirmancy/affirmancy-core",
   "tags": [
+    "domain:affirmancy",
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",

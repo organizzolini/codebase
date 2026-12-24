@@ -1,5 +1,7 @@
 import { QueryStrip } from "@codebase/presentation";
 
+import { SKYFIELD_MENUS } from "../../query-string.constants";
+
 import { useSkyfieldStrips } from "./hooks/use-skyfield-strips/use-skyfield-strips";
 
 import type { ReactNode } from "react";
@@ -41,6 +43,7 @@ export function SkyfieldStrips(
       {strips.map((model) => (
         <QueryStrip
           key={model.title}
+          menus={SKYFIELD_MENUS}
           model={model}
         />
       ))}

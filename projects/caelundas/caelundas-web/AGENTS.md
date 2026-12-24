@@ -264,6 +264,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - **Group and Filter are unlinked.** Grouping writes `group` alone and
   filtering writes `filter` alone; an event in none of the picked groups shows
   under Other. A view names in its own filter what it narrows to.
+- **Tags in the Group strip.** The strip holds a tag as `root/key`, the link and
+  the API as the bare key. `query-string.utilities.ts` converts both ways, and
+  reads a key under two roots as the first root's, in the facets' order.
 - **One strip, one facet.** Select, Group, Sort and Filter are all drawn by
   `QueryStripView` over the model `useQueryStrip` builds (its button, facets
   and fold, wrapped as one by `useStripLines`) with `QueryFacet` as the facet:

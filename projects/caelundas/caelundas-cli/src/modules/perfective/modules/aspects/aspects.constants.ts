@@ -165,12 +165,8 @@ export const COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
 export const PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
   "PROGRESSIVE_ASPECT_DETECTORS_TOKEN";
 
-/** The three minutes a longitudes window samples, in time order. */
-export const LONGITUDES_WINDOW_INSTANTS = [
-  "previous",
-  "current",
-  "next",
-] as const;
+/** The minutes of a longitudes window an aspect already in progress spans. */
+export const ACTIVE_LONGITUDES_INSTANTS = ["previous", "current"] as const;
 
 /** Phase word (forming, perfective, dissolving) in an aspect's description. */
 export const PHASE_WORD_PATTERN = / (?:forming|perfective|dissolving)(?= |$)/u;

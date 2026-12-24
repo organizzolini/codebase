@@ -28,6 +28,18 @@ describe("sort-strip utilities", () => {
       ]);
     });
 
+    it("adds relevance best first", () => {
+      const context = {
+        exclusiveSorts: undefined,
+        levels: [],
+        standing: undefined,
+      };
+
+      expect(toPickedLevels(["relevance"], context)).toStrictEqual([
+        { field: "relevance", order: "DESCENDING" },
+      ]);
+    });
+
     it("clears several, the default among them", () => {
       expect(toPickedLevels([], CONTEXT)).toStrictEqual([]);
     });

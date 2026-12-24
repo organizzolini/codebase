@@ -9,7 +9,8 @@ describe(NumberPanel, () => {
       <NumberPanel
         className="numbers"
         onApply={() => {}}
-        rule={{ field: "digits", operator: "eq", values: [] }}
+        operator="EQ"
+        values={[]}
       />,
     );
 
@@ -17,12 +18,13 @@ describe(NumberPanel, () => {
   });
 
   it("applies both ends of a between", () => {
-    const onApply = vi.fn<(values: readonly number[]) => void>();
+    const onApply = vi.fn<(values: readonly string[]) => void>();
 
     render(
       <NumberPanel
         onApply={onApply}
-        rule={{ field: "digits", operator: "not_between", values: [1, 2] }}
+        operator="NOT_BETWEEN"
+        values={["1", "2"]}
       />,
     );
     fireEvent.change(screen.getByRole("spinbutton", { name: "To" }), {
@@ -30,6 +32,6 @@ describe(NumberPanel, () => {
     });
     fireEvent.submit(screen.getByTestId("number-panel"));
 
-    expect(onApply).toHaveBeenCalledWith([1, 3]);
+    expect(onApply).toHaveBeenCalledWith(["1", "3"]);
   });
 });

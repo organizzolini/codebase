@@ -19,7 +19,11 @@ import { toTagOptions } from "./group-catalog.utilities";
 import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { CalendarCatalogSources } from "./use-calendar-catalog.types";
-import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
+import type {
+  QueryAttribute,
+  QueryCatalog,
+  QueryCatalogOption,
+} from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -29,21 +33,21 @@ export function toCalendarCatalog(
 ): QueryCatalog {
   // Built side by side here, which keeps the call stacks shallow.
   // A sort's path names its root and itself; a column's, every tag between.
-  const roots = toTagOptions(sources.tags[0]?.children ?? [], (trail) => [
-    ...trail.slice(0, 1),
-    ...trail.slice(1).slice(-1),
-  ]);
+  const roots = toTagOptions(sources.tags[0]?.children ?? [], toPathEnds);
   const measures = [...toKeyOptions(sources), ...toMetricOptions(sources)];
   const offered = toSortOptions(sources.layout, roots, measures);
   const carried = toCarriedOptions(offered, roots, sources);
+  const picks = toPicks(sources);
+  // Only the table selects tags, which its menu lists beneath their roots.
+  const tags =
+    sources.layout === "table" ? toSelectedTags(picks.attributes, sources) : [];
 
   return {
     defaultSort: defaultSort()[0],
-    fields: [],
-    groups: [],
     layouts: [],
     limits: { groupingLevels: 16 },
-    ...toPicks(sources),
+    ...picks,
+    attributes: [...picks.attributes, ...tags],
     sorts: [...offered, ...carried],
     views: [],
   };
@@ -142,39 +146,43 @@ function toKeyOptions(
 function toMeasured({
   layout,
   metricCatalog,
-}: Readonly<CalendarCatalogSources>): QueryCatalogOption[] {
-  const units: QueryCatalogOption[] = [];
+}: Readonly<CalendarCatalogSources>): QueryAttribute[] {
+  const attributes: QueryAttribute[] = [];
 
   for (const { icon, label, unit, value } of METRIC_BRANCHES) {
-    const children: QueryCatalogOption[] = [];
+    const metrics: QueryAttribute[] = [];
 
     for (const metric of metricCatalog.metrics) {
       if (metric.unit !== unit) continue;
       if (layout === "charts" && unit === "INSTANT") continue;
 
-      children.push({
+      metrics.push({
         icon: createElement(TagIcon, { name: metric.icon }),
         keywords: [metric.name],
         name: metric.name,
         note: metric.note,
+        parents: [value],
         slug: metric.slug,
+        strips: ["select"],
       });
     }
 
-    if (children.length === 0) continue;
+    if (metrics.length === 0) continue;
 
     // The unit's box ticks its metrics; the unit itself is no metric.
-    units.push({
-      children,
+    const branch: QueryAttribute = {
       defaultOpen: true,
       icon: createElement(TagIcon, { name: icon }),
       name: label,
       picksLeaves: true,
       slug: value,
-    });
+      strips: [],
+    };
+
+    attributes.push(branch, ...metrics);
   }
 
-  return units;
+  return attributes;
 }
 
 /** A sort by a metric, which orders the groups by its value. */
@@ -200,7 +208,9 @@ function toMetricOptions(
 ): QueryCatalogOption[] {
   const options: QueryCatalogOption[] = [];
 
-  for (const slug of sources.metrics ?? []) {
+  const measured = isMetricLayout(sources.layout) ? sources.selected : [];
+
+  for (const slug of measured ?? []) {
     const option = toMetricOption(slug, sources);
 
     if (option !== undefined) options.push(option);
@@ -209,51 +219,70 @@ function toMetricOptions(
   return options;
 }
 
-/** What the layout can tick: its displays and what it selects. */
+/** A path's root and its own name, which is how a sort names a tag. */
+function toPathEnds(trail: readonly string[]): string[] {
+  return [...trail.slice(0, 1), ...trail.slice(1).slice(-1)];
+}
+
+/** What the layout can tick: its displays, and what it selects and groups by. */
 function toPicks(
   sources: Readonly<CalendarCatalogSources>,
-): Pick<
-  QueryCatalog,
-  "describeSelect" | "displays" | "requiresSelect" | "selects"
-> {
+): Pick<QueryCatalog, "attributes" | "displays" | "requiresSelect"> {
   const displays = toDisplayOptions(sources);
 
   if (isMetricLayout(sources.layout)) {
+    const attributes = [...sources.groups, ...toMeasured(sources)];
+
     // A chart or total always measures something.
-    return { displays, requiresSelect: true, selects: toMeasured(sources) };
+    return { attributes, displays, requiresSelect: true };
   }
 
-  if (sources.layout !== "table") return { displays, selects: [] };
+  if (sources.layout !== "table") {
+    return { attributes: sources.groups, displays };
+  }
 
-  const selects: QueryCatalogOption[] = [];
+  const columns: QueryAttribute[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const column of COLUMN_OPTIONS) {
-    selects.push({
+    columns.push({
       ...column,
       icon: createElement(TagIcon, { name: column.icon }),
       keywords: [column.name],
+      strips: ["select"],
     });
   }
 
-  // The Tag row, open from the start, holding each tag root.
-  for (const row of sources.selectTags) {
-    selects.push({
-      children: toTagOptions(row.children ?? [], (trail) => trail),
-      defaultOpen: true,
-      folder: true,
-      icon: row.icon,
-      name: row.label,
-      note: row.description,
-      slug: row.value,
-    });
+  return { attributes: [...columns, ...sources.groups], displays };
+}
+
+/**
+ * The selected tags, offered nowhere as attributes: each names and draws its facet.
+ */
+function toSelectedTags(
+  attributes: readonly QueryAttribute[],
+  { fields, selectable, selected = [] }: Readonly<CalendarCatalogSources>,
+): QueryAttribute[] {
+  const known = new Set<string>();
+  const tags: QueryAttribute[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const { slug } of attributes) known.add(slug);
+
+  for (const slug of selected) {
+    if (known.has(slug)) continue;
+
+    const option =
+      findSlug(selectable, slug) ?? toUnofferedOption(slug, fields);
+
+    if (option === undefined) continue;
+
+    const { icon, name, title } = option;
+
+    tags.push({ icon, name, slug, strips: [], ...(title && { title }) });
   }
 
-  return {
-    describeSelect: (slug) => toUnofferedOption(slug, sources.fields),
-    displays,
-    selects,
-  };
+  return tags;
 }
 
 /** The options of a sort: the tag order with each tag root beneath, then Metrics. */

@@ -6,7 +6,6 @@
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "graphql": "catalog:",
-    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"
@@ -51,5 +50,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.9"
+  "version": "0.0.10"
 }

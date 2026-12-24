@@ -45,9 +45,9 @@ export interface QueryFacetOptions {
 /** A button beside a facet's first, with what it may open. */
 export interface QueryFacetSegmentModel {
   /**
-   * Whether a pick, given what is then picked, closes the menu.
+   * Whether picking a row closes the menu; single picks do by default.
    */
-  closeOnPick?: ((picked: readonly string[]) => boolean) | boolean | undefined;
+  closeOnPick?: boolean | undefined;
   /**
    * Drawn before the label.
    */

@@ -1,22 +1,28 @@
 import { ArrowUpDown } from "lucide-react";
 
 import {
-  toNodes,
+  toAttributeTree,
   toReplaceMenu,
 } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import {
+  RELEVANCE_DEFAULT,
+  RELEVANCE_OPTION,
+  RELEVANCE_SORT,
+} from "../../query-bar.constants";
 import {
   findOption,
+  hasScoredRule,
+  listSortLevels,
   setSlice,
   toFold,
-  toListOptions,
 } from "../../query-bar.utilities";
 
 import {
-  toApplied,
-  toMovedLevels,
   toPickedLevels,
-  toStanding,
+  toReplaced,
+  toStandingKept,
 } from "./sort-strip.utilities";
 
 import type {
@@ -24,9 +30,13 @@ import type {
   QuerySortOrder,
 } from "../../../query-strip/query-strip.types";
 import type {
+  QueryAttribute,
+  QueryAttributeRow,
   QueryBarFacetStripProperties,
   QueryCatalog,
+  QueryCatalogOption,
   QuerySortLevel,
+  QueryState,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -36,10 +46,12 @@ import type { ReactNode } from "react";
 interface SortingDrawn {
   /** The query's own levels, less the default while it stands. */
   chosen: readonly QuerySortLevel[];
+  /** Every row a sort may be listed beneath, offered or not. */
+  listed: readonly QueryAttributeRow[];
   /** The chosen levels' fields. */
-  /** The levels drawn: the standing default too, though never named. */
-  levels: readonly QuerySortLevel[];
   named: readonly string[];
+  /** What can be sorted by: the extra sorts, then the attributes. */
+  options: readonly QueryCatalogOption[];
   slugs: readonly string[];
   /** The default sort, while no chosen level replaces it. */
   standing: QuerySortLevel | undefined;
@@ -64,16 +76,13 @@ export function SortStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { chosen, levels, named, slugs, standing } = toSorting(
-    value.sorting?.levels ?? [],
-    catalog,
-  );
-  const options = [...(catalog.sorts ?? []), ...catalog.fields];
+  const sorting = toSorting(value, catalog);
+  const { chosen, named, options, slugs, standing } = sorting;
+  // The standing default is drawn while it orders the results, though never named.
+  const levels = standing === undefined ? chosen : [...chosen, standing];
 
   // 💪 Handlers
-  const handleLevels = (next: readonly QuerySortLevel[] | undefined): void => {
-    if (next === undefined) return;
-
+  const handleLevels = (next: readonly QuerySortLevel[]): void => {
     onChange(
       setSlice(
         value,
@@ -87,13 +96,30 @@ export function SortStrip(
     levels,
     standing,
   };
-  const items = toNodes(options);
+  const handlePick = (picked: readonly string[]): void => {
+    const next = toPickedLevels(picked, context);
+
+    if (next !== undefined) {
+      handleLevels(next);
+    }
+  };
+  // Makes a handler rather than calling one, so the call stack stays shallow.
+  const toReplaceHandler =
+    (level: QuerySortLevel) =>
+    (field: string): void => {
+      handleLevels(
+        toReplaced(levels, { field, level }, catalog.exclusiveSorts),
+      );
+    };
+
+  const items = toAttributeTree(sorting.listed, "sort").nodes;
+  // Every pick, so that a facet's ellipsis acts as the opener's does.
   // Without the standing default, so that a bulk pick asks for it too.
   const relations = {
     onValueChange: (picked: readonly string[]): void => {
       const own = { ...context, levels: chosen, standing: undefined };
-
-      handleLevels(toStanding(toPickedLevels(picked, own), standing));
+      const next = toPickedLevels(picked, own);
+      if (next !== undefined) handleLevels(toStandingKept(next, standing));
     },
     value: named,
   };
@@ -103,15 +129,7 @@ export function SortStrip(
   for (const [index, level] of levels.entries()) {
     const reversed: QuerySortOrder =
       level.order === "ASCENDING" ? "DESCENDING" : "ASCENDING";
-    const picks = { current: level.field, picked: slugs };
     const option = findOption(options, level.field);
-
-    const replace = (field: string): void => {
-      const next = toMovedLevels(levels, level, field);
-      const applied = toApplied(next, field, catalog.exclusiveSorts);
-      // Not through the handler, which would deepen the call stack.
-      onChange(setSlice(value, "sorting", { levels: applied }));
-    };
 
     facets.push({
       icon: option?.icon,
@@ -120,10 +138,11 @@ export function SortStrip(
       menu: toReplaceMenu(
         items,
         {
-          ...picks,
           bulk: properties.bulkFacets ? { relations, verb: "Sort" } : undefined,
+          current: level.field,
+          picked: slugs,
         },
-        replace,
+        toReplaceHandler(level),
       ),
       options: {
         // The default stands until replaced, so it can be neither moved nor removed.
@@ -161,9 +180,7 @@ export function SortStrip(
         menu: {
           items,
           multiple: true,
-          onValueChange: (picked) => {
-            handleLevels(toPickedLevels(picked, context));
-          },
+          onValueChange: handlePick,
           relations,
           value: slugs,
           verb: "Sort",
@@ -187,47 +204,109 @@ function findExclusive(
   return undefined;
 }
 
-/** Splits the levels into those chosen and the default sort that still stands. */
-function toSorting(
+/** The levels chosen beside a default that stands, or none once it is replaced. */
+function toChosenBeside(
   levels: readonly QuerySortLevel[],
-  { defaultSort, exclusiveSorts = [] }: QueryCatalog,
-): SortingDrawn {
-  const fields = levels.map((level) => level.field);
-  const all = {
-    chosen: levels,
-    levels,
-    named: fields,
-    slugs: fields,
-    standing: undefined,
-  };
-
-  if (defaultSort === undefined) return all;
-
-  const { field, order } = defaultSort;
-  // Where no set holds the default, any other level replaces it.
-  const exclusive = findExclusive(exclusiveSorts, field);
+  { field, order }: QuerySortLevel,
+  exclusive: readonly string[] | undefined,
+): QuerySortLevel[] | undefined {
   const chosen: QuerySortLevel[] = [];
-  const slugs: string[] = [];
 
   for (const [index, level] of levels.entries()) {
     if (level.field === field && level.order === order) {
       // Written last it still stands; ahead of others it was chosen.
       if (index === levels.length - 1) continue;
 
-      return all;
+      return undefined;
     }
 
-    if (!exclusive || exclusive.includes(level.field)) return all;
+    if (!exclusive || exclusive.includes(level.field)) return undefined;
 
     chosen.push(level);
-    slugs.push(level.field);
   }
+
+  return chosen;
+}
+
+/** Splits the levels into those chosen and the default sort that still stands. */
+function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
+  const { attributes, exclusiveSorts = [], sorts = [] } = catalog;
+  const isScored = hasScoredRule(value);
+  // Relevance orders by default while scored, and is not offered otherwise.
+  const defaultSort = isScored ? RELEVANCE_DEFAULT : catalog.defaultSort;
+  const levels = listSortLevels(value.sorting?.levels ?? [], isScored);
+  const fields = levels.map((level) => level.field);
+  const rows = toSortRows(sorts, attributes);
+  const all = {
+    chosen: levels,
+    listed: toSortOptions(rows.listed, isScored),
+    named: fields,
+    options: toSortOptions(rows.offered, isScored),
+    slugs: fields,
+    standing: undefined,
+  };
+
+  if (defaultSort === undefined) return all;
+
+  // Any other level replaces relevance, which the API applies to no sort only,
+  // and a default that no set holds.
+  const exclusive = isScored
+    ? undefined
+    : findExclusive(exclusiveSorts, defaultSort.field);
+  const chosen = toChosenBeside(levels, defaultSort, exclusive);
+
+  if (chosen === undefined) return all;
+
+  // Only a last level is left out, so the chosen ones lead.
+  const slugs = fields.slice(0, chosen.length);
 
   return {
     chosen,
-    levels: [...chosen, defaultSort],
+    listed: all.listed,
     named: slugs,
-    slugs: [...slugs, field],
+    options: all.options,
+    slugs: [...slugs, defaultSort.field],
     standing: defaultSort,
   };
+}
+
+/** What can be sorted by, relevance first and only while something is scored. */
+function toSortOptions(
+  offered: readonly QueryCatalogOption[],
+  isScored: boolean,
+): QueryCatalogOption[] {
+  let relevance = RELEVANCE_OPTION;
+  const others: QueryCatalogOption[] = [];
+
+  for (const option of offered) {
+    if (option.slug === RELEVANCE_SORT) relevance = option;
+    else others.push(option);
+  }
+
+  return isScored ? [relevance, ...others] : others;
+}
+
+/** The sorts, then the attributes: those offered, and all a sort may be beneath. */
+function toSortRows(
+  sorts: readonly QueryCatalogOption[],
+  attributes: readonly QueryAttribute[],
+): { listed: QueryAttributeRow[]; offered: QueryCatalogOption[] } {
+  const listed: QueryAttributeRow[] = [...sorts];
+  const offered = [...sorts];
+  const taken = new Set<string>();
+
+  for (const sort of sorts) taken.add(sort.slug);
+
+  for (const attribute of attributes) {
+    const isOffered = attribute.strips.includes("sort");
+    // Unoffered, the default relevance stands in for the attribute.
+    const isHidden = !isOffered && attribute.slug === RELEVANCE_SORT;
+
+    if (isOffered) offered.push(attribute);
+
+    // A sort of the same slug stands for the attribute.
+    if (!isHidden && !taken.has(attribute.slug)) listed.push(attribute);
+  }
+
+  return { listed, offered };
 }

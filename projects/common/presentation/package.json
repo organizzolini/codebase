@@ -23,7 +23,8 @@
     "recharts": "catalog:",
     "shiki": "catalog:",
     "sonner": "catalog:",
-    "tailwindcss-animate": "catalog:"
+    "tailwindcss-animate": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@codebase/testing": "workspace:*",

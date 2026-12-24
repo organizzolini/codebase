@@ -11,6 +11,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **almost**: Only in almost perfect: a number with s(n) = n - 1, as every power of 2 has.
 - **amicable**: An aliquot fate: n and another number are each other's aliquot sum, such as 220 and 284.
 - **aspire**: In aspiring, the fate of a number not itself perfect whose aliquot sequence ends at a perfect number.
+- **average**: Only in divisor averages: the branch over harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
 - **betroth**: In betrothed, the quasi-aliquot fate of a number in a pair whose quasi-aliquot sums are each other, such as 48 and 75.
 - **bi**: Prefix of bi-unitary: a divisor d of n counts when d and n / d have no common unitary divisor but 1.
 - **brute**: Brute force: the unit test's direct table of s(m) values, which the segmented untouchable sieve is checked against.
@@ -26,7 +27,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **euler**: In `EULER_GAMMA`, the Euler-Mascheroni constant that Robin's inequality uses.
 - **exponent**: How many times a prime divides n; each divisor variant keeps only certain exponents, chosen by `allowedExponents`.
 - **factorize**: To split n into its primes and their exponents by trial division, in `factorize` of `divisors.utilities.ts`.
-- **family**: Only in Perfection family: the root tag and group over identities built on the divisor sum.
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag or group.
 - **finer**: A group with narrower ranges that rolls up into a coarser one, such as tens under hundreds.
@@ -42,6 +42,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **infinitary**: Of the divisors whose prime exponents have binary digits that are subsets of those in the number's own exponents.
 - **largest**: The greatest of a set: a measure's maximum, or the last value a table or record covers.
 - **longer**: The `CYCLE_TAGS` key for a sequence cycle of more than two numbers.
+- **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
@@ -52,6 +53,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **quad**: Only in quad-perfect: a number whose abundancy is exactly 4.
+- **rich**: Only in divisor-rich: the branch over numbers with unusually many or large divisors, such as highly composite ones.
 - **robin**: In Robin violator: Robin's inequality sigma(n) < e^gamma n ln ln n, whose failure above 5040 would disprove the Riemann Hypothesis.
 - **sieve**: A pass that marks a whole range at once: primes by Eratosthenes, and segment by segment the values some s(m) takes.
 - **sociable**: An aliquot fate: a number in a cycle of more than two numbers under the aliquot sum.
@@ -59,6 +61,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **solitary**: A number whose abundancy no other number shares.
 - **sublime**: A number whose count and sum of divisors are both perfect, such as 12.
 - **superabundant**: A number with a higher abundancy than every smaller number (OEIS A004394).
+- **tenth**: One part in ten; a bucket start is checked as a whole number of tenths, since 0.1 has no exact double.
+- **touchability**: Whether a number is the aliquot sum of some number; also the quasi form for the quasi-aliquot sum.
+- **touchable**: A number that is the aliquot sum of at least one number; the opposite of untouchable.
 - **tri**: Only in tri-perfect: a number whose abundancy is exactly 3.
 - **unexplained**: In the catalog test, a tag with no known member whose note fails to say none are known.
 - **unitary**: Of the divisors d of n with gcd(d, n / d) = 1.

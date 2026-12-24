@@ -1,14 +1,9 @@
 import { QueryBar } from "@codebase/presentation";
 
-import {
-  fromStripQuery,
-  toStripCatalog,
-  toStripQuery,
-} from "./numbers-query-bar.utilities";
+import { toMenuCatalog } from "./numbers-catalog.utilities";
 
-import type { NumbersCatalog, NumbersState } from "../../numbers-page.types";
-import type { QueryBarProperties, QueryState } from "@codebase/presentation";
-import type { ReactNode } from "react";
+import type { NumbersCatalog } from "../../numbers-page.types";
+import type { ComponentProps, ReactNode } from "react";
 
 // 🔖 Type
 
@@ -16,40 +11,29 @@ import type { ReactNode } from "react";
  * Properties for the NumbersQueryBar component.
  */
 export interface NumbersQueryBarProperties extends Omit<
-  QueryBarProperties,
-  "catalog" | "onChange" | "value"
+  ComponentProps<typeof QueryBar>,
+  "catalog" | "className"
 > {
   catalog: NumbersCatalog;
   className?: string;
-  onChange: (next: NumbersState) => void;
-  value: NumbersState;
 }
 
 // 🧩 Component
 
 /**
- * Renders the shared query bar, its one selection over the link's three lists.
+ * Renders the query bar, its menus drawing what the numbers' catalog offers them.
  */
 export function NumbersQueryBar(
   properties: Readonly<NumbersQueryBarProperties>,
 ): ReactNode {
-  const {
-    catalog,
-    className = "contents",
-    onChange,
-    value,
-    ...rest
-  } = properties;
+  // No box of its own, so that the bar lays out as the page's own child.
+  const { catalog, className = "contents", value, ...rest } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const drawn = toStripQuery(value);
 
   // 💪 Handlers
-  const handleChange = (next: QueryState): void => {
-    onChange(fromStripQuery(next, drawn, value));
-  };
 
   // ♻️ Lifecycle
 
@@ -63,9 +47,8 @@ export function NumbersQueryBar(
     >
       <QueryBar
         {...rest}
-        catalog={toStripCatalog(catalog)}
-        onChange={handleChange}
-        value={drawn}
+        catalog={toMenuCatalog(catalog, value.selecting)}
+        value={value}
       />
     </div>
   );

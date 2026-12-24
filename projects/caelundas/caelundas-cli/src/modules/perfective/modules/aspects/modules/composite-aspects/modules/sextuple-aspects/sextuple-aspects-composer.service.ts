@@ -347,7 +347,14 @@ export class SextupleAspectsComposerService {
       timestamp,
     } = eventArguments;
 
-    const bodiesList = [body1, body2, body3, body4, body5, body6];
+    const bodiesList = this.aspectGraphService.canonicalBodyOrder([
+      body1,
+      body2,
+      body3,
+      body4,
+      body5,
+      body6,
+    ]);
     const bodiesSorted = _.sortBy(
       bodiesList.map((b) => this.ephemerisConstantsService.bodyDisplayName(b)),
     );
