@@ -97,6 +97,35 @@ describe("drawRunService draw run", () => {
     ).resolves.toBe(0);
   });
 
+  it("links no meander to a field, nor to two values of one number", async () => {
+    const numbers = `meanderaw.attributes AS value WHERE value.value IS NOT NULL`;
+
+    await expect(count(numbers)).resolves.toBeGreaterThan(0);
+    // The API counts a number as the sum of its values' links.
+    await expect(
+      count(
+        `(SELECT link.meander_id FROM meanderaw.meander_attributes AS link
+          INNER JOIN meanderaw.attributes AS value
+            ON value.id = link.attribute_id AND value.value IS NOT NULL
+          GROUP BY link.meander_id, value.parent_id
+          HAVING count(*) > 1) AS doubled`,
+      ),
+    ).resolves.toBe(0);
+    await expect(
+      count(
+        `(SELECT parent_id FROM meanderaw.attributes WHERE parent_id IS NOT NULL
+          GROUP BY parent_id HAVING count(value) NOT IN (0, count(*))) AS mixed`,
+      ),
+    ).resolves.toBe(0);
+    await expect(
+      count(
+        `meanderaw.meander_attributes AS link
+         INNER JOIN meanderaw.attributes AS field
+           ON field.id = link.attribute_id AND field.parent_id IS NULL`,
+      ),
+    ).resolves.toBe(0);
+  });
+
   it("fills no attribute table and leaves no aggregate marker", async () => {
     await expect(count("meanderaw.meander_characteristics")).resolves.toBe(0);
     await expect(count("meanderaw.aggregate_markers")).resolves.toBe(0);
