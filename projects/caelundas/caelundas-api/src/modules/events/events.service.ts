@@ -11,6 +11,7 @@ import { TagsService } from "../tags/tags.service";
 import {
   ANALYTICAL_QUERY_THREADS,
   MILLISECONDS_PER_MINUTE,
+  SHORT_READ_YEARS,
 } from "./events.constants";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
@@ -18,6 +19,7 @@ import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
+import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -116,6 +118,20 @@ export class EventsService {
     };
   }
 
+  /** The threads of a read bounded by the dates, ISO days that sort as text. */
+  private toThreads(dates: DateRange | null): number {
+    const { long, short } = ANALYTICAL_QUERY_THREADS;
+
+    if (dates === null) {
+      return long;
+    }
+
+    const [first, last] = dates;
+    const year = Number(first.slice(0, 4)) + SHORT_READ_YEARS;
+
+    return last < `${String(year)}${first.slice(4)}` ? short : long;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -126,14 +142,9 @@ export class EventsService {
     filter: EventFilterGroup | null,
     index: TagIndex,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const { parameters, sql } = this.eventsQueryService.compileFacets(
-      dates,
-      filter,
-      index,
-    );
     const rows = await this.query<{ count: string; tag_id: string }>(
-      sql,
-      parameters,
+      this.eventsQueryService.compileFacets(dates, filter, index),
+      dates,
     );
     const counts = new Map(
       rows.map(({ count, tag_id }) => [tag_id, Number(count)]),
@@ -175,15 +186,16 @@ export class EventsService {
   }
 
   /**
-   * Runs SQL over the analytical tables.
+   * Runs a statement over the analytical tables, on more threads when the
+   * dates bounding it are few enough to fit the memory cap.
    */
   public async query<Row extends object>(
-    sql: string,
-    parameters: readonly unknown[] = [],
+    { parameters, sql }: EventsStatement,
+    dates: DateRange | null,
   ): Promise<Row[]> {
     return queryAnalytical<Row>(
       this.calendarEventRepository.manager.dataSource,
-      { sql, threads: ANALYTICAL_QUERY_THREADS },
+      { sql, threads: this.toThreads(dates) },
       parameters,
     );
   }

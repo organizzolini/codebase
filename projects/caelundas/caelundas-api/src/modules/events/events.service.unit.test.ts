@@ -16,6 +16,8 @@ import { TagsService } from "../tags/tags.service";
 import { EventsService } from "./events.service";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
+import type { DateRange } from "../filtering/filtering.types";
+import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { Repository } from "typeorm";
 
 vi.mock("@codebase/persistence", async (importOriginal) => ({
@@ -32,8 +34,8 @@ const COMPILE_FACETS = vi.fn<EventsQueryService["compileFacets"]>(() => ({
 
 /** The SQL runner, its rows untyped. */
 type Query = (
-  sql: string,
-  parameters?: readonly unknown[],
+  statement: EventsStatement,
+  dates: DateRange | null,
 ) => Promise<object[]>;
 
 /** Builds the service over the given events and links, its SQL answered in turn. */
@@ -208,38 +210,48 @@ describe(EventsService, () => {
         null,
         index,
       );
-      expect(query).toHaveBeenCalledExactlyOnceWith("select facets", [
-        "2026-03-01",
-      ]);
+      expect(query).toHaveBeenCalledExactlyOnceWith(
+        { parameters: ["2026-03-01"], sql: "select facets" },
+        ["2026-03-01", "2026-03-31"],
+      );
     });
   });
 
   describe("query", () => {
-    it("runs the statement on two threads", async () => {
-      expect.hasAssertions();
+    it.each([
+      { dates: ["2030-01-01", "2039-12-31"], threads: 4 },
+      { dates: ["2030-01-01", "2040-01-01"], threads: 2 },
+      { dates: null, threads: 2 },
+    ] as const)(
+      "runs $dates on $threads threads",
+      async ({ dates, threads }) => {
+        expect.hasAssertions();
 
-      const dataSource = {};
-      const { instance } = await buildTestingModule(EventsService, {
-        providers: [
-          NaturalOrderService,
-          { provide: TagsService, useValue: {} },
-          { provide: EventsQueryService, useValue: {} },
-          {
-            provide: getRepositoryToken(CalendarEvent),
-            useValue: { manager: { dataSource } },
-          },
-          { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
-        ],
-      });
+        vi.mocked(queryAnalytical).mockClear();
 
-      await instance.query("select $1", ["a"]);
+        const dataSource = {};
+        const { instance } = await buildTestingModule(EventsService, {
+          providers: [
+            NaturalOrderService,
+            { provide: TagsService, useValue: {} },
+            { provide: EventsQueryService, useValue: {} },
+            {
+              provide: getRepositoryToken(CalendarEvent),
+              useValue: { manager: { dataSource } },
+            },
+            { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
+          ],
+        });
 
-      expect(queryAnalytical).toHaveBeenCalledExactlyOnceWith(
-        dataSource,
-        { sql: "select $1", threads: 2 },
-        ["a"],
-      );
-    });
+        await instance.query({ parameters: ["a"], sql: "select $1" }, dates);
+
+        expect(queryAnalytical).toHaveBeenCalledExactlyOnceWith(
+          dataSource,
+          { sql: "select $1", threads },
+          ["a"],
+        );
+      },
+    );
   });
 
   describe("rankFacets", () => {

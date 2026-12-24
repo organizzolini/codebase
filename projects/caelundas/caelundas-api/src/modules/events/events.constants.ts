@@ -6,13 +6,16 @@ import type { GraphQLData } from "@codebase/interface";
 // 🔑 Public Constants
 
 /**
- * DuckLake threads of a calendar read. Three run the heaviest century read out
- * of the memory cap.
+ * DuckLake threads of a read over at most {@link SHORT_READ_YEARS}, and of any
+ * longer one: on three, the heaviest century read outgrows the memory cap.
  */
-export const ANALYTICAL_QUERY_THREADS = 2;
+export const ANALYTICAL_QUERY_THREADS = { long: 2, short: 4 } as const;
 
 /** Milliseconds in a minute. */
 export const MILLISECONDS_PER_MINUTE = 60_000;
+
+/** The most years a read may span to take the most threads. */
+export const SHORT_READ_YEARS = 10;
 
 /**
  * The fields derived from each event's times, under the ids group links use: always groupable, never selectable or sortable, filterable only where the filter has a field of that id.

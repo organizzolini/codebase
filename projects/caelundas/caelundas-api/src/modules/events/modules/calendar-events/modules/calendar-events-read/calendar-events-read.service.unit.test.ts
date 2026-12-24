@@ -54,12 +54,14 @@ async function create(
   const compiled: EventsQuery[] = [];
   const events = {
     findRecords: vi.fn<() => unknown>().mockResolvedValue([]),
-    query: vi.fn<(sql: string) => Promise<unknown>>(async (sql) => {
-      const query = compiled[Number(sql)];
-      const rows = query === undefined ? [] : answer(query);
+    query: vi.fn<(statement: { sql: string }) => Promise<unknown>>(
+      async ({ sql }) => {
+        const query = compiled[Number(sql)];
+        const rows = query === undefined ? [] : answer(query);
 
-      return await Promise.resolve(rows);
-    }),
+        return await Promise.resolve(rows);
+      },
+    ),
     rankFacets: vi.fn<() => unknown>().mockReturnValue([]),
   };
   const compile = vi.fn<(query: EventsQuery) => unknown>((query) => ({
@@ -128,7 +130,10 @@ describe(CalendarEventsReadService, () => {
     expect(compile).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ zone: "America/New_York" }),
     );
-    expect(events["query"]).toHaveBeenCalledExactlyOnceWith("0", []);
+    expect(events["query"]).toHaveBeenCalledExactlyOnceWith(
+      { parameters: [], sql: "0" },
+      null,
+    );
   });
 
   it("reads records for the ids of the event rows, in their order", async () => {
