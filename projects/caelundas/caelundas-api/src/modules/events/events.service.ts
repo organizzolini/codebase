@@ -129,7 +129,9 @@ export class EventsService {
     const [first, last] = dates;
     const year = Number(first.slice(0, 4)) + SHORT_READ_YEARS;
 
-    return last < `${String(year)}${first.slice(4)}` ? short : long;
+    const limit = `${String(year).padStart(4, "0")}${first.slice(4)}`;
+
+    return last < limit ? short : long;
   }
 
   // 🌎 Public Methods

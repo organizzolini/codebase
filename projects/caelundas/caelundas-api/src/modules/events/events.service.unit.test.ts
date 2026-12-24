@@ -221,6 +221,7 @@ describe(EventsService, () => {
     it.each([
       { dates: ["2030-01-01", "2039-12-31"], threads: 4 },
       { dates: ["2030-01-01", "2040-01-01"], threads: 2 },
+      { dates: ["0900-01-01", "2100-12-31"], threads: 2 },
       { dates: null, threads: 2 },
     ] as const)(
       "runs $dates on $threads threads",
