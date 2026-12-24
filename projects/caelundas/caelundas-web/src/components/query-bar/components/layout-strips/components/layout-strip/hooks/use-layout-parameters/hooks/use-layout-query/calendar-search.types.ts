@@ -1,6 +1,6 @@
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type { SkyfieldParameters } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 import type { EventGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { SkyfieldParameters } from "../../../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 import type { EventFilterQuery } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
 

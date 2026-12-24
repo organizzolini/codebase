@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { setViewportWidth } from "../../../../../../../../../testing/viewport";
+import { setViewportWidth } from "../../../../../../../../../testing/browser/viewport";
 
 import {
   LAYOUT_LABELS,

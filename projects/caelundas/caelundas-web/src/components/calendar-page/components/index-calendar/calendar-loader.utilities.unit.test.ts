@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTestQueryClient } from "../../../../../testing/api/query-client";
+import { setViewportWidth } from "../../../../../testing/browser/viewport";
 import {
   isCalendarEventsCountCall,
   isCalendarEventsDatasetCall,
@@ -13,7 +14,6 @@ import {
   serveCalendarApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../testing/calendar/calendar-fixture";
-import { setViewportWidth } from "../../../../../testing/viewport";
 import {
   createTagTree,
   readGroupKeys,

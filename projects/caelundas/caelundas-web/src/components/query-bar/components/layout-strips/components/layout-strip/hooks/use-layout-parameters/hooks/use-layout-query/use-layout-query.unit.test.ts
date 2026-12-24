@@ -87,6 +87,36 @@ describe(useLayoutQuery, () => {
     expect(getHistoryLength()).toBe(before + 1);
   });
 
+  it("frames the whole ecliptic into the Skyfield layout, and drops its view on the way out", async () => {
+    const { getSearch, result } = await setup({
+      layout: "calendar-month",
+      "skyfield.lines": false,
+      "skyfield.vFov": 40,
+    });
+    const write = async (
+      change: Parameters<typeof result.current.onChange>[0],
+    ): Promise<void> => {
+      await act(async () => {
+        result.current.onChange(change);
+        await Promise.resolve();
+      });
+    };
+
+    await write({ "layout.date": "2026-03-12" });
+
+    expect(getSearch()).toHaveProperty(["skyfield.vFov"], 40);
+
+    await write({ layout: "skyfield" });
+
+    expect(getSearch()).toHaveProperty(["skyfield.focus"], "sky:whole");
+    expect(getSearch()).not.toHaveProperty(["skyfield.vFov"]);
+
+    await write({ layout: "calendar-week" });
+
+    expect(getSearch()).not.toHaveProperty(["skyfield.focus"]);
+    expect(getSearch()).toHaveProperty(["skyfield.lines"], false);
+  });
+
   it("writes in place when asked to replace", async () => {
     const { getHistoryLength, getSearch, result } = await setup();
     const before = getHistoryLength();

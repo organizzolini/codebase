@@ -1,13 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createTestQueryClient } from "../../../../../../../../../../../testing/api/query-client";
+import { setViewportWidth } from "../../../../../../../../../../../testing/browser/viewport";
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   facet as createFacet,
   facet,
   facetValue,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
-import { setViewportWidth } from "../../../../../../../../../../../testing/viewport";
 import { findFacets } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { BASE_COLUMNS } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { ALL_TAGS_FIELD } from "../../../../../../../../hooks/use-group-query/event-groups.constants";

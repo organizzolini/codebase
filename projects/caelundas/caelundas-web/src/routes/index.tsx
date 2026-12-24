@@ -8,7 +8,7 @@ import {
   dropHiddenPages,
   primeCalendarPage,
 } from "../components/calendar-page/calendar-page-query.utilities";
-import { LayoutError } from "../components/layout-error/layout-error";
+import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
 import {

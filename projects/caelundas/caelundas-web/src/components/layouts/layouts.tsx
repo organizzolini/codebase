@@ -1,7 +1,7 @@
-import { LayoutSkyfield } from "../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/layout-skyfield";
 import { DEFAULT_TIMELINE_SCALE } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { isComparing } from "../query-bar/hooks/use-group-query/event-group-layouts.utilities";
+import { LayoutSkyfield } from "../skyfield/components/layout-skyfield/layout-skyfield";
 
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
 import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";

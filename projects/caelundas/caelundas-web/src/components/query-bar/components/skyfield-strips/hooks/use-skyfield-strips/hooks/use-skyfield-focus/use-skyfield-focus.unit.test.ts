@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { parseSkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldFocus } from "./use-skyfield-focus";
 

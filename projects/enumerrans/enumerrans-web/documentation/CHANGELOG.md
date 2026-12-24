@@ -1,3 +1,13 @@
+## 0.0.12 (2026-12-24)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.11 (2026-12-24)
+
+### 🚀 Features
+
+- **enumerrans,presentation:** ✨ answer the numbers page from duckdb with a tag graph ([#3711](https://github.com/organizzolini/codebase/pull/3711), [#3674](https://github.com/organizzolini/codebase/issues/3674))
+
 ## 0.0.10 (2026-12-23)
 
 ### 🚀 Features

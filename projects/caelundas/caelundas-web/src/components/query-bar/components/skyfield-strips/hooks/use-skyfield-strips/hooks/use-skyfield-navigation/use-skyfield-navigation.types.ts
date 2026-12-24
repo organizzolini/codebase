@@ -1,4 +1,4 @@
-import type { SkyfieldPlaybackState } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldPlaybackState } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { useSkyfieldControls } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import type { useSkyfieldSettings } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";

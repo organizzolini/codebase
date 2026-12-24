@@ -52,23 +52,7 @@ describe("events api", () => {
   it("reads the skyfield", async () => {
     expect.hasAssertions();
 
-    const skyfield = {
-      measurements: {
-        bottomAltitudeDegrees: 0,
-        fieldOfViewClamped: false,
-        fieldOfViewLimitDegrees: 90,
-        periodSeconds: 1,
-        poleDistanceAboveScreen: 0,
-        realTimeMultiple: 1,
-        segmentsDrawn: 0,
-        starsDrawn: 0,
-        starsInCatalog: 0,
-        svgLength: 0,
-        topAltitudeDegrees: 90,
-        verticalFieldOfViewDegrees: 90,
-      },
-      svg: "<svg />",
-    };
+    const skyfield = {};
     serveGraphqlApi(
       caelundasApi.query(SkyfieldDocument, () =>
         HttpResponse.json({ data: { skyfield } }),
@@ -76,7 +60,7 @@ describe("events api", () => {
     );
 
     await expect(
-      queryApi(SkyfieldDocument, { input: { height: 1, width: 1 } }),
+      queryApi(SkyfieldDocument, { input: {} }),
     ).resolves.toStrictEqual({ skyfield });
   });
 

@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { toLayoutViewSearch } from "../../../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { toOfferedGrouping } from "../../../../../../../../hooks/use-group-query/event-group-layouts.utilities";
 import { toAllDayDisplay } from "../../../../../../../../query-string.utilities";
 
@@ -43,6 +44,8 @@ export function useLayoutQuery(): UseLayoutQueryResult {
         ...(change.layout === undefined || previous.group === undefined
           ? {}
           : { group: toLayoutGroup(previous.group, change.layout) }),
+        ...("layout" in change &&
+          toLayoutViewSearch(previous.layout, change.layout)),
         ...change,
       }),
     });

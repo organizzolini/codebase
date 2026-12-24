@@ -19,8 +19,7 @@ export {
   bucketBoundsOf,
   bucketNameOf,
 } from "./modules/catalog/modules/buckets/buckets.utilities";
-export { FIELDS } from "./modules/catalog/modules/groups/fields.constants";
-export { GROUPS } from "./modules/catalog/modules/groups/groups.constants";
+export { FIELDS } from "./modules/catalog/modules/fields/fields.constants";
 export { OEIS_SEQUENCES } from "./modules/catalog/modules/tags/oeis.constants";
 export {
   CARRIED_BRANCHES,

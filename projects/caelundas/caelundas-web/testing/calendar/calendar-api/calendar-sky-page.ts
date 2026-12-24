@@ -7,28 +7,34 @@ import {
 } from "@testing-library/react";
 import { vi } from "vitest";
 
-import { setSkyfieldPlaybackRange } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { readSkyfieldHitTarget } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-index.utilities";
+import { listSkyfieldHitItems } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-items.utilities";
+import { setSkyfieldPlaybackRange } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { measureLabels } from "../../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-wheel/skyfield-wheel.utilities";
 import {
   getSkyfieldCameraPose,
+  getSkyfieldDetails,
+  getSkyfieldDrawing,
+  getSkyfieldProjection,
   publishSkyfieldAlmanac,
   publishSkyfieldDetails,
   publishSkyfieldEvents,
-} from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
+} from "../../../src/components/skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { formatSkyfieldTarget } from "../../../src/components/skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
-} from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.constants";
+import { installRecordingContext } from "../../browser/recording-context";
 import { readLinkSearch, renderCalendarRoute } from "../../render-route";
 
 import { drawTargetSky, SKY_EVENTS, SKY_TAGS } from "./calendar-sky";
 
-import type { SkyfieldCameraPose } from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldHitItem } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index.types";
+import type { SkyfieldCameraPose } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.types";
 
 /** The skyfield link on the events' day. */
 export const SKY_LINK = `/?layout=skyfield&layout.date=2026-03-04&layout.end=2026-03-10&sort=${encodeURIComponent('[{"field":"start","order":"ASCENDING"}]')}`;
-
-/** Screen pixels around a label's anchor that the stubbed box covers. */
-const LABEL_HALF_WIDTH = 5;
 
 /** Presses and lifts the primary button on the sky at a point. */
 export async function clickSky(point: { x: number; y: number }): Promise<void> {
@@ -40,64 +46,54 @@ export async function clickSky(point: { x: number; y: number }): Promise<void> {
   await act(async () => {});
 }
 
-/** The point a click on a drawn mark lands on, the plane being the screen. */
-export function findPoint(selector: string): { x: number; y: number } {
-  const node = document.querySelector<SVGElement>(selector);
+/** The point a click lands on the drawn mark a focus names. */
+export function findPoint(focus: string): { x: number; y: number } {
+  const item = findMark(focus);
 
-  if (node === null) {
-    throw new Error(`The sky draws no ${selector}`);
+  if (item === undefined) {
+    throw new Error(`The sky draws no ${focus}`);
   }
 
-  const points = node.getAttribute("points");
+  if ("box" in item) {
+    const { bottom, left, right, top } = item.box;
 
-  if (points !== null) {
-    // A third of the way along the first segment, clear of both ends.
-    const [fromX = 0, fromY = 0, toX = 0, toY = 0] = points
-      .split(/[ ,]+/u)
-      .map(Number);
+    return { x: (left + right) / 2, y: (top + bottom) / 2 };
+  }
 
-    return { x: fromX + (toX - fromX) / 3, y: fromY + (toY - fromY) / 3 };
+  if (item.kind === "body" || item.kind === "star") {
+    return item.point;
+  }
+
+  // A third of the way along the first segment, clear of both ends.
+  const [from, to] =
+    item.kind === "constellation"
+      ? (item.polylines[0] ?? [])
+      : [item.start, item.end];
+
+  if (from === undefined || to === undefined) {
+    throw new Error(`The sky draws no line for ${focus}`);
   }
 
   return {
-    x: Number(
-      node.dataset["liveX"] ?? node.dataset["x"] ?? node.getAttribute("cx"),
-    ),
-    y: Number(
-      node.dataset["liveY"] ?? node.dataset["y"] ?? node.getAttribute("cy"),
-    ),
+    x: from.x + (to.x - from.x) / 3,
+    y: from.y + (to.y - from.y) / 3,
   };
 }
 
-/** How far, in screen pixels, the camera draws a point of the sky's plane from the screen's middle. */
-export function measureOffCenter(point: { x: number; y: number }): number {
-  const read = (selector: string): number[] =>
-    Array.from(
-      (
-        document.querySelector(selector)?.getAttribute("transform") ?? ""
-      ).matchAll(/-?\d+(?:\.\d+)?/gu),
-      Number,
-    );
-  const [left = 0, top = 0, zoom = 0] = read("[data-skyfield-camera]");
-  const radians = ((read("[data-skyfield-spin]")[0] ?? 0) * Math.PI) / 180;
-  const [width = 0, height = 0] = (
-    document
-      .querySelector("[data-skyfield-camera]")
-      ?.closest("svg")
-      ?.getAttribute("viewBox") ?? ""
-  )
-    .split(" ")
-    .slice(2)
-    .map(Number);
+/** Whether the sky draws the mark a focus names. */
+export function isDrawn(focus: string): boolean {
+  return findMark(focus) !== undefined;
+}
 
-  return Math.hypot(
-    left +
-      zoom * (point.x * Math.cos(radians) - point.y * Math.sin(radians)) -
-      width / 2,
-    top +
-      zoom * (point.x * Math.sin(radians) + point.y * Math.cos(radians)) -
-      height / 2,
-  );
+/** How far, in screen pixels, a drawn point is from the screen's middle. */
+export function measureOffCenter(point: { x: number; y: number }): number {
+  const center = getSkyfieldDrawing()?.frame.center;
+
+  if (center === undefined) {
+    throw new Error("The sky is not drawn");
+  }
+
+  return Math.hypot(point.x - center.x, point.y - center.y);
 }
 
 /**
@@ -144,51 +140,22 @@ export function readFocus(): { button: string; focus: unknown; title: string } {
 }
 
 /**
- * Renders the route over the mocked sky, its plane one to one
- * with the screen and each label boxed, as jsdom lays out neither.
+ * Renders the route over the mocked sky, measuring text as jsdom does not.
  */
 export async function renderSky(link: string): Promise<void> {
-  const identity = {
-    a: 1,
-    b: 0,
-    c: 0,
-    d: 1,
-    e: 0,
-    f: 0,
-    inverse: () => identity,
-  };
-
-  // jsdom has neither method, so `restoreSky` takes them away again.
-  Object.defineProperty(SVGElement.prototype, "getScreenCTM", {
-    configurable: true,
-    value: () => identity,
-  });
+  // jsdom has no such method, so `restoreSky` takes it away again.
   Object.defineProperty(Element.prototype, "setPointerCapture", {
     configurable: true,
     value: () => {},
   });
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: Element) {
-      return this instanceof SVGElement &&
-        this.matches(
-          "[data-sign], [data-wheel], [data-wheel-season], [data-solar-apsis]",
-        )
-        ? new DOMRect(
-            Number(this.dataset["x"]) - LABEL_HALF_WIDTH,
-            Number(this.dataset["y"]) - LABEL_HALF_WIDTH,
-            2 * LABEL_HALF_WIDTH,
-            2 * LABEL_HALF_WIDTH,
-          )
-        : new DOMRect();
-    },
-  );
+  installRecordingContext();
 
   await renderCalendarRoute(link, {
     api: { events: SKY_EVENTS, skyfield: drawTargetSky, tags: SKY_TAGS },
   });
   // The bodies arrive once the events have been scanned.
   await waitFor(() => {
-    if (document.querySelector('[data-body="mars"]') === null) {
+    if (!isDrawn("body:mars")) {
       throw new Error("The sky draws no bodies yet");
     }
   });
@@ -196,7 +163,6 @@ export async function renderSky(link: string): Promise<void> {
 
 /** Takes back the layout stubs and empties the sky's stores, which outlive a page. */
 export function restoreSky(): void {
-  Reflect.deleteProperty(SVGElement.prototype, "getScreenCTM");
   Reflect.deleteProperty(Element.prototype, "setPointerCapture");
   vi.restoreAllMocks();
   setSkyfieldPlaybackRange(0, 0);
@@ -231,4 +197,26 @@ export async function settleCamera(): Promise<SkyfieldCameraPose> {
 /** The Focus strip. */
 function findFocusStrip(): HTMLElement {
   return screen.getByRole("group", { name: "Focus" });
+}
+
+/** The drawn thing a focus names, as the pointer reads it. */
+function findMark(focus: string): SkyfieldHitItem | undefined {
+  const projection = getSkyfieldProjection();
+
+  if (projection === undefined) {
+    return undefined;
+  }
+
+  return listSkyfieldHitItems(
+    projection.view,
+    measureLabels(projection.wheelShapes),
+    {
+      constellations: getSkyfieldDetails().constellations,
+      lines: true,
+    },
+  ).find((item) => {
+    const target = readSkyfieldHitTarget(item);
+
+    return target !== undefined && formatSkyfieldTarget(target) === focus;
+  });
 }

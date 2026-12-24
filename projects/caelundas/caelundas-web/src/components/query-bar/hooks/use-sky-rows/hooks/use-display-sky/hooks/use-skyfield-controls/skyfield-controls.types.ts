@@ -1,5 +1,5 @@
-import type { SkyfieldParameters } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
-import type { SkyfieldOverrides } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/use-skyfield.types";
+import type { SkyfieldParameters } from "../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldOverrides } from "../../../../../../../skyfield/hooks/use-skyfield/use-skyfield.types";
 
 // 🏷️ Types
 

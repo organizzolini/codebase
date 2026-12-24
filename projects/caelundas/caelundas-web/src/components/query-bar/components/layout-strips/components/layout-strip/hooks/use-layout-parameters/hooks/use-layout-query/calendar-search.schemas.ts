@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { SKYFIELD_KEYS } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { capOpenGroups } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
+import { SKYFIELD_KEYS } from "../../../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { findUnofferedPeriod } from "../../../../../../../../hooks/use-group-query/event-group-layouts.utilities";
 import {
   displaySchema,

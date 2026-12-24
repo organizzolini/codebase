@@ -1,6 +1,5 @@
 {{- range .Values.projects }}
 {{- $project := .name }}
-{{- $extensions := .extensions }}
 {{- range .databases }}
 ---
 apiVersion: postgresql.cnpg.io/v1
@@ -22,10 +21,5 @@ spec:
       ensure: present
     - name: pg_ducklake
       ensure: present
-    {{- range $extensions }}
-    - name: {{ . }}
-      ensure: present
-      schema: {{ $project }}
-    {{- end }}
 {{- end }}
 {{- end }}

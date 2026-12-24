@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldSettings } from "./use-skyfield-settings";
 
-import type { SkyfieldParameters } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldParameters } from "../../../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 
 vi.hoisted(() => {
   vi.resetModules();

@@ -6,14 +6,11 @@ export {
 export { DatabaseModule as EnumerransDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as EnumerransDatabaseService } from "./modules/database/database.service";
 export {
-  Group,
-  GroupOeisSequence,
   OeisSequence,
   Tag,
   TagOeisSequence,
   TagTree,
 } from "./modules/database/modules/catalog/catalog.entities";
-export { Filter } from "./modules/database/modules/filters/filters.entities";
 export { Measure } from "./modules/database/modules/measures/measures.entities";
 export {
   Metric,

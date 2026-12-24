@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { setViewportWidth } from "../../../testing/viewport";
+import { setViewportWidth } from "../../../testing/browser/viewport";
 
 import { LayoutsSkeleton } from "./layouts-skeleton";
 

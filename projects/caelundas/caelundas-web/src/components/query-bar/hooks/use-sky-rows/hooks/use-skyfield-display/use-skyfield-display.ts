@@ -8,13 +8,13 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
-import { normalizeSlug } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { normalizeSlug } from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { CONSTELLATIONS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { CONSTELLATION_OPTION_VALUES } from "../../use-sky-rows.constants";
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { ConstellationRegion } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { ConstellationRegion } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
   UseSkyfieldDisplayParameters,

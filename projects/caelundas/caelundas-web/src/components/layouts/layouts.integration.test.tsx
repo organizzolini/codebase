@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { setViewportWidth } from "../../../testing/browser/viewport";
 import {
   isCalendarEventsDatasetCall,
   readCalendarEventsDays,
@@ -24,7 +25,6 @@ import {
   readCalendarLayout,
 } from "../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../testing/render-route";
-import { setViewportWidth } from "../../../testing/viewport";
 import { getRouter } from "../../router";
 import { loadCalendar } from "../calendar-page/components/index-calendar/calendar-loader.utilities";
 

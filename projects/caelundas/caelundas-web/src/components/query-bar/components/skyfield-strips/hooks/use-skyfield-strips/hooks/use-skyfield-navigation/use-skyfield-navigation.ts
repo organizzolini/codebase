@@ -19,12 +19,12 @@ import {
   setSkyfieldPlaybackSpeed,
   toggleSkyfieldPlayback,
   toggleSkyfieldPlaybackLoop,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+} from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   clampNumber,
   roundAngle,
   wrapLongitude,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+} from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   ALTITUDE_STEP_FRACTION,
   DEFAULT_OPTIONS,
@@ -37,12 +37,12 @@ import {
   WHOLE_ECLIPTIC_ALTITUDE_OFFSET,
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
   ZOOM_STEP_FACTOR,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { ANGLE_SLIDERS } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
 import { SKY_DESCRIPTIONS } from "../../../../../../hooks/use-sky-rows/use-sky-rows.constants";
 import { SKYFIELD_STRIP_PLACEHOLDERS } from "../../use-skyfield-strips.constants";
 
-import type { SkyfieldPlaybackState } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldPlaybackState } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
   UseSkyfieldNavigationParameters,
   UseSkyfieldNavigationResult,

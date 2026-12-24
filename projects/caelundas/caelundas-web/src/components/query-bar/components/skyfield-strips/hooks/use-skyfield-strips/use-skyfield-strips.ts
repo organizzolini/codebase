@@ -4,19 +4,19 @@ import {
   getEmptySkyfieldPlayback,
   getSkyfieldPlayback,
   subscribeSkyfieldPlayback,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+} from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   getEmptySkyfieldDetails,
   getSkyfieldAlmanac,
   getSkyfieldDetails,
   subscribeSkyfieldAlmanac,
   subscribeSkyfieldDetails,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { useSkyfieldTarget } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target";
+} from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   EMPTY_SKYFIELD_ALMANAC,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { useSkyfieldControls } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
@@ -39,7 +39,7 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
   // 🪝 Hooks
   const { change, settings } = useSkyfieldSettings();
   const controls = useSkyfieldControls();
-  const details = useSyncExternalStore(
+  const loaded = useSyncExternalStore(
     subscribeSkyfieldDetails,
     getSkyfieldDetails,
     getEmptySkyfieldDetails,
@@ -56,11 +56,18 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
     () => EMPTY_SKYFIELD_ALMANAC,
   );
   // Memoized, as hundreds of rows need no rebuild while the camera moves.
-  const items = useMemo(() => {
-    const context = { almanac, details, target: targeting.target };
+  const { details, items } = useMemo(() => {
+    // No figure is drawn while the lines are off.
+    const drawn = settings.lines
+      ? loaded
+      : { ...loaded, drawnConstellations: new Set<string>() };
+    const context = { almanac, details: drawn, target: targeting.target };
 
-    return markHiddenSkyfieldRows(buildSkyfieldFocusMenu(context), context);
-  }, [almanac, details, targeting.target]);
+    return {
+      details: drawn,
+      items: markHiddenSkyfieldRows(buildSkyfieldFocusMenu(context), context),
+    };
+  }, [almanac, loaded, settings.lines, targeting.target]);
   const { focus } = useSkyfieldFocus({
     ...targeting,
     almanac,

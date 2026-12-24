@@ -1,3 +1,19 @@
+## 0.0.86 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.82
+- Updated coinagerie-output to 0.0.86
+- Updated coinagerie-input to 0.0.85
+
+## 0.0.85 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.81
+- Updated coinagerie-output to 0.0.85
+- Updated coinagerie-input to 0.0.84
+
 ## 0.0.84 (2026-12-23)
 
 ### 🧱 Updated Dependencies

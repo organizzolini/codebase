@@ -9,7 +9,7 @@ import {
   Waypoints,
 } from "lucide-react";
 
-import type { SkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldHiddenReason } from "./use-skyfield-focus.types";
 import type { LucideIcon } from "lucide-react";
 
