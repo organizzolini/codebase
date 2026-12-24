@@ -6,9 +6,13 @@ import { CreateWidgets1767225600000 } from "./migrations/1767225600000-create-wi
 import { CreateParts1767225600001 } from "./migrations/1767225600001-create-parts";
 
 import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
+import type { StartedPostgresContainer } from "../postgres-container/postgres-container.types";
 
 /** Throwaway Postgres 18 holding `fixture`'s `widgets` and child `parts`. */
 export interface FixtureDatabase {
+  /** The container's admin login, for what the fixture role may not do. */
+  readonly admin: StartedPostgresContainer["admin"];
+
   /** Closes the connection and stops the container. Safe to call once per start. */
   readonly close: () => Promise<void>;
 
@@ -69,6 +73,7 @@ export async function startFixtureDatabase(): Promise<FixtureDatabase> {
   }
 
   return {
+    admin: container.admin,
     close: async (): Promise<void> => {
       try {
         await dataSource.destroy();

@@ -16,6 +16,7 @@ terraform {
 locals {
   role        = "${var.project}_username"
   secret_name = "${var.project}-postgres"
+  reader_role = "${var.project}_reader"
 }
 
 # The namespace every workload of the project runs in: its api, web, and cli, and the
@@ -78,5 +79,30 @@ resource "kubernetes_secret_v1" "application" {
   data = {
     username = local.role
     password = random_password.postgres.result
+  }
+}
+
+resource "random_password" "reader" {
+  length  = 32
+  special = false
+}
+
+# The chart sets the read-only login's password from this, which the cluster-reader
+# account may read, so the application's namespace never holds it.
+resource "kubernetes_secret_v1" "reader" {
+  metadata {
+    name      = "${local.secret_name}-reader"
+    namespace = var.platform_namespace
+    # CloudNativePG applies a changed password at once only with this label.
+    labels = {
+      "cnpg.io/reload" = "true"
+    }
+  }
+
+  type = "kubernetes.io/basic-auth"
+
+  data = {
+    username = local.reader_role
+    password = random_password.reader.result
   }
 }

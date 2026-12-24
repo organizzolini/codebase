@@ -1,3 +1,4 @@
+import { DataSource } from "typeorm";
 import {
   afterAll,
   afterEach,
@@ -6,6 +7,7 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from "vitest";
 
@@ -22,6 +24,10 @@ import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modu
 import { PostgresqlDumpService } from "../../../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import {
+  postgresDataSourceOptions,
+  runMigrationsLocked,
+} from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import { PostgresqlMergeCatalogService } from "../postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
 import { PostgresqlMergeLinksService } from "../postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service";
 import { PostgresqlMergeRowsService } from "../postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service";
@@ -32,8 +38,41 @@ import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgre
 import { PostgresqlTransferService } from "./postgresql-transfer.service";
 
 import type { FixtureDatabase } from "../../../../../testing/fixtures/fixture-persistence";
+import type { PostgresConnection } from "../../../postgresql/postgresql.types";
 import type { PostgresqlTransferPlan } from "./postgresql-transfer.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
+
+const READER_ROLE = "fixture_reader";
+const READER_PASSWORD = "fixture_reader_password";
+
+/** `database` as the reader. */
+function asReader({ connection }: FixtureDatabase): PostgresConnection {
+  return {
+    ...connection,
+    password: READER_PASSWORD,
+    username: READER_ROLE,
+  };
+}
+
+/** The project's read-only login, made as production makes it: bare, then granted by a start. */
+async function createReader({
+  admin,
+  connection,
+}: FixtureDatabase): Promise<void> {
+  const superuser = new DataSource({ ...admin, type: "postgres" });
+  await superuser.initialize();
+  await superuser.query(
+    `CREATE ROLE ${READER_ROLE} LOGIN PASSWORD '${READER_PASSWORD}'`,
+  );
+  await superuser.destroy();
+
+  const owner = new DataSource(
+    postgresDataSourceOptions(connection, { entities: [], migrations: [] }),
+  );
+  await owner.initialize();
+  await runMigrationsLocked(owner);
+  await owner.destroy();
+}
 
 const WIDGET_ONE = "019a0000-0000-7000-8000-000000000001";
 const WIDGET_TWO = "019a0000-0000-7000-8000-000000000002";
@@ -52,6 +91,7 @@ describe(PostgresqlTransferService, () => {
       startFixtureDatabase(),
       startFixtureDatabase(),
     ]);
+    await Promise.all([createReader(local), createReader(cluster)]);
     const built = await buildTestingModule(PostgresqlTransferService, {
       mocks: [PostgresqlPortForwardService],
       providers: [
@@ -83,8 +123,10 @@ describe(PostgresqlTransferService, () => {
     portForward.open.mockReset();
     portForward.open.mockResolvedValue({
       close,
-      connect: (environment) =>
-        environment === "production" ? cluster.connection : local.connection,
+      connect: (environment, access) => {
+        const database = environment === "production" ? cluster : local;
+        return access === "read" ? asReader(database) : database.connection;
+      },
     });
     logger.log.mockClear();
   });
@@ -132,6 +174,7 @@ describe(PostgresqlTransferService, () => {
       await service.run(plan());
 
       expect(portForward.open).toHaveBeenCalledExactlyOnceWith({
+        access: ["write"],
         project: "fixture",
       });
       expect(close).toHaveBeenCalledExactlyOnceWith();
@@ -155,6 +198,7 @@ describe(PostgresqlTransferService, () => {
         [WIDGET_ONE]: "staging",
       });
       expect(portForward.open).toHaveBeenCalledExactlyOnceWith({
+        access: ["read", "write"],
         project: "fixture",
       });
     },
@@ -333,6 +377,16 @@ describe(PostgresqlTransferService, () => {
           "SELECT 1 FROM information_schema.columns WHERE table_schema = 'fixture' AND table_name = 'widgets' AND column_name = 'extra'",
         ),
       ).resolves.toHaveLength(0);
+
+      // The recreated table is still the reader's to read.
+      const reader = new DataSource({ ...asReader(cluster), type: "postgres" });
+      await reader.initialize();
+      onTestFinished(async () => reader.destroy());
+      const rows = await reader.query<unknown[]>(
+        "SELECT id FROM fixture.widgets",
+      );
+
+      expect(rows).toHaveLength(1);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -372,6 +426,62 @@ describe(PostgresqlTransferService, () => {
         [WIDGET_THREE]: "cluster only",
       });
       expect(logged().join("\n")).toContain("fixture.widgets");
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "opens the forward for reading only when nothing in the cluster is written",
+    async () => {
+      expect.hasAssertions();
+
+      await service.run(plan({ source: "production", target: "local" }));
+
+      expect(portForward.open).toHaveBeenCalledExactlyOnceWith({
+        access: ["read"],
+        project: "fixture",
+      });
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it.each(["merge", "replace"] as const)(
+    "syncs by %s from a source that may only read and has no search_path",
+    async (mode) => {
+      expect.hasAssertions();
+
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'cluster')",
+        [WIDGET_ONE],
+      );
+      await cluster.query(
+        "INSERT INTO fixture.parts (label, widget_id) VALUES ('child', $1)",
+        [WIDGET_ONE],
+      );
+      const reader = new DataSource({
+        ...asReader(cluster),
+        type: "postgres",
+      });
+      await reader.initialize();
+      onTestFinished(async () => reader.destroy());
+
+      await expect(
+        reader.query(
+          "INSERT INTO fixture.widgets (display_name) VALUES ('refused')",
+        ),
+      ).rejects.toThrow(/permission denied/u);
+      await expect(
+        reader.query<{ search_path: string }[]>("SHOW search_path"),
+      ).resolves.toStrictEqual([{ search_path: '"$user", public' }]);
+
+      await service.run(plan({ mode, source: "production", target: "local" }));
+
+      await expect(widgetsOf(local)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "cluster",
+      });
+      await expect(
+        local.query("SELECT label FROM fixture.parts"),
+      ).resolves.toStrictEqual([{ label: "child" }]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
