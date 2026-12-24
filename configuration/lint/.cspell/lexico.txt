@@ -4,16 +4,21 @@ abestumarer
 abæstumatus
 acacesium
 aeiouāēīōūȳ
+altior
+altissimus
 amandum
+amandus
 amans
 amare
 amas
 amatu
+amatus
 amavi
 ambrosius
 amissa
 amāre
 Amīcus
+amōrēs
 appia
 appius
 arma
@@ -300,6 +305,7 @@ resgestae
 romanum
 rosae
 ruth
+Rōma
 Rōmā
 sallustius
 samuhel
@@ -366,6 +372,7 @@ vetum
 vibia
 vibius
 virgil
+virum
 virumque
 vitruvius
 volesus

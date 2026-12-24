@@ -11,9 +11,10 @@ import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.m
 import { LexemeFrequencyModule } from "../lexeme-frequency/lexeme-frequency.module";
 
 import { DictionaryCommand } from "./dictionary.command";
+import { WiktionaryPagesModule } from "./modules/wiktionary-pages/wiktionary-pages.module";
 
 /**
- * TODO: Document the dictionary module.
+ * Builds the dictionary from the stored Wiktionary pages.
  */
 @Module({
   controllers: [],
@@ -27,6 +28,7 @@ import { DictionaryCommand } from "./dictionary.command";
     PrincipalPartsModule,
     PronunciationModule,
     TranslationsModule,
+    WiktionaryPagesModule,
     WordsModule,
   ],
   providers: [DictionaryCommand],

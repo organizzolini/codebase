@@ -25,7 +25,7 @@ src/modules/
       clear/                               # Truncates all dictionary tables
       dictionary/                          # Orchestrates full Wiktionary → Lexeme pipeline
       literature/                          # Ingests literature texts
-      wiktionary/                          # Downloads and stores raw Wiktionary pages
+      wiktionary/                          # Scrapes Wiktionary pages into wiktionary_pages
   library/                                 # Fetches literature library sources
     modules/
       corpus-scriptorum-ecclesiasticorum-latinorum/
@@ -43,6 +43,7 @@ src/modules/
       words/                               # Creates and saves Word entities
   manual/                                  # Ingests manually curated entries
   numerals/                                # Parses numerals
+  stored-text/                             # Drops what Postgres cannot store from scraped text
 ```
 
 ## Environment Variables

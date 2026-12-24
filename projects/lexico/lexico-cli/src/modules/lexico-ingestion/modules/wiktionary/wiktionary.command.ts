@@ -2,21 +2,31 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
 import * as cheerio from "cheerio";
 import { Command, CommandRunner, Option } from "nest-commander";
+import { Repository } from "typeorm";
 
+import { WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
+
+import { StoredTextService } from "../../../stored-text/stored-text.service";
+import { LEXICO_INGESTION_BY_ID } from "../../lexico-ingestion.constants";
 
 import { categories } from "./wiktionary.constants";
 
-import type { WiktionaryPage } from "../../lexico-ingestion.types";
-import type { Category, WiktionaryCommandOptions } from "./wiktionary.types";
+import type {
+  Category,
+  CategoryRange,
+  Position,
+  WiktionaryCommandOptions,
+} from "./wiktionary.types";
 import type { AnyNode, Element } from "domhandler";
 
 /**
  * Downloads all Latin Wiktionary category pages and stores each article's
- * HTML as a JSON file under `./data/wiktionary`, following pagination until
- * every page in every configured category is exhausted.
+ * HTML in `wiktionary_pages`, following pagination until every page in every
+ * configured category is exhausted.
  */
 @Command({
   description: "Run the wiktionary command",
@@ -26,7 +36,12 @@ import type { AnyNode, Element } from "domhandler";
 export class WiktionaryCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    @InjectRepository(WiktionaryPage)
+    private readonly pageRepository: Repository<WiktionaryPage>,
+    private readonly storedTextService: StoredTextService,
+    private readonly logger: LoggerService,
+  ) {
     super();
     this.logger.setContext(WiktionaryCommand.name);
 
@@ -41,7 +56,6 @@ export class WiktionaryCommand extends CommandRunner {
 
   // 🔐 Private Fields
 
-  private readonly directory = path.join(process.cwd(), "./data/wiktionary");
   private readonly errorLogFilePath: string;
   private readonly host = "https://en.wiktionary.org";
   private readonly maximumRetries = 5;
@@ -56,15 +70,6 @@ export class WiktionaryCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /**
-   * Escape capitals for Wiktionary ingestion.
-   */
-  private escapeCapitals(word: string): string {
-    return word.replaceAll(
-      /[A-Z]/g,
-      (character) => `_${character.toLowerCase()}`,
-    );
-  }
   /**
    * Fetch category page for Wiktionary ingestion.
    */
@@ -115,13 +120,6 @@ export class WiktionaryCommand extends CommandRunner {
 
     // Final attempt — let caller handle non-ok response
     return fetch(url, { headers: this.requestHeaders });
-  }
-
-  /**
-   * Resolves the cached JSON path for a word so a resumed crawl can skip it.
-   */
-  private getEntryFilePath(word: string): string {
-    return path.join(this.directory, `${this.escapeCapitals(word)}.json`);
   }
 
   /**
@@ -199,32 +197,33 @@ export class WiktionaryCommand extends CommandRunner {
   ): Promise<void> {
     let resolvedUrlPath = urlPath;
     if (!resolvedUrlPath.includes("#Latin")) resolvedUrlPath += "#Latin";
-    const entry: WiktionaryPage = {
-      category,
-      href: `${this.host}${resolvedUrlPath}`,
-      word,
-    };
+    const href = `${this.host}${resolvedUrlPath}`;
 
-    if (fs.existsSync(this.getEntryFilePath(word))) return;
+    this.logger.info("💬 Ingesting word", undefined, { word });
 
-    this.logger.info("💬 Ingesting word", undefined, { word: entry.word });
-
-    if (entry.href.includes("/w/index.php")) {
+    if (href.includes("/w/index.php")) {
       this.logger.warn("🌐 Missing wiktionary page for word", undefined, {
-        word: entry.word,
+        word,
       });
       return;
     }
 
-    const parsed = await this.parseLatinSection(entry.href);
+    const parsed = await this.parseLatinSection(href);
     if (!parsed) {
-      this.logger.warn("🌐 Missing latin entry for word", undefined, {
-        word: entry.word,
-      });
+      this.logger.warn("🌐 Missing latin entry for word", undefined, { word });
       return;
     }
 
-    this.saveWiktionaryEntry(entry, parsed.section, parsed.$);
+    await this.saveWiktionaryPage(
+      { category, href, word },
+      parsed.section,
+      parsed.$,
+    );
+  }
+
+  /** Whether text is a category key. */
+  private isCategory(key: string): key is Category {
+    return Object.hasOwn(categories, key);
   }
 
   /**
@@ -252,13 +251,58 @@ export class WiktionaryCommand extends CommandRunner {
       throw new Error(
         `HTTP ${response.status.toString()} ${response.statusText}`,
       );
-    const html = await response.text();
+    // Before parsing, which would turn some into U+FFFD instead.
+    const html = this.storedTextService.stripNulCharacters(
+      await response.text(),
+    );
     const $ = cheerio.load(html);
     const section = $("#Latin")
       .parent()
       .nextUntil(".mw-heading.mw-heading2, hr");
     if (section.length === 0) return null;
     return { $, section };
+  }
+
+  /**
+   * Reads a `--start` or `--end`: `<category>/<word>`, or a word alone, which
+   * bounds every category.
+   *
+   * @throws When the category is not one of `categories`.
+   */
+  private parsePosition(position: string): Position {
+    const separator = position.indexOf("/");
+    if (separator === -1) return { word: position };
+
+    const category = position.slice(0, separator);
+    if (!this.isCategory(category)) {
+      throw new Error(
+        `Unknown category "${category}" in position "${position}"`,
+      );
+    }
+    return { category, word: position.slice(separator + 1) };
+  }
+
+  /**
+   * The categories a range reads, in order, each with the words that bound it: a
+   * position naming a category bounds that one alone.
+   */
+  private planRanges(from?: Position, to?: Position): CategoryRange[] {
+    const all = Object.keys(categories).filter((key) => this.isCategory(key));
+    const first = from?.category ? all.indexOf(from.category) : 0;
+    const last = to?.category ? all.indexOf(to.category) : all.length - 1;
+    const wordFor = (
+      position: Position | undefined,
+      category: Category,
+    ): string | undefined =>
+      !position?.category || position.category === category
+        ? position?.word
+        : undefined;
+
+    return all.slice(first, last + 1).map((category) => ({
+      category,
+      endWord: wordFor(to, category),
+      startWord: wordFor(from, category),
+    }));
   }
 
   /**
@@ -273,14 +317,14 @@ export class WiktionaryCommand extends CommandRunner {
     const href = $(a).attr("href") ?? "";
     if (/(Reconstruction:)|(Appendix:)/gi.test(word)) return;
     if (word.includes("/")) return;
+    this.logger.info("📍 Reached position", undefined, {
+      position: `${category}/${word}`,
+    });
     try {
-      const isCached = fs.existsSync(this.getEntryFilePath(word));
       await this.ingestWord(word, href, category);
-      if (!isCached) {
-        await new Promise((resolve) => {
-          setTimeout(resolve, this.requestDelayMilliseconds);
-        });
-      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, this.requestDelayMilliseconds);
+      });
     } catch (wordError: unknown) {
       const errorMessage =
         wordError instanceof Error
@@ -297,66 +341,64 @@ export class WiktionaryCommand extends CommandRunner {
   }
 
   /**
-   * Save wiktionary entry for Wiktionary ingestion.
+   * Adds the word's page, or replaces the one stored.
    */
-  private saveWiktionaryEntry(
-    entry: WiktionaryPage,
+  private async saveWiktionaryPage(
+    page: Pick<WiktionaryPage, "category" | "href" | "word">,
     section: cheerio.Cheerio<AnyNode>,
     $: cheerio.CheerioAPI,
-  ): void {
-    const entryWithHtml: WiktionaryPage = {
-      ...entry,
-      html: `<div class="${entry.word}">${$.html(section)}</div>`,
-    };
-    fs.writeFileSync(
-      this.getEntryFilePath(entry.word),
-      JSON.stringify(entryWithHtml),
+  ): Promise<void> {
+    await this.pageRepository.upsert(
+      {
+        ...page,
+        createdBy: LEXICO_INGESTION_BY_ID,
+        html: `<div class="${page.word}">${$.html(section)}</div>`,
+        updatedBy: LEXICO_INGESTION_BY_ID,
+      },
+      { conflictPaths: ["word"], skipUpdateIfNoValuesChanged: true },
     );
-    this.logger.info("💬 Ingested word", undefined, { word: entry.word });
+    this.logger.info("💬 Ingested word", undefined, { word: page.word });
   }
 
   // 🌎 Public Methods
 
-  /** Scrapes every configured Latin category from Wiktionary, following pagination and storing each article's HTML as JSON under `./data/wiktionary`, from `startLemma` to `endLemma` when given. */
-  async ingestWiktionary(
-    startLemma?: string,
-    endLemma?: string,
-  ): Promise<void> {
+  /**
+   * Scrapes every Latin category into `wiktionary_pages`, from `start` to `end`
+   * when given, both `<category>/<word>` or a word alone.
+   */
+  async ingestWiktionary(start?: string, end?: string): Promise<void> {
+    const from = start ? this.parsePosition(start) : undefined;
+    const to = end ? this.parsePosition(end) : undefined;
     this.logger.info("🌐 Ingesting wiktionary");
-    if (!fs.existsSync(this.directory)) {
-      fs.mkdirSync(this.directory, { recursive: true });
-    }
 
-    for (const category of Object.keys(categories).filter(
-      (key): key is Category => Object.hasOwn(categories, key),
-    )) {
+    for (const { category, endWord, startWord } of this.planRanges(from, to)) {
       await this.ingestCategory(
         category,
-        startLemma
-          ? `/w/index.php?title=Category:${categories[category]}&pagefrom=${encodeURIComponent(startLemma)}`
+        startWord
+          ? `/w/index.php?title=Category:${categories[category]}&pagefrom=${encodeURIComponent(startWord)}`
           : undefined,
-        endLemma?.toLowerCase(),
+        endWord?.toLowerCase(),
       );
     }
     this.logger.info("🌐 Ingested wiktionary");
   }
 
-  /** Bounds the scrape above its last page, so ranges can be scraped side by side. */
+  /** Bounds the scrape after this position, so ranges can be scraped side by side. */
   @Option({
-    description: "The last lemma to scrape",
-    flags: "--endLemma [lemma]",
+    description: "The last position to scrape: <category>/<word>, or a word",
+    flags: "--end [position]",
   })
-  parseEndLemma(endLemma: string): string {
-    return endLemma;
+  parseEnd(end: string): string {
+    return end;
   }
 
-  /** Bounds the scrape below its first page, so a restart skips what is already cached. */
+  /** Bounds the scrape before this position, so a stopped run continues from it. */
   @Option({
-    description: "The first lemma to scrape",
-    flags: "--startLemma [lemma]",
+    description: "The first position to scrape: <category>/<word>, or a word",
+    flags: "--start [position]",
   })
-  parseStartLemma(startLemma: string): string {
-    return startLemma;
+  parseStart(start: string): string {
+    return start;
   }
 
   /** Runs the Wiktionary ingestion pipeline. */
@@ -364,6 +406,6 @@ export class WiktionaryCommand extends CommandRunner {
     _arguments: string[] = [],
     options: WiktionaryCommandOptions = {},
   ): Promise<void> {
-    await this.ingestWiktionary(options.startLemma, options.endLemma);
+    await this.ingestWiktionary(options.start, options.end);
   }
 }

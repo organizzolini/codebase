@@ -19,36 +19,37 @@ was not given and then runs the selected stages in order.
 nx run lexico-cli:start -- --dictionary --literature
 ```
 
-| Stage flag | Ingests |
-| ---------- | ------- |
-| `--dictionary` | Dictionary entries, forms, and inflections |
-| `--library` | The library of works |
-| `--library-sources` | The upstream sources each work came from |
-| `--literature` | Lines and tokens of each text |
-| `--wikipedia` | Wiktionary pages |
+| Stage flag          | Ingests                                    |
+| ------------------- | ------------------------------------------ |
+| `--dictionary`      | Dictionary entries, forms, and inflections |
+| `--library`         | The library of works                       |
+| `--library-sources` | The upstream sources each work came from   |
+| `--literature`      | Lines and tokens of each text              |
+| `--wikipedia`       | Wiktionary pages                           |
 
 ## Individual stages
 
 Every stage is also its own command, addressable as a `start` configuration:
 
 ```bash
-nx run lexico-cli:start:dictionary -- --startLemma=a --endLemma=c
+nx run lexico-cli:start:dictionary -- --start=a --end=c
+nx run lexico-cli:start:wiktionary -- --start=participle/amans
 nx run lexico-cli:start:wiktionary
 nx run lexico-cli:start:clear
 ```
 
-| Command | Source |
-| ------- | ------ |
-| `dictionary` | Dictionary entries, resumable with `--startLemma` / `--endLemma` |
-| `embeddings` | Meaning vectors of each lemma's translations; [below](#meaning-vectors) |
-| `wiktionary` | Wiktionary page dumps |
-| `perseus` | The Perseus Digital Library |
-| `latin-library` | The Latin Library |
-| `corpus-scriptorum-ecclesiasticorum-latinorum` | CSEL, the ecclesiastical Latin corpus |
-| `epigraphik-datenbank-clauss-slaby` | EDCS, the Latin inscription database |
-| `library` | Library and work metadata |
-| `literature` | Lines and tokens for loaded texts |
-| `clear` | Empties ingested tables so a run can start clean |
+| Command                                        | Source                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `dictionary`                                   | Dictionary entries, built from the stored Wiktionary pages              |
+| `embeddings`                                   | Meaning vectors of each lemma's translations; [below](#meaning-vectors) |
+| `wiktionary`                                   | Wiktionary pages, stored in `wiktionary_pages`                          |
+| `perseus`                                      | The Perseus Digital Library                                             |
+| `latin-library`                                | The Latin Library                                                       |
+| `corpus-scriptorum-ecclesiasticorum-latinorum` | CSEL, the ecclesiastical Latin corpus                                   |
+| `epigraphik-datenbank-clauss-slaby`            | EDCS, the Latin inscription database                                    |
+| `library`                                      | Library and work metadata                                               |
+| `literature`                                   | Lines and tokens for loaded texts                                       |
+| `clear`                                        | Empties ingested tables so a run can start clean                        |
 
 Each lemma stores how often its spellings occur in the library. `dictionary`
 and `literature` (with or without `--relink`) recount this after their last
@@ -56,15 +57,22 @@ write, as does `clear` when it empties the literature and keeps the dictionary.
 A run that skips a failing page or text still recounts; a run that fails does
 not, so run it again.
 
-The lemma range on `dictionary` is what makes a long scrape restartable: a run
-that stops partway is resumed by pointing `--startLemma` at where it left off
-rather than starting over.
+`wiktionary` fetches every page in its range and adds or replaces each row as it
+arrives; a page that fails to fetch, or has no Latin section, keeps the stored
+copy. `dictionary` reads the stored pages in order of lowercase word.
 
-A value given to a flag is validated, and an unknown one fails the run. A
-missing value — a bare `--startLemma`, or an omitted `--provider`, `--author`,
-or `--text` on `library` and `literature` — is asked for only when standard
-input is a terminal; otherwise the command takes its default of no bound or
-"All". A cancelled prompt, like any error a command throws, exits non-zero.
+Both take `--start` and `--end`, ends included, and log each position as they
+reach it, so a stopped run continues with `--start` at the last one logged. A
+`dictionary` position is a word. A `wiktionary` position is `<category>/<word>`,
+such as `participle/amans`, over the categories `comparative`, `lemma`,
+`participle` and `superlative` in that order; a word alone bounds all four.
+
+A value given to a flag on `library` or `literature` is validated, and an unknown
+one fails the run. A missing value — a bare `--start`, or an omitted
+`--provider`, `--author`, or `--text` on `library` and `literature` — is asked for
+only when standard input is a terminal; otherwise the command takes its default of
+no bound or "All". A cancelled prompt, like any error a command throws, exits
+non-zero.
 
 ## Meaning vectors
 

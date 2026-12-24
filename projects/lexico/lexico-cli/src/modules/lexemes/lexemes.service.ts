@@ -18,8 +18,7 @@ import { PronunciationService } from "./modules/pronunciation/pronunciation.serv
 import { TranslationsService } from "./modules/translations/translations.service";
 import { WordsService } from "./modules/words/words.service";
 
-import type { WiktionaryPage } from "../lexico-ingestion/lexico-ingestion.types";
-import type { PartOfSpeech } from "@codebase/lexico-db";
+import type { PartOfSpeech, WiktionaryPage } from "@codebase/lexico-db";
 import type { AnyNode } from "domhandler";
 
 /**
@@ -168,7 +167,10 @@ export class LexemesService {
       this.logger.debug(
         "🏷️ Skipping word without a principal-part name",
         undefined,
-        { partOfSpeech, word },
+        {
+          partOfSpeech,
+          word,
+        },
       );
       return null;
     }
@@ -312,7 +314,7 @@ export class LexemesService {
    * sections and enriching each accepted part of speech, numbering them from the offset.
    */
   async parseLexemes(
-    wiktionaryPage: WiktionaryPage,
+    wiktionaryPage: Pick<WiktionaryPage, "html" | "word">,
     disambiguatorOffset = 0,
   ): Promise<Lexeme[]> {
     if (!wiktionaryPage.html) return [];
@@ -359,6 +361,8 @@ export class LexemesService {
     );
     if (!savedLexeme) return null;
 
+    // An upsert that changes nothing returns no id, and the parsed relations point here.
+    lexeme.id = savedLexeme.id;
     await this.saveLexemeRelations(lexeme, savedLexeme);
 
     this.logger.debug("🔑 Upserted lexeme", undefined, {

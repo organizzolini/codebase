@@ -4,7 +4,7 @@ import path from "node:path";
 import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import { Lexeme, Translation } from "@codebase/lexico-db";
+import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { LexemesService } from "../../../lexemes/lexemes.service";
@@ -14,16 +14,17 @@ import { IngestionOptionsService } from "../ingestion-options/ingestion-options.
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET } from "./dictionary.constants";
+import { WORD_BATCH_SIZE } from "./modules/wiktionary-pages/wiktionary-pages.constants";
+import { WiktionaryPagesService } from "./modules/wiktionary-pages/wiktionary-pages.service";
 
 import type {
   CommandOptionChoice,
   CommandOptionValue,
-  WiktionaryPage,
 } from "../../lexico-ingestion.types";
 import type { DictionaryCommandOptions } from "./dictionary.types";
 
 /**
- * Ingests cached Wiktionary pages into lexemes, resolves cross-translation references,
+ * Ingests stored Wiktionary pages into lexemes, resolves cross-translation references,
  * and applies manual dictionary corrections.
  */
 @Command({
@@ -42,6 +43,7 @@ export class DictionaryCommand extends CommandRunner {
     private readonly lexemeFrequencyService: LexemeFrequencyService,
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
+    private readonly pagesService: WiktionaryPagesService,
   ) {
     super();
     this.logger.setContext(DictionaryCommand.name);
@@ -57,117 +59,25 @@ export class DictionaryCommand extends CommandRunner {
 
   // 🔐 Private Fields
 
-  private readonly dataDirectory = path.join(
-    process.cwd(),
-    "./data/wiktionary",
-  );
   private readonly errorLogFilePath: string;
-  private fileIndex: Map<string, string> | null = null;
   private readonly inProgressWords = new Set<string>();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /**
-   * Parses and normalizes inputs for dictionary ingestion.
-   */
-  private escapeCapitals(word: string): string {
-    return word.replaceAll(
-      /[A-Z]/g,
-      (character) => `_${character.toLowerCase()}`,
-    );
-  }
-
   /** A capitalized page shares its lemma with its lowercase twin, so its lexemes number above the twin's. */
-  private getDisambiguatorOffset(word: string): number {
+  private async getDisambiguatorOffset(word: string): Promise<number> {
     const lowercase = this.normalize(word);
     const hasTwin =
-      word !== lowercase &&
-      fs.existsSync(path.join(this.dataDirectory, `${lowercase}.json`));
+      word !== lowercase && (await this.pagesService.hasPage(lowercase));
     return hasTwin ? CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET : 0;
   }
 
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getLemmaChoices(): CommandOptionChoice[] {
-    if (!fs.existsSync(this.dataDirectory)) return [];
-
-    return fs
-      .readdirSync(this.dataDirectory)
-      .filter((file) => file.endsWith(".json"))
-      .map((file) => {
-        const title = file.replace(".json", "");
-        return { title, value: title };
-      });
-  }
-
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getLemmaFileRange(
-    files: string[],
-    startLemma?: string,
-    endLemma?: string,
-  ): string[] {
-    if (!startLemma && !endLemma) return files;
-
-    const startIndex = startLemma
-      ? files.findIndex((f) => f.replace(".json", "") === startLemma)
-      : 0;
-    const endIndex = endLemma
-      ? files.findIndex((f) => f.replace(".json", "") === endLemma)
-      : files.length - 1;
-
-    const start = Math.max(0, startIndex);
-    const end = endIndex === -1 ? files.length - 1 : endIndex;
-
-    return files.slice(start, end + 1);
-  }
-
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getPageForLexeme(
-    word: string,
-    wiktionaryPage?: WiktionaryPage,
-  ): WiktionaryPage {
-    if (wiktionaryPage) return wiktionaryPage;
-
-    const page = this.loadWiktionaryPageForWord(word);
-    if (!page) {
-      throw new Error(`File missing or unreadable for word: ${word}`);
-    }
-    return page;
-  }
-
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getWiktionaryFilePathForWord(word: string): null | string {
-    const fileWord = word.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "");
-
-    // Exact match
-    const p = path.join(
-      this.dataDirectory,
-      `${this.escapeCapitals(fileWord)}.json`,
-    );
-    if (fs.existsSync(p)) return p;
-
-    // Build the case-insensitive index on first miss
-    if (this.fileIndex === null) {
-      this.fileIndex = new Map();
-      if (fs.existsSync(this.dataDirectory)) {
-        for (const file of fs.readdirSync(this.dataDirectory)) {
-          if (!file.endsWith(".json")) continue;
-          // Reverse escapeCapitals: Remove all '_' and lowercase the string
-          const normalized = file.replaceAll("_", "").toLowerCase();
-          this.fileIndex.set(normalized, file);
-        }
-      }
-    }
-
-    const fallbackFileName = this.fileIndex.get(
-      `${fileWord.toLowerCase()}.json`,
-    );
-    if (fallbackFileName) {
-      return path.join(this.dataDirectory, fallbackFileName);
-    }
-
-    return null;
+  /** Every stored word from `start` on, for a prompt to offer. */
+  private async getWordChoices(start?: string): Promise<CommandOptionChoice[]> {
+    const words = await this.pagesService.findWords({ start });
+    return words.map((word) => ({ title: word, value: word }));
   }
 
   /**
@@ -198,20 +108,11 @@ export class DictionaryCommand extends CommandRunner {
     await this.translationsService.saveTranslations([translation]);
   }
 
-  /**
-   * Loads source data required by dictionary ingestion.
-   */
-  private loadWiktionaryPageForWord(word: string): null | WiktionaryPage {
-    const filePath = this.getWiktionaryFilePathForWord(word);
-    if (!filePath) {
-      this.logger.warn("📄 Missing data file for word", undefined, { word });
-      return null;
-    }
-    const page = this.readWiktionaryPageFromFile(filePath);
-    if (!page) {
-      this.logger.warn("📄 Missing data file for word", undefined, { word });
-      return null;
-    }
+  /** Loads the page of a referenced word, which may carry macrons or other capitals. */
+  private async loadPage(word: string): Promise<WiktionaryPage> {
+    const plain = word.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "");
+    const page = await this.pagesService.findPage(plain);
+    if (!page) throw new Error(`Missing wiktionary page for word: ${word}`);
     return page;
   }
 
@@ -224,31 +125,6 @@ export class DictionaryCommand extends CommandRunner {
       .replaceAll(/[\u0300-\u036F]/gu, "")
       .toLowerCase()
       .trim();
-  }
-
-  /**
-   * Processes one workflow step for dictionary ingestion.
-   */
-  private async processFile(
-    file: string,
-    current: number,
-    total: number,
-  ): Promise<void> {
-    try {
-      const filePath = path.join(this.dataDirectory, file);
-      const wiktionaryPage = this.readWiktionaryPageFromFile(filePath);
-      if (!wiktionaryPage) {
-        throw new Error("File missing or unreadable");
-      }
-      await this.ingestLexeme(wiktionaryPage.word, wiktionaryPage, {
-        current,
-        total,
-      });
-    } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(file, error);
-      this.logger.error("📄 Failed processing file", undefined, { file });
-      fs.appendFileSync(this.errorLogFilePath, logLine);
-    }
   }
 
   /**
@@ -312,97 +188,90 @@ export class DictionaryCommand extends CommandRunner {
   }
 
   /**
-   * Loads source data required by dictionary ingestion.
+   * Processes one workflow step for dictionary ingestion.
    */
-  private readWiktionaryPageFromFile(filePath: string): null | WiktionaryPage {
-    if (!fs.existsSync(filePath)) return null;
-    const raw = fs.readFileSync(filePath, "utf8");
-    return JSON.parse(raw) as WiktionaryPage;
+  private async processWord(
+    word: string,
+    current: number,
+    total: number,
+  ): Promise<void> {
+    this.logger.info("📍 Reached position", undefined, { position: word });
+    try {
+      await this.ingestLexeme(word, undefined, { current, total });
+    } catch (error: unknown) {
+      const { logLine } = this.logger.buildErrorLogEntry(word, error);
+      this.logger.error("📄 Failed processing page", undefined, { word });
+      fs.appendFileSync(this.errorLogFilePath, logLine);
+    }
   }
 
   // 🌎 Public Methods
 
   /**
-   * Resolves the end-lemma bound: a given lemma must be a cached page at or after `startLemma`; a bare flag prompts; otherwise no bound.
+   * Resolves the end bound: given text stands as it is; a bare flag prompts; otherwise no bound.
    */
-  private async resolveEndLemma(
-    endLemma: CommandOptionValue,
-    startLemma: string | undefined,
+  private async resolveEnd(
+    end: CommandOptionValue,
+    start: string | undefined,
   ): Promise<string | undefined> {
-    const choices = this.getLemmaChoices().filter(
-      (choice) => !startLemma || choice.value >= startLemma,
-    );
-    const text = this.optionsService.getOptionText(endLemma);
-    if (text) {
-      return this.optionsService.requireChoice(
-        text,
-        choices,
-        `End lemma "${text}" not found in the dataset.`,
-      );
-    }
-    if (endLemma !== true) return undefined;
+    const text = this.optionsService.getOptionText(end);
+    if (text) return text;
+    if (end !== true) return undefined;
 
     return this.optionsService.selectChoice({
-      choices,
-      message: "Select the ending lemma",
+      choices: await this.getWordChoices(start),
+      message: "Select the ending word",
       noSelectionTitle: "None",
     });
   }
 
   /**
-   * Resolves the start-lemma bound: a given lemma must be a cached page; a bare flag prompts; otherwise no bound.
+   * Resolves the start bound: given text stands as it is; a bare flag prompts; otherwise no bound.
    */
-  private async resolveStartLemma(
-    startLemma: CommandOptionValue,
+  private async resolveStart(
+    start: CommandOptionValue,
   ): Promise<string | undefined> {
-    const choices = this.getLemmaChoices();
-    const text = this.optionsService.getOptionText(startLemma);
-    if (text) {
-      return this.optionsService.requireChoice(
-        text,
-        choices,
-        `Start lemma "${text}" not found in the dataset.`,
-      );
-    }
-    if (startLemma !== true) return undefined;
+    const text = this.optionsService.getOptionText(start);
+    if (text) return text;
+    if (start !== true) return undefined;
 
     return this.optionsService.selectChoice({
-      choices,
-      message: "Select the starting lemma",
+      choices: await this.getWordChoices(),
+      message: "Select the starting word",
       noSelectionTitle: "None",
     });
   }
 
   /**
-   * Iterates cached `data/wiktionary/*.json` pages within an optional lemma range
-   * and ingests each file into persisted lexeme data.
+   * Ingests every stored page from `start` to `end`, both included, loading one page at a time.
    */
-  async ingestAll(startLemma?: string, endLemma?: string): Promise<void> {
-    if (!fs.existsSync(this.dataDirectory)) {
-      this.logger.warn("📁 Missing data directory", undefined, {
-        dataDirectory: this.dataDirectory,
-        hint: "Run the Wikipedia dump extraction first",
+  async ingestAll(start?: string, end?: string): Promise<void> {
+    const total = await this.pagesService.countWords({ end, start });
+    if (total === 0) {
+      this.logger.warn("📄 Missing wiktionary pages", undefined, {
+        end,
+        hint: "Run the wiktionary command first",
+        start,
       });
       return;
     }
 
-    const allFiles = fs
-      .readdirSync(this.dataDirectory)
-      .filter((fileName) => fileName.endsWith(".json"));
-
-    const files = this.getLemmaFileRange(allFiles, startLemma, endLemma);
-
-    this.logger.info("📖 Processing lexemes", undefined, {
-      count: files.length,
-    });
+    this.logger.info("📖 Processing lexemes", undefined, { count: total });
 
     let current = 0;
-    const total = files.length;
-
-    for (const file of files) {
-      current++;
-      await this.processFile(file, current, total);
-    }
+    let words: string[] = [];
+    do {
+      words = await this.pagesService.findWords({
+        after: words.at(-1),
+        end,
+        limit: WORD_BATCH_SIZE,
+        start,
+      });
+      for (const word of words) {
+        current++;
+        await this.processWord(word, current, total);
+      }
+    } while (words.length === WORD_BATCH_SIZE);
 
     this.logger.info("📖 Ingested dictionary");
   }
@@ -418,10 +287,10 @@ export class DictionaryCommand extends CommandRunner {
   ): Promise<void> {
     this.inProgressWords.add(word);
     try {
-      const page = this.getPageForLexeme(word, wiktionaryPage);
+      const page = wiktionaryPage ?? (await this.loadPage(word));
 
       if (!page.html) {
-        throw new Error(`Missing HTML data in file for word: ${word}`);
+        throw new Error(`Missing HTML in the page for word: ${word}`);
       }
 
       const progressData = progress
@@ -440,7 +309,7 @@ export class DictionaryCommand extends CommandRunner {
       });
       const parsedLexemes = await this.lexemesService.parseLexemes(
         page,
-        this.getDisambiguatorOffset(word),
+        await this.getDisambiguatorOffset(word),
       );
       for (const lexeme of parsedLexemes) {
         const saved = await this.lexemesService.saveParsedLexeme(lexeme);
@@ -458,31 +327,31 @@ export class DictionaryCommand extends CommandRunner {
   }
 
   /**
-   * Passes the `--endLemma` text through to `run`, which validates it; commander
-   * never calls this for a bare flag, which reaches `run` as `true` instead.
+   * Passes the `--end` text through to `run`; commander never calls this for a
+   * bare flag, which reaches `run` as `true` instead.
    */
   @Option({
-    description: "The lemma to end ingestion at (bare flag: pick one)",
-    flags: "-e, --endLemma [lemma]",
+    description: "The word to end ingestion at (bare flag: pick one)",
+    flags: "-e, --end [word]",
   })
-  parseEndLemma(endLemma: string): string {
-    return endLemma;
+  parseEnd(end: string): string {
+    return end;
   }
 
   /**
-   * Passes the `--startLemma` text through to `run`, which validates it; commander
-   * never calls this for a bare flag, which reaches `run` as `true` instead.
+   * Passes the `--start` text through to `run`; commander never calls this for a
+   * bare flag, which reaches `run` as `true` instead.
    */
   @Option({
-    description: "The lemma to start ingestion from (bare flag: pick one)",
-    flags: "-s, --startLemma [lemma]",
+    description: "The word to start ingestion from (bare flag: pick one)",
+    flags: "-s, --start [word]",
   })
-  parseStartLemma(startLemma: string): string {
-    return startLemma;
+  parseStart(start: string): string {
+    return start;
   }
 
   /**
-   * Runs full dictionary ingestion for the selected lemma range, then applies manual entries.
+   * Runs full dictionary ingestion for the selected word range, then applies manual entries.
    */
   async run(
     _arguments: string[],
@@ -492,10 +361,10 @@ export class DictionaryCommand extends CommandRunner {
     this.logger.info("⚙️ Parsed command options", undefined, { options });
     const startTime = performance.now();
 
-    const startLemma = await this.resolveStartLemma(options.startLemma);
-    const endLemma = await this.resolveEndLemma(options.endLemma, startLemma);
+    const start = await this.resolveStart(options.start);
+    const end = await this.resolveEnd(options.end, start);
 
-    await this.ingestAll(startLemma, endLemma);
+    await this.ingestAll(start, end);
     await this.manualService.ingestManual();
     await this.lexemeFrequencyService.refresh();
 

@@ -36,7 +36,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Stray fragment of the db.edcs.eu source URL, which the EDCS library provider records as text metadata.
 - **decimus**:
 - **degree**: Comparison grade of an adjective or adverb, such as positive, comparative, or superlative, set on manual inflections.
-- **dictionary**: Main ingestion stage that parses cached Wiktionary pages into lexemes, forms, and translations, run by the dictionary command.
+- **dictionary**: Main ingestion stage that parses stored Wiktionary pages into lexemes, forms, and translations, run by the dictionary command.
 - **dimension**: One of the numbers of a meaning vector; lexico-db fixes how many the embeddings command asks for.
 - **diphthong**: Pair of vowels ae or oe, which medieval spelling writes as e, so word linking tries that reading only after stricter spellings fail.
 - **disambiguator**: Numeric index that tells apart lexemes sharing a lemma, saved on each lexeme and used to reload it by lemma.
@@ -50,6 +50,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend the whole daily request quota of the hosted model, which ends the embeddings command cleanly.
 - **floruit**:
 - **fundort**:
+- **headword**: The word a Wiktionary entry is filed under, shown in bold at the head of its section.
 - **hilary**:
 - **iacē**: Classical substitution key matching a Latin stem fragment, rewritten to the j form jacē before phonemes are mapped.
 - **imperial**:
@@ -87,6 +88,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **midpoint**:
 - **neo**:
 - **nola**:
+- **nul**: The NUL character, which a Postgres text column cannot hold, so it is dropped from scraped text.
 - **orosius**:
 - **paulinus**:
 - **paulus**:
@@ -131,6 +133,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **vulgate**: Literature constants slug part for the Vulgate Bible, expanded to biblia sacra vulgata testamentum novum or vetum.
 - **wikidatum**:
 - **wikipedia**: Source dump, a data/wikipedia folder kept out of git, whose extraction the dictionary command requires first.
-- **wiktionary**: Dictionary source of raw HTML lemma pages that the stage downloads and caches under data/wiktionary.
+- **wiktionary**: Dictionary source of raw HTML lemma pages that the stage downloads and stores in wiktionary_pages.
 
 <!-- coinagerie:end -->
