@@ -91,6 +91,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**: The viewer on Earth, whose time zone and position decide which events and which sky are shown.
 - **orb**: Maximum angular deviation in degrees allowed around an aspect's exact angle in `SKYFIELD_ASPECTS` and `SkyfieldService.matchAspect`.
 - **pallas**: An asteroid, plotted as one of the celestial bodies in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
+- **pause**: Deactivating the analytical ingest's pg_cron job before the tests run that ingest themselves.
 - **pentagram**: A five-body aspect pattern with at least five quintile or biquintile links, each body holding two or more. Detected by `collectPentagrams` in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **percentile**:
 - **perihelion**: The point of Earth's orbit nearest the Sun, reached in early January, marked on the ecliptic by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `perihelion` holds the lunar perigee.
