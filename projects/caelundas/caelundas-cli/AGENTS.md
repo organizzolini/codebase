@@ -120,17 +120,26 @@ Inspect: `psql` with the `CAELUNDAS_POSTGRES_*` values, then `set search_path to
 
 ## Kubernetes Deployment
 
-Ingestion runs as a **Kubernetes Job**, one range per run, writing events to Postgres and nothing else (no volume is mounted). The
-`.github/workflows/caelundas-cli.yml` workflow takes the command with its database (`ingestion`) and the dotenv text (`environment`), which it mounts as `configuration/.env`, the file this CLI's
-`ConfigModule` reads; the schema validates it. The Job's values are
-[infrastructure/helm-values.yaml](infrastructure/helm-values.yaml). Run
-`gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"` for several lines, and split a long range into several runs.
-The ConfigMap is not for secrets: the database password is a Secret reference.
-`-f ingestion="skyfield into caelundas_production"` (or `caelundas_staging`)
-runs the `skyfield` command instead, which fills a new sky table. Production's
-run restarts `caelundas-api`, which reads the sky only as it starts.
-See
-[infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) for the cluster.
+Ingestion runs as a **Kubernetes Job**, one range per run, writing events to Postgres and nothing else (no volume is mounted). See
+[infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) for the chart and the cluster.
+
+[infrastructure/helm-values.yaml](infrastructure/helm-values.yaml) layers over the `kubernetes-job` chart's `values/base.yaml` for the ingestion Job: `batch-low` priority, `args: [main.js, caelundas]` (the image runs `node`), the Postgres environment, whose database is the `database` value (`caelundas_staging`), and `envFileMountPath: /app/configuration/.env`, the file the CLI's `ConfigModule` reads relative to its working directory.
+
+**Start a run**: Actions, then **caelundas-cli**, then **Run workflow**. The `ingestion` input picks the command and the database it writes to, `caelundas into caelundas_staging` by default, which the workflow passes to the chart as `args` and `database`. The `environment` input is the CLI's dotenv text, pre-filled with the Environment section of `projects/caelundas/caelundas-cli/configuration/.env.default` (`LATITUDE`, `LONGITUDE`, `START_DATE`, `END_DATE`; a test keeps the two equal). The workflow parses nothing: it writes the input to a file through `env:` and runs `helm install caelundas-cli-<run_id>-<run_attempt>` into the `caelundas` namespace with `--set-file envFile=<file>`, so the chart mounts the text as `/app/configuration/.env` and the CLI's own Zod schema validates every line (a bad line fails the Job's pod with the schema's message in its logs, not the workflow). A new CLI option needs no workflow change. While the image tag in `infrastructure/helm-values.yaml` is empty (no release yet), `helm install` fails with the chart's `image.tag is required (no release of ghcr.io/organizzolini/caelundas-cli yet)`. It authenticates with the `KUBECONFIG` repository secret through `azure/k8s-set-context`, waits for the Job only when it runs `skyfield`, and appends the chart's `NOTES.txt` to the run summary. For calendar events a green run means the Job was created, not that the ingestion finished: follow it with the commands below. The Actions form's string box is a single line, so send multi-line text from the CLI: `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. The Postgres settings and password come from the chart and the `caelundas-postgres` Secret, never from the input, and the ConfigMap holds no secret. One run is one Job, one range: split a long range into several runs (a year takes about 45 minutes).
+
+**Follow it**: the run summary prints these with the release name filled in.
+
+```bash
+kubectl get jobs -n caelundas
+kubectl get pods -n caelundas -l job-name=<release-name>
+kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
+```
+
+**Clean up**: Argo CD never tracks the release, so it neither prunes nor reports it. The Job's `ttlSecondsAfterFinished` (86400) removes it a day after it finishes; `helm uninstall <release-name> -n caelundas` tidies the release record.
+
+**Duration**: one year takes about 45 minutes on 1 CPU at about 800 MiB peak (limit 1.5 GiB), and a failed pod retries up to three more times (`backoffLimit: 3`); the CLI upserts, so a retry repeats no row. The Job requests 1 GiB, so a second ingestion beside the first does not fit on the one 8 GB node (`g6-standard-4`, see the root's `node_type`): the pool is capped there, so its pod stays Pending until the first finishes. Run one ingestion at a time, and not during a release, whose new pods need the same room.
+
+**Load the sky data**: the `stars`, `constellations`, `constellation_edges` and `constellation_boundaries` tables come from the CLI's `skyfield` command, so run it after a migration adds a sky table. Choose `skyfield into caelundas_staging` or `skyfield into caelundas_production` as the workflow's `ingestion`, or run `gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_production"`. The Job downloads its four source files into memory from pinned commits on `raw.githubusercontent.com`, applies any pending migration, and replaces the four tables in one transaction, leaving calendar events alone, so it is safe to run again. The production run goes straight to production because the sky is the same in every database, so no staging sync is needed. Either run waits for the Job and fails when it does not complete within eight minutes. The production run then restarts `caelundas-api`, which reads the sky only as it starts.
 
 ## Docker Workflow
 

@@ -174,8 +174,16 @@ must be running to test them; build the image first with `nx run persistence:pos
 is passed to that helper as `database`.
 
 **The cluster runs the image as a Job**, from the `meanderaw-cli` workflow and `infrastructure/helm-values.yaml`
-(see [Meanderaw Draw](../../../infrastructure/AGENTS.md#meanderaw-draw)). `nx run meanderaw-cli:docker` builds the image.
+(see [Drawing in the Cluster](#drawing-in-the-cluster)). `nx run meanderaw-cli:docker` builds the image.
 Even `--help` connects to Postgres first.
 
 The other command, `patterns`, draws nothing; there is no other flag — see "One Command" and
 "Output" in [README.md](./README.md).
+
+## Drawing in the Cluster
+
+**Start a run**: Actions, then **meanderaw-cli**, then **Run workflow**. The `environment` input picks the database, `staging` by default or `production`. The `command` input is `draw` (replace every meander, then link the named patterns) or `patterns` (link them again). The `edges` input is the draw's edge budget, 16 by default; 24 is the whole corpus. The workflow installs one release per environment, `meanderaw-cli-<environment>`, into the `meanderaw` namespace. It refuses while that release's Job is running, and otherwise removes the finished release first, with its Job and logs. A green run means the Job was created, not that it finished: follow it with the commands in the run summary. The CLI applies pending migrations as it starts, and writes through `postgres-rw`.
+
+**Failure**: a draw is one transaction, so a failed one leaves the old meanders, and the pod retries once (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The draw sits idle in its transaction for minutes while it spells a shape, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.
+
+**Duration**: 16 edges takes about a minute on a fast core. 24 edges is estimated, not measured, at about an hour there, about 12 GB of disk while old and new rows both exist, and longer on the shared node. Postgres reuses that space for later draws but mostly does not return it to the volume.
