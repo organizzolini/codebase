@@ -60,3 +60,15 @@ moved {
   from = module.enumerrans_database.kubernetes_secret_v1.enumerrans
   to   = module.database["enumerrans"].kubernetes_secret_v1.application
 }
+
+# Each public host's record moved out of the cloudflare module into its project's public address.
+
+moved {
+  from = module.cloudflare.cloudflare_dns_record.organizzolini_caelundas
+  to   = module.caelundas_address.cloudflare_dns_record.public_address
+}
+
+moved {
+  from = module.cloudflare.cloudflare_dns_record.organizzolini_enumerrans
+  to   = module.enumerrans_address.cloudflare_dns_record.public_address
+}

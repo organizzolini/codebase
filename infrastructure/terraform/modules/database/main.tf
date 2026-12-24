@@ -31,7 +31,7 @@ resource "kubernetes_namespace_v1" "application" {
 # The images are private, so the default service account hands every pod the credential: the
 # api, web, and cli Job all pull with it, and none of their charts needs to name it.
 module "image_pull_secret" {
-  source = "../image-pull-secret"
+  source = "./modules/image-pull-secret"
 
   namespace         = kubernetes_namespace_v1.application.metadata[0].name
   registry_username = var.registry_username

@@ -9,7 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cnpg**: CloudNativePG, as its API group and labels spell it, such as `cnpg.io/reload`, which has the operator apply a changed password Secret at once.
 - **configmap**: Kubernetes object that holds non-secret text, here the dotenv file a job mounts for the CLI.
 - **dimension**: Length of an embedding vector, here the 4096 native dimensions of the sempientor embedding model, which the pgvector column must match.
-- **dockerconfig**: The `.dockerconfigjson` key and `kubernetes.io/dockerconfigjson` Secret type, the registry login Kubernetes pulls images with, written by `terraform/modules/image-pull-secret`.
+- **dockerconfig**: The `.dockerconfigjson` key and `kubernetes.io/dockerconfigjson` Secret type, the registry login Kubernetes pulls images with, written by `terraform/modules/database/modules/image-pull-secret`.
 - **encryption**: Whether a node pool's local disks are encrypted; the provider replaces the pool when this differs from the live value.
 - **grace**: The time Kubernetes gives a stopping pod before it kills it, `terminationGracePeriodSeconds` in `helm/kubernetes-deployment/templates/deployment.yaml`.
 - **iad**:

@@ -116,7 +116,7 @@ where the chart reads it, and in the project's, where the apps do. It also
 writes the read-only `<project>_reader` role's password as the
 `<project>-postgres-reader` Secret, in the platform namespace alone. The
 Terraform root calls it once per project, so a change reaches every database.
-Its sibling `modules/image-pull-secret` writes the `ghcr-pull` Secret, there and
+Its nested `modules/image-pull-secret` writes the `ghcr-pull` Secret, there and
 for the Postgres cluster itself.
 
 A project's read-only login covers its production and staging databases. It may

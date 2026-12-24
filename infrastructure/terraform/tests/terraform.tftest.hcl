@@ -99,6 +99,33 @@ run "the_cloudflare_module_serves_the_zone" {
   }
 }
 
+run "the_tunnel_routes_each_public_host_in_order_and_answers_404_last" {
+  command = plan
+
+  assert {
+    condition = jsonencode([for rule in module.cloudflare.ingress_rules : [rule.hostname, rule.path, rule.service]]) == jsonencode([
+      ["caelundas.organizzolini.net", "^/graphql", "http://caelundas-api.caelundas.svc.cluster.local:80"],
+      ["caelundas.organizzolini.net", null, "http://caelundas-web.caelundas.svc.cluster.local:80"],
+      ["enumerrans.organizzolini.net", "^/graphql", "http://enumerrans-api.enumerrans.svc.cluster.local:80"],
+      ["enumerrans.organizzolini.net", null, "http://enumerrans-web.enumerrans.svc.cluster.local:80"],
+      [null, null, "http_status:404"],
+    ])
+    error_message = "Each public host must send /graphql to its API and everything else to its web, caelundas first, with the 404 rule last."
+  }
+}
+
+run "each_public_host_is_a_proxied_cname_to_the_tunnel" {
+  command = plan
+
+  assert {
+    condition = jsonencode([module.caelundas_address.record, module.enumerrans_address.record]) == jsonencode([
+      { name = "caelundas.organizzolini.net", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
+      { name = "enumerrans.organizzolini.net", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
+    ])
+    error_message = "Each public host must be a proxied CNAME to the tunnel's cfargotunnel.com name."
+  }
+}
+
 run "the_kubernetes_and_database_modules_wire_the_namespaces_and_secrets" {
   command = plan
 

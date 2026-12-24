@@ -122,10 +122,27 @@ import {
 module "cloudflare" {
   source = "./modules/cloudflare"
 
-  account_id          = var.cloudflare_account_id
-  zone_id             = var.cloudflare_zone_id
-  hostname            = var.hostname
-  enumerrans_hostname = var.enumerrans_hostname
+  account_id = var.cloudflare_account_id
+  # The tunnel matches the first rule that fits, and each project's rules name only its own host.
+  ingress_rules = concat(module.caelundas_address.ingress_rules, module.enumerrans_address.ingress_rules)
+}
+
+module "caelundas_address" {
+  source = "./modules/public-address"
+
+  project   = "caelundas"
+  hostname  = var.hostname
+  zone_id   = var.cloudflare_zone_id
+  tunnel_id = module.cloudflare.tunnel_id
+}
+
+module "enumerrans_address" {
+  source = "./modules/public-address"
+
+  project   = "enumerrans"
+  hostname  = var.enumerrans_hostname
+  zone_id   = var.cloudflare_zone_id
+  tunnel_id = module.cloudflare.tunnel_id
 }
 
 # 🤖 OpenRouter
