@@ -6,7 +6,8 @@ import {
   SKY_BOUNDARY_STEP_DEGREES,
   SKY_STEP_DEGREES,
 } from "../../../../skyfield.constants";
-import { roundSkyPoint } from "../../../skyfield-sky/skyfield-sky.utilities";
+
+import { roundSkyPoint } from "./skyfield-lines.utilities";
 
 import type { SkyPoint, SkyVector } from "../../../../skyfield.types";
 

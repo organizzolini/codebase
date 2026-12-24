@@ -1,4 +1,4 @@
-import type { SkyPoint } from "../../skyfield.types";
+import type { SkyPoint } from "../../../../skyfield.types";
 
 // 🌎 Public Functions
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { roundSkyPoint } from "./skyfield-sky.utilities";
+import { roundSkyPoint } from "./skyfield-lines.utilities";
 
 describe(roundSkyPoint, () => {
   it.each([

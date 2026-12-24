@@ -7,7 +7,7 @@ import {
   SKY_STEP_DEGREES,
   ZODIAC_SIGNS,
 } from "../../../../skyfield.constants";
-import { roundSkyPoint } from "../../skyfield-sky.utilities";
+import { roundSkyPoint } from "../../../skyfield-catalog/modules/skyfield-lines/skyfield-lines.utilities";
 
 import {
   DIVISION_HALF_LATITUDE_DEGREES,
