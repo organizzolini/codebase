@@ -5,7 +5,7 @@ import { z } from "zod";
 // 🔑 Public Constants
 
 /** Every column pair of each foreign key among the tables `$1` names. */
-export const POSTGRES_MERGE_LIMIT_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, pn.nspname || '.' || pc.relname AS parent, array_agg(quote_ident(ca.attname) ORDER BY pair.position) AS child_columns, array_agg(quote_ident(pa.attname) ORDER BY pair.position) AS parent_columns, every(ca.attnotnull) AS not_null
+export const POSTGRES_MERGE_LIMIT_KEYS_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, pn.nspname || '.' || pc.relname AS parent, quote_ident(pn.nspname) || '.' || quote_ident(pc.relname) AS parent_name, json_agg(json_build_object('child', quote_ident(ca.attname), 'parent', quote_ident(pa.attname)) ORDER BY pair.position) AS columns, every(ca.attnotnull) AS not_null
 FROM pg_constraint k
 JOIN pg_class cc ON cc.oid = k.conrelid
 JOIN pg_namespace cn ON cn.oid = cc.relnamespace
@@ -22,10 +22,10 @@ ORDER BY cc.relname, k.conname`;
 export const POSTGRES_MERGE_LIMIT_KEYS_SCHEMA = z.array(
   z.object({
     child: z.string(),
-    child_columns: z.array(z.string()),
+    columns: z.array(z.object({ child: z.string(), parent: z.string() })),
     not_null: z.boolean(),
     parent: z.string(),
-    parent_columns: z.array(z.string()),
+    parent_name: z.string(),
   }),
 );
 

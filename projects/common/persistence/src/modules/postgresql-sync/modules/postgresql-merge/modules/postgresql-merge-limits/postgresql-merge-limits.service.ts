@@ -15,6 +15,7 @@ import type { PostgresMergeTable } from "../../postgresql-merge.types";
 import type {
   PostgresMergeLimitInput,
   PostgresMergeLimitKey,
+  PostgresMergeLimitPath,
 } from "./postgresql-merge-limits.types";
 
 /**
@@ -60,28 +61,24 @@ export class PostgresqlMergeLimitsService {
   /** One chain of keys: a semi-join to kept rows, or, with a nullable key, an anti-join to left-out ones. */
   private clauseOf(
     child: string,
-    path: readonly PostgresMergeLimitKey[],
-    { filters, tables }: PostgresMergeLimitInput,
+    { condition, keys }: PostgresMergeLimitPath,
   ): string {
-    const names = new Map(tables.map(({ name, table }) => [table, name]));
-    const kept = path.every((key) => key.not_null);
+    const kept = keys.every((key) => key.not_null);
     const from: string[] = [];
     const on: string[] = [];
-    for (const [index, key] of path.entries()) {
+    let below = child;
+    for (const [index, { columns, parent_name: parent }] of keys.entries()) {
       const alias = `l${String(index + 1)}`;
-      const below =
-        index === 0 ? (names.get(child) ?? "") : `l${String(index)}`;
       // Only the last table's condition: bare names in it stay inside its subquery.
       from.push(
-        index === path.length - 1
-          ? `(SELECT ${key.parent_columns.join(", ")} FROM ${names.get(key.parent) ?? ""} WHERE (${filters.get(key.parent) ?? ""}\n)${kept ? "" : " IS NOT TRUE"}) AS ${alias}`
-          : `${names.get(key.parent) ?? ""} AS ${alias}`,
+        index === keys.length - 1
+          ? `(SELECT ${columns.map((pair) => pair.parent).join(", ")} FROM ${parent} WHERE (${condition}\n)${kept ? "" : " IS NOT TRUE"}) AS ${alias}`
+          : `${parent} AS ${alias}`,
       );
-      for (const [position, column] of key.parent_columns.entries()) {
-        on.push(
-          `${alias}.${column} = ${below}.${key.child_columns[position] ?? ""}`,
-        );
+      for (const pair of columns) {
+        on.push(`${alias}.${pair.parent} = ${below}.${pair.child}`);
       }
+      below = alias;
     }
     return `${kept ? "" : "NOT "}EXISTS (SELECT 1 FROM ${from.join(", ")} WHERE ${on.join(" AND ")})`;
   }
@@ -111,14 +108,15 @@ export class PostgresqlMergeLimitsService {
       filters: ReadonlyMap<string, string>;
       limited: ReadonlySet<string>;
     },
-  ): PostgresMergeLimitKey[][] {
-    const paths: PostgresMergeLimitKey[][] = [];
+  ): PostgresMergeLimitPath[] {
+    const paths: PostgresMergeLimitPath[] = [];
     const pending = [{ path: [] as PostgresMergeLimitKey[], table }];
     for (const step of pending) {
       for (const key of keys) {
         if (key.child !== step.table || !limited.has(key.parent)) continue;
         const path = [...step.path, key];
-        if (filters.has(key.parent)) paths.push(path);
+        const condition = filters.get(key.parent);
+        if (condition !== undefined) paths.push({ condition, keys: path });
         pending.push({ path, table: key.parent });
       }
     }
@@ -188,7 +186,7 @@ export class PostgresqlMergeLimitsService {
         filters,
         limited,
       })) {
-        clauses.push(this.clauseOf(entry.table, path, input));
+        clauses.push(this.clauseOf(entry.name, path));
       }
       result.push({ ...entry, limit: clauses.join(" AND ") });
     }

@@ -17,10 +17,10 @@ function key(
 ): object {
   return {
     child: `fixture.${child}`,
-    child_columns: [`"${column}"`],
+    columns: [{ child: `"${column}"`, parent: '"id"' }],
     not_null: notNull,
     parent: `fixture.${parent}`,
-    parent_columns: ['"id"'],
+    parent_name: `"fixture"."${parent}"`,
   };
 }
 
@@ -134,10 +134,13 @@ describe(PostgresqlMergeLimitsService, () => {
       [
         {
           child: "fixture.links",
-          child_columns: ['"day"', '"number"'],
+          columns: [
+            { child: '"day"', parent: '"on"' },
+            { child: '"number"', parent: '"ordinal"' },
+          ],
           not_null: true,
           parent: "fixture.events",
-          parent_columns: ['"on"', '"ordinal"'],
+          parent_name: '"fixture"."events"',
         },
       ],
       { events: "true" },
