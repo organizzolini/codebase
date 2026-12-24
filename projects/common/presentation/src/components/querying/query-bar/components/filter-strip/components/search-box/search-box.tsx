@@ -42,13 +42,14 @@ export function SearchBox(
   // 🪝 Hooks
   const rules = value.filtering?.rules ?? [];
   const maximum = catalog.limits?.filterNodes ?? Number.POSITIVE_INFINITY;
-  const current = findSearchText(rules, ways);
-  const probe = toSearchRules(rules, ways, `${current}.`);
+  const search = { rules, ways, written: listWritten(rules, ways) };
+  const current = findSearchText(search.written);
+  const probe = toSearchRules(search, `${current}.`);
   const { onSubmit, onType, text } = useSearchText({
     current,
     isFull: countFilterNodes(probe) > maximum,
     write: (typed) => {
-      const next = toSearchRules(rules, ways, typed);
+      const next = toSearchRules(search, typed);
       const isBlank = typed.trim() === "";
       let held: string | undefined;
 
@@ -70,7 +71,7 @@ export function SearchBox(
   });
 
   // 🏗 Setup
-  const typedRules = toSearchRules(rules, ways, text);
+  const typedRules = toSearchRules(search, text);
   const isOver = typedRules !== rules && countFilterNodes(typedRules) > maximum;
   const blocked =
     text.trim() !== "" && isOver
@@ -124,14 +125,9 @@ export function SearchBox(
 // 🔏 Private Functions
 
 /** What the box shows: the first text of the rules it writes. */
-function findSearchText(
-  rules: readonly QueryFilterRule[],
-  ways: readonly QuerySearchWay[],
-): string {
-  for (const rule of rules) {
-    if (!isWritten(rule, ways)) continue;
-
-    for (const value of rule.values) {
+function findSearchText(written: ReadonlySet<QueryFilterRule>): string {
+  for (const { values } of written) {
+    for (const value of values) {
       if (value.trim() !== "") return value;
     }
   }
@@ -139,21 +135,34 @@ function findSearchText(
   return "";
 }
 
-/** Whether the box writes a rule: a search one not moved to another attribute. */
-function isWritten(
-  { either, field }: QueryFilterRule,
+/** The rules the box writes: its own, less any moved to another attribute. */
+function listWritten(
+  rules: readonly QueryFilterRule[],
   ways: readonly QuerySearchWay[],
-): boolean {
-  return either === SEARCH_EITHER && ways.some((way) => way.field === field);
+): ReadonlySet<QueryFilterRule> {
+  const fields = new Set(ways.map(({ field }) => field));
+
+  return new Set(
+    rules.filter(
+      ({ either, field }) => either === SEARCH_EITHER && fields.has(field),
+    ),
+  );
 }
 
 /** The rules after a search, or the same ones when it changes nothing. */
 function toSearchRules(
-  rules: readonly QueryFilterRule[],
-  ways: readonly QuerySearchWay[],
+  {
+    rules,
+    ways,
+    written,
+  }: Readonly<{
+    rules: readonly QueryFilterRule[];
+    ways: readonly QuerySearchWay[];
+    written: ReadonlySet<QueryFilterRule>;
+  }>,
   text: string,
 ): readonly QueryFilterRule[] {
-  const current = findSearchText(rules, ways);
+  const current = findSearchText(written);
   const isBlank = text.trim() === "";
 
   // A blank box changes nothing in rules with no value, or with no rule.
@@ -163,19 +172,17 @@ function toSearchRules(
   if (isBlank) return rules.filter(({ either }) => either !== SEARCH_EITHER);
 
   const next: QueryFilterRule[] = [];
-  let isEdited = false;
 
   // Ways the reader removed or changed stay so while they type.
   for (const rule of rules) {
-    if (isWritten(rule, ways)) {
-      isEdited = true;
+    if (written.has(rule)) {
       next.push({ ...rule, values: toEditedValues(rule.values, text) });
     } else {
       next.push(rule);
     }
   }
 
-  for (const { field, operator } of isEdited ? [] : ways) {
+  for (const { field, operator } of written.size === 0 ? ways : []) {
     next.push({ either: SEARCH_EITHER, field, operator, values: [text] });
   }
 
