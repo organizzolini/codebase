@@ -293,6 +293,22 @@ describe(WordCandidatesService, () => {
       expect(candidates[0]?.translations).toStrictEqual([]);
     });
 
+    it("returns a null definition when the translations were not loaded", () => {
+      const rosa = lexeme("rosa", null);
+      delete rosa.translations;
+      const headword = Object.assign(new WordLexeme(), { lexeme: rosa });
+      const unknown = { definition: null, translations: [] };
+
+      expect(
+        instance.toWordCandidates([
+          link(nominal("genitive", "singular"), rosa),
+        ]),
+      ).toMatchObject([unknown]);
+      expect(instance.toHeadwordCandidates([headword], [])).toMatchObject([
+        unknown,
+      ]);
+    });
+
     it("returns no candidates for no word-form links", () => {
       expect(instance.toWordCandidates([])).toStrictEqual([]);
     });

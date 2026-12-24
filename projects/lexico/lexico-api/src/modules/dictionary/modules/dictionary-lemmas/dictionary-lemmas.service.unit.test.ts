@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
+import { SearchMatchingService } from "../search-matching/search-matching.service";
 
 import { DictionaryLemmasService } from "./dictionary-lemmas.service";
 import { DictionaryRankingService } from "./modules/dictionary-ranking/dictionary-ranking.service";

@@ -5,9 +5,9 @@ import { DictionaryRequestsService } from "../dictionary-requests/dictionary-req
 import {
   SCORE_FUZZY,
   SCORE_MEANING,
-} from "../search/modules/search-matching/search-matching.constants";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
-import { SearchMatchSource } from "../search/modules/search-results/search-results.entities";
+} from "../search-matching/search-matching.constants";
+import { SearchMatchSource } from "../search-matching/search-matching.entities";
+import { SearchMatchingService } from "../search-matching/search-matching.service";
 
 import { DictionaryRankingService } from "./modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "./modules/dictionary-selection/dictionary-selection.service";
