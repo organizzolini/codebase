@@ -21,10 +21,8 @@ import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 import {
   createEventGroupFields,
   createTagOptions,
-  defaultGroup,
   describeRoot,
   getCalendarReloadKey,
-  isDefaultGroup,
   listOfferedValues,
   readCalendarSearch,
   validateCalendarSearch,
@@ -626,116 +624,6 @@ describe("calendar search", () => {
           ["a", null],
           ["b", "a"],
         ]);
-      });
-    });
-
-    describe(defaultGroup, () => {
-      it("opens on the tag roots, then each depth of tags beneath them", () => {
-        const grouping = defaultGroup(fields);
-        const roots = fields
-          .filter((field) => !field.isDerived)
-          .map((field) => field.id);
-
-        expect(roots.length).toBeGreaterThan(1);
-        expect(grouping).toHaveLength(4);
-        expect(grouping[0]).toStrictEqual(roots);
-        expect(grouping[2]).toStrictEqual([
-          "aspect_simple_major",
-          "planetary_direction_retrograde",
-        ]);
-      });
-
-      it("is no grouping when the data has no tag root", () => {
-        expect(defaultGroup([])).toStrictEqual([]);
-      });
-
-      it("excludes non-groupable roots and values, deduplicates multi-parent tags, and omits empty depths", () => {
-        const customFields = createEventGroupFields([
-          facet({
-            id: "hidden",
-            isGroupable: false,
-            name: "Hidden",
-            values: [
-              facetValue({
-                count: 1,
-                depth: 1,
-                id: "hidden_child",
-                name: "Hidden Child",
-                names: ["Hidden Child"],
-                path: "hidden-child",
-              }),
-            ],
-          }),
-          facet({
-            id: "body",
-            name: "Body",
-            values: [
-              facetValue({
-                count: 2,
-                depth: 1,
-                id: "body_skip",
-                isGroupable: false,
-                name: "Skip",
-                names: ["Skip"],
-                path: "skip",
-              }),
-              facetValue({
-                count: 2,
-                depth: 2,
-                id: "body_venus",
-                name: "Venus",
-                names: ["Planet", "Venus"],
-                parents: ["Benefic"],
-                path: "planet_venus",
-              }),
-              facetValue({
-                count: 2,
-                depth: 2,
-                id: "body_venus",
-                name: "Venus",
-                names: ["Benefic", "Venus"],
-                parents: ["Planet"],
-                path: "benefic_venus",
-              }),
-              facetValue({
-                count: 1,
-                depth: 2,
-                id: "body_mars",
-                isGroupable: false,
-                name: "Mars",
-                names: ["Planet", "Mars"],
-                path: "planet_mars",
-              }),
-            ],
-          }),
-        ]);
-
-        expect(defaultGroup(customFields)).toStrictEqual([
-          ["body"],
-          ["body_venus"],
-        ]);
-
-        expect(
-          defaultGroup(
-            createEventGroupFields([
-              facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
-            ]),
-          ),
-        ).toStrictEqual([]);
-      });
-    });
-
-    describe(isDefaultGroup, () => {
-      it("takes only the default's own levels, in order", () => {
-        const grouping = defaultGroup(fields);
-
-        expect(isDefaultGroup(grouping, defaultGroup(fields))).toBe(true);
-        expect(isDefaultGroup(grouping.slice(0, 1), defaultGroup(fields))).toBe(
-          false,
-        );
-        expect(
-          isDefaultGroup(grouping.toReversed(), defaultGroup(fields)),
-        ).toBe(false);
       });
     });
 

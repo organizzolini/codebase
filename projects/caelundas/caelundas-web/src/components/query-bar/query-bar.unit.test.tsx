@@ -1,12 +1,11 @@
 import {
-  cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
 import {
@@ -362,66 +361,5 @@ describe(QueryBar, () => {
         expect(getSearch().fold).toBeUndefined();
       });
     });
-  });
-});
-
-describe("the Filter strip's date range", () => {
-  const navigation = {
-    next: vi.fn<() => void>(),
-    prev: vi.fn<() => void>(),
-    title: "2026-03-01 – 2026-03-31",
-    today: vi.fn<() => void>(),
-  };
-  const picker = {
-    onApply: vi.fn<() => void>(),
-    range: { from: "2026-03-01", to: "2026-03-31" },
-    timeZone: "UTC",
-  };
-
-  function getButton(name: string): HTMLElement | null {
-    return within(screen.getByTestId("filter-strip")).queryByRole("button", {
-      name,
-    });
-  }
-
-  function press(name: string): void {
-    const button = getButton(name);
-
-    expect(button).not.toBeNull();
-    fireEvent.click(button ?? document.body);
-  }
-
-  it("moves by one period from the arrows and jumps to today", async () => {
-    await renderBar({ date: { navigation, picker } });
-
-    press("Previous");
-    press("Next");
-    press("Today");
-
-    expect(navigation.prev).toHaveBeenCalledOnce();
-    expect(navigation.next).toHaveBeenCalledOnce();
-    expect(navigation.today).toHaveBeenCalledOnce();
-  });
-
-  it("hides Today while the days shown include today", async () => {
-    await renderBar({
-      date: { navigation: { ...navigation, isToday: true }, picker },
-    });
-
-    expect(getButton("Today")).toBeNull();
-  });
-
-  it("opens the date picker from the range, and nothing without a picker", async () => {
-    await renderBar({ date: { navigation, picker } });
-
-    press(navigation.title);
-
-    await expect(screen.findByRole("dialog")).resolves.toBeDefined();
-
-    cleanup();
-    await renderBar({ date: { navigation } });
-    press(navigation.title);
-
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

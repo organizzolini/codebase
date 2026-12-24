@@ -148,7 +148,7 @@ describe("calendar events", () => {
       const reading = readEveryEvent(
         client,
         { days: ["2026-03-01", "2026-03-31"] },
-        { size: 500, signal: controller.signal },
+        { signal: controller.signal, size: 500 },
       );
 
       await vi.waitFor(() => {
@@ -168,7 +168,7 @@ describe("calendar events", () => {
         readEveryEvent(
           client,
           { days: ["2026-03-01", "2026-03-31"] },
-          { size: 500, signal: AbortSignal.abort() },
+          { signal: AbortSignal.abort(), size: 500 },
         ),
       ).rejects.toMatchObject({ name: "AbortError" });
 

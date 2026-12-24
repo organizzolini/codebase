@@ -424,7 +424,7 @@ describe("group pages api", () => {
           days: ["2026-03-01", "2026-03-31"],
           grouping: [["aspect"], ["body"]],
         },
-        { depth: 3, page: { size: 100, page: 1 }, parents: [] },
+        { depth: 3, page: { page: 1, size: 100 }, parents: [] },
       );
 
       expect(pages.map((read) => read.parent)).toStrictEqual([
@@ -489,7 +489,7 @@ describe("group pages api", () => {
         {
           depth: 1,
           extras: { columns: ["group", "number", "name", "sign"] },
-          page: { size: 100, page: 1 },
+          page: { page: 1, size: 100 },
           parents: [],
         },
       );
@@ -539,7 +539,7 @@ describe("group pages api", () => {
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { days: true },
-        page: { size: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -580,7 +580,7 @@ describe("group pages api", () => {
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { days: true },
-        page: { size: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -612,7 +612,7 @@ describe("group pages api", () => {
             { first: "2026-03-08", last: "2026-03-14" },
           ],
         },
-        page: { size: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -636,7 +636,7 @@ describe("group pages api", () => {
           days: ["2026-03-01", "2026-03-31"],
           grouping: [["aspect"], ["body"]],
         },
-        { depth: 1, page: { size: 100, page: 1 }, parents: [] },
+        { depth: 1, page: { page: 1, size: 100 }, parents: [] },
       );
 
       expect(readBody(stub)).toContain('"grouping":[["aspect"]]');
@@ -655,7 +655,7 @@ describe("group pages api", () => {
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { compareToPrevious: true, days: true, metrics: ["events"] },
-        page: { size: 100, page: 1 },
+        page: { page: 1, size: 100 },
         parents: [],
       });
 
@@ -808,7 +808,7 @@ describe("group pages api", () => {
             metrics: ["events", "unique-names"],
             previews: ["aspect_compound", "aspect_simple"],
           },
-          page: { size: 100, page: 1 },
+          page: { page: 1, size: 100 },
           parents: [],
         },
       );
@@ -871,7 +871,7 @@ describe("group pages api", () => {
           grouping: [["body"]],
           sort: [{ field: "name", order: "ASCENDING" }],
         },
-        { depth: 4, page: { size: 100, page: 1 }, parents: [] },
+        { depth: 4, page: { page: 1, size: 100 }, parents: [] },
       );
 
       expect(stub).toHaveBeenCalledTimes(2);
@@ -942,7 +942,7 @@ describe("group pages api", () => {
             metrics: ["events", "duration"],
             previews: ["body_planet_mars"],
           },
-          page: { size: 100, page: 1 },
+          page: { page: 1, size: 100 },
           parents: ["/0:aspect_simple"],
         },
       );

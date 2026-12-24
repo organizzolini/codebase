@@ -26,7 +26,6 @@ import type {
   FacetValueFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
   OfferedValue,
   TagMenuFlag,
 } from "../../../../../calendar-frame/events-api.types";
@@ -139,31 +138,6 @@ export function createTagOptions(
   return options;
 }
 
-/**
- * The grouping a link naming none stands for: the groupable tag roots, then each depth beneath them.
- */
-export function defaultGroup(fields: readonly EventGroupField[]): string[][] {
-  const roots: string[] = [];
-  // The groupable tags at each depth beneath a root, across every root; depth 1 first.
-  const beneath: (Set<string> | undefined)[] = [];
-
-  // Loops rather than filter callbacks keep the call stacks shallow.
-  for (const field of fields) {
-    if (!field.isDerived && field.menus.isGroupable) {
-      roots.push(field.id);
-      collectGroupableBeneath(field.values, beneath);
-    }
-  }
-
-  const levels = roots.length === 0 ? [] : [roots];
-
-  for (const tags of beneath) {
-    if (tags !== undefined && tags.size > 0) levels.push([...tags]);
-  }
-
-  return levels;
-}
-
 /** Where a link is wrong and why; nothing for another failure. */
 export function describeLinkError(error: unknown): string | undefined {
   // The router wraps what refused a link; the API's own failures carry no cause.
@@ -224,14 +198,6 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
   });
 }
 
-/** Whether a grouping is the default's levels. */
-export function isDefaultGroup(
-  grouping: EventGrouping,
-  standard: EventGrouping,
-): boolean {
-  return JSON.stringify(grouping) === JSON.stringify(standard);
-}
-
 /**
  * The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
  */
@@ -284,26 +250,6 @@ export function validateCalendarSearch(
 }
 
 // 🔏 Private Functions
-
-/**
- * Adds a root's groupable tags into the depth-indexed sets beneath it.
- */
-function collectGroupableBeneath(
-  values: readonly FacetValueFieldsFragment[],
-  beneath: (Set<string> | undefined)[],
-): void {
-  for (const value of values) {
-    if (!value.isGroupable) {
-      continue;
-    }
-
-    const index = value.depth - 1;
-    const level = beneath[index] ?? new Set<string>();
-
-    level.add(value.id);
-    beneath[index] = level;
-  }
-}
 
 /**
  * The edge, period label and icon of a derived root; one with no period has no edge.

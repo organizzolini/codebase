@@ -1,8 +1,13 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { createElement } from "react";
+
 import {
   fitScale,
   framedDay,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DATE_FIELD } from "../../query-string.constants";
+
+import { DateFacet } from "./date-facet";
 
 import type { FilterRule } from "../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -10,6 +15,8 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../../hooks/use-layout-parameters/layout-names.types";
+import type { FilterDateRange } from "./date-facet.types";
+import type { QueryFacetModel } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -54,6 +61,53 @@ export function readRules(
   filter: readonly FilterRule[] | undefined,
 ): FilterRule[] {
   return filter?.filter(({ field }) => field !== DATE_FIELD) ?? [];
+}
+
+/**
+ * The facet of the days the layout shows: back, the range button, forward, and Today while the days shown leave it out.
+ */
+export function toDateFacet(date: Readonly<FilterDateRange>): QueryFacetModel {
+  const { navigation, picker } = date;
+
+  return {
+    icon: createElement(ChevronLeft, { "aria-hidden": true }),
+    iconOnly: true,
+    key: "date",
+    label: "Previous",
+    onPress: navigation.prev,
+    pinned: true,
+    segments: [
+      {
+        key: "range",
+        label: navigation.title,
+        ...(picker === undefined
+          ? {}
+          : {
+              panel: (close: () => void) =>
+                createElement(DateFacet, {
+                  onClose: close,
+                  picker,
+                }),
+            }),
+      },
+      {
+        icon: createElement(ChevronRight, { "aria-hidden": true }),
+        iconOnly: true,
+        key: "next",
+        label: "Next",
+        onPress: navigation.next,
+      },
+      ...(navigation.isToday === true
+        ? []
+        : [
+            {
+              key: "today",
+              label: "Today",
+              onPress: navigation.today,
+            },
+          ]),
+    ],
+  };
 }
 
 /** The rule keeping the events that run on these days. */

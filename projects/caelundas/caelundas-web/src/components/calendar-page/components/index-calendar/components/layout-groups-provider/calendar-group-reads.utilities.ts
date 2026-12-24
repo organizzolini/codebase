@@ -108,7 +108,7 @@ export function toGroupPagesOptions(
   return {
     depth: options.depth,
     extras: query.extras,
-    page: { size: query.pageSize ?? DEFAULT_PAGE_SIZE, page: options.page },
+    page: { page: options.page, size: query.pageSize ?? DEFAULT_PAGE_SIZE },
     parents: options.parents,
   };
 }

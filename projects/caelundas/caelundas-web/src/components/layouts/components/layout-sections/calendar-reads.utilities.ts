@@ -15,11 +15,7 @@ import {
   readRules,
 } from "../../../query-bar/components/date-facet/date-facet.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
-import {
-  createEventGroupFields,
-  defaultGroup,
-  isDefaultGroup,
-} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
   isEdgesLayout,
@@ -27,8 +23,10 @@ import {
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { METRIC_SORT_PATTERN } from "../../../query-bar/query-string.constants";
 import {
-  readDisplay,
+  defaultGroup,
   defaultPage,
+  isDefaultGroup,
+  readDisplay,
   readSelectedColumns,
 } from "../../../query-bar/query-string.utilities";
 import {
@@ -79,7 +77,7 @@ export async function readEvents(
   }>,
 ): Promise<{ events: CalendarEventRecord[]; page: null | PageData }> {
   const { selected, signal } = context;
-  const paging = { size: CALENDAR_PAGE_SIZE, signal };
+  const paging = { signal, size: CALENDAR_PAGE_SIZE };
 
   if (search.layout === "skyfield") {
     return {

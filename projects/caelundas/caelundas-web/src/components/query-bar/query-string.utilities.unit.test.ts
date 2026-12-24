@@ -1,24 +1,29 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
+import { createTestQueryClient } from "../../../testing/api/query-client";
+import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
 import { CATALOG } from "../../../testing/metrics/metric-catalog";
+import { findFacets } from "../calendar-frame/events-api.utilities";
 
+import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
 import { createEventGroupFields } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { METRIC_SORT_PATTERN, sortSchema } from "./query-string.constants";
 import {
-  defaultPage,
   defaultDisplay,
+  defaultGroup,
+  defaultPage,
   defaultSelect,
   defaultSort,
+  isDefaultGroup,
   readDisplay,
   readSelectedColumns,
   readSelectedMetrics,
-  restrictSortKeys,
   toCalendarQuery,
-  toColumnsSearch,
   toQueryString,
 } from "./query-string.utilities";
 
+import type { EventGroupField } from "./hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { QueryState } from "@codebase/presentation";
@@ -477,56 +482,6 @@ describe("query string", () => {
     });
   });
 
-  describe("sorts of hidden columns", () => {
-    const sortsLeft = (
-      fields: readonly string[],
-      columns: readonly string[],
-    ): string[] | undefined =>
-      toColumnsSearch(
-        {
-          sort: fields.map((field) => ({
-            field,
-            order: "ASCENDING" as const,
-          })),
-        },
-        columns,
-        FIELDS,
-      ).sort?.map((level) => level.field);
-
-    it("takes the sorts of an unselected column away, whichever it is", () => {
-      const sorts = ["name", "duration", "start"];
-
-      expect(sortsLeft(sorts, ["name"])).toStrictEqual(["name"]);
-      expect(sortsLeft(sorts, ["duration"])).toStrictEqual(["duration"]);
-      expect(sortsLeft(["start"], ["name"])).toBeUndefined();
-    });
-
-    it("keeps Tags, Event count and metrics, which depend on no column", () => {
-      const sorts = ["group", "count", "progressive-events"];
-
-      expect(sortsLeft(sorts, ["name"])).toStrictEqual(sorts);
-    });
-
-    it("takes a tag sort away with its root's column, and keeps it with the root or the tag", () => {
-      const sorts = ["body", "planet"];
-
-      expect(sortsLeft(sorts, ["name"])).toBeUndefined();
-      expect(sortsLeft(sorts, ["body"])).toStrictEqual(sorts);
-      expect(sortsLeft(sorts, ["planet"])).toStrictEqual(sorts);
-      expect(sortsLeft(sorts, ["zodiac"])).toBeUndefined();
-    });
-
-    it("offers Tags and Event count always, the rest with their column", () => {
-      expect(restrictSortKeys([])).toStrictEqual(["group", "count"]);
-      expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
-        "group",
-        "count",
-        "duration",
-        "start",
-      ]);
-    });
-  });
-
   describe("metric sort pattern", () => {
     it("takes a metric's slug, and no tag key or other sort", () => {
       for (const field of ["events", "first-start", "unique-names"]) {
@@ -538,10 +493,131 @@ describe("query string", () => {
       }
     });
   });
-});
 
-describe(defaultPage, () => {
-  it("is the first page of a hundred rows", () => {
-    expect(defaultPage()).toStrictEqual({ page: 1, size: 100 });
+  describe("default grouping", () => {
+    let fields: EventGroupField[] = [];
+
+    beforeAll(async () => {
+      serveCalendarApi();
+      fields = createEventGroupFields(
+        await findFacets(createTestQueryClient()),
+      );
+    });
+
+    describe(defaultGroup, () => {
+      it("opens on the tag roots, then each depth of tags beneath them", () => {
+        const grouping = defaultGroup(fields);
+        const roots = fields
+          .filter((field) => !field.isDerived)
+          .map((field) => field.id);
+
+        expect(roots.length).toBeGreaterThan(1);
+        expect(grouping).toHaveLength(4);
+        expect(grouping[0]).toStrictEqual(roots);
+        expect(grouping[2]).toStrictEqual([
+          "aspect_simple_major",
+          "planetary_direction_retrograde",
+        ]);
+      });
+
+      it("is no grouping when the data has no tag root", () => {
+        expect(defaultGroup([])).toStrictEqual([]);
+      });
+
+      it("excludes non-groupable roots and values, deduplicates multi-parent tags, and omits empty depths", () => {
+        const customFields = createEventGroupFields([
+          facet({
+            id: "hidden",
+            isGroupable: false,
+            name: "Hidden",
+            values: [
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "hidden_child",
+                name: "Hidden Child",
+                names: ["Hidden Child"],
+                path: "hidden-child",
+              }),
+            ],
+          }),
+          facet({
+            id: "body",
+            name: "Body",
+            values: [
+              facetValue({
+                count: 2,
+                depth: 1,
+                id: "body_skip",
+                isGroupable: false,
+                name: "Skip",
+                names: ["Skip"],
+                path: "skip",
+              }),
+              facetValue({
+                count: 2,
+                depth: 2,
+                id: "body_venus",
+                name: "Venus",
+                names: ["Planet", "Venus"],
+                parents: ["Benefic"],
+                path: "planet_venus",
+              }),
+              facetValue({
+                count: 2,
+                depth: 2,
+                id: "body_venus",
+                name: "Venus",
+                names: ["Benefic", "Venus"],
+                parents: ["Planet"],
+                path: "benefic_venus",
+              }),
+              facetValue({
+                count: 1,
+                depth: 2,
+                id: "body_mars",
+                isGroupable: false,
+                name: "Mars",
+                names: ["Planet", "Mars"],
+                path: "planet_mars",
+              }),
+            ],
+          }),
+        ]);
+
+        expect(defaultGroup(customFields)).toStrictEqual([
+          ["body"],
+          ["body_venus"],
+        ]);
+
+        expect(
+          defaultGroup(
+            createEventGroupFields([
+              facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
+            ]),
+          ),
+        ).toStrictEqual([]);
+      });
+    });
+
+    describe(isDefaultGroup, () => {
+      it("takes only the default's own levels, in order", () => {
+        const grouping = defaultGroup(fields);
+
+        expect(isDefaultGroup(grouping, defaultGroup(fields))).toBe(true);
+        expect(isDefaultGroup(grouping.slice(0, 1), defaultGroup(fields))).toBe(
+          false,
+        );
+        expect(
+          isDefaultGroup(grouping.toReversed(), defaultGroup(fields)),
+        ).toBe(false);
+      });
+    });
+  });
+
+  describe(defaultPage, () => {
+    it("is the first page of a hundred rows", () => {
+      expect(defaultPage()).toStrictEqual({ page: 1, size: 100 });
+    });
   });
 });

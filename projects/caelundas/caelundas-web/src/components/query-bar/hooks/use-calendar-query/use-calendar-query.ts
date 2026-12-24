@@ -2,12 +2,12 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
+import { toColumnsSearch } from "../../components/select-strip/select-strip.utilities";
 import { PAGE_SIZES } from "../../query-string.constants";
 import {
   defaultPage,
   readSelectedColumns,
   toCalendarQuery,
-  toColumnsSearch,
   toQueryString,
 } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";

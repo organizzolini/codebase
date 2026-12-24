@@ -121,7 +121,7 @@ async function describeEmptiness(
     [
       toCalendarEventsInput({
         days,
-        pagination: { size: 1, page: 1 },
+        pagination: { page: 1, size: 1 },
         sort: [{ field: "end", order: "DESCENDING" }],
       }),
     ],
@@ -217,7 +217,7 @@ async function readShownEventDays(
       toCalendarEventsInput({
         days,
         filter: withoutEndingOn(context.filter, days[0]),
-        pagination: { size: 1, page: 1 },
+        pagination: { page: 1, size: 1 },
       }),
     ],
     context.signal,

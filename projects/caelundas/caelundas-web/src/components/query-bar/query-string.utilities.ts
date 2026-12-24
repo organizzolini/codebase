@@ -1,7 +1,7 @@
 import { TOTAL_DURATION_NAME } from "../calendar-frame/events-api.constants";
 import { snapDates } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { resolveMetrics } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
 import {
@@ -9,6 +9,7 @@ import {
   readRules,
   toDateRule,
 } from "./components/date-facet/date-facet.utilities";
+import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
 import {
   findViewSlug,
   listKnownViews,
@@ -21,10 +22,6 @@ import {
   findDerivedGroup,
   isComparable,
 } from "./hooks/use-group-query/event-group-layouts.utilities";
-import {
-  defaultGroup,
-  isDefaultGroup,
-} from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import {
   ALL_DAY_SLUGS,
@@ -32,11 +29,12 @@ import {
   FOLDABLE_STRIPS,
   METRIC_SORT_PATTERN,
   OFFERED_DISPLAYS,
-  SORT_KEYS,
-  SORT_OPTIONS,
 } from "./query-string.constants";
 
-import type { SortLevelInput } from "../../graphql/generated/operations";
+import type {
+  FacetValueFieldsFragment,
+  SortLevelInput,
+} from "../../graphql/generated/operations";
 import type { EventGrouping } from "../calendar-frame/events-api.types";
 import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
@@ -58,6 +56,31 @@ export function defaultDisplay(): DisplaySlug[] {
   return ["colors"];
 }
 
+/**
+ * The grouping a link naming none stands for: the groupable tag roots, then each depth beneath them.
+ */
+export function defaultGroup(fields: readonly EventGroupField[]): string[][] {
+  const roots: string[] = [];
+  // The groupable tags at each depth beneath a root, across every root; depth 1 first.
+  const beneath: (Set<string> | undefined)[] = [];
+
+  // Loops rather than filter callbacks keep the call stacks shallow.
+  for (const field of fields) {
+    if (!field.isDerived && field.menus.isGroupable) {
+      roots.push(field.id);
+      collectGroupableBeneath(field.values, beneath);
+    }
+  }
+
+  const levels = roots.length === 0 ? [] : [roots];
+
+  for (const tags of beneath) {
+    if (tags !== undefined && tags.size > 0) levels.push([...tags]);
+  }
+
+  return levels;
+}
+
 /** The table's page and size a link naming neither stands for. */
 export function defaultPage(): { page: number; size: number } {
   return { page: 1, size: DEFAULT_PAGE_SIZE };
@@ -76,6 +99,14 @@ export function defaultSelect(
 /** The sort a link naming none stands for. */
 export function defaultSort(): SortLevelInput[] {
   return [{ field: "group", order: "ASCENDING" }];
+}
+
+/** Whether a grouping is the default's levels. */
+export function isDefaultGroup(
+  grouping: EventGrouping,
+  standard: EventGrouping,
+): boolean {
+  return JSON.stringify(grouping) === JSON.stringify(standard);
 }
 
 /** How the link says the page looks. */
@@ -131,21 +162,6 @@ export function readSelectedMetrics(
   return slugs.length === 0 ? undefined : slugs;
 }
 
-/** The sort keys the columns allow: Tag order, Count, and each column's own. */
-export function restrictSortKeys(
-  columns: readonly string[],
-): readonly string[] {
-  const keys: string[] = [];
-
-  for (const { slug } of SORT_OPTIONS) {
-    if (slug === "group" || slug === "count" || columns.includes(slug)) {
-      keys.push(slug);
-    }
-  }
-
-  return keys;
-}
-
 /** The link's `display` with the all-day row in a state; the groups' one is none. */
 export function toAllDayDisplay(
   display: readonly DisplaySlug[] = defaultDisplay(),
@@ -194,33 +210,6 @@ export function toCalendarQuery(
       : { grouping: { lists: toGroupLists(levels, fields) } }),
     ...(search.sort === undefined ? {} : { sorting: { levels: search.sort } }),
     ...(view === undefined ? {} : { viewing: { view } }),
-  };
-}
-
-/**
- * The link showing these columns: metrics stay, a hidden column's sort goes, and the first page returns.
- */
-export function toColumnsSearch(
-  previous: Readonly<CalendarSearch>,
-  columns: readonly string[],
-  fields: readonly EventGroupField[],
-): CalendarSearch {
-  const isDefault = columns.length === 0 || isSame(columns, DEFAULT_COLUMN_IDS);
-  const select = [
-    ...(isDefault ? [] : columns),
-    ...(previous.select ?? []).filter((name) => METRIC_SORT_PATTERN.test(name)),
-  ];
-  const sort = dropHiddenSorts(
-    previous.sort,
-    columns.length === 0 ? DEFAULT_COLUMN_IDS : columns,
-    fields,
-  );
-
-  return {
-    ...previous,
-    page: undefined,
-    select: select.length === 0 ? undefined : select,
-    sort: sort.length === 0 ? undefined : sort,
   };
 }
 
@@ -280,33 +269,23 @@ export function toQueryString(
 // 🔏 Private Functions
 
 /**
- * The sorts whose column, or tag column, is still shown; the calendar's metrics need none.
+ * Adds a root's groupable tags into the depth-indexed sets beneath it.
  */
-function dropHiddenSorts(
-  sorts: readonly SortLevelInput[] | undefined,
-  columns: readonly string[],
-  fields: readonly EventGroupField[],
-): SortLevelInput[] {
-  const keys = restrictSortKeys(columns);
-  const tags: string[] = [];
-
-  // A shown root offers all its tags; else only its shown ones.
-  for (const { id, nodes } of fields) {
-    const isShown = columns.includes(id);
-
-    for (const node of nodes) {
-      if (isShown || columns.includes(node.id)) tags.push(id, node.id);
+function collectGroupableBeneath(
+  values: readonly FacetValueFieldsFragment[],
+  beneath: (Set<string> | undefined)[],
+): void {
+  for (const value of values) {
+    if (!value.isGroupable) {
+      continue;
     }
 
-    if (isShown) tags.push(id);
-  }
+    const index = value.depth - 1;
+    const level = beneath[index] ?? new Set<string>();
 
-  return (sorts ?? []).filter(
-    ({ field }) =>
-      // `duration`, also a column, is read as the column.
-      METRIC_SORT_PATTERN.test(field) ||
-      (SORT_KEYS.has(field) ? keys.includes(field) : tags.includes(field)),
-  );
+    level.add(value.id);
+    beneath[index] = level;
+  }
 }
 
 /** Whether any level groups by a date. */
@@ -490,6 +469,19 @@ function toSortSearch(
   return isDefaultSort(levels) ? undefined : [...levels];
 }
 
+/** The filter's days: the edited ones snapped to the layout, else the link's. */
+function toStripDates(
+  before: readonly [string, string] | undefined,
+  dates: null | readonly [string, string] | undefined,
+  layout: LayoutName,
+): readonly [string, string] | undefined {
+  if (dates === undefined || dates?.join(",") === before?.join(",")) {
+    return before;
+  }
+
+  return dates === null ? undefined : snapDates(layout, dates);
+}
+
 /** The link's filter after a change, its days kept unless given new ones, which the layout snaps. */
 function toStripFilter(
   previous: Readonly<CalendarSearch>,
@@ -503,19 +495,13 @@ function toStripFilter(
   }>,
 ): CalendarSearch["filter"] {
   const before = readDates(previous.filter);
-  let next = before;
-
-  if (dates === null) next = undefined;
-  else if (dates !== undefined && dates.join(",") !== before?.join(",")) {
-    next = snapDates(layout, dates);
-  }
-
+  const next = toStripDates(before, dates, layout);
   const drawn = toQueryRules(readRules(previous.filter));
-  const isSame =
+  const isUnchanged =
     next?.join(",") === before?.join(",") &&
     JSON.stringify(rules) === JSON.stringify(drawn);
 
-  if (isSame) return previous.filter;
+  if (isUnchanged) return previous.filter;
 
   const written = toLinkRules(rules);
 

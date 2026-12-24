@@ -2,11 +2,11 @@ import { useMemo } from "react";
 
 import { useEventGroupTags } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { restrictSortKeys } from "../../../../query-string.utilities";
+import { restrictSortKeys } from "../../../../components/select-strip/select-strip.utilities";
+import { defaultGroup } from "../../../../query-string.utilities";
 import { useFacetTree } from "../../../use-facet-tree/use-facet-tree";
 import { isComparable } from "../../../use-group-query/event-group-layouts.utilities";
 import { useGroupQuery } from "../../../use-group-query/use-group-query";
-import { defaultGroup } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { LAYOUT_OPTIONS } from "../../../use-layout-parameters/layout-names.constants";
 import {
   listKnownViews,

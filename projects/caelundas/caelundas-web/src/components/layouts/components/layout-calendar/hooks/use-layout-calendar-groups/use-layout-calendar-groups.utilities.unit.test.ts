@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest";
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
 import { DAG_FIXTURE_TAGS } from "../../../../../../../testing/calendar/calendar-fixture";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
-import {
-  createEventGroupFields,
-  defaultGroup,
-} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 
 import { toKeyedGroups } from "./use-layout-calendar-groups.utilities";
 

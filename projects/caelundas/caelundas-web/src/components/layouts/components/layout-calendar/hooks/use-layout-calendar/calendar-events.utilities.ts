@@ -41,7 +41,7 @@ export function keepEdgeEvents(
 export async function readEveryEvent(
   client: QueryClient,
   query: EventsReadQuery,
-  paging: Readonly<{ size: number; signal?: AbortSignal | undefined }>,
+  paging: Readonly<{ signal?: AbortSignal | undefined; size: number }>,
 ): Promise<CalendarEventRecord[]> {
   const { signal, size } = paging;
   const events: CalendarEventRecord[] = [];

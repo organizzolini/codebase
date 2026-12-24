@@ -2,10 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
-import {
-  createEventGroupFields,
-  defaultGroup,
-} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 import { COLOR_PALETTE } from "../../calendar-color-schemes.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 

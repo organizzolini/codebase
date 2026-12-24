@@ -27,7 +27,7 @@ function toDayKey(day: string): readonly unknown[] {
   return calendarEventsOptions(
     toCalendarEventsInput({
       days: [day, day],
-      page: { size: 500, page: 1 },
+      page: { page: 1, size: 500 },
     }),
   ).queryKey;
 }
