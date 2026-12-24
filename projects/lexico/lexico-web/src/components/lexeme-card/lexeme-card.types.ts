@@ -3,6 +3,19 @@ import type { LexemePronunciation } from "./components/lexeme-pronunciations/lex
 
 // 🏷️ Types
 
+/** A read as a server function returns it, a refusal as data. */
+export type ApiAnswer<Result> =
+  | { code: string | undefined; message: string }
+  | { data: Result };
+
+/**
+ * What the API answers a query with.
+ */
+export interface ApiResponse {
+  data?: unknown;
+  errors?: { extensions?: { code?: string }; message: string }[];
+}
+
 /** A lexeme form and its word; fields vary by kind. */
 export interface LexemeFormRow {
   case?: string;
@@ -93,3 +106,40 @@ export interface LexemeResult {
  * Loads every form of a lexeme with the word written for it.
  */
 export type LoadLexemeForms = (lexemeId: string) => Promise<LexemeFormRow[]>;
+
+/**
+ * One result as the GraphQL API returns it.
+ */
+export interface ResultNode {
+  distance: null | number;
+  enclitic: null | string;
+  lexeme: {
+    etymology: null | string;
+    id: string;
+    inflection: LexemeInflection | null;
+    lemma: string;
+    partOfSpeech: string;
+    principalParts: NodeEdges<{ text: string[] }> | null;
+    pronunciations: NodeEdges<{
+      phonetic: null | string;
+      variant: string;
+    }> | null;
+    translations: NodeEdges<{ data: string }> | null;
+    wordForms: NodeEdges<FormNode> | null;
+  };
+  source: string;
+}
+
+/** A lexeme form as the GraphQL API returns it. */
+interface FormNode {
+  form: Omit<LexemeFormRow, "id" | "kind" | "word"> & { __typename: string };
+  id: string;
+  word: string;
+}
+
+/**
+ * Relay connection edges carrying nodes of one shape.
+ */
+interface NodeEdges<Node> {
+  edges: { node: Node }[];
+}

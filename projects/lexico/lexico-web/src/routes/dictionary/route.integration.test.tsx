@@ -5,6 +5,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as z from "zod/mini";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
@@ -157,6 +158,36 @@ describe("route", () => {
     expect(html).toContain("Verb");
     expect(html.match(/scope="row"/gu)).toHaveLength(2);
     expect(api.lemmaRequests).toHaveLength(reads);
+    await settleGraphqlMockServer();
+  });
+
+  it("keeps each search in the history, a repeat moved to the top", async () => {
+    globalThis.localStorage.clear();
+    serveDictionaryApi();
+    await renderRoute(getRouter(), "/dictionary");
+    const box = await screen.findByRole("searchbox");
+
+    for (const text of ["amo", "amor", "AMO"]) {
+      fireEvent.change(box, { target: { value: text } });
+      fireEvent.submit(box);
+      await waitFor(() => {
+        expect(strip("Filter").textContent).toContain(text);
+      });
+    }
+
+    const stored = z
+      .array(z.object({ kind: z.string(), query: z.string() }))
+      .parse(
+        JSON.parse(
+          globalThis.localStorage.getItem("lexico-lookup-history") ?? "[]",
+        ),
+      );
+
+    expect(stored).toStrictEqual([
+      { kind: "search", query: "AMO" },
+      { kind: "search", query: "amor" },
+    ]);
+
     await settleGraphqlMockServer();
   });
 

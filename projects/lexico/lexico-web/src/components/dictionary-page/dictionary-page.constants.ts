@@ -9,7 +9,7 @@ import {
   LexemeCardDocument,
   QueryStrip,
 } from "../../graphql/generated/operations";
-import { answerApi } from "../search-page/search-page.utilities";
+import { answerApi } from "../lexeme-card/lexeme-card.utilities";
 
 import type { QueryInput } from "../../graphql/generated/operations";
 import type { LexemePart } from "../lexeme-card/lexeme-card.types";

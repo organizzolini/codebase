@@ -25,8 +25,6 @@ export default {
       "projects/lexico/lexico-web/src/routes/history/route.tsx#RoutePage",
       "projects/lexico/lexico-web/src/routes/index.tsx#IndexPage",
       "projects/lexico/lexico-web/src/components/library-page/library-page.tsx#LibraryPage",
-      "projects/lexico/lexico-web/src/routes/search/route.tsx#SearchError",
-      "projects/lexico/lexico-web/src/components/search-page/search-page.tsx#SearchPage",
       "projects/lexico/lexico-web/src/routes/texts/$slug.tsx#SlugPage",
     ],
   },

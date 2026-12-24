@@ -9,7 +9,7 @@ import {
   serveDictionaryApi,
   toLemma,
 } from "../../../testing/dictionary-api";
-import { ApiError } from "../search-page/search-api.constants";
+import { ApiError } from "../lexeme-card/lexeme-card.constants";
 
 import { SEARCH_WAYS } from "./dictionary-page.constants";
 import {
