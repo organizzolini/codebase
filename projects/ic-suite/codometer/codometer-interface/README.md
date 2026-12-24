@@ -4,7 +4,9 @@
 
 The contracts leaf of the codometer toolchain. It holds what a measurement
 **produces** — the per-language statistics groups, the report vocabulary a
-consumer joins across runs, and the errors a configuration is refused with —
+consumer joins across runs, the shape a configuration is written in (its
+`changes` types included), what a branch changed (`CodometerChangeReport`), and
+the errors a configuration is refused with —
 and nothing that runs.
 
 Only a placeholder service and module live here, with no behavior, which is what

@@ -68,7 +68,7 @@ describe(friendliness, () => {
     () => {
       const truncated = {
         ...createRangeContext(10),
-        sigma: new Float64Array(3),
+        sigma: new Int32Array(3),
       };
 
       expect(() => computeFriendliness(5n, truncated)).toThrow(RangeError);

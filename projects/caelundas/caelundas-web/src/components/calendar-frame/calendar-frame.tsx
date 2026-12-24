@@ -1,15 +1,11 @@
-import { useSkyfieldCamera } from "./components/skyfield-backdrop/hooks/use-skyfield-camera/use-skyfield-camera";
-import { useSkyfieldOpacity } from "./components/skyfield-backdrop/hooks/use-skyfield-opacity/use-skyfield-opacity";
-import { useSkyfield } from "./components/skyfield-backdrop/hooks/use-skyfield/use-skyfield";
-import { SkyfieldBackdrop } from "./components/skyfield-backdrop/skyfield-backdrop";
-import { BACKDROP_CLASS_NAME } from "./components/skyfield-backdrop/skyfield-backdrop.constants";
+import { Skyfield } from "../skyfield/skyfield";
 
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * Document content rendered over the skyfield backdrop.
+ * Document content rendered over the sky.
  */
 export interface CalendarFrameProperties {
   children?: ReactNode;
@@ -19,7 +15,7 @@ export interface CalendarFrameProperties {
 // 🧩 Component
 
 /**
- * Mounts the skyfield backdrop behind the active route content.
+ * Mounts the sky behind the active route content.
  */
 export function CalendarFrame(
   properties: Readonly<CalendarFrameProperties>,
@@ -27,9 +23,6 @@ export function CalendarFrame(
   const { children, className } = properties;
 
   // 🪝 Hooks
-  const { sky } = useSkyfield();
-  const { skyOpacity } = useSkyfieldOpacity();
-  const { contentRef: contentReference } = useSkyfieldCamera({ sky });
 
   // 🏗 Setup
 
@@ -45,12 +38,7 @@ export function CalendarFrame(
       className={className}
       data-testid="calendar-frame"
     >
-      <SkyfieldBackdrop
-        className={BACKDROP_CLASS_NAME}
-        contentRef={contentReference}
-        opacity={skyOpacity}
-        sky={sky}
-      />
+      <Skyfield className="transition-opacity duration-700 motion-reduce:transition-none pointer-events-none fixed inset-0 -z-10 overflow-hidden" />
       {children}
     </div>
   );

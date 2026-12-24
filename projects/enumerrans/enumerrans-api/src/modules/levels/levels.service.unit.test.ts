@@ -8,12 +8,17 @@ import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { LevelsService } from "./levels.service";
 
 const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
+/** Every other statement the session runs. */
+const setting = vi.fn<(sql: string) => void>();
 
 /** The analytical session `queryAnalytical` opens, its statement answered. */
 const runner = {
   commitTransaction: vi.fn<() => void>(),
-  query: (sql: string, parameters?: unknown[]): unknown =>
-    sql === "statement" ? statement(sql, parameters) : [],
+  query: (sql: string, parameters?: unknown[]): unknown => {
+    if (sql === "statement") return statement(sql, parameters);
+    setting(sql);
+    return [];
+  },
   release: vi.fn<() => void>(),
   startTransaction: vi.fn<() => void>(),
 };
@@ -40,6 +45,7 @@ const PAGE = { pagination: { page: 2, size: 5 } };
 describe(LevelsService, () => {
   beforeEach(() => {
     statement.mockReset();
+    setting.mockReset();
     compileLevel.mockReset();
     compileLevel.mockReturnValue({ parameters: [1], sql: "statement" });
   });
@@ -88,6 +94,9 @@ describe(LevelsService, () => {
         page: { limit: 5, offset: 5 },
         path: ["abundance/abundant"],
       }),
+    );
+    expect(setting).toHaveBeenCalledWith(
+      "SELECT ducklake.raw_query('SET threads = 2')",
     );
   });
 

@@ -2,19 +2,14 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerrans-core";
 import { LoggerService } from "@codebase/observability";
 
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
-
-import type { SequenceCaps } from "@codebase/enumerrans-core";
 
 /**
  * Fills enumerrans-db from enumerrans-core in one transaction: the catalog,
- * then the numbers with their tags and edges, then every filter's bitmap, and analyzes
- * the refilled tables.
+ * then the numbers with their tags and edges, and analyzes the written tables.
  */
 @Injectable()
 export class IngestService {
@@ -25,7 +20,6 @@ export class IngestService {
     private readonly dataSource: DataSource,
     private readonly catalogIngestService: CatalogIngestService,
     private readonly numbersIngestService: NumbersIngestService,
-    private readonly filtersIngestService: FiltersIngestService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(IngestService.name);
@@ -39,24 +33,18 @@ export class IngestService {
 
   // 🌎 Public Methods
 
-  /**
-   * Rebuilds the catalog, numbers, their tags, edges and filters up to `maximum` in one transaction,
-   * with each sequence capped by `caps`.
-   */
-  async ingest(
-    maximum: number,
-    caps: SequenceCaps = DEFAULT_SEQUENCE_CAPS,
-  ): Promise<void> {
+  /** Brings the catalog, numbers, tags and edges up to `maximum` in one transaction. */
+  async ingest(maximum: number): Promise<void> {
     const started = Date.now();
-    const rows = this.numbersIngestService.compute(maximum, caps);
+    // What can fail on the maximum fails here, before the transaction opens.
+    const source = this.numbersIngestService.compute(maximum);
 
     await this.dataSource.transaction(async (manager) => {
-      const ids = await this.catalogIngestService.write(manager);
-      await this.numbersIngestService.write(manager, rows, ids.tags);
-      await this.filtersIngestService.write(manager, rows.numbers, ids);
-      // The refilled tables' statistics are wrong until Postgres next analyzes them itself.
+      const tagIds = await this.catalogIngestService.write(manager);
+      await this.numbersIngestService.write(manager, source, tagIds);
+      // The written tables' statistics are wrong until Postgres next analyzes them itself.
       await manager.query(
-        "analyze numbers, number_tags, divisor_edges, aliquot_edges, filters",
+        "analyze numbers, number_tags, divisor_edges, aliquot_edges",
       );
     });
 

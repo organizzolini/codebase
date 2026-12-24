@@ -52,6 +52,7 @@ codometer --config ../<name>/<file>.config.ts
 | [output](examples/output/README.md) | Where does the report, the document, and the badge block land? |
 | [discovery](examples/discovery/README.md) | Which configuration file answers? |
 | [staleness](examples/staleness/README.md) | Why is `--check reports` failing when nothing changed? |
+| [changes](examples/changes/README.md) | What did a branch create, update, delete and move? |
 
 ## The fixtures
 
@@ -149,8 +150,8 @@ Two commands do that, and they are deliberately different jobs:
 # On the branch: measure, write the report, fail if a limit breached.
 codometer --config codometer.config.ts --output-json codometer-report.json --check limits
 
-# Afterwards: diff every report against the base branch's and render the result.
-codometer changes --directory . --baseline <base-reports> --markdown summary.md
+# Afterwards: list what the branch changed, and render the result.
+codometer compare --base main --config codometer.config.ts --markdown summary.md
 ```
 
 The first is the gate. `--output-json <path>` writes on its own — no companion
@@ -162,11 +163,14 @@ needs the numbers. That is the last row of the
 [`--output-*` / `--check` matrix](examples/write-check/README.md), and it is
 exactly what this repository's own `codometer` Nx target runs per project.
 
-The second is the report a reviewer reads: `codometer changes` joins each
-project's fresh `codometer-report.json` against a snapshot of the base branch's
-and renders what moved. The join key is the metric's `name` — its target's name
-then its path — which is why a target's name is worth choosing once and leaving
-alone. Rename a target and every metric under it reads as removed and re-added.
+The second is the report a reviewer reads: `codometer compare` lists what the
+branch created, updated, deleted and moved since it left `--base`. It requires
+`--base` and `--config`, and that configuration must declare `changes`: see
+[changes](examples/changes/README.md). Add `--baseline <base-reports>` to compare
+each project's bundle sizes with a saved `codometer-report.json`. The join key
+is the metric's `name` — its target's name then its path — which is why a
+target's name is worth choosing once and leaving alone. Rename a target and
+every metric under it reads as removed and re-added.
 
 Three things are worth knowing before wiring this up:
 

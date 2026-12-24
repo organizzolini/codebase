@@ -1,20 +1,5 @@
 // 📤 Exports
 
-export {
-  codometerReportSchema,
-  REPORT_GLOBS,
-} from "./modules/changes/changes.constants";
-export { ChangesModule } from "./modules/changes/changes.module";
-export { ChangesService } from "./modules/changes/changes.service";
-export type {
-  CollectProjectRowsArguments,
-  CollectRowsArguments,
-  MetricCollection,
-  MetricRow,
-  MetricSeverity,
-  ProjectFailure,
-  ProjectReport,
-} from "./modules/changes/changes.types";
 export { DeliveryModule } from "./modules/delivery/delivery.module";
 export { DeliveryService } from "./modules/delivery/delivery.service";
 export type {
@@ -60,12 +45,12 @@ export type {
   ListedConfiguration,
   RenderConfigurationArguments,
 } from "./modules/render-configuration/render-configuration.types";
-export { RenderFormatService } from "./modules/render/render-format.service";
-export {
-  CODOMETER_MARKERS,
-  HEADING,
-  TABLE_HEADER,
-} from "./modules/render/render.constants";
+export { RenderFormatModule } from "./modules/render-format/render-format.module";
+export { RenderFormatService } from "./modules/render-format/render-format.service";
+export { CODOMETER_MARKERS, HEADING } from "./modules/render/render.constants";
 export { RenderModule } from "./modules/render/render.module";
 export { RenderService } from "./modules/render/render.service";
-export type { RenderSectionArguments } from "./modules/render/render.types";
+export type { RenderChangesArguments } from "./modules/render/render.types";
+export { codometerReportSchema } from "./modules/reports/reports.constants";
+export { ReportsModule } from "./modules/reports/reports.module";
+export { ReportsService } from "./modules/reports/reports.service";

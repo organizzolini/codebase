@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { RenderModule } from "../../../../../render/render.module";
+import { RenderFormatModule } from "../../../../../render-format/render-format.module";
 
 import { MarkdownBadgeService } from "./markdown-badge.service";
 
@@ -10,7 +10,7 @@ import { MarkdownBadgeService } from "./markdown-badge.service";
 @Module({
   controllers: [],
   exports: [MarkdownBadgeService],
-  imports: [RenderModule],
+  imports: [RenderFormatModule],
   providers: [MarkdownBadgeService],
 })
 export class MarkdownBadgeModule {}

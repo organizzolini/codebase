@@ -162,7 +162,7 @@ export const ALIQUOT_TAG_DEFINITIONS = {
   unresolved: {
     ...END_TAG,
     name: "Unresolved",
-    note: "A number whose aliquot sequence hit the step or size cap, so its end is open.",
+    note: "A number whose aliquot sequence passes 50 digits, where Jean-Luc Garambois's aliquot database of 16 February 2026 stops. A few are known to end further on.",
     oeis: ["A131884"],
     parents: ["aliquot-fate"],
     rank: 98,
@@ -328,7 +328,7 @@ export const QUASI_ALIQUOT_TAG_DEFINITIONS = {
   "quasi-unresolved": {
     ...END_TAG,
     name: "Quasi unresolved",
-    note: "A quasi aliquot sequence whose end is open. Every one known ends at 0 or in a loop.",
+    note: "A quasi aliquot sequence that passes 10^12, where this search stops, before it ends. Every one known ends at 0 or in a loop.",
     oeis: [],
     parents: ["quasi-aliquot-fate"],
     rank: 128,

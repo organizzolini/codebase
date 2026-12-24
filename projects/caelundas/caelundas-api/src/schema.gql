@@ -450,9 +450,7 @@ type Query {
   """
   metrics: MetricCatalog!
 
-  """
-  The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
-  """
+  """The real sky for a place and a moment, as equatorial coordinates."""
   skyfield(input: SkyfieldInput!): Skyfield!
 
   """
@@ -485,16 +483,11 @@ type Skyfield {
   """Metadata for every constellation in the skyfield catalog."""
   constellations: [SkyfieldConstellation!]!
 
-  """
-  What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
-  """
-  measurements: SkyfieldMeasurements!
-
   """Every star with a proper name, drawn or not, brightest first."""
-  namedStars: [SkyfieldConstellationStar!]!
+  namedStars: [SkyfieldStar!]!
 
-  """The star field as a standalone, animated SVG document."""
-  svg: String!
+  """The sky as equatorial coordinates."""
+  sky: SkyfieldSky!
 }
 
 type SkyfieldBody {
@@ -513,7 +506,7 @@ type SkyfieldBody {
   """Display name of the body."""
   name: String!
 
-  """Base SVG marker radius."""
+  """Base marker radius in pixels."""
   radius: Float!
 
   """Geocentric right ascension in hours."""
@@ -552,10 +545,168 @@ type SkyfieldConstellation {
   starCount: Int!
 
   """Distinct stars of the figure, sorted brightest first."""
-  stars: [SkyfieldConstellationStar!]!
+  stars: [SkyfieldStar!]!
 }
 
-type SkyfieldConstellationStar {
+type SkyfieldConstellationBoundary {
+  """Designation of the constellation on one side."""
+  firstConstellationId: String!
+
+  """
+  The border along right ascension and declination, as [hours, degrees] pairs.
+  """
+  points: [[Float!]!]!
+
+  """Designation of the constellation on the other side."""
+  secondConstellationId: String!
+}
+
+type SkyfieldConstellationSegment {
+  """Three-letter IAU designation."""
+  designation: String!
+
+  """
+  Great circle from one star to the other, as [right ascension hours, declination degrees] pairs.
+  """
+  points: [[Float!]!]!
+}
+
+input SkyfieldInput {
+  """
+  Celestial bodies to place: body names such as sun or mars, or all or none. Defaults to none.
+  """
+  bodies: [String!]
+
+  """
+  Constellations to select: names such as ursa_major, or all, zodiac or none. Defaults to the zodiac.
+  """
+  constellations: [String!]
+
+  """Faintest star returned, from -2 to 12. Defaults to 6.5."""
+  faintestMagnitude: Float
+
+  """Observer longitude, east positive, from -360 to 360. Defaults to -74."""
+  longitudeDegrees: Float
+
+  """Returns the catalog's stars. Defaults to true."""
+  showStars: Boolean
+
+  """Extends sign and wheel divisions across the entire sky like a pie."""
+  signPie: Boolean
+
+  """
+  Zodiac signs to place along the ecliptic: sign names, all, decans, halves, or none. Defaults to none.
+  """
+  signs: [String!]
+
+  """
+  The moment of the sky, to the minute, which sets its angle with the longitude. Defaults to now.
+  """
+  time: DateTime
+
+  """
+  Wheel of the Year parts to place along the ecliptic: quarters, eighths, hexadecans, intervals, helios, all, or the active season's name.
+  """
+  wheel: [String!]
+}
+
+type SkyfieldSeasonArc {
+  """Hexadecimal color."""
+  color: String!
+
+  """The arc, as [hours, degrees] pairs."""
+  points: [[Float!]!]!
+}
+
+type SkyfieldSeasonLabel {
+  """Hexadecimal color."""
+  color: String!
+
+  """Whether this season is the active one."""
+  isActive: Boolean!
+
+  """Name of the season."""
+  name: String!
+
+  """Where the name sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """Lowercase slug."""
+  slug: String!
+}
+
+type SkyfieldSignLabel {
+  """Where the glyph sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """Slug of the sign."""
+  sign: String!
+}
+
+type SkyfieldSky {
+  """The active season's arc; null when no season is active."""
+  activeSeasonArc: SkyfieldSeasonArc
+
+  """Every constellation border, whatever the query selects."""
+  constellationBoundaries: [SkyfieldConstellationBoundary!]!
+
+  """Figure segments of the selected constellations."""
+  constellationSegments: [SkyfieldConstellationSegment!]!
+
+  """The closed ecliptic as [hours, degrees] pairs."""
+  ecliptic: [[Float!]!]!
+
+  """Hexadecan ticks, each as [hours, degrees] pairs."""
+  hexadecans: [[[Float!]!]!]!
+
+  """Local sidereal time the sky starts at, in degrees."""
+  localSiderealDegrees: Float!
+
+  """Season names, when intervals are asked for."""
+  seasonLabels: [SkyfieldSeasonLabel!]!
+
+  """Designations of the constellations the query selects."""
+  selectedConstellations: [String!]!
+
+  """
+  Boundaries of the requested signs, ticks or pie meridians, each as [hours, degrees] pairs.
+  """
+  signBoundaries: [[[Float!]!]!]!
+
+  """Glyph places of the requested signs."""
+  signLabels: [SkyfieldSignLabel!]!
+
+  """Decan and half-sign ticks, each as [hours, degrees] pairs."""
+  signSubdivisions: [[[Float!]!]!]!
+
+  """Perihelion and aphelion, when asked for."""
+  solarApsides: [SkyfieldSolarApsis!]!
+
+  """Stars at or brighter than the faintest magnitude, brightest first."""
+  stars: [SkyfieldStar!]!
+
+  """Requested Wheel of the Year divisions."""
+  wheelDivisions: [SkyfieldWheelDivision!]!
+}
+
+type SkyfieldSolarApsis {
+  """Hexadecimal color."""
+  color: String!
+
+  """Label of the marker."""
+  name: String!
+
+  """Where the marker sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """perihelion or aphelion."""
+  slug: String!
+}
+
+type SkyfieldStar {
+  """Hexadecimal color the star is drawn in."""
+  color: String!
+
   """B-V color index."""
   colorIndex: Float!
 
@@ -568,160 +719,31 @@ type SkyfieldConstellationStar {
   """Apparent visual magnitude."""
   magnitude: Float!
 
-  """Proper name, such as Alcyone; null for a star without one."""
+  """Proper name; null for a star without one."""
   name: String
 
   """Right ascension in hours."""
   rightAscensionHours: Float!
 }
 
-input SkyfieldInput {
-  """
-  Planetary aspects to draw between plotted bodies: aspect names, or all, major, minor, or none. Defaults to none.
-  """
-  aspects: [String!]
+type SkyfieldWheelDivision {
+  """Hexadecimal color."""
+  color: String!
 
-  """Hexadecimal color at the bottom of the background."""
-  backgroundBottomColor: String
+  """quarter for a solstice or equinox, eighth for a cross-quarter day."""
+  kind: String!
 
-  """Hexadecimal color at the top of the background."""
-  backgroundTopColor: String
+  """Where the label sits, as [hours, degrees]."""
+  labelPoint: [Float!]!
 
-  """
-  Celestial bodies to plot: body names such as sun or mars, or all or none. Defaults to none.
-  """
-  bodies: [String!]
+  """Name of the day."""
+  name: String!
 
-  """Altitude at the bottom edge, from -45 to 89. Defaults to 0."""
-  bottomAltitudeDegrees: Float
+  """The spoke across the ecliptic, as [hours, degrees] pairs."""
+  points: [[Float!]!]!
 
-  """
-  Draws the IAU constellation borders of the figures chosen by constellations. Defaults to false.
-  """
-  boundaries: Boolean
-
-  """Hexadecimal color of the borders."""
-  boundaryColor: String
-
-  """Opacity of the borders, from 0 to 1. Defaults to 0.24."""
-  boundaryOpacity: Float
-
-  """Width of the borders in pixels, from 0 to 10. Defaults to 0.8."""
-  boundaryWidth: Float
-
-  """
-  Figures to draw: constellation names such as ursa_major, or all, zodiac or none. Defaults to the zodiac.
-  """
-  constellations: [String!]
-
-  """Draws the zoomed-out tuning view instead of the backdrop."""
-  debug: Boolean
-
-  """Draws the ecliptic, the Sun's path. Defaults to true."""
-  ecliptic: Boolean
-
-  """Hexadecimal color of the ecliptic."""
-  eclipticColor: String
-
-  """Opacity of the ecliptic, from 0 to 1. Defaults to 0.12."""
-  eclipticOpacity: Float
-
-  """Width of the ecliptic in pixels, from 0 to 10. Defaults to 1."""
-  eclipticWidth: Float
-
-  """Faintest star drawn, from -2 to 12. Defaults to 6.5."""
-  faintestMagnitude: Float
-
-  """Draws the full sky dome around the pole for interactive exploration."""
-  fullDome: Boolean
-
-  """Pixel height of the area the SVG fills."""
-  height: Int!
-
-  """
-  Observer latitude above 0 and up to 90, north positive. Defaults to 90.
-  """
-  latitudeDegrees: Float
-
-  """Hexadecimal color of the figures."""
-  lineColor: String
-
-  """Opacity of the figures, from 0 to 1. Defaults to 0.24."""
-  lineOpacity: Float
-
-  """Width of the figures in pixels, from 0 to 10. Defaults to 0.8."""
-  lineWidth: Float
-
-  """Draws the constellation figures. Defaults to true."""
-  lines: Boolean
-
-  """Observer longitude, east positive, from -360 to 360. Defaults to -74."""
-  longitudeDegrees: Float
-
-  """On-screen drift speed at the window center, up to 1000. Defaults to 3."""
-  pixelsPerSecond: Float
-
-  """Draws catalog stars on the skyfield. Defaults to true."""
-  showStars: Boolean
-
-  """
-  Extends zodiac sign boundary divisions across the entire skyfield like a pie.
-  """
-  signPie: Boolean
-
-  """
-  Zodiac signs whose perpendicular ecliptic boundaries and glyphs to draw: sign names, or all or none. Defaults to none.
-  """
-  signs: [String!]
-
-  """Multiplier on dot size, up to 10. Defaults to 1."""
-  starScale: Float
-
-  """
-  Draws the sky at its starting angle with no animation, for reduced motion.
-  """
-  still: Boolean
-
-  """
-  The moment the sky is drawn for, which sets its starting angle with the longitude. Defaults to now.
-  """
-  time: DateTime
-
-  """Degrees of altitude shown, up to 90. Defaults to 90."""
-  verticalFieldOfViewDegrees: Float
-
-  """
-  Wheel of the Year pie divisions to draw along the ecliptic (quarters, eighths, hexadecans, helios, or active season slug).
-  """
-  wheel: [String!]
-
-  """Pixel width of the area the SVG fills."""
-  width: Int!
-}
-
-type SkyfieldMeasurements {
-  bottomAltitudeDegrees: Float!
-
-  """Whether the field of view was cut to keep the pole off screen."""
-  fieldOfViewClamped: Boolean!
-  fieldOfViewLimitDegrees: Float!
-
-  """Seconds for one full turn at the requested drift speed."""
-  periodSeconds: Float!
-
-  """Pixels from the top edge up to the pole, the rotation center."""
-  poleDistanceAboveScreen: Float!
-
-  """How many times faster than the real sky the backdrop turns."""
-  realTimeMultiple: Float!
-
-  """Figure segments with any part drawn."""
-  segmentsDrawn: Int!
-  starsDrawn: Int!
-  starsInCatalog: Int!
-  svgLength: Int!
-  topAltitudeDegrees: Float!
-  verticalFieldOfViewDegrees: Float!
+  """Lowercase slug."""
+  slug: String!
 }
 
 input SortLevelInput {

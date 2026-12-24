@@ -231,7 +231,7 @@ describe(DatabaseService, () => {
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-    await undoMigrationsThrough(database.dataSource, "1796400000000");
+    await undoMigrationsThrough(database, "1796400000000");
 
     await expect(naturalKeys()).resolves.toStrictEqual([
       "calendar_events_natural_key",
@@ -259,7 +259,7 @@ describe(DatabaseService, () => {
       );
     };
 
-    await undoMigrationsThrough(database.dataSource, "1796600000000");
+    await undoMigrationsThrough(database, "1796600000000");
     const sign = await tag("Sign", "sign");
     const zodiac = await tag("Zodiac", "zodiac");
     const element = await tag("Element", "element");
@@ -291,10 +291,7 @@ describe(DatabaseService, () => {
   it("refuses, naming the count, to key tags that share a key, and keeps the rows", async () => {
     expect.hasAssertions();
 
-    const reverted = await undoMigrationsThrough(
-      database.dataSource,
-      "1796600000000",
-    );
+    const reverted = await undoMigrationsThrough(database, "1796600000000");
     await database.dataSource.query(
       `alter table tags disable trigger tags_root_guard`,
     );
@@ -334,7 +331,7 @@ describe(DatabaseService, () => {
       ["Starts early", "1899-12-31 14:00:00+00", "1900-02-01 00:00:00+00"],
     ];
 
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database, "1798300000000");
 
     for (const row of stored) {
       await database.dataSource.query(
@@ -373,7 +370,7 @@ describe(DatabaseService, () => {
   it("moves an opened span from the unit of its clipped length to Progressive", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database, "1798300000000");
     await database.dataSource.query(
       `insert into tags ("name", slug, "key") values ('Temporality', 'temporality', 'temporality'), ('Progressive', 'progressive', 'temporality_progressive'), ('Years', 'years', 'temporality_progressive_years')`,
     );

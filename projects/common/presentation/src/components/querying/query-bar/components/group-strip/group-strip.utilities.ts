@@ -9,9 +9,16 @@ import type {
   QueryMenuLimit,
   QueryMenuNode,
 } from "../../../query-menu-tree/query-menu-tree.types";
-import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  QueryFacetOptions,
+} from "../../../query-strip/query-strip.types";
 import type { QueryPickChanges, QueryState } from "../../query-bar.types";
-import type { LevelFacetContext, LevelPicks } from "./group-strip.types";
+import type {
+  LevelCapabilities,
+  LevelFacetContext,
+  LevelPicks,
+} from "./group-strip.types";
 
 // 🌎 Public Functions
 
@@ -20,12 +27,7 @@ export function toBulkChanges(
   { filters, levels }: LevelPicks,
   next: readonly string[],
 ): QueryPickChanges {
-  const { added, removed } = toChanges([...levels, ...filters], next);
-  const cleared = filters.filter((filter) =>
-    removed.includes(filter.slice(0, filter.indexOf("/"))),
-  );
-
-  return { added, removed: [...new Set([...removed, ...cleared])] };
+  return toClearedChanges(toChanges([...levels, ...filters], next), filters);
 }
 
 /** The levels and filters after several picks are added and taken away. */
@@ -34,6 +36,21 @@ export function toChangedPicks(
   changes: Readonly<QueryPickChanges>,
 ): LevelPicks {
   return toPicks(picks, ...toToggleOrder(changes));
+}
+
+/** Changes where a group removed takes what is picked beneath it too. */
+export function toClearedChanges(
+  { added, removed }: Readonly<QueryPickChanges>,
+  picked: readonly string[],
+): QueryPickChanges {
+  const cleared = new Set(removed);
+
+  // A loop rather than a callback keeps these call stacks shallow.
+  for (const entry of picked) {
+    if (removed.includes(entry.split("/", 1)[0] ?? entry)) cleared.add(entry);
+  }
+
+  return { added, removed: [...cleared] };
 }
 
 /** The grouping of some levels, keeping only their filters. */
@@ -135,6 +152,31 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     },
     options,
     title: label,
+  };
+}
+
+/** Collapse all and Expand all over some levels, where either can act. */
+export function toLevelHandlers(
+  levels: readonly number[],
+  handlers: Readonly<LevelCapabilities>,
+): Pick<QueryFacetOptions, "onCollapseAll" | "onExpandAll"> {
+  const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
+  const collapsible = levels.filter((level) => canCollapse?.(level) !== false);
+  const opening = levels.filter((level) => canExpand?.(level) !== false);
+
+  return {
+    onCollapseAll:
+      onCollapseAll && collapsible.length > 0
+        ? () => {
+            for (const level of collapsible) onCollapseAll(level);
+          }
+        : undefined,
+    onExpandAll:
+      onExpandAll && opening.length > 0
+        ? () => {
+            for (const level of opening) onExpandAll(level);
+          }
+        : undefined,
   };
 }
 

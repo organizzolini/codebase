@@ -2,8 +2,12 @@ import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDataSource } from "@codebase/persistence";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
+import { ANALYTICAL_INGEST_JOB } from "../../../../../testing/analytical-ingest.constants";
 import {
   DATABASE_ENTITIES,
   ENUMERRANS_DATABASE_MIGRATIONS,
@@ -16,9 +20,6 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
-
-/** The analytical ingest's job: its database, then its schema. */
-const JOB = "ingest_analytical_data/enumerrans_testing/enumerrans";
 
 /** The migration that makes the copies. */
 const COPIES_MIGRATION = "Migration1798004906293";
@@ -67,15 +68,11 @@ describe(NumberTag, () => {
     return rows.map(({ definition }) => definition);
   };
 
-  /** Runs the job's command once. */
+  /** Runs the job's command once, while its schedule is paused. */
   const ingest = async (): Promise<void> => {
-    // The test runs the job's command itself, so the schedule must not.
-    await admin.query("update cron.job set active = false where jobname = $1", [
-      JOB,
-    ]);
     const [job] = await admin.query<{ command: string }[]>(
       "select command from cron.job where jobname = $1",
-      [JOB],
+      [ANALYTICAL_INGEST_JOB],
     );
     await query(job?.command ?? "missing job");
   };
@@ -130,7 +127,7 @@ describe(NumberTag, () => {
   const installed = async (): Promise<number[]> => {
     const jobs = await admin.query<unknown[]>(
       "select 1 from cron.job where jobname = $1",
-      [JOB],
+      [ANALYTICAL_INGEST_JOB],
     );
     const tables = await query(
       "select 1 from pg_class where relnamespace = to_regnamespace('enumerrans_analytical') and relkind = 'r'",
@@ -146,12 +143,13 @@ describe(NumberTag, () => {
       analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
-      extensions: ["roaringbitmap"],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
       project: "enumerrans",
     });
     admin = new DataSource({ type: "postgres", ...database.container.admin });
     await admin.initialize();
+    // The tests run the job's command themselves, so the schedule must not.
+    await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
 
     await query(
       `insert into numbers (value, abundancy, abundancy_denominator, abundancy_numerator, aliquot_length, aliquot_sum,
@@ -261,6 +259,28 @@ describe(NumberTag, () => {
     ).resolves.toStrictEqual([]);
   });
 
+  // Delta encoding and no compression halve what reading a whole column costs.
+  it("writes the copy delta-encoded and uncompressed, whichever table a rebuild leaves", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      query(
+        `select option_name, value, scope, scope_entry from ducklake.options()
+          where option_name like 'parquet%' order by option_name collate "C"`,
+      ),
+    ).resolves.toStrictEqual(
+      [
+        ["parquet_compression", "uncompressed"],
+        ["parquet_version", "V2"],
+      ].map(([name, value]) => ({
+        option_name: name,
+        scope: "GLOBAL",
+        scope_entry: null,
+        value,
+      })),
+    );
+  });
+
   it("marks each tag a number is under true on its row, and every other false", async () => {
     expect.hasAssertions();
 
@@ -333,6 +353,8 @@ describe(NumberTag, () => {
       await expect(installed()).resolves.toStrictEqual([0, 0, 0]);
 
       await migrator.runMigrations();
+      // Migrating again schedules the job afresh.
+      await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
     } finally {
       await migrator.destroy();
     }

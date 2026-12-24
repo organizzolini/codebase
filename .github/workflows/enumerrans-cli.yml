@@ -12,9 +12,9 @@ on:
           - staging
           - production
       max:
-        description: The largest number to ingest, a whole number up to 50000 (the enumerrans-cli ingest --max bound, about two minutes of sieving at that size).
+        description: The largest number to ingest, a whole number up to 1,000,000 (the enumerrans-cli ingest --max bound), written without commas.
         required: true
-        default: "10000"
+        default: "1000000"
         type: string
 
 permissions:

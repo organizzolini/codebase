@@ -79,6 +79,7 @@ export function DisplayStrip(
       caller={{ items: added, onPick, picked }}
       className={className}
       fold={toFold(properties, "display")}
+      menus={properties.menus}
       model={{
         facets,
         icon,

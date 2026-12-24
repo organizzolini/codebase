@@ -1,3 +1,32 @@
+## 0.0.148 (2026-12-24)
+
+### 🚀 Features
+
+- ⚠️  **codometer,configuration,integration:** 💥 list every change by type in the codometer section ([#3810](https://github.com/organizzolini/codebase/pull/3810), [#3773](https://github.com/organizzolini/codebase/issues/3773), [#3776](https://github.com/organizzolini/codebase/issues/3776))
+- **codometer:** ✨ list what a branch changed by configured types ([#3803](https://github.com/organizzolini/codebase/pull/3803), [#3761](https://github.com/organizzolini/codebase/issues/3761))
+
+### 🩹 Fixes
+
+- **codometer:** 🐛 report a failed input instead of dropping its project ([#3780](https://github.com/organizzolini/codebase/pull/3780), [#3757](https://github.com/organizzolini/codebase/issues/3757))
+
+### ⚠️  Breaking Changes
+
+- **codometer,configuration,integration:** 💥 list every change by type in the codometer section  ([#3810](https://github.com/organizzolini/codebase/pull/3810), [#3773](https://github.com/organizzolini/codebase/issues/3773), [#3776](https://github.com/organizzolini/codebase/issues/3776))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.144
+- Updated codometer-output to 0.0.149
+- Updated codometer-input to 0.0.147
+
+## 0.0.147 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.143
+- Updated codometer-output to 0.0.148
+- Updated codometer-input to 0.0.146
+
 ## 0.0.146 (2026-12-24)
 
 ### 🧱 Updated Dependencies

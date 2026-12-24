@@ -1,3 +1,15 @@
+## 0.0.15 (2026-12-24)
+
+### 🚀 Features
+
+- **enumerrans,persistence,presentation:** ✨ serve one million numbers ([#3777](https://github.com/organizzolini/codebase/pull/3777), [#3676](https://github.com/organizzolini/codebase/issues/3676))
+
+## 0.0.14 (2026-12-24)
+
+### 💅 Refactors
+
+- **enumerrans,persistence:** 🔥 remove the roaring bitmaps ([#3720](https://github.com/organizzolini/codebase/pull/3720), [#3675](https://github.com/organizzolini/codebase/issues/3675))
+
 ## 0.0.13 (2026-12-24)
 
 This was a version bump only for persistence to align it with other projects, there were no code changes.

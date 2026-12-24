@@ -4,6 +4,14 @@ import type { POSTGRES_ENVIRONMENT_SUFFIXES } from "./postgresql.constants";
 import type { DataSourceOptions } from "typeorm";
 import type { z } from "zod";
 
+/** One analytical statement and how it runs, beyond the memory cap. */
+export interface AnalyticalStatement {
+  /** The statement to run. */
+  readonly sql: string;
+  /** DuckDB threads for this statement; `ducklake.threads` when unset. */
+  readonly threads?: number;
+}
+
 /** Backward-compatible alias for {@link PostgresqlModuleOptions}. */
 export type DatabaseModuleOptions = PostgresqlModuleOptions;
 

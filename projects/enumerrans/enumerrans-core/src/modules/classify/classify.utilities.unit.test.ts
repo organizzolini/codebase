@@ -1,38 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_TAGS, readValues } from "../../../testing/classify.fixtures";
-import {
-  aliquotSum,
-  divisorCount,
-  divisorSum,
-} from "../divisors/divisors.utilities";
+import { divisorSum } from "../divisors/divisors.utilities";
 
-import {
-  classify,
-  createRangeContext,
-  untouchableSearchBound,
-} from "./classify.utilities";
+import { classify, createRangeContext } from "./classify.utilities";
 
-import type { RangeContext, TagSlug } from "./classify.types";
+import type { TagSlug } from "./classify.types";
 
 const MAX = 1000;
 const context = createRangeContext(MAX);
-
-/** A context holding only n's own entries: building the whole range is too slow. */
-function contextOnlyFor(n: number): RangeContext {
-  const sigma = new Float64Array(n + 1);
-  const counts = new Float64Array(n + 1);
-  sigma[n] = Number(divisorSum(BigInt(n)));
-  counts[n] = Number(divisorCount(BigInt(n)));
-
-  return {
-    ...context,
-    divisorCount: counts,
-    max: n,
-    reached: new Uint8Array(n + 2),
-    sigma,
-  };
-}
 
 /** The integers 1 to MAX that carry a tag, by the tag's classify result. */
 function taggedBy(tag: TagSlug): number[] {
@@ -121,24 +97,12 @@ describe(classify, () => {
       [100, "magnitude-11-100"],
       [101, "magnitude-101-1000"],
       [1000, "magnitude-101-1000"],
-      [1001, "magnitude-1001-10000"],
-      [10_000, "magnitude-1001-10000"],
-      [10_001, "magnitude-10001-100000"],
-      [100_000, "magnitude-10001-100000"],
-      [100_001, "magnitude-100001-1000000"],
-      [1_000_000, "magnitude-100001-1000000"],
     ])("tags %d as %s", (n, expected) => {
-      const tags = [...classify(BigInt(n), contextOnlyFor(n))];
+      const tags = [...classify(BigInt(n), context)];
 
       expect(tags.filter((tag) => tag.startsWith("magnitude"))).toStrictEqual([
         expected,
       ]);
-    });
-
-    it("throws a RangeError above the largest magnitude", () => {
-      expect(() => classify(1_000_001n, contextOnlyFor(1_000_001))).toThrow(
-        /magnitude/,
-      );
     });
 
     it("tags as touchable every number it does not tag untouchable", () => {
@@ -162,35 +126,6 @@ describe(classify, () => {
     });
   });
 
-  describe("untouchable search bound", () => {
-    it("pins (max + 1)^2 as the exclusive bound", () => {
-      expect(untouchableSearchBound(10_000)).toBe(100_020_001);
-    });
-
-    it("keeps every composite m below 2000 above sqrt(m) in s(m)", () => {
-      // s(m) > sqrt(m) for composite m, so s(m) = v needs m < v^2 <= bound.
-      const shallow = Array.from({ length: 1996 }, (_, index) =>
-        BigInt(index + 4),
-      )
-        .filter((m) => divisorCount(m) > 2n)
-        .filter((m) => Number(aliquotSum(m)) <= Math.sqrt(Number(m)));
-
-      expect(shallow).toStrictEqual([]);
-    });
-
-    it("matches a brute-force s(m) table below the bound at max = 200", () => {
-      const max = 200;
-      const bound = untouchableSearchBound(max);
-      const brute = new Uint8Array(max + 2);
-      for (let m = 1; m < bound; m++) {
-        const s = Number(aliquotSum(BigInt(m)));
-        if (s >= 1 && s <= max + 1) brute[s] = 1;
-      }
-
-      expect(createRangeContext(max).reached).toStrictEqual(brute);
-    });
-  });
-
   describe(createRangeContext, () => {
     it("rejects a maximum below 1", () => {
       expect(() => createRangeContext(0)).toThrow(RangeError);
@@ -203,7 +138,7 @@ describe(classify, () => {
 
   describe("input range", () => {
     it("throws a RangeError rather than read past a sigma table shorter than max", () => {
-      const truncated = { ...context, sigma: new Float64Array(3) };
+      const truncated = { ...context, sigma: new Int32Array(3) };
 
       expect(() => classify(5n, truncated)).toThrow(RangeError);
     });

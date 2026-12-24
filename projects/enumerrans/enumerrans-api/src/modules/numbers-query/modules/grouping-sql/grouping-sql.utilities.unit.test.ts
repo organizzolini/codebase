@@ -10,6 +10,7 @@ import {
   measureSql,
   measuresReadBy,
   metricSql,
+  sumSql,
 } from "./grouping-sql.utilities";
 
 import type { BucketDefinition } from "@codebase/enumerrans-core";
@@ -103,12 +104,23 @@ describe("grouping SQL utilities", () => {
     });
   });
 
+  describe(sumSql, () => {
+    it("parts a measure over rows alike, whose sum is the measure", () => {
+      const measure = MEASURES.find(({ slug }) => slug === "sum-aliquot-sum");
+      if (measure === undefined) throw new Error("No measure");
+
+      expect(sumSql(measure, "n")).toBe(
+        `sum(n."aliquot_sum") as "sum-aliquot-sum"`,
+      );
+    });
+  });
+
   describe(measureSql, () => {
     it("sums as a double, which no sum overflows", () => {
       const measure = MEASURES.find(({ slug }) => slug === "sum-aliquot-sum");
       if (measure === undefined) throw new Error("No measure");
 
-      expect(measureSql(measure)).toBe(
+      expect(measureSql(measure, `g."aliquot_sum"`)).toBe(
         `sum(g."aliquot_sum")::double precision as "sum-aliquot-sum"`,
       );
     });

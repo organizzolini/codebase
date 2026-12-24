@@ -48,6 +48,13 @@ export const RECYCLE_TIMEOUT_MILLISECONDS = 5000;
 /** Caps a session's DuckLake queries at `duckdb.max_memory`. */
 export const SET_DUCKLAKE_MEMORY_LIMIT_SQL = `SELECT ${setDuckLakeMemoryLimit("current_setting('duckdb.max_memory')")}`;
 
+/** Returns the session to the server's DuckLake threads; -1 is unset. */
+export const RESET_DUCKLAKE_THREADS_SQL = `SELECT ducklake.raw_query(CASE current_setting('ducklake.threads') WHEN '-1' THEN 'RESET threads' ELSE 'SET threads = ' || current_setting('ducklake.threads') END)`;
+
+/** Sets the session's DuckLake threads, which outlast the transaction. */
+export const setDuckLakeThreadsSql = (threads: number): string =>
+  `SELECT ducklake.raw_query('SET threads = ${String(threads)}')`;
+
 /** Frees what a query left in the session's DuckDB. */
 export const FREE_DUCKLAKE_MEMORY_SQL = `SELECT ${setDuckLakeMemoryLimit("'16MB'")}`;
 

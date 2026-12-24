@@ -1,3 +1,10 @@
+import path from "node:path";
+
+import {
+  ConfigurationFileNotFoundError,
+  InvalidConfigurationError,
+  UnknownConfigurationFileTypeError,
+} from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
 import { ConfigurationFlagsService } from "./modules/configuration-flags/configuration-flags.service";
@@ -38,6 +45,23 @@ export class ConfigurationService {
 
   // 🔏 Private Methods
 
+  /** The same failure, naming the file, unless it already does. */
+  private nameFile(error: unknown, configurationPath: string): unknown {
+    if (
+      error instanceof ConfigurationFileNotFoundError ||
+      error instanceof UnknownConfigurationFileTypeError
+    ) {
+      return error;
+    }
+
+    const reason = error instanceof Error ? error.message : String(error);
+
+    return new InvalidConfigurationError(
+      error instanceof InvalidConfigurationError ? error.issues : reason,
+      { cause: error, path: path.resolve(configurationPath) },
+    );
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -57,14 +81,18 @@ export class ConfigurationService {
   public async loadConfigurationFile(
     args: LoadConfigurationArguments,
   ): Promise<LoadedConfiguration> {
-    const loaded = await this.configurationLoaderService.load(args);
+    try {
+      const loaded = await this.configurationLoaderService.load(args);
 
-    return {
-      configuration: this.resolveConfiguration(
-        this.parseConfiguration(loaded.configuration),
-      ),
-      path: loaded.path,
-    };
+      return {
+        configuration: this.resolveConfiguration(
+          this.parseConfiguration(loaded.configuration),
+        ),
+        path: loaded.path,
+      };
+    } catch (error: unknown) {
+      throw this.nameFile(error, args.configurationPath);
+    }
   }
 
   /** Validates a configuration object, refusing it in prose rather than JSON. */

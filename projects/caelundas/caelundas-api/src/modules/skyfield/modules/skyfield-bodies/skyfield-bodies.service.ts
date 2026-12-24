@@ -15,10 +15,9 @@ import {
 
 import { SKYFIELD_BODIES } from "./skyfield-bodies.constants";
 
-import type {
-  SkyfieldBodyDefinition,
-  SkyfieldBodyPlacement,
-} from "../../skyfield.types";
+import type { SkyfieldBodyEntity } from "../../skyfield.entities";
+import type { SkyfieldBodyDefinition } from "../../skyfield.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Computes geocentric equatorial and tropical ecliptic positions for all twenty celestial bodies via Swiss Ephemeris.
@@ -218,11 +217,11 @@ export class SkyfieldBodiesService {
     return time.getTime() / MILLISECONDS_PER_DAY + UNIX_EPOCH_JULIAN_DAY;
   }
 
-  /** Builds a `SkyfieldBodyPlacement` for one body definition when coordinates succeed. */
+  /** Places one body when coordinates succeed. */
   private toPlacement(
     jd: number,
     definition: Readonly<SkyfieldBodyDefinition>,
-  ): SkyfieldBodyPlacement | undefined {
+  ): GraphQLData<SkyfieldBodyEntity> | undefined {
     const coordinates = this.computeCoordinates(jd, definition.slug);
 
     if (coordinates === undefined) {
@@ -255,7 +254,7 @@ export class SkyfieldBodiesService {
   public compute(
     time: Date,
     requested: readonly string[],
-  ): SkyfieldBodyPlacement[] {
+  ): GraphQLData<SkyfieldBodyEntity>[] {
     if (requested.length === 0) {
       return [];
     }
@@ -265,7 +264,7 @@ export class SkyfieldBodiesService {
       ? SKYFIELD_BODIES
       : SKYFIELD_BODIES.filter((definition) => wanted.has(definition.slug));
     const jd = this.toJulianDay(time);
-    const placements: SkyfieldBodyPlacement[] = [];
+    const placements: GraphQLData<SkyfieldBodyEntity>[] = [];
 
     for (const definition of definitions) {
       const placement = this.toPlacement(jd, definition);

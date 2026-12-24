@@ -30,12 +30,12 @@
     "codometer-measure": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local",
-      "computedHash": "2783d43a02e8a7358f2b7c56805f3bf29a765865a12ecb2ab143f2113998201c"
+      "computedHash": "fb214a7c725b6d2b112ab410a6c0ee623e50bdb0d34e592b8dbcd31c111601f7"
     },
     "codometer-review": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
       "sourceType": "local",
-      "computedHash": "967ddbdbe6cd656818be66eebdfb3b55d8c7b293431d230160283eb590946710"
+      "computedHash": "82957e2c5a15502a047948afb187a6cb3d8374befd8166f54594e86f4bb6494d"
     },
     "coinagerie-define": {
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",

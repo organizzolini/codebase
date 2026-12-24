@@ -95,7 +95,7 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
       <QueryResults
         catalog={CATALOG}
         columns={COLUMNS}
-        depth={value.grouping?.levels.length ?? 0}
+        depth={value.grouping?.levels?.length ?? 0}
         noun="items"
         onChange={changeQuery}
         onTotal={onTotal}
