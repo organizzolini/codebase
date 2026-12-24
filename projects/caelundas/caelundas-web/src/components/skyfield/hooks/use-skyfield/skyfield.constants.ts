@@ -86,7 +86,18 @@ export const WHOLE_ECLIPTIC_FIELD_OF_VIEW = 225;
 /** Earth's J2000 axial obliquity in degrees. */
 export const OBLIQUITY_DEGREES = 23.44;
 
+/** Greenwich's sidereal angle at the J2000 epoch, in degrees. */
+export const EPOCH_SIDEREAL_DEGREES = 280.460_618_37;
+
+/** The J2000 epoch, as a Unix timestamp. */
+export const EPOCH_MILLISECONDS = Date.UTC(2000, 0, 1, 12);
+
+/** How far the sky turns in a minute, in degrees. */
+export const SIDEREAL_DEGREES_PER_MINUTE = 360.985_647_366_29 / 1440;
+
 // ⏱ Page
+
+export const MILLISECONDS_PER_MINUTE = 60_000;
 
 /**
  * Quiet time before the sky refits to a resized window.

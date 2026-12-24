@@ -15,6 +15,7 @@ import {
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { scanSkyfieldCalendarEvents } from "../../components/layout-skyfield/skyfield-almanac.utilities";
 import { useConstellationName } from "../use-constellation-name/use-constellation-name";
+import { computeSiderealDegrees } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   getEmptySkyfieldEvents,
   getSkyfieldEvents,
@@ -26,6 +27,7 @@ import { listTargetBodySlugs } from "../use-skyfield-target/skyfield-framing.uti
 import { parseSkyfieldTarget } from "../use-skyfield-target/skyfield-target.utilities";
 
 import {
+  carrySkyfield,
   drainSkyfieldQueue,
   enqueueLookaheadKeyframes,
   enqueuePrimarySkyfieldRequest,
@@ -44,6 +46,7 @@ import type { SkyfieldInput } from "../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { SkyfieldAlmanacSnapshot } from "./skyfield.types";
 import type {
+  SkyfieldCommitted,
   SkyfieldOptions,
   SkyfieldOverrides,
   SkyfieldRequestState,
@@ -53,7 +56,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Asks the API for the sky behind the page, keeping the last one until the next arrives.
+ * Asks the API for the sky behind the page, keeping the last one, in either layout, until the next arrives.
  */
 export function useSkyfield(): UseSkyfieldResult {
   // 🪝 Hooks
@@ -79,7 +82,7 @@ export function useSkyfield(): UseSkyfieldResult {
     getSkyfieldEvents,
     getEmptySkyfieldEvents,
   );
-  const [sky, commitSky] = useReducer(keepSkyfield, null);
+  const [lastSky, commitSky] = useReducer(keepSkyfield, null);
   const requestState = useReference<SkyfieldRequestState>({
     baseKey: "",
     generation: 0,
@@ -107,6 +110,13 @@ export function useSkyfield(): UseSkyfieldResult {
       baseInput: hidden ? undefined : toSkyfieldInput(options, nextAlmanac),
     };
   }, [calendarEvents, hidden, options, playback.currentTimeMs]);
+  const sky = useMemo(
+    () =>
+      hidden || lastSky === null
+        ? undefined
+        : fitSkyfield(lastSky, options, playback.currentTimeMs),
+    [hidden, lastSky, options, playback.currentTimeMs],
+  );
 
   // 💪 Handlers
 
@@ -121,6 +131,13 @@ export function useSkyfield(): UseSkyfieldResult {
       state.queue = [];
     };
   }, []);
+
+  // Kept as the Skyfield layout draws it, so leaving early turns it to now again.
+  useEffect(() => {
+    if (sky?.interactive === true && sky !== lastSky) {
+      commitSky(sky);
+    }
+  }, [commitSky, lastSky, sky]);
 
   // Publish active almanac overlays and fetch the drawn sky plus lookahead keyframes.
   useEffect(() => {
@@ -163,7 +180,7 @@ export function useSkyfield(): UseSkyfieldResult {
   }, [normalizeConstellationName, options]);
 
   // 🎁 Result
-  return { options, sky: hidden || sky === null ? undefined : sky };
+  return { options, sky };
 }
 
 // 🔏 Private Functions
@@ -220,6 +237,27 @@ function findUnknownConstellationNames(
   }
 
   return names.filter((name) => !known.has(name));
+}
+
+/** The last sky as the open layout draws it: its own as it is, the other's carried over at the angle of now. */
+function fitSkyfield(
+  lastSky: SkyfieldCommitted,
+  options: Readonly<SkyfieldOptions>,
+  playbackTimeMs: number,
+): SkyfieldCommitted {
+  if (lastSky.interactive === options.interactive) {
+    return lastSky;
+  }
+
+  const timeMs = resolveSkyfieldTimeMs(
+    options.skyDate,
+    options.interactive ? playbackTimeMs : undefined,
+  );
+
+  return carrySkyfield(
+    lastSky,
+    computeSiderealDegrees(timeMs, options.longitudeDegrees),
+  );
 }
 
 /**
