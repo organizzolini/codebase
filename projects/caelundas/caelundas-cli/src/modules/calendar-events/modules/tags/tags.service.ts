@@ -12,10 +12,7 @@ import { TAG_EDGE_ENTITY } from "./tags.constants";
 import { tagSlug } from "./tags.utilities";
 
 import type { KnownTags, TagEdgeRow, TagPath } from "./tags.types";
-import type {
-  GraphDescendantsTree,
-  GraphRepository,
-} from "@codebase/persistence";
+import type { GraphRepository, GraphSubgraph } from "@codebase/persistence";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -146,38 +143,39 @@ export class TagsService {
   }
 
   /**
-   * Records a stored node and the tags beneath it, under each parent they were found under.
+   * Records stored nodes and the edges joining them, each node under every parent, or as a root when it has none.
    */
-  private readTree(
-    known: KnownTags,
-    node: GraphDescendantsTree<Tag>,
-    parentId: null | string,
-  ): void {
-    known.ids.set(
-      this.tagPathsService.tagNodeKey(parentId, node.name),
-      node.id,
-    );
-    known.slugs.set(
-      this.tagPathsService.tagNodeKey(parentId, node.slug),
-      node.name,
-    );
-    known.fields.set(node.id, {
-      icon: node.icon ?? null,
-      isDefaultGroup: node.isDefaultGroup,
-      isFilterable: node.isFilterable,
-      isGroupable: node.isGroupable,
-      isSelectable: node.isSelectable,
-      isSortable: node.isSortable,
-      note: node.note ?? null,
-      rank: node.rank,
-    });
-
-    if (parentId !== null) {
-      known.edges.add(this.tagPathsService.tagEdgeKey(parentId, node.id));
+  private recordGraph(known: KnownTags, graph: GraphSubgraph<Tag>): void {
+    const parents = new Map<string, string[]>();
+    for (const edge of graph.edges) {
+      const parentId = String(edge.source);
+      const id = String(edge.target);
+      parents.set(id, [...(parents.get(id) ?? []), parentId]);
+      known.edges.add(this.tagPathsService.tagEdgeKey(parentId, id));
     }
 
-    for (const child of node.children) {
-      this.readTree(known, child, node.id);
+    for (const node of graph.nodes) {
+      known.fields.set(node.id, {
+        icon: node.icon ?? null,
+        isDefaultGroup: node.isDefaultGroup,
+        isFilterable: node.isFilterable,
+        isGroupable: node.isGroupable,
+        isSelectable: node.isSelectable,
+        isSortable: node.isSortable,
+        note: node.note ?? null,
+        rank: node.rank,
+      });
+
+      for (const parentId of parents.get(node.id) ?? [null]) {
+        known.ids.set(
+          this.tagPathsService.tagNodeKey(parentId, node.name),
+          node.id,
+        );
+        known.slugs.set(
+          this.tagPathsService.tagNodeKey(parentId, node.slug),
+          node.name,
+        );
+      }
     }
   }
 
@@ -257,13 +255,8 @@ export class TagsService {
       slugs: new Map(),
     };
 
-    // A node is found under each of its parents, or as a root when it has none.
-    for (const root of await this.tagRepository.findRoots()) {
-      this.readTree(
-        known,
-        await this.tagRepository.findDescendantsTree(root),
-        null,
-      );
+    for (const graph of await this.tagRepository.findConnectedComponents()) {
+      this.recordGraph(known, graph);
     }
 
     const resolved = new Map<string, string>();

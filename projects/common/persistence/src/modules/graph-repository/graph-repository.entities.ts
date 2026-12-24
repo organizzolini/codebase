@@ -1,4 +1,4 @@
-import { In, Repository } from "typeorm";
+import { Repository } from "typeorm";
 
 import {
   generatedEdgeOf,
@@ -7,42 +7,54 @@ import {
 import { getGraphEdgeMetadata } from "../render/modules/render-entities/render-entities.utilities";
 
 import {
+  DEFAULT_PATH_LIMIT,
+  DEFAULT_PATH_MAXIMUM_DEPTH,
+  graphEdgeSchema,
   GraphRepositoryError,
   graphRepositoryNoEdgeMessage,
   graphRepositoryNoKeyMessage,
-  graphRepositoryNotFoundMessage,
   graphRepositoryUndirectedMessage,
 } from "./graph-repository.constants";
 
-import type { GraphEntity } from "../render/modules/render-entities/render-entities.types";
 import type {
-  GraphAncestorsTree,
-  GraphDescendantsTree,
+  GraphEdgeMetadata,
+  GraphEntity,
+} from "../render/modules/render-entities/render-entities.types";
+import type {
+  GraphDirection,
+  GraphEdges,
   GraphFindOptions,
   GraphKey,
   GraphNodes,
+  GraphPathOptions,
+  GraphRepositoryEdge,
+  GraphStartedPath,
   GraphStep,
-  GraphTreeWalk,
+  GraphSubgraph,
 } from "./graph-repository.types";
 import type {
   EntityManager,
+  EntityMetadata,
   EntityTarget,
   ObjectLiteral,
   QueryRunner,
-  SelectQueryBuilder,
 } from "typeorm";
 
 // 🧬 Entities
 
 /**
- * The repository of a `@Graph` node entity, walking its generated edges as TypeORM's `TreeRepository` walks a `@Tree`. TypeORM constructs it again inside a transaction, so it injects nothing.
+ * The repository of a node entity and the directed edges joining its rows: a tree, a directed acyclic graph, or one with cycles. It walks the edges `@Graph` generated unless `withEdges` chooses others, and never passes through a node that is not stored.
  */
 export class GraphRepository<
   Node extends ObjectLiteral,
 > extends Repository<Node> {
   // 🏗 Dependency Injection
 
-  /** @throws GraphRepositoryError when `target` has no directed edge or no single key. */
+  /**
+   * Walks the edge `target` generates, if any.
+   *
+   * @throws GraphRepositoryError when `target` has no single key.
+   */
   constructor(
     target: EntityTarget<Node>,
     manager: EntityManager,
@@ -50,129 +62,176 @@ export class GraphRepository<
   ) {
     super(target, manager, queryRunner);
     const { name, primaryColumns } = this.metadata;
-    const generated = isGraphEntity(target)
-      ? generatedEdgeOf(target)
-      : undefined;
-    if (generated === undefined) {
-      throw new GraphRepositoryError(graphRepositoryNoEdgeMessage(name));
-    }
-    const { directed, sourceColumn, targetColumn } = getGraphEdgeMetadata(
-      generated.edge,
-    );
-    if (!directed) {
-      throw new GraphRepositoryError(graphRepositoryUndirectedMessage(name));
-    }
     const [key, ...otherKeys] = primaryColumns;
     if (key === undefined || otherKeys.length > 0) {
       throw new GraphRepositoryError(graphRepositoryNoKeyMessage(name));
     }
-    this.edge = generated.edge;
     this.key = key;
-    this.down = [sourceColumn, targetColumn];
-    this.up = [targetColumn, sourceColumn];
+    this.edge = isGraphEntity(target)
+      ? generatedEdgeOf(target)?.edge
+      : undefined;
+    this.edgeMetadata = this.edge && getGraphEdgeMetadata(this.edge);
   }
 
   // 🔐 Private Fields
 
-  /** The step from a parent to its children. */
-  private readonly down: GraphStep;
+  /** The entity whose rows are the edges, if any. */
+  private readonly edge: GraphEntity | undefined;
 
-  /** The generated edge entity. */
-  private readonly edge: GraphEntity;
+  /** What the edge's decorators say of its columns. */
+  private readonly edgeMetadata: GraphEdgeMetadata | undefined;
 
-  /** The node's primary key column. */
+  /** The node's key column. */
   private readonly key: Repository<Node>["metadata"]["primaryColumns"][number];
-
-  /** The step from a child to its parents. */
-  private readonly up: GraphStep;
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /** The keys one edge from `keys`, each once. */
-  private async adjacent(
-    keys: readonly GraphKey[],
-    [near, far]: GraphStep,
-  ): Promise<GraphKey[]> {
-    if (keys.length === 0) return [];
-    const rows = await this.edges().find({
-      select: { [far]: true },
-      where: { [near]: In([...keys]) },
-    });
+  /** The edges walked: their repository, and the quoted names a walk needs. */
+  private describeEdges(): GraphEdges {
+    const { edge, edgeMetadata, manager } = this;
+    const { name } = this.metadata;
+    if (edge === undefined || edgeMetadata === undefined) {
+      throw new GraphRepositoryError(graphRepositoryNoEdgeMessage(name));
+    }
+    if (!edgeMetadata.directed) {
+      throw new GraphRepositoryError(graphRepositoryUndirectedMessage(name));
+    }
+    const repository = manager.getRepository<Record<string, unknown>>(edge);
+    const { metadata: columns } = repository;
+    const nameOf = (property: string): string =>
+      this.quote(
+        columns.findColumnWithPropertyName(property)?.databaseName ?? property,
+      );
+    const source = nameOf(edgeMetadata.sourceColumn);
+    const target = nameOf(edgeMetadata.targetColumn);
 
-    return [...new Set(rows.flatMap((row) => row[far] ?? []))];
+    return {
+      columns: edgeMetadata,
+      down: [source, target],
+      repository,
+      table: this.rowsOf(columns),
+      up: [target, source],
+    };
   }
 
-  /** The quoted database name of an edge property. */
-  private edgeColumn(property: string): string {
-    const column = this.edges().metadata.findColumnWithPropertyName(property);
-
-    return this.quote(column?.databaseName ?? property);
-  }
-
-  /** The edge entity's repository, on this repository's own manager. */
-  private edges(): Repository<Record<string, GraphKey>> {
-    return this.manager.getRepository<Record<string, GraphKey>>(this.edge);
-  }
-
-  /** The nodes with these keys. */
-  private async findKeys(
-    keys: readonly GraphKey[],
+  /** The nodes one edge from `nodes`. */
+  private async findAdjacent(
+    nodes: GraphNodes<Node>,
+    direction: GraphDirection,
     options: GraphFindOptions<Node> = {},
   ): Promise<Node[]> {
+    const keys = this.keysOf(nodes);
     if (keys.length === 0) return [];
+    const { [direction]: step, table } = this.describeEdges();
+    const [near, far] = step;
 
     return this.createQueryBuilder("node")
       .setFindOptions(options)
-      .andWhere(`node.${this.key.propertyName} in (:...graphKeys)`, {
-        graphKeys: keys,
-      })
+      .andWhere(
+        `node.${this.quote(this.key.databaseName)} in (select edge.${far} from ${table} as edge where edge.${near} in (:...graphKeys))`,
+      )
+      .setParameter("graphKeys", keys)
       .getMany();
   }
 
-  /** The node `tree` starts from, with what it reaches nested beneath it. */
-  private async findNested<Shape extends Node>(
-    tree: GraphTreeWalk<Node, Shape>,
-    options: GraphFindOptions<Node> = {},
-  ): Promise<Shape> {
-    const [near] = tree.step;
-    const rows = await this.walk(tree.starts, tree.step)
-      .setFindOptions(options)
+  /** The edges on every walk from `source` to `target`. */
+  private async findEdgesBetween(
+    source: GraphKey,
+    target: GraphKey,
+  ): Promise<GraphRepositoryEdge[]> {
+    const { columns, down, repository, table, up } = this.describeEdges();
+    const rows = await repository
+      .createQueryBuilder("edge")
+      .addCommonTableExpression(this.reachable("below", down, table), "below", {
+        columnNames: ["node_id"],
+        recursive: true,
+      })
+      .addCommonTableExpression(this.reachable("above", up, table), "above", {
+        columnNames: ["node_id"],
+        recursive: true,
+      })
+      .where(`edge.${down[0]} in (select node_id from below)`)
+      .andWhere(`edge.${down[1]} in (select node_id from above)`)
+      .setParameters({ aboveKeys: [target], belowKeys: [source] })
       .getMany();
-    const links = await this.edges().find({
-      where: { [near]: In(rows.map((row) => this.keyOf(row))) },
-    });
-    const [found] = this.nestBeneath(rows, links, tree);
-    if (found === undefined) {
-      throw new GraphRepositoryError(
-        graphRepositoryNotFoundMessage(this.metadata.name),
-      );
+
+    return this.toEdges(rows, columns);
+  }
+
+  /** The nodes reached in `direction` from `nodes` through any number of edges, never `nodes` themselves. */
+  private async findReachable(
+    nodes: GraphNodes<Node>,
+    direction: GraphDirection,
+    options: GraphFindOptions<Node> = {},
+  ): Promise<Node[]> {
+    const keys = this.keysOf(nodes);
+    if (keys.length === 0) return [];
+    const { [direction]: step, table } = this.describeEdges();
+    const key = `node.${this.quote(this.key.databaseName)}`;
+
+    return this.createQueryBuilder("node")
+      .addCommonTableExpression(this.reachable("walk", step, table), "walk", {
+        columnNames: ["node_id"],
+        recursive: true,
+      })
+      .setFindOptions(options)
+      .andWhere(`${key} in (select node_id from walk)`)
+      .andWhere(`${key} not in (:...walkKeys)`)
+      .setParameter("walkKeys", keys)
+      .getMany();
+  }
+
+  /** Every node, and every edge joining two of them. */
+  private async findStored(
+    options: GraphFindOptions<Node>,
+  ): Promise<GraphSubgraph<Node>> {
+    const { columns, repository } = this.describeEdges();
+    const [nodes, rows] = await Promise.all([
+      this.find({ ...options }),
+      repository.find(),
+    ]);
+    const stored = new Set(nodes.map((node) => String(this.keyOf(node))));
+    const edges = this.toEdges(rows, columns).filter(
+      ({ source, target }) =>
+        stored.has(String(source)) && stored.has(String(target)),
+    );
+
+    return { edges, nodes };
+  }
+
+  /** The nodes with no edge to another in `direction`. */
+  private async findWithout(
+    direction: GraphDirection,
+    options: GraphFindOptions<Node> = {},
+  ): Promise<Node[]> {
+    const { [direction]: step, table } = this.describeEdges();
+    const [near, far] = step;
+    const key = this.quote(this.key.databaseName);
+
+    return this.createQueryBuilder("node")
+      .setFindOptions(options)
+      .andWhere(
+        `not exists (select 1 from ${table} as edge inner join ${this.rowsOf(this.metadata)} as other on other.${key} = edge.${far} where edge.${near} = node.${key})`,
+      )
+      .getMany();
+  }
+
+  /** `values` by the key `keyOf` gives each, in the order first seen. */
+  private groupBy<Value>(
+    values: readonly Value[],
+    keyOf: (value: Value) => string | undefined,
+  ): Map<string | undefined, Value[]> {
+    const groups = new Map<string | undefined, Value[]>();
+    for (const value of values) {
+      const key = keyOf(value);
+      const group = groups.get(key) ?? [];
+      group.push(value);
+      groups.set(key, group);
     }
 
-    return found;
-  }
-
-  /** The nodes no edge leaves by `step`. */
-  private async findWithout(
-    [near]: GraphStep,
-    options: GraphFindOptions<Node> = {},
-  ): Promise<Node[]> {
-    return this.createQueryBuilder("node")
-      .setFindOptions(options)
-      .andWhere((builder) => {
-        const edge = builder
-          .subQuery()
-          .select("1")
-          .from(this.edge, "edge")
-          .where(
-            `edge.${this.edgeColumn(near)} = node.${this.quote(this.key.databaseName)}`,
-          )
-          .getQuery();
-
-        return `not exists ${edge}`;
-      })
-      .getMany();
+    return groups;
   }
 
   /** The key of a node row or of a key. */
@@ -192,51 +251,49 @@ export class GraphRepository<
     return list.map((node) => this.keyOf(node));
   }
 
-  /** The far keys of `links` in the direction of `step`, by near key. */
-  private linksOf(
-    links: readonly Record<string, GraphKey>[],
-    [near, far]: GraphStep,
-  ): Map<GraphKey, GraphKey[]> {
-    const next = new Map<GraphKey, GraphKey[]>();
-    for (const link of links) {
-      const from = link[near];
-      const to = link[far];
-      if (from === undefined || to === undefined) continue;
-      next.set(from, [...(next.get(from) ?? []), to]);
+  /** Each key's component, named by its first key. */
+  private labelComponents(
+    keys: readonly string[],
+    edges: readonly GraphRepositoryEdge[],
+  ): Map<string, string> {
+    const joined = edges.flatMap(({ source, target }) => [
+      [String(source), String(target)] as const,
+      [String(target), String(source)] as const,
+    ]);
+    const neighbors = this.groupBy(joined, ([key]) => key);
+    const components = new Map<string, string>();
+    for (const first of keys) {
+      if (components.has(first)) continue;
+      const reached = new Set([first]);
+      // A set visits the keys added while it is read.
+      for (const key of reached) {
+        components.set(key, first);
+        for (const [, neighbor] of neighbors.get(key) ?? []) {
+          reached.add(neighbor);
+        }
+      }
     }
 
-    return next;
+    return components;
   }
 
-  /** Each start of `tree` with what `links` reach nested beneath it, a node under several parents once under each, a cycle ended. */
-  private nestBeneath<Shape extends Node>(
-    rows: readonly Node[],
-    links: readonly Record<string, GraphKey>[],
-    { nest, starts, step }: GraphTreeWalk<Node, Shape>,
-  ): Shape[] {
-    const next = this.linksOf(links, step);
-    const byKey = new Map(rows.map((row) => [this.keyOf(row), row]));
-    const build = (key: GraphKey, path: readonly GraphKey[]): Shape[] => {
-      const row = byKey.get(key);
-      if (row === undefined || path.includes(key)) return [];
-      const below = next.get(key) ?? [];
+  /** The fewest edges from each node to `target` past none of `passed`, by key. */
+  private measureDistances(
+    incoming: ReadonlyMap<string | undefined, GraphRepositoryEdge[]>,
+    target: string,
+    passed: ReadonlySet<string>,
+  ): Map<string, number> {
+    const distances = new Map([[target, 0]]);
+    // A map visits the entries added while it is read, nearest first.
+    for (const [key, distance] of distances) {
+      for (const edge of incoming.get(key) ?? []) {
+        const source = String(edge.source);
+        if (distances.has(source) || passed.has(source)) continue;
+        distances.set(source, distance + 1);
+      }
+    }
 
-      return [
-        nest(
-          Object.assign(this.create(), row),
-          below.flatMap((found) => build(found, [...path, key])),
-        ),
-      ];
-    };
-
-    return starts.flatMap((start) => build(start, []));
-  }
-
-  /** `found` without the nodes the walk started from. */
-  private otherThan(nodes: GraphNodes<Node>, found: readonly Node[]): Node[] {
-    const own = this.keysOf(nodes);
-
-    return found.filter((node) => !own.includes(this.keyOf(node)));
+    return distances;
   }
 
   /** Quotes a dotted path the way the connection's driver does. */
@@ -247,201 +304,205 @@ export class GraphRepository<
       .join(".");
   }
 
-  /** A query of the nodes `step` reaches from `nodes`, themselves included. */
-  private walk(
-    nodes: GraphNodes<Node>,
+  /** The recursive query of the stored keys `step` reaches from the nodes named by the parameter `<name>Keys`, themselves included. */
+  private reachable(
+    name: string,
     [near, far]: GraphStep,
-    [alias, closureAlias]: readonly [string, string] = ["node", "closure"],
-  ): SelectQueryBuilder<Node> {
-    const seeds = this.keysOf(nodes);
-    const builder = this.createQueryBuilder(alias);
-    if (seeds.length === 0) return builder.where("1 = 0");
-    const closure = this.quote(closureAlias);
+    table: string,
+  ): string {
     const key = this.quote(this.key.databaseName);
-    const nodeTable = this.quote(this.metadata.tablePath);
-    const edgeTable = this.quote(this.edges().metadata.tablePath);
+    const nodeTable = this.rowsOf(this.metadata);
 
-    return builder
-      .addCommonTableExpression(
-        `select seed.${key} as node_id from ${nodeTable} as seed where seed.${key} in (:...graphSeeds) union select edge.${this.edgeColumn(far)} from ${edgeTable} as edge inner join ${closure} as step on edge.${this.edgeColumn(near)} = step.node_id`,
-        closureAlias,
-        { columnNames: ["node_id"], recursive: true },
-      )
-      .where(
-        `${alias}.${this.key.propertyName} in (select node_id from ${closure})`,
-      )
-      .setParameter("graphSeeds", seeds);
+    return `select seed.${key} as node_id from ${nodeTable} as seed where seed.${key} in (:...${name}Keys) union select edge.${far} from ${table} as edge inner join ${name} as step on edge.${near} = step.node_id inner join ${nodeTable} as reached on reached.${key} = edge.${far}`;
+  }
+
+  /** The rows of an entity's table that are not deleted. */
+  private rowsOf(entity: EntityMetadata): string {
+    const { deleteDateColumn, tablePath } = entity;
+    const table = this.quote(tablePath);
+
+    return deleteDateColumn === undefined
+      ? table
+      : `(select * from ${table} where ${this.quote(deleteDateColumn.databaseName)} is null)`;
+  }
+
+  /** The paths along `edges` that pass no node twice, shortest first. */
+  private searchPaths(
+    edges: readonly GraphRepositoryEdge[],
+    [source, target]: readonly [GraphKey, GraphKey],
+    { limit, maximumDepth }: Required<GraphPathOptions>,
+  ): GraphRepositoryEdge[][] {
+    const incoming = this.groupBy(edges, (edge) => String(edge.target));
+    const outgoing = this.groupBy(edges, (edge) => String(edge.source));
+    const paths: GraphRepositoryEdge[][] = [];
+    const started: GraphStartedPath[] = [{ length: 0, path: [] }];
+    while (paths.length < limit) {
+      const path = started.pop()?.path;
+      if (path === undefined) break;
+      const at = String(path.at(-1)?.target ?? source);
+      if (at === String(target)) paths.push(path);
+      else {
+        const passed = new Set(path.map((edge) => String(edge.source))).add(at);
+        const left = this.measureDistances(incoming, String(target), passed);
+        // Only a step that can still arrive is kept, so no dead end is walked.
+        const steps = (outgoing.get(at) ?? []).flatMap((edge) => {
+          const length =
+            passed.size + (left.get(String(edge.target)) ?? Infinity);
+          const arrives = length <= maximumDepth && length < Infinity;
+          return arrives ? [{ length, path: [...path, edge] }] : [];
+        });
+        started.push(...steps);
+        // The shortest go last; of those, the newest, the nearest to arriving.
+        started.sort((one, other) => other.length - one.length);
+      }
+    }
+
+    return paths;
+  }
+
+  /** Edge rows as edges, whichever columns hold them. */
+  private toEdges(
+    rows: readonly Record<string, unknown>[],
+    columns: GraphEdgeMetadata,
+  ): GraphRepositoryEdge[] {
+    const { labelColumn, sourceColumn, targetColumn, weightColumn } = columns;
+
+    return rows.map((row) =>
+      graphEdgeSchema.parse({
+        label: labelColumn === undefined ? null : row[labelColumn],
+        source: row[sourceColumn],
+        target: row[targetColumn],
+        weight: weightColumn === undefined ? null : row[weightColumn],
+      }),
+    );
+  }
+
+  /** The nodes and edges of each path from `source`. */
+  private async toPaths(
+    source: GraphKey,
+    paths: readonly GraphRepositoryEdge[][],
+  ): Promise<GraphSubgraph<Node>[]> {
+    if (paths.length === 0) return [];
+    const keys = new Set([source, ...paths.flat().map((edge) => edge.target)]);
+    const nodes = await this.createQueryBuilder("node")
+      .where(`node.${this.key.propertyName} in (:...keys)`, {
+        keys: [...keys],
+      })
+      .getMany();
+    const byKey = new Map(
+      nodes.map((node) => [String(this.keyOf(node)), node]),
+    );
+
+    return paths
+      .map((edges) => ({
+        edges,
+        nodes: [source, ...edges.map(({ target }) => target)]
+          .map((key) => byKey.get(String(key)))
+          .filter((node) => node !== undefined),
+      }))
+      .filter(({ edges, nodes: passed }) => passed.length > edges.length);
   }
 
   // 🌎 Public Methods
 
-  /** The number of nodes above `nodes`, themselves included. */
-  public async countAncestors(nodes: GraphNodes<Node>): Promise<number> {
-    return this.walk(nodes, this.up).getCount();
-  }
-
-  /** The number of nodes beneath `nodes`, themselves included. */
-  public async countDescendants(nodes: GraphNodes<Node>): Promise<number> {
-    return this.walk(nodes, this.down).getCount();
-  }
-
-  /** A query of the nodes above `nodes`, themselves included, over the recursive set `closureAlias`. */
-  public createAncestorsQueryBuilder(
-    alias: string,
-    closureAlias: string,
-    nodes: GraphNodes<Node>,
-  ): SelectQueryBuilder<Node> {
-    return this.walk(nodes, this.up, [alias, closureAlias]);
-  }
-
-  /** A query of the nodes beneath `nodes`, themselves included, over the recursive set `closureAlias`. */
-  public createDescendantsQueryBuilder(
-    alias: string,
-    closureAlias: string,
-    nodes: GraphNodes<Node>,
-  ): SelectQueryBuilder<Node> {
-    return this.walk(nodes, this.down, [alias, closureAlias]);
-  }
-
-  /** Every node above `nodes`, themselves included. */
+  /** Every node above `nodes` through any number of edges, each once, never `nodes` themselves. */
   public async findAncestors(
     nodes: GraphNodes<Node>,
-    options: GraphFindOptions<Node> = {},
-  ): Promise<Node[]> {
-    return this.walk(nodes, this.up).setFindOptions(options).getMany();
-  }
-
-  /** The node with its parents nested above it, through to the roots. */
-  public async findAncestorsTree(
-    node: GraphKey | Node,
     options?: GraphFindOptions<Node>,
-  ): Promise<GraphAncestorsTree<Node>> {
-    return this.findNested<GraphAncestorsTree<Node>>(
-      {
-        nest: (copy, parents) => Object.assign(copy, { parents }),
-        starts: [this.keyOf(node)],
-        step: this.up,
-      },
-      options,
-    );
+  ): Promise<Node[]> {
+    return this.findReachable(nodes, "up", options);
   }
 
-  /** Every node beneath `nodes`, themselves included. */
+  /** The nodes one edge below `nodes`. */
+  public async findChildren(
+    nodes: GraphNodes<Node>,
+    options?: GraphFindOptions<Node>,
+  ): Promise<Node[]> {
+    return this.findAdjacent(nodes, "down", options);
+  }
+
+  /** The parts of the graph no edge joins, whichever way edges run: every node once, in two queries. */
+  public async findConnectedComponents(
+    options: GraphFindOptions<Node> = {},
+  ): Promise<GraphSubgraph<Node>[]> {
+    const { edges, nodes } = await this.findStored(options);
+    const components = this.labelComponents(
+      nodes.map((node) => String(this.keyOf(node))),
+      edges,
+    );
+    const nodesByComponent = this.groupBy(nodes, (node) =>
+      components.get(String(this.keyOf(node))),
+    );
+    const edgesByComponent = this.groupBy(edges, ({ source }) =>
+      components.get(String(source)),
+    );
+
+    return [...nodesByComponent].map(([component, members]) => ({
+      edges: edgesByComponent.get(component) ?? [],
+      nodes: members,
+    }));
+  }
+
+  /** Every node beneath `nodes` through any number of edges, each once, never `nodes` themselves. */
   public async findDescendants(
     nodes: GraphNodes<Node>,
-    options: GraphFindOptions<Node> = {},
-  ): Promise<Node[]> {
-    return this.walk(nodes, this.down).setFindOptions(options).getMany();
-  }
-
-  /** The node with its children nested beneath it, through to the leaves. */
-  public async findDescendantsTree(
-    node: GraphKey | Node,
     options?: GraphFindOptions<Node>,
-  ): Promise<GraphDescendantsTree<Node>> {
-    return this.findNested<GraphDescendantsTree<Node>>(
-      {
-        nest: (copy, children) => Object.assign(copy, { children }),
-        starts: [this.keyOf(node)],
-        step: this.down,
-      },
-      options,
-    );
+  ): Promise<Node[]> {
+    return this.findReachable(nodes, "down", options);
   }
 
   /** The nodes with no children. */
   public async findLeaves(options?: GraphFindOptions<Node>): Promise<Node[]> {
-    return this.findWithout(this.down, options);
+    return this.findWithout("down", options);
+  }
+
+  /** The nodes one edge above `nodes`. */
+  public async findParents(
+    nodes: GraphNodes<Node>,
+    options?: GraphFindOptions<Node>,
+  ): Promise<Node[]> {
+    return this.findAdjacent(nodes, "up", options);
+  }
+
+  /** The paths from `source` down to `target` that pass no node twice, shortest first, within a depth and up to a limit. */
+  public async findPaths(
+    source: GraphKey | Node,
+    target: GraphKey | Node,
+    {
+      limit = DEFAULT_PATH_LIMIT,
+      maximumDepth = DEFAULT_PATH_MAXIMUM_DEPTH,
+    }: GraphPathOptions = {},
+  ): Promise<GraphSubgraph<Node>[]> {
+    const ends = [this.keyOf(source), this.keyOf(target)] as const;
+    const edges = await this.findEdgesBetween(...ends);
+    const paths = this.searchPaths(edges, ends, { limit, maximumDepth });
+
+    return this.toPaths(ends[0], paths);
   }
 
   /** The nodes with no parents. */
   public async findRoots(options?: GraphFindOptions<Node>): Promise<Node[]> {
-    return this.findWithout(this.up, options);
+    return this.findWithout("up", options);
   }
 
-  /** Every root with its children nested beneath it: one query for the nodes, one for the edges. */
-  public async findTrees(
-    options: GraphFindOptions<Node> = {},
-  ): Promise<GraphDescendantsTree<Node>[]> {
-    const [rows, links] = await Promise.all([
-      this.find({ ...options }),
-      this.edges().find(),
-    ]);
-    const parents = this.linksOf(links, this.up);
-    const roots = rows
-      .map((row) => this.keyOf(row))
-      .filter((key) => !parents.has(key));
-
-    return this.nestBeneath<GraphDescendantsTree<Node>>(rows, links, {
-      nest: (copy, children) => Object.assign(copy, { children }),
-      starts: roots,
-      step: this.down,
+  /** A path from `source` down to `target` with the fewest edges, or null. */
+  public async findShortestPath(
+    source: GraphKey | Node,
+    target: GraphKey | Node,
+  ): Promise<GraphSubgraph<Node> | null> {
+    const [path] = await this.findPaths(source, target, {
+      limit: 1,
+      maximumDepth: Infinity,
     });
+
+    return path ?? null;
   }
 
-  /** Every node above `nodes`, never `nodes` themselves. */
-  public async getAncestors(
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ): Promise<Node[]> {
-    return this.otherThan(nodes, await this.findAncestors(nodes, options));
-  }
-
-  /** The nodes the given ones refine into, one edge down. */
-  public async getChildren(
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ): Promise<Node[]> {
-    const children = await this.adjacent(this.keysOf(nodes), this.down);
-
-    return this.findKeys(children, options);
-  }
-
-  /** Every node beneath `nodes`, never `nodes` themselves. */
-  public async getDescendants(
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ): Promise<Node[]> {
-    return this.otherThan(nodes, await this.findDescendants(nodes, options));
-  }
-
-  /** The nodes the given ones refine, one edge up. */
-  public async getParents(
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ): Promise<Node[]> {
-    const parents = await this.adjacent(this.keysOf(nodes), this.up);
-
-    return this.findKeys(parents, options);
-  }
-
-  /** The other children of the given nodes' parents, never the given nodes. */
-  public async getSiblings(
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ): Promise<Node[]> {
-    const own = this.keysOf(nodes);
-    const parents = await this.adjacent(own, this.up);
-    const children = await this.adjacent(parents, this.down);
-
-    return this.findKeys(
-      children.filter((child) => !own.includes(child)),
-      options,
-    );
-  }
-
-  /** Whether `ancestor` lies above `descendant` through any number of edges; a node is not its own ancestor. */
-  public async isAncestor(
-    ancestor: GraphKey | Node,
-    descendant: GraphKey | Node,
-  ): Promise<boolean> {
-    const below = this.keyOf(descendant);
-    if (this.keyOf(ancestor) === below) return false;
-
-    return this.walk(ancestor, this.down)
-      .andWhere(`node.${this.key.propertyName} = :graphDescendant`, {
-        graphDescendant: below,
-      })
-      .getExists();
+  /** This repository walking the rows of `edge`, an entity marked `@Graph` or `@DirectedAcyclicGraph`. */
+  public withEdges(edge: GraphEntity): this {
+    return Object.assign(this.extend({}), {
+      edge,
+      edgeMetadata: getGraphEdgeMetadata(edge),
+    });
   }
 }

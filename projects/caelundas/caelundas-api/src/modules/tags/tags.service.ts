@@ -17,10 +17,7 @@ import type {
   TagPath,
 } from "./tags.types";
 import type { GraphQLData } from "@codebase/interface";
-import type {
-  GraphDescendantsTree,
-  GraphRepository,
-} from "@codebase/persistence";
+import type { GraphRepository } from "@codebase/persistence";
 
 /**
  * Owns the tag graph's reading: the index of every tag and path, and the facet
@@ -45,10 +42,7 @@ export class TagsService {
   /**
    * The path to a node: its parent's path carried one level further.
    */
-  private buildPath(
-    node: GraphDescendantsTree<Tag>,
-    parent: null | TagPath,
-  ): TagPath {
+  private buildPath(node: TagNode, parent: null | TagPath): TagPath {
     const rank = String(node.rank).padStart(RANK_WIDTH, "0");
     const rankStep = `${rank}:${node.slug}`;
     const own = {
@@ -106,6 +100,29 @@ export class TagsService {
   }
 
   /**
+   * Each tag's shortest path, then the first by rank.
+   */
+  private findPrimary(
+    paths: ReadonlyMap<string, readonly TagPath[]>,
+  ): Map<string, TagPath> {
+    const primary = new Map<string, TagPath>();
+
+    for (const [id, tagPaths] of paths) {
+      const [first] = tagPaths.toSorted(
+        (left, right) =>
+          left.depth - right.depth ||
+          this.naturalOrderService.compareText(left.rankPath, right.rankPath),
+      );
+
+      if (first !== undefined) {
+        primary.set(id, first);
+      }
+    }
+
+    return primary;
+  }
+
+  /**
    * Labels tags that share a name using the nearest primary-path ancestor that tells them apart.
    */
   private labelDuplicates(
@@ -160,80 +177,66 @@ export class TagsService {
   }
 
   /**
-   * Records that a tag sits under a parent, inheriting the parent's ancestors.
+   * Every tag, the children of each, and the tags with no parent, read once.
    */
-  private recordAncestors(
-    id: string,
-    parentId: string,
-    found: {
-      ancestors: Map<string, Set<string>>;
-      children: Map<string, Set<string>>;
-    },
-  ): void {
-    const above = found.ancestors.get(id) ?? new Set<string>();
+  private async readGraph(): Promise<{
+    children: Map<string, string[]>;
+    nodes: Map<string, TagNode>;
+    roots: Map<string, TagNode>;
+  }> {
+    const components = await this.tagRepository.findConnectedComponents();
+    const nodes = new Map<string, TagNode>();
+    const children = new Map<string, string[]>();
+    const roots = new Map<string, TagNode>();
 
-    above.add(parentId);
+    for (const tag of components.flatMap((component) => component.nodes)) {
+      const node = this.toNode(tag);
 
-    for (const ancestor of found.ancestors.get(parentId) ?? []) {
-      above.add(ancestor);
+      nodes.set(tag.id, node);
+      roots.set(tag.id, node);
     }
 
-    found.ancestors.set(id, above);
-    found.children.set(
-      parentId,
-      (found.children.get(parentId) ?? new Set<string>()).add(id),
-    );
+    for (const edge of components.flatMap(({ edges }) => edges)) {
+      const parentId = String(edge.source);
+      const id = String(edge.target);
+
+      children.set(parentId, [...(children.get(parentId) ?? []), id]);
+      roots.delete(id);
+    }
+
+    return { children, nodes, roots };
   }
 
   /**
-   * Records every node, key and path beneath one root's tree.
+   * A stored tag as the index holds it, labelled by its own name until duplicates are told apart.
    */
-  private recordTree(
-    tree: GraphDescendantsTree<Tag>,
-    found: {
-      ancestors: Map<string, Set<string>>;
-      children: Map<string, Set<string>>;
-      idByKey: Map<string, string>;
-      keyById: Map<string, string>;
-      nodes: Map<string, TagNode>;
-      paths: Map<string, TagPath[]>;
-    },
-  ): void {
-    const pending = [tree];
-
-    for (const node of pending) {
-      found.idByKey.set(node.key, node.id);
-      found.keyById.set(node.id, node.key);
-      found.nodes.set(node.id, {
-        icon: node.icon ?? null,
-        id: node.id,
-        isDefaultGroup: node.isDefaultGroup,
-        isFilterable: node.isFilterable,
-        isGroupable: node.isGroupable,
-        isSelectable: node.isSelectable,
-        isSortable: node.isSortable,
-        key: node.key,
-        label: node.name,
-        name: node.name,
-        note: node.note ?? null,
-        rank: node.rank,
-        slug: node.slug,
-      });
-      pending.push(...node.children);
-    }
-
-    this.walk(tree, null, found);
+  private toNode(tag: Tag): TagNode {
+    return {
+      icon: tag.icon ?? null,
+      id: tag.id,
+      isDefaultGroup: tag.isDefaultGroup,
+      isFilterable: tag.isFilterable,
+      isGroupable: tag.isGroupable,
+      isSelectable: tag.isSelectable,
+      isSortable: tag.isSortable,
+      key: tag.key,
+      label: tag.name,
+      name: tag.name,
+      note: tag.note ?? null,
+      rank: tag.rank,
+      slug: tag.slug,
+    };
   }
 
   /**
-   * Walks one root's tree, recording each path, parent and child it holds.
+   * Records every path down from a tag, itself included.
    */
   private walk(
-    node: GraphDescendantsTree<Tag>,
+    node: TagNode,
     parent: null | TagPath,
     found: {
-      ancestors: Map<string, Set<string>>;
-      children: Map<string, Set<string>>;
+      children: ReadonlyMap<string, readonly string[]>;
+      nodes: ReadonlyMap<string, TagNode>;
       paths: Map<string, TagPath[]>;
     },
   ): void {
@@ -241,12 +244,12 @@ export class TagsService {
 
     found.paths.set(node.id, [...(found.paths.get(node.id) ?? []), path]);
 
-    if (parent !== null) {
-      this.recordAncestors(node.id, parent.tagId, found);
-    }
+    for (const id of found.children.get(node.id) ?? []) {
+      const child = found.nodes.get(id);
 
-    for (const child of node.children) {
-      this.walk(child, path, found);
+      if (child !== undefined) {
+        this.walk(child, path, found);
+      }
     }
   }
 
@@ -283,52 +286,37 @@ export class TagsService {
   }
 
   /**
-   * Reads the whole tag graph: each root with the tags beneath it, then every path, ancestor and child.
+   * Reads the whole tag graph once, then finds every path, ancestor and child in it.
    */
   public async index(): Promise<TagIndex> {
-    const trees = await this.tagRepository.findTrees();
-    const found = {
-      ancestors: new Map<string, Set<string>>(),
-      children: new Map<string, Set<string>>(),
-      idByKey: new Map<string, string>(),
-      keyById: new Map<string, string>(),
-      nodes: new Map<string, TagNode>(),
-      paths: new Map<string, TagPath[]>(),
-    };
+    const { children, nodes, roots } = await this.readGraph();
+    const paths = new Map<string, TagPath[]>();
 
-    for (const tree of trees) {
-      this.recordTree(tree, found);
+    for (const root of roots.values()) {
+      this.walk(root, null, { children, nodes, paths });
     }
 
-    const primary = new Map<string, TagPath>();
-
-    for (const [id, paths] of found.paths) {
-      const [first] = paths.toSorted(
-        (left, right) =>
-          left.depth - right.depth ||
-          this.naturalOrderService.compareText(left.rankPath, right.rankPath),
-      );
-
-      if (first !== undefined) {
-        primary.set(id, first);
-      }
-    }
-
+    const primary = this.findPrimary(paths);
     const labels = this.labelDuplicates(primary);
 
-    for (const node of found.nodes.values()) {
+    for (const node of nodes.values()) {
       node.label = labels.get(node.id) ?? node.name;
     }
 
     return {
-      ancestors: found.ancestors,
-      children: new Map([...found.children].map(([id, ids]) => [id, [...ids]])),
-      idByKey: found.idByKey,
-      keyById: found.keyById,
-      nodes: found.nodes,
-      paths: found.paths,
+      ancestors: new Map(
+        [...paths].map(([id, tagPaths]) => [
+          id,
+          new Set(tagPaths.flatMap(({ ids }) => ids.slice(0, -1))),
+        ]),
+      ),
+      children,
+      idByKey: new Map([...nodes.values()].map(({ id, key }) => [key, id])),
+      keyById: new Map([...nodes.values()].map(({ id, key }) => [id, key])),
+      nodes,
+      paths,
       primary,
-      roots: trees.map(({ id }) => id),
+      roots: [...roots.keys()],
     };
   }
 
