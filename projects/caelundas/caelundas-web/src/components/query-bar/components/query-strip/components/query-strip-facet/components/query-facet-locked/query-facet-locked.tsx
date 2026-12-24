@@ -7,10 +7,10 @@ import {
   TooltipTrigger,
 } from "@codebase/presentation";
 
+import { useTapTooltip } from "../../../../../../../layouts/components/layout-calendar/components/event-calendar/components/event-hover-overlay/hooks/use-tap-tooltip/use-tap-tooltip";
 import { QueryFacetButton } from "../../../../../query-facet-button/query-facet-button";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../../../query-strip.constants";
 
-import { useTapTooltip } from "./hooks/use-tap-tooltip/use-tap-tooltip";
 import { PLAIN_CLASS_NAME } from "./query-facet-locked.constants";
 
 import type { ReactNode } from "react";

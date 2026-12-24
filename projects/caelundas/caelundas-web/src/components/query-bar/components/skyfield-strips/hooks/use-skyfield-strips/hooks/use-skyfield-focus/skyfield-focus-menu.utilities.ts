@@ -35,7 +35,7 @@ import type {
   SkyfieldNamedStar,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { SkyfieldHiddenReason } from "./use-skyfield-focus.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -46,12 +46,12 @@ export function buildSkyfieldFocusMenu(
     details: Readonly<SkyfieldDetailsSnapshot>;
     target: SkyfieldTarget | undefined;
   }>,
-): CascaderNode[] {
+): QueryMenuNode[] {
   const { almanac, details, target } = context;
   const focused = target && formatSkyfieldTarget(target);
 
   return [
-    { label: SKYFIELD_TARGET_NAMES.sky.whole, radio: true, value: "sky:whole" },
+    { label: SKYFIELD_TARGET_NAMES.sky.whole, value: "sky:whole" },
     buildBodiesBranch(details),
     buildSignsBranch(),
     buildConstellationsBranch(details, focused),
@@ -88,9 +88,9 @@ export function findSkyfieldHiddenReason(
 
 /** Says why each hidden row cannot be picked; the focused one still can. */
 export function markHiddenSkyfieldRows(
-  items: CascaderNode[],
+  items: QueryMenuNode[],
   context: Parameters<typeof buildSkyfieldFocusMenu>[0],
-): CascaderNode[] {
+): QueryMenuNode[] {
   const { target } = context;
   const focused = target && formatSkyfieldTarget(target);
   // A queue, not recursion, to keep the call stacks shallow.
@@ -106,7 +106,7 @@ export function markHiddenSkyfieldRows(
     const description = reason && descriptions[reason];
 
     if (description !== undefined) {
-      row.description = description;
+      row.note = description;
       row.disabled = row.value !== focused;
     }
   }
@@ -122,8 +122,8 @@ export function markHiddenSkyfieldRows(
 function buildAspectsBranch(
   almanac: Readonly<SkyfieldAlmanacSnapshot>,
   focused: string | undefined,
-): CascaderNode[] {
-  const rows = new Map<string, CascaderNode>();
+): QueryMenuNode[] {
+  const rows = new Map<string, QueryMenuNode>();
 
   for (const written of [...listHeldAspects(almanac), focused]) {
     const listed = parseSkyfieldTarget(written);
@@ -141,9 +141,8 @@ function buildAspectsBranch(
     }
 
     rows.set(value, {
-      ...(names.length > 0 && { description: names.join(", ") }),
+      ...(names.length > 0 && { note: names.join(", ") }),
       label: nameSkyfieldTarget(listed),
-      radio: true,
       value,
     });
   }
@@ -153,12 +152,11 @@ function buildAspectsBranch(
     : [
         {
           children: [...rows.values()],
-          data: { folder: true },
-          description: "Fit every body of an aspect or pattern.",
           icon: createElement(SKYFIELD_TARGET_ICONS.aspect, {
             "aria-hidden": "true",
           }),
           label: "Aspects",
+          note: "Fit every body of an aspect or pattern.",
           value: "branch:focus-aspects",
         },
       ];
@@ -167,31 +165,29 @@ function buildAspectsBranch(
 /** Builds the Bodies folder. */
 function buildBodiesBranch(
   details: Readonly<SkyfieldDetailsSnapshot>,
-): CascaderNode {
+): QueryMenuNode {
   const bySlug = new Map(details.bodies.map((body) => [body.slug, body]));
-  const children: CascaderNode[] = [];
+  const children: QueryMenuNode[] = [];
 
   for (const body of SKYFIELD_BODIES) {
     const detail = bySlug.get(body.slug);
 
     children.push({
-      description:
+      icon: createElement(TagLead, { label: body.name }),
+      label: body.name,
+      note:
         detail === undefined
           ? "Center in view"
           : `${detail.signDegrees.toFixed(0)}° ${detail.signName} · center in view`,
-      icon: createElement(TagLead, { label: body.name }),
-      label: body.name,
-      radio: true,
       value: formatSkyfieldTarget({ kind: "body", slug: body.slug }),
     });
   }
 
   return {
     children,
-    data: { folder: true },
-    description: "Center and zoom onto a plotted celestial body.",
     icon: createElement(Sun, { "aria-hidden": "true" }),
     label: "Bodies",
+    note: "Center and zoom onto a plotted celestial body.",
     value: "branch:focus-bodies",
   };
 }
@@ -200,11 +196,11 @@ function buildBodiesBranch(
 function buildConstellationsBranch(
   details: Readonly<SkyfieldDetailsSnapshot>,
   focused: string | undefined,
-): CascaderNode {
+): QueryMenuNode {
   const byName = new Map(
     details.constellations.map((entry) => [entry.name, entry]),
   );
-  const buckets: Record<ConstellationRegion, CascaderNode[]> = {
+  const buckets: Record<ConstellationRegion, QueryMenuNode[]> = {
     equatorial: [],
     northern: [],
     "south-polar": [],
@@ -224,13 +220,12 @@ function buildConstellationsBranch(
     }
 
     buckets[entry.region].push({
-      description:
+      disabled: details.constellations.length === 0 && !isFocused,
+      label: entry.name,
+      note:
         detail === undefined
           ? "Center constellation in view."
           : `${detail.designation} · ${String(detail.starCount)} stars · center in view`,
-      disabled: details.constellations.length === 0 && !isFocused,
-      label: entry.name,
-      radio: true,
       value,
     });
   }
@@ -239,56 +234,49 @@ function buildConstellationsBranch(
     children: [
       {
         children: buckets.zodiac,
-        data: { folder: true },
-        description: "The twelve zodiac constellations along the ecliptic.",
         label: "Zodiac",
+        note: "The twelve zodiac constellations along the ecliptic.",
         value: "branch:focus-constellations-zodiac",
       },
       {
         children: [
           {
             children: buckets.northern,
-            data: { folder: true },
-            description: "Constellations north of +20° declination.",
             label: "Northern sky",
+            note: "Constellations north of +20° declination.",
             value: "branch:focus-constellations-northern",
           },
           {
             children: buckets.equatorial,
-            data: { folder: true },
-            description: "Constellations along the celestial equator.",
             label: "Equatorial sky",
+            note: "Constellations along the celestial equator.",
             value: "branch:focus-constellations-equatorial",
           },
           {
             children: buckets.southern,
-            data: { folder: true },
-            description: "Mid-southern constellations (-20° to -45°).",
             label: "Southern sky",
+            note: "Mid-southern constellations (-20° to -45°).",
             value: "branch:focus-constellations-southern",
           },
           ...(buckets["south-polar"].length > 0
             ? [
                 {
                   children: buckets["south-polar"],
-                  data: { folder: true },
-                  description: "Deep southern constellations below -45°.",
                   label: "South polar",
+                  note: "Deep southern constellations below -45°.",
                   value: "branch:focus-constellations-south-polar",
                 },
               ]
             : []),
         ],
-        data: { folder: true },
-        description: "Non-zodiac constellations visible in the dome.",
         label: "Other",
+        note: "Non-zodiac constellations visible in the dome.",
         value: "branch:focus-constellations-other",
       },
     ],
-    data: { folder: true },
-    description: "Center and zoom onto a constellation figure.",
     icon: createElement(Waypoints, { "aria-hidden": "true" }),
     label: "Constellations",
+    note: "Center and zoom onto a constellation figure.",
     value: "branch:focus-constellations",
   };
 }
@@ -297,9 +285,9 @@ function buildConstellationsBranch(
 function buildEclipsesBranch(
   almanac: Readonly<SkyfieldAlmanacSnapshot>,
   target: SkyfieldTarget | undefined,
-): CascaderNode[] {
+): QueryMenuNode[] {
   const kinds = new Set<"lunar" | "solar">();
-  const children: CascaderNode[] = [];
+  const children: QueryMenuNode[] = [];
 
   for (const eclipse of almanac.eclipses) {
     kinds.add(eclipse.kind);
@@ -312,7 +300,6 @@ function buildEclipsesBranch(
   for (const slug of kinds) {
     children.push({
       label: SKYFIELD_TARGET_NAMES.eclipse[slug],
-      radio: true,
       value: formatSkyfieldTarget({ kind: "eclipse", slug }),
     });
   }
@@ -322,83 +309,76 @@ function buildEclipsesBranch(
     : [
         {
           children,
-          data: { folder: true },
-          description: "Fit the Sun and Moon of an eclipse.",
           icon: createElement(SKYFIELD_TARGET_ICONS.eclipse, {
             "aria-hidden": "true",
           }),
           label: "Eclipses",
+          note: "Fit the Sun and Moon of an eclipse.",
           value: "branch:focus-eclipses",
         },
       ];
 }
 
 /** Builds the Seasons folder: seasons, the eight divisions and Earth's apsides. */
-function buildSeasonsBranch(): CascaderNode {
-  const seasons: CascaderNode[] = [];
-  const divisions: CascaderNode[] = [];
+function buildSeasonsBranch(): QueryMenuNode {
+  const seasons: QueryMenuNode[] = [];
+  const divisions: QueryMenuNode[] = [];
 
   for (const division of SKYFIELD_DIVISIONS) {
     const { longitudeDegrees, name, seasonName, slug } = division;
 
     if (seasonName !== undefined) {
       seasons.push({
-        description: `${String(longitudeDegrees)}°–${String(longitudeDegrees + 90)}° ecliptic`,
         label: seasonName,
-        radio: true,
+        note: `${String(longitudeDegrees)}°–${String(longitudeDegrees + 90)}° ecliptic`,
         value: formatSkyfieldTarget({ kind: "season", slug }),
       });
     }
 
     divisions.push({
-      description: `${String(longitudeDegrees)}° ecliptic`,
       label: name,
-      radio: true,
+      note: `${String(longitudeDegrees)}° ecliptic`,
       value: formatSkyfieldTarget({ kind: "division", slug }),
     });
   }
 
   for (const slug of ["perihelion", "aphelion"] as const) {
     divisions.push({
-      description: `${String(SKYFIELD_APSIDES[slug].longitudeDegrees)}° ecliptic`,
       label: SKYFIELD_APSIDES[slug].name,
-      radio: true,
+      note: `${String(SKYFIELD_APSIDES[slug].longitudeDegrees)}° ecliptic`,
       value: formatSkyfieldTarget({ kind: "apsis", slug }),
     });
   }
 
   return {
     children: [...seasons, ...divisions],
-    data: { folder: true },
-    description: "Seasons, solstices, equinoxes and Earth's apsides.",
     icon: createElement(SKYFIELD_TARGET_ICONS.season, {
       "aria-hidden": "true",
     }),
     label: "Seasons",
+    note: "Seasons, solstices, equinoxes and Earth's apsides.",
     value: "branch:focus-seasons",
   };
 }
 
 /** Builds the Zodiac signs folder. */
-function buildSignsBranch(): CascaderNode {
-  const children: CascaderNode[] = [];
+function buildSignsBranch(): QueryMenuNode {
+  const children: QueryMenuNode[] = [];
 
   for (const sign of ZODIAC_SIGNS) {
     children.push({
-      description: `${String(sign.midpointLongitude - 15)}°–${String(sign.midpointLongitude + 15)}° ecliptic · center in view`,
       icon: createElement(TagLead, { label: sign.name }),
       label: sign.name,
-      radio: true,
+      note: `${String(sign.midpointLongitude - 15)}°–${String(sign.midpointLongitude + 15)}° ecliptic · center in view`,
       value: formatSkyfieldTarget({ kind: "sign", slug: sign.slug }),
     });
   }
 
   return {
     children,
-    data: { folder: true },
-    description: "Center and zoom onto a zodiac sign along the ecliptic.",
     icon: createElement(Compass, { "aria-hidden": "true" }),
     label: "Signs",
+    note: "Center and zoom onto a zodiac sign along the ecliptic.",
     value: "branch:focus-signs",
   };
 }
@@ -407,7 +387,7 @@ function buildSignsBranch(): CascaderNode {
 function buildStarsBranch(
   namedStars: readonly SkyfieldNamedStar[],
   target: SkyfieldTarget | undefined,
-): CascaderNode[] {
+): QueryMenuNode[] {
   const names = new Map<number, null | string | undefined>();
 
   for (const { hipparcosNumber, name } of namedStars) {
@@ -418,14 +398,13 @@ function buildStarsBranch(
     names.set(target.hipparcosNumber, undefined);
   }
 
-  const children: CascaderNode[] = [];
+  const children: QueryMenuNode[] = [];
 
   for (const [hipparcosNumber, name] of names) {
     const star: SkyfieldTarget = { hipparcosNumber, kind: "star" };
 
     children.push({
       label: nameSkyfieldTarget(star, name),
-      radio: true,
       value: formatSkyfieldTarget(star),
     });
   }
@@ -437,10 +416,9 @@ function buildStarsBranch(
     : [
         {
           children,
-          data: { folder: true },
-          description: "Center and zoom onto a bright named star.",
           icon: createElement(Sparkles, { "aria-hidden": "true" }),
           label: "Stars",
+          note: "Center and zoom onto a bright named star.",
           value: "branch:focus-stars",
         },
       ];

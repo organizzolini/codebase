@@ -39,10 +39,7 @@ describe(useSkyfieldFocus, () => {
     const { result } = renderHook(() => useSkyfieldFocus(toParameters()));
 
     expect(result.current).toStrictEqual({
-      focus: expect.objectContaining({
-        names: ["Skyfield"],
-        title: "Focus",
-      }) as unknown,
+      focus: expect.objectContaining({ title: "Focus" }) as unknown,
     });
   });
 
@@ -55,7 +52,7 @@ describe(useSkyfieldFocus, () => {
       ),
     );
 
-    expect(result.current.focus.names).toStrictEqual(["Sirius"]);
+    expect(result.current.focus.facets[0]?.label).toBe("Sirius");
   });
 
   it("offers Skyfield, with no way to clear, when nothing is focused", () => {
@@ -64,7 +61,7 @@ describe(useSkyfieldFocus, () => {
 
     expect(facet).toMatchObject({ label: "Skyfield", title: "Skyfield" });
     expect(facet?.segments).toStrictEqual([]);
-    expect(result.current.focus.menu.value).toStrictEqual([]);
+    expect(result.current.focus.menu?.value).toStrictEqual([]);
   });
 
   it("names the focused target alone, picked in the menu, with a way to clear it", () => {
@@ -77,7 +74,9 @@ describe(useSkyfieldFocus, () => {
     expect(facet?.segments?.map((segment) => segment.label)).toStrictEqual([
       "Clear focus",
     ]);
-    expect(result.current.focus.menu.value).toStrictEqual(["body:mars"]);
+    expect(result.current.focus.menu?.value).toStrictEqual(["body:mars"]);
+    // One pick at a time, which the shared tree draws as radios.
+    expect(result.current.focus.menu?.multiple).toBe(false);
   });
 
   it.each([
@@ -184,8 +183,8 @@ describe(useSkyfieldFocus, () => {
     const parameters = toParameters();
     const { result } = renderHook(() => useSkyfieldFocus(parameters));
 
-    result.current.focus.menu.onValueChange(["branch:focus-signs"]);
-    result.current.focus.menu.onValueChange(["sign:leo"]);
+    result.current.focus.menu?.onValueChange(["branch:focus-signs"]);
+    result.current.focus.menu?.onValueChange(["sign:leo"]);
 
     expect(parameters.focus).toHaveBeenCalledExactlyOnceWith({
       kind: "sign",

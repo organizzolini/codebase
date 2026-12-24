@@ -16,7 +16,7 @@ import type {
   SkyfieldAlmanacAspect,
   SkyfieldDetailsSnapshot,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode } from "@codebase/presentation";
 
 /** A plotted body of the loaded details. */
 function body(slug: string): SkyfieldDetailsSnapshot["bodies"][number] {
@@ -81,7 +81,7 @@ function constellation(
 function menu(
   focus?: string,
   overrides: Partial<Parameters<typeof buildSkyfieldFocusMenu>[0]> = {},
-): CascaderNode[] {
+): QueryMenuNode[] {
   const context = {
     almanac: EMPTY_SKYFIELD_ALMANAC,
     details: EMPTY_SKYFIELD_DETAILS,
@@ -93,8 +93,8 @@ function menu(
 }
 
 /** Every row below a branch, nested ones too. */
-function rows(items: readonly CascaderNode[], label: string): CascaderNode[] {
-  const flatten = (node: CascaderNode): CascaderNode[] =>
+function rows(items: readonly QueryMenuNode[], label: string): QueryMenuNode[] {
+  const flatten = (node: QueryMenuNode): QueryMenuNode[] =>
     node.children === undefined
       ? [node]
       : node.children.flatMap((child) => flatten(child));
@@ -209,7 +209,7 @@ describe("skyfield-focus-menu.utilities", () => {
       ]);
     });
 
-    it("offers each row under its link value, as a radio", () => {
+    it("offers each row under its link value", () => {
       const items = menu(undefined, { details: LYRA });
       const values = (label: string): string[] =>
         rows(items, label).map((row) => row.value);
@@ -235,11 +235,6 @@ describe("skyfield-focus-menu.utilities", () => {
         "apsis:perihelion",
         "apsis:aphelion",
       ]);
-      expect(
-        items
-          .flatMap((item) => rows(items, item.label))
-          .every((row) => row.radio === true),
-      ).toBe(true);
     });
 
     it("lists each aspect and eclipse the almanac holds once, a pattern naming its bodies", () => {
@@ -270,11 +265,7 @@ describe("skyfield-focus-menu.utilities", () => {
       });
 
       expect(
-        rows(items, "Aspects").map((row) => [
-          row.label,
-          row.value,
-          row.description,
-        ]),
+        rows(items, "Aspects").map((row) => [row.label, row.value, row.note]),
       ).toStrictEqual([
         ["Mars trine Venus", "aspect:trine:mars:venus", undefined],
         ["Moon trine Sun", "aspect:trine:moon:sun", undefined],
@@ -312,7 +303,10 @@ describe("skyfield-focus-menu.utilities", () => {
     it("keeps the focused row open to a pick when the filter or the figures leave it out", () => {
       const details = { ...LYRA, bodies: [body("sun")] };
       const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun"] };
-      const find = (focus: string, value: string): CascaderNode | undefined => {
+      const find = (
+        focus: string,
+        value: string,
+      ): QueryMenuNode | undefined => {
         const items = menu(focus, { almanac, details });
 
         return items
@@ -335,36 +329,36 @@ describe("skyfield-focus-menu.utilities", () => {
     it("lists a hidden body, constellation or star disabled, saying why", () => {
       const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun", "ceres"] };
       const items = menu(undefined, { almanac, details: LYRA });
-      const row = (value: string): CascaderNode | undefined =>
+      const row = (value: string): QueryMenuNode | undefined =>
         items
           .flatMap((item) => rows(items, item.label))
           .find((entry) => entry.value === value);
       const filtered = "Hidden by Filter — enable in Filter to focus.";
 
       expect(row("body:mars")).toMatchObject({
-        description: filtered,
         disabled: true,
+        note: filtered,
       });
       expect(row("body:ceres")).toMatchObject({
-        description: "Not drawn in this sky.",
         disabled: true,
+        note: "Not drawn in this sky.",
       });
       expect(row("body:sun")).toMatchObject({
-        description: "4° Aries · center in view",
+        note: "4° Aries · center in view",
       });
       expect(row("body:sun")).not.toHaveProperty("disabled", true);
       expect(row("constellation:orion")).toMatchObject({
-        description: "Not drawn — check Constellations in Display.",
         disabled: true,
+        note: "Not drawn — check Constellations in Display.",
       });
       expect(row("constellation:antlia")).toBeUndefined();
       expect(row("constellation:lyra")).toMatchObject({
-        description: "Lyr · 1 stars · center in view",
         disabled: false,
+        note: "Lyr · 1 stars · center in view",
       });
       expect(row("star:32349")).toMatchObject({
-        description: "Not drawn — check Stars in Display.",
         disabled: true,
+        note: "Not drawn — check Stars in Display.",
       });
 
       const drawn = menu(undefined, {
@@ -378,7 +372,7 @@ describe("skyfield-focus-menu.utilities", () => {
         (entry) => entry.value === "star:32349",
       );
 
-      expect(sirius).not.toHaveProperty("description");
+      expect(sirius).not.toHaveProperty("note");
       expect(sirius).not.toHaveProperty("disabled", true);
     });
   });

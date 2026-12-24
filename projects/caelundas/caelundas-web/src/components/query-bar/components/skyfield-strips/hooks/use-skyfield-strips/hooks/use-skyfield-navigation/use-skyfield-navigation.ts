@@ -43,16 +43,15 @@ import { SKY_DESCRIPTIONS } from "../../../../../../hooks/use-sky-rows/use-sky-r
 import { SKYFIELD_STRIP_PLACEHOLDERS } from "../../use-skyfield-strips.constants";
 
 import type { SkyfieldPlaybackState } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
-import type { QueryMenuInput } from "../../../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
-import type {
-  QueryMenuModel,
-  QueryStripModel,
-} from "../../../../../query-strip/query-strip.types";
 import type {
   UseSkyfieldNavigationParameters,
   UseSkyfieldNavigationResult,
 } from "./use-skyfield-navigation.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type {
+  QueryMenuModel,
+  QueryMenuNode,
+  QueryStripModel,
+} from "@codebase/presentation";
 import type { LucideIcon } from "lucide-react";
 
 // 🧩 Hook
@@ -66,12 +65,10 @@ export function useSkyfieldNavigation(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const inputs = parameters.inputs ?? buildAngleSliderInputs(parameters);
-  const resolved = { ...parameters, inputs };
-  const playbackStrip = buildPlaybackStrip(resolved.playback);
-  const altitude = buildAltitudeStrip(resolved);
-  const longitude = buildLongitudeStrip(resolved);
-  const zoom = buildZoomStrip(resolved);
+  const playbackStrip = buildPlaybackStrip(parameters.playback);
+  const altitude = buildAltitudeStrip(parameters);
+  const longitude = buildLongitudeStrip(parameters);
+  const zoom = buildZoomStrip(parameters);
 
   // 💪 Handlers
 
@@ -85,13 +82,9 @@ export function useSkyfieldNavigation(
 
 /** Builds the Altitude stepper strip and center-pole preset menu. */
 function buildAltitudeStrip(
-  context: Readonly<
-    UseSkyfieldNavigationParameters & {
-      inputs: Readonly<Record<string, QueryMenuInput>>;
-    }
-  >,
+  context: Readonly<UseSkyfieldNavigationParameters>,
 ): QueryStripModel {
-  const { centerAltitude, change, controls, inputs, settings } = context;
+  const { centerAltitude, change, controls, settings } = context;
   const step = Math.max(
     2,
     Math.min(
@@ -112,15 +105,13 @@ function buildAltitudeStrip(
   return buildStepperStrip({
     icon: ArrowUpDown,
     menu: createSliderMenu({
-      inputs,
       items: [
         {
-          data: { action: true },
-          description: "Center the North Celestial Pole and whole sky dome.",
           label: "Center pole (90°)",
+          note: "Center the North Celestial Pole and whole sky dome.",
           value: "preset:pole",
         },
-        ...toSliderNodes(["skyfield.altBottom"]),
+        ...toSliderNodes(context, "skyfield.altBottom"),
       ],
       onPick: (picked) => {
         if (picked === "preset:pole") {
@@ -155,38 +146,11 @@ function buildAltitudeStrip(
   });
 }
 
-/** Builds slider menu inputs for the Altitude, Longitude, and Zoom controls without calling `useDisplaySky`. */
-function buildAngleSliderInputs(
-  context: Readonly<UseSkyfieldNavigationParameters>,
-): Record<string, QueryMenuInput> {
-  const inputs: Record<string, QueryMenuInput> = {};
-
-  for (const slider of ANGLE_SLIDERS) {
-    inputs[slider.key] = {
-      kind: "slider",
-      maximum: slider.maximum,
-      minimum: slider.minimum,
-      onValueChange: (next) => {
-        context.change(context.controls.toSkyParameterChange(slider.key, next));
-      },
-      step: slider.step,
-      unit: slider.unit,
-      value: context.settings[slider.field],
-    };
-  }
-
-  return inputs;
-}
-
 /** Builds the Longitude stepper strip and slider menu. */
 function buildLongitudeStrip(
-  context: Readonly<
-    UseSkyfieldNavigationParameters & {
-      inputs: Readonly<Record<string, QueryMenuInput>>;
-    }
-  >,
+  context: Readonly<UseSkyfieldNavigationParameters>,
 ): QueryStripModel {
-  const { change, controls, inputs, settings } = context;
+  const { change, controls, settings } = context;
   const step = Math.max(
     2,
     Math.min(
@@ -198,8 +162,7 @@ function buildLongitudeStrip(
   return buildStepperStrip({
     icon: Compass,
     menu: createSliderMenu({
-      inputs,
-      items: toSliderNodes(["skyfield.lon"]),
+      items: toSliderNodes(context, "skyfield.lon"),
       placeholder: SKYFIELD_STRIP_PLACEHOLDERS.longitude,
     }),
     nextIcon: ChevronRight,
@@ -239,17 +202,16 @@ function buildPlaybackStrip(
   const timestamp = formatPlaybackTimestamp(playback.currentTimeMs);
   const valueLabel = `${timestamp} · ${playback.speed}/s`;
   const menu: QueryMenuModel = {
-    cascade: false,
     items: [
       ...SKYFIELD_PLAYBACK_SPEEDS.map((entry) => ({
-        description: entry.description,
         label: entry.label,
+        note: entry.description,
         radio: true,
         value: `${speedPrefix}${entry.value}`,
       })),
       {
-        description: "Restart from the range start when reaching the end.",
         label: "Loop",
+        note: "Restart from the range start when reaching the end.",
         value: "playback:loop",
       },
     ],
@@ -315,6 +277,8 @@ function buildStepperStrip(
         onPress: spec.onPrevious,
         segments: [
           {
+            // A preset leaves the menu open, though it picks one.
+            closeOnPick: false,
             key: "value",
             label: spec.valueLabel,
             menu: spec.menu,
@@ -330,23 +294,17 @@ function buildStepperStrip(
         ],
       },
     ],
-    hint: undefined,
     icon: spec.icon,
     menu: spec.menu,
-    names: [spec.valueLabel],
     title: spec.title,
   };
 }
 
 /** Builds the Zoom stepper strip and whole-ecliptic/default preset menu. */
 function buildZoomStrip(
-  context: Readonly<
-    UseSkyfieldNavigationParameters & {
-      inputs: Readonly<Record<string, QueryMenuInput>>;
-    }
-  >,
+  context: Readonly<UseSkyfieldNavigationParameters>,
 ): QueryStripModel {
-  const { change, controls, inputs, settings } = context;
+  const { change, controls, settings } = context;
   const stepZoom = (factor: number): void => {
     const next = clampNumber(
       roundAngle(settings.verticalFieldOfViewDegrees * factor),
@@ -385,27 +343,23 @@ function buildZoomStrip(
   return buildStepperStrip({
     icon: ZoomIn,
     menu: createSliderMenu({
-      inputs,
       items: [
         {
-          data: { action: true },
-          description: "Zoom out completely to show the full sky.",
           label: "Full sky (0.2×)",
+          note: "Zoom out completely to show the full sky.",
           value: "preset:sky",
         },
         {
-          data: { action: true },
-          description: "Zoom out and center Polaris to show the full ecliptic.",
           label: "Whole ecliptic (0.4×)",
+          note: "Zoom out and center Polaris to show the full ecliptic.",
           value: "preset:ecliptic",
         },
         {
-          data: { action: true },
-          description: "Return to 1× zoom and default framing.",
           label: "Default view (1×)",
+          note: "Return to 1× zoom and default framing.",
           value: "preset:default",
         },
-        ...toSliderNodes(["skyfield.vFov"]),
+        ...toSliderNodes(context, "skyfield.vFov"),
       ],
       onPick: (picked) => {
         const next = presets[picked];
@@ -440,23 +394,16 @@ function buildZoomStrip(
 /** Builds a slider-backed menu with optional preset selection callback. */
 function createSliderMenu(
   options: Readonly<{
-    inputs: Readonly<Record<string, QueryMenuInput>>;
-    items: readonly CascaderNode[];
+    items: readonly QueryMenuNode[];
     onPick?: (picked: string) => void;
     placeholder: string;
   }>,
 ): QueryMenuModel {
   return {
-    cascade: false,
-    inputs: options.inputs,
     items: options.items,
-    multiple: true,
-    onValueChange: (next) => {
-      const picked = next.at(-1);
-
-      if (picked !== undefined) {
-        options.onPick?.(picked);
-      }
+    multiple: false,
+    onValueChange: ([picked = ""]) => {
+      options.onPick?.(picked);
     },
     placeholder: options.placeholder,
     value: [],
@@ -491,17 +438,31 @@ function formatZoom(verticalFieldOfViewDegrees: number): string {
   return `${rounded < 1 ? rounded.toFixed(2).replace(/0$/u, "") : rounded.toFixed(1)}×`;
 }
 
-/** Builds cascader nodes for a subset of sky slider keys. */
-function toSliderNodes(keys: readonly string[]): CascaderNode[] {
-  const nodes: CascaderNode[] = [];
+/** The slider row of one sky key, written as it is dragged. */
+function toSliderNodes(
+  context: Readonly<UseSkyfieldNavigationParameters>,
+  key: string,
+): QueryMenuNode[] {
+  const nodes: QueryMenuNode[] = [];
 
   for (const slider of ANGLE_SLIDERS) {
-    if (keys.includes(slider.key)) {
-      const description = SKY_DESCRIPTIONS[slider.key];
-
+    if (slider.key === key) {
       nodes.push({
-        ...(description === undefined ? {} : { description }),
+        input: {
+          kind: "slider",
+          maximum: slider.maximum,
+          minimum: slider.minimum,
+          onValueChange: (next) => {
+            context.change(
+              context.controls.toSkyParameterChange(slider.key, next),
+            );
+          },
+          step: slider.step,
+          unit: slider.unit,
+          value: context.settings[slider.field],
+        },
         label: slider.label,
+        note: SKY_DESCRIPTIONS[slider.key],
         value: slider.key,
       });
     }

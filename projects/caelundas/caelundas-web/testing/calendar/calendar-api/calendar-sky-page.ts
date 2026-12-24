@@ -111,7 +111,7 @@ export async function pickTarget(name: string, row: RegExp): Promise<void> {
 
   const dialog = within(await screen.findByRole("dialog"));
 
-  fireEvent.change(dialog.getByRole("textbox", { name: "Search" }), {
+  fireEvent.change(dialog.getByRole("combobox", { name: "Search Focus" }), {
     target: { value: name },
   });
 

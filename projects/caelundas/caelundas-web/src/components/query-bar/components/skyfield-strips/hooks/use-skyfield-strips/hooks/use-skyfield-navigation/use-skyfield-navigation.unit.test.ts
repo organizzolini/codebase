@@ -14,6 +14,8 @@ import {
 
 import { useSkyfieldNavigation } from "./use-skyfield-navigation";
 
+import type { QueryStripModel } from "@codebase/presentation";
+
 const BASE_PLAYBACK = {
   currentTimeMs: Date.parse("2026-12-01T00:00:00.000Z"),
   loop: true,
@@ -57,6 +59,11 @@ const BASE_SETTINGS = {
   verticalFieldOfViewDegrees: DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
 };
 
+/** What a stepper's value button says. */
+function toValue(strip: QueryStripModel | undefined): string | undefined {
+  return strip?.facets[0]?.segments?.[0]?.label;
+}
+
 describe(useSkyfieldNavigation, () => {
   // The playback store is module-level, so it would reach later test files.
   afterEach(() => {
@@ -76,23 +83,24 @@ describe(useSkyfieldNavigation, () => {
         controls: {
           toSkyParameterChange: () => ({}),
         },
-        inputs: {},
         playback: BASE_PLAYBACK,
         settings: BASE_SETTINGS,
       }),
     );
 
     expect(result.current).toStrictEqual({
-      playbackStrip: expect.objectContaining({
-        names: ["2026-12-01 00:00 · 1d/s"],
-        title: "Play",
-      }) as unknown,
+      playbackStrip: expect.objectContaining({ title: "Play" }) as unknown,
       strips: [
-        expect.objectContaining({ names: ["45°"], title: "Altitude" }),
-        expect.objectContaining({ names: ["-74°"], title: "Longitude" }),
-        expect.objectContaining({ names: ["1×"], title: "Zoom" }),
+        expect.objectContaining({ title: "Altitude" }),
+        expect.objectContaining({ title: "Longitude" }),
+        expect.objectContaining({ title: "Zoom" }),
       ],
     });
+    expect(
+      [result.current.playbackStrip, ...result.current.strips].map((strip) =>
+        toValue(strip),
+      ),
+    ).toStrictEqual(["2026-12-01 00:00 · 1d/s", "45°", "-74°", "1×"]);
   });
 
   it("steps altitude, longitude, zoom, and playback speed, loop, and reset controls", () => {
@@ -111,7 +119,6 @@ describe(useSkyfieldNavigation, () => {
         controls: {
           toSkyParameterChange: (key, value) => ({ [key]: value }),
         },
-        inputs: {},
         playback: {
           ...BASE_PLAYBACK,
           currentTimeMs: Date.parse("2026-12-05T00:00:00.000Z"),
@@ -124,21 +131,25 @@ describe(useSkyfieldNavigation, () => {
     const { playbackStrip } = result.current;
     const [altitude, longitude, zoom] = result.current.strips;
 
-    expect(zoom?.names).toStrictEqual(["0.4×"]);
+    expect(toValue(zoom)).toBe("0.4×");
 
     // Playback speed radio and Loop toggle (no Reset to start item in menu)
-    expect(playbackStrip.menu.items.map((item) => item.label)).toContain(
+    expect(playbackStrip.menu?.items.map((item) => item.label)).toContain(
       "Loop",
     );
-    expect(playbackStrip.menu.items.map((item) => item.label)).not.toContain(
+    expect(playbackStrip.menu?.items.map((item) => item.label)).not.toContain(
       "Reset to start",
     );
 
-    playbackStrip.menu.onValueChange(["speed:1d", "playback:loop", "speed:6h"]);
+    playbackStrip.menu?.onValueChange([
+      "speed:1d",
+      "playback:loop",
+      "speed:6h",
+    ]);
 
     expect(getSkyfieldPlayback().speed).toBe("6h");
 
-    playbackStrip.menu.onValueChange(["speed:1d"]);
+    playbackStrip.menu?.onValueChange(["speed:1d"]);
 
     expect(getSkyfieldPlayback().loop).toBe(false);
 
@@ -149,23 +160,25 @@ describe(useSkyfieldNavigation, () => {
 
     altitude?.facets[0]?.onPress?.();
     altitude?.facets[0]?.segments?.[1]?.onPress?.();
-    const altitudeSlider = altitude?.menu.inputs?.["skyfield.altBottom"];
+    const altitudeSlider = altitude?.menu?.items.find(
+      (item) => item.value === "skyfield.altBottom",
+    )?.input;
 
     if (altitudeSlider?.kind === "slider") {
       altitudeSlider.onValueChange(25);
     }
 
-    altitude?.menu.onValueChange(["preset:pole"]);
-    altitude?.menu.onValueChange([]);
-    altitude?.menu.onValueChange(["unknown"]);
+    altitude?.menu?.onValueChange(["preset:pole"]);
+    altitude?.menu?.onValueChange([]);
+    altitude?.menu?.onValueChange(["unknown"]);
     longitude?.facets[0]?.onPress?.();
     longitude?.facets[0]?.segments?.[1]?.onPress?.();
     zoom?.facets[0]?.onPress?.();
     zoom?.facets[0]?.segments?.[1]?.onPress?.();
-    zoom?.menu.onValueChange(["preset:sky"]);
-    zoom?.menu.onValueChange(["preset:ecliptic"]);
-    zoom?.menu.onValueChange(["preset:default"]);
-    zoom?.menu.onValueChange(["unknown"]);
+    zoom?.menu?.onValueChange(["preset:sky"]);
+    zoom?.menu?.onValueChange(["preset:ecliptic"]);
+    zoom?.menu?.onValueChange(["preset:default"]);
+    zoom?.menu?.onValueChange(["unknown"]);
 
     expect(change).toHaveBeenCalledWith({
       "skyfield.altBottom": 45,
@@ -182,7 +195,6 @@ describe(useSkyfieldNavigation, () => {
         centerAltitude: -45,
         change,
         controls: { toSkyParameterChange: (key, value) => ({ [key]: value }) },
-        inputs: {},
         playback: BASE_PLAYBACK,
         settings: {
           ...wideSettings,
@@ -196,7 +208,6 @@ describe(useSkyfieldNavigation, () => {
         centerAltitude: 135,
         change,
         controls: { toSkyParameterChange: (key, value) => ({ [key]: value }) },
-        inputs: {},
         playback: BASE_PLAYBACK,
         settings: {
           ...wideSettings,
@@ -210,7 +221,6 @@ describe(useSkyfieldNavigation, () => {
         centerAltitude: 45,
         change,
         controls: { toSkyParameterChange: (key, value) => ({ [key]: value }) },
-        inputs: {},
         playback: BASE_PLAYBACK,
         settings: { ...wideSettings, verticalFieldOfViewDegrees: 60 },
       }),
@@ -220,15 +230,14 @@ describe(useSkyfieldNavigation, () => {
         centerAltitude: 45,
         change,
         controls: { toSkyParameterChange: (key, value) => ({ [key]: value }) },
-        inputs: {},
         playback: { ...BASE_PLAYBACK, currentTimeMs: 0 },
         settings: wideSettings,
       }),
     );
 
-    expect(uninitialized.result.current.playbackStrip.names).toStrictEqual([
+    expect(toValue(uninitialized.result.current.playbackStrip)).toBe(
       "— · 1d/s",
-    ]);
+    );
 
     expect(
       minClamped.result.current.playbackStrip.facets[0]?.segments?.[1]?.onPress,
@@ -245,6 +254,6 @@ describe(useSkyfieldNavigation, () => {
     expect(
       maxClamped.result.current.strips[2]?.facets[0]?.segments?.[1]?.onPress,
     ).toBeUndefined();
-    expect(zoomed.result.current.strips[2]?.names).toStrictEqual(["1.5×"]);
+    expect(toValue(zoomed.result.current.strips[2])).toBe("1.5×");
   });
 });
