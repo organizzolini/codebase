@@ -20,7 +20,7 @@ on:
           - draw
           - patterns
       edges:
-        description: The draw's edge budget, a whole number; 24 is the whole corpus and takes hours. patterns ignores it.
+        description: The draw's edge budget, from 3 to 24; 24 is the whole corpus and takes hours. patterns ignores it.
         required: true
         default: "16"
         type: string
@@ -72,7 +72,7 @@ jobs:
 
       # The inputs arrive through `env:`, never spliced into a command, and are checked before helm reads them. A
       # green run means the Job was created, not that it finished: the step summary lists the commands that follow
-      # it. With no release yet the chart fails on its empty image tag, saying so.
+      # it.
       - name: 🚀 Install meanderaw-cli Release
         shell: bash
         env:
@@ -84,8 +84,8 @@ jobs:
             echo "::error::command must be draw or patterns"
             exit 1
           fi
-          if [[ ! $EDGES =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::edges must be a whole number above zero"
+          if [[ ! $EDGES =~ ^([3-9]|1[0-9]|2[0-4])$ ]]; then
+            echo "::error::edges must be a whole number from 3 to 24"
             exit 1
           fi
           helm install "$RELEASE" infrastructure/helm/kubernetes-job -n meanderaw \
