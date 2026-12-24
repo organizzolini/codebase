@@ -189,7 +189,7 @@ describe(SkyfieldStrips, () => {
     const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
 
     await openMenu();
-    pressEscape(screen.getByRole("textbox", { name: "Search" }));
+    pressEscape(screen.getByRole("combobox", { name: "Search Focus" }));
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
@@ -463,6 +463,26 @@ describe(SkyfieldStrips, () => {
     });
   });
 
+  it("applies a zoom preset, with its menu left open", async () => {
+    const { getSearch } = await renderStrips();
+
+    fireEvent.click(screen.getByRole("button", { name: "Zoom" }));
+    await screen.findByRole("dialog");
+    press(/^Full sky/u);
+
+    await waitFor(() => {
+      expect(Number(getSearch()["skyfield.vFov"])).toBeGreaterThan(90);
+    });
+
+    press(/^Default view/u);
+
+    await waitFor(() => {
+      expect(getSearch()["skyfield.vFov"]).toBeUndefined();
+    });
+
+    expect(screen.getByRole("dialog")).toBeDefined();
+  });
+
   it("steps from the pose on screen while focused: a pan releases, a zoom keeps", async () => {
     const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
 
@@ -474,7 +494,7 @@ describe(SkyfieldStrips, () => {
       });
     });
 
-    for (const value of ["20°", "10°", "2×"]) {
+    for (const value of ["Altitude 20°", "Longitude 10°", "Zoom 2×"]) {
       expect(screen.getByRole("button", { name: value })).toBeDefined();
     }
 

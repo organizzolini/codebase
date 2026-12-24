@@ -47,7 +47,7 @@ describe(Layouts, () => {
     const { rerender } = renderWithCatalog(
       <Layouts
         {...properties}
-        layout="month"
+        layout="calendar-month"
       />,
     );
     const toolbar = screen.getByTestId("calendar-toolbar");
@@ -68,7 +68,7 @@ describe(Layouts, () => {
     rerender(
       <Layouts
         {...properties}
-        layout="week"
+        layout="calendar-week"
       />,
     );
 
@@ -83,7 +83,7 @@ describe(Layouts, () => {
     async (layout, testId) => {
       serveCalendarApi();
 
-      const grouping = [{ field: "tag:body" }];
+      const grouping = [["body"]];
       const loadedMetrics = createLoadedMetrics();
       const tree = await readMetricTree({
         compare: true,
@@ -133,7 +133,7 @@ describe(Layouts, () => {
     },
   );
 
-  it.each(["month", "timeline"] as const)(
+  it.each(["calendar-month", "timeline"] as const)(
     "moves the %s view from the navigation it hands the filters",
     (layout) => {
       const onDateChange = vi.fn<(date: Date) => void>();
@@ -202,7 +202,7 @@ describe(Layouts, () => {
           events={[INGRESS]}
           facets={[]}
           grouping={[]}
-          layout="week"
+          layout="calendar-week"
           loadedMetrics={null}
           onDateChange={() => {}}
           timeZone="America/New_York"

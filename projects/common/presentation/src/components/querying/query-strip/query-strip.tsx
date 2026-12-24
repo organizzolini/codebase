@@ -8,6 +8,7 @@ import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/q
 import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryMenuPopover } from "./components/query-menu-popover/query-menu-popover";
 import { useFacetKeys } from "./hooks/use-facet-keys/use-facet-keys";
+import { useRemovalFocus } from "./hooks/use-removal-focus/use-removal-focus";
 import { StripMenuContext } from "./hooks/use-strip-menu/use-strip-menu.constants";
 import {
   QUERY_FACET_PARTS_CLASS_NAME,
@@ -65,7 +66,7 @@ export function QueryStrip(
     model,
   } = properties;
   const { closeOnPick, extra, hint, menu, panel, title } = model;
-  const facets = [
+  const given = [
     ...(added?.before ?? []),
     ...model.facets,
     ...(added?.after ?? []),
@@ -74,11 +75,14 @@ export function QueryStrip(
 
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
-  const { keys } = useFacetKeys(facets.map((facet) => facet.key));
+  const { keys } = useFacetKeys(given.map((facet) => facet.key));
+  const { facets, ref: facetsRef } = useRemovalFocus(given);
 
   // 🏗 Setup
   const counted = facets.filter((facet) => facet.pinned !== true);
-  const folded = toFoldedStrip(fold, counted.length);
+  // The fold in effect: none unless folded with a facet to count.
+  const folded =
+    fold?.isFolded === true && counted.length > 0 ? fold : undefined;
   const isAttached = facets.length > 0 || Boolean(extra);
   const opened =
     caller === undefined || menu === undefined
@@ -112,6 +116,7 @@ export function QueryStrip(
     >
       <StripMenuContext value={{ openId, setOpenId }}>
         <div
+          ref={facetsRef}
           className={QUERY_STRIP_CLASS_NAME}
           data-attached={isAttached ? "" : undefined}
         >
@@ -170,14 +175,6 @@ export function QueryStrip(
 }
 
 // 🔏 Private Functions
-
-/** The fold in effect: none unless folded with a facet to count. */
-function toFoldedStrip(
-  fold: QueryStripFold | undefined,
-  count: number,
-): QueryStripFold | undefined {
-  return fold?.isFolded === true && count > 0 ? fold : undefined;
-}
 
 /** The facet, its ellipsis able to fold the strip when the strip folds. */
 function withFold(

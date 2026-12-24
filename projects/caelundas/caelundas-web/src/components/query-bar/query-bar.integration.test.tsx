@@ -9,7 +9,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readServedApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { BUILDER_WAIT } from "../../../testing/calendar/calendar-page";
-import { fieldRule, filterGroup } from "../../../testing/event-filters";
+import {
+  dateParameter,
+  dateRule,
+  filterRule,
+  monthParameter,
+} from "../../../testing/event-filters";
 import {
   forgetCachedReads,
   renderCalendarRoute,
@@ -26,12 +31,14 @@ vi.mock(import("../../router"), async (importOriginal) => {
 // Each test renders the whole route, which a loaded continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 45_000 });
 
-const GROUP = encodeURIComponent(
-  JSON.stringify([{ field: "year" }, { field: "month" }]),
-);
-const TABLE = `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${GROUP}`;
+const GROUP = encodeURIComponent(JSON.stringify([["year"], ["month"]]));
+const TABLE_DAYS = `/?layout=table&group=${GROUP}`;
+const TABLE = `${TABLE_DAYS}&${dateParameter("2026-03-01", "2026-03-30")}`;
 const FILTER = encodeURIComponent(
-  JSON.stringify(filterGroup("and", fieldRule("text", "contains", "ingress"))),
+  JSON.stringify([
+    filterRule("text", "CONTAINS", ["ingress"]),
+    dateRule("2026-03-01", "2026-03-30"),
+  ]),
 );
 
 /**
@@ -76,7 +83,7 @@ describe("folding the query strips", () => {
     await foldFrom(strip, "Start options");
 
     const count = await within(strip).findByRole("button", {
-      name: /3 Facets/u,
+      name: /3 facets,/u,
     });
 
     expect(count.getAttribute("aria-expanded")).toBe("false");
@@ -85,7 +92,7 @@ describe("folding the query strips", () => {
     expect(
       within(strip).queryByRole("button", { name: "Start options" }),
     ).toBeNull();
-    expect(readLink()["fold"]).toBe("select");
+    expect(readLink()["fold"]).toStrictEqual(["select"]);
 
     fireEvent.click(count);
 
@@ -96,28 +103,30 @@ describe("folding the query strips", () => {
   });
 
   it("opens a shared link folded, as it was left, and folds Group and Select apart", async () => {
-    await renderCalendarRoute(`${TABLE}&fold=select,group`);
+    await renderCalendarRoute(
+      `${TABLE}&fold=${encodeURIComponent(JSON.stringify(["select", "group"]))}`,
+    );
 
     const group = await findStrip("group-strip");
     const select = await findStrip("select-strip");
 
     await waitFor(() => {
       expect(
-        within(group).getByRole("button", { name: /2 Facets/u }).title,
+        within(group).getByRole("button", { name: /2 facets/u }).title,
       ).toBe("Start / Year, Start / Month");
     }, BUILDER_WAIT);
 
     expect(
-      within(select).getByRole("button", { name: /3 Facets/u }),
+      within(select).getByRole("button", { name: /3 facets,/u }),
     ).toBeDefined();
 
-    fireEvent.click(within(group).getByRole("button", { name: /2 Facets/u }));
+    fireEvent.click(within(group).getByRole("button", { name: /2 facets/u }));
 
     await within(group).findByRole("button", { name: "Start / Year options" });
 
-    expect(readLink()["fold"]).toBe("select");
+    expect(readLink()["fold"]).toStrictEqual(["select"]);
     expect(
-      within(select).getByRole("button", { name: /3 Facets/u }),
+      within(select).getByRole("button", { name: /3 facets,/u }),
     ).toBeDefined();
   });
 
@@ -128,22 +137,24 @@ describe("folding the query strips", () => {
 
     await within(group).findByRole("button", { name: "Start / Month options" });
     await foldFrom(group, "Start / Month options");
-    await within(group).findByRole("button", { name: /2 Facets/u });
+    await within(group).findByRole("button", { name: /2 facets/u });
 
-    expect(readLink()["fold"]).toBe("group");
+    expect(readLink()["fold"]).toStrictEqual(["group"]);
 
     cleanup();
-    await renderCalendarRoute(`${TABLE}&fold=group`);
+    await renderCalendarRoute(
+      `${TABLE}&fold=${encodeURIComponent(JSON.stringify(["group"]))}`,
+    );
 
     const reloaded = await findStrip("group-strip");
 
-    await within(reloaded).findByRole("button", { name: /2 Facets/u });
+    await within(reloaded).findByRole("button", { name: /2 facets/u });
 
     expect(within(reloaded).getAllByRole("button")).toHaveLength(2);
   });
 
   it("folds the Sort and Filter strips, and does not read the events again", async () => {
-    await renderCalendarRoute(`${TABLE}&filter=${FILTER}`);
+    await renderCalendarRoute(`${TABLE_DAYS}&filter=${FILTER}`);
 
     const api = readServedApi();
     const sort = await findStrip("sort-strip");
@@ -154,9 +165,9 @@ describe("folding the query strips", () => {
     const loads = api.requests.calendarEvents.length;
 
     await foldFrom(sort, "Tag order options");
-    await within(sort).findByRole("button", { name: /1 Facet,/u });
+    await within(sort).findByRole("button", { name: /1 facet,/u });
 
-    expect(readLink()["fold"]).toBe("sort");
+    expect(readLink()["fold"]).toStrictEqual(["sort"]);
     expect(api.requests.calendarEvents).toHaveLength(loads);
 
     const filters = await findStrip("filter-strip");
@@ -169,7 +180,7 @@ describe("folding the query strips", () => {
     fireEvent.click(facet ?? filters);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
     await waitFor(() => {
-      expect(readLink()["fold"]).toBe("sort,filter");
+      expect(readLink()["fold"]).toStrictEqual(["sort", "filter"]);
     });
 
     expect(api.requests.calendarEvents).toHaveLength(loads);
@@ -177,15 +188,38 @@ describe("folding the query strips", () => {
 
   it("folds the metrics' Select strip in the Charts and the Totals", async () => {
     await renderCalendarRoute(
-      "/?layout=charts&layout.date=2026-03-04&select.metrics=events&select.metrics=duration",
+      `/?layout=charts&${monthParameter("2026-03-04")}&select=%5B%22events%22%2C%22total-duration%22%5D`,
     );
 
     const select = await findStrip("select-strip");
 
     await within(select).findByRole("button", { name: /Events options/u });
     await foldFrom(select, "Events options");
-    await within(select).findByRole("button", { name: /2 Facets/u });
+    await within(select).findByRole("button", { name: /2 facets,/u });
 
-    expect(readLink()["fold"]).toBe("select");
+    expect(readLink()["fold"]).toStrictEqual(["select"]);
+  });
+
+  it("draws a row of the Layout, Group and Display menus as the Sort menu's", async () => {
+    await renderCalendarRoute(TABLE);
+
+    const classesOfFirstRow = async (menu: string): Promise<string> => {
+      fireEvent.click(await screen.findByRole("button", { name: menu }));
+
+      const list = await screen.findByLabelText(`${menu} menu`);
+      const [row] = await within(list).findAllByTestId("query-option");
+
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await waitFor(() => {
+        expect(screen.queryByLabelText(`${menu} menu`)).toBeNull();
+      });
+
+      return row?.className ?? "";
+    };
+    const sort = await classesOfFirstRow("Sort");
+
+    await expect(classesOfFirstRow("Layout")).resolves.toBe(sort);
+    await expect(classesOfFirstRow("Group")).resolves.toBe(sort);
+    await expect(classesOfFirstRow("Display")).resolves.toBe(sort);
   });
 });

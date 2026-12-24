@@ -7,7 +7,7 @@ import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar
 
 import { CalendarGroupList } from "./components/calendar-group-list/calendar-group-list";
 
-import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

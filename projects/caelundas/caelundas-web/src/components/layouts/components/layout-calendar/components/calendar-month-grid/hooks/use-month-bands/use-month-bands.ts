@@ -22,6 +22,14 @@ export function useMonthBands(
     () => new Map(),
   );
   const [allMode, setAllMode] = useState<AllDayMode | undefined>();
+  const [linked, setLinked] = useState(initial);
+
+  // A new state from the link, as from the Display strip, clears every bar's own.
+  if (linked !== initial) {
+    setLinked(initial);
+    setAllMode(undefined);
+    setBarModes(new Map());
+  }
 
   // 🏗 Setup
 

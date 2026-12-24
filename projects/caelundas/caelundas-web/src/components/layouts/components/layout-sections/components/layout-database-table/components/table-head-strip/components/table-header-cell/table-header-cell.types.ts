@@ -1,4 +1,5 @@
-import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortOrder } from "../../../../../../../../../../graphql/generated/operations";
+
 // 🏷️ Types
 
 /**
@@ -9,5 +10,5 @@ export interface HeaderActions {
   onMoveLeft?: (() => void) | undefined;
   onMoveRight?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
-  onSort?: ((direction: SortDirection) => void) | undefined;
+  onSort?: ((direction: SortOrder) => void) | undefined;
 }

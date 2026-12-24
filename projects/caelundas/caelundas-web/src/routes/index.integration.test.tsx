@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
@@ -7,7 +7,8 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api/calendar-api";
-import { ALL_EVENTS } from "../../testing/calendar/calendar-api/index-route/calendar-route-helpers";
+import { getRenderedRouter } from "../../testing/calendar/calendar-api/index-route/calendar-route-helpers";
+import { FIXTURE_TAGS } from "../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
   findMonthEvent,
@@ -15,10 +16,20 @@ import {
   findToolbar,
   queryMonthEvent,
 } from "../../testing/calendar/calendar-page";
-import { renderCalendarRoute } from "../../testing/render-route";
+import { dateParameter } from "../../testing/event-filters";
+import {
+  readLinkSearch,
+  renderCalendarRoute,
+} from "../../testing/render-route";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
+
+vi.mock(import("../router"), async (importOriginal) => {
+  const original = await importOriginal();
+
+  return { ...original, getRouter: vi.fn(original.getRouter) };
+});
 
 describe("index", () => {
   it("renders its page", async () => {
@@ -33,7 +44,7 @@ describe("index", () => {
   });
 
   it("shows the requested month as a grid under one toolbar row", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     const grid = await screen.findByRole("grid", { name: "March 2026" });
     const toolbar = screen.getByTestId("calendar-toolbar");
@@ -47,11 +58,11 @@ describe("index", () => {
     ).toBe("LayoutMonth");
     expect(
       within(toolbar).getByRole("group", { name: "Display" }).textContent,
-    ).toBe("DisplayGlyphs");
+    ).toBe("DisplayColors");
   });
 
   it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     await screen.findByTestId("layout-calendar-month");
 
@@ -62,7 +73,7 @@ describe("index", () => {
   });
 
   it("draws the month's week bars in the same paint as the grid, from the load, with no event page read after it", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     const api = readServedApi();
 
     // Checked without waiting, as a read of the bars' own would still be
@@ -83,7 +94,7 @@ describe("index", () => {
   });
 
   it("shows each event at its time in the observer's zone", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     const event = await findMonthEvent(/^Mars Conjunct Venus/u);
 
@@ -96,7 +107,7 @@ describe("index", () => {
   });
 
   it("tells a span apart from an instant by its derived duration", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     const [span] = await findMonthEvents(/^Mercury Retrograde/u);
 
@@ -109,7 +120,7 @@ describe("index", () => {
   });
 
   it("moves to the next month and reads its events", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-03-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     const toolbar = await findToolbar();
 
@@ -122,7 +133,7 @@ describe("index", () => {
   });
 
   it("offers the covered dates for a month outside the data", async () => {
-    await renderCalendarRoute(`/?layout.date=2025-01-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2025-01-01")}`);
 
     await screen.findByRole("grid", { name: "January 2025" });
 
@@ -141,7 +152,7 @@ describe("index", () => {
   });
 
   it("offers the last covered day for a month after the data", async () => {
-    await renderCalendarRoute(`/?layout.date=2030-01-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2030-01-01")}`);
 
     await screen.findByRole("grid", { name: "January 2030" });
 
@@ -155,7 +166,7 @@ describe("index", () => {
   });
 
   it("says when a month inside the data holds no events", async () => {
-    await renderCalendarRoute(`/?layout.date=2026-05-01${ALL_EVENTS}`);
+    await renderCalendarRoute(`/?${dateParameter("2026-05-01")}`);
 
     await screen.findByRole("grid", { name: "May 2026" });
 
@@ -167,7 +178,7 @@ describe("index", () => {
   });
 
   it("shows a skeleton while the API answers", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: { hang: true },
       waitForLoad: false,
     });
@@ -181,7 +192,7 @@ describe("index", () => {
     const api = serveCalendarApi();
 
     api.fail("The API answered 404");
-    await renderCalendarRoute("/?layout.date=2026-03-01", { api });
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, { api });
 
     await expect(
       screen.findByText("The events could not be loaded"),
@@ -195,21 +206,14 @@ describe("index", () => {
     ).resolves.toBeDefined();
   });
 
-  it("opens on today when the date in the link is not a date", async () => {
-    await renderCalendarRoute("/?layout.date=2026-02-30");
+  it("shows the error screen when the date in the link is not a date", async () => {
+    await renderCalendarRoute(`/?${dateParameter("2026-02-30")}`);
 
-    const today = new Date().toLocaleString("en-US", {
-      month: "long",
-      year: "numeric",
-    });
-
-    await expect(
-      screen.findByRole("grid", { name: today }),
-    ).resolves.toBeDefined();
+    await expect(screen.findByRole("alert")).resolves.toBeDefined();
   });
 
   it("says when the API holds no events at all", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: { events: [], tags: [] },
     });
 
@@ -219,5 +223,70 @@ describe("index", () => {
     expect(
       screen.queryAllByRole("button", { name: /Conjunct|Transit/u }),
     ).toHaveLength(0);
+  });
+
+  it("refuses a column there is none of with colors on", async () => {
+    await renderCalendarRoute(
+      `/?layout=table&${dateParameter("2026-03-01")}&select=${encodeURIComponent('["name","shade"]')}`,
+    );
+
+    const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
+
+    expect(error.textContent).toContain(
+      'select: No column, tag or metric is named "shade".',
+    );
+  });
+
+  it("opens a database without tags on every event, naming none", async () => {
+    const api = serveCalendarApi({ events: [], tags: [] });
+
+    await renderCalendarRoute("/", { api });
+    await findToolbar();
+
+    expect(Object.values(readLinkSearch()).filter(Boolean)).toStrictEqual([]);
+    expect(screen.queryByText("This link could not be read")).toBeNull();
+    expect(
+      api.requests.calendarEvents.flatMap(({ filtering }) =>
+        (Array.isArray(filtering) ? filtering : []).map(({ field }) => field),
+      ),
+    ).not.toContain("sign");
+  });
+
+  it("opens a partly filled database on the Signs view of its own tags", async () => {
+    await renderCalendarRoute("/", {
+      api: {
+        tags: FIXTURE_TAGS.filter(
+          ({ id }) => id !== "body_planet_mars" && id !== "aspect",
+        ),
+      },
+    });
+    await findToolbar();
+
+    expect(readLinkSearch()["group"]).toStrictEqual([
+      ["sign_zodiac_aries"],
+      [
+        "body_luminary_sun",
+        "body_planet_mercury",
+        "body_planet_venus",
+        "body_planet_saturn",
+      ],
+    ]);
+  });
+
+  it("explains a first load whose tags cannot be read, and retries by reloading", async () => {
+    const api = serveCalendarApi();
+
+    api.fail("The events are unavailable.");
+    await renderCalendarRoute("/", { api });
+
+    await expect(screen.findByRole("alert")).resolves.toHaveProperty(
+      "textContent",
+      expect.stringContaining("The events are unavailable."),
+    );
+
+    const go = vi.spyOn(getRenderedRouter().history, "go");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(go).toHaveBeenCalledWith(0);
   });
 });

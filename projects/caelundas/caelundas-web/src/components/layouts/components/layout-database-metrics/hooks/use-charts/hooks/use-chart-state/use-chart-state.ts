@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
 import type {
-  QuerySortLevel,
-  SortDirection,
-} from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+  SortLevelInput,
+  SortOrder,
+} from "../../../../../../../../graphql/generated/operations";
 import type { UseChartStateResult } from "./use-chart-state.types";
 
 // 🧩 Hook
@@ -17,20 +17,19 @@ export function useChartState(): UseChartStateResult {
   // 🏗 Setup
   // Whether a sort orders the groups by a metric.
   const isMetricSort = useCallback(
-    (sort: QuerySortLevel, metric: string): boolean =>
-      sort.sortKey === "METRIC" && sort.metric === metric,
+    (sort: SortLevelInput, metric: string): boolean => sort.field === metric,
     [],
   );
 
   // The way a metric's sort orders the groups; none when no sort is by it.
   const findMetricSortDirection = useCallback(
     (
-      sorts: readonly QuerySortLevel[] | undefined,
+      sorts: readonly SortLevelInput[] | undefined,
       metric: string,
-    ): SortDirection | undefined => {
+    ): SortOrder | undefined => {
       const found = sorts?.find((sort) => isMetricSort(sort, metric));
 
-      return found === undefined ? undefined : (found.sortDirection ?? "ASC");
+      return found?.order;
     },
     [isMetricSort],
   );
@@ -38,24 +37,21 @@ export function useChartState(): UseChartStateResult {
   // The sorts after a click on a metric's sort button: appended ascending, then descending, then removed.
   const cycleMetricSort = useCallback(
     (
-      sorts: readonly QuerySortLevel[] | undefined,
+      sorts: readonly SortLevelInput[] | undefined,
       metric: string,
-    ): QuerySortLevel[] | undefined => {
+    ): SortLevelInput[] | undefined => {
       const current = sorts ?? [];
       const direction = findMetricSortDirection(sorts, metric);
 
       if (direction === undefined) {
-        return [
-          ...current,
-          { metric, sortDirection: "ASC", sortKey: "METRIC" },
-        ];
+        return [...current, { field: metric, order: "ASCENDING" }];
       }
 
       const next =
-        direction === "ASC"
+        direction === "ASCENDING"
           ? current.map((sort) =>
               isMetricSort(sort, metric)
-                ? { ...sort, sortDirection: "DESC" as const }
+                ? { ...sort, order: "DESCENDING" as const }
                 : sort,
             )
           : current.filter((sort) => !isMetricSort(sort, metric));

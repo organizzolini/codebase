@@ -1,5 +1,5 @@
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -11,13 +11,13 @@ export interface UseMetricCompareResult {
    * How two groups order under one sort: by tag rank, name, or a metric's value.
    */
   compareMetricGroups: (
-    sort: QuerySortLevel,
+    sort: SortLevelInput,
     pair: readonly [MetricGroup, MetricGroup],
   ) => number;
   /**
    * How two groups order under several sorts, the first deciding and each next breaking its ties.
    */
   createGroupCompare: (
-    sorts: readonly QuerySortLevel[],
+    sorts: readonly SortLevelInput[],
   ) => (left: MetricGroup, right: MetricGroup) => number;
 }

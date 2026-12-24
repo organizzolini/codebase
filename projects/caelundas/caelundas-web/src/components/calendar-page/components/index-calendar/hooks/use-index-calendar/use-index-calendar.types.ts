@@ -1,9 +1,16 @@
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
-import type { PageData } from "../../../../../calendar-frame/events-api.types";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
+import type {
+  EventGrouping,
+  FilterRule,
+  PageData,
+} from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { CalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.types";
+import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types
@@ -14,6 +21,8 @@ import type { CalendarSymbols } from "../../components/event-glyphs/calendar-sym
 export interface UseIndexCalendarOptions {
   facets?: readonly FacetFieldsFragment[] | undefined;
   page?: null | PageData | undefined;
+  /** The link's query, which the handlers write through. */
+  query: Pick<UseCalendarQueryResult, "onChange" | "value">;
   search?: CalendarSearch | undefined;
 }
 
@@ -27,7 +36,11 @@ export interface UseIndexCalendarResult {
   compare: boolean;
   fields: readonly EventGroupField[];
   firstPosition: number | undefined;
-  handleSortChange: (next: readonly QuerySortLevel[] | undefined) => void;
-  sort: readonly QuerySortLevel[] | undefined;
+  handleFilterChange: (rules: FilterRule[]) => void;
+  /** Removes every rule but the days. */
+  handleFilterClear: () => void;
+  handleGroupingChange: (grouping: EventGrouping) => void;
+  handleSortChange: (next: readonly SortLevelInput[] | undefined) => void;
+  sort: readonly SortLevelInput[] | undefined;
   symbols: CalendarSymbols;
 }

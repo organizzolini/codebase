@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Layers } from "lucide-react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryStrip } from "./query-strip";
@@ -28,6 +29,35 @@ async function openOptions(facet: string): Promise<HTMLElement> {
   fireEvent.click(screen.getByRole("button", { name: `${facet} options` }));
 
   return screen.findByRole("menu");
+}
+
+/** A strip whose facets can each be removed, at once or a tick later. */
+function Removable(
+  properties: Readonly<{ isLater: boolean; names: readonly string[] }>,
+): ReactNode {
+  const [names, setNames] = useState(properties.names);
+
+  return (
+    <QueryStrip
+      model={{
+        facets: names.map((name) => ({
+          key: name,
+          label: name,
+          options: {
+            onRemove: () => {
+              const rest = names.filter((other) => other !== name);
+
+              if (properties.isLater) setTimeout(setNames, 20, rest);
+              else setNames(rest);
+            },
+          },
+        })),
+        icon: Layers,
+        menu: menuOf("Added"),
+        title: "Group",
+      }}
+    />
+  );
 }
 
 /** Renders a strip over the facets given. */
@@ -63,6 +93,35 @@ function toItems(): [string, boolean][] {
 }
 
 describe(QueryStrip, () => {
+  describe.each([
+    ["at once", false],
+    ["a tick later", true],
+  ])("removing a facet %s", (_when, isLater) => {
+    it.each([
+      ["the next facet", ["A", "B", "C"], "B", "C"],
+      ["the previous facet after the last", ["A", "B", "C"], "C", "B"],
+      ["the opener after the only one", ["A"], "A", "Group"],
+    ])("moves focus to %s", async (_where, names, removed, focused) => {
+      render(
+        <Removable
+          isLater={isLater}
+          names={names}
+        />,
+      );
+      await openOptions(removed);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole("button", { name: removed })).toBeNull();
+      });
+      await waitFor(() => {
+        expect(document.activeElement).toBe(
+          screen.getByRole("button", { name: focused }),
+        );
+      });
+    });
+  });
+
   it("has no ellipsis on a facet without options", () => {
     renderStrip([{ key: "a", label: "Parity" }]);
 

@@ -23,6 +23,10 @@ import {
   findToolbar,
   pickCalendarLayout,
 } from "../../../../../../../testing/calendar/calendar-page";
+import {
+  dateParameter,
+  monthParameter,
+} from "../../../../../../../testing/event-filters";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
@@ -42,7 +46,7 @@ function createProperties(): MetricLayoutProperties {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: [{ field: "year" }, { field: "month" }],
+    grouping: [["year"], ["month"]],
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -136,7 +140,7 @@ describe("charts layout", () => {
       const onDispatch = vi.fn<() => void>();
       const loaded = {
         ...createProperties(),
-        grouping: [{ field: "year" }, { field: "month" }],
+        grouping: [["year"], ["month"]],
       };
       const properties = { ...loaded, tree: await readMetricTree(loaded) };
       const { rerender } = renderWithCatalog(
@@ -201,8 +205,8 @@ describe("charts layout", () => {
     it("measures the period before when the link compares", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          extra: "&layout.compare=true",
-          group: [{ field: "weekday" }],
+          extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
+          group: [["weekday"]],
           metrics: ["events"],
         }),
       );
@@ -235,7 +239,7 @@ describe("charts layout", () => {
     it("sends zero preview calls for leaf tags on Charts", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          group: [{ field: "tag:body" }],
+          group: [["body"]],
           metrics: ["events"],
         }),
       );
@@ -254,7 +258,7 @@ describe("charts layout", () => {
     it("previews groupable parent tags on Charts via the route loader facets", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          group: [{ field: "tag:*" }],
+          group: [["planetary", "aspect", "body", "sign", "element"]],
           metrics: ["events"],
         }),
       );
@@ -280,7 +284,9 @@ describe("charts layout", () => {
   it(
     "draws a chart of the default metrics on the route",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute(
+        `/?layout=charts&${monthParameter("2026-03-04")}`,
+      );
 
       await expect(
         screen.findAllByTestId("metric-chart", {}, BUILDER_WAIT),
@@ -295,7 +301,9 @@ describe("charts layout", () => {
   it(
     "cycles a chart's sort button through the Sort strip: ascending, descending, then removed",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute(
+        `/?layout=charts&${monthParameter("2026-03-04")}`,
+      );
 
       const toolbar = await findToolbar();
       const button = await screen.findByRole(
@@ -333,13 +341,13 @@ describe("charts layout", () => {
   it(
     "orders every chart by a sort, even one by a metric no chart shows",
     async () => {
-      const group = encodeURIComponent(JSON.stringify([{ field: "month" }]));
+      const group = encodeURIComponent(JSON.stringify([["month"]]));
       const sort = encodeURIComponent(
-        JSON.stringify([{ direction: "asc", key: "count" }]),
+        JSON.stringify([{ field: "count", order: "ASCENDING" }]),
       );
 
       await renderCalendarRoute(
-        `/?layout=charts&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}&select.metrics=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
+        `/?layout=charts&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}&select=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
       );
 
       await screen.findAllByRole("button", { name: /2026:/u }, BUILDER_WAIT);

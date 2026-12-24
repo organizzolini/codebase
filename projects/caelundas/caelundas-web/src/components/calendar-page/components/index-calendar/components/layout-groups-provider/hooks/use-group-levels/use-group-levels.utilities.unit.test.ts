@@ -23,7 +23,7 @@ import type {
 
 const EVENTS: EventPageRead = {
   events: [],
-  page: { count: 1, limit: 100, page: 1, total: 0 },
+  page: { count: 1, page: 1, size: 100, total: 0 },
 };
 
 /**
@@ -32,7 +32,7 @@ const EVENTS: EventPageRead = {
 function level(parent: string, nodes: GroupNodeRead[]): GroupPageRead {
   return {
     nodes,
-    page: { count: 1, limit: 100, page: 1, total: nodes.length },
+    page: { count: 1, page: 1, size: 100, total: nodes.length },
     parent,
   };
 }
@@ -119,8 +119,8 @@ describe("use-group-levels utilities", () => {
 
       expect(toPages(store).get("")).toStrictEqual({
         count: 1,
-        limit: 100,
         page: 1,
+        size: 100,
         total: 1,
       });
     });
@@ -183,7 +183,7 @@ describe("use-group-levels utilities", () => {
                   values: [{ metric: "events", previous: null, value: 1 }],
                 },
               ],
-              page: { count: 1, limit: 100, page: 1, total: 1 },
+              page: { count: 1, page: 1, size: 100, total: 1 },
             },
             timezone: "UTC",
             values: [],
@@ -203,7 +203,7 @@ describe("use-group-levels utilities", () => {
                   values: [],
                 },
               ],
-              page: { count: 1, limit: 100, page: 1, total: 2 },
+              page: { count: 1, page: 1, size: 100, total: 2 },
             },
             timezone: "UTC",
             values: [],
@@ -216,7 +216,7 @@ describe("use-group-levels utilities", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           extras: { compareToPrevious: true, metrics: ["events"] },
-          grouping: { levels: [{ field: "tag:body" }] },
+          grouping: [["body"]],
         },
       );
 
@@ -231,7 +231,7 @@ describe("use-group-levels utilities", () => {
       ]);
     });
 
-    it("marks leaves and Other as having no children under default tag:* grouping", () => {
+    it("marks leaves and Other as having no children under default tags grouping", () => {
       const pages = toGroupPages(
         [
           {
@@ -254,7 +254,7 @@ describe("use-group-levels utilities", () => {
                   values: [{ metric: "events", previous: null, value: 1 }],
                 },
               ],
-              page: { count: 1, limit: 100, page: 1, total: 3 },
+              page: { count: 1, page: 1, size: 100, total: 3 },
             },
             timezone: "UTC",
             values: [],
@@ -264,12 +264,7 @@ describe("use-group-levels utilities", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           groupableParents: ["aspect"],
-          grouping: {
-            levels: [
-              { field: "tag:*", tags: ["aspect", "temporality"] },
-              { depth: 1, field: "tag:*", tags: ["aspect_simple"] },
-            ],
-          },
+          grouping: [["aspect", "temporality"], ["aspect_simple"]],
         },
       );
 
@@ -301,7 +296,7 @@ describe("use-group-levels utilities", () => {
                   ],
                 },
               ],
-              page: { count: 1, limit: 100, page: 1, total: 1 },
+              page: { count: 1, page: 1, size: 100, total: 1 },
             },
             timezone: "UTC",
             values: [],
@@ -322,7 +317,7 @@ describe("use-group-levels utilities", () => {
                   ],
                 },
               ],
-              page: { count: 1, limit: 100, page: 1, total: 1 },
+              page: { count: 1, page: 1, size: 100, total: 1 },
             },
             timezone: "UTC",
             values: [],
@@ -342,7 +337,7 @@ describe("use-group-levels utilities", () => {
             ],
             zeroIfEmpty: ["events", "duration", "unique-names"],
           },
-          grouping: { levels: [{ field: "tag:body" }] },
+          grouping: [["body"]],
         },
       );
 

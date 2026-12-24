@@ -111,7 +111,7 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        grouping={[{ field: "tag:body" }]}
+        grouping={[["body"]]}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="America/New_York"

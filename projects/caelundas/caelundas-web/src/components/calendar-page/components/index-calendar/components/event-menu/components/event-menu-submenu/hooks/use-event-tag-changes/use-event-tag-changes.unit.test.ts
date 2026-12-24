@@ -22,13 +22,13 @@ describe(useEventTagChanges, () => {
     ];
 
     expect(
-      result.current.toEventTagChanges(items, ["0", "1", "1"]),
+      result.current.toEventTagChanges(items, ["root", "transit", "transit"]),
     ).toStrictEqual([
       { checked: true, id: "root" },
       { checked: true, id: "transit" },
       { checked: false, id: "full" },
     ]);
-    expect(result.current.toEventTagChanges(items, ["1"])).toStrictEqual([
+    expect(result.current.toEventTagChanges(items, ["transit"])).toStrictEqual([
       { checked: true, id: "transit" },
       { checked: false, id: "full" },
     ]);
@@ -48,7 +48,7 @@ describe(useEventTagChanges, () => {
       },
     ];
 
-    expect(result.current.toEventTagChanges(items, ["0"])).toStrictEqual([]);
+    expect(result.current.toEventTagChanges(items, ["root"])).toStrictEqual([]);
   });
 
   it("returns the same function across renders", () => {

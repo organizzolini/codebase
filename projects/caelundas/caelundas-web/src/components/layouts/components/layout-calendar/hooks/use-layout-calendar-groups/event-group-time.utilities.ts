@@ -1,5 +1,4 @@
 import { OPEN_EDGE_TIMES } from "../../../../../calendar-frame/events-api.constants";
-import { WEEKDAY_LABELS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   DAYS_PER_WEEK,
   DURATION_BUCKETS,
@@ -9,7 +8,8 @@ import {
   MILLISECONDS_PER_DAY,
   TIME_KEY_VALUE_PATTERNS,
   TIME_PERIOD_IDS,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 

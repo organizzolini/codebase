@@ -6,7 +6,6 @@ import {
   OPEN_EDGE_TIMES,
   PATH_SEPARATOR,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
 import { TagLead } from "../../../tag-lead/tag-lead";
 import { PERIOD_FORMATTERS } from "../../event-menu.constants";
@@ -16,7 +15,7 @@ import type { CalendarEventRecord } from "../../../../../../../calendar-frame/ev
 import type {
   DerivedPeriodId,
   EventGroupField,
-} from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { EventQueryTag } from "../../event-menu.types";
 import type { UseEventQueryMenuResult } from "./use-event-query-menu.types";
 
@@ -105,7 +104,7 @@ function collectFieldTagIds(
   for (const tag of event.tags) {
     const [root = "", ...beneath] = tag.path.split(PATH_SEPARATOR);
 
-    if (root === field.id.slice(TAG_FIELD_PREFIX.length)) {
+    if (root === field.id) {
       ids ??= new Set<string>();
 
       const path = beneath.join(PATH_SEPARATOR);
@@ -156,9 +155,7 @@ function listEventTags(
   const tags: EventQueryTag[] = [];
 
   for (const field of fields) {
-    const ids = field.id.startsWith(TAG_FIELD_PREFIX)
-      ? collectFieldTagIds(event, field)
-      : undefined;
+    const ids = field.isDerived ? undefined : collectFieldTagIds(event, field);
 
     if (ids === undefined) {
       continue;

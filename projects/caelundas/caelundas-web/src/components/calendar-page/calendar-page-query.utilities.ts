@@ -1,13 +1,25 @@
 import { hashKey, noop } from "@tanstack/react-query";
 
-import { getCalendarReloadKey } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { findFacets } from "../calendar-frame/events-api.utilities";
+import { readDateView } from "../query-bar/components/date-facet/date-facet.utilities";
+import { OPENING_VIEW_ID } from "../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
+import {
+  listKnownViews,
+  listTagKeys,
+} from "../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
+import { getCalendarReloadKey } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readOpeningLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 
 import { PAGE_KEY } from "./calendar-page-query.constants";
-import { loadCalendar } from "./components/index-calendar/calendar-loader.utilities";
+import {
+  loadCalendar,
+  readWindowDays,
+} from "./components/index-calendar/calendar-loader.utilities";
 import { parseCalendarDate } from "./components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type { ReadOptions } from "../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { ViewSearch } from "../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
+import type { CalendarSearch } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./components/index-calendar/calendar-loader.types";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -18,16 +30,14 @@ export function calendarPageOptions(
   client: QueryClient,
   search: CalendarSearch,
 ): ReadOptions<CalendarData> & { retry: false; retryOnMount: false } {
-  const day = parseCalendarDate(search["layout.date"], new Date());
+  // A link naming no layout opens on the one its width gives.
+  const view = readDateView(search.filter, readOpeningLayout(search.layout));
+  const day = parseCalendarDate(view.day, new Date());
 
   return {
     queryFn: async ({ signal }): Promise<CalendarData> =>
       loadCalendar(client, search, signal),
-    queryKey: [
-      PAGE_KEY,
-      getCalendarReloadKey({ ...search }),
-      day.toDateString(),
-    ],
+    queryKey: [PAGE_KEY, getCalendarReloadKey(search), day.toDateString()],
     // Each read retries itself; the page only composes them.
     retry: false,
     // A failed load waits for Retry rather than be read again on mounting.
@@ -57,6 +67,19 @@ export async function primeCalendarPage(
   if (query?.state.status !== "error" || query.getObserversCount() === 0) {
     await client.query(options).then(noop, noop);
   }
+}
+
+/**
+ * The opening view in the database's tags, none where it has none of them. Its facets are the page's own read.
+ */
+export async function readOpeningView(
+  client: QueryClient,
+  search: CalendarSearch,
+): Promise<undefined | ViewSearch> {
+  const facets = await findFacets(client, readWindowDays(search));
+  const views = listKnownViews(listTagKeys(facets));
+
+  return views.find(({ id }) => id === OPENING_VIEW_ID)?.search;
 }
 
 // 🔏 Private Functions

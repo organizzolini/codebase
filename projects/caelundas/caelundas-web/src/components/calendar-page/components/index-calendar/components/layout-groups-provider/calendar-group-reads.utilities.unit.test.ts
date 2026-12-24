@@ -42,7 +42,7 @@ function toQuery(
   return toGroupLevelsQuery({
     days: ["2026-03-01", "2026-05-31"],
     extras: undefined,
-    grouping: fields.map((field) => ({ field })),
+    grouping: fields.map((field) => [field]),
     page: options.page,
     pageSize: options.pageSize ?? 100,
     select: undefined,
@@ -403,7 +403,7 @@ describe(readGroupTree, () => {
       client,
       {
         days: ["2026-03-01", "2026-05-31"],
-        grouping: { levels: [{ field: "month" }, { field: "day" }] },
+        grouping: [["month"], ["day"]],
       },
       { isEveryPage: false, open },
     );
@@ -413,7 +413,7 @@ describe(readGroupTree, () => {
     expect(tree.store.events.get(FIFTH)?.events).toStrictEqual([]);
   });
 
-  it("scopes default tag:* opening to the opened root and reads leaf tags directly as events", async () => {
+  it("scopes default tags opening to the opened root and reads leaf tags directly as events", async () => {
     const api = serveCalendarApi();
     const query = toGroupLevelsQuery({
       days: ["2026-03-01", "2026-03-31"],
@@ -427,17 +427,9 @@ describe(readGroupTree, () => {
         "planetary_direction",
       ],
       grouping: [
-        { field: "tag:*", tags: ["aspect", "planetary", "element"] },
-        {
-          depth: 1,
-          field: "tag:*",
-          tags: ["aspect_simple", "planetary_direction", "element_fire"],
-        },
-        {
-          depth: 2,
-          field: "tag:*",
-          tags: ["aspect_simple_major", "planetary_direction_retrograde"],
-        },
+        ["aspect", "planetary", "element"],
+        ["aspect_simple", "planetary_direction", "element_fire"],
+        ["aspect_simple_major", "planetary_direction_retrograde"],
       ],
       pageSize: 100,
       select: undefined,

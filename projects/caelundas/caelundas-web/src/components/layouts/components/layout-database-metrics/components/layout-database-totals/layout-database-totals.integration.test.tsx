@@ -17,6 +17,7 @@ import {
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { readMetricTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { BUILDER_WAIT } from "../../../../../../../testing/calendar/calendar-page";
+import { signsParameters } from "../../../../../../../testing/event-filters";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
@@ -151,7 +152,7 @@ describe("totals layout", () => {
       const loaded = {
         anchor: new Date("2026-03-01T12:00:00.000Z"),
         compare: false,
-        grouping: [{ field: "year" }, { field: "month" }],
+        grouping: [["year"], ["month"]],
         loadedMetrics: createLoadedMetrics(),
         onNavigationChange: vi.fn<() => void>(),
         sort: undefined,
@@ -194,8 +195,8 @@ describe("totals layout", () => {
     it("shows each group's change against the period before when the link compares", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
-          extra: "&layout.compare=true",
-          group: [{ field: "weekday" }],
+          extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
+          group: [["weekday"]],
           metrics: ["events"],
         }),
       );
@@ -233,7 +234,7 @@ describe("totals layout", () => {
     it("sends zero preview round-trips when Totals is grouped by parent tags", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
-          group: [{ field: "tag:*", tags: ["aspect", "body"] }],
+          group: [["aspect", "body"]],
           metrics: ["events"],
         }),
       );
@@ -256,7 +257,9 @@ describe("totals layout", () => {
   });
 
   it("shows a card for each default metric over the table's days", async () => {
-    await renderCalendarRoute("/?layout=totals&layout.date=2026-03-04");
+    await renderCalendarRoute(
+      `/?layout=totals&${signsParameters("2026-03-04")}`,
+    );
 
     await waitFor(() => {
       expect(screen.getAllByTestId("totals-card")).toHaveLength(
@@ -277,7 +280,7 @@ describe("totals layout", () => {
 
   it("shows each metric's change when the link compares", async () => {
     await renderCalendarRoute(
-      "/?layout=totals&layout.date=2026-03-04&layout.compare=true",
+      `/?layout=totals&${signsParameters("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D`,
     );
 
     const events = await screen.findByRole(
