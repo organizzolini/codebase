@@ -204,7 +204,6 @@ export const FILES_BY_NAMED_SYMBOL: Readonly<
   ],
   "⭐": [
     ["5 body", ["quintuple-stellium-icon.svg"]],
-    ["quintuple", ["quintuple-stellium-icon.svg"]],
     ["stellium", ["quintuple-stellium-icon.svg"]],
   ],
   "🌄": [

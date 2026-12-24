@@ -12,7 +12,7 @@ describe("event icon utilities", () => {
       );
       expect(findNamedFiles("⭐", "5-body")).toStrictEqual(files);
       expect(findNamedFiles("⭐", "5_body")).toStrictEqual(files);
-      expect(findNamedFiles("⭐", "quintuple")).toStrictEqual(files);
+      expect(findNamedFiles("⭐", "quintuple")).toBeUndefined();
       expect(findNamedFiles("⭐", "pentagram")).toBeUndefined();
       expect(findNamedFiles("♀", "Venus")).toBeUndefined();
     });

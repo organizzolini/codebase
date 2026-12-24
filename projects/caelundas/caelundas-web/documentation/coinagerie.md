@@ -51,7 +51,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **brighten**: Names a glyph for growing light, kept in `src/assets/icons/unused/` because no event or tag draws it.
 - **brighter**: Names a glyph for more light, kept in `src/assets/icons/unused/` because no event or tag draws it.
 - **brightness**: Glyph for the maximum brightness event, keyed by a bright emoji and drawn from maximum-brightness-icon.svg.
-- **butterfly**: Emoji-keyed icon image, butterfly-icon.png, the calendar shows for one of its event label symbols.
+- **butterfly**: Emoji-keyed icon image, butterfly-icon.svg, the calendar shows for one of its event label symbols.
 - **camera**: Interactive altitude, longitude, and zoom transform smoothly animated in `useSkyfieldCamera`.
 - **cancer**: Zodiac sign whose ingress event, such as event-sun-ingress-cancer, the filter tests and collections reference by id.
 - **capricorn**: Zodiac sign whose glyph maps to capricorn-icon.svg, which the calendar icon utilities test checks by name.
@@ -74,7 +74,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **coordinate**: A number placing a point of the sky, the hours and degrees interleaved in one array for projecting a list at once.
 - **cosine**: The cosine of the Moon's angle from the Sun, which sets how far its terminator bulges on the canvas.
 - **crab**: The Crab Nebula, the supernova remnant in Taurus, a deep-sky point with its own mark in the tag menus.
-- **cradle**: Calendar glyph mapped from the bed emoji to cradle-icon.png, used for one event label in the glyph map.
+- **cradle**: Calendar glyph mapped from the bed emoji to cradle-icon.svg, used for one event label in the glyph map.
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
 - **crosshair**:
 - **cue**:
@@ -145,7 +145,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**:
 - **guess**:
 - **halo**:
-- **hammer**: The event glyph for the hammer emoji, mapped to its PNG icon file in the calendar icon table.
+- **hammer**: The event glyph for the hammer emoji, mapped to its SVG icon file in the calendar icon table.
 - **hard**: The nature of an aspect that brings tension, such as a square. Everyday "hard" means difficult; here it is a class with its own tag and icon.
 - **harmonic**: A numbered aspect family, such as Harmonic 4, whose tags the calendar filters and groups under Type.
 - **haumea**: The event glyph for the trans-Neptunian dwarf planet Haumea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -156,11 +156,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hipparco**: Stem of Hipparcos star catalog number (`hipparcosNumber`) displayed on star and constellation hover cards in `SkyfieldHoverCard`.
 - **hollow**: A group in a test whose subgroups are not read yet, so it has a row beneath it to open into and no rows of its own.
 - **horizontal**:
-- **hourglass**: The ⏳ emoji event glyph, mapped to its PNG icon in the calendar icon table.
+- **hourglass**: The ⏳ emoji event glyph, mapped to its SVG icon in the calendar icon table.
 - **hydra**: The long southern constellation the skyfield framing tests fit as their widest figure.
 - **hygiea**: The event glyph for the minor planet Hygiea, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **illumination**:
-- **imbolc**: The cross-quarter festival of early February, mapped to its PNG icon in the event glyph table.
+- **imbolc**: The cross-quarter festival of early February, mapped to its SVG icon in the event glyph table.
 - **inert**:
 - **inferior**: Describes the conjunction where Mercury or Venus passes between Earth and the Sun, the new phase of its synodic cycle.
 - **ingress**: A planet's entry into a new zodiac sign, tagged under `sign_transit` so the calendar can color and filter it.
@@ -170,9 +170,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **juno**: The asteroid symbol ⚵ mapped to juno-icon.svg in the event glyph table, so that body's events get an icon.
 - **jupiter**: The planet symbol ♃ mapped to jupiter-icon.svg in the event glyph table, and named in glyph test event titles.
 - **keyless**:
-- **kite**: An aspect pattern shape named in the focal body filter, whose emoji 🪁 maps to kite-icon.png.
+- **kite**: An aspect pattern shape named in the focal body filter, whose emoji 🪁 maps to kite-icon.svg.
 - **lack**:
-- **lammas**: The cross-quarter festival of early August, mapped to its PNG icon in the event glyph table.
+- **lammas**: The cross-quarter festival of early August, mapped to its SVG icon in the event glyph table.
 - **latitude**: The observer's north-south angle, read from skyfield.lat to place the night sky, and a column of each calendar event.
 - **lay**:
 - **ldml**:
@@ -181,14 +181,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **libra**: The scales sign of the zodiac, ♎ mapped to libra-icon.svg, and a constellation folder the night-sky picker lists.
 - **lightweight**:
 - **lilith**: The Black Moon point, the lunar apogee body whose ⚸ glyph maps to its SVG icon in the glyph table.
-- **litha**: The summer solstice festival whose 🌞 emoji maps to litha-icon.png in the event glyph table.
+- **litha**: The summer solstice festival whose 🌞 emoji maps to litha-icon.svg in the event glyph table.
 - **longitude**: The observer's east-west angle, read from skyfield.lon to place the night sky, and the zodiacal longitude of an event.
 - **lookahead**:
 - **lst**:
 - **luminary**:
 - **lunar**: Tied to the Moon: the daily and monthly lunar cycle tags, colored by the calendar's color-by scheme.
 - **lyra**: A northern constellation the Focus menu tests pick beside Orion.
-- **mabon**: The autumn equinox festival whose 🍂 emoji maps to mabon-icon.png in the calendar's event glyph table.
+- **mabon**: The autumn equinox festival whose 🍂 emoji maps to mabon-icon.svg in the calendar's event glyph table.
 - **mag**: The magnitude unit suffix, written as mag after a star's brightness value in the night-sky menu's labels.
 - **magnitude**: A star's brightness on the astronomical scale, lower being brighter, stored per star and capped by the faintest-star setting.
 - **makemake**: The event glyph for the trans-Neptunian dwarf planet Makemake, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
@@ -207,7 +207,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **moon**: Tag path naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
 - **mutable**: One of the three sign modalities, alongside cardinal and fixed, offered as a value in the event filters.
 - **mutate**: To run a TanStack mutation, a read asked for by hand, as Expand all does through `mutateAsync`.
-- **mystic**: Name root of the aspect pattern whose door emoji maps to a PNG icon in the event glyph set.
+- **mystic**: Name root of the aspect pattern whose door emoji maps to an SVG icon in the event glyph set.
 - **nadir**: Event name for the lowest point of the Sun or a planet below the horizon, shown with a down-arrow icon.
 - **nautical**: Sun-altitude twilight events, the Dawn, Dusk and Evening variants, each mapped to its own SVG icon.
 - **nebula**: A cloud of gas and dust in space, as in the Crab Nebula and Orion Nebula deep-sky points.
@@ -221,15 +221,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **novile**: Harmonic aspect at 40 degrees, the ninth harmonic, named in event labels such as Sun novile Pluto.
 - **obliquity**: Earth's axial tilt (`OBLIQUITY_DEGREES`) used by `eclipticToEquatorial` to convert sign longitudes for camera focus.
 - **observer**: The viewer position on Earth, from which local times, horizons and eclipses are measured.
-- **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own PNG icon.
+- **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own SVG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
 - **older**: Names a shared link written before a rename, whose rule the Group facet still reads and rewrites on the next grouping change.
 - **openable**: Names the levels a time label's menu can open, listed in the `OPENABLE_LEVELS` constant of use-time-label-levels.constants.ts.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
-- **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.
+- **opposition**: The 180-degree aspect, harmonic 2, mapped to its own SVG icon in the glyph set.
 - **orcus**: The event glyph for the trans-Neptunian object Orcus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
-- **ostara**: Seasonal festival event, the spring equinox name here, mapped to a PNG icon in the glyph set.
+- **ostara**: Seasonal festival event, the spring equinox name here, mapped to an SVG icon in the glyph set.
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Stopping the Skyfield layout's playback where it stands, from its Play strip.
@@ -262,16 +262,16 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **prograde**: Direction of a planet moving forward through the zodiac, mapped to its own SVG icon.
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
-- **quadruple**: Stellium label for four bodies clustered together, mapped to a PNG icon in the glyph set.
+- **quadruple**: Stellium label for four bodies clustered together, mapped to an SVG icon in the glyph set.
 - **quaoar**: The event glyph for the trans-Neptunian dwarf planet Quaoar, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **quarter**: Calendar quarter of the year, a group field keying events like 2026-Q1, and a Moon phase.
-- **quincunx**: The 150-degree minor aspect, mapped to its own PNG icon in the glyph set.
-- **quintile**: The 72-degree aspect, a fifth-harmonic, mapped to its own PNG icon in the glyph set.
+- **quincunx**: The 150-degree minor aspect, mapped to its own SVG icon in the glyph set.
+- **quintile**: The 72-degree aspect, a fifth-harmonic, mapped to its own SVG icon in the glyph set.
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
 - **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
 - **reconnect**: The browser coming back online, on which the query client is set not to read again.
-- **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own PNG icon via a door emoji.
+- **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
 - **refetch**: Reading a query again from the API, as a Retry button does after a failed read.
 - **repeller**: The Dipole Repeller, a void that galaxies stream away from, a deep-sky point with its own mark in the tag menus.
@@ -280,22 +280,22 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
 - **rotation**: The screen turn of right ascension 0h in a skyfield frame, in degrees, as in `rotationDegrees`.
 - **sagittarius**:
-- **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own PNG icon in the glyph set.
+- **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own SVG icon in the glyph set.
 - **saturn**: Ringed planet whose glyph and aspect events, such as Mars squares, appear across the calendar.
 - **scene**: Everything drawn in the sky at one instant: the sky, bodies, almanac, highlight and symbol mode.
 - **scorpio**: Zodiac sign of the scorpion, whose glyph maps to its own SVG icon in the glyph set.
 - **screenshot**: Image of the running app kept under documentation/screenshots, named for when it was captured and the view it shows; a compared view has a `_before` and an `_after`.
 - **season**: The quarter of the ecliptic from a solstice or equinox, a skyfield focus target such as `season:spring`.
 - **sedna**: The event glyph for the trans-Neptunian object Sedna, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
-- **semisextile**: The 30-degree minor aspect, mapped to its own PNG icon in the glyph set.
+- **semisextile**: The 30-degree minor aspect, mapped to its own SVG icon in the glyph set.
 - **semisquare**:
 - **separation**:
-- **septile**: The 51.43-degree aspect, a seventh harmonic, mapped to its own PNG icon in the glyph set.
+- **septile**: The 51.43-degree aspect, a seventh harmonic, mapped to its own SVG icon in the glyph set.
 - **septuple**: Stellium label for a cluster of seven bodies, mapped to a symbol in the stellium constants.
 - **serial**: The counter on an Expand all request, so a repeated ask is told from the one before it and answered again.
 - **sesquiquadrate**:
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
-- **sextuple**: Stellium label for six bodies clustered together, mapped to its own PNG icon in the glyph set.
+- **sextuple**: Stellium label for six bodies clustered together, mapped to its own SVG icon in the glyph set.
 - **shapley**: The Shapley Attractor, the supercluster of galaxies beyond the Great Attractor, named for the astronomer Harlow Shapley.
 - **sidereal**: Local sidereal time as an angle, which turns the sky; `computePolarView` and `computeBackdropView` take it.
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
@@ -332,9 +332,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Signs view filters by.
 - **trapeze**: Four-body aspect pattern that no code in this project uses, so only this glossary names it.
 - **tredecile**:
-- **tridecile**: The 108-degree aspect, mapped to its own PNG icon in the glyph set.
+- **tridecile**: The 108-degree aspect, mapped to its own SVG icon in the glyph set.
 - **trine**: The 120-degree aspect, a harmonic-three pattern, shown in event names with a triangle glyph.
-- **trioctile**: The 135-degree aspect, mapped to its own PNG icon in the glyph set.
+- **trioctile**: The 135-degree aspect, mapped to its own SVG icon in the glyph set.
 - **triseptile**: A 154.29-degree aspect in the seventh-harmonic family, which no code in this project uses.
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
 - **twin**:
@@ -366,7 +366,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **winter**: Names the December solstice in the Yearly cycle tags, the Sun's southernmost point.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.
 - **york**: Second word of the `America/New_York` time zone that tests render the calendar in.
-- **yule**: Seasonal festival event at the winter solstice, mapped to its own PNG icon in the glyph set.
+- **yule**: Seasonal festival event at the winter solstice, mapped to its own SVG icon in the glyph set.
 - **zenith**: Point directly overhead, shown as an upward-arrow event glyph with its own SVG icon.
 - **zodiac**: Twelve signs along the ecliptic, the sky backdrop default constellation set and a filter group.
 
