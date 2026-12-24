@@ -28,6 +28,12 @@ export interface QueryMenuColorInput {
   value: string;
 }
 
+/** The rows drawn, and whether a search left matches out. */
+export interface QueryMenuDrawn {
+  isCut: boolean;
+  rows: QueryMenuRow[];
+}
+
 /** What a branch's ellipsis menu reads and edits. */
 export interface QueryMenuEllipsis {
   limit: QueryMenuLimit | undefined;

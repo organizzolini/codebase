@@ -170,6 +170,7 @@ export class JupyterService {
     });
     const pythonResult = this.pythonService.analyzeContents({
       command: args.pythonCommand,
+      commandDirectory: args.commandDirectory,
       contents: parts.codeSources,
       workingDirectory: args.workingDirectory,
     });

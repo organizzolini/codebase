@@ -214,12 +214,30 @@ module "kubernetes" {
   depends_on = [module.linode.cluster_ready_id]
 }
 
+# 🔎 Read-only Access
+
+module "cluster_reader" {
+  source = "./modules/cluster-reader"
+
+  namespace = module.kubernetes.platform_namespace
+  port_forward_namespaces = concat(
+    [module.kubernetes.platform_namespace],
+    [for database in module.database : database.namespace],
+  )
+  postgres_reader_secret_names = [for database in module.database : database.reader_secret_name]
+  server                       = local.server
+  certificate_authority_data   = base64encode(local.ca)
+
+  # The ClusterRole references nothing that waits for the cluster.
+  depends_on = [module.linode.cluster_ready_id]
+}
+
 # 🚀 Applications
 
 # One entry per deployed project, so every database is set up the same way.
 module "database" {
   source   = "../../projects/common/persistence/infrastructure/terraform/database"
-  for_each = toset(["caelundas", "enumerrans"])
+  for_each = toset(["caelundas", "enumerrans", "meanderaw"])
 
   project            = each.key
   platform_namespace = module.kubernetes.platform_namespace

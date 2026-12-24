@@ -56,6 +56,10 @@ export const forwardExitedMessage = (detail: string): string =>
 export const forwardTimeoutMessage = (seconds: number): string =>
   `kubectl port-forward was not ready after ${String(seconds)} seconds: check that your kubeconfig points at the cluster`;
 
+/** Message: a connection the forward read no Secret for. */
+export const accessNotOpenedMessage = (access: string): string =>
+  `The port forward was not opened for ${access} access`;
+
 /** Message: the role's Secret could not be read. */
 export const secretUnreadableMessage = (
   secret: string,

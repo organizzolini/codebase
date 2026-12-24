@@ -4,9 +4,6 @@ import type { HclResult } from "./hcl.types";
 
 // 🔑 Public Constants
 
-/** Matches a block header, capturing the kind of block it opens. */
-export const HCL_BLOCK_PATTERN = /^([A-Za-z_]\w*)\s+(?:"[^"]*"\s*)*\{/;
-
 /** Matches an attribute assignment. */
 export const HCL_ATTRIBUTE_PATTERN = /^[A-Za-z_]\w*\s*=/;
 

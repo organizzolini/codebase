@@ -16,6 +16,11 @@ import { PostgresqlPortForwardService } from "./postgresql-port-forward.service"
 /** A fake `kubectl` answering secrets and forwards. */
 const FAKE_KUBECTL = `#!/bin/sh
 if [ "$1" = "get" ]; then
+  echo "$3" >> "$FAKE_KUBECTL_DIRECTORY/secrets.read"
+  if [ "$FAKE_KUBECTL_MODE" = "reader-only" ] && [ "$3" != "fixture-postgres-reader" ]; then
+    echo "Error from server (Forbidden): secrets \\"$3\\" is forbidden" >&2
+    exit 1
+  fi
   if [ "$FAKE_KUBECTL_MODE" = "no-secret" ]; then
     echo 'Error from server (NotFound): secrets "fixture-postgres" not found' >&2
     exit 1
@@ -25,7 +30,7 @@ if [ "$1" = "get" ]; then
     exit 0
   fi
   printf '{"data":{"username":"%s","password":"%s"}}' \\
-    "$(printf fixture_username | base64)" "$(printf hunter2-secret | base64)"
+    "$(printf '%s_username' "\${3%-postgres}" | base64)" "$(printf hunter2-secret | base64)"
   exit 0
 fi
 echo "$$" > "$FAKE_KUBECTL_DIRECTORY/forward.pid"
@@ -45,6 +50,9 @@ echo "Forwarding from 127.0.0.1:$port -> 5432"
 exec sleep 300
 `;
 
+/** The options of a sync that only writes to the cluster. */
+const writeAccess = { access: ["write"], project: "fixture" } as const;
+
 /** The pid the fake `kubectl port-forward` wrote. */
 function forwardPid(directory: string): number {
   return Number(fs.readFileSync(path.join(directory, "forward.pid"), "utf8"));
@@ -58,6 +66,14 @@ function isRunning(pid: number): boolean {
   } catch {
     return false;
   }
+}
+
+/** The Secrets the fake `kubectl` was asked for, in order. */
+function secretsRead(directory: string): string[] {
+  return fs
+    .readFileSync(path.join(directory, "secrets.read"), "utf8")
+    .trim()
+    .split("\n");
 }
 
 /** Puts the fake `kubectl` first on PATH and returns its working directory. */
@@ -79,11 +95,9 @@ describe(PostgresqlPortForwardService, () => {
 
     const directory = useFakeKubectl();
 
-    const forward = await new PostgresqlPortForwardService().open({
-      project: "fixture",
-    });
+    const forward = await new PostgresqlPortForwardService().open(writeAccess);
     onTestFinished(forward.close);
-    const staging = forward.connect("staging");
+    const staging = forward.connect("staging", "write");
 
     expect(staging).toStrictEqual({
       database: "fixture_staging",
@@ -92,7 +106,7 @@ describe(PostgresqlPortForwardService, () => {
       port: staging.port,
       username: "fixture_username",
     });
-    expect(forward.connect("production")).toStrictEqual({
+    expect(forward.connect("production", "write")).toStrictEqual({
       ...staging,
       database: "fixture_production",
     });
@@ -102,14 +116,87 @@ describe(PostgresqlPortForwardService, () => {
     );
   });
 
+  it.each([
+    ["read", ["read"], ["fixture-postgres-reader"]],
+    ["write", ["write"], ["fixture-postgres"]],
+    [
+      "both",
+      ["read", "write"],
+      ["fixture-postgres-reader", "fixture-postgres"],
+    ],
+  ] as const)(
+    "reads only the Secrets of the access it is given: %s",
+    async (_name, access, secrets) => {
+      expect.hasAssertions();
+
+      const directory = useFakeKubectl();
+
+      const forward = await new PostgresqlPortForwardService().open({
+        access,
+        project: "fixture",
+      });
+      onTestFinished(forward.close);
+
+      expect(secretsRead(directory)).toStrictEqual(secrets);
+    },
+  );
+
+  it("connects each access with its own role", async () => {
+    expect.hasAssertions();
+
+    useFakeKubectl();
+
+    const forward = await new PostgresqlPortForwardService().open({
+      access: ["read", "write"],
+      project: "fixture",
+    });
+    onTestFinished(forward.close);
+
+    expect(forward.connect("staging", "read").username).toBe(
+      "fixture-postgres-reader_username",
+    );
+    expect(forward.connect("production", "write").username).toBe(
+      "fixture_username",
+    );
+  });
+
+  it("refuses to connect with an access it was not opened for", async () => {
+    expect.hasAssertions();
+
+    useFakeKubectl();
+
+    const forward = await new PostgresqlPortForwardService().open({
+      access: ["read"],
+      project: "fixture",
+    });
+    onTestFinished(forward.close);
+
+    expect(() => forward.connect("production", "write")).toThrow(
+      PostgresPortForwardError,
+    );
+  });
+
+  it("stops before the forward when only the reader's Secret can be read", async () => {
+    expect.hasAssertions();
+
+    const directory = useFakeKubectl("reader-only");
+
+    const failure = new PostgresqlPortForwardService().open({
+      access: ["read", "write"],
+      project: "fixture",
+    });
+
+    await expect(failure).rejects.toThrow(/fixture-postgres.*forbidden/su);
+    await expect(failure).rejects.not.toThrow(/hunter2-secret/u);
+    expect(fs.existsSync(path.join(directory, "forward.pid"))).toBe(false);
+  });
+
   it("keeps the forward running until it is closed", async () => {
     expect.hasAssertions();
 
     const directory = useFakeKubectl();
 
-    const forward = await new PostgresqlPortForwardService().open({
-      project: "fixture",
-    });
+    const forward = await new PostgresqlPortForwardService().open(writeAccess);
 
     expect(isRunning(forwardPid(directory))).toBe(true);
 
@@ -122,9 +209,7 @@ describe(PostgresqlPortForwardService, () => {
     expect.hasAssertions();
 
     useFakeKubectl();
-    const forward = await new PostgresqlPortForwardService().open({
-      project: "fixture",
-    });
+    const forward = await new PostgresqlPortForwardService().open(writeAccess);
 
     await forward.close();
 
@@ -137,7 +222,7 @@ describe(PostgresqlPortForwardService, () => {
     const directory = useFakeKubectl("no-secret");
 
     await expect(
-      new PostgresqlPortForwardService().open({ project: "fixture" }),
+      new PostgresqlPortForwardService().open(writeAccess),
     ).rejects.toThrow(/fixture-postgres.*not found/su);
 
     expect(fs.existsSync(path.join(directory, "forward.pid"))).toBe(false);
@@ -149,7 +234,7 @@ describe(PostgresqlPortForwardService, () => {
     useFakeKubectl("forward-fails");
 
     await expect(
-      new PostgresqlPortForwardService().open({ project: "fixture" }),
+      new PostgresqlPortForwardService().open(writeAccess),
     ).rejects.toThrow(PostgresPortForwardError);
   });
 
@@ -158,12 +243,10 @@ describe(PostgresqlPortForwardService, () => {
 
     useFakeKubectl("noisy");
 
-    const forward = await new PostgresqlPortForwardService().open({
-      project: "fixture",
-    });
+    const forward = await new PostgresqlPortForwardService().open(writeAccess);
     onTestFinished(forward.close);
 
-    expect(forward.connect("production").port).toBeGreaterThan(0);
+    expect(forward.connect("production", "write").port).toBeGreaterThan(0);
   });
 
   it("refuses a Secret that holds no username and password", async () => {
@@ -172,7 +255,7 @@ describe(PostgresqlPortForwardService, () => {
     useFakeKubectl("bad-secret");
 
     await expect(
-      new PostgresqlPortForwardService().open({ project: "fixture" }),
+      new PostgresqlPortForwardService().open(writeAccess),
     ).rejects.toThrow(/fixture-postgres.*no username and password/su);
   });
 
@@ -184,7 +267,7 @@ describe(PostgresqlPortForwardService, () => {
     });
 
     await expect(
-      new PostgresqlPortForwardService().open({ project: "fixture" }),
+      new PostgresqlPortForwardService().open(writeAccess),
     ).rejects.toThrow(/Could not read the fixture-postgres Secret.*ENOENT/su);
   });
 
@@ -194,9 +277,7 @@ describe(PostgresqlPortForwardService, () => {
     mockProcessExit();
     const directory = useFakeKubectl();
     const before = process.listeners("SIGINT");
-    const forward = await new PostgresqlPortForwardService().open({
-      project: "fixture",
-    });
+    const forward = await new PostgresqlPortForwardService().open(writeAccess);
     onTestFinished(forward.close);
     const handler = process
       .listeners("SIGINT")
@@ -216,9 +297,7 @@ describe(PostgresqlPortForwardService, () => {
     mockProcessExit();
     const directory = useFakeKubectl();
     const before = process.listeners("SIGTERM");
-    const forward = await new PostgresqlPortForwardService().open({
-      project: "fixture",
-    });
+    const forward = await new PostgresqlPortForwardService().open(writeAccess);
     onTestFinished(forward.close);
     const handler = process
       .listeners("SIGTERM")
@@ -237,9 +316,7 @@ describe(PostgresqlPortForwardService, () => {
 
     useFakeKubectl();
     const before = process.listeners("SIGTERM");
-    const forward = await new PostgresqlPortForwardService().open({
-      project: "fixture",
-    });
+    const forward = await new PostgresqlPortForwardService().open(writeAccess);
 
     await forward.close();
 

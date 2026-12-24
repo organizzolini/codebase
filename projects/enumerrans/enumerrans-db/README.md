@@ -27,7 +27,8 @@ synchronizes the schema.
 nothing where `enumerrans.numbers` exists, or throws if `metric_expressions.path` is
 missing there, since that database has to be rebuilt. `1798022796364` drops the tables of the
 removed groups and filters. Reverting it recreates them empty, with `filters.numbers`
-as `bytea`.
+as `bytea`. `1798039131618` writes the DuckLake copy delta-encoded and uncompressed,
+and marks it to be written again.
 
 ### Tags and analytical copies
 
@@ -42,6 +43,14 @@ when the number carries that tag or any beneath it. A write to `numbers`,
 the table within about a minute, as the shared
 [analytical ingest](../../common/persistence/README.md#analytical-ingest) does.
 The migrations therefore need a database with `pg_duckdb` and `pg_ducklake`.
+
+### Seeding a local database
+
+Run `nx run enumerrans-db:seed`; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
+It loads the numbers up to 10,000 with their tags and edges; pass
+`-- --limit maximum=<number>` for another bound.
 
 ### Entity relationship diagram
 
@@ -62,6 +71,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
+- [documentation/timings.md](documentation/timings.md): API timings at 1,000,000 numbers, and how to repeat them
 
 ## Conformetry
 

@@ -40,15 +40,32 @@ describe(GroupingSqlService, () => {
     expect(instance).toBeInstanceOf(GroupingSqlService);
   });
 
-  it("joins a branch's children and other to the rows once", () => {
+  it("joins a branch's children and other once, to rows summed by tag", () => {
     const sql = service.compile(at("primality"));
 
     expect(sql?.grouping).toContain(
+      `group by n."unit", n."prime", n."composite"`,
+    );
+    expect(sql?.measures).toContain(
       `join (values ('unit', 0), ('prime', 1), ('composite', 2), ('other', null::integer)) as h("slug", "rank")`,
     );
     expect(sql?.grouping).not.toContain("union");
     expect(sql?.columns).toStrictEqual(["unit", "prime", "composite"]);
     expect(sql?.metrics).toBeUndefined();
+  });
+
+  it("sums a measure by tag, then over each heading's sums", () => {
+    const sql = service.compile(
+      at("primality", { metrics: ["mean-aliquot-sum"] }),
+    );
+
+    expect(sql?.grouping).toContain(
+      `sum(n."aliquot_sum") as "sum-aliquot-sum"`,
+    );
+    expect(sql?.measures).toContain(
+      `sum(n."sum-aliquot-sum")::double precision as "sum-aliquot-sum"`,
+    );
+    expect(sql?.measures).toContain(`sum(n."count")::integer as "count"`);
   });
 
   it("reads only the columns of the measures asked", () => {
@@ -68,18 +85,18 @@ describe(GroupingSqlService, () => {
       }),
     );
 
-    expect(sql?.grouping).toContain(
+    expect(sql?.measures).toContain(
       `join (values ('deficient', 0), ('weird', 1)) as h("slug", "rank")`,
     );
     expect(sql?.columns).toStrictEqual(["deficient", "weird"]);
   });
 
   it("lists only direct children when none is chosen", () => {
-    expect(service.compile(at("abundance"))?.grouping).not.toContain("weird");
+    expect(service.compile(at("abundance"))?.measures).not.toContain("weird");
   });
 
   it("leaves a disabled child out, even when chosen", () => {
-    expect(service.compile(at("near-misses"))?.grouping).not.toContain(
+    expect(service.compile(at("near-misses"))?.measures).not.toContain(
       "quasi-perfect",
     );
     expect(
@@ -100,7 +117,9 @@ describe(GroupingSqlService, () => {
       }),
     );
 
-    expect(sql?.measures).toContain(`where g."rank" = $2::text::bigint`);
+    expect(sql?.measures).toContain(
+      `join (values ($2::text::bigint)) as c("rank") on c."rank" = coalesce(g."rank", -1)`,
+    );
     expect(parameters).toStrictEqual([7, 15]);
   });
 

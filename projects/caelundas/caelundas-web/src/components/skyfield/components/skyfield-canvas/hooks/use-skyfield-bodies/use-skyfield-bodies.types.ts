@@ -8,6 +8,8 @@ import type { SkyfieldView } from "../use-skyfield-view/use-skyfield-view.types"
 /** A badge's symbol and words. */
 export interface SkyfieldBadge {
   color: string;
+  /** The icon file drawn in place of the symbols. */
+  file?: string | undefined;
   /** Height of the icons above the point. */
   iconY: number;
   symbols: string;

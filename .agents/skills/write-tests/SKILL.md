@@ -70,6 +70,8 @@ List each package a test imports as a development dependency. Domain fixture bui
 - Test a resumable command by stopping it partway, resuming it, and comparing the stored result with an uninterrupted run's. A first run that finishes proves nothing about resuming, because the next one starts fresh anyway.
 - Fix clocks and random sources for time- or math-heavy logic so a branch test stays stable.
 - Control the order of asynchronous work; never rely on it. Have the stand-in hold a response until the test releases it, and await the request itself. A fixed delay, a default `vi.waitFor` limit, or an assumption that one request leaves before another passes locally and fails on the slower CI runner.
+- Run git in a test with every `GIT_*` variable taken out of its environment. A commit hook sets `GIT_DIR`, which outranks `-C` and the working directory, so a test that commits to a temporary repository commits to this one instead.
+- When code picks one of several candidates, run its test with the candidates in reverse order too. Whichever comes first wins by accident, and a test in one order never shows it.
 - Give a slow test its own timeout, sized from CI, rather than raising the project's default ([performance.md](references/performance.md)).
 
 ## References

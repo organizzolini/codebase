@@ -2,6 +2,44 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.0](https://github.com/organizzolini/codebase/compare/v8.0.1...v8.1.0) (2026-12-24)
+
+### ✨ Features
+
+* **persistence,infrastructure:** ✨ read cluster databases with a read-only login ([#3797](https://github.com/organizzolini/codebase/issues/3797)) ([563f390](https://github.com/organizzolini/codebase/commit/563f39051ad4535197f2e06616e605a3b2ed05fd)), closes [#3782](https://github.com/organizzolini/codebase/issues/3782), references [#3781](https://github.com/organizzolini/codebase/issues/3781)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from shipping the codometer change report ([#3822](https://github.com/organizzolini/codebase/issues/3822)) ([3ad6b3a](https://github.com/organizzolini/codebase/commit/3ad6b3afe03ccaa986fbf329eee1f8aea164b752)), closes [#3756](https://github.com/organizzolini/codebase/issues/3756), references [#3780](https://github.com/organizzolini/codebase/issues/3780) [#3803](https://github.com/organizzolini/codebase/issues/3803) [#3810](https://github.com/organizzolini/codebase/issues/3810) [#3818](https://github.com/organizzolini/codebase/issues/3818)
+
+## [8.0.1](https://github.com/organizzolini/codebase/compare/v8.0.0...v8.0.1) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 start the skyfield glide with the layout change ([#3824](https://github.com/organizzolini/codebase/issues/3824)) ([b5a9e2e](https://github.com/organizzolini/codebase/commit/b5a9e2e5f750a9e70c11087b8d817b757b9691d4)), closes [#3821](https://github.com/organizzolini/codebase/issues/3821), references [#3806](https://github.com/organizzolini/codebase/issues/3806)
+
+## [8.0.0](https://github.com/organizzolini/codebase/compare/v7.29.0...v8.0.0) (2026-12-24)
+
+### ⚠ BREAKING CHANGES
+
+* **codometer,configuration,integration:** 💥 list every change by type in the codometer section ([#3810](https://github.com/organizzolini/codebase/issues/3810))
+
+### ✨ Features
+
+* **codometer,configuration,integration:** 💥 list every change by type in the codometer section ([#3810](https://github.com/organizzolini/codebase/issues/3810)) ([d1090b2](https://github.com/organizzolini/codebase/commit/d1090b2fded09f13ece4c6e25114226d0f713d18)), closes [#3773](https://github.com/organizzolini/codebase/issues/3773) [#3776](https://github.com/organizzolini/codebase/issues/3776), references [#3711](https://github.com/organizzolini/codebase/issues/3711) [#3515](https://github.com/organizzolini/codebase/issues/3515) [#3670](https://github.com/organizzolini/codebase/issues/3670) [#3444](https://github.com/organizzolini/codebase/issues/3444) [#3711](https://github.com/organizzolini/codebase/issues/3711) [#3756](https://github.com/organizzolini/codebase/issues/3756) [#3803](https://github.com/organizzolini/codebase/issues/3803)
+* **codometer:** ✨ list what a branch changed by configured types ([#3803](https://github.com/organizzolini/codebase/issues/3803)) ([73d60fa](https://github.com/organizzolini/codebase/commit/73d60fa28a3aab9567f33daff5e270d6c4d444f9)), closes [#3761](https://github.com/organizzolini/codebase/issues/3761), references [#3773](https://github.com/organizzolini/codebase/issues/3773) [#3444](https://github.com/organizzolini/codebase/issues/3444) [#3756](https://github.com/organizzolini/codebase/issues/3756) [#3780](https://github.com/organizzolini/codebase/issues/3780)
+* **enumerrans,persistence,presentation:** ✨ serve one million numbers ([#3777](https://github.com/organizzolini/codebase/issues/3777)) ([738877a](https://github.com/organizzolini/codebase/commit/738877aa719ec36621daf82c17c345f8f1f9f8d2)), closes [#3676](https://github.com/organizzolini/codebase/issues/3676), references [#3671](https://github.com/organizzolini/codebase/issues/3671) [#3720](https://github.com/organizzolini/codebase/issues/3720)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 explain a failed events request by its cause ([#3819](https://github.com/organizzolini/codebase/issues/3819)) ([548eef1](https://github.com/organizzolini/codebase/commit/548eef15bf27a5605387c9d89da03f8dd332fb02)), closes [#3484](https://github.com/organizzolini/codebase/issues/3484)
+* **codometer:** 🐛 report a failed input instead of dropping its project ([#3780](https://github.com/organizzolini/codebase/issues/3780)) ([96d935d](https://github.com/organizzolini/codebase/commit/96d935d7dc23ce67d9a6df5afe7d724cfc15884b)), closes [#3757](https://github.com/organizzolini/codebase/issues/3757), references [#3756](https://github.com/organizzolini/codebase/issues/3756)
+* **presentation:** 🐛 give the level strip's bulk changes a name of their own ([#3818](https://github.com/organizzolini/codebase/issues/3818)) ([35f11b5](https://github.com/organizzolini/codebase/commit/35f11b5fd2cc9502c289a5447e0575d12e185129)), closes [#3817](https://github.com/organizzolini/codebase/issues/3817), references [#3813](https://github.com/organizzolini/codebase/issues/3813) [#3810](https://github.com/organizzolini/codebase/issues/3810)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from shipping the skyfield canvas ([#3816](https://github.com/organizzolini/codebase/issues/3816)) ([4b3ad11](https://github.com/organizzolini/codebase/commit/4b3ad116d1728cf37d83dc91574a3c726a655b43)), closes [#3815](https://github.com/organizzolini/codebase/issues/3815), references [#3806](https://github.com/organizzolini/codebase/issues/3806)
+
 ## [7.29.0](https://github.com/organizzolini/codebase/compare/v7.28.0...v7.29.0) (2026-12-24)
 
 ### ✨ Features

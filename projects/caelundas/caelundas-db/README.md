@@ -33,6 +33,15 @@ would try to create its tables again: reset it with
 `nx run persistence:postgres:recreate`, then start an application or run
 `nx run caelundas-db:migration:run`.
 
+### Seeding a local database
+
+Run `nx run caelundas-db:seed`; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
+It loads this UTC month's calendar events and their tags, or those of
+`-- --limit start=<date> --limit end=<date>`, and every row of the other listed
+tables.
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file
@@ -54,7 +63,6 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
 - [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the tag trees and the analytical copies
 - [documentation/catalog-tables.md](documentation/catalog-tables.md): The 18 measures the migrations seed
-- [infrastructure/benchmark/README.md](infrastructure/benchmark/README.md): The century-scale metrics benchmark on DuckLake, its timings and decisions
 
 ## 🔭 Caelundas Database
 

@@ -1,4 +1,10 @@
-import { OBLIQUITY_DEGREES } from "../use-skyfield/skyfield.constants";
+import {
+  EPOCH_MILLISECONDS,
+  EPOCH_SIDEREAL_DEGREES,
+  MILLISECONDS_PER_MINUTE,
+  OBLIQUITY_DEGREES,
+  SIDEREAL_DEGREES_PER_MINUTE,
+} from "../use-skyfield/skyfield.constants";
 
 // 🌎 Public Functions
 
@@ -20,6 +26,22 @@ export function clampNumber(
   maximum: number,
 ): number {
   return Math.min(maximum, Math.max(minimum, value));
+}
+
+/** Local sidereal time in degrees, from the start of the minute as the API reads it. */
+export function computeSiderealDegrees(
+  timeMs: number,
+  longitudeDegrees: number,
+): number {
+  const minutes = Math.floor(
+    (timeMs - EPOCH_MILLISECONDS) / MILLISECONDS_PER_MINUTE,
+  );
+  const degrees =
+    EPOCH_SIDEREAL_DEGREES +
+    SIDEREAL_DEGREES_PER_MINUTE * minutes +
+    longitudeDegrees;
+
+  return ((degrees % 360) + 360) % 360;
 }
 
 /**

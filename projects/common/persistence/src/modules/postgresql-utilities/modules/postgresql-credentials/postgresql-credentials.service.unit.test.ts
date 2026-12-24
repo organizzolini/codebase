@@ -31,6 +31,18 @@ describe(PostgresqlCredentialsService, () => {
     expect(instance).toBeInstanceOf(PostgresqlCredentialsService);
   });
 
+  it("builds an unopened driver connection to one database", () => {
+    const dataSource = service.dataSource(CONNECTION);
+
+    expect(dataSource.isInitialized).toBe(false);
+    expect(dataSource.options).toStrictEqual({
+      applicationName: "database",
+      logging: false,
+      type: "postgres",
+      ...CONNECTION,
+    });
+  });
+
   describe("describePostgresFailure", () => {
     it.each([
       [" boom\n", undefined, "boom"],

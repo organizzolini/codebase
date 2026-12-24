@@ -47,7 +47,7 @@ export function toAddedLevels(
 }
 
 /** A bulk pick's changes, where a group dropped takes its options too. */
-export function toBulkChanges(
+export function toBulkLevelChanges(
   ticked: readonly string[],
   next: readonly string[],
 ): QueryPickChanges {
@@ -178,7 +178,7 @@ export function toTreeMenu(context: Readonly<TreeContext>): QueryMenuModel {
     },
     relations: {
       onValueChange: (next) => {
-        onChanges(toBulkChanges(ticked, next), at);
+        onChanges(toBulkLevelChanges(ticked, next), at);
       },
       value: [...new Set(counted)],
     },

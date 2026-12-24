@@ -21,6 +21,8 @@
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "remark": "catalog:",
+    "remark-gfm": "catalog:",
     "vitest": "catalog:"
   },
   "exports": {
@@ -68,5 +70,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.148"
+  "version": "0.0.149"
 }

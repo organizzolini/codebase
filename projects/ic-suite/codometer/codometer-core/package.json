@@ -8,8 +8,10 @@
     "@codometer/interface": "workspace:*",
     "@codometer/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
+    "esquery": "catalog:",
     "ignore": "catalog:",
     "mdast": "catalog:",
+    "oxc-parser": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
     "postcss": "catalog:",
@@ -29,6 +31,7 @@
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
+    "@types/esquery": "catalog:",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -84,5 +87,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.147"
+  "version": "0.0.148"
 }

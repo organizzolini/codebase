@@ -17,15 +17,18 @@ Use this skill when you need to:
 
 ## Prerequisites
 
-- The local PostgreSQL container must be running. Use `nx run persistence:postgres:up` if needed.
+- Fill the database first with `nx run <project>-db:seed`: it starts Postgres and migrates, and for `caelundas` and `enumerrans` also loads production data. To only start the container, use `nx run persistence:postgres:up`.
 - `psql` (PostgreSQL client) must be installed locally.
 - Know which project's data you are querying. Each database-backed project has its own database, schema, and role:
 
   | Project      | Database                 | Schema       | Role / password                               |
   | ------------ | ------------------------ | ------------ | --------------------------------------------- |
   | `affirmancy` | `affirmancy_development` | `affirmancy` | `affirmancy_username` / `affirmancy_password` |
+  | `caelundas`  | `caelundas_development`  | `caelundas`  | `caelundas_username` / `caelundas_password`   |
+  | `enumerrans` | `enumerrans_development` | `enumerrans` | `enumerrans_username` / `enumerrans_password` |
   | `lexico`     | `lexico_development`     | `lexico`     | `lexico_username` / `lexico_password`         |
   | `meanderaw`  | `meanderaw_development`  | `meanderaw`  | `meanderaw_username` / `meanderaw_password`   |
+  | `sempientor` | `sempientor_development` | `sempientor` | `sempientor_username` / `sempientor_password` |
 
   Lexico's dictionary and literature tables live in `lexico_development`.`lexico`, not in `postgres`.`public`.
 

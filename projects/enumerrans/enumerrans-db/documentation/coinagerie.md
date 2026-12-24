@@ -26,7 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
 - **divisor**: A number that divides another with no remainder.
 - **ducklake**: The lakehouse format `pg_ducklake` stores the analytical copies in.
-- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
+- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved where that is open. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
@@ -46,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
 - **perfection**: Only in Perfection family: perfect numbers and their variants and relatives.
+- **pgoption**: In `PGOPTIONS`, the libpq variable of server settings for each connection, which the `sync` target uses to set the schema search path.
 - **plpgsql**: The Postgres procedural language the guard triggers are written in.
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.

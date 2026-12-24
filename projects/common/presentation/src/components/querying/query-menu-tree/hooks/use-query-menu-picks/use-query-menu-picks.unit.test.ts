@@ -8,7 +8,7 @@ import { useQueryMenuPicks } from "./use-query-menu-picks";
 const ROWS = listRows([{ label: "One", value: "one" }], {
   open: [],
   query: "",
-});
+}).rows;
 
 describe(useQueryMenuPicks, () => {
   it("picks a row, and shares nothing with no verb", () => {
@@ -48,7 +48,7 @@ describe(useQueryMenuPicks, () => {
         },
       ],
       { open: [], query: "" },
-    );
+    ).rows;
     const { result } = renderHook(() =>
       useQueryMenuPicks(rows, {
         limit: { blocks: (added) => added.includes("range"), reason: "No." },

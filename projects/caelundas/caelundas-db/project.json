@@ -13,15 +13,6 @@
     "type:package"
   ],
   "targets": {
-    "benchmark": {
-      "cache": false,
-      "description": "Time the century-scale metrics queries on DuckLake against a throwaway analytical Postgres (its own compose project on port 5440, never the developer's containers): generate 5 million events, then time the year, decade and century windows at the pod-equal limits (2 CPUs, 1 GB) and at the candidate size (4 CPUs, 6 GB), with a sweep of duckdb.max_memory and duckdb.threads. Needs the persistence-postgres:local image and Docker; results go to output/caelundas-benchmark",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "bash infrastructure/benchmark/benchmark.sh",
-        "cwd": "{projectRoot}"
-      }
-    },
     "build": {
       "executor": "@nx/js:tsc",
       "options": {
@@ -125,6 +116,14 @@
       "options": {
         "command": "SWC_NODE_PROJECT=projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register projects/common/persistence/src/persistence.main.ts render-tree-data --source-uri \"postgresql://${CAELUNDAS_POSTGRES_USERNAME:?set CAELUNDAS_POSTGRES_USERNAME}:${CAELUNDAS_POSTGRES_PASSWORD:?set CAELUNDAS_POSTGRES_PASSWORD}@${CAELUNDAS_POSTGRES_HOST:-localhost}:${CAELUNDAS_POSTGRES_PORT:-5432}/${CAELUNDAS_POSTGRES_DATABASE:?set CAELUNDAS_POSTGRES_DATABASE}\" --schema \"${CAELUNDAS_POSTGRES_SCHEMA:-caelundas}\" --entities 'projects/caelundas/caelundas-db/src/**/facets.entities.ts' --table tags {args}",
         "cwd": "{workspaceRoot}"
+      }
+    },
+    "seed": {
+      "options": {
+        "args": "--filter \"calendar_events=start_local_day <= date {end} and end_local_day >= date {start} and exists (select from caelundas.calendar_events where start_local_day between date {start} and date {end})\" --table calendar_event_tags --table calendar_events --table constellation_boundaries --table constellation_edges --table constellations --table stars --table tag_edges --table tags --ingest",
+        "env": {
+          "POSTGRESQL_SEED_SOURCE": "production"
+        }
       }
     },
     "spell-check": {},

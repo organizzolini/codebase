@@ -105,6 +105,7 @@
           "{workspaceRoot}/.gitignore",
           "{workspaceRoot}/configuration/ic-suite/.codometerignore",
           "{workspaceRoot}/configuration/ic-suite/codometer.config.ts",
+          "{workspaceRoot}/configuration/ic-suite/codometer-changes.config.ts",
           "{workspaceRoot}/projects/ic-suite/codometer/*/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/codometer/codometer-nx/executors.json"
         ],
@@ -358,7 +359,7 @@
           }
         },
         "defaultConfiguration": "build",
-        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). `push` tags the image with the project's own package.json version, with BuildKit's default attestation off (the release attests the image through GitHub instead); the deployment project's `push-images` command calls it only for an image whose version the registry lacks. Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
+        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local; extension for persistence, whose second service builds, and pushes, its `local` image as ghcr.io/organizzolini/persistence:local). `push` tags the image with the project's own package.json version, with BuildKit's default attestation off (the release attests the image through GitHub instead); the deployment project's `push-images` command calls it only for an image whose version the registry lacks. Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:container:image"]
@@ -1085,6 +1086,15 @@
       ],
       "description": "Security scanning: secrets, Python AST, dependency vulnerabilities, licenses, and infrastructure misconfiguration. An nx:noop aggregator.",
       "executor": "nx:noop"
+    },
+    "seed": {
+      "cache": false,
+      "description": "Migrate a database project's local database and load part of its production rows, through the persistence postgresql-seed command, one step at a time: start the local services, ensure Postgres, run the migrations, and, when the target sets `POSTGRESQL_SEED_SOURCE` to `production`, sync from production to local and refresh the materialized views. A project declares its limits as `--filter` templates in `options.args`, with `{name}` placeholders that `--limit <name>=<value>` fills, and its defaults there as `--limit`. The command has no `{args}`, so a caller's arguments after `--` follow the project's and a later `--limit` wins; the persistence README lists the options. It only ever writes to the local database. Never cached: it reads and changes live databases.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "SWC_NODE_PROJECT=projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register projects/common/persistence/src/persistence.main.ts postgresql-seed --project {projectName}",
+        "cwd": "{workspaceRoot}"
+      }
     },
     "spell-check": [
       {

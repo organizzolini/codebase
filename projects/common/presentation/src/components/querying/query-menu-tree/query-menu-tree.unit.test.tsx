@@ -596,6 +596,30 @@ describe(QueryMenuTree, () => {
     expect(screen.queryByText("No results")).toBeNull();
   });
 
+  it("says a search was cut beside why its rows cannot be picked", () => {
+    const many = Array.from({ length: 201 }, (_, at) => ({
+      label: `Row ${String(at)}`,
+      value: String(at),
+    }));
+
+    render(
+      <QueryMenuTree
+        items={many}
+        limit={{ blocks: () => true, reason: "Full." }}
+        onValueChange={vi.fn<(value: string[]) => void>()}
+        value={[]}
+        multiple
+      />,
+    );
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "row" },
+    });
+
+    expect(screen.getByRole("status").textContent).toBe(
+      "Full. Showing the first 200 matches.",
+    );
+  });
+
   it("disables a checkable branch's box a cap rules out, still opening it", () => {
     const onValueChange = vi.fn<(value: string[]) => void>();
 

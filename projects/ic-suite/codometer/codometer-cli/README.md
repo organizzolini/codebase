@@ -174,6 +174,8 @@ and is not ignored counts, whether or not it has been committed yet.
 | CSS                     | Rules, selectors, declarations, at-rules, media queries, custom properties                                                                    |
 | Conventions             | Whatever you declare — see below                                                                                                              |
 
+An HCL file that cannot be parsed is skipped with a warning, and leaves every HCL count.
+
 Notebooks are measured by composition rather than by a fourth parser: the
 document is handed to the JSON analyzer, its code cells to the Python analyzer,
 and its markdown cells to the markdown analyzer, leaving only cells, outputs,
@@ -626,12 +628,80 @@ three broken limits is one run to diagnose rather than three. A failure fails
 any run that writes or gates; a run that neither writes nor gates reports it and exits clean, exactly as
 the flag table promises.
 
+## What a branch changed
+
+`codometer compare` writes one markdown section about a branch, for its pull
+request. It posts nothing itself.
+
+```bash
+codometer compare --base main --config codometer.config.ts
+```
+
+It lists what the branch created, updated, deleted and moved. It
+compares with the point where the branch left that ref, and reads both sides
+through git. It needs git 2.34 or later, and enough history to find that point.
+It needs no build, and leaves your index and working tree alone. You declare
+what to list under
+[`changes`](../codometer-input/README.md#changes).
+
+| Flag                       | Purpose                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `--base <ref>`             | **Required.** Compare with the point where the branch left this ref                          |
+| `--head <ref>`             | Compare this ref, which should be the checked-out commit, instead of the working tree        |
+| `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
+| `-d, --directory <path>`   | A folder of the repository to compare. The whole repository is compared                      |
+| `--pull-request-url <url>` | Link every name to its file in this pull request                                             |
+| `--maximum-characters <n>` | Length to cut the section to where it can be, markers included                               |
+| `--baseline <folder>`      | Saved reports from `main`, to compare bundle sizes with. Read against `--directory`          |
+| `--baseline-url <url>`     | The run those reports came from, linked from the bundle sizes                                |
+| `--markdown <file>`        | Splice the section into this document, between `<!-- codometer-changes:start -->` and `:end` |
+| `--output <file>`          | Write the section to this file                                                               |
+
+The working tree includes uncommitted and new files. Project configurations and
+bundle reports are read from the checkout even with `--head`, so check out the
+commit it names. A project configured only in that commit is reported as a
+problem.
+
+With neither `--markdown` nor `--output`, the section is printed.
+
+`--markdown` replaces what stands between the two markers. Each needs a line of
+its own, with nothing but spaces or tabs beside it; otherwise the section is
+appended.
+
+The section holds, in this order:
+
+1. **Problems**, if any: breached limits, and what could not be read or measured.
+2. **One table**, a row for each change and type, naming every item and its
+   projects. Or "No structural changes."
+3. **Also changed**: each changed file that has no row and `ignore` does not
+   name. No type owns it, or its type's `changes` leaves that change out. A file
+   that a type with a `selector` cannot parse is under Problems only.
+4. **Bundle sizes** that changed, compared with the latest `main`. They need
+   each project built, so it has a `codometer-report.json`, and `--baseline`.
+   Without `--baseline`, only a breached size is reported, under Problems.
+5. **All metrics**, a closed fold of the source metrics that changed, for the
+   projects the branch touched. Both sides are measured with the configuration
+   in the working tree.
+
+Created and deleted items exist on one side only. A moved item changed only its
+place or its imports. Any other edit is an update.
+
+When the section would pass `--maximum-characters`, it cuts the metrics, then
+the "Also changed" names, then the names in the table from the bottom row up.
+Each cut says so. Problems and bundle sizes are never cut. A section still too
+long is written whole, with a warning.
+
+It exits 0 whenever it writes the section, breaches and problems included: it
+reports, and never gates. It exits 1, saying why, when it cannot compare: a
+missing or bad flag, a ref git does not know, or a configuration without
+`changes`.
+
 ## Packages
 
 | Package                                                  | Role                                                                                                                    |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | [`@codometer/cli`](README.md)                            | Parses the command line, prints, logs, and sets the exit code. Knows nothing about any particular repository            |
-| [`@codometer/core`](../codometer-core/README.md)         | Measures the repository and runs everything behind `measure`, `changes`, and `configuration`                            |
+| [`@codometer/core`](../codometer-core/README.md)         | Measures the repository and runs everything behind `measure`, `compare`, and `configuration`                            |
 | [`@codometer/input`](../codometer-input/README.md)       | Reads `codometer.config.ts` and resolves exclusions, output destinations, custom statistics, and the Python interpreter |
 | [`@codometer/examples`](../codometer-examples/README.md) | A sample corpus with known contents and one runnable example per behavior above, each asserted by a test                |
 

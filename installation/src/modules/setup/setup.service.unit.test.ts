@@ -94,7 +94,7 @@ describe(SetupService, () => {
       steps.environmentFiles.createEnvironmentFiles,
     ).toHaveBeenCalledWith();
     expect(steps.remoteCache.setUpRemoteCache).toHaveBeenCalledWith();
-    expect(steps.kubeconfig.downloadKubeconfig).toHaveBeenCalledWith();
+    expect(steps.kubeconfig.writeKubeconfig).toHaveBeenCalledWith();
     expect(steps.dependencies.installDependencies).toHaveBeenCalledWith();
     expect(steps.localServices.startLocalServices).not.toHaveBeenCalled();
   });
@@ -113,7 +113,7 @@ describe(SetupService, () => {
     expect(steps.localServices.startLocalServices).toHaveBeenCalledWith();
     expect(steps.shell.configureShell).not.toHaveBeenCalled();
     expect(steps.remoteCache.setUpRemoteCache).not.toHaveBeenCalled();
-    expect(steps.kubeconfig.downloadKubeconfig).not.toHaveBeenCalled();
+    expect(steps.kubeconfig.writeKubeconfig).not.toHaveBeenCalled();
     expect(steps.dependencies.installDependencies).not.toHaveBeenCalled();
   });
 

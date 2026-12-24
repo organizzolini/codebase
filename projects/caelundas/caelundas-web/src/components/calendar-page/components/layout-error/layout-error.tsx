@@ -54,7 +54,7 @@ export function LayoutError(
               : "The events could not be loaded"}
           </EmptyTitle>
           <EmptyDescription className="whitespace-pre-wrap">
-            {String(error)}
+            {error instanceof Error ? error.message : String(error)}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>

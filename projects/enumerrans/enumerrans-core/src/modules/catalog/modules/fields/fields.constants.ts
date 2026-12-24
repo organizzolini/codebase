@@ -32,7 +32,7 @@ export const FIELD_DEFINITIONS: Record<FieldSlug, FieldDefinition> = {
   "aliquot-length": {
     column: "aliquot_length",
     name: "Aliquot length",
-    note: "How many steps the aliquot sequence of n takes before it ends, loops or is capped.",
+    note: "How many steps the aliquot sequence of n takes before it ends or loops; none when it is unresolved or passes 10^12.",
     oeis: ["A098007", "A115350"],
     slug: "aliquot-length",
   },

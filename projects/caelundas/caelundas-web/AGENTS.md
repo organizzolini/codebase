@@ -147,8 +147,8 @@ The app draws the skyfield (the star-field behind the calendar) on a canvas. The
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
 `skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
 `useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
-drifts the backdrop behind the others, gliding between the two when the other's sky arrives
-(`blendFrames`), and publishing a `{ background, frame, options, scene }` drawing each frame;
+drifts the backdrop behind the others, gliding between the two as the layout changes (`blendFrames`), over the last sky until the
+layout's own arrives (`carrySkyfield`), and publishing a `{ background, frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 `skyfield-projection.utilities.ts` alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
@@ -284,10 +284,16 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   no menu passes its own classes. A slider, color or button group sits at the
   row's right, except in the shared strips' menus, which draw it beneath the note.
 - **Tag glyphs.** A tag with an astrological symbol leads with it, from
-  `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`), and a tag that names a category
-  (Dignity, Season, Temporality) keeps a plain icon. A point that belongs to a body joins
+  `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`). `FILE_BY_TAG_NAME` names the artwork
+  of a tag whose symbol is shared or missing (Forming, Season, Decan, Hours); with no emoji
+  it is drawn under the emojis setting too. Any other tag (Dignity, Interval) keeps a plain icon. A point that belongs to a body joins
   the two symbols, as in ♂☊ for Mars's north node. `useTagGlyph` reads the tag's key before
   its label, as same-named tags differ only by key: a transit's Full is not the Full Moon.
+- **Shared event symbols.** Events that share a symbol are told apart by name:
+  `FILE_BY_EVENT_NAME` draws a one-symbol event (Winter, Post-Beltane), and
+  `FILES_BY_NAMED_SYMBOL` picks a symbol's files by words in the name (1️⃣ "in decan" is a stay,
+  not an ingress). `FILE_BY_ECLIPSE` gives a typed eclipse one icon, in place of its luminary
+  and dragon, on events, tags and the skyfield. Artwork no event or tag uses waits in `src/assets/icons/unused/`.
 - **Node menus.** In the Group, Sort and Filter pickers every row reads, left
   to right: a caret (a tag with tags beneath it), a box (a tag that can be
   picked), the tag's icon and name with its note beneath, the count of its
@@ -702,7 +708,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `LayoutError`, announced as an alert, with Retry; a read that fails in a page load fails the
+  `LayoutError`, announced as an alert, with Retry. An answer that is not GraphQL, such as a gateway's
+  error page, is named by its HTTP status (`queryApi`). A read that fails in a page load fails the
   page, and Retry reads the page query again, asking again only for the reads that failed.
 - Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the

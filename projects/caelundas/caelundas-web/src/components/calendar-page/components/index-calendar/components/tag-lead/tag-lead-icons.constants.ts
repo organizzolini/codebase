@@ -1,5 +1,10 @@
 import { createContext } from "react";
 
+import {
+  FILE_BY_ECLIPSE,
+  FILE_BY_EVENT_NAME,
+} from "../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
+
 // 🔐 Private Constants
 
 const GLYPH_BY_PLANET = {
@@ -58,6 +63,84 @@ export const NO_TAG_ICONS: ReadonlyMap<string, string> = new Map();
  */
 export const TagIconsContext =
   createContext<ReadonlyMap<string, string>>(NO_TAG_ICONS);
+
+/**
+ * A tag's own icon file, its symbol being shared or missing.
+ */
+export const FILE_BY_TAG_NAME: Readonly<Record<string, string>> = {
+  ...FILE_BY_EVENT_NAME,
+  // Aspect classes, natures and phases
+  Dissolving: "aspect-dissolving-icon.svg",
+  Exact: "aspect-exact-icon.svg",
+  Forming: "aspect-forming-icon.svg",
+  Hard: "hard-nature-icon.svg",
+  Major: "major-aspects-icon.svg",
+  Minor: "minor-aspects-icon.svg",
+  Neutral: "neutral-nature-icon.svg",
+  Soft: "soft-nature-icon.svg",
+  Specialty: "specialty-aspects-icon.svg",
+  // Groups of asteroids
+  Asteroid: "asteroids-icon.svg",
+  Centaur: "centaurs-icon.svg",
+  "Main Belt": "main-belt-icon.svg",
+  "Trans-Neptunian": "trans-neptunian-icon.svg",
+  "Trans Neptunian": "trans-neptunian-icon.svg",
+  // Planets' directions and their phases with the Sun
+  Closing: "closing-icon.svg",
+  Direction: "direction-icon.svg",
+  "Evening Closing": "evening-closing-icon.svg",
+  "Evening Widening": "evening-widening-icon.svg",
+  "Morning Closing": "morning-closing-icon.svg",
+  "Morning Widening": "morning-widening-icon.svg",
+  Station: "station-icon.svg",
+  Widening: "widening-icon.svg",
+  // Parts of a sign, what signs imply, and dignities
+  Decan: "decans-icon.svg",
+  Detriment: "detriment-icon.svg",
+  Domicile: "domicile-icon.svg",
+  Element: "elements-icon.svg",
+  Exaltation: "exaltation-icon.svg",
+  Fall: "fall-icon.svg",
+  "First Decan": "first-decan-icon.svg",
+  "First Half": "first-half-icon.svg",
+  Half: "halves-icon.svg",
+  Modality: "modality-icon.svg",
+  Peregrine: "peregrine-icon.svg",
+  "Second Decan": "second-decan-icon.svg",
+  "Second Half": "second-half-icon.svg",
+  "Third Decan": "third-decan-icon.svg",
+  "Zodiac / Polarity": "polarity-icon.svg",
+  // Eclipses by type, such as Solar / Total, and their phases
+  ...Object.fromEntries(
+    Object.entries(FILE_BY_ECLIPSE).map(([eclipse, file]) => [
+      eclipse.split(" ").toReversed().join(" / "),
+      file,
+    ]),
+  ),
+  "Phase / Beginning": "eclipse-beginning-icon.svg",
+  "Phase / Ending": "eclipse-ending-icon.svg",
+  "Phase / Maximum": "eclipse-maximum-icon.svg",
+  // How long an event lasts
+  Boundary: "boundary-icon.svg",
+  Centuries: "centuries-icon.svg",
+  Days: "days-icon.svg",
+  Decades: "decades-icon.svg",
+  Hours: "hours-icon.svg",
+  Minutes: "minutes-icon.svg",
+  Months: "months-icon.svg",
+  Perfective: "perfective-icon.svg",
+  Progressive: "progressive-icon.svg",
+  Weeks: "weeks-icon.svg",
+  Years: "years-icon.svg",
+  // The Sun's year and the Moon's month
+  Eighths: "eighths-icon.svg",
+  Equinox: "equinox-icon.svg",
+  Hexadecan: "hexadecan-icon.svg",
+  "Lunar / Phase": "lunar-phase-icon.svg",
+  Quarters: "quarters-icon.svg",
+  Season: "seasons-icon.svg",
+  Solstice: "solstice-icon.svg",
+};
 
 /**
  * A tag's symbol by name: bodies, signs, aspects, moon phases.

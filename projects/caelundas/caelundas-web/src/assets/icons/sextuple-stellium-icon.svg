@@ -1,0 +1,9 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 9H3" stroke-linecap="round" stroke="black"/>
+<path d="M12 9L7.5 16.7942" stroke-linecap="round" stroke="black"/>
+<path d="M12 9L16.5 16.7942" stroke-linecap="round" stroke="black"/>
+<path d="M12 9L21 9" stroke-linecap="round" stroke="black"/>
+<path d="M12 9L16.5 1.20578" stroke-linecap="round" stroke="black"/>
+<path d="M12 9L7.5 1.20578" stroke-linecap="round" stroke="black"/>
+<path d="M12 9V23" stroke-linecap="round" stroke="black"/>
+</svg>

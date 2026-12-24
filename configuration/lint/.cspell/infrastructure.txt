@@ -128,11 +128,15 @@ psql
 raspberrypi
 readyz
 recordset
+refclassid
+refobjid
 regclass
 regconfig
 regnamespace
+regrole
 relam
 relkind
+relowner
 regtype
 reltuples
 resolv
@@ -140,6 +144,7 @@ retag
 rhysd
 roaringbitmap
 rolsuper
+rulename
 runid
 ryuk
 schemaname
@@ -155,6 +160,7 @@ signups
 stackrox
 STDSTRINGS
 storageclasses
+subresource
 subvector
 superkey
 tablename

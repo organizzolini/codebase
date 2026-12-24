@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   clampCardPosition,
   clampNumber,
+  computeSiderealDegrees,
   eclipticToEquatorial,
   normalizeSlug,
   roundAngle,
@@ -10,6 +11,20 @@ import {
 } from "./skyfield-geometry.utilities";
 
 describe("skyfield-geometry.utilities", () => {
+  it("turns the sky as the API does for a moment, to the minute, and a longitude", () => {
+    const midnight = Date.parse("2026-12-01T00:00:00.000Z");
+
+    // The API's own answer for this moment and longitude.
+    expect(computeSiderealDegrees(midnight, -74)).toBeCloseTo(355.869, 1);
+    expect(computeSiderealDegrees(midnight + 59_999, -74)).toBe(
+      computeSiderealDegrees(midnight, -74),
+    );
+    expect(computeSiderealDegrees(midnight, 0)).toBeCloseTo(69.869, 1);
+    expect(
+      computeSiderealDegrees(Date.parse("1990-01-01T00:00:00.000Z"), -360),
+    ).toBeGreaterThanOrEqual(0);
+  });
+
   it("converts ecliptic longitudes to equatorial coordinates", () => {
     const vernalEquinox = eclipticToEquatorial(0);
     const summerSolstice = eclipticToEquatorial(90);

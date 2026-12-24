@@ -3,7 +3,7 @@ import { ButtonGroup } from "../../../../ui/button-group";
 import { PAGE_SIZES } from "../../../query-bar/query-bar.constants";
 import { toSingle } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
-import { COUNT_FORMAT } from "../../query-pager.constants";
+import { COUNT_FORMAT, PAGES_PER_BRANCH } from "../../query-pager.constants";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { ReactNode } from "react";
@@ -29,7 +29,7 @@ export interface QueryPagerMenuProperties {
 // 🧩 Component
 
 /**
- * Renders a pager's menu: the page sizes as joined buttons, then every page by the rows it holds, searchable.
+ * Renders a pager's menu: the page sizes, then every page, searchable, in branches when many.
  */
 export function QueryPagerMenu(
   properties: Readonly<QueryPagerMenuProperties>,
@@ -48,16 +48,7 @@ export function QueryPagerMenu(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const pages: QueryMenuNode[] = [];
-
-  for (let first = 1; first <= (total ?? 0); first += size) {
-    const last = Math.min(first + size - 1, total ?? 0);
-
-    pages.push({
-      label: `${COUNT_FORMAT.format(first)} to ${COUNT_FORMAT.format(last)}`,
-      value: String(pages.length + 1),
-    });
-  }
+  const items = toItems({ page, size, total: total ?? 0 });
 
   // 💪 Handlers
   const goTo = (next: { page: number; size: number }): void => {
@@ -98,7 +89,7 @@ export function QueryPagerMenu(
       </div>
       {total === undefined ? null : (
         <QueryMenuTree
-          items={pages}
+          items={items}
           label={`Search ${title} pages`}
           multiple={false}
           onValueChange={toSingle((next) => {
@@ -109,4 +100,47 @@ export function QueryPagerMenu(
       )}
     </div>
   );
+}
+
+// 🔏 Private Functions
+
+/** Every page, or branches of them, since thousands of rows freeze a browser. */
+function toItems({
+  page,
+  size,
+  total,
+}: Readonly<{ page: number; size: number; total: number }>): QueryMenuNode[] {
+  const pages: QueryMenuNode[] = [];
+
+  for (let first = 1; first <= total; first += size) {
+    pages.push({
+      label: toLabel(first, Math.min(first + size - 1, total)),
+      value: String(pages.length + 1),
+    });
+  }
+
+  if (pages.length <= PAGES_PER_BRANCH) {
+    return pages;
+  }
+
+  const rows = size * PAGES_PER_BRANCH;
+
+  const branches: QueryMenuNode[] = [];
+
+  for (let at = 0; at < pages.length; at += PAGES_PER_BRANCH) {
+    branches.push({
+      children: pages.slice(at, at + PAGES_PER_BRANCH),
+      defaultOpen: page > at && page <= at + PAGES_PER_BRANCH,
+      label: toLabel(at * size + 1, Math.min(at * size + rows, total)),
+      plain: true,
+      value: `from-${String(at)}`,
+    });
+  }
+
+  return branches;
+}
+
+/** The rows from one to another, as a menu says them. */
+function toLabel(first: number, last: number): string {
+  return `${COUNT_FORMAT.format(first)} to ${COUNT_FORMAT.format(last)}`;
 }

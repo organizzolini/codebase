@@ -41,6 +41,6 @@ export class KubeconfigCommand extends CommandRunner {
     // Nothing here is asynchronous; the base class signature is.
     await Promise.resolve();
 
-    this.kubeconfigService.downloadKubeconfig();
+    this.kubeconfigService.writeKubeconfig();
   }
 }

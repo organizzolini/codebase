@@ -2,7 +2,6 @@ import { createMock } from "@golevelup/ts-vitest";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerrans-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -64,16 +63,13 @@ describe(IngestService, () => {
     );
   });
 
-  it("writes the catalog and numbers in one transaction under the default caps", async () => {
+  it("writes the catalog and numbers in one transaction for the maximum", async () => {
     const { built, dataSource } = await build();
 
     await built.instance.ingest(12);
 
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
-    expect(built.mock(NumbersIngestService).compute).toHaveBeenCalledWith(
-      12,
-      DEFAULT_SEQUENCE_CAPS,
-    );
+    expect(built.mock(NumbersIngestService).compute).toHaveBeenCalledWith(12);
   });
 
   it("analyzes the tables it refilled inside that transaction", async () => {
@@ -88,18 +84,6 @@ describe(IngestService, () => {
 
     expect(manager.query).toHaveBeenCalledWith(
       "analyze numbers, number_tags, divisor_edges, aliquot_edges",
-    );
-  });
-
-  it("passes the caps it is given to the numbers", async () => {
-    const { built } = await build();
-    const caps = { maxSteps: 2, maxValue: 200n };
-
-    await built.instance.ingest(12, caps);
-
-    expect(built.mock(NumbersIngestService).compute).toHaveBeenCalledWith(
-      12,
-      caps,
     );
   });
 });
