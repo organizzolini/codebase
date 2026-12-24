@@ -299,6 +299,72 @@ describe(useSkyfield, () => {
     });
   });
 
+  it("draws the last sky in the other layout at once, until its own arrives", async () => {
+    const releases: (() => void)[] = [];
+
+    serveGraphqlApi(
+      caelundasApi.query(SkyfieldDocument, async ({ variables }) => {
+        await new Promise<void>((resolve) => {
+          releases.push(resolve);
+        });
+
+        return HttpResponse.json({
+          data: {
+            skyfield: {
+              bodies: [],
+              constellations: [],
+              namedStars: [],
+              sky: createBareSky(variables.includeDetails ? 356 : 120, {
+                selectedConstellations: ["Leo"],
+              }),
+            },
+          },
+        });
+      }),
+    );
+    const release = async (count: number): Promise<void> => {
+      await waitFor(() => {
+        expect(releases).toHaveLength(count);
+      });
+      releases.at(-1)?.();
+    };
+
+    router.search = {};
+    router.previous = undefined;
+
+    const { rerender, result } = renderHook(() => useSkyfield());
+
+    await release(1);
+    await waitFor(() => {
+      expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
+    });
+
+    router.search = { layout: "skyfield", "layout.date": "2026-12-01" };
+    rerender();
+
+    // Before the API answers, at the angle it will answer.
+    expect(result.current.sky).toMatchObject({
+      interactive: true,
+      sky: { selectedConstellations: ["Leo"] },
+    });
+    expect(result.current.sky?.sky.localSiderealDegrees).toBeCloseTo(355.87, 1);
+
+    await release(2);
+    await waitFor(() => {
+      expect(result.current.sky?.sky.localSiderealDegrees).toBe(356);
+    });
+
+    router.search = {};
+    rerender();
+
+    expect(result.current.sky?.interactive).toBe(false);
+
+    await release(3);
+    await waitFor(() => {
+      expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
+    });
+  });
+
   it("asks again for a focus only when it adds a plotted body", async () => {
     const api = serveCalendarApi();
     const filter = {
