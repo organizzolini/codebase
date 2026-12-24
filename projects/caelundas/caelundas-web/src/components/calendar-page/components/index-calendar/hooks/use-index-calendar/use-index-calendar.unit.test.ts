@@ -25,7 +25,10 @@ describe(useIndexCalendar, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
-      () => useIndexCalendar({ query: useCalendarQuery({ facets: [] }) }),
+      () =>
+        useIndexCalendar({
+          query: useCalendarQuery({ facets: [], layout: "calendar-month" }),
+        }),
       { wrapper },
     );
 
@@ -55,7 +58,7 @@ describe(useIndexCalendar, () => {
       () =>
         useIndexCalendar({
           page: { count: 3, page: 2, size: 25, total: 60 },
-          query: useCalendarQuery({ facets: [] }),
+          query: useCalendarQuery({ facets: [], layout: "calendar-month" }),
           search: {
             display: ["compare"],
             filter: [dateRule("2026-03-04")],

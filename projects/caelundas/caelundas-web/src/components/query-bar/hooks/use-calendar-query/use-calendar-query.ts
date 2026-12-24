@@ -2,9 +2,9 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
 import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { DEFAULT_PAGE_SIZE } from "../../../layouts/components/layout-sections/calendar-reads.constants";
 import { PAGE_SIZES } from "../../query-string.constants";
 import {
+  defaultPage,
   readSelectedColumns,
   toCalendarQuery,
   toColumnsSearch,
@@ -26,7 +26,7 @@ import type { QueryState } from "@codebase/presentation";
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
 ): UseCalendarQueryResult {
-  const { facets } = properties;
+  const { facets, layout } = properties;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -49,7 +49,6 @@ export function useCalendarQuery(
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
   // 🏗 Setup
-  const layout = properties.layout ?? search.layout ?? "calendar-month";
   const { state: value } = toCalendarQuery(search, {
     fields,
     layout,
@@ -72,13 +71,15 @@ export function useCalendarQuery(
     page,
     size,
   }) => {
+    const standard = defaultPage();
+
     void navigate({
       replace: false,
       search: (previous) => ({
         ...previous,
-        page: page > 1 ? page : undefined,
+        page: page > standard.page ? page : undefined,
         size:
-          size === DEFAULT_PAGE_SIZE
+          size === standard.size
             ? undefined
             : PAGE_SIZES.find((offered) => offered === size),
       }),
@@ -105,8 +106,8 @@ export function useCalendarQuery(
     onColumnsChange,
     onPageChange,
     pagination: {
-      page: search.page ?? 1,
-      size: search.size ?? DEFAULT_PAGE_SIZE,
+      page: search.page ?? defaultPage().page,
+      size: search.size ?? defaultPage().size,
     },
     toSearch,
     value,

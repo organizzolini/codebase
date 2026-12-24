@@ -28,6 +28,7 @@ import {
 import { METRIC_SORT_PATTERN } from "../../../query-bar/query-string.constants";
 import {
   readDisplay,
+  defaultPage,
   readSelectedColumns,
 } from "../../../query-bar/query-string.utilities";
 import {
@@ -35,11 +36,7 @@ import {
   readEveryEvent,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 
-import {
-  CALENDAR_PAGE_SIZE,
-  DEFAULT_PAGE_SIZE,
-  DRAWN_PLACES,
-} from "./calendar-reads.constants";
+import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
@@ -320,8 +317,8 @@ function toDayInputs(
 /** The page of a list the link asks for: the rows a page holds, and which. */
 function toPageQuery(search: CalendarSearch): PageQuery {
   return {
-    size: search.size ?? DEFAULT_PAGE_SIZE,
-    page: search.page ?? 1,
+    page: search.page ?? defaultPage().page,
+    size: search.size ?? defaultPage().size,
   };
 }
 

@@ -6,6 +6,7 @@ import { CATALOG } from "../../../testing/metrics/metric-catalog";
 import { createEventGroupFields } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { METRIC_SORT_PATTERN, sortSchema } from "./query-string.constants";
 import {
+  defaultPage,
   defaultDisplay,
   defaultSelect,
   defaultSort,
@@ -537,5 +538,11 @@ describe("query string", () => {
         expect(METRIC_SORT_PATTERN.test(field)).toBe(false);
       }
     });
+  });
+});
+
+describe(defaultPage, () => {
+  it("is the first page of a hundred rows", () => {
+    expect(defaultPage()).toStrictEqual({ page: 1, size: 100 });
   });
 });

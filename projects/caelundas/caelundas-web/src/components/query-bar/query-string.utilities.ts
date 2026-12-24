@@ -1,5 +1,6 @@
 import { TOTAL_DURATION_NAME } from "../calendar-frame/events-api.constants";
 import { snapDates } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { resolveMetrics } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
@@ -55,6 +56,11 @@ import type {
 /** The display a link naming none stands for. */
 export function defaultDisplay(): DisplaySlug[] {
   return ["colors"];
+}
+
+/** The table's page and size a link naming neither stands for. */
+export function defaultPage(): { page: number; size: number } {
+  return { page: 1, size: DEFAULT_PAGE_SIZE };
 }
 
 /** The selection a link naming none of the layout's kind stands for. */

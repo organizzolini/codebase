@@ -9,7 +9,7 @@ import type { QueryState } from "@codebase/presentation";
 export interface UseCalendarQueryProperties {
   facets: readonly FacetFieldsFragment[];
   /** The layout drawn, which may lag the link's. */
-  layout?: LayoutName | undefined;
+  layout: LayoutName;
 }
 
 /**
