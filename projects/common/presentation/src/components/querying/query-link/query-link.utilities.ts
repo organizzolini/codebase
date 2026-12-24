@@ -237,8 +237,8 @@ export function withOpenPaths(
 }
 
 /**
- * The query with the default of each required filter it lacks, else itself. With
- * no filter of its own, it starts from its view's, which a filter replaces.
+ * The query with each required filter's default it lacks, else itself. Without
+ * its own filter, it starts from its view's.
  */
 export function withRequiredFilters(
   state: QueryState,
