@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { z, ZodError } from "zod";
+import { ZodError } from "zod";
 
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
@@ -167,9 +167,22 @@ export function defaultGroup(fields: readonly EventGroupField[]): string[][] {
 /** Where a link is wrong and why; nothing for another failure. */
 export function describeLinkError(error: unknown): string | undefined {
   // The router wraps what refused a link; the API's own failures carry no cause.
-  return error instanceof Error && error.cause instanceof ZodError
-    ? z.prettifyError(error.cause)
-    : undefined;
+  if (!(error instanceof Error && error.cause instanceof ZodError)) {
+    return undefined;
+  }
+
+  const reasons: string[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const { message, path } of error.cause.issues) {
+    const [parameter] = path;
+
+    reasons.push(
+      parameter === undefined ? message : `${String(parameter)}: ${message}`,
+    );
+  }
+
+  return reasons.join("\n");
 }
 
 /**

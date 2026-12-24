@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
@@ -7,6 +7,8 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api/calendar-api";
+import { getRenderedRouter } from "../../testing/calendar/calendar-api/index-route/calendar-route-helpers";
+import { FIXTURE_TAGS } from "../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
   findMonthEvent,
@@ -15,10 +17,19 @@ import {
   queryMonthEvent,
 } from "../../testing/calendar/calendar-page";
 import { dateParameter } from "../../testing/event-filters";
-import { renderCalendarRoute } from "../../testing/render-route";
+import {
+  readLinkSearch,
+  renderCalendarRoute,
+} from "../../testing/render-route";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
+
+vi.mock(import("../router"), async (importOriginal) => {
+  const original = await importOriginal();
+
+  return { ...original, getRouter: vi.fn(original.getRouter) };
+});
 
 describe("index", () => {
   it("renders its page", async () => {
@@ -212,5 +223,75 @@ describe("index", () => {
     expect(
       screen.queryAllByRole("button", { name: /Conjunct|Transit/u }),
     ).toHaveLength(0);
+  });
+
+  it("asks for a column there is none of with colors on, so the API can refuse it", async () => {
+    const api = serveCalendarApi();
+
+    await renderCalendarRoute(
+      `/?layout=table&${dateParameter("2026-03-01")}&select=${encodeURIComponent('["name","shade"]')}`,
+      { api },
+    );
+
+    await waitFor(() => {
+      expect(
+        api.requests.calendarEvents.some(({ selection }) =>
+          selection?.includes("shade"),
+        ),
+      ).toBe(true);
+    }, BUILDER_WAIT);
+  });
+
+  it("opens a database without tags on every event, naming none", async () => {
+    const api = serveCalendarApi({ events: [], tags: [] });
+
+    await renderCalendarRoute("/", { api });
+    await findToolbar();
+
+    expect(Object.values(readLinkSearch()).filter(Boolean)).toStrictEqual([]);
+    expect(screen.queryByText("This link could not be read")).toBeNull();
+    expect(
+      api.requests.calendarEvents.flatMap(({ filtering }) =>
+        (Array.isArray(filtering) ? filtering : []).map(({ field }) => field),
+      ),
+    ).not.toContain("sign");
+  });
+
+  it("opens a partly filled database on the Signs view of its own tags", async () => {
+    await renderCalendarRoute("/", {
+      api: {
+        tags: FIXTURE_TAGS.filter(
+          ({ id }) => id !== "body_planet_mars" && id !== "aspect",
+        ),
+      },
+    });
+    await findToolbar();
+
+    expect(readLinkSearch()["group"]).toStrictEqual([
+      ["sign_zodiac_aries"],
+      [
+        "body_luminary_sun",
+        "body_planet_mercury",
+        "body_planet_venus",
+        "body_planet_saturn",
+      ],
+    ]);
+  });
+
+  it("explains a first load whose tags cannot be read, and retries by reloading", async () => {
+    const api = serveCalendarApi();
+
+    api.fail("The events are unavailable.");
+    await renderCalendarRoute("/", { api });
+
+    await expect(screen.findByRole("alert")).resolves.toHaveProperty(
+      "textContent",
+      expect.stringContaining("The events are unavailable."),
+    );
+
+    const go = vi.spyOn(getRenderedRouter().history, "go");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(go).toHaveBeenCalledWith(0);
   });
 });

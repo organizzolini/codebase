@@ -8,6 +8,10 @@ import { isComparable } from "../../../use-group-query/event-group-layouts.utili
 import { useGroupQuery } from "../../../use-group-query/use-group-query";
 import { defaultGroup } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { LAYOUT_OPTIONS } from "../../../use-layout-parameters/layout-names.constants";
+import {
+  listKnownViews,
+  listTagKeys,
+} from "../../use-calendar-query.utilities";
 
 import {
   toDescribeLevel,
@@ -65,6 +69,10 @@ export function useCalendarCatalog(
   );
 
   // 🏗 Setup
+  const offeredViews = useMemo(
+    () => listKnownViews(listTagKeys(fields)),
+    [fields],
+  );
   const catalog = useMemo(() => {
     const selectable =
       layout === "table" ? toTagOptions(selectTags[0]?.children ?? []) : [];
@@ -89,7 +97,7 @@ export function useCalendarCatalog(
       defaultGroup: standing,
       describeLevel: toDescribeLevel({ fields, standing, summarizeTags }),
       layouts: LAYOUT_OPTIONS,
-      views: toViewOptions(fields),
+      views: toViewOptions(offeredViews, fields),
     };
   }, [
     columns,
@@ -99,6 +107,7 @@ export function useCalendarCatalog(
     levels,
     summarizeTags,
     metricCatalog,
+    offeredViews,
     selecting,
     selectTags,
     sorting,

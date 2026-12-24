@@ -16,12 +16,14 @@ import { defaultSort } from "../../../../query-string.utilities";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
 import { toGroupLists, toQueryRules } from "../../use-calendar-query.utilities";
 
-import { VIEWS } from "./calendar-views.constants";
 import { toTagOptions } from "./group-catalog.utilities";
 
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
-import type { CalendarCatalogSources } from "./use-calendar-catalog.types";
+import type {
+  CalendarCatalogSources,
+  ViewLink,
+} from "./use-calendar-catalog.types";
 import type {
   QueryAttribute,
   QueryCatalog,
@@ -59,12 +61,13 @@ export function toCalendarCatalog(
 
 /** Each preset view, with what picking it sets; the table draws every group one names. */
 export function toViewOptions(
+  offered: readonly ViewLink[],
   fields: readonly EventGroupField[],
 ): QueryCatalogOption[] {
   const views: QueryCatalogOption[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { description, icon, id, name, search } of VIEWS) {
+  for (const { description, icon, id, name, search } of offered) {
     const { filter, group, sort } = search;
 
     views.push({

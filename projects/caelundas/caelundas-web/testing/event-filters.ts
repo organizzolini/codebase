@@ -1,5 +1,8 @@
 import { periodDates } from "../src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { OPENING_VIEW_SEARCH } from "../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
+import {
+  OPENING_VIEW_ID,
+  VIEWS,
+} from "../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 
 import type { FilterRule } from "../src/components/calendar-frame/events-api.types";
 import type { LayoutName } from "../src/components/query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -40,7 +43,11 @@ export function monthRule(day: string): FilterRule {
 
 /** The parameters of the Signs view over the month holding a day, as a link naming only days once opened. */
 export function signsParameters(day: string): string {
-  const { filter = [], group, sort } = OPENING_VIEW_SEARCH;
+  const {
+    filter = [],
+    group,
+    sort,
+  } = VIEWS.find((view) => view.id === OPENING_VIEW_ID)?.search ?? {};
   const entries = { filter: [...filter, monthRule(day)], group, sort };
 
   return Object.entries(entries)

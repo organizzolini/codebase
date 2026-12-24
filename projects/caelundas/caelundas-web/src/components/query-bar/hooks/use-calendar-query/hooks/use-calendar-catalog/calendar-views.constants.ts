@@ -104,11 +104,8 @@ const SIGNS_SEARCH: ViewSearch = {
 /** What the view search asks for. */
 export const VIEW_PLACEHOLDER = "Search views...";
 
-/** The view a link with no filter, group or sort opens on. */
+/** The view a bare link opens on, where offered. */
 export const OPENING_VIEW_ID = "signs";
-
-/** Parameters a link with no filter, group or sort opens on. */
-export const OPENING_VIEW_SEARCH: ViewSearch = SIGNS_SEARCH;
 
 /** The views, in menu order. */
 export const VIEWS: readonly ViewLink[] = [

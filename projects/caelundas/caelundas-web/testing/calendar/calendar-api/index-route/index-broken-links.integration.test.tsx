@@ -55,6 +55,15 @@ describe("a link that cannot be read", () => {
     );
   });
 
+  it("gives the plain reason, naming the parameter", async () => {
+    await renderCalendarRoute("/?layout=grid");
+
+    const alert = await screen.findByRole("alert");
+
+    expect(alert.textContent).toContain("layout: Invalid option");
+    expect(alert.textContent).not.toContain("✖");
+  });
+
   it("opens the calendar's first view from the error screen", async () => {
     await renderCalendarRoute("/?shade=blue");
 

@@ -40,6 +40,10 @@ export interface TableInputs {
    * The columns the table shows, counted in each group.
    */
   shown: readonly TableColumn[];
+  /**
+   * The link's columns no column or tag is named.
+   */
+  unknownColumns: readonly string[];
 }
 
 /**

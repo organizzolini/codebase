@@ -9,6 +9,8 @@ import {
 } from "./components/date-facet/date-facet.utilities";
 import {
   findViewSlug,
+  listKnownViews,
+  listTagKeys,
   toGroupLists,
   toLinkRules,
   toQueryRules,
@@ -165,7 +167,12 @@ export function toCalendarQuery(
   const rules = toQueryRules(readRules(search.filter));
   const selecting = toSelecting(search.select, layout, metricCatalog);
   const levels = search.group ?? [];
-  const view = findViewSlug({ group: levels, rules, sort: search.sort });
+  const view = findViewSlug({
+    group: levels,
+    rules,
+    sort: search.sort,
+    views: listKnownViews(listTagKeys(fields)),
+  });
 
   return {
     state: {

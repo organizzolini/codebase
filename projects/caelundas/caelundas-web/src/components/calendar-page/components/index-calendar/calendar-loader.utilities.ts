@@ -116,6 +116,13 @@ export async function loadCalendar(
   };
 }
 
+/** The days the reads of a link's page cover, first and last. */
+export function readWindowDays(
+  linkSearch: CalendarSearch,
+): readonly [string, string] {
+  return toDays(resolveWindow(linkSearch).visible);
+}
+
 // 🔏 Private Functions
 
 /**

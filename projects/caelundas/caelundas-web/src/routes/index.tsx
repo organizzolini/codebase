@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
 import { CalendarPage } from "../components/calendar-page/calendar-page";
@@ -7,11 +7,11 @@ import {
   calendarPageOptions,
   dropHiddenPages,
   primeCalendarPage,
+  readOpeningView,
 } from "../components/calendar-page/calendar-page-query.utilities";
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
-import { OPENING_VIEW_SEARCH } from "../components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import {
   describeLinkError,
   readCalendarSearch,
@@ -30,19 +30,23 @@ import type { ReactNode } from "react";
 //
 // The page is a query, so the loader only starts it; a later link keeps the page up while its answer loads.
 export const Route = createFileRoute("/")({
-  beforeLoad: ({ cause, context: { queryClient }, preload, search }) => {
+  beforeLoad: async ({ cause, context: { queryClient }, preload, search }) => {
     if (
       cause !== "stay" &&
       search.filter === undefined &&
       search.group === undefined &&
       search.sort === undefined
     ) {
-      redirect({
-        replace: true,
-        search: { ...search, ...OPENING_VIEW_SEARCH },
-        throw: true,
-        to: "/",
-      });
+      const view = await readOpeningView(queryClient, search);
+
+      if (view !== undefined) {
+        redirect({
+          replace: true,
+          search: { ...search, ...view },
+          throw: true,
+          to: "/",
+        });
+      }
     }
 
     // Here, as the router runs no loader for a link that arrives during the first load.
@@ -56,7 +60,7 @@ export const Route = createFileRoute("/")({
     }
   },
   component: IndexPage,
-  errorComponent: IndexError,
+  errorComponent: IndexFailure,
   // The tab is named for the application, not for the project it is built in.
   head: () => ({ meta: [{ title: "Caelundas" }] }),
   // Awaited by the router, which shows the skeleton meanwhile.
@@ -89,6 +93,25 @@ function IndexError(
     <LayoutError
       error={error}
       onRetry={reset}
+    />
+  );
+}
+
+/**
+ * Renders what stopped the route itself; a retry reloads, which opens the link afresh.
+ */
+function IndexFailure(
+  properties: Readonly<Pick<ErrorComponentProps, "error">>,
+): ReactNode {
+  const { error } = properties;
+  const { history } = useRouter();
+
+  return (
+    <IndexError
+      error={error}
+      reset={() => {
+        history.go(0);
+      }}
     />
   );
 }
