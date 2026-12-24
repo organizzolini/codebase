@@ -801,7 +801,7 @@ none. A cloud session writes it from `CLUSTER_READER_KUBECONFIG` with
 | Project         | Limits                                       | Loads                                                    | Default                                              |
 | --------------- | -------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------- |
 | `caelundas-db`  | `--limit start=<date>`, `--limit end=<date>` | `calendar_events` overlapping those days, and their tags | This UTC month; with only `start`, one month from it |
-| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges | None: the limit is required                          |
+| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges | `maximum` 10,000                                     |
 
 A period's dates are `YYYY-MM-DD`, in order, and `end` needs `start`. A period in
 which no event starts fails and names it. Otherwise an event still open at one

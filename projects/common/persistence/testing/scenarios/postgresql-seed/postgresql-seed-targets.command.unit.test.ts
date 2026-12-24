@@ -108,7 +108,6 @@ describe("seed targets", () => {
           name,
           ...argv,
           ...(line.includes("{start}") ? ["--limit", "start=2026-12-01"] : []),
-          ...(line.includes("{maximum}") ? ["--limit", "maximum=1000"] : []),
         ],
         env: { POSTGRESQL_SEED_SOURCE: "production" },
       });
@@ -121,6 +120,23 @@ describe("seed targets", () => {
       expect(filters.join(" ")).not.toMatch(/[{}]/u);
     },
   );
+
+  // With `{args}`, nx puts a caller's arguments first, so a default would win.
+  it("lets a caller's --limit follow, and so replace, a project's own", () => {
+    const { targetDefaults } = z
+      .object({
+        targetDefaults: z.looseObject({
+          seed: z.object({ options: z.object({ command: z.string() }) }),
+        }),
+      })
+      .parse(
+        JSON.parse(
+          fs.readFileSync(path.join(WORKSPACE_ROOT, "nx.json"), "utf8"),
+        ),
+      );
+
+    expect(targetDefaults.seed.options.command).not.toContain("{args}");
+  });
 
   it.each(SEEDS.filter(({ argv }) => argv.join(" ").includes("{start}")))(
     "$name fails a period in which nothing starts",
