@@ -9,8 +9,8 @@ import { EventsService } from "./events.service";
 import { EventsQueryModule } from "./modules/events-query/events-query.module";
 
 /**
- * Events module: reads the calendar's events, tag facets and dataset zone
- * from the Caelundas Postgres, through the connection that
+ * Events module: reads the calendar's events and tag facets from the
+ * Caelundas Postgres, through the connection that
  * `CaelundasDatabaseModule` opens.
  */
 @Module({
