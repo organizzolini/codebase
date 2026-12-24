@@ -17,6 +17,10 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
+**This project differs:** `DatabaseModule` applies the pending migrations as an
+application starts, so a migration only adds while old pods run. Nothing is ever
+synchronized.
+
 ### Seeding a local database
 
 Run `nx run meanderaw-db:seed`; see the

@@ -15,7 +15,10 @@ import {
   GraphOutgoingEdges,
 } from "@codebase/persistence";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
+import {
+  BIGINT_NUMBER_TRANSFORMER,
+  TAG_EDGE_ENTITY,
+} from "../../database.constants";
 
 import type { GraphEdgeRow } from "@codebase/persistence";
 import type { Relation } from "typeorm";
@@ -45,11 +48,11 @@ export class MeanderTag {
  * `tag_edges` holds parent to child, `tag_trees` every ancestor. Its natural key is its `slug`; `meander_tags` joins by its whole-number id.
  */
 @Entity({ name: "tags" })
-@Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })
+@Graph({ directed: true, edge: TAG_EDGE_ENTITY, nodes: () => Tag })
 @Index("tags_natural_key", ["slug"], { unique: true })
 export class Tag {
   /** The edges to the tags this one refines into. */
-  @GraphOutgoingEdges("TagEdge")
+  @GraphOutgoingEdges(TAG_EDGE_ENTITY)
   childEdges?: Relation<GraphEdgeRow<Tag>>[];
 
   /** When the row was created. */
@@ -119,7 +122,7 @@ export class Tag {
   note?: null | string;
 
   /** The edges from the tags this one refines. */
-  @GraphIncomingEdges("TagEdge")
+  @GraphIncomingEdges(TAG_EDGE_ENTITY)
   parentEdges?: Relation<GraphEdgeRow<Tag>>[];
 
   /** Its place among siblings. */

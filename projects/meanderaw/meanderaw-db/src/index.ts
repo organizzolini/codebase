@@ -7,6 +7,7 @@ export {
 export {
   BIGINT_NUMBER_TRANSFORMER,
   DATABASE_PROJECT as MEANDERAW_PROJECT,
+  TAG_EDGE_ENTITY,
   UnknownCharacteristicError,
 } from "./modules/database/database.constants";
 export { DatabaseModule as MeanderawDatabaseModule } from "./modules/database/database.module";
@@ -22,6 +23,7 @@ export type {
   MeanderRecord,
   MeanderShape,
 } from "./modules/database/modules/meander/meander.types";
+export { inMeanderWriteTransaction } from "./modules/database/modules/meander/meander.utilities";
 export {
   AggregateMarker,
   CharacteristicPairCount,

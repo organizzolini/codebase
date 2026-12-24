@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **admin**: The superuser login of the test container, on the cron database, which can switch the ingest job off.
-- **analytical**: Of the `meanderaw_analytical` schema and its DuckLake copy, which the ingest keeps for DuckDB to read.
+- **analytical**: Of the `meanderaw_analytical` DuckLake copy the ingest keeps for DuckDB; as a test database option, adds what making it needs.
 - **characteristic**: A measured property of a Code's repeating unit, described by one catalog row and stored as a bridge row on each meander that holds it.
 - **chk**: The prefix TypeORM gives a check constraint's generated name, such as the one that keeps a bridge value above 0.
 - **definer**: In SECURITY DEFINER: the change-mark trigger runs as its owner, so any role that writes a source table can mark it.

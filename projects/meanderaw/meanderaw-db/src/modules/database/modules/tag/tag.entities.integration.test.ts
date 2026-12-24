@@ -288,9 +288,9 @@ describe(Tag, () => {
     await service.clear();
     await service.saveAll([meanderRecord({ code: "01x02y0" })]);
 
-    await expect(service.findOneByCode("01x02y0")).resolves.toMatchObject({
-      code: "01x02y0",
-    });
+    await expect(
+      database.repository(Meander).findOneByOrFail({ code: "01x02y0" }),
+    ).resolves.toMatchObject({ code: "01x02y0" });
   });
 
   it("migrates down and up over a filled database, numbering its meanders", async () => {

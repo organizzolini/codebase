@@ -7,9 +7,11 @@
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
   synchronizes them.
-- **Exception:** `DatabaseModule` applies the pending migrations at start, under
-  an advisory lock. Register each in `MEANDERAW_DATABASE_MIGRATIONS`, and keep it
-  safe while old pods run: add only, and drop something in a later release.
+- **This overrides the line above, which the project template fixes:**
+  `DatabaseModule` applies the pending migrations at start, under an advisory
+  lock, and never synchronizes. Register each in `MEANDERAW_DATABASE_MIGRATIONS`,
+  and keep it safe while old pods run: add only, and drop something in a later
+  release.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
@@ -68,6 +70,7 @@ testing/
 - **Migration timestamps never change.** A migration that has run is history.
 - **`meander_tags` has no foreign keys.** Whoever writes meanders or tags writes their links.
 - **Whoever writes meanders assigns `number` in `rows` order** (then columns, then code): `rows` is always filtered, so DuckLake reads only that slice of each tag's links.
+- **Write meanders, their tags or views inside `inMeanderWriteTransaction`**, so two writers take turns.
 - **Call `refreshTagTrees` after writing `tags` or `tag_edges`**, in the same transaction.
 - **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest the newest migration installs, so tests migrate with `analytical: true`. A new column needs its copy's column too.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;

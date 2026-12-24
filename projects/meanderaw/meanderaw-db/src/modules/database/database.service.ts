@@ -131,14 +131,6 @@ export class DatabaseService {
   }
 
   /**
-   * Finds one meander by its formatted Code, which is its identity: the
-   * Code already spells out its columns, rows, lattice, and repeats.
-   */
-  async findOneByCode(code: string): Promise<Meander | null> {
-    return this.meanderRepository.findOneBy({ code });
-  }
-
-  /**
    * Writes one meander and its bridge rows, within a given manager's
    * transaction. A Code already held is refused.
    */

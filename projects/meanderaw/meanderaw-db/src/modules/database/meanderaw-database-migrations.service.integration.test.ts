@@ -85,7 +85,10 @@ describe(DatabaseService, () => {
 
     it("reads back the row it wrote", async () => {
       await expect(
-        database.module.get(DatabaseService).findOneByCode("01x02y0"),
+        database.module
+          .get(DataSource)
+          .getRepository(Meander)
+          .findOneByOrFail({ code: "01x02y0" }),
       ).resolves.toMatchObject({ code: "01x02y0", isHardcoded: true });
     });
 
