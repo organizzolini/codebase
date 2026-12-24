@@ -1,5 +1,9 @@
 import { findOption, toChanges } from "../../../../query-bar.utilities";
-import { toPartialNodes, toPlacedNodes } from "../../group-strip.utilities";
+import {
+  toClearedChanges,
+  toPartialNodes,
+  toPlacedNodes,
+} from "../../group-strip.utilities";
 
 import { OPTION_TAIL } from "./list-group-strip.constants";
 
@@ -52,12 +56,7 @@ export function toBulkChanges(
 
   for (const entry of ticked) counted.add(entry.replace(OPTION_TAIL, ""));
 
-  const { added, removed } = toChanges([...counted], next);
-  const cleared = ticked.filter((entry) =>
-    removed.includes(entry.replace(OPTION_TAIL, "")),
-  );
-
-  return { added, removed: [...new Set([...removed, ...cleared])] };
+  return toClearedChanges(toChanges([...counted], next), ticked);
 }
 
 /** The most levels and options a grouping takes, asked of additions. */
@@ -73,8 +72,6 @@ export function toLevelLimit(
   const count = groupingLevels ?? Number.POSITIVE_INFINITY;
   const options = groupingFilters ?? Number.POSITIVE_INFINITY;
 
-  const held = levels.flat().filter((entry) => isOption(entry)).length;
-
   return {
     blocks: (added) => {
       const next = toAddedLevels(levels, added, at);
@@ -84,7 +81,11 @@ export function toLevelLimit(
         // A group's own box adds no option, so only an option is capped.
         (added.some((entry) => isOption(entry)) &&
           next.flat().filter((entry) => isOption(entry)).length >
-            Math.max(options, held))
+            // A grouping already past the most may still move its options.
+            Math.max(
+              options,
+              levels.flat().filter((entry) => isOption(entry)).length,
+            ))
       );
     },
     reason: [
@@ -200,11 +201,6 @@ function placeEntry(draft: LevelDraft, entry: string): void {
   // The picked level where it holds the group, else the first or last that does.
   let target: string[] | undefined;
 
-  // An entry another level holds moves to the level picked from.
-  for (const level of draft.levels) {
-    if (level.includes(entry)) target = draft.here;
-  }
-
   for (const level of draft.levels) {
     for (const held of level) {
       const isPreferred =
@@ -214,6 +210,9 @@ function placeEntry(draft: LevelDraft, entry: string): void {
 
       if (held.replace(OPTION_TAIL, "") === group && isPreferred)
         target = level;
+
+      // An entry another level already holds moves to the level picked from.
+      if (held === entry) target = draft.here ?? target;
     }
   }
 

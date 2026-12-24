@@ -270,6 +270,16 @@ describe("query-link utilities", () => {
       ).toBeUndefined();
     });
 
+    it("knows a selected attribute no strip offers, which names a pick", () => {
+      const named: QueryCatalog = {
+        ...catalog,
+        attributes: [{ name: "Mars", slug: "mars", strips: [] }],
+      };
+      const selecting = { attributes: ["mars"] };
+
+      expect(findUnknownSlug(named, { ...query, selecting })).toBeUndefined();
+    });
+
     it.each([
       ["no text attribute", []],
       [

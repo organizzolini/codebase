@@ -31,12 +31,12 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The list strip's properties, and which levels it edits. */
+/** The list strip's properties, and whether the levels are listed. */
 export interface GroupStripProperties extends ListGroupStripProperties {
   /**
-   * Levels span the tree and list what they hold, as `grouping.lists`.
+   * Edits `grouping.lists`: levels list what they hold, from the whole tree.
    */
-  wholeTreeLevels?: boolean | undefined;
+  listedLevels?: boolean | undefined;
 }
 
 // 🧩 Component
@@ -111,7 +111,7 @@ export function GroupStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (properties.wholeTreeLevels === true) {
+  if (properties.listedLevels === true) {
     return <ListGroupStrip {...properties} />;
   }
 

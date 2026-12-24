@@ -106,6 +106,7 @@ const MIXED: QueryCatalog = {
     { name: "Total", parents: ["minutes"], slug: "total", strips: ["select"] },
     { name: "Mean", parents: ["minutes"], slug: "mean", strips: ["select"] },
     { name: "Mars", slug: "mars", strips: [], title: "Body › Mars" },
+    { name: "Filtered", slug: "filtered", strips: ["filter"] },
   ],
   displays: [],
   layouts: [],
@@ -161,6 +162,20 @@ describe("select strip", () => {
   });
 
   describe("over one ordered selection", () => {
+    it("draws a pick only another strip offers as its slug", () => {
+      render(
+        <Harness
+          catalog={MIXED}
+          initial={{
+            ...EMPTY_QUERY,
+            selecting: { attributes: ["filtered"] },
+          }}
+        />,
+      );
+
+      expect(facetNames()).toStrictEqual(["filtered"]);
+    });
+
     it("draws picks in their order, even one it does not offer", () => {
       render(
         <Harness

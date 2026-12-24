@@ -19,6 +19,7 @@ import type {
   QueryNumberOperator,
   QueryOperator,
   QueryPickChanges,
+  QueryRangeLimits,
   QuerySliceKey,
   QuerySortLevel,
   QueryState,
@@ -53,6 +54,23 @@ export function findDiscrete(
     if (attribute.slug === slug && attribute.discrete !== undefined) {
       return attribute;
     }
+  }
+
+  return undefined;
+}
+
+/** The limits and operators of a numeric attribute. */
+export function findNumberLimits(
+  attributes: readonly QueryAttribute[],
+  field: string,
+):
+  | (QueryRangeLimits & {
+      operators?: readonly QueryNumberOperator[] | undefined;
+    })
+  | undefined {
+  // A loop rather than a callback keeps these call stacks shallow.
+  for (const { continuous, slug } of attributes) {
+    if (slug === field && continuous?.kind === "number") return continuous;
   }
 
   return undefined;

@@ -120,6 +120,11 @@ function toSections(
   const ranks = new Map<string, number>();
   const sections = new Map<string | undefined, Map<string, QueryPickLook>>();
 
+  // An attribute no strip offers is there to name a pick.
+  for (const attribute of known) {
+    if (attribute.strips.length === 0) found.set(attribute.slug, attribute);
+  }
+
   for (const attribute of attributes) {
     const heading = attribute.select?.heading;
 
@@ -129,11 +134,6 @@ function toSections(
     ranks.set(attribute.slug, [...sections.keys()].indexOf(heading));
   }
 
-  // One Select does not offer is still drawn as itself.
-  const all = new Map<string, QueryAttribute>();
-
-  for (const attribute of known) all.set(attribute.slug, attribute);
-
   for (const slug of selected) {
     const attribute = found.get(slug);
     const heading = attribute?.select?.heading;
@@ -141,10 +141,7 @@ function toSections(
 
     sections.set(
       heading,
-      chosen.set(
-        `${ATTRIBUTE_PREFIX}${slug}`,
-        attribute ?? all.get(slug) ?? { name: slug },
-      ),
+      chosen.set(`${ATTRIBUTE_PREFIX}${slug}`, attribute ?? { name: slug }),
     );
   }
 

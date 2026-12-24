@@ -1,4 +1,8 @@
-import { QUERY_MENU_KEY_SEPARATOR } from "./query-menu-tree.constants";
+import {
+  INPUT_SELECTOR,
+  LINK_SELECTOR,
+  QUERY_MENU_KEY_SEPARATOR,
+} from "./query-menu-tree.constants";
 
 import type {
   Modifiers,
@@ -68,10 +72,13 @@ export function listDefaultOpen(
   return found;
 }
 
-/** The enabled options at or beneath a node that can be picked, and checkable branches when asked. */
+/**
+ * The enabled options beneath that a box picking leaves stands for, none
+ * solo; `counted` adds those and checkable branches.
+ */
 export function listLeaves(
   node: QueryMenuNode,
-  branches = false,
+  counted = false,
 ): QueryMenuNode[] {
   const leaves: QueryMenuNode[] = [];
   const pending = [node];
@@ -86,7 +93,8 @@ export function listLeaves(
 
     if (
       next.input === undefined &&
-      (!isBranchNode || (branches && next.checkable === true))
+      (counted || next.solo !== true) &&
+      (!isBranchNode || (counted && next.checkable === true))
     ) {
       leaves.push(next);
     }
@@ -138,7 +146,7 @@ export function listRelations(
       nodes.filter((found) => node.children?.includes(found)),
     ),
     descendants: listValues(nodes),
-    leaves: listStandIns(node),
+    leaves: listValues(listLeaves(node)),
   };
 }
 
@@ -152,11 +160,6 @@ export function listRows(
   return words.length === 0
     ? listOpenRows(items, state.open)
     : listMatches(items, words);
-}
-
-/** The values a box picking leaves stands for: none picked only by itself. */
-export function listStandIns(node: QueryMenuNode): string[] {
-  return listValues(listLeaves(node).filter((found) => found.solo !== true));
 }
 
 /** The distinct values of some nodes. */
@@ -221,6 +224,32 @@ export function noteShared(
   return rows;
 }
 
+/**
+ * Focuses a row's input or follows its link, and says whether it had either.
+ */
+export function pressInputOrLink(
+  element: Element,
+  row: QueryMenuRow,
+  event: Readonly<Modifiers>,
+): boolean {
+  if (row.node.input !== undefined) {
+    focusInput(element.querySelector(INPUT_SELECTOR));
+
+    return true;
+  }
+
+  // A branch's links are its rows', not its own.
+  const link = row.isBranch ? null : element.querySelector(LINK_SELECTOR);
+
+  if (link === null) {
+    return false;
+  }
+
+  clickLink(link, event);
+
+  return true;
+}
+
 /** What a key does on the row at an index, if anything: arrows move, Enter and Space press. */
 export function readKey(
   key: string,
@@ -245,43 +274,6 @@ export function readKey(
   }
 
   return isPress(key, row) ? { kind: "press" } : undefined;
-}
-
-/** A row's box: its own pick, or how many of the leaves it stands for are. */
-export function toChecked(
-  row: QueryMenuRow,
-  picked: readonly string[],
-  counts: string | undefined,
-): "mixed" | boolean {
-  const { node } = row;
-
-  if (row.isBranch && node.checkable === "leaves") {
-    const state = toPickState(listStandIns(node), picked);
-
-    return state === false && node.partial === true ? "mixed" : state;
-  }
-
-  const isPicked = picked.includes(node.value);
-  // Only something beneath a checkable branch being picked leaves its box mixed.
-  const isPartial = node.partial === true || counts !== undefined;
-
-  return !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
-}
-
-/** How many of a branch's options and checkable branches are picked, as `picked/total`, or nothing when none are. */
-export function toCounts(
-  node: QueryMenuNode,
-  picked: readonly string[],
-): string | undefined {
-  // Picked branches count too, though never the node itself.
-  const counted = new Set(listValues(listLeaves(node, true)));
-
-  counted.delete(node.value);
-
-  const values = [...counted];
-  const count = values.filter((value) => picked.includes(value)).length;
-
-  return count === 0 ? undefined : `${count}/${values.length}`;
 }
 
 /** The picks with values all added, or cleared when all were; nothing when none or capped. */
@@ -335,7 +327,38 @@ export function toPickState(
   return count === values.length || "mixed";
 }
 
+/** The id a row is drawn with, for the search box to point to. */
+export function toRowId(prefix: string, key: string): string {
+  return `${prefix}-${encodeURIComponent(key)}`;
+}
+
 // 🔏 Private Functions
+
+/** Clicks a row's link, carrying the key's modifiers, so it may open a tab. */
+function clickLink(link: Element, event: Readonly<Modifiers>): void {
+  const { altKey, ctrlKey, metaKey, shiftKey } = event;
+
+  // The click reaches the row, which picks unless modified.
+  link.dispatchEvent(
+    new MouseEvent("click", {
+      altKey,
+      bubbles: true,
+      cancelable: true,
+      ctrlKey,
+      metaKey,
+      shiftKey,
+    }),
+  );
+}
+
+/** Focuses the picked control of a row's input, else its first. */
+function focusInput(slot: Element | null): void {
+  const control =
+    slot?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+    slot?.querySelector<HTMLElement>("button, input");
+
+  control?.focus();
+}
 
 /** Whether a key presses the row: Enter or Space, or Right or Left on a branch that opens or closes. */
 function isPress(key: string, row: QueryMenuRow): boolean {

@@ -3,8 +3,12 @@ import { Filter } from "lucide-react";
 import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
-import { NUMBER_OPERATORS } from "../../query-bar.constants";
-import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
+import {
+  isNumberOperator,
+  setSlice,
+  toChanges,
+  toFold,
+} from "../../query-bar.utilities";
 
 import { toNumberFacet } from "./components/number-panel/number-panel.utilities";
 import { RangePanel } from "./components/range-panel/range-panel";
@@ -136,7 +140,7 @@ export function FilterStrip(
       toLimit,
     };
 
-    if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
+    if (isNumberOperator(rule.operator)) {
       const isRange = rule.operator === "BETWEEN" && !worded.has(rule.field);
       const toFacet = isRange ? toRangeFacet : toNumberFacet;
       facets.push(toFacet(rule, context));

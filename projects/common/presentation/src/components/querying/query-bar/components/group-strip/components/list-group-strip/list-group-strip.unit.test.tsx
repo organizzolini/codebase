@@ -78,7 +78,7 @@ function Harness(
         setValue(next);
       }}
       value={value}
-      wholeTreeLevels
+      listedLevels
     />
   );
 }

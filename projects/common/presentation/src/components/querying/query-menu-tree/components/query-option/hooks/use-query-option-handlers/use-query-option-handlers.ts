@@ -1,9 +1,11 @@
-import { pressHeld } from "../../../../hooks/use-query-menu-highlight/use-query-menu-highlight.utilities";
 import {
   INPUT_SELECTOR,
   LINK_SELECTOR,
 } from "../../../../query-menu-tree.constants";
-import { isModified } from "../../../../query-menu-tree.utilities";
+import {
+  isModified,
+  pressInputOrLink,
+} from "../../../../query-menu-tree.utilities";
 
 import type {
   QueryMenuRow,
@@ -79,7 +81,7 @@ export function useQueryOptionHandlers(
 
     const isPress = key === "Enter" || key === " ";
 
-    if (isPress && pressHeld(currentTarget, row, event)) {
+    if (isPress && pressInputOrLink(currentTarget, row, event)) {
       event.preventDefault();
     } else {
       tree.onKeyDown(event, row);

@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { listRows, toChecked } from "../../query-menu-tree.utilities";
+import { listRows } from "../../query-menu-tree.utilities";
 
 import { useQueryMenuPicks } from "./use-query-menu-picks";
 
@@ -66,6 +66,5 @@ describe(useQueryMenuPicks, () => {
 
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["total"]);
     expect(result.current.reason).toBeUndefined();
-    expect(rows[0] && toChecked(rows[0], ["total"], undefined)).toBe(true);
   });
 });

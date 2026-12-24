@@ -3,6 +3,7 @@ import { createElement, type ReactElement } from "react";
 import { NUMBER_OPERATORS } from "../../../../query-bar.constants";
 import {
   countFilterNodes,
+  findNumberLimits,
   findOption,
   isNumberOperator,
 } from "../../../../query-bar.utilities";
@@ -12,10 +13,8 @@ import { NumberPanel } from "./number-panel";
 
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type {
-  QueryAttribute,
   QueryFilterRule,
   QueryNumberOperator,
-  QueryRangeLimits,
 } from "../../../../query-bar.types";
 import type { FilterFacetContext } from "../../filter-strip.types";
 
@@ -29,7 +28,7 @@ export function toNumberFacet(
   const { catalog, index, onRules, options, rules } = context;
   const { field } = rule;
   const option = findOption(catalog.attributes, field);
-  const limits = toComparing(catalog.attributes, field);
+  const limits = findNumberLimits(catalog.attributes, field);
   // Always one here: the guard is what tells the type so.
   const current = isNumberOperator(rule.operator) ? rule.operator : "BETWEEN";
   const { count, name } = NUMBER_OPERATORS[current];
@@ -123,23 +122,6 @@ export function toNumberFacet(
 }
 
 // 🔏 Private Functions
-
-/** The limits and operators of a numeric attribute. */
-function toComparing(
-  attributes: readonly QueryAttribute[],
-  field: string,
-):
-  | (QueryRangeLimits & {
-      operators?: readonly QueryNumberOperator[] | undefined;
-    })
-  | undefined {
-  // A loop rather than a callback keeps these call stacks shallow.
-  for (const { continuous, slug } of attributes) {
-    if (slug === field && continuous?.kind === "number") return continuous;
-  }
-
-  return undefined;
-}
 
 /** The menu rows of the operators an attribute offers. */
 function toOperatorItems(

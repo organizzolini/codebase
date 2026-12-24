@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isBoxKey,
   isRowKey,
-  pressHeld,
   toEndMove,
-  toRowId,
 } from "./use-query-menu-highlight.utilities";
 
 import type { QueryMenuRow } from "../../query-menu-tree.types";
@@ -20,14 +19,21 @@ const ROWS: readonly QueryMenuRow[] = ["even", "odd"].map((value) => ({
   parent: undefined,
 }));
 
-const NO_MODIFIERS = {
-  altKey: false,
-  ctrlKey: false,
-  metaKey: false,
-  shiftKey: false,
-};
-
 describe("query menu highlight utilities", () => {
+  describe(isBoxKey, () => {
+    it("keeps a modified arrow, and leaves a modified Enter to the row", () => {
+      const plain = {
+        altKey: false,
+        ctrlKey: false,
+        metaKey: true,
+        nativeEvent: { isComposing: false },
+      };
+
+      expect(isBoxKey({ ...plain, key: "ArrowDown" })).toBe(true);
+      expect(isBoxKey({ ...plain, key: "Enter" })).toBe(false);
+    });
+  });
+
   describe(isRowKey, () => {
     it("leaves Left and Right to the caret while it has text to cross", () => {
       const empty = { selectionStart: 0, value: "" };
@@ -56,22 +62,6 @@ describe("query menu highlight utilities", () => {
       });
       expect(toEndMove("Enter", ROWS)).toBeUndefined();
       expect(toEndMove("ArrowDown", [])).toBeUndefined();
-    });
-  });
-
-  describe(pressHeld, () => {
-    it("leaves a row with neither an input nor a link", () => {
-      const [row] = ROWS;
-
-      expect(
-        row && pressHeld(document.createElement("div"), row, NO_MODIFIERS),
-      ).toBe(false);
-    });
-  });
-
-  describe(toRowId, () => {
-    it("encodes a key, so that an id holds no space or quote", () => {
-      expect(toRowId("menu", 'a b"')).toBe("menu-a%20b%22");
     });
   });
 });

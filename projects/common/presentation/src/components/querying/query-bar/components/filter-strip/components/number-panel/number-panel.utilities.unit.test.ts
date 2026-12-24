@@ -1,7 +1,7 @@
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../../../query-bar.fixtures";
-
 import { toFilterLimit } from "../../filter-strip.utilities";
 
 import { toNumberFacet } from "./number-panel.utilities";
@@ -11,8 +11,6 @@ import type {
   QueryNumberOperator,
 } from "../../../../query-bar.types";
 import type { FilterFacetContext } from "../../filter-strip.types";
-import type { ReactElement } from "react";
-import type { NumberPanelProperties } from "./number-panel";
 
 /** A lone comparison's context, comparing in all the words. */
 function toContext(
@@ -101,10 +99,9 @@ describe(toNumberFacet, () => {
       rule,
       toContext(rule, () => {}, 3),
     );
-    const panel = facet.segments?.[1]?.panel?.(
-      () => {},
-    ) as ReactElement<NumberPanelProperties>;
 
-    expect(panel.props.toBlocked?.()).toBeUndefined();
+    render(facet.segments?.[1]?.panel?.(() => {}));
+
+    expect(screen.queryByText(/^Filter limit/u)).toBeNull();
   });
 });

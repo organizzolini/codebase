@@ -3,6 +3,15 @@ import type { KeyboardEvent } from "react";
 
 // 🏷️ Types
 
+/** A key pressed in a search box. */
+export interface BoxKey {
+  altKey: boolean;
+  ctrlKey: boolean;
+  key: string;
+  metaKey: boolean;
+  nativeEvent: { isComposing: boolean };
+}
+
 /** A search box's text and where its caret is. */
 export interface SearchCaret {
   selectionStart: null | number;
