@@ -1,0 +1,301 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  FILTER_MAXIMUM_NODES,
+  GROUPING_MAXIMUM_FILTERS,
+} from "@codebase/interface";
+import { Meander } from "@codebase/meanderaw-db";
+
+import { linkMeander, saveAttributes } from "../../../testing/attribute-seed";
+import {
+  DATABASE_TIMEOUT_MILLISECONDS,
+  startMeanderawApplication,
+  takeOverIngest,
+} from "../../../testing/meanderaw-application";
+
+import { AttributesModule } from "./attributes.module";
+
+import type { SeedField } from "../../../testing/attribute-seed";
+import type { MeanderawApplication } from "../../../testing/meanderaw-application";
+
+const QUERY = `{ attributes {
+  attributes {
+    slug name note icon link section value parent count isDisabled isNumeric
+    isDiscrete isFilterRequired isGroupDefault isSelectedDefault
+    isSortedDefault operators strips
+  }
+  limits { filterNodes groupingFilters }
+  metrics { slug }
+} }`;
+
+/** A flag field, a number with values, and a field nothing holds. */
+const FIELDS: readonly SeedField[] = [
+  {
+    isGroupable: true,
+    isGroupDefault: true,
+    isSelectedDefault: true,
+    name: "Pattern",
+    rank: 1,
+    section: "Patterns",
+    slug: "pattern",
+    values: [
+      { link: "https://example.com/arcade", name: "Arcade", slug: "arcade" },
+      { note: "Stripes.", slug: "bars" },
+    ],
+  },
+  {
+    isFilterRequired: true,
+    isGroupable: true,
+    isSortable: true,
+    isSortedDefault: true,
+    rank: 2,
+    slug: "rows",
+    values: [
+      { name: "10", slug: "rows-10", value: 10 },
+      { icon: "rows-2", name: "2", slug: "rows-2", value: 2 },
+    ],
+  },
+  {
+    isFilterable: false,
+    isSelectable: false,
+    rank: 3,
+    slug: "hidden",
+    values: [],
+  },
+];
+
+/** Each meander's Code and the values it holds. */
+const MEANDERS = [
+  ["a", ["arcade", "bars", "rows-2"]],
+  ["b", ["arcade", "rows-2"]],
+  ["c", ["rows-10"]],
+] as const;
+
+/** Serves the `attributes` query over HTTP from a migrated Postgres and its copies. */
+describe("attributes resolver end-to-end suite", () => {
+  let application: MeanderawApplication;
+  let ingest: () => Promise<void>;
+  let ids: Map<string, string>;
+
+  const read = async (): Promise<Record<string, unknown>> => {
+    await ingest();
+    const body = await application.query(QUERY);
+
+    expect(body.errors).toBeUndefined();
+
+    return body.data?.["attributes"] as Record<string, unknown>;
+  };
+
+  const attributesBySlug = async (): Promise<
+    Map<string, Record<string, unknown>>
+  > => {
+    const { attributes } = (await read()) as {
+      attributes: Record<string, unknown>[];
+    };
+
+    return new Map(
+      attributes.map((attribute) => [String(attribute["slug"]), attribute]),
+    );
+  };
+
+  beforeAll(async () => {
+    application = await startMeanderawApplication([AttributesModule]);
+    ingest = await takeOverIngest(application.database);
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await application.stop();
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  it("holds the query in the generated schema", async () => {
+    expect.hasAssertions();
+
+    const body = await application.query(
+      `{ __schema { queryType { fields { name type { kind ofType { name } } } } } }`,
+    );
+
+    expect(body.data).toStrictEqual({
+      __schema: {
+        queryType: {
+          fields: [
+            {
+              name: "attributes",
+              type: { kind: "NON_NULL", ofType: { name: "Attributes" } },
+            },
+          ],
+        },
+      },
+    });
+  });
+
+  it("answers no attributes before any draw", async () => {
+    expect.hasAssertions();
+
+    await expect(read()).resolves.toStrictEqual({
+      attributes: [],
+      limits: {
+        filterNodes: FILTER_MAXIMUM_NODES,
+        groupingFilters: GROUPING_MAXIMUM_FILTERS,
+      },
+      metrics: [],
+    });
+  });
+
+  it("lists each field then its values, with what each strip may do", async () => {
+    expect.hasAssertions();
+
+    ids = await saveAttributes(application.database, FIELDS);
+    await application.database.repository(Meander).insert(
+      MEANDERS.map(([code]) => ({
+        code,
+        columns: 1,
+        isHardcoded: false,
+        lattice: "square",
+        repeats: 1,
+        rows: 1,
+        symmetricalCodes: [],
+      })),
+    );
+    for (const [code, slugs] of MEANDERS) {
+      await linkMeander(application.database, ids, { code, slugs });
+    }
+
+    const attributes = await attributesBySlug();
+
+    // Fields by rank, their values by number then slug.
+    expect([...attributes.keys()]).toStrictEqual([
+      "pattern",
+      "arcade",
+      "bars",
+      "rows",
+      "rows-2",
+      "rows-10",
+      "hidden",
+    ]);
+    expect(attributes.get("pattern")).toStrictEqual({
+      count: 2,
+      icon: null,
+      isDisabled: false,
+      isDiscrete: true,
+      isFilterRequired: false,
+      isGroupDefault: true,
+      isNumeric: false,
+      isSelectedDefault: true,
+      isSortedDefault: false,
+      link: null,
+      name: "Pattern",
+      note: "",
+      operators: ["IS"],
+      parent: null,
+      section: "Patterns",
+      slug: "pattern",
+      strips: ["FILTER", "GROUP", "SELECT"],
+      value: null,
+    });
+    expect(attributes.get("arcade")).toMatchObject({
+      isDiscrete: false,
+      link: "https://example.com/arcade",
+      operators: ["IS"],
+      parent: "pattern",
+      section: null,
+      strips: ["FILTER", "SELECT"],
+    });
+    expect(attributes.get("bars")).toHaveProperty("note", "Stripes.");
+    expect(attributes.get("rows")).toMatchObject({
+      isFilterRequired: true,
+      isNumeric: true,
+      isSortedDefault: true,
+      strips: ["FILTER", "GROUP", "SELECT", "SORT"],
+    });
+    expect(attributes.get("rows-2")).toMatchObject({
+      icon: "rows-2",
+      isNumeric: false,
+      parent: "rows",
+      value: 2,
+    });
+    expect(attributes.get("hidden")).toMatchObject({
+      isNumeric: false,
+      operators: [],
+      strips: [],
+    });
+  });
+
+  it("counts each meander once, under a value and under its field", async () => {
+    expect.hasAssertions();
+
+    const attributes = await attributesBySlug();
+    const plain = await application.database.dataSource.query<
+      { count: string; slug: string }[]
+    >(
+      `SELECT attribute.slug, count(DISTINCT link.meander_id) AS count
+       FROM attributes AS attribute
+       LEFT JOIN attributes AS held
+         ON held.id = attribute.id OR held.parent_id = attribute.id
+       LEFT JOIN meander_attributes AS link ON link.attribute_id = held.id
+       GROUP BY attribute.slug`,
+    );
+
+    expect(plain).toHaveLength(attributes.size);
+    for (const { count, slug } of plain) {
+      expect(attributes.get(slug)).toHaveProperty("count", Number(count));
+      expect(attributes.get(slug)).toHaveProperty(
+        "isDisabled",
+        Number(count) === 0,
+      );
+    }
+    // Two meanders, though they hold three pattern links.
+    expect(attributes.get("pattern")).toHaveProperty("count", 2);
+    expect(attributes.get("rows")).toHaveProperty("count", 3);
+    expect(attributes.get("hidden")).toMatchObject({
+      count: 0,
+      isDisabled: true,
+    });
+  });
+
+  it("keeps its answer until the copies change", async () => {
+    expect.hasAssertions();
+
+    const before = await attributesBySlug();
+    await linkMeander(application.database, ids, {
+      code: "c",
+      slugs: ["bars"],
+    });
+    const body = await application.query(QUERY);
+    const after = await attributesBySlug();
+
+    expect(body.data?.["attributes"]).toMatchObject({
+      attributes: [...before.values()],
+    });
+    expect(before.get("bars")).toHaveProperty("count", 1);
+    expect(after.get("bars")).toHaveProperty("count", 2);
+  });
+
+  it("lists an attribute added to the database, with no code change", async () => {
+    expect.hasAssertions();
+
+    const added = await saveAttributes(application.database, [
+      {
+        name: "Spirals",
+        rank: 4,
+        slug: "spiral-count",
+        values: [{ slug: "spiral-count-1", value: 1 }],
+      },
+    ]);
+    await linkMeander(application.database, added, {
+      code: "c",
+      slugs: ["spiral-count-1"],
+    });
+
+    const attributes = await attributesBySlug();
+
+    expect(attributes.get("spiral-count")).toMatchObject({
+      count: 1,
+      isNumeric: true,
+      name: "Spirals",
+    });
+    expect(attributes.get("spiral-count-1")).toHaveProperty(
+      "parent",
+      "spiral-count",
+    );
+  });
+});

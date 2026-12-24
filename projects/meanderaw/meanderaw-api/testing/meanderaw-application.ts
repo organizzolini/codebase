@@ -10,9 +10,15 @@ import {
   MeanderawDatabaseModule,
   MeanderawDatabaseService,
 } from "@codebase/meanderaw-db";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
-import { environmentSchema } from "../src/meanderaw-api.constants";
+import {
+  environmentSchema,
+  singleScanRule,
+} from "../src/meanderaw-api.constants";
 import { CorsService } from "../src/modules/cors/cors.service";
 
 import type {
@@ -29,11 +35,21 @@ export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 /** Validates the body of a GraphQL response. */
 const graphqlResponseSchema = z.object({
   data: z.record(z.string(), z.unknown()).nullish(),
-  errors: z.array(z.object({ message: z.string() })).optional(),
+  errors: z
+    .array(
+      z.object({
+        extensions: z.object({ code: z.string() }).optional(),
+        message: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 /** The body of a GraphQL response: data, errors, or both. */
 export type GraphqlResponse = z.infer<typeof graphqlResponseSchema>;
+
+/** The analytical ingest's job: its database, then its schema. */
+const INGEST_JOB = `ingest_analytical_data/meanderaw_testing/${MEANDERAW_PROJECT}`;
 
 /** The API served over HTTP from a migrated test database. */
 export interface MeanderawApplication {
@@ -78,6 +94,7 @@ export async function startMeanderawApplication(
         autoSchemaFile: true,
         driver: ApolloDriver,
         playground: false,
+        validationRules: [singleScanRule],
       }),
       ...modules,
     ],
@@ -118,4 +135,20 @@ export async function startMeanderawApplication(
     await database.close();
     throw error;
   }
+}
+
+/**
+ * Stops the ingest's schedule and returns a function that runs it once, so a
+ * test copies what it wrote to DuckLake when it says.
+ */
+export async function takeOverIngest(
+  database: DatabaseTestingModule,
+): Promise<() => Promise<void>> {
+  await pauseCronJob(database.container.admin, INGEST_JOB);
+
+  return async (): Promise<void> => {
+    await database.dataSource.query(
+      `CALL meanderaw_analytical.ingest_analytical_data('meanderaw', ARRAY['meanders', 'meander_attributes', 'attributes', 'attribute_expressions'])`,
+    );
+  };
 }

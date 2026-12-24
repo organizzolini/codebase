@@ -2,6 +2,91 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Attribute {
+  """How many items hold it; null when they are not counted."""
+  count: Int
+
+  """Its lucide icon slug."""
+  icon: String
+
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether a filter must keep it."""
+  isFilterRequired: Boolean!
+
+  """Whether items group by it unpicked."""
+  isGroupDefault: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+
+  """Whether it is selected unpicked."""
+  isSelectedDefault: Boolean!
+
+  """Whether items sort by it unpicked."""
+  isSortedDefault: Boolean!
+
+  """Where it is explained."""
+  link: String
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """The slug of the field it is a value of; null for a field."""
+  parent: String
+
+  """The heading a field is listed under."""
+  section: String
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+
+  """The number it stands for, if it stands for one."""
+  value: Float
+}
+
+type AttributeMetric {
+  """Its lucide icon slug."""
+  icon: String
+
+  """What it is called."""
+  name: String!
+
+  """What it means."""
+  note: String!
+
+  """The metric's slug."""
+  slug: String!
+}
+
+type Attributes {
+  """One per slug, each field then its values, in menu order."""
+  attributes: [Attribute!]!
+
+  """The most of each part a query may hold."""
+  limits: CatalogLimits!
+
+  """The metrics a query may ask for, in menu order."""
+  metrics: [AttributeMetric!]!
+}
+
+type CatalogLimits {
+  """
+  Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
+  """
+  filterNodes: Int!
+
+  """Filters narrowing a grouping."""
+  groupingFilters: Int!
+}
+
 """A characteristic the draw run measures."""
 type CharacteristicEntity {
   """Where it is measured: submatrix, path, or compound."""
@@ -45,6 +130,17 @@ type CharacteristicValueCountEntity {
 
   """The stored value; 1 stands for true."""
   value: Float!
+}
+
+"""How a filter condition compares its field with its values."""
+enum ConditionOperator {
+  BETWEEN
+  CONTAINS
+  IS
+  MATCHES
+  MEANS
+  SIMILAR_TO
+  STARTS_WITH
 }
 
 type Heading {
@@ -253,6 +349,11 @@ type PageInfo {
 
 type Query {
   """
+  Every attribute a meander can be queried by, each field and its values, and a query's limits, all from the database.
+  """
+  attributes: Attributes!
+
+  """
   The characteristic catalog, by key, each with how many meanders hold each stored value. The 0 or false bucket has no row.
   """
   characteristics: [CharacteristicEntity!]!
@@ -295,6 +396,14 @@ type Query {
     """
     sort: [MeanderSortInput!]
   ): MeanderConnection!
+}
+
+"""A strip of the query bar that offers an attribute."""
+enum QueryStrip {
+  FILTER
+  GROUP
+  SELECT
+  SORT
 }
 
 """The direction a sort runs."""
