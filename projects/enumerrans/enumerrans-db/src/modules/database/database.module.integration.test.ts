@@ -1,27 +1,101 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { ConfigModule } from "@nestjs/config";
+import { Test } from "@nestjs/testing";
+import { DataSource } from "typeorm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createDataSource } from "@codebase/persistence";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  startDatabaseTestingModule,
+  startPostgresContainer,
+} from "@codebase/persistence/testing";
+
+import { describeSchema } from "../../../testing/schema-description.utilities";
 
 import {
   DATABASE_ENTITIES,
   ENUMERRANS_DATABASE_MIGRATIONS,
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
-import { Group, Tag } from "./modules/catalog/catalog.entities";
-import { Filter } from "./modules/filters/filters.entities";
+import { Tag } from "./modules/catalog/catalog.entities";
 import { AliquotEdge, NumberEntity } from "./modules/numbers/numbers.entities";
 
-import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { DataSource, Repository } from "typeorm";
+import type {
+  DatabaseTestingModule,
+  StartedPostgresContainer,
+} from "@codebase/persistence/testing";
+import type { TestingModule } from "@nestjs/testing";
+import type { Repository } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
+const MIGRATIONS_DIRECTORY = path.join(
+  import.meta.dirname,
+  "../../../migrations",
+);
+
+/** The record of a database the old migrations built, and nothing newer. */
+const RECORDED = [
+  "Migration1797114638828",
+  "Migration1797144194559",
+  "Migration1797200000000",
+  "Migration1798004906293",
+];
+
+/** Every table the drop migration removes. */
+const DROPPED_TABLES = [
+  "filters",
+  "group_edges",
+  "group_oeis_sequences",
+  "groups",
+];
+
+/** Tables the upgrade must leave unchanged. */
+const KEPT_TABLES = [
+  "aliquot_edges",
+  "divisor_edges",
+  "measures",
+  "metric_expressions",
+  "metric_expressions_closure",
+  "metrics",
+  "number_tags",
+  "numbers",
+  "oeis_sequences",
+  "tag_edges",
+  "tag_oeis_sequences",
+  "tags",
+];
+
+/** Rows for the tables kept and dropped. */
+const OLD_ROWS = `
+  insert into numbers (value, abundancy, abundancy_denominator, abundancy_numerator, aliquot_sum,
+      bi_unitary_divisor_sum, divisor_count, divisor_sum, infinitary_divisor_sum, quasi_aliquot_sum,
+      unitary_aliquot_sum, unitary_divisor_count, unitary_divisor_sum)
+    select n, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 from generate_series(1, 3) as n;
+  insert into tags (name, note, slug) values ('Top', 'A tag.', 'top'), ('Low', 'A tag.', 'low');
+  insert into tag_edges (source_node, target_node)
+    select t.id, l.id from tags as t, tags as l where t.slug = 'top' and l.slug = 'low';
+  insert into number_tags (value, tag_id) select n, id from tags, generate_series(1, 3) as n;
+  insert into oeis_sequences (id, name, note) values ('A000040', 'Primes', 'A sequence.');
+  insert into tag_oeis_sequences (oeis_sequence_id, tag_id) select 'A000040', id from tags;
+  insert into divisor_edges (source, target) values (2, 1);
+  insert into aliquot_edges (kind, source, target) values ('aliquot', 2, 1);
+  insert into measures (name, note, slug, icon, unit) values ('Count', 'A measure.', 'count', 'hash', 'count');
+  insert into metric_expressions (kind, measure_id, position, path) select 'measure', id, 0, 'count' from measures;
+  insert into metric_expressions_closure select id, id from metric_expressions;
+  insert into metrics (name, note, slug, icon, unit, expression_id) select 'M', 'A metric.', 'm', 'hash', 'count', id from metric_expressions;
+  insert into groups (name, note, slug, kind, tag_id) select 'By', 'A group.', 'by', 'tag', id from tags where slug = 'top';
+  insert into groups (name, note, slug, kind) values ('Coarse', 'A group.', 'coarse', 'tag');
+  insert into group_edges (source_node, target_node)
+    select f.id, c.id from groups as f, groups as c where f.slug = 'by' and c.slug = 'coarse';
+  insert into group_oeis_sequences (group_id, oeis_sequence_id) select id, 'A000040' from groups;
+  insert into filters (group_id, slug, value, count, numbers) select id, 'one', 1, 1, '' from groups`;
+
 describe("enumerrans database", () => {
   let database: DatabaseTestingModule;
-  let filters: Repository<Filter>;
-  let groups: Repository<Group>;
   let numbers: Repository<NumberEntity>;
   let tags: Repository<Tag>;
 
@@ -47,23 +121,9 @@ describe("enumerrans database", () => {
   const tag = (slug: string, name = slug): Tag =>
     Object.assign(new Tag(), { name, note: "A tag.", rank: 1, slug });
 
-  const group = (slug: string, name = slug): Group =>
-    Object.assign(new Group(), {
-      field: "divisor_count",
-      kind: "field-value",
-      name,
-      note: "A group.",
-      rank: 1,
-      slug,
-    });
-
-  const edge = async (
-    table: "group_edges" | "tag_edges",
-    source: string,
-    target: string,
-  ): Promise<unknown> =>
+  const edge = async (source: string, target: string): Promise<unknown> =>
     database.dataSource.query(
-      `insert into ${table} (source_node, target_node) values ($1, $2)`,
+      `insert into tag_edges (source_node, target_node) values ($1, $2)`,
       [source, target],
     );
 
@@ -94,12 +154,9 @@ describe("enumerrans database", () => {
       analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
-      extensions: ["roaringbitmap"],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
       project: "enumerrans",
     });
-    filters = database.repository(Filter);
-    groups = database.repository(Group);
     numbers = database.repository(NumberEntity);
     tags = database.repository(Tag);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
@@ -108,7 +165,7 @@ describe("enumerrans database", () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("runs its migrations as the project role on a database whose superuser created roaringbitmap", async () => {
+  it("runs its migrations as the project role where roaringbitmap is not available", async () => {
     expect.hasAssertions();
 
     const applied = await countMigrationFiles();
@@ -125,15 +182,10 @@ describe("enumerrans database", () => {
       database.dataSource.query<{ search_path: string }[]>("show search_path"),
     ).resolves.toStrictEqual([{ search_path: "enumerrans" }]);
     await expect(
-      database.dataSource.query<{ cardinality: number }[]>(
-        "select rb_cardinality(rb_build('{1}'))::int as cardinality",
+      database.dataSource.query<unknown[]>(
+        "select from pg_available_extensions where name = 'roaringbitmap'",
       ),
-    ).resolves.toStrictEqual([{ cardinality: 1 }]);
-    await expect(
-      database.dataSource.query<{ rolsuper: boolean }[]>(
-        "SELECT r.rolsuper FROM pg_extension e JOIN pg_roles r ON r.oid = e.extowner WHERE e.extname = 'roaringbitmap'",
-      ),
-    ).resolves.toStrictEqual([{ rolsuper: true }]);
+    ).resolves.toStrictEqual([]);
   });
 
   it("matches the entities exactly, so a later migration:generate has nothing to add", async () => {
@@ -144,59 +196,6 @@ describe("enumerrans database", () => {
       .log();
 
     expect(upQueries.map(({ query }) => query)).toStrictEqual([]);
-  });
-
-  it("rejects a second filter with the same group, tag, value and start, with nulls equal", async () => {
-    expect.hasAssertions();
-
-    const pinned = await groups.save(group("by-divisor-count"));
-    const filter = (slug: string, value: number): Filter =>
-      Object.assign(new Filter(), {
-        count: "1",
-        groupId: pinned.id,
-        numbers: "{6}",
-        slug,
-        value,
-      });
-
-    await filters.save(filter("four", 4));
-    await filters.save(filter("six", 6));
-
-    await expect(filters.save(filter("four-again", 4))).rejects.toThrow(
-      /filters_natural_key/u,
-    );
-  });
-
-  it("reads the roaringbitmap a filter holds as text, and writes that text back", async () => {
-    expect.hasAssertions();
-
-    const pinned = await groups.save(group("by-abundancy"));
-    await database.dataSource.query(
-      `insert into filters (group_id, slug, value, count, numbers) values ($1, 'three', 3, 3, rb_build(ARRAY[1,2,3]))`,
-      [pinned.id],
-    );
-
-    const read = await filters.findOneByOrFail({
-      groupId: pinned.id,
-      slug: "three",
-    });
-    await filters.save(
-      Object.assign(new Filter(), {
-        count: "3",
-        groupId: pinned.id,
-        numbers: read.numbers,
-        slug: "copy",
-        value: 30,
-      }),
-    );
-    const copies = await database.dataSource.query<
-      { array: number[]; cardinality: number }[]
-    >(
-      `select rb_to_array(numbers) as array, rb_cardinality(numbers)::int as cardinality from filters where slug = 'copy'`,
-    );
-
-    expect(read.numbers).toMatch(/^\\x[\da-f]+$/u);
-    expect(copies).toStrictEqual([{ array: [1, 2, 3], cardinality: 3 }]);
   });
 
   it("accepts an aliquot edge whose target has no numbers row, and one edge of each kind", async () => {
@@ -235,11 +234,9 @@ describe("enumerrans database", () => {
 
     const top = await tags.save(tag("cycle-top"));
     const middle = await tags.save(tag("cycle-middle"));
-    await edge("tag_edges", top.id, middle.id);
+    await edge(top.id, middle.id);
 
-    await expect(edge("tag_edges", middle.id, top.id)).rejects.toThrow(
-      /cyclic/u,
-    );
+    await expect(edge(middle.id, top.id)).rejects.toThrow(/cyclic/u);
   });
 
   it("rejects a tag edge to a sibling with the same name", async () => {
@@ -248,12 +245,10 @@ describe("enumerrans database", () => {
     const parent = await tags.save(tag("sibling-parent"));
     const first = await tags.save(tag("sibling-first", "Same"));
     const second = await tags.save(tag("sibling-second"));
-    await edge("tag_edges", parent.id, first.id);
+    await edge(parent.id, first.id);
     await tags.update(second.id, { name: "Same" });
 
-    await expect(edge("tag_edges", parent.id, second.id)).rejects.toThrow(
-      /sibling/u,
-    );
+    await expect(edge(parent.id, second.id)).rejects.toThrow(/sibling/u);
   });
 
   it("rejects a second root tag with the same name", async () => {
@@ -264,32 +259,7 @@ describe("enumerrans database", () => {
     ).rejects.toThrow(/another root/u);
   });
 
-  it("rejects a group edge that makes a cycle", async () => {
-    expect.hasAssertions();
-
-    const finer = await groups.save(group("cycle-finer"));
-    const coarser = await groups.save(group("cycle-coarser"));
-    await edge("group_edges", finer.id, coarser.id);
-
-    await expect(edge("group_edges", coarser.id, finer.id)).rejects.toThrow(
-      /cyclic/u,
-    );
-  });
-
-  it("rejects a group edge to a sibling with the same name", async () => {
-    expect.hasAssertions();
-
-    const coarser = await groups.save(group("sibling-coarser"));
-    const first = await groups.save(group("sibling-finer-a", "Twin"));
-    const second = await groups.save(group("sibling-finer-b", "Twin"));
-    await edge("group_edges", first.id, coarser.id);
-
-    await expect(edge("group_edges", second.id, coarser.id)).rejects.toThrow(
-      /sibling/u,
-    );
-  });
-
-  it("migrates down to the extension alone and up again", async () => {
+  it("migrates down to TypeORM's own tables and up again", async () => {
     expect.hasAssertions();
 
     const migrator = createMigrator();
@@ -318,5 +288,185 @@ describe("enumerrans database", () => {
     } finally {
       await migrator.destroy();
     }
+  });
+
+  describe("over a database the old migrations built", () => {
+    let container: StartedPostgresContainer;
+    let old: DataSource;
+    let before: string[];
+    let application: TestingModule;
+    let upgraded: DataSource;
+
+    /** Every row of every kept table, as JSON, in a stable order. */
+    const rows = async (): Promise<string[]> => {
+      const found = await old.query<{ row: string }[]>(
+        `${KEPT_TABLES.map(
+          (table) =>
+            `select '${table} ' || to_jsonb(t)::text as row from ${table} as t`,
+        ).join(" union all ")} order by row`,
+      );
+
+      return found.map(({ row }) => row);
+    };
+
+    /** Which of the dropped tables and group functions the database holds. */
+    const groupObjects = async (): Promise<string[]> => {
+      const found = await old.query<{ name: string }[]>(
+        `select relname as name from pg_class
+           where relnamespace = 'enumerrans'::regnamespace and relname = any($1)
+         union all select proname from pg_proc
+           where pronamespace = 'enumerrans'::regnamespace and proname = 'group_edges_guard'
+         order by name`,
+        [DROPPED_TABLES],
+      );
+
+      return found.map(({ name }) => name);
+    };
+
+    const recorded = async (): Promise<string[]> => {
+      const found = await old.query<{ name: string }[]>(
+        "select name from migrations order by id",
+      );
+
+      return found.map(({ name }) => name);
+    };
+
+    beforeAll(async () => {
+      container = await startPostgresContainer({
+        analytical: true,
+        migrations: [],
+        project: "enumerrans",
+      });
+      old = createDataSource(
+        {
+          entities: [],
+          migrations: [
+            path.join(MIGRATIONS_DIRECTORY, "1798004906293-migration.ts"),
+          ],
+          project: "enumerrans",
+        },
+        container.environment,
+      );
+      await old.initialize();
+      await old.query(
+        readFileSync(
+          path.join(
+            import.meta.dirname,
+            "../../../testing/fixtures/replaced-migrations.sql",
+          ),
+          "utf8",
+        ),
+      );
+      await old.runMigrations({ transaction: "each" });
+      await old.query(OLD_ROWS);
+      before = await rows();
+
+      // Started as an application starts, which applies the pending migrations.
+      for (const [name, value] of Object.entries(container.environment)) {
+        vi.stubEnv(name, value);
+      }
+      application = await Test.createTestingModule({
+        imports: [
+          ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
+          DatabaseModule,
+        ],
+      }).compile();
+      upgraded = application.get(DataSource);
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+    afterAll(async () => {
+      await application.close();
+      vi.unstubAllEnvs();
+      await old.destroy();
+      await container.stop();
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+    it("runs the baseline, though older than the last recorded, then the drop", async () => {
+      expect.hasAssertions();
+
+      await expect(recorded()).resolves.toStrictEqual([
+        ...RECORDED,
+        "Migration1797200000001",
+        "Migration1798022796364",
+      ]);
+    });
+
+    it("keeps every number, tag and link, and drops the group and filter tables", async () => {
+      expect.hasAssertions();
+
+      // A kept table the upgrade could empty unnoticed has no rows here.
+      expect(
+        [...new Set(before.map((row) => row.split(" ")[0]))].toSorted(),
+      ).toStrictEqual(KEPT_TABLES);
+      await expect(rows()).resolves.toStrictEqual(before);
+      await expect(groupObjects()).resolves.toStrictEqual([]);
+    });
+
+    it("ends in the schema a fresh database ends in", async () => {
+      expect.hasAssertions();
+
+      await expect(describeSchema(upgraded)).resolves.toStrictEqual(
+        await describeSchema(database.dataSource),
+      );
+    });
+
+    it("reverts to empty group and filter tables beside the same rows, and drops them again", async () => {
+      expect.hasAssertions();
+
+      const migrator = createDataSource(
+        {
+          entities: [],
+          migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
+          project: "enumerrans",
+        },
+        container.environment,
+      );
+      await migrator.initialize();
+      try {
+        await migrator.undoLastMigration();
+        await migrator.undoLastMigration();
+
+        await expect(recorded()).resolves.toStrictEqual(RECORDED);
+        await expect(rows()).resolves.toStrictEqual(before);
+        await expect(groupObjects()).resolves.toStrictEqual(
+          [...DROPPED_TABLES, "group_edges_guard"].toSorted(),
+        );
+
+        await migrator.runMigrations();
+      } finally {
+        await migrator.destroy();
+      }
+
+      await expect(rows()).resolves.toStrictEqual(before);
+      await expect(groupObjects()).resolves.toStrictEqual([]);
+    });
+
+    // Last, since it leaves the database half migrated.
+    it("refuses a database that never ran the last replaced migration", async () => {
+      expect.hasAssertions();
+
+      await old.query(
+        `alter table metric_expressions drop column path;
+         delete from migrations where name in ('Migration1797200000000', 'Migration1797200000001')`,
+      );
+      const migrator = createDataSource(
+        {
+          entities: [],
+          migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
+          project: "enumerrans",
+        },
+        container.environment,
+      );
+      await migrator.initialize();
+      try {
+        await expect(migrator.runMigrations()).rejects.toThrow(
+          /metric_expressions\.path is missing.*rebuilt/u,
+        );
+      } finally {
+        await migrator.destroy();
+      }
+
+      await expect(recorded()).resolves.not.toContain("Migration1797200000001");
+    });
   });
 });

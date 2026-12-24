@@ -9,8 +9,11 @@
   synchronizes them.
 - **Exception:** `DatabaseModule` applies the pending migrations at start, under
   an advisory lock, reading the `ENUMERRANS_DATABASE_MIGRATIONS` glob, so every
-  migration must stay a file an image can build and must stay expand-only, since
-  old pods run while the first new pod migrates.
+  migration must stay a file an image can build and must be safe while old pods
+  run beside the first new pod: add only, and drop something in a later release,
+  once no running pod reads it.
+- `1797200000001` is the baseline that replaced the first three migrations. It
+  does nothing where `enumerrans.numbers` exists, so never add a change to it.
 - `tag_trees` is a plain view, `(ancestor_id, descendant_id)` over `tag_edges`
   with each tag under itself and each pair once. `number_tags` references `tags`
   only, never `numbers`.
@@ -30,7 +33,7 @@
   24-53 ms. The spec requires under 100 ms.
 - Never edit a migration that has run; add the next one.
 - The edge and root guard triggers name their tables without a schema, so
-  `nx run enumerrans-db:sync` fails on `group_edges` unless run with
+  `nx run enumerrans-db:sync` fails on `tag_edges` unless run with
   `PGOPTIONS="-c search_path=enumerrans"`.
 - `sync --mode replace` cannot drop a table a view reads, so merge `tags` and
   `tag_edges`, which `tag_trees` reads, and `numbers` and `number_tags`, which

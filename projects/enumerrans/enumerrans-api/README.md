@@ -165,7 +165,7 @@ last value wins. The deployed API reads `enumerrans_production`.
 nx run enumerrans-api:vitest
 ```
 
-The end-to-end suite starts a real Postgres with the roaringbitmap extension, runs the
+The end-to-end suite starts a real Postgres, runs the
 real `ingest` through 300 and the analytical ingest, and queries the API over HTTP.
 
 ## 👔 Conformetry

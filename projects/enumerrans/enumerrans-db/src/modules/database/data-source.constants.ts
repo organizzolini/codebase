@@ -6,14 +6,11 @@ import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
 import {
-  Group,
-  GroupOeisSequence,
   OeisSequence,
   Tag,
   TagOeisSequence,
   TagTree,
 } from "./modules/catalog/catalog.entities";
-import { Filter } from "./modules/filters/filters.entities";
 import { Measure } from "./modules/measures/measures.entities";
 import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
 import {
@@ -31,9 +28,6 @@ import {
 export const DATABASE_ENTITIES = [
   AliquotEdge,
   DivisorEdge,
-  Filter,
-  Group,
-  GroupOeisSequence,
   Measure,
   Metric,
   MetricExpression,
