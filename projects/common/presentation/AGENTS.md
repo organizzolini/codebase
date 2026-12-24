@@ -50,7 +50,7 @@ done
 ## One Copy of a Context Library
 
 An application and this package must resolve the same install of any library that
-shares a React context, such as `recharts`. pnpm makes a second install when a peer
+shares a React context, such as `recharts` or `@tanstack/react-query`. pnpm makes a second install when a peer
 dependency resolves to different versions, so a container from this package and a
 chart from the application never meet: production draws nothing and logs no
 error, while Vite's development server merges the copies and works. Compare
@@ -207,6 +207,17 @@ about every value a change would add at once.
 
 **Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, `pinned`
 (drawn while the strip is folded), icon-only, or a plain button with `onPress`.
+
+### Query Client
+
+`querying/query-client/` is how a web application reads a GraphQL API:
+`createApiReader({ url })` makes `queryApi(document, variables, { schema?,
+signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
+`createQueryClient` makes a TanStack Query client that keeps each read and sends a
+network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
+more, never what the API refuses. `isPassingFailure(error)` is that rule, for code
+that reads the API behind a server function. Make one per router, so that no two server
+requests share a client.
 
 ### Theming Strategy
 
