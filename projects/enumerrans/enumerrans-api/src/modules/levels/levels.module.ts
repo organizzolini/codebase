@@ -1,18 +1,18 @@
 import { Module } from "@nestjs/common";
 
-import { BitmapQueryModule } from "@codebase/persistence";
+import { NumbersQueryModule } from "../numbers-query/numbers-query.module";
 
 import { LevelsResolver } from "./levels.resolver";
 import { LevelsService } from "./levels.service";
 
 /**
- * Levels module: the grouped headings of a query, counted from the roaring
- * bitmaps and measured by metrics.
+ * Levels module: the grouped headings of a query, counted over the tags and
+ * measured by metrics.
  */
 @Module({
   controllers: [],
   exports: [LevelsService],
-  imports: [BitmapQueryModule],
+  imports: [NumbersQueryModule],
   providers: [LevelsResolver, LevelsService],
 })
 export class LevelsModule {}

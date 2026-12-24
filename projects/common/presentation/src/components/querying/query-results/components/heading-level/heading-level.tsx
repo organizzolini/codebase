@@ -41,10 +41,11 @@ export function HeadingLevel<TRow>(
     settings,
     title = "",
   } = properties;
-  const { depth, readLevel, request, results, value } = settings;
+  const { defaultPageSize, depth, readLevel, request, results, value } =
+    settings;
 
   // 🪝 Hooks
-  const { page, query, size } = useLevelPage(value, path);
+  const { page, query, size } = useLevelPage(value, path, defaultPageSize);
 
   // 🏗 Setup
   const isLast = path.length + 1 >= depth;

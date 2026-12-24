@@ -10,7 +10,7 @@ export const VIEWS: readonly View[] = [
     name: "Perfect family",
     note: "The perfect, near-perfect and multi-perfect identities, biggest set first.",
     query: {
-      grouping: { levels: ["perfection-family"] },
+      grouping: { levels: ["perfection"] },
       sorting: { levels: [{ field: "count", order: "descending" }] },
     },
     slug: "perfect-family",
@@ -19,7 +19,7 @@ export const VIEWS: readonly View[] = [
     name: "Aliquot fates",
     note: "Where each aliquot sequence ends, then how long it takes.",
     query: {
-      grouping: { levels: ["aliquot-fate", "aliquot-length-value"] },
+      grouping: { levels: ["aliquot-fate", "aliquot-length-by-10"] },
     },
     slug: "aliquot-fates",
   },

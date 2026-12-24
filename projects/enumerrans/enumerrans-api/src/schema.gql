@@ -3,7 +3,7 @@
 # ------------------------------------------------------
 
 type Catalog {
-  """Every group, field and tag, one per slug."""
+  """Every tag, bucket set and field, one per slug."""
   attributes: [CatalogAttribute!]!
   fields: [CatalogField!]!
   groups: [CatalogGroup!]!
@@ -84,11 +84,26 @@ type CatalogOeis {
 }
 
 type CatalogTag {
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+  isFilterable: Boolean!
+
+  """Whether it groups by its children."""
+  isGroupable: Boolean!
+
+  """Whether it is a column."""
+  isSelectable: Boolean!
+
+  """Whether its children are ordered."""
+  isSortable: Boolean!
   name: String!
   note: String!
 
   """The OEIS sequences it cites."""
   oeis: [String!]!
+
+  """The slugs of the tags it is under."""
+  parents: [String!]!
   slug: String!
 }
 

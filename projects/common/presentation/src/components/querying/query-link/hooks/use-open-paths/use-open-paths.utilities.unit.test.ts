@@ -12,7 +12,11 @@ describe("use-open-paths utilities", () => {
       const next = withHeadingPagination(
         { ...STATE, open: { "a/x": 1 } },
         ["a/x"],
-        { drawn: new Map(), pagination: { page: 3, size: 50 } },
+        {
+          defaultPageSize: 50,
+          drawn: new Map(),
+          pagination: { page: 3, size: 50 },
+        },
       );
 
       expect(next.open).toStrictEqual({ "a/x": 3 });
@@ -26,7 +30,11 @@ describe("use-open-paths utilities", () => {
           pagination: { page: 2, size: 50 },
         },
         ["a/x"],
-        { drawn: new Map(), pagination: { page: 1, size: 25 } },
+        {
+          defaultPageSize: 50,
+          drawn: new Map(),
+          pagination: { page: 1, size: 25 },
+        },
       );
 
       expect(next.pagination).toStrictEqual({ page: 3, size: 25 });
@@ -46,7 +54,11 @@ describe("use-open-paths utilities", () => {
           },
         },
         ["a/x", "b/y"],
-        { drawn: new Map(), pagination: { page: 1, size: 25 } },
+        {
+          defaultPageSize: 50,
+          drawn: new Map(),
+          pagination: { page: 1, size: 25 },
+        },
       );
 
       expect(next.pagination).toStrictEqual({ page: 1, size: 25 });
@@ -70,6 +82,7 @@ describe("use-open-paths utilities", () => {
         },
         ["a29", "b40"],
         {
+          defaultPageSize: 50,
           drawn: new Map([
             ["", keys("a")],
             ["a29", keys("a29>b")],
@@ -87,7 +100,11 @@ describe("use-open-paths utilities", () => {
       const next = withHeadingPagination(
         { ...STATE, pagination: { page: 4, size: 25 } },
         ["a/x"],
-        { drawn: new Map(), pagination: { page: 1, size: 100 } },
+        {
+          defaultPageSize: 50,
+          drawn: new Map(),
+          pagination: { page: 1, size: 100 },
+        },
       );
 
       expect(next.pagination).toStrictEqual({ page: 1, size: 100 });

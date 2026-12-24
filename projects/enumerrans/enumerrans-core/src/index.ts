@@ -5,13 +5,31 @@ export {
 } from "./modules/catalog/catalog-measures.constants";
 export { CatalogModule } from "./modules/catalog/catalog.module";
 export { CatalogService } from "./modules/catalog/catalog.service";
+export type {
+  BucketBounds,
+  BucketDefinition,
+  BucketSlug,
+} from "./modules/catalog/catalog.types";
+export {
+  BELOW_ONE,
+  BUCKETS,
+  POWER_OF_TEN_STARTS,
+} from "./modules/catalog/modules/buckets/buckets.constants";
+export {
+  bucketBoundsOf,
+  bucketNameOf,
+} from "./modules/catalog/modules/buckets/buckets.utilities";
 export { FIELDS } from "./modules/catalog/modules/groups/fields.constants";
 export { GROUPS } from "./modules/catalog/modules/groups/groups.constants";
 export { OEIS_SEQUENCES } from "./modules/catalog/modules/tags/oeis.constants";
 export {
+  CARRIED_BRANCHES,
+  childrenOf,
   FRIENDLINESS_TAG,
+  isBelow,
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
+  TAG_ANCESTORS,
   TAGS,
 } from "./modules/catalog/modules/tags/tags.constants";
 export { ClassifyModule } from "./modules/classify/classify.module";

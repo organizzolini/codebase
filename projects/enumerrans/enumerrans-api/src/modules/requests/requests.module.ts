@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { RequestsService } from "./requests.service";
 
 /**
- * Requests module: the helpers that turn a query into a bitmap request, shared by the query modules.
+ * Requests module: the helpers that turn a query into a statement request, shared by the query modules.
  */
 @Module({
   controllers: [],

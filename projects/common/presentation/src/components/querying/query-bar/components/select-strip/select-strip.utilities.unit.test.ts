@@ -1,15 +1,30 @@
 import { describe, expect, it } from "vitest";
 
+import { toAttributeTree } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { CATALOG } from "../../query-bar.fixtures";
 
 import { toSelectMenu } from "./select-strip.utilities";
+
+import type { QueryCatalog, QueryState } from "../../query-bar.types";
+
+// 🔐 Private Functions
+
+/** The menu as the strip asks for it, with no attribute beneath another. */
+function menuOf(
+  catalog: QueryCatalog,
+  selecting?: QueryState["selecting"],
+): ReturnType<typeof toSelectMenu> {
+  const { rows } = toAttributeTree(catalog.attributes, "select", "attribute:");
+
+  return toSelectMenu(catalog, selecting, rows);
+}
 
 describe("select-strip.utilities", () => {
   describe(toSelectMenu, () => {
     it("offers the metrics last, and only when there are any", () => {
       const metrics = [{ name: "Mean", slug: "mean" }];
       const labels = (catalog: typeof CATALOG): string[] =>
-        toSelectMenu(catalog, undefined).items.map(({ label }) => label);
+        menuOf(catalog).items.map(({ label }) => label);
 
       expect(labels({ ...CATALOG, metrics })).toStrictEqual([
         "Fields",
@@ -25,7 +40,7 @@ describe("select-strip.utilities", () => {
         metrics: ["mean"],
       };
 
-      expect(toSelectMenu(CATALOG, selecting).values).toStrictEqual([
+      expect(menuOf(CATALOG, selecting).values).toStrictEqual([
         "attribute:digits",
         "attribute:prime",
         "attribute:gone",
@@ -46,7 +61,7 @@ describe("select-strip.utilities", () => {
       };
 
       expect(
-        toSelectMenu(catalog, undefined).items.map(({ children, label }) => [
+        menuOf(catalog).items.map(({ children, label }) => [
           label,
           children?.map((child) => child.label),
         ]),
@@ -56,7 +71,7 @@ describe("select-strip.utilities", () => {
         ["Gloss", undefined],
       ]);
       expect(
-        toSelectMenu(catalog, { attributes: ["gloss", "end", "stem"] }).values,
+        menuOf(catalog, { attributes: ["gloss", "end", "stem"] }).values,
       ).toStrictEqual(["attribute:gloss", "attribute:stem", "attribute:end"]);
     });
 
@@ -74,7 +89,7 @@ describe("select-strip.utilities", () => {
         ],
       };
 
-      expect(toSelectMenu(catalog, undefined).items[0]?.note).toBe("To select");
+      expect(menuOf(catalog).items[0]?.note).toBe("To select");
     });
   });
 });

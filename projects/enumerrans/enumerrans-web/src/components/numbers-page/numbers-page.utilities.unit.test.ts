@@ -19,19 +19,11 @@ import {
   readLevel,
   readRows,
   toApiQuery,
-  toColumns,
   toFilterSlug,
-  toQueryCatalog,
-  toQueryDefaults,
-  toShown,
-  toTableColumns,
-  toUnknownError,
   validateNumbersSearch,
 } from "./numbers-page.utilities";
 
 import type { QueryState } from "@codebase/presentation";
-
-const EMPTY = { attributes: [], displays: [], layouts: [], views: [] };
 
 /** Answers the next fetch with a body. */
 function answerWith(body: unknown): void {
@@ -84,9 +76,7 @@ describe("numbers-page utilities", () => {
   describe(describeFailure, () => {
     it("retitles only what the API did not find", () => {
       expect(describeFailure(new ApiError("Gone.", "NOT_FOUND"))).toMatchObject(
-        {
-          title: "Not found",
-        },
+        { title: "Not found" },
       );
       expect(
         describeFailure(new ApiError("Down.", "INTERNAL")),
@@ -121,266 +111,6 @@ describe("numbers-page utilities", () => {
       expect(toApiQuery(state, ["parity/even"]).path).toStrictEqual([
         "parity/even",
       ]);
-    });
-  });
-
-  it("takes a view's own selection over the default", () => {
-    const selecting = { attributes: ["ds"] };
-    const catalog = {
-      ...EMPTY,
-      groups: [],
-      views: [{ grouping: ["p"], name: "V", selecting, slug: "v" }],
-    };
-    const value = { display: [], layout: "list" };
-
-    expect(
-      toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
-    ).toStrictEqual({
-      depth: 1,
-      selecting,
-      sorting: undefined,
-    });
-    expect(toQueryDefaults(catalog, value).selecting.attributes).toStrictEqual([
-      "divisor-count",
-      "divisor-sum",
-      "aliquot-sum",
-    ]);
-  });
-
-  describe(toQueryCatalog, () => {
-    const empty = {
-      attributes: [],
-      fields: [],
-      groups: [],
-      metrics: [],
-      tags: [],
-      views: [],
-    };
-    const attribute = {
-      isDiscrete: false,
-      isNumeric: false,
-      note: "",
-    };
-
-    it("carries what a view selects, and nothing for one that selects none", () => {
-      const selecting = { attributes: ["ds", "prime"] };
-      const view = { grouping: ["p"], name: "V", note: "", slug: "v" };
-      const catalog = toQueryCatalog({
-        ...empty,
-        views: [
-          { ...view, selecting, sorting: null },
-          { ...view, selecting: null, slug: "w", sorting: null },
-        ],
-      });
-
-      expect(catalog.views.map((found) => found.selecting)).toStrictEqual([
-        selecting,
-        undefined,
-      ]);
-    });
-
-    it("gives no note of its own for selecting a tag whose note is empty", () => {
-      const catalog = toQueryCatalog({
-        ...empty,
-        attributes: [
-          {
-            ...attribute,
-            name: "Prime",
-            note: "Two divisors.",
-            slug: "prime",
-            strips: ["SELECT"],
-          },
-        ],
-        tags: [{ name: "Prime", note: "", oeis: [], slug: "prime" }],
-      });
-
-      expect(catalog.attributes[0]?.select).toStrictEqual({ heading: "Tags" });
-    });
-
-    it("links the OEIS sequences and leaves out an empty note", () => {
-      const catalog = toQueryCatalog({
-        ...empty,
-        attributes: [
-          {
-            ...attribute,
-            isNumeric: true,
-            name: "Digit sum",
-            slug: "ds",
-            strips: ["FILTER", "SELECT", "SORT"],
-          },
-        ],
-        fields: [
-          { name: "Digit sum", note: "", oeis: ["A007953"], slug: "ds" },
-        ],
-        metrics: [{ name: "Mean", note: "", slug: "mean" }],
-      });
-
-      expect(catalog.attributes).toStrictEqual([
-        {
-          continuous: { kind: "number" },
-          links: [{ href: "https://oeis.org/A007953", label: "A007953" }],
-          name: "Digit sum",
-          note: undefined,
-          select: { heading: "Fields" },
-          slug: "ds",
-          strips: ["filter", "select", "sort"],
-        },
-      ]);
-      expect(catalog.exclusiveSorts).toStrictEqual([["value", "ds"]]);
-      expect(catalog.sorts?.map((sort) => sort.slug)).toStrictEqual([
-        "count",
-        "value",
-      ]);
-      expect(catalog.displays).toStrictEqual([]);
-      expect(catalog.metrics?.map((metric) => metric.name)).toStrictEqual([
-        "Mean",
-      ]);
-      expect(catalog.layouts.map((layout) => layout.slug)).toStrictEqual([
-        "list",
-        "table",
-      ]);
-    });
-
-    it("lists a tagged group once, selected as its tag reads and orders", () => {
-      const group = {
-        ...attribute,
-        isDiscrete: true,
-        strips: ["FILTER" as const, "GROUP" as const, "SELECT" as const],
-      };
-      const selected = { ...attribute, strips: ["SELECT" as const] };
-      const catalog = toQueryCatalog({
-        ...empty,
-        attributes: [
-          { ...group, name: "Kind", note: "Group kind", slug: "kind" },
-          { ...group, name: "Fate", note: "Same fate", slug: "fate" },
-          { ...group, name: "Tens", slug: "tens", strips: ["GROUP"] },
-          {
-            ...selected,
-            isNumeric: true,
-            name: "Sum",
-            slug: "sum",
-          },
-          { ...selected, name: "Odd", slug: "odd" },
-        ],
-        groups: [
-          { oeis: [], slug: "kind" },
-          { oeis: [], slug: "fate" },
-          { oeis: [], slug: "tens" },
-        ],
-        tags: [
-          { name: "Fate", note: "Same fate", oeis: [], slug: "fate" },
-          { name: "Odd", note: "", oeis: ["A005408"], slug: "odd" },
-          { name: "Kind", note: "Tag kind", oeis: [], slug: "kind" },
-        ],
-      });
-
-      // Grouped tags take the groups' order, which the group strip keeps.
-      expect(
-        catalog.attributes.map(({ select, slug }) => [slug, select]),
-      ).toStrictEqual([
-        ["sum", { heading: "Fields" }],
-        ["kind", { heading: "Tags", note: "Tag kind" }],
-        ["odd", { heading: "Tags" }],
-        ["fate", { heading: "Tags" }],
-        ["tens", undefined],
-      ]);
-      expect(catalog.attributes[1]?.note).toBe("Group kind");
-      expect(catalog.attributes[2]?.links?.[0]?.label).toBe("A005408");
-    });
-  });
-
-  it("splits a selection into field columns and tags, unknowns as fields", () => {
-    const attributes = [
-      {
-        name: "Prime",
-        select: { heading: "Tags" },
-        slug: "prime",
-        strips: ["select" as const],
-      },
-      {
-        name: "Sum",
-        select: { heading: "Fields" },
-        slug: "sum",
-        strips: ["select" as const],
-      },
-    ];
-
-    expect(
-      toColumns(
-        { ...EMPTY, attributes },
-        { attributes: ["prime", "gone", "sum"] },
-      ),
-    ).toStrictEqual({ fields: ["gone", "sum"], tags: ["prime"] });
-  });
-
-  describe(toShown, () => {
-    it("fills the defaults in where the reader chose nothing", () => {
-      const sorting = {
-        levels: [{ field: "count", order: "DESCENDING" as const }],
-      };
-      const views = [{ grouping: [], name: "V", slug: "v", sorting }];
-      const value = { display: [], layout: "list", viewing: { view: "v" } };
-
-      expect(toShown({ ...EMPTY, views }, value).shown).toStrictEqual({
-        ...value,
-        selecting: {
-          attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
-        },
-        sorting,
-      });
-    });
-  });
-
-  describe(toTableColumns, () => {
-    const catalog = {
-      ...EMPTY,
-      attributes: [{ name: "Sum", slug: "sum", strips: [] }],
-    };
-
-    it("heads the number, each field, and any tags once", () => {
-      expect(
-        toTableColumns(catalog, {
-          fields: ["sum", "gone"],
-          tags: ["prime", "odd"],
-        }).map(({ name }) => name),
-      ).toStrictEqual(["Number", "Sum", "gone", "Tags"]);
-    });
-
-    it("heads no tags when none are selected", () => {
-      expect(toTableColumns(catalog, { fields: [], tags: [] })).toStrictEqual([
-        { name: "Number", slug: "number" },
-      ]);
-    });
-  });
-
-  describe(toUnknownError, () => {
-    it("answers for an unknown slug as the API does, and not for a known one", () => {
-      const catalog = { ...EMPTY, metrics: [{ name: "Mean", slug: "mean" }] };
-      const find = (metric: string): ApiError | undefined =>
-        toUnknownError(catalog, {
-          display: [],
-          layout: "list",
-          selecting: { attributes: [], metrics: [metric] },
-        });
-
-      expect(find("gone")).toStrictEqual(
-        new ApiError("No metric is named gone.", "NOT_FOUND"),
-      );
-      expect(find("mean")).toBeUndefined();
-    });
-
-    it("names a relevance sort unknown, as nothing here scores a match", () => {
-      expect(
-        toUnknownError(EMPTY, {
-          display: [],
-          layout: "list",
-          sorting: {
-            levels: [{ field: "relevance", order: "DESCENDING" }],
-          },
-        }),
-      ).toStrictEqual(
-        new ApiError("No field is named relevance.", "NOT_FOUND"),
-      );
     });
   });
 
@@ -521,35 +251,6 @@ describe("numbers-page utilities", () => {
       expect(validateNumbersSearch(search)).toStrictEqual(search);
     });
 
-    it("carries a range turned outside from the link to the API", () => {
-      const rule = {
-        field: "digit-sum",
-        negated: true,
-        operator: "BETWEEN",
-        values: ["3", "5"],
-      };
-      const search = validateNumbersSearch({
-        filtering: { rules: [rule] },
-      });
-
-      expect(search.filtering).toStrictEqual({ rules: [rule] });
-      expect(toApiQuery(search, []).filtering).toStrictEqual({
-        root: {
-          and: [
-            {
-              not: {
-                condition: {
-                  field: "digit-sum",
-                  operator: "BETWEEN",
-                  values: ["3", "5"],
-                },
-              },
-            },
-          ],
-        },
-      });
-    });
-
     it("drops the filters and selection of a link in the old shape", () => {
       const search = validateNumbersSearch({
         filtering: { rules: [{ field: "digit-sum", start: 1 }] },
@@ -581,6 +282,23 @@ describe("numbers-page utilities", () => {
 
       expect(search.filtering).toStrictEqual({ rules: [kept] });
       expect(search.layout).toBe("table");
+    });
+
+    it("carries a range turned outside from the link to the API", () => {
+      const condition = {
+        field: "digit-sum",
+        operator: "BETWEEN",
+        values: ["3", "5"],
+      };
+      const rule = { ...condition, negated: true };
+      const search = validateNumbersSearch({
+        filtering: { rules: [rule] },
+      });
+
+      expect(search.filtering).toStrictEqual({ rules: [rule] });
+      expect(toApiQuery(search, []).filtering).toStrictEqual({
+        root: { and: [{ not: { condition } }] },
+      });
     });
 
     it("keeps a range of plain decimals, either side open", () => {

@@ -26,6 +26,41 @@ export type BranchTagSlug =
   | "quasi-touchability"
   | "touchability";
 
+/** A bucket's bounds, excluding `end`; the lowest has no `start`. */
+export interface BucketBounds {
+  readonly end: number;
+  readonly start?: number;
+}
+
+/** A way of bucketing a field: equal steps, or powers of ten. */
+export type BucketDefinition = {
+  readonly field: FieldSlug;
+  readonly name: string;
+  readonly note: string;
+  readonly rank: number;
+  readonly slug: BucketSlug;
+} & (
+  | { readonly kind: "power-of-ten" }
+  | { readonly kind: "step"; readonly width: number }
+);
+
+/** Every bucket set's slug. */
+export type BucketSlug =
+  | "abundancy-by-0-1"
+  | "abundancy-by-0-5"
+  | "abundancy-by-1"
+  | "aliquot-length-by-10"
+  | "aliquot-sum-by-magnitude"
+  | "bi-unitary-divisor-sum-by-magnitude"
+  | "divisor-count-by-10"
+  | "divisor-sum-by-magnitude"
+  | "infinitary-divisor-sum-by-magnitude"
+  | "quasi-aliquot-length-by-10"
+  | "quasi-aliquot-sum-by-magnitude"
+  | "unitary-aliquot-sum-by-magnitude"
+  | "unitary-divisor-count-by-10"
+  | "unitary-divisor-sum-by-magnitude";
+
 /** A branch no number carries, or a tag one can. */
 export type CatalogTagSlug = BranchTagSlug | TagSlug;
 

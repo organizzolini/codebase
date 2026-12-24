@@ -59,27 +59,46 @@ The most filters a query holds is the API's to say (`catalog.limits`); picks pas
 disabled.
 Defaults are left out of it.
 
+## Menus
+
+The menus draw the API's tag graph, built from `catalog` alone. Every menu lists tags
+in catalog order, then bucket sets, then fields.
+
+A branch is listed with the branches under it, and each branch's filters and chosen
+headings are every tag below it, so a tag with several parents appears under each:
+Perfect is under Multi-perfect, Abundance and In a loop. A disabled tag is dimmed with
+its note. Aliquot and Quasi aliquot are folders, which only open.
+
 ## Select menu
 
-The select menu offers the catalog's fields and tags, which each number shows, and its
-metrics, which each heading shows for the numbers under it. Metrics show nothing in a
-query without groups, and are sent as the `level` query's own argument. The query bar
-draws no display strip while the catalog of displays is empty, as it is today.
+The select menu offers the tags as a tree under "Tags", then the fields under "Fields",
+and the metrics, which each heading shows for the numbers under it. Metrics show
+nothing in a query without groups, and are sent as the `level` query's own argument. A
+tag the menu does not list, such as Weird, is listed while a link selects it. The query
+bar draws no display strip while the catalog of displays is empty, as it is today.
 
 ## Filter menu
 
-The filter menu lists a group's headings, as the API's `level` query returns them. A
-nested tag such as `primality/mersenne-prime` is not a heading, so the menu does not
-offer it: the API still filters by it when the link names it, and a number's page
-shows it.
+The filter menu lists each top branch, and each branch directly under Aliquot and Quasi
+aliquot. Deeper branches are reached inside their top branch, so picking there filters
+by the top one: Weird is `abundance` IS `weird`. A link filtering by any branch is named
+and read all the same. Bucket sets sit under "Values in ranges", and their filters are
+the headings the API's `level` query returns, read as the menu opens.
+
+A branch that can be filtered by also ends its own options in Other, the numbers in none
+of its tags, which no ellipsis menu's bulk pick takes.
 
 ## Sort menu
 
-The sort menu offers the catalog's fields, and two sorts that are not fields: `count`,
-which orders headings, and `value`, which orders numbers. Numbers are ordered by one
-field or `value`, so picking another replaces it. The menu names `value` "Number", and the
-strip shows it ascending, the API's own order, until another sort of the numbers replaces
-it. A view's own sort is shown too, and removing it is kept in the link as no levels.
+The sort menu offers the branches and fields the catalog says can sort, and two sorts
+that are not attributes: `count`, which orders headings, and `value`, which orders
+numbers. Numbers are ordered by one of them, so picking another replaces it. The menu
+names `value` "Number", and the strip shows it ascending, the API's own order, until
+another sort of the numbers replaces it. A view's own sort is shown too, and removing it
+is kept in the link as no levels.
+
+A link naming a group, field or tag the catalog lacks shows "Not found", with the way
+back to the defaults.
 
 ## Routes
 

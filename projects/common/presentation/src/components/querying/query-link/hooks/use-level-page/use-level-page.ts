@@ -1,4 +1,3 @@
-import { DEFAULT_PAGE_SIZE } from "../../../query-bar/query-bar.constants";
 import { toPathKey } from "../../query-link.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
@@ -12,19 +11,23 @@ import type { UseLevelPageResult } from "./use-level-page.types";
 export function useLevelPage(
   value: QueryState,
   path: readonly string[],
+  defaultPageSize: number,
 ): UseLevelPageResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  const size = value.pagination?.size ?? DEFAULT_PAGE_SIZE;
+  const size = value.pagination?.size ?? defaultPageSize;
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
+  // A read is given its page and size, so that none takes a default of its own.
   if (path.length === 0) {
-    return { page: value.pagination?.page ?? 1, query: value, size };
+    const pagination = value.pagination ?? { page: 1, size };
+
+    return { page: pagination.page, query: { ...value, pagination }, size };
   }
 
   const page = value.open?.[toPathKey(path)] ?? 1;

@@ -1129,9 +1129,7 @@ describe(QueryBar, () => {
     });
     const count = within(screen.getByRole("group", { name: title })).getByRole(
       "button",
-      {
-        name: new RegExp(`facets?, unfold ${title}$`),
-      },
+      { name: new RegExp(`facets?, unfold ${title}$`) },
     );
 
     fireEvent.click(count);
@@ -1479,9 +1477,7 @@ describe(QueryBar, () => {
       fireEvent.click(
         within(await openFacet("Sort", "Sorted by Count, ascending")).getByRole(
           "treeitem",
-          {
-            name: /^Parity/u,
-          },
+          { name: /^Parity/u },
         ),
       );
 
@@ -1524,7 +1520,7 @@ describe(QueryBar, () => {
           catalog: {
             ...NESTED_CATALOG,
             defaultSort: { field: "digits", order: "DESCENDING" },
-            exclusiveSorts: [["digits", "parity"]],
+            exclusiveSorts: [["digits", "weight"]],
           },
         },
       );
@@ -1741,7 +1737,7 @@ describe(QueryBar, () => {
         ),
       ).toBeDefined();
       await openMenu("Sort");
-      await expect(isDisabled(/^Parity/)).resolves.toBe(true);
+      await expect(isDisabled(/^Weight/)).resolves.toBe(true);
     });
   });
 

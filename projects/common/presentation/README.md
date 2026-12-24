@@ -113,7 +113,8 @@ layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the st
 into the API's query input. Its page strip shows the current page and, when given
 the `total` of rows, the last page too, and bounds the next button by it. A query
 with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50). The page sizes offered
-are the catalog's `pageSizes`, else 25, 50 and 100.
+are the catalog's `pageSizes`, else 25, 50 and 100; without 50 among them the first is
+the default, in the page strip and in the results' reads and heading pagers.
 
 Menu searches read each option's label, note and hidden `keywords`; every word typed must
 be in one of them.
@@ -127,7 +128,8 @@ Each slug is listed once.
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
 `IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start, inclusive, and an end, exclusive, either
 `""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
-text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`.
+text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`. A `negated`
+`BETWEEN` keeps what is outside the range, records with no value included.
 
 A catalog that names a `search` attribute gets a search box above the strips, which
 writes one `MATCHES` rule on it 300 ms after typing stops, or on Enter, and removes

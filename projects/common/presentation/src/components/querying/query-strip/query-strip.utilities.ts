@@ -4,6 +4,8 @@ import {
   STRIP_ITEM_SELECTOR,
 } from "./query-strip.constants";
 
+import type { QueryFacetOptions } from "./query-strip.types";
+
 // 🌎 Public Functions
 
 /** Marks which items begin and end a line, again on changes, until unmounted. */
@@ -28,6 +30,43 @@ export function observeStripLines(root: HTMLDivElement): () => void {
   return () => {
     resizeObserver.disconnect();
     mutationObserver.disconnect();
+  };
+}
+
+/**
+ * The move, only and remove handlers of one item of a list, each undefined
+ * where it can do nothing.
+ */
+export function toListOptions<T>(
+  items: readonly T[],
+  index: number,
+  onChange: (next: T[]) => void,
+): Pick<
+  QueryFacetOptions,
+  "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove"
+> {
+  const moveTo = (target: number): (() => void) | undefined =>
+    target < 0 || target >= items.length
+      ? undefined
+      : () => {
+          const next = [...items];
+
+          next.splice(target, 0, ...next.splice(index, 1));
+          onChange(next);
+        };
+
+  return {
+    onMoveLeft: moveTo(index - 1),
+    onMoveRight: moveTo(index + 1),
+    onOnly:
+      items.length > 1
+        ? () => {
+            onChange(items.slice(index, index + 1));
+          }
+        : undefined,
+    onRemove: () => {
+      onChange(items.filter((_item, other) => other !== index));
+    },
   };
 }
 
