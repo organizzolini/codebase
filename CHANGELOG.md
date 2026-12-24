@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.26.2](https://github.com/organizzolini/codebase/compare/v7.26.1...v7.26.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **enumerrans:** 🐛 request only the memory the ingest job uses ([#3808](https://github.com/organizzolini/codebase/issues/3808)) ([ca1d0a6](https://github.com/organizzolini/codebase/commit/ca1d0a6e49b9d3a9dcf3634ba49c74c4d6f85b36)), closes [#3807](https://github.com/organizzolini/codebase/issues/3807), references [#3777](https://github.com/organizzolini/codebase/issues/3777) [#3711](https://github.com/organizzolini/codebase/issues/3711)
+
 ## [7.26.1](https://github.com/organizzolini/codebase/compare/v7.26.0...v7.26.1) (2026-12-23)
 
 ### 🐛 Bug Fixes

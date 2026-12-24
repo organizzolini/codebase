@@ -1,3 +1,9 @@
+## 0.0.10 (2026-12-23)
+
+### 🩹 Fixes
+
+- **enumerrans:** 🐛 request only the memory the ingest job uses ([#3808](https://github.com/organizzolini/codebase/pull/3808), [#3807](https://github.com/organizzolini/codebase/issues/3807))
+
 ## 0.0.9 (2026-12-23)
 
 ### 🚀 Features

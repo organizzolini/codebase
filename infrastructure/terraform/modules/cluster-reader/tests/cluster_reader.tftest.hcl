@@ -10,11 +10,11 @@ override_resource {
 }
 
 variables {
-  namespace                   = "organizzolini"
-  port_forward_namespaces     = ["organizzolini", "caelundas", "enumerrans"]
-  server                      = "https://cluster.example.com"
-  certificate_authority_data  = "bW9jay1jYQ=="
-  postgres_reader_secret_name = "postgres-reader"
+  namespace                    = "organizzolini"
+  port_forward_namespaces      = ["organizzolini", "caelundas", "enumerrans"]
+  server                       = "https://cluster.example.com"
+  certificate_authority_data   = "bW9jay1jYQ=="
+  postgres_reader_secret_names = ["fixture-postgres-reader", "sample-postgres-reader"]
 }
 
 run "the_account_reads_and_forwards_ports_and_nothing_more" {
@@ -27,10 +27,10 @@ run "the_account_reads_and_forwards_ports_and_nothing_more" {
         kubernetes_role_v1.postgres.rule,
         flatten([for role in kubernetes_role_v1.port_forward : role.rule]),
         ) : !contains(rule.resources, "secrets") || (
-        rule.resource_names != null && toset(rule.resource_names) == toset(["postgres-reader"])
+        rule.resource_names != null && toset(rule.resource_names) == toset(["fixture-postgres-reader", "sample-postgres-reader"])
       )
     ])
-    error_message = "The only Secret any rule may name is postgres-reader."
+    error_message = "The only Secrets any rule may name are the read-only logins given."
   }
 
   assert {
@@ -107,6 +107,17 @@ run "the_account_reads_and_forwards_ports_and_nothing_more" {
     condition     = kubernetes_secret_v1.token.type == "kubernetes.io/service-account-token" && kubernetes_secret_v1.token.metadata[0].annotations["kubernetes.io/service-account.name"] == "cluster-reader"
     error_message = "The token Secret must belong to the cluster-reader service account."
   }
+}
+
+# A rule with no resource names allows every Secret, so an empty set must never plan.
+run "an_empty_set_of_secrets_is_refused" {
+  command = plan
+
+  variables {
+    postgres_reader_secret_names = []
+  }
+
+  expect_failures = [var.postgres_reader_secret_names]
 }
 
 run "the_kubeconfig_holds_this_account" {

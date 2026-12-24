@@ -166,7 +166,7 @@ resource "kubernetes_role_v1" "postgres" {
   rule {
     api_groups     = [""]
     resources      = ["secrets"]
-    resource_names = [var.postgres_reader_secret_name]
+    resource_names = var.postgres_reader_secret_names
     verbs          = ["get"]
   }
 }

@@ -113,19 +113,42 @@ layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the st
 into the API's query input. Its page strip shows the current page and, when given
 the `total` of rows, the last page too, and bounds the next button by it. A query
 with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50). The page sizes offered
-are the catalog's `pageSizes`, else 25, 50 and 100.
+are the catalog's `pageSizes`, else 25, 50 and 100; without 50 among them the first is
+the default, in the page strip and in the results' reads and heading pagers.
 
 Menu searches read each option's label, note and hidden `keywords`; every word typed must
 be in one of them.
 
-The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
-lists, for orders the API takes that are not fields. Of each set in the catalog's
+The catalog lists its `attributes` once, each naming the `strips` that offer it, in the
+order they list it. A `discrete` one has options to pick, whose `options` may arrive
+later; a `continuous` one of kind `number` takes a range, and one with both offers both
+in one filter branch. A `text` one takes values compared by the `operators` it lists.
+Each slug is listed once.
+
+A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
+`IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start, inclusive, and an end, exclusive, either
+`""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
+text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`. A `negated`
+`BETWEEN` keeps what is outside the range, records with no value included.
+
+A catalog that names a `search` attribute gets a search box above the strips, which
+writes one `MATCHES` rule on it 300 ms after typing stops, or on Enter, and removes
+that rule once emptied; while the filter is full, the text waits for room. While a
+`MATCHES`, `SIMILAR_TO` or `MEANS` rule that is not `negated` has a value, blank text
+being none, the sort strip offers `relevance` and shows it as the default, best first,
+until any sort replaces it. That default is not sent: the API must order rows by
+relevance when a query with such a condition names no sort level at all. With any
+level, `count` included, relevance applies only if named.
+
+The sort strip offers the attributes that sort, and first any extra `sorts` the catalog
+lists, for orders the API takes that are not attributes. Of each set in the catalog's
 `exclusiveSorts`, picking one replaces another. The strip shows the
 catalog's `defaultSort` until a sort replaces it: one exclusive with it, or any when no
 set holds it.
 
-The select strip offers the catalog's fields and tags, and its `metrics` when there are
-any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
+The select strip offers the attributes that can be selected, in a branch per
+`select.heading` and those without one at the top, each with its `select.note` when it
+has one, and the `metrics` when there are any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
 to send. The display strip is for how results are presented, and is not drawn when the
 catalog has no `displays`.
 

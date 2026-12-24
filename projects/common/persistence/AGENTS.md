@@ -109,21 +109,22 @@ inline; `infrastructure/terraform/postgres-backups-bucket` and
 `organizzolini` roots instantiate for the backups bucket, its key, and the
 `postgres-backups` Secret. The bucket, key, and Secret are new, created through
 the modules, so the roots carry no `moved` blocks.
-`postgres-reader-secret` writes the `postgres-reader` Secret holding the
-password of the chart's `postgres_reader` role. That login may read only each
-project's own schema and has no write grant on any table; it gets its grants
-when a migrating application of the project (API or CLI) starts
-(`runMigrationsLocked`), and it cannot read DuckLake tables. Never give it
-`pg_read_all_data` or DuckLake access: DuckDB reads server files as the
-database server, so either would expose them.
-
 `infrastructure/terraform/database` sets up one deployed project from its name:
 its namespace, the `ghcr-pull` Secret on the namespace's default service account,
 and the `<project>_username` role's password, written as the `<project>-postgres`
 Secret in the platform namespace, where the chart reads it, and in the project's,
-where the apps do. The Terraform root calls it once per project, so a change
-reaches every database. `infrastructure/terraform/image-pull-secret` writes the
+where the apps do. It also writes the read-only `<project>_reader` role's
+password as the `<project>-postgres-reader` Secret, in the platform namespace
+alone. The Terraform root calls it once per project, so a change reaches every
+database. `infrastructure/terraform/image-pull-secret` writes the
 `ghcr-pull` Secret, there and for the Postgres cluster itself.
+
+A project's read-only login covers its production and staging databases. It may
+read only that project's schema and has no write grant on any table; it gets its
+grants when a migrating application of the project (API or CLI) starts
+(`runMigrationsLocked`), and it cannot read DuckLake tables. Never give it
+`pg_read_all_data` or DuckLake access: DuckDB reads server files as the
+database server, so either would expose them.
 
 ## Rules this package holds
 

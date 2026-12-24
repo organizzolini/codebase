@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
@@ -18,6 +18,13 @@ import { NumbersPage } from "./numbers-page";
 
 import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
+
+/** A row's own box, which picks a row that opens when pressed. */
+function box(row: HTMLElement): HTMLElement | undefined {
+  return within(row)
+    .queryAllByTestId("query-option-check")
+    .find((found) => found.closest('[role="treeitem"]') === row);
+}
 
 /** Chooses an item of a group facet's menu. */
 async function choose(facet: string, item: string): Promise<void> {
@@ -32,6 +39,17 @@ async function choose(facet: string, item: string): Promise<void> {
 /** The heading button that starts with a name, once drawn. */
 async function findHeading(name: string): Promise<HTMLElement> {
   return screen.findByRole("button", { name: new RegExp(`^${name} `, "u") });
+}
+
+/** Opens a strip's opener, returning its tree. */
+async function openMenu(strip: string): Promise<HTMLElement> {
+  fireEvent.click(
+    within(screen.getByRole("group", { name: strip })).getByRole("button", {
+      name: strip,
+    }),
+  );
+
+  return screen.findByRole("tree");
 }
 
 /** The page over a query it keeps, as the route keeps it in the link. */
@@ -64,9 +82,264 @@ function rowTexts(): string[] {
   return screen.getAllByRole("row").map((row) => row.textContent.trim());
 }
 
+/** Presses each row in turn, each within the last, and returns the last. */
+function walk(tree: HTMLElement, ...names: string[]): HTMLElement {
+  let row = tree;
+
+  for (const name of names) {
+    row = within(row).getByRole("treeitem", { name });
+    fireEvent.click(row);
+  }
+
+  return row;
+}
+
 const NESTED = { grouping: { levels: ["parity", "size"] } };
 
 describe(NumbersPage, () => {
+  it.each([
+    ["perfection", ["Perfection", "Exact ratio", "Multi-perfect"]],
+    ["abundance", ["Abundance"]],
+    ["aliquot-fate", ["Fate", "In a loop"]],
+  ])("filters %s by Perfect as it is picked under %j", async (field, path) => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ display: [], layout: "list" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    walk(await openMenu("Filter"), ...path, "Perfect");
+
+    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
+      { field, operator: "IS", values: ["perfect"] },
+    ]);
+  });
+
+  it("filters Weird as abundance IS weird", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ display: [], layout: "list" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    walk(await openMenu("Filter"), "Abundance", "Abundant", "Weird");
+
+    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
+      { field: "abundance", operator: "IS", values: ["weird"] },
+    ]);
+  });
+
+  it("picks a branch's Other from the Filter menu", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ display: [], layout: "list" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    walk(await openMenu("Filter"), "Perfection", "Other");
+
+    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
+      { field: "perfection", operator: "IS", values: ["other"] },
+    ]);
+  });
+
+  it("leaves Other out of a branch's children", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ display: [], layout: "list" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    const row = within(await openMenu("Filter")).getByRole("treeitem", {
+      name: "Perfection",
+    });
+    const ellipsis = within(row).getByRole("button", {
+      name: "Perfection options",
+    });
+    // The menu opens on mouse-down, so a click alone needs the pointer's press.
+    fireEvent.pointerDown(ellipsis);
+    fireEvent.click(ellipsis);
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /by children/u }),
+    );
+
+    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
+      {
+        field: "perfection",
+        operator: "IS",
+        values: ["exact-ratio", "near-misses"],
+      },
+    ]);
+  });
+
+  it("names a link's Other, and unchecks it", async () => {
+    serveNumbersApi();
+    renderPage({
+      filtering: {
+        rules: [{ field: "perfection", operator: "IS", values: ["other"] }],
+      },
+    });
+    const strip = screen.getByRole("group", { name: "Filter" });
+
+    expect(within(strip).getByRole("button", { name: "Other" })).toBeDefined();
+
+    const other = walk(await openMenu("Filter"), "Perfection").parentElement;
+    const row = within(other ?? document.body).getByRole("treeitem", {
+      name: "Other",
+    });
+
+    expect(row.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(row);
+
+    await waitFor(() => {
+      expect(within(strip).queryByRole("button", { name: "Other" })).toBeNull();
+    });
+  });
+
+  it("lists Quasi perfect dimmed with its note, never picked", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ display: [], layout: "list" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    const row = walk(
+      await openMenu("Filter"),
+      "Quasi abundance",
+      "Quasi perfect",
+    );
+
+    expect(row.getAttribute("aria-disabled")).toBe("true");
+    expect(row.textContent).toContain("No number is known to be one.");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("opens Aliquot in Group, and never picks it", async () => {
+    serveNumbersApi();
+    renderPage();
+
+    const tree = await openMenu("Group");
+    const aliquot = within(tree).getByRole("treeitem", { name: "Aliquot" });
+
+    expect(box(aliquot)).toBeUndefined();
+    expect(
+      within(aliquot).getByRole("treeitem", { name: "Abundance" }),
+    ).toBeDefined();
+    expect(
+      within(tree).getByRole("treeitem", { name: "Values in ranges" }),
+    ).toBeDefined();
+  });
+
+  it("groups by Abundant from under Abundance", async () => {
+    const api = serveNumbersApi();
+    renderPage();
+
+    const abundant = walk(await openMenu("Group"), "Abundance", "Abundant");
+    const own = box(abundant);
+    expect(own).toBeDefined();
+    fireEvent.click(own ?? abundant);
+
+    await waitFor(() => {
+      expect(api.levelRequests.at(-1)?.query.grouping).toStrictEqual({
+        levels: ["abundant"],
+      });
+    });
+  });
+
+  it("reads nothing as a tag branch opens, and once for a bucket set", async () => {
+    const api = serveNumbersApi();
+    renderPage();
+    const tree = await openMenu("Filter");
+
+    walk(tree, "Abundance", "Abundant");
+    await settleGraphqlMockServer();
+
+    expect(api.levelRequests).toHaveLength(0);
+
+    // A category starts open, so it is not pressed.
+    walk(
+      within(tree).getByRole("treeitem", { name: "Values in ranges" }),
+      "Parity",
+    );
+    await settleGraphqlMockServer();
+
+    expect(api.levelRequests).toHaveLength(1);
+  });
+
+  it("names a filter on a branch the menu does not list", async () => {
+    const api = serveNumbersApi();
+    renderPage({
+      filtering: {
+        rules: [{ field: "exact-ratio", operator: "IS", values: ["perfect"] }],
+      },
+    });
+    const strip = screen.getByRole("group", { name: "Filter" });
+
+    expect(
+      within(strip).getByRole("button", { name: "Exact ratio" }),
+    ).toBeDefined();
+    expect(
+      within(strip).getByRole("button", { name: "Perfect" }),
+    ).toBeDefined();
+    await settleGraphqlMockServer();
+    expect(api.levelRequests).toHaveLength(0);
+    expect(api.numbersRequests).toHaveLength(1);
+  });
+
+  it("selects an end tag an old link names under Tags", async () => {
+    serveNumbersApi();
+    renderPage({ selecting: { attributes: ["weird"] } });
+
+    await screen.findByRole("rowheader", { name: "4" });
+
+    expect(
+      screen.getAllByRole("columnheader").map((header) => header.textContent),
+    ).toStrictEqual(["Number", "Tags"]);
+    expect(
+      within(screen.getByRole("group", { name: "Select" })).getByRole(
+        "button",
+        { name: "Weird" },
+      ),
+    ).toBeDefined();
+  });
+
+  it("shows a removed group's link as not found, with the way back", async () => {
+    const api = serveNumbersApi();
+    renderPage({ grouping: { levels: ["number-tens"] } });
+
+    await expect(screen.findByText("Not found")).resolves.toBeDefined();
+    expect(
+      screen.getByRole("link", { name: "Back to the defaults" }),
+    ).toBeDefined();
+    expect(api.levelRequests).toHaveLength(0);
+  });
+
   it("applies its class name", async () => {
     serveNumbersApi();
 
@@ -81,7 +354,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("numbers-page").className).toBe("numbers-page");
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
   });
 
   it("draws the numbers under the query bar when nothing is grouped", async () => {
@@ -97,7 +370,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("query-bar")).toBeDefined();
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
   });
 
   it("draws headings when grouped", async () => {
@@ -129,7 +402,7 @@ describe(NumbersPage, () => {
     fireEvent.click(await screen.findByRole("button", { name: /even/ }));
     fireEvent.click(await screen.findByRole("button", { name: /large/ }));
 
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
       path: ["parity/even", "size/large"],
       viewing: { view: "by-parity" },
@@ -140,7 +413,7 @@ describe(NumbersPage, () => {
   it("draws one table with a column for each selected field", async () => {
     serveNumbersApi();
     renderPage({
-      selecting: { fields: ["divisor-count", "digit-sum"], tags: [] },
+      selecting: { attributes: ["divisor-count", "digit-sum"] },
     });
 
     await screen.findByRole("rowheader", { name: "4" });
@@ -154,7 +427,7 @@ describe(NumbersPage, () => {
 
   it("adds a Tags column only when a tag is selected", async () => {
     serveNumbersApi();
-    renderPage({ selecting: { fields: [], tags: ["prime"] } });
+    renderPage({ selecting: { attributes: ["prime"] } });
 
     await screen.findByRole("rowheader", { name: "4" });
 
@@ -171,8 +444,7 @@ describe(NumbersPage, () => {
     await screen.findByRole("rowheader", { name: "4" });
 
     expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
-      fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
-      tags: [],
+      attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
     });
     expect(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
@@ -187,7 +459,7 @@ describe(NumbersPage, () => {
   it.each([
     ["by-parity", undefined, DEFAULTS],
     ["digit-sums", undefined, ["digit-sum"]],
-    ["digit-sums", { fields: ["repetend-length"], tags: [] }, undefined],
+    ["digit-sums", { attributes: ["repetend-length"] }, undefined],
   ])(
     "selects as %s does under the choice %j, writing none of its own",
     async (view, selecting, fallback) => {
@@ -212,8 +484,8 @@ describe(NumbersPage, () => {
       await press("odd");
       await screen.findByRole("rowheader", { name: "4" });
 
-      expect(api.numbersRequests[0]?.query.selecting?.fields).toStrictEqual(
-        selecting?.fields ?? fallback,
+      expect(api.numbersRequests[0]?.query.selecting?.attributes).toStrictEqual(
+        selecting?.attributes ?? fallback,
       );
       expect(onChange.mock.lastCall?.[0].selecting).toStrictEqual(selecting);
     },
@@ -260,13 +532,12 @@ describe(NumbersPage, () => {
 
   it("draws no attribute for an empty selection", async () => {
     const api = serveNumbersApi();
-    renderPage({ layout: "list", selecting: { fields: [], tags: [] } });
+    renderPage({ layout: "list", selecting: { attributes: [] } });
 
     await screen.findByRole("link", { name: "4" });
 
     expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
-      fields: [],
-      tags: [],
+      attributes: [],
     });
     expect(
       screen.getAllByRole("listitem").map((item) => item.textContent),
@@ -293,7 +564,7 @@ describe(NumbersPage, () => {
 
   it("nests headings and numbers as rows of the one table", async () => {
     serveNumbersApi();
-    renderPage({ ...NESTED, selecting: { fields: [], tags: [] } });
+    renderPage({ ...NESTED, selecting: { attributes: [] } });
 
     await press("odd");
     await press("large");
@@ -525,14 +796,26 @@ describe(NumbersPage, () => {
   });
 
   it.each([
-    [{ selecting: { fields: ["gone"], tags: [] } }, "field"],
-    [{ selecting: { fields: [], tags: ["gone"] } }, "tag"],
+    [{ selecting: { attributes: ["gone"] } }, "field"],
     [{ grouping: { levels: ["gone"] } }, "group"],
-    [{ filtering: { rules: [{ field: "gone", start: 1 }] } }, "field"],
     [
       {
         filtering: {
-          rules: [{ filters: ["x"], group: "gone", operator: "any" as const }],
+          rules: [
+            {
+              field: "gone",
+              operator: "BETWEEN" as const,
+              values: ["1", ""],
+            },
+          ],
+        },
+      },
+      "field",
+    ],
+    [
+      {
+        filtering: {
+          rules: [{ field: "gone", operator: "IS" as const, values: ["x"] }],
         },
       },
       "group",
@@ -562,6 +845,31 @@ describe(NumbersPage, () => {
       expect(api.numbersRequests).toHaveLength(0);
     },
   );
+
+  it("offers the way back from a slug the catalog lacks", async () => {
+    serveNumbersApi();
+    renderPage({ selecting: { attributes: ["gone"] } });
+
+    await expect(
+      screen.findByRole("link", { name: "Back to the defaults" }),
+    ).resolves.toHaveProperty("pathname", "/");
+    expect(screen.getByText("Not found")).toBeDefined();
+    expect(screen.queryByTestId("query-results")).toBeNull();
+  });
+
+  it.each([
+    ["NOT_FOUND", "Not found", 1],
+    ["INTERNAL", "The numbers could not be read", 0],
+  ])("says a read that failed with %s is: %s", async (code, title, links) => {
+    serveNumbersApi().fail("Down.", code);
+    renderPage();
+
+    await expect(screen.findByText(title)).resolves.toBeDefined();
+    expect(
+      screen.queryAllByRole("link", { name: "Back to the defaults" }),
+    ).toHaveLength(links);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
+  });
 
   it("says when there is nothing to show", async () => {
     const api = serveNumbersApi();
@@ -636,7 +944,7 @@ describe(NumbersPage, () => {
     api.totals.numbers = 60;
     renderPage({
       layout: "list",
-      selecting: { fields: ["digit-sum"], tags: [] },
+      selecting: { attributes: ["digit-sum"] },
     });
     await screen.findByRole("button", { name: /1 to 50 of 60/u });
 
@@ -670,8 +978,10 @@ describe(NumbersPage, () => {
   ])(
     "keeps %s drawn and in view at a smaller page",
     async (_what, grouping, open, names) => {
-      const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
-      Element.prototype.scrollIntoView = scrollIntoView;
+      const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+      onTestFinished(() => {
+        scrollIntoView.mockRestore();
+      });
       const api = serveNumbersApi();
       api.headingCounts = { parity: 120, size: 120 };
       api.totals.numbers = 120;

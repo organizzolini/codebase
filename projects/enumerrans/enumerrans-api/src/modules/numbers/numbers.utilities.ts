@@ -1,9 +1,12 @@
-import { FIELDS } from "@codebase/enumerrans-core";
+import { childrenOf, FIELDS, TAGS } from "@codebase/enumerrans-core";
 
-import { SERVED_TAGS } from "../catalog/catalog.constants";
 import { notFound } from "../requests/requests.utilities";
 
-import type { FieldDefinition } from "../requests/requests.types";
+import type {
+  FieldDefinition,
+  QueryRequest,
+  TagSelection,
+} from "../requests/requests.types";
 import type { NumberFieldEntity } from "./numbers.entities";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -38,17 +41,52 @@ export function fieldValuesOf(
   });
 }
 
-/** The tags named; undefined, meaning all, when none are asked for. @throws a NOT_FOUND error for a slug the catalog does not serve. */
-export function tagsOf(
-  slugs: readonly string[] | undefined,
-): ReadonlySet<string> | undefined {
-  for (const slug of slugs ?? []) {
-    if (!SERVED_TAGS.some((tag) => tag.slug === slug)) {
-      throw notFound(slug, "tag");
+/**
+ * The selected attributes as field and tag slugs, each joining its kind.
+ * @throws a NOT_FOUND error for an attribute that is neither.
+ */
+export function selectionOf(selecting: QueryRequest["selecting"]): {
+  fields?: string[];
+  tags?: string[];
+} {
+  if (selecting === undefined) {
+    return {};
+  }
+
+  const fields: string[] = [];
+  const tags: string[] = [];
+
+  for (const attribute of selecting.attributes) {
+    if (FIELDS.some(({ slug }) => slug === attribute)) {
+      fields.push(attribute);
+    } else if (TAGS.some(({ slug }) => slug === attribute)) {
+      tags.push(attribute);
+    } else {
+      throw notFound(attribute, "selectable attribute");
     }
   }
 
-  return slugs === undefined ? undefined : new Set(slugs);
+  return { fields, tags };
+}
+
+/**
+ * The named tags a number may carry, or all, and each named branch's children.
+ * @throws a NOT_FOUND error for an unlisted slug.
+ */
+export function tagsOf(slugs: readonly string[] | undefined): TagSelection {
+  const named = (slugs ?? []).map((slug) => {
+    const tag = TAGS.find((candidate) => candidate.slug === slug);
+    if (tag === undefined) throw notFound(slug, "tag");
+
+    return tag;
+  });
+
+  return {
+    carried: slugs === undefined ? null : [...slugs],
+    children: named
+      .filter(({ isSelectable }) => isSelectable)
+      .flatMap(({ slug }) => childrenOf(slug)),
+  };
 }
 
 // 🔏 Private Functions

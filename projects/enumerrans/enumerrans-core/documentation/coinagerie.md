@@ -61,6 +61,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **solitary**: A number whose abundancy no other number shares.
 - **sublime**: A number whose count and sum of divisors are both perfect, such as 12.
 - **superabundant**: A number with a higher abundancy than every smaller number (OEIS A004394).
+- **tenth**: One part in ten; a bucket start is checked as a whole number of tenths, since 0.1 has no exact double.
 - **touchability**: Whether a number is the aliquot sum of some number; also the quasi form for the quasi-aliquot sum.
 - **touchable**: A number that is the aliquot sum of at least one number; the opposite of untouchable.
 - **tri**: Only in tri-perfect: a number whose abundancy is exactly 3.

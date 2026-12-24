@@ -14,7 +14,6 @@ import {
   POSTGRES_FORWARD_READY_PATTERN,
   POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS,
   POSTGRES_FORWARD_SIGNALS,
-  POSTGRES_READER_SECRET,
   POSTGRES_ROLE_SECRET_SCHEMA,
   PostgresPortForwardError,
   secretUnreadableMessage,
@@ -230,7 +229,7 @@ export class PostgresqlPortForwardService {
     project,
   }: PostgresqlPortForwardOptions): Promise<PostgresqlPortForward> {
     const secrets = {
-      read: POSTGRES_READER_SECRET,
+      read: `${project}-postgres-reader`,
       write: `${project}-postgres`,
     };
     const roles = new Map<PostgresqlClusterAccess, PostgresqlClusterRole>();

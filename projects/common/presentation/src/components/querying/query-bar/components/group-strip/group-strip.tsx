@@ -1,26 +1,25 @@
 import { Layers } from "lucide-react";
 
-import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
-import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  setSlice,
-  toChanges,
-  toFold,
-  toListOptions,
-} from "../../query-bar.utilities";
+  toAttributeTree,
+  toGroupRows,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import {
   toBulkChanges,
-  toChangedPicks,
   toGrouping,
+  toGroupOpener,
   toLevelFacet,
-  toPartialNodes,
   toPicks,
   toToggleOrder,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
+  QueryAttributeRow,
   QueryBarStripProperties,
   QueryPickChanges,
 } from "../../query-bar.types";
@@ -28,12 +27,12 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, what loads filters, and what opens headings. */
+/** The strip's properties, what loads options, and what opens headings. */
 export interface GroupStripProperties extends QueryBarStripProperties {
   /**
-   * Groups whose filters failed to load.
+   * Attributes whose options failed to load.
    */
-  failedGroups?: readonly string[] | undefined;
+  failedAttributes?: readonly string[] | undefined;
   /** The opener's tooltip. */
   hint?: string | undefined;
   /**
@@ -42,9 +41,9 @@ export interface GroupStripProperties extends QueryBarStripProperties {
   onCollapseAll?: ((level: number) => void) | undefined;
   onExpandAll?: ((level: number) => void) | undefined;
   /**
-   * Called with a group's slug as a menu opens needing its filters.
+   * Called with an attribute's slug as a menu opens needing its options.
    */
-  onLoadFilters?: ((group: string) => void) | undefined;
+  onLoadOptions?: ((attribute: string) => void) | undefined;
 }
 
 // 🧩 Component
@@ -58,13 +57,13 @@ export function GroupStrip(
   const {
     catalog,
     className,
-    failedGroups = [],
+    failedAttributes = [],
     hint,
     icon = Layers,
     onChange,
     onCollapseAll,
     onExpandAll,
-    onLoadFilters,
+    onLoadOptions,
     value,
   } = properties;
 
@@ -73,27 +72,14 @@ export function GroupStrip(
   // 🏗 Setup
   const levels = value.grouping?.levels ?? [];
   const filters = value.grouping?.filters ?? [];
-  // The opener ticks each unrestricted level, and each narrowed level's filters.
-  const picked: string[] = [...filters];
-
-  for (const level of levels) {
-    if (!filters.some((filter) => filter.startsWith(`${level}/`))) {
-      picked.push(level);
-    }
-  }
-
-  const maximum = catalog.limits?.groupingFilters;
-  // A group's own box adds no filter, so only a `group/filter` is capped.
-  const limit =
-    maximum === undefined
-      ? undefined
-      : {
-          blocks: (added: readonly string[]): boolean =>
-            added.some((entry) => entry.includes("/")) &&
-            toChangedPicks({ filters, levels }, { added, removed: [] }).filters
-              .length > maximum,
-          reason: `Filter limit reached for this grouping: ${maximum}.`,
-        };
+  const { items, limit, picked } = toGroupOpener(
+    { filters, levels },
+    toAttributeTree<QueryAttributeRow>(
+      toGroupRows(catalog.attributes, true, failedAttributes),
+      "group",
+    ).nodes,
+    catalog.limits?.groupingFilters,
+  );
 
   // 💪 Handlers
   const handleLevels = (next: readonly string[]): void => {
@@ -129,12 +115,12 @@ export function GroupStrip(
     facets.push(
       toLevelFacet({
         catalog,
-        failedGroups,
+        failedAttributes,
         filters,
         level,
         limit,
         onChanges: handleChanges,
-        onLoadFilters,
+        onLoadOptions,
         options,
       }),
     );
@@ -155,13 +141,10 @@ export function GroupStrip(
         hint,
         icon,
         menu: {
-          items: toPartialNodes(
-            toGroupNodes(catalog.groups, true, failedGroups),
-            [...levels, ...filters],
-          ),
+          items,
           limit,
           multiple: true,
-          onExpand: onLoadFilters,
+          onExpand: onLoadOptions,
           onValueChange: (next) => {
             handleChanges(toChanges(picked, next));
           },

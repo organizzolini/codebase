@@ -35,15 +35,15 @@ spec:
           - ducklake_superuser
         passwordSecret:
           name: {{ .name }}-postgres
-      {{- end }}
-      # Each project's start grants it that schema alone. Never give it pg_read_all_data
-      # or DuckLake access: DuckDB reads server files. Until Terraform makes its
-      # Secret, CloudNativePG reports only this role as unreconciled.
-      - name: postgres_reader
+      # Each project's start grants its reader that schema alone. Never give it
+      # pg_read_all_data or DuckLake access: DuckDB reads server files. Until Terraform
+      # makes its Secret, CloudNativePG reports only that role as unreconciled.
+      - name: {{ .name }}_reader
         ensure: present
         login: true
         passwordSecret:
-          name: postgres-reader
+          name: {{ .name }}-postgres-reader
+      {{- end }}
       # The role CREATE EXTENSION pg_ducklake creates. Declared here so inRoles
       # grants never wait for the extension; it cannot log in, so it needs no password.
       - name: ducklake_superuser

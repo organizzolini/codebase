@@ -12,8 +12,3 @@ output "pull_secret_name" {
   description = "Name of the image-pull Secret in the organizzolini namespace, which the Postgres cluster names in its imagePullSecrets."
   value       = module.postgres_pull_secret.name
 }
-
-output "postgres_reader_secret_name" {
-  description = "Name of the Secret with the Postgres cluster's read-only login, in the platform namespace."
-  value       = module.postgres_reader_secret.name
-}

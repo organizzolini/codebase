@@ -19,6 +19,7 @@ describe(CatalogResolver, () => {
 
   it("serves the service's catalog", async () => {
     const catalog: GraphQLData<CatalogEntity> = {
+      attributes: [],
       fields: [],
       groups: [],
       limits: { filterNodes: 1, groupingFilters: 1 },

@@ -832,14 +832,15 @@ one of its databases in the cluster, `production` or `staging`
 (`<project>_production`, `<project>_staging`). Syncing from `production`
 to `local` brings cluster data down, `local` to `production` sends it up, and
 `staging` to `production` promotes it. A cluster source is read with the
-shared read-only login in the `postgres-reader` Secret, and a cluster target is
-written as the project's own role, from the `<project>-postgres` Secret; only
-the Secrets a run needs are read, so copying from the cluster to `local` needs
-no write credential. The read-only login may read only each project's own
-schema, has no write grant on any table, and cannot read DuckLake tables. It
-gets its grants when the project's API or CLI starts against a database and
-applies its migrations, so a database none has started against cannot be a
-source yet. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads
+project's read-only login, from the `<project>-postgres-reader` Secret, and a
+cluster target is written as the project's own role, from the
+`<project>-postgres` Secret; only the Secrets a run needs are read, so copying
+from the cluster to `local` needs no write credential. The read-only login may
+read only that project's schema, has no write grant on any table, and cannot
+read DuckLake tables. It gets its grants when the project's API or CLI starts
+against a database and applies its migrations, so a database none has started
+against cannot be a source yet. Never give it `pg_read_all_data` or DuckLake
+access: DuckDB reads
 server files. The command reads the Secrets with `kubectl`, forwards a free
 local port to the cluster's `postgres-rw` service once for both ends, moves the
 tables, and closes the forward afterwards, whether the run finished, failed, or

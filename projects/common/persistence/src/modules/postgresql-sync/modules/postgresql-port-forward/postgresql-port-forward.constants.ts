@@ -7,9 +7,6 @@ import { z } from "zod";
 /** The namespace of the shared cluster and each role Secret. */
 export const POSTGRES_CLUSTER_NAMESPACE = "organizzolini";
 
-/** The Secret of the role that reads every project and writes none. */
-export const POSTGRES_READER_SECRET = "postgres-reader";
-
 /** The port the cluster's Postgres listens on. */
 export const POSTGRES_CLUSTER_PORT = 5432;
 

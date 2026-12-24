@@ -2,7 +2,7 @@
 
 import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
 
-/** `read` uses the shared read-only login; `write` the project's own role. */
+/** `read` uses the project's read-only login; `write` its own role. */
 export type PostgresqlClusterAccess = "read" | "write";
 
 /** One of the databases a project keeps in the cluster. */

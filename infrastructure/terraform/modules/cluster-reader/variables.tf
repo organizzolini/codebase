@@ -1,11 +1,17 @@
 variable "namespace" {
-  description = "Namespace of the service account and of the postgres-reader Secret."
+  description = "Namespace of the service account and of the read-only logins' Secrets."
   type        = string
 }
 
-variable "postgres_reader_secret_name" {
-  description = "Name of the Secret with the Postgres read-only login, the one Secret the account may read."
-  type        = string
+variable "postgres_reader_secret_names" {
+  description = "Names of the Secrets with each project's Postgres read-only login, the only Secrets the account may read."
+  type        = set(string)
+
+  # RBAC reads an empty list of names as every Secret.
+  validation {
+    condition     = length(var.postgres_reader_secret_names) > 0
+    error_message = "Name at least one Secret: a rule with no names would allow reading them all."
+  }
 }
 
 variable "port_forward_namespaces" {

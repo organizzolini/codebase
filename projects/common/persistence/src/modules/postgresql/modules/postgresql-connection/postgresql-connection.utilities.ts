@@ -12,7 +12,7 @@ import {
   POSTGRES_CONNECTION_FIELDS,
   POSTGRES_ENVIRONMENT_SUFFIXES,
   POSTGRES_READER_REFUSED_SCHEMA_PATTERN,
-  POSTGRES_READER_ROLE,
+  postgresReaderRole,
   PROJECT_NAME_PATTERN,
 } from "../../postgresql.constants";
 
@@ -338,26 +338,28 @@ function assertUnquotedSchema(schema: string): void {
 
 // Never `pg_read_all_data` or DuckLake access: DuckDB reads server files. Relations
 // the owner cannot grant are skipped, since granting one raises and would block the start.
-/** Lets the read-only login, where it exists, read what `schema` holds. */
+/** Lets the read-only login of the project `schema` names, where it exists, read it. */
 async function grantReader(runner: QueryRunner, schema: string): Promise<void> {
   if (POSTGRES_READER_REFUSED_SCHEMA_PATTERN.test(schema)) return;
+
+  const reader = postgresReaderRole(schema);
 
   await runner.query(`do $$
 declare relation regclass;
 begin
-  if not exists (select from pg_roles where rolname = '${POSTGRES_READER_ROLE}') then
+  if not exists (select from pg_roles where rolname = '${reader}') then
     return;
   end if;
-  grant usage on schema ${schema} to ${POSTGRES_READER_ROLE};
-  alter default privileges in schema ${schema} grant select on tables to ${POSTGRES_READER_ROLE};
-  alter default privileges in schema ${schema} grant select on sequences to ${POSTGRES_READER_ROLE};
+  grant usage on schema ${schema} to ${reader};
+  alter default privileges in schema ${schema} grant select on tables to ${reader};
+  alter default privileges in schema ${schema} grant select on sequences to ${reader};
   for relation in
     select oid from pg_class
     where relnamespace = '${schema}'::regnamespace
       and relkind in ('r', 'p', 'v', 'm', 'f', 'S') and pg_has_role(relowner, 'usage')
-      and not has_table_privilege('${POSTGRES_READER_ROLE}', oid, 'select')
+      and not has_table_privilege('${reader}', oid, 'select')
   loop
-    execute format('grant select on table %s to ${POSTGRES_READER_ROLE}', relation);
+    execute format('grant select on table %s to ${reader}', relation);
   end loop;
 end $$`);
 }

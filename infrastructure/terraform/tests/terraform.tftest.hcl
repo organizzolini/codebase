@@ -146,8 +146,8 @@ run "publishes_a_read_only_kubeconfig_for_the_cluster_reader" {
   }
 
   assert {
-    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["postgres-reader"])
-    error_message = "The only Secret the account may read is postgres-reader."
+    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["caelundas-postgres-reader", "enumerrans-postgres-reader"])
+    error_message = "The only Secrets the account may read are each project's read-only login."
   }
 
   assert {

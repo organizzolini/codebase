@@ -8,9 +8,34 @@ import type {
 
 /** How many of a filter node's keys it sets. */
 export function countSetKeys(node: FilterNodeValue): number {
-  return [node.and, node.or, node.not, node.filter, node.range].filter(
-    (value) => isSet(value),
+  return [node.and, node.or, node.not, node.condition].filter((value) =>
+    isSet(value),
   ).length;
+}
+
+/** Why a BETWEEN's start and end are refused; an empty side is open. */
+export function findBetweenProblem(
+  values: readonly string[],
+): string | undefined {
+  if (values.length !== 2) return "BETWEEN takes a start and an end.";
+
+  // A plain decimal, or the exponent form `String(number)` writes.
+  const bounds = values
+    .filter((value) => value !== "")
+    .map((value) =>
+      /^-?\d+(?:\.\d+)?(?:e[+-]\d+)?$/u.test(value)
+        ? Number(value)
+        : Number.NaN,
+    );
+
+  if (bounds.length === 0) return "BETWEEN needs a start, an end, or both.";
+  if (!bounds.every((bound) => Number.isFinite(bound))) {
+    return "BETWEEN's values must be numbers.";
+  }
+
+  const [start = 0, end = start] = bounds;
+
+  return start > end ? "BETWEEN's start must not be after its end." : undefined;
 }
 
 /** Whether a value is present, neither null nor undefined. */
@@ -30,6 +55,8 @@ export function isWithinFilterTreeLimits(
   ];
   let discovered = 1;
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    discovered += countValues(next.node, limits.rangeOperator);
+    if (discovered > limits.nodes) return false;
     for (const child of childrenOf(next.node)) {
       discovered += 1;
       if (next.depth + 1 > limits.depth || discovered > limits.nodes) {
@@ -55,6 +82,19 @@ function* childrenOf(node: unknown): Generator {
   if (isList(node.and)) yield* node.and;
   if (isList(node.or)) yield* node.or;
   if (isRecord(node.not)) yield node.not;
+}
+
+/**
+ * The nodes a raw condition's values add; a range's two bounds add none.
+ */
+function countValues(node: unknown, rangeOperator: string): number {
+  if (!isRecord(node) || !isRecord(node.condition)) return 0;
+
+  const { operator, values } = node.condition;
+
+  if (!isList(values)) return 0;
+
+  return operator === rangeOperator && values.length <= 2 ? 0 : values.length;
 }
 
 /** Whether a value is a list. */

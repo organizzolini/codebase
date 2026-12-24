@@ -1,19 +1,14 @@
-import {
-  Field,
-  Float,
-  InputType,
-  Int,
-  registerEnumType,
-} from "@nestjs/graphql";
+import { Field, InputType, Int, registerEnumType } from "@nestjs/graphql";
 
 import {
+  CONDITION_MAXIMUM_LENGTH,
+  CONDITION_OPERATORS,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_LEVELS,
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
-  SELECTING_MAXIMUM_FIELDS,
-  SELECTING_MAXIMUM_TAGS,
+  SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "./query-inputs.constants";
 
@@ -33,27 +28,35 @@ registerEnumType(SortOrder, {
   name: "SortOrder",
 });
 
+/** How a filter condition compares its field with its values. */
+export const ConditionOperator = CONDITION_OPERATORS;
+
+/** One operator of {@link ConditionOperator}. */
+export type ConditionOperator =
+  (typeof ConditionOperator)[keyof typeof ConditionOperator];
+
+registerEnumType(ConditionOperator, {
+  description: "How a filter condition compares its field with its values.",
+  name: "ConditionOperator",
+});
+
 // 📥 Inputs
 
 /**
- * A range of a numeric field: start inclusive, end exclusive.
+ * One comparison of a field with values, any of which may match.
  */
-@InputType("RangeInput")
-export class RangeInput {
-  @Field(() => Float, {
-    description: "The end, exclusive; open when absent.",
-    nullable: true,
-  })
-  end?: null | number;
-
+@InputType("FilterConditionInput")
+export class FilterConditionInput {
   @Field(() => String, { description: "The field's slug." })
   field!: string;
 
-  @Field(() => Float, {
-    description: "The start, inclusive; open when absent.",
-    nullable: true,
+  @Field(() => ConditionOperator, { description: "How to compare." })
+  operator!: ConditionOperator;
+
+  @Field(() => [String], {
+    description: `Each at most ${CONDITION_MAXIMUM_LENGTH} characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug.`,
   })
-  start?: null | number;
+  values!: string[];
 }
 
 /**
@@ -67,11 +70,11 @@ export class FilterNodeInput {
   })
   and?: FilterNodeInput[] | null;
 
-  @Field(() => String, {
-    description: "A filter's slug, as group/filter.",
+  @Field(() => FilterConditionInput, {
+    description: "A comparison of a field.",
     nullable: true,
   })
-  filter?: null | string;
+  condition?: FilterConditionInput | null;
 
   @Field(() => FilterNodeInput, {
     description: "The child must not hold.",
@@ -84,22 +87,16 @@ export class FilterNodeInput {
     nullable: true,
   })
   or?: FilterNodeInput[] | null;
-
-  @Field(() => RangeInput, {
-    description: "A range of a field.",
-    nullable: true,
-  })
-  range?: null | RangeInput;
 }
 
 /**
  * The AND/OR/NOT tree a query filters by, at most
- * `FILTER_MAXIMUM_DEPTH` deep and `FILTER_MAXIMUM_NODES` nodes.
+ * `FILTER_MAXIMUM_DEPTH` deep and `FILTER_MAXIMUM_NODES` nodes and values.
  */
 @InputType("FilteringInput")
 export class FilteringInput {
   @Field(() => FilterNodeInput, {
-    description: `The root of the tree, at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes.`,
+    description: `The root of the tree, at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes, each condition value one more (a BETWEEN's none).`,
   })
   root!: FilterNodeInput;
 }
@@ -137,19 +134,14 @@ export class PaginationInput {
 }
 
 /**
- * The fields and tags a query returns for each item.
+ * The attributes a query returns for each item.
  */
 @InputType("SelectingInput")
 export class SelectingInput {
   @Field(() => [String], {
-    description: `Field slugs to return; at most ${SELECTING_MAXIMUM_FIELDS}.`,
+    description: `Attribute slugs to return; at most ${SELECTING_MAXIMUM_ATTRIBUTES}.`,
   })
-  fields!: string[];
-
-  @Field(() => [String], {
-    description: `Tag slugs to return; at most ${SELECTING_MAXIMUM_TAGS}.`,
-  })
-  tags!: string[];
+  attributes!: string[];
 }
 
 /**
