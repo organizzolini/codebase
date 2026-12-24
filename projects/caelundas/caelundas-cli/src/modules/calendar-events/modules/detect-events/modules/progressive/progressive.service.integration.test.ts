@@ -7,7 +7,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { LoggerModule } from "@codebase/observability";
 
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import { physicalBodies } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { inputSchema } from "../../../../../input/input.constants";
+import { DeclinationAspectsService } from "../../../../../perfective/modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { MajorAspectEventService } from "../../../../../perfective/modules/aspects/modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
 import { RetrogradesService } from "../../../../../perfective/modules/orbital-events/modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "../../../../../perfective/modules/twilights/twilights.service";
@@ -32,6 +34,7 @@ describe("progressiveService span pairing", () => {
   let retrogradesService: RetrogradesService;
   let ephemerisService: EphemerisService;
   let twilightsService: TwilightsService;
+  let declinationAspectsService: DeclinationAspectsService;
 
   const at = (iso: string): moment.Moment => moment.utc(iso);
 
@@ -92,6 +95,11 @@ describe("progressiveService span pairing", () => {
     });
     retrogradesService = module.get(RetrogradesService, { strict: false });
     ephemerisService = module.get(EphemerisService, { strict: false });
+    declinationAspectsService = await module.resolve(
+      DeclinationAspectsService,
+      undefined,
+      { strict: false },
+    );
     twilightsService = await module.resolve(TwilightsService, undefined, {
       strict: false,
     });
@@ -115,6 +123,61 @@ describe("progressiveService span pairing", () => {
     ]);
 
     expectNoInvertedSpans(progressive);
+  });
+
+  it("finds the true boundaries of the parallels in orb through a window", () => {
+    const input = inputSchema.parse({
+      endDate: "2026-03-11",
+      latitude: 51.4779,
+      longitude: 0,
+      startDate: "2026-03-10",
+    });
+    const spans = progressiveService.detect([], input, {
+      families: new Set(["declinationAspects"]),
+    });
+    const isInOrb = (
+      span: DetectedCalendarEvent,
+      minute: moment.Moment,
+    ): boolean => {
+      const bodies = physicalBodies.filter((body) =>
+        span.tags.includes(_.startCase(body)),
+      );
+      const [first, second] = bodies;
+      if (first === undefined || second === undefined) {
+        return false;
+      }
+      const declinations = declinationAspectsService.getDeclinations({
+        bodies,
+        coordinateEphemerisByBody:
+          ephemerisService.getCoordinateEphemerisByBody({
+            bodies,
+            end: minute,
+            start: minute,
+            timezone: "UTC",
+          }),
+        minute,
+      });
+
+      return (
+        declinationAspectsService.getOrbMargin({
+          aspect: span.tags.includes("Parallel")
+            ? "parallel"
+            : "contraparallel",
+          bodies: [first, second],
+          declinations,
+        }) >= 0
+      );
+    };
+    const wrong = spans.filter(
+      (span) =>
+        !isInOrb(span, span.start) ||
+        !isInOrb(span, span.end) ||
+        isInOrb(span, span.start.clone().subtract(1, "minute")) ||
+        isInOrb(span, span.end.clone().add(1, "minute")),
+    );
+
+    expect(spans.length).toBeGreaterThan(0);
+    expect(wrong.map((span) => span.summary)).toStrictEqual([]);
   });
 
   it("keeps evening astronomical twilight forward when it ends after local midnight", () => {

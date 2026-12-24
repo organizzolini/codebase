@@ -231,6 +231,10 @@ const HEXADECAN_SIXTEENTHS: Readonly<Record<string, number>> = {
 
 /** Notes by slug path, for nodes that are not generated. */
 const PATH_NOTES: Readonly<Record<string, string>> = {
+  aspect_simple_declination_contraparallel:
+    "Declinations equal and opposite: acts like an opposition.",
+  aspect_simple_declination_parallel:
+    "Equal declinations: acts like a conjunction.",
   daily_solar_daylight: "The Sun is above the horizon.",
   daily_solar_night: "The Sun is more than 18° below the horizon.",
   "daily_twilight_astronomical-dawn":

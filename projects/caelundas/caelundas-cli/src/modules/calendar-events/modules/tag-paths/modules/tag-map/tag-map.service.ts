@@ -10,6 +10,7 @@ import {
   aspectBodies,
   aspects,
   COMPOUND_ASPECT_BODIES,
+  declinationAspects,
 } from "../../../../../perfective/modules/aspects/aspects.constants";
 import {
   SOLAR_INTERVAL_NAMES,
@@ -26,6 +27,7 @@ import {
   MODALITY_BY_SIGN,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
+  NATURE_BY_DECLINATION_ASPECT,
   POLARITY_BY_ELEMENT,
   SYNODIC_STAGE_BY_PHASE,
 } from "../../tag-dimensions.constants";
@@ -47,6 +49,7 @@ import {
 } from "./tag-map.constants";
 
 import type { Body, Sign } from "../../../../../ephemeris/ephemeris.types";
+import type { DeclinationAspect } from "../../../../../perfective/modules/aspects/aspects.types";
 import type { TagMap, TagPath } from "../../../tags/tags.types";
 
 /**
@@ -275,7 +278,16 @@ export class TagMapService {
       {
         "Simple Aspect": [SIMPLE_ASPECT],
         ...this.mapClasses(SIMPLE_ASPECT, ASPECT_CLASSES),
+        ...this.mapClasses(SIMPLE_ASPECT, [
+          ["Declination Aspect", declinationAspects],
+        ]),
       },
+      Object.fromEntries(
+        declinationAspects.map((aspect): [string, readonly TagPath[]] => [
+          _.startCase(aspect),
+          [this.declinationNaturePath(aspect)],
+        ]),
+      ),
       Object.fromEntries(
         aspects.map((aspect): [string, readonly TagPath[]] => [
           _.startCase(aspect),
@@ -386,6 +398,11 @@ export class TagMapService {
   /** The node of an aspect class, such as "Major Aspect", under `parent`. */
   public classPath(parent: TagPath, className: string): TagPath {
     return [...parent, className.replace(/ Aspect$/u, "")];
+  }
+
+  /** A declination aspect's nature; it has no harmonic. */
+  public declinationNaturePath(aspect: DeclinationAspect): TagPath {
+    return [TAG_ROOT.aspect, "Nature", NATURE_BY_DECLINATION_ASPECT[aspect]];
   }
 
   /** The nodes an aspect's nature and harmonic stand for; both sit under Aspect. */

@@ -5,7 +5,10 @@ import {
   asteroids,
   signs,
 } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { aspectBodies } from "../../../../../perfective/modules/aspects/aspects.constants";
+import {
+  aspectBodies,
+  declinationAspects,
+} from "../../../../../perfective/modules/aspects/aspects.constants";
 import { TAG_ROOT } from "../../../tags/tags.constants";
 import { tagSlugPath } from "../../../tags/tags.utilities";
 import {
@@ -40,6 +43,7 @@ export class TagParentsService {
     this.otherParentsBySlugPath = Object.fromEntries([
       ...this.signEntries(),
       ...this.simpleAspectEntries(),
+      ...this.declinationAspectEntries(),
       ...this.compoundAspectEntries(),
       ...this.solarCycleEntries(),
       ...this.bodyEntries(),
@@ -124,6 +128,19 @@ export class TagParentsService {
             ];
       });
     });
+  }
+
+  /** The nature of each declination aspect. */
+  private declinationAspectEntries(): [string, readonly TagPath[]][] {
+    const classPath = this.tagMapService.classPath(
+      SIMPLE_ASPECT,
+      "Declination Aspect",
+    );
+
+    return declinationAspects.map((aspect) => [
+      tagSlugPath([...classPath, _.startCase(aspect)]),
+      [this.tagMapService.declinationNaturePath(aspect)],
+    ]);
   }
 
   /** Each sign's element, modality and polarity. */

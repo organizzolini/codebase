@@ -230,6 +230,37 @@ describe(EphemerisCoordinateService, () => {
     });
   });
 
+  describe("getTrueObliquity", () => {
+    const instant = moment.utc("2024-03-21T00:00:00.000Z");
+
+    it("reads the true obliquity from the nutation calculation", () => {
+      vi.mocked(calc).mockReturnValueOnce({
+        data: [23.438_6, 23.436_4, 0, 0, 0, 0],
+        error: "",
+        flag: 0,
+      } as never);
+
+      expect(service.getTrueObliquity(instant)).toBe(23.438_6);
+      expect(calc).toHaveBeenLastCalledWith(
+        2_460_395.5,
+        constants.SE_ECL_NUT,
+        0,
+      );
+    });
+
+    it("throws when the calculation fails", () => {
+      vi.mocked(calc).mockReturnValueOnce({
+        data: [0, 0, 0, 0, 0, 0],
+        error: "no nutation",
+        flag: -1,
+      } as never);
+
+      expect(() => service.getTrueObliquity(instant)).toThrow(
+        "calc failed for the obliquity: no nutation",
+      );
+    });
+  });
+
   describe("getTopocentricBodyCoordinates", () => {
     it("computes the position seen from the observer, not from Earth's center", () => {
       const result = service.getTopocentricBodyCoordinates({

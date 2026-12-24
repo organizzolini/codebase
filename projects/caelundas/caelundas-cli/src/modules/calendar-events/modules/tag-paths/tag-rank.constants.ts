@@ -47,7 +47,8 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   ],
   aspect_nature: ["Hard", "Soft", "Neutral"],
   aspect_phase: ["Forming", "Exact", "Dissolving"],
-  aspect_simple: ["Major", "Minor", "Specialty"],
+  aspect_simple: ["Major", "Minor", "Specialty", "Declination"],
+  aspect_simple_declination: ["Parallel", "Contraparallel"],
   aspect_simple_major: ["Conjunct", "Sextile", "Square", "Trine", "Opposite"],
   aspect_simple_minor: [
     "Semisextile",

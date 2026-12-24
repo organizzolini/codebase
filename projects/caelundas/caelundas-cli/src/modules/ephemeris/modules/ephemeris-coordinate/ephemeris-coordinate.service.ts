@@ -330,4 +330,15 @@ export class EphemerisCoordinateService {
       TOPOCENTRIC_EPHEMERIS_FLAGS,
     );
   }
+
+  /** True obliquity of the ecliptic at a minute, in degrees, nutation included. */
+  public getTrueObliquity(minute: Moment): number {
+    const { julianDayEphemerisTime } =
+      this.ephemerisTimeService.dateToJulianDays(minute.clone());
+    const result = calc(julianDayEphemerisTime, constants.SE_ECL_NUT, 0);
+    if (result.flag < 0) {
+      throw new Error(`calc failed for the obliquity: ${result.error}`);
+    }
+    return result.data[0];
+  }
 }

@@ -55,6 +55,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunct**: The zero-degree aspect, written as an adjective the way every aspect is named, as in Sun conjunct Moon; conjunction is the noun.
 - **conjunction**: The zero-degree alignment of two bodies, the aspect that every pair in a stellium must satisfy within the orb.
 - **constellation**: A star-chart region stored in the constellation table with its designation and zodiac, loaded by the skyfield command.
+- **contraparallel**: Two bodies whose declinations are equal and opposite within 1°, one north of the equator and one south; acts like an opposition.
 - **coordinate**: A longitude, latitude, or azimuth pair for a body or observer, validated as the LATITUDE and LONGITUDE inputs.
 - **crab**: The Crab Nebula, M1, tracked as a deep-sky point in the ephemeris and the tag tree.
 - **cradle**: Quadruple pattern in QUADRUPLE_SHAPES: three sextiles in a row whose ends oppose, spanned by two trines.
@@ -84,6 +85,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **duodecuple**: Stellium of twelve bodies in conjunction, labeled duodecuple stellium and assigned its own symbol in the stellium constants.
 - **dusk**: Evening twilight moment when the Sun sinks through a depression angle, closing civil, nautical, or astronomical evening light.
 - **earth**: Home planet of the observer, whose orbit sets perihelion and aphelion and whose shadow causes lunar eclipses.
+- **ecl**: The ecliptic in Swiss Ephemeris's `SE_ECL_NUT`, the calculation the true obliquity of date is read from.
 - **eclipse**: Obscuration of the Sun or Moon by Earth's or the Moon's shadow, detected as begin, maximum, and end moments.
 - **ecliptic**: Plane of Earth's orbit against which every body's longitude and latitude are measured, the zodiac's reference frame.
 - **eighth**: The Eighths tag under Yearly: the four cross-quarter days midway between a solstice and an equinox.
@@ -186,6 +188,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nonuple**: Stellium of nine mutually conjunct bodies, named in the stellium constants and mapped to a symbol.
 - **north**: Osculating lunar node where the Moon's orbit crosses the ecliptic northward, tracked as a body in aspects.
 - **novile**: Harmonic aspect at 40 degrees, a ninth-harmonic angle with a tight 1 degree orb in the specialty aspect table.
+- **nut**: Nutation in Swiss Ephemeris's `SE_ECL_NUT`, the wobble of the Earth's axis that the true obliquity includes.
 - **obliquity**: The tilt of the Earth's axis to its orbit, which turns equatorial coordinates into ecliptic ones.
 - **observer**: Location from which positions and rises are computed, set by the LATITUDE and LONGITUDE environment variables.
 - **octuple**: Compound stellium of eight mutually conjunct bodies, named octuple stellium in the stellium constants.

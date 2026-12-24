@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { EphemerisModule } from "../ephemeris/ephemeris.module";
 
 import { AspectsModule } from "./modules/aspects/aspects.module";
+import { DeclinationAspectsModule } from "./modules/aspects/modules/declination-aspects/declination-aspects.module";
 import { DailyCyclesModule } from "./modules/daily-cycles/daily-cycles.module";
 import { DatetimeModule } from "./modules/datetime/datetime.module";
 import { EclipsesModule } from "./modules/eclipses/eclipses.module";
@@ -22,6 +23,7 @@ import { PerfectiveService } from "./perfective.service";
     DatetimeModule,
     EphemerisModule,
     AspectsModule,
+    DeclinationAspectsModule,
     EclipsesModule,
     DailyCyclesModule,
     OrbitalEventsModule,

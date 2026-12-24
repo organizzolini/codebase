@@ -64,12 +64,16 @@ export class AspectEventFormattingService {
   // 🌎 Public Methods
 
   /**
-   * Build a simple-aspect calendar event (major/minor/specialty) with consistent labels and summary.
+   * Build a simple-aspect calendar event (major/minor/specialty/declination) with consistent labels and summary.
    */
   assembleSimpleAspectEvent(args: {
     aspectName: string;
     aspectSymbol: string;
-    aspectTag: "Major Aspect" | "Minor Aspect" | "Specialty Aspect";
+    aspectTag:
+      | "Declination Aspect"
+      | "Major Aspect"
+      | "Minor Aspect"
+      | "Specialty Aspect";
     body1: Body;
     body2: Body;
     log: (message: string, data?: LogData) => void;

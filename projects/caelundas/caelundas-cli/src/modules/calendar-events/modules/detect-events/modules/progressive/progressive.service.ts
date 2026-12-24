@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { AspectsService } from "../../../../../perfective/modules/aspects/aspects.service";
+import { DeclinationAspectsService } from "../../../../../perfective/modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { DailyCyclesService } from "../../../../../perfective/modules/daily-cycles/daily-cycles.service";
 import { EclipsesService } from "../../../../../perfective/modules/eclipses/eclipses.service";
 import { AnnualSolarCycleService } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.service";
@@ -49,6 +50,7 @@ export class ProgressiveService {
     private readonly aspectsService: AspectsService,
     private readonly boundarySearchService: BoundarySearchService,
     private readonly dailyCyclesService: DailyCyclesService,
+    private readonly declinationAspectsService: DeclinationAspectsService,
     private readonly eclipsesService: EclipsesService,
     private readonly ingressesService: IngressesService,
     private readonly monthlyLunarCycleService: MonthlyLunarCycleService,
@@ -183,6 +185,10 @@ export class ProgressiveService {
           this.retrogradesService.detectProgressive(perfectiveEvents, window),
       ],
       ["dailyCycles", () => this.dailyCyclesService.detectProgressive(events)],
+      [
+        "declinationAspects",
+        () => this.declinationAspectsService.detectProgressive(events),
+      ],
       ["eclipses", () => this.eclipsesService.detectProgressive(events)],
       [
         "ingresses",
