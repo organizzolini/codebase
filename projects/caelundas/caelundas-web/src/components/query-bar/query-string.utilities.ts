@@ -469,19 +469,6 @@ function toSortSearch(
   return isDefaultSort(levels) ? undefined : [...levels];
 }
 
-/** The filter's days: the edited ones snapped to the layout, else the link's. */
-function toStripDates(
-  before: readonly [string, string] | undefined,
-  dates: null | readonly [string, string] | undefined,
-  layout: LayoutName,
-): readonly [string, string] | undefined {
-  if (dates === undefined || dates?.join(",") === before?.join(",")) {
-    return before;
-  }
-
-  return dates === null ? undefined : snapDates(layout, dates);
-}
-
 /** The link's filter after a change, its days kept unless given new ones, which the layout snaps. */
 function toStripFilter(
   previous: Readonly<CalendarSearch>,
@@ -495,13 +482,18 @@ function toStripFilter(
   }>,
 ): CalendarSearch["filter"] {
   const before = readDates(previous.filter);
-  const next = toStripDates(before, dates, layout);
   const drawn = toQueryRules(readRules(previous.filter));
-  const isUnchanged =
-    next?.join(",") === before?.join(",") &&
-    JSON.stringify(rules) === JSON.stringify(drawn);
+  let next = before;
 
-  if (isUnchanged) return previous.filter;
+  if (dates === null) next = undefined;
+  // Days equal to the link's are no edit, so a hand-made range is not snapped.
+  else if (dates !== undefined && String(dates) !== String(before)) {
+    next = snapDates(layout, dates);
+  }
+
+  if (JSON.stringify([next, rules]) === JSON.stringify([before, drawn])) {
+    return previous.filter;
+  }
 
   const written = toLinkRules(rules);
 

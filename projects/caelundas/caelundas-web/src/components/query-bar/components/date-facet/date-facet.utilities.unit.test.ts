@@ -8,6 +8,7 @@ import {
   readRules,
   toDateFacet,
   toDatesSearch,
+  toFilterEdit,
 } from "./date-facet.utilities";
 
 import type { FilterDateRange } from "./date-facet.types";
@@ -133,6 +134,19 @@ describe("date facet utilities", () => {
 
       expect(range?.panel).toBeTypeOf("function");
       expect(plain?.panel).toBeUndefined();
+    });
+  });
+
+  describe(toFilterEdit, () => {
+    it("takes the days out of the rules, null where there are none", () => {
+      const hour = filterRule("hour", "GT", [2]);
+      const days = dateRule("2026-03-01", "2026-03-31");
+      const rules = [{ field: "hour", operator: "GT", values: ["2"] }];
+
+      expect(
+        toFilterEdit([filterRule("hour", "GT", ["2"]), days]),
+      ).toStrictEqual({ dates: ["2026-03-01", "2026-03-31"], rules });
+      expect(toFilterEdit([hour]).dates).toBeNull();
     });
   });
 });

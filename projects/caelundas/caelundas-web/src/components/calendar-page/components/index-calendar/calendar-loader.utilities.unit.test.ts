@@ -82,7 +82,7 @@ describe(loadCalendar, () => {
     async (layout) => {
       serveCalendarApi();
 
-      for (const name of ["made-up", "nmae"]) {
+      for (const name of ["made-up", "nope"]) {
         const refused = await loadCalendar(client, {
           ...MARCH,
           layout,

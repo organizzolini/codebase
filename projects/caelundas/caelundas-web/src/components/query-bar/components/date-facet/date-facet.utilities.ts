@@ -5,6 +5,7 @@ import {
   fitScale,
   framedDay,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { toQueryRules } from "../../hooks/use-calendar-query/use-calendar-query.utilities";
 import { DATE_FIELD } from "../../query-string.constants";
 
 import { DateFacet } from "./date-facet";
@@ -16,7 +17,7 @@ import type {
   TimelineScale,
 } from "../../hooks/use-layout-parameters/layout-names.types";
 import type { FilterDateRange } from "./date-facet.types";
-import type { QueryFacetModel } from "@codebase/presentation";
+import type { QueryFacetModel, QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -128,3 +129,16 @@ export function toDatesSearch(
     page: undefined,
   };
 }
+
+/** A link's rules as the strips' state spells them, apart from its days. */
+export function toFilterEdit(filter: readonly FilterRule[]): Readonly<{
+  dates: null | readonly [string, string];
+  rules: QueryFilterRule[];
+}> {
+  return {
+    dates: readDates(filter) ?? null,
+    rules: toQueryRules(readRules(filter)),
+  };
+}
+
+// 🔏 Private Functions

@@ -132,7 +132,7 @@ describe(useIndexCalendar, () => {
     expect(getSearch().group).toBeUndefined();
   });
 
-  it("snaps the days an event menu filter edits, keeps the rest, and drops an unticked day", async () => {
+  it("snaps the days an event menu filter edits, keeps the rest, and drops an cleared day", async () => {
     const days = dateRule("2026-03-04", "2026-03-20");
     const rule = filterRule("body", "IS_ANY_OF", ["body_luminary_sun"]);
     const { getSearch, wrapper } = await createSearchWrapper({

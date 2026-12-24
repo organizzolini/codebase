@@ -211,13 +211,13 @@ export const DATE_FIELD = "date";
 /** The most days the table, Charts and Totals show at once. */
 export const MAXIMUM_DAYS = 366;
 
-/** The duration's, which a new rule opens as "is at least". */
+/** The duration operators, "is at least" first. */
 export const DURATION_OPERATORS = [
   "GTE",
   ...COMPARISONS.filter((operator) => operator !== "GTE"),
 ] as const;
 
-/** The most entries the API takes in a list: a level, a filter, a rule's values. */
+/** The API's most entries in a level, filter or rule's values. */
 export const MAXIMUM_ENTRIES = 256;
 
 /** The link's `group`: each level the slugs it groups by, outermost first. */

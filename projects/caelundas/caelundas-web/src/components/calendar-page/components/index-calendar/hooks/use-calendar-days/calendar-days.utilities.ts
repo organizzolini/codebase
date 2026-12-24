@@ -229,7 +229,8 @@ export function periodDates(
 ): readonly [string, string] {
   if (layout === "calendar-day") return [day, day];
 
-  const anchor = parseCalendarDate(day, new Date());
+  // The day is given, so this reads it as `parseCalendarDate` does, at noon UTC.
+  const anchor = new Date(`${day}T12:00:00Z`);
 
   const span =
     layout === "calendar-month"

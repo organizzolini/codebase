@@ -151,7 +151,7 @@ describe("event group time utilities", () => {
 
     it("heads a weekday no week has with its own key, and leaves an unknown key whole", () => {
       expect(formatTimeKey("weekday_9")).toBe("weekday_9");
-      expect(formatTimeKey("colour_red")).toBe("colour_red");
+      expect(formatTimeKey("color_red")).toBe("color_red");
     });
   });
 });
