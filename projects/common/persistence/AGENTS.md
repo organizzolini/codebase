@@ -60,9 +60,7 @@ src/
       modules/postgresql-seed/      # The postgresql-seed command behind every `seed` target: nx run start, migrate, sync, and ingest, with --filter templates
       modules/postgresql-refresh/   # Refreshes the target schema's materialized views after a sync, those read first
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
-    graph-repository/               # GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
-      modules/graph-trees/          # Nests a graph's nodes into trees, from one node or every root
-      modules/graph-walks/          # Queries the nodes a walk reaches, in one recursive statement
+    graph-repository/               # GraphRepository, a TypeORM Repository with TreeRepository-shaped walks of a @Graph node entity, and GraphRepositoryModule.forFeature
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
       modules/postgresql-credentials/
       modules/postgresql-dump/

@@ -12,10 +12,9 @@ import { postgresDataSourceOptions } from "../postgresql/modules/postgresql-conn
 import { withGeneratedEdges } from "../render/modules/render-entities/modules/render-entities-generated/render-entities-generated.utilities";
 
 import { GraphRepositoryError } from "./graph-repository.constants";
+import { GraphRepository } from "./graph-repository.entities";
 import { GraphRepositoryModule } from "./graph-repository.module";
-import { GraphRepositoryService } from "./graph-repository.service";
 
-import type { GraphRepository } from "./graph-repository.types";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 
 // 🧪 Tests
@@ -32,10 +31,9 @@ const EDGES = [
   [4, 5],
 ];
 
-describe(GraphRepositoryService, () => {
+describe(GraphRepository, () => {
   let container: StartedPostgresContainer;
   let dataSource: DataSource;
-  let graphs: GraphRepositoryService;
   let shelves: GraphRepository<ShelfTag>;
 
   const names = async (
@@ -59,11 +57,7 @@ describe(GraphRepositoryService, () => {
       synchronize: true,
     });
     await dataSource.initialize();
-    const module = await Test.createTestingModule({
-      imports: [GraphRepositoryModule],
-    }).compile();
-    graphs = module.get(GraphRepositoryService);
-    shelves = graphs.create(dataSource, ShelfTag);
+    shelves = new GraphRepository(ShelfTag, dataSource.manager);
     await shelves.insert(
       [1, 2, 3, 4, 5, 6].map((id) => ({ id, name: `shelf ${String(id)}` })),
     );
@@ -208,10 +202,28 @@ describe(GraphRepositoryService, () => {
     );
   });
 
+  it("walks inside a transaction, seeing its uncommitted edges", async () => {
+    expect.hasAssertions();
+
+    await dataSource.transaction(async (manager) => {
+      await manager
+        .getRepository("ShelfLink")
+        .insert({ sourceNode: 5, targetNode: 6 });
+      const inside = manager.withRepository(shelves);
+
+      await expect(names(inside.getChildren(5))).resolves.toStrictEqual([6]);
+      await expect(names(shelves.getChildren(5))).resolves.toStrictEqual([]);
+
+      await manager
+        .getRepository("ShelfLink")
+        .delete({ sourceNode: 5, targetNode: 6 });
+    });
+  });
+
   it("refuses an entity that declares no generated edge", () => {
     expect.hasAssertions();
 
-    expect(() => graphs.create(dataSource, Widget)).toThrow(
+    expect(() => new GraphRepository(Widget, dataSource.manager)).toThrow(
       GraphRepositoryError,
     );
   });
@@ -219,7 +231,7 @@ describe(GraphRepositoryService, () => {
   it("refuses an entity named by a string, which cannot declare an edge", () => {
     expect.hasAssertions();
 
-    expect(() => graphs.create(dataSource, "ShelfTag")).toThrow(
+    expect(() => new GraphRepository("ShelfTag", dataSource.manager)).toThrow(
       GraphRepositoryError,
     );
   });
@@ -227,7 +239,7 @@ describe(GraphRepositoryService, () => {
   it("refuses an undirected graph, which has no parents or children", () => {
     expect.hasAssertions();
 
-    expect(() => graphs.create(dataSource, Network)).toThrow(
+    expect(() => new GraphRepository(Network, dataSource.manager)).toThrow(
       GraphRepositoryError,
     );
   });
