@@ -126,6 +126,21 @@ later; a `continuous` one of kind `number` takes a range, and one with both offe
 in one filter branch. A `text` one takes values compared by the `operators` it lists.
 Each slug is listed once.
 
+An attribute with `required: { rule }` requires its filter. The default `rule` is on that
+attribute, has a value and names no `either`. `withRequiredFilters(state, catalog)` adds
+each missing default ahead of the other rules, else returns `state` itself. A link that
+names a view and no filter starts from the view's rules, since a query's own filter
+replaces its view's. Call it on
+the query read from the link, before anything reads by it: a loader, `useResults`,
+`QueryResults` and the bar. An application that reads worded comparisons itself calls it
+after adding them.
+
+A rule meets the requirement when it is on the attribute, has a value and names no
+`either`, so it holds for every result; `negated` or not. While only one rule does, its
+facet has no Remove and no menu to change the attribute, and no edit, tick, clearing or
+other facet's "Only" takes it away. Picking a view keeps these rules and replaces the
+rest, and a view stays shown while the query differs from it only by them.
+
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
 `IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start, inclusive, and an end, exclusive, either
 `""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
@@ -181,16 +196,21 @@ select, group or sort facet also has an options menu (move, only, fold, remove,
 and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
 sent to the API, shows only a count of its facets.
 
-### Reading ahead
+### Reading
 
-`QueryRead` draws an answer already in its cache while it renders, so a page drawn
-on a server only needs its caches filled. `readResults({ depth, pageSizes,
-readLevel, readRows, value })` reads what a query shows: the first level or the rows, then
-what each open heading on the page holds. It returns plain data for
-`useResults(value, ahead)`, which counts the total from it too. A failed read is
-left out, and the page asks it again. `maximumReads` and `timeLimit`
-(milliseconds) bound it: it answers with what has settled, and the page asks for
-the rest. A catalog that lists no views draws no View strip.
+The results read through the TanStack Query client around them, so a page needs a
+`QueryClientProvider`, such as over `createQueryClient()`. `toLevelOptions` and
+`toRowsOptions`, each over `({ noun, pageSizes, readLevel | readRows, value }, path)`,
+give the query options one level or page of rows is read by; keys start with
+`noun`, then `"levels"` or `"rows"`. Each read is given a `signal`, aborted once
+nothing waits for its answer. `useAttributeOptions(noun, catalog, readOptions)`
+reads an attribute's options the same way.
+
+An answer already in the client is drawn while the page renders, on a server too,
+so a page reads ahead by asking the client for these options before drawing.
+`useResults(noun, value)` then counts the total from the first drawing.
+
+A catalog that lists no views draws no View strip.
 
 ## Adding Components
 

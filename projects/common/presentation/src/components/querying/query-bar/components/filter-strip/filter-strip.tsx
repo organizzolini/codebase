@@ -1,5 +1,9 @@
 import { Filter } from "lucide-react";
 
+import {
+  findRequired,
+  keepRequired,
+} from "../../../query-link/query-link.utilities";
 import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
@@ -17,6 +21,7 @@ import {
   type TextPanelProperties,
 } from "./components/text-panel/text-panel";
 import { toTextFacet } from "./components/text-panel/text-panel.utilities";
+import { KEPT_FACET } from "./filter-strip.constants";
 import {
   toChangedRules,
   toDiscreteFacet,
@@ -78,15 +83,22 @@ export function FilterStrip(
     toGroupRows(catalog.attributes, false, failedAttributes),
   );
 
+  const { only, required } = findRequired(rules, catalog);
+
   // 💪 Handlers
-  const handleRules = (next: readonly QueryFilterRule[]): void => {
-    onChange(
-      setSlice(
-        value,
-        "filtering",
-        next.length === 0 ? undefined : { rules: next },
-      ),
-    );
+  // Every change of the rules passes here, so no required filter is lost.
+  const handleRules = (changed: readonly QueryFilterRule[]): void => {
+    const next = keepRequired(changed, rules, required);
+
+    if (next !== rules) {
+      onChange(
+        setSlice(
+          value,
+          "filtering",
+          next.length === 0 ? undefined : { rules: next },
+        ),
+      );
+    }
   };
   const handlePick = (next: readonly string[]): void => {
     const { added, removed } = toChanges(opener.picked, next);
@@ -105,11 +117,16 @@ export function FilterStrip(
       catalog,
       failedAttributes,
       index,
+      // The only rule of a required filter stays, on its attribute.
+      isKept: only.has(rule),
       onLoadOptions,
       onRules: (next: readonly QueryFilterRule[]): void => {
         handleRules(opener.toKept(index, next));
       },
-      options: toListOptions(rules, index, handleRules),
+      options: {
+        ...toListOptions(rules, index, handleRules),
+        isKept: only.has(rule),
+      },
       renderPanel,
       renderTextPanel,
       rules,
@@ -118,12 +135,16 @@ export function FilterStrip(
     let toFacet = opener.texts.has(rule) ? toTextFacet : toDiscreteFacet;
 
     if (isNumberOperator(rule.operator)) {
-      const isRange =
-        rule.operator === "BETWEEN" && !opener.worded.has(rule.field);
-      toFacet = isRange ? toRangeFacet : toNumberFacet;
+      toFacet =
+        rule.operator === "BETWEEN" && !opener.worded.has(rule.field)
+          ? toRangeFacet
+          : toNumberFacet;
     }
 
-    const facet = toFacet(rule, context);
+    const facet = {
+      ...toFacet(rule, context),
+      ...(context.isKept ? KEPT_FACET : {}),
+    };
     const isJoined =
       rule.either !== undefined &&
       rules.findIndex(({ either }) => either === rule.either) < index;

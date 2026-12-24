@@ -1,6 +1,8 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createElement, Fragment } from "react";
 
 import { toQueryInput } from "../query-bar/query-bar.utilities";
+import { createQueryClient } from "../query-client/query-client.utilities";
 
 import { toRequest } from "./query-results.utilities";
 
@@ -12,7 +14,8 @@ import type {
   QueryResultsSettings,
   QueryResultsShared,
 } from "./query-results.types";
-import type { ReactElement } from "react";
+import type { QueryClient } from "@tanstack/react-query";
+import type { ReactElement, ReactNode } from "react";
 
 /** The fake reads, and what steers them. */
 export interface FakeReads {
@@ -34,6 +37,7 @@ export interface FakeReads {
 export interface FakeRequest {
   path: readonly string[];
   query: QueryState;
+  signal: AbortSignal;
 }
 
 /** One thing the fake results hold. */
@@ -97,13 +101,13 @@ export function serveReads(): FakeReads {
     return given;
   }
 
-  const readLevel: FakeReads["readLevel"] = async (query, path) => {
-    levelRequests.push({ path, query });
+  const readLevel: FakeReads["readLevel"] = async (query, path, { signal }) => {
+    levelRequests.push({ path, query, signal });
 
     return answer(toLevel(query, path, counts.headings));
   };
-  const readRows: FakeReads["readRows"] = async (query, path) => {
-    rowRequests.push({ path, query });
+  const readRows: FakeReads["readRows"] = async (query, path, { signal }) => {
+    rowRequests.push({ path, query, signal });
 
     return answer(toRows(query, counts.rows));
   };
@@ -138,13 +142,8 @@ export function serveReads(): FakeReads {
 }
 
 /** An empty memory of one page of results. */
-export function toMemory(): QueryResultsMemory<Item> {
-  return {
-    drawn: new Map(),
-    kept: new Set(),
-    levels: new Map(),
-    rows: new Map(),
-  };
+export function toMemory(): QueryResultsMemory {
+  return { drawn: new Map(), kept: new Set() };
 }
 
 /** What a level is drawn with, over fake reads. */
@@ -172,6 +171,14 @@ export function toSettings(
     value,
     ...overrides,
   };
+}
+
+/** What gives a component under test the query client its reads go through. */
+export function withClient(
+  client: QueryClient = createQueryClient(),
+): (properties: Readonly<{ children: ReactNode }>) => ReactElement {
+  return ({ children }) =>
+    createElement(QueryClientProvider, { client }, children);
 }
 
 /** One page of the headings at a path. */

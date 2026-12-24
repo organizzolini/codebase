@@ -20,6 +20,7 @@ describe(LevelFooter, () => {
     render(
       <LevelFooter
         className="level-footer"
+        holds="rows"
         onRetry={retry}
         path={["color/red"]}
         settings={toSettings(serveReads(), { value: VALUE })}
@@ -37,6 +38,7 @@ describe(LevelFooter, () => {
 
     render(
       <LevelFooter
+        holds="rows"
         onRetry={retry}
         path={["color/red"]}
         settings={settings}
@@ -53,18 +55,21 @@ describe(LevelFooter, () => {
     expect(settings.results.kept.size).toBe(0);
   });
 
-  it("says a level not yet read is loading", () => {
+  it("draws skeletons of a level not yet read, and nothing to say of it", () => {
     render(
       <LevelFooter
+        holds="rows"
         onRetry={retry}
         path={[]}
         settings={toSettings(serveReads())}
         title=""
         total={undefined}
+        isLoading
       />,
     );
 
-    expect(screen.getByLabelText("Loading")).toBeDefined();
+    expect(screen.getByTestId("level-skeleton")).toBeDefined();
+    expect(screen.queryByText("No results")).toBeNull();
   });
 
   it("says why a read failed, as a row of a grouped table", () => {
@@ -73,6 +78,7 @@ describe(LevelFooter, () => {
         <tbody>
           <LevelFooter
             error={new Error("Down.")}
+            holds="rows"
             onRetry={retry}
             path={["color/red"]}
             settings={toSettings(serveReads(), { layout: "table" })}
@@ -98,6 +104,7 @@ describe(LevelFooter, () => {
   ])("draws nothing for %s", (_name, path, total) => {
     const { container } = render(
       <LevelFooter
+        holds="rows"
         onRetry={retry}
         path={path}
         settings={toSettings(serveReads(), { value: VALUE })}
@@ -120,6 +127,7 @@ describe(LevelFooter, () => {
   ])("says when %s", (_name, path, total, value) => {
     render(
       <LevelFooter
+        holds="rows"
         onRetry={retry}
         path={path}
         settings={toSettings(serveReads(), { value })}

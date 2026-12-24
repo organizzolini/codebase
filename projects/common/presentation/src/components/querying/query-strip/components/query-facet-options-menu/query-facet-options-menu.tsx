@@ -77,7 +77,9 @@ export function QueryFacetOptionsMenu(
     { icon: ArrowRight, label: "Move right", onSelect: options.onMoveRight },
     { icon: Crosshair, label: "Only", onSelect: options.onOnly },
     { icon: FoldHorizontal, label: "Fold", onSelect: options.onFold },
-    { icon: Trash2, label: "Remove", onSelect: options.onRemove },
+    ...(options.isKept === true
+      ? []
+      : [{ icon: Trash2, label: "Remove", onSelect: options.onRemove }]),
   ];
 
   // 💪 Handlers

@@ -1,6 +1,7 @@
 /* cspell:words rosae */
 
-import { RouterProvider } from "@tanstack/react-router";
+import { QueryClient } from "@tanstack/react-query";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
@@ -11,6 +12,10 @@ import { settleGraphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
 import { serveDictionaryApi, toLemma } from "../../../testing/dictionary-api";
+import {
+  readCatalog,
+  toSearchQuery,
+} from "../../components/dictionary-page/dictionary-page.utilities";
 import { getRouter } from "../../router";
 
 import { Route } from "./route";
@@ -32,6 +37,17 @@ const SHARED = {
   pagination: { page: 1, size: 25 },
 };
 
+/** The application's router, whose reads retry at once. */
+function getRetryingRouter(): ReturnType<typeof getRouter> {
+  const router = getRouter();
+  const { queryClient } = router.options.context;
+  queryClient.setDefaultOptions({
+    queries: { ...queryClient.getDefaultOptions().queries, retryDelay: 0 },
+  });
+
+  return router;
+}
+
 /** A link's search, written the way the router writes a nested value. */
 function link(search: Record<string, unknown>): string {
   const parameters = Object.entries(search).map(
@@ -48,6 +64,21 @@ async function pickLayout(name: string): Promise<void> {
     await screen.findByRole("button", { expanded: false, name: /^Layout/u }),
   );
   fireEvent.click(await screen.findByRole("treeitem", { name }));
+}
+
+/** The router of one server request, its link read. */
+async function readOnServer(
+  href: string,
+): Promise<ReturnType<typeof getRouter>> {
+  vi.stubEnv("SSR", true);
+  const router = getRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: [href] }),
+  });
+  await router.load();
+
+  return router;
 }
 
 /** The path and page of each read of rows. */
@@ -75,6 +106,14 @@ describe("route", () => {
       screen.findByRole("heading", { level: 1 }),
     ).resolves.toBeDefined();
     expect(Route.fullPath).toBe("/dictionary");
+  });
+
+  it("gives each server request a query client of its own", () => {
+    // The server calls `getRouter` once per request.
+    const { queryClient } = getRouter().options.context;
+
+    expect(queryClient).toBeInstanceOf(QueryClient);
+    expect(getRouter().options.context.queryClient).not.toBe(queryClient);
   });
 
   it("shows the lemmas, under a title and a description", async () => {
@@ -127,7 +166,10 @@ describe("route", () => {
 
     await renderRoute(router, link(SHARED));
 
-    await expect(screen.findAllByRole("rowheader")).resolves.toHaveLength(2);
+    // Each heading's rows are drawn as their own answer arrives.
+    await waitFor(() => {
+      expect(screen.getAllByRole("rowheader")).toHaveLength(2);
+    });
     await settleGraphqlMockServer();
 
     // Read at once, so in either order.
@@ -157,7 +199,71 @@ describe("route", () => {
     expect(html).toContain("rosa, rosae");
     expect(html).toContain("Verb");
     expect(html.match(/scope="row"/gu)).toHaveLength(2);
+    // The total, on the first drawing.
+    expect(html).toContain("1 to 2 of 2");
     expect(api.lemmaRequests).toHaveLength(reads);
+    await settleGraphqlMockServer();
+  });
+
+  it("asks in the browser for nothing the server read", async () => {
+    serveDictionaryApi();
+    const server = await readOnServer(link(SHARED));
+    const sent = await server.options.dehydrate?.();
+    const request = vi.spyOn(globalThis, "fetch");
+    vi.stubEnv("SSR", false);
+    const browser = getRouter();
+
+    await browser.options.hydrate?.(structuredClone(sent ?? {}));
+    await renderRoute(browser, link(SHARED));
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("rowheader")).toHaveLength(2);
+    });
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("keeps two requests' reads apart", async () => {
+    serveDictionaryApi();
+    const [first, second] = await Promise.all(
+      ["amo", "rex"].map(async (text) =>
+        readOnServer(link({ filtering: toSearchQuery(text).filtering })),
+      ),
+    );
+    const sent = JSON.stringify(await first?.options.dehydrate?.());
+    const other = JSON.stringify(await second?.options.dehydrate?.());
+
+    expect(sent).toContain("amo");
+    expect(sent).not.toContain("rex");
+    expect(other).toContain("rex");
+    expect(other).not.toContain("amo");
+  });
+
+  it("asks in the browser for what the server could not read, and says why", async () => {
+    const api = serveDictionaryApi();
+    const server = getRouter();
+    await readCatalog(server.options.context.queryClient);
+    api.fail("password is hunter2", "NOT_FOUND");
+    vi.stubEnv("SSR", true);
+    server.update({
+      ...server.options,
+      history: createMemoryHistory({ initialEntries: ["/dictionary"] }),
+    });
+    await server.load();
+
+    const html = renderToString(
+      createElement(RouterProvider, { router: server }),
+    );
+    const sent = await server.options.dehydrate?.();
+
+    expect(html).not.toContain("hunter2");
+    expect(JSON.stringify(sent)).not.toContain("hunter2");
+
+    vi.stubEnv("SSR", false);
+    const browser = getRouter();
+    await browser.options.hydrate?.(structuredClone(sent ?? {}));
+    await renderRoute(browser, "/dictionary");
+
+    await expect(screen.findByText(/hunter2/u)).resolves.toBeDefined();
     await settleGraphqlMockServer();
   });
 
@@ -214,7 +320,7 @@ describe("route", () => {
     const api = serveDictionaryApi();
     api.fail("The API is down.", "INTERNAL_SERVER_ERROR");
 
-    await renderRoute(getRouter(), "/dictionary");
+    await renderRoute(getRetryingRouter(), "/dictionary");
 
     await expect(
       screen.findByText("The dictionary is unavailable right now."),
@@ -282,7 +388,7 @@ describe("route", () => {
     const api = serveDictionaryApi();
     if (isDown) api.fail("Down.", "INTERNAL_SERVER_ERROR");
 
-    await renderRoute(getRouter(), href);
+    await renderRoute(getRetryingRouter(), href);
     const heading = await screen.findByRole("heading", { level: 1 });
 
     expect(heading.closest("section")?.className).toContain("max-md:pt-10");

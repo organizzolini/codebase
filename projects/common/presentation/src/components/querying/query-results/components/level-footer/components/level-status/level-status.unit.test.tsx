@@ -17,12 +17,12 @@ describe(LevelStatus, () => {
     expect(screen.getByTestId("level-status").className).toBe("level-status");
   });
 
-  it("says nothing once the level holds rows", () => {
+  it.each([3, undefined])("says nothing of a level of %s", (total) => {
     const { container } = render(
       <LevelStatus
         noun="items"
         onRetry={vi.fn<() => void>()}
-        total={3}
+        total={total}
       />,
     );
 
@@ -43,7 +43,6 @@ describe(LevelStatus, () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(screen.getByText("The items could not be read")).toBeDefined();
-    expect(screen.queryByLabelText("Loading")).toBeNull();
     expect(retry).toHaveBeenCalledTimes(1);
   });
 

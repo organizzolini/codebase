@@ -3,9 +3,9 @@
     "@codebase/presentation": "workspace:*",
     "@graphql-codegen/cli": "catalog:",
     "@graphql-typed-document-node/core": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
-    "graphql": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"
@@ -23,6 +23,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "graphql": "catalog:",
     "jsdom": "catalog:",
     "msw": "catalog:",
     "tailwindcss": "catalog:",
@@ -50,5 +51,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.18"
+  "version": "0.0.19"
 }

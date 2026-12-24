@@ -1,7 +1,11 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { serveReads, toSettings } from "../../query-results.fixtures";
+import {
+  serveReads,
+  toSettings,
+  withClient,
+} from "../../query-results.fixtures";
 
 import { HeadingLevel } from "./heading-level";
 
@@ -23,6 +27,7 @@ describe(HeadingLevel, () => {
         path={[]}
         settings={toSettings(serveReads(), { depth: 1, value: GROUPED })}
       />,
+      { wrapper: withClient() },
     );
 
     await screen.findAllByTestId("heading-item");
@@ -38,9 +43,10 @@ describe(HeadingLevel, () => {
         path={[]}
         settings={toSettings(reads, { depth: 1, value: GROUPED })}
       />,
+      { wrapper: withClient() },
     );
 
-    expect(screen.getByLabelText("Loading")).toBeDefined();
+    expect(screen.getByTestId("level-skeleton")).toBeDefined();
     await expect(screen.findAllByTestId("heading-item")).resolves.toHaveLength(
       2,
     );
@@ -48,7 +54,7 @@ describe(HeadingLevel, () => {
     expect(reads.rowRequests).toHaveLength(0);
   });
 
-  it("keeps its headings until the next page of them arrives", async () => {
+  it("draws skeletons in place of its headings while another page is read", async () => {
     const reads = serveReads();
     const settings = toSettings(reads, { depth: 1 });
     const level = (size: number): ReactNode => (
@@ -60,23 +66,21 @@ describe(HeadingLevel, () => {
         }}
       />
     );
-    const { rerender } = render(level(50));
+    const { rerender } = render(level(50), {
+      wrapper: withClient(),
+    });
     await screen.findAllByTestId("heading-item");
     const release = reads.hold();
 
     rerender(level(25));
 
-    const cards = screen.getAllByTestId("heading-item");
-    const card = cards[0]?.firstElementChild;
-
-    expect(cards).toHaveLength(2);
-    expect(card?.getAttribute("aria-busy")).toBe("true");
-    expect(card?.className).toContain("opacity-50");
+    expect(screen.queryAllByTestId("heading-item")).toHaveLength(0);
+    expect(screen.getByTestId("level-skeleton")).toBeDefined();
 
     release();
 
-    await waitFor(() => {
-      expect(card?.getAttribute("aria-busy")).toBeNull();
-    });
+    await expect(screen.findAllByTestId("heading-item")).resolves.toHaveLength(
+      2,
+    );
   });
 });

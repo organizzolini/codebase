@@ -1,3 +1,4 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -6,10 +7,12 @@ import {
 } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { createQueryClient } from "@codebase/presentation";
+
 import type { ReactNode } from "react";
 
 /**
- * Provides a router around a component under test, for one that links to routes.
+ * Provides a router and a query client around a component under test.
  */
 export function RouterWrapper(
   properties: Readonly<{ children: ReactNode }>,
@@ -21,8 +24,11 @@ export function RouterWrapper(
       routeTree: createRootRoute(),
     }),
   );
+  const [queryClient] = useState(createQueryClient);
 
   return (
-    <RouterContextProvider router={router}>{children}</RouterContextProvider>
+    <QueryClientProvider client={queryClient}>
+      <RouterContextProvider router={router}>{children}</RouterContextProvider>
+    </QueryClientProvider>
   );
 }

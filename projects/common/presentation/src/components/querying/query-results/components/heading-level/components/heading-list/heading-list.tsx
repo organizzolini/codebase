@@ -21,8 +21,6 @@ import type { ReactElement, ReactNode } from "react";
  */
 export interface HeadingListProperties<TRow> {
   className?: string | undefined;
-  /** True while a level above awaits its page. */
-  isBusy?: boolean;
   /** The slugs of the headings opened to reach this level. */
   path: readonly string[];
   /** The level's headings, as far as they are read. */
@@ -44,7 +42,6 @@ export function HeadingList<TRow>(
 ): ReactNode {
   const {
     className = "flex flex-col gap-2",
-    isBusy: isInheritedBusy = false,
     path,
     reading,
     renderOpen,
@@ -52,7 +49,7 @@ export function HeadingList<TRow>(
     title,
   } = properties;
   const { columns, layout, metrics, onChange, results, value } = settings;
-  const { data, error, isLoading, retry } = reading;
+  const { data, error, isLoading, retry, total } = reading;
   const { drawn } = results;
 
   // 🪝 Hooks
@@ -61,7 +58,6 @@ export function HeadingList<TRow>(
   // A failed page draws no headings of the last one.
   const read = error === undefined ? data?.headings : undefined;
   const headings = toHeadingEntries(read, { onChange, path, value });
-  const isBusy = isInheritedBusy || (isLoading && headings.length > 0);
   const items = headings.map((entry) => ({
     key: entry.heading.filter,
     node: (
@@ -69,19 +65,13 @@ export function HeadingList<TRow>(
         columnCount={columns.length}
         depth={path.length}
         heading={entry.heading}
-        isBusy={isBusy}
         isOpen={entry.isOpen}
         layout={layout}
         metrics={metrics}
         onOpenChange={entry.onOpenChange}
         pathKey={toPathKey(entry.path)}
         renderOpen={() =>
-          renderOpen({
-            // A card dims what it holds; table rows are each dimmed.
-            isBusy: isBusy && layout === "table",
-            path: entry.path,
-            title: entry.heading.name,
-          })
+          renderOpen({ path: entry.path, title: entry.heading.name })
         }
       />
     ),
@@ -89,11 +79,13 @@ export function HeadingList<TRow>(
   const footer = (
     <LevelFooter
       error={error}
+      holds="headings"
+      isLoading={isLoading}
       onRetry={retry}
       path={path}
       settings={settings}
       title={title}
-      total={data?.total}
+      total={total}
       isGrouped
     />
   );

@@ -45,9 +45,9 @@ attribute values are plain text. A heading's caret shows whether it is open: in 
 it takes the first column, and on a card it sits in a box opposite the count's. A card lists its attributes in the selection's order, as
 the table's columns do.
 
-Turning a page keeps the last page's rows, dimmed, and the pager until the answer arrives.
-A change to the filters, groups, sorts or selection keeps nothing. A failed page offers to
-try again.
+A heading or page with no answer yet draws skeletons of what it will hold, and one already
+read is drawn at once. Turning a page keeps only the total, and so the pager, which stays
+where it was. A failed page offers to try again.
 
 A query that names no selection shows what its preset view selects, and without one,
 divisor count, divisor sum and aliquot sum. No view sets a selection today.
