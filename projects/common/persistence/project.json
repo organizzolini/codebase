@@ -51,6 +51,7 @@
       "inputs": [
         "{projectRoot}/infrastructure/docker/cron-scheduler/**/*",
         "{projectRoot}/infrastructure/docker/Dockerfile",
+        "{projectRoot}/infrastructure/docker/trust-ca-bundle.sh",
         "{projectRoot}/infrastructure/docker-compose.yml"
       ]
     },
@@ -113,9 +114,6 @@
         "ci-cache": {
           "command": "docker buildx build --target local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache --cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
-        "publish": {
-          "command": "platform=$(docker image inspect --format '{{.Os}}/{{.Architecture}}' persistence-postgres:local) && if [ \"$platform\" != linux/amd64 ]; then echo \"Not publishing: persistence-postgres:local is $platform, not linux/amd64\" >&2; exit 1; fi && docker tag persistence-postgres:local ghcr.io/organizzolini/persistence:local && docker push ghcr.io/organizzolini/persistence:local"
-        },
         "pull": {
           "command": "docker pull ghcr.io/organizzolini/persistence:local && docker tag ghcr.io/organizzolini/persistence:local persistence-postgres:local"
         },
@@ -124,7 +122,7 @@
         }
       },
       "defaultConfiguration": "build",
-      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap, cron_scheduler) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; `ci` builds only the `local` target into the Docker daemon from the GHCR registry cache, for the integration-test legs; `ci-cache` builds both targets and exports that cache, for CI's image job; `publish` pushes the already built persistence-postgres:local, only if it is linux/amd64, as ghcr.io/organizzolini/persistence:local, which only CI's run on `main` should do; `pull` pulls that tag and names it persistence-postgres:local; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
+      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap, cron_scheduler) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; `ci` builds only the `local` target into the Docker daemon from the GHCR registry cache, for the integration-test legs; `ci-cache` builds both targets and exports that cache, for CI's image job; `pull` pulls ghcr.io/organizzolini/persistence:local, which the release's `docker:push` sends, and names it persistence-postgres:local; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"

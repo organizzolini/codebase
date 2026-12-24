@@ -135,7 +135,7 @@ secret, from `SSL_CERT_FILE`, and an empty one when it is unset, so
 `postgres:up` and `postgres:recreate` build there too. Pulling the image instead needs a `read:packages` login, which a cloud session
 may lack.
 
-To skip the compile, pull the `local` target that CI publishes from `main` as
+To skip the compile, pull the `local` target that each release pushes as
 `ghcr.io/organizzolini/persistence:local`, for linux/amd64. The package is private,
 so first run `docker login ghcr.io` with a token that has `read:packages`:
 
@@ -143,11 +143,11 @@ so first run `docker login ghcr.io` with a token that has `read:packages`:
 pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgres:local
 ```
 
-On every push to `main`, CI's `🐘 Postgres Image` job builds and tests that image,
-pushes that same image with `persistence:postgres-image:publish`, which refuses
-any platform but linux/amd64, removes its local copy, then pulls and tests the
-registry's. A pull request never pushes the tag. The image
-follows `main`, so a branch that changes the Dockerfile has to build its own.
+The release's `push-images` step pushes it with the extension image, in one
+`docker:push`, so it changes only when an image input does. No pull request
+pushes it, so a branch that changes the Dockerfile has to build its own. CI's
+test legs run the integration tests against their own build of this target, but
+no CI step runs `postgres-image:test`.
 
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
@@ -164,11 +164,12 @@ admin creates it in the project's schema, as it does `vector`.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
-`infrastructure/docker-compose.yml`, whose local tag defaults to `extension`. A new tag restarts the shared Postgres, so the
+`infrastructure/docker-compose.yml`, whose extension tag defaults to `extension`
+and whose second service is the `local` image. A new tag restarts the shared Postgres, so the
 release's `push-images` step moves it only when what goes into the image changes: the
 `inputs` of the `docker` target in `project.json`, which are the Dockerfile,
-`cron-scheduler`, and that Compose file. It then pushes and tags this package's version
-(`package.json`); otherwise the deployed tag stays. Add any new file the image copies in
+`trust-ca-bundle.sh`, `cron-scheduler`, and that Compose file. It then pushes and tags this package's version
+(`package.json`); otherwise the deployed tag stays. Add any new file either image copies or mounts in
 to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
 which exports every layer to the registry cache
 `ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
