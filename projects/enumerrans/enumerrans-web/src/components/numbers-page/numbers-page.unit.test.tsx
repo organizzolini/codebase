@@ -603,7 +603,8 @@ describe(NumbersPage, () => {
     api.fail("Down.", "INTERNAL");
     renderPage(NESTED);
 
-    expect(screen.getByLabelText("Loading").closest("tr")).not.toBeNull();
+    expect(screen.getByLabelText("Loading")).toBeDefined();
+    expect(document.querySelector("tr[data-skeleton]")).not.toBeNull();
     await expect(
       screen.findByText("Down.").then((text) => text.closest("tr")),
     ).resolves.not.toBeNull();

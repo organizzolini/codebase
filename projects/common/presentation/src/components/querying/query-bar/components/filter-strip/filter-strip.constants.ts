@@ -19,3 +19,6 @@ export const KINDS = [
   { label: "Range", prefix: RANGE_PREFIX },
   { label: "Text", prefix: TEXT_PREFIX },
 ] as const;
+
+/** A required filter's only facet keeps its attribute. */
+export const KEPT_FACET = { disabled: true, menu: undefined } as const;

@@ -50,7 +50,7 @@ done
 ## One Copy of a Context Library
 
 An application and this package must resolve the same install of any library that
-shares a React context, such as `recharts`. pnpm makes a second install when a peer
+shares a React context, such as `recharts` or `@tanstack/react-query`. pnpm makes a second install when a peer
 dependency resolves to different versions, so a container from this package and a
 chart from the application never meet: production draws nothing and logs no
 error, while Vite's development server merges the copies and works. Compare
@@ -116,13 +116,27 @@ wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
-how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
-what `useAttributeOptions` could not read. A read's answer may
-depend only on what an API is sent of the query, its metrics and the path.
+how a row is drawn, and `useResults` what it remembers and the total, on the
+first drawing too if the client holds it. `OptionFailures` draws what
+`useAttributeOptions` could not read. Both read through the TanStack Query
+client around them, so a test or page needs a `QueryClientProvider`. A read's
+answer may depend only on what an API is sent of the query, its metrics and the
+path, which are its query key.
+
+A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
+many as its page size and 12 at most, hidden from assistive technology; the
+results are `aria-busy` and say Loading once. Only the total outlasts a page
+turn, and a heading's pager keeps its place by holding the height of the page
+left, with scroll anchoring off while a read is pending.
 
 The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
 them, the first is the default, which `toQueryInput` asks for when given them,
 and `QueryResults` reads and pages by.
+
+**Required filters.** `QueryAttribute.required.rule` is its default; the page applies
+`withRequiredFilters` (`querying/query-link/`) before anything reads by the query,
+so that all share one read key. The bar never removes the last rule meeting one: route
+a new way of changing rules through `keepRequired`, as `FilterStrip` does.
 
 A range rule with `negated`, the panel's Outside, holds everything not in
 `[start, end)`, records with no value included: the API gets the range under a
@@ -207,6 +221,17 @@ about every value a change would add at once.
 
 **Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, `pinned`
 (drawn while the strip is folded), icon-only, or a plain button with `onPress`.
+
+### Query Client
+
+`querying/query-client/` is how a web application reads a GraphQL API:
+`createApiReader({ url })` makes `queryApi(document, variables, { schema?,
+signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
+`createQueryClient` makes a TanStack Query client that keeps each read and sends a
+network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
+more, never what the API refuses. `isPassingFailure(error)` is that rule, for code
+that reads the API behind a server function. Make one per router, so that no two server
+requests share a client.
 
 ### Theming Strategy
 

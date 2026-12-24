@@ -1,8 +1,19 @@
+import type {
+  QueryReadContext,
+  QueryResultsShared,
+} from "../../query-results.types";
+
 // 🏷️ Types
+
+/** What one level or page of rows is read by. */
+export interface QueryPageRead<TAnswer> {
+  queryFn: (read: QueryReadContext) => Promise<TAnswer>;
+  queryKey: QueryReadKey;
+}
 
 /** What a read holds: its data or its error, or neither yet. */
 export interface QueryReading<TAnswer> {
-  /** The answer, or the last page's until it comes. */
+  /** The answer to what is asked, once it has come. */
   data: TAnswer | undefined;
   /** What the read failed with, once it has. */
   error: Error | undefined;
@@ -10,33 +21,25 @@ export interface QueryReading<TAnswer> {
   isLoading: boolean;
   /** Asks a failed read again. */
   retry: () => void;
-}
-
-/** What the last successful read answered, and for what. */
-export interface ReadAnswer<TAnswer> {
-  data: TAnswer;
-  /** What was asked. */
-  key: string;
-  /** What was asked, without its page. */
-  scope: string;
+  /** How many there are, from any page held of this query. */
+  total: number | undefined;
 }
 
 /** What a read's answer depends on. */
-export interface ReadAsked {
-  /** The metrics headings are read with. */
-  metrics?: readonly string[];
-  /** The level's own page. */
-  page: number;
-  path: readonly string[];
-  /** What the query asks of an API, apart from its page. */
-  request: string;
-  size: number;
-}
+export type QueryReadKey = readonly [
+  noun: string,
+  kind: "levels" | "rows",
+  /** The path, metrics and request, without its page. */
+  scope: string,
+  page: number,
+  size: number,
+];
 
-/** What the last failed read failed with. */
-export interface ReadFailure {
-  /** As thrown, which need not be an Error. */
-  error: unknown;
-  /** What was asked. */
-  key: string;
-}
+/** What a key and a page are made from. */
+export type QueryReadSettings = Pick<
+  QueryResultsShared<never>,
+  "noun" | "value"
+> & {
+  /** The catalog's page sizes. */
+  pageSizes?: readonly number[] | undefined;
+};

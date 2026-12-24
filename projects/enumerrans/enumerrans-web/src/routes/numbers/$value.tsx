@@ -24,8 +24,8 @@ export const Route = createFileRoute("/numbers/$value")({
   head: ({ params: parameters }: { params: { value: string } }) => ({
     meta: [{ title: `Number ${parameters.value}` }],
   }),
-  loader: async ({ params: parameters }) =>
-    readNumberPage(readValueParameter(parameters.value)),
+  loader: async ({ context: { queryClient }, params: parameters }) =>
+    readNumberPage(queryClient, readValueParameter(parameters.value)),
   notFoundComponent: NumberNotFound,
   ssr: false,
 });

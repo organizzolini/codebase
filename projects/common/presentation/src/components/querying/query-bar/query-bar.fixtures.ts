@@ -1,6 +1,10 @@
 import { createElement } from "react";
 
-import type { QueryCatalog, QueryState } from "./query-bar.types";
+import type {
+  QueryCatalog,
+  QueryFilterRule,
+  QueryState,
+} from "./query-bar.types";
 
 // 🔑 Public Constants
 
@@ -118,6 +122,34 @@ export const NESTED_CATALOG: QueryCatalog = {
       select: { heading: "Tags" },
       slug: "square",
       strips: ["select"],
+    },
+  ],
+};
+
+/** The default of the required filter. */
+export const ROWS: QueryFilterRule = {
+  field: "rows",
+  operator: "IS",
+  values: ["4"],
+};
+
+/** A catalog that requires a filter on Rows. */
+export const REQUIRED_CATALOG: QueryCatalog = {
+  ...CATALOG,
+  attributes: [
+    ...CATALOG.attributes,
+    {
+      discrete: {
+        options: [
+          { name: "Three", slug: "3" },
+          { name: "Four", slug: "4" },
+          { name: "Five", slug: "5" },
+        ],
+      },
+      name: "Rows",
+      required: { rule: ROWS },
+      slug: "rows",
+      strips: ["filter"],
     },
   ],
 };

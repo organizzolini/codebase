@@ -13,7 +13,6 @@ export interface HeadingEntry {
 
 /** What an open heading hands to the level it holds. */
 export interface OpenedLevel {
-  isBusy: boolean;
   path: readonly string[];
   title: string;
 }

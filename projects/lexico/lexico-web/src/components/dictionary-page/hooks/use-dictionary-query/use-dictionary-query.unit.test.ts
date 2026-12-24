@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DICTIONARY_CATALOG } from "../../../../../testing/dictionary-api";
+import { RouterWrapper } from "../../../../../testing/router-wrapper";
 import { toQueryCatalog } from "../../dictionary-page.utilities";
 
 import { useDictionaryQuery } from "./use-dictionary-query";
@@ -13,12 +14,14 @@ const VALUE: QueryState = { display: [], layout: "table" };
 
 describe(useDictionaryQuery, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() =>
-      useDictionaryQuery({
-        catalog: CATALOG,
-        onChange: vi.fn<() => void>(),
-        value: VALUE,
-      }),
+    const { result } = renderHook(
+      () =>
+        useDictionaryQuery({
+          catalog: CATALOG,
+          onChange: vi.fn<() => void>(),
+          value: VALUE,
+        }),
+      { wrapper: RouterWrapper },
     );
 
     expect(result.current).toStrictEqual({
@@ -48,8 +51,9 @@ describe(useDictionaryQuery, () => {
 
   it("leaves the default selection out of a change", () => {
     const onChange = vi.fn<(next: QueryState) => void>();
-    const { result } = renderHook(() =>
-      useDictionaryQuery({ catalog: CATALOG, onChange, value: VALUE }),
+    const { result } = renderHook(
+      () => useDictionaryQuery({ catalog: CATALOG, onChange, value: VALUE }),
+      { wrapper: RouterWrapper },
     );
 
     act(() => {

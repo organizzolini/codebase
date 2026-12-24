@@ -1,7 +1,6 @@
-import { findUnknownSlug, nameOf } from "@codebase/presentation";
+import { ApiError, findUnknownSlug, nameOf } from "@codebase/presentation";
 
 import {
-  ApiError,
   BUCKETS_CATEGORY,
   DEFAULT_SELECTING,
   DEFAULT_SORT,

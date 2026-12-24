@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { ApiError } from "@codebase/presentation";
+
 import { CATALOG } from "../../../../../testing/numbers-catalog";
-import { ApiError } from "../../numbers-page.constants";
 
 import {
   toColumns,
