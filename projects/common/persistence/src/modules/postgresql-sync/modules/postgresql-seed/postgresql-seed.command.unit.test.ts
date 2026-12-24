@@ -13,7 +13,7 @@ import type { MockInstance } from "vitest";
 
 const moduleOptions = { mocks: [PostgresqlSeedService] };
 
-const DATES = "events=first_day <= date '{end}' and last_day >= date '{start}'";
+const DATES = "events=first_day <= date {end} and last_day >= date {start}";
 
 const NUMBERS = "numbers=value <= {maximum}";
 
@@ -135,8 +135,8 @@ describe(PostgresqlSeedCommand, () => {
     expect(steps).toHaveBeenCalledWith(
       expect.objectContaining({
         filters: [
-          "numbers=value <= 1000",
-          "number_tags=value <= 1000 and year >= 1999",
+          "numbers=value <= '1000'",
+          "number_tags=value <= '1000' and year >= '1999'",
         ],
         ingest: true,
         period: undefined,
@@ -145,15 +145,17 @@ describe(PostgresqlSeedCommand, () => {
     );
   });
 
-  it("accepts letters, digits, and _ . : - in a value", async () => {
+  it("fills a value as one quoted literal, whatever it holds", async () => {
     expect.hasAssertions();
 
     const steps = stubSteps();
 
-    await runSeed(["--limit", "maximum=Aa0_.:-", "--filter", NUMBERS]);
+    await runSeed(["--limit", "maximum=grc, Ελ 0_.:+--", "--filter", NUMBERS]);
 
     expect(steps).toHaveBeenCalledWith(
-      expect.objectContaining({ filters: ["numbers=value <= Aa0_.:-"] }),
+      expect.objectContaining({
+        filters: ["numbers=value <= 'grc, Ελ 0_.:+--'"],
+      }),
     );
   });
 
@@ -178,7 +180,8 @@ describe(PostgresqlSeedCommand, () => {
     ["maximum=$(id)", NUMBERS, "--limit maximum may hold only"],
     ["maximum=", NUMBERS, "--limit maximum may hold only"],
     ["maximum", NUMBERS, "--limit maximum must be <name>=<value>"],
-    ["Maximum=1", NUMBERS, "--limit Maximum=1 must be <name>=<value>"],
+    ["maximum=1\n2", NUMBERS, "--limit maximum may hold only"],
+    ['maximum=1"', NUMBERS, "--limit maximum may hold only"],
     ["1st=1", NUMBERS, "--limit 1st=1 must be <name>=<value>"],
     ["maximum=1000", DATES, "no --filter of fixture-db names {maximum}"],
     ["start=2026-03-01", NUMBERS, "no --filter of fixture-db names {start}"],
