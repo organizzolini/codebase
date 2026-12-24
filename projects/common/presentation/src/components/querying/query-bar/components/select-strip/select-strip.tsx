@@ -38,6 +38,8 @@ export function SelectStrip(
   // Empty lists select nothing, where no selection selects everything.
   // Selecting keeps the page, so this needs no `setSlice`.
   const handleChange = (next: readonly string[]): void => {
+    if (catalog.requiresSelect === true && next.length === 0) return;
+
     const attributes: string[] = [];
     const metrics: string[] = [];
 
@@ -78,6 +80,12 @@ export function SelectStrip(
         handleChange([...others, ...next]);
       });
 
+      const listed = toListOptions(
+        values,
+        values.indexOf(current),
+        handleChange,
+      );
+
       facets.push({
         icon: drawn,
         key: current,
@@ -103,7 +111,11 @@ export function SelectStrip(
           },
         ),
         options: {
-          ...toListOptions(values, values.indexOf(current), handleChange),
+          ...listed,
+          onRemove:
+            catalog.requiresSelect === true && values.length === 1
+              ? undefined
+              : listed.onRemove,
           onMoveLeft: moves.onMoveLeft,
           onMoveRight: moves.onMoveRight,
         },

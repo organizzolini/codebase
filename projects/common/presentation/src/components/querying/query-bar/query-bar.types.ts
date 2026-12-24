@@ -124,6 +124,8 @@ export interface QueryCatalog {
   metrics?: readonly QueryCatalogOption[] | undefined;
   /** The page sizes offered. */
   pageSizes?: readonly number[] | undefined;
+  /** One pick always stays: the last cannot be removed or cleared. */
+  requiresSelect?: boolean | undefined;
   /**
    * The text attribute the search box writes to; no box without it.
    */
@@ -188,6 +190,8 @@ export interface QueryCatalogOption {
    */
   query?: Partial<QueryState> | undefined;
   slug: string;
+  /** A branch whose box picks every leaf beneath, never itself. */
+  picksLeaves?: boolean | undefined;
   /** Picked only by itself, never in bulk. */
   solo?: boolean | undefined;
   /** Its facet's full text, as a path: the tooltip. */

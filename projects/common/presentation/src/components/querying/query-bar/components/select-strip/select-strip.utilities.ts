@@ -37,7 +37,11 @@ export function toSelectMenu(
   }
 
   const items = toNodes(rows, ATTRIBUTE_PREFIX);
-  const { ranks, sections } = toSections(offered, attributes);
+  const { ranks, sections } = toSections(
+    offered,
+    attributes,
+    catalog.attributes,
+  );
   const options = catalog.metrics ?? [];
   const measured = new Map<string, QueryPickLook>();
 
@@ -102,11 +106,12 @@ function toRows(attributes: readonly QueryAttributeRow[]): {
 
 /**
  * What is selected, by heading in the order first met, and where each
- * attribute's heading comes. An unknown slug has no heading.
+ * attribute's heading comes. One not offered has no heading.
  */
 function toSections(
   attributes: readonly QueryAttribute[],
   selected: readonly string[],
+  known: readonly QueryAttribute[],
 ): {
   ranks: Map<string, number>;
   sections: Map<string | undefined, Map<string, QueryPickLook>>;
@@ -124,6 +129,11 @@ function toSections(
     ranks.set(attribute.slug, [...sections.keys()].indexOf(heading));
   }
 
+  // One Select does not offer is still drawn as itself.
+  const all = new Map<string, QueryAttribute>();
+
+  for (const attribute of known) all.set(attribute.slug, attribute);
+
   for (const slug of selected) {
     const attribute = found.get(slug);
     const heading = attribute?.select?.heading;
@@ -131,7 +141,10 @@ function toSections(
 
     sections.set(
       heading,
-      chosen.set(`${ATTRIBUTE_PREFIX}${slug}`, attribute ?? { name: slug }),
+      chosen.set(
+        `${ATTRIBUTE_PREFIX}${slug}`,
+        attribute ?? all.get(slug) ?? { name: slug },
+      ),
     );
   }
 

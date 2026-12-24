@@ -199,6 +199,7 @@ export function toNodes(
       links,
       name,
       note,
+      picksLeaves,
       solo,
     } = option;
     const nested = children && toNodes(children, prefix);
@@ -214,7 +215,10 @@ export function toNodes(
       value: `${prefix}${option.slug}`,
       ...(nested === undefined
         ? {}
-        : { checkable: folder !== true, children: nested }),
+        : {
+            checkable: picksLeaves === true ? "leaves" : folder !== true,
+            children: nested,
+          }),
       ...option.node,
       // What a row nests follows its own options.
       ...(option.node?.nests === true && {
