@@ -11,10 +11,14 @@ const IGNORED = [
   "**/*.md",
   // `**` never enters a dot folder, so those are named.
   ".*/**/*.md",
-  // Not under `modules`, where `documentation` is a source module; the root
-  // `documentation` project keeps its source too.
-  "**/!(modules)/documentation/**",
-  "documentation/{agents,codebase,openwiki}/**",
+  // Screenshots. By kind, so a project named `documentation` keeps its source.
+  "**/documentation/**/*.{gif,jpg,jpeg,png,svg,webp}",
+  // Written by OpenWiki; `**` never enters its dot files.
+  "documentation/openwiki/.*",
+  "documentation/openwiki/.claims/**",
+  // Written by a `graphql-schema` target, and by the examples' own runs.
+  "**/schema.gql",
+  "**/*-examples/output/**",
   "**/generated/**",
   "**/*.gen.ts",
   "pnpm-lock.yaml",
@@ -22,8 +26,10 @@ const IGNORED = [
   "skills-lock.json",
   "configuration/lint/.cspell/**",
   "**/*.test.*",
-  // Not `common`: `projects/common/testing` is a project, not a test folder.
-  "**/!(common)/testing/**",
+  // Test folders, sparing the `src`, `configuration` and manifests of a project
+  // named `testing`, and a source module under `modules`.
+  "**/!(modules|components)/testing/!(src|configuration|project.json|package.json)",
+  "**/!(modules|components)/testing/!(src|configuration)/**",
   "**/tests/**",
   "**/.gitkeep",
 ];
@@ -63,6 +69,8 @@ const configurationTypes: ChangeType[] = [
       "**/AGENTS.md",
       ".github/copilot-instructions.md",
       ".github/instructions/**",
+      // The tools every agent is given.
+      ".mcp.json",
     ],
     label: "Agent instruction",
     plural: "Agent instructions",
@@ -95,6 +103,8 @@ const configurationTypes: ChangeType[] = [
       "configuration/security/*",
       "configuration/security/.*",
       "validate-branch-name.config.cjs",
+      ".gitattributes",
+      ".gitmodules",
     ],
     label: "Repository rule",
     plural: "Repository rules",
@@ -115,6 +125,9 @@ const configurationTypes: ChangeType[] = [
       "configuration/python/{squawk.toml,vulture_whitelist.py}",
       ".sqlfluffignore",
       "configuration/python/.sqlfluffignore",
+      "configuration/repository/.shellcheck.rc",
+      "**/.tflint.hcl",
+      ".editorconfig",
     ],
     label: "Lint configuration",
     plural: "Lint configurations",
@@ -126,13 +139,14 @@ const configurationTypes: ChangeType[] = [
       "**/{knip,jscpd}.config.*",
       "configuration/dependencies/*",
       "configuration/typescript/types/**",
+      "configuration/typescript/fallow.config.jsonc",
     ],
     label: "TypeScript configuration",
     plural: "TypeScript configurations",
   },
   {
     emoji: "⚡",
-    files: "**/{vite,vitest,rolldown}*.config.*",
+    files: ["**/{vite,vitest,rolldown}*.config.*", "**/codegen.ts"],
     label: "Build and test configuration",
     plural: "Build and test configurations",
   },
@@ -170,7 +184,13 @@ const configurationTypes: ChangeType[] = [
   },
   {
     emoji: "📥",
-    files: ["**/package.json", "pnpm-workspace.yaml", "**/pyproject.toml"],
+    // `.nvmrc` pins the runtime, as a manifest's `engines` does.
+    files: [
+      "**/package.json",
+      "pnpm-workspace.yaml",
+      "**/pyproject.toml",
+      ".nvmrc",
+    ],
     label: "Package manifest",
     plural: "Package manifests",
   },
@@ -358,8 +378,8 @@ export const codometerChanges = {
   ignore: IGNORED,
   projects: {
     configuration: "configuration/codometer.config.ts",
-    // Not a template's placeholder folder, which is no project to measure.
-    marker: "{project.json,**/!(*nameKebabCase*)/project.json}",
+    // A folder named with braces is a template's placeholder, not a project.
+    marker: "**/!(*[{]*)/project.json",
   },
   types: [
     ...configurationTypes,

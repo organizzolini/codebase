@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -8,8 +8,17 @@ import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../..");
 
-/** Creates a repository whose `main` is empty and whose branch holds `files`. */
-function createBranch(files: Record<string, string>): string {
+/** What a branch does to `main`, which holds `base`. */
+interface Changes {
+  base?: Record<string, string>;
+  removed?: string[];
+}
+
+/** Creates a repository on a branch that writes `files` over `main`. */
+function createBranch(
+  files: Record<string, string>,
+  { base = {}, removed = [] }: Changes,
+): string {
   const root = createTemporaryDirectory("codometer-change-types");
   const environment = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
@@ -25,8 +34,15 @@ function createBranch(files: Record<string, string>): string {
   git("config", "user.name", "Test");
   git("config", "user.email", "test@example.com");
   git("config", "commit.gpgsign", "false");
+  writeFileTree(root, base);
+  git("add", "--all", "--force");
   git("commit", "--allow-empty", "--message", "main");
   git("switch", "--create", "branch");
+
+  for (const file of removed) {
+    rmSync(path.join(root, file));
+  }
+
   writeFileTree(root, files);
   git("add", "--all", "--force");
   git("commit", "--message", "branch");
@@ -35,8 +51,11 @@ function createBranch(files: Record<string, string>): string {
 }
 
 /** The section `codometer changes` prints under the repository's own configuration. */
-function reportChanges(files: Record<string, string>): string {
-  const root = createBranch(files);
+function reportChanges(
+  files: Record<string, string>,
+  changes: Changes = {},
+): string {
+  const root = createBranch(files, changes);
   const output = path.join(createTemporaryDirectory("codometer-section"), "md");
 
   execFileSync(
@@ -185,7 +204,11 @@ const LEFT_OUT = [
   "README.md",
   ".github/CONTRIBUTING.md",
   "app/documentation/screenshot.png",
-  "documentation/codebase/badges.json",
+  "documentation/codebase/badge.svg",
+  "documentation/openwiki/.claims/domain/lexico.json",
+  "documentation/openwiki/.last-update.json",
+  "app-examples/output/report.json",
+  "app/src/schema.gql",
   "app/src/generated/client.ts",
   "app/src/routeTree.gen.ts",
   "pnpm-lock.yaml",
@@ -198,7 +221,49 @@ const LEFT_OUT = [
   "app/src/modules/.gitkeep",
 ];
 
-describe("the codometer change types", () => {
+/** Files tools are set up by, each listed under an existing type. */
+const TOOLING = [
+  ".editorconfig",
+  ".gitattributes",
+  ".gitmodules",
+  ".mcp.json",
+  ".nvmrc",
+  "app/configuration/codegen.ts",
+  "configuration/repository/.shellcheck.rc",
+  "configuration/typescript/fallow.config.jsonc",
+  "infrastructure/terraform/.tflint.hcl",
+];
+
+/** Source that only an ignore glob could mistake for tests or documentation. */
+const KEPT_SOURCE = [
+  "documentation/src/documentation.main.ts",
+  "tools/documentation/configuration/settings.ts",
+  "tools/src/modules/documentation/render.ts",
+  "tools/src/modules/testing/fake.ts",
+  "tools/testing/configuration/settings.ts",
+  "tools/testing/src/index.ts",
+];
+
+/** Examples and vendored files, which no structure type lists. */
+const NOT_SOURCE = [
+  "app-examples/examples/store.module.ts",
+  "projects/common/presentation/src/components/ui/button.tsx",
+  "projects/common/presentation/src/hooks/use-mobile.ts",
+  "projects/common/presentation/src/lib/utilities.module.ts",
+];
+
+/** One source holding a module, a component and a hook. */
+const declarations = (value: number): string =>
+  [
+    "@Module({})",
+    "export class ExampleModule {}",
+    `export function Example() { return ${String(value)}; }`,
+    `export function useExample() { return ${String(value)}; }`,
+    "",
+  ].join("\n");
+
+// Each case runs the command from source, which takes a few seconds.
+describe("the codometer change types", { timeout: 60_000 }, () => {
   it("lists each type once, in order, with its names", () => {
     const section = reportChanges(EVERY_TYPE);
     const rows = rowsOf(section);
@@ -219,15 +284,107 @@ describe("the codometer change types", () => {
     expect(section).not.toContain("Also changed");
   });
 
-  it("keeps source in folders named testing or documentation", () => {
-    const section = reportChanges({
-      "documentation/src/documentation.main.ts": "export const main = 1;\n",
-      "projects/common/testing/src/index.ts": "export const index = 1;\n",
-      "tool/src/modules/documentation/render.ts": "export const render = 1;\n",
-    });
+  it("lists the tooling files under their types", () => {
+    const section = reportChanges(
+      Object.fromEntries(TOOLING.map((file) => [file, "text\n"])),
+    );
 
-    expect(section).toContain("documentation/src/documentation.main.ts");
-    expect(section).toContain("projects/common/testing/src/index.ts");
-    expect(section).toContain("tool/src/modules/documentation/render.ts");
+    expect(
+      rowsOf(section).map(([, type, names]) => [type, names]),
+    ).toStrictEqual([
+      ["🤖 1 Agent instruction", ".mcp.json"],
+      ["🛡️ 2 Repository rules", ".gitattributes, .gitmodules"],
+      [
+        "🧹 3 Lint configurations",
+        ".editorconfig, .shellcheck.rc, .tflint.hcl",
+      ],
+      ["🔷 1 TypeScript configuration", "fallow.config.jsonc"],
+      ["⚡ 1 Build and test configuration", "codegen.ts"],
+      ["📥 1 Package manifest", ".nvmrc"],
+    ]);
+    expect(section).not.toContain("Also changed");
+  });
+
+  it("keeps source in folders named testing or documentation", () => {
+    const section = reportChanges(
+      Object.fromEntries(
+        KEPT_SOURCE.map((file) => [file, "export const one = 1;\n"]),
+      ),
+    );
+
+    for (const file of KEPT_SOURCE) {
+      expect(section).toContain(file);
+    }
+  });
+
+  it("keeps the manifests of a project named testing or documentation", () => {
+    const rows = rowsOf(
+      reportChanges({
+        "tools/documentation/package.json": "{}\n",
+        "tools/testing/project.json": '{ "name": "testing" }\n',
+      }),
+    );
+
+    expect(rows.map(([, type]) => type)).toStrictEqual([
+      "🐋 1 Nx configuration",
+      "📥 1 Package manifest",
+      "📦 1 Project",
+    ]);
+  });
+
+  it("lists examples and vendored files only under Also changed", () => {
+    const section = reportChanges(
+      Object.fromEntries(NOT_SOURCE.map((file) => [file, declarations(2)])),
+      {
+        base: Object.fromEntries(
+          NOT_SOURCE.map((file) => [file, declarations(1)]),
+        ),
+      },
+    );
+
+    expect(section).toContain("No structural changes.");
+
+    for (const file of NOT_SOURCE) {
+      expect(section).toContain(file);
+    }
+  });
+
+  it("gives a project a row when it moves, not when it is edited", () => {
+    const manifest = '{ "name": "library" }\n';
+    const rows = rowsOf(
+      reportChanges(
+        {
+          "app/src/index.ts": "export const one = 2;\n",
+          "moved/library/project.json": manifest,
+        },
+        {
+          base: {
+            "app/project.json": '{ "name": "app" }\n',
+            "app/src/index.ts": "export const one = 1;\n",
+            "library/project.json": manifest,
+          },
+          removed: ["library/project.json"],
+        },
+      ),
+    );
+
+    expect(rows.filter(([, type]) => type?.includes("Project"))).toStrictEqual([
+      ["🔵 Moved", "📦 1 Project", "library"],
+    ]);
+  });
+
+  it("counts prose under the types that count ignored files", () => {
+    const rows = rowsOf(
+      reportChanges({
+        ".github/PULL_REQUEST_TEMPLATE.md": "## Summary\n",
+        "configuration/ic-suite/conformetry-templates/service/README.md":
+          "# Service\n",
+      }),
+    );
+
+    expect(rows.map(([, type, names]) => [type, names])).toStrictEqual([
+      ["🛡️ 1 Repository rule", "PULL_REQUEST_TEMPLATE.md"],
+      ["👔 1 Conformetry template", "service"],
+    ]);
   });
 });
