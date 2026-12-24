@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 
+import { environmentWithoutGit } from "./mocks";
+
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../..");
 
 /** What a branch does to `main`, which holds `base`. */
@@ -20,9 +22,7 @@ function createBranch(
   { base = {}, removed = [] }: Changes,
 ): string {
   const root = createTemporaryDirectory("codometer-change-types");
-  const environment = Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
-  );
+  const environment = environmentWithoutGit();
   const git = (...args: string[]): void => {
     execFileSync("git", ["-C", root, ...args], {
       env: environment,
@@ -76,7 +76,7 @@ function reportChanges(
     ],
     {
       cwd: WORKSPACE_ROOT,
-      env: { ...process.env, NODE_OPTIONS: "" },
+      env: { ...environmentWithoutGit(), NODE_OPTIONS: "" },
       stdio: "pipe",
     },
   );

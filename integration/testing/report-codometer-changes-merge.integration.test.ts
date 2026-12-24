@@ -1,17 +1,23 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { MERGE_CHECK_COMMAND } from "../src/modules/report-codometer-changes/report-codometer-changes.constants";
 
-import { TEMPORARY_ROOT } from "./mocks";
+import { environmentWithoutGit, TEMPORARY_ROOT } from "./mocks";
 
 describe("the merge check of `report-codometer-changes`", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   /** A repository holding `main` with a commit a branch has not seen. */
   const createRepository = (): ((...args: string[]) => string) => {
     const directory = createTemporaryDirectory("merge", TEMPORARY_ROOT);
+    const env = environmentWithoutGit();
     const git = (...args: string[]): string =>
       execFileSync(
         "git",
@@ -26,7 +32,7 @@ describe("the merge check of `report-codometer-changes`", () => {
           "commit.gpgsign=false",
           ...args,
         ],
-        { encoding: "utf8" },
+        { encoding: "utf8", env },
       ).trim();
     const commit = (message: string): string =>
       git("commit", "--quiet", "--allow-empty", `--message=${message}`);
@@ -45,7 +51,9 @@ describe("the merge check of `report-codometer-changes`", () => {
 
       const [executable, ...rest] = MERGE_CHECK_COMMAND;
 
-      return String(spawnSync(executable, rest, { cwd: directory }).status);
+      return String(
+        spawnSync(executable, rest, { cwd: directory, env }).status,
+      );
     };
   };
 
@@ -66,5 +74,21 @@ describe("the merge check of `report-codometer-changes`", () => {
     expect.hasAssertions();
 
     expect(createRepository()("check")).toBe("1");
+  });
+
+  it("leaves alone the repository a git hook's `GIT_DIR` names", () => {
+    expect.hasAssertions();
+
+    const other = createRepository();
+    const tip = other("rev-parse", "main");
+
+    vi.stubEnv(
+      "GIT_DIR",
+      path.join(other("rev-parse", "--show-toplevel"), ".git"),
+    );
+    createRepository();
+    vi.unstubAllEnvs();
+
+    expect(other("rev-parse", "main")).toBe(tip);
   });
 });
