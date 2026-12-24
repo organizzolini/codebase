@@ -9,8 +9,10 @@ import { ExecutionService } from "@codebase/processes";
 import {
   missingKubeconfigMessage,
   nothingToLoadMessage,
+  POSTGRESQL_SEED_DATE_SCHEMA,
   POSTGRESQL_SEED_KUBECONFIG_FILE,
   POSTGRESQL_SEED_OPTIONS_SCHEMA,
+  POSTGRESQL_SEED_PLACEHOLDER,
   POSTGRESQL_SEED_SOURCE_SCHEMA,
   POSTGRESQL_SEED_SOURCE_VARIABLE,
   PostgresqlSeedError,
@@ -57,45 +59,54 @@ export class PostgresqlSeedService {
   }
 
   /**
-   * The filters with their placeholders filled. A template that names
-   * `{maximum}` is left out without `--maximum`.
-   * @throws PostgresqlSeedError for a limit no template names.
+   * The filters with their placeholders filled.
+   * @throws PostgresqlSeedError for a limit or a placeholder without the other.
    */
   private limitsOf({
-    end,
     filter,
-    maximum,
+    limit,
     project,
-    start,
   }: {
-    end: string | undefined;
     filter: readonly string[];
-    maximum: string | undefined;
+    limit: ReadonlyMap<string, string>;
     project: string;
-    start: string | undefined;
   }): Pick<PostgresqlSeedPlan, "filters" | "period"> {
-    const dated = filter.some((template) =>
-      /\{(?:start|end)\}/u.test(template),
+    const named = new Set(
+      filter.flatMap((template) =>
+        [...template.matchAll(POSTGRESQL_SEED_PLACEHOLDER)].map(
+          ([, name = ""]) => name,
+        ),
+      ),
     );
-    if (!dated && (start !== undefined || end !== undefined)) {
-      throw new PostgresqlSeedError(`${project} has no date limit`);
-    }
-    const counted = filter.some((template) => template.includes("{maximum}"));
-    if (!counted && maximum !== undefined) {
-      throw new PostgresqlSeedError(`${project} has no --maximum limit`);
+    // `start` and `end` are one limit, the period.
+    const dated = named.has("start") || named.has("end");
+    if (dated) named.add("start").add("end");
+
+    const unused = [...limit.keys()].find((name) => !named.has(name));
+    if (unused !== undefined) {
+      throw new PostgresqlSeedError(
+        `--limit ${unused}: no --filter of ${project} names {${unused}}`,
+      );
     }
 
-    const period = dated ? this.periodOf(start, end) : undefined;
-    const filters = filter
-      .filter((template) => {
-        return maximum !== undefined || !template.includes("{maximum}");
-      })
-      .map((template) =>
-        template
-          .replaceAll("{start}", period?.start ?? "")
-          .replaceAll("{end}", period?.end ?? "")
-          .replaceAll("{maximum}", maximum ?? ""),
-      );
+    const period = dated
+      ? this.periodOf(limit.get("start"), limit.get("end"))
+      : undefined;
+    const values = new Map([...limit, ...Object.entries(period ?? {})]);
+    const filters = filter.map((template) =>
+      template.replaceAll(
+        POSTGRESQL_SEED_PLACEHOLDER,
+        (_placeholder, name: string) => {
+          const value = values.get(name);
+          if (value === undefined) {
+            throw new PostgresqlSeedError(
+              `${project} needs --limit ${name}=<value>`,
+            );
+          }
+          return value;
+        },
+      ),
+    );
     return {
       filters,
       period: period && `${period.start} to ${period.end}`,
@@ -111,20 +122,32 @@ export class PostgresqlSeedService {
   }
 
   /**
-   * `--start` to `--end`, else one month from `--start`, else this UTC month.
-   * @throws PostgresqlSeedError when the dates are out of order.
+   * `start` to `end`, else one month from `start`, else this UTC month.
+   * @throws PostgresqlSeedError when a date is bad or out of order.
    */
   private periodOf(
     start: string | undefined,
     end: string | undefined,
   ): { end: string; start: string } {
+    for (const [name, date] of Object.entries({ end, start })) {
+      if (
+        date !== undefined &&
+        !POSTGRESQL_SEED_DATE_SCHEMA.safeParse(date).success
+      ) {
+        throw new PostgresqlSeedError(
+          `--limit ${name} must be a date, as YYYY-MM-DD`,
+        );
+      }
+    }
     if (end !== undefined && start === undefined) {
-      throw new PostgresqlSeedError("--end needs --start");
+      throw new PostgresqlSeedError("--limit end needs --limit start");
     }
 
     const first = start ?? `${new Date().toISOString().slice(0, 7)}-01`;
     if (end !== undefined) {
-      if (end < first) throw new PostgresqlSeedError("--end is before --start");
+      if (end < first) {
+        throw new PostgresqlSeedError("--limit end is before --limit start");
+      }
       return { end, start: first };
     }
 
@@ -179,9 +202,9 @@ export class PostgresqlSeedService {
       );
     }
 
-    const { end, filter, ingest, maximum, project, start, table } = parsed.data;
+    const { filter, ingest, limit, project, table } = parsed.data;
     return {
-      ...this.limitsOf({ end, filter, maximum, project, start }),
+      ...this.limitsOf({ filter, limit, project }),
       ingest,
       project,
       source: source.data,

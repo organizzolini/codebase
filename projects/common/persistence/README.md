@@ -393,11 +393,7 @@ const tables: BitmapTables = {
   groups: { id: "id", slug: "slug", table: "groups" },
   members: { key: "value", table: "numbers" },
 };
-await service.level(
-  tables,
-  { levels: ["parity"], sort: {} },
-  { page, path: [] },
-);
+await service.level(tables, { levels: ["parity"], sort: {} }, { page, path: [] });
 await service.members(tables, query, { page, path, sort: { column: "size" } });
 ```
 
@@ -779,8 +775,8 @@ take screenshots against. It only ever writes to `local`.
 
 ```bash
 pnpm exec nx run caelundas-db:seed                                            # this UTC month's events
-pnpm exec nx run caelundas-db:seed -- --start=2026-03-01 --end=2026-03-31
-pnpm exec nx run enumerrans-db:seed -- --maximum=1000
+pnpm exec nx run caelundas-db:seed -- --limit start=2026-03-01 --limit end=2026-03-31
+pnpm exec nx run enumerrans-db:seed -- --limit maximum=1000
 pnpm exec nx run lexico-db:seed                                               # migrate only
 ```
 
@@ -802,22 +798,26 @@ default the workspace's `.kube/config`, and fails before step 1 when there is
 none. A cloud session writes it from `CLUSTER_READER_KUBECONFIG` with
 `pnpm exec nx run installation:start:kubeconfig`.
 
-| Project         | Option                           | Loads                                                    | Default                                                |
-| --------------- | -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
-| `caelundas-db`  | `--start <date>`, `--end <date>` | `calendar_events` overlapping those days, and their tags | This UTC month; with only `--start`, one month from it |
-| `enumerrans-db` | `--maximum <number>`             | `numbers` up to it, their `number_tags`, and their edges | Every number                                           |
+| Project         | Limits                                       | Loads                                                    | Default                                              |
+| --------------- | -------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| `caelundas-db`  | `--limit start=<date>`, `--limit end=<date>` | `calendar_events` overlapping those days, and their tags | This UTC month; with only `start`, one month from it |
+| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges | None: the limit is required                          |
 
-Dates are `YYYY-MM-DD` and `--maximum` a whole number; anything else is refused
-before any step runs, as is `--end` without `--start`. A period in which no
-event starts fails and names it. Otherwise an event still open at one end is
-loaded with every period on that side. Every other table is copied in full, so counts stored in them, such as
-enumerrans' `filters`, stay production's. An `aliquot_edges` row is kept by its
-`source`, so its `target` may be past `--maximum`. As with any sync, rows already
+A period's dates are `YYYY-MM-DD`, in order, and `end` needs `start`. A period in
+which no event starts fails and names it. Otherwise an event still open at one
+end is loaded with every period on that side. Every other table is copied in
+full, so counts stored in them, such as enumerrans' `filters`, stay production's.
+An `aliquot_edges` row is kept by its
+`source`, so its `target` may be past `maximum`. As with any sync, rows already
 in the local database stay.
 
-A project declares its limit in its `seed` target, as `--filter` templates in
-`options.args` in which `{start}`, `{end}`, and `{maximum}` are filled. A
-condition naming `{maximum}` is left out without `--maximum`. A condition reaches
+A project declares its limits in its `seed` target, as `--filter` templates in
+`options.args` with `{name}` placeholders that `--limit <name>=<value>` fills,
+and its defaults there as `--limit` too: a later value for a name wins, so a
+caller's after `--` replaces the default. `{start}` and `{end}` alone have a
+built-in default. A name is `[a-z][a-z-]*`, and a value, which reaches a shell
+and SQL, holds only letters, digits, `_`, `.`, `:`, and `-`. A limit no filter
+names fails, as does a placeholder with no value. A condition reaches
 only the tables whose foreign keys lead to it, so a table with none needs its
 own. `--table` names the only tables to sync: `caelundas-db` leaves out the
 metric catalog, which its migrations seed and a merge of every table refuses, so

@@ -2,12 +2,10 @@
 
 /** What `postgresql-seed` was passed. */
 export interface PostgresqlSeedCommandOptions {
-  end?: string;
   filter?: string[];
   ingest?: boolean;
-  maximum?: string;
+  limit?: string[];
   project?: string;
-  start?: string;
   table?: string[];
 }
 

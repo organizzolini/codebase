@@ -107,8 +107,8 @@ describe("seed targets", () => {
           "--project",
           name,
           ...argv,
-          ...(line.includes("{start}") ? ["--start=2026-12-01"] : []),
-          ...(line.includes("{maximum}") ? ["--maximum=1000"] : []),
+          ...(line.includes("{start}") ? ["--limit", "start=2026-12-01"] : []),
+          ...(line.includes("{maximum}") ? ["--limit", "maximum=1000"] : []),
         ],
         env: { POSTGRESQL_SEED_SOURCE: "production" },
       });

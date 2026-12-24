@@ -2,8 +2,21 @@ import { z } from "zod";
 
 // 🔐 Private Constants
 
-const DATE_SCHEMA = (option: string): z.ZodOptional<z.ZodISODate> =>
-  z.iso.date(`${option} must be a date, as YYYY-MM-DD`).optional();
+/** One `--limit`, as its name and value. */
+const LIMIT_SCHEMA = z.string().transform((limit, context) => {
+  const [, name, value = ""] = /^([a-z][a-z-]*)=(.*)$/su.exec(limit) ?? [];
+  // The value reaches a shell and SQL.
+  if (name !== undefined && /^[\w.:-]+$/u.test(value)) {
+    return [name, value] as const;
+  }
+
+  context.addIssue(
+    name === undefined
+      ? `--limit ${limit} must be <name>=<value>, the name matching [a-z][a-z-]*`
+      : `--limit ${name} may hold only letters, digits, and _ . : -`,
+  );
+  return z.NEVER;
+});
 
 // 🔑 Public Constants
 
@@ -17,22 +30,27 @@ export const POSTGRESQL_SEED_SOURCE_VARIABLE = "POSTGRESQL_SEED_SOURCE";
 /** Where the kubeconfig is, under the workspace, when `KUBECONFIG` is unset. */
 export const POSTGRESQL_SEED_KUBECONFIG_FILE = ".kube/config";
 
+/** A `{name}` a `--limit` fills in a `--filter`. */
+export const POSTGRESQL_SEED_PLACEHOLDER = /\{([a-z][a-z-]*)\}/gu;
+
+/** A `start` or `end` limit. */
+export const POSTGRESQL_SEED_DATE_SCHEMA = z.iso.date();
+
 /** The options, and the message each bad one fails with. */
 export const POSTGRESQL_SEED_OPTIONS_SCHEMA = z.object({
-  end: DATE_SCHEMA("--end"),
   filter: z.array(z.string()).default([]),
   ingest: z.boolean().default(false),
-  maximum: z
-    .string()
-    .regex(/^\d+$/u, "--maximum must be a whole number")
-    .optional(),
+  // A later value for a name wins.
+  limit: z
+    .array(LIMIT_SCHEMA)
+    .default([])
+    .transform((limits) => new Map(limits)),
   project: z
     .string({ error: "--project is required: name the database project" })
     .regex(
       /^[a-z][a-z0-9-]*$/u,
       "--project must be an Nx project name, such as caelundas-db",
     ),
-  start: DATE_SCHEMA("--start"),
   table: z.array(z.string()).default([]),
 });
 
