@@ -49,7 +49,7 @@ export function useFilterCascader(): UseFilterCascaderResult {
       createFilterItems(fields, describeTagOption, nestBySection),
     [describeTagOption, nestBySection],
   );
-  const isValue = useCallback(
+  const canPick = useCallback(
     (node: CascaderNode): boolean =>
       !node.value.startsWith(`field${VALUE_SEPARATOR}`) && isOfferedRow(node),
     [isOfferedRow],
@@ -64,7 +64,7 @@ export function useFilterCascader(): UseFilterCascaderResult {
       field.id.startsWith(TAG_FIELD_PREFIX)
         ? settleFieldPicks(next, previous, {
             all: field.options?.map((option) => option.value) ?? [],
-            root: field.id.slice(TAG_FIELD_PREFIX.length),
+            field: field.id.slice(TAG_FIELD_PREFIX.length),
           })
         : [...next],
     [settleFieldPicks],
@@ -99,8 +99,8 @@ export function useFilterCascader(): UseFilterCascaderResult {
 
   // 🎁 Result
   return {
+    canPick,
     createFilterItems: createItems,
-    isValue,
     settleValues,
     toFilterQuery,
     toFilterValue,

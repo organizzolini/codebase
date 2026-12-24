@@ -13,7 +13,7 @@ import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 import {
   createEventGroupFields,
   createTagOptions,
-  describeRoot,
+  describeField,
   getCalendarReloadKey,
   getDefaultGrouping,
   listOfferedValues,
@@ -216,7 +216,7 @@ describe("calendar search", () => {
     });
 
     it("describes a field by its own note", () => {
-      expect(describeRoot(bodies)).toBe("The bodies an event involves.");
+      expect(describeField(bodies)).toBe("The bodies an event involves.");
     });
 
     it("gives each option its icon, note, section and event count", () => {

@@ -10,17 +10,12 @@ import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-gro
 import { createEventGroupFields } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useGroupStripChange } from "../use-group-strip-replace/hooks/use-group-strip-change/use-group-strip-change";
 
-import { useGroupStripRuns } from "./use-group-strip-runs";
+import { useGroupStripLevels } from "./use-group-strip-levels";
 
-const {
-  flattenGroupRuns,
-  iconGroupRun,
-  labelGroupRun,
-  listGroupFacetNames,
-  pathGroupRun,
-  toGroupRuns,
-  toRunLevels,
-} = renderHook(() => useGroupStripRuns()).result.current;
+import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
+
+const { iconStripLevel, labelStripLevel, listGroupFacetNames, pathStripLevel } =
+  renderHook(() => useGroupStripLevels()).result.current;
 const { toGroupValue } = renderHook(() => useGroupLevels()).result.current;
 const { toGrouping } = renderHook(() => useGroupStripChange()).result.current;
 
@@ -61,81 +56,50 @@ const FIELDS = createEventGroupFields([
 ]);
 const BODY = "tag:body";
 
-describe(useGroupStripRuns, () => {
+describe(useGroupStripLevels, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useGroupStripRuns());
+    const { result } = renderHook(() => useGroupStripLevels());
 
     expect(result.current).toStrictEqual({
-      flattenGroupRuns: expect.any(Function),
       getCollapseHandlers: expect.any(Function),
-      iconGroupRun: expect.any(Function),
-      labelGroupRun: expect.any(Function),
+      iconStripLevel: expect.any(Function),
+      labelStripLevel: expect.any(Function),
       listGroupFacetNames: expect.any(Function),
       moveListItem: expect.any(Function),
-      pathGroupRun: expect.any(Function),
-      toGroupRuns: expect.any(Function),
+      pathStripLevel: expect.any(Function),
       toGroupValue: expect.any(Function),
-      toRunLevels: expect.any(Function),
     });
   });
 
-  describe("group runs", () => {
-    const run = (tags?: string[]): ReturnType<typeof toGroupRuns>[number] => ({
+  describe("group levels", () => {
+    const level = (tags?: string[]): EventGroupLevelInput => ({
       field: BODY,
-      levels: [{ field: BODY, ...(tags === undefined ? {} : { tags }) }],
+      ...(tags === undefined ? {} : { tags }),
     });
 
-    describe(toGroupRuns, () => {
-      it("gathers consecutive levels of one field into one run", () => {
-        const runs = toGroupRuns([
-          { field: BODY },
-          { field: BODY },
-          { field: "period" },
-        ]);
-
-        expect(runs.map((entry) => entry.levels.length)).toStrictEqual([2, 1]);
-      });
-
-      it("round-trips through flattenGroupRuns", () => {
-        const levels = [{ field: BODY }, { field: "year" }];
-
-        expect(flattenGroupRuns(toGroupRuns(levels))).toStrictEqual(levels);
-      });
-    });
-
-    describe(toRunLevels, () => {
-      it("lists the grouping's level indexes each run covers", () => {
-        const runs = toGroupRuns([
-          { field: BODY },
-          { field: BODY },
-          { field: "period" },
-        ]);
-
-        expect(toRunLevels(runs)).toStrictEqual([[0, 1], [2]]);
-      });
-    });
-
-    describe("the name of a run", () => {
+    describe("the name of a level", () => {
       it("reads the field alone, never a count, when the whole field is on", () => {
-        expect(labelGroupRun(run(), FIELDS)).toBe("Body");
-        expect(pathGroupRun(run(), FIELDS)).toBe("Body");
-        expect(iconGroupRun(run(), FIELDS)).toBe(FIELDS[1]?.icon);
+        expect(labelStripLevel(level(), FIELDS)).toBe("Body");
+        expect(pathStripLevel(level(), FIELDS)).toBe("Body");
+        expect(iconStripLevel(level(), FIELDS)).toBe(FIELDS[1]?.icon);
       });
 
       it("reads one value by its own name and icon", () => {
-        expect(labelGroupRun(run(["body_mars"]), FIELDS)).toBe("Mars");
-        expect(pathGroupRun(run(["body_mars"]), FIELDS)).toBe("Body › Mars");
-        expect(iconGroupRun(run(["body_mars"]), FIELDS)).not.toBe(
+        expect(labelStripLevel(level(["body_mars"]), FIELDS)).toBe("Mars");
+        expect(pathStripLevel(level(["body_mars"]), FIELDS)).toBe(
+          "Body › Mars",
+        );
+        expect(iconStripLevel(level(["body_mars"]), FIELDS)).not.toBe(
           FIELDS[1]?.icon,
         );
       });
 
       it("counts several values out of the field's, listing each in the tooltip", () => {
-        const some = run(["body_sun", "body_mars"]);
+        const some = level(["body_sun", "body_mars"]);
 
-        expect(labelGroupRun(some, FIELDS)).toBe("2 of 3 Bodies");
-        expect(pathGroupRun(some, FIELDS)).toBe("Body › Sun, Mars");
-        expect(iconGroupRun(some, FIELDS)).toBe(FIELDS[1]?.icon);
+        expect(labelStripLevel(some, FIELDS)).toBe("2 of 3 Bodies");
+        expect(pathStripLevel(some, FIELDS)).toBe("Body › Sun, Mars");
+        expect(iconStripLevel(some, FIELDS)).toBe(FIELDS[1]?.icon);
       });
 
       it("adds nothing for a value named as its field", () => {
@@ -150,25 +114,18 @@ describe(useGroupStripRuns, () => {
         ]);
 
         expect(
-          pathGroupRun(
-            {
-              field: "tag:twilight",
-              levels: [{ field: "tag:twilight", tags: ["twilight_dusk"] }],
-            },
+          pathStripLevel(
+            { field: "tag:twilight", tags: ["twilight_dusk"] },
             fields,
           ),
         ).toBe("Twilight");
       });
 
       it("writes a field the data lacks by its id, in the path and the label", () => {
-        const [gone] = toGroupRuns([{ field: "tag:gone" }]);
+        const gone = { field: "tag:gone" };
 
-        expect(gone === undefined ? "" : pathGroupRun(gone, FIELDS)).toBe(
-          "tag:gone",
-        );
-        expect(gone === undefined ? "" : labelGroupRun(gone, FIELDS)).toBe(
-          "tag:gone",
-        );
+        expect(pathStripLevel(gone, FIELDS)).toBe("tag:gone");
+        expect(labelStripLevel(gone, FIELDS)).toBe("tag:gone");
       });
     });
 
@@ -188,11 +145,11 @@ describe(useGroupStripRuns, () => {
     });
 
     describe(listGroupFacetNames, () => {
-      it("names a facet for each run", () => {
+      it("names a facet for each level", () => {
         expect(
           listGroupFacetNames({
             fields: FIELDS,
-            runs: toGroupRuns([{ field: BODY }, { field: "year" }]),
+            grouping: [{ field: BODY }, { field: "year" }],
           }),
         ).toStrictEqual(["Body", "Start / Year"]);
       });

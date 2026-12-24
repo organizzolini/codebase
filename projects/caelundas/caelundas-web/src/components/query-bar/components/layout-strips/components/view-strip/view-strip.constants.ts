@@ -1,6 +1,6 @@
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
-import { keep, keepKinds, toViewSearch } from "./view-strip.utilities";
+import { keepKinds, keepValues, toViewSearch } from "./view-strip.utilities";
 
 import type { EventFilterRule } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { ViewSearch } from "../layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
@@ -29,7 +29,10 @@ const ONLY_SUN_AND_PLANETS: readonly EventFilterRule[] = [
 /** Parameters of the Signs view, which bare links open on. */
 const SIGNS_SEARCH: ViewSearch = toViewSearch(
   "signs",
-  [keepKinds("sign-transit"), keep("sign-portion", ["sign-portion_whole"])],
+  [
+    keepKinds("sign-transit"),
+    keepValues("sign-portion", ["sign-portion_whole"]),
+  ],
   ["sign", "body"],
 );
 
@@ -94,7 +97,7 @@ export const VIEWS: readonly ViewLink[] = [
     name: "Retrogrades",
     search: toViewSearch(
       "retrogrades",
-      [keep("direction", ["direction"])],
+      [keepValues("direction", ["direction"])],
       ["direction"],
     ),
   },
@@ -152,7 +155,7 @@ export const VIEWS: readonly ViewLink[] = [
     name: "Eclipses",
     search: toViewSearch(
       "eclipses",
-      [keep("eclipse", ["eclipse"])],
+      [keepValues("eclipse", ["eclipse"])],
       ["eclipse"],
     ),
   },

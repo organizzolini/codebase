@@ -144,7 +144,7 @@ function toTagLevel(
   field: EventGroupField,
   context: Readonly<PickContext>,
 ): EventGroupLevelInput | undefined {
-  const root = field.id.slice(TAG_FIELD_PREFIX.length);
+  const key = field.id.slice(TAG_FIELD_PREFIX.length);
   const all: string[] = [];
 
   for (const item of field.values) {
@@ -155,14 +155,14 @@ function toTagLevel(
   const ticked: string[] = [];
 
   for (const item of value) {
-    if (item === root || all.includes(item)) {
+    if (item === key || all.includes(item)) {
       ticked.push(item);
     }
   }
 
   const picks = context.settleFieldPicks(ticked, context.previous, {
     all,
-    root,
+    field: key,
   });
 
   if (picks.length === 0) {
@@ -171,6 +171,6 @@ function toTagLevel(
 
   return {
     field: field.id,
-    ...(picks.includes(root) ? {} : { tags: picks }),
+    ...(picks.includes(key) ? {} : { tags: picks }),
   };
 }

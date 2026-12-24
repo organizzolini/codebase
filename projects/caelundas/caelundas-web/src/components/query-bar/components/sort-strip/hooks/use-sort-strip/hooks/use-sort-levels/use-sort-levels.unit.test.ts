@@ -27,9 +27,11 @@ function toTags(facets: FacetFieldsFragment[]): CascaderNode[] {
 
 const FACETS = [
   facet({
-    id: "aspect",
-    name: "Aspect",
-    values: [facetValue({ count: 2, id: "aspect_square", name: "Square" })],
+    id: "simple-aspect",
+    name: "Simple Aspect",
+    values: [
+      facetValue({ count: 2, id: "simple-aspect_square", name: "Square" }),
+    ],
   }),
   facet({
     id: "body",
@@ -47,7 +49,7 @@ const COUNT_DESC: QuerySortLevel = {
 const IN_ASPECT: QuerySortLevel = {
   sortDirection: "ASC",
   sortKey: "TAG",
-  tag: "tag:aspect",
+  tag: "tag:simple-aspect",
 };
 
 const {
@@ -99,7 +101,7 @@ describe(useSortLevels, () => {
       ]);
       expect(items[0]?.label).toBe("Tag order");
       expect(items[0]?.children?.map((item) => item.value)).toStrictEqual([
-        "by:tag:aspect",
+        "by:tag:simple-aspect",
         "by:tag:body",
       ]);
     });
@@ -117,7 +119,7 @@ describe(useSortLevels, () => {
       const items = createSortItems(TAGS, ["NAME"]);
 
       expect(items.map((item) => item.value)).toStrictEqual([
-        "by:tag:aspect",
+        "by:tag:simple-aspect",
         "by:tag:body",
         METRICS_PARENT,
       ]);
@@ -138,11 +140,15 @@ describe(useSortLevels, () => {
     it("lists fields under headings that cannot be ticked, and no values", () => {
       const tags = toTags([
         facet({
-          id: "aspect",
-          name: "Aspect",
+          id: "simple-aspect",
+          name: "Simple Aspect",
           section: "Sky",
           values: [
-            facetValue({ count: 1, id: "aspect_square", name: "Square" }),
+            facetValue({
+              count: 1,
+              id: "simple-aspect_square",
+              name: "Square",
+            }),
           ],
         }),
       ]);
@@ -151,7 +157,7 @@ describe(useSortLevels, () => {
       expect(heading?.value).toBe("by:heading:Sky");
       expect(isSortChoice(heading ?? { label: "", value: "" })).toBe(false);
       expect(heading?.children?.map((item) => item.value)).toStrictEqual([
-        "by:tag:aspect",
+        "by:tag:simple-aspect",
       ]);
       expect(heading?.children?.[0]?.children ?? []).toStrictEqual([]);
     });
@@ -181,7 +187,7 @@ describe(useSortLevels, () => {
       expect(toSortValue([NAME_ASC, COUNT_DESC, IN_ASPECT])).toStrictEqual([
         "NAME",
         "COUNT",
-        "by:tag:aspect",
+        "by:tag:simple-aspect",
       ]);
       expect(toSortValue([])).toStrictEqual([]);
       expect(
@@ -196,10 +202,9 @@ describe(useSortLevels, () => {
         NAME_ASC,
         { sortDirection: "ASC", sortKey: "COUNT" },
       ]);
-      expect(toSorts(["NAME", "by:tag:aspect"], [NAME_ASC])).toStrictEqual([
-        NAME_ASC,
-        IN_ASPECT,
-      ]);
+      expect(
+        toSorts(["NAME", "by:tag:simple-aspect"], [NAME_ASC]),
+      ).toStrictEqual([NAME_ASC, IN_ASPECT]);
     });
 
     it("keeps the place and direction of a sort still ticked", () => {

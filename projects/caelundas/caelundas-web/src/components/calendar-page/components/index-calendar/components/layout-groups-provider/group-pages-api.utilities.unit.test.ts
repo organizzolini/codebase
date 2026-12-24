@@ -801,13 +801,13 @@ describe("group pages api", () => {
         {
           depth: 1,
           page: { limit: 100, page: 1 },
-          parents: ["/0:aspect_conjunct"],
+          parents: ["/0:simple-aspect_conjunct"],
         },
       );
 
-      expect(pages[0]?.parent).toBe("/0:aspect_conjunct");
+      expect(pages[0]?.parent).toBe("/0:simple-aspect_conjunct");
       expect(pages[0]?.nodes.map((node) => node.id)).toStrictEqual([
-        "/0:aspect_conjunct/1:body_mars",
+        "/0:simple-aspect_conjunct/1:body_mars",
       ]);
     });
 

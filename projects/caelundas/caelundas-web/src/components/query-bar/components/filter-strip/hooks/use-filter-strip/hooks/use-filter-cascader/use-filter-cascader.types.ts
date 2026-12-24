@@ -15,13 +15,13 @@ export type DescribeTagOption = UseEventFilterFieldsResult["describeTagOption"];
  */
 export interface UseFilterCascaderResult {
   /**
+   * Whether a row ticks: a value, a filterable tag field or an added field; no folder.
+   */
+  canPick: (node: CascaderNode) => boolean;
+  /**
    * The attributes to filter by, each with the values it takes beneath it.
    */
   createFilterItems: (fields: readonly EventFilterField[]) => CascaderNode[];
-  /**
-   * Whether a row is a value that can be ticked, not an attribute or folder.
-   */
-  isValue: (node: CascaderNode) => boolean;
   /**
    * A field's ticked values, a tag field's as its one key when all are meant.
    */

@@ -64,12 +64,13 @@ describe(useFilterScope, () => {
     );
   });
 
-  it("offers all non-daily celestial facets in the skyfield layout while preserving the shared filter", async () => {
+  it("offers all non-terrestrial celestial facets in the skyfield layout while preserving the shared filter", async () => {
     const skyFacets = [
       ...FACETS,
       facet({
-        id: "planetary",
-        name: "Planetary",
+        id: "direction",
+        name: "Direction",
+        section: "Planetary",
         values: [
           facetValue({
             count: 5,
@@ -79,20 +80,21 @@ describe(useFilterScope, () => {
         ],
       }),
       facet({
-        id: "daily",
-        name: "Daily",
+        id: "solar-day",
+        name: "Solar Day",
+        section: "Terrestrial",
         values: [
           facetValue({
             count: 2,
-            id: "daily_solar_rise",
-            name: "Rise",
+            id: "solar-day_sunrise",
+            name: "Sunrise",
           }),
         ],
       }),
     ];
     const sharedFilter = filterGroup(
       "and",
-      fieldRule("tag:planetary", "is_any_of", ["direction_retrograde"]),
+      fieldRule("tag:direction", "is_any_of", ["direction_retrograde"]),
     );
     const { wrapper } = await createSearchWrapper({
       filter: sharedFilter,
@@ -108,10 +110,10 @@ describe(useFilterScope, () => {
     );
 
     expect(result.current.fields.map((field) => field.id)).toContain(
-      "tag:planetary",
+      "tag:direction",
     );
     expect(result.current.fields.map((field) => field.id)).not.toContain(
-      "tag:daily",
+      "tag:solar-day",
     );
     expect(result.current.query).toStrictEqual(sharedFilter);
   });

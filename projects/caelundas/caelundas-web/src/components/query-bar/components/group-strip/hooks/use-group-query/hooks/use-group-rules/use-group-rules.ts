@@ -1,7 +1,6 @@
 import {
   DISCRETE_OPERATORS,
   GROUP_RULE_PREFIX,
-  OWNED_OPERATORS,
   TAG_FIELD_PREFIX,
 } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
@@ -14,6 +13,7 @@ import type {
   EventFilterRule,
 } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../event-groups.types";
+import type { UseEventQueryFilterRulesResult } from "./hooks/use-event-query-filter-rules/use-event-query-filter-rules.types";
 import type { UseGroupRulesResult } from "./use-group-rules.types";
 
 // 🧩 Hook
@@ -23,11 +23,8 @@ import type { UseGroupRulesResult } from "./use-group-rules.types";
  */
 export function useGroupRules(): UseGroupRulesResult {
   // 🪝 Hooks
-  const { scopeFilter } = useEventQueryFilterRules();
+  const { readOwnedField, scopeFilter } = useEventQueryFilterRules();
 
-  // 🏗 Setup
-
-  // 💪 Handlers
   // 🏗 Setup
 
   // 💪 Handlers
@@ -42,6 +39,7 @@ export function useGroupRules(): UseGroupRulesResult {
   ): EventFilterQuery {
     const state = {
       placed: new Set<string>(),
+      readOwnedField,
       taken: new Set<string>(),
       wanted: listGroupPicks(grouping, fields),
     };
@@ -115,7 +113,7 @@ function isSameValues(
 }
 
 /**
- * The tags each tag field's Group level picks, by tag field; no level that picks none or spans every field.
+ * The tags each tag field's level picks, by field; a resolved grouping holds one level per field.
  */
 function listGroupPicks(
   grouping: readonly EventGroupLevelInput[],
@@ -133,27 +131,11 @@ function listGroupPicks(
 
   for (const level of grouping) {
     if (isPickingLevel(level, known)) {
-      const held = picks.get(level.field) ?? [];
-
-      picks.set(level.field, [...new Set([...held, ...(level.tags ?? [])])]);
+      picks.set(level.field, [...(level.tags ?? [])]);
     }
   }
 
   return picks;
-}
-
-/**
- * The tag field a rule mirrors when the Group facet owns it: a plain `group:` union rule.
- */
-function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
-  return node.type === "rule" &&
-    node.id.startsWith(GROUP_RULE_PREFIX) &&
-    node.negated !== true &&
-    OWNED_OPERATORS.has(node.operator) &&
-    node.path.length === 1 &&
-    node.path[0]?.startsWith(TAG_FIELD_PREFIX) === true
-    ? node.path[0]
-    : undefined;
 }
 
 /**
@@ -179,6 +161,7 @@ function rewriteNodes(
   nodes: readonly EventFilterNode[],
   state: Readonly<{
     placed: Set<string>;
+    readOwnedField: UseEventQueryFilterRulesResult["readOwnedField"];
     taken: Set<string>;
     wanted: ReadonlyMap<string, string[]>;
   }>,
@@ -186,7 +169,7 @@ function rewriteNodes(
   const rules: EventFilterNode[] = [];
 
   for (const node of nodes) {
-    const field = readOwnedField(node);
+    const field = state.readOwnedField(node);
     const tags = field === undefined ? undefined : state.wanted.get(field);
 
     state.taken.add(node.id);

@@ -8,8 +8,8 @@ import {
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useFacetTree } from "../../../../../../hooks/use-facet-tree/use-facet-tree";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
+import { useGroupStripLevels } from "../use-group-strip-levels/use-group-strip-levels";
 import { useGroupStripReplace } from "../use-group-strip-replace/use-group-strip-replace";
-import { useGroupStripRuns } from "../use-group-strip-runs/use-group-strip-runs";
 
 import { useGroupFacets } from "./use-group-facets";
 
@@ -27,7 +27,7 @@ const { fields, items } = renderHook(() =>
 const GROUPING = [{ field: "tag:type" }];
 const MENUS = renderHook(() => useQueryStripFacet()).result.current;
 const REPLACE = renderHook(() => useGroupStripReplace()).result.current;
-const RUNS_API = renderHook(() => useGroupStripRuns()).result.current;
+const LEVELS_API = renderHook(() => useGroupStripLevels()).result.current;
 
 describe(useGroupFacets, () => {
   it("returns its result", async () => {
@@ -40,10 +40,10 @@ describe(useGroupFacets, () => {
           isDefault: true,
           items,
           layout: "table",
+          levelsApi: LEVELS_API,
           menus: MENUS,
           onChange: vi.fn<() => void>(),
           replace: REPLACE,
-          runsApi: RUNS_API,
         }),
       { wrapper },
     );

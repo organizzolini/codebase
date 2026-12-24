@@ -76,8 +76,8 @@ const TEXT_RULE = {
 };
 
 const {
+  canPick,
   createFilterItems,
-  isValue,
   settleValues,
   toFilterQuery,
   toFilterValue,
@@ -118,8 +118,8 @@ describe(useFilterCascader, () => {
     const { result } = renderHook(() => useFilterCascader());
 
     expect(result.current).toStrictEqual({
+      canPick: expect.any(Function),
       createFilterItems: expect.any(Function),
-      isValue: expect.any(Function),
       settleValues: expect.any(Function),
       toFilterQuery: expect.any(Function),
       toFilterValue: expect.any(Function),
@@ -127,7 +127,7 @@ describe(useFilterCascader, () => {
     });
   });
 
-  describe(isValue, () => {
+  describe(canPick, () => {
     it("takes a filterable field and its values as picks, but no heading or section", () => {
       const [heading] = createFilterItems(FIELDS);
       const body = heading?.children?.[0];
@@ -135,10 +135,10 @@ describe(useFilterCascader, () => {
 
       expect(heading?.value).toBe("heading:Celestial");
       expect(section?.value).toBe("section:tag:body:Luminaries");
-      expect(heading === undefined ? true : isValue(heading)).toBe(false);
-      expect(section === undefined ? true : isValue(section)).toBe(false);
-      expect(body === undefined ? false : isValue(body)).toBe(true);
-      expect(isValue({ label: "Mars", value: "tag:body|body_mars" })).toBe(
+      expect(heading === undefined ? true : canPick(heading)).toBe(false);
+      expect(section === undefined ? true : canPick(section)).toBe(false);
+      expect(body === undefined ? false : canPick(body)).toBe(true);
+      expect(canPick({ label: "Mars", value: "tag:body|body_mars" })).toBe(
         true,
       );
     });
@@ -146,7 +146,7 @@ describe(useFilterCascader, () => {
     it("cannot tick a field the menu leaves out, though its values can be", () => {
       const [body] = createFilterItems(HIDDEN_FIELDS);
 
-      expect(body === undefined ? true : isValue(body)).toBe(false);
+      expect(body === undefined ? true : canPick(body)).toBe(false);
       expect(body?.children?.map((child) => child.value)).toStrictEqual([
         "tag:body|body_mars",
       ]);
@@ -416,7 +416,7 @@ describe(useFilterCascader, () => {
         "add|duration-minutes",
         "add|text",
       ]);
-      expect(isValue({ label: "Hour", value: "add|hour" })).toBe(true);
+      expect(canPick({ label: "Hour", value: "add|hour" })).toBe(true);
     });
 
     it("starts a draft rule with its default operator and no value when one is ticked", () => {

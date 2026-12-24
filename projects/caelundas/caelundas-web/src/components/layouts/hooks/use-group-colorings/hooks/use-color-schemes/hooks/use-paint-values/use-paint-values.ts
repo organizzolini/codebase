@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import { WEEKDAY_LABELS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { EMPTY_TAG_TREE } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { EMPTY_TAG_INDEX } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { readGroupKeys } from "../../../../../../event-group-keys.utilities";
 import {
   COLOR_PALETTE,
@@ -100,7 +100,7 @@ export function usePaintValues(): UsePaintValuesResult {
 
       return {
         colorOf: (event) => {
-          const keys = readGroupKeys(event, level, EMPTY_TAG_TREE);
+          const keys = readGroupKeys(event, level, EMPTY_TAG_INDEX);
 
           for (const entry of legend) {
             if (keys.includes(entry.key)) {

@@ -279,8 +279,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `onChange` syncs the grouping, so a changed owned rule moves its level's values
   and a removed or emptied one makes the level the whole field. A rule is owned
   while its id begins `group:` and it is a plain not-negated "is any of" on one
-  field, at the top level of an AND (an OR is wrapped in an AND first); edit it
-  into anything else and it is an ordinary rule. The View strip's views set
+  field, not naming the field itself, at the top level of an AND (an OR is
+  wrapped in an AND first); edit it into anything else and it is an ordinary
+  rule. So a rule edited to the field itself ("any Body") stays in the filter,
+  unowned, and its level becomes the whole field. The View strip's views set
   filter and group together and bypass this.
 - **One strip, one facet.** Select, Group, Sort and Filter are all drawn by
   `QueryStripView` over the model `useQueryStrip` builds (its button, facets

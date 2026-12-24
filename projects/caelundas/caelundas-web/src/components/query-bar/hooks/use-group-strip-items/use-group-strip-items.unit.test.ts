@@ -6,7 +6,7 @@ import { useGroupStripItems } from "./use-group-strip-items";
 const { isOfferedRow, listFolderValues, nestBySection, settleFieldPicks } =
   renderHook(() => useGroupStripItems()).result.current;
 
-const BODY = { all: ["body_sun", "body_mars"], root: "body" };
+const BODY = { all: ["body_sun", "body_mars"], field: "body" };
 
 describe(useGroupStripItems, () => {
   it("returns its result", () => {

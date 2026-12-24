@@ -1,5 +1,8 @@
 import type { EventQueryPick } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu.types";
-import type { EventFilterQuery } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
+import type {
+  EventFilterNode,
+  EventFilterQuery,
+} from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 
 // 🏷️ Types
 
@@ -14,6 +17,10 @@ export interface UseEventQueryFilterRulesResult {
     filter: Readonly<EventFilterQuery>,
     pick: Readonly<EventQueryPick>,
   ) => boolean;
+  /**
+   * The tag field a rule mirrors, if the Group facet owns it.
+   */
+  readOwnedField: (node: Readonly<EventFilterNode>) => string | undefined;
   /**
    * The menu's rules ANDed in one filter, an OR of several.
    */

@@ -29,13 +29,13 @@ export interface GroupHandlersResult {
 /**
  * What a facet's replacement is read against.
  */
-export interface ReplaceGroupRunContext {
+export interface ReplaceGroupLevelsContext {
   fields: readonly EventGroupField[];
   grouping: readonly EventGroupLevelInput[];
   /**
-   * The indexes of the facet's levels in the grouping.
+   * The indexes of the levels the ticks replace.
    */
-  levels: readonly number[];
+  replaced: readonly number[];
 }
 
 /**
@@ -51,8 +51,8 @@ export interface UseGroupStripReplaceResult {
   /**
    * The grouping after a facet's tags are replaced by those ticked.
    */
-  replaceGroupRun: (
+  replaceGroupLevels: (
     ticked: readonly string[],
-    context: Readonly<ReplaceGroupRunContext>,
+    context: Readonly<ReplaceGroupLevelsContext>,
   ) => EventGroupLevelInput[];
 }

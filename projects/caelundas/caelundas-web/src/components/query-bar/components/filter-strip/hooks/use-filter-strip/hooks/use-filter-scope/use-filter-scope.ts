@@ -47,9 +47,9 @@ export function useFilterScope(
 
 // 🔏 Private Functions
 
-/** Keeps all non-daily celestial facets for the Skyfield layout. */
+/** Keeps the facets the Skyfield layout can show: all but the Terrestrial ones. */
 function listCelestialFacets(
   facets: readonly FacetFieldsFragment[],
 ): FacetFieldsFragment[] {
-  return facets.filter((facet) => facet.name !== "Daily");
+  return facets.filter((facet) => facet.section !== "Terrestrial");
 }

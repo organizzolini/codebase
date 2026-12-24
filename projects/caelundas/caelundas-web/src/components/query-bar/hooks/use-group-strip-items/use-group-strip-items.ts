@@ -96,17 +96,17 @@ function nestBySection(
 function settleFieldPicks(
   next: readonly string[],
   previous: readonly string[],
-  field: Readonly<{ all: readonly string[]; root: string }>,
+  tagField: Readonly<{ all: readonly string[]; field: string }>,
 ): string[] {
-  const { all, root } = field;
-  const rest = next.filter((value) => value !== root);
+  const { all, field } = tagField;
+  const rest = next.filter((value) => value !== field);
   const values = new Set(all);
   const outside = rest.filter((value) => !values.has(value));
   // A value ticked while the field was narrows the field to it.
   const isWhole =
-    next.includes(root) &&
-    !(previous.includes(root) && outside.length < rest.length);
+    next.includes(field) &&
+    !(previous.includes(field) && outside.length < rest.length);
   const isEvery = all.length > 0 && all.every((value) => rest.includes(value));
 
-  return isWhole || isEvery ? [...outside, root] : rest;
+  return isWhole || isEvery ? [...outside, field] : rest;
 }

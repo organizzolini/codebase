@@ -4,18 +4,13 @@ import { useState } from "react";
 import { useEventQueryFilterRules } from "../../../group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { useEventFilterTree } from "../use-filter-strip/hooks/use-event-filter-tree/use-event-filter-tree";
 
-import {
-  EMPTY_EVENT_FILTER,
-  GROUP_RULE_PREFIX,
-  OWNED_OPERATORS,
-  TAG_FIELD_PREFIX,
-} from "./event-filters.constants";
+import { EMPTY_EVENT_FILTER } from "./event-filters.constants";
 
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 import type { UseEventQueryFilterRulesResult } from "../../../group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules.types";
 import type { QueryParameters } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseEventFilterTreeResult } from "../use-filter-strip/hooks/use-event-filter-tree/use-event-filter-tree.types";
-import type { EventFilterNode, EventFilterQuery } from "./event-filters.types";
+import type { EventFilterQuery } from "./event-filters.types";
 import type {
   UseFilterQueryOptions,
   UseFilterQueryResult,
@@ -33,7 +28,7 @@ export function useFilterQuery(
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
-  const { scopeFilter } = useEventQueryFilterRules();
+  const { readOwnedField, scopeFilter } = useEventQueryFilterRules();
   const { isSameEventFilter, omitDraftRules, readRuleValues } =
     useEventFilterTree();
   const filter = useSearch({
@@ -74,6 +69,7 @@ export function useFilterQuery(
       search: (previous): QueryParameters => ({
         ...toFilterSearch(previous, next, {
           effectiveFilter,
+          readOwnedField,
           readRuleValues,
           scopeFilter,
         }),
@@ -88,6 +84,7 @@ export function useFilterQuery(
       search: (previous): QueryParameters => ({
         ...toFilterSearch(previous, effectiveFilter, {
           effectiveFilter,
+          readOwnedField,
           readRuleValues,
           scopeFilter,
         }),
@@ -136,6 +133,7 @@ function isSameValues(
 function listOwnedValues(
   filter: Readonly<EventFilterQuery>,
   tools: Readonly<{
+    readOwnedField: UseEventQueryFilterRulesResult["readOwnedField"];
     readRuleValues: UseEventFilterTreeResult["readRuleValues"];
     scopeFilter: UseEventQueryFilterRulesResult["scopeFilter"];
   }>,
@@ -143,7 +141,7 @@ function listOwnedValues(
   const owned = new Map<string, string[]>();
 
   for (const node of tools.scopeFilter(filter).rules) {
-    const field = readOwnedField(node);
+    const field = tools.readOwnedField(node);
 
     if (field !== undefined && node.type === "rule" && !owned.has(field)) {
       owned.set(field, tools.readRuleValues(node));
@@ -154,26 +152,13 @@ function listOwnedValues(
 }
 
 /**
- * The tag field a rule mirrors when the Group facet owns it: a plain `group:` union rule.
- */
-function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
-  return node.type === "rule" &&
-    node.id.startsWith(GROUP_RULE_PREFIX) &&
-    node.negated !== true &&
-    OWNED_OPERATORS.has(node.operator) &&
-    node.path.length === 1 &&
-    node.path[0]?.startsWith(TAG_FIELD_PREFIX) === true
-    ? node.path[0]
-    : undefined;
-}
-
-/**
  * The grouping after a filter change: owned levels take their rule's tags, or the whole field; unchanged otherwise.
  */
 function syncGrouping(
   change: Readonly<{ next: EventFilterQuery; previous: EventFilterQuery }>,
   grouping: readonly EventGroupLevelInput[],
   tools: Readonly<{
+    readOwnedField: UseEventQueryFilterRulesResult["readOwnedField"];
     readRuleValues: UseEventFilterTreeResult["readRuleValues"];
     scopeFilter: UseEventQueryFilterRulesResult["scopeFilter"];
   }>,
@@ -232,15 +217,17 @@ function toFilterSearch(
   filter: EventFilterQuery,
   context: Readonly<{
     effectiveFilter: EventFilterQuery;
+    readOwnedField: UseEventQueryFilterRulesResult["readOwnedField"];
     readRuleValues: UseEventFilterTreeResult["readRuleValues"];
     scopeFilter: UseEventQueryFilterRulesResult["scopeFilter"];
   }>,
 ): QueryParameters {
-  const { effectiveFilter, readRuleValues, scopeFilter } = context;
+  const { effectiveFilter, readOwnedField, readRuleValues, scopeFilter } =
+    context;
   const group = syncGrouping(
     { next: filter, previous: previous.filter ?? effectiveFilter },
     previous.group ?? [],
-    { readRuleValues, scopeFilter },
+    { readOwnedField, readRuleValues, scopeFilter },
   );
 
   return {

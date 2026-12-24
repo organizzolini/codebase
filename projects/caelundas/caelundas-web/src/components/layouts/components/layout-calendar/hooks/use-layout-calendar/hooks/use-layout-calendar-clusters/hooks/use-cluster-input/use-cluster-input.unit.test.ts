@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { createTagTree } from "../../../../../../../../event-group-keys.utilities";
+import { createTagIndex } from "../../../../../../../../event-group-keys.utilities";
 import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 
 import { useClusterInput } from "./use-cluster-input";
@@ -145,7 +145,7 @@ describe(useClusterInput, () => {
   });
 
   it("names a value of the grouped field from the tag tree", async () => {
-    const tags = createTagTree(
+    const tags = createTagIndex(
       createEventGroupFields(await findFixtureFacets()),
     );
     const square = createRecord("square", "2026-03-04T10:00:00Z", undefined, [

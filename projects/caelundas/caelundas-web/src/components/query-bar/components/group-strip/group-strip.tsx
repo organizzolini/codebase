@@ -25,7 +25,7 @@ export interface GroupStripProperties {
 
 // 🧩 Component
 
-/** Renders the Group button, opening a searchable list to group by, with one facet per run of levels. */
+/** Renders the Group button, opening a searchable list to group by, with one facet per level. */
 export function GroupStrip(
   properties: Readonly<GroupStripProperties>,
 ): ReactNode {

@@ -1,7 +1,7 @@
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
-  TagTree,
+  TagIndex,
 } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   CalendarLayoutProperties,
@@ -66,7 +66,7 @@ export type UseLayoutCalendarProperties = Pick<
   /**
    * Prebuilt tag hierarchy for client group key derivation.
    */
-  tags?: TagTree;
+  tags?: TagIndex;
 };
 
 /**

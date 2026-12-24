@@ -9,14 +9,14 @@ import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/e
 import type {
   GroupHandlersContext,
   GroupHandlersResult,
-  ReplaceGroupRunContext,
+  ReplaceGroupLevelsContext,
   UseGroupStripReplaceResult,
 } from "./use-group-strip-replace.types";
 
 // 🧩 Hook
 
 /**
- * Gives what the Group menu does when its list changes: a box press edits levels, a facet replaces its run.
+ * Gives what the Group menu does when its list changes: a box press edits levels, a facet replaces its level.
  */
 export function useGroupStripReplace(): UseGroupStripReplaceResult {
   // 🪝 Hooks
@@ -26,15 +26,15 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
   // 🏗 Setup
 
   // 💪 Handlers
-  const replaceGroupRun = useCallback(
+  const replaceGroupLevels = useCallback(
     (
       ticked: readonly string[],
-      context: Readonly<ReplaceGroupRunContext>,
+      context: Readonly<ReplaceGroupLevelsContext>,
     ): EventGroupLevelInput[] => {
-      const { fields, grouping, levels } = context;
+      const { fields, grouping, replaced } = context;
 
       const resolved = resolveEventGrouping(
-        spliceRun(grouping, levels, [
+        spliceLevels(grouping, replaced, [
           ...wantLevels(ticked, fields, grouping).values(),
         ]),
         fields,
@@ -55,10 +55,10 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
           if (isDefaultGrouping) {
             if (next.length > 0) {
               onGroupingChange(
-                replaceGroupRun(next, {
+                replaceGroupLevels(next, {
                   fields,
                   grouping,
-                  levels: [...grouping.keys()],
+                  replaced: [...grouping.keys()],
                 }),
               );
             }
@@ -71,13 +71,13 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
         rowValues,
       };
     },
-    [replaceGroupRun, toGroupValue, toGroupingChange],
+    [replaceGroupLevels, toGroupValue, toGroupingChange],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { createGroupHandlers, replaceGroupRun };
+  return { createGroupHandlers, replaceGroupLevels };
 }
 
 // 🔏 Private Functions
@@ -85,23 +85,23 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
 /**
  * The levels with the facet's removed and its replacements spliced in; a field's other picks join.
  */
-function spliceRun(
+function spliceLevels(
   grouping: readonly EventGroupLevelInput[],
-  levels: readonly number[],
+  replaced: readonly number[],
   replacements: readonly EventGroupLevelInput[],
 ): EventGroupLevelInput[] {
   const next: EventGroupLevelInput[] = [];
   const joined: EventGroupLevelInput[] = [];
 
   for (const replacement of replacements) {
-    joined.push(withJoined(replacement, grouping, levels));
+    joined.push(withJoined(replacement, grouping, replaced));
   }
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const [index, level] of grouping.entries()) {
-    if (index === levels[0]) {
+    if (index === replaced[0]) {
       next.push(...joined);
-    } else if (!levels.includes(index)) {
+    } else if (!replaced.includes(index)) {
       const kept = withoutAllMoved(level, joined);
 
       if (kept !== undefined) {
@@ -110,7 +110,7 @@ function spliceRun(
     }
   }
 
-  if (levels[0] === undefined || levels[0] >= grouping.length) {
+  if (replaced[0] === undefined || replaced[0] >= grouping.length) {
     next.push(...joined);
   }
 
@@ -123,7 +123,7 @@ function spliceRun(
 function withJoined(
   replacement: EventGroupLevelInput,
   grouping: readonly EventGroupLevelInput[],
-  levels: readonly number[],
+  replaced: readonly number[],
 ): EventGroupLevelInput {
   if (!Array.isArray(replacement.tags)) {
     return replacement;
@@ -132,7 +132,7 @@ function withJoined(
   const tags = [...replacement.tags];
 
   for (const [index, level] of grouping.entries()) {
-    if (!levels.includes(index) && level.field === replacement.field) {
+    if (!replaced.includes(index) && level.field === replacement.field) {
       for (const tag of level.tags ?? []) {
         if (!tags.includes(tag)) {
           tags.push(tag);

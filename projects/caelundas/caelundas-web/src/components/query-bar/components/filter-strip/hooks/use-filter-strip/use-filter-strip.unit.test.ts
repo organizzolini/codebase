@@ -347,28 +347,30 @@ describe(useFilterStrip, () => {
     expect(result.current.facets[0]?.label).toBe("Sign");
   });
 
-  it("shows the pinned date facet and shared filter rules while hiding Daily facets on the skyfield layout", async () => {
+  it("shows the pinned date facet and shared filter rules while hiding Terrestrial facets on the skyfield layout", async () => {
     const skyFacets = [
       ...FACETS,
       facet({
-        id: "planetary",
-        name: "Planetary",
+        id: "direction",
+        name: "Direction",
+        section: "Planetary",
         values: [
           facetValue({
             count: 5,
-            id: "planetary_direction_retrograde",
+            id: "direction_retrograde",
             name: "Retrograde",
           }),
         ],
       }),
       facet({
-        id: "daily",
-        name: "Daily",
+        id: "solar-day",
+        name: "Solar Day",
+        section: "Terrestrial",
         values: [
           facetValue({
             count: 2,
-            id: "daily_solar_rise",
-            name: "Rise",
+            id: "solar-day_sunrise",
+            name: "Sunrise",
           }),
         ],
       }),
@@ -377,9 +379,7 @@ describe(useFilterStrip, () => {
       {
         filter: filterGroup(
           "and",
-          fieldRule("tag:planetary", "is_any_of", [
-            "planetary_direction_retrograde",
-          ]),
+          fieldRule("tag:direction", "is_any_of", ["direction_retrograde"]),
         ),
       },
       { date: RANGE, facets: skyFacets, layout: "skyfield" },
@@ -387,11 +387,11 @@ describe(useFilterStrip, () => {
 
     expect(result.current.facets.map((item) => item.key)).toStrictEqual([
       "date",
-      "tag:planetary-is_any_of",
+      "tag:direction-is_any_of",
     ]);
     const labels = result.current.menu.items.map((item) => item.label);
 
     expect(labels.slice(0, 2)).toStrictEqual(["Sign", "Planetary"]);
-    expect(labels).not.toContain("Daily");
+    expect(labels).not.toContain("Terrestrial");
   });
 });

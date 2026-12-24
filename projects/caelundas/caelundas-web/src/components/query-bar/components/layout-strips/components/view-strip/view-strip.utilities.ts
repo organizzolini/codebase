@@ -3,8 +3,16 @@ import type { ViewSearch } from "../layout-strip/hooks/use-layout-parameters/hoo
 
 // 🌎 Public Functions
 
+/** The rule keeping events of any of the kinds. */
+export function keepKinds(...kinds: readonly string[]): EventFilterRule {
+  return keepValues(
+    "event-type",
+    kinds.map((kind) => `event-type_${kind}`),
+  );
+}
+
 /** The rule keeping events with any of a field's keys. */
-export function keep(
+export function keepValues(
   field: string,
   values: readonly string[],
 ): EventFilterRule {
@@ -15,14 +23,6 @@ export function keep(
     type: "rule",
     value: [...values],
   };
-}
-
-/** The rule keeping events of any of the kinds. */
-export function keepKinds(...kinds: readonly string[]): EventFilterRule {
-  return keep(
-    "event-type",
-    kinds.map((kind) => `event-type_${kind}`),
-  );
 }
 
 /** A span view's search: the rules kept, then the fields it groups and sorts by. */

@@ -1,7 +1,7 @@
 import {
-  createRootIcon,
+  createFieldIcon,
   createTagOptions,
-  describeRoot,
+  describeField,
   listOfferedValues,
 } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
@@ -91,9 +91,9 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
 
   return {
     defaultOperator: DISCRETE_OPERATORS.isAnyOf,
-    description: describeRoot(facet),
+    description: describeField(facet),
     editor: TAG_OPTIONS_EDITOR,
-    icon: createRootIcon(facet),
+    icon: createFieldIcon(facet),
     id: `${TAG_FIELD_PREFIX}${facet.id}`,
     label: facet.name,
     operators: TAG_FIELD_OPERATORS,

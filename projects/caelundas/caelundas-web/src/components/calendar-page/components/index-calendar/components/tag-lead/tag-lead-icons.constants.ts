@@ -141,13 +141,11 @@ export const FILE_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Darkening: "darkening-icon.svg",
   Darker: "darker-icon.svg",
   Eighths: "eighths-icon.svg",
-  Equinox: "equinox-icon.svg",
   "Event Type / Lunar Phase": "lunar-phase-icon.svg",
   Hexadecans: "hexadecan-icon.svg",
   "Moon Phase": "lunar-phase-icon.svg",
   Quarters: "quarters-icon.svg",
   Season: "seasons-icon.svg",
-  Solstice: "solstice-icon.svg",
   // The year's season spans, drawn as their seasons
   "Autumn Season": "autumn-icon.svg",
   "Spring Season": "spring-icon.svg",

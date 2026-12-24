@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { EMPTY_TAG_TREE } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { EMPTY_TAG_INDEX } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { readLevelGroupKeys } from "../../../../../../../../event-group-keys.utilities";
 import { formatTimeKey } from "../../../../../use-layout-calendar-groups/event-group-time.utilities";
 import { NO_GROUP } from "../../calendar-clusters.constants";
@@ -9,7 +9,7 @@ import type {
   CalendarEventRecord,
   EventGroupLevelInput,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { TagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { TagIndex } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   UseClusterInputOptions,
@@ -32,7 +32,7 @@ export function useClusterInput(
     grouping,
     groups,
     lastDay,
-    tags = EMPTY_TAG_TREE,
+    tags = EMPTY_TAG_INDEX,
     timeZone,
   } = options;
 
@@ -113,7 +113,7 @@ function readFirstGroup(
   context: Readonly<{
     level: EventGroupLevelInput;
     ranks: ReadonlyMap<null | string, number>;
-    tags: TagTree;
+    tags: TagIndex;
   }>,
 ): CalendarGroupReference {
   const { level, ranks, tags } = context;

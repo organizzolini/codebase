@@ -140,6 +140,24 @@ export interface EventGroupNode {
 }
 
 /**
+ * Client tag index: fields over values, with each value's field and labels.
+ */
+export interface TagIndex {
+  fieldByValue: ReadonlyMap<string, string>;
+  nodes: ReadonlyMap<string, TagIndexNode>;
+}
+
+/**
+ * One tag node: label, rank, and children.
+ */
+export interface TagIndexNode {
+  children: readonly string[];
+  key: string;
+  label: string;
+  rank: string;
+}
+
+/**
  * What a facet says of the tags a level picks.
  */
 export interface TagSummary {
@@ -152,22 +170,4 @@ export interface TagSummary {
    * The picked tags' names, in tree order.
    */
   names: readonly string[];
-}
-
-/**
- * Client tag index: fields over values, with ancestors and labels.
- */
-export interface TagTree {
-  ancestors: ReadonlyMap<string, ReadonlySet<string>>;
-  nodes: ReadonlyMap<string, TagTreeNode>;
-}
-
-/**
- * One tag node: label, rank, and children.
- */
-export interface TagTreeNode {
-  children: readonly string[];
-  key: string;
-  label: string;
-  rank: string;
 }

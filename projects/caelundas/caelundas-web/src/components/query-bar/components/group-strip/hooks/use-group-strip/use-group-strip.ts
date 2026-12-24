@@ -10,8 +10,8 @@ import { TITLE } from "../../group-strip.constants";
 import { useGroupQuery } from "../use-group-query/use-group-query";
 
 import { useGroupFacets } from "./hooks/use-group-facets/use-group-facets";
+import { useGroupStripLevels } from "./hooks/use-group-strip-levels/use-group-strip-levels";
 import { useGroupStripReplace } from "./hooks/use-group-strip-replace/use-group-strip-replace";
-import { useGroupStripRuns } from "./hooks/use-group-strip-runs/use-group-strip-runs";
 
 import type {
   UseGroupStripProperties,
@@ -21,7 +21,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the Group strip's model: its title, tree and one facet for each run of levels, over the link's grouping and the layout's rows.
+ * Gives the Group strip's model: its title, tree and one facet for each level, over the link's grouping and the layout's rows.
  */
 export function useGroupStrip(
   properties: Readonly<UseGroupStripProperties>,
@@ -41,7 +41,7 @@ export function useGroupStrip(
   });
   const menus = useQueryStripFacet();
   const replace = useGroupStripReplace();
-  const runsApi = useGroupStripRuns();
+  const levelsApi = useGroupStripLevels();
 
   // 🏗 Setup
   const grouping = isDefault
@@ -54,10 +54,10 @@ export function useGroupStrip(
     isDefault,
     items,
     layout,
+    levelsApi,
     menus,
     onChange,
     replace,
-    runsApi,
   });
 
   // 💪 Handlers

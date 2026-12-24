@@ -19,7 +19,7 @@ export function useFilterOpener(
   const { cascader, fields, onChange, query } = options;
 
   // 🪝 Hooks
-  const { createFilterItems, isValue, toFilterQuery, toFilterValue } = cascader;
+  const { canPick, createFilterItems, toFilterQuery, toFilterValue } = cascader;
   const { keepHiddenValues } = useQueryMenuItems();
   const { listFolderValues } = useGroupStripItems();
 
@@ -48,7 +48,7 @@ export function useFilterOpener(
     },
     parentBoxes: true,
     placeholder: "Filter by...",
-    selectable: isValue,
+    selectable: canPick,
     value: current,
   };
 }

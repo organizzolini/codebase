@@ -14,9 +14,29 @@ describe(useEventQueryFilterRules, () => {
 
     expect(result.current).toStrictEqual({
       isPickOn: expect.anything(),
+      readOwnedField: expect.anything(),
       scopeFilter: expect.anything(),
       togglePick: expect.anything(),
     });
+  });
+
+  it.each([
+    { field: "tag:body", id: "group:tag:body", value: ["body_mars"] },
+    { field: undefined, id: "group:tag:body", value: ["body"] },
+    { field: undefined, id: "mine", value: ["body_mars"] },
+  ])("reads $field as owned by the rule $id of $value", (rule) => {
+    const { readOwnedField } = renderHook(() => useEventQueryFilterRules())
+      .result.current;
+
+    expect(
+      readOwnedField({
+        id: rule.id,
+        operator: "is_any_of",
+        path: ["tag:body"],
+        type: "rule",
+        value: rule.value,
+      }),
+    ).toBe(rule.field);
   });
 
   it.each([

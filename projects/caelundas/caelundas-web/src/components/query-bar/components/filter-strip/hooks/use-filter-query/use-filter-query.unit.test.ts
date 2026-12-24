@@ -145,6 +145,21 @@ describe(useFilterQuery, () => {
     expect(getSearch().group).toStrictEqual([{ field: "tag:body" }]);
   });
 
+  it("makes a level whole when its rule picks the field itself, keeping the rule", async () => {
+    const { getSearch, result } = await setup({
+      filter: owned(["sun", "moon"]),
+      group: [{ field: "tag:body", tags: ["sun", "moon"] }],
+    });
+
+    await act(async () => {
+      result.current.onChange(owned(["body"]));
+      await Promise.resolve();
+    });
+
+    expect(getSearch().group).toStrictEqual([{ field: "tag:body" }]);
+    expect(getSearch().filter).toStrictEqual(owned(["body"]));
+  });
+
   it("reads a lone value and drops the empty ones of a list", async () => {
     const scalar: EventFilterQuery = {
       ...EMPTY_EVENT_FILTER,

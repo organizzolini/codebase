@@ -1,4 +1,8 @@
-import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
+import {
+  GROUP_RULE_PREFIX,
+  OWNED_OPERATORS,
+  TAG_FIELD_PREFIX,
+} from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import type { EventQueryPick } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu.types";
 import type {
@@ -11,7 +15,7 @@ import type { UseEventQueryFilterRulesResult } from "./use-event-query-filter-ru
 // 🧩 Hook
 
 /**
- * Decides whether a menu pick is on, toggles its rule in the filter, and scopes the menu's rules.
+ * Toggles and reads menu picks in the filter, scopes its rules, and tells which the Group facet owns.
  */
 export function useEventQueryFilterRules(): UseEventQueryFilterRulesResult {
   // 🪝 Hooks
@@ -23,7 +27,7 @@ export function useEventQueryFilterRules(): UseEventQueryFilterRulesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { isPickOn, scopeFilter, togglePick };
+  return { isPickOn, readOwnedField, scopeFilter, togglePick };
 }
 
 // 🔏 Private Functions
@@ -140,6 +144,28 @@ function nextValue(
   return pick.value === root
     ? [...toTexts(pick.value)]
     : [...held.filter((item) => item !== root), ...toTexts(pick.value)];
+}
+
+/**
+ * The tag field a `group:` union rule mirrors; none when it picks the field itself, which no level owns.
+ */
+function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
+  if (
+    node.type !== "rule" ||
+    !node.id.startsWith(GROUP_RULE_PREFIX) ||
+    node.negated === true ||
+    !OWNED_OPERATORS.has(node.operator)
+  ) {
+    return undefined;
+  }
+
+  const field = String(node.path[0]);
+
+  return node.path.length === 1 &&
+    field.startsWith(TAG_FIELD_PREFIX) &&
+    !toTexts(node.value).includes(field.slice(TAG_FIELD_PREFIX.length))
+    ? field
+    : undefined;
 }
 
 /**

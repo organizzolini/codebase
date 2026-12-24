@@ -196,6 +196,21 @@ describe(useGroupRules, () => {
       ).toMatchObject({ operator: "is_any_of", value: ["sun"] });
     });
 
+    it("leaves a rule picking the field itself, adding its own beside it", () => {
+      const anyBody = owned(["body"]);
+
+      expect(applyGroupRules(anyBody, [{ field: "tag:body" }], FIELDS)).toBe(
+        anyBody,
+      );
+      expect(
+        applyGroupRules(anyBody, [{ field: "tag:body", tags: ["sun"] }], FIELDS)
+          .rules,
+      ).toMatchObject([
+        { value: ["body"] },
+        { id: "group:tag:body-again", value: ["sun"] },
+      ]);
+    });
+
     it("scopes an OR filter in an AND before adding its rule", () => {
       const either: EventFilterQuery = {
         ...EMPTY,
@@ -214,21 +229,6 @@ describe(useGroupRules, () => {
       expect(filter.combinator).toBe("and");
       expect(filter.rules[0]).toBe(either);
       expect(filter.rules).toHaveLength(2);
-    });
-  });
-
-  describe("rule values and merged levels", () => {
-    it("merges the tags of several levels of one root into one rule", () => {
-      const filter = applyGroupRules(
-        EMPTY,
-        [
-          { field: "tag:body", tags: ["sun"] },
-          { field: "tag:body", tags: ["moon", "sun"] },
-        ],
-        FIELDS,
-      );
-
-      expect(filter.rules).toMatchObject([{ value: ["sun", "moon"] }]);
     });
   });
 });

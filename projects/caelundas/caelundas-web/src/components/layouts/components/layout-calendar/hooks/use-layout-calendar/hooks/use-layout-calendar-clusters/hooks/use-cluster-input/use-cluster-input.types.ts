@@ -2,7 +2,7 @@ import type {
   CalendarEventRecord,
   EventGroupLevelInput,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { TagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { TagIndex } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarGroupsValue } from "../../../../../../layout-calendar.types";
 import type { UseWeekEdgesResult } from "../../../use-week-edges/use-week-edges.types";
@@ -29,7 +29,7 @@ export interface UseClusterInputOptions {
    */
   groups: CalendarGroupsValue["groups"];
   lastDay: string;
-  tags?: TagTree | undefined;
+  tags?: TagIndex | undefined;
   timeZone: string;
 }
 

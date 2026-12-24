@@ -12,17 +12,17 @@ import type {
 } from "../calendar-frame/events-api.types";
 import type {
   EventGroupField,
-  TagTree,
-  TagTreeNode,
+  TagIndex,
+  TagIndexNode,
 } from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 
 // 🌎 Public Functions
 
 /** Indexes the event group fields: each tag field, over its values, in rank order. */
-export function createTagTree(fields: readonly EventGroupField[]): TagTree {
+export function createTagIndex(fields: readonly EventGroupField[]): TagIndex {
   const state = {
-    ancestors: new Map<string, Set<string>>(),
-    nodes: new Map<string, TagTreeNode>(),
+    fieldByValue: new Map<string, string>(),
+    nodes: new Map<string, TagIndexNode>(),
   };
 
   for (const field of fields) {
@@ -38,7 +38,7 @@ export function createTagTree(fields: readonly EventGroupField[]): TagTree {
 export function readGroupKeys(
   event: CalendarEventRecord,
   level: readonly string[],
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const [first] = level;
 
@@ -68,7 +68,7 @@ export function readGroupKeys(
 export function readLevelGroupKeys(
   event: CalendarEventRecord,
   level: EventGroupLevelInput,
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const picked = level.tags ?? [];
 
@@ -97,15 +97,17 @@ export function readLevelGroupKeys(
 /** Every tag key an event carries, and the field of each value. */
 function closeEventTags(
   event: CalendarEventRecord,
-  tags: TagTree,
+  tags: TagIndex,
 ): Set<string> {
   const closed = new Set<string>();
 
   for (const tag of event.tags) {
     closed.add(tag.id);
 
-    for (const ancestor of tags.ancestors.get(tag.id) ?? []) {
-      closed.add(ancestor);
+    const field = tags.fieldByValue.get(tag.id);
+
+    if (field !== undefined) {
+      closed.add(field);
     }
   }
 
@@ -116,21 +118,21 @@ function closeEventTags(
 function indexFieldTags(
   field: EventGroupField,
   state: {
-    ancestors: Map<string, Set<string>>;
-    nodes: Map<string, TagTreeNode>;
+    fieldByValue: Map<string, string>;
+    nodes: Map<string, TagIndexNode>;
   },
 ): void {
-  const rootKey = field.id.slice(TAG_FIELD_PREFIX.length);
+  const fieldKey = field.id.slice(TAG_FIELD_PREFIX.length);
   const children: string[] = [];
 
-  for (const value of [{ id: rootKey, name: field.label }, ...field.values]) {
-    if (value.id !== rootKey) {
+  for (const value of [{ id: fieldKey, name: field.label }, ...field.values]) {
+    if (value.id !== fieldKey) {
       children.push(value.id);
-      state.ancestors.set(value.id, new Set([rootKey]));
+      state.fieldByValue.set(value.id, fieldKey);
     }
 
     state.nodes.set(value.id, {
-      children: value.id === rootKey ? children : [],
+      children: value.id === fieldKey ? children : [],
       key: value.id,
       label: value.name,
       rank: String(state.nodes.size).padStart(6, "0"),
@@ -142,7 +144,7 @@ function indexFieldTags(
 function readChildrenKeys(
   event: CalendarEventRecord,
   parentKey: string,
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const node = tags.nodes.get(parentKey);
 
@@ -166,7 +168,7 @@ function readChildrenKeys(
 function readNamedEntries(
   event: CalendarEventRecord,
   entries: readonly string[],
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const eventTags = closeEventTags(event, tags);
   const tagKeys = new Set<string>();
@@ -204,7 +206,7 @@ function readNamedEntries(
 function readSingleTagKey(
   event: CalendarEventRecord,
   entry: string,
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const node = tags.nodes.get(entry);
 
@@ -216,7 +218,7 @@ function readSingleTagKey(
 }
 
 /** Orders matched tag keys by their rank in `tags`, without callback frames. */
-function sortTagKeys(keys: readonly string[], tags: TagTree): string[] {
+function sortTagKeys(keys: readonly string[], tags: TagIndex): string[] {
   const sorted: string[] = [];
   const ranks: string[] = [];
 

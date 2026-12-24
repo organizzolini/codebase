@@ -60,8 +60,8 @@ export function createEventGroupFields(
       }
 
       derivedFields.push({
-        description: describeRoot(facet),
-        ...findDerivedRoot(facet),
+        description: describeField(facet),
+        ...findDerivedField(facet),
         id: facet.id,
         label: facet.name,
         menus: toMenus(facet),
@@ -73,8 +73,8 @@ export function createEventGroupFields(
     }
 
     tagFields.push({
-      description: describeRoot(facet),
-      icon: createRootIcon(facet),
+      description: describeField(facet),
+      icon: createFieldIcon(facet),
       id: `${TAG_FIELD_PREFIX}${facet.id}`,
       isDefault: facet.isDefaultGroup,
       label: facet.name,
@@ -91,7 +91,7 @@ export function createEventGroupFields(
 /**
  * The icon of a tag field, drawn beside its field's name.
  */
-export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
+export function createFieldIcon(facet: FacetFieldsFragment): ReactNode {
   return createElement(TagLead, {
     icon: facet.icon ?? undefined,
     label: facet.name,
@@ -145,7 +145,7 @@ export function createTagOptions(
 /**
  * What a tag field means: its note from the tag data, or one derived from its name for a field with none.
  */
-export function describeRoot(facet: FacetFieldsFragment): string {
+export function describeField(facet: FacetFieldsFragment): string {
   return facet.note ?? `The ${facet.name.toLowerCase()} of the event`;
 }
 
@@ -269,7 +269,7 @@ export function validateCalendarSearch(
 /**
  * The edge, period label and icon of a derived field; one with no period has no edge.
  */
-function findDerivedRoot(
+function findDerivedField(
   facet: FacetFieldsFragment,
 ): Pick<EventGroupField, "edge" | "icon" | "menuLabel"> {
   // A loop rather than `find` keeps the call stack shallow.

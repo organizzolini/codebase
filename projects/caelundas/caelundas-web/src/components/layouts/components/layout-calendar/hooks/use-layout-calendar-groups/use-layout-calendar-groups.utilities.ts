@@ -1,5 +1,5 @@
 import {
-  createTagTree,
+  createTagIndex,
   readLevelGroupKeys,
 } from "../../../../event-group-keys.utilities";
 
@@ -12,7 +12,7 @@ import {
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupNode,
-  TagTree,
+  TagIndex,
 } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
@@ -31,7 +31,7 @@ export function toKeyedGroups(
   view: Readonly<KeyedGroupsView>,
 ): EventGroupNode[] {
   const roots: EventGroupNode[] = [];
-  const tags = createTagTree(view.fields);
+  const tags = createTagIndex(view.fields);
   let parents: KeyedParent[] = [{ children: roots, events, id: "", key: null }];
 
   // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
@@ -123,7 +123,7 @@ function colorEvents(
 function describeKeys(
   keys: readonly string[],
   event: CalendarEventRecord,
-  tags: TagTree,
+  tags: TagIndex,
 ): KeyedGroupMeta[] {
   const names = new Map<string, string>();
   const resolved: KeyedGroupMeta[] = [];

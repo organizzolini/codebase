@@ -4,7 +4,7 @@ import type {
   DerivedEdge,
   DerivedGroupDefinition,
   DerivedPeriodId,
-  TagTree,
+  TagIndex,
 } from "./event-groups.types";
 
 // 🔐 Private Constants
@@ -193,9 +193,9 @@ export const RECURRING_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
   "weekday",
 ]);
 
-/** An empty client tag tree, used for purely derived time levels. */
-export const EMPTY_TAG_TREE: TagTree = {
-  ancestors: new Map(),
+/** An empty client tag index, used for purely derived time levels. */
+export const EMPTY_TAG_INDEX: TagIndex = {
+  fieldByValue: new Map(),
   nodes: new Map(),
 };
 

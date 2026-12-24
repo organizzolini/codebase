@@ -18,7 +18,7 @@ import {
   FIXTURE_TAGS,
 } from "../../../../../testing/calendar/calendar-fixture";
 import {
-  createTagTree,
+  createTagIndex,
   readGroupKeys,
 } from "../../../layouts/event-group-keys.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
@@ -214,7 +214,7 @@ describe(loadCalendar, () => {
         : readGroupKeys(
             conjunction,
             ["body"],
-            createTagTree(createEventGroupFields(data.facets)),
+            createTagIndex(createEventGroupFields(data.facets)),
           ),
     ).toStrictEqual(["body_venus", "body_mars"]);
   });

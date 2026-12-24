@@ -32,7 +32,7 @@ import type {
 export function useFilterValue(
   options: Readonly<UseFilterValueOptions>,
 ): UseFilterValueResult {
-  const { createFilterItems, isValue, settleValues, toPickedValues } =
+  const { canPick, createFilterItems, settleValues, toPickedValues } =
     options.cascader;
 
   // 🪝 Hooks
@@ -82,7 +82,7 @@ export function useFilterValue(
       },
       parentBoxes: true,
       placeholder: `Search ${pluralize(field.label.toLowerCase())}...`,
-      selectable: isValue,
+      selectable: canPick,
       value: picked,
     };
   };

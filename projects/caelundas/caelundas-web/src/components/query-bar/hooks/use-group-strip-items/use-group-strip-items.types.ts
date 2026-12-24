@@ -33,6 +33,6 @@ export interface UseGroupStripItemsResult {
   settleFieldPicks: (
     next: readonly string[],
     previous: readonly string[],
-    field: Readonly<{ all: readonly string[]; root: string }>,
+    tagField: Readonly<{ all: readonly string[]; field: string }>,
   ) => string[];
 }

@@ -73,7 +73,7 @@ describe(useGroupStrip, () => {
     });
   });
 
-  it("lists a facet for each run of levels the link names", async () => {
+  it("lists a facet for each level the link names", async () => {
     const result = await renderStrip([
       { field: "tag:type" },
       { field: "year" },
@@ -115,7 +115,7 @@ describe(useGroupStrip, () => {
     expect(fold.onFold).toHaveBeenCalledTimes(1);
   });
 
-  it("moves a run only where there is a neighbor to move past", async () => {
+  it("moves a level only where there is a neighbor to move past", async () => {
     const result = await renderStrip([
       { field: "tag:type" },
       { field: "year" },
@@ -126,7 +126,7 @@ describe(useGroupStrip, () => {
     expect(result.facets[1]?.ellipsis?.onMoveRight).toBeUndefined();
   });
 
-  it("keeps only a run when there are others, and not when it is alone", async () => {
+  it("keeps only a level when there are others, and not when it is alone", async () => {
     const several = await renderStrip([
       { field: "tag:type" },
       { field: "year" },

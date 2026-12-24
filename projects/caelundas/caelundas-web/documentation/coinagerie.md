@@ -59,7 +59,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ccw**:
 - **celestial**:
 - **centaur**: A minor planet orbiting between Jupiter and Neptune, such as Chiron, and the tag and icon that group them.
-- **century**: The longest length an event is tagged with, beneath Progressive, with its own icon.
+- **century**: The longest length an event is tagged with, a Duration value, with its own icon.
 - **chiron**: Centaur asteroid whose symbol maps to chiron-icon.svg in the calendar glyph constants and utility tests.
 - **chord**:
 - **civil**: Twilight stage of dawn or dusk labeled Civil Dawn or Civil Dusk, each with its own calendar glyph icon.
@@ -83,7 +83,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dasharray**:
 - **dawn**: Twilight start of morning, labeled Astronomical or Civil Dawn, each with its glyph in calendar icon constants.
 - **daylight**: Event label for the sun above the horizon, mapped to day-icon.svg as its calendar glyph.
-- **decade**: A length of ten years an event is tagged with, beneath Progressive, with its own icon.
+- **decade**: A length of ten years an event is tagged with, a Duration value, with its own icon.
 - **decan**: Ten-degree third of a zodiac sign, numbered and drawn with the decan digit keycap in calendar glyphs.
 - **decile**: Aspect of 36 degrees, one tenth of the circle, drawn with its own decile-36 icon image in calendar glyphs.
 - **declination**: Celestial north-south angle (`declinationDegrees`) used for stars, bodies, and focus targeting in `skyfield-details.utilities.ts`.
@@ -327,7 +327,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tally**: The record of a merge in the hour grid: the group of each stand-in block and the events behind it, by block id (`MergeTally`, `use-merge-runs.types.ts`).
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
-- **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
+- **temporality**: Tag field classing each event as Perfective (an exact moment), Boundary (a moment a span starts or ends on) or Progressive (a span).
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
 - **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the tag and icon for bodies past Neptune.
 - **transit**: A body moving through a sign, the Sign Transit event type the Signs view keeps.
@@ -337,7 +337,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **trine**: The 120-degree aspect, a harmonic-three pattern, shown in event names with a triangle glyph.
 - **trioctile**: The 135-degree aspect, mapped to its own SVG icon in the glyph set.
 - **triseptile**: A 154.29-degree aspect in the seventh-harmonic family, which no code in this project uses.
-- **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
+- **twilight**: Sun-altitude dawn and dusk stages with civil, nautical and astronomical bands: an Event Type value and a tag field of its own.
 - **typhon**: The event glyph for the minor planet Typhon, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.

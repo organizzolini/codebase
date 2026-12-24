@@ -5,7 +5,7 @@ import { findFixtureFacets } from "../../../testing/calendar/calendar-facets";
 import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import {
-  createTagTree,
+  createTagIndex,
   readGroupKeys,
   readLevelGroupKeys,
 } from "./event-group-keys.utilities";
@@ -13,10 +13,10 @@ import {
 import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
   EventGroupField,
-  TagTree,
+  TagIndex,
 } from "../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 
-let TAGS: TagTree = { ancestors: new Map(), nodes: new Map() };
+let TAGS: TagIndex = { fieldByValue: new Map(), nodes: new Map() };
 
 function makeEvent(
   overrides: Partial<CalendarEventRecord> & {
@@ -71,10 +71,10 @@ function makeTagField(
 
 describe("event group keys utilities", () => {
   beforeAll(async () => {
-    TAGS = createTagTree(createEventGroupFields(await findFixtureFacets()));
+    TAGS = createTagIndex(createEventGroupFields(await findFixtureFacets()));
   });
 
-  describe(createTagTree, () => {
+  describe(createTagIndex, () => {
     it("lists each field over its values, in rank order", () => {
       expect(TAGS.nodes.get("body")?.children).toStrictEqual([
         "body_sun",
@@ -84,7 +84,7 @@ describe("event group keys utilities", () => {
         "body_saturn",
       ]);
       expect(TAGS.nodes.get("body_mars")?.children).toStrictEqual([]);
-      expect(TAGS.ancestors.get("body_mars")).toStrictEqual(new Set(["body"]));
+      expect(TAGS.fieldByValue.get("body_mars")).toBe("body");
     });
   });
 
@@ -331,7 +331,7 @@ describe("event group keys utilities", () => {
       });
 
       it("matches tag keys that share a time-period prefix instead of swallowing them as time keys", () => {
-        const prefixedTags = createTagTree([
+        const prefixedTags = createTagIndex([
           makeTagField("cycle", "Cycle", [
             { id: "day_solstice", name: "Solstice" },
             { id: "duration_hours", name: "Hours Tag" },

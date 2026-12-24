@@ -6,8 +6,8 @@ import type {
   QueryMenuModel,
 } from "../../../../../query-strip/query-strip.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
+import type { UseGroupStripLevelsResult } from "../use-group-strip-levels/use-group-strip-levels.types";
 import type { UseGroupStripReplaceResult } from "../use-group-strip-replace/use-group-strip-replace.types";
-import type { UseGroupStripRunsResult } from "../use-group-strip-runs/use-group-strip-runs.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -26,6 +26,10 @@ export interface UseGroupFacetsProperties {
   items: readonly CascaderNode[];
   layout: LayoutName;
   /**
+   * What the levels say of themselves, given by the strip so the stack stays shallow.
+   */
+  levelsApi: UseGroupStripLevelsResult;
+  /**
    * The menu builders, given by the strip so the stack stays shallow.
    */
   menus: UseQueryStripFacetResult;
@@ -34,10 +38,6 @@ export interface UseGroupFacetsProperties {
    * How a menu's ticks change the grouping, given by the strip so the stack stays shallow.
    */
   replace: UseGroupStripReplaceResult;
-  /**
-   * What the runs say of themselves, given by the strip so the stack stays shallow.
-   */
-  runsApi: UseGroupStripRunsResult;
 }
 
 /**

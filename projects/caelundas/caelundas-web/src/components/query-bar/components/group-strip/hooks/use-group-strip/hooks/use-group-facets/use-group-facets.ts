@@ -17,8 +17,7 @@ import type {
   QueryFacetModel,
   QueryMenuModel,
 } from "../../../../../query-strip/query-strip.types";
-import type { GroupRun } from "../../../../group-strip.types";
-import type { UseGroupStripRunsResult } from "../use-group-strip-runs/use-group-strip-runs.types";
+import type { UseGroupStripLevelsResult } from "../use-group-strip-levels/use-group-strip-levels.types";
 import type {
   UseGroupFacetsProperties,
   UseGroupFacetsResult,
@@ -28,7 +27,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives one facet for each run of levels: its label, icon and path, the tree that replaces its run and what its ellipsis does.
+ * Gives one facet for each level: its label, icon and path, its replacement tree and its ellipsis.
  */
 export function useGroupFacets(
   properties: Readonly<UseGroupFacetsProperties>,
@@ -40,36 +39,31 @@ export function useGroupFacets(
     isDefault,
     items,
     layout,
+    levelsApi,
     menus,
     onChange,
     replace,
-    runsApi,
   } = properties;
 
   // 🪝 Hooks
   const { isOfferedRow, listFolderValues } = useGroupStripItems();
   const groups = use(LayoutGroupsContext);
-  const { createGroupHandlers, replaceGroupRun } = replace;
+  const { createGroupHandlers, replaceGroupLevels } = replace;
   const { getGroupHint } = useGroupLevels();
   const locked = useLockedFacets(layout);
-  const { getCollapseHandlers, listGroupFacetNames, toGroupRuns, toRunLevels } =
-    runsApi;
+  const { getCollapseHandlers, listGroupFacetNames, moveListItem } = levelsApi;
 
   // 🏗 Setup
-  const runs = toGroupRuns(grouping);
-  const runLevels = toRunLevels(runs);
-  // A facet's menu lists the whole tree, as the opener does; the rows ticked replace its run.
+  // A facet's menu lists the whole tree, as the opener does; the rows ticked replace its level.
   const toMenu = (
-    indexes: readonly number[],
+    replaced: readonly number[],
     value: readonly string[],
   ): QueryMenuModel =>
     menus.createMenuModel(
       menus.createTagsMenu(items, {
         defaultExpanded: listFolderValues(items),
         onPick: (next) => {
-          onChange(
-            replaceGroupRun(next, { fields, grouping, levels: indexes }),
-          );
+          onChange(replaceGroupLevels(next, { fields, grouping, replaced }));
         },
         selectable: isOfferedRow,
         value,
@@ -79,20 +73,26 @@ export function useGroupFacets(
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [index, run] of runs.entries()) {
-    const actions = createRunActions({ fold, index, onChange, runs, runsApi });
+  for (const [index, level] of grouping.entries()) {
+    const actions = createLevelActions({
+      fold,
+      grouping,
+      index,
+      moveListItem,
+      onChange,
+    });
 
     facets.push({
       ellipsis: {
-        ...getCollapseHandlers(groups, runLevels[index] ?? []),
+        ...getCollapseHandlers(groups, [index]),
         // The default has nothing to move or remove.
         ...(isDefault ? { onFold: fold } : actions),
       },
-      icon: runsApi.iconGroupRun(run, fields),
-      key: index === 0 ? FIRST_FACET_KEY : run.field,
-      label: runsApi.labelGroupRun(run, fields),
-      menu: toMenu(runLevels[index] ?? [], runsApi.toGroupValue(run.levels)),
-      title: runsApi.pathGroupRun(run, fields),
+      icon: levelsApi.iconStripLevel(level, fields),
+      key: index === 0 ? FIRST_FACET_KEY : level.field,
+      label: levelsApi.labelStripLevel(level, fields),
+      menu: toMenu([index], levelsApi.toGroupValue([level])),
+      title: levelsApi.pathStripLevel(level, fields),
     });
   }
 
@@ -120,13 +120,53 @@ export function useGroupFacets(
     }),
     names: [
       ...locked.names.before,
-      ...listGroupFacetNames({ fields, runs }),
+      ...listGroupFacetNames({ fields, grouping }),
       ...locked.names.after,
     ],
   };
 }
 
 // 🔏 Private Functions
+
+/**
+ * What a level's ellipsis does: move it, keep only it, remove it or fold the strip.
+ */
+function createLevelActions(
+  context: Readonly<{
+    fold: UseGroupFacetsProperties["fold"];
+    grouping: readonly EventGroupLevelInput[];
+    index: number;
+    moveListItem: UseGroupStripLevelsResult["moveListItem"];
+    onChange: (grouping: EventGroupLevelInput[]) => void;
+  }>,
+): QueryFacetEllipsisCapabilities {
+  const { fold, grouping, index, moveListItem, onChange } = context;
+
+  return {
+    onFold: fold,
+    onMoveLeft:
+      index === 0
+        ? undefined
+        : () => {
+            onChange(moveListItem(grouping, index, -1));
+          },
+    onMoveRight:
+      index === grouping.length - 1
+        ? undefined
+        : () => {
+            onChange(moveListItem(grouping, index, 1));
+          },
+    onOnly:
+      grouping.length === 1
+        ? undefined
+        : () => {
+            onChange(grouping.slice(index, index + 1));
+          },
+    onRemove: () => {
+      onChange(grouping.filter((_other, at) => at !== index));
+    },
+  };
+}
 
 /**
  * The tree the opener opens: every row of the grouping, a box on each parent that can be picked.
@@ -152,48 +192,5 @@ function createOpenerMenu(
     placeholder: GROUP_PLACEHOLDER,
     selectable: context.isOfferedRow,
     value: context.rowValues,
-  };
-}
-
-/**
- * What a run's ellipsis does: move it, keep only it, remove it or fold the strip.
- */
-function createRunActions(
-  context: Readonly<{
-    fold: UseGroupFacetsProperties["fold"];
-    index: number;
-    onChange: (grouping: EventGroupLevelInput[]) => void;
-    runs: readonly GroupRun[];
-    runsApi: UseGroupStripRunsResult;
-  }>,
-): QueryFacetEllipsisCapabilities {
-  const { fold, index, onChange, runs, runsApi } = context;
-  const { flattenGroupRuns, moveListItem } = runsApi;
-  const run = runs[index];
-  const isOnly = runs.length === 1;
-
-  return {
-    onFold: fold,
-    onMoveLeft:
-      index === 0
-        ? undefined
-        : () => {
-            onChange(flattenGroupRuns(moveListItem(runs, index, -1)));
-          },
-    onMoveRight:
-      index === runs.length - 1
-        ? undefined
-        : () => {
-            onChange(flattenGroupRuns(moveListItem(runs, index, 1)));
-          },
-    onOnly:
-      isOnly || run === undefined
-        ? undefined
-        : () => {
-            onChange(flattenGroupRuns([run]));
-          },
-    onRemove: () => {
-      onChange(flattenGroupRuns(runs.filter((_other, at) => at !== index)));
-    },
   };
 }

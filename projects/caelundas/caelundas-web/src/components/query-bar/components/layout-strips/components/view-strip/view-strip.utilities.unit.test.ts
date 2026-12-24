@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { keep, keepKinds, toViewSearch } from "./view-strip.utilities";
+import { keepKinds, keepValues, toViewSearch } from "./view-strip.utilities";
 
 describe(toViewSearch, () => {
   it("groups and sorts by the same fields, without boundaries", () => {
     const search = toViewSearch("one", [keepKinds("eclipse")], ["eclipse"]);
 
     expect(search.filter?.rules).toStrictEqual([
-      keep("event-type", ["event-type_eclipse"]),
+      keepValues("event-type", ["event-type_eclipse"]),
       {
         id: "view-omit-boundary",
         operator: "is_none_of",
