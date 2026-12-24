@@ -57,6 +57,12 @@ Each derivation is its own Nx target, run directly; there is no `sync-*` target 
 
 Every derivation at once: `pnpm exec nx run-many --targets=conventional-config,devcontainer-configuration,pull-request-template,skill-exclusions --configuration=write`. Codependix README blocks have no branch check: `nx run configuration:codependix:write` publishes them from the default branch.
 
+## CodeQL Alerts
+
+`Guard` fails with the CodeQL check, so fix the alert, not `Guard`. Find the value the alert traces before calling it a false positive. The `Analyze` job's log names the CodeQL version and the settings, such as `threat-models: local`, which counts environment variables as user input.
+
+When the alert page cannot be read, reproduce it: download that version's bundle from the `github/codeql-action` releases outside the repository, run `codeql database create` over the project's `src`, then `codeql database analyze` with the one query and `--threat-model=local`. The SARIF's `relatedLocations` name the source. Run it again on the fix, which should report nothing.
+
 ## Common Symptoms
 
 | Symptom                                   | Cause                        | Fix                                                                                   |
