@@ -72,6 +72,8 @@ Preview a merge without touching the worktree with `git merge-tree --write-tree 
 
 Completion: the pull request's state is `MERGED`.
 
+First list what is already queued with `gh api "repos/{owner}/{repo}/actions/runs?event=merge_group&per_page=10" --jq '.workflow_runs[] | select(.status != "completed") | .head_branch'`. When a queued pull request changes files yours changes, wait for it to merge and take step 2 first, since the conflict would eject yours after a full queue run.
+
 Enqueue once step 1 holds, the Preflight review condition holds, no `do-not-merge` label is present, and review threads are resolved. Finish every fix first: any push after enqueueing ejects the pull request. Once queued, the branch is locked: `disable_pr_auto_merge` does not dequeue, REST and MCP have no dequeue call, and a push is rejected (GH006). A fix that turns up after enqueueing therefore ships as a follow-up pull request once this one merges, without asking.
 
 ```bash
