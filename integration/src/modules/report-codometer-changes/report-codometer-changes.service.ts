@@ -5,11 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import {
-  ExecutionService,
-  GithubService,
-  NxService,
-} from "@codebase/processes";
+import { ExecutionService, GithubService } from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,
@@ -20,24 +16,32 @@ import {
   baselineFoundMessage,
   baselineSkippedMessage,
   BODY_FILE_NAME,
+  CHANGES_CLI,
+  CHANGES_CONFIGURATION,
+  CHANGES_ENVIRONMENT,
   CHANGES_PATTERN,
   failedMessage,
+  maximumSectionCharacters,
+  MERGE_CHECK_COMMAND,
   NO_BASELINE_MESSAGE,
+  NOT_A_MERGE_MESSAGE,
   PULL_REQUEST_UNSET_MESSAGE,
 } from "./report-codometer-changes.constants";
 
 import type { Environment } from "../../integration.types";
 import type {
   CodometerBaseline,
+  CodometerComparison,
   ReportCodometerChangesOutcome,
 } from "./report-codometer-changes.types";
+import type { ExecutionResult } from "@codebase/processes";
 
 /**
- * Writes codometer's changes onto a pull request body.
+ * Writes what a pull request changed onto its body.
  *
- * Fetches the baseline the latest green `main` run uploaded, when there is one,
- * and has `codometer-cli` diff this run's reports against it. A baseline that
- * cannot be fetched only costs the comparison; the report is still written.
+ * `codometer compare` compares the checked-out merge with its first parent, the
+ * base it was merged into. The baseline `main` uploaded, when there is one, gives only the bundle
+ * sizes, so one that cannot be fetched still leaves a report.
  */
 @Injectable()
 export class ReportCodometerChangesService {
@@ -46,7 +50,6 @@ export class ReportCodometerChangesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
-    private readonly nx: NxService,
     private readonly github: GithubService,
   ) {}
 
@@ -55,6 +58,20 @@ export class ReportCodometerChangesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Makes the empty file the description is put together in. */
+  private createBodyFile(): string {
+    const temporary =
+      this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir();
+    // A new private directory, so nobody else can have placed the file.
+    const bodyFile = path.join(
+      fs.mkdtempSync(path.join(temporary, "codometer-")),
+      BODY_FILE_NAME,
+    );
+    fs.writeFileSync(bodyFile, "");
+
+    return bodyFile;
+  }
 
   /** Downloads the newest baseline artifact `main` uploaded, if there is one. */
   private fetchBaseline(): CodometerBaseline {
@@ -104,30 +121,34 @@ export class ReportCodometerChangesService {
     };
   }
 
-  /**
-   * Has `codometer-cli` write the changes to a file, then puts them in the
-   * pull request body. Measuring first keeps other writers' edits.
-   */
-  private rewriteBody(
-    pullRequest: string,
-    baseline: CodometerBaseline,
-    lines: string[],
-  ): ReportCodometerChangesOutcome {
-    const temporary =
-      this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir();
-    // A new private directory, so nobody else can have placed the file.
-    const bodyFile = path.join(
-      fs.mkdtempSync(path.join(temporary, "codometer-")),
-      BODY_FILE_NAME,
-    );
-    fs.writeFileSync(bodyFile, "");
+  /** Has `codometer compare` write the section into `bodyFile`. */
+  private measureChanges({
+    baseline,
+    body,
+    bodyFile,
+    pullRequest,
+  }: CodometerComparison): ExecutionResult {
+    const server =
+      this.configService.get("GITHUB_SERVER_URL", { infer: true }) ??
+      "https://github.com";
+    const repository = this.configService.get("GITHUB_REPOSITORY", {
+      infer: true,
+    });
 
-    const { status } = this.nx.run(
+    return this.execution.execute(
       [
-        "run",
-        "codometer-cli:start",
-        "--",
-        "changes",
+        "node",
+        "--import",
+        "@swc-node/register/esm-register",
+        CHANGES_CLI,
+        "compare",
+        `--config=${CHANGES_CONFIGURATION}`,
+        // The base exactly as merged, however its branch has moved since.
+        "--base=HEAD^1",
+        // The checked-out merge, so files the job made are no part of it.
+        "--head=HEAD",
+        `--pull-request-url=${server}/${repository}/pull/${pullRequest}`,
+        `--maximum-characters=${String(maximumSectionCharacters(body))}`,
         ...(baseline.kind === "found"
           ? [
               `--baseline=${BASELINE_DIRECTORY}`,
@@ -136,18 +157,13 @@ export class ReportCodometerChangesService {
           : []),
         `--markdown=${bodyFile}`,
       ],
-      { output: "inherit" },
+      { env: CHANGES_ENVIRONMENT, output: "inherit" },
     );
+  }
 
-    if (status !== 0) {
-      return {
-        exitCode: status,
-        lines: [...lines, failedMessage("Measuring the changes", "")],
-      };
-    }
-
-    const changes = fs.readFileSync(bodyFile, "utf8").trim();
-    const body = this.execution.execute([
+  /** Reads the pull request's description as it is now. */
+  private readBody(pullRequest: string): ExecutionResult {
+    return this.execution.execute([
       "gh",
       "pr",
       "view",
@@ -155,25 +171,56 @@ export class ReportCodometerChangesService {
       "--json=body",
       "--jq=.body",
     ]);
+  }
 
-    if (body.status !== 0) {
-      return {
-        exitCode: body.status,
-        lines: [
-          ...lines,
-          failedMessage(
-            "Reading the pull request",
-            this.execution.stderrOf(body).trim(),
-          ),
-        ],
-      };
+  /**
+   * Puts the changes in the description. It is read again after measuring,
+   * which keeps what others wrote meanwhile.
+   */
+  private rewriteBody(
+    comparison: Omit<CodometerComparison, "body" | "bodyFile">,
+    lines: string[],
+  ): ReportCodometerChangesOutcome {
+    const { pullRequest } = comparison;
+    const failure = (
+      step: string,
+      result: ExecutionResult,
+    ): ReportCodometerChangesOutcome => ({
+      exitCode: result.status,
+      lines: [
+        ...lines,
+        failedMessage(step, this.execution.stderrOf(result).trim()),
+      ],
+    });
+    const first = this.readBody(pullRequest);
+
+    if (first.status !== 0) {
+      return failure("Reading the pull request", first);
+    }
+
+    const bodyFile = this.createBodyFile();
+    const measured = this.measureChanges({
+      ...comparison,
+      body: first.stdout,
+      bodyFile,
+    });
+
+    if (measured.status !== 0) {
+      return failure("Measuring the changes", measured);
+    }
+
+    const changes = fs.readFileSync(bodyFile, "utf8").trim();
+    const latest = this.readBody(pullRequest);
+
+    if (latest.status !== 0) {
+      return failure("Reading the pull request", latest);
     }
 
     fs.writeFileSync(
       bodyFile,
-      CHANGES_PATTERN.test(body.stdout)
-        ? body.stdout.replace(CHANGES_PATTERN, () => changes)
-        : `${body.stdout.trimEnd()}\n\n${changes}\n`,
+      CHANGES_PATTERN.test(latest.stdout)
+        ? latest.stdout.replace(CHANGES_PATTERN, () => changes)
+        : `${latest.stdout.trimEnd()}\n\n${changes}\n`,
     );
 
     const edited = this.execution.execute([
@@ -186,22 +233,13 @@ export class ReportCodometerChangesService {
 
     return edited.status === 0
       ? { exitCode: 0, lines }
-      : {
-          exitCode: edited.status,
-          lines: [
-            ...lines,
-            failedMessage(
-              "Editing the pull request",
-              this.execution.stderrOf(edited).trim(),
-            ),
-          ],
-        };
+      : failure("Editing the pull request", edited);
   }
 
   // 🌎 Public Methods
 
   /**
-   * Fetches the baseline and rewrites the pull request body with its changes.
+   * Fetches the baseline and writes the pull request's changes into its body.
    * @returns Lines to print, and the failed step's exit code.
    */
   public report(): ReportCodometerChangesOutcome {
@@ -211,9 +249,13 @@ export class ReportCodometerChangesService {
       return { exitCode: 1, lines: [PULL_REQUEST_UNSET_MESSAGE] };
     }
 
+    if (this.execution.execute(MERGE_CHECK_COMMAND).status !== 0) {
+      return { exitCode: 1, lines: [NOT_A_MERGE_MESSAGE] };
+    }
+
     const baseline = this.fetchBaseline();
 
-    return this.rewriteBody(pullRequest, baseline, [
+    return this.rewriteBody({ baseline, pullRequest }, [
       baseline.kind === "found"
         ? baselineFoundMessage(baseline.url)
         : baseline.line,

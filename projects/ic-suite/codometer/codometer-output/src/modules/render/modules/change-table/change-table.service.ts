@@ -77,7 +77,9 @@ export class ChangeTableService {
       .values()) {
       if (group.length === 1) continue;
       for (const item of group) {
-        names.set(item, `${item.project}/${item.name}`);
+        // A name such as a route already starts with the slash.
+        const separator = item.name.startsWith("/") ? "" : "/";
+        names.set(item, `${item.project}${separator}${item.name}`);
       }
     }
 

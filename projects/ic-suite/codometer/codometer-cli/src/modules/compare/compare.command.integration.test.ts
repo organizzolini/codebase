@@ -14,9 +14,9 @@ import {
 
 import { CodometerCliModule } from "../../codometer-cli.module";
 
-import { ChangesCommand } from "./changes.command";
+import { CompareCommand } from "./compare.command";
 
-import type { ChangesRunOptions } from "@codometer/core";
+import type { CompareRunOptions } from "@codometer/core";
 
 /** The top configuration, which declares one change type. */
 const CONFIGURATION = JSON.stringify({
@@ -40,7 +40,7 @@ const CONFIGURATION = JSON.stringify({
 
 /** A repository on a branch off `main`, with one module committed on it and another not. */
 function createBranch(): string {
-  const root = createTemporaryDirectory("codometer-changes");
+  const root = createTemporaryDirectory("codometer-compare");
   const environment = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
   );
@@ -73,8 +73,8 @@ function createBranch(): string {
 }
 
 /** Runs the real command, and returns what it printed and logged, and how it exited. */
-async function runChanges(
-  options: ChangesRunOptions,
+async function runCompare(
+  options: CompareRunOptions,
 ): Promise<{ errors: unknown[][]; exitCode: unknown; stdout: string }> {
   const logged = vi.spyOn(LoggerService.prototype, "error");
   const output = captureOutput();
@@ -83,7 +83,7 @@ async function runChanges(
   }).compile();
 
   process.exitCode = 0;
-  await module.get(ChangesCommand, { strict: false }).run([], options);
+  await module.get(CompareCommand, { strict: false }).run([], options);
 
   const { exitCode } = process;
 
@@ -96,7 +96,7 @@ async function runChanges(
   return { errors, exitCode, stdout: output.stdout() };
 }
 
-describe("changes command over a real branch", () => {
+describe("compare command over a real branch", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -113,7 +113,7 @@ describe("changes command over a real branch", () => {
   it("prints the table, with no bundle sizes when nothing is built", async () => {
     const root = enterBranch();
 
-    const { exitCode, stdout } = await runChanges({
+    const { exitCode, stdout } = await runCompare({
       base: "main",
       config: path.join(root, "codometer.config.json"),
     });
@@ -128,7 +128,7 @@ describe("changes command over a real branch", () => {
   it("leaves the working tree out when given --head", async () => {
     const root = enterBranch();
 
-    const { stdout } = await runChanges({
+    const { stdout } = await runCompare({
       base: "main",
       config: path.join(root, "codometer.config.json"),
       head: "HEAD",
@@ -141,7 +141,7 @@ describe("changes command over a real branch", () => {
   it("compares in --directory, reading --config from where it runs", async () => {
     const root = createBranch();
 
-    const { exitCode, stdout } = await runChanges({
+    const { exitCode, stdout } = await runCompare({
       base: "main",
       config: path.relative(
         process.cwd(),
@@ -158,7 +158,7 @@ describe("changes command over a real branch", () => {
     const root = enterBranch();
     const output = path.join(root, "section.md");
     const read = async (maximumCharacters?: string): Promise<string> => {
-      await runChanges({
+      await runCompare({
         base: "main",
         config: path.join(root, "codometer.config.json"),
         maximumCharacters,
@@ -185,7 +185,7 @@ describe("changes command over a real branch", () => {
   it("refuses a configuration with no changes", async () => {
     const root = enterBranch();
 
-    const { errors, exitCode, stdout } = await runChanges({
+    const { errors, exitCode, stdout } = await runCompare({
       base: "main",
       config: path.join(root, "plain.config.json"),
     });
@@ -200,7 +200,7 @@ describe("changes command over a real branch", () => {
   it.each(["nowhere", "--all"])("refuses --base %s", async (base) => {
     const root = enterBranch();
 
-    const { errors, exitCode } = await runChanges({
+    const { errors, exitCode } = await runCompare({
       base,
       config: path.join(root, "codometer.config.json"),
     });
@@ -221,7 +221,7 @@ describe("changes command over a real branch", () => {
     writeFileTree(root, { "codometer.config.json": CONFIGURATION });
     vi.spyOn(process, "cwd").mockReturnValue(root);
 
-    const { errors, exitCode } = await runChanges({
+    const { errors, exitCode } = await runCompare({
       base: "main",
       config: path.join(root, "codometer.config.json"),
     });
@@ -232,18 +232,23 @@ describe("changes command over a real branch", () => {
     );
   });
 
-  it("prints the report of today without --base", async () => {
+  it.each([
+    {
+      options: { config: "codometer.config.json" },
+      reason: "--base is required, naming the ref the branch left.",
+    },
+    {
+      options: { base: "main" },
+      reason:
+        "--config is required, naming the configuration that declares `changes`.",
+    },
+  ])("refuses $options, printing nothing", async ({ options, reason }) => {
     enterBranch();
 
-    const { stdout } = await runChanges({});
-    const { stdout: ignored } = await runChanges({
-      head: "HEAD",
-      maximumCharacters: "1",
-    });
+    const { errors, exitCode, stdout } = await runCompare(options);
 
-    expect(stdout).toContain(
-      "_No `main` baseline was found, so nothing here is compared with `main`._",
-    );
-    expect(ignored).toBe(stdout);
+    expect(exitCode).toBe(1);
+    expect(errors).toStrictEqual(refusal(reason));
+    expect(stdout).toBe("");
   });
 });

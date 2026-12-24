@@ -4,7 +4,6 @@ import type {
   CodometerReport,
   CodometerSeverity,
   MetricUnit,
-  ReportFailure,
 } from "@codometer/interface";
 
 /** The two sides of one project; a side with no report is undefined. */
@@ -47,12 +46,6 @@ export interface ComparedMetric {
   value: number;
 }
 
-/** Rows, plus failed inputs and limits that rows alone would hide. */
-export interface MetricCollection {
-  failures: ProjectFailure[];
-  rows: MetricRow[];
-}
-
 /** A metric with its measuring project and baseline. */
 export interface MetricRow extends ComparedMetric {
   baseValue: number | undefined;
@@ -65,8 +58,3 @@ export interface MetricRow extends ComparedMetric {
 
 /** How hard a breached limit lands: advisory, or fatal. */
 export type MetricSeverity = CodometerSeverity;
-
-/** A failed project run; an `input` failure omits that input's rows. */
-export interface ProjectFailure extends ReportFailure {
-  project: string;
-}

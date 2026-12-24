@@ -17,34 +17,31 @@ import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ChangesCommand } from "./changes.command";
+import { CompareCommand } from "./compare.command";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { CodometerChangeReport } from "@codometer/interface";
-import type { MetricCollection } from "@codometer/output";
-
-const collection: MetricCollection = { failures: [], rows: [] };
 
 const changeReport = createMock<CodometerChangeReport>({
   failures: [],
   items: [],
 });
 
-/** What the ChangesCommand is built with. */
+/** What the CompareCommand is built with. */
 const DEPENDENCIES = {
   imports: [CodometerConfigurationModule],
   mocks: [ChangesService, RunService],
 } satisfies TestingModuleOptions;
 
-describe(ChangesCommand, () => {
-  let command: ChangesCommand;
+describe(CompareCommand, () => {
+  let command: CompareCommand;
   let changesService: ChangesService;
   let logger: LoggerService;
   let runService: RunService;
 
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
-      ChangesCommand,
+      CompareCommand,
       DEPENDENCIES,
     );
 
@@ -55,9 +52,7 @@ describe(ChangesCommand, () => {
   });
 
   beforeEach(() => {
-    vi.mocked(runService.collectChanges).mockReturnValue(collection);
     vi.mocked(runService.emitChanges).mockResolvedValue();
-    vi.mocked(runService.emitChangeReport).mockResolvedValue();
     vi.mocked(changesService.report).mockResolvedValue({
       report: changeReport,
       types: [],
@@ -70,13 +65,13 @@ describe(ChangesCommand, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ChangesCommand, DEPENDENCIES);
+    const { instance } = await buildTestingModule(CompareCommand, DEPENDENCIES);
 
-    expect(instance).toBeInstanceOf(ChangesCommand);
+    expect(instance).toBeInstanceOf(CompareCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(ChangesCommand, DEPENDENCIES);
+    await expectLoggerContext(CompareCommand, DEPENDENCIES);
   });
 
   it.each([
@@ -96,39 +91,6 @@ describe(ChangesCommand, () => {
   it("defaults the directory to the process working directory", () => {
     expect(command.parseDirectory("/some/directory")).toBe("/some/directory");
     expect(command.parseDirectory(undefined)).toBe(process.cwd());
-  });
-
-  it("hands its options and the working directory to the run", async () => {
-    const options = { baseline: ".baseline", output: "section.md" };
-
-    await command.run([], options);
-
-    expect(runService.collectChanges).toHaveBeenCalledExactlyOnceWith(
-      options,
-      process.cwd(),
-    );
-    expect(runService.emitChanges).toHaveBeenCalledExactlyOnceWith(
-      options,
-      collection,
-    );
-  });
-
-  it("logs how many rows and failures it collected, before it emits them", async () => {
-    vi.mocked(runService.collectChanges).mockReturnValue({
-      failures: [],
-      rows: [createMock<MetricCollection["rows"][number]>()],
-    });
-
-    await command.run([], {});
-
-    expect(logger.info).toHaveBeenCalledWith(
-      "⏲️ Collected the codometer change report",
-      undefined,
-      { failures: 0, rows: 1 },
-    );
-    expect(logger.info).toHaveBeenCalledBefore(
-      vi.mocked(runService.emitChanges),
-    );
   });
 
   it.each([
@@ -158,12 +120,11 @@ describe(ChangesCommand, () => {
       head: undefined,
       workingDirectory: process.cwd(),
     });
-    expect(runService.emitChangeReport).toHaveBeenCalledExactlyOnceWith(
+    expect(runService.emitChanges).toHaveBeenCalledExactlyOnceWith(
       options,
       changeReport,
       [],
     );
-    expect(runService.collectChanges).not.toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith(
       "⏲️ Compared the branch with its base",
       undefined,
@@ -171,6 +132,9 @@ describe(ChangesCommand, () => {
         failures: 0,
         items: 0,
       },
+    );
+    expect(logger.info).toHaveBeenCalledBefore(
+      vi.mocked(runService.emitChanges),
     );
   });
 
@@ -195,13 +159,17 @@ describe(ChangesCommand, () => {
   });
 
   it.each([
+    {
+      options: { base: undefined },
+      reason: "--base is required, naming the ref the branch left.",
+    },
     { options: { base: "" }, reason: "--base needs a ref." },
     { options: { base: "main", head: "" }, reason: "--head needs a ref." },
-    {
-      options: { base: "main", config: undefined },
+    ...[undefined, ""].map((config) => ({
+      options: { base: "main", config },
       reason:
-        "--base needs --config, naming the configuration that declares `changes`.",
-    },
+        "--config is required, naming the configuration that declares `changes`.",
+    })),
     ...["", "0", "-1", "1.5", "1e3", "many", "9".repeat(400)].map(
       (maximumCharacters) => ({
         options: { base: "main", maximumCharacters },
@@ -218,7 +186,7 @@ describe(ChangesCommand, () => {
     );
     expect(process.exitCode).toBe(1);
     expect(changesService.report).not.toHaveBeenCalled();
-    expect(runService.emitChangeReport).not.toHaveBeenCalled();
+    expect(runService.emitChanges).not.toHaveBeenCalled();
   });
 
   it.each([new Error("No."), "No."])(

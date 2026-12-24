@@ -1,6 +1,6 @@
 # Declaring what a change report lists
 
-`codometer changes --base <ref>` lists the items a branch created, updated,
+`codometer compare --base <ref>` lists the items a branch created, updated,
 deleted and moved. You declare what counts as an item under `changes`, in the
 configuration `--config` names. Without that entry the command is refused.
 
@@ -144,9 +144,3 @@ Problems, not here. So a file is listed when:
 
 When a file that matters keeps appearing there, declare a type for it. When it
 never matters to a reader, add it to `ignore`.
-
-## Without `--base`
-
-`codometer changes --baseline <directory>` needs no `changes` entry. It prints
-an older report: each project's `codometer-report.json` compared with the copy
-under that directory. With `--base`, `--baseline` is read for bundle sizes only.

@@ -1,11 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
+import { isCounted } from "../../../items/items.utilities";
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
 import { pathPrefixOf } from "../ownership/ownership.utilities";
 
 import type { TreeItem } from "../../../items/items.types";
 import type {
+  FolderClaim,
   ItemPair,
   MatchKeys,
   PairArguments,
@@ -46,6 +48,51 @@ export class PairingService {
   }
 
   /**
+   * The after folder items more than half of a folder's counted files were renamed into, or half for one of its name. A split claims neither.
+   */
+  private claimsOf(
+    before: TreeItem,
+    candidates: TreeItem[],
+    state: PairingState,
+  ): FolderClaim[] {
+    const prefix = pathPrefixOf(before.extent.path);
+    const weighed = (filePath: string): boolean =>
+      filePath.startsWith(prefix) && state.weighs(before, filePath);
+    const { before: tree, files } = state.branch;
+    const total = tree.paths.filter((each) => weighed(each)).length;
+    const moved = files.flatMap((file) =>
+      file.after && file.before && weighed(file.before) ? [file.after] : [],
+    );
+    const holding = candidates.flatMap((after) => {
+      const folder = pathPrefixOf(after.extent.path);
+      const count = moved.filter((each) => each.startsWith(folder)).length;
+      const sameName =
+        after.name === before.name && after.project === before.project;
+      const held = count > total / 2 || (sameName && count === total / 2);
+
+      return count > 0 && held ? [{ after, count, folder }] : [];
+    });
+
+    return [...this.groupBy(holding, ({ count }) => count).values()]
+      .filter((equals) => {
+        const deepest = equals.reduce((one, other) =>
+          other.folder.length > one.folder.length ? other : one,
+        );
+
+        // Folders inside one another share files; any others split them.
+        return equals.every(({ folder }) => deepest.folder.startsWith(folder));
+      })
+      .flat()
+      .map(({ after, count, folder }) => ({
+        after,
+        before,
+        count,
+        depth: folder.length,
+        share: count / total,
+      }));
+  }
+
+  /**
    * An item's own code: a declaration's, else its declaring file's without imports. A `folders` item has none.
    */
   private codeOf(
@@ -69,43 +116,35 @@ export class PairingService {
   }
 
   /**
-   * The after folder item most of a folder's files were renamed into, when that is more than half of them. The deepest of equals.
+   * Gives each new folder to its strongest claim: by count, then share, then depth. Equal claimants both go without.
    */
-  private folderHolding(
-    { extent }: TreeItem,
-    candidates: TreeItem[],
-    { before: { paths }, files }: PairArguments["branch"],
-  ): TreeItem | undefined {
-    const prefix = pathPrefixOf(extent.path);
-    const half = paths.filter((each) => each.startsWith(prefix)).length / 2;
-    const moved = files.flatMap(({ after, before }) =>
-      after && before?.startsWith(prefix) ? [after] : [],
+  private giveFolders(claims: FolderClaim[]): ItemPair[] {
+    const ranked = claims.toSorted(
+      (one, other) =>
+        other.count - one.count ||
+        other.share - one.share ||
+        other.depth - one.depth,
     );
-    let found: undefined | { count: number; item: TreeItem };
+    const levels = this.groupBy(
+      ranked,
+      ({ count, share }) => `${share}\0${count}`,
+    );
+    const taken = new Set<TreeItem>();
+    const pairs: ItemPair[] = [];
 
-    for (const item of candidates) {
-      const folder = pathPrefixOf(item.extent.path);
-      const count = moved.filter((each) => each.startsWith(folder)).length;
-      const better =
-        !found ||
-        count > found.count ||
-        (count === found.count &&
-          folder.length > pathPrefixOf(found.item.extent.path).length);
-
-      if (count > half && better) {
-        found = { count, item };
-      }
+    for (const level of levels.values()) {
+      pairs.push(...this.settle(level, taken));
     }
 
-    return found?.item;
+    return pairs;
   }
 
   /** Items by the key each has, in order; one without a key is left out. */
-  private groupBy(
-    items: Set<TreeItem>,
-    key: MatchKeys["after"],
-  ): Map<string, TreeItem[]> {
-    const groups = new Map<string, TreeItem[]>();
+  private groupBy<Item, Key>(
+    items: Item[],
+    key: (item: Item) => Key | undefined,
+  ): Map<Key, Item[]> {
+    const groups = new Map<Key, Item[]>();
 
     for (const item of items) {
       const found = key(item);
@@ -122,8 +161,8 @@ export class PairingService {
 
   /** Pairs the items left on both sides that share a key. */
   private matchBy(left: Unpaired, keys: MatchKeys): ItemPair[] {
-    const after = this.groupBy(left.after, keys.after);
-    const before = this.groupBy(left.before, keys.before);
+    const after = this.groupBy([...left.after], keys.after);
+    const before = this.groupBy([...left.before], keys.before);
     const pairs: ItemPair[] = [];
 
     for (const [key, old] of before) {
@@ -150,16 +189,17 @@ export class PairingService {
     state: PairingState,
     accepts: (before: TreeItem, after: TreeItem) => boolean,
   ): ItemPair[] {
-    const pairs: ItemPair[] = [];
+    const claims = [...left.before].flatMap((before) =>
+      this.claimsOf(
+        before,
+        [...left.after].filter((each) => accepts(before, each)),
+        state,
+      ),
+    );
+    const pairs = this.giveFolders(claims);
 
-    for (const before of left.before) {
-      const candidates = [...left.after].filter((each) =>
-        accepts(before, each),
-      );
-      const after = this.folderHolding(before, candidates, state.branch);
-
-      if (after) {
-        pairs.push({ after, before });
+    for (const { after, before } of pairs) {
+      if (after && before) {
         left.before.delete(before);
         left.after.delete(after);
       }
@@ -302,15 +342,43 @@ export class PairingService {
     return `${filePath}\0${name}`;
   }
 
+  /**
+   * The pairs of equally strong claims, marking what they spend. A before takes its deepest free folder.
+   */
+  private settle(level: FolderClaim[], taken: Set<TreeItem>): ItemPair[] {
+    const choices = new Map<TreeItem, FolderClaim>();
+
+    for (const claim of level) {
+      const free = !taken.has(claim.before) && !taken.has(claim.after);
+
+      if (free && !choices.has(claim.before)) {
+        choices.set(claim.before, claim);
+      }
+    }
+
+    const byFolder = this.groupBy([...choices.values()], ({ after }) => after);
+
+    return [...byFolder].flatMap(([after, sharing]) => {
+      const [first, second] = sharing;
+      taken.add(after);
+
+      for (const { before } of sharing) {
+        taken.add(before);
+      }
+
+      return first && !second ? [{ after, before: first.before }] : [];
+    });
+  }
+
   /** The items whose folder holds another of them. */
   private sharingFolders(items: Set<TreeItem>): TreeItem[] {
-    const folders = this.groupBy(items, ({ extent }) => extent.path);
+    const folders = this.groupBy([...items], ({ extent }) => extent.path);
 
     return [...folders.values()].filter(({ length }) => length > 1).flat();
   }
 
   /** What the stages share: git's renames applied, and each item's code once. */
-  private start({ branch }: PairArguments): PairingState {
+  private start({ branch, settings }: PairArguments): PairingState {
     const codes = new Map<TreeItem, string | undefined>();
 
     return {
@@ -323,6 +391,11 @@ export class PairingService {
         return codes.get(item);
       },
       translated: ({ path }) => branch.renames.get(path) ?? path,
+      weighs: ({ type }, filePath) =>
+        settings.types.some(
+          (each) =>
+            each.label === type && isCounted(settings.ignore, each, filePath),
+        ),
     };
   }
 

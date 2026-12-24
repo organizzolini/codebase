@@ -17,6 +17,11 @@ export class RenderFormatService {
 
   // 🔏 Private Methods
 
+  /** Puts text on one line, whichever of the four line ends it holds. */
+  private flatten(text: string): string {
+    return text.replaceAll(/\s*[\n\r\u2028\u2029]+\s*/g, " ");
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -29,9 +34,11 @@ export class RenderFormatService {
     return `${(bytes / 1000).toFixed(2)} kB`;
   }
 
-  /** Escapes table cell text: a pipe ends a cell, even inside code. */
+  /**
+   * Escapes table cell text: a pipe ends a cell, even inside code. Backslashes before one go, since a second would end it too.
+   */
   public formatCell(text: string): string {
-    return text.replaceAll("|", String.raw`\|`);
+    return this.flatten(text).replaceAll(/(?<!\\)\\*\|/g, String.raw`\|`);
   }
 
   /**
@@ -40,7 +47,7 @@ export class RenderFormatService {
   public formatCode(text: string): string {
     // Two bare fences would open a span, not make an empty one.
     if (text === "") return "";
-    const line = text.replaceAll(/\s*[\n\r]+\s*/g, " ");
+    const line = this.flatten(text);
     const runs: string[] = line.match(/`+/g) ?? [];
     const fence = "`".repeat(Math.max(0, ...runs.map((run) => run.length)) + 1);
     // One space each side is stripped again, so it only keeps the fence apart.
@@ -64,7 +71,7 @@ export class RenderFormatService {
 
   /** Code for a line of HTML, where markdown's backticks show literally. */
   public formatHtmlCode(text: string): string {
-    const escaped = text
+    const escaped = this.flatten(text)
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;");

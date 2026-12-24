@@ -2,35 +2,35 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ComparisonService } from "../../../comparison/comparison.service";
 import { RenderFormatService } from "../../../render-format/render-format.service";
-import { TABLE_HEADER } from "../../render.constants";
 
 import { MetricTablesService } from "./metric-tables.service";
+import { ComparisonService } from "./modules/comparison/comparison.service";
 
-import type { MetricRow } from "../../../comparison/comparison.types";
-import type { ProjectMetrics } from "@codometer/interface";
+import type { MetricRow } from "./modules/comparison/comparison.types";
+import type { ProjectMetrics, ReportTarget } from "@codometer/interface";
+
+/** A project whose one metric went from one value to another. */
+function buildChange(
+  before: number,
+  after: number,
+  {
+    breach,
+    project = "logger",
+  }: { breach?: "fail" | "warn"; project?: string } = {},
+): ProjectMetrics {
+  return {
+    after: buildSide([{ ...(breach && { breach }), value: after }]),
+    before: buildSide([{ value: before }]),
+    project,
+  };
+}
 
 /** One side's report holding the byte metrics named, and their values. */
 function buildReport(values: Record<string, number>): ProjectMetrics["after"] {
-  return {
-    failures: [],
-    targets: [
-      {
-        empty: false,
-        files: 1,
-        metrics: Object.entries(values).map(([name, value]) => ({
-          instances: null,
-          limits: [],
-          name,
-          path: name,
-          unit: "bytes",
-          value,
-        })),
-        name: "dist",
-      },
-    ],
-  };
+  return buildSide(
+    Object.entries(values).map(([name, value]) => ({ name, value })),
+  );
 }
 
 /** Builds a row with only the fields a case cares about. */
@@ -48,6 +48,44 @@ function buildRow(overrides: Partial<MetricRow> = {}): MetricRow {
     unit: "bytes",
     value: 1000,
     ...overrides,
+  };
+}
+
+/** One side of a project, holding the metrics given. */
+function buildSide(
+  metrics: (Partial<Pick<ReportTarget["metrics"][number], "unit">> & {
+    breach?: "fail" | "warn";
+    name?: string;
+    value: number;
+  })[],
+  empty = false,
+): ProjectMetrics["after"] {
+  return {
+    failures: [],
+    targets: [
+      {
+        empty,
+        files: 1,
+        metrics: metrics.map(
+          ({
+            breach,
+            name = "Compiled JavaScript",
+            unit = "bytes",
+            value,
+          }) => ({
+            instances: null,
+            limits: breach
+              ? [{ breached: true, label: null, severity: breach, value: 1 }]
+              : [],
+            name,
+            path: name,
+            unit,
+            value,
+          }),
+        ),
+        name: "dist",
+      },
+    ],
   };
 }
 
@@ -104,20 +142,20 @@ describe(MetricTablesService, () => {
     });
   });
 
-  describe("renderProjects", () => {
+  describe("renderFold", () => {
+    /** The fold as one document. */
+    function render(...metrics: ProjectMetrics[]): string {
+      return service.renderFold(metrics).join("\n");
+    }
+
     it("tables the changed metrics of each project in name order", () => {
-      const lines = service.renderProjects({
-        failures: [],
-        header: TABLE_HEADER,
-        rows: [
-          buildRow({ baseValue: 1000, project: "b", value: 1200 }),
-          buildRow({ baseValue: 1000, project: "a", value: 900 }),
-        ],
-        skipsNewProjects: true,
-      });
+      const lines = service.renderFold([
+        buildChange(1000, 1200, { project: "b" }),
+        buildChange(1000, 900, { project: "a" }),
+      ]);
 
       expect(
-        lines.filter((line) => line.startsWith("<summary>")),
+        lines.filter((line) => line.startsWith("<summary><code>")),
       ).toStrictEqual([
         "<summary><code>a</code> — 1 changed</summary>",
         "<summary><code>b</code> — 1 changed</summary>",
@@ -125,42 +163,111 @@ describe(MetricTablesService, () => {
     });
 
     it("escapes a project's name, which sits in a line of HTML", () => {
-      const lines = service.renderProjects({
-        failures: [
-          {
-            kind: "input",
-            project: "<a&b>",
-            reason: "broken",
-            subject: "dist",
-          },
-        ],
-        header: TABLE_HEADER,
-        rows: [],
-        skipsNewProjects: false,
-      });
-
-      expect(lines).toContain(
-        "<summary><code>&lt;a&amp;b&gt;</code></summary>",
+      expect(render(buildChange(1000, 900, { project: "<a&b>" }))).toContain(
+        "<code>&lt;a&amp;b&gt;</code>",
       );
     });
-  });
 
-  describe("renderFold", () => {
     it("says nothing when no project's metrics changed", () => {
-      const report = buildReport({ size: 10 });
+      expect(render(buildChange(1000, 1000))).toBe("");
+    });
 
-      expect(
-        service.renderFold([{ after: report, before: report, project: "api" }]),
-      ).toStrictEqual([]);
+    it("gives a project with a changed metric its own collapsed block", () => {
+      const document = render(buildChange(1000, 1200));
+
+      expect(document).not.toContain("<details open>");
+      expect(document).toContain("<code>logger</code> — 1 changed");
+      expect(document).toContain("| | Metric | Value | Before | Change |");
+      expect(document).toContain(
+        "| 📈 | Compiled JavaScript | 1.20 kB | 1.00 kB | +0.20 kB |",
+      );
     });
 
     it("tables a new project's metrics with nothing under Before", () => {
-      const lines = service.renderFold([
-        { after: buildReport({ size: 1000 }), before: undefined, project: "a" },
-      ]);
+      const document = render({
+        after: buildSide([{ name: "size", value: 1000 }]),
+        before: undefined,
+        project: "a",
+      });
 
-      expect(lines).toContain("| | Metric | Value | Before | Change |");
-      expect(lines).toContain("| 🆕 | size | 1.00 kB | — | — |");
+      expect(document).toContain("| 🆕 | size | 1.00 kB | — | — |");
+    });
+
+    it("omits a project with nothing changed", () => {
+      const document = render(
+        buildChange(1000, 1000, { project: "logger" }),
+        buildChange(1000, 1200, { project: "lexico" }),
+      );
+
+      expect(document).not.toContain("logger");
+      expect(document).toContain("lexico");
+    });
+
+    it("opens a project's block when it has a breach", () => {
+      expect(render(buildChange(1000, 1200, { breach: "fail" }))).toContain(
+        "<details open>",
+      );
+    });
+
+    it("formats a plain count metric without byte units", () => {
+      const document = render({
+        after: buildSide([{ unit: null, value: 23 }]),
+        before: buildSide([{ unit: null, value: 20 }]),
+        project: "logger",
+      });
+
+      expect(document).toContain("| 23 | 20 | +3 |");
+    });
+
+    it("marks a removed metric with strikethrough and no current value", () => {
+      const document = render({
+        after: buildSide([{ name: "kept", value: 1 }]),
+        before: buildSide([{ name: "kept", value: 1 }, { value: 500 }]),
+        project: "logger",
+      });
+
+      expect(document).toContain("| 🗑️ | ~~Compiled JavaScript~~ | — |");
+    });
+
+    it("marks a warn breach distinctly from a fail breach", () => {
+      const document = render(buildChange(1000, 1200, { breach: "warn" }));
+
+      expect(document).toContain("❗");
+      expect(document).not.toContain("❌");
+    });
+
+    it("marks a metric that shrank distinctly from one that grew", () => {
+      expect(render(buildChange(1200, 1000))).toContain("📉");
+    });
+
+    it("marks an empty target distinctly from a breach or plain growth", () => {
+      const document = render({
+        after: buildSide([{ value: 0 }], true),
+        before: undefined,
+        project: "logger",
+      });
+
+      expect(document).toContain("⁉️");
+      expect(document).not.toContain("🆕");
+    });
+
+    it("groups every changed metric of a project, however many there are", () => {
+      const metrics = (offset: number): { name: string; value: number }[] =>
+        Array.from({ length: 205 }, (_, index) => ({
+          name: `codebase.metric-${index}`,
+          value: 1000 + offset + index,
+        }));
+
+      const document = render({
+        after: buildSide(metrics(1)),
+        before: buildSide(metrics(0)),
+        project: "logger",
+      });
+
+      expect(document).toContain("<code>logger</code> — 205 changed");
+      expect(
+        document.split("\n").filter((line) => line.startsWith("| 📈")),
+      ).toHaveLength(205);
     });
   });
 
@@ -195,6 +302,31 @@ describe(MetricTablesService, () => {
         "- `cli`: gone (was 3.00 kB)",
         "- `web`: 0.90 kB (new)",
       ]);
+    });
+
+    it.each([
+      ["grew", 1_234_000, 1_234_004],
+      ["shrank", 1_234_000, 1_233_996],
+      ["grew, in megabytes", 2_000_000_000, 2_000_000_004],
+    ])(
+      "leaves out a size that %s by too little to show",
+      (_case, before, after) => {
+        expect(
+          service.renderSizes({
+            baselineUrl: undefined,
+            sizes: [buildChange(before, after, { breach: "fail" })],
+          }),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it("keeps the smallest change that shows", () => {
+      expect(
+        service.renderSizes({
+          baselineUrl: undefined,
+          sizes: [buildChange(1000, 1010)],
+        }),
+      ).toContain("- `logger`: 1.01 kB (+0.01 kB)");
     });
 
     it("says nothing with nothing to compare with", () => {

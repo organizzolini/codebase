@@ -1,11 +1,10 @@
-import { REPORT_FAILURE_KINDS } from "@codometer/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonService } from "./comparison.service";
 
-import type { MetricCollection, MetricSeverity } from "./comparison.types";
+import type { MetricRow, MetricSeverity } from "./comparison.types";
 import type {
   CodometerReport,
   MetricUnit,
@@ -90,7 +89,7 @@ describe(ComparisonService, () => {
     after: CodometerReport | undefined,
     before?: CodometerReport,
     project = "logging",
-  ): MetricCollection {
+  ): MetricRow[] {
     return service.compare({ after, before, project });
   }
 
@@ -112,32 +111,29 @@ describe(ComparisonService, () => {
         buildReport([buildMetricTarget({ value: 50 })]),
         buildReport([buildMetricTarget({ value: 40 })]),
       ),
-    ).toStrictEqual({
-      failures: [],
-      rows: [
-        {
-          baseValue: 40,
-          breach: undefined,
-          empty: false,
-          label: "Compiled JavaScript.size",
-          limit: undefined,
-          measured: true,
-          name: "Compiled JavaScript.size",
-          project: "logging",
-          removed: false,
-          unit: "bytes",
-          value: 50,
-        },
-      ],
-    });
+    ).toStrictEqual([
+      {
+        baseValue: 40,
+        breach: undefined,
+        empty: false,
+        label: "Compiled JavaScript.size",
+        limit: undefined,
+        measured: true,
+        name: "Compiled JavaScript.size",
+        project: "logging",
+        removed: false,
+        unit: "bytes",
+        value: 50,
+      },
+    ]);
   });
 
   it("finds nothing where neither side has a report", () => {
-    expect(compare(undefined)).toStrictEqual({ failures: [], rows: [] });
+    expect(compare(undefined)).toStrictEqual([]);
   });
 
   it("measures every row and compares none with no baseline", () => {
-    const { rows } = compare(
+    const rows = compare(
       buildReport([
         buildMetricTarget({ limit: 200, name: "Client JS", value: 100 }),
         buildMetricTarget({ value: 300 }),
@@ -152,7 +148,7 @@ describe(ComparisonService, () => {
   });
 
   it("reads every metric, not only the ones denominated in bytes", () => {
-    const { rows } = compare(
+    const rows = compare(
       buildReport([
         buildCountTarget("codebase.typescript.files", 22),
         buildMetricTarget({ value: 50 }),
@@ -176,7 +172,7 @@ describe(ComparisonService, () => {
         ]),
       ]);
 
-    const { rows } = compare(
+    const rows = compare(
       buildCustomCounterReport(15),
       buildCustomCounterReport(12),
     );
@@ -192,7 +188,7 @@ describe(ComparisonService, () => {
     const [row] = compare(
       buildReport([buildMetricTarget({ value: 50 })]),
       buildReport([buildMetricTarget({ value: 40 })]),
-    ).rows;
+    );
 
     expect(row?.baseValue).toBe(40);
     expect(row?.value).toBe(50);
@@ -200,7 +196,7 @@ describe(ComparisonService, () => {
   });
 
   it("joins on the metric name even when the limit was relabelled", () => {
-    const { rows } = compare(
+    const rows = compare(
       buildReport([
         buildMetricTarget({ label: "New label", limit: 100, value: 50 }),
       ]),
@@ -217,14 +213,14 @@ describe(ComparisonService, () => {
   it("labels a row with its own metric name when the limit wrote no label", () => {
     const [row] = compare(
       buildReport([buildMetricTarget({ name: "Library bundle", value: 50 })]),
-    ).rows;
+    );
 
     expect(row?.label).toBe("Library bundle.size");
     expect(row?.name).toBe("Library bundle.size");
   });
 
   it("marks a baseline metric the rebuild dropped as removed", () => {
-    const { rows } = compare(
+    const rows = compare(
       buildReport([buildMetricTarget({ value: 50 })]),
       buildReport([
         buildMetricTarget({ value: 40 }),
@@ -248,7 +244,7 @@ describe(ComparisonService, () => {
       buildMetricTarget({ name: "compiled", value: 10 }),
     ]);
 
-    const { rows } = compare(after, before);
+    const rows = compare(after, before);
 
     expect(
       rows.map((row) => [row.name, row.removed, row.measured, row.value]),
@@ -268,7 +264,7 @@ describe(ComparisonService, () => {
       buildMetricTarget({ name: "app.web", value: 10 }),
     ]);
 
-    const { rows } = compare(after, before);
+    const rows = compare(after, before);
     const removed = rows.filter((row) => row.removed).map((row) => row.name);
 
     expect(removed).toStrictEqual(["app.web.size"]);
@@ -283,7 +279,7 @@ describe(ComparisonService, () => {
       buildMetricTarget({ name: "compiled", value: 10 }),
     ]);
 
-    const [, row] = compare(after, before).rows;
+    const [, row] = compare(after, before);
 
     expect(row?.removed).toBe(true);
   });
@@ -292,7 +288,7 @@ describe(ComparisonService, () => {
     const [row] = compare(
       undefined,
       buildReport([buildMetricTarget({ value: 40 })]),
-    ).rows;
+    );
 
     expect(row?.measured).toBe(false);
     expect(row?.removed).toBe(false);
@@ -303,13 +299,12 @@ describe(ComparisonService, () => {
     const rows = [
       { empty: true, project: "lexico" },
       { empty: false, project: "logging" },
-    ].flatMap(
-      ({ empty, project }) =>
-        compare(
-          buildReport([buildMetricTarget({ empty, value: 0 })]),
-          undefined,
-          project,
-        ).rows,
+    ].flatMap(({ empty, project }) =>
+      compare(
+        buildReport([buildMetricTarget({ empty, value: 0 })]),
+        undefined,
+        project,
+      ),
     );
 
     expect(
@@ -321,7 +316,7 @@ describe(ComparisonService, () => {
   });
 
   it("leaves a metric nothing limits without a limit or a severity", () => {
-    const [row] = compare(buildReport([buildMetricTarget({ value: 90 })])).rows;
+    const [row] = compare(buildReport([buildMetricTarget({ value: 90 })]));
 
     expect(row?.limit).toBeUndefined();
     expect(row?.breach).toBeUndefined();
@@ -340,7 +335,7 @@ describe(ComparisonService, () => {
           value: 196_157,
         }),
       ]),
-    ).rows;
+    );
 
     // Advisory, not failing — and the enforced limit is still the fail limit.
     expect(row?.breach).toBe("warn");
@@ -358,7 +353,7 @@ describe(ComparisonService, () => {
           value: 90,
         }),
       ]),
-    ).rows;
+    );
 
     expect(row?.breach).toBe("fail");
     expect(row?.limit).toBe(50);
@@ -374,7 +369,7 @@ describe(ComparisonService, () => {
           value: 50,
         }),
       ]),
-    ).rows;
+    );
 
     expect(row?.limit).toBe(90);
     expect(row?.breach).toBeUndefined();
@@ -402,7 +397,7 @@ describe(ComparisonService, () => {
           ])
         : undefined;
 
-      const row = compare(after, buildReport([breaching])).rows.find(
+      const row = compare(after, buildReport([breaching])).find(
         (candidate) => candidate.label === "Library bundle.size",
       );
 
@@ -415,58 +410,22 @@ describe(ComparisonService, () => {
     },
   );
 
-  it("carries a failure through, tagged with the project it came from", () => {
-    const failure = {
-      kind: "input" as const,
-      reason: "the build output is missing",
-      subject: "Compiled JavaScript",
-    };
-
-    const collection = compare({ failures: [failure], targets: [] });
-
-    expect(collection.rows).toStrictEqual([]);
-    expect(collection.failures).toStrictEqual([
-      { ...failure, project: "logging" },
-    ]);
-  });
-
   it("keeps the metrics of a report whose input failed", () => {
-    const collection = compare({
+    const rows = compare({
       failures: [{ kind: "input", reason: "broken", subject: "Ghost" }],
       targets: [buildMetricTarget({ value: 40 })],
     });
 
-    expect(collection.failures).toHaveLength(1);
-    expect(collection.rows).toHaveLength(1);
+    expect(rows).toHaveLength(1);
   });
 
-  it("accepts every kind the interface declares", () => {
-    const failures = REPORT_FAILURE_KINDS.map((kind) => ({
-      kind,
-      reason: "broken",
-      subject: "Ghost",
-    }));
+  it("takes values from a baseline run that hit a failure", () => {
+    const [row] = compare(buildReport([buildMetricTarget({ value: 50 })]), {
+      failures: [{ kind: "input", reason: "broken on main", subject: "Ghost" }],
+      targets: [buildMetricTarget({ value: 40 })],
+    });
 
-    const collection = compare({ failures, targets: [] });
-
-    expect(collection.failures.map((failure) => failure.kind)).toStrictEqual([
-      ...REPORT_FAILURE_KINDS,
-    ]);
-  });
-
-  it("ignores a failure the baseline run hit, which this change did not cause", () => {
-    const collection = compare(
-      buildReport([buildMetricTarget({ value: 50 })]),
-      {
-        failures: [
-          { kind: "input", reason: "broken on main", subject: "Ghost" },
-        ],
-        targets: [buildMetricTarget({ value: 40 })],
-      },
-    );
-
-    expect(collection.failures).toStrictEqual([]);
-    expect(collection.rows[0]?.baseValue).toBe(40);
+    expect(row?.baseValue).toBe(40);
   });
 
   it.each([{ severity: "fail" as const }, { severity: "warn" as const }])(
@@ -476,7 +435,7 @@ describe(ComparisonService, () => {
         buildReport([
           buildMetricTarget({ breached: true, limit: 50, severity, value: 90 }),
         ]),
-      ).rows;
+      );
 
       expect(row?.breach).toBe(severity);
       expect(row?.limit).toBe(50);

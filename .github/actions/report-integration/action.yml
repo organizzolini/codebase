@@ -52,8 +52,8 @@ runs:
         retention-days: 90
         if-no-files-found: ignore
 
-    # Fetches that baseline, if there is one, and writes the changes against it
-    # into the pull request body. See the `report-codometer-changes` command.
+    # Writes what the pull request changed, compared with its base, into its body.
+    # That baseline gives the bundle sizes. See the `report-codometer-changes` command.
     - name: ⏲️ Report Codometer Changes
       if: inputs.target == 'build-projects' && inputs.is-pull-request == 'true'
       env:

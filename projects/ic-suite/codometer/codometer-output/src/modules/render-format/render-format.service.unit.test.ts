@@ -1,3 +1,5 @@
+import { remark } from "remark";
+import remarkGfm from "remark-gfm";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -87,6 +89,45 @@ describe(RenderFormatService, () => {
 
   it("escapes every pipe in a table cell", () => {
     expect(service.formatCell("a|b|c")).toBe(String.raw`a\|b\|c`);
+  });
+
+  it.each([
+    String.raw`a|b`,
+    String.raw`a\|b`,
+    String.raw`a\\|b`,
+    String.raw`a\\\|b`,
+  ])("keeps %s, and what follows it, in one cell", (name) => {
+    const code = service.formatCode(`${name} closes #1`);
+    const table = `| a | b |\n| - | - |\n| ${service.formatCell(code)} | z |`;
+    const tree = remark().use(remarkGfm).parse(table);
+
+    expect(tree.children).toMatchObject([
+      {
+        children: [
+          {},
+          {
+            children: [
+              { children: [{ type: "inlineCode", value: "a|b closes #1" }] },
+              { children: [{ type: "text", value: "z" }] },
+            ],
+          },
+        ],
+        type: "table",
+      },
+    ]);
+  });
+
+  it.each([
+    ["\n", "a line feed"],
+    ["\r", "a carriage return"],
+    ["\u2028", "a line separator"],
+    ["\u2029", "a paragraph separator"],
+  ])("puts text holding %j on one line, %s", (end) => {
+    const text = `one${end}${end}two`;
+
+    expect(service.formatCode(text)).toBe("`one two`");
+    expect(service.formatHtmlCode(text)).toBe("<code>one two</code>");
+    expect(service.formatCell(text)).toBe("one two");
   });
 
   it("groups items by key, in the order each key first appears", () => {

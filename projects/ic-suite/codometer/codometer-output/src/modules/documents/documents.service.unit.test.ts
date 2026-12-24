@@ -76,6 +76,45 @@ describe(DocumentsService, () => {
       expect(service.splice(once, section, MARKERS)).toBe(once);
     });
 
+    it("replaces the whole section when a name inside holds its markers", () => {
+      const named = service.wrap(
+        "`<!-- report:start --> <!-- report:end -->` tail",
+        MARKERS,
+      );
+      const document = `## Summary\n\nOn <!-- report:start --> lines.\n\n${named}\n\n## Footer`;
+
+      expect(service.splice(document, section, MARKERS)).toBe(
+        `## Summary\n\nOn <!-- report:start --> lines.\n\n${section}\n\n## Footer`,
+      );
+    });
+
+    it("finds markers on lines that end as a forge saves them", () => {
+      const document = `Prose.\r\n\r\n${section.replaceAll("\n", "\r\n")}\r\n\r\nMore.`;
+
+      expect(service.splice(document, section, MARKERS)).toBe(
+        `Prose.\n\n${section}\n\nMore.`,
+      );
+    });
+
+    it.each([
+      ["indented", "  <!-- report:start -->", "\t<!-- report:end -->"],
+      ["trailed by spaces", "<!-- report:start -->  ", "<!-- report:end -->\t"],
+      [
+        "both, with CRLF",
+        " <!-- report:start --> \r",
+        " <!-- report:end --> \r",
+      ],
+    ])(
+      "replaces a section whose markers are %s, and again changes nothing",
+      (_case, start, end) => {
+        const document = `Prose.\n\n${start}\nold\n${end}\n\nMore.`;
+        const once = service.splice(document, section, MARKERS);
+
+        expect(once).toBe(`Prose.\n\n${section}\n\nMore.`);
+        expect(service.splice(once, section, MARKERS)).toBe(once);
+      },
+    );
+
     it("keeps prose written after the section", () => {
       const document = `## Summary\n\n${section}\n\n## Footer`;
 

@@ -31,7 +31,7 @@ describe("the packed codometer command", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("measure");
-    expect(result.stdout).toContain("changes");
+    expect(result.stdout).toContain("compare");
     expect(result.stdout).toContain("configuration");
   });
 
@@ -73,7 +73,7 @@ describe("the packed codometer command", () => {
   it("compares a branch with its base", async () => {
     expect.hasAssertions();
 
-    const project = createTemporaryDirectory("codometer-packed-changes");
+    const project = createTemporaryDirectory("codometer-packed-compare");
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
     );
@@ -119,7 +119,7 @@ describe("the packed codometer command", () => {
     );
 
     const result = await packed.run(project, [
-      "changes",
+      "compare",
       "--base",
       "main",
       "--config",
