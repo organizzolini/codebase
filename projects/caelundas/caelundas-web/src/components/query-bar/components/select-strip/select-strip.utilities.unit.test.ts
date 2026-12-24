@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { restrictSortKeys, toColumnsSearch } from "./select-strip.utilities";
 
 describe("select strip utilities", () => {
@@ -16,6 +17,7 @@ describe("select strip utilities", () => {
           })),
         },
         columns,
+        CATALOG,
       ).sort?.map((level) => level.field);
 
     it("takes the sorts of an unselected column away, whichever it is", () => {
@@ -34,6 +36,7 @@ describe("select strip utilities", () => {
 
     it("takes a tag field's sort away with its column", () => {
       expect(sortsLeft(["body"], ["name"])).toBeUndefined();
+      expect(sortsLeft(["event-type"], ["name"])).toBeUndefined();
       expect(sortsLeft(["body", "sign"], ["body"])).toStrictEqual(["body"]);
     });
 

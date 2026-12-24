@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
 import {
   toMetricGroups,
   toMetricSort,
@@ -108,15 +109,25 @@ describe("use-layout-metric-groups utilities", () => {
       const metric = { field: "events", order: "DESCENDING" } as const;
 
       expect(
-        toMetricSort([metric, { field: "name", order: "ASCENDING" }, metric]),
+        toMetricSort(CATALOG, [
+          metric,
+          { field: "name", order: "ASCENDING" },
+          metric,
+        ]),
       ).toStrictEqual([metric]);
       expect(
-        toMetricSort([{ field: "name", order: "ASCENDING" }, metric]),
+        toMetricSort(CATALOG, [{ field: "name", order: "ASCENDING" }, metric]),
+      ).toStrictEqual([]);
+    });
+
+    it("takes a hyphenated tag for no metric", () => {
+      expect(
+        toMetricSort(CATALOG, [{ field: "event-type", order: "ASCENDING" }]),
       ).toStrictEqual([]);
     });
 
     it("keeps none for no sort", () => {
-      expect(toMetricSort(undefined)).toStrictEqual([]);
+      expect(toMetricSort(CATALOG, undefined)).toStrictEqual([]);
     });
   });
 });

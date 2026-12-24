@@ -1,11 +1,9 @@
+import { isMetricName } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_COLUMN_IDS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import {
-  METRIC_SORT_PATTERN,
-  SORT_KEYS,
-  SORT_OPTIONS,
-} from "../../query-string.constants";
+import { SORT_KEYS, SORT_OPTIONS } from "../../query-string.constants";
 
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
+import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { CalendarSearch } from "../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 // 🌎 Public Functions
@@ -31,17 +29,19 @@ export function restrictSortKeys(
 export function toColumnsSearch(
   previous: Readonly<CalendarSearch>,
   columns: readonly string[],
+  catalog: Readonly<MetricCatalog>,
 ): CalendarSearch {
   const isDefault =
     columns.length === 0 ||
     JSON.stringify(columns) === JSON.stringify(DEFAULT_COLUMN_IDS);
   const select = [
     ...(isDefault ? [] : columns),
-    ...(previous.select ?? []).filter((name) => METRIC_SORT_PATTERN.test(name)),
+    ...(previous.select ?? []).filter((name) => isMetricName(catalog, name)),
   ];
   const sort = dropHiddenSorts(
     previous.sort,
     columns.length === 0 ? DEFAULT_COLUMN_IDS : columns,
+    catalog,
   );
 
   return {
@@ -60,13 +60,14 @@ export function toColumnsSearch(
 function dropHiddenSorts(
   sorts: readonly SortLevelInput[] | undefined,
   columns: readonly string[],
+  catalog: Readonly<MetricCatalog>,
 ): SortLevelInput[] {
   const keys = restrictSortKeys(columns);
 
   return (sorts ?? []).filter(
     ({ field }) =>
       // `duration`, also a column, is read as the column.
-      METRIC_SORT_PATTERN.test(field) ||
+      isMetricName(catalog, field) ||
       (SORT_KEYS.has(field) ? keys : columns).includes(field),
   );
 }

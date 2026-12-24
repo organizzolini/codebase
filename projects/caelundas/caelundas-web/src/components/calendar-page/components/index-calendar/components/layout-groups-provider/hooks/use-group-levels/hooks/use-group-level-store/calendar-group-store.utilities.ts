@@ -1,4 +1,3 @@
-import { METRIC_SORT_PATTERN } from "../../../../../../../../../query-bar/query-string.constants";
 import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
@@ -164,7 +163,7 @@ export function pruneOpenIds(
 }
 
 /**
- * What a layout's groups are read by: days, filter, grouping and sort without a metric sort, plus what each layout asks for.
+ * What a layout's groups are read by: days, filter, grouping and sort, plus what each layout asks for.
  */
 export function toGroupLevelsQuery(
   options: Readonly<{
@@ -180,8 +179,6 @@ export function toGroupLevelsQuery(
     sort: readonly SortLevelInput[] | undefined;
   }>,
 ): GroupLevelsQuery {
-  const sort = toGroupSort(options.sort);
-
   return {
     days: options.days,
     extras: options.extras,
@@ -190,7 +187,7 @@ export function toGroupLevelsQuery(
     page: options.page ?? 1,
     pageSize: options.pageSize,
     select: options.select,
-    sort: sort.length > 0 ? sort : undefined,
+    sort: options.sort?.length ? [...options.sort] : undefined,
   };
 }
 
@@ -223,21 +220,4 @@ function inferHasChildren(
   const named = id.split("/").length - 1;
 
   return levelCount === 0 || named < levelCount;
-}
-
-/**
- * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
- */
-function toGroupSort(
-  sort: readonly SortLevelInput[] | undefined,
-): SortLevelInput[] {
-  const levels: SortLevelInput[] = [];
-
-  for (const level of sort ?? []) {
-    if (!METRIC_SORT_PATTERN.test(level.field)) {
-      levels.push(level);
-    }
-  }
-
-  return levels;
 }

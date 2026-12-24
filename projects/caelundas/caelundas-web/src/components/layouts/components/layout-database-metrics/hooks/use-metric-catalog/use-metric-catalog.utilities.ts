@@ -1,9 +1,39 @@
+import { TOTAL_DURATION_NAME } from "../../../../../calendar-frame/events-api.constants";
 import { isMetricLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 
 // 🌎 Public Functions
+
+/** The sorts that are not by a metric, which only the metric layouts order by. */
+export function dropMetricSorts(
+  catalog: Readonly<MetricCatalog>,
+  sort: readonly SortLevelInput[],
+): SortLevelInput[] {
+  const kept: SortLevelInput[] = [];
+
+  // A loop rather than a filter callback keeps the call stacks shallow.
+  for (const level of sort) {
+    if (!isMetricName(catalog, level.field)) kept.push(level);
+  }
+
+  return kept;
+}
+
+/**
+ * Whether a link's name is a metric's, by the catalog; `duration` is the column, its metric named in full.
+ */
+export function isMetricName(
+  catalog: Readonly<MetricCatalog>,
+  name: string,
+): boolean {
+  return (
+    name === TOTAL_DURATION_NAME ||
+    (name !== "duration" && catalog.bySlug.has(name))
+  );
+}
 
 /**
  * The metrics the Charts draw: those given without the dates, or the Charts' defaults when none is left.

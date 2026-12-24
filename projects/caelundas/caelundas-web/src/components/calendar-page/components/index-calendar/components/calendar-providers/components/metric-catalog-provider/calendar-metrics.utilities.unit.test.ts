@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../../../../../../../testing/api/query-client";
@@ -35,22 +36,20 @@ describe("calendar metrics", () => {
   });
 
   describe(chooseMetrics, () => {
-    it("leaves the dates out of the Charts, not out of the Totals", async () => {
-      serveCalendarApi();
-
-      await expect(
-        chooseMetrics(client, {
+    it("leaves the dates out of the Charts, not out of the Totals", () => {
+      expect(
+        chooseMetrics(CATALOG, {
           layout: "charts",
           linked: ["first-start", "events"],
           sort: [],
         }),
-      ).resolves.toStrictEqual({
+      ).toStrictEqual({
         metrics: ["events"],
         readMetrics: ["events"],
         zeroIfEmpty: ["events"],
       });
-      await expect(
-        chooseMetrics(client, {
+      expect(
+        chooseMetrics(CATALOG, {
           layout: "totals",
           linked: [
             "first-start",
@@ -61,7 +60,7 @@ describe("calendar metrics", () => {
           ],
           sort: [],
         }),
-      ).resolves.toStrictEqual({
+      ).toStrictEqual({
         metrics: [
           "first-start",
           "events",
@@ -80,75 +79,31 @@ describe("calendar metrics", () => {
       });
     });
 
-    it("reads a metric only a sort orders by, after those shown, and none twice", async () => {
-      serveCalendarApi();
-
-      await expect(
-        chooseMetrics(client, {
+    it("reads a metric only a sort orders by, after those shown, none twice, and no tag", () => {
+      expect(
+        chooseMetrics(CATALOG, {
           layout: "totals",
           linked: ["unique-names"],
           sort: [
             { field: "count", order: "ASCENDING" },
             { field: "unique-names", order: "DESCENDING" },
-            { field: "unknown-metric", order: "ASCENDING" },
+            { field: "event-type", order: "ASCENDING" },
             { field: "name", order: "ASCENDING" },
           ],
         }),
-      ).resolves.toStrictEqual({
+      ).toStrictEqual({
         metrics: ["unique-names"],
-        readMetrics: ["unique-names", "events", "unknown-metric"],
+        readMetrics: ["unique-names", "events"],
         zeroIfEmpty: ["unique-names", "events"],
       });
     });
 
-    it("chooses nothing on a layout that is not a metric one, and does not wait for the catalog", async () => {
-      const api = serveCalendarApi();
-
-      await expect(
-        chooseMetrics(client, {
-          layout: "calendar-month",
-          linked: ["events"],
-          sort: [],
-        }),
-      ).resolves.toBeNull();
-      await expect(
-        chooseMetrics(client, {
-          layout: undefined,
-          linked: undefined,
-          sort: [],
-        }),
-      ).resolves.toBeNull();
-
-      expect(api.requests.catalog).toBe(0);
-    });
-
-    it("reads the catalog once however many times it chooses", async () => {
-      const api = serveCalendarApi();
-
-      await chooseMetrics(client, {
-        layout: "charts",
-        linked: undefined,
-        sort: [],
-      });
-      await chooseMetrics(client, {
-        layout: "totals",
-        linked: undefined,
-        sort: [],
-      });
-
-      expect(api.requests.catalog).toBe(1);
-    });
-
-    it("fails when the catalog could not be read", async () => {
-      serveCalendarApi({ catalogError: "The catalog is down" });
-
-      await expect(
-        chooseMetrics(client, {
-          layout: "totals",
-          linked: undefined,
-          sort: [],
-        }),
-      ).rejects.toThrow("The catalog is down");
+    it("chooses nothing on a layout that is not a metric one", () => {
+      for (const layout of ["calendar-month", undefined] as const) {
+        expect(
+          chooseMetrics(CATALOG, { layout, linked: ["events"], sort: [] }),
+        ).toBeNull();
+      }
     });
   });
 

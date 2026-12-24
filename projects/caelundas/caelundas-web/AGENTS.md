@@ -236,13 +236,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the load did not. A group the API has no values for draws as having no data. The loader reads no
   events for a grouped Charts or Totals.
   The metric
-  catalog is not in this app: `MetricCatalogProvider` (mounted on the page beside
-  the other providers) reads the API's `metrics` query once, keeps it in
+  catalog is not in this app: `MetricCatalogProvider` (mounted by the route above the page, whose own hooks read it) reads the API's `metrics` query once, keeps it in
   memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
   status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
   `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts
   show a skeleton, or the error with Retry, and ask for nothing. The `select`
-  search parameter names metrics by slug (`average-duration`); `chooseMetrics` also reads a slug the loaded catalog lacks, so the API refuses it.
+  search parameter names metrics by slug (`average-duration`); the loader refuses a name no column, tag or metric has (`refuseUnknownNames`).
   `compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
@@ -307,10 +306,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - **Deviations from the query spec (#2755).** The `selection` argument is sent only
   for the table layout (`toQueries`), since month, week and timeline need
   names, times and tags whatever the Select strip says. A metric sort is applied
-  only on the metric layouts: `toQueries` leaves metric sorts out of the
-  events read, while `toGroupSort` drops metric sorts
-  when building `calendarEvents` group queries so `toMetricSort` can sort them client-side. The Sort strip offers a metric sort only on the metric layouts
-  (charts, totals), never on those three; a link carrying one on another layout shows the error screen. A month cell's
+  only on the metric layouts: `dropMetricSorts` leaves metric sorts out of the
+  events read (`toQueries`) and the group reads (`resolveTreeInputs`), so `toMetricSort` can sort by them client-side. The Sort strip offers a metric sort only on the metric layouts
+  (charts, totals), never on those three; the loader refuses a link carrying one on another layout (`refuseMetricSorts`), which shows the error screen. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
 - Three widths are told apart, in `useWideViewport` (`src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/`): a
@@ -690,15 +688,17 @@ uses the field's or value's key (such as `sign`, `sign_aries` or
 `synodic-stage_conjunction`), never a
 database UUID. Old links are not translated. Sort, select and page are answered by
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
-(`toMetricSort`, while `toQueries` and `toGroupSort` omit it from API calls). The link's `sort` is the API's own
+(`toMetricSort`, while `dropMetricSorts` omits it from API calls). The link's `sort` is the API's own
 `{ field, order }` levels (`group` is the tag order, a tag key sorts by that tag), written by the shared Sort strip
 through `toCalendarQuery` and `toQueryString` and offered by `toCalendarCatalog`; any other spelling is a bad link.
 
 `select` is one list for the table and the metric layouts: column names, tag
 keys and metric slugs, in the order shown. A layout reads only its own kind and
-shows its defaults when the list names none. Metric slugs are `events` or
-hyphenated, which no tag key is; the duration metric is written
-`total-duration`, since `duration` is the column.
+shows its defaults when the list names none. **The metrics table alone says what
+is a metric**: `isMetricName` asks the catalog the API reads from it, and nothing
+guesses by the shape of a name, as tag keys such as `event-type` are hyphenated
+too. The duration metric is written `total-duration`, since `duration` is the
+column.
 
 The table's Select menu lists the columns, then the tag fields under their open
 headings, and its facets and the table heads keep the link's one order. The metric

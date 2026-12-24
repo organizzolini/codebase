@@ -1,8 +1,4 @@
-import {
-  metricCatalogOptions,
-  readCalendarEvents,
-  readShared,
-} from "../../../../../../../calendar-frame/events-api.utilities";
+import { readCalendarEvents } from "../../../../../../../calendar-frame/events-api.utilities";
 import { resolveMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { getSortMetric } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
 import { isComparing } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
@@ -12,10 +8,9 @@ import {
   toCalendarEventsInput,
 } from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 
-import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
-
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
+import type { MetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
   ChooseMetricsOptions,
   ChosenMetrics,
@@ -29,21 +24,18 @@ import type { QueryClient } from "@tanstack/react-query";
 /**
  * The metrics a metric layout shows, and those read, adding what a sort orders by; none on other layouts.
  */
-export async function chooseMetrics(
-  client: QueryClient,
+export function chooseMetrics(
+  catalog: Readonly<MetricCatalog>,
   options: Readonly<ChooseMetricsOptions>,
-): Promise<ChosenMetrics | null> {
-  const { layout, linked, signal, sort } = options;
+): ChosenMetrics | null {
+  const { layout, linked, sort } = options;
 
   if (!isMetricLayout(layout)) {
     return null;
   }
 
-  const catalog = buildMetricCatalog(
-    await readShared(client, metricCatalogOptions(), signal),
-  );
   const metrics = resolveMetrics(catalog, layout, linked);
-  const wanted = listReadMetrics({ metrics, sort });
+  const wanted = listReadMetrics(catalog, { metrics, sort });
 
   const zeroIfEmpty: string[] = [];
 
@@ -118,20 +110,23 @@ function isZeroIfEmptyMetric(metric: MetricFieldsFragment): boolean {
 }
 
 /**
- * The metrics read: those shown, those a sort orders by, and unknown ones.
+ * The metrics read: those shown, and those a sort orders by.
  */
-function listReadMetrics({
-  metrics,
-  sort,
-}: Readonly<{
-  metrics: readonly string[];
-  sort: ChooseMetricsOptions["sort"];
-}>): Set<string> {
+function listReadMetrics(
+  catalog: Readonly<MetricCatalog>,
+  {
+    metrics,
+    sort,
+  }: Readonly<{
+    metrics: readonly string[];
+    sort: ChooseMetricsOptions["sort"];
+  }>,
+): Set<string> {
   const wanted = new Set(metrics);
 
   // A sort by a metric not shown still needs its numbers.
   for (const level of sort) {
-    const metric = getSortMetric(level);
+    const metric = getSortMetric(catalog, level);
 
     if (metric !== undefined) wanted.add(metric);
   }

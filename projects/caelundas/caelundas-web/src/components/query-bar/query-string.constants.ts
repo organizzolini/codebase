@@ -175,11 +175,6 @@ export const SORT_MENUS = {
 export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
 
-/**
- * A metric sort: hyphens, no underscore.
- */
-export const METRIC_SORT_PATTERN = /^events$|^[^_]*-[^_]*$/u;
-
 /** The sort fields the calendar names itself, not tag or metric. */
 export const SORT_KEYS: ReadonlySet<string> = new Set([
   "count",

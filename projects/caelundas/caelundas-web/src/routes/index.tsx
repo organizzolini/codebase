@@ -10,6 +10,7 @@ import {
   readOpeningView,
 } from "../components/calendar-page/calendar-page-query.utilities";
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
+import { MetricCatalogProvider } from "../components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
 import {
@@ -167,12 +168,15 @@ function IndexPage(): ReactNode {
       className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
-      <CalendarPage
-        className="contents"
-        isFetching={isFetching}
-        isWide={isWide}
-        loaded={data}
-      />
+      {/* Above the page, whose own hooks tell metrics from tags by it. */}
+      <MetricCatalogProvider className="contents">
+        <CalendarPage
+          className="contents"
+          isFetching={isFetching}
+          isWide={isWide}
+          loaded={data}
+        />
+      </MetricCatalogProvider>
     </section>
   );
 }

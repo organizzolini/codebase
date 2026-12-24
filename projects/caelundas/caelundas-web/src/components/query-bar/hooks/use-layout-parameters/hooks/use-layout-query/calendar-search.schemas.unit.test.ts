@@ -4,6 +4,8 @@ import {
   dateRule,
   filterRule,
 } from "../../../../../../../testing/event-filters";
+import { VIEWS } from "../../../use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
+import { LAYOUT_NAMES } from "../../layout-names.constants";
 
 import { calendarSearchSchema } from "./calendar-search.schemas";
 
@@ -99,6 +101,22 @@ describe("calendar search schemas", () => {
 
     it.each([0, 30, 101, "250", null])("refuses the size %j", (size) => {
       expect(isRead({ size })).toBe(false);
+    });
+
+    it.each(VIEWS)("reads the $name view on every layout", ({ search }) => {
+      // As a link holds it: without what is undefined.
+      const linked = Object.fromEntries(
+        Object.entries(search).filter(([, value]) => value !== undefined),
+      );
+
+      expect(read(linked)).toStrictEqual(linked);
+
+      for (const layout of LAYOUT_NAMES) {
+        expect(read({ ...linked, layout })).toStrictEqual({
+          ...linked,
+          layout,
+        });
+      }
     });
 
     it("reads the sorts spelled as the API takes them, and refuses any other", () => {

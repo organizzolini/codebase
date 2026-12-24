@@ -1,5 +1,5 @@
 import { getPendingContents } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
-import { METRIC_SORT_PATTERN } from "../../../../../query-bar/query-string.constants";
+import { isMetricName } from "../use-metric-catalog/use-metric-catalog.utilities";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
@@ -7,6 +7,7 @@ import type {
   MetricGroup,
   PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
+import type { MetricCatalog } from "../../layout-database-metrics.types";
 
 // 🌎 Public Functions
 
@@ -60,11 +61,12 @@ export function toMetricGroups(
  * The sorts the client applies: the leading metric ones; the API's order holds from the first other.
  */
 export function toMetricSort(
+  catalog: Readonly<MetricCatalog>,
   sort: readonly SortLevelInput[] | undefined,
 ): SortLevelInput[] {
   const levels = sort ?? [];
   const other = levels.findIndex(
-    ({ field }) => field !== "duration" && !METRIC_SORT_PATTERN.test(field),
+    ({ field }) => field !== "duration" && !isMetricName(catalog, field),
   );
 
   return levels.slice(0, other === -1 ? levels.length : other);

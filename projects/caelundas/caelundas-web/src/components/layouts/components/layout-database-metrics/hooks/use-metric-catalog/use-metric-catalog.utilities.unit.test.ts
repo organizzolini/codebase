@@ -4,11 +4,46 @@ import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
 import { EMPTY_CATALOG } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 
 import {
+  dropMetricSorts,
+  isMetricName,
   listChartMetrics,
   resolveMetrics,
 } from "./use-metric-catalog.utilities";
 
 describe("use-metric-catalog utilities", () => {
+  describe(isMetricName, () => {
+    it("takes every metric of the catalog, the duration one by its full name", () => {
+      for (const { slug } of CATALOG.metrics) {
+        expect(isMetricName(CATALOG, slug), slug).toBe(slug !== "duration");
+      }
+
+      expect(isMetricName(CATALOG, "total-duration")).toBe(true);
+    });
+
+    it("takes no tag for a metric, whatever its name looks like", () => {
+      for (const name of [
+        "event-type",
+        "year-division",
+        "sign_aries",
+        "body",
+      ]) {
+        expect(isMetricName(CATALOG, name), name).toBe(false);
+      }
+    });
+  });
+
+  describe(dropMetricSorts, () => {
+    it("keeps the tag sorts and the column ones, in order", () => {
+      const sort = ["event-type", "unique-names", "duration", "events"].map(
+        (field) => ({ field, order: "ASCENDING" as const }),
+      );
+
+      expect(
+        dropMetricSorts(CATALOG, sort).map(({ field }) => field),
+      ).toStrictEqual(["event-type", "duration"]);
+    });
+  });
+
   describe(listChartMetrics, () => {
     it("drops the dates and keeps the rest in order", () => {
       expect(

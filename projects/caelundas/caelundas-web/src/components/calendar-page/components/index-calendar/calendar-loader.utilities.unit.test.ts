@@ -30,6 +30,7 @@ import {
   createEventGroupFields,
   describeLinkError,
 } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { LAYOUT_NAMES } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 import { findMissing } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -79,6 +80,44 @@ describe(loadCalendar, () => {
   beforeEach(() => {
     client.clear();
   });
+
+  it.each(LAYOUT_NAMES)("sorts by a hyphenated tag on %s", async (layout) => {
+    const api = serveCalendarApi();
+
+    await loadCalendar(client, {
+      ...MARCH,
+      layout,
+      sort: [{ field: "event-type", order: "ASCENDING" }],
+    });
+
+    const calls = layoutCalendarCalls(api);
+
+    expect(calls.flatMap(({ sorting }) => sorting ?? [])).toContainEqual({
+      field: "event-type",
+      order: "ASCENDING",
+    });
+    // And measures no metric of that name.
+    expect(
+      calls.flatMap((call) => readCalendarEventsMetrics(call.selection)),
+    ).not.toContain("event-type");
+  });
+
+  it.each(["calendar-month", "table", "timeline"] as const)(
+    "refuses a link sorting by a metric on %s",
+    async (layout) => {
+      serveCalendarApi();
+
+      const refused = await loadCalendar(client, {
+        ...MARCH,
+        layout,
+        sort: [{ field: "unique-names", order: "ASCENDING" }],
+      }).catch((error: unknown) => error);
+
+      expect(describeLinkError(refused)).toBe(
+        "sort: This layout cannot sort by a metric.",
+      );
+    },
+  );
 
   it.each(["charts", "table", "totals", "timeline", "calendar-week"] as const)(
     "refuses a link naming a column, tag or metric there is none of on %s",
@@ -448,17 +487,18 @@ describe(loadCalendar, () => {
       expect(api.requests.calendarEvents[0]?.sorting).toBeUndefined();
     });
 
-    it("asks for no order when the sort is by a metric alone, which the API does not order", async () => {
-      const api = serveCalendarApi({ tags: [] });
+    it("asks for no order when the sort is by a metric alone, which the client orders", async () => {
+      const api = serveCalendarApi();
 
       await loadCalendar(client, {
         ...SORTED,
-        group: undefined,
-        layout: "table",
+        layout: "totals",
         sort: [{ field: "events", order: "ASCENDING" }],
       });
 
-      expect(api.requests.calendarEvents[0]?.sorting).toBeUndefined();
+      expect(
+        api.requests.calendarEvents.flatMap(({ sorting }) => sorting ?? []),
+      ).toStrictEqual([]);
     });
 
     it("asks for no order when the sort has no levels", async () => {
@@ -1097,7 +1137,7 @@ describe(loadCalendar, () => {
       expect(api.requests.catalog).toBe(1);
     });
 
-    it("reads no metrics and no catalog for a layout that is not a metric one", async () => {
+    it("reads no metrics for a layout that is not a metric one, and the catalog once, to tell a metric from a tag", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...MARCH,
@@ -1109,7 +1149,7 @@ describe(loadCalendar, () => {
       expect(
         api.requests.calendarEvents.filter(isCalendarEventsTotalsCall),
       ).toHaveLength(0);
-      expect(api.requests.catalog).toBe(0);
+      expect(api.requests.catalog).toBe(1);
     });
 
     it("reports the layout a link with none opens on", async () => {

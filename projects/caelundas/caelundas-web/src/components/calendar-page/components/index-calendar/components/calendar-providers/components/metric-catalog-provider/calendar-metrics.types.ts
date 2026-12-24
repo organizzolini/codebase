@@ -17,8 +17,6 @@ export interface ChooseMetricsOptions {
    * The metric slugs the link names; the layout's defaults when absent.
    */
   linked: readonly string[] | undefined;
-  /** Aborts the read with its load. */
-  signal?: AbortSignal | undefined;
   sort: readonly SortLevelInput[];
 }
 
