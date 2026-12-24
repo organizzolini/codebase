@@ -493,6 +493,22 @@ describe("index", () => {
     ).toBeNull();
   });
 
+  it("asks for the catalog once, however often a page needs it", async () => {
+    const { api, router } = await renderNumbersRoute("/");
+
+    await screen.findByRole("link", { name: "4" });
+    await router.navigate({ params: { value: "12" }, to: "/numbers/$value" });
+    await screen.findByRole("region", { name: "Fields" });
+    await router.navigate({
+      search: { display: [], layout: "list" },
+      to: "/",
+    });
+
+    await screen.findByRole("link", { name: "4" });
+    await settleGraphqlMockServer();
+    expect(api.catalogRequests).toBe(1);
+  });
+
   it("shows not-found for a path no route serves", async () => {
     await renderNumbersRoute("/nope");
 

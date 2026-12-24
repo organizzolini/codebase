@@ -1,6 +1,6 @@
-import type { ApiError } from "../../numbers-page.constants";
 import type { Columns, NumberRow } from "../../numbers-page.types";
 import type {
+  ApiError,
   QueryCatalogOption,
   QueryNavigationOptions,
   QueryState,

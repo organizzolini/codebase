@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { createApiReader } from "@codebase/presentation";
+
 import type { CatalogQuery } from "../../graphql/generated/operations";
 import type {
   QueryAttribute,
@@ -7,6 +9,8 @@ import type {
 } from "@codebase/presentation";
 
 // 🔐 Private Constants
+
+const environment: Record<string, unknown> = import.meta.env;
 
 // 🔑 Public Constants
 
@@ -76,27 +80,11 @@ export const LAYOUTS: readonly QueryCatalogOption[] = [
   { name: "Table", slug: "table" },
 ];
 
-/** Validates a GraphQL response envelope: data and errors. */
-export const responseSchema = z.object({
-  data: z.unknown().optional(),
-  errors: z
-    .array(
-      z.object({
-        extensions: z.object({ code: z.string().optional() }).optional(),
-        message: z.string(),
-      }),
-    )
-    .optional(),
+/** Posts a typed document to the Enumerrans API. */
+export const queryApi = createApiReader({
+  url: z
+    .string()
+    .min(1)
+    .catch(DEFAULT_ENUMERRANS_API_URL)
+    .parse(environment["VITE_ENUMERRANS_API_URL"]),
 });
-
-/** What the API answered with instead of data. */
-export class ApiError extends Error {
-  constructor(message: string, code: string | undefined) {
-    super(message);
-    this.code = code;
-    this.name = "ApiError";
-  }
-
-  /** The code the API gave, such as `NOT_FOUND`. */
-  readonly code: string | undefined;
-}

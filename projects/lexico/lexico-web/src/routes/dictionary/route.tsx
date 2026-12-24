@@ -18,6 +18,7 @@ import type {
   QueryNavigationOptions,
   QueryState,
 } from "@codebase/presentation";
+import type { QueryClient } from "@tanstack/react-query";
 import type { ParsedLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -47,8 +48,13 @@ export const Route = createFileRoute("/dictionary")({
     };
   },
   // Read once, for the first drawing: after that the page reads what changes.
-  loader: async ({ location }: { location: ParsedLocation }) =>
-    readDictionary(location.search),
+  loader: async ({
+    context: { queryClient },
+    location,
+  }: {
+    context: { queryClient: QueryClient };
+    location: ParsedLocation;
+  }) => readDictionary(queryClient, location.search),
   pendingComponent: DictionaryPending,
   search: {
     middlewares: [

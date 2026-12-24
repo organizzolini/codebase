@@ -1,5 +1,6 @@
 /* cspell:words rosae */
 
+import { QueryClient } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
@@ -31,6 +32,17 @@ const SHARED = {
   open: { "part-of-speech/noun": 2, "part-of-speech/verb": 2 },
   pagination: { page: 1, size: 25 },
 };
+
+/** The application's router, whose reads retry at once. */
+function getRetryingRouter(): ReturnType<typeof getRouter> {
+  const router = getRouter();
+  const { queryClient } = router.options.context;
+  queryClient.setDefaultOptions({
+    queries: { ...queryClient.getDefaultOptions().queries, retryDelay: 0 },
+  });
+
+  return router;
+}
 
 /** A link's search, written the way the router writes a nested value. */
 function link(search: Record<string, unknown>): string {
@@ -75,6 +87,14 @@ describe("route", () => {
       screen.findByRole("heading", { level: 1 }),
     ).resolves.toBeDefined();
     expect(Route.fullPath).toBe("/dictionary");
+  });
+
+  it("gives each server request a query client of its own", () => {
+    // The server calls `getRouter` once per request.
+    const { queryClient } = getRouter().options.context;
+
+    expect(queryClient).toBeInstanceOf(QueryClient);
+    expect(getRouter().options.context.queryClient).not.toBe(queryClient);
   });
 
   it("shows the lemmas, under a title and a description", async () => {
@@ -214,7 +234,7 @@ describe("route", () => {
     const api = serveDictionaryApi();
     api.fail("The API is down.", "INTERNAL_SERVER_ERROR");
 
-    await renderRoute(getRouter(), "/dictionary");
+    await renderRoute(getRetryingRouter(), "/dictionary");
 
     await expect(
       screen.findByText("The dictionary is unavailable right now."),
@@ -282,7 +302,7 @@ describe("route", () => {
     const api = serveDictionaryApi();
     if (isDown) api.fail("Down.", "INTERNAL_SERVER_ERROR");
 
-    await renderRoute(getRouter(), href);
+    await renderRoute(getRetryingRouter(), href);
     const heading = await screen.findByRole("heading", { level: 1 });
 
     expect(heading.closest("section")?.className).toContain("max-md:pt-10");

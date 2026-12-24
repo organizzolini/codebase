@@ -1,6 +1,6 @@
-import type { ApiError } from "../../../lexeme-card/lexeme-card.constants";
 import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
 import type {
+  ApiError,
   QueryCatalog,
   QueryCatalogOption,
   QueryNavigationOptions,
