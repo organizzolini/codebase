@@ -51,6 +51,7 @@ export {
   findUnknownSlug,
   readQuery,
   toChosen,
+  toPathKey,
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {

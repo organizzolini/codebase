@@ -1,11 +1,6 @@
 import { useEffect } from "react";
 
-import {
-  nameOf,
-  toChosen,
-  useOpenPaths,
-  useResults,
-} from "@codebase/presentation";
+import { nameOf, toChosen, useOpenPaths } from "@codebase/presentation";
 
 import { useLookupHistory } from "../../../reader/hooks/use-lookup-history/use-lookup-history";
 import { DEFAULT_SELECTING } from "../../dictionary-page.constants";
@@ -15,7 +10,8 @@ import {
   toUnknownError,
 } from "../../dictionary-page.utilities";
 
-import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
+import { useDictionaryResults } from "./hooks/use-dictionary-results/use-dictionary-results";
+
 import type {
   UseDictionaryQueryOptions,
   UseDictionaryQueryResult,
@@ -33,11 +29,11 @@ import type {
 export function useDictionaryQuery(
   properties: Readonly<UseDictionaryQueryOptions>,
 ): UseDictionaryQueryResult {
-  const { ahead, catalog, onChange, value } = properties;
+  const { catalog, onChange, value } = properties;
 
   // 🪝 Hooks
   const shown = toShownQuery(value);
-  const { onTotal, results, total } = useResults<LexemeResult>(shown, ahead);
+  const { onTotal, results, total } = useDictionaryResults(catalog, shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
     onChange,

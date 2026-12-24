@@ -14,11 +14,9 @@ import {
 } from "./dictionary-page.utilities";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
 
-import type { LexemeResult } from "../lexeme-card/lexeme-card.types";
 import type {
   QueryCatalog,
   QueryNavigationOptions,
-  QueryResultsAhead,
   QueryState,
 } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -29,8 +27,6 @@ import type { ReactNode } from "react";
  * Properties for the DictionaryPage component.
  */
 export interface DictionaryPageProperties {
-  /** What was read before the page, which its first drawing shows. */
-  ahead?: QueryResultsAhead<LexemeResult> | undefined;
   catalog: QueryCatalog;
   className?: string;
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
@@ -45,10 +41,10 @@ export interface DictionaryPageProperties {
 export function DictionaryPage(
   properties: Readonly<DictionaryPageProperties>,
 ): ReactNode {
-  const { ahead, catalog, className, onChange, value } = properties;
+  const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
-  const query = useDictionaryQuery({ ahead, catalog, onChange, value });
+  const query = useDictionaryQuery({ catalog, onChange, value });
 
   // 🏗 Setup
   const { columns, handleChange, shown, unknownError } = query;
