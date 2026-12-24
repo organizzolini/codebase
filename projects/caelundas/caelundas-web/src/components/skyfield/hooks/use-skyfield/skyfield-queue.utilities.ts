@@ -26,6 +26,29 @@ import type {
 
 // 🌎 Public Functions
 
+/** A layout's sky as the other draws it until its own arrives: what both share, at the other's angle. */
+export function carrySkyfield(
+  { interactive, sky }: SkyfieldCommitted,
+  localSiderealDegrees: number,
+): SkyfieldCommitted {
+  return {
+    bodies: [],
+    interactive: !interactive,
+    sky: {
+      ...sky,
+      activeSeasonArc: null,
+      hexadecans: [],
+      localSiderealDegrees,
+      seasonLabels: [],
+      signBoundaries: [],
+      signLabels: [],
+      signSubdivisions: [],
+      solarApsides: [],
+      wheelDivisions: [],
+    },
+  };
+}
+
 /** Drains queued skyfield queries one at a time, discarding any response from a superseded generation. */
 export async function drainSkyfieldQueue(
   state: SkyfieldRequestState,

@@ -19,6 +19,7 @@ import {
 } from "../use-skyfield-overrides/skyfield-store.utilities";
 
 import {
+  carrySkyfield,
   drainSkyfieldQueue,
   enqueueLookaheadKeyframes,
   enqueuePrimarySkyfieldRequest,
@@ -221,6 +222,43 @@ describe("skyfield-queue.utilities", () => {
     expect(keepSkyfield(last, answer(10))).toBe(last);
     expect(keepSkyfield(last, turned)).toBe(turned);
     expect(keepSkyfield(null, last)).toBe(last);
+  });
+
+  it("carries only what both layouts draw into the other, at its own angle", () => {
+    const shared = {
+      constellationSegments: [{ designation: "Leo", points: [[10, 12]] }],
+      ecliptic: [[0, 0]],
+    };
+    const last: SkyfieldCommitted = {
+      bodies: [
+        {
+          color: "#ffffff",
+          declinationDegrees: 10,
+          eclipticLongitudeDegrees: 30,
+          glyph: "☉",
+          name: "Sun",
+          radius: 5,
+          rightAscensionHours: 2,
+          signDegrees: 0,
+          signName: "Taurus",
+          slug: "sun",
+        },
+      ],
+      interactive: true,
+      sky: createBareSky(10, {
+        ...shared,
+        hexadecans: [[[0, 0]]],
+        signBoundaries: [[[0, 0]]],
+        signLabels: [{ point: [1, 8], sign: "aries" }],
+        signSubdivisions: [[[0, 0]]],
+      }),
+    };
+
+    expect(carrySkyfield(last, 200)).toStrictEqual({
+      bodies: [],
+      interactive: false,
+      sky: createBareSky(200, shared),
+    });
   });
 
   it("buffers lookahead keyframes without overwriting live body details", async () => {
