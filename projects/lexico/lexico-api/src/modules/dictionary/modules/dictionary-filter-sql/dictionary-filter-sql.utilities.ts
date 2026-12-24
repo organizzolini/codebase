@@ -3,8 +3,15 @@
 import { GraphQLError } from "graphql";
 
 import { ConditionOperator } from "@codebase/interface";
+import {
+  type DataSource,
+  Lexeme,
+  Translation,
+  Word,
+  WordLexeme,
+} from "@codebase/lexico-db";
 
-import { COMBINING_DIACRITICS_PATTERN } from "../search/modules/macrons/macrons.constants";
+import { COMBINING_DIACRITICS_PATTERN } from "../macrons/macrons.constants";
 import {
   SCORE_ENCLITIC,
   SCORE_FUZZY,
@@ -15,14 +22,17 @@ import {
   SCORE_TRANSLATION_FULLTEXT,
   SCORE_TRANSLATION_PREFIX,
   SCORE_WORD_EXACT,
-} from "../search/modules/search-matching/search-matching.constants";
+} from "../search-matching/search-matching.constants";
 
-import { NO_SCORES } from "./dictionary-filter-sql.constants";
+import { LITERAL_SCORES, NO_SCORES } from "./dictionary-filter-sql.constants";
 
 import type {
   DictionaryExpression,
+  FilterTables,
   FilterWriter,
+  TextComparison,
   TextMatches,
+  TextSelect,
   TextSource,
 } from "./dictionary-filter-sql.types";
 
@@ -39,6 +49,24 @@ export function analyticalList(
 /** A placeholder cast to text, as a bare value reaches DuckDB untyped. */
 export function analyticalValue(parameters: unknown[], value: string): string {
   return `$${String(parameters.push(value))}::text`;
+}
+
+/** An error that blames the query. */
+export function badInput(message: string): GraphQLError {
+  return new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT" } });
+}
+
+/** `and` keeps lemmas every child has, `or` any; the best score wins. */
+export function combine(
+  children: readonly string[],
+  isEvery: boolean,
+): string | undefined {
+  if (children.length <= 1) return children[0];
+
+  const union = children.map((child) => `(${child})`).join(" union all ");
+  const having = isEvery ? ` having count(*) = ${String(children.length)}` : "";
+
+  return `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as children group by lexeme_id${having}`;
 }
 
 /** The host's enclitic, as the lemma `-que`, when the host is a word. */
@@ -58,6 +86,19 @@ export function encliticTier(
   });
 }
 
+/** The schema-qualified tables, as the entities name them. */
+export function filterTables(dataSource: DataSource): FilterTables {
+  const path = (entity: Parameters<DataSource["getMetadata"]>[0]): string =>
+    dataSource.getMetadata(entity).tablePath;
+
+  return {
+    lexemes: path(Lexeme),
+    translations: path(Translation),
+    wordLexemes: path(WordLexeme),
+    words: path(Word),
+  };
+}
+
 /** A column only some inflections have; empty for the rest. */
 export function inflectionValue(
   column: string,
@@ -71,19 +112,11 @@ export function inflectionValue(
   };
 }
 
-/** A score column of the matches as one comma-joined string. */
-export function joinedScores(column: "latin_score" | "score"): string {
-  return `string_agg(coalesce(matched.${column}::text, ''), ',')`;
-}
-
-/** Text compared as written by `is`, `starts with` or `contains`; with no score. */
+/** Text compared as written by `is`, `starts with` or `contains`; scored only to rank it against alternatives. */
 export function literalTier(
   writer: FilterWriter,
   source: TextSource,
-  {
-    operator,
-    values,
-  }: { operator: ConditionOperator; values: readonly string[] },
+  { isScored, operator, values }: TextComparison,
 ): string {
   const isExact = operator === ConditionOperator.IS;
   const opening = operator === ConditionOperator.CONTAINS ? "%" : "";
@@ -94,7 +127,7 @@ export function literalTier(
   return tier(writer, {
     condition: (column) =>
       `${column} ${isExact ? "=" : "like"} any (${writer.bind(patterns)})`,
-    score: "null::numeric",
+    score: isScored ? literalScore(writer, source, values) : "null::numeric",
     source,
   });
 }
@@ -119,18 +152,33 @@ export function matchedRelation(
   return `select ${lexemeId}, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
 }
 
-/** A lemma or word that is the term, or for a lemma starts with it. */
+/** One row of a text condition's live lemmas, comma joined with any scores. */
+export function matchesSelect(
+  { isScored, sql }: TextSelect,
+  index: number,
+  lexemes: string,
+): string {
+  const live = "lexemes.deleted_at is null";
+  const condition = `select ${String(index)} as condition, string_agg(lexemes.id::text, ',') as ids`;
+
+  // Without scores a semi-join dedupes the ids, and is cheaper.
+  return isScored
+    ? `${condition}, ${joinedScores("score")} as scores, ${joinedScores("latin_score")} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and ${live} having count(*) > 0`
+    : `${condition}, null::text as scores, null::text as latin_scores from ${lexemes} as lexemes where ${live} and lexemes.id in (${sql}) having count(*) > 0`;
+}
+
+/** A lemma or word that is the term, or for a lemma not to be `whole`, starts with it. */
 export function matchTier(
   writer: FilterWriter,
   source: "forms" | "lemma",
-  term: string,
+  { isWhole, term }: { isWhole: boolean; term: string },
 ): string {
   const exact = writer.bind(term);
 
-  if (source === "forms") {
+  if (isWhole || source === "forms") {
     return tier(writer, {
       condition: (column) => `${column} = ${exact}`,
-      score: String(SCORE_WORD_EXACT),
+      score: String(source === "forms" ? SCORE_WORD_EXACT : SCORE_LEMMA_EXACT),
       source,
     });
   }
@@ -174,6 +222,15 @@ export function similarTier(
   });
 }
 
+/** A translation holding another form of the query's words, as "love" for "loved". */
+export function stemTier(writer: FilterWriter, query: string): string {
+  return tier(writer, {
+    condition: () => sharesStem(writer.bind(query)),
+    score: String(SCORE_TRANSLATION_FULLTEXT),
+    source: "translation",
+  });
+}
+
 /** The relation of one text condition's matches. */
 export function textRelation(index: number): string {
   return `select lexeme_id, score, latin_score from text_${String(index)}`;
@@ -190,8 +247,7 @@ export function translationTier(
   const column = columnOf("translation");
 
   return tier(writer, {
-    condition: () =>
-      `(strpos(${column}, ${text}) > 0 or translations.translation_full_text_search @@ plainto_tsquery('english', ${words}))`,
+    condition: () => `(strpos(${column}, ${text}) > 0 or ${sharesStem(words)})`,
     score: `case when ${column} = ${text} then ${String(SCORE_TRANSLATION_EXACT)} when starts_with(${column}, ${text}) then ${String(SCORE_TRANSLATION_PREFIX)} else ${String(SCORE_TRANSLATION_FULLTEXT)} end`,
     source: "translation",
   });
@@ -212,6 +268,32 @@ function columnOf(source: TextSource): string {
 /** Text with `like`'s wildcards made plain. */
 function escapePattern(text: string): string {
   return text.replaceAll(/[%\\_]/g, String.raw`\$&`);
+}
+
+/** A score column of the matches as one comma-joined string. */
+function joinedScores(column: "latin_score" | "score"): string {
+  return `string_agg(coalesce(matched.${column}::text, ''), ',')`;
+}
+
+/** The best of a text's exact, prefix and substring scores for any value. */
+function literalScore(
+  writer: FilterWriter,
+  source: TextSource,
+  values: readonly string[],
+): string {
+  const column = columnOf(source);
+  const exact = writer.bind([...values]);
+  const prefixes = writer.bind(
+    values.map((value) => `${escapePattern(value)}%`),
+  );
+  const [whole, start, within] = LITERAL_SCORES[source];
+
+  return `case when ${column} = any (${exact}) then ${String(whole)} when ${column} like any (${prefixes}) then ${String(start)} else ${String(within)} end`;
+}
+
+/** Whether a translation holds the stems of a bound text's words. */
+function sharesStem(words: string): string {
+  return `translations.translation_full_text_search @@ plainto_tsquery('english', ${words})`;
 }
 
 /** One `lexeme_id, score, latin_score` select over the live rows a condition holds for. */

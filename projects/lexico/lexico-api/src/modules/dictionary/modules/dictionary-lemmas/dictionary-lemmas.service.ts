@@ -2,9 +2,12 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
-import { SCORE_FUZZY } from "../search/modules/search-matching/search-matching.constants";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
-import { SearchMatchSource } from "../search/modules/search-results/search-results.entities";
+import {
+  SCORE_FUZZY,
+  SCORE_MEANING,
+} from "../search-matching/search-matching.constants";
+import { SearchMatchSource } from "../search-matching/search-matching.entities";
+import { SearchMatchingService } from "../search-matching/search-matching.service";
 
 import { DictionaryRankingService } from "./modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "./modules/dictionary-selection/dictionary-selection.service";
@@ -70,6 +73,13 @@ export class DictionaryLemmasService {
     host: string | undefined,
   ): GraphQLData<DictionaryMatchEntity> | null {
     if (score === null) return null;
+    if (score <= SCORE_MEANING) {
+      return {
+        distance: null,
+        enclitic: null,
+        source: SearchMatchSource.MEANING,
+      };
+    }
 
     // Similar matches of any text score at most `SCORE_FUZZY`.
     const isLatin = latinScore === score || score <= SCORE_FUZZY;

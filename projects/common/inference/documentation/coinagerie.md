@@ -4,6 +4,8 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **abandon**: To give up a wait for a limiter slot, as a caller does when its signal aborts; an abandoned wait spends nothing of the quota.
+- **abandonment**: The rejection `RateLimiterService.acquire` gives a caller as soon as its signal aborts.
 - **analytical**:
 - **checkpoint**: One saved state of a thread: LangGraph writes one to the `checkpoints` table after each step, with its metadata and channel values, and `ThreadService` reads a thread's newest one to tell how the thread ended.
 - **checkpointer**: The `CheckpointerService` that owns the one `PostgresSaver` an application's graphs save checkpoints with; it opens the saver lazily on first use and ends its connection pool at shutdown.
@@ -21,6 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pace**: To make chat and embedding requests wait for a free slot in `RateLimiterService` before they go out, so a run stays inside the free-model ceilings.
 - **pause**: To wait out the delay before a retry; it ends early when the caller's abort signal fires.
 - **quota**: The free-model request allowance `RateLimiterService` enforces: 20 requests a minute and 1,000 a day, and every embedding and chat request takes a slot from it.
+- **race**: To settle with whichever comes first, a caller's turn in `RateLimiterService` or its abandonment.
 - **refill**: The steady return of one token every three seconds to `RateLimiterService`'s bucket, computed from elapsed time on each `acquire`.
 - **runnable**: A LangChain unit that can be invoked, such as the model piped to a structured-output parser in `InferenceService`; `RunnableConfig` carries a thread's id and metadata.
 - **saver**: LangGraph's name for the store that keeps checkpoints; `CheckpointerService.saver()` resolves the `PostgresSaver`, set up once.

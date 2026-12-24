@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **alphabetical**: A dictionary sort by the lemma as readers spell it, ignoring case, macrons, ligatures and a leading hyphen.
 - **analytical**: The DuckLake side of Lexico's database, which the test database must have for its migrations to run.
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
+- **atque**: Latin for "and also", a test lemma ending in -que that is no enclitic.
 - **band**: A range of frequency ranks, such as the top 100 lemmas, that the dictionary's frequency attribute offers as an option.
 - **book**: Division of a literary work used as a text locator, such as book one of Vergil's Aeneid in literature fixtures.
 - **cano**: Latin verb "to sing" seeded as the one-candidate word in the word-card fixture, whose first-person singular form the card describes.
@@ -18,10 +19,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: Comparison level of adjectives and adverbs, such as comparative or superlative, modeled on the adverb form entities.
 - **deletable**: Shared base type for soft-deletable rows, exposing id and audit columns through GraphQL types across modules.
 - **dictionary**: The reference of Latin lemmas: the module holding its search and the catalog of attributes a query names.
+- **dimension**: One of the numbers of a meaning vector, which holds `EMBEDDING_DIMENSIONS` of them.
 - **disambiguator**: Numeric lexeme field separating homographs that share a lemma, such as two entries spelled the same way.
 - **discrete**: Of a dictionary attribute: having a fixed set of options, such as parts of speech.
 - **edition**: Published version of a Text, such as its series or volume, shown beside its collection in the library.
+- **exhaust**: To spend all the embedding requests a day allows, after which a search by new words is unavailable.
 - **fasti**: Ovid's poem on the Roman calendar, seeded in the library catalog as a work with twelve numbered books.
+- **filler**: A test lemma seeded only to fill the closest 200 matches of a search by meaning.
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes.
@@ -37,9 +41,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **perseus**: Collection label for editions ingested from the Perseus Digital Library.
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.
 - **provenance**:
+- **quota**: The requests the embedding service allows a minute and a day.
 - **recognise**: Stem of recognisedWordCount, the count of a text's Tokens linked to a dictionary Word.
 - **similar**: Of the similar-to filter operator: matching near spellings of a text.
+- **similarity**: The cosine similarity of two meaning vectors, from -1 to 1, by which `means` ranks lemmas.
 - **spot**: Part of findSpot, the place where an inscription was found.
+- **stem**: The part of an English word its forms share, by which a search for "loved" finds "love".
 - **translation**: English sense of a lexeme, a Translation entity joined to lexemes and returned in search results and lexeme types.
 - **valerius**: Roman poet named in the literature search corpus fixture, whose texts the corpus lists for search tests.
 - **verb**: Part of speech whose finite forms, such as indicative or subjunctive, are modeled and tested across the search and forms code.

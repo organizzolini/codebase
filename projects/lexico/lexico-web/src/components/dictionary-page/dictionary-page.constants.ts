@@ -9,7 +9,7 @@ import {
   LexemeCardDocument,
   QueryStrip,
 } from "../../graphql/generated/operations";
-import { answerApi } from "../search-page/search-page.utilities";
+import { answerApi } from "../lexeme-card/lexeme-card.utilities";
 
 import type { QueryInput } from "../../graphql/generated/operations";
 import type { LexemePart } from "../lexeme-card/lexeme-card.types";
@@ -17,6 +17,7 @@ import type {
   QueryAttribute,
   QueryCatalogOption,
   QueryOperator,
+  QuerySearchWay,
 } from "@codebase/presentation";
 
 // 🔐 Private Constants
@@ -88,8 +89,13 @@ export const OPERATORS: Readonly<Record<ConditionOperator, QueryOperator>> = {
   [ConditionOperator.StartsWith]: "STARTS_WITH",
 };
 
-/** The text attribute the search box writes to. */
-export const SEARCH_FIELD = "text";
+/** Every way the search box looks for a text. */
+export const SEARCH_WAYS: readonly QuerySearchWay[] = [
+  { field: "lemma", operator: "STARTS_WITH" },
+  { field: "forms", operator: "IS" },
+  { field: "translation", operator: "CONTAINS" },
+  { field: "text", operator: "SIMILAR_TO" },
+];
 
 /** The API's strips, as the query bar names them. */
 export const STRIPS: Readonly<

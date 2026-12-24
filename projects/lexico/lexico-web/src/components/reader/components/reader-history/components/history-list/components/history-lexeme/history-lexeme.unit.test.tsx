@@ -65,7 +65,7 @@ describe(HistoryLexeme, () => {
     );
   });
 
-  it("asks for the recorded lexeme and form, then shows the search page's lexeme card", async () => {
+  it("asks for the recorded lexeme and form, then shows the dictionary's lexeme card", async () => {
     vi.mocked(getHistoryLexeme).mockResolvedValue(RESULT);
     render(<HistoryLexeme entry={ENTRY} />);
 

@@ -137,9 +137,9 @@ export interface QueryCatalog {
   /** One pick always stays: the last cannot be removed or cleared. */
   requiresSelect?: boolean | undefined;
   /**
-   * The text attribute the search box writes to; no box without it.
+   * Every way the search box looks for a text; no box without it.
    */
-  search?: string | undefined;
+  search?: readonly QuerySearchWay[] | undefined;
   /**
    * Sorts the API takes beside the attributes.
    */
@@ -222,12 +222,15 @@ export interface QueryFilterCondition {
 export type QueryFilterNode =
   | { and: QueryFilterNode[] }
   | { condition: QueryFilterCondition }
-  | { not: QueryFilterNode };
+  | { not: QueryFilterNode }
+  | { or: QueryFilterNode[] };
 
 /**
  * One facet: `IS` takes option slugs, `BETWEEN` a start and end.
  */
 export interface QueryFilterRule {
+  /** Results match any of the rules that share this name. */
+  either?: string | undefined;
   field: string;
   negated?: boolean | undefined;
   operator: QueryOperator;
@@ -302,6 +305,9 @@ export interface QueryRangeLimits {
   /** The spacing of allowed values; any when absent. */
   step?: number | undefined;
 }
+
+/** One way a search looks: an attribute, and how its text compares. */
+export type QuerySearchWay = Pick<QueryFilterRule, "field" | "operator">;
 
 /** An optional query slice, which the bar may remove. */
 export type QuerySliceKey =

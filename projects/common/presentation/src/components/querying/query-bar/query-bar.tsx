@@ -138,7 +138,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       {catalog.search === undefined ? null : (
         <SearchBox
           {...strip}
-          field={catalog.search}
+          ways={catalog.search}
         />
       )}
       <LayoutStrip

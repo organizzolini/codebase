@@ -8,7 +8,10 @@ export * from "./components/querying/query-bar/components/select-strip/select-st
 export * from "./components/querying/query-bar/components/sort-strip/sort-strip";
 export * from "./components/querying/query-bar/components/view-strip/view-strip";
 export * from "./components/querying/query-bar/query-bar";
-export { DEFAULT_PAGE_SIZE } from "./components/querying/query-bar/query-bar.constants";
+export {
+  DEFAULT_PAGE_SIZE,
+  SEARCH_EITHER,
+} from "./components/querying/query-bar/query-bar.constants";
 export type {
   QueryAttribute,
   QueryBarIcons,
@@ -23,6 +26,7 @@ export type {
   QueryInputShape,
   QueryNumberOperator,
   QueryOperator,
+  QuerySearchWay,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
 export {

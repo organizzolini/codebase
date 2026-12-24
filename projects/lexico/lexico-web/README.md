@@ -3,9 +3,8 @@
 **A Latin–English dictionary, rebuilt.**
 
 > ⚠️ **Work in progress.** The old application is being replaced one page at
-> a time. Search is the first page rebuilt: it answers from the
-> [lexico-api](../lexico-api/README.md) GraphQL endpoint. Bookmarks, literature,
-> grammar, and accounts are gone until their replacements land.
+> a time. The dictionary, library and reader answer from the
+> [lexico-api](../lexico-api/README.md) GraphQL endpoint. Bookmarks, grammar, and accounts are gone until their replacements land.
 
 Lexico is a server-side rendered web application built with TanStack Start and
 React 19. It is the front end of a small suite: the dictionary's shape lives in
@@ -48,11 +47,11 @@ nx run lexico-web:start     # http://localhost:7797
 src/
 ├── routes/              # File-based routing (TanStack Router)
 │   ├── __root.tsx       # Root layout and sidebar
-│   ├── index.tsx        # / (redirects to /search)
+│   ├── index.tsx        # / (redirects to /dictionary)
 │   ├── dictionary/route.tsx # /dictionary — every lemma, queried
 │   ├── history/route.tsx
 │   ├── library/route.tsx
-│   ├── search/route.tsx # /search — loader, server function, page
+│   ├── search/route.tsx # /search (redirects to its search in /dictionary)
 │   └── texts/$slug.tsx  # /texts/$slug — reader page
 ├── routeTree.gen.ts     # Generated route tree, never edited
 ├── components/          # One component and its test per file
@@ -61,13 +60,12 @@ src/
 └── router.tsx           # Router construction
 ```
 
-Routes are defined by file structure: `src/routes/search/route.tsx` serves `/search`.
+Routes are defined by file structure: `src/routes/library/route.tsx` serves `/library`.
 
 Data access goes through a TanStack Start **server function** — type-safe RPC
 from client to server — defined beside the route that uses it and called from
-its loader, so the first render is already populated. `/search` asks the API
-for Latin and English matches at once and merges them, best first; set
-`LEXICO_API_URL` to point it somewhere other than `http://localhost:5003/graphql`.
+its loader, so the first render is already populated. Set `LEXICO_API_URL` to
+point it somewhere other than `http://localhost:5003/graphql`.
 GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
 types and Zod validators. Tests answer GraphQL through a typed `graphql.link`
@@ -76,7 +74,11 @@ in `testing/`.
 ## The dictionary
 
 `/dictionary` lists every lemma, as a table or cards, with the query strips of
-`@codebase/presentation` to group, filter, sort, select and search. The link
+`@codebase/presentation` to group, filter, sort, select and search. A search
+shows in the Filter strip as each way it looks (`SEARCH_WAYS`), joined by "or":
+lemmas that start with the text, forms that are it, translations that contain it,
+and any text similar to it. Each can be changed or removed alone, and the
+history keeps the text. The link
 holds the whole query (the grouping, the filter rules with the search among
 them, the sorts, the selected parts, the layout, the page, and which headings
 are open and on what page), so it can be shared, and Back undoes a change. The

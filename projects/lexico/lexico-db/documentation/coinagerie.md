@@ -10,7 +10,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **awk**: The `awk` program, which `benchmark.sh` uses to reduce psql's timings and result rows to the summary table.
 - **bellun**: A misspelling of _bellum_, one of the four terms the dictionary search benchmark times.
 - **benchmark**: The timing of dictionary search on a loaded database, `nx run lexico-db:benchmark`, in `infrastructure/benchmark/`.
+- **cardinality**: The function that counts a vector's numbers, in the check on its dimensions.
 - **conjunction**: Part-of-speech value for conjunctions, stored in the lexemes part_of_speech enum with the other word classes.
+- **cosine**: Cosine similarity, how near two embeddings point, by which `means` ranks lemmas.
 - **csel**: Collection value for the Corpus Scriptorum Ecclesiasticorum Latinorum editions, one of the text collection enum values.
 - **damerau**: First name in Damerau-Levenshtein distance, the edit distance counting a swap of neighbours as one edit.
 - **deactivate**: To stop pg_cron running a job on its own, as the analytical tests do before running its command themselves.
@@ -18,11 +20,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: Comparison degree value, comparative, positive, or superlative, stored in the forms and inflections degree enums.
 - **deletable**: Name of the PostgresqlDeletableEntity base class from @codebase/persistence, which gives every entity soft-delete columns.
 - **dictionary**: The src/modules/dictionary module, whose child modules hold the Word, Lexeme, Form, Inflection, and Translation entity classes.
+- **dimension**: One of the numbers of a meaning vector; `EMBEDDING_DIMENSIONS` says how many each holds.
 - **disambiguator**: Numeric lexeme column that, together with lemma, makes each dictionary entry unique and tells homographs apart.
 - **du**: The `du` program, which `benchmark.sh` uses to size the DuckLake files.
 - **ducklake**: The table format, by pg_ducklake, that holds the analytical copies as Parquet files.
 - **ecclesiastical**: Pronunciation variant value for Ecclesiastical Latin, one of classical, ecclesiastical, or vulgar in the enum.
 - **edition**: The printed edition a text comes from, recorded on the texts table with its editors, publisher, and print year.
+- **epilogue**: What a timed run does after its statement and before its commit.
 - **immutable**: Postgres volatility of a function whose result depends only on its arguments, as `benchmark.copied_id` is declared.
 - **imperial**: Era value for the Imperial period of Latin, one of the author era enum values.
 - **ingest**: Copying the heap rows into their DuckLake tables, done by the pg_cron job of `lexico_analytical`, or by the benchmark's `ingest.sql`.
@@ -51,6 +55,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sb**: The `du -sb` flags that give the DuckLake folder's size in bytes.
 - **scrap**: Part of _scraped_: the rows ingested from Wiktionary, not the manual lexemes, which `ingest.sql` repeats.
 - **similar**: The `is similar to` operator: spelled within one or two edits of the term, by its length.
+- **similarity**: How near a form or embedding is to what was searched, as `pg_trgm` or cosine measures it.
 - **spot**: Second word of find-spot, the place an inscription was found, recorded on the texts table.
 - **stem**: An English word reduced by Postgres full-text search, so that _loved_ matches _love_.
 - **strpo**: Part of `strpos`, the function that tells whether a translation holds the search term.
@@ -59,7 +64,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **translation**: Entity for one English sense of a lexeme, held in the translations table with its full-text search column.
 - **tsquery**: A Postgres full-text query, which a translation's `tsvector` is matched against.
 - **unnest**: The function that turns the found ids and scores, passed as text, back into rows in the second step.
+- **updatable**: Name of the PostgresqlUpdatableEntity base class, for rows that change but are never soft-deleted.
 - **verb**: Part-of-speech value and inflection kind for verbs, covered by VerbInflection and the verb conjugation enum.
+- **volatile**: Postgres volatility of a function that may answer differently on each call, as `benchmark.unit_vector` does.
 - **warm**: A run after the session's first, when DuckDB and the file caches are ready.
 
 <!-- coinagerie:end -->

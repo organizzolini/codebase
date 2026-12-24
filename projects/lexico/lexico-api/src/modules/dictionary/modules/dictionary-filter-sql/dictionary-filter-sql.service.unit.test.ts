@@ -1,4 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
+import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { GraphQLError } from "graphql";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -9,8 +10,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
 import { CatalogService } from "../catalog/catalog.service";
-import { MacronsService } from "../search/modules/macrons/macrons.service";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
+import { MacronsService } from "../macrons/macrons.service";
+import { MeaningService } from "../meaning/meaning.service";
+import { SearchMatchingService } from "../search-matching/search-matching.service";
 
 import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
 
@@ -60,6 +62,13 @@ async function serviceWith(
 
 const PROVIDERS = [
   CatalogService,
+  { provide: ConfigService, useValue: new ConfigService({}) },
+  {
+    provide: MeaningService,
+    useValue: createMock<MeaningService>({
+      relationsOf: vi.fn<MeaningService["relationsOf"]>().mockResolvedValue([]),
+    }),
+  },
   MacronsService,
   {
     provide: SearchMatchingService,

@@ -103,6 +103,12 @@ describe("analytical tables", { timeout: 60_000 }, () => {
     await owner.query(job?.command ?? "missing job");
   }
 
+  /** Reverses the meaning vectors' migration, then the copies'. */
+  async function undoCopies(): Promise<void> {
+    await owner.undoLastMigration();
+    await owner.undoLastMigration();
+  }
+
   /** The rows of one copy and of its table, which a query cannot join. */
   async function compare(
     table: keyof typeof COPIES,
@@ -205,7 +211,7 @@ describe("analytical tables", { timeout: 60_000 }, () => {
   });
 
   it("removes the job and the copies on revert, and installs them again", async () => {
-    await owner.undoLastMigration();
+    await undoCopies();
 
     await expect(jobs()).resolves.toStrictEqual([]);
     await expect(
@@ -226,7 +232,7 @@ describe("analytical tables", { timeout: 60_000 }, () => {
   });
 
   it("runs again after failing once its job is scheduled", async () => {
-    await owner.undoLastMigration();
+    await undoCopies();
     const runner = owner.createQueryRunner();
     await runner.startTransaction();
     await new Migration1798200000000().up(runner);

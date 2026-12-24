@@ -336,45 +336,6 @@ type Lexeme {
   wordForms: LexemeWordFormConnection!
 }
 
-type LexemeSearchResult {
-  """Edit distance of a fuzzy match from the search term"""
-  distance: Int
-
-  """Enclitic suffix separated from search token (e.g. que, ve, ne)"""
-  enclitic: String
-
-  """Morphological and grammatical tags identifying matched form"""
-  identifiers: [String!]!
-
-  """Matched dictionary lexeme entry"""
-  lexeme: Lexeme!
-
-  """Computed search relevance score"""
-  score: Float!
-
-  """Source and confidence tier of match"""
-  source: SearchMatchSource!
-}
-
-type LexemeSearchResultConnection {
-  """A list of edges."""
-  edges: [LexemeSearchResultEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type LexemeSearchResultEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: LexemeSearchResult!
-}
-
 type LexemeWordForm {
   form: Form!
   id: ID!
@@ -849,46 +810,6 @@ type Query {
     last: Int
     query: String!
   ): AuthorConnection!
-
-  """
-  Performs English definition and translation search with relevance ranking, returning at most the 200 best-ranked lexemes.
-  """
-  searchEnglish(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-
-    """English search query string."""
-    query: String!
-  ): LexemeSearchResultConnection!
-
-  """
-  Performs tiered Latin dictionary search across exact lemmas, inflected forms, prefixes, and fuzzy matches.
-  """
-  searchLatin(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-
-    """Latin search query string."""
-    query: String!
-  ): LexemeSearchResultConnection!
   searchLines(
     """Returns edges after the given cursor."""
     after: String
@@ -999,7 +920,9 @@ enum SearchMatchSource {
   ENCLITIC
   FUZZY
   LEMMA_EXACT
+  MEANING
   PREFIX
+  SUBSTRING
   TRANSLATION_EXACT
   TRANSLATION_FULLTEXT
   TRANSLATION_PREFIX

@@ -5,7 +5,7 @@ import { GraphqlServerModule } from "@codebase/interface";
 import { PaginationService } from "./pagination.service";
 
 /**
- * Pagination module owning the Relay cursor paging that literature and search share.
+ * Pagination module owning the Relay cursor paging of literature.
  */
 @Module({
   controllers: [],

@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  SearchEnglishArguments,
-  SearchLatinArguments,
-} from "../dictionary/modules/search/modules/search-arguments/search-arguments.entities";
-
 import { PaginationArguments } from "./pagination-arguments.entities";
 
-describe("search pagination arguments entities suite", () => {
-  it("constructs pagination and search argument entities", () => {
+describe("pagination arguments entities suite", () => {
+  it("constructs pagination arguments", () => {
     expect.hasAssertions();
 
     const pagination = new PaginationArguments();
@@ -21,19 +16,5 @@ describe("search pagination arguments entities suite", () => {
     expect(pagination.before).toBe("c0");
     expect(pagination.first).toBe(10);
     expect(pagination.last).toBe(5);
-
-    const searchLatin = new SearchLatinArguments();
-    searchLatin.query = "amo";
-    searchLatin.first = 5;
-
-    expect(searchLatin.query).toBe("amo");
-    expect(searchLatin.first).toBe(5);
-
-    const searchEnglish = new SearchEnglishArguments();
-    searchEnglish.query = "love";
-    searchEnglish.first = 5;
-
-    expect(searchEnglish.query).toBe("love");
-    expect(searchEnglish.first).toBe(5);
   });
 });

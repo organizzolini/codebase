@@ -46,6 +46,7 @@ describe("dictionary filter SQL utilities", () => {
     ])("binds %s as %s", (operator, pattern, comparison) => {
       const bound: (string | string[])[] = [];
       const sql = literalTier(bindingWriter(bound), "lemma", {
+        isScored: false,
         operator,
         values: ["a_"],
       });

@@ -1,3 +1,5 @@
+import type { ConditionOperator } from "@codebase/interface";
+
 // 🏷️ Types
 
 /** A filter as SQL selecting `lexeme_id, score, latin_score`, and its values. */
@@ -18,6 +20,8 @@ export type DictionaryJoin = "inflections" | "ranks";
 /** One filter's compiling: its DuckDB values, and its text for Postgres. */
 export interface FilterCompilation {
   analytical: unknown[];
+  /** The wordings searched by meaning, numbered by place. */
+  meanings: string[];
   postgres: FilterWriter;
   /** One Postgres select for each text condition. */
   texts: TextSelect[];
@@ -36,6 +40,13 @@ export interface FilterWriter {
   /** The placeholder of a newly bound value, cast to text or text[]. */
   bind: (value: string | string[]) => string;
   tables: FilterTables;
+}
+
+/** How a text condition compares, and whether its matches are scored. */
+export interface TextComparison {
+  isScored: boolean;
+  operator: ConditionOperator;
+  values: readonly string[];
 }
 
 /** A text condition's matches, comma joined, maybe without scores. */

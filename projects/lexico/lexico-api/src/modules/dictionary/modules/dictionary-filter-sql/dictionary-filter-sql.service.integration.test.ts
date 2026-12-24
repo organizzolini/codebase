@@ -1,6 +1,5 @@
-/* cspell:words atque ellu giri llae lovf melius puellan uell zzzzzque abac aether amabilis amabo amat amorem amore amoris amicus bellus bellorum amatus bellun puella puellae puellam puellamque rosaque umbrarum ventorum ventus */
+/* cspell:words amar amoque atque ellu giri llae lovf melius puellan uell zzzzzque abac aether amabilis amabo amat amorem amore amoris amicus bellus bellorum amatus bellun puella puellae puellam puellamque rosaque umbrarum ventorum ventus */
 
-import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -8,7 +7,6 @@ import {
   ConditionOperator,
   FilteringInput,
   FilterNodeInput,
-  GraphqlServerService,
 } from "@codebase/interface";
 import {
   AdjectiveInflection,
@@ -31,10 +29,7 @@ import {
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
-import { LexemesService } from "../../../lexemes/lexemes.service";
-import { CatalogService } from "../catalog/catalog.service";
-import { MacronsService } from "../search/modules/macrons/macrons.service";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
+import { DICTIONARY_PROVIDERS } from "../../../../../testing/fixtures/dictionary-queries";
 
 import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
 
@@ -250,11 +245,7 @@ describe("dictionary filter SQL integration suite", () => {
       DictionaryFilterSqlService,
       {
         providers: [
-          CatalogService,
-          MacronsService,
-          SearchMatchingService,
-          { provide: LexemesService, useValue: createMock<LexemesService>() },
-          GraphqlServerService,
+          ...DICTIONARY_PROVIDERS,
           {
             provide: getRepositoryToken(Lexeme),
             useValue: database.repository(Lexeme),
@@ -344,10 +335,76 @@ describe("dictionary filter SQL integration suite", () => {
       ).resolves.toStrictEqual({ amor: 0.3 });
     });
 
+    it("finds a word under its enclitic, and one by its stem", async () => {
+      await expect(
+        matches(where("lemma", SIMILAR_TO, "amoque")),
+      ).resolves.toStrictEqual({ "-que": 0.8, amo: 1, amor: 0.3, atque: 0.2 });
+      await expect(
+        matches(where("translation", SIMILAR_TO, "loved")),
+      ).resolves.toStrictEqual({ amo: 0.6, amor: 0.6 });
+    });
+
     it("matches nothing for text too long to compare", async () => {
       await expect(
         lemmas(where("text", SIMILAR_TO, "a".repeat(256))),
       ).resolves.toStrictEqual([]);
+    });
+  });
+
+  describe("alternatives", () => {
+    /** Every way the dictionary page's search box looks for a text. */
+    const searched = (text: string): FilterNodeInput =>
+      node({
+        or: [
+          where("lemma", STARTS_WITH, text),
+          where("forms", IS, text),
+          where("translation", CONTAINS, text),
+          where("text", SIMILAR_TO, text),
+        ],
+      });
+
+    it.each([
+      "amo",
+      "Amō",
+      "amp",
+      "amorem",
+      "puellamque",
+      "zzzzzque",
+      "atque",
+      "love",
+      "lov",
+      "loved",
+      "bellum",
+      "a",
+      "%",
+    ])("find and rank %s as matches does", async (text) => {
+      const expected = await matches(where("text", MATCHES, text));
+
+      await expect(matches(searched(text))).resolves.toMatchObject(expected);
+    });
+
+    it("rank a text held past the start below one at it", async () => {
+      await expect(
+        matches(
+          node({
+            or: [
+              where("lemma", CONTAINS, "or"),
+              where("forms", STARTS_WITH, "amar"),
+              where("translation", IS, "war"),
+            ],
+          }),
+        ),
+      ).resolves.toStrictEqual({ amo: 0.7, amor: 0.5, bellum: 1 });
+    });
+
+    it("rank none of the options among them", async () => {
+      await expect(
+        matches(
+          node({
+            or: [where("gender", IS, "feminine"), where("lemma", IS, "bellus")],
+          }),
+        ),
+      ).resolves.toStrictEqual({ bellus: 1, puella: null });
     });
   });
 
@@ -461,7 +518,7 @@ describe("dictionary filter SQL integration suite", () => {
             ],
           }),
         ),
-      ).resolves.toStrictEqual({ amo: 1, amor: 0.7, bellum: null });
+      ).resolves.toStrictEqual({ amo: 1, amor: 1, bellum: null });
     });
 
     it("negates without a score", async () => {

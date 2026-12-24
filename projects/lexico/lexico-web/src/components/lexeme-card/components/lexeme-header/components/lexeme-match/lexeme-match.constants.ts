@@ -2,6 +2,7 @@ import {
   Equal,
   Landmark,
   Languages,
+  Lightbulb,
   ListStart,
   ScanSearch,
   TextSearch,
@@ -33,13 +34,14 @@ export const LANGUAGES: Readonly<
 /** How closely a word matched, as an icon and label. */
 export const TYPES: Readonly<
   Record<
-    "contains" | "exact" | "fuzzy" | "starts-with",
+    "contains" | "exact" | "fuzzy" | "meaning" | "starts-with",
     { icon: LucideIcon; label: string }
   >
 > = {
   contains: { icon: TextSearch, label: "Contains" },
   exact: { icon: Equal, label: "Exact match" },
   fuzzy: { icon: ScanSearch, label: "Fuzzy match" },
+  meaning: { icon: Lightbulb, label: "Close in meaning" },
   "starts-with": { icon: ListStart, label: "Starts with" },
 };
 
@@ -50,7 +52,7 @@ export const KINDS: Readonly<
     {
       hint: string;
       language: "english" | "latin";
-      type: "contains" | "exact" | "fuzzy" | "starts-with";
+      type: "contains" | "exact" | "fuzzy" | "meaning" | "starts-with";
     }
   >
 > = {
@@ -78,6 +80,11 @@ export const KINDS: Readonly<
     hint: "A lemma or form a few letters away from what you searched for",
     language: "latin",
     type: "fuzzy",
+  },
+  meaning: {
+    hint: "A translation means something like what you searched for",
+    language: "english",
+    type: "meaning",
   },
   prefix: {
     hint: "The lemma starts with what you searched for",

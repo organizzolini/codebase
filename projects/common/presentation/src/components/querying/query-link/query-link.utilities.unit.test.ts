@@ -187,6 +187,18 @@ describe("query-link utilities", () => {
       expect(query.layout).toBe("rows");
     });
 
+    it("keeps the name alternatives share, dropping an empty one", () => {
+      const rule = { field: "color", operator: "IS", values: ["red"] };
+      const kept = { either: "search", ...rule };
+
+      expect(
+        readQuery(
+          { filtering: { rules: [kept, { either: "", ...rule }] } },
+          OPTIONS,
+        ).filtering,
+      ).toStrictEqual({ rules: [kept] });
+    });
+
     it("keeps a range of plain decimals, either side open", () => {
       const rules = [
         { field: "weight", operator: "BETWEEN", values: ["-4.50", ""] },

@@ -1,6 +1,7 @@
 /* cspell:words rosarum */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as z from "zod/mini";
 
 import { ApiError, createQueryClient } from "@codebase/presentation";
 
@@ -11,8 +12,10 @@ import {
   toLemma,
 } from "../../../testing/dictionary-api";
 
+import { SEARCH_WAYS } from "./dictionary-page.constants";
 import {
   describeFailure,
+  findSearch,
   loadForms,
   readCatalog,
   readDictionary,
@@ -20,8 +23,10 @@ import {
   readRows,
   toLemmaResult,
   toQueryCatalog,
+  toSearchQuery,
 } from "./dictionary-page.utilities";
 
+import type { ApiLemma } from "./dictionary-page.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 /** A client that retries at once, calling a hook before it waits. */
@@ -47,6 +52,21 @@ describe("dictionary-page utilities", () => {
     vi.restoreAllMocks();
   });
 
+  it("reads the search box's text over a filter that matches any text", () => {
+    const { filtering } = toSearchQuery("rosa");
+    const rules = [
+      { field: "text", operator: "MATCHES" as const, values: [" amo "] },
+    ];
+
+    expect(findSearch({ filtering: { rules } })).toBe("amo");
+    expect(
+      findSearch({
+        filtering: { rules: [...rules, ...(filtering?.rules ?? [])] },
+      }),
+    ).toBe("rosa");
+    expect(findSearch({})).toBe("");
+  });
+
   it("leaves to the strips the sorts they add themselves", () => {
     const catalog = toQueryCatalog(DICTIONARY_CATALOG);
 
@@ -55,7 +75,7 @@ describe("dictionary-page utilities", () => {
       "count",
     ]);
     expect(catalog.limits).toStrictEqual(DICTIONARY_CATALOG.limits);
-    expect(catalog.search).toBe("text");
+    expect(catalog.search).toStrictEqual(SEARCH_WAYS);
   });
 
   it("lists each attribute's options inside it, or its operators", () => {
@@ -66,7 +86,10 @@ describe("dictionary-page utilities", () => {
     ).toStrictEqual([{ name: "Feminine", note: undefined, slug: "feminine" }]);
     expect(
       attributes.find(({ slug }) => slug === "text")?.continuous,
-    ).toStrictEqual({ kind: "text", operators: ["MATCHES", "CONTAINS"] });
+    ).toStrictEqual({
+      kind: "text",
+      operators: ["MATCHES", "IS", "STARTS_WITH", "CONTAINS", "SIMILAR_TO"],
+    });
   });
 
   it("maps a lemma's match as a search result's", () => {
@@ -78,6 +101,19 @@ describe("dictionary-page utilities", () => {
     expect(result.match).toStrictEqual({ distance: 1, kind: "fuzzy" });
     expect(result.matchedForms).toStrictEqual([]);
     expect(toLemmaResult(toLemma("rosa"), "").match).toBeUndefined();
+  });
+
+  it("maps a match by meaning, which is neither Latin nor a mention", () => {
+    const match = { ...FUZZY_MATCH, distance: null, source: "MEANING" };
+    const result = toLemmaResult(
+      {
+        ...toLemma("ignis"),
+        match: z.custom<ApiLemma["match"]>().parse(match),
+      },
+      "",
+    );
+
+    expect(result.match).toStrictEqual({ kind: "meaning" });
   });
 
   it("maps a lemma whose parts were not selected, which the API leaves null", () => {
@@ -172,7 +208,7 @@ describe("dictionary-page utilities", () => {
     const read = await readDictionary(createQueryClient(), {});
 
     expect(read.ahead).toBeUndefined();
-    expect(read.catalog.search).toBe("text");
+    expect(read.catalog.search).toStrictEqual(SEARCH_WAYS);
     expect(api.lemmaRequests).toStrictEqual([]);
   });
 

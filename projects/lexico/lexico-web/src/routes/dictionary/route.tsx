@@ -9,6 +9,7 @@ import { Button, Spinner } from "@codebase/presentation";
 import { DictionaryPage } from "../../components/dictionary-page/dictionary-page";
 import { DEFAULT_LAYOUT } from "../../components/dictionary-page/dictionary-page.constants";
 import {
+  findSearch,
   readDictionary,
   validateDictionarySearch,
 } from "../../components/dictionary-page/dictionary-page.utilities";
@@ -17,6 +18,8 @@ import type {
   QueryNavigationOptions,
   QueryState,
 } from "@codebase/presentation";
+import type { QueryClient } from "@tanstack/react-query";
+import type { ParsedLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -25,19 +28,33 @@ import type { ReactNode } from "react";
 export const Route = createFileRoute("/dictionary")({
   component: RoutePage,
   errorComponent: DictionaryError,
-  head: () => ({
-    meta: [
-      { title: "Lexico - Dictionary" },
-      {
-        content:
-          "Browse every Latin lemma: group, filter and sort by part of speech, inflection, frequency and more",
-        name: "description",
-      },
-    ],
-  }),
+  head: ({ match }) => {
+    const search = findSearch(match.search);
+
+    return {
+      meta: [
+        {
+          title:
+            search === ""
+              ? "Lexico - Dictionary"
+              : `Lexico - Search: ${search}`,
+        },
+        {
+          content:
+            "Browse every Latin lemma: group, filter and sort by part of speech, inflection, frequency and more",
+          name: "description",
+        },
+      ],
+    };
+  },
   // Read once, for the first drawing: after that the page reads what changes.
-  loader: async ({ context: { queryClient }, location }) =>
-    readDictionary(queryClient, location.search),
+  loader: async ({
+    context: { queryClient },
+    location,
+  }: {
+    context: { queryClient: QueryClient };
+    location: ParsedLocation;
+  }) => readDictionary(queryClient, location.search),
   pendingComponent: DictionaryPending,
   search: {
     middlewares: [

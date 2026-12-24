@@ -16,6 +16,8 @@ export interface EmbeddingResult {
 /** Options for one `embed` call. */
 export interface EmbedOptions {
   readonly dimensions?: number;
+  /** Ends the request, and the wait for its place. */
+  readonly signal?: AbortSignal;
 }
 
 /** Where an error keeps the HTTP status or the system error code. */

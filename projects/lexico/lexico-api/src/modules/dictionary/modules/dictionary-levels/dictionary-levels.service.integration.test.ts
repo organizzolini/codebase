@@ -1,5 +1,6 @@
 /* cspell:words amica amorem amplius puell puellam unscored */
 
+import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -134,7 +135,7 @@ function counts({ headings }: GraphQLData<LevelPage>): string[] {
   return headings.map(({ count, filter }) => `${filter} ${String(count)}`);
 }
 
-const GROUP_ATTRIBUTES = new CatalogService()
+const GROUP_ATTRIBUTES = new CatalogService(new ConfigService({}))
   .catalog()
   .attributes.filter(({ strips }) => strips.includes(QueryStrip.GROUP))
   .map(({ slug }) => slug);

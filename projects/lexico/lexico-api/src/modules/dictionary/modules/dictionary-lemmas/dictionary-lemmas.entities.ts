@@ -10,7 +10,7 @@ import {
   PronunciationConnectionType,
   TranslationConnectionType,
 } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
-import { SearchMatchSource } from "../search/modules/search-results/search-results.entities";
+import { SearchMatchSource } from "../search-matching/search-matching.entities";
 
 import type {
   PrincipalPartType,

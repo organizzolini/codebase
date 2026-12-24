@@ -1,4 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
+import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -10,6 +11,7 @@ import { DictionaryRequestsService } from "./dictionary-requests.service";
 
 const PROVIDERS = [
   CatalogService,
+  { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: DictionaryFilterSqlService,
     useValue: createMock<DictionaryFilterSqlService>({

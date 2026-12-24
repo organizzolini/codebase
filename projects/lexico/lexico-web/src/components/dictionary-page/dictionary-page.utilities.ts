@@ -6,13 +6,14 @@ import {
   findUnknownSlug,
   readQuery,
   readResults,
+  SEARCH_EITHER,
   toQueryInput,
 } from "@codebase/presentation";
 
 import {
   toLexemeForms,
   toLexemeResult,
-} from "../search-page/search-page.utilities";
+} from "../lexeme-card/lexeme-card.utilities";
 
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
@@ -28,7 +29,7 @@ import {
   getLexemeForms,
   LAYOUTS,
   OPERATORS,
-  SEARCH_FIELD,
+  SEARCH_WAYS,
   STRIPS,
 } from "./dictionary-page.constants";
 
@@ -37,10 +38,11 @@ import type {
   QueryInput,
 } from "../../graphql/generated/operations";
 import type {
+  ApiAnswer,
   LexemeFormRow,
   LexemeResult,
+  ResultNode,
 } from "../lexeme-card/lexeme-card.types";
-import type { ApiAnswer, ResultNode } from "../search-page/search-page.types";
 import type { ApiLemma, DictionaryRead } from "./dictionary-page.types";
 import type {
   QueryAttribute,
@@ -61,6 +63,18 @@ export function describeFailure(
   return error instanceof ApiError && error.code === "NOT_FOUND"
     ? { action: createElement(DefaultsLink), title: "Not found" }
     : undefined;
+}
+
+/** The text a query searches for, or none. */
+export function findSearch({
+  filtering,
+}: Pick<QueryState, "filtering">): string {
+  const rules = filtering?.rules.filter(({ negated }) => negated !== true);
+  const rule =
+    rules?.find(({ either }) => either === SEARCH_EITHER) ??
+    rules?.find(({ operator }) => operator === "MATCHES");
+
+  return rule?.values[0]?.trim() ?? "";
 }
 
 /** A lemma's inflected forms, read when its table is first opened. */
@@ -136,14 +150,9 @@ export async function readRows(
   const { dictionaryLemmas } = unwrap(
     await getDictionaryLemmas({ data: { query: toApiQuery(query, path) } }),
   );
-  const search =
-    query.filtering?.rules.find(
-      ({ negated, operator }) => operator === "MATCHES" && negated !== true,
-    )?.values[0] ?? "";
-
   return {
     rows: dictionaryLemmas.lemmas.map((lemma) =>
-      toLemmaResult(lemma, search.trim().toLowerCase()),
+      toLemmaResult(lemma, findSearch(query).toLowerCase()),
     ),
     total: dictionaryLemmas.pageInfo.total,
   };
@@ -174,12 +183,31 @@ export function toQueryCatalog(
     displays: [],
     layouts: LAYOUTS,
     limits: catalog.limits,
-    search: SEARCH_FIELD,
+    search: SEARCH_WAYS,
     sorts: catalog.sorts.flatMap(({ name, note, slug }) =>
       ADDED_SORTS.has(slug) ? [] : [{ name, note: note ?? undefined, slug }],
     ),
     views: [],
   };
+}
+
+/** The query of a search, as the search box writes it. */
+export function toSearchQuery(text: string): QueryState {
+  const values = [text.trim()];
+
+  return validateDictionarySearch(
+    values[0] === ""
+      ? {}
+      : {
+          filtering: {
+            rules: SEARCH_WAYS.map((way) => ({
+              ...way,
+              either: SEARCH_EITHER,
+              values,
+            })),
+          },
+        },
+  );
 }
 
 /** The query the page shows and reads, its defaults filled in. */
@@ -216,8 +244,18 @@ export function validateDictionarySearch(
 
 /** The API's query for one heading's page. */
 function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
+  const { selecting, ...query } = toQueryInput(state);
+
   return z.custom<QueryInput>().parse({
-    ...toQueryInput(state),
+    ...query,
+    // A page's forms are many and slow; `loadForms` reads those opened.
+    ...(selecting && {
+      selecting: {
+        attributes: selecting.attributes.filter(
+          (attribute) => attribute !== "inflected-forms",
+        ),
+      },
+    }),
     ...(path.length === 0 ? {} : { path }),
   });
 }
@@ -269,13 +307,11 @@ function toResultNode(lemma: ApiLemma): ResultNode {
   return {
     distance: match?.distance ?? null,
     enclitic: match?.enclitic ?? null,
-    identifiers: [],
     lexeme: z.custom<ResultNode["lexeme"]>().parse({
       ...lemma,
       pronunciations: pronunciation,
       wordForms: null,
     }),
-    score: 0,
     source: match?.source ?? "",
   };
 }
