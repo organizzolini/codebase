@@ -1,5 +1,21 @@
 // 🔐 Private Constants
 
+/** Each eclipse's icon, by its type and luminary. */
+export const FILE_BY_ECLIPSE: Readonly<Record<string, string>> = {
+  "Annular Solar": "annular-solar-eclipse-icon.svg",
+  "Hybrid Solar": "hybrid-solar-eclipse-icon.svg",
+  "Partial Lunar": "partial-lunar-eclipse-icon.svg",
+  "Partial Solar": "partial-solar-eclipse-icon.svg",
+  "Penumbral Lunar": "penumbral-lunar-eclipse-icon.svg",
+  "Total Lunar": "total-lunar-eclipse-icon.svg",
+  "Total Solar": "total-solar-eclipse-icon.svg",
+};
+
+/** The luminary of a typed eclipse draws the whole eclipse. */
+const ECLIPSE_FILES = Object.entries(FILE_BY_ECLIPSE).map(
+  ([eclipse, file]) => [`${eclipse} Eclipse`.toLowerCase(), [file]] as const,
+);
+
 // 🔑 Public Constants
 
 /**
@@ -118,18 +134,22 @@ export const FILE_BY_SYMBOL: Readonly<Record<string, string>> = {
   "🌇": "evening-star-icon.svg",
   "🔆": "maximum-brightness-icon.svg",
   "🔼": "rising-icon.svg",
-  "🔽": "setting-2-icon.svg",
+  "🔽": "setting-icon.svg",
   // Directions, ingresses, apsides and the planets' cycles
   "→": "ingress-icon.svg",
   "↥": "rising-icon.svg",
-  "↧": "setting-2-icon.svg",
+  "↧": "setting-icon.svg",
   "↩": "retrograde-icon.svg",
   "↪": "prograde-icon.svg",
   "⛰": "ingress-peak-icon.svg",
   "❄": "apoapsis-icon.svg",
   "➡": "east-elongation-icon.svg",
   "⬅": "west-elongation-icon.svg",
+  // An eclipse's phases and frames
+  "▶": "eclipse-beginning-icon.svg",
+  "◀": "eclipse-ending-icon.svg",
   "🌐": "geocentric-eclipse-icon.svg",
+  "🎯": "eclipse-maximum-icon.svg",
   "📍": "local-eclipse-icon.svg",
   "📏": "elongation-icon.svg",
   "🔥": "periapsis-icon.svg",
@@ -190,7 +210,10 @@ export const FILE_BY_DECAN: Readonly<Record<string, string>> = {
  * Files for a shared symbol, by words in the event's name.
  */
 export const FILES_BY_NAMED_SYMBOL: Readonly<
-  Record<string, readonly (readonly [words: string, files: string[]])[]>
+  Record<
+    string,
+    readonly (readonly [words: string, files: readonly string[]])[]
+  >
 > = {
   "1": [["in decan", ["first-decan-icon.svg"]]],
   "2": [["in decan", ["second-decan-icon.svg"]]],
@@ -198,6 +221,7 @@ export const FILES_BY_NAMED_SYMBOL: Readonly<
   "↩": [["stationary", ["station-icon.svg", "retrograde-icon.svg"]]],
   "↪": [["stationary", ["station-icon.svg", "prograde-icon.svg"]]],
   "△": [["grand trine", ["grand-trine-icon.svg"]]],
+  "☀": ECLIPSE_FILES,
   "⛰": [
     ["in first half", ["first-half-icon.svg"]],
     ["in second half", ["second-half-icon.svg"]],
@@ -214,6 +238,9 @@ export const FILES_BY_NAMED_SYMBOL: Readonly<
     ["closing", ["evening-closing-icon.svg"]],
     ["widening", ["evening-widening-icon.svg"]],
   ],
+  "🌙": ECLIPSE_FILES,
+  // A typed eclipse's icon stands for its dragon too
+  "🐉": ECLIPSE_FILES.map(([words]) => [words, []] as const),
 };
 
 /**

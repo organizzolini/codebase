@@ -41,6 +41,18 @@ describe(useTagGlyph, () => {
     expect(file("Polarity", "body_planet_polarity")).toBeUndefined();
   });
 
+  it("draws an eclipse's type and phase by their parent", () => {
+    expect(file("Total", "eclipse_solar_total")).toBe(
+      "total-solar-eclipse-icon.svg",
+    );
+    expect(file("Partial", "eclipse_lunar_partial")).toBe(
+      "partial-lunar-eclipse-icon.svg",
+    );
+    expect(file("Maximum", "eclipse_phase_maximum")).toBe(
+      "eclipse-maximum-icon.svg",
+    );
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useTagGlyph("Venus"));
 

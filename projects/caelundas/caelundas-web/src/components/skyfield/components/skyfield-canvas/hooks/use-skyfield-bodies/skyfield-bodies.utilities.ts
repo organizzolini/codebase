@@ -1,3 +1,4 @@
+import { FILE_BY_ECLIPSE } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 import {
   SKYFIELD_BODY_EMOJIS,
   SKYFIELD_EMOJI_FONT,
@@ -148,6 +149,7 @@ export function shapeChords(
         { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
         {
           color: row.color,
+          file: FILE_BY_ECLIPSE[label.replace(/ Eclipse.*$/u, "")],
           iconY: -15.5,
           symbols: named || (row.kind === "solar" ? "☀\uFE0F" : "🌙"),
           text: label,

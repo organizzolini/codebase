@@ -150,7 +150,7 @@ describe(useEventIcons, () => {
       expect(files("♀️🌇↧")).toStrictEqual([
         "venus-icon.svg",
         "evening-star-icon.svg",
-        "setting-2-icon.svg",
+        "setting-icon.svg",
       ]);
     });
 
@@ -251,7 +251,7 @@ describe(useEventIcons, () => {
         "sun-icon.svg",
         "north-node-icon.svg",
         "south-node-icon.svg",
-        '"▶️"',
+        "eclipse-beginning-icon.svg",
       ]);
       expect(files("📍 🌙🐉◀️")).toStrictEqual([
         "local-eclipse-icon.svg",
@@ -259,7 +259,28 @@ describe(useEventIcons, () => {
         "moon-icon.svg",
         "north-node-icon.svg",
         "south-node-icon.svg",
-        '"◀️"',
+        "eclipse-ending-icon.svg",
+      ]);
+    });
+
+    it("draws a typed eclipse as one icon between its frame and its phase", () => {
+      const named = (glyphs: string, name: string): (string | undefined)[] => {
+        const { result } = renderHook(() => useEventIcons());
+
+        return result.current
+          .toGlyphParts(glyphs, name)
+          .map((part) => (part.kind === "icon" ? part.file : part.text));
+      };
+
+      expect(named("🌐🌙🐉▶️", "Total Lunar Eclipse begins")).toStrictEqual([
+        "geocentric-eclipse-icon.svg",
+        "total-lunar-eclipse-icon.svg",
+        "eclipse-beginning-icon.svg",
+      ]);
+      expect(named("📍☀️🐉🎯", "Partial Solar Eclipse maximum")).toStrictEqual([
+        "local-eclipse-icon.svg",
+        "partial-solar-eclipse-icon.svg",
+        "eclipse-maximum-icon.svg",
       ]);
     });
 

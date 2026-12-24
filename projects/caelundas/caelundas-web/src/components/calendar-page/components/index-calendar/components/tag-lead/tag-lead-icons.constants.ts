@@ -1,6 +1,9 @@
 import { createContext } from "react";
 
-import { FILE_BY_EVENT_NAME } from "../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
+import {
+  FILE_BY_ECLIPSE,
+  FILE_BY_EVENT_NAME,
+} from "../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
 
 // 🔐 Private Constants
 
@@ -107,6 +110,16 @@ export const FILE_BY_TAG_NAME: Readonly<Record<string, string>> = {
   "Second Half": "second-half-icon.svg",
   "Third Decan": "third-decan-icon.svg",
   "Zodiac / Polarity": "polarity-icon.svg",
+  // Eclipses by type, such as Solar / Total, and their phases
+  ...Object.fromEntries(
+    Object.entries(FILE_BY_ECLIPSE).map(([eclipse, file]) => [
+      eclipse.split(" ").toReversed().join(" / "),
+      file,
+    ]),
+  ),
+  "Phase / Beginning": "eclipse-beginning-icon.svg",
+  "Phase / Ending": "eclipse-ending-icon.svg",
+  "Phase / Maximum": "eclipse-maximum-icon.svg",
   // How long an event lasts
   Boundary: "boundary-icon.svg",
   Centuries: "centuries-icon.svg",

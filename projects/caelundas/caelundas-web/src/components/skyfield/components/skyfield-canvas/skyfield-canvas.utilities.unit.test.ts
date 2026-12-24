@@ -76,7 +76,7 @@ describe("skyfield canvas utilities", () => {
 
     it("draws the file given in place of the symbol", () => {
       expect(
-        resolveSkyfieldIconFiles("⭐", "quintuple-stellium-icon.svg"),
+        resolveSkyfieldIconFiles("⭐⭐", "quintuple-stellium-icon.svg"),
       ).toMatchObject([{ file: "quintuple-stellium-icon.svg" }]);
       expect(resolveSkyfieldIconFiles("⭐")).toMatchObject([
         { file: "pentagram-icon.svg" },
