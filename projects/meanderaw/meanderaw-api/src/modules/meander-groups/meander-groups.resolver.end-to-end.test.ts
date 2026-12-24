@@ -44,7 +44,7 @@ const GROUPS_QUERY = `query ($filter: MeanderFilterGroupInput, $groupBy: [Meande
 }`;
 
 const TOTAL_QUERY = `query ($filter: MeanderFilterGroupInput) {
-  meanders(filter: $filter, first: 1) { totalCount }
+  meanders: galleryMeanders(filter: $filter, first: 1) { totalCount }
 }`;
 
 const groupSchema: z.ZodType<Tree> = z.object({
