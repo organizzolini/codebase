@@ -155,7 +155,7 @@ describe("the Group strip's locked facets", () => {
   });
 
   it("allows three groups beside the locked ones", async () => {
-    const three = encode([["body"], ["aspect"], ["sign"]]);
+    const three = encode([["body"], ["simple-aspect"], ["sign"]]);
 
     await renderCalendarRoute(
       `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${three}`,
@@ -166,7 +166,7 @@ describe("the Group strip's locked facets", () => {
       "Week",
       "Day",
       "Body",
-      "Aspect",
+      "Simple Aspect",
       "Sign",
     ]);
   });

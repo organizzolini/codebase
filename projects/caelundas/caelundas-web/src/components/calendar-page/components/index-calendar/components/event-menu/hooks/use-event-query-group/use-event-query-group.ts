@@ -5,18 +5,12 @@ import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
 } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { defaultGroup } from "../../../../../../../query-bar/query-string.utilities";
 import { TagIcon } from "../../../tag-icon/tag-icon";
-import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
-import {
-  addPick,
-  expandLevel,
-  moveToEnd,
-  removePick,
-  toRootGrouping,
-} from "./use-event-query-group.utilities";
+import { moveToEnd } from "./use-event-query-group.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { DerivedGroupDefinition } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -26,7 +20,6 @@ import type {
   EventQueryTag,
   EventQueryValue,
 } from "../../event-menu.types";
-import type { UseEventGroupTagsResult } from "../use-event-group-tags/use-event-group-tags.types";
 import type { UseEventQueryGroupResult } from "./use-event-query-group.types";
 
 // 🧩 Hook
@@ -38,7 +31,6 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
   // 🪝 Hooks
   const { buildTagItems } = useEventQueryTags();
   const { formatPeriodValue, listEventTags } = useEventQueryMenu();
-  const { listChildTags, listDescendantIds } = useEventGroupTags();
 
   // 🏗 Setup
 
@@ -49,36 +41,22 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       query: Readonly<EventQueryValue>,
     ): EventQuerySections => {
       const { fields, isDefaultGrouping, layout, onGroupingChange } = query;
-      const context = { fields, listChildTags };
-      // The default ticks, and a change edits, the tags beneath each root.
+      // The default ticks its fields, so a change edits that list.
       const grouping = isDefaultGrouping
-        ? toRootGrouping(fields).map((level) => expandLevel(level, context))
+        ? defaultGroup(fields)
         : query.grouping;
       const ticked = grouping.flat();
       const sections: EventQuerySections = {
-        onTagsChange: (changes) => {
-          let next = grouping;
-
-          for (const change of changes) {
-            next = (change.checked ? addPick : removePick)(
-              next,
-              change.id,
-              context,
-            );
-          }
-
-          onGroupingChange(next);
-        },
         tags: [],
         timings: [],
       };
       const select = (id: string) => (): void => {
-        onGroupingChange(moveToEnd(grouping, id, context));
+        onGroupingChange(moveToEnd(grouping, id, fields));
       };
       sections.tags = buildTagItems(listEventTags(event, fields), {
         describe: (tag) => ({
           checked: ticked.includes(tag.id),
-          count: countTag(tag, ticked, listDescendantIds),
+          count: countTag(tag, ticked),
           id: tag.id,
           onSelect: select(tag.id),
         }),
@@ -106,7 +84,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
 
       return sections;
     },
-    [listChildTags, listDescendantIds],
+    [],
   );
 
   // ♻️ Lifecycle
@@ -118,21 +96,23 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
 // 🔏 Private Functions
 
 /**
- * A parent tag's count: how many of the tags beneath it are ticked over all of them; none without tags beneath.
+ * A field's count: how many of its values are ticked over all of them; none for a value.
  */
 function countTag(
   tag: Readonly<EventQueryTag>,
   ticked: readonly string[],
-  listDescendantIds: UseEventGroupTagsResult["listDescendantIds"],
 ): EventQueryItem["count"] {
-  const below = listDescendantIds(tag.field.values, tag.value?.path ?? "");
+  if (tag.value !== undefined) {
+    return undefined;
+  }
 
-  return below.length === 0
-    ? undefined
-    : {
-        picked: below.filter((id) => ticked.includes(id)).length,
-        total: below.length,
-      };
+  let picked = 0;
+
+  for (const value of tag.field.values) {
+    picked += ticked.includes(value.id) ? 1 : 0;
+  }
+
+  return { picked, total: tag.field.values.length };
 }
 
 /**
@@ -156,7 +136,7 @@ function detailDerivedGroup(
 }
 
 /**
- * Whether a grouping takes the tag: its root or the tag itself is not kept out of the Group menu.
+ * Whether a grouping takes the tag: its field or value is not kept out of the Group menu.
  */
 function isTagGroupable(tag: Readonly<EventQueryTag>): boolean {
   return tag.value === undefined

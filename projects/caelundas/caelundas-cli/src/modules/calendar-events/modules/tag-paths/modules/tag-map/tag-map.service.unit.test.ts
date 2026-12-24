@@ -4,7 +4,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
-import { COMPOUND_ASPECT, SIMPLE_ASPECT } from "./tag-map.constants";
 import { TagMapService } from "./tag-map.service";
 
 describe(TagMapService, () => {
@@ -18,50 +17,66 @@ describe(TagMapService, () => {
 
   const subject = new TagMapService(new EphemerisConstantsService());
 
-  it("maps a raw tag with one meaning to its nodes", () => {
+  it("maps a raw tag with one meaning to its values", () => {
     expect(subject.sharedTagMap).toMatchObject({
       Aries: [
-        ["Sign", "Zodiac", "Aries"],
-        ["Sign", "Zodiac", "Element", "Fire"],
-        ["Sign", "Zodiac", "Modality", "Cardinal"],
-        ["Sign", "Zodiac", "Polarity", "Positive"],
+        ["Sign", "Aries"],
+        ["Element", "Fire"],
+        ["Modality", "Cardinal"],
+        ["Sign Polarity", "Positive"],
       ],
       Astronomy: [],
-      "Sun Focal": [["Aspect", "Compound", "Focal Body", "Sun Focal"]],
+      "Sun Focal": [["Focal Body", "Sun Focal"]],
     });
   });
 
-  it("merges an aspect's class, nature and harmonic", () => {
+  it("gives an aspect its rank, nature and harmonic", () => {
     expect(subject.contextTagMaps["Simple Aspect"]?.["Square"]).toStrictEqual([
-      ["Aspect", "Simple", "Major", "Square"],
-      ["Aspect", "Nature", "Hard"],
-      ["Aspect", "Harmonic", "Harmonic 4"],
+      ["Simple Aspect", "Square"],
+      ["Aspect Rank", "Major"],
+      ["Aspect Nature", "Hard"],
+      ["Harmonic", "Harmonic 4"],
     ]);
   });
 
   it("gives a raw tag the meaning of its event kind", () => {
     expect(subject.contextTagMaps["Direction"]?.["Retrograde"]).toStrictEqual([
-      ["Planetary", "Direction", "Station", "Retrograde"],
+      ["Station", "Stations Retrograde"],
     ]);
     expect(subject.contextTagMaps["Lunar Apsides"]?.["Apogee"]).toStrictEqual([
-      ["Lunar", "Apsides", "Apogee"],
+      ["Lunar Apsis", "Apogee"],
     ]);
     expect(subject.contextTagMaps["Martian"]?.["Martian"]).toStrictEqual([
-      ["Planetary", "Synodic", "Martian"],
+      ["Synodic Cycle", "Martian"],
       ...subject.bodyPaths("mars"),
     ]);
   });
 
-  it("drops the word Aspect from a class's node", () => {
-    expect(subject.classPath(SIMPLE_ASPECT, "Major Aspect")).toStrictEqual([
-      "Aspect",
-      "Simple",
-      "Major",
-    ]);
-    expect(subject.classPath(COMPOUND_ASPECT, "Stellium")).toStrictEqual([
-      "Aspect",
-      "Compound",
-      "Stellium",
-    ]);
+  it.each([
+    ["sun", [["Body Type", "Luminary"]]],
+    [
+      "venus",
+      [
+        ["Body Type", "Planet"],
+        ["Body Class", "Personal"],
+        ["Body Polarity", "Benefic"],
+      ],
+    ],
+    [
+      "ceres",
+      [
+        ["Body Type", "Asteroid"],
+        ["Body Class", "Main Belt"],
+      ],
+    ],
+    [
+      "lilith",
+      [
+        ["Body Type", "Point"],
+        ["Body Class", "Lunar"],
+      ],
+    ],
+  ] as const)("gives %s its type, class and polarity", (body, rest) => {
+    expect(subject.bodyPaths(body).slice(1)).toStrictEqual(rest);
   });
 });

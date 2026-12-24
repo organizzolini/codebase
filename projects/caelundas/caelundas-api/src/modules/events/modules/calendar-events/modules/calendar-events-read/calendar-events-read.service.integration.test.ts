@@ -9,7 +9,6 @@ import { CalendarEvent } from "@codebase/caelundas-db";
 import {
   seedComparison,
   seedDays,
-  seedDiamond,
 } from "../../../../../../../testing/comparison/fixture";
 import { listGroupRequests } from "../../../../../../../testing/comparison/group-requests";
 import { answerAsRecorded } from "../../../../../../../testing/comparison/reads";
@@ -61,7 +60,7 @@ const CALENDAR_EVENTS = `
 
 const TAGS = `
   query ($filtering: [FilterItemInput!]) {
-    tags(filtering: $filtering) { id name slug values { id name path count depth } }
+    tags(filtering: $filtering) { id name slug values { id name slug count } }
   }
 `;
 
@@ -277,8 +276,8 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
   // Its events sit in their own year, so no answer above reads them.
   it.each([
-    [["planet"]],
-    [["planet", "aspect"]],
+    [["body"]],
+    [["body", "simple-aspect"]],
     [["month"]],
     [["during_month"]],
   ])(
@@ -326,27 +325,4 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       }
     },
   );
-
-  // Last: its events would change the answers above.
-  it("counts every path to a tag beneath two parents", async () => {
-    expect.hasAssertions();
-
-    await seedDiamond(application.database);
-    const body = await application.query(CALENDAR_EVENTS, {
-      filtering: [
-        {
-          field: "date",
-          operator: "BETWEEN",
-          values: ["2101-01-01", "2101-01-01"],
-        },
-      ],
-      grouping: [["year"]],
-      selection: ["diamond"],
-    });
-
-    // Diamond / Left / Point and Diamond / Right / Point.
-    expect(body.data?.["calendarEvents"]).toMatchObject({
-      groupPage: { nodes: [{ values: [{ value: 2 }] }] },
-    });
-  });
 });

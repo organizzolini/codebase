@@ -35,13 +35,11 @@ export function toMetricGroups(
       ...(children === undefined ? {} : { children }),
       hasChildren: group.hasChildren,
       id: group.id,
-      isPreview: false,
       key: group.key,
       label: group.label,
       level: group.level,
       ...waiting,
       path: null,
-      ...(group.previews === undefined ? {} : { previews: group.previews }),
       rank: null,
       values: group.values ?? [],
     });

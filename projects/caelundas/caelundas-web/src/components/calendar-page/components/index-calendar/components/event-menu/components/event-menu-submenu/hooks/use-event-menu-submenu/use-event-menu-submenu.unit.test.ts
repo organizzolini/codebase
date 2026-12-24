@@ -14,7 +14,7 @@ describe(useEventMenuSubmenu, () => {
     });
   });
 
-  it("nests indented tag rows and computes unique selection changes", () => {
+  it("nests value rows under their field row and computes unique selection changes", () => {
     const { result } = renderHook(() => useEventMenuSubmenu());
     const onSelect = vi.fn<() => void>();
     const items = [
@@ -22,7 +22,7 @@ describe(useEventMenuSubmenu, () => {
         checked: false,
         depth: 0,
         disabled: true,
-        id: "root",
+        id: "sign",
         label: "Sign",
         onSelect,
       },
@@ -30,28 +30,24 @@ describe(useEventMenuSubmenu, () => {
         checked: false,
         count: { picked: 1, total: 2 },
         depth: 1,
-        id: "transit",
-        label: "Transit",
+        id: "leo",
+        label: "Leo",
         onSelect,
       },
-      { checked: true, depth: 2, id: "full", label: "Full", onSelect },
+      { checked: true, depth: 1, id: "aries", label: "Aries", onSelect },
     ];
     const tree = result.current.toEventTagTree(items);
 
     expect(tree).toHaveLength(1);
-    // A root that cannot be taken keeps no box, and still opens.
-    expect(tree[0]).toMatchObject({ checkable: false, defaultOpen: true });
-    expect(tree[0]?.children?.[0]).toMatchObject({
-      checkable: true,
-      partial: true,
-      trailing: "1/2",
-    });
-    expect(tree[0]?.children?.[0]?.children?.[0]?.label).toBe("Full");
+    expect(tree[0]?.children?.map((node) => node.label)).toStrictEqual([
+      "Leo",
+      "Aries",
+    ]);
     expect(
-      result.current.toEventTagChanges(items, ["root", "transit"]),
+      result.current.toEventTagChanges(items, ["sign", "leo"]),
     ).toStrictEqual([
-      { checked: true, id: "transit" },
-      { checked: false, id: "full" },
+      { checked: true, id: "leo" },
+      { checked: false, id: "aries" },
     ]);
   });
 });

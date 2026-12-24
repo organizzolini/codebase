@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { DURATION_BUCKETS } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import {
   OTHER_GROUP_LABEL,
@@ -71,12 +70,8 @@ export class GroupOrderService {
     const month = names(toNumberSql(body, 3), months);
     const weekdays = [...WEEKDAY_NAMES.entries()];
     const date = `cast(${toPartSql(body, 2)} || '-' || ${toPartSql(body, 3)} || '-' || ${toPartSql(body, 4)} as date)`;
-    const buckets = DURATION_BUCKETS.map(
-      ({ value }) => [`'${value}'`, place(value)] as const,
-    );
     const first = toCaseSql(toPartSql(body, 1), [
       ["'day'", names(`cast(extract(dow from ${date}) as integer)`, weekdays)],
-      ["'duration'", toCaseSql(toPartSql(body, 2), buckets)],
       ["'hour'", place(NUMBER_WORD)],
       ["'month'", month],
       ["'week'", place(WEEK_WORDS)],
@@ -149,20 +144,18 @@ export class GroupOrderService {
     ];
   }
 
-  /** The level's heading of each tag with a path at it, by the tag's key. */
+  /** The level's heading of each tag it picks, by the tag's key. */
   private listHeadings(
     level: EventGroupLevel,
     index: TagIndex,
   ): (GroupHeading & { key: string })[] {
-    return (
-      [...index.idByKey.keys()]
-        .map((key) => ({
-          ...this.groupingService.describe(level, key, index),
-          key,
-        }))
-        // A tag with a path ranks by it, not by its key.
-        .filter(({ key, rank }) => rank !== key)
-    );
+    return level.tags.flatMap((id) => {
+      const key = index.keyById.get(id);
+
+      return key === undefined
+        ? []
+        : [{ ...this.groupingService.describe(level, key, index), key }];
+    });
   }
 
   /** Each month's number and name. */
@@ -187,7 +180,6 @@ export class GroupOrderService {
       ...headings.map(({ label }) => label),
       ...months.map(([, name]) => name),
       ...WEEKDAY_NAMES,
-      ...DURATION_BUCKETS.map(({ value }) => value),
       NUMBER_WORD,
       OTHER_GROUP_LABEL,
       WEEK_WORDS,

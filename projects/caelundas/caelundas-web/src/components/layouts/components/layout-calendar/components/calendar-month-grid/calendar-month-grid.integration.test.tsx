@@ -28,7 +28,7 @@ function mars(name: string, start: string, end: string): FixtureEvent {
     name,
     note: name,
     start,
-    tagIds: ["body_planet_mars"],
+    tagIds: ["body_mars"],
     timezone: "America/New_York",
   };
 }

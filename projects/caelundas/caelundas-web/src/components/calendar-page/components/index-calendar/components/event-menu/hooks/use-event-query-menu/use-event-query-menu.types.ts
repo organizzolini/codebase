@@ -20,10 +20,6 @@ export interface UseEventQueryMenuResult {
     period: DerivedPeriodId,
   ) => string;
   /**
-   * How far beneath its tag root a tag sits; 0.
-   */
-  getTagDepth: (tag: Readonly<EventQueryTag>) => number;
-  /**
    * The tags an event carries and those above them, each tag.
    */
   listEventTags: (

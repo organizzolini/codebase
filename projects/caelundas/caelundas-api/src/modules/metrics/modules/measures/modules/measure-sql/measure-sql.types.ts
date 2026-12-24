@@ -24,7 +24,7 @@ export interface MeasureSqlOptions {
   sorts: ReadonlySet<string>;
   /** The length of the read's span, for a group of no event. */
   spanLength: string;
-  /** The tags whose paths beneath each group counts. */
+  /** The tags whose distinct values each group counts. */
   tags: readonly string[];
   /** The read's zone, as SQL. */
   zone: string;

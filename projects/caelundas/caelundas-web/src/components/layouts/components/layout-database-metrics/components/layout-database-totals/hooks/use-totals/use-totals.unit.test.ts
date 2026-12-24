@@ -16,7 +16,6 @@ const { findGroupColor, findGroupValue, getSharePercent, toTotalsCards } =
 function createGroup(id: string, key: null | string = id): MetricGroup {
   return {
     id,
-    isPreview: false,
     key,
     label: id,
     level: 0,

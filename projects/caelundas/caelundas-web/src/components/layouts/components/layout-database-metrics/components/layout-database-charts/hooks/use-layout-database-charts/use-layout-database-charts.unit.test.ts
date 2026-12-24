@@ -100,7 +100,6 @@ describe(useLayoutDatabaseCharts, () => {
     expect(result.current).toStrictEqual({
       charts: expect.any(Array) as unknown[],
       isEmpty: false,
-      open: expect.any(Function) as () => void,
       readError: null,
       toggle: expect.any(Function) as () => void,
     });

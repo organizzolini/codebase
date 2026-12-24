@@ -6,10 +6,10 @@ import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated
 
 // 🔑 Public Constants
 
-/** Joins a tag path's slugs. */
+/** Joins a tag key's field and value slugs. */
 export const PATH_SEPARATOR = "_";
 
-/** Separates a tag path's names where a person reads them. */
+/** Separates a field's name from its value's where a person reads them. */
 export const NAME_SEPARATOR = " / ";
 
 /** An open start: a day before any event. */
@@ -106,10 +106,3 @@ export const TOTAL_DURATION_NAME = "total-duration";
 
 /** The most groups one day or span count read asks for. */
 export const COUNT_PAGE_SIZE = 1000;
-
-/** Page size for preview calls. */
-export const EXTRA_CALL_SIZE = 100;
-
-/** Pattern matching derived time-period keys on any edge. */
-export const TIME_KEY_PATTERN =
-  /^(?:(?:end_|during_)?(?:year|month|week|day|weekday|hour)|duration)_.+/u;

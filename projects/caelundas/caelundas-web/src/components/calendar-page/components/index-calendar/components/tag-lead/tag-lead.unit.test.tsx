@@ -21,7 +21,7 @@ describe(TagLead, () => {
   it("leads a name that has a symbol with it, as an icon under the glyphs setting", () => {
     render(
       <CalendarSymbolsContext value="glyphs">
-        <TagLead label="Major / Conjunction" />
+        <TagLead label="Simple Aspect / Conjunct" />
       </CalendarSymbolsContext>,
     );
 
@@ -45,8 +45,8 @@ describe(TagLead, () => {
     render(
       <CalendarSymbolsContext value="emojis">
         <TagLead
-          id="sign_transit_full"
-          label="Full"
+          id="sign-portion_whole"
+          label="Whole"
         />
       </CalendarSymbolsContext>,
     );

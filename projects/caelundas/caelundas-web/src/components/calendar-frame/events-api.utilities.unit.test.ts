@@ -266,7 +266,7 @@ describe("events api", () => {
     it("writes the rules as one and group, with their values as given", () => {
       expect(
         toEventFilterInput([
-          filterRule("body", "IS_NONE_OF", ["body_luminary_moon"]),
+          filterRule("body", "IS_NONE_OF", ["body_moon"]),
           filterRule("hour", "NOT_BETWEEN", [22, 23]),
           filterRule("duration-minutes", "GT", [1.5]),
           filterRule("text", "NOT_CONTAINS", ["ingress"]),
@@ -277,7 +277,7 @@ describe("events api", () => {
           {
             filterOperator: "IS_NONE_OF",
             path: ["body"],
-            values: ["body_luminary_moon"],
+            values: ["body_moon"],
           },
           {
             filterOperator: "NOT_BETWEEN",

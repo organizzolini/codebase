@@ -31,7 +31,7 @@ const RECORD: CalendarEventRecord = {
       id: "venus",
       name: "Venus",
       names: ["Body", "Planet", "Venus"],
-      path: "body_planet_venus",
+      path: "body_venus",
     },
     {
       depth: 1,

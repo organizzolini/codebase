@@ -15,14 +15,14 @@ export interface UseTableCellsResult {
    */
   formatCellTime: (date: Date, timeZone: string) => string;
   /**
-   * The tags an event has beneath a path, each once, with their ids and paths past it.
+   * The values an event has of a field, each once.
    */
   getTagCellEntries: (
     record: CalendarEventRecord,
     prefix: string,
   ) => TagCellEntry[];
   /**
-   * The names of the tags an event has at or beneath a path.
+   * The names of the values an event has of a field.
    */
   getTagCellText: (record: CalendarEventRecord, prefix: string) => string;
   /**

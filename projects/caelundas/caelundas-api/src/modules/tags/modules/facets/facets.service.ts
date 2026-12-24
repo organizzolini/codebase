@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { FacetRow } from "../../tags.types";
+import type { TagNode } from "../../tags.types";
 import type {
   EventFacetEntity,
   EventFacetValueEntity,
@@ -8,7 +8,7 @@ import type {
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Shapes tag rows into the facets and facet values the API offers.
+ * Shapes tags into the facets and facet values the API offers.
  */
 @Injectable()
 export class FacetsService {
@@ -25,9 +25,9 @@ export class FacetsService {
   // 🌎 Public Methods
 
   /**
-   * Roots in their rank, as the data orders them; one with no rank follows by name.
+   * Fields in their rank, as the data orders them; one with no rank follows by name.
    */
-  public rankRoots(roots: readonly FacetRow[]): FacetRow[] {
+  public rankRoots(roots: readonly TagNode[]): TagNode[] {
     return roots.toSorted(
       (left, right) =>
         (left.rank === 0 ? Infinity : left.rank) -
@@ -37,55 +37,45 @@ export class FacetsService {
   }
 
   /**
-   * A tag root, with no tags beneath it yet.
+   * A field, with no values yet.
    */
-  public toFacetRoot(row: FacetRow): GraphQLData<EventFacetEntity> {
+  public toFacetRoot(node: TagNode): GraphQLData<EventFacetEntity> {
     return {
-      icon: row.icon,
-      id: row.key,
-      isDefaultGroup: row.isDefaultGroup,
-      isFilterable: row.isFilterable,
-      isGroupable: row.isGroupable,
-      isSelectable: row.isSelectable,
-      isSortable: row.isSortable,
-      name: row.name,
-      note: row.note,
-      slug: row.slug,
+      icon: node.icon,
+      id: node.key,
+      isDefaultGroup: node.isDefaultGroup,
+      isFilterable: node.isFilterable,
+      isGroupable: node.isGroupable,
+      isSelectable: node.isSelectable,
+      isSortable: node.isSortable,
+      name: node.name,
+      note: node.note,
+      section: node.section,
+      slug: node.slug,
       values: [],
     };
   }
 
   /**
-   * One place a tag sits, naming the other parents it sits under.
+   * One value of a field, with the events that carry it.
    */
   public toFacetValue(
-    row: FacetRow,
-    parents: ReadonlyMap<string, readonly string[]> | undefined,
+    node: TagNode,
+    count: number,
   ): GraphQLData<EventFacetValueEntity> {
-    const otherParents = [...(parents ?? [])]
-      .filter(([parentId]) => parentId !== row.parentId)
-      .map(([, names]) => names)
-      .toSorted((left, right) =>
-        left.join("\u0000") < right.join("\u0000") ? -1 : 1,
-      )
-      .flatMap((names) => names.slice(-1));
-
     return {
-      count: row.count,
-      depth: row.depth,
-      icon: row.icon,
-      id: row.key,
-      isDefaultGroup: row.isDefaultGroup,
-      isFilterable: row.isFilterable,
-      isGroupable: row.isGroupable,
-      isSelectable: row.isSelectable,
-      isSortable: row.isSortable,
-      name: row.label,
-      names: [...row.namesBelowRoot],
-      note: row.note,
-      parents: otherParents,
-      path: row.pathBelowRoot,
-      slug: row.slug,
+      count,
+      icon: node.icon,
+      id: node.key,
+      isDefaultGroup: node.isDefaultGroup,
+      isFilterable: node.isFilterable,
+      isGroupable: node.isGroupable,
+      isSelectable: node.isSelectable,
+      isSortable: node.isSortable,
+      name: node.label,
+      note: node.note,
+      section: node.section,
+      slug: node.slug,
     };
   }
 }

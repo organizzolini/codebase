@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 
-import { PATH_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
@@ -19,21 +18,21 @@ export function useEventColors(): UseEventColorsResult {
 
   // 💪 Handlers
   /**
-   * An event's kind: its tags' most specific matching rule, else none.
+   * An event's kind: the last rule its tags match, else none.
    */
   const getEventKind = useCallback(
     (event: CalendarEventRecord): EventColorRule | null => {
-      let kind: EventColorRule | null = null;
+      const ids = new Set<string>();
 
       for (const tag of event.tags) {
-        for (const rule of EVENT_COLOR_RULES) {
-          if (
-            rule.path.length > (kind?.path.length ?? -1) &&
-            (tag.path === rule.path ||
-              tag.path.startsWith(`${rule.path}${PATH_SEPARATOR}`))
-          ) {
-            kind = rule;
-          }
+        ids.add(tag.id);
+      }
+
+      let kind: EventColorRule | null = null;
+
+      for (const rule of EVENT_COLOR_RULES) {
+        if (ids.has(rule.path)) {
+          kind = rule;
         }
       }
 

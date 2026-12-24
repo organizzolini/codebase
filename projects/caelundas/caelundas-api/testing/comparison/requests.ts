@@ -15,7 +15,7 @@ const WINDOWS: readonly (readonly [string, readonly unknown[]])[] = [
 
 const COLUMNS = ["name", "start", "end", "duration"];
 
-const COUNTED_TAGS = ["planet", "sign", "aspect", "temporality"];
+const COUNTED_TAGS = ["body", "sign", "simple-aspect", "temporality"];
 
 /** Every kind of grouping level. */
 const GROUPINGS = [
@@ -32,53 +32,44 @@ const GROUPINGS = [
   "end_weekday",
   "end_hour",
   "end-weekday",
-  "duration",
   "during_day",
   "during_week",
   "during_month",
   "during_year",
   "sign",
-  "planet",
-  "aspect",
-  "planet_mars_retrograde",
+  "body",
+  "simple-aspect",
+  "direction_retrograde",
   "temporality",
 ].map((entry) => [entry]);
 
 /** A grouping level of several entries. */
 const MIXED_GROUPINGS = [
-  ["sign_zodiac_aries", "planet", "weekday_4", "month"],
-  ["during_month_2026_03", "sign_zodiac"],
+  ["sign_aries", "body", "weekday_4", "month"],
+  ["during_month_2026_03", "sign"],
   ["during_day", "year_2026"],
-  ["hour_12", "aspect_harmonic"],
+  ["hour_12", "harmonic"],
 ];
 
 /** One rule's values across facets: tags and time keys, one flat union. */
-const FACETS = [
-  "sign_zodiac_aries",
-  "planet_moon",
-  "weekday_5",
-  "duration_weeks",
-];
+const FACETS = ["sign_aries", "body_moon", "weekday_5"];
 
 /** Filter rules of every kind, each also negated. */
 const RULES: readonly (readonly [string, string, readonly string[]])[] = [
-  ["", "IS_ANY_OF", ["sign_zodiac_aries"]],
-  ["", "IS_ANY_OF", ["sign", "planet"]],
-  ["", "IS_NONE_OF", ["planet"]],
-  ["", "IS_ANY_OF", ["planet", "body"]],
+  ["", "IS_ANY_OF", ["sign_aries"]],
+  ["", "IS_ANY_OF", ["sign", "body"]],
+  ["", "IS_NONE_OF", ["body"]],
+  ["", "IS_ANY_OF", ["body", "body-type"]],
   ["", "IS_ANY_OF", FACETS],
   ["", "IS_NONE_OF", FACETS],
   // The fixture turns off this tag's isFilterable and isGroupable.
-  ["", "IS_ANY_OF", ["planetary_direction"]],
-  ["planetary_direction", "IS_NONE_OF", ["planetary_direction"]],
+  ["", "IS_ANY_OF", ["direction"]],
+  ["direction", "IS_NONE_OF", ["direction"]],
   ["", "IS_ANY_OF", ["month_2026_03", "during_week_2026_04_05"]],
   ["", "IS_ANY_OF", ["end_month_2026_04"]],
   ["", "IS_ANY_OF", ["year_2026", "day_2026_03_20"]],
   ["", "IS_ANY_OF", ["end_hour_05", "hour_16"]],
   ["", "IS_ANY_OF", ["weekday_5", "end_weekday_2"]],
-  ["", "IS_ANY_OF", ["duration_instant", "duration_weeks"]],
-  ["duration", "IS_ANY_OF", ["hours"]],
-  ["duration", "IS_NONE_OF", ["hours", "days"]],
   ["weekday", "IS_ANY_OF", ["4", "5"]],
   ["hour", "BETWEEN", ["4", "16"]],
   ["hour", "GT", ["5"]],
@@ -88,9 +79,9 @@ const RULES: readonly (readonly [string, string, readonly string[]])[] = [
   ["date", "NOT_BETWEEN", ["2026-03-10", "2026-03-20"]],
   ["text", "CONTAINS", ["MARS"]],
   ["text", "NOT_CONTAINS", ["watch"]],
-  ["aspect_harmonic", "EQ", ["6"]],
-  ["aspect_harmonic", "BETWEEN", ["2", "6"]],
-  ["aspect_harmonic", "IS_ANY_OF", ["aspect_harmonic"]],
+  ["harmonic", "EQ", ["6"]],
+  ["harmonic", "BETWEEN", ["2", "6"]],
+  ["harmonic", "IS_ANY_OF", ["harmonic"]],
 ];
 
 /** The calendarEvents requests the comparison runs, over `metrics`. */
@@ -137,7 +128,7 @@ export function listCalendarEventsRequests(
     { metric: "start", sortDirection: "DESC", sortKey: "METRIC" },
     { metric: "end", sortKey: "METRIC" },
     { sortDirection: "DESC", sortKey: "TAG" },
-    { sortKey: "TAG", tag: "planet" },
+    { sortKey: "TAG", tag: "body" },
     { sortDirection: "DESC", sortKey: "TAG", tag: "sign" },
     ...metrics.flatMap((metric) => [
       { metric, sortKey: "METRIC" },
@@ -163,13 +154,13 @@ export function listCalendarEventsRequests(
     [{ metric: "end", sortKey: "METRIC" }],
     [{ metric: "duration", sortDirection: "DESC", sortKey: "METRIC" }],
     [{ metric: "count", sortKey: "METRIC" }],
-    [{ sortKey: "TAG", tag: "planet" }],
-    [{ sortDirection: "DESC", sortKey: "TAG", tag: "planet_moon" }],
+    [{ sortKey: "TAG", tag: "body" }],
+    [{ sortDirection: "DESC", sortKey: "TAG", tag: "body_moon" }],
     [
       { sortDirection: "DESC", sortKey: "TAG", tag: "sign" },
       { metric: "name", sortKey: "METRIC" },
     ],
-    [{ sortKey: "TAG" }, { sortKey: "TAG", tag: "aspect" }],
+    [{ sortKey: "TAG" }, { sortKey: "TAG", tag: "simple-aspect" }],
   ].map((sorting): ComparisonRequest => [
     `events sorted ${JSON.stringify(sorting)}`,
     { filtering: year, pagination: { size: 60 }, sorting },
@@ -197,7 +188,7 @@ export function listCalendarEventsRequests(
                 combinator: "AND",
                 items: [
                   rule("", "IS_ANY_OF", ["sign"]),
-                  rule("", "IS_ANY_OF", ["planet"]),
+                  rule("", "IS_ANY_OF", ["body"]),
                 ],
               },
               {
@@ -220,7 +211,7 @@ export function listCalendarEventsRequests(
       "facets combined",
       {
         filtering: [
-          rule("", "IS_ANY_OF", ["sign_zodiac_aries", "planet"]),
+          rule("", "IS_ANY_OF", ["sign_aries", "body"]),
           rule("", "IS_ANY_OF", ["month_2026_03", "year_1999"]),
           rule("", "IS_NONE_OF", ["body", "weekday_1"]),
         ],
@@ -240,7 +231,7 @@ export function listCalendarEventsRequests(
                 combinator: "AND",
                 items: [
                   rule("", "IS_ANY_OF", FACETS),
-                  rule("", "IS_NONE_OF", ["planetary_direction"]),
+                  rule("", "IS_NONE_OF", ["direction"]),
                 ],
                 negated: true,
               },
@@ -402,7 +393,7 @@ function listSpanRequests(
   const measured = [{ metric: "events" }, ...spans];
 
   return [
-    ...["sign", "during_month", "during_day", "planet", "weekday"].map(
+    ...["sign", "during_month", "during_day", "body", "weekday"].map(
       (level): ComparisonRequest => [
         `spans by ${level}`,
         {
@@ -419,7 +410,7 @@ function listSpanRequests(
         filtering: year,
         grouping: [["sign"]],
         pagination,
-        selection: [...spans, { column: "name" }, { tag: "planet" }],
+        selection: [...spans, { column: "name" }, { tag: "body" }],
       },
     ],
     [

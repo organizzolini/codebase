@@ -85,97 +85,98 @@ const VIEW_FILTER = [
     values: ["2026-11-23", "2027-01-15"],
   },
   {
-    field: "aspect",
+    field: "event-type",
     operator: "IS_ANY_OF",
-    values: ["aspect_simple", "aspect_compound"],
+    values: ["event-type_simple-aspect", "event-type_compound-aspect"],
   },
   {
     field: "body",
     operator: "IS_NONE_OF",
     values: [
-      "body_luminary_moon",
-      "body_asteroid_ceres",
-      "body_asteroid_pallas",
-      "body_asteroid_juno",
-      "body_asteroid_vesta",
-      "body_asteroid_chiron",
-      "body_point_lilith",
-      "body_point_north-lunar-node",
-      "body_point_lunar-apogee",
+      "body_moon",
+      "body_ceres",
+      "body_pallas",
+      "body_juno",
+      "body_vesta",
+      "body_chiron",
+      "body_lilith",
+      "body_north-lunar-node",
+      "body_lunar-apogee",
     ],
   },
   {
     field: "temporality",
     operator: "IS_NONE_OF",
-    values: ["temporality_perfective_boundary"],
+    values: ["temporality_boundary"],
   },
 ];
 
 /** The tags of the view's day-count requests, one alias each. */
 export const DAY_TAGS = [
-  "aspect_compound_triple_t-square",
-  "aspect_compound_triple_yod",
-  "aspect_harmonic_harmonic-4_square",
-  "aspect_harmonic_harmonic-2_opposite",
-  "aspect_harmonic_harmonic-8_semisquare",
-  "aspect_harmonic_harmonic-8_sesquiquadrate",
-  "aspect_compound_quadruple_butterfly",
-  "aspect_harmonic_harmonic-6_sextile",
-  "aspect_harmonic_harmonic-3_trine",
-  "aspect_harmonic_harmonic-12_semisextile",
-  "aspect_harmonic_harmonic-10_decile",
-  "aspect_harmonic_harmonic-9_novile",
-  "aspect_harmonic_harmonic-5_quintile",
-  "aspect_harmonic_harmonic-10_tredecile",
-  "aspect_harmonic_harmonic-5_biquintile",
-  "aspect_compound_quadruple_cradle",
-  "aspect_harmonic_harmonic-1_conjunct",
-  "aspect_harmonic_harmonic-12_quincunx",
-  "aspect_harmonic_harmonic-11_undecile",
-  "aspect_harmonic_harmonic-7_septile",
+  "compound-aspect_t-square",
+  "compound-aspect_yod",
+  "simple-aspect_square",
+  "simple-aspect_opposite",
+  "simple-aspect_semisquare",
+  "simple-aspect_sesquiquadrate",
+  "compound-aspect_butterfly",
+  "simple-aspect_sextile",
+  "simple-aspect_trine",
+  "simple-aspect_semisextile",
+  "simple-aspect_decile",
+  "simple-aspect_novile",
+  "simple-aspect_quintile",
+  "simple-aspect_tredecile",
+  "simple-aspect_biquintile",
+  "compound-aspect_cradle",
+  "simple-aspect_conjunct",
+  "simple-aspect_quincunx",
+  "simple-aspect_undecile",
+  "simple-aspect_septile",
 ];
 
 /** The tags the view groups by. */
 export const GROUP_TAGS = [
-  "aspect_harmonic_harmonic-1_conjunct",
-  "aspect_harmonic_harmonic-6_sextile",
-  "aspect_harmonic_harmonic-4_square",
-  "aspect_harmonic_harmonic-3_trine",
-  "aspect_harmonic_harmonic-2_opposite",
-  "aspect_harmonic_harmonic-12_semisextile",
-  "aspect_harmonic_harmonic-8_semisquare",
-  "aspect_harmonic_harmonic-8_sesquiquadrate",
-  "aspect_harmonic_harmonic-12_quincunx",
-  "aspect_harmonic_harmonic-11_undecile",
-  "aspect_harmonic_harmonic-10_decile",
-  "aspect_harmonic_harmonic-9_novile",
-  "aspect_harmonic_harmonic-7_septile",
-  "aspect_harmonic_harmonic-5_quintile",
-  "aspect_harmonic_harmonic-10_tredecile",
-  "aspect_harmonic_harmonic-5_biquintile",
-  "aspect_compound_triple_grand-trine",
-  "aspect_compound_triple_hammer",
-  "aspect_compound_triple_t-square",
-  "aspect_compound_triple_yod",
-  "aspect_compound_quadruple_boomerang",
-  "aspect_compound_quadruple_butterfly",
-  "aspect_compound_quadruple_cradle",
-  "aspect_compound_quadruple_grand-cross",
-  "aspect_compound_quadruple_hourglass",
-  "aspect_compound_quadruple_kite",
-  "aspect_compound_quadruple_mystic-rectangle",
-  "aspect_compound_quintuple_pentagram",
-  "aspect_compound_sextuple_hexagram",
-  "aspect_compound_stellium_3-body",
-  "aspect_compound_stellium_4-body",
-  "aspect_compound_stellium_5-body",
-  "aspect_compound_stellium_6-body",
-  "aspect_compound_stellium_7-body",
-  "aspect_compound_stellium_8-body",
-  "aspect_compound_stellium_9-body",
-  "aspect_compound_stellium_10-body",
-  "aspect_compound_stellium_11-body",
-  "aspect_compound_stellium_12-body",
+  "simple-aspect_conjunct",
+  "simple-aspect_sextile",
+  "simple-aspect_square",
+  "simple-aspect_trine",
+  "simple-aspect_opposite",
+  "simple-aspect_semisextile",
+  "simple-aspect_semisquare",
+  "simple-aspect_sesquiquadrate",
+  "simple-aspect_quincunx",
+  "simple-aspect_undecile",
+  "simple-aspect_decile",
+  "simple-aspect_novile",
+  "simple-aspect_septile",
+  "simple-aspect_quintile",
+  "simple-aspect_tredecile",
+  "simple-aspect_biquintile",
+  "compound-aspect_grand-trine",
+  "compound-aspect_hammer",
+  "compound-aspect_t-square",
+  "compound-aspect_yod",
+  "compound-aspect_boomerang",
+  "compound-aspect_butterfly",
+  "compound-aspect_cradle",
+  "compound-aspect_grand-cross",
+  "compound-aspect_hourglass",
+  "compound-aspect_kite",
+  "compound-aspect_mystic-rectangle",
+  "compound-aspect_pentagram",
+  "compound-aspect_hexagram",
+  "compound-aspect_stellium",
+  "compound-size_3-bodies",
+  "compound-size_4-bodies",
+  "compound-size_5-bodies",
+  "compound-size_6-bodies",
+  "compound-size_7-bodies",
+  "compound-size_8-bodies",
+  "compound-size_9-bodies",
+  "compound-size_10-bodies",
+  "compound-size_11-bodies",
+  "compound-size_12-bodies",
 ];
 
 /** The first and last day of each week the view lists events of. */
@@ -197,7 +198,7 @@ const PLANETS = [
   "saturn",
   "uranus",
   "neptune",
-].map((planet) => `body_planet_${planet}`);
+].map((planet) => `body_${planet}`);
 
 /** The bodies and boundary the view's filter leaves out. */
 const LEFT_OUT = VIEW_FILTER.flatMap((item) =>
@@ -227,7 +228,7 @@ export function dayCountsRequest(): RecordedRequest {
  * week bar's events, those running through both of its days.
  */
 export function monthViewRequests(): RecordedRequest[] {
-  const sorting = ["aspect", "body"].map((field) => ({
+  const sorting = ["simple-aspect", "body"].map((field) => ({
     field,
     order: "ASCENDING",
   }));
@@ -279,7 +280,9 @@ export async function seedMonthView(
     const leaves = DAY_TAGS.map((key) => id(key));
     const parents = DAY_TAGS.map((key) =>
       id(
-        key.startsWith("aspect_compound") ? "aspect_compound" : "aspect_simple",
+        key.startsWith("compound")
+          ? "event-type_compound-aspect"
+          : "event-type_simple-aspect",
       ),
     );
     const event = `cast('00000000-0000-7000-8000-' || lpad(cast(i as text), 12, '0') as uuid)`;
@@ -308,9 +311,9 @@ export async function seedMonthView(
         leaves,
         parents,
         PLANETS.map((key) => id(key)),
-        id("temporality_perfective_boundary"),
+        id("temporality_boundary"),
         id("temporality_progressive"),
-        id("body_luminary_moon"),
+        id("body_moon"),
       ],
     );
     await refreshTagViews({ ...database, dataSource: seeder });
@@ -320,12 +323,13 @@ export async function seedMonthView(
   }
 }
 
-/** Saves every tag the requests name, with the tags above each, by key. */
+/** Saves every value the requests name, with its field, by key. */
 async function saveTags(dataSource: DataSource): Promise<Map<string, Tag>> {
   const tags = tagRepository(dataSource);
   const saved = new Map<string, Tag>();
   const keys = [
-    "aspect_simple",
+    "event-type_simple-aspect",
+    "event-type_compound-aspect",
     "temporality_progressive",
     ...GROUP_TAGS,
     ...LEFT_OUT,
@@ -333,15 +337,13 @@ async function saveTags(dataSource: DataSource): Promise<Map<string, Tag>> {
   ];
 
   for (const key of keys) {
-    const slugs = key.split("_");
+    const [field = "", slug = ""] = key.split("_");
+    const parent =
+      saved.get(field) ?? (await tags.save({ name: field, slug: field }));
+    saved.set(field, parent);
 
-    for (const [depth, slug] of slugs.entries()) {
-      const path = slugs.slice(0, depth + 1).join("_");
-
-      if (!saved.has(path)) {
-        const parent = saved.get(slugs.slice(0, depth).join("_"));
-        saved.set(path, await tags.save({ name: slug, parent, slug }));
-      }
+    if (!saved.has(key)) {
+      saved.set(key, await tags.save({ name: slug, parent, slug }));
     }
   }
 

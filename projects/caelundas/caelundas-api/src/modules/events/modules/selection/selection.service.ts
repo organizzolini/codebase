@@ -67,19 +67,15 @@ export class SelectionService {
     }
 
     const blocked = this.tagsService.findBlocked(index, "select");
-    const tagPaths: string[] = [];
-
     for (const [id, key] of ids) {
       if (blocked.has(id)) {
         throw new BadRequestException(
           `The tag ${key} cannot be selected: its isSelectable flag is off.`,
         );
       }
-
-      tagPaths.push(...(index.paths.get(id) ?? []).map(({ path }) => path));
     }
 
-    return tagPaths;
+    return [...ids.keys()].flatMap((id) => index.paths.get(id)?.path ?? []);
   }
 
   // 🌎 Public Methods

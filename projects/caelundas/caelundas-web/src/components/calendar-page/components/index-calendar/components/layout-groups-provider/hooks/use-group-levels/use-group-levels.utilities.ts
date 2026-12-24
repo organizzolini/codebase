@@ -132,7 +132,7 @@ export function toGroupPages(
         nodes.push({
           ...readEventCounts(raw),
           events: null,
-          hasChildren: nodeHasChildren(raw.key, level, query),
+          hasChildren: nodeHasChildren(level, query),
           id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
           key: raw.key,
           label: raw.label,
@@ -154,7 +154,7 @@ export function toGroupPages(
               counts: readEventCounts({ values: [] }),
               emptyValues,
               extras: query.extras,
-              hasChildren: nodeHasChildren(previous.key, level, query),
+              hasChildren: nodeHasChildren(level, query),
               level,
               parent: slot.parent,
             }),
@@ -265,20 +265,8 @@ function findInsertIndex(
 }
 
 /** Whether a node at `level` has a child level to open into. */
-function nodeHasChildren(
-  key: null | string,
-  level: number,
-  query: GroupLevelsQuery,
-): boolean {
-  if (query.grouping?.[level + 1] === undefined) {
-    return false;
-  }
-
-  // Only the default names groupable parents; any other level opens whole.
-  return (
-    query.groupableParents === undefined ||
-    (key !== null && query.groupableParents.includes(key))
-  );
+function nodeHasChildren(level: number, query: GroupLevelsQuery): boolean {
+  return query.grouping?.[level + 1] !== undefined;
 }
 
 /** Reads `{ values }` for a current node, merging optional previous values. */
@@ -374,7 +362,6 @@ function toLoadedGroup(
       ? {}
       : { columnCounts: node.columnCounts }),
     ...(node.dayCounts === undefined ? {} : { dayCounts: node.dayCounts }),
-    ...(node.previews === undefined ? {} : { previews: node.previews }),
     ...(node.spanCounts === undefined ? {} : { spanCounts: node.spanCounts }),
     ...(node.values === undefined ? {} : { values: node.values }),
   };

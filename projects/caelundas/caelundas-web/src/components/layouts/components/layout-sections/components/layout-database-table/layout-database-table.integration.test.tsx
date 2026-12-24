@@ -328,7 +328,7 @@ describe("table layout", () => {
 
     it("names no empty days from a stale total of none once the filters are cleared, while the next top level is read", async () => {
       await renderCalendarRoute(
-        `${filterLink([filterRule("body", "IS_ANY_OF", ["body_planet_mercury"]), monthRule("2026-04-01")])}&layout=table`,
+        `${filterLink([filterRule("body", "IS_ANY_OF", ["body_mercury"]), monthRule("2026-04-01")])}&layout=table`,
         { api: { delay: 400 } },
       );
 

@@ -17,8 +17,8 @@ const EVENT: CalendarEventRecord = {
   start: new Date("2026-03-01T00:00:00Z"),
   tags: [
     {
-      depth: 0,
-      id: "tag",
+      depth: 1,
+      id: RULE?.path ?? "",
       name: "Tag",
       names: ["Tag"],
       path: RULE?.path ?? "",

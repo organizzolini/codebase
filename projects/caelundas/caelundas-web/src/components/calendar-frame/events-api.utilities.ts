@@ -137,7 +137,7 @@ export async function findEventPage(
   return answer.eventPage;
 }
 
-/** Reads tag roots and their tags through `tags`, counting events in `days` or across all events. */
+/** Reads tag fields and their values through `tags`, counting events in `days` or across all events. */
 export async function findFacets(
   client: QueryClient,
   days?: readonly [string, string],
@@ -273,7 +273,7 @@ export function toEventFilterInput(
   return rules.length === 0 ? null : { combinator: "AND", rules };
 }
 
-/** The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown. */
+/** The table's selection: the columns shown and, unless colors read every tag, the values of the tag columns shown. */
 export function toEventSelectInput(
   columns: readonly string[] | undefined,
   isColored: boolean,
