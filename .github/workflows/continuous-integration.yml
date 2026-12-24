@@ -90,6 +90,13 @@ jobs:
         if: steps.check-skip.outputs.skip != 'true'
         run: pnpm exec nx run persistence:postgres-image:ci-cache
 
+      # Gates the merge, since the release pushes this image without testing it.
+      - name: 🧪 Test Postgres Image
+        if: steps.check-skip.outputs.skip != 'true'
+        run: |
+          pnpm exec nx run persistence:postgres-image:ci
+          pnpm exec nx run persistence:postgres-image:test
+
   continuous-integration:
     name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
     runs-on: ubuntu-latest
