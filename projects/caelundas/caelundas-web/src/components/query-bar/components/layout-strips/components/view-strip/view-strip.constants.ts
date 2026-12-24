@@ -140,7 +140,7 @@ export const CUSTOM_VIEW_ICON = "pencil-ruler";
 export const VIEWS: readonly ViewLink[] = [
   {
     description:
-      "Every aspect pattern, major, minor, specialty and compound, by pattern, without the Moon, asteroids or points.",
+      "Every aspect pattern, major, minor, specialty, declination and compound, by pattern, without the Moon, asteroids or points.",
     icon: "triangle",
     id: "aspects",
     name: "Aspects",
@@ -181,6 +181,8 @@ export const VIEWS: readonly ViewLink[] = [
             "aspect_harmonic_harmonic-5_quintile",
             "aspect_harmonic_harmonic-10_tredecile",
             "aspect_harmonic_harmonic-5_biquintile",
+            "aspect_simple_declination_parallel",
+            "aspect_simple_declination_contraparallel",
             "aspect_compound_triple_grand-trine",
             "aspect_compound_triple_hammer",
             "aspect_compound_triple_t-square",
@@ -248,7 +250,7 @@ export const VIEWS: readonly ViewLink[] = [
   },
   {
     description:
-      "The Sun's year: solstices, equinoxes, the points between them, its apsides and the seasons.",
+      "The Sun's year: solstices, equinoxes, the points between them, its apsides, the seasons and the halves by light.",
     icon: "sun",
     id: "solar",
     name: "Solar",
@@ -267,6 +269,8 @@ export const VIEWS: readonly ViewLink[] = [
               "yearly_eighths",
               "yearly_hexadecan",
               "yearly_interval",
+              "yearly_wheel",
+              "yearly_light",
               "yearly_helios",
             ],
           },

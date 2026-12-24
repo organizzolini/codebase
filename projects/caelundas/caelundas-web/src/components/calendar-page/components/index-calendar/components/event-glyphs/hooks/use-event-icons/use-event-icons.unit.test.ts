@@ -373,6 +373,43 @@ describe(useEventIcons, () => {
       ]);
     });
 
+    it("draws the Wheel spans, the light halves and declination aspects", () => {
+      const wheel = [
+        ["🌸", "Ostara to Beltane"],
+        ["🌼", "Beltane to Litha"],
+        ["🌞", "Litha to Lammas"],
+        ["🌾", "Lammas to Mabon"],
+        ["🍂", "Mabon to Samhain"],
+        ["🎃", "Samhain to Yule"],
+        ["☃️", "Yule to Imbolc"],
+        ["🐑", "Imbolc to Ostara"],
+      ] as const;
+
+      for (const [symbol, name] of wheel) {
+        expect(toGlyphParts(symbol, name)).toMatchObject([
+          { file: `${name.toLowerCase().replaceAll(" ", "-")}-icon.svg` },
+        ]);
+      }
+
+      for (const [symbol, word] of [
+        ["🌅", "brightening"],
+        ["🌇", "darkening"],
+        ["🔆", "brighter"],
+        ["🔅", "darker"],
+      ] as const) {
+        const name = `${word.charAt(0).toUpperCase()}${word.slice(1)} Half of the Year`;
+
+        expect(toGlyphParts(symbol, name)).toMatchObject([
+          { file: `${word}-icon.svg` },
+        ]);
+      }
+
+      expect(toGlyphParts("∥⋕")).toMatchObject([
+        { file: "parallel-icon.svg" },
+        { file: "contraparallel-icon.svg" },
+      ]);
+    });
+
     it("draws the file it is given in place of the symbols, which a missing one leaves", () => {
       expect(toGlyphParts("🌼→", "", "missing-icon.svg")).toHaveLength(2);
       expect(toGlyphParts("🌼→", "", "seasons-icon.svg")).toMatchObject([

@@ -49,8 +49,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **boomerang**: Emoji-keyed glyph image that the calendar draws for one event category, mapped from the boomerang emoji.
 - **border**: Outline drawn around table date and group surfaces, through class names that set their edges in the calendar.
 - **brief**:
-- **brighten**: Names a glyph for growing light, kept in `src/assets/icons/unused/` because no event or tag draws it.
-- **brighter**: Names a glyph for more light, kept in `src/assets/icons/unused/` because no event or tag draws it.
+- **brighten**: The year's half of lengthening days, tag and event Brightening, drawn with its own glyph.
+- **brighter**: The year's half from spring to autumn equinox, when days outlast nights, drawn with its own glyph.
 - **brightness**: Glyph for the maximum brightness event, keyed by a bright emoji and drawn from maximum-brightness-icon.svg.
 - **butterfly**: Emoji-keyed icon image, butterfly-icon.svg, the calendar shows for one of its event label symbols.
 - **camera**: Interactive altitude, longitude, and zoom transform smoothly animated in `useSkyfieldCamera`.
@@ -71,7 +71,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunct**:
 - **conjunction**: Aspect at zero degrees between two bodies, with harmonic 1 and its own conjunction-0 icon in the glyph map.
 - **constellation**: Named star pattern the night sky draws with its own lines, from catalog records, listed as folders in the sky menu.
-- **contraparallel**: Aspect between bodies with equal declination on opposite sides of the equator; the project lists it only here.
+- **contraparallel**: Aspect between bodies with equal declination on opposite sides of the equator, symbol ⋕, with its own glyph.
 - **coordinate**: A number placing a point of the sky, the hours and degrees interleaved in one array for projecting a list at once.
 - **cosine**: The cosine of the Moon's angle from the Sun, which sets how far its terminator bulges on the canvas.
 - **crab**: The Crab Nebula, the supernova remnant in Taurus, a deep-sky point with its own mark in the tag menus.
@@ -82,8 +82,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
 - **dag**:
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
-- **darken**: Names a glyph for fading light, kept in `src/assets/icons/unused/` because no event or tag draws it.
-- **darker**: Names a glyph for less light, kept in `src/assets/icons/unused/` because no event or tag draws it.
+- **darken**: The year's half of shortening days, tag and event Darkening, drawn with its own glyph.
+- **darker**: The year's half from autumn to spring equinox, when nights outlast days, drawn with its own glyph.
 - **dasharray**:
 - **dawn**: Twilight start of morning, labeled Astronomical or Civil Dawn, each with its glyph in calendar icon constants.
 - **daylight**: Event label for the sun above the horizon, mapped to day-icon.svg as its calendar glyph.

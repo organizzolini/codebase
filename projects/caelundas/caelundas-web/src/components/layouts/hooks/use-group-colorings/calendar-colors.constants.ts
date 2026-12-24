@@ -24,6 +24,11 @@ export const EVENT_COLOR_RULES: readonly EventColorRule[] = [
     path: "aspect_simple_specialty",
   },
   {
+    color: "#d946ef",
+    label: "Declination aspects",
+    path: "aspect_simple_declination",
+  },
+  {
     color: "#ec4899",
     label: "Aspect patterns",
     path: "aspect_compound",

@@ -258,11 +258,12 @@ export const SKYFIELD_WHEEL_TAG_TOKENS = [
   ["yearly_eighths", ["eighths"]],
   ["yearly_hexadecan", ["eighths", "hexadecans"]],
   ["yearly_interval", ["eighths", "hexadecans", "intervals"]],
+  ["yearly_wheel", ["eighths"]],
 ] as const;
 
 /** Wheel of the Year tokens seeded from `yearly_*` filter hints. */
 export const SKYFIELD_YEARLY_HINT_PATTERNS = [
-  [/(?:eighths|interval)/u, "eighths"],
+  [/(?:eighths|interval|wheel)/u, "eighths"],
   [/(?:hexadecan|interval)/u, "hexadecans"],
   [/interval/u, "intervals"],
   [/helios/u, "helios"],

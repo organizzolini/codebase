@@ -34,6 +34,23 @@ describe(useTagGlyph, () => {
     expect(file("Interval", "yearly_interval")).toBeUndefined();
   });
 
+  it("gives the Wheel spans and the light halves their own icons", () => {
+    expect(file("Yule to Imbolc", "yearly_wheel_yule-to-imbolc")).toBe(
+      "yule-to-imbolc-icon.svg",
+    );
+
+    for (const word of ["Brightening", "Brighter", "Darkening", "Darker"]) {
+      expect(file(word, `yearly_light_${word.toLowerCase()}`)).toBe(
+        `${word.toLowerCase()}-icon.svg`,
+      );
+    }
+  });
+
+  it("gives the declination aspects their symbols", () => {
+    expect(glyph("Parallel")).toBe("∥");
+    expect(glyph("Contraparallel")).toBe("⋕");
+  });
+
   it("tells same-named tags apart by their parent", () => {
     expect(file("Phase", "lunar_phase")).toBe("lunar-phase-icon.svg");
     expect(file("Phase", "eclipse_phase")).toBeUndefined();
