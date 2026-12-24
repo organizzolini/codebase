@@ -148,7 +148,6 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       { field: "end_month" },
       { field: "end_hour" },
       { field: "end-weekday" },
-      { field: "duration" },
       { field: "during_day" },
       { field: "during_week" },
     ]);
@@ -175,7 +174,6 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         "Equinox Watch|end_month_2026_03, Long Watch|end_month_2026_04, Mars Retrograde|end_month_2026_03, Moon Conjunct Mars|end_month_2026_03, Sun Enters Aries|end_month_2026_03",
         "Equinox Watch|end_hour_00, Long Watch|end_hour_06, Mars Retrograde|end_hour_00, Moon Conjunct Mars|end_hour_08, Sun Enters Aries|end_hour_05",
         "Equinox Watch|end_weekday_6, Long Watch|end_weekday_2, Mars Retrograde|end_weekday_4, Moon Conjunct Mars|end_weekday_2, Sun Enters Aries|end_weekday_5",
-        "Equinox Watch|duration_hours, Long Watch|duration_weeks, Mars Retrograde|duration_hours, Moon Conjunct Mars|duration_instant, Sun Enters Aries|duration_instant",
         "Equinox Watch|during_day_2026_03_20, Equinox Watch|during_day_2026_03_21, Long Watch|during_day_2026_03_28, Long Watch|during_day_2026_03_29, Long Watch|during_day_2026_03_30, Long Watch|during_day_2026_03_31, Long Watch|during_day_2026_04_01, Long Watch|during_day_2026_04_02, Long Watch|during_day_2026_04_03, Long Watch|during_day_2026_04_04, Long Watch|during_day_2026_04_05, Long Watch|during_day_2026_04_06, Long Watch|during_day_2026_04_07, Long Watch|during_day_2026_04_08, Long Watch|during_day_2026_04_09, Long Watch|during_day_2026_04_10, Long Watch|during_day_2026_04_11, Long Watch|during_day_2026_04_12, Long Watch|during_day_2026_04_13, Long Watch|during_day_2026_04_14, Mars Retrograde|during_day_2026_03_04, Mars Retrograde|during_day_2026_03_05, Moon Conjunct Mars|during_day_2026_03_10, Sun Enters Aries|during_day_2026_03_20",
         "Equinox Watch|during_week_2026_03_15, Long Watch|during_week_2026_03_22, Long Watch|during_week_2026_03_29, Long Watch|during_week_2026_04_05, Long Watch|during_week_2026_04_12, Mars Retrograde|during_week_2026_03_01, Moon Conjunct Mars|during_week_2026_03_08, Sun Enters Aries|during_week_2026_03_15",
       ]

@@ -14,7 +14,6 @@ const GROUPINGS = [
   ["weekday"],
   ["hour"],
   ["end_hour"],
-  ["duration"],
   ["year"],
   ["during_year"],
   ["during_week"],
@@ -22,7 +21,7 @@ const GROUPINGS = [
   ["sign_aries", "body", "weekday_4", "month"],
   ["during_month_2026_03", "sign", "month_2026_03"],
   ["during_day", "year_2026"],
-  ["hour_12", "harmonic", "duration_weeks"],
+  ["hour_12", "harmonic"],
 ];
 
 /** Every reserved sort key, then catalog metrics. */

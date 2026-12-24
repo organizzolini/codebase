@@ -56,7 +56,7 @@ export const MAXIMUM_GROUP_TAGS = 256;
 /** Longest allowed field id, after its tag prefix. */
 export const MAXIMUM_GROUP_FIELD_LENGTH = 64;
 
-/** Ids of start, end or duration fields; a bare period is the start's. */
+/** Ids of start, end and during fields; a bare period is the start's. */
 export const CALENDAR_GROUP_IDS = [
   "year",
   "month",
@@ -74,7 +74,6 @@ export const CALENDAR_GROUP_IDS = [
   "during_month",
   "during_week",
   "during_day",
-  "duration",
 ] as const;
 
 /** Validates one grouping level from GraphQL, with optional nulls. */

@@ -47,17 +47,17 @@ type CalendarEvent {
 }
 
 type CalendarEventTag {
-  """How many ancestors the tag has, so a root is 0."""
+  """1 for a value, 0 for a field."""
   depth: Int!
   id: ID!
 
   """The tag's own label."""
   name: String!
 
-  """Every name from the root down to this tag, for display."""
+  """The field's name, then the value's, for display."""
   names: [String!]!
 
-  """Every slug from the root down to this tag, joined by `_`."""
+  """The field's slug, then the value's, joined by `_`."""
   path: String!
 
   """The tag's name as a slug, unique among its siblings."""
@@ -206,7 +206,7 @@ type EventTagRoot {
   isDefaultGroup: Boolean!
 
   """
-  Whether the field is derived from each event's times, such as its year or duration, rather than a root of its tags.
+  Whether the field is derived from each event's times, such as its year, rather than one of its tags.
   """
   isDerived: Boolean!
 

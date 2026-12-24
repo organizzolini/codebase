@@ -3,12 +3,12 @@ import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
 // 🧬 Entities
 
 /**
- * A node of the tag tree attached to an event.
+ * A tag an event carries: a value of one field.
  */
 @ObjectType("CalendarEventTag")
 export class CalendarEventTagEntity {
   @Field(() => Int, {
-    description: "How many ancestors the tag has, so a root is 0.",
+    description: "1 for a value, 0 for a field.",
   })
   depth!: number;
 
@@ -19,12 +19,12 @@ export class CalendarEventTagEntity {
   name!: string;
 
   @Field(() => [String], {
-    description: "Every name from the root down to this tag, for display.",
+    description: "The field's name, then the value's, for display.",
   })
   names!: string[];
 
   @Field(() => String, {
-    description: "Every slug from the root down to this tag, joined by `_`.",
+    description: "The field's slug, then the value's, joined by `_`.",
   })
   path!: string;
 

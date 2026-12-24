@@ -91,7 +91,6 @@ describe(GroupingService, () => {
         ["end_hour_00", "12 AM"],
         ["hour_15", "3 PM"],
         ["weekday_4", "Thursday"],
-        ["duration_weeks", "weeks"],
         ["hour_99", "hour_99"],
         ["hour_noon", "hour_noon"],
         ["during_hour_09", "during_hour_09"],

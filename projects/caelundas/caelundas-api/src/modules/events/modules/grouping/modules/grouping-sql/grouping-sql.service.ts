@@ -13,7 +13,6 @@ import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.ser
 import {
   DAY_PERIODS,
   NO_PERIOD_SQL,
-  toDurationKeySql,
   toTaggedSql,
 } from "./grouping-sql.constants";
 
@@ -94,9 +93,7 @@ export class GroupingSqlService {
       return this.toCovered(during, source);
     }
 
-    return id === "duration"
-      ? toDurationKeySql(source.events)
-      : this.toTimeKey(id, source.events);
+    return this.toTimeKey(id, source.events);
   }
 
   /** A level no event falls in any group of. */

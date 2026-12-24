@@ -32,7 +32,6 @@ const GROUPINGS = [
   "end_weekday",
   "end_hour",
   "end-weekday",
-  "duration",
   "during_day",
   "during_week",
   "during_month",
@@ -53,7 +52,7 @@ const MIXED_GROUPINGS = [
 ];
 
 /** One rule's values across facets: tags and time keys, one flat union. */
-const FACETS = ["sign_aries", "body_moon", "weekday_5", "duration_weeks"];
+const FACETS = ["sign_aries", "body_moon", "weekday_5"];
 
 /** Filter rules of every kind, each also negated. */
 const RULES: readonly (readonly [string, string, readonly string[]])[] = [
@@ -71,9 +70,6 @@ const RULES: readonly (readonly [string, string, readonly string[]])[] = [
   ["", "IS_ANY_OF", ["year_2026", "day_2026_03_20"]],
   ["", "IS_ANY_OF", ["end_hour_05", "hour_16"]],
   ["", "IS_ANY_OF", ["weekday_5", "end_weekday_2"]],
-  ["", "IS_ANY_OF", ["duration_instant", "duration_weeks"]],
-  ["duration", "IS_ANY_OF", ["hours"]],
-  ["duration", "IS_NONE_OF", ["hours", "days"]],
   ["weekday", "IS_ANY_OF", ["4", "5"]],
   ["hour", "BETWEEN", ["4", "16"]],
   ["hour", "GT", ["5"]],

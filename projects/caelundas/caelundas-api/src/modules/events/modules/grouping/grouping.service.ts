@@ -232,7 +232,7 @@ export class GroupingService {
       return WEEKDAY_NAMES[Number(raw)] ?? key;
     }
 
-    return period === "duration" && edge === "" && raw !== "" ? raw : key;
+    return key;
   }
 
   /**

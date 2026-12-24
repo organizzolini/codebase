@@ -70,7 +70,7 @@ What is grouped or selected decides the read:
 
 A group is `{ levels: [{ key, label }], values: [{ field, value }] }`, a level per grouping level and a value per selected name, in order: a metric's value, or a column's or tag's distinct count.
 
-- **Time keys**: `year`, `month`, `week` (Sunday first), `day`, `weekday` (Sunday = 0), `hour` and `duration` buckets read as tags: `<period>_<value>` the start, `end_…` the end, and `during_…` every period touched (`year`, `month`, `week`, `day`), clipped to the queried days. `temporality` is a real field.
+- **Time keys**: `year`, `month`, `week` (Sunday first), `day`, `weekday` (Sunday = 0) and `hour` read as tags: `<period>_<value>` the start, `end_…` the end, and `during_…` every period touched (`year`, `month`, `week`, `day`), clipped to the queried days. `temporality` and `duration` are tag fields; the event column `duration` only selects and sorts.
 - **The `Other` group**: events fitting no key of a level have `key: null`, ranked last, and open with `{ operator: IS_ANY_OF, values: levelEntries, negated: true }`.
 - **Keys**: tags are named by bare `key` (a field's `sign`, a value's `sign_aries`), never `tag:`-prefixed.
 - **Facet flags**: `isGroupable`, `isSortable` and `isSelectable` reject a tag they keep out. `isFilterable` only shapes the Filter menu.

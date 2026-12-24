@@ -5,7 +5,6 @@ import {
   join,
   negate,
   readNegation,
-  toBucket,
   toRefusal,
 } from "./event-filter-sql.utilities";
 
@@ -30,15 +29,6 @@ describe("event filter SQL utilities", () => {
     expect(
       ["yes", "no", "maybe"].map((name) => readNegation(name, names)),
     ).toStrictEqual([false, true, null]);
-  });
-
-  it("bounds a bucket's minutes", () => {
-    const parameters: unknown[] = [];
-
-    expect(toBucket({ maximum: 9, minimum: 1 }, parameters)).toContain(
-      "between $1::double precision and $2::double precision",
-    );
-    expect(parameters).toStrictEqual([1, 9]);
   });
 
   it("refuses a rule by name", () => {

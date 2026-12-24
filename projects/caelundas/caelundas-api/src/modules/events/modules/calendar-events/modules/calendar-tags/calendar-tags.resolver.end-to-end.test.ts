@@ -165,7 +165,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect(bodyRoot?.isDerived).toBe(false);
     expect(marsValue?.count).toBe(2);
     expect(
-      fromTags.some((root) => root.id === "duration" && root.isDerived),
+      fromTags.some((root) => root.id === "weekday" && root.isDerived),
     ).toBe(true);
   });
 

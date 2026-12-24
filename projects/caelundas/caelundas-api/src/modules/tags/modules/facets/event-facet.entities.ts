@@ -84,7 +84,7 @@ export class EventFacetValueEntity extends EventFacetNodeEntity {
 }
 
 /**
- * One tag root, the dimension it names, and every tag beneath it. Not a
+ * One tag field and its values. Not a
  * GraphQL type itself: EventTagRoot extends it.
  */
 @ObjectType({ isAbstract: true })
@@ -96,14 +96,13 @@ export class EventFacetEntity extends EventFacetNodeEntity {
 }
 
 /**
- * A tag root, so the filters can offer a field per root without knowing the
- * roots ahead, and whether it is derived from each event's times.
+ * A tag field, or one derived from each event's times, as the menus list it.
  */
 @ObjectType("EventTagRoot")
 export class EventTagRootEntity extends EventFacetEntity {
   @Field(() => Boolean, {
     description:
-      "Whether the field is derived from each event's times, such as its year or duration, rather than a root of its tags.",
+      "Whether the field is derived from each event's times, such as its year, rather than one of its tags.",
   })
   isDerived!: boolean;
 }

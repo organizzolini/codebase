@@ -908,12 +908,6 @@ describe(
           names([rule("weekday", "IS_NONE_OF", "3")]),
         ).resolves.toStrictEqual(onlyOpen);
         await expect(
-          names([rule("duration", "IS_ANY_OF", "months")]),
-        ).resolves.toStrictEqual(onlyOpen);
-        await expect(
-          names([rule("duration", "IS_NONE_OF", "months")]),
-        ).resolves.toStrictEqual(onlyBounded);
-        await expect(
           names([], [{ field: "duration", order: "ASCENDING" }]),
         ).resolves.toStrictEqual(["Moon Trine Venus", "Pluto Trine Neptune"]);
       });
@@ -938,12 +932,12 @@ describe(
         ]);
         await expect(
           groups({
-            grouping: [["duration"]],
+            grouping: [["hour"]],
             selection: ["total-duration"],
           }),
         ).resolves.toStrictEqual([
-          ["duration_hours", 60],
-          ["duration_months", 0],
+          ["hour_12", 60],
+          [null, 0],
         ]);
         await expect(
           groups({
@@ -966,13 +960,13 @@ describe(
         ]);
         await expect(
           groups({
-            grouping: [["duration"]],
+            grouping: [["hour"]],
             selection: ["events"],
             sorting: [{ field: "start", order: "ASCENDING" }],
           }),
         ).resolves.toStrictEqual([
-          ["duration_months", 1],
-          ["duration_hours", 1],
+          [null, 1],
+          ["hour_12", 1],
         ]);
         await expect(
           groups({

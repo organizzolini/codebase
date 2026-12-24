@@ -63,11 +63,8 @@ describe(EventFilterTimeKeysService, () => {
       period: "weekday",
       value: 4,
     });
-    expect(service.parseTimeKey("duration_hours")).toStrictEqual({
-      bucket: "hours",
-      edge: "start",
-      period: "duration",
-    });
+    // A tag, not a time key.
+    expect(service.parseTimeKey("duration_hours")).toBeNull();
     expect(service.parseTimeKey("year_bad")).toBeNull();
     expect(service.parseTimeKey("day_bad")).toBeNull();
     expect(service.parseTimeKey("day_2026_02_30")).toBeNull();
@@ -77,7 +74,6 @@ describe(EventFilterTimeKeysService, () => {
     expect(service.parseTimeKey("during_hour_09")).toBeNull();
     expect(service.parseTimeKey("hour_25")).toBeNull();
     expect(service.parseTimeKey("hour_9")).toBeNull();
-    expect(service.parseTimeKey("end_duration_hours")).toBeNull();
     expect(service.parseTimeKey("plain")).toBeNull();
   });
 

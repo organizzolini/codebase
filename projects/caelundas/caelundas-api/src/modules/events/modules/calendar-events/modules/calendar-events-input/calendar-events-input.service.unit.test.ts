@@ -85,6 +85,13 @@ const TAGS: TagSpec[] = [
     name: "Structural",
     rank: 5,
   },
+  {
+    children: [{ id: "years", key: "duration_years", name: "Years", rank: 1 }],
+    id: "duration",
+    key: "duration",
+    name: "Duration",
+    rank: 6,
+  },
 ];
 
 /** Builds CalendarEventsInputService with its real parsing dependencies. */
@@ -124,6 +131,32 @@ describe(CalendarEventsInputService, () => {
     });
 
     expect(instance).toBeInstanceOf(CalendarEventsInputService);
+  });
+
+  it("reads Duration as a tag field in a filter and a grouping, not as the column", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const index = await createTagIndex(TAGS);
+    const parsed = service.parse(
+      {
+        filtering: [
+          {
+            field: "duration",
+            operator: FilterOperator.IS_ANY_OF,
+            values: ["duration_years"],
+          },
+        ],
+        grouping: [["duration"]],
+      },
+      index,
+      createSeedCatalog(),
+    );
+
+    expect(JSON.stringify(parsed.filter)).toContain("tag:duration");
+    expect(parsed.grouping).toStrictEqual([
+      { field: "tag:duration", tags: ["years"] },
+    ]);
   });
 
   describe("toFilterGroup", () => {
