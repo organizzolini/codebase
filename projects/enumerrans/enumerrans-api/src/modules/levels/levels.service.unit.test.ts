@@ -1,22 +1,34 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BitmapQueryService, UnknownSlugError } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 
 import { LevelsService } from "./levels.service";
 
-import type { BitmapLevel } from "@codebase/persistence";
+const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
 
-const level = vi.fn<BitmapQueryService["level"]>();
-const query =
-  vi.fn<(text: string, parameters: unknown[]) => Promise<unknown>>();
+/** The analytical session `queryAnalytical` opens, its statement answered. */
+const runner = {
+  commitTransaction: vi.fn<() => void>(),
+  query: (sql: string, parameters?: unknown[]): unknown =>
+    sql === "statement" ? statement(sql, parameters) : [],
+  release: vi.fn<() => void>(),
+  startTransaction: vi.fn<() => void>(),
+};
+
+const compileLevel = vi.fn<NumbersQueryService["compileLevel"]>();
+const dataSource = {
+  createQueryRunner: (): typeof runner => runner,
+  options: { schema: "enumerrans", type: "postgres" },
+};
 
 const build = async (): Promise<LevelsService> => {
   const { instance } = await buildTestingModule(LevelsService, {
     providers: [
-      { provide: BitmapQueryService, useValue: { level } },
-      { provide: getDataSourceToken(), useValue: { query } },
+      { provide: NumbersQueryService, useValue: { compileLevel } },
+      { provide: getDataSourceToken(), useValue: dataSource },
     ],
   });
 
@@ -26,10 +38,16 @@ const build = async (): Promise<LevelsService> => {
 const PAGE = { pagination: { page: 2, size: 5 } };
 
 describe(LevelsService, () => {
+  beforeEach(() => {
+    statement.mockReset();
+    compileLevel.mockReset();
+    compileLevel.mockReturnValue({ parameters: [1], sql: "statement" });
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LevelsService, {
       providers: [
-        { provide: BitmapQueryService, useValue: {} },
+        { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
       ],
     });
@@ -37,72 +55,50 @@ describe(LevelsService, () => {
     expect(instance).toBeInstanceOf(LevelsService);
   });
 
-  it("names and measures the headings the bitmap service counts", async () => {
-    const result: BitmapLevel = {
-      headings: [
-        {
-          count: 4,
-          filter: { group: "primality", slug: "prime" },
-          measures: { count: 4, sum_divisor_sum: 10 },
-        },
-      ],
-      total: 9,
-    };
-
-    level.mockResolvedValue(result);
-    query.mockResolvedValue([
-      {
-        end: null,
-        field: null,
-        group: "primality",
-        name: "Prime",
-        note: "Two divisors.",
-        slug: "prime",
-        start: null,
-        value: null,
-      },
+  it("runs the level's one statement and names its headings", async () => {
+    statement.mockReturnValue([
+      { count: 4, "mean-divisor-sum": 2.5, slug: "composite", total: 9 },
     ]);
-
     const service = await build();
-    const page = await service.level(
-      { ...PAGE, grouping: { levels: ["primality"] } },
-      ["mean-divisor-sum"],
-    );
 
-    expect(page).toStrictEqual({
+    await expect(
+      service.level(
+        {
+          ...PAGE,
+          grouping: { levels: ["abundance", "primality"] },
+          path: ["abundance/abundant"],
+        },
+        ["mean-divisor-sum"],
+      ),
+    ).resolves.toMatchObject({
       headings: [
         {
           count: 4,
-          filter: "primality/prime",
+          filter: "primality/composite",
           metrics: [{ slug: "mean-divisor-sum", value: 2.5 }],
-          name: "Prime",
-          note: "Two divisors.",
+          name: "Composite",
         },
       ],
       pageInfo: { page: 2, size: 5, total: 9 },
     });
-
-    const [tables, asked, position] = level.mock.calls[0] ?? [];
-
-    expect(tables?.members).toStrictEqual({ key: "value", table: "numbers" });
-    expect(asked?.measures).toStrictEqual([
-      { aggregate: "count", name: "count" },
-      { aggregate: "sum", column: "divisor_sum", name: "sum_divisor_sum" },
-    ]);
-    expect(position?.page).toStrictEqual({ limit: 5, offset: 5 });
+    expect(statement).toHaveBeenCalledExactlyOnceWith("statement", [1]);
+    expect(compileLevel).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        metrics: ["mean-divisor-sum"],
+        page: { limit: 5, offset: 5 },
+        path: ["abundance/abundant"],
+      }),
+    );
   });
 
-  it("asks for no measures when no metric is asked", async () => {
+  it("answers no headings and a total of zero for no rows", async () => {
+    statement.mockReturnValue([]);
     const service = await build();
-    level.mockResolvedValue({ headings: [], total: 0 });
 
-    await service.level(PAGE);
-
-    expect(level).toHaveBeenLastCalledWith(
-      expect.anything(),
-      expect.objectContaining({ measures: [] }),
-      expect.anything(),
-    );
+    await expect(service.level(PAGE)).resolves.toStrictEqual({
+      headings: [],
+      pageInfo: { page: 2, size: 5, total: 0 },
+    });
   });
 
   it("rejects more metrics than a level query may ask for as BAD_USER_INPUT", async () => {
@@ -110,18 +106,21 @@ describe(LevelsService, () => {
 
     await expect(
       service.level(
-        { ...PAGE, grouping: { levels: ["primality"] } },
+        PAGE,
         Array.from({ length: 9 }, () => "mean-divisor-sum"),
       ),
     ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
+    expect(statement).not.toHaveBeenCalled();
   });
 
-  it("turns the service's unknown slug into NOT_FOUND", async () => {
+  it("turns a refused statement into BAD_USER_INPUT", async () => {
+    compileLevel.mockImplementation(() => {
+      throw new RangeError("prime cannot be grouped by.");
+    });
     const service = await build();
-    level.mockRejectedValue(new UnknownSlugError("nope"));
 
-    await expect(
-      service.level({ ...PAGE, grouping: { levels: ["nope"] } }),
-    ).rejects.toThrow(/nope/);
+    await expect(service.level(PAGE)).rejects.toMatchObject({
+      extensions: { code: "BAD_USER_INPUT" },
+    });
   });
 });

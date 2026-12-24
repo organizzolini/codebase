@@ -1,4 +1,4 @@
-import { toQueryCatalog } from "../src/components/numbers-page/numbers-page.utilities";
+import { toQueryCatalog } from "../src/components/numbers-page/components/numbers-query-bar/numbers-catalog.utilities";
 
 import { FIXTURE_CATALOG } from "./api/numbers-api";
 

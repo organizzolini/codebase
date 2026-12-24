@@ -2,13 +2,12 @@ import { GraphQLError } from "graphql";
 import { describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
-
 import {
-  filterNodeOf,
+  fieldOf,
   guarded,
+  metricsOf,
   notFound,
-  toBitmapRequest,
+  toQueryRequest,
 } from "./requests.utilities";
 
 import type { GraphQLData, QueryInput } from "@codebase/interface";
@@ -17,8 +16,8 @@ const PAGE = { page: 3, size: 10 };
 
 const requestOf = (
   query: Partial<GraphQLData<QueryInput>>,
-): ReturnType<typeof toBitmapRequest> =>
-  toBitmapRequest({ pagination: PAGE, ...query });
+): ReturnType<typeof toQueryRequest> =>
+  toQueryRequest({ pagination: PAGE, ...query });
 
 const settled = async <Value>(value: Value): Promise<Value> =>
   new Promise((resolve) => {
@@ -41,182 +40,52 @@ const codeOf = async (work: () => Promise<unknown>): Promise<unknown> => {
 };
 
 describe("enumerrans-api query mapping", () => {
-  describe(toBitmapRequest, () => {
-    it("turns the page into a limit and an offset", () => {
-      expect(requestOf({}).position.page).toStrictEqual({
-        limit: 10,
-        offset: 20,
+  describe(toQueryRequest, () => {
+    it("turns the page into a limit and an offset, everything else empty", () => {
+      expect(requestOf({})).toStrictEqual({
+        pagination: PAGE,
+        request: {
+          chosenHeadings: [],
+          levels: [],
+          metrics: [],
+          page: { limit: 10, offset: 20 },
+          path: [],
+          sorting: [],
+        },
       });
     });
 
-    it("splits group/filter leaves of the path and the tree", () => {
-      const { position, query } = requestOf({
-        filtering: {
-          root: {
-            and: [
-              { filter: "primality/prime" },
-              { not: { or: [{ filter: "abundance/abundant" }] } },
-            ],
-          },
+    it("hands every strip to the statements as the client wrote it", () => {
+      const root = {
+        condition: {
+          field: "primality",
+          operator: "is" as const,
+          values: ["prime"],
         },
-        grouping: { levels: ["primality", "abundance"] },
+      };
+      const { request } = toQueryRequest(
+        {
+          filtering: { root },
+          grouping: {
+            filters: ["abundance/perfect"],
+            levels: ["primality", "abundance"],
+          },
+          pagination: PAGE,
+          path: ["primality/prime"],
+          sorting: { levels: [{ field: "count", order: "descending" }] },
+        },
+        ["mean-divisor-sum"],
+      );
+
+      expect(request).toStrictEqual({
+        chosenHeadings: ["abundance/perfect"],
+        filter: root,
+        levels: ["primality", "abundance"],
+        metrics: ["mean-divisor-sum"],
+        page: { limit: 10, offset: 20 },
         path: ["primality/prime"],
+        sorting: [{ field: "count", order: "descending" }],
       });
-
-      expect(query.levels).toStrictEqual(["primality", "abundance"]);
-      expect(position.path).toStrictEqual([
-        { group: "primality", slug: "prime" },
-      ]);
-      expect(query.filter).toStrictEqual({
-        and: [
-          { filter: { group: "primality", slug: "prime" } },
-          {
-            not: {
-              or: [{ filter: { group: "abundance", slug: "abundant" } }],
-            },
-          },
-        ],
-      });
-    });
-
-    it("keeps the grouping's chosen filters as chosen headings", () => {
-      const { query } = requestOf({
-        grouping: { filters: ["abundance/perfect"], levels: ["abundance"] },
-      });
-
-      expect(query.chosenHeadings).toStrictEqual([
-        { group: "abundance", slug: "perfect" },
-      ]);
-    });
-
-    it("keys a range leaf by its field's column and drops open bounds", () => {
-      const { query } = requestOf({
-        filtering: { root: { range: { field: "divisor-sum", start: 10 } } },
-      });
-
-      expect(query.filter).toStrictEqual({
-        range: { column: "divisor_sum", start: 10 },
-      });
-    });
-
-    it("keeps a closed range's both bounds", () => {
-      expect(
-        requestOf({
-          filtering: {
-            root: { range: { end: 20, field: "divisor-sum", start: 10 } },
-          },
-        }).query.filter,
-      ).toStrictEqual({
-        range: { column: "divisor_sum", end: 20, start: 10 },
-      });
-    });
-
-    it("keys a range leaf with only an upper bound", () => {
-      expect(
-        requestOf({
-          filtering: { root: { range: { end: 4, field: "divisor-sum" } } },
-        }).query.filter,
-      ).toStrictEqual({ range: { column: "divisor_sum", end: 4 } });
-    });
-
-    it("names an unknown range field NOT_FOUND", () => {
-      expect(() =>
-        requestOf({
-          filtering: { root: { range: { end: 4, field: "no-such-field" } } },
-        }),
-      ).toThrow(/no-such-field/);
-    });
-
-    it("orders headings by count in the level's order", () => {
-      const { position, query } = requestOf({
-        sorting: { levels: [{ field: "count", order: "descending" }] },
-      });
-
-      expect(query.sort).toStrictEqual({ descending: true });
-      expect(position.sort).toStrictEqual({});
-    });
-
-    it("names the value and start columns that order headings, which a count sort overrides", () => {
-      const { query } = requestOf({});
-
-      expect(query.order).toStrictEqual(["value", "start"]);
-      expect(query.sort).toStrictEqual({});
-    });
-
-    it.each([
-      [
-        "two count levels",
-        [
-          { field: "count", order: "ascending" },
-          { field: "count", order: "descending" },
-        ],
-      ],
-      [
-        "two field levels",
-        [
-          { field: "aliquot-sum", order: "descending" },
-          { field: "divisor-sum", order: "ascending" },
-        ],
-      ],
-    ] as const)(
-      "rejects a sorting with %s as BAD_USER_INPUT",
-      async (_what, levels) => {
-        await expect(
-          codeOf(async () =>
-            guarded(async () =>
-              settled(requestOf({ sorting: { levels: [...levels] } })),
-            ),
-          ),
-        ).resolves.toBe("BAD_USER_INPUT");
-      },
-    );
-
-    it("orders headings by count and members by a field, one level each", () => {
-      const { position, query } = requestOf({
-        sorting: {
-          levels: [
-            { field: "count", order: "ascending" },
-            { field: "aliquot-sum", order: "descending" },
-          ],
-        },
-      });
-
-      expect(position.sort).toStrictEqual({
-        column: "aliquot_sum",
-        descending: true,
-      });
-      expect(query.sort).toStrictEqual({ descending: false });
-    });
-
-    it.each([
-      ["descending", true],
-      ["ascending", false],
-    ] as const)(
-      "orders members by their own value %s for the slug value",
-      (order, descending) => {
-        const { position } = requestOf({
-          sorting: { levels: [{ field: "value", order }] },
-        });
-
-        expect(position.sort).toStrictEqual({ descending });
-      },
-    );
-
-    it("orders by value ascending when nothing is sorted", () => {
-      const { position, query } = requestOf({});
-
-      expect(position.sort).toStrictEqual({});
-      expect(query.sort).toStrictEqual({});
-    });
-
-    it("names an unknown sort slug NOT_FOUND", () => {
-      expect(() =>
-        requestOf({
-          sorting: {
-            levels: [{ field: "no-such-sort", order: "ascending" }],
-          },
-        }),
-      ).toThrow(/no-such-sort/);
     });
 
     it("applies a view and lets each explicit strip override it, strip by strip", () => {
@@ -226,35 +95,31 @@ describe("enumerrans-api query mapping", () => {
         viewing: { view: "aliquot-fates" },
       });
 
-      expect(viewed.query.levels).toStrictEqual([
+      expect(viewed.request.levels).toStrictEqual([
         "aliquot-fate",
-        "aliquot-length-value",
+        "aliquot-length-by-10",
       ]);
-      expect(overridden.query.levels).toStrictEqual(["primality"]);
+      expect(overridden.request.levels).toStrictEqual(["primality"]);
     });
 
     it("lets a path reach into the view's grouping", () => {
-      const { position, query } = requestOf({
-        path: ["aliquot-fate/perfect"],
+      const { request } = requestOf({
+        path: ["aliquot-fate/terminates"],
         viewing: { view: "aliquot-fates" },
       });
 
-      expect(position.path).toStrictEqual([
-        { group: "aliquot-fate", slug: "perfect" },
-      ]);
-      expect(query.levels).toStrictEqual([
-        "aliquot-fate",
-        "aliquot-length-value",
-      ]);
+      expect(request.path).toStrictEqual(["aliquot-fate/terminates"]);
     });
 
     it("keeps the view's sorting when only the grouping is overridden", () => {
-      const { query } = requestOf({
+      const { request } = requestOf({
         grouping: { levels: ["primality"] },
         viewing: { view: "perfect-family" },
       });
 
-      expect(query.sort).toStrictEqual({ descending: true });
+      expect(request.sorting).toStrictEqual([
+        { field: "count", order: "descending" },
+      ]);
     });
 
     it("names an unknown view NOT_FOUND", () => {
@@ -266,9 +131,9 @@ describe("enumerrans-api query mapping", () => {
     it("hands the selection through, or none when it is absent", () => {
       expect(requestOf({}).selecting).toBeUndefined();
       expect(
-        requestOf({ selecting: { fields: ["divisor-sum"], tags: ["prime"] } })
+        requestOf({ selecting: { attributes: ["divisor-sum", "prime"] } })
           .selecting,
-      ).toStrictEqual({ fields: ["divisor-sum"], tags: ["prime"] });
+      ).toStrictEqual({ attributes: ["divisor-sum", "prime"] });
     });
 
     it("validates the query with the shared schema first", () => {
@@ -278,23 +143,24 @@ describe("enumerrans-api query mapping", () => {
     });
   });
 
+  describe(fieldOf, () => {
+    it("names an unknown field NOT_FOUND", () => {
+      expect(() => fieldOf("no-such-field")).toThrow(/no-such-field/);
+    });
+  });
+
+  describe(metricsOf, () => {
+    it("names an unknown metric NOT_FOUND", () => {
+      expect(() => metricsOf(["no-such-metric"])).toThrow(/no-such-metric/);
+    });
+  });
+
   describe(guarded, () => {
     it("returns what the work returns", async () => {
       await expect(guarded(async () => settled(7))).resolves.toBe(7);
     });
 
-    it("maps an unknown slug to NOT_FOUND naming it", async () => {
-      const error = await guarded(async () =>
-        failed(new UnknownSlugError("abc")),
-      ).catch((error_: unknown) => error_);
-
-      expect(error).toBeInstanceOf(GraphQLError);
-      expect((error as GraphQLError).message).toContain("abc");
-      expect((error as GraphQLError).extensions["code"]).toBe("NOT_FOUND");
-    });
-
     it.each([
-      ["an identifier", new BitmapIdentifierError("Bad Name")],
       ["a range", new RangeError("A page number must be positive")],
       ["a schema", new ZodError([])],
     ])("maps %s error to BAD_USER_INPUT", async (_what, error) => {
@@ -319,14 +185,6 @@ describe("enumerrans-api query mapping", () => {
       const failure = new Error("boom");
 
       await expect(guarded(async () => failed(failure))).rejects.toBe(failure);
-    });
-  });
-
-  describe(filterNodeOf, () => {
-    it("rejects a node that sets nothing as BAD_USER_INPUT", async () => {
-      await expect(
-        codeOf(async () => guarded(async () => settled(filterNodeOf({})))),
-      ).resolves.toBe("BAD_USER_INPUT");
     });
   });
 

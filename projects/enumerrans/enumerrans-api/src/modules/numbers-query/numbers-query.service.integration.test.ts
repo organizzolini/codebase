@@ -1,0 +1,586 @@
+import { GraphQLError } from "graphql";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { BUCKETS, TAGS } from "@codebase/enumerrans-core";
+import { ConditionOperator } from "@codebase/interface";
+import { queryAnalytical } from "@codebase/persistence";
+
+import {
+  DATABASE_TIMEOUT_MILLISECONDS,
+  INGESTED_MAXIMUM,
+  startNumbersDatabase,
+} from "../../../testing/enumerrans-application";
+
+import { NumbersQueryModule } from "./numbers-query.module";
+import { NumbersQueryService } from "./numbers-query.service";
+
+import type {
+  FilterTreeNode,
+  NumbersQueryRequest,
+} from "../requests/requests.types";
+import type { NumbersRelation, NumbersStatement } from "./numbers-query.types";
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+/** Every ingested number. */
+const ALL = Array.from({ length: INGESTED_MAXIMUM }, (_, index) => index + 1);
+
+/** A page holding every number or heading. */
+const EVERYTHING = { limit: INGESTED_MAXIMUM, offset: 0 };
+
+/** A row of the level statement, with a key per metric asked. */
+interface LevelRow {
+  readonly count: null | number;
+  readonly [metric: string]: null | number | string;
+  readonly slug: null | string;
+  readonly total: number;
+}
+
+/** A row of the numbers statement. */
+interface NumbersRow {
+  readonly total: number;
+  readonly value: null | number;
+}
+
+/** A BETWEEN leaf. */
+function between(field: string, start: string, end: string): FilterTreeNode {
+  return {
+    condition: {
+      field,
+      operator: ConditionOperator.BETWEEN,
+      values: [start, end],
+    },
+  };
+}
+
+/** How many numbers each heading slug holds. */
+function countsBy(slugOf: (value: number) => string): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const value of ALL) {
+    const slug = slugOf(value);
+    counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  }
+
+  return [...counts];
+}
+
+/** The divisors of n, by trial division. */
+function divisorsOf(value: number): number[] {
+  return ALL.filter((candidate) => value % candidate === 0);
+}
+
+/** An IS leaf. */
+function is(field: string, ...values: string[]): FilterTreeNode {
+  return { condition: { field, operator: ConditionOperator.IS, values } };
+}
+
+/** sigma(n). */
+function sigma(value: number): number {
+  return divisorsOf(value).reduce((sum, divisor) => sum + divisor, 0);
+}
+
+describe(NumbersQueryService, { timeout: 120_000 }, () => {
+  let database: DatabaseTestingModule;
+  let service: NumbersQueryService;
+
+  beforeAll(async () => {
+    database = await startNumbersDatabase([NumbersQueryModule]);
+    service = database.module.get(NumbersQueryService, { strict: false });
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await database.close();
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  /** The rows Postgres and DuckDB must both give for one compiled statement. */
+  async function run<Row extends object>(
+    compile: (relation: NumbersRelation) => NumbersStatement,
+  ): Promise<Row[]> {
+    const source = compile("enumerrans_analytical.numbers_source");
+    const analyticalStatement = compile("enumerrans_analytical.numbers");
+    const transactional = await database.dataSource.query<Row[]>(
+      source.sql,
+      source.parameters,
+    );
+    const analytical = await queryAnalytical<Row>(
+      database.dataSource,
+      analyticalStatement.sql,
+      analyticalStatement.parameters,
+    );
+
+    expect(analytical).toStrictEqual(transactional);
+
+    return analytical;
+  }
+
+  /** The level's rows. */
+  async function level(
+    request: Partial<NumbersQueryRequest>,
+  ): Promise<LevelRow[]> {
+    return run<LevelRow>((relation) =>
+      service.compileLevel({ page: EVERYTHING, ...request }, relation),
+    );
+  }
+
+  /** Each heading and its count, in order. */
+  async function headings(
+    request: Partial<NumbersQueryRequest>,
+  ): Promise<[string, number][]> {
+    const rows = await level(request);
+
+    return rows.flatMap(({ count, slug }): [string, number][] =>
+      slug === null || count === null ? [] : [[slug, count]],
+    );
+  }
+
+  /** The page's numbers, and the total. */
+  async function numbers(
+    request: Partial<NumbersQueryRequest>,
+  ): Promise<{ total: number | undefined; values: number[] }> {
+    const rows = await run<NumbersRow>((relation) =>
+      service.compileNumbers({ page: EVERYTHING, ...request }, relation),
+    );
+
+    return {
+      total: rows[0]?.total,
+      values: rows.flatMap(({ value }) => (value === null ? [] : [value])),
+    };
+  }
+
+  describe("headings", () => {
+    const groupable = [
+      ...TAGS.filter(({ isGroupable }) => isGroupable),
+      ...BUCKETS,
+    ].map(({ slug }) => slug);
+
+    it.each(groupable)(
+      "counts each heading of %s as opening it lists",
+      async (slug) => {
+        expect.hasAssertions();
+
+        const found = await headings({ levels: [slug] });
+
+        expect(found.length).toBeGreaterThan(0);
+
+        for (const [heading, count] of found) {
+          const opened = await numbers({
+            levels: [slug],
+            path: [`${slug}/${heading}`],
+          });
+
+          expect(opened.total).toBe(count);
+          expect(count).toBeGreaterThan(0);
+        }
+      },
+    );
+
+    it("counts a number once under each child, however often it reaches one", async () => {
+      expect.hasAssertions();
+
+      // sigma(n) = 12 for 6 and 11 alone.
+      const filter = between("divisor-sum", "12", "13");
+
+      // 6 reaches chosen-divisors through more than one of its tags.
+      await expect(
+        numbers({
+          filter: {
+            and: [
+              filter,
+              is("chosen-divisors", "semi-perfect"),
+              is("chosen-divisors", "unitary-perfect"),
+            ],
+          },
+        }),
+      ).resolves.toStrictEqual({ total: 1, values: [6] });
+      await expect(
+        headings({ filter, levels: ["perfection"] }),
+      ).resolves.toStrictEqual([
+        ["exact-ratio", 1],
+        ["chosen-divisors", 1],
+        ["divisor-averages", 1],
+        ["other", 1],
+      ]);
+      await expect(numbers({ filter })).resolves.toStrictEqual({
+        total: 2,
+        values: [6, 11],
+      });
+    });
+
+    it("follows the catalog rank, and keeps other last by count", async () => {
+      expect.hasAssertions();
+
+      const ranked = await headings({ levels: ["perfection"] });
+      const sorted = await headings({
+        levels: ["perfection"],
+        sorting: [{ field: "count", order: "ascending" }],
+      });
+      const reversed = await headings({
+        levels: ["perfection"],
+        sorting: [{ field: "count", order: "descending" }],
+      });
+      const slugs = ranked.map(([slug]) => slug);
+
+      expect(slugs).toStrictEqual([
+        "exact-ratio",
+        "near-misses",
+        "chosen-divisors",
+        "divisor-averages",
+        "other",
+      ]);
+      expect(sorted.at(-1)?.[0]).toBe("other");
+      expect(reversed.at(-1)?.[0]).toBe("other");
+      expect(sorted.slice(0, -1).map(([, count]) => count)).toStrictEqual(
+        ranked
+          .slice(0, -1)
+          .map(([, count]) => count)
+          .toSorted((a, b) => a - b),
+      );
+    });
+
+    it("keeps other last for a bucket set under a count sort", async () => {
+      expect.hasAssertions();
+
+      const found = await headings({
+        levels: ["aliquot-length-by-10"],
+        sorting: [{ field: "count", order: "ascending" }],
+      });
+
+      expect(found.at(-1)?.[0]).toBe("other");
+    });
+
+    it.each(["ascending", "descending"] as const)(
+      "pages headings of equal %s counts without repeating or skipping one",
+      async (order) => {
+        expect.hasAssertions();
+
+        const request = {
+          filter: between("divisor-sum", "12", "13"),
+          levels: ["perfection"],
+          sorting: [{ field: "count", order }],
+        };
+        const paged: LevelRow[] = [];
+        for (let offset = 0; offset < 4; offset += 1) {
+          paged.push(
+            ...(await level({ ...request, page: { limit: 1, offset } })),
+          );
+        }
+
+        expect(paged).toStrictEqual(
+          ["exact-ratio", "chosen-divisors", "divisor-averages", "other"].map(
+            (slug) => ({ count: 1, slug, total: 4 }),
+          ),
+        );
+      },
+    );
+
+    it.each([
+      ["perfection", "exact-ratio"],
+      ["aliquot-length-by-10", "0"],
+    ])(
+      "keeps a chosen other of %s, alone or beside %s",
+      async (slug, beside) => {
+        expect.hasAssertions();
+
+        const counts = new Map(await headings({ levels: [slug] }));
+        const other: [string, number] = ["other", counts.get("other") ?? 0];
+        const alone = { chosenHeadings: [`${slug}/other`], levels: [slug] };
+        const both = {
+          chosenHeadings: [`${slug}/other`, `${slug}/${beside}`],
+          levels: [slug],
+        };
+        const past = { limit: 10, offset: 10 };
+
+        expect(other[1]).toBeGreaterThan(0);
+        await expect(headings(alone)).resolves.toStrictEqual([other]);
+        await expect(headings(both)).resolves.toStrictEqual([
+          [beside, counts.get(beside)],
+          other,
+        ]);
+        await expect(level({ ...alone, page: past })).resolves.toStrictEqual([
+          { count: null, slug: null, total: 1 },
+        ]);
+        await expect(level({ ...both, page: past })).resolves.toStrictEqual([
+          { count: null, slug: null, total: 2 },
+        ]);
+      },
+    );
+
+    it("keeps only the chosen headings of the level reached", async () => {
+      expect.hasAssertions();
+
+      const request = {
+        chosenHeadings: [
+          "primality/composite",
+          "primality/unit",
+          "aliquot-sum-by-magnitude/below-1",
+          "aliquot-sum-by-magnitude/11",
+          "abundancy-by-0-5/1-5",
+          "abundance/perfect",
+          "near-misses/quasi-perfect",
+        ],
+      };
+      const slugsOf = async (slug: string): Promise<string[]> => {
+        const found = await headings({ ...request, levels: [slug] });
+
+        return found.map(([heading]) => heading);
+      };
+
+      await expect(slugsOf("primality")).resolves.toStrictEqual([
+        "unit",
+        "composite",
+      ]);
+      await expect(slugsOf("aliquot-sum-by-magnitude")).resolves.toStrictEqual([
+        "below-1",
+        "11",
+      ]);
+      await expect(slugsOf("abundancy-by-0-5")).resolves.toStrictEqual(["1-5"]);
+      // A disabled tag is never a heading.
+      await expect(slugsOf("near-misses")).resolves.toStrictEqual([]);
+      await expect(slugsOf("friendliness")).resolves.toHaveLength(3);
+    });
+
+    it("groups only the level the path has reached", async () => {
+      expect.hasAssertions();
+
+      const levels = ["primality", "abundance"];
+
+      await expect(
+        headings({ levels, path: ["primality/prime"] }),
+      ).resolves.toStrictEqual([["deficient", 62]]);
+      await expect(
+        level({ levels, path: ["primality/prime", "abundance/deficient"] }),
+      ).resolves.toStrictEqual([{ count: null, slug: null, total: 0 }]);
+      await expect(level({})).resolves.toStrictEqual([
+        { count: null, slug: null, total: 0 },
+      ]);
+    });
+
+    it("leaves out headings with no numbers", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        level({
+          filter: between("divisor-count", "99999", ""),
+          levels: ["primality"],
+        }),
+      ).resolves.toStrictEqual([{ count: null, slug: null, total: 0 }]);
+    });
+
+    it("keeps the total on a page past the end", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        level({ levels: ["primality"], page: { limit: 10, offset: 10 } }),
+      ).resolves.toStrictEqual([{ count: null, slug: null, total: 3 }]);
+    });
+  });
+
+  describe("buckets", () => {
+    it("starts abundancy tenths exactly", async () => {
+      expect.hasAssertions();
+
+      const expected = countsBy((value) => {
+        const tenths = Math.floor((sigma(value) * 10) / value);
+
+        // A fraction is spelled with a dash, so a path can hold it.
+        return (tenths / 10).toFixed(1).replace(".", "-");
+      }).toSorted(
+        ([a], [b]) => Number(a.replace("-", ".")) - Number(b.replace("-", ".")),
+      );
+
+      await expect(
+        headings({ levels: ["abundancy-by-0-1"] }),
+      ).resolves.toStrictEqual(expected);
+    });
+
+    it("starts powers of ten after each bound, over one below 1", async () => {
+      expect.hasAssertions();
+
+      const expected = countsBy((value) => {
+        const sum = sigma(value) - value;
+        if (sum < 1) return "below-1";
+        if (sum < 11) return "1";
+
+        return sum < 101 ? "11" : "101";
+      });
+
+      await expect(
+        headings({ levels: ["aliquot-sum-by-magnitude"] }),
+      ).resolves.toStrictEqual(
+        ["below-1", "1", "11", "101"].map((slug) => [
+          slug,
+          new Map(expected).get(slug),
+        ]),
+      );
+    });
+
+    it("steps counts by their width", async () => {
+      expect.hasAssertions();
+
+      const expected = countsBy((value) =>
+        String(Math.floor(divisorsOf(value).length / 10) * 10),
+      ).toSorted(([a], [b]) => Number(a) - Number(b));
+
+      await expect(
+        headings({ levels: ["divisor-count-by-10"] }),
+      ).resolves.toStrictEqual(expected);
+    });
+  });
+
+  describe("metrics", () => {
+    it("measures each heading over its own numbers", async () => {
+      expect.hasAssertions();
+
+      const rows = await level({
+        levels: ["primality"],
+        metrics: ["mean-divisor-sum", "mean-aliquot-sum", "mean-divisor-sum"],
+      });
+      const primes = ALL.filter((value) => divisorsOf(value).length === 2);
+      const total = primes.reduce((sum, value) => sum + value + 1, 0);
+
+      expect(rows[1]).toStrictEqual({
+        count: primes.length,
+        "mean-aliquot-sum": 1,
+        "mean-divisor-sum": total / primes.length,
+        slug: "prime",
+        total: 3,
+      });
+    });
+
+    it("keeps the metric columns where there is no heading", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        level({ metrics: ["mean-aliquot-sum"] }),
+      ).resolves.toStrictEqual([
+        { count: null, "mean-aliquot-sum": null, slug: null, total: 0 },
+      ]);
+    });
+  });
+
+  describe("numbers", () => {
+    it("orders by the number without a sort", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        numbers({ page: { limit: 3, offset: 3 } }),
+      ).resolves.toStrictEqual({ total: INGESTED_MAXIMUM, values: [4, 5, 6] });
+      await expect(
+        numbers({
+          page: { limit: 2, offset: 0 },
+          sorting: [{ field: "value", order: "descending" }],
+        }),
+      ).resolves.toStrictEqual({
+        total: INGESTED_MAXIMUM,
+        values: [300, 299],
+      });
+    });
+
+    it("keeps the total on a page past the end", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        numbers({ page: { limit: 10, offset: 400 } }),
+      ).resolves.toStrictEqual({ total: INGESTED_MAXIMUM, values: [] });
+    });
+
+    it("breaks ties by the number, so pages neither repeat nor skip", async () => {
+      expect.hasAssertions();
+
+      const paged: number[] = [];
+      for (let offset = 0; offset < INGESTED_MAXIMUM; offset += 70) {
+        const page = await numbers({
+          page: { limit: 70, offset },
+          sorting: [{ field: "divisor-count", order: "descending" }],
+        });
+        paged.push(...page.values);
+      }
+
+      expect(paged).toStrictEqual(
+        ALL.toSorted(
+          (a, b) => divisorsOf(b).length - divisorsOf(a).length || a - b,
+        ),
+      );
+    });
+
+    it("sorts numbers without a value last, either way", async () => {
+      expect.hasAssertions();
+
+      const unresolved = await numbers({
+        filter: { not: between("aliquot-length", "0", "") },
+      });
+
+      for (const order of ["ascending", "descending"] as const) {
+        const { values } = await numbers({
+          sorting: [{ field: "aliquot-length", order }],
+        });
+
+        expect(values.slice(-unresolved.values.length)).toStrictEqual(
+          unresolved.values,
+        );
+      }
+    });
+
+    it("sorts by the order of a sortable branch's children", async () => {
+      expect.hasAssertions();
+
+      const { values } = await numbers({
+        sorting: [{ field: "abundance", order: "ascending" }],
+      });
+      const rankOf = (value: number): number =>
+        Math.sign(sigma(value) - 2 * value);
+
+      expect(values).toStrictEqual(
+        ALL.toSorted((a, b) => rankOf(a) - rankOf(b) || a - b),
+      );
+    });
+  });
+
+  describe("refusals", () => {
+    const page = EVERYTHING;
+
+    it.each([
+      [{ levels: ["composite"] }, "composite cannot be grouped by."],
+      [{ levels: ["divisor-count"] }, "divisor-count cannot be grouped by."],
+      [
+        {
+          sorting: [
+            { field: "count", order: "ascending" as const },
+            { field: "count", order: "descending" as const },
+          ],
+        },
+        "A sorting takes at most one count level and one field level.",
+      ],
+      [
+        {
+          sorting: [
+            { field: "value", order: "ascending" as const },
+            { field: "divisor-sum", order: "ascending" as const },
+          ],
+        },
+        "A sorting takes at most one count level and one field level.",
+      ],
+    ])("refuses %j as a bad input", (request, message) => {
+      expect.hasAssertions();
+
+      const error = new RangeError(message);
+
+      expect(() => service.compileLevel({ page, ...request })).toThrow(error);
+      expect(() => service.compileNumbers({ page, ...request })).toThrow(error);
+    });
+
+    it.each([
+      { levels: ["primality", "nothing"] },
+      { chosenHeadings: ["primality/nothing"], levels: ["primality"] },
+      { path: ["primality/nothing"] },
+      { metrics: ["nothing"] },
+      { sorting: [{ field: "nothing", order: "ascending" as const }] },
+      { sorting: [{ field: "primality", order: "ascending" as const }] },
+    ])("finds nothing named in %j", (request) => {
+      expect.hasAssertions();
+
+      expect(() => service.compileLevel({ page, ...request })).toThrow(
+        GraphQLError,
+      );
+    });
+  });
+});

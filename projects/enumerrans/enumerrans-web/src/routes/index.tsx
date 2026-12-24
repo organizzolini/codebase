@@ -3,19 +3,21 @@ import {
   stripSearchParams as stripSearchParameters,
 } from "@tanstack/react-router";
 
+import { toQueryCatalog } from "../components/numbers-page/components/numbers-query-bar/numbers-catalog.utilities";
 import { NumbersPage } from "../components/numbers-page/numbers-page";
 import { DEFAULT_LAYOUT } from "../components/numbers-page/numbers-page.constants";
 import {
   queryApi,
   readLimits,
-  toQueryCatalog,
   validateNumbersSearch,
 } from "../components/numbers-page/numbers-page.utilities";
 import { RouteFailure } from "../components/route-failure/route-failure";
 import { CatalogDocument } from "../graphql/generated/operations";
 
-import type { NavigationOptions } from "../components/numbers-page/numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type {
+  QueryNavigationOptions,
+  QueryState,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -66,7 +68,7 @@ function IndexPage(): ReactNode {
   // 💪 Handlers
   const handleChange = (
     next: QueryState,
-    options?: NavigationOptions,
+    options?: QueryNavigationOptions,
   ): void => {
     void navigate({ ...options, search: next });
   };

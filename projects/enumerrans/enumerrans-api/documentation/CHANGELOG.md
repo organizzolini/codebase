@@ -1,3 +1,13 @@
+## 0.0.10 (2026-12-24)
+
+### 🚀 Features
+
+- **enumerrans,presentation:** ✨ answer the numbers page from duckdb with a tag graph ([#3711](https://github.com/organizzolini/codebase/pull/3711), [#3674](https://github.com/organizzolini/codebase/issues/3674))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.13
+
 ## 0.0.9 (2026-12-23)
 
 ### 🚀 Features

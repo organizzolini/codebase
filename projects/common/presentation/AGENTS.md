@@ -107,27 +107,51 @@ button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names non
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
 rows, and `COUNT_FORMAT` writes its counts.
 
+`querying/query-link/` keeps the query in the page's link, without a router:
+`readQuery` reads it, dropping each invalid part, `findUnknownSlug` checks it
+against the catalog, `toChosen` leaves out defaults, and its hooks take `value`
+and `onChange`, which the page wires to its router.
+
+`querying/query-results/` draws what the query finds, as one table or cards,
+under headings read only once open. The page gives `QueryResults` its reads and
+how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
+what `useAttributeOptions` could not read. A read's answer may
+depend only on what an API is sent of the query, its metrics and the path.
+
 The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
-them, the first is the default, which `toQueryInput` asks for when given them.
+them, the first is the default, which `toQueryInput` asks for when given them,
+and `QueryResults` reads and pages by.
 
-A range rule with `outside` holds everything not in `[start, end)`, records with
-no value included: the API gets the range under a `not`. A `ViewStrip` given
-`toHref` draws each view's row as a link to the query it sets, a plain click
-still calling `onChange`.
+A range rule with `negated`, the panel's Outside, holds everything not in
+`[start, end)`, records with no value included: the API gets the range under a
+`not`. A `ViewStrip` given `toHref` draws each view's row as a link to the query
+it sets, a plain click still calling `onChange`.
 
-**Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled` and `category`
-(a branch, open at first, gathering the options that share it). A group's filters
-nest through `children`, one filter allowed under several parents; a parent can
-be picked unless `folder`. A group's own `children` are groups listed after its
-filters. A view's `query` is what picking it sets, and the strip
+**Catalog attributes and options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`
+and `category` (a branch, open at first, gathering those that share it); an
+attribute's `select.heading` nests its categories in the Select menu. Options
+nest through `children`, one allowed under several parents; a parent can be
+picked unless `folder`. A `solo` option is picked only by itself: no ellipsis menu's
+children, descendants or leaves takes it. An attribute has one `category`. A view's `query` is what picking it sets, and the strip
 says Custom once filter, group, sort or another slice it sets differs.
+
+**Attributes beneath attributes.** `parents` names the attributes one is listed
+beneath in the Group, Select and Sort menus (`toAttributeTree`, in
+`query-menu-nodes/`); the Filter menu nests only options. A parent the strip
+does not offer is a folder with no box, shown only over something offered; one
+it offers is a box and a branch. Several parents show it under each. A disabled
+parent disables what is reached through it. Unknown parents, and links closing a
+cycle, are ignored. In the Group menu a nested attribute takes the place of a
+parent's option of the same slug, which the level's own menu still picks. A Group
+menu row reads as partial when anything beneath it is picked.
 
 **Your own strips.** An application composes the exported strips, `QueryStrip`
 or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and
 `facets.after`; the layout, display and filter strips take `items`, rows
 appended to their opener's menu; only the catalog's picks reach the query. The
 display and filter strips tick the rows in `picked` and hand `onPick` every one
-a menu change toggles. The group strip takes a `hint`, its opener's tooltip.
+a menu change toggles. A strip of your own does the same by giving `QueryStrip`
+those three as `caller`. The group strip takes a `hint`, its opener's tooltip.
 Lazy filter loading is then yours to wire.
 
 The group and sort strips read their ellipsis menus through `relations`, so a
@@ -138,9 +162,12 @@ takes a search `placeholder`, and `focusSearch` for that box where nothing else 
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,
 `disabled`, `defaultOpen`, and may sit under several branches. A `checkable`
 branch picks itself, or with `"leaves"` every leaf beneath, its box disabled
-until a lazy one loads, or while a cap rules its pick out. A tree given a `verb` adds an ellipsis menu (by
+until a lazy one loads, or while a cap rules its pick out. A branch's
+`picked/total` counts the leaves and picked-by-itself branches beneath, each value
+once. A tree given a `verb` adds an ellipsis menu (by
 descendants, children or leaves) to branches that are not `plain`; the strips
-keep it off the Range branch and off a group or kind holding leaves alone. A `QueryMenuLimit` is asked
+keep it off the Range and Text branches and off a branch holding leaves alone,
+and a `solo` row (an attribute's Range or Text leaf) is never taken by one. A `QueryMenuLimit` is asked
 about every value a change would add at once.
 
 **Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, `pinned`

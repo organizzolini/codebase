@@ -2,7 +2,7 @@ import { render, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { observeStripLines } from "./query-strip.utilities";
+import { observeStripLines, toListOptions } from "./query-strip.utilities";
 
 import type { ReactNode } from "react";
 
@@ -113,6 +113,44 @@ describe(observeStripLines, () => {
         [false, true],
         [true, true],
       ]);
+    });
+  });
+
+  describe(toListOptions, () => {
+    /** What each handler of one item hands on, by name. */
+    function run(items: readonly string[], index: number): unknown {
+      const results: Record<string, unknown> = {};
+      let key = "";
+      const options = toListOptions(items, index, (next) => {
+        results[key] = next;
+      });
+
+      for (const [name, handler] of Object.entries(options)) {
+        key = name;
+        handler?.();
+      }
+
+      return results;
+    }
+
+    it("moves, keeps only and removes an item in the middle", () => {
+      expect(run(["a", "b", "c"], 1)).toStrictEqual({
+        onMoveLeft: ["b", "a", "c"],
+        onMoveRight: ["a", "c", "b"],
+        onOnly: ["b"],
+        onRemove: ["a", "c"],
+      });
+    });
+
+    it("cannot move past either end", () => {
+      expect(toListOptions(["a", "b"], 0, () => {}).onMoveLeft).toBeUndefined();
+      expect(
+        toListOptions(["a", "b"], 1, () => {}).onMoveRight,
+      ).toBeUndefined();
+    });
+
+    it("can only remove the one item of a list", () => {
+      expect(run(["a"], 0)).toStrictEqual({ onRemove: [] });
     });
   });
 });
