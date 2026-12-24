@@ -54,6 +54,8 @@ export interface QueryMenuTreeProperties {
   pickOnEnter?: boolean | undefined;
   /** What the empty search box says, else "Search…". */
   placeholder?: string | undefined;
+  /** Whether no branch has an ellipsis menu, whatever the verb. */
+  plain?: boolean | undefined;
   /**
    * The picks ellipsis menus read and edit, when not the tree's own.
    */
@@ -121,7 +123,7 @@ export function QueryMenuTree(
     onValueChange,
     relations,
     value,
-    verb,
+    verb: properties.plain === true ? undefined : verb,
   });
 
   // 💪 Handlers

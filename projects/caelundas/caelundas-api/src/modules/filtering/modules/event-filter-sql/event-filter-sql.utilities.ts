@@ -1,7 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
 
-import { DURATION_SQL } from "./event-filter-sql.constants";
-
 import type { EventFilterRule } from "../../filtering.types";
 
 // 🌎 Public Functions
@@ -40,17 +38,6 @@ export function readNegation(
   }
 
   return operator === names.negative ? true : null;
-}
-
-/** The event's whole minutes within a duration bucket. */
-export function toBucket(
-  bucket: Readonly<{ maximum: number; minimum: number }>,
-  parameters: unknown[],
-): string {
-  const minimum = bind(parameters, bucket.minimum, "double precision");
-  const maximum = bind(parameters, bucket.maximum, "double precision");
-
-  return `${DURATION_SQL} between ${minimum} and ${maximum}`;
 }
 
 /** Why a rule cannot be read, naming it: nothing is left out of a query. */

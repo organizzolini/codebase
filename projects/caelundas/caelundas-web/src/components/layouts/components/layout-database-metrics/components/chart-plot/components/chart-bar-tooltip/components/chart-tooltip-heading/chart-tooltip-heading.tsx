@@ -4,23 +4,22 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The hovered bar, and how many pieces the tooltip omits.
+ * The hovered bar.
  */
 export interface ChartTooltipHeadingProperties {
   bar: ChartBar;
   className?: string;
-  hidden: number;
 }
 
 // 🧩 Component
 
 /**
- * Renders the group's label, its change against the previous period when compared, and how many pieces are not listed.
+ * Renders the group's label, and its change against the previous period when compared.
  */
 export function ChartTooltipHeading(
   properties: Readonly<ChartTooltipHeadingProperties>,
 ): ReactNode {
-  const { bar, className, hidden } = properties;
+  const { bar, className } = properties;
   const { change } = bar;
 
   // 🪝 Hooks
@@ -48,11 +47,6 @@ export function ChartTooltipHeading(
           {change.percentText === ""
             ? change.text
             : `${change.text} (${change.percentText})`}
-        </span>
-      )}
-      {hidden === 0 ? null : (
-        <span className="text-muted-foreground block font-normal">
-          {`${String(hidden)} more not listed`}
         </span>
       )}
     </div>

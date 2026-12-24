@@ -136,17 +136,7 @@ export function planGroupTree(
   search: CalendarSearch,
   inputs: Readonly<TreeInputs>,
 ): GroupTreePlan | null {
-  const {
-    anchor,
-    chosen,
-    compare,
-    days,
-    filter,
-    groupableParents,
-    grouping,
-    open,
-    previews,
-  } = inputs;
+  const { anchor, chosen, compare, days, filter, grouping, open } = inputs;
   const { scale, sort, table } = inputs;
   // A link that names no layout, and no window to measure, reads as the month.
   const layout = search.layout ?? "calendar-month";
@@ -163,7 +153,6 @@ export function planGroupTree(
       query: toCalendarInputQuery({
         anchor,
         filter,
-        groupableParents,
         grouping,
         layout: gridLayout,
         sort,
@@ -177,7 +166,6 @@ export function planGroupTree(
       query: toTimelineInputQuery({
         anchor,
         filter,
-        groupableParents,
         grouping,
         scale,
         sort,
@@ -192,7 +180,6 @@ export function planGroupTree(
         ...table,
         anchor,
         filter,
-        groupableParents,
         grouping,
         sort,
       }),
@@ -210,9 +197,7 @@ export function planGroupTree(
       compare,
       days,
       filter,
-      groupableParents,
       grouping,
-      previews,
       readMetrics: chosen.readMetrics,
       sort,
       zeroIfEmpty: chosen.zeroIfEmpty,

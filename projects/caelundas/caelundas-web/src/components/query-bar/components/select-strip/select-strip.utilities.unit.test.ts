@@ -1,36 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  facet,
-  facetValue,
-} from "../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-
 import { restrictSortKeys, toColumnsSearch } from "./select-strip.utilities";
 
-const FIELDS = createEventGroupFields([
-  facet({
-    id: "body",
-    name: "Body",
-    values: [
-      facetValue({
-        count: 1,
-        depth: 1,
-        id: "planet",
-        name: "Planet",
-        path: "planet",
-      }),
-      facetValue({
-        count: 1,
-        depth: 2,
-        id: "venus",
-        name: "Venus",
-        path: "planet_venus",
-      }),
-    ],
-  }),
-  facet({ id: "zodiac", name: "Zodiac" }),
-]);
 describe("select strip utilities", () => {
   describe("sorts of hidden columns", () => {
     const sortsLeft = (
@@ -45,7 +16,6 @@ describe("select strip utilities", () => {
           })),
         },
         columns,
-        FIELDS,
       ).sort?.map((level) => level.field);
 
     it("takes the sorts of an unselected column away, whichever it is", () => {
@@ -62,13 +32,9 @@ describe("select strip utilities", () => {
       expect(sortsLeft(sorts, ["name"])).toStrictEqual(sorts);
     });
 
-    it("takes a tag sort away with its root's column, and keeps it with the root or the tag", () => {
-      const sorts = ["body", "planet"];
-
-      expect(sortsLeft(sorts, ["name"])).toBeUndefined();
-      expect(sortsLeft(sorts, ["body"])).toStrictEqual(sorts);
-      expect(sortsLeft(sorts, ["planet"])).toStrictEqual(sorts);
-      expect(sortsLeft(sorts, ["zodiac"])).toBeUndefined();
+    it("takes a tag field's sort away with its column", () => {
+      expect(sortsLeft(["body"], ["name"])).toBeUndefined();
+      expect(sortsLeft(["body", "sign"], ["body"])).toStrictEqual(["body"]);
     });
 
     it("offers Tags and Event count always, the rest with their column", () => {

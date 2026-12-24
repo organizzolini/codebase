@@ -14,10 +14,10 @@ import {
 } from "../../use-calendar-query.utilities";
 
 import {
+  listFieldRows,
   toDescribeLevel,
   toFilterAttributes,
   toGroupAttributes,
-  toTitledOptions,
 } from "./group-catalog.utilities";
 import {
   toCalendarCatalog,
@@ -69,13 +69,13 @@ export function useCalendarCatalog(
   );
 
   // 🏗 Setup
-  const offeredViews = useMemo(
-    () => listKnownViews(listTagKeys(fields)),
+  const views = useMemo(
+    () => toViewOptions(listKnownViews(listTagKeys(fields)), fields),
     [fields],
   );
   const catalog = useMemo(() => {
     const selectable =
-      layout === "table" ? toTitledOptions(selectTags[0]?.children ?? []) : [];
+      layout === "table" ? listFieldRows(selectTags).map(({ row }) => row) : [];
     const built = toCalendarCatalog({
       comparable: isComparable(levels),
       fields,
@@ -89,15 +89,12 @@ export function useCalendarCatalog(
       tags,
     });
 
-    // Built side by side here, which keeps the call stacks shallow.
-    const standing = defaultGroup(fields);
-
     return {
       ...built,
-      defaultGroup: standing,
-      describeLevel: toDescribeLevel({ fields, standing, summarizeTags }),
+      defaultGroup: defaultGroup(fields),
+      describeLevel: toDescribeLevel({ fields, summarizeTags }),
       layouts: LAYOUT_OPTIONS,
-      views: toViewOptions(offeredViews, fields),
+      views,
     };
   }, [
     columns,
@@ -107,11 +104,11 @@ export function useCalendarCatalog(
     levels,
     summarizeTags,
     metricCatalog,
-    offeredViews,
     selecting,
     selectTags,
     sorting,
     tags,
+    views,
   ]);
 
   // 💪 Handlers

@@ -4,7 +4,7 @@ import type { PendingGroup } from "../../../../components/layout-database-charts
 // 🌎 Public Functions
 
 /**
- * Stacks what a group colors, so the first pops first: its subgroups, then the previews no subgroup has the id of.
+ * Stacks a group's subgroups, so the first pops first.
  */
 export function queueColored(
   pending: PendingGroup[],
@@ -12,30 +12,16 @@ export function queueColored(
   above: Readonly<{ depth: number; parent: string | undefined }>,
 ): void {
   const children = group.children ?? [];
-  const known = new Set<string>();
-  const previews: MetricGroup[] = [];
   const queued: PendingGroup[] = [];
 
-  for (const child of children) {
-    known.add(child.id);
-  }
-
-  for (const preview of group.previews ?? []) {
-    if (!known.has(preview.id)) {
-      previews.push(preview);
-    }
-  }
-
-  for (const siblings of [children, previews]) {
-    for (const [index, sibling] of siblings.entries()) {
-      queued.push({
-        count: siblings.length,
-        depth: above.depth + 1,
-        group: sibling,
-        index,
-        parent: above.parent,
-      });
-    }
+  for (const [index, child] of children.entries()) {
+    queued.push({
+      count: children.length,
+      depth: above.depth + 1,
+      group: child,
+      index,
+      parent: above.parent,
+    });
   }
 
   pending.push(...queued.toReversed());

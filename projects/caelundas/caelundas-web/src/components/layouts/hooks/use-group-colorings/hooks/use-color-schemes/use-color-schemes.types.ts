@@ -4,9 +4,9 @@ import type { ColorScheme } from "../../calendar-color-schemes.types";
 
 // 🏷️ Types
 
-/** A level that paints, with its field. */
+/** A level that paints, with the fields it names. */
 export interface LevelPaint {
-  field: EventGroupField | undefined;
+  fields: readonly EventGroupField[];
   level: readonly string[];
 }
 
@@ -15,7 +15,7 @@ export interface LevelPaint {
  */
 export interface UseColorSchemesResult {
   /**
-   * Colors events by grouping, tags beneath the first level from their parent's color.
+   * Colors events by grouping: a palette color for each value.
    */
   createColorScheme: (
     grouping: EventGrouping,

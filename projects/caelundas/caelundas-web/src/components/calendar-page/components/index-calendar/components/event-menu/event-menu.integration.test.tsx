@@ -160,7 +160,7 @@ describe("the event menu on every surface", () => {
     ["Sort by", "sort"],
     ["Filter by", "filter"],
   ])(
-    "changes the link's %s levels by a tag ticked in the menu",
+    "changes the link's %s levels by a field ticked in the menu",
     async (section, parameter) => {
       await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
@@ -172,14 +172,26 @@ describe("the event menu on every surface", () => {
       rightClick(pill);
       fireEvent.click(await screen.findByRole("menuitem", { name: section }));
 
-      const row = await screen.findByRole("treeitem", { name: "Major" });
+      const row = await waitFor(() => {
+        // The first level holds the fields; a value shares this one's name.
+        const field = screen
+          .getAllByRole("treeitem", { name: "Simple Aspect" })
+          .find((item) => item.getAttribute("aria-level") === "1");
+
+        if (field === undefined) {
+          throw new Error("No field named Simple Aspect");
+        }
+
+        return field;
+      });
+
       fireEvent.click(
         within(row).queryAllByTestId("query-option-box")[0] ?? row,
       );
 
       await waitFor(() => {
         expect(JSON.stringify(readLinkSearch()[parameter])).toContain(
-          "aspect_simple_major",
+          "simple-aspect",
         );
       });
     },

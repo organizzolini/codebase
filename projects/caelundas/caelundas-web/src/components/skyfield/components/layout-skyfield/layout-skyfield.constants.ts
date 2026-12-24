@@ -17,13 +17,20 @@ export const SKYFIELD_BODY_SLUGS: ReadonlySet<string> = new Set(
   SKYFIELD_BODIES.map((body) => body.slug),
 );
 
-/** Body slugs belonging to each `body_*` class or subgroup tag. */
+/** Body slugs belonging to each body type, class and polarity tag. */
 export const SKYFIELD_BODY_CLASS_SLUGS: Readonly<
   Record<string, readonly string[]>
 > = {
-  body_asteroid: ["ceres", "pallas", "juno", "vesta", "chiron"],
-  body_luminary: ["sun", "moon"],
-  body_planet: [
+  "body-class_centaur": ["chiron"],
+  "body-class_main-belt": ["ceres", "pallas", "juno", "vesta"],
+  "body-class_outer": ["uranus", "neptune", "pluto"],
+  "body-class_personal": ["mercury", "venus", "mars"],
+  "body-class_social": ["jupiter", "saturn"],
+  "body-polarity_benefic": ["venus", "jupiter"],
+  "body-polarity_malefic": ["mars", "saturn"],
+  "body-type_asteroid": ["ceres", "pallas", "juno", "vesta", "chiron"],
+  "body-type_luminary": ["sun", "moon"],
+  "body-type_planet": [
     "mercury",
     "venus",
     "mars",
@@ -33,13 +40,7 @@ export const SKYFIELD_BODY_CLASS_SLUGS: Readonly<
     "neptune",
     "pluto",
   ],
-  body_planet_inner: ["mercury", "venus", "mars", "jupiter", "saturn"],
-  body_planet_inner_personal: ["mercury", "venus", "mars"],
-  body_planet_inner_social: ["jupiter", "saturn"],
-  body_planet_outer: ["uranus", "neptune", "pluto"],
-  body_planet_polarity_benefic: ["venus", "jupiter"],
-  body_planet_polarity_malefic: ["mars", "saturn"],
-  body_point: [
+  "body-type_point": [
     "lilith",
     "north_lunar_node",
     "south_lunar_node",
@@ -228,14 +229,15 @@ export const SKYFIELD_SYNODIC_STYLES: readonly SkyfieldSynodicStyle[] = [
 
 /** Tag prefixes that attach motion and synodic details to bodies. */
 export const SKYFIELD_BODY_EVENT_PREFIXES = [
-  ["planetary_direction_", "motion"],
-  ["planetary_synodic_", "synodic"],
+  ["direction_", "motion"],
+  ["station_", "motion"],
+  ["synodic-stage_", "synodic"],
 ] as const;
 
 /** Tag prefixes read while an event lasts, which adds dignity. */
 export const SKYFIELD_STAY_EVENT_PREFIXES = [
   ...SKYFIELD_BODY_EVENT_PREFIXES,
-  ["sign_dignity_", "dignity"],
+  ["dignity_", "dignity"],
 ] as const;
 
 /** Luminary and lunar-node slugs plotted whenever an eclipse event is active. */
@@ -249,24 +251,36 @@ export const SKYFIELD_ECLIPSE_BODY_SLUGS = [
 /** Default reference body slugs seeded by eclipse, lunar, and synodic filter hints. */
 export const SKYFIELD_DOMAIN_BODY_SLUGS = [
   ["eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
-  ["lunar", ["sun", "moon"]],
-  ["planetary_synodic", ["sun", "mercury", "venus", "mars"]],
+  ["event-type_eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
+  ["moon-phase", ["sun", "moon"]],
+  ["lunar-apsis", ["sun", "moon"]],
+  ["event-type_lunar-apsis", ["sun", "moon"]],
+  ["event-type_lunar-phase", ["sun", "moon"]],
+  ["synodic-", ["sun", "mercury", "venus", "mars"]],
+  ["event-type_synodic-phase", ["sun", "mercury", "venus", "mars"]],
 ] as const;
 
-/** Wheel of the Year tokens unlocked by each `yearly_*` tag prefix. */
+/** Wheel of the Year tokens unlocked by each year division tag. */
 export const SKYFIELD_WHEEL_TAG_TOKENS = [
-  ["yearly_eighths", ["eighths"]],
-  ["yearly_hexadecan", ["eighths", "hexadecans"]],
-  ["yearly_interval", ["eighths", "hexadecans", "intervals"]],
-  ["yearly_wheel", ["eighths"]],
+  ["year-division_eighths", ["eighths"]],
+  ["year-division_hexadecans", ["eighths", "hexadecans"]],
+  ["year-division_wheel-sixteenths", ["eighths", "hexadecans", "intervals"]],
+  ["year-division_wheel-eighths", ["eighths"]],
 ] as const;
 
-/** Wheel of the Year tokens seeded from `yearly_*` filter hints. */
+/** Matches a tag key that belongs to the Wheel of the Year. */
+export const SKYFIELD_YEAR_PATTERN =
+  /^(?:year-|season|solar-apsis|event-type_solar-(?:apsis|year))/u;
+
+/** Wheel of the Year tokens seeded from year filter hints. */
 export const SKYFIELD_YEARLY_HINT_PATTERNS = [
-  [/(?:eighths|interval|wheel)/u, "eighths"],
-  [/(?:hexadecan|interval)/u, "hexadecans"],
-  [/interval/u, "intervals"],
-  [/helios/u, "helios"],
+  [
+    /(?:eighths|sixteenths|imbolc|beltane|lammas|samhain|event_(?:pre|post)-)/u,
+    "eighths",
+  ],
+  [/(?:hexadecan|sixteenths|event_(?:pre|post)-)/u, "hexadecans"],
+  [/(?:sixteenths|event_(?:pre|post)-)/u, "intervals"],
+  [/solar-apsis/u, "helios"],
 ] as const;
 
 /** The operators whose values may name tags the sky draws. */

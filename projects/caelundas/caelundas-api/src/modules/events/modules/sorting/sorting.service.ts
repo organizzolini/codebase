@@ -5,7 +5,6 @@ import { SortOrder } from "@codebase/interface";
 import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { METRIC_ALIASES } from "../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
-import { PATH_SEPARATOR } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
 import {
@@ -15,14 +14,8 @@ import {
 } from "./sorting.constants";
 
 import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../../../tags/tags.types";
-import type {
-  OrderKey,
-  SortDirection,
-  SortLevel,
-  TagRanks,
-} from "./sorting.types";
+import type { OrderKey, SortDirection, SortLevel } from "./sorting.types";
 import type { GraphQLData, SortLevelInput } from "@codebase/interface";
 
 /**
@@ -131,58 +124,12 @@ export class SortingService {
   }
 
   /**
-   * Each tag's place under a sort's tag: the least place of any of its paths
-   * beneath it. A tag with none is left out.
+   * The place of each value of a sort's field, in rank order; none for a value.
    */
-  public listPlaces(
-    tag: string,
-    index: TagIndex,
-    ranks: TagRanks,
-  ): [string, number][] {
-    const prefix = ranks.prefixes.get(tag);
+  public listPlaces(tag: string, index: TagIndex): [string, number][] {
+    const values = index.children.get(index.idByKey.get(tag) ?? "") ?? [];
 
-    if (prefix === undefined) {
-      return [];
-    }
-
-    const places: [string, number][] = [];
-
-    for (const [id, paths] of index.paths) {
-      const beneath = paths
-        .filter(({ path }) => path.startsWith(prefix))
-        .map(({ tagKey }) => ranks.ranks.get(tagKey) ?? NO_PLACE);
-
-      if (beneath.length > 0) {
-        places.push([id, Math.min(...beneath)]);
-      }
-    }
-
-    return places;
-  }
-
-  /**
-   * How tags rank when sorting by a tag: each tag's place in tree order, and
-   * the path prefix beneath each root and tag.
-   */
-  public rank(facets: readonly GraphQLData<EventFacetEntity>[]): TagRanks {
-    const prefixes = new Map<string, string>();
-    const ranks = new Map<string, number>();
-    let rank = 0;
-
-    for (const facet of facets) {
-      prefixes.set(facet.id, `${facet.slug}${PATH_SEPARATOR}`);
-
-      for (const value of facet.values) {
-        ranks.set(value.id, rank);
-        prefixes.set(
-          value.id,
-          `${facet.slug}${PATH_SEPARATOR}${value.path}${PATH_SEPARATOR}`,
-        );
-        rank += 1;
-      }
-    }
-
-    return { prefixes, ranks };
+    return values.map((id, place) => [id, place]);
   }
 
   /**

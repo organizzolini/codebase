@@ -1,3 +1,9 @@
+## 0.0.20 (2026-12-24)
+
+### 🚀 Features
+
+- **persistence,caelundas:** ✨ read any graph through general graph methods ([#3912](https://github.com/organizzolini/codebase/pull/3912), [#3906](https://github.com/organizzolini/codebase/issues/3906))
+
 ## 0.0.19 (2026-12-24)
 
 ### 🔥 Performance

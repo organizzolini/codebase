@@ -16,8 +16,6 @@ import { defaultSort } from "../../../../query-string.utilities";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
 import { toGroupLists, toQueryRules } from "../../use-calendar-query.utilities";
 
-import { toTitledOptions } from "./group-catalog.utilities";
-
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type {
@@ -37,13 +35,11 @@ export function toCalendarCatalog(
   sources: Readonly<CalendarCatalogSources>,
 ): QueryCatalog {
   // Built side by side here, which keeps the call stacks shallow.
-  // A sort's path names its root and itself; a column's, every tag between.
-  const roots = toTitledOptions(sources.tags[0]?.children ?? [], toPathEnds);
   const measures = [...toKeyOptions(sources), ...toMetricOptions(sources)];
-  const offered = toSortOptions(sources.layout, roots, measures);
-  const carried = toCarriedOptions(offered, roots, sources);
+  const offered = toSortOptions(sources.layout, sources.tags, measures);
+  const carried = toCarriedOptions(offered, sources);
   const picks = toPicks(sources);
-  // Only the table selects tags, which its menu lists beneath their roots.
+  // Only the table selects tags, which its menu lists beneath their headings.
   const tags =
     sources.layout === "table" ? toSelectedTags(picks.attributes, sources) : [];
 
@@ -110,7 +106,6 @@ function findSlug(
 /** A sort carried from another layout keeps its name, and can be cleared. */
 function toCarriedOptions(
   offered: readonly QueryCatalogOption[],
-  roots: readonly QueryCatalogOption[],
   sources: Readonly<CalendarCatalogSources>,
 ): QueryCatalogOption[] {
   const carried: QueryCatalogOption[] = [];
@@ -122,7 +117,7 @@ function toCarriedOptions(
     const option = key
       ? toKeyOption(key)
       : (toMetricOption(field, sources) ??
-        findSlug(roots, field) ??
+        findSlug(sources.tags, field) ??
         toUnofferedOption(field, sources.fields));
 
     if (option !== undefined) carried.push(option);
@@ -254,11 +249,6 @@ function toMetricOptions(
   return options;
 }
 
-/** A path's root and its own name, which is how a sort names a tag. */
-function toPathEnds(trail: readonly string[]): string[] {
-  return [...trail.slice(0, 1), ...trail.slice(1).slice(-1)];
-}
-
 /** What the layout can tick: its displays, and what it selects and groups by. */
 function toPicks(
   sources: Readonly<CalendarCatalogSources>,
@@ -320,19 +310,19 @@ function toSelectedTags(
   return tags;
 }
 
-/** The options of a sort: the tag order with each tag root beneath, then Metrics. */
+/** The options of a sort: the tag order with each tag field beneath, then Metrics. */
 function toSortOptions(
   layout: LayoutName,
-  roots: readonly QueryCatalogOption[],
+  fields: readonly QueryCatalogOption[],
   measures: readonly QueryCatalogOption[],
 ): QueryCatalogOption[] {
   const [{ icon, name, note, slug }] = SORT_OPTIONS;
   const sorts: QueryCatalogOption[] = [
     {
       // The metric layouts rank no group by a tag.
-      ...(isMetricLayout(layout) || roots.length === 0
+      ...(isMetricLayout(layout) || fields.length === 0
         ? {}
-        : { children: roots }),
+        : { children: fields }),
       defaultOpen: true,
       icon: createElement(TagIcon, { name: icon }),
       name,
@@ -361,23 +351,23 @@ function toUnofferedOption(
   slug: string,
   fields: readonly EventGroupField[],
 ): QueryCatalogOption | undefined {
-  for (const root of fields) {
-    if (root.id === slug) {
-      return { icon: root.icon, name: root.label, slug };
+  for (const field of fields) {
+    if (field.id === slug) {
+      return { icon: field.icon, name: field.label, slug };
     }
 
-    for (const { icon, id, name, names } of root.values) {
+    for (const { icon, id, name } of field.values) {
       if (id !== slug) continue;
 
       return {
         icon: createElement(TagLead, {
           icon: icon ?? undefined,
           id,
-          label: names.join(NAME_SEPARATOR),
+          label: `${field.label}${NAME_SEPARATOR}${name}`,
         }),
         name,
         slug,
-        title: `${root.label} › ${name}`,
+        title: `${field.label}${NAME_SEPARATOR}${name}`,
       };
     }
   }

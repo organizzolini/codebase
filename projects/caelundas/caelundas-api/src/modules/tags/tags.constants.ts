@@ -21,5 +21,5 @@ export const FACET_FLAGS = {
   sort: "isSortable",
 } as const;
 
-/** Path of the tag whose events last. */
-export const PROGRESSIVE_TAG_PATH = "temporality_progressive";
+/** Key of the tag whose events last. */
+export const PROGRESSIVE_TAG_KEY = "temporality_progressive";

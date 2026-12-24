@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
-import { DAG_FIXTURE_TAGS } from "../../../../../../../testing/calendar/calendar-fixture";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
@@ -9,6 +8,7 @@ import { defaultGroup } from "../../../../../query-bar/query-string.utilities";
 import { toKeyedGroups } from "./use-layout-calendar-groups.utilities";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 describe("event group tree utilities", () => {
   describe(toKeyedGroups, () => {
@@ -16,13 +16,13 @@ describe("event group tree utilities", () => {
       colorOf: undefined,
       colors: undefined,
       fields: [],
-      grouping: [["id-Aspect", "id-Sign"]],
+      grouping: [["event-type_direction", "event-type_eclipse"]],
     };
 
     it("puts an event in the group of each key it has, sorted by rank", () => {
       const both = createRecord("both", "2026-03-10T10:00:00Z", undefined, [
-        "Sign",
-        "Aspect",
+        "Eclipse",
+        "Direction",
       ]);
 
       expect(
@@ -32,8 +32,8 @@ describe("event group tree utilities", () => {
           label,
         })),
       ).toStrictEqual([
-        { count: 1, id: "/0:id-Aspect", label: "Aspect" },
-        { count: 1, id: "/0:id-Sign", label: "Sign" },
+        { count: 1, id: "/0:event-type_direction", label: "Direction" },
+        { count: 1, id: "/0:event-type_eclipse", label: "Eclipse" },
       ]);
     });
 
@@ -44,7 +44,9 @@ describe("event group tree utilities", () => {
         undefined,
         [],
       );
-      const keyed = createRecord("some", "2026-03-10T10:00:00Z");
+      const keyed = createRecord("some", "2026-03-10T10:00:00Z", undefined, [
+        "Direction",
+      ]);
 
       expect(
         toKeyedGroups([keyless, keyed], VIEW_KEYED).map(
@@ -55,13 +57,19 @@ describe("event group tree utilities", () => {
           }),
         ),
       ).toStrictEqual([
-        { id: "/0:id-Aspect", key: "id-Aspect", label: "Aspect" },
+        {
+          id: "/0:event-type_direction",
+          key: "event-type_direction",
+          label: "Direction",
+        },
         { id: "/0:", key: null, label: "Other" },
       ]);
     });
 
     it("nests the next level from each event's own tags", () => {
-      const base = createRecord("fire", "2026-03-10T10:00:00Z");
+      const base = createRecord("fire", "2026-03-10T10:00:00Z", undefined, [
+        "Direction",
+      ]);
       const fire = {
         ...base,
         tags: [
@@ -69,23 +77,25 @@ describe("event group tree utilities", () => {
           { depth: 1, id: "fire", name: "Fire", names: ["Fire"], path: "fire" },
         ],
       };
-      const [aspect] = toKeyedGroups([fire], {
+      const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
-        grouping: [["id-Aspect", "id-Sign"], ["fire"]],
+        grouping: [["event-type_direction", "event-type_eclipse"], ["fire"]],
       });
 
       expect(
-        aspect?.children.map(({ id, label }) => ({ id, label })),
-      ).toStrictEqual([{ id: "/0:id-Aspect/1:fire", label: "Fire" }]);
+        direction?.children.map(({ id, label }) => ({ id, label })),
+      ).toStrictEqual([
+        { id: "/0:event-type_direction/1:fire", label: "Fire" },
+      ]);
     });
 
     it("colors a group by its key, and its events as the loaded ones are", () => {
       const [node] = toKeyedGroups(
-        [createRecord("a", "2026-03-10T10:00:00Z")],
+        [createRecord("a", "2026-03-10T10:00:00Z", undefined, ["Direction"])],
         {
           ...VIEW_KEYED,
           colorOf: () => "red",
-          colors: new Map([["id-Aspect", "blue"]]),
+          colors: new Map([["event-type_direction", "blue"]]),
         },
       );
 
@@ -96,7 +106,9 @@ describe("event group tree utilities", () => {
     });
 
     it("gives a nested group with no color of its own its parent's", () => {
-      const base = createRecord("fire", "2026-03-10T10:00:00Z");
+      const base = createRecord("fire", "2026-03-10T10:00:00Z", undefined, [
+        "Direction",
+      ]);
       const fire = {
         ...base,
         tags: [
@@ -104,223 +116,84 @@ describe("event group tree utilities", () => {
           { depth: 1, id: "fire", name: "Fire", names: ["Fire"], path: "fire" },
         ],
       };
-      const [aspect] = toKeyedGroups([fire], {
+      const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
-        colors: new Map([["id-Aspect", "blue"]]),
-        grouping: [["id-Aspect", "id-Sign"], ["fire"]],
+        colors: new Map([["event-type_direction", "blue"]]),
+        grouping: [["event-type_direction", "event-type_eclipse"], ["fire"]],
       });
 
-      expect(aspect?.children).toMatchObject([{ color: "blue" }]);
+      expect(direction?.children).toMatchObject([{ color: "blue" }]);
     });
 
     it("draws nothing for no events", () => {
       expect(toKeyedGroups([], VIEW_KEYED)).toStrictEqual([]);
     });
 
-    it("nests default scoped tags grouping with real facets and preserves below-root paths", async () => {
-      const fields = createEventGroupFields(await findFixtureFacets());
-      const grouping = defaultGroup(fields);
-      const event = {
-        ...createRecord("conjunction", "2026-03-04T15:20:00Z", undefined, []),
-        tags: [
-          {
-            depth: 3,
-            id: "aspect_harmonic_harmonic-1_conjunct",
-            name: "Conjunct",
-            names: ["Aspect", "Simple", "Major", "Conjunct"],
-            path: "aspect_simple_major_conjunct",
-          },
-          {
-            depth: 1,
-            id: "body_planet_mars",
-            name: "Mars",
-            names: ["Body", "Mars"],
-            path: "body_mars",
-          },
-          {
-            depth: 1,
-            id: "body_planet_venus",
-            name: "Venus",
-            names: ["Body", "Venus"],
-            path: "body_venus",
-          },
-        ],
-      };
-
-      const tree = toKeyedGroups([event], {
-        colorOf: undefined,
-        colors: undefined,
-        fields,
-        grouping,
-      });
-
-      expect(tree.map(({ key, label }) => ({ key, label }))).toStrictEqual([
-        { key: "aspect", label: "Aspect" },
-        { key: "body", label: "Body" },
-      ]);
-
-      const [aspect, body] = tree;
-
-      expect(
-        aspect?.children.map(({ key, label }) => ({ key, label })),
-      ).toStrictEqual([{ key: "aspect_simple", label: "Simple" }]);
-      expect(
-        aspect?.children[0]?.children.map(({ key, label }) => ({ key, label })),
-      ).toStrictEqual([
-        {
-          key: "aspect_simple_major",
-          label: "Major",
-        },
-      ]);
-      expect(
-        aspect?.children[0]?.children[0]?.children.map(({ key, label }) => ({
-          key,
-          label,
-        })),
-      ).toStrictEqual([
-        {
-          key: "aspect_harmonic_harmonic-1_conjunct",
-          label: "Conjunct",
-        },
-      ]);
-      expect(
-        body?.children.map(({ key, label }) => ({ key, label })),
-      ).toStrictEqual([
-        { key: "body_planet_mars", label: "Mars" },
-        { key: "body_planet_venus", label: "Venus" },
-      ]);
-    });
-
-    it("keeps multi-parent tags under every matching parent", async () => {
-      const fields = createEventGroupFields(
-        await findFixtureFacets({ tags: DAG_FIXTURE_TAGS }),
-      );
-      const grouping = defaultGroup(fields);
-      const event = {
-        ...createRecord("dag", "2026-03-04T15:20:00Z", undefined, []),
-        tags: [
-          {
-            depth: 1,
-            id: "body_planet_venus",
-            name: "Venus",
-            names: ["Body", "Venus"],
-            path: "body_venus",
-          },
-          {
-            depth: 2,
-            id: "body_planet_venus",
-            name: "Venus",
-            names: ["Body", "Benefic", "Venus"],
-            path: "body_benefic_venus",
-          },
-        ],
-      };
-
-      const [body] = toKeyedGroups([event], {
-        colorOf: undefined,
-        colors: undefined,
-        fields,
-        grouping,
-      });
-
-      expect(
-        body?.children.map(({ key, label }) => ({ key, label })),
-      ).toStrictEqual([
-        {
-          key: "body_planet_polarity_benefic",
-          label: "Benefic",
-        },
-        { key: "body_planet_venus", label: "Venus" },
-      ]);
-
-      const [benefic, directVenus] = body?.children ?? [];
-
-      expect(
-        benefic?.children.map(({ key, label }) => ({ key, label })),
-      ).toStrictEqual([
-        {
-          key: "body_planet_venus",
-          label: "Venus",
-        },
-      ]);
-      expect(directVenus?.children).toStrictEqual([]);
-    });
-
-    it("splits a level of one slug by the tags beneath it, a shallower leaf going to Other", async () => {
-      const fields = createEventGroupFields(await findFixtureFacets());
-      const conjunct = {
-        ...createRecord("conjunct", "2026-03-04T15:20:00Z", undefined, []),
-        tags: [
-          {
-            depth: 3,
-            id: "aspect_harmonic_harmonic-1_conjunct",
-            name: "Conjunct",
-            names: ["Aspect", "Simple", "Major", "Conjunct"],
-            path: "aspect_simple_major_conjunct",
-          },
-        ],
-      };
-      const simpleOnly = {
-        ...createRecord("simple", "2026-03-05T15:20:00Z", undefined, []),
-        tags: [
-          {
-            depth: 1,
-            id: "aspect_simple",
-            name: "Simple",
-            names: ["Aspect", "Simple"],
-            path: "aspect_simple",
-          },
-        ],
-      };
-
-      const depthTwo = toKeyedGroups([conjunct, simpleOnly], {
-        colorOf: undefined,
-        colors: undefined,
-        fields,
-        grouping: [["aspect_simple"]],
-      });
-
-      expect(depthTwo.map(({ key, label }) => ({ key, label }))).toStrictEqual([
-        { key: "aspect_simple_major", label: "Major" },
-        { key: null, label: "Other" },
-      ]);
-    });
-  });
-
-  describe("levels that refine", () => {
-    const tag = (
+    const tagged = (
       id: string,
-      path: string,
-    ): CalendarEventRecord["tags"][number] => ({
-      depth: 1,
-      id,
-      name: id,
-      names: [id],
-      path,
+      tagIds: readonly string[],
+    ): CalendarEventRecord => ({
+      ...createRecord(id, "2026-03-04T15:20:00Z", undefined, []),
+      tags: tagIds.map((tagId) => ({
+        depth: 1,
+        id: tagId,
+        name: tagId,
+        names: [tagId],
+        path: tagId,
+      })),
     });
-    const view = { colorOf: undefined, colors: undefined, fields: [] };
-    const event = {
-      ...createRecord("a", "2026-03-10T10:00:00Z", undefined, []),
-      tags: [
-        tag("planet", "body_planet"),
-        tag("planet", "sky_planet"),
-        tag("planet", "body_planet"),
-      ],
-    };
+    const headers = (
+      nodes: readonly EventGroupNode[],
+    ): { count: number; key: null | string; label: string }[] =>
+      nodes.map(({ count, key, label }) => ({ count, key, label }));
 
-    it("names a tag the facets do not hold by itself, once for every path it is at", () => {
-      expect(
-        toKeyedGroups([event], { ...view, grouping: [["planet"]] }),
-      ).toMatchObject([{ key: "planet", label: "planet" }]);
+    it("heads a field's groups with their names and counts, an event of two values in both", async () => {
+      const tree = toKeyedGroups(
+        [
+          tagged("conjunction", ["body_mars", "body_venus"]),
+          tagged("ingress", ["body_venus"]),
+          tagged("untagged", []),
+        ],
+        {
+          colorOf: undefined,
+          colors: undefined,
+          fields: createEventGroupFields(await findFixtureFacets()),
+          grouping: [["body"]],
+        },
+      );
+
+      expect(headers(tree)).toStrictEqual([
+        { count: 2, key: "body_venus", label: "Venus" },
+        { count: 1, key: "body_mars", label: "Mars" },
+        { count: 1, key: null, label: "Other" },
+      ]);
     });
 
-    it("leaves a parent whole at a level that holds nothing", () => {
-      const [node] = toKeyedGroups([event], {
-        ...view,
-        grouping: [["planet"], []],
-      });
+    it("groups by Event Type by default, then nests another field's values beneath", async () => {
+      const fields = createEventGroupFields(await findFixtureFacets());
+      const tree = toKeyedGroups(
+        [
+          tagged("square", [
+            "event-type_simple-aspect",
+            "body_mars",
+            "body_saturn",
+          ]),
+        ],
+        {
+          colorOf: undefined,
+          colors: undefined,
+          fields,
+          grouping: [...defaultGroup(fields), ["body"]],
+        },
+      );
 
-      expect(node?.events).toHaveLength(1);
+      expect(headers(tree)).toStrictEqual([
+        { count: 1, key: "event-type_simple-aspect", label: "Simple Aspect" },
+      ]);
+      expect(headers(tree[0]?.children ?? [])).toStrictEqual([
+        { count: 1, key: "body_mars", label: "Mars" },
+        { count: 1, key: "body_saturn", label: "Saturn" },
+      ]);
     });
   });
 });

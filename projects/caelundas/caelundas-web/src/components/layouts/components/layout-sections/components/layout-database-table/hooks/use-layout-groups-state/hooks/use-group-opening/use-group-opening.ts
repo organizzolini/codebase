@@ -42,7 +42,7 @@ export function useGroupOpening(
       return {
         ...state,
         expanded,
-        picked: keepPickedGroups(state, expanded, action.picked),
+        picked: keepPickedGroups(state, expanded),
         touched: true,
       };
     },

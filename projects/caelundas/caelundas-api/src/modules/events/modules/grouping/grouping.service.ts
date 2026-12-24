@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 
 import {
@@ -18,7 +17,7 @@ import {
 } from "./grouping.constants";
 import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
 
-import type { TagIndex, TagPath } from "../../../tags/tags.types";
+import type { TagIndex } from "../../../tags/tags.types";
 import type {
   EventGroupLevel,
   EventGroupLevelInput,
@@ -34,7 +33,6 @@ export class GroupingService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly naturalOrderService: NaturalOrderService,
     private readonly groupingPeriodsService: GroupingPeriodsService,
     private readonly tagsService: TagsService,
   ) {}
@@ -56,13 +54,6 @@ export class GroupingService {
         this.rejectBlocked(tag, keyById);
       }
     }
-  }
-
-  /** Every path to a tag, the first by rank first. */
-  private byRank(index: TagIndex, id: string): TagPath[] {
-    return (index.paths.get(id) ?? []).toSorted((left, right) =>
-      this.naturalOrderService.compareText(left.rankPath, right.rankPath),
-    );
   }
 
   /** Formats a calendar date period (`year`, `month`, `week`, or `day`), or null. */
@@ -120,31 +111,6 @@ export class GroupingService {
     );
   }
 
-  /** The path a tag is named by at a level: a leaf above its depth keeps its own. */
-  private pickPath(
-    level: EventGroupLevel,
-    id: string,
-    index: TagIndex,
-  ): TagPath | undefined {
-    if (level.parent !== undefined) {
-      return this.byRank(index, id).find(
-        (path) => path.parentId === level.parent,
-      );
-    }
-
-    if (level.tags.length > 0) {
-      return index.primary.get(id);
-    }
-
-    const root = level.field.slice(TAG_PREFIX.length);
-    const depth = level.depth ?? 1;
-    const placed = this.byRank(index, id).filter(
-      (path) => path.rootId === root && path.depth > 0 && path.depth <= depth,
-    );
-
-    return placed.find((path) => path.depth === depth) ?? placed[0];
-  }
-
   /** Rejects a tag id kept out by isGroupable, naming its key in the message. */
   private rejectBlocked(
     id: string,
@@ -166,23 +132,17 @@ export class GroupingService {
       level.field.startsWith(TAG_FIELD_PREFIX) && level.field !== ALL_TAGS_FIELD
         ? `${TAG_FIELD_PREFIX}${index.idByKey.get(level.field.slice(TAG_FIELD_PREFIX.length)) ?? ""}`
         : level.field;
-    const parent =
-      level.parent === null || level.parent === undefined
-        ? level.parent
-        : (index.idByKey.get(level.parent) ?? "");
-    const tags =
-      level.tags === null || level.tags === undefined
-        ? level.tags
-        : level.tags.map(
-            (tag) =>
-              index.idByKey.get(tag) ?? (this.isTimeEntry(tag) ? tag : ""),
-          );
-
     return {
-      ...(level.depth === undefined ? {} : { depth: level.depth }),
       field,
-      ...(parent === undefined ? {} : { parent }),
-      ...(tags === undefined ? {} : { tags }),
+      ...(level.tags === undefined
+        ? {}
+        : {
+            tags:
+              level.tags?.map(
+                (tag) =>
+                  index.idByKey.get(tag) ?? (this.isTimeEntry(tag) ? tag : ""),
+              ) ?? null,
+          }),
     };
   }
 
@@ -232,13 +192,13 @@ export class GroupingService {
     const id = level.field.startsWith(TAG_PREFIX)
       ? index.idByKey.get(key)
       : undefined;
-    const path = id === undefined ? undefined : this.pickPath(level, id, index);
+    const path = id === undefined ? undefined : index.paths.get(id);
 
     return path === undefined
       ? { key, label: this.formatDerivedKey(key), rank: key }
       : {
           key,
-          label: index.nodes.get(path.tagId)?.label ?? path.name,
+          label: index.nodes.get(String(id))?.label ?? path.name,
           rank: path.rankPath,
         };
   }
@@ -272,10 +232,13 @@ export class GroupingService {
       return WEEKDAY_NAMES[Number(raw)] ?? key;
     }
 
-    return period === "duration" && edge === "" && raw !== "" ? raw : key;
+    return key;
   }
 
-  /** Checks one level against isGroupable, rejecting blocked roots, parents, or picks. */
+  /**
+   * Checks one level against isGroupable: its field's flag when it names one,
+   * else its picks'.
+   */
   public keepLevel(
     level: EventGroupLevelInput | null | undefined,
     blocked: ReadonlySet<string>,
@@ -285,23 +248,12 @@ export class GroupingService {
       return undefined;
     }
 
-    if (level.parent && blocked.has(level.parent)) {
-      this.rejectBlocked(level.parent, keyById);
-    }
+    const named =
+      level.field.startsWith(TAG_FIELD_PREFIX) && level.field !== ALL_TAGS_FIELD
+        ? [level.field.slice(TAG_FIELD_PREFIX.length)]
+        : (level.tags ?? []);
 
-    if (level.tags && level.tags.length > 0) {
-      this.assertTagsAllowed(level.tags, blocked, keyById);
-
-      return level;
-    }
-
-    const root = level.field.startsWith(TAG_FIELD_PREFIX)
-      ? level.field.slice(TAG_FIELD_PREFIX.length)
-      : "";
-
-    if (blocked.has(root)) {
-      this.rejectBlocked(root, keyById);
-    }
+    this.assertTagsAllowed(named, blocked, keyById);
 
     return level;
   }

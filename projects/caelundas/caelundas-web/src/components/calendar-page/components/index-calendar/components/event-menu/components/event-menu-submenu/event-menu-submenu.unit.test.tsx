@@ -228,26 +228,10 @@ describe(EventMenuSubmenu, () => {
     expect(tags[1]?.onSelect).toHaveBeenCalledExactlyOnceWith();
   });
 
-  it("takes every tag beneath a branch from its ellipsis menu", async () => {
-    expect.hasAssertions();
+  it("gives no field an ellipsis menu", async () => {
+    await openTags([toTag("zodiac", 0), toTag("cancer", 1)]);
 
-    const onTagsChange = vi.fn<() => void>();
-
-    await openTags(
-      [toTag("zodiac", 0), toTag("cancer", 1), toTag("leo", 1)],
-      onTagsChange,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "zodiac options" }));
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", {
-        name: "Filter by descendants",
-      }),
-    );
-
-    expect(onTagsChange).toHaveBeenCalledExactlyOnceWith([
-      { checked: true, id: "cancer" },
-      { checked: true, id: "leo" },
-    ]);
+    expect(screen.queryByRole("button", { name: "zodiac options" })).toBeNull();
   });
 
   it("finds a tag by its path, and Enter picks it", async () => {
@@ -274,18 +258,11 @@ describe(EventMenuSubmenu, () => {
 });
 
 /** Opens a Filter by submenu of some tags. */
-async function openTags(
-  tags: EventQueryItem[],
-  onTagsChange?: () => void,
-): Promise<void> {
+async function openTags(tags: EventQueryItem[]): Promise<void> {
   render(
     <EventMenuSubmenu
       icon={null}
-      items={{
-        ...(onTagsChange === undefined ? {} : { onTagsChange }),
-        tags,
-        timings: [],
-      }}
+      items={{ tags, timings: [] }}
       label="Filter by"
     />,
     { wrapper: OpenMenu },

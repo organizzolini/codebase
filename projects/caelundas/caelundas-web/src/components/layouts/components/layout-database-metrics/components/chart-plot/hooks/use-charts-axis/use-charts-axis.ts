@@ -80,18 +80,12 @@ export function useChartsAxis(): UseChartsAxisResult {
     [pickDurationUnit, pickTickStep],
   );
 
-  // The tallest a chart's columns stand: its biggest stack, or previous value.
+  // The tallest a chart's columns stand: its biggest value, or previous value.
   const findChartMaximum = useCallback((bars: readonly ChartBar[]): number => {
     let maximum = 0;
 
     for (const bar of bars) {
-      let stack = 0;
-
-      for (const { value } of bar.segments) {
-        stack += value;
-      }
-
-      maximum = Math.max(maximum, stack, bar.previous ?? 0);
+      maximum = Math.max(maximum, bar.value, bar.previous ?? 0);
     }
 
     return maximum;

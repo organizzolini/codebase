@@ -84,17 +84,23 @@ export class EventsService {
     const start = this.toDate(row.start);
     const end = this.toDate(row.end);
     const tags = direct
-      .flatMap((id) => index.paths.get(id) ?? [])
+      .flatMap((id) => {
+        const path = index.paths.get(id);
+
+        return path === undefined
+          ? []
+          : [{ path, slug: index.nodes.get(id)?.slug ?? "" }];
+      })
       .toSorted((left, right) =>
-        this.naturalOrderService.compareText(left.path, right.path),
+        this.naturalOrderService.compareText(left.path.path, right.path.path),
       )
-      .map((path) => ({
-        depth: path.depth,
+      .map(({ path, slug }) => ({
+        depth: path.names.length - 1,
         id: path.tagKey,
         name: path.name,
         names: [...path.names],
         path: path.path,
-        slug: index.nodes.get(path.tagId)?.slug ?? "",
+        slug,
       }));
 
     return {
@@ -139,9 +145,7 @@ export class EventsService {
       rows.map(({ count, tag_id }) => [tag_id, Number(count)]),
     );
 
-    return this.tagsService.toFacets(
-      this.tagsService.toFacetRows(index, counts),
-    );
+    return this.tagsService.toFacets(index, counts);
   }
 
   /**
@@ -186,12 +190,5 @@ export class EventsService {
       { sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,
     );
-  }
-
-  /**
-   * Every tag root and its tags with no counts, for ranking.
-   */
-  public rankFacets(index: TagIndex): EventFacetEntity[] {
-    return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
   }
 }

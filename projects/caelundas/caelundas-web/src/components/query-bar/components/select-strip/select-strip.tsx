@@ -57,7 +57,6 @@ export function SelectStrip(
         menus={{ ...PICKER_MENUS, placeholder }}
         onChange={onChange}
         value={value}
-        bulkFacets
       />
     </div>
   );

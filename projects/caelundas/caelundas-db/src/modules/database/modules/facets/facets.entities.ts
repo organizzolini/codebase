@@ -47,9 +47,9 @@ export abstract class CatalogEntity extends FacetEntity {
 }
 
 /**
- * One node of the `tags` graph: a label an event can carry, under any number of parents.
+ * A tag: a field, such as Body, or a value of one field, such as Mars.
  *
- * `tag_edges` holds parent to child and `tag_trees` every ancestor. Its natural key is `key`, its slugs along its shortest path, because `slug` repeats across the tree.
+ * `tag_edges` holds parent to child and `tag_trees` every ancestor. Its natural key is `key`, its field's slug and its own, because `slug` repeats across fields.
  */
 @Entity()
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })
@@ -84,7 +84,7 @@ export class Tag extends FacetEntity {
   @Column("boolean", { default: true })
   isSortable!: boolean;
 
-  /** Its identity in every database, such as `sign_zodiac_aries`. */
+  /** Its identity in every database, such as `sign_aries`. */
   @Column("text")
   key!: string;
 
@@ -95,6 +95,10 @@ export class Tag extends FacetEntity {
   /** The edges from the tags this one refines. */
   @GraphIncomingEdges("TagEdge")
   parentEdges?: Relation<GraphEdgeRow<Tag>>[];
+
+  /** Its menu heading, or its section in its field. */
+  @Column("text", { nullable: true })
+  section?: null | string;
 }
 
 /**

@@ -235,50 +235,6 @@ describe("charts layout", () => {
       ]);
       expect(groups[0]?.selection).toContainEqual("events");
     });
-
-    it("sends zero preview calls for leaf tags on Charts", async () => {
-      await renderCalendarRoute(
-        createLevelsLink("charts", {
-          group: [["body"]],
-          metrics: ["events"],
-        }),
-      );
-
-      await findBar("Venus: 2");
-
-      // Every Body value in FIXTURE_TAGS is a leaf tag with no child tags, so no preview batch is sent.
-      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
-      expect(
-        readServedApi().requests.calendarEvents.filter(
-          isCalendarEventsGroupCall,
-        ),
-      ).toHaveLength(1);
-    });
-
-    it("previews groupable parent tags on Charts via the route loader facets", async () => {
-      await renderCalendarRoute(
-        createLevelsLink("charts", {
-          group: [["planetary", "aspect", "body", "sign", "element"]],
-          metrics: ["events"],
-        }),
-      );
-
-      await findBar("Body: 4");
-
-      expect(readServedApi().requests.calendarEvents).toHaveLength(8);
-      expect(
-        readServedApi()
-          .requests.calendarEvents.filter(isCalendarEventsGroupCall)
-          .slice(1)
-          .map((call) => call.grouping),
-      ).toStrictEqual([
-        [["aspect"]],
-        [["body"]],
-        [["element"]],
-        [["planetary"]],
-        [["sign"]],
-      ]);
-    });
   });
 
   it(

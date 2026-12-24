@@ -63,7 +63,7 @@ export interface EventFilterOption {
 }
 
 /**
- * A dimension events group by: a tag root or derived time.
+ * A dimension events group by: a tag field or derived time.
  */
 export interface EventGroupField {
   /**
@@ -76,7 +76,7 @@ export interface EventGroupField {
    */
   edge?: DerivedEdge;
   /**
-   * The root's lucide icon, drawn beside its name, when it has one.
+   * The field's lucide icon, drawn beside its name, when it has one.
    */
   icon?: ReactNode;
   /**
@@ -84,32 +84,32 @@ export interface EventGroupField {
    */
   id: string;
   /**
+   * Whether the default grouping holds the field.
+   */
+  isDefault?: boolean;
+  /**
    * Whether it reads an event's time or length, not tags.
    */
   isDerived: boolean;
   label: string;
   /**
-   * For a tag root, the tag names at each depth below it, from depth 1; empty for a derived field.
-   */
-  levels: readonly (readonly string[])[];
-  /**
    * For a derived field, its name beneath its edge's row in the menu.
    */
   menuLabel?: string;
   /**
-   * Whether each menu offers the field: a tag root's flags, all on for a derived field.
+   * Whether each menu offers the field: a tag field's flags, all on for a derived field.
    */
   menus: Readonly<Record<TagMenuFlag, boolean>>;
   /**
-   * For a tag root, its tags that have tags beneath them, depth first; empty for a derived field.
-   */
-  nodes: readonly GroupNodeOption[];
-  /**
-   * For a tag root, its tags in filter tree order; empty for a derived field.
+   * For a tag field, its values as filter options; empty for a derived field.
    */
   options: readonly EventFilterOption[];
   /**
-   * For a tag root, every tag beneath it, depth first, as the API lists them; empty for a derived field.
+   * For a tag field, the menu heading it sits beneath.
+   */
+  section?: null | string;
+  /**
+   * For a tag field, its values in rank order; empty for a derived field.
    */
   values: readonly FacetValueFieldsFragment[];
 }
@@ -154,30 +154,21 @@ export interface EventGroupNode {
 }
 
 /**
- * A tag with tags beneath it, which a grouping can split.
+ * Client tag index: fields over values, with each value's field and labels.
  */
-export interface GroupNodeOption {
-  count: number;
-  /**
-   * How far beneath its root the tag sits, so a root's children are 1.
-   */
-  depth: number;
-  icon?: ReactNode;
-  id: string;
-  name: string;
-  /**
-   * The names from beneath the root down to the tag, for display.
-   */
-  names: readonly string[];
-  note?: string;
-  /**
-   * The id of the tag above, or null for a tag directly beneath the root.
-   */
-  parentId: null | string;
-  /**
-   * The slugs from beneath the root down to the tag, joined by `_`.
-   */
-  path: string;
+export interface TagIndex {
+  fieldByValue: ReadonlyMap<string, string>;
+  nodes: ReadonlyMap<string, TagIndexNode>;
+}
+
+/**
+ * One tag node: label, rank, and children.
+ */
+export interface TagIndexNode {
+  children: readonly string[];
+  key: string;
+  label: string;
+  rank: string;
 }
 
 /**
@@ -193,35 +184,4 @@ export interface TagSummary {
    * The picked tags' names, in tree order.
    */
   names: readonly string[];
-}
-
-/**
- * Client tag hierarchy: direct children, ancestors, and display labels.
- */
-export interface TagTree {
-  ancestors: ReadonlyMap<string, ReadonlySet<string>>;
-  nodes: ReadonlyMap<string, TagTreeNode>;
-}
-
-/**
- * One tag node: label, primary path, all paths, rank, and children.
- */
-export interface TagTreeNode {
-  children: readonly string[];
-  key: string;
-  label: string;
-  path: string;
-  paths: readonly string[];
-  places: readonly TagTreePlace[];
-  rank: string;
-}
-
-/**
- * One place a tag sits in the hierarchy, under its root.
- */
-export interface TagTreePlace {
-  depth: number;
-  path: string;
-  rank: string;
-  root: string;
 }

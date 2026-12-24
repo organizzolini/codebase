@@ -172,7 +172,6 @@ function withOpened(
   open: readonly string[],
 ): ReadonlyMap<string, AskedParent> {
   const missing = findMissing(tree.store, open, {
-    groupableParents: tree.query.groupableParents,
     levelCount: tree.query.grouping?.length ?? 0,
   });
   const added = [

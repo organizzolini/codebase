@@ -2,10 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { NATURAL_COLLATOR, PATH_SEPARATOR } from "../../tags.constants";
 
-import type { RankedName } from "./natural-order.types";
-
 /**
- * Orders tag paths: a parent before its children, siblings by rank, digits as numbers.
+ * Orders tags: siblings by rank, digits as numbers, and a parent's path before its children's.
  */
 @Injectable()
 export class NaturalOrderService {
@@ -46,28 +44,15 @@ export class NaturalOrderService {
   }
 
   /**
-   * Orders paths level by level, by `rank` then name with digits as numbers, so "Harmonic 2" precedes "Harmonic 10".
+   * Orders siblings by `rank` then slug with digits as numbers, so "harmonic-2" precedes "harmonic-10".
    */
-  public compareRankedPaths(
-    left: readonly RankedName[],
-    right: readonly RankedName[],
+  public compareRanked(
+    left: Readonly<{ rank: number; slug: string }>,
+    right: Readonly<{ rank: number; slug: string }>,
   ): number {
-    for (const [index, { name, rank }] of left.entries()) {
-      const other = right[index];
-
-      if (other === undefined) {
-        return 1;
-      }
-
-      const result =
-        rank - other.rank || NATURAL_COLLATOR.compare(name, other.name);
-
-      if (result !== 0) {
-        return result;
-      }
-    }
-
-    return left.length === right.length ? 0 : -1;
+    return (
+      left.rank - right.rank || NATURAL_COLLATOR.compare(left.slug, right.slug)
+    );
   }
 
   /**
@@ -75,22 +60,5 @@ export class NaturalOrderService {
    */
   public compareText(left: string, right: string): number {
     return Number(left > right) - Number(left < right);
-  }
-
-  /**
-   * Each level of a rank path beneath the root, with its place among its siblings, so siblings sort as intended.
-   */
-  public toRankedLevels(rankPath: string): RankedName[] {
-    return rankPath
-      .split(PATH_SEPARATOR)
-      .slice(1)
-      .map((level) => {
-        const colon = level.indexOf(":");
-
-        return {
-          name: level.slice(colon + 1),
-          rank: Number(level.slice(0, colon)),
-        };
-      });
   }
 }

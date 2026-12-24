@@ -31,10 +31,7 @@ import {
   OFFERED_DISPLAYS,
 } from "./query-string.constants";
 
-import type {
-  FacetValueFieldsFragment,
-  SortLevelInput,
-} from "../../graphql/generated/operations";
+import type { SortLevelInput } from "../../graphql/generated/operations";
 import type { EventGrouping } from "../calendar-frame/events-api.types";
 import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
@@ -56,26 +53,13 @@ export function defaultDisplay(): DisplaySlug[] {
   return ["colors"];
 }
 
-/**
- * The grouping a link naming none stands for: the groupable tag roots, then each depth beneath them.
- */
+/** The grouping a link naming none stands for: each default field, a level of its own. */
 export function defaultGroup(fields: readonly EventGroupField[]): string[][] {
-  const roots: string[] = [];
-  // The groupable tags at each depth beneath a root, across every root; depth 1 first.
-  const beneath: (Set<string> | undefined)[] = [];
+  const levels: string[][] = [];
 
-  // Loops rather than filter callbacks keep the call stacks shallow.
-  for (const field of fields) {
-    if (!field.isDerived && field.menus.isGroupable) {
-      roots.push(field.id);
-      collectGroupableBeneath(field.values, beneath);
-    }
-  }
-
-  const levels = roots.length === 0 ? [] : [roots];
-
-  for (const tags of beneath) {
-    if (tags !== undefined && tags.size > 0) levels.push([...tags]);
+  // A loop rather than filter callbacks keeps the call stacks shallow.
+  for (const { id, isDefault, menus } of fields) {
+    if (isDefault === true && menus.isGroupable) levels.push([id]);
   }
 
   return levels;
@@ -217,7 +201,7 @@ export function toCalendarQuery(
 export function toLinkLevel(level: readonly string[]): string[] {
   const keys = new Set<string>();
 
-  // A `root/key` reference names its key after the slash; a bare one is whole.
+  // A `field/key` reference names its key after the slash; a bare one is whole.
   for (const entry of level) keys.add(entry.slice(entry.indexOf("/") + 1));
 
   return [...keys];
@@ -260,33 +244,12 @@ export function toQueryString(
   };
 
   return toSelectSearch(search, state.selecting?.attributes, {
-    fields,
     layout,
     metricCatalog,
   });
 }
 
 // 🔏 Private Functions
-
-/**
- * Adds a root's groupable tags into the depth-indexed sets beneath it.
- */
-function collectGroupableBeneath(
-  values: readonly FacetValueFieldsFragment[],
-  beneath: (Set<string> | undefined)[],
-): void {
-  for (const value of values) {
-    if (!value.isGroupable) {
-      continue;
-    }
-
-    const index = value.depth - 1;
-    const level = beneath[index] ?? new Set<string>();
-
-    level.add(value.id);
-    beneath[index] = level;
-  }
-}
 
 /** Whether any level groups by a date. */
 function hasDateGroup(group: EventGrouping | undefined): boolean {
@@ -421,11 +384,9 @@ function toSelectSearch(
   search: CalendarSearch,
   selecting: readonly string[] | undefined,
   {
-    fields,
     layout,
     metricCatalog,
   }: Readonly<{
-    fields: readonly EventGroupField[];
     layout: LayoutName;
     metricCatalog: Readonly<MetricCatalog>;
   }>,
@@ -444,7 +405,7 @@ function toSelectSearch(
     return { ...search, select };
   }
 
-  return toColumnsSearch(search, selecting ?? [], fields);
+  return toColumnsSearch(search, selecting ?? []);
 }
 
 /** What the link ticks of what the layout offers; grouped by dates, nothing compares. */

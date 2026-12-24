@@ -15,34 +15,28 @@ import {
 import { renderWithSearch } from "../../../../../testing/render-with-search";
 import { QueryBar } from "../../query-bar";
 
-import type {
-  FacetValueFieldsFragment,
-  SortLevelInput,
-} from "../../../../graphql/generated/operations";
-
-// Aspect has two levels beneath it, so it can be sorted by its leaves.
-const VALUES = [
-  ["aspect", ["Aspect"], "aspect"],
-  ["major", ["Aspect", "Major"], "aspect_major"],
-  ["conjunction", ["Aspect", "Major", "Conjunction"], "aspect_major_x"],
-  ["minor", ["Aspect", "Minor"], "aspect_minor"],
-  ["semisextile", ["Aspect", "Minor", "Semisextile"], "aspect_minor_y"],
-] as const;
+import type { SortLevelInput } from "../../../../graphql/generated/operations";
 
 const FACETS = [
   facet({
     id: "type",
     name: "Type",
-    values: VALUES.map(([id, names, path]) =>
+    section: "Kind",
+    values: [facetValue({ count: 1, id: "type_aspect", name: "Aspect" })],
+  }),
+  facet({
+    id: "body",
+    isDefaultGroup: false,
+    name: "Body",
+    section: "Sky",
+    values: [
       facetValue({
         count: 1,
-        depth: names.length,
-        id,
-        name: names.at(-1) ?? id,
-        names: [...names],
-        path,
+        id: "body_mars",
+        name: "Mars",
+        section: "Planets",
       }),
-    ),
+    ],
   }),
 ];
 const NAME: SortLevelInput = { field: "name", order: "ASCENDING" };
@@ -75,42 +69,6 @@ function strip(): HTMLElement {
   return screen.getByTestId("sort-strip");
 }
 
-function toRootValue(id: string, name: string): FacetValueFieldsFragment {
-  return facetValue({
-    count: 1,
-    depth: 1,
-    id,
-    name,
-    names: [name],
-    path: id,
-  });
-}
-
-// Sort lists a tag that has tags beneath, so each Stellium has one.
-function toStelliumValues(
-  path: string,
-  parent: string,
-): FacetValueFieldsFragment[] {
-  return [
-    facetValue({
-      count: 1,
-      depth: 2,
-      id: "stellium",
-      name: "Stellium",
-      names: [parent, "Stellium"],
-      path,
-    }),
-    facetValue({
-      count: 1,
-      depth: 3,
-      id: "triple",
-      name: "Triple",
-      names: [parent, "Stellium", "Triple"],
-      path: `${path}_triple`,
-    }),
-  ];
-}
-
 describe("query strips", () => {
   describe("sort strip", () => {
     // The list scrolls its active item into view, which jsdom cannot do.
@@ -122,11 +80,11 @@ describe("query strips", () => {
       Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
     });
 
-    it("names a sort by a tag the menu does not offer, with its path", async () => {
+    it("names a sort by a value the menu does not offer, with its field", async () => {
       await renderStrip(
         [
           { field: "type", order: "ASCENDING" },
-          { field: "semisextile", order: "ASCENDING" },
+          { field: "type_aspect", order: "ASCENDING" },
         ],
         {},
         "table",
@@ -136,11 +94,11 @@ describe("query strips", () => {
         name: /^Sorted by Type,/u,
       });
       const tag = within(strip()).getByRole("button", {
-        name: /^Sorted by Semisextile,/u,
+        name: /^Sorted by Aspect,/u,
       });
 
       expect(root.querySelector("svg")).not.toBeNull();
-      expect(tag.getAttribute("title")).toBe("Type › Semisextile");
+      expect(tag.getAttribute("title")).toBe("Type / Aspect");
       expect(tag.querySelector("svg")).not.toBeNull();
     });
 
@@ -230,18 +188,18 @@ describe("query strips", () => {
       expect(expect.getState().assertionCalls).toBeGreaterThan(5);
     });
 
-    it("names a tag sort after its tag, and adds a ticked sort after it", async () => {
-      const aspect: SortLevelInput = { field: "aspect", order: "ASCENDING" };
-      const { getSearch } = await renderStrip([aspect]);
+    it("names a tag sort after its field, and adds a ticked sort after it", async () => {
+      const type: SortLevelInput = { field: "type", order: "ASCENDING" };
+      const { getSearch } = await renderStrip([type]);
 
-      expect(within(strip()).getByText("Aspect")).toBeDefined();
+      expect(within(strip()).getByText("Type")).toBeDefined();
 
       await open();
       fireEvent.click(await screen.findByRole("treeitem", { name: /Count/u }));
 
       await waitFor(() => {
         expect(getSearch().sort).toStrictEqual([
-          aspect,
+          type,
           { field: "count", order: "ASCENDING" },
         ]);
       });
@@ -285,81 +243,27 @@ describe("query strips", () => {
       });
     });
 
-    it("sorts by the leaves beneath a tag, after the sorts already on", async () => {
+    it("lists the fields under their headings, with no values and no ellipsis menu", async () => {
       const { getSearch } = await renderStrip([COUNT]);
 
       await open();
-      for (const name of [/Tag order/u, /Type/u]) {
-        fireEvent.keyDown(await screen.findByRole("treeitem", { name }), {
-          key: "ArrowRight",
-        });
-      }
 
-      fireEvent.click(
-        await screen.findByRole("button", { name: "Aspect options" }),
-      );
-      fireEvent.click(
-        await screen.findByRole("menuitemcheckbox", { name: /leaves/u }),
-      );
+      expect(screen.getByRole("treeitem", { name: /^Sky/u })).toBeDefined();
+      expect(screen.queryByRole("treeitem", { name: /^Mars/u })).toBeNull();
+      expect(
+        within(screen.getByRole("tree")).queryAllByRole("button", {
+          name: / options$/u,
+        }),
+      ).toHaveLength(0);
+
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Body/u }));
 
       await waitFor(() => {
         expect(getSearch().sort).toStrictEqual([
           COUNT,
-          { field: "major", order: "ASCENDING" },
-          { field: "minor", order: "ASCENDING" },
+          { field: "body", order: "ASCENDING" },
         ]);
       });
-    });
-
-    it("lists a tag with several parents once, with one key", async () => {
-      const errors = vi.spyOn(console, "error");
-      const { getSearch } = await renderWithSearch(
-        createElement(QueryBar, {
-          facets: [
-            facet({
-              id: "type",
-              name: "Type",
-              values: [
-                toRootValue("aspect", "Aspect"),
-                ...toStelliumValues("aspect_stellium", "Aspect"),
-                toRootValue("sign", "Sign"),
-                ...toStelliumValues("sign_stellium", "Sign"),
-              ],
-            }),
-          ],
-          layout: "timeline",
-        }),
-      );
-
-      await open();
-      for (const name of [/Tag order/u, /Type/u, /Aspect/u, /Sign/u]) {
-        fireEvent.keyDown(await screen.findByRole("treeitem", { name }), {
-          key: "ArrowRight",
-        });
-      }
-      const rows = screen.getAllByRole("treeitem", { name: /Stellium/u });
-
-      // Sort lists each tag once, so no key can repeat.
-      expect(rows).toHaveLength(1);
-
-      fireEvent.click(within(rows[0] ?? document.body).getByText("Stellium"));
-
-      await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([
-          { field: "stellium", order: "ASCENDING" },
-        ]);
-      });
-
-      expect(
-        within(strip()).getAllByRole("button", { name: "Stellium options" }),
-      ).toHaveLength(1);
-      expect(errors).not.toHaveBeenCalledWith(
-        expect.stringContaining("same key"),
-        expect.anything(),
-        expect.anything(),
-      );
-
-      errors.mockRestore();
     });
   });
 
@@ -373,26 +277,9 @@ describe("query strips", () => {
     });
 
     it.each(["Filter", "Group"])(
-      "draws the %s menu's rows of a tag with several parents with no repeated key",
+      "lists the %s menu's headings, fields and values with no ellipsis menu",
       async (title) => {
-        const errors = vi.spyOn(console, "error");
-        await renderWithSearch(
-          createElement(QueryBar, {
-            facets: [
-              facet({
-                id: "type",
-                name: "Type",
-                values: [
-                  toRootValue("aspect", "Aspect"),
-                  ...toStelliumValues("aspect_stellium", "Aspect"),
-                  toRootValue("sign", "Sign"),
-                  ...toStelliumValues("sign_stellium", "Sign"),
-                ],
-              }),
-            ],
-            layout: "timeline",
-          }),
-        );
+        await renderStrip();
 
         fireEvent.click(
           within(screen.getByTestId(`${title.toLowerCase()}-strip`)).getByRole(
@@ -400,22 +287,18 @@ describe("query strips", () => {
             { name: title },
           ),
         );
-        for (const name of [/^Type/u, /^Aspect/u, /^Sign/u]) {
-          const [row] = await screen.findAllByRole("treeitem", { name });
+        fireEvent.change(await screen.findByRole("combobox"), {
+          target: { value: "mars" },
+        });
 
-          fireEvent.keyDown(row ?? document.body, { key: "ArrowRight" });
-        }
+        const tree = screen.getByRole("tree");
 
-        await expect(
-          screen.findAllByRole("treeitem", { name: /^Stellium/u }),
-        ).resolves.not.toHaveLength(0);
-        expect(errors).not.toHaveBeenCalledWith(
-          expect.stringContaining("same key"),
-          expect.anything(),
-          expect.anything(),
-        );
-
-        errors.mockRestore();
+        expect(
+          within(tree).getByRole("treeitem", { name: /^Mars/u }),
+        ).toBeDefined();
+        expect(
+          within(tree).queryAllByRole("button", { name: / options$/u }),
+        ).toHaveLength(0);
       },
     );
   });
@@ -431,11 +314,11 @@ describe("query strips", () => {
       return screen.getByTestId("group-strip");
     }
 
-    it("cannot remove the Tags facet, so some grouping always stays", async () => {
+    it("cannot remove the default grouping, so some grouping always stays", async () => {
       const { getSearch } = await renderGroup();
 
       fireEvent.click(
-        within(groupStrip()).getByRole("button", { name: "Tags options" }),
+        within(groupStrip()).getByRole("button", { name: "Type options" }),
       );
 
       const remove = screen.queryByRole("menuitem", { name: "Remove" });
@@ -444,7 +327,7 @@ describe("query strips", () => {
       expect(getSearch().group).toBeUndefined();
     });
 
-    it("replaces the default grouping when a root is picked", async () => {
+    it("replaces the default grouping when a field is picked", async () => {
       const { getSearch } = await renderGroup();
 
       fireEvent.click(
@@ -452,12 +335,12 @@ describe("query strips", () => {
       );
       fireEvent.click(
         within(
-          await screen.findByRole("treeitem", { name: /^Type/u }),
+          await screen.findByRole("treeitem", { name: /^Body/u }),
         ).getByTestId("query-option-box"),
       );
 
       await waitFor(() => {
-        expect(getSearch().group).toStrictEqual([["type"]]);
+        expect(getSearch().group).toStrictEqual([["body"]]);
       });
     });
   });
@@ -518,7 +401,7 @@ describe("query strips", () => {
       expect(screen.queryByTestId("select-strip")).toBeNull();
     });
 
-    it("shows the default columns, each with its glyph, and a deep tag's path", async () => {
+    it("shows the default columns, each with its glyph, and a value with its field", async () => {
       await renderSelect();
 
       expect(facetNames()).toStrictEqual(["Name", "Start", "End"]);
@@ -530,11 +413,9 @@ describe("query strips", () => {
       }
 
       cleanup();
-      await renderSelect(["major"]);
+      await renderSelect(["body_mars"]);
 
-      expect(
-        within(selectStrip()).getByTitle("Type › Aspect › Major"),
-      ).toBeDefined();
+      expect(within(selectStrip()).getByTitle("Body / Mars")).toBeDefined();
     });
 
     it("moves, keeps only and removes a column, dropping the sort it takes away", async () => {
@@ -659,33 +540,33 @@ describe("query strips", () => {
       expect(remove.getAttribute("aria-disabled")).toBe("true");
     });
 
-    it("lists the columns, then the tags under a Tag row open from the start", async () => {
+    it("lists the columns, then the fields under their headings, open from the start", async () => {
       await renderSelect(["name"]);
       await openMenu();
 
       expect(screen.queryByRole("treeitem", { name: /^Fields/u })).toBeNull();
       expect(screen.queryByRole("treeitem", { name: /^Metrics/u })).toBeNull();
-      expect(getRow(/^Tag(?!s)/u).getAttribute("aria-expanded")).toBe("true");
+      expect(getRow(/^Kind/u).getAttribute("aria-expanded")).toBe("true");
       expect(getRow(/^Name/u).getAttribute("aria-level")).toBe("1");
       expect(getRow(/^Type/u).getAttribute("aria-level")).toBe("2");
     });
 
     it("shows columns and tags mixed in the link's order, and moves across them", async () => {
-      const { getSearch } = await renderSelect(["name", "major", "end"]);
+      const { getSearch } = await renderSelect(["name", "body", "end"]);
 
-      expect(facetNames()).toStrictEqual(["Name", "Major", "End"]);
+      expect(facetNames()).toStrictEqual(["Name", "Body", "End"]);
 
       await act("Name", "Move right");
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["major", "name", "end"]);
+        expect(getSearch().select).toStrictEqual(["body", "name", "end"]);
       });
 
-      expect(facetNames()).toStrictEqual(["Major", "Name", "End"]);
+      expect(facetNames()).toStrictEqual(["Body", "Name", "End"]);
     });
 
     it("replaces one facet from its menu, the others keeping their places", async () => {
-      const { getSearch } = await renderSelect(["name", "major"]);
+      const { getSearch } = await renderSelect(["name", "body"]);
 
       fireEvent.click(
         within(selectStrip()).getByRole("button", { name: "Name" }),
@@ -693,23 +574,7 @@ describe("query strips", () => {
       fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["start", "major"]);
-      });
-    });
-
-    it("selects a tag's children without losing the other picks", async () => {
-      const { getSearch } = await renderSelect(["name"]);
-
-      await openMenu();
-      fireEvent.click(screen.getByRole("button", { name: "Type options" }));
-      fireEvent.click(
-        await screen.findByRole("menuitemcheckbox", {
-          name: "Select by children",
-        }),
-      );
-
-      await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["name", "aspect"]);
+        expect(getSearch().select).toStrictEqual(["start", "body"]);
       });
     });
 
@@ -734,58 +599,6 @@ describe("query strips", () => {
       await open();
 
       expect(screen.queryByRole("treeitem", { name: /^Fields/u })).toBeNull();
-    });
-
-    it("draws one facet for a tag with several parents, with no repeated key", async () => {
-      const errors = vi.spyOn(console, "error");
-      const { getSearch } = await renderWithSearch(
-        createElement(QueryBar, {
-          facets: [
-            facet({
-              id: "type",
-              name: "Type",
-              values: [
-                toRootValue("aspect", "Aspect"),
-                ...toStelliumValues("aspect_stellium", "Aspect"),
-                toRootValue("sign", "Sign"),
-                ...toStelliumValues("sign_stellium", "Sign"),
-              ],
-            }),
-          ],
-          layout: "table",
-        }),
-      );
-
-      await openMenu();
-      for (const name of [/Type/u, /Aspect/u, /Sign/u]) {
-        fireEvent.keyDown(await screen.findByRole("treeitem", { name }), {
-          key: "ArrowRight",
-        });
-      }
-      const [row] = screen.getAllByRole("treeitem", { name: /Stellium/u });
-      fireEvent.click(within(row ?? document.body).getByText("Stellium"));
-
-      await waitFor(() => {
-        expect(getSearch().select).toStrictEqual([
-          "name",
-          "start",
-          "end",
-          "stellium",
-        ]);
-      });
-
-      expect(
-        within(selectStrip()).getAllByRole("button", {
-          name: "Stellium options",
-        }),
-      ).toHaveLength(1);
-      expect(errors).not.toHaveBeenCalledWith(
-        expect.stringContaining("same key"),
-        expect.anything(),
-        expect.anything(),
-      );
-
-      errors.mockRestore();
     });
   });
 });

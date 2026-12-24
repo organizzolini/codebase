@@ -19,20 +19,12 @@ import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
 import type { TagSpec } from "../../../../../testing/tags/tag-index";
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { OrderKey, SortLevel } from "./sorting.types";
 
 const SIGN: TagSpec = {
   children: [
-    {
-      children: [
-        { id: "element", name: "Element", rank: 1 },
-        { id: "polarity", name: "Polarity", rank: 2 },
-      ],
-      id: "zodiac",
-      name: "Zodiac",
-      rank: 1,
-    },
+    { id: "taurus", name: "Taurus", rank: 2 },
+    { id: "aries", name: "Aries", rank: 1 },
   ],
   id: "sign",
   name: "Sign",
@@ -45,18 +37,6 @@ const HIDDEN: TagSpec = {
   name: "Hidden",
   rank: 2,
 };
-const FACETS = [
-  {
-    id: "planet",
-    name: "Planet",
-    slug: "planet",
-    values: [
-      { id: "mars", path: "mars" },
-      { id: "venus", path: "venus" },
-    ],
-  },
-] as unknown as EventFacetEntity[];
-
 const PROVIDERS = [
   ...TAGS_PROVIDERS,
   { provide: MeasuresService, useValue: createMeasuresService() },
@@ -256,21 +236,6 @@ describe(SortingService, () => {
     });
   });
 
-  describe("rank", () => {
-    it("places each tag in tree order and prefixes the paths beneath a root and a tag", async () => {
-      expect.hasAssertions();
-
-      const { service } = await create();
-      const ranks = service.rank(FACETS);
-
-      expect(service.rank([]).ranks.size).toBe(0);
-      expect(ranks.ranks.get("mars")).toBe(0);
-      expect(ranks.ranks.get("venus")).toBe(1);
-      expect(ranks.prefixes.get("planet")).toBe("planet_");
-      expect(ranks.prefixes.get("venus")).toBe("planet_venus_");
-    });
-  });
-
   describe("compileOrder", () => {
     /** The order of events `levels` compile to. */
     async function compile(levels: SortLevel[]): Promise<OrderKey[]> {
@@ -320,44 +285,18 @@ describe(SortingService, () => {
   });
 
   describe("listPlaces", () => {
-    it("gives each tag the lowest place of its paths beneath the sort's tag", async () => {
+    it("places each value of the sort's field in rank order", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
-      const index = await createTagIndex([
-        {
-          children: [
-            { id: "mars", name: "Mars" },
-            { id: "venus", name: "Venus" },
-          ],
-          id: "planet",
-          name: "Planet",
-        },
-      ]);
-      const ranks = service.rank(FACETS);
-      const keys = new Map(
-        ["mars", "venus"].map((id, place) => [
-          index.keyById.get(id) ?? "",
-          place,
-        ]),
-      );
-      const places = service.listPlaces("planet", index, {
-        ...ranks,
-        ranks: keys,
-      });
+      const index = await createTagIndex([SIGN]);
 
-      expect(places).toStrictEqual([
-        ["mars", 0],
-        ["venus", 1],
+      expect(service.listPlaces("sign", index)).toStrictEqual([
+        ["aries", 0],
+        ["taurus", 1],
       ]);
-      expect(service.listPlaces("nobody", index, ranks)).toStrictEqual([]);
-      // Tags the ranks do not hold come after every one they do.
-      expect(
-        service.listPlaces("planet", index, { ...ranks, ranks: new Map() }),
-      ).toStrictEqual([
-        ["mars", Number.MAX_SAFE_INTEGER],
-        ["venus", Number.MAX_SAFE_INTEGER],
-      ]);
+      expect(service.listPlaces("aries", index)).toStrictEqual([]);
+      expect(service.listPlaces("nobody", index)).toStrictEqual([]);
     });
   });
 });

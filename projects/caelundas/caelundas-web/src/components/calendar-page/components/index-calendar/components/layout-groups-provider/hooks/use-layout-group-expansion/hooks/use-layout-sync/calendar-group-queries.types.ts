@@ -17,10 +17,6 @@ export type ToTableQueryOptions = Partial<TableInputs> &
      * The filter as the API reads it.
      */
     filter?: EventFilterGroupInput | null | undefined;
-    /**
-     * Groupable parent tag keys for scoping default all-tags levels.
-     */
-    groupableParents?: readonly string[] | undefined;
     grouping: EventGrouping;
     sort?: readonly SortLevelInput[] | undefined;
   };

@@ -200,7 +200,7 @@ describe("calendar metrics", () => {
               {
                 filterOperator: "IS_ANY_OF",
                 path: ["body"],
-                values: ["body_luminary_sun"],
+                values: ["body_sun"],
               },
             ],
           },
@@ -212,7 +212,7 @@ describe("calendar metrics", () => {
         {
           field: "body",
           operator: "IS_ANY_OF",
-          values: ["body_luminary_sun"],
+          values: ["body_sun"],
         },
       ]);
     });

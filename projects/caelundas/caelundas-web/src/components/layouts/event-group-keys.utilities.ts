@@ -1,8 +1,4 @@
-import { PATH_SEPARATOR } from "../calendar-frame/events-api.constants";
-import {
-  TAG_KEY_COLLATOR,
-  TIME_PERIOD_SET,
-} from "../query-bar/hooks/use-group-query/event-groups.constants";
+import { TIME_PERIOD_SET } from "../query-bar/hooks/use-group-query/event-groups.constants";
 
 import {
   matchTimeEntry,
@@ -12,20 +8,17 @@ import {
 import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
   EventGroupField,
-  TagTree,
-  TagTreeNode,
-  TagTreePlace,
+  TagIndex,
+  TagIndexNode,
 } from "../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🌎 Public Functions
 
-/** Builds a client `TagTree` from the calendar's event group fields. */
-export function createTagTree(fields: readonly EventGroupField[]): TagTree {
+/** Indexes the event group fields: each tag field, over its values, in rank order. */
+export function createTagIndex(fields: readonly EventGroupField[]): TagIndex {
   const state = {
-    ancestors: new Map<string, Set<string>>(),
-    children: new Map<string, string[]>(),
-    meta: new Map<string, { label: string; places: TagTreePlace[] }>(),
-    order: 0,
+    fieldByValue: new Map<string, string>(),
+    nodes: new Map<string, TagIndexNode>(),
   };
 
   for (const field of fields) {
@@ -34,38 +27,14 @@ export function createTagTree(fields: readonly EventGroupField[]): TagTree {
     }
   }
 
-  const nodes = new Map<string, TagTreeNode>();
-
-  for (const [key, info] of state.meta) {
-    const ordered = orderPlaces(info.places);
-    const primary = ordered[0];
-    const paths: string[] = [];
-
-    for (const place of ordered) {
-      paths.push(place.path);
-    }
-
-    if (primary !== undefined) {
-      nodes.set(key, {
-        children: state.children.get(key) ?? [],
-        key,
-        label: info.label,
-        path: primary.path,
-        paths,
-        places: ordered,
-        rank: primary.rank,
-      });
-    }
-  }
-
-  return { ancestors: state.ancestors, nodes };
+  return state;
 }
 
 /** Computes an event's group keys at a single normalized grouping level. */
 export function readGroupKeys(
   event: CalendarEventRecord,
   level: readonly string[],
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const [first] = level;
 
@@ -93,125 +62,57 @@ export function readGroupKeys(
 
 // 🔏 Private Functions
 
-/** Every tag key an event carries directly or through its ancestors in `tags`. */
+/** Every tag key an event carries, and the field of each value. */
 function closeEventTags(
   event: CalendarEventRecord,
-  tags: TagTree,
+  tags: TagIndex,
 ): Set<string> {
   const closed = new Set<string>();
 
   for (const tag of event.tags) {
     closed.add(tag.id);
 
-    for (const ancestor of tags.ancestors.get(tag.id) ?? []) {
-      closed.add(ancestor);
+    const field = tags.fieldByValue.get(tag.id);
+
+    if (field !== undefined) {
+      closed.add(field);
     }
   }
 
   return closed;
 }
 
-/** Records one tag root field and its depth-first values into `state`. */
+/** Records one tag field and its values, which arrive in rank order. */
 function indexFieldTags(
   field: EventGroupField,
   state: {
-    ancestors: Map<string, Set<string>>;
-    children: Map<string, string[]>;
-    meta: Map<string, { label: string; places: TagTreePlace[] }>;
-    order: number;
+    fieldByValue: Map<string, string>;
+    nodes: Map<string, TagIndexNode>;
   },
 ): void {
-  const rootKey = field.id;
-  const stack: string[] = [rootKey];
+  const fieldKey = field.id;
+  const children: string[] = [];
 
-  recordTagPlace(
-    state.meta,
-    { id: rootKey, name: field.label },
-    {
-      depth: 0,
-      path: rootKey,
-      rank: String(state.order).padStart(6, "0"),
-      root: rootKey,
-    },
-  );
-  state.order += 1;
-  state.children.set(rootKey, state.children.get(rootKey) ?? []);
-
-  for (const value of field.values) {
-    const parentKey = stack[value.depth - 1] ?? rootKey;
-
-    linkTagChild(parentKey, value.id, state);
-    recordTagPlace(state.meta, value, {
-      depth: value.depth,
-      path: `${rootKey}${PATH_SEPARATOR}${value.path}`,
-      rank: String(state.order).padStart(6, "0"),
-      root: rootKey,
-    });
-    state.order += 1;
-    stack.length = value.depth;
-    stack.push(value.id);
-  }
-}
-
-/** Links a child tag key under its parent and updates its ancestor closure. */
-function linkTagChild(
-  parentKey: string,
-  childKey: string,
-  state: {
-    ancestors: Map<string, Set<string>>;
-    children: Map<string, string[]>;
-  },
-): void {
-  const siblings = state.children.get(parentKey) ?? [];
-
-  if (!siblings.includes(childKey)) {
-    siblings.push(childKey);
-    state.children.set(parentKey, siblings);
-  }
-
-  const above = state.ancestors.get(childKey) ?? new Set<string>([parentKey]);
-
-  above.add(parentKey);
-
-  for (const ancestor of state.ancestors.get(parentKey) ?? []) {
-    above.add(ancestor);
-  }
-
-  state.ancestors.set(childKey, above);
-}
-
-/** Orders a tag's placements shallowest-first, breaking ties by rank. */
-function orderPlaces(places: readonly TagTreePlace[]): TagTreePlace[] {
-  const ordered: TagTreePlace[] = [];
-
-  for (const place of places) {
-    let position = ordered.length;
-
-    while (position > 0) {
-      const previous = ordered[position - 1];
-
-      if (
-        previous === undefined ||
-        previous.depth < place.depth ||
-        (previous.depth === place.depth && previous.rank <= place.rank)
-      ) {
-        break;
-      }
-
-      position -= 1;
+  for (const value of [{ id: fieldKey, name: field.label }, ...field.values]) {
+    if (value.id !== fieldKey) {
+      children.push(value.id);
+      state.fieldByValue.set(value.id, fieldKey);
     }
 
-    ordered.splice(position, 0, place);
+    state.nodes.set(value.id, {
+      children: value.id === fieldKey ? children : [],
+      key: value.id,
+      label: value.name,
+      rank: String(state.nodes.size).padStart(6, "0"),
+    });
   }
-
-  return ordered;
 }
 
-/** Resolves the direct children of `parentKey` that an event carries. */
+/** The values of a field that an event carries, in rank order. */
 function readChildrenKeys(
   event: CalendarEventRecord,
   parentKey: string,
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const node = tags.nodes.get(parentKey);
 
@@ -228,14 +129,14 @@ function readChildrenKeys(
     }
   }
 
-  return sortTagKeys(matched, tags);
+  return matched;
 }
 
-/** Resolves explicit tag and time picks for one event without expanding parent tags. */
+/** Resolves explicit tag and time picks for one event without expanding a field. */
 function readNamedEntries(
   event: CalendarEventRecord,
   entries: readonly string[],
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const eventTags = closeEventTags(event, tags);
   const tagKeys = new Set<string>();
@@ -267,11 +168,11 @@ function readNamedEntries(
   return [...sortTagKeys([...tagKeys], tags), ...timeKeys];
 }
 
-/** Resolves a single tag entry: direct children for a parent tag, else the leaf tag itself. */
+/** Resolves a single tag entry: a field's values, else the value itself. */
 function readSingleTagKey(
   event: CalendarEventRecord,
   entry: string,
-  tags: TagTree,
+  tags: TagIndex,
 ): string[] {
   const node = tags.nodes.get(entry);
 
@@ -282,47 +183,21 @@ function readSingleTagKey(
   return closeEventTags(event, tags).has(entry) ? [entry] : [];
 }
 
-/** Appends a deduplicated placement onto a tag's metadata entry. */
-function recordTagPlace(
-  meta: Map<string, { label: string; places: TagTreePlace[] }>,
-  value: Readonly<{ id: string; name: string }>,
-  place: TagTreePlace,
-): void {
-  const existing = meta.get(value.id);
-
-  if (existing === undefined) {
-    meta.set(value.id, { label: value.name, places: [place] });
-
-    return;
-  }
-
-  for (const previous of existing.places) {
-    if (previous.path === place.path) {
-      return;
-    }
-  }
-
-  existing.places.push(place);
-}
-
-/** Orders matched tag keys by their natural full path in `tags`, without callback frames. */
-function sortTagKeys(keys: readonly string[], tags: TagTree): string[] {
+/** Orders matched tag keys by their rank in `tags`, without callback frames. */
+function sortTagKeys(keys: readonly string[], tags: TagIndex): string[] {
   const sorted: string[] = [];
-  const paths: string[] = [];
+  const ranks: string[] = [];
 
   for (const key of keys) {
-    const keyPath = tags.nodes.get(key)?.path ?? key;
+    const rank = tags.nodes.get(key)?.rank ?? key;
     let position = sorted.length;
 
-    while (
-      position > 0 &&
-      TAG_KEY_COLLATOR.compare(String(paths[position - 1]), keyPath) > 0
-    ) {
+    while (position > 0 && String(ranks[position - 1]) > rank) {
       position -= 1;
     }
 
     sorted.splice(position, 0, key);
-    paths.splice(position, 0, keyPath);
+    ranks.splice(position, 0, rank);
   }
 
   return sorted;

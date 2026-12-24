@@ -45,7 +45,6 @@ const OPERATORS = {
 
 /** Every strip that folds. */
 const STRIPS = {
-  display: "display",
   filter: "filter",
   group: "group",
   select: "select",

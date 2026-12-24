@@ -10,7 +10,6 @@ export const TAG_FIELD_PREFIX = "tag:";
 /** Ids of fields derived from an event's columns, not tags. */
 export const CALENDAR_FIELD_IDS = {
   date: "date",
-  duration: "duration",
   durationMinutes: "duration-minutes",
   hour: "hour",
   text: "text",
@@ -35,7 +34,7 @@ export const TIME_MILLISECONDS_PER_DAY = 86_400_000;
 /** Days in a week, the span of a week key. */
 export const TIME_DAYS_PER_WEEK = 7;
 
-/** Canonical ids of start, end, during and duration time periods. */
+/** Canonical ids of start, end and during time periods. */
 export const TIME_PERIOD_IDS = [
   "year",
   "month",
@@ -53,7 +52,6 @@ export const TIME_PERIOD_IDS = [
   "during_month",
   "during_week",
   "during_day",
-  "duration",
 ] as const;
 
 /** Comparison per numeric operator; neq is equality, then negated. */
@@ -67,22 +65,6 @@ export const COMPARISONS: Readonly<
   [NUMBER_OPERATORS.LTE]: (value, operand) => value <= operand,
   [NUMBER_OPERATORS.NEQ]: (value, operand) => value === operand,
 };
-
-/**
- * The duration buckets, each a closed range of whole minutes.
- */
-export const DURATION_BUCKETS: readonly {
-  maximum: number;
-  minimum: number;
-  value: string;
-}[] = [
-  { maximum: 0, minimum: 0, value: "instant" },
-  { maximum: 59, minimum: 1, value: "minutes" },
-  { maximum: 1439, minimum: 60, value: "hours" },
-  { maximum: 10_079, minimum: 1440, value: "days" },
-  { maximum: 43_199, minimum: 10_080, value: "weeks" },
-  { maximum: Infinity, minimum: 43_200, value: "months" },
-];
 
 /**
  * The bounds of the hour of the day.
