@@ -394,8 +394,11 @@ table, shaped as TypeORM's `TreeRepository` is. Provide it in place of
 GraphRepositoryModule.forFeature([Tag]); // then @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>
 ```
 
-A source is the parent and a target the child (`directed: true` only); a walk includes the
-node it starts from, takes a node, a key, or a list of either, and ends on a cycle.
+Outside Nest, `new GraphRepository(Tag, dataSource.manager)` builds the same one, and
+`manager.withRepository(tags)` walks inside a transaction.
+
+A source is the parent and a target the child (`directed: true` only); a walk takes
+a node, a key, or a list of either, and ends on a cycle.
 
 | Method                                                         | Returns                                             |
 | -------------------------------------------------------------- | --------------------------------------------------- |
@@ -403,6 +406,7 @@ node it starts from, takes a node, a key, or a list of either, and ends on a cyc
 | `findTrees`                                                    | Every root with `children` nested, in two queries   |
 | `findDescendants`, `findAncestors`                             | Every node beneath or above, the start included     |
 | `findDescendantsTree`, `findAncestorsTree`                     | The node with `children` or `parents` nested        |
+| `getDescendants`, `getAncestors` | The same without the start |
 | `countDescendants`, `countAncestors`                           | How many there are                                  |
 | `createDescendantsQueryBuilder`, `createAncestorsQueryBuilder` | A query builder over the walk, to filter or join    |
 | `getParents`, `getChildren`, `getSiblings`                     | One edge up or down, or the parents' other children |

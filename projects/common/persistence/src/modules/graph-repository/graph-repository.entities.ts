@@ -132,7 +132,7 @@ export class GraphRepository<
   }
 
   /** The node `tree` starts from, with what it reaches nested beneath it. */
-  private async findTree<Shape extends Node>(
+  private async findNested<Shape extends Node>(
     tree: GraphTreeWalk<Node, Shape>,
     options: GraphFindOptions<Node> = {},
   ): Promise<Shape> {
@@ -143,7 +143,7 @@ export class GraphRepository<
     const links = await this.edges().find({
       where: { [near]: In(rows.map((row) => this.keyOf(row))) },
     });
-    const [found] = this.nest(rows, links, tree);
+    const [found] = this.nestBeneath(rows, links, tree);
     if (found === undefined) {
       throw new GraphRepositoryError(
         graphRepositoryNotFoundMessage(this.metadata.name),
@@ -209,7 +209,7 @@ export class GraphRepository<
   }
 
   /** Each start of `tree` with what `links` reach nested beneath it, a node under several parents once under each, a cycle ended. */
-  private nest<Shape extends Node>(
+  private nestBeneath<Shape extends Node>(
     rows: readonly Node[],
     links: readonly Record<string, GraphKey>[],
     { nest, starts, step }: GraphTreeWalk<Node, Shape>,
@@ -316,7 +316,7 @@ export class GraphRepository<
     node: GraphKey | Node,
     options?: GraphFindOptions<Node>,
   ): Promise<GraphAncestorsTree<Node>> {
-    return this.findTree<GraphAncestorsTree<Node>>(
+    return this.findNested<GraphAncestorsTree<Node>>(
       {
         nest: (copy, parents) => Object.assign(copy, { parents }),
         starts: [this.keyOf(node)],
@@ -339,7 +339,7 @@ export class GraphRepository<
     node: GraphKey | Node,
     options?: GraphFindOptions<Node>,
   ): Promise<GraphDescendantsTree<Node>> {
-    return this.findTree<GraphDescendantsTree<Node>>(
+    return this.findNested<GraphDescendantsTree<Node>>(
       {
         nest: (copy, children) => Object.assign(copy, { children }),
         starts: [this.keyOf(node)],
@@ -372,7 +372,7 @@ export class GraphRepository<
       .map((row) => this.keyOf(row))
       .filter((key) => !parents.has(key));
 
-    return this.nest<GraphDescendantsTree<Node>>(rows, links, {
+    return this.nestBeneath<GraphDescendantsTree<Node>>(rows, links, {
       nest: (copy, children) => Object.assign(copy, { children }),
       starts: roots,
       step: this.down,
@@ -405,11 +405,6 @@ export class GraphRepository<
     return this.otherThan(nodes, await this.findDescendants(nodes, options));
   }
 
-  /** The nodes with no children; `findLeaves` by the other name. */
-  public async getLeaves(options?: GraphFindOptions<Node>): Promise<Node[]> {
-    return this.findLeaves(options);
-  }
-
   /** The nodes the given ones refine, one edge up. */
   public async getParents(
     nodes: GraphNodes<Node>,
@@ -418,11 +413,6 @@ export class GraphRepository<
     const parents = await this.adjacent(this.keysOf(nodes), this.up);
 
     return this.findKeys(parents, options);
-  }
-
-  /** The nodes with no parents; `findRoots` by the other name. */
-  public async getRoots(options?: GraphFindOptions<Node>): Promise<Node[]> {
-    return this.findRoots(options);
   }
 
   /** The other children of the given nodes' parents, never the given nodes. */

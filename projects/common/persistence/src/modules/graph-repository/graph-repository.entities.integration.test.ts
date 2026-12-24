@@ -106,8 +106,6 @@ describe(GraphRepository, () => {
     await expect(names(shelves.getDescendants([2, 3]))).resolves.toStrictEqual([
       4, 5,
     ]);
-    await expect(names(shelves.getRoots())).resolves.toStrictEqual([1, 6]);
-    await expect(names(shelves.getLeaves())).resolves.toStrictEqual([5, 6]);
   });
 
   it("accepts a node row as well as its key", async () => {
