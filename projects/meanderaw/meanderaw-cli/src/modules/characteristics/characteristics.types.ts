@@ -23,8 +23,12 @@ export interface CandidateEvaluator {
   };
 }
 
-/** Where a characteristic is measured: `submatrix`, `path`, or `compound`. */
-export type CharacteristicCategory = "compound" | "path" | "submatrix";
+/** How a characteristic is read: `submatrix`, `path`, `compound`, or `comparison`. */
+export type CharacteristicCategory =
+  | "comparison"
+  | "compound"
+  | "path"
+  | "submatrix";
 
 /** Shared per-meander input every evaluator reads, prepared once. */
 export interface CharacteristicContext {

@@ -270,8 +270,14 @@ export const NUMERIC_CHARACTERISTIC_KEYS = (
 
 /** Every boolean characteristic key, alphabetical, one per boolean evaluator. */
 export const BOOLEAN_CHARACTERISTIC_KEYS = [
+  "columnsEqualTwiceRowsMinusTwo",
+  "doubleHorizontalEdgesAreAtLeastColumnsMinusOne",
   "endsAreLatticeNeighbors",
   "endsOnBorderRules",
+  "freeEndsEqualForks",
+  "freeEndsEqualTwiceComponents",
+  "independentCyclesEqualRows",
+  "inflectionsEqualComponents",
   "isArcade",
   "isBars",
   "isBoxes",
@@ -292,7 +298,20 @@ export const BOOLEAN_CHARACTERISTIC_KEYS = [
   "isSwirl",
   "isWaterfalls",
   "isWhirl",
+  "longestHorizontalRunEqualsColumnsMinusOne",
+  "longestHorizontalRunEqualsRowsMinusOne",
+  "longestOneWayTurnEqualsRows",
+  "longestOneWayTurnEqualsRowsMinusOne",
+  "longestOneWayTurnEqualsTwiceRowsMinusTwo",
+  "longestOneWayTurnExceedsInflectionsByAtLeastSix",
+  "longestOneWayTurnExceedsTightestTurnsByAtLeastFour",
+  "longestVerticalRunEqualsRowsMinusOne",
+  "longestVerticalRunEqualsRowsMinusTwo",
   "reversesAtItsTightestTurn",
+  "tightestTurnsEqualComponents",
+  "tightestTurnsEqualFreeEnds",
+  "tileCrossingsEqualRows",
+  "totalTurnsEqualTwiceRowsTimesComponents",
 ] as const;
 
 /** Every pattern characteristic, alphabetical: the compound booleans under `compound/pattern/`. */

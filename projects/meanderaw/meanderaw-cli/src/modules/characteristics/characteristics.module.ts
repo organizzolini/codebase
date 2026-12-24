@@ -5,6 +5,7 @@ import { CodeModule } from "@codebase/meanderaw-core";
 
 import { CharacteristicsService } from "./characteristics.service";
 import { CharacteristicContextModule } from "./modules/characteristic-context/characteristic-context.module";
+import { ComparisonCharacteristicsModule } from "./modules/comparison-characteristics/comparison-characteristics.module";
 import { IsClosedLoopCharacteristicModule } from "./modules/compound-utilities/modules/is-closed-loop-characteristic/is-closed-loop-characteristic.module";
 import { PatternCharacteristicsModule } from "./modules/compound-utilities/modules/strand-utilities/pattern-characteristics.module";
 import { BettiNumber0CountCharacteristicModule } from "./modules/path-utilities/modules/betti-number-0-count-characteristic/betti-number-0-count-characteristic.module";
@@ -32,6 +33,7 @@ import { RunUtilitiesModule } from "./modules/submatrix-utilities/modules/run-ut
   exports: [
     CharacteristicContextModule,
     CharacteristicsService,
+    ComparisonCharacteristicsModule,
     CornerCountCharacteristicModule,
     CrossCountCharacteristicModule,
     EmbeddedUCountCharacteristicModule,
@@ -50,6 +52,7 @@ import { RunUtilitiesModule } from "./modules/submatrix-utilities/modules/run-ut
   imports: [
     CharacteristicContextModule,
     CodeModule,
+    ComparisonCharacteristicsModule,
     CornerCountCharacteristicModule,
     CrossCountCharacteristicModule,
     DiscoveryModule,

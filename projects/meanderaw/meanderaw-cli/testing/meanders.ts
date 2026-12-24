@@ -78,8 +78,14 @@ export const ZERO_NUMERIC_CHARACTERISTICS: NumericCharacteristicRecord = {
 const FALSE_BOOLEAN_CHARACTERISTICS: Readonly<
   Record<BooleanCharacteristicKey, boolean>
 > = {
+  columnsEqualTwiceRowsMinusTwo: false,
+  doubleHorizontalEdgesAreAtLeastColumnsMinusOne: false,
   endsAreLatticeNeighbors: false,
   endsOnBorderRules: false,
+  freeEndsEqualForks: false,
+  freeEndsEqualTwiceComponents: false,
+  independentCyclesEqualRows: false,
+  inflectionsEqualComponents: false,
   isArcade: false,
   isBars: false,
   isBoxes: false,
@@ -100,7 +106,20 @@ const FALSE_BOOLEAN_CHARACTERISTICS: Readonly<
   isSwirl: false,
   isWaterfalls: false,
   isWhirl: false,
+  longestHorizontalRunEqualsColumnsMinusOne: false,
+  longestHorizontalRunEqualsRowsMinusOne: false,
+  longestOneWayTurnEqualsRows: false,
+  longestOneWayTurnEqualsRowsMinusOne: false,
+  longestOneWayTurnEqualsTwiceRowsMinusTwo: false,
+  longestOneWayTurnExceedsInflectionsByAtLeastSix: false,
+  longestOneWayTurnExceedsTightestTurnsByAtLeastFour: false,
+  longestVerticalRunEqualsRowsMinusOne: false,
+  longestVerticalRunEqualsRowsMinusTwo: false,
   reversesAtItsTightestTurn: false,
+  tightestTurnsEqualComponents: false,
+  tightestTurnsEqualFreeEnds: false,
+  tileCrossingsEqualRows: false,
+  totalTurnsEqualTwiceRowsTimesComponents: false,
 };
 
 // 🌎 Utilities

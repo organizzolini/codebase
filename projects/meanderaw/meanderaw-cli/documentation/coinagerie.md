@@ -32,6 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quarter**: Suffix in corner keys such as Quarter and ThreeQuarter, naming a partial corner count, and also a quarter turn of a unit.
 - **rectangle**: A solid block of inked points, which the rectangle submatrix characteristics count and measure across each unit.
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.
+- **six**: The margin by which a boxes unit's longest one-way turn exceeds its inflections, which one comparison characteristic names.
 - **south**: The bottom side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
 - **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the inflection test counts.
 - **strand**: A maximal run of ink through degree-two points, which StrandUtilitiesService cuts out of a repeat for the strand characteristics.
@@ -42,6 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tile**: A square cell of the lattice with its four direction bits, handled by TileService and TileCrossingCharacteristicsModule.
 - **tu**: Romanized name of a Hanzi glyph whose orientations get a letter characteristics service class with sixteen evaluators.
 - **waterfall**: A pattern characteristic named for a waterfall of stacked strands, computed by IsWaterfallsCharacteristicService for each unit.
+- **way**: A turning direction: a one-way turn is a run of quarter turns all of the same hand.
 - **whirl**: A pattern characteristic for a unit whose strands wind in a whirl, computed by IsWhirlCharacteristicService for each Code.
 - **window**: The rectangle of cells of a letter's matrix that a characteristic reads, or the part of a Code an address names to draw.
 
