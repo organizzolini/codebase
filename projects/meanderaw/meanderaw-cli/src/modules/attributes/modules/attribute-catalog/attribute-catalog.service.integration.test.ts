@@ -260,6 +260,36 @@ describe(AttributeCatalogService, () => {
     ).resolves.toBe(0);
   });
 
+  it("removes a tree no attribute names, and then the attribute it read", async () => {
+    expect.hasAssertions();
+
+    const { manager } = database.dataSource;
+    const stale = await manager.save(Attribute, {
+      name: "Stale",
+      rank: 0,
+      slug: "stale",
+    });
+    const root = await manager.save(AttributeExpression, {
+      kind: "operator",
+      operator: "add",
+      position: 0,
+    });
+    await manager.save(AttributeExpression, {
+      attributeId: stale.id,
+      kind: "attribute",
+      parent: root,
+      position: 0,
+    });
+    const nodes = await manager.count(AttributeExpression);
+
+    await sync();
+
+    await expect(manager.count(AttributeExpression)).resolves.toBe(nodes - 2);
+    await expect(manager.countBy(Attribute, { slug: "stale" })).resolves.toBe(
+      0,
+    );
+  });
+
   it("rolls back with the caller's transaction", async () => {
     expect.hasAssertions();
 

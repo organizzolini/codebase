@@ -157,34 +157,6 @@ export class AttributeCatalogService {
     for (const { slug } of removed) ids.delete(slug);
   }
 
-  /** Deletes an attribute's stored tree, then saves the one that replaces it. */
-  private async replaceTree(
-    manager: EntityManager,
-    keys: AttributeIds,
-    {
-      attributeId,
-      root,
-      tree,
-    }: {
-      attributeId: string;
-      root: AttributeExpression | undefined;
-      tree: ExpressionTree | null;
-    },
-  ): Promise<void> {
-    // Its operands and closure rows cascade.
-    if (root !== undefined) {
-      await manager.delete(AttributeExpression, root.id);
-    }
-    if (tree === null) return;
-
-    const saved = await this.saveNode(manager, keys, {
-      parent: null,
-      position: 0,
-      tree,
-    });
-    await manager.update(Attribute, attributeId, { expressionId: saved.id });
-  }
-
   /** Saves a tree node beneath its parent, then its operands in order. */
   private async saveNode(
     manager: EntityManager,
@@ -251,7 +223,9 @@ export class AttributeCatalogService {
     return ids;
   }
 
-  /** Rewrites each stored tree that its definition now says otherwise. */
+  /**
+   * Saves each tree its definition now says otherwise, then deletes every root no attribute names: replaced, dropped, or left by a merge.
+   */
   private async syncExpressions(
     manager: EntityManager,
     keys: AttributeIds,
@@ -273,18 +247,62 @@ export class AttributeCatalogService {
       definitions.map(({ expression, slug }) => [slug, expression]),
     );
 
+    const kept = new Set<string>();
+
     for (const attribute of stored) {
       const tree = trees.get(attribute.slug) ?? null;
       const root = byId.get(attribute.expressionId ?? "");
 
-      if (!this.isStored(keys, { children, root, tree })) {
-        await this.replaceTree(manager, keys, {
-          attributeId: attribute.id,
-          root,
-          tree,
-        });
-      }
+      const current = await this.syncTree(manager, keys, {
+        attributeId: attribute.id,
+        children,
+        root,
+        tree,
+      });
+      if (current !== undefined) kept.add(current);
     }
+
+    // Operands and closure rows cascade, and `expression_id` is set null.
+    const dropped = nodes.filter(
+      ({ id, parentId }) => parentId === null && !kept.has(id),
+    );
+    for (const chunk of _.chunk(dropped, ATTRIBUTE_WRITE_CHUNK_SIZE)) {
+      await manager.delete(
+        AttributeExpression,
+        chunk.map(({ id }) => id),
+      );
+    }
+  }
+
+  /**
+   * Keeps an attribute's stored tree where it says what the definition does, else saves the defined one. Returns the kept root's id.
+   */
+  private async syncTree(
+    manager: EntityManager,
+    keys: AttributeIds,
+    {
+      attributeId,
+      children,
+      root,
+      tree,
+    }: {
+      attributeId: string;
+      children: Partial<Record<string, readonly AttributeExpression[]>>;
+      root: AttributeExpression | undefined;
+      tree: ExpressionTree | null;
+    },
+  ): Promise<string | undefined> {
+    if (this.isStored(keys, { children, root, tree })) return root?.id;
+    if (tree === null) return undefined;
+
+    const saved = await this.saveNode(manager, keys, {
+      parent: null,
+      position: 0,
+      tree,
+    });
+    await manager.update(Attribute, attributeId, { expressionId: saved.id });
+
+    return undefined;
   }
 
   /** Every definition, and one for each stored value of a number still defined. */
