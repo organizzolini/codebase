@@ -20,6 +20,7 @@ import { MeasuresService } from "../../../../../metrics/modules/measures/measure
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
+import { DEFAULT_TIMEZONE } from "../../../events-query/events-query.constants";
 import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
@@ -40,7 +41,7 @@ import type { Provider } from "@nestjs/common";
 /** The service under test, its statements faked: each compiled query names its rows. */
 async function create(
   answer: (query: EventsQuery) => EventsRow[] = () => [],
-  zone = "UTC",
+  zone: null | string = "UTC",
 ): Promise<{
   compile: ReturnType<typeof vi.fn<(query: EventsQuery) => unknown>>;
   events: Record<string, ReturnType<typeof vi.fn>>;
@@ -53,11 +54,12 @@ async function create(
   vi.spyOn(measures, "getCatalog").mockResolvedValue(createSeedCatalog());
 
   const compiled: EventsQuery[] = [];
+  const zones = zone === null ? [] : [{ timezone: zone }];
   const events = {
     findRecords: vi.fn<() => unknown>().mockResolvedValue([]),
     query: vi.fn<(sql: string) => Promise<unknown>>(async (sql) => {
       const query = compiled[Number(sql)];
-      const rows = query === undefined ? [{ timezone: zone }] : answer(query);
+      const rows = query === undefined ? zones : answer(query);
 
       return await Promise.resolve(rows);
     }),
@@ -131,6 +133,16 @@ describe(CalendarEventsReadService, () => {
       expect.objectContaining({ zone: "Asia/Kolkata" }),
     );
     expect(events["query"]).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads in the default zone when the dataset holds no event", async () => {
+    expect.hasAssertions();
+
+    const { service } = await create(() => [], null);
+
+    await expect(service.read({})).resolves.toMatchObject({
+      timezone: DEFAULT_TIMEZONE,
+    });
   });
 
   it("reads records for the ids of the event rows, in their order", async () => {

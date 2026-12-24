@@ -140,10 +140,6 @@ export class GroupingSqlService {
     tags: readonly string[],
     { parameters, source }: LevelContext,
   ): string {
-    if (tags.length === 0) {
-      return this.toEmpty(source);
-    }
-
     // Not `in (...)`: Postgres reads that as an array, which loses the types.
     const anyOf = tags
       .map((id) => `t.ancestor_id = ${this.bind(parameters, id, "uuid")}`)
