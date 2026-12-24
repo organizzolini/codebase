@@ -21,14 +21,17 @@
   and a boolean per tag, true when the number carries that tag or one beneath it.
   pg_cron ingests it each minute from the view `numbers_source`, through a
   procedure frozen in `1798004906293`, after a write to `numbers`, `number_tags`,
-  `tags` or `tag_edges`. A migration that changes a `numbers` column changes the
-  view and the copy too, and any suite that runs the migrations passes
-  `analytical: true`.
+  `tags` or `tag_edges`. `1798039131618` sets the database's DuckLake copies to
+  Parquet version 2, uncompressed, which reads a whole column about twice as fast.
+  It sets the whole catalog, since an application applies the pending migrations
+  in one transaction and DuckLake sets nothing on a schema made in it. A migration
+  that changes a `numbers` column changes the view and the copy too, and any suite
+  that runs the migrations passes `analytical: true`.
 - Adding, renaming or removing a tag needs a migration that recreates
   `numbers_source` and alters the lake table: the column is the slug with `-` as
   `_`, and `enumerrans-cli`'s integration test fails without it.
 - The table is wide because joining a copy of `number_tags` was too slow: at
-  1,000,000 numbers and 9,000,000 links under the production 96 MB cap, any such
+  1,000,000 numbers and 9,000,000 links under a 96 MB cap, then production's, any such
   query took 220-290 ms or ran out of memory, and a column per tag takes
   24-53 ms. The spec requires under 100 ms.
 - Never edit a migration that has run; add the next one.

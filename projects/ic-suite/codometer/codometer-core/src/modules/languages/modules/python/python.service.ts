@@ -40,6 +40,37 @@ export class PythonService {
 
   // 🔏 Private Methods
 
+  /**
+   * Runs the script over the files. Away from the measured folder it takes absolute paths, and its answers are turned back.
+   */
+  private runScript(args: AnalyzePythonArguments): PythonResult {
+    const { commandDirectory, pythonFiles, workingDirectory } = args;
+    const given = new Map(
+      pythonFiles.map((file) => [
+        commandDirectory === undefined
+          ? file
+          : path.resolve(workingDirectory, file),
+        file,
+      ]),
+    );
+    const output = execSync(`${args.command} "${this.scriptPath}"`, {
+      cwd: commandDirectory ?? workingDirectory,
+      encoding: "utf8",
+      input: [...given.keys()].join("\n"),
+    });
+    const result = JSON.parse(output.trim()) as PythonResult;
+
+    return commandDirectory === undefined
+      ? result
+      : {
+          ...result,
+          commentTokens: result.commentTokens.map((token) => ({
+            ...token,
+            file: given.get(token.file) ?? token.file,
+          })),
+        };
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -51,13 +82,7 @@ export class PythonService {
     }
 
     try {
-      const output = execSync(`${args.command} "${this.scriptPath}"`, {
-        cwd: args.workingDirectory,
-        encoding: "utf8",
-        input: args.pythonFiles.join("\n"),
-      });
-
-      return JSON.parse(output.trim()) as PythonResult;
+      return this.runScript(args);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
       this.logger.warn(`🐍 Skipped Python analysis`, undefined, {
@@ -68,7 +93,7 @@ export class PythonService {
   }
 
   /**
-   * Analyzes Python source with no file of its own. Sources are staged in a temp directory, but run from the measured one.
+   * Analyzes Python source with no file of its own. Sources are staged in a temp directory, and run as measured files are.
    */
   analyzeContents(args: AnalyzePythonContentsArguments): PythonResult {
     if (args.contents.length === 0) {
@@ -88,6 +113,7 @@ export class PythonService {
 
       return this.analyze({
         command: args.command,
+        commandDirectory: args.commandDirectory,
         pythonFiles,
         workingDirectory: args.workingDirectory,
       });

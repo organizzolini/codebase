@@ -43,9 +43,3 @@ export interface NumbersStatement {
   readonly parameters: unknown[];
   readonly sql: string;
 }
-
-/** What `sorting` orders by, and the number columns it reads. */
-export interface SortKey {
-  readonly columns: readonly string[];
-  readonly key: string;
-}

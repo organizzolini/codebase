@@ -12,13 +12,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
 - **divisor**: A number that divides another with no remainder.
-- **factorize**: To split n into its primes and their exponents, with enumerrans-core's `factorize`.
-- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
+- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved where that is open. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
+- **gcd**: The greatest common divisor of two numbers, which reduces the abundancy fraction to lowest terms.
 - **groupable**: Whether the Group menu offers the tag, grouping by its children.
 - **infinitary**: Of the divisors whose prime exponents have binary digits that are subsets of those in the number's own exponents.
-- **ingest**: The command that computes numbers 1 to `--max` and empties and refills the database in one transaction.
+- **ingest**: The command that computes numbers 1 to `--max` and brings the database up to date with them in one transaction.
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences the ingest links to tags.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.

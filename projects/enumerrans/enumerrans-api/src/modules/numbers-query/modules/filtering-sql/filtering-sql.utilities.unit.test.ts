@@ -4,6 +4,7 @@ import { BUCKETS } from "@codebase/enumerrans-core";
 
 import {
   boundsAt,
+  carriedTagsOf,
   columnOf,
   smallestFractionAtLeast,
   tagColumnOf,
@@ -93,6 +94,24 @@ describe("filtering SQL utilities", () => {
 
       expect(atLeast(text, 1_000_000)).toBe(expected);
       expect(performance.now() - started).toBeLessThan(1000);
+    });
+  });
+
+  describe(carriedTagsOf, () => {
+    it("reads a branch no number carries from its children, but not a disabled one", () => {
+      expect(carriedTagsOf("divisor-averages")).toStrictEqual([
+        "harmonic",
+        "sublime",
+      ]);
+      expect(carriedTagsOf("near-misses")).toStrictEqual([
+        "almost-perfect",
+        "near-perfect",
+      ]);
+    });
+
+    it("reads a carried branch and a tag with no children themselves", () => {
+      expect(carriedTagsOf("multi-perfect")).toStrictEqual(["multi-perfect"]);
+      expect(carriedTagsOf("prime")).toStrictEqual(["prime"]);
     });
   });
 

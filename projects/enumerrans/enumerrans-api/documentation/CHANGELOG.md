@@ -1,3 +1,13 @@
+## 0.0.11 (2026-12-24)
+
+### 💅 Refactors
+
+- **enumerrans,persistence:** 🔥 remove the roaring bitmaps ([#3720](https://github.com/organizzolini/codebase/pull/3720), [#3675](https://github.com/organizzolini/codebase/issues/3675))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.14
+
 ## 0.0.10 (2026-12-24)
 
 ### 🚀 Features

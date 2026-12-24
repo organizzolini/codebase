@@ -1,6 +1,6 @@
 import {
-  ABUNDANCY_COUNTS,
   FRIENDLINESS_KNOWN_RESULTS,
+  SORTED_ABUNDANCY_KEYS,
 } from "./friendliness.constants";
 
 import type { RangeContext } from "../classify/classify.types";
@@ -18,8 +18,9 @@ export function computeFriendliness(
   const sigma = valueAt(range.sigma, value);
   if (gcd(value, sigma) === 1) return "solitary";
 
-  const sharing = abundancyCountsOf(range).get(abundancyKey(sigma, value)) ?? 0;
-  return sharing >= 2 ? "friendly" : "unknown";
+  return isShared(abundancyKey(sigma, value, range.max), range)
+    ? "friendly"
+    : "unknown";
 }
 
 /** Friendliness of n, with its known result when one exists. Throws a RangeError outside 1 to max. */
@@ -31,24 +32,10 @@ export function friendliness(n: bigint, range: RangeContext): Friendliness {
 
 // 🔏 Private Functions
 
-/** Counts the m in 1 to max for each reduced abundancy, once per range. */
-function abundancyCountsOf(range: RangeContext): Map<string, number> {
-  const cached = ABUNDANCY_COUNTS.get(range);
-  if (cached !== undefined) return cached;
-
-  const counts = new Map<string, number>();
-  for (let m = 1; m <= range.max; m++) {
-    const key = abundancyKey(valueAt(range.sigma, m), m);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  ABUNDANCY_COUNTS.set(range, counts);
-  return counts;
-}
-
-/** The reduced fraction sigma / m, so equal abundancy values share a key. */
-function abundancyKey(sigma: number, m: number): string {
+/** The reduced fraction sigma / m as one exact number, equal for equal abundancy. */
+function abundancyKey(sigma: number, m: number, maximum: number): number {
   const divisor = gcd(sigma, m);
-  return `${sigma / divisor}/${m / divisor}`;
+  return (sigma / divisor) * (maximum + 1) + m / divisor;
 }
 
 /** Throws a RangeError unless n is from 1 to maximum. */
@@ -61,6 +48,34 @@ function assertInRange(n: bigint, maximum: number): void {
 /** The greatest common divisor of two positive integers. */
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);
+}
+
+/** Whether two or more m in 1 to max have this abundancy, by binary search. */
+function isShared(key: number, range: RangeContext): boolean {
+  const sorted = sortedKeysOf(range);
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (valueAt(sorted, middle) < key) low = middle + 1;
+    else high = middle;
+  }
+
+  return sorted[low + 1] === key;
+}
+
+/** The keys of 1 to max in order, built once per range. */
+function sortedKeysOf(range: RangeContext): Float64Array {
+  const cached = SORTED_ABUNDANCY_KEYS.get(range);
+  if (cached !== undefined) return cached;
+
+  const sorted = new Float64Array(range.max);
+  for (let m = 1; m <= range.max; m++) {
+    sorted[m - 1] = abundancyKey(valueAt(range.sigma, m), m, range.max);
+  }
+  sorted.sort();
+  SORTED_ABUNDANCY_KEYS.set(range, sorted);
+  return sorted;
 }
 
 /** The entry at index of a table that every caller keeps in range. */

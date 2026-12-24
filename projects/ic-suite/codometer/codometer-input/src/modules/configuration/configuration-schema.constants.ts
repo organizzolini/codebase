@@ -12,6 +12,7 @@ import {
 } from "@codometer/interface";
 import { z } from "zod";
 
+import { codometerChangesSchema } from "./changes-schema.constants";
 import {
   MISSING_FORMAT_MESSAGE,
   NEGATION_PREFIX,
@@ -168,6 +169,7 @@ const markdownOutputSchema: z.ZodType<CodometerMarkdownOutput> = z
 /** Validates a configuration file; Zod silently drops removed fields. */
 export const codometerConfigurationSchema: z.ZodType<CodometerConfiguration> = z
   .object({
+    changes: codometerChangesSchema.optional(),
     // A counter is addressed by its own label, so two sharing one would make
     // every `outputs[].custom` selection of either ambiguous.
     custom: z

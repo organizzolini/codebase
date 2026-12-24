@@ -2,6 +2,8 @@
 
 /** Arguments accepted by the Jupyter analyzer. */
 export interface AnalyzeJupyterArguments {
+  /** The folder the Python command runs in, when it is not the measured one. */
+  commandDirectory?: string | undefined;
   notebookFiles: string[];
   pythonCommand: string;
   workingDirectory: string;

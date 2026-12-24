@@ -54,6 +54,7 @@ export function LayoutStrip(
     <QueryStrip
       added={properties.facets}
       className={className}
+      menus={properties.menus}
       model={{
         closeOnPick: true,
         facets: [

@@ -40,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **migrator**:
 - **modality**: Zodiac sign modality tag branch (`sign_zodiac_modality`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
 - **ne**:
+- **pause**: Deactivating the analytical ingest's pg_cron job, which cancels its current run, before a test runs its command; `pauseCronJob` does it.
 - **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
 - **plpgsql**:
 - **polarity**: Zodiac sign polarity tag branch (`sign_zodiac_polarity`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).

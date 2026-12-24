@@ -15,6 +15,9 @@ formatter for manual or non-default use; it is not what a target runs.
 nx run <project>:lint-code --configuration=write
 ```
 
+Never run the `oxfmt` binary yourself: from a project folder it does not find that
+configuration, and reflows every file it is given to its own defaults.
+
 ## Import groups
 
 `perfectionist/sort-imports` enforces the order, with exactly one blank line

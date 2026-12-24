@@ -148,14 +148,19 @@ and rewritten when a setting next changes.
   `season:spring`, `apsis:perihelion` or `apsis:aphelion`, and `sky:whole`. A
   value that names none of these is ignored. A change to `skyfield.altBottom`
   or `skyfield.lon` releases it, keeping the view.
+- Changing to the Skyfield layout focuses `sky:whole`, and changing to another
+  goes back to the default drift, dropping the focus: both clear
+  `skyfield.altBottom`, `skyfield.lon` and `skyfield.vFov`. The view glides between the two, unless
+  the reader prefers reduced motion. A link opened in either draws as written.
 - `skyfield.debug=true` draws the zoomed-out tuning view.
 
 ## Stars and constellations
 
-The API draws the skyfield from its `stars`, `constellations` and
+The API builds the skyfield from its `stars`, `constellations` and
 `constellation_edges` tables, which `caelundas-cli`'s `skyfield` command fills,
-and this app shows the SVG its `skyfield` query returns. The list of all 88
-constellations in the Display menu is a constant in `skyfield.constants.ts`.
+and this app draws on a canvas the coordinates its `skyfield` query returns.
+The list of all 88 constellations in the Display menu is a constant in
+`skyfield.constants.ts`.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
 v4.1, stored to magnitude 6.5 at declination -45 degrees or north, plus any

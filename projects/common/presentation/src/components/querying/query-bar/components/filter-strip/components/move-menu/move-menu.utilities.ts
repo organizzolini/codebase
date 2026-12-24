@@ -1,3 +1,4 @@
+import { NUMBER_OPERATORS } from "../../../../query-bar.constants";
 import { RANGE_PREFIX, TEXT_PREFIX } from "../../filter-strip.constants";
 import { TEXT_OPERATORS } from "../text-panel/text-panel.constants";
 
@@ -63,7 +64,7 @@ export function toMoveMenu(
   const { index, onRules, rules, targets, texts } = context;
   let current = rule.field;
 
-  if (rule.operator === "BETWEEN") {
+  if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
     current = `${RANGE_PREFIX}${rule.field}`;
   } else if (texts.has(rule)) {
     current = `${TEXT_PREFIX}${rule.field}`;
@@ -81,6 +82,20 @@ export function toMoveMenu(
     },
     value: [current],
   };
+}
+
+/** A valueless number rule: its first operator, else a range. */
+export function toNumberRule(
+  field: string,
+  attribute: QueryAttribute | undefined,
+): QueryFilterRule {
+  const { continuous } = attribute ?? {};
+  const operator =
+    continuous?.kind === "number" ? continuous.operators?.[0] : undefined;
+
+  return operator === undefined
+    ? { field, operator: "BETWEEN", values: ["", ""] }
+    : { field, operator, values: [] };
 }
 
 /** A range rule's bounds as the range panel takes them, `negated` as Outside. */
@@ -138,6 +153,27 @@ export function toTextRule(
   };
 }
 
+/** The rules less those of an attribute's range, or of its text. */
+export function toWithoutKind(
+  rules: readonly QueryFilterRule[],
+  attribute: QueryAttribute | undefined,
+  { field, isText }: Readonly<{ field: string; isText: boolean }>,
+): QueryFilterRule[] {
+  const others: QueryFilterRule[] = [];
+
+  for (const rule of rules) {
+    // An IS beside options picks them, so it is no text rule.
+    const isPick = rule.operator === "IS" && attribute?.discrete;
+    const isTicked = isText
+      ? !Object.hasOwn(NUMBER_OPERATORS, rule.operator) && !isPick
+      : Object.hasOwn(NUMBER_OPERATORS, rule.operator);
+
+    if (rule.field !== field || !isTicked) others.push(rule);
+  }
+
+  return others;
+}
+
 // 🔏 Private Functions
 
 /** The valueless rule a move to a target leaves. */
@@ -147,7 +183,12 @@ function toMovedRule(
   { catalog, texts }: FilterFacetContext,
 ): QueryFilterRule {
   if (target.startsWith(RANGE_PREFIX)) {
-    return toRangeRule(target.slice(RANGE_PREFIX.length));
+    const field = target.slice(RANGE_PREFIX.length);
+
+    return toNumberRule(
+      field,
+      catalog.attributes.find((entry) => entry.slug === field),
+    );
   }
 
   if (target.startsWith(TEXT_PREFIX)) {

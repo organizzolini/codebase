@@ -7,6 +7,9 @@
 
 import type {
   CodometerAnalysis,
+  CodometerChangeKind,
+  CodometerChanges,
+  CodometerChangeType,
   CodometerCommentLanguage,
   CodometerCompression,
   CodometerFormat,
@@ -23,6 +26,34 @@ export interface LoadedConfiguration {
   path: string;
 }
 
+/** Change types with every default filled in. */
+export interface ResolvedCodometerChanges {
+  ignore: string[];
+  projects: CodometerChanges["projects"];
+  /** In report order. */
+  types: ResolvedCodometerChangeType[];
+}
+
+/** A change type whose globs are lists; unused ones are empty. */
+export interface ResolvedCodometerChangeType {
+  changes: CodometerChangeKind[];
+  countsIgnored: boolean;
+  emoji: string;
+  exclude: string[];
+  extent: NonNullable<CodometerChangeType["extent"]>;
+  files: string[];
+  folders: string[];
+  label: string;
+  name: {
+    from: "declaration" | "file" | "folder";
+    prefix: string | undefined;
+    selectors: string[];
+    trimSuffix: string | undefined;
+  };
+  plural: string;
+  selector: string | undefined;
+}
+
 /** A `comment` selector with its severity filled in. */
 export interface ResolvedCodometerCommentSelector {
   kind: CodometerSymbolKind | undefined;
@@ -35,6 +66,8 @@ export interface ResolvedCodometerCommentSelector {
 
 /** Configuration with every default applied, so analyzers never see gaps. */
 export interface ResolvedCodometerConfiguration {
+  /** Absent when the configuration lists no changes. */
+  changes?: ResolvedCodometerChanges | undefined;
   /** Every counter this configuration measures, with defaults applied. */
   custom: ResolvedCodometerCustomStatistic[];
   /** Stays `undefined` when nothing named one, so every path must qualify. */

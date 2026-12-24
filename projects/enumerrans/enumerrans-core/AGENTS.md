@@ -6,9 +6,10 @@
 
 ## Rules
 
-- A number's answers come from computation. A hard-coded result belongs only in `ALIQUOT_FATE_EXCEPTIONS` or `FRIENDLINESS_KNOWN_RESULTS`, each with its OEIS source.
-- `createRangeContext` costs more than the square of its bound, so check `MAX_NUMBER` in enumerrans-cli before raising a range.
-- Keep each fixture a verbatim OEIS b-file with its source line.
+- A number's answers come from computation. A hard-coded result belongs only in the `_ROOT_GAPS` lists, from Garambois's database, or `FRIENDLINESS_KNOWN_RESULTS`, from OEIS; each names its source.
+- Check `MAX_NUMBER` in enumerrans-cli before raising a range.
+- A range's tables are typed arrays, 26 MB at 1,000,000. Keep new ones typed.
+- Keep each fixture a verbatim OEIS b-file or table with its source line.
 
 ## Modules
 
@@ -21,4 +22,4 @@
   never returned by `classify`, so its numbers come through the graph.
   `TAG_ANCESTORS`, `childrenOf`, `isBelow` and `CARRIED_BRANCHES` answer what
   the graph holds.
-- `classify`, `divisors`, `friendliness` and `sequences`: the number theory.
+- `classify`, `divisors`, `friendliness`, `sequences` and `sieves`: the number theory.

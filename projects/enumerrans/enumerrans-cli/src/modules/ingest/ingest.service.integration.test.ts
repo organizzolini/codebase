@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS, TAGS } from "@codebase/enumerrans-core";
+import { TAGS } from "@codebase/enumerrans-core";
 import {
   ENUMERRANS_DATABASE_ENTITIES,
   ENUMERRANS_DATABASE_MIGRATIONS,
@@ -25,7 +25,11 @@ import {
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
-import { numberRows } from "./modules/numbers-ingest/numbers-ingest.utilities";
+import {
+  ingestedNumber,
+  numberRows,
+  numberSource,
+} from "./modules/numbers-ingest/numbers-ingest.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -66,10 +70,41 @@ const JOIN_ROWS_QUERY = `
   union all select 'tag_oeis_sequences', tag_id::text || '>' || oeis_sequence_id, xmin::text from tag_oeis_sequences
   order by 1, 2`;
 
+/** A fingerprint of the numbers step's rows. */
+const ROWS_QUERY = `
+  select 'numbers' as "table", count(*)::text as count, md5(string_agg(t::text, ',' order by t::text)) as rows from numbers t
+  union all select 'number_tags', count(*)::text, md5(string_agg(t::text, ',' order by t::text)) from number_tags t
+  union all select 'divisor_edges', count(*)::text, md5(string_agg(t::text, ',' order by t::text)) from divisor_edges t
+  union all select 'aliquot_edges', count(*)::text, md5(string_agg(t::text, ',' order by t::text)) from aliquot_edges t
+  order by 1`;
+
+/** The transaction that wrote each numbers-step row. */
+const TRANSACTIONS_QUERY = `
+  select distinct "table", written from (
+    select 'numbers' as "table", xmin::text as written from numbers
+    union all select 'number_tags', xmin::text from number_tags
+    union all select 'divisor_edges', xmin::text from divisor_edges
+    union all select 'aliquot_edges', xmin::text from aliquot_edges
+  ) as rows order by 1, 2`;
+
+/** Locks on the app's tables that stop readers. */
+const BLOCKING_LOCKS_QUERY = `
+  select c.relname from pg_locks l
+  join pg_class c on c.oid = l.relation
+  join pg_namespace n on n.oid = c.relnamespace
+  where l.mode = 'AccessExclusiveLock' and n.nspname in ('enumerrans', 'enumerrans_analytical')`;
+
 /** A catalog row, as `CATALOG_QUERY` selects it. */
 interface CatalogRow {
   readonly id: string;
   readonly slug: string;
+  readonly table: string;
+}
+
+/** A table's fingerprint, as `ROWS_QUERY` selects it. */
+interface FingerprintRow {
+  readonly count: string;
+  readonly rows: string;
   readonly table: string;
 }
 
@@ -102,6 +137,14 @@ describe(IngestService, () => {
     await database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY),
     await database.dataSource.query<NumbersRow[]>(NUMBERS_QUERY),
   ];
+
+  /** The rows, read on another connection that will not wait. */
+  const readRows = async (): Promise<FingerprintRow[]> =>
+    await database.dataSource.transaction(async (manager) => {
+      await manager.query("set local lock_timeout = '2s'");
+
+      return await manager.query<FingerprintRow[]>(ROWS_QUERY);
+    });
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
@@ -148,7 +191,7 @@ describe(IngestService, () => {
       [[6]],
     );
     // Friendliness depends on the range, so 6 is computed in the range ingested.
-    const carried = numberRows(100, DEFAULT_SEQUENCE_CAPS).numbers[5]?.tags;
+    const carried = numberRows(numberSource(100), 6, 6).numbers[0]?.tags;
 
     expect(rows.filter(({ slug }) => slug === "perfect")).toHaveLength(1);
     expect(rows.map(({ slug }) => slug)).toStrictEqual(
@@ -241,6 +284,184 @@ describe(IngestService, () => {
       TAGS.map(({ slug }) => [slug, expected.get(slug) ?? 0]),
     );
     expect(expected.size).toBeGreaterThan(TAGS.length / 2);
+  });
+
+  it.each([
+    ["deletes", 100, 50],
+    ["inserts", 50, 100],
+  ])(
+    "never blocks a reader while its %s are uncommitted",
+    async (_writes, from, to) => {
+      expect.hasAssertions();
+
+      await service.ingest(from);
+      const before = await readRows();
+      const numbers = database.module.get(NumbersIngestService);
+      const write = numbers.write.bind(numbers);
+      let during: unknown;
+      let locks: unknown;
+      vi.spyOn(numbers, "write").mockImplementationOnce(async (...options) => {
+        await write(...options);
+        during = await readRows();
+        locks = await database.dataSource.query(BLOCKING_LOCKS_QUERY);
+      });
+
+      await service.ingest(to);
+
+      expect(during).toStrictEqual(before);
+      expect(locks).toStrictEqual([]);
+      await expect(readRows()).resolves.not.toStrictEqual(before);
+
+      await service.ingest(100);
+    },
+  );
+
+  it("leaves the rows a fresh ingest of a smaller maximum would write", async () => {
+    expect.hasAssertions();
+
+    await service.ingest(50);
+    const fewer = await readRows();
+    await database.dataSource.query(
+      "truncate aliquot_edges, divisor_edges, number_tags, numbers",
+    );
+    await service.ingest(50);
+
+    await expect(readRows()).resolves.toStrictEqual(fewer);
+
+    await service.ingest(100);
+  });
+
+  it("writes no row that has not changed on a rerun", async () => {
+    expect.hasAssertions();
+
+    await service.ingest(100);
+    const written =
+      await database.dataSource.query<unknown[]>(TRANSACTIONS_QUERY);
+
+    await service.ingest(100);
+
+    await expect(
+      database.dataSource.query<unknown[]>(TRANSACTIONS_QUERY),
+    ).resolves.toStrictEqual(written);
+  });
+
+  it("writes every column of a number's row", async () => {
+    expect.hasAssertions();
+
+    await service.ingest(840);
+    const values = [12, 25, 276, 840];
+    const rows = await database.dataSource.query<object[]>(
+      "select * from numbers where value = any($1) order by value",
+      [values],
+    );
+    const source = numberSource(840);
+
+    expect(
+      rows.map((row) =>
+        Object.fromEntries(
+          Object.entries(row).map(([column, value]: [string, unknown]) => [
+            column.replaceAll(/_(\w)/gu, (_match, next: string) =>
+              next.toUpperCase(),
+            ),
+            value,
+          ]),
+        ),
+      ),
+    ).toStrictEqual(values.map((value) => ingestedNumber(value, source).row));
+
+    await service.ingest(100);
+  });
+
+  it("repairs a changed, a missing and a stray row", async () => {
+    expect.hasAssertions();
+
+    await service.ingest(840);
+    const rows = await readRows();
+    await database.dataSource.query(
+      "update numbers set aliquot_length = null, quasi_aliquot_length = null where value = 25",
+    );
+    await database.dataSource.query(
+      "update numbers set aliquot_length = 1, quasi_aliquot_length = 999 where value = 840",
+    );
+    // Rows below 1, which no maximum holds.
+    await database.dataSource.query(
+      `insert into numbers select (jsonb_populate_record(n, '{"value": 0}')).* from numbers n where value = 1`,
+    );
+    await database.dataSource.query(
+      `insert into numbers select (jsonb_populate_record(n, '{"value": -1}')).* from numbers n where value = 1`,
+    );
+    await database.dataSource.query(
+      "insert into number_tags (value, tag_id) select v, id from tags, (values (0), (-1)) as stray(v) where slug = 'abundant'",
+    );
+    await database.dataSource.query(
+      "insert into divisor_edges (source, target) values (-1, 0)",
+    );
+    await database.dataSource.query(
+      "insert into aliquot_edges (kind, source, target) values ('aliquot', 0, 1)",
+    );
+    await database.dataSource.query(
+      "update numbers set divisor_sum = 1 where value = 12",
+    );
+    await database.dataSource.query(
+      "delete from divisor_edges where target = 30",
+    );
+    await database.dataSource.query(
+      "insert into divisor_edges (source, target) values (7, 30)",
+    );
+    await database.dataSource.query(
+      "update aliquot_edges set target = 1 where source = 95",
+    );
+
+    await service.ingest(840);
+
+    await expect(readRows()).resolves.toStrictEqual(rows);
+
+    await service.ingest(100);
+  });
+
+  // 15,000 is in the second chunk, after that chunk's numbers are written.
+  it(
+    "leaves every table as it was when a later chunk fails part way",
+    async () => {
+      expect.hasAssertions();
+
+      await service.ingest(100);
+      const before = [await readRows(), await snapshot()];
+      await database.dataSource.query(
+        "alter table divisor_edges add constraint injected_failure check (target <> 15000) not valid",
+      );
+
+      try {
+        await expect(service.ingest(25_000)).rejects.toThrow(
+          "injected_failure",
+        );
+        await expect(
+          Promise.all([readRows(), snapshot()]),
+        ).resolves.toStrictEqual(before);
+      } finally {
+        await database.dataSource.query(
+          "alter table divisor_edges drop constraint injected_failure",
+        );
+      }
+    },
+    CONTAINER_TIMEOUT_MILLISECONDS,
+  );
+
+  // 840 passes our limit, and Garambois's database has it ending.
+  it("shows the fate of a sequence known to end past our limit, without a length", async () => {
+    expect.hasAssertions();
+
+    await service.ingest(840);
+    const rows = await database.dataSource.query<unknown[]>(
+      `select n.aliquot_length as length, t.slug from numbers n
+       join number_tags l on l.value = n.value
+       join tags t on t.id = l.tag_id
+       where n.value = 840 and t.slug = 'terminates'`,
+    );
+
+    expect(rows).toStrictEqual([{ length: null, slug: "terminates" }]);
+
+    await service.ingest(100);
   });
 
   it("walks the divisor edges from 12 to its divisors 1, 2, 3, 4 and 6", async () => {

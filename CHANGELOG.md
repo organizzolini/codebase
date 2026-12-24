@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.29.0](https://github.com/organizzolini/codebase/compare/v7.28.0...v7.29.0) (2026-12-24)
+
+### ✨ Features
+
+* **presentation:** ✨ give the shared query strips the calendar's comparisons, levels and menus ([#3813](https://github.com/organizzolini/codebase/issues/3813)) ([d4b13bc](https://github.com/organizzolini/codebase/commit/d4b13bceff221d16bebc16eb0782ca04c6120052)), closes [#3812](https://github.com/organizzolini/codebase/issues/3812), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
+## [7.28.0](https://github.com/organizzolini/codebase/compare/v7.27.1...v7.28.0) (2026-12-24)
+
+### ✨ Features
+
+* **caelundas:** ✨ draw the skyfield on canvas and glide between layouts ([#3806](https://github.com/organizzolini/codebase/issues/3806)) ([5800ded](https://github.com/organizzolini/codebase/commit/5800ded52069754ed94718cd34bf335929a413a5)), closes [#3398](https://github.com/organizzolini/codebase/issues/3398), references [#3403](https://github.com/organizzolini/codebase/issues/3403) [#3400](https://github.com/organizzolini/codebase/issues/3400) [#3401](https://github.com/organizzolini/codebase/issues/3401) [#3402](https://github.com/organizzolini/codebase/issues/3402) [#3403](https://github.com/organizzolini/codebase/issues/3403) [#3404](https://github.com/organizzolini/codebase/issues/3404) [#3397](https://github.com/organizzolini/codebase/issues/3397) [#3399](https://github.com/organizzolini/codebase/issues/3399)
+
+## [7.27.1](https://github.com/organizzolini/codebase/compare/v7.27.0...v7.27.1) (2026-12-24)
+
+### ♻️ Code Refactoring
+
+* **enumerrans,persistence:** 🔥 remove the roaring bitmaps ([#3720](https://github.com/organizzolini/codebase/issues/3720)) ([9879c8a](https://github.com/organizzolini/codebase/commit/9879c8aaf39c278ff1f5e49d98154ff1922e0077)), closes [#3675](https://github.com/organizzolini/codebase/issues/3675), references [#3711](https://github.com/organizzolini/codebase/issues/3711) [#3671](https://github.com/organizzolini/codebase/issues/3671) [#3711](https://github.com/organizzolini/codebase/issues/3711)
+
 ## [7.27.0](https://github.com/organizzolini/codebase/compare/v7.26.2...v7.27.0) (2026-12-24)
 
 ### ✨ Features

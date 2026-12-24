@@ -85,6 +85,7 @@ The configuration path is required: `ConfigurationService.loadConfiguration`
 takes a `configurationPath` and nothing else, and the CLI refuses a run without
 `--config`. A relative path is resolved against the working directory alone, never the
 repository root; a path naming no file fails with a not-found error.
+A file that cannot be loaded or validated is refused, naming it.
 
 **The named file answers alone**: no ancestor's configuration is folded into
 it. Merging would leave a limit that never applied looking exactly like one
@@ -451,6 +452,97 @@ separate `render` and `write` callbacks:
 Leaving `write` unset keeps the built-in rendering and writing. A `write`
 function returns `false` to report its destination as stale, which is what
 fails a `--check` run; anything else counts as up to date.
+
+## Changes
+
+`changes` says what `codometer compare` lists. A run without it is
+refused. The
+[changes example](../codometer-examples/examples/changes/README.md) runs one.
+
+```ts
+changes: {
+  ignore: ["**/*.md", "**/*.test.ts"],
+  projects: { marker: "**/package.json", configuration: "codometer.config.ts" },
+  types: [
+    {
+      label: "Endpoint",
+      plural: "Endpoints",
+      emoji: "🔌",
+      files: "**/*.controller.ts",
+      selector: "MethodDefinition:has(> Decorator[expression.callee.name='Get'])",
+    },
+  ],
+},
+```
+
+Globs are matched against repository paths. `**` does not enter folders that
+start with a dot, so name such a folder, as in `.github/**/*.yml`.
+
+| Field | Meaning |
+| ----- | ------- |
+| `ignore` | Files never counted or listed |
+| `projects.marker` | Required. A folder holding a file this matches is a project, named after the folder |
+| `projects.configuration` | Required. The file name of each project's configuration, which measures it. Without one, the root's `--config` covers its files |
+| `types` | Required. What to list, in report order. Each needs its own `label`, a `plural`, and an `emoji` |
+
+`ignore` is optional. Each type requires `label`, `plural`, `emoji`, and exactly
+one of `files` and `folders`. The rest is optional:
+
+| Field | Default | Meaning |
+| ----- | ------- | ------- |
+| `files` | — | Globs of the files holding items |
+| `folders` | — | Globs of folders, each one item owning all it holds. A `files` type lists nothing inside one |
+| `selector` | none | An [esquery](https://github.com/estools/esquery) selector finding items inside a TypeScript, JavaScript or HCL file. Not with `folders` |
+| `extent` | `declaration` with a `selector`, else `file` | Which edits count ([declarations first](#which-item-gets-a-file)): the item's `declaration`, its `file`, its `folder`, or its `stem` (the file, and the files beside it starting with its name). Not with `folders` |
+| `exclude` | none | Globs taken back out of `files` or `folders` |
+| `changes` | all four | Which of `created`, `updated`, `deleted` and `moved` get a row. Never empty. A file whose change is left out goes to "Also changed" |
+| `countsIgnored` | `false` | Whether files on `ignore` count for this type |
+| `name.from` | `folder` for `folders`, `declaration` with a `selector`, else `file` | `declaration` (needs a `selector`), `file` (the file name, extension included) or `folder` (the folder's name) |
+| `name.selectors` | none | Selectors tried first, taking the first value inside the item. Not with `folders` |
+| `name.trimSuffix` | none | An ending to drop from the name |
+| `name.prefix` | none | A selector whose value goes in front, with a dot: from the item's class, else from the file. Not with `folders` |
+
+An edit of imports alone, in an item that stayed where it was, reads as moved.
+A type whose `changes` leaves out `updated` gives it no row, and its files go to
+"Also changed". An item whose path changed is moved for either.
+
+Unknown keys under `changes` are refused, as is a selector `esquery` cannot
+read.
+
+### Which Item Gets A File
+
+`declaration` items come first. A change only inside one, of any type, does not
+edit the file, stem or folder item around it, even when its own type gives the
+change no row. A `declaration` item is compared by its own code.
+
+Any other change to a file counts as an edit to the first of these that there is:
+
+1. The items with the `file` extent that are this file.
+2. The `stem` items in its folder with the longest name its name starts with.
+3. The nearest `folder` items above it. A file that declares one of them counts
+   for that one alone.
+
+### Selectors And Names
+
+A selector searches the syntax tree. TypeScript and JavaScript trees are those
+of [`oxc-parser`](https://github.com/oxc-project/oxc), decorators included. An
+HCL file (`.tf`, `.tfvars`, `.hcl`) has these nodes:
+
+| Node | Fields |
+| ---- | ------ |
+| `File` | `body` |
+| `Block` | `kind`, `labels`, `body` |
+| `Attribute` | `name` |
+
+So `Block[kind='resource']` finds every Terraform resource.
+
+A `declaration` name is the node's `id`, else `key`, else `callee`. In HCL it is
+a block's labels joined with dots, or an attribute's name.
+
+`name.selectors` and `name.prefix` take a value from the node they hit: the name
+of an identifier, or a string, number or boolean literal. Other nodes, template
+literals and every HCL node have none. An item that gets no name is called by
+its file name.
 
 ## Exports
 

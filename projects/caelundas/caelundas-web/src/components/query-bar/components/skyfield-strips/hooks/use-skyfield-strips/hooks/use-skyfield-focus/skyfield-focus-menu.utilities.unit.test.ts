@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { parseSkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import {
   buildSkyfieldFocusMenu,
@@ -15,7 +15,7 @@ import {
 import type {
   SkyfieldAlmanacAspect,
   SkyfieldDetailsSnapshot,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 /** A plotted body of the loaded details. */

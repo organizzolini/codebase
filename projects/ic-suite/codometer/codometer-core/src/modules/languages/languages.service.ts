@@ -63,6 +63,7 @@ export class LanguagesService {
         workingDirectory,
       }),
       jupyter: this.jupyterService.analyze({
+        commandDirectory: args.commandDirectory,
         notebookFiles: discoveredFiles.notebookFiles,
         pythonCommand: args.configuration.python.command,
         workingDirectory,
@@ -87,6 +88,7 @@ export class LanguagesService {
     // comment measurement below reads them rather than the files.
     const python = this.pythonService.analyze({
       command: args.configuration.python.command,
+      commandDirectory: args.commandDirectory,
       pythonFiles: discoveredFiles.pyFiles,
       workingDirectory,
     });
