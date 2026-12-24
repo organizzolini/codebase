@@ -95,13 +95,12 @@ export async function queryAnalytical<
   statement: AnalyticalStatement | string,
   parameters: readonly unknown[] = [],
 ): Promise<Row[]> {
+  const sorted = sortedStatement(
+    typeof statement === "string" ? { sql: statement } : statement,
+  );
   await takeQueryPlace();
   try {
-    return await queryInTransaction<Row>(
-      dataSource,
-      typeof statement === "string" ? { sql: statement } : statement,
-      parameters,
-    );
+    return await queryInTransaction<Row>(dataSource, sorted, parameters);
   } finally {
     giveBackQueryPlace();
   }
@@ -328,6 +327,19 @@ async function setDatabaseDuckLakePath(
     "SELECT set_config('ducklake.default_table_path', $1, false)",
     [path],
   );
+}
+
+/** The statement ending in its sort, on a line no comment reaches. */
+function sortedStatement(statement: AnalyticalStatement): AnalyticalStatement {
+  const { sort, sql } = statement;
+  if (sort === undefined) return statement;
+  // Widened, since a cast or plain JavaScript can pass no term.
+  const terms: readonly string[] = sort;
+  if (terms.length === 0 || terms.some((term) => term.trim() === "")) {
+    throw new Error("The analytical query needs a sort");
+  }
+
+  return { ...statement, sql: `${sql}\norder by ${terms.join(", ")}` };
 }
 
 /** Waits until fewer than the limit are running. */

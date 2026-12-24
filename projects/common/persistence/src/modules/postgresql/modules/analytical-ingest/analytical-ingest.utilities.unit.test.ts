@@ -171,6 +171,40 @@ describe("analytical-ingest utilities", () => {
     );
   });
 
+  it("appends the sort to the statement, and runs an unsorted one as given", async () => {
+    const runner = createMock<QueryRunner>({ isTransactionActive: true });
+    runner.query.mockResolvedValue([]);
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    await queryAnalytical(dataSource, {
+      sort: [`"rows" desc`, "position"],
+      sql: "query -- trailing comment",
+    });
+
+    expect(runner.query).toHaveBeenCalledWith(
+      `query -- trailing comment\norder by "rows" desc, position`,
+      [],
+    );
+  });
+
+  it.each([[[]], [[" "]], [["position", ""]]])(
+    "refuses the sort %j before touching the database",
+    async (sort) => {
+      const dataSource = createMock<DataSource>();
+
+      await expect(
+        queryAnalytical(dataSource, {
+          sort: sort as unknown as [string],
+          sql: "query",
+        }),
+      ).rejects.toThrow("needs a sort");
+      expect(dataSource.createQueryRunner).not.toHaveBeenCalled();
+    },
+  );
+
   it("bounds each statement's time, inside the transaction", async () => {
     const runner = createMock<QueryRunner>({ isTransactionActive: true });
     runner.query.mockResolvedValue([]);
