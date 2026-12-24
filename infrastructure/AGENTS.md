@@ -239,7 +239,7 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 
 **Failure**: a draw is one transaction, so a failed one leaves the old meanders, and the pod retries once (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The draw sits idle in its transaction for minutes while it spells a shape, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.
 
-**Duration**: 16 edges takes about a minute on a fast core. 24 edges is estimated, not measured, at about an hour there, about 12 GB of disk while old and new rows both exist, and longer on the shared node.
+**Duration**: 16 edges takes about a minute on a fast core. 24 edges is estimated, not measured, at about an hour there, about 12 GB of disk while old and new rows both exist, and longer on the shared node. Postgres reuses that space for later draws but mostly does not return it to the volume.
 
 ## Troubleshooting
 
