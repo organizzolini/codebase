@@ -1,15 +1,9 @@
 /* cspell:words amoque abaeto abbaeto amabilis puell FULLTEXT amorem amoris Bellum puellamque puellan puellaque puellae puellam giri */
 
-import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import {
-  ConditionOperator,
-  GraphqlServerService,
-  PaginationInput,
-  QueryInput,
-} from "@codebase/interface";
+import { ConditionOperator, type QueryInput } from "@codebase/interface";
 import {
   Lexeme,
   NominalForm,
@@ -29,20 +23,13 @@ import {
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
-import { LexemesService } from "../../../lexemes/lexemes.service";
-import { FormsService } from "../../../lexemes/modules/forms/forms.service";
-import { InflectionsService } from "../../../lexemes/modules/inflections/inflections.service";
-import { LexemeDetailsService } from "../../../lexemes/modules/lexeme-details/lexeme-details.service";
-import { LexemeQueriesService } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.service";
-import { CatalogService } from "../catalog/catalog.service";
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
-import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
-import { MacronsService } from "../search/modules/macrons/macrons.service";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
+import {
+  DICTIONARY_PROVIDERS,
+  query,
+  where,
+} from "../../../../../testing/fixtures/dictionary-queries";
 
 import { DictionaryLemmasService } from "./dictionary-lemmas.service";
-import { DictionaryRankingService } from "./modules/dictionary-ranking/dictionary-ranking.service";
-import { DictionarySelectionService } from "./modules/dictionary-selection/dictionary-selection.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -111,31 +98,11 @@ function filtered(root: object, input: object = {}): QueryInput {
   return query({ ...input, filtering: { root } });
 }
 
-/** A query of one large page, with whatever else is given. */
-function query(input: object = {}): QueryInput {
-  const result = new QueryInput();
-  result.pagination = Object.assign(new PaginationInput(), {
-    page: 1,
-    size: 100,
-  });
-
-  return Object.assign(result, input);
-}
-
 /** A sort of one or more `field order` pairs. */
 function sorted(...levels: [string, "ascending" | "descending"][]): object {
   return {
     sorting: { levels: levels.map(([field, order]) => ({ field, order })) },
   };
-}
-
-/** A condition node. */
-function where(
-  field: string,
-  operator: ConditionOperator,
-  ...values: string[]
-): object {
-  return { condition: { field, operator, values } };
 }
 
 /**
@@ -259,22 +226,7 @@ describe("dictionary lemmas integration suite", () => {
     await ingestAnalytical(database);
     ({ instance: service } = await buildTestingModule(DictionaryLemmasService, {
       providers: [
-        CatalogService,
-        DictionaryFilterSqlService,
-        DictionaryRankingService,
-        DictionaryRequestsService,
-        DictionarySelectionService,
-        FormsService,
-        GraphqlServerService,
-        InflectionsService,
-        LexemeDetailsService,
-        LexemesService,
-        MacronsService,
-        SearchMatchingService,
-        {
-          provide: LexemeQueriesService,
-          useValue: createMock<LexemeQueriesService>(),
-        },
+        ...DICTIONARY_PROVIDERS,
         {
           provide: getRepositoryToken(Lexeme),
           useValue: database.repository(Lexeme),

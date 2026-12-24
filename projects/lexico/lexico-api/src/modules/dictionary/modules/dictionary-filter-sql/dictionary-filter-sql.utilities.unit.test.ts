@@ -10,8 +10,8 @@ import {
 
 import type { FilterWriter } from "./dictionary-filter-sql.types";
 
-/** A writer that records what it binds. */
-function recorder(bound: (string | string[])[]): FilterWriter {
+/** A writer that keeps what it binds. */
+function bindingWriter(bound: (string | string[])[]): FilterWriter {
   return {
     bind: (value) => {
       bound.push(value);
@@ -45,7 +45,7 @@ describe("dictionary filter SQL utilities", () => {
       [ConditionOperator.CONTAINS, String.raw`%a\_%`, "like"],
     ])("binds %s as %s", (operator, pattern, comparison) => {
       const bound: (string | string[])[] = [];
-      const sql = literalTier(recorder(bound), "lemma", {
+      const sql = literalTier(bindingWriter(bound), "lemma", {
         operator,
         values: ["a_"],
       });
@@ -57,7 +57,7 @@ describe("dictionary filter SQL utilities", () => {
 
   describe(similarTier, () => {
     it("bounds the length of a translation, which has no trigram index", () => {
-      const sql = similarTier(recorder([]), "translation", {
+      const sql = similarTier(bindingWriter([]), "translation", {
         edits: 1,
         term: "war",
       });

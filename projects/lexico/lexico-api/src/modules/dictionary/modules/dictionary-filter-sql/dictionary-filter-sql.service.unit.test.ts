@@ -209,6 +209,23 @@ describe(DictionaryFilterSqlService, () => {
     ]);
   });
 
+  it("checks a text filter without asking Postgres", async () => {
+    const query =
+      vi.fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>();
+    const instance = await serviceWith(query);
+    const condition = (field: string): object => ({
+      condition: { field, operator: ConditionOperator.IS, values: ["amo"] },
+    });
+
+    instance.check(filtering(condition("lemma")));
+    instance.check(undefined);
+
+    expect(() => {
+      instance.check(filtering(condition("shade")));
+    }).toThrow("shade");
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it("asks Postgres nothing for a filter without text", async () => {
     const { parameters } = await service.compile(
       filtering({

@@ -1,16 +1,9 @@
 /* cspell:words amica amorem amplius puell puellam unscored */
 
-import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import {
-  ConditionOperator,
-  GraphqlServerService,
-  PaginationInput,
-  QueryInput,
-  QueryStrip,
-} from "@codebase/interface";
+import { ConditionOperator, QueryStrip } from "@codebase/interface";
 import {
   AdjectiveInflection,
   AdverbInflection,
@@ -31,19 +24,13 @@ import {
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
-import { LexemesService } from "../../../lexemes/lexemes.service";
-import { FormsService } from "../../../lexemes/modules/forms/forms.service";
-import { InflectionsService } from "../../../lexemes/modules/inflections/inflections.service";
-import { LexemeDetailsService } from "../../../lexemes/modules/lexeme-details/lexeme-details.service";
-import { LexemeQueriesService } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.service";
+import {
+  DICTIONARY_PROVIDERS,
+  query,
+  where,
+} from "../../../../../testing/fixtures/dictionary-queries";
 import { CatalogService } from "../catalog/catalog.service";
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
-import { DictionaryRankingService } from "../dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
-import { DictionarySelectionService } from "../dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
-import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
-import { MacronsService } from "../search/modules/macrons/macrons.service";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
 
@@ -147,26 +134,6 @@ function counts({ headings }: GraphQLData<LevelPage>): string[] {
   return headings.map(({ count, filter }) => `${filter} ${String(count)}`);
 }
 
-/** A query of one large page, with whatever else is given. */
-function query(input: object = {}): QueryInput {
-  const result = new QueryInput();
-  result.pagination = Object.assign(new PaginationInput(), {
-    page: 1,
-    size: 100,
-  });
-
-  return Object.assign(result, input);
-}
-
-/** A condition node. */
-function where(
-  field: string,
-  operator: ConditionOperator,
-  ...values: string[]
-): object {
-  return { condition: { field, operator, values } };
-}
-
 const GROUP_ATTRIBUTES = new CatalogService()
   .catalog()
   .attributes.filter(({ strips }) => strips.includes(QueryStrip.GROUP))
@@ -244,20 +211,7 @@ describe("dictionary levels integration suite", () => {
     for (const entry of SEEDS) await seed(entry);
     await ingestAnalytical(database);
     const providers = [
-      CatalogService,
-      DictionaryFilterSqlService,
-      DictionaryRequestsService,
-      FormsService,
-      GraphqlServerService,
-      InflectionsService,
-      LexemeDetailsService,
-      LexemesService,
-      MacronsService,
-      SearchMatchingService,
-      {
-        provide: LexemeQueriesService,
-        useValue: createMock<LexemeQueriesService>(),
-      },
+      ...DICTIONARY_PROVIDERS,
       {
         provide: getRepositoryToken(Lexeme),
         useValue: database.repository(Lexeme),
@@ -267,11 +221,7 @@ describe("dictionary levels integration suite", () => {
       providers,
     }));
     ({ instance: lemmas } = await buildTestingModule(DictionaryLemmasService, {
-      providers: [
-        ...providers,
-        DictionaryRankingService,
-        DictionarySelectionService,
-      ],
+      providers,
     }));
   }, DATABASE_TIMEOUT_MILLISECONDS);
 

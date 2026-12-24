@@ -63,33 +63,6 @@ export class DictionaryLemmasService {
     return new Map(rows.map((row) => [row.lexeme_id, row.enclitic] as const));
   }
 
-  /** The ranked rows as lemmas with their parts and matches. */
-  private async lemmasOf(
-    input: GraphQLData<QueryInput>,
-    rows: readonly DictionaryPageRow[],
-    selection: ReadonlySet<string>,
-  ): Promise<GraphQLData<DictionaryLemmaEntity>[]> {
-    const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
-    const lemmas = await this.selectionService.lemmasOf(ids, selection);
-    const hosts = rows.some(({ score }) => score !== null)
-      ? await this.hostsOf(input, ids)
-      : new Map<string, string>();
-
-    // A lemma deleted since the copies were made is left out.
-    return rows.flatMap((row) => {
-      const lemma = lemmas.get(String(row.id));
-
-      return lemma
-        ? [
-            {
-              ...lemma,
-              match: this.matchOf(row, lemma.lemma, hosts.get(lemma.id)),
-            },
-          ]
-        : [];
-    });
-  }
-
   /** How a scored row matched, or null for a row without a score. */
   private matchOf(
     { latin_score: latinScore, score }: DictionaryPageRow,
@@ -117,6 +90,33 @@ export class DictionaryLemmasService {
     };
   }
 
+  /** The ranked rows as lemmas with their parts and matches. */
+  private async rankedLemmasOf(
+    input: GraphQLData<QueryInput>,
+    rows: readonly DictionaryPageRow[],
+    selection: ReadonlySet<string>,
+  ): Promise<GraphQLData<DictionaryLemmaEntity>[]> {
+    const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
+    const lemmas = await this.selectionService.lemmasOf(ids, selection);
+    const hosts = rows.some(({ score }) => score !== null)
+      ? await this.hostsOf(input, ids)
+      : new Map<string, string>();
+
+    // A lemma deleted since the copies were made is left out.
+    return rows.flatMap((row) => {
+      const lemma = lemmas.get(String(row.id));
+
+      return lemma
+        ? [
+            {
+              ...lemma,
+              match: this.matchOf(row, lemma.lemma, hosts.get(lemma.id)),
+            },
+          ]
+        : [];
+    });
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -134,7 +134,7 @@ export class DictionaryLemmasService {
     );
 
     return {
-      lemmas: await this.lemmasOf(input, rows, selection),
+      lemmas: await this.rankedLemmasOf(input, rows, selection),
       pageInfo: {
         ...request.pagination,
         total: Number(rows[0]?.total ?? 0),

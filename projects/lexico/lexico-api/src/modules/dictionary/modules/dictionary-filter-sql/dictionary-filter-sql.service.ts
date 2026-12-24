@@ -77,6 +77,23 @@ export class DictionaryFilterSqlService {
     });
   }
 
+  /** A tree compiled as far as it goes without Postgres, refusing a bad one. */
+  private build(filtering: FilteringInput | undefined): {
+    bound: unknown[];
+    compilation: FilterCompilation;
+    matched: string | undefined;
+  } {
+    const { parameters: bound, writer } = this.writer();
+    const compilation: FilterCompilation = {
+      analytical: [],
+      postgres: writer,
+      texts: [],
+    };
+    const matched = filtering && this.compileNode(compilation, filtering.root);
+
+    return { bound, compilation, matched };
+  }
+
   /** `and` keeps lemmas every child has, `or` any; the best score wins. */
   private combine(
     children: readonly string[],
@@ -386,20 +403,19 @@ export class DictionaryFilterSqlService {
 
   // 🌎 Public Methods
 
+  /** Refuses a bad tree, asking Postgres nothing. */
+  public check(filtering: FilteringInput | undefined): void {
+    this.build(filtering);
+  }
+
   /**
    * Selects `lexeme_id, score, latin_score` in DuckDB, one row per live lemma; scores are null without a scored condition. Placeholders start at `$1`.
    */
   public async compile(
     filtering: FilteringInput | undefined,
   ): Promise<CompiledFilter> {
-    const parameters: unknown[] = [];
-    const { parameters: bound, writer } = this.writer();
-    const compilation: FilterCompilation = {
-      analytical: parameters,
-      postgres: writer,
-      texts: [],
-    };
-    const matched = filtering && this.compileNode(compilation, filtering.root);
+    const { bound, compilation, matched } = this.build(filtering);
+    const { analytical: parameters } = compilation;
     const found = await this.matchesOf(compilation.texts, bound);
     const relations = compilation.texts.map(
       (_, index) =>

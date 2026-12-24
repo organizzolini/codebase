@@ -62,7 +62,8 @@ describe(DictionaryLevelsService, () => {
       headings: [],
       pageInfo: { page: 3, size: 5, total: 0 },
     });
-    expect(filterSqlService.compile).toHaveBeenCalledWith(undefined);
+    expect(filterSqlService.check).toHaveBeenCalledWith(undefined);
+    expect(filterSqlService.compile).not.toHaveBeenCalled();
     expect(requestsService.matched).not.toHaveBeenCalled();
   });
 });
