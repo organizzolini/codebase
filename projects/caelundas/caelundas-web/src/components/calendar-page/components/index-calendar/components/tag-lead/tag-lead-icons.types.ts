@@ -5,7 +5,7 @@
  */
 export interface TagLead {
   /**
-   * The symbol's own icon file, drawn unless emojis are set and it has one.
+   * The symbol's own icon file, which its emoji can replace.
    */
   file?: string;
   kind: "glyph" | "icon";

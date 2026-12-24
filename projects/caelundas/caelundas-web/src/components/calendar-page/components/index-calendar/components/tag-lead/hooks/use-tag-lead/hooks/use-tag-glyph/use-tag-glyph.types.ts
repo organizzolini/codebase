@@ -5,7 +5,7 @@
  */
 export interface UseTagGlyphResult {
   /**
-   * The tag's own icon file, or nothing when its symbol's icon is its own.
+   * The tag's own icon file, if it has one.
    */
   file: string | undefined;
   /**

@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /**
- * Where a symbol is written: first among the symbols, and in which event.
+ * A symbol's place: whether it leads, and its event's name.
  */
 export interface SymbolContext {
   leading: boolean;

@@ -32,3 +32,5 @@ export function toSymbolFiles(
     FILES_BY_COMPOSITE_SYMBOL[symbol] ?? [FILE_BY_SYMBOL[symbol]]
   );
 }
+
+// 🔏 Private Functions

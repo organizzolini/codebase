@@ -62,7 +62,7 @@ export const TagIconsContext =
   createContext<ReadonlyMap<string, string>>(NO_TAG_ICONS);
 
 /**
- * A tag's own icon file by name, where its symbol is shared or missing.
+ * A tag's own icon file, its symbol being shared or missing.
  */
 export const FILE_BY_TAG_NAME: Readonly<Record<string, string>> = {
   ...FILE_BY_EVENT_NAME,

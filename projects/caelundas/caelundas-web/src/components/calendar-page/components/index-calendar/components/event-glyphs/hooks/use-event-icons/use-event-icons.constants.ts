@@ -187,7 +187,7 @@ export const FILE_BY_DECAN: Readonly<Record<string, string>> = {
 };
 
 /**
- * Files for a shared symbol, by lowercase words in the event's name.
+ * Files for a shared symbol, by words in the event's name.
  */
 export const FILES_BY_NAMED_SYMBOL: Readonly<
   Record<string, readonly (readonly [words: string, files: string[]])[]>
