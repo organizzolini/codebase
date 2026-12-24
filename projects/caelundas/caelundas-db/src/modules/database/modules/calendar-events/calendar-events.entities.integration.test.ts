@@ -483,7 +483,7 @@ describe(CalendarEvent, () => {
 
       await expect(installed()).resolves.toStrictEqual([0, 0]);
 
-      await runMigrationsBefore(database, "1798500000000", migrator);
+      await runMigrationsBefore(database, "1798400000000", migrator);
       await migrator.destroy();
 
       // The five copies and the change marks.

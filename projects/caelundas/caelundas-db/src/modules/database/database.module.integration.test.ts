@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { Migration1798200000000 } from "../../../migrations/1798200000000-migration";
+import { Migration1798400000000 } from "../../../migrations/1798400000000-migration";
 import {
   runMigrationsBefore,
   undoMigrationsThrough,
@@ -289,7 +290,7 @@ describe(DatabaseModule, () => {
     );
     await database.dataSource.query(`refresh materialized view tag_trees`);
 
-    await runMigrationsBefore(database, "1798500000000");
+    await runMigrationsBefore(database, "1798400000000");
 
     const keys = await database.dataSource.query<{ key: string }[]>(
       `select "key" from tags order by "key"`,
@@ -502,7 +503,7 @@ describe(DatabaseModule, () => {
     await insertEdge(sign, polarity);
     await insertEdge(sign, dignity);
 
-    await runMigrationsBefore(database, "1798500000000");
+    await runMigrationsBefore(database, "1798400000000");
 
     const signChildren = await database.dataSource.query<
       { key: string; rank: number }[]
@@ -558,7 +559,7 @@ describe(DatabaseModule, () => {
       );
     }
 
-    await runMigrationsBefore(database, "1798500000000");
+    await runMigrationsBefore(database, "1798400000000");
 
     const rows = await database.dataSource.query<
       { is_filterable: boolean; key: string }[]
@@ -629,10 +630,45 @@ describe(DatabaseModule, () => {
     });
   });
 
+  it("lets every tag table be read while the stored events move", async () => {
+    expect.hasAssertions();
+
+    await undoMigrationsThrough(database, "1798400000000");
+    await database.dataSource.query(
+      `insert into tags ("key", name, slug) values ('aspect', 'Aspect', 'aspect')`,
+    );
+    const moving = database.dataSource.createQueryRunner();
+    const reader = database.dataSource.createQueryRunner();
+    await moving.startTransaction();
+
+    try {
+      await new Migration1798400000000().up(moving);
+      await reader.query(`set lock_timeout = '1s'`);
+
+      for (const table of [
+        "tags",
+        "tag_edges",
+        "tag_trees",
+        "calendar_event_tags",
+      ]) {
+        await expect(
+          reader.query(`select count(*) from ${table}`),
+        ).resolves.toHaveLength(1);
+      }
+    } finally {
+      await moving.rollbackTransaction();
+      await reader.query(`reset lock_timeout`);
+      await moving.release();
+      await reader.release();
+      await database.dataSource.query(`delete from tags`);
+      await database.dataSource.runMigrations();
+    }
+  });
+
   it("moves deep tags to every field value they stood for, refusing an unmapped one and a revert", async () => {
     expect.hasAssertions();
 
-    await undoMigrationsThrough(database, "1798500000000");
+    await undoMigrationsThrough(database, "1798400000000");
     await database.dataSource.query(`delete from tags`);
 
     // Each old tag's key and the keys of its parents.
@@ -734,8 +770,8 @@ describe(DatabaseModule, () => {
       ),
     ).resolves.toStrictEqual([{ key: "body" }, { key: "body_mars" }]);
     await expect(
-      undoMigrationsThrough(database, "1798500000000"),
-    ).rejects.toThrow("Migration1798500000000 is one-way");
+      undoMigrationsThrough(database, "1798400000000"),
+    ).rejects.toThrow("Migration1798400000000 is one-way");
 
     await database.dataSource.query(
       `delete from calendar_events where note = 'moved'`,
