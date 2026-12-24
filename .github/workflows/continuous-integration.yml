@@ -638,7 +638,9 @@ jobs:
             emoji: 🧑‍🔬
             exclude: "*,!caelundas-web"
             shard: caelundas-web
-          # The pipeline tests that `vitest:coverage` leaves out of `caelundas-cli`.
+          # The pipeline tests that `vitest:coverage` leaves out of `caelundas-cli`. Keep
+          # the project and configuration names in step with its `project.json`, since a
+          # name that matches nothing passes without a test.
           - target: test-code
             targets: vitest
             configuration: pipeline-1

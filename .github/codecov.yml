@@ -20,3 +20,7 @@ coverage:
 flag_management:
   default_rules:
     carryforward: true
+  individual_flags:
+    # Split into `caelundas-services` and `caelundas-web`, so nothing uploads it now.
+    - name: caelundas
+      carryforward: false

@@ -272,9 +272,9 @@ Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and �
 
 The End to End IC Suite check runs the CLIs through a tarball sandbox and the plugins through a local Verdaccio registry. A draft pull request skips Continuous Integration entirely, so it shows none of these until it is marked ready. CodeQL's `Analyze` jobs are not in the ruleset's required status checks because default setup does not run on `merge_group` events; the ruleset's code-scanning rule and the 💂 Guard leg's pull request check cover CodeQL instead.
 
-Every Test leg also uploads its projects' coverage to [Codecov](https://app.codecov.io/gh/organizzolini/codebase), flagged by leg, on a push to `main` and on a pull request. It signs in with the `CODECOV_TOKEN` Actions secret, which an organization admin copies from Codecov, and a failed upload only warns. `.github/codecov.yml` holds its settings. Coverage appears under each project's `coverage/lcov.info` after `nx run <project>:vitest:coverage`.
+Every Test leg that measures coverage, which the Pipeline legs do not, also uploads its projects' coverage to [Codecov](https://app.codecov.io/gh/organizzolini/codebase), flagged by leg, on a push to `main` and on a pull request. It signs in with the `CODECOV_TOKEN` Actions secret, which an organization admin copies from Codecov, and a failed upload only warns. `.github/codecov.yml` holds its settings. Coverage appears under each project's `coverage/lcov.info` after `nx run <project>:vitest:coverage`.
 
-🧑‍🔬 Test Caelundas runs no tests itself. It passes when every leg of the `test-caelundas-legs` job passes: Services, Web, and two Pipeline legs, which split the suite so a merge group finishes within 12 minutes.
+🧑‍🔬 Test Caelundas runs no tests itself. It passes when every leg of the `test-caelundas-legs` job passes: Services, Web, and two Pipeline legs, which split the suite so a merge group finishes within 12 minutes. The coverage command above leaves out the pipeline tests, so run `nx run caelundas-cli:vitest:pipeline` too after a change to detection.
 
 🚀 Continuous Deployment runs post-merge on `main` to release the workspace and to build and verify the dev container image. Builds are verified before merge, in the merge queue, and a pull request that changes the dev container builds and tests it there too.
 
