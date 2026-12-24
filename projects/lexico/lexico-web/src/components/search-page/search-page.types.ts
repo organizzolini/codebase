@@ -5,12 +5,17 @@ import type {
 
 // 🏷️ Types
 
+/** A read as a server function returns it, a refusal as data. */
+export type ApiAnswer<Result> =
+  | { code: string | undefined; message: string }
+  | { data: Result };
+
 /**
  * What the API answers a query with.
  */
 export interface ApiResponse {
   data?: unknown;
-  errors?: { message: string }[];
+  errors?: { extensions?: { code?: string }; message: string }[];
 }
 
 /**
@@ -26,7 +31,7 @@ export interface ResultNode {
     inflection: LexemeInflection | null;
     lemma: string;
     partOfSpeech: string;
-    principalParts: NodeEdges<{ text: string[] }>;
+    principalParts: NodeEdges<{ text: string[] }> | null;
     pronunciations: NodeEdges<{
       phonetic: null | string;
       variant: string;

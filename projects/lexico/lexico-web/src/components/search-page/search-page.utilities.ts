@@ -8,6 +8,7 @@ import {
 import { matchForms } from "../lexeme-card/lexeme-card.utilities";
 
 import {
+  ApiError,
   connectionSchema,
   DEFAULT_LEXICO_API_URL,
   MATCH_KINDS,
@@ -20,10 +21,42 @@ import type {
   LexemeMatchInfo,
   LexemeResult,
 } from "../lexeme-card/lexeme-card.types";
-import type { ApiResponse, ResultNode } from "./search-page.types";
+import type { ApiAnswer, ApiResponse, ResultNode } from "./search-page.types";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
+
+/**
+ * Reads like `queryApi` within a time limit, returning a failure as words: only a message crosses a server function.
+ */
+export async function answerApi<
+  TResult,
+  TVariables extends Record<string, unknown>,
+>(
+  document: TypedDocumentNode<TResult, TVariables>,
+  variables: TVariables,
+  timeLimit: number,
+): Promise<ApiAnswer<TResult>> {
+  try {
+    const signal = AbortSignal.timeout(timeLimit);
+
+    return { data: await queryApi(document, variables, signal) };
+  } catch (error) {
+    if (error instanceof ApiError && error.code !== "INTERNAL_SERVER_ERROR") {
+      return { code: error.code, message: error.message };
+    }
+
+    // Logged here alone: it may name a host, a port or a stack.
+    console.error(error);
+    const isLate = error instanceof Error && error.name === "TimeoutError";
+    const problem = isLate ? "took too long to answer" : "could not answer";
+
+    return {
+      code: undefined,
+      message: `The dictionary ${problem}. Try again in a moment.`,
+    };
+  }
+}
 
 /**
  * Says how a search matched a lexeme, from the API's tier. Prefix matches count extra letters; fuzzy matches carry edit distance.
@@ -58,6 +91,7 @@ export async function queryApi<
 >(
   document: TypedDocumentNode<TResult, TVariables>,
   variables: TVariables,
+  signal?: AbortSignal,
 ): Promise<TResult> {
   const response = await fetch(
     process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL,
@@ -65,12 +99,15 @@ export async function queryApi<
       body: JSON.stringify({ query: print(document), variables }),
       headers: { "content-type": "application/json" },
       method: "POST",
+      ...(signal && { signal }),
     },
   );
   const body = (await response.json()) as ApiResponse;
 
   if (body.errors?.[0] !== undefined) {
-    throw new Error(body.errors[0].message);
+    const [{ extensions, message }] = body.errors;
+
+    throw new ApiError(message, extensions?.code);
   }
 
   return z.custom<TResult>().parse(body.data);
@@ -133,6 +170,23 @@ export async function searchLatin(query: string): Promise<ResultNode[]> {
 }
 
 /**
+ * A lexeme's forms with the grammar of each beside its kind.
+ */
+export function toLexemeForms(
+  lexeme: Pick<ResultNode["lexeme"], "wordForms">,
+): LexemeFormRow[] {
+  return (lexeme.wordForms?.edges ?? []).map(
+    ({
+      node: {
+        form: { __typename: kind, ...grammar },
+        id,
+        word,
+      },
+    }) => ({ ...grammar, id, kind, word }),
+  );
+}
+
+/**
  * One lexeme's inflection as UI copy expects it, without GraphQL typename.
  */
 export function toLexemeInflection(
@@ -166,8 +220,8 @@ export function toLexemeResult(node: ResultNode, query: string): LexemeResult {
     }),
     matchedForms: matchForms(forms, query, enclitic),
     partOfSpeech: lexeme.partOfSpeech,
-    principalParts: lexeme.principalParts.edges.flatMap(({ node: part }) =>
-      part.text.slice(0, 1),
+    principalParts: (lexeme.principalParts?.edges ?? []).flatMap(
+      ({ node: part }) => part.text.slice(0, 1),
     ),
     pronunciations: toPronunciations(lexeme),
     source,
@@ -209,21 +263,6 @@ function searchLanguage(
   nodes.sort(byScoreDescending);
 
   return nodes;
-}
-
-/**
- * A lexeme's forms with the grammar of each beside its kind.
- */
-function toLexemeForms(lexeme: ResultNode["lexeme"]): LexemeFormRow[] {
-  return (lexeme.wordForms?.edges ?? []).map(
-    ({
-      node: {
-        form: { __typename: kind, ...grammar },
-        id,
-        word,
-      },
-    }) => ({ ...grammar, id, kind, word }),
-  );
 }
 
 /**

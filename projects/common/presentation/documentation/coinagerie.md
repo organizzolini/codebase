@@ -39,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **prime**: A sample option and tag in the query bar's test catalog, `CATALOG` in `query-bar.fixtures.ts`, standing in for any caller's own.
 - **qualifier**: Adjective such as last or next in a relative date phrase, parsed from weekday text by the filters date parser.
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
+- **race**: Waiting for whichever of several promises settles first, with `Promise.race`, as `toBoundedReads` does between a read and a time limit.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
 - **removal**: A facet's Remove, which `use-removal-focus` remembers until the facet is gone so focus can follow to a neighbor.

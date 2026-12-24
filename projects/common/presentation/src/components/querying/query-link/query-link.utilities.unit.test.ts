@@ -7,6 +7,7 @@ import {
   fitOpen,
   readQuery,
   toChosen,
+  toLevelPage,
   withOpen,
 } from "./query-link.utilities";
 
@@ -44,6 +45,44 @@ function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
 }
 
 describe("query-link utilities", () => {
+  describe(toLevelPage, () => {
+    const paged: QueryState = {
+      ...NOTHING_OPEN,
+      pagination: { page: 4, size: 25 },
+    };
+
+    it("takes the query's page at the top", () => {
+      expect(toLevelPage(paged, [], 50)).toStrictEqual({
+        page: 4,
+        query: paged,
+        size: 25,
+      });
+    });
+
+    it("starts an opened heading at page 1 with the query's size", () => {
+      const level = toLevelPage(paged, ["color/red"], 50);
+
+      expect(level.page).toBe(1);
+      expect(level.query.pagination).toStrictEqual({ page: 1, size: 25 });
+    });
+
+    it("reads an opened heading's page from the query, by its path", () => {
+      const open = { ...paged, open: { "color/red>shape/round": 3 } };
+
+      expect(toLevelPage(open, ["color/red", "shape/round"], 50).page).toBe(3);
+    });
+
+    it.each([[[]], [["color/red"]]])(
+      "names the default size at %j when the query names none",
+      (path) => {
+        const level = toLevelPage(NOTHING_OPEN, path, 10);
+
+        expect(level.size).toBe(10);
+        expect(level.query.pagination).toStrictEqual({ page: 1, size: 10 });
+      },
+    );
+  });
+
   describe(readQuery, () => {
     it("falls back to the defaults for a link that holds nothing valid", () => {
       const query = readQuery(
@@ -417,6 +456,31 @@ describe("query-link utilities", () => {
       expect(
         toChosen({ ...value, ...defaults }, value, defaults),
       ).toStrictEqual(value);
+    });
+
+    it("leaves out a selection equal to the default, though not the same one", () => {
+      const next = {
+        ...value,
+        selecting: { attributes: ["weight"] },
+        sorting: defaults.sorting,
+      };
+
+      expect(toChosen(next, value, defaults)).toStrictEqual(value);
+    });
+
+    it("keeps the default's attributes in another order", () => {
+      const next = {
+        ...value,
+        selecting: { attributes: ["b", "a"] },
+        sorting: defaults.sorting,
+      };
+
+      expect(
+        toChosen(next, value, {
+          ...defaults,
+          selecting: { attributes: ["a", "b"] },
+        }).selecting,
+      ).toStrictEqual(next.selecting);
     });
 
     it("keeps what the reader chose", () => {

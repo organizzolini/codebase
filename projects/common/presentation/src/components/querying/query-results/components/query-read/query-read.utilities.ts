@@ -1,5 +1,6 @@
 import { toError } from "../../query-results.utilities";
 
+import type { QueryLevelPage } from "../../../query-link/query-link.types";
 import type {
   QueryReading,
   ReadAnswer,
@@ -8,6 +9,22 @@ import type {
 } from "./query-read.types";
 
 // 🌎 Public Functions
+
+/** What one level's answer depends on; rows are not read with metrics. */
+export function toLevelAsked(
+  level: Readonly<QueryLevelPage>,
+  read: Readonly<{
+    isHeadings: boolean;
+    path: readonly string[];
+    request: string;
+  }>,
+): ReadAsked {
+  const { isHeadings, path, request } = read;
+  const { page, query, size } = level;
+  const metrics = isHeadings ? (query.selecting?.metrics ?? []) : [];
+
+  return { metrics, page, path, request, size };
+}
 
 /** A read's key, and its scope: the key without its page. */
 export function toReadKeys(asked: Readonly<ReadAsked>): {

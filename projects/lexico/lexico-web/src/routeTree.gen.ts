@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DictionaryRouteRouteImport } from './routes/dictionary/route'
 import { Route as HistoryRouteRouteImport } from './routes/history/route'
 import { Route as LibraryRouteRouteImport } from './routes/library/route'
 import { Route as SearchRouteRouteImport } from './routes/search/route'
@@ -18,6 +19,11 @@ import { Route as TextsSlugRouteImport } from './routes/texts/$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DictionaryRouteRoute = DictionaryRouteRouteImport.update({
+  id: '/dictionary',
+  path: '/dictionary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoryRouteRoute = HistoryRouteRouteImport.update({
@@ -43,6 +49,7 @@ const TextsSlugRoute = TextsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dictionary': typeof DictionaryRouteRoute
   '/history': typeof HistoryRouteRoute
   '/library': typeof LibraryRouteRoute
   '/search': typeof SearchRouteRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dictionary': typeof DictionaryRouteRoute
   '/history': typeof HistoryRouteRoute
   '/library': typeof LibraryRouteRoute
   '/search': typeof SearchRouteRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dictionary': typeof DictionaryRouteRoute
   '/history': typeof HistoryRouteRoute
   '/library': typeof LibraryRouteRoute
   '/search': typeof SearchRouteRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/history' | '/library' | '/search' | '/texts/$slug'
+  fullPaths:
+    '/' | '/dictionary' | '/history' | '/library' | '/search' | '/texts/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/history' | '/library' | '/search' | '/texts/$slug'
-  id: '__root__' | '/' | '/history' | '/library' | '/search' | '/texts/$slug'
+  to: '/' | '/dictionary' | '/history' | '/library' | '/search' | '/texts/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/dictionary'
+    | '/history'
+    | '/library'
+    | '/search'
+    | '/texts/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DictionaryRouteRoute: typeof DictionaryRouteRoute
   HistoryRouteRoute: typeof HistoryRouteRoute
   LibraryRouteRoute: typeof LibraryRouteRoute
   SearchRouteRoute: typeof SearchRouteRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dictionary': {
+      id: '/dictionary'
+      path: '/dictionary'
+      fullPath: '/dictionary'
+      preLoaderRoute: typeof DictionaryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/history': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DictionaryRouteRoute: DictionaryRouteRoute,
   HistoryRouteRoute: HistoryRouteRoute,
   LibraryRouteRoute: LibraryRouteRoute,
   SearchRouteRoute: SearchRouteRoute,

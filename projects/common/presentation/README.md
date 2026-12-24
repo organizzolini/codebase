@@ -176,6 +176,17 @@ select, group or sort facet also has an options menu (move, only, fold, remove,
 and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
 sent to the API, shows only a count of its facets.
 
+### Reading ahead
+
+`QueryRead` draws an answer already in its cache while it renders, so a page drawn
+on a server only needs its caches filled. `readResults({ depth, pageSizes,
+readLevel, readRows, value })` reads what a query shows: the first level or the rows, then
+what each open heading on the page holds. It returns plain data for
+`useResults(value, ahead)`, which counts the total from it too. A failed read is
+left out, and the page asks it again. `maximumReads` and `timeLimit`
+(milliseconds) bound it: it answers with what has settled, and the page asks for
+the rest. A catalog that lists no views draws no View strip.
+
 ## Adding Components
 
 ### Add from shadcn Registry
