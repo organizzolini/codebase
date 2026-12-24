@@ -24,7 +24,8 @@ describe(LayoutError, () => {
       />,
     );
 
-    expect(screen.getByRole("alert").textContent).toContain("404");
+    expect(screen.getByText("The API answered 404")).toBeDefined();
+    expect(screen.getByRole("alert")).toBeDefined();
     expect(screen.getByRole("button", { name: "Retry" })).toBeDefined();
   });
 });

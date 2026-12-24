@@ -736,7 +736,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `LayoutError`, announced as an alert, with Retry; a read that fails in a page load fails the
+  `LayoutError`, announced as an alert, with Retry. An answer that is not GraphQL, such as a gateway's
+  error page, is named by its HTTP status (`queryApi`). A read that fails in a page load fails the
   page, and Retry reads the page query again, asking again only for the reads that failed.
 - Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
