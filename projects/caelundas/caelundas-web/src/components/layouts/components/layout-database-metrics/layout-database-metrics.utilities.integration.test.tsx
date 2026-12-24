@@ -413,7 +413,16 @@ describe("metric layouts", () => {
   });
 
   it("shows the Totals' skeleton, not the month, from the moment it is picked until its load lands", async () => {
-    await renderCalendarRoute(`/?${monthParameter("2026-03-04")}`);
+    let release: (() => void) | undefined;
+    const gate = new Promise<boolean>((resolve) => {
+      release = () => {
+        resolve(true);
+      };
+    });
+
+    await renderCalendarRoute(`/?${monthParameter("2026-03-04")}`, {
+      api: { metricsGate: gate },
+    });
     await screen.findByRole("grid", { name: "March 2026" });
 
     await pickCalendarLayout("Totals");
@@ -424,6 +433,9 @@ describe("metric layouts", () => {
 
     expect(screen.queryByTestId("totals-card")).toBeNull();
     expect(screen.queryByRole("grid", { name: "March 2026" })).toBeNull();
+
+    release?.();
+
     await expect(
       screen.findAllByTestId("totals-card", {}, BUILDER_WAIT),
     ).resolves.not.toHaveLength(0);
