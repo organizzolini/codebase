@@ -16,6 +16,9 @@ export default mergeConfig(
         ],
         include: ["src/**/*.ts"],
       },
+      // Two minutes per test, as enumerrans-db allows: pausing the live ingest
+      // alone takes two of Vitest's default five seconds.
+      testTimeout: 120_000,
     },
   }),
 );
