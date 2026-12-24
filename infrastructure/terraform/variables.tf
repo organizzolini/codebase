@@ -64,12 +64,6 @@ variable "node_type" {
   default     = "g6-standard-4"
 }
 
-variable "hostname" {
-  description = "Public host the tunnel serves."
-  type        = string
-  default     = "caelundas.organizzolini.net"
-}
-
 variable "enumerrans_hostname" {
   description = "Public host the tunnel serves Enumerrans on."
   type        = string

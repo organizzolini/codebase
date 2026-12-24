@@ -1,34 +1,10 @@
-# Each project had its own copy of the database module. Without these, a plan destroys the live
-# namespaces with everything in them and generates new database passwords.
+# Without these, a plan destroys the live namespaces with everything in them and generates new
+# database passwords: caelundas's database moved into caelundas-db, and the others each had their
+# own copy of the database module.
 
 moved {
-  from = module.caelundas_database.kubernetes_namespace_v1.caelundas
-  to   = module.database["caelundas"].kubernetes_namespace_v1.application
-}
-
-moved {
-  from = module.caelundas_database.kubernetes_secret_v1.image_pull
-  to   = module.database["caelundas"].module.image_pull_secret.kubernetes_secret_v1.image_pull
-}
-
-moved {
-  from = module.caelundas_database.kubernetes_default_service_account_v1.default
-  to   = module.database["caelundas"].kubernetes_default_service_account_v1.default
-}
-
-moved {
-  from = module.caelundas_database.random_password.caelundas_postgres
-  to   = module.database["caelundas"].random_password.postgres
-}
-
-moved {
-  from = module.caelundas_database.kubernetes_secret_v1.platform
-  to   = module.database["caelundas"].kubernetes_secret_v1.platform
-}
-
-moved {
-  from = module.caelundas_database.kubernetes_secret_v1.caelundas
-  to   = module.database["caelundas"].kubernetes_secret_v1.application
+  from = module.database["caelundas"]
+  to   = module.caelundas_database.module.database
 }
 
 moved {
@@ -65,7 +41,7 @@ moved {
 
 moved {
   from = module.cloudflare.cloudflare_dns_record.organizzolini_caelundas
-  to   = module.caelundas_address.cloudflare_dns_record.public_address
+  to   = module.caelundas_address.module.public_address.cloudflare_dns_record.public_address
 }
 
 moved {

@@ -128,10 +128,13 @@ module "cloudflare" {
 }
 
 module "caelundas_address" {
-  source = "./modules/public-address"
+  source = "../../projects/caelundas/caelundas-web/infrastructure/terraform/address"
 
-  project   = "caelundas"
-  hostname  = var.hostname
+  # The folder names its provider, so the root has to pass it.
+  providers = {
+    cloudflare = cloudflare
+  }
+
   zone_id   = var.cloudflare_zone_id
   tunnel_id = module.cloudflare.tunnel_id
 }
@@ -238,12 +241,15 @@ module "cluster_reader" {
 
   namespace = module.kubernetes.platform_namespace
   port_forward_namespaces = concat(
-    [module.kubernetes.platform_namespace],
+    [module.kubernetes.platform_namespace, module.caelundas_database.namespace],
     [for database in module.database : database.namespace],
   )
-  postgres_reader_secret_names = [for database in module.database : database.reader_secret_name]
-  server                       = local.server
-  certificate_authority_data   = base64encode(local.ca)
+  postgres_reader_secret_names = concat(
+    [module.caelundas_database.reader_secret_name],
+    [for database in module.database : database.reader_secret_name],
+  )
+  server                     = local.server
+  certificate_authority_data = base64encode(local.ca)
 
   # The ClusterRole references nothing that waits for the cluster.
   depends_on = [module.linode.cluster_ready_id]
@@ -251,10 +257,18 @@ module "cluster_reader" {
 
 # 🚀 Applications
 
-# One entry per deployed project, so every database is set up the same way.
+# Every database is the shared module, so each is set up the same way.
+module "caelundas_database" {
+  source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
 module "database" {
   source   = "./modules/database"
-  for_each = toset(["caelundas", "enumerrans", "meanderaw"])
+  for_each = toset(["enumerrans", "meanderaw"])
 
   project            = each.key
   platform_namespace = module.kubernetes.platform_namespace

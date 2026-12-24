@@ -46,6 +46,7 @@
     ],
     "production": [
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+      "!{projectRoot}/infrastructure/terraform/**/*",
       "!{projectRoot}/tsconfig.spec.json",
       "default"
     ],
