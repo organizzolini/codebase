@@ -116,28 +116,19 @@ export async function pauseCronJob(
 
 /**
  * First-start SQL: the local Docker init's role, database, and schema, plus
- * extensions and the right to schedule pg_cron jobs. `analytical` adds DuckLake.
+ * DuckLake, extensions and the right to schedule pg_cron jobs.
  */
 export function postgresInitializationSql(
   connection: PostgresConnection,
   {
-    analytical = false,
     cronDatabase,
     extensions = [],
   }: {
-    readonly analytical?: boolean;
     /** The database pg_cron lives in, from `cron.database_name`. */
     readonly cronDatabase: string;
     readonly extensions?: readonly string[];
   },
 ): string {
-  const analyticalSql = analytical
-    ? [
-        "CREATE EXTENSION pg_duckdb;",
-        "CREATE EXTENSION pg_ducklake;",
-        `GRANT ducklake_superuser TO ${connection.username};`,
-      ]
-    : [];
   return [
     `CREATE ROLE ${connection.username} LOGIN PASSWORD '${connection.password}';`,
     `CREATE DATABASE ${connection.database} OWNER ${connection.username};`,
@@ -149,7 +140,9 @@ export function postgresInitializationSql(
       }
       return `CREATE EXTENSION ${extension} SCHEMA ${connection.schema};`;
     }),
-    ...analyticalSql,
+    "CREATE EXTENSION pg_duckdb;",
+    "CREATE EXTENSION pg_ducklake;",
+    `GRANT ducklake_superuser TO ${connection.username};`,
     `CREATE DATABASE ${requireIdentifier(cronDatabase, "cronDatabase")};`,
     String.raw`\connect ${cronDatabase}`,
     "CREATE EXTENSION pg_cron;",
@@ -204,7 +197,6 @@ export async function resolvePostgresImage(): Promise<string> {
  * admin login.
  */
 export async function startPostgresContainer({
-  analytical = false,
   extensions = [],
   memoryBytes,
   migrations,
@@ -238,7 +230,7 @@ export async function startPostgresContainer({
       {
         content: postgresInitializationSql(
           { ...layout, database },
-          { analytical, cronDatabase, extensions },
+          { cronDatabase, extensions },
         ),
         target: POSTGRES_CONTAINER_INITIALIZATION_PATH,
       },

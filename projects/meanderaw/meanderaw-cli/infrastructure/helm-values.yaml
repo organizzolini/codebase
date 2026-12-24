@@ -1,0 +1,56 @@
+# Values for the meanderaw-cli draw Job.
+# Layered over infrastructure/helm/kubernetes-job/values/base.yaml.
+# The helm-releases command reads `chart`; the chart ignores it.
+chart: kubernetes-job
+image:
+  repository: ghcr.io/organizzolini/meanderaw-cli
+  # The release commit fills the tag with this project's own version, from its package.json.
+  tag: ""
+
+priorityClassName: batch-low
+
+# A failed draw rolls back, so one retry is safe and covers an evicted pod; a failure that repeats stops after it.
+backoffLimit: 1
+
+# 12 hours, over both attempts: a 24-edge draw is about an hour on a fast core, and the shared node is several times slower.
+activeDeadlineSeconds: 43200
+
+# The image runs `node`; the entry file and the CLI's subcommand follow.
+args:
+  - main.js
+  - draw
+
+# The draw workflow replaces these with the database its `environment` input names and its `edges` input.
+database: meanderaw_staging
+edgeBudget: "16"
+
+resources:
+  requests:
+    cpu: 250m
+    # The one node rarely has 1Gi unreserved, and a pod that asks for more than it has never starts.
+    memory: 384Mi
+  limits:
+    cpu: "1"
+    memory: 1536Mi
+
+env:
+  - name: MEANDERAW_POSTGRES_HOST
+    value: postgres-rw.organizzolini.svc.cluster.local
+  - name: MEANDERAW_POSTGRES_PORT
+    value: "5432"
+  - name: MEANDERAW_POSTGRES_DATABASE
+    value: "{{ .Values.database }}"
+  - name: MEANDERAW_POSTGRES_SCHEMA
+    value: meanderaw
+  - name: MEANDERAW_POSTGRES_USERNAME
+    value: meanderaw_username
+  - name: MEANDERAW_POSTGRES_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: meanderaw-postgres
+        key: password
+  - name: DRAW_EDGE_BUDGET
+    value: "{{ .Values.edgeBudget }}"
+  # One core: draw on the main thread. A worker is no faster there and takes about 250 MiB more.
+  - name: DRAW_WORKERS
+    value: "0"

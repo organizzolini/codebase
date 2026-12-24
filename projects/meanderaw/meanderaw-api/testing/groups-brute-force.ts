@@ -204,7 +204,7 @@ export const only = (rule: Rule): Group => ({
 /** A fixture as the row the draw run would write. */
 export function toRow(fixture: Fixture): ReturnType<typeof meanderRow> {
   return meanderRow({
-    characteristics: {
+    attributes: {
       ...(fixture.junctionCount > 0
         ? { junctionCount: fixture.junctionCount }
         : {}),

@@ -127,7 +127,6 @@ describe("analytical ingest", () => {
 
   beforeAll(async () => {
     container = await startPostgresContainer({
-      analytical: true,
       migrations: [FixtureAnalyticalMigration1700000000000],
       project: "fixture",
     });
@@ -482,7 +481,6 @@ describe("analytical ingest", () => {
 
     beforeAll(async () => {
       lakeContainer = await startPostgresContainer({
-        analytical: true,
         migrations: [FixtureLakeMigration1700000000001],
         project: "fixture",
       });

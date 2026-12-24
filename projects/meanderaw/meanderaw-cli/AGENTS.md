@@ -9,72 +9,77 @@ the database assigns, which changes on every draw run and must never reach commi
 files, no procedural motif service, and no `--type`/`--modifier` command line.
 Generation is lattice-first: a budgeted enumeration produces every structurally distinct
 repeat within reach, one generic renderer draws each one from its decoded Code, and what a
-meander is gets _measured off_ the result rather than chosen before it. See "One Command" and "Output Layout" in [README.md](./README.md).
+meander is gets _measured off_ the result rather than chosen before it. See "One Command" and "Output" in [README.md](./README.md).
 
 **The corpus is two halves that partition it, and the partition is load-bearing.**
-Rows with `isHardcoded` true hold the 963 meanders of the historical corpus past the sixteen
+Rows with `isHardcoded` true hold the meanders of the historical corpus past the sixteen
 edges it was extracted against, extracted once as Codes from the retired file tree;
 `CorpusService.isPreserved` is the filter, by shape against the fixed
 `HISTORICAL_CORPUS_EDGE_BUDGET` rather than the draw run's own budget, so raising
-`EDGE_BUDGET` never drops one. Rows with it false hold what `EnumerationService` walks — the
-twenty-five shapes the edge budget admits, one meander per symmetry class. The corpus is
-ingested first, and the draw run skips any Code a hardcoded row already holds, so a hardcoded
-row keeps its Code. Only enumerated meanders are folded by
-symmetry: a hardcoded mirror or flip of an enumerated meander stays a row of its own.
-`draw-run.service.integration.test.ts` pins how many entries are preserved.
+`EDGE_BUDGET` never drops one. Rows with it false hold what `EnumerationService` walks, one
+meander per symmetry class. A historical Code that is also enumerated is stored once, as
+hardcoded. Only enumerated meanders are folded by symmetry: a hardcoded mirror or flip of an
+enumerated meander stays a row of its own. `draw-enumeration.service.integration.test.ts`
+pins how many there are of each.
 
 **What bounds the enumeration is one edge budget, not a column cap.** A repeat of `rows` by
 `columns` holds `columns * (2 * rows - 1)` edges, its only degrees of freedom — so a shape
 holds `2 ** edges` repeats and rows and columns are not independent knobs. `EDGE_BUDGET`
-caps that edge count at 24, overridable through `DRAW_EDGE_BUDGET`, and
-`DRAW_MINIMUM_ROWS` sets the floor at 2, which between them admit twenty-five shapes: 2×1
-through 2×8, 3×1 through 3×4, 4×1 through 4×3, 5×1, 5×2, 6×1, 6×2, and 7×1 through 12×1. A
-shape past the budget is refused rather than enumerated slowly. Raising it is a one-line
-change with a visible effect on the shapes `enumeration.service.unit.test.ts` asserts — which
-is the point of it being one number. The suites that run a whole draw run pin their own budget
-of 12 through `DRAW_TEST_EDGE_BUDGET` in `testing/draw-run.ts`, so raising the default
-does not slow them.
+caps that edge count at 24, overridable through `DRAW_EDGE_BUDGET`, `DRAW_MINIMUM_ROWS`
+sets the floor at 2, and single columns stop at `DRAW_MAXIMUM_SINGLE_COLUMN_ROWS`, 8.
+`enumeration.service.unit.test.ts` asserts the shapes, and that they total 1,484,759
+meanders by the symmetry formula. A shape past the budget is refused rather than enumerated
+slowly. The suites that run a whole draw run pin their own budget of 12 through
+`DRAW_TEST_EDGE_BUDGET` in `testing/draw-run-budget.ts`, so raising the default does not
+slow them.
 
-**A draw run keeps one meander per symmetry class, and draws them across threads.**
+**A draw run keeps one meander per symmetry class, and measures them across threads.**
 `TileEnumerationService.orbitMinima` walks every edge assignment as a bitmask and keeps
 only those no element of the symmetry group sends lower — one per class, without building
 the rest — and `canonicalTile` folds each to the representative the corpus stores. The
 rest of the class is recorded, not lost: `symmetricalCodes` holds the Codes of its mirror,
 flip, and both, each at its own canonical rotation (a column shift is already folded by
-`canonicalRotation`). Drawing a row is the expensive part, so `DrawPoolService` deals each
-shape's minima in batches to `DRAW_WORKERS` threads booted from `src/worker.ts`, sorts
-the rows back into edge-key order, and the main thread inserts them with one prepared
-multi-row `INSERT` per chunk. `DRAW_WORKERS=0` draws in-process, which every suite pins
-through `DRAW_TEST_WORKERS`; `draw-pool.service.integration.test.ts` is the one that
-drives real threads.
+`canonicalRotation`). `DrawEnumerationService` goes shape by shape, by rows then columns:
+it has `DrawPoolService` spell the shape's Codes, sorts them with the historical ones,
+then has them measured. The pool deals batches to `DRAW_WORKERS` threads
+booted from `src/worker.ts`, answers in batch order, and holds at most two batches a thread
+ahead of the writer. `DRAW_WORKERS=0` computes in-process, which every whole-draw suite
+pins; `draw-pool.service.integration.test.ts` and
+`draw-enumeration.service.integration.test.ts` drive real threads. The order must be the same
+on every run and for any number of workers.
 
-**A draw run commits nothing.** The rows live in Postgres, and `output/index.html` and a page
-per pattern characteristic (`output/patterns/<key>.html`) are written on every draw run but
-gitignored — at the default budget they are gigabytes of HTML. `DrawIndexService.build`
-hands each page over as an async iterable of pieces, read from
-`DatabaseService.patternRows` a batch at a time, because a page outgrows a
-JavaScript string; never build one as a single string or read every row first.
+**A draw is one transaction on one connection.** `DrawRunService` deletes, writes through
+`DrawWriteService`, and drops the number values nothing holds last. Delete, never `TRUNCATE`: it
+takes an exclusive lock, so readers would not keep the old rows until the commit. Only
+`VACUUM ANALYZE` comes after it. A draw writes no file.
 
-**There are no families: a meander is filtered by its Characteristics.** No row stores a
-label. A _pattern characteristic_ is a compound boolean under `compound/pattern/` — `isWhirl`,
-`isArcade`, and so on — built only from other Characteristics, and listed in
-`PATTERN_CHARACTERISTIC_KEYS`. A meander can hold several patterns or none; most of the
-enumerated space holds none, which is the design rather than a gap. Adding a pattern means
-adding an evaluator there and its key to that list, never a motif service or a stored column.
+**There are no families: a meander is filtered by its Attributes.** No row stores a
+label. An Attribute is either _measured_ from the drawing by its own evaluator service, or
+_combined_ from other Attributes, `rows` and constants. A combined one is an expression tree
+under `modules/attribute-expressions/`, its only definition, which
+`AttributeExpressionsService` evaluates; never write it an evaluator too. A tree reads the
+repeating unit's width as `unitColumns`, a measured attribute of its own, since a meander's
+`columns` is the width it is filed at. A _pattern attribute_ is a combined boolean such as
+`isWhirl`, whose metadata says `field: "pattern"`. A meander can hold several patterns or
+none. Adding one means adding its tree and its key, never a motif service or a stored
+column. Links are written only by a draw, so a changed definition needs a redraw.
+
+**Every attribute is a field or a value of one field.** `AttributeCatalogService.sync` writes
+them into `attributes`, and each combined one's tree into `attribute_expressions`, from
+`modules/attributes/modules/attribute-catalog/`; `addValues` adds a value per number found.
+Each number is a field, listed under its metadata's `section`; a yes-or-no attribute is a
+value of its metadata's `field`: `pattern`, `comparison` or `trait`. A new key without one is
+refused. A value's slug spells its point as `-` (`density-0-25`), since a query's path names
+attributes by slug.
 
 **A hardcoded row is measured, never labelled.** The historical corpus keeps only each
 entry's Code and shape; the directory a drawing was once filed under is gone, so a hardcoded
 meander holds a pattern for exactly the reason an enumerated one does.
 
-**A duplicate lattice address within one half is a build failure.** The unique index over
-`code` refuses a second insert. Across the halves the hardcoded row wins by design: the
-corpus is ingested first and the draw run skips the Codes it already holds, which is a skip
-rather than an upsert — an enumerated meander never overwrites a row.
-
 **No row stores its drawing.** The renderer draws each meander from its Code, rows, and
-columns when the index pages are built, so a renderer change needs no database change at
-all. Nothing currently checks the database against a fresh draw run, either; a Code's
-uniqueness is the one property the schema enforces.
+columns, so a renderer change needs no database change at all. Nothing currently checks the
+database against a fresh draw run, either; a Code's uniqueness is the one property the
+schema enforces.
 
 ### The charter, and what became of its gate
 
@@ -85,16 +90,16 @@ measurements behind it, is in [README.md](./README.md), under "Meander Charter".
 
 **The property test that gated them is gone with the corpus it drawn.** It measured every
 drawing the procedural draw run produced, and that draw run no longer exists; the structural
-facts it asserted are now computed per row by `CharacteristicsService` and stored in the
-bridge's rows (`meander_characteristics`), so they are queryable rather than gated.
+facts it asserted are now computed per meander by `AttributesService` and stored as its
+links to `attributes`, so they are queryable rather than gated.
 Rebuilding a gate over the database is open work, not something this project claims to
 have.
 
-**Every Characteristic is a catalog row and, where it holds, a bridge row, and a missing row
-means zero or `false`.** No Characteristic has a column of its own, so adding one needs no
-schema change.
-Raw SQL reads one by joining `meander_characteristics` to `characteristics` on its key; a
-meander with no row for it holds 0, so a zero filter needs an anti-join.
+**A meander holds an attribute as a row of `meander_attributes`.** No row means zero or
+`false`, so a zero filter needs an anti-join. No Attribute has a column of its own, so
+adding one needs no schema change. A full draw fills only these tables; `--code` also
+writes the old `characteristics` catalog and `meander_characteristics` rows, which the API
+still reads.
 
 The three invariants that most often catch a change:
 
@@ -105,7 +110,7 @@ The three invariants that most often catch a change:
   the lattice-first corpus relaxes both wholesale: the enumerated space is every subset of
   a repeat's edges, junctions and crossings included. `forkCount` and `crossCount`, and the
   four directional fork counts behind them (`northForkCount`/`southForkCount`/
-  `eastForkCount`/`westForkCount`), are recorded in each row's `characteristics` map
+  `eastForkCount`/`westForkCount`), are recorded in each row's `attributes` map
   rather than forbidden.
 - **Band, not field.** Canvas height is fixed and `rows` sets density, not size. These
   patterns are meant for borders.
@@ -114,7 +119,7 @@ Two things that look like defects and are not:
 
 - **Gaps wider than one stroke where a band terminates** are expected, and owned by
   [#338](https://github.com/Organizzolini/codebase/issues/338). Do not chase them.
-- **Most enumerated rows holding no pattern characteristic at all** is the design.
+- **Most enumerated rows holding no pattern attribute at all** is the design.
   Enumeration produces every structurally distinct repeat within budget, and which patterns
   hold is measured afterwards.
 
@@ -132,17 +137,18 @@ nx run configuration:codependix:write
 
 ```bash
 nx run persistence:postgres:up     # The local Postgres the database lives in
-nx run meanderaw-db:migration:run             # Build or update the meanders table
-nx run meanderaw-cli:start                    # Clear the meander rows, then draw every meander back into them
+nx run meanderaw-cli:start                    # Replace every meander row with a fresh draw
 nx run meanderaw-cli:typecheck-code,lint-code,format-code,deprecate-code,guard-code   # Every static check, in one graph
 nx run meanderaw-cli:typecheck       # tsc --noEmit
 nx run meanderaw-cli:oxfmt           # Formatting
 ```
 
 This application has **one default command, `draw`**, so `start` runs it,
-and it always writes the database `MEANDERAW_POSTGRES_DATABASE` names. With no arguments it delegates to `DrawRunService`, which clears that
-database's meander rows and draws every meander the application can draw back into it — the historical corpus's hardcoded Codes beyond the budget, then the lattice's unit space enumerated through `DrawEnumerationService` and rendered into index pages through `DrawIndexService` (both nested under `draw-run/modules/`, while `DrawRecordService` stays shared across `draw-code`, `draw-worker`, and `corpus`). With
-`--rows`, `--columns`, and `--code` it decodes, measures, and persists that one through `DrawCodeService`:
+and it always writes the database `MEANDERAW_POSTGRES_DATABASE` names. With no arguments it
+delegates to `DrawRunService`, which replaces that database's meander rows with every meander
+the application can draw. With `--rows`, `--columns`, and `--code`, `DrawCodeService` draws that
+one in one transaction: catalog, row and links. A meander without links
+cannot be shown, so nothing stores one without them.
 
 **Nothing but `start` runs the command**, so no aggregate target — `guard-code`, `lint-code`,
 or any other — rewrites the database as a side effect. Keep it that way: a `dependsOn` on
@@ -158,16 +164,30 @@ meanderaw variable carries the `MEANDERAW_` prefix, so the unprefixed `POSTGRES_
 **The `meanders` table is built by migrations, never by synchronizing.** `Meander` extends
 `PostgresqlUpdatableEntity`, so its `uuidv7()` id and audit columns come from the shared package, and the
 migrations live in `projects/meanderaw/meanderaw-db/migrations/`. After changing the entity run
-`nx run meanderaw-db:migration:generate`, and `nx run meanderaw-db:migration:run` to apply it; the
-`start` target never migrates, so run the migrations before the first draw run. The CLI reads its
+`nx run meanderaw-db:migration:generate`; every command applies the pending migrations as it
+starts (`nx run meanderaw-db:migration:run` does so by hand). The CLI reads its
 data source from `@codebase/meanderaw-db`, whose `migration` target finds it through the `module` option.
 
-A draw run commits nothing: the HTML pages it writes stay in the gitignored `output/`. Integration suites start
+Integration suites start
 their own throwaway `persistence-postgres:local` container, migrated by the real migrations, through
 `startDatabaseTestingModule` from `@codebase/persistence/testing` against `meanderaw_testing`, so Docker
 must be running to test them; without a login to ghcr.io, build the image first with
 `nx run persistence:postgres-image:build`. `DatabaseModule` is the project's own database module and
 is passed to that helper as `database`.
 
-There is deliberately no second command, and no other flag — see "One Command" and
-"Output Layout" in [README.md](./README.md).
+**The cluster runs the image as a Job**, from the `meanderaw-cli` workflow and `infrastructure/helm-values.yaml`
+(see [Drawing in the Cluster](#drawing-in-the-cluster)). `nx run meanderaw-cli:docker` builds the image.
+Even `--help` connects to Postgres first.
+
+There is no other command or flag — see "One Command" and "Output" in
+[README.md](./README.md).
+
+## Drawing in the Cluster
+
+**Start a run**: Actions, then **meanderaw-cli**, then **Run workflow**. The `environment` input picks the database, `staging` by default or `production`. The `edges` input is the draw's edge budget, 16 by default; 24 is the whole corpus. The workflow installs one release per environment, `meanderaw-cli-<environment>`, into the `meanderaw` namespace. It refuses while that release's Job is running, and otherwise removes the finished release first, with its Job and logs. A green run means the Job was created, not that it finished: follow it with the commands in the run summary. The CLI applies pending migrations as it starts, and writes through `postgres-rw`.
+
+**Failure**: a draw is one transaction, so a failed one leaves the old meanders, and the pod retries once (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The draw sits idle in its transaction for minutes while it spells a shape, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.
+
+**Duration**: measured beside a 2-CPU, 3 GB Postgres on a fast core, 16 edges draws in about 80 seconds, and 20 edges (147,060 meanders, 5.3 million links) in under 7 minutes, the same over a full database. 24 edges is extrapolated, not measured, from 20: 10.1 times the meanders (1,484,759) is about 65 minutes there, and longer on the shared node.
+
+**Disk**: at 20 edges the database is 0.7 GB, and 1.4 GB while a redraw holds old and new rows. Each link takes about 136 bytes of it. 24 edges is extrapolated to 62 million links (30.6 a meander at 16 edges, 36.2 at 20, so 1.4 more an edge): 8.5 GB a copy, 17 GB during a redraw, and about 20 GB with 1 GB of WAL (`max_wal_size`) and two DuckLake copies of about 1.1 GB each (97 MB at 20 edges, the old one still there beside the new). Postgres reuses that space for later draws but mostly does not return it to the volume, and every database in the cluster shares one 40 GiB volume.

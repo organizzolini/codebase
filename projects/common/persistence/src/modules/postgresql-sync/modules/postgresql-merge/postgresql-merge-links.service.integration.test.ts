@@ -39,6 +39,9 @@ const SCHEMA = [
   "CREATE TABLE fixture.link_owner_notes (id integer PRIMARY KEY, owner_id uuid, owner_code text, FOREIGN KEY (owner_id) REFERENCES fixture.link_owners (id), FOREIGN KEY (owner_id, owner_code) REFERENCES fixture.link_owners (id, code))",
   "CREATE TABLE fixture.link_metrics (id uuid PRIMARY KEY, name text NOT NULL, expression_id uuid, CONSTRAINT link_metrics_natural_key UNIQUE (name))",
   "CREATE TABLE fixture.link_exprs (id uuid PRIMARY KEY, metric_id uuid NOT NULL REFERENCES fixture.link_metrics (id), kind text NOT NULL, CONSTRAINT link_exprs_natural_key UNIQUE (metric_id, kind))",
+  "CREATE TABLE fixture.link_formulas (id uuid PRIMARY KEY, name text NOT NULL, root_id uuid, CONSTRAINT link_formulas_natural_key UNIQUE (name))",
+  "CREATE TABLE fixture.link_terms (id uuid PRIMARY KEY, formula_id uuid REFERENCES fixture.link_formulas (id), kind text NOT NULL, CONSTRAINT link_terms_kind CHECK (kind <> 'formula' OR formula_id IS NOT NULL), CONSTRAINT link_terms_natural_key UNIQUE (kind))",
+  "ALTER TABLE fixture.link_formulas ADD CONSTRAINT link_formulas_root_fkey FOREIGN KEY (root_id) REFERENCES fixture.link_terms (id)",
   "ALTER TABLE fixture.link_metrics ADD CONSTRAINT link_metrics_expression_fkey FOREIGN KEY (expression_id) REFERENCES fixture.link_exprs (id)",
   "CREATE TABLE fixture.link_cycle_a (id uuid PRIMARY KEY, name text NOT NULL, b_id uuid NOT NULL, CONSTRAINT link_cycle_a_natural_key UNIQUE (name))",
   "CREATE TABLE fixture.link_cycle_b (id uuid PRIMARY KEY, name text NOT NULL, a_id uuid NOT NULL REFERENCES fixture.link_cycle_a (id) DEFERRABLE INITIALLY DEFERRED, CONSTRAINT link_cycle_b_natural_key UNIQUE (name))",
@@ -76,7 +79,7 @@ describe(`${PostgresqlMergeService.name} links`, () => {
   beforeEach(async () => {
     for (const database of [source, target]) {
       await database.query(
-        "DROP TABLE IF EXISTS fixture.link_cycle_a, fixture.link_cycle_b, fixture.link_exprs, fixture.link_metrics, fixture.link_owner_notes, fixture.link_owners, fixture.link_pair_children, fixture.link_pairs, fixture.link_nodes, fixture.link_serials, fixture.link_memberships, fixture.link_members, fixture.link_categories, fixture.link_slugs, fixture.link_tags, fixture.link_parents",
+        "DROP TABLE IF EXISTS fixture.link_formulas, fixture.link_terms, fixture.link_cycle_a, fixture.link_cycle_b, fixture.link_exprs, fixture.link_metrics, fixture.link_owner_notes, fixture.link_owners, fixture.link_pair_children, fixture.link_pairs, fixture.link_nodes, fixture.link_serials, fixture.link_memberships, fixture.link_members, fixture.link_categories, fixture.link_slugs, fixture.link_tags, fixture.link_parents",
       );
       for (const statement of SCHEMA) await database.query(statement);
     }
@@ -677,6 +680,39 @@ describe(`${PostgresqlMergeService.name} links`, () => {
       ).resolves.toStrictEqual([
         { expression_id: targetIds[1], id: targetIds[0] },
       ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "breaks a cycle at the key no check constraint reads",
+    async () => {
+      expect.hasAssertions();
+
+      await source.query(
+        "INSERT INTO fixture.link_formulas (id, name) VALUES ($1, 'f')",
+        [SOURCE_PARENT],
+      );
+      await source.query(
+        "INSERT INTO fixture.link_terms (id, formula_id, kind) VALUES ($1, $2, 'formula')",
+        [SOURCE_TAG, SOURCE_PARENT],
+      );
+      await source.query("UPDATE fixture.link_formulas SET root_id = $1", [
+        SOURCE_TAG,
+      ]);
+      await target.query(
+        "INSERT INTO fixture.link_formulas (id, name) VALUES ($1, 'f')",
+        [TARGET_PARENT],
+      );
+
+      await merge(["fixture.link_terms", "fixture.link_formulas"]);
+
+      await expect(
+        target.query("SELECT id, root_id FROM fixture.link_formulas"),
+      ).resolves.toStrictEqual([{ id: TARGET_PARENT, root_id: SOURCE_TAG }]);
+      await expect(
+        target.query("SELECT formula_id FROM fixture.link_terms"),
+      ).resolves.toStrictEqual([{ formula_id: TARGET_PARENT }]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

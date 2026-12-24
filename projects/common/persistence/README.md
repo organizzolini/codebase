@@ -102,8 +102,7 @@ Key exports and responsibilities:
 - `PostgresqlIdentifiableEntity` …: Base entities: a `uuidv7()` id, then created,
   updated, and soft-deleted columns
 - `startPostgresContainer`: From `@codebase/persistence/testing`: a migrated
-  Postgres 18 container laid out like local Docker, with DuckLake only when
-  asked for by `analytical`
+  Postgres 18 container laid out like local Docker, DuckLake included
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
@@ -448,7 +447,7 @@ columns:
 | Mixin          | Adds                                                                                  | Options                   |
 | -------------- | ------------------------------------------------------------------------------------- | ------------------------- |
 | `Nameable`     | `name`, a unique Title Case `varchar`                                                 | `length` (128)            |
-| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128)            |
+| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128), `unique`  |
 | `Emotable`     | `emoji`, a `varchar` of emoji characters, checked by `emoji_characters`               | `length` (32), `required` |
 | `Describable`  | `note`, a `text`                                                                      | `required`                |
 | `Sortable`     | `rank`, a `bigint` read as a number                                                   | none                      |
@@ -460,7 +459,8 @@ export abstract class Subject extends Sluggable(
 ) {}
 ```
 
-`required` types the property as `string` and makes the column not null;
+`unique: false` leaves the slug's uniqueness to the entity, for one that names
+its own constraint, such as `<table>_natural_key`. `required` types the property as `string` and makes the column not null;
 otherwise it is nullable. The check constraint names and the patterns behind
 them (`EMOJI_CHECK_*`, `SLUG_CHECK_*`, `SYMBOL_CHECK_*`) are exported too, for
 an entity that checks another column against the same pattern. The checks are
@@ -961,7 +961,9 @@ after every row exists, so a child may sit on an earlier page than its parent.
 Two selected tables may also reference each other, as `metrics` and
 `metric_expressions` do: the nullable key outside the natural key that closes
 the cycle is written as NULL first and patched in the same deferred write, once
-every table's ids are known, and the other table merges first. A cycle whose
+every table's ids are known, and the other table merges first. A key a check
+constraint reads is written with its row where another key breaks the cycle,
+since the check may refuse the NULL. A cycle whose
 every key is NOT NULL or in the natural key cannot be written in any order, and
 is refused naming the table, the key, and the parent.
 

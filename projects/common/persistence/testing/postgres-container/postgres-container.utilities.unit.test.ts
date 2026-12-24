@@ -109,29 +109,9 @@ describe("postgres-container utilities", () => {
   });
 
   describe(postgresInitializationSql, () => {
-    it("creates the role, database, schema, and scheduling grant without DuckLake by default", () => {
-      expect(
-        postgresInitializationSql(connection, { cronDatabase: "cron" }),
-      ).toBe(
-        [
-          "CREATE ROLE sempientor_username LOGIN PASSWORD 'sempientor_password';",
-          "CREATE DATABASE sempientor_testing OWNER sempientor_username;",
-          String.raw`\connect sempientor_testing`,
-          "CREATE SCHEMA sempientor AUTHORIZATION sempientor_username;",
-          "CREATE DATABASE cron;",
-          String.raw`\connect cron`,
-          "CREATE EXTENSION pg_cron;",
-          "CREATE EXTENSION cron_scheduler;",
-          "GRANT cron_scheduler TO sempientor_username;",
-          "",
-        ].join("\n"),
-      );
-    });
-
-    it("gives an analytical database pg_duckdb, pg_ducklake, and their grant", () => {
+    it("creates the role, database, schema, DuckLake, and their grants", () => {
       expect(
         postgresInitializationSql(connection, {
-          analytical: true,
           cronDatabase: "cron",
         }),
       ).toBe(

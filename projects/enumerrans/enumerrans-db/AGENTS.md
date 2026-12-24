@@ -25,8 +25,7 @@
   Parquet version 2, uncompressed, which reads a whole column about twice as fast.
   It sets the whole catalog, since an application applies the pending migrations
   in one transaction and DuckLake sets nothing on a schema made in it. A migration
-  that changes a `numbers` column changes the view and the copy too, and any suite
-  that runs the migrations passes `analytical: true`.
+  that changes a `numbers` column changes the view and the copy too.
 - Adding, renaming or removing a tag needs a migration that recreates
   `numbers_source` and alters the lake table: the column is the slug with `-` as
   `_`, and `enumerrans-cli`'s integration test fails without it.

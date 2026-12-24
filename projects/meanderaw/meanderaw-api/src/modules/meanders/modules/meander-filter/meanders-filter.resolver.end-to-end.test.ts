@@ -198,7 +198,6 @@ function valueOf(fixture: Fixture, field: string): boolean | number | string {
 /** Sends the meanders query with a rule tree to a migrated, seeded Postgres. */
 describe("meanders filter end-to-end suite", () => {
   let application: MeanderawApplication;
-  let trees: Group[];
 
   /** The codes a tree selects, and the total the API reports for it. */
   async function select(
@@ -236,7 +235,6 @@ describe("meanders filter end-to-end suite", () => {
   const only = (rule: Rule): Group => ({ combinator: "and", rules: [rule] });
 
   beforeAll(async () => {
-    trees = randomTrees(2280, 60);
     application = await startMeanderawApplication([MeandersModule]);
     await seedMeanderaw(
       application.database,
@@ -247,7 +245,7 @@ describe("meanders filter end-to-end suite", () => {
       ],
       FIXTURES.map((fixture) =>
         meanderRow({
-          characteristics: {
+          attributes: {
             ...(fixture.junctionCount > 0
               ? { junctionCount: fixture.junctionCount }
               : {}),
@@ -330,13 +328,14 @@ describe("meanders filter end-to-end suite", () => {
     }
   });
 
-  it("returns exactly the brute-force result for nested and/or trees", async () => {
-    expect.hasAssertions();
+  it.each(randomTrees(2280, 60).map((tree, index) => ({ index, tree })))(
+    "returns exactly the brute-force result for nested and/or tree $index",
+    async ({ tree }) => {
+      expect.hasAssertions();
 
-    for (const tree of trees) {
       await expectBruteForce(tree);
-    }
-  });
+    },
+  );
 
   it.each([
     ["lt", [-1]],

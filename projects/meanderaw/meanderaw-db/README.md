@@ -17,6 +17,10 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
+**This project differs:** `DatabaseModule` applies the pending migrations as an
+application starts, so a migration only adds while old pods run. Nothing is ever
+synchronized.
+
 ### Seeding a local database
 
 Run `nx run meanderaw-db:seed`; see the
@@ -46,13 +50,18 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 
 This project was generated from the [nestjs-database-project](../../../configuration/ic-suite/conformetry-templates/nestjs-database-project) conformetry template.
 
-## 🌌 Meanderaw Database
+## 🏺 Meanderaw Database
 
 **The meander's shape.** The Postgres schema for
 [meanderaw-cli](../meanderaw-cli/README.md) and the apps that read the meanders: the TypeORM
-entities for a meander row, the catalog of characteristics, and the bridge between them,
-and the migrations that build their tables.
+entities for a meander row, the catalog of characteristics, the attributes and their
+expression trees, and the links from a meander to each, with the migrations that build
+their tables.
 
-The tables are built by migration, never by synchronizing. Run
-`nx run meanderaw-db:migration:run` before the first draw run, and again whenever a new
-migration lands.
+The tables are built by migration, never by synchronizing. `DatabaseModule` applies the
+pending migrations as an application starts; `nx run meanderaw-db:migration:run` does so by
+hand.
+
+Each write marks the database, and a job copies the meanders and attributes each minute into
+DuckLake tables in `meanderaw_analytical`, so Postgres needs `pg_duckdb`, `pg_ducklake` and
+`pg_cron`.

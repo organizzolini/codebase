@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
-
+import { CorpusModule } from "../../../../../corpus/corpus.module";
 import { EnumerationModule } from "../../../../../enumeration/enumeration.module";
 
 import { DrawEnumerationService } from "./draw-enumeration.service";
@@ -13,7 +12,7 @@ import { DrawPoolModule } from "./modules/draw-pool/draw-pool.module";
 @Module({
   controllers: [],
   exports: [DrawEnumerationService],
-  imports: [DrawPoolModule, EnumerationModule, MeanderawDatabaseModule],
+  imports: [CorpusModule, DrawPoolModule, EnumerationModule],
   providers: [DrawEnumerationService],
 })
 export class DrawEnumerationModule {}

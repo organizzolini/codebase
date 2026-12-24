@@ -51,7 +51,7 @@ testing/
 ```
 
 Each module folder holds its service, its module, its types, its constants, and
-its unit test. The characteristic evaluators stay in `meanderaw-cli`, because
+its unit test. The attribute evaluators stay in `meanderaw-cli`, because
 only the draw run computes them.
 
 ## Development
