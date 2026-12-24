@@ -147,7 +147,10 @@ describe("route", () => {
 
     await renderRoute(router, link(SHARED));
 
-    await expect(screen.findAllByRole("rowheader")).resolves.toHaveLength(2);
+    // Each heading's rows are drawn as their own answer arrives.
+    await waitFor(() => {
+      expect(screen.getAllByRole("rowheader")).toHaveLength(2);
+    });
     await settleGraphqlMockServer();
 
     // Read at once, so in either order.

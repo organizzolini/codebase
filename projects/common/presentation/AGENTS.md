@@ -117,8 +117,10 @@ wires to its router.
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
 how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
-what `useAttributeOptions` could not read. A read's answer may
-depend only on what an API is sent of the query, its metrics and the path.
+what `useAttributeOptions` could not read. Both read through the TanStack Query
+client around them, so a test or page needs a `QueryClientProvider`. A read's
+answer may depend only on what an API is sent of the query, its metrics and the
+path, which are its query key.
 
 The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
 them, the first is the default, which `toQueryInput` asks for when given them,

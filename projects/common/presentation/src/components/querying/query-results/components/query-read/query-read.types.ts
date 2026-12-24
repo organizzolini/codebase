@@ -1,3 +1,8 @@
+import type {
+  QueryReadContext,
+  QueryResultsShared,
+} from "../../query-results.types";
+
 // 🏷️ Types
 
 /** What a read holds: its data or its error, or neither yet. */
@@ -12,31 +17,27 @@ export interface QueryReading<TAnswer> {
   retry: () => void;
 }
 
-/** What the last successful read answered, and for what. */
-export interface ReadAnswer<TAnswer> {
-  data: TAnswer;
-  /** What was asked. */
-  key: string;
-  /** What was asked, without its page. */
-  scope: string;
-}
-
 /** What a read's answer depends on. */
-export interface ReadAsked {
-  /** The metrics headings are read with. */
-  metrics?: readonly string[];
-  /** The level's own page. */
-  page: number;
-  path: readonly string[];
-  /** What the query asks of an API, apart from its page. */
-  request: string;
-  size: number;
+export type QueryReadKey = readonly [
+  noun: string,
+  kind: "levels" | "rows",
+  /** The path, metrics and request, without its page. */
+  scope: string,
+  page: number,
+  size: number,
+];
+
+/** What one level or page of rows is read by. */
+export interface QueryReadOptions<TAnswer> {
+  queryFn: (read: QueryReadContext) => Promise<TAnswer>;
+  queryKey: QueryReadKey;
 }
 
-/** What the last failed read failed with. */
-export interface ReadFailure {
-  /** As thrown, which need not be an Error. */
-  error: unknown;
-  /** What was asked. */
-  key: string;
-}
+/** What a key and a page are made from. */
+export type QueryReadSettings = Pick<
+  QueryResultsShared<never>,
+  "noun" | "value"
+> & {
+  /** The catalog's page sizes. */
+  pageSizes?: readonly number[] | undefined;
+};

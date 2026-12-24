@@ -41,6 +41,9 @@ export const CATALOG_TIME_LIMIT = 10_000;
 /** Milliseconds any other read is waited for: the API's longest wait. */
 export const READ_TIME_LIMIT = 30_000;
 
+/** What the page lists, which its reads' keys start with. */
+export const NOUN = "lemmas";
+
 /** Sorts the strips add themselves, from the attributes and a search. */
 export const ADDED_SORTS: ReadonlySet<string> = new Set([
   "frequency",

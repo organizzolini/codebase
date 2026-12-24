@@ -181,16 +181,25 @@ select, group or sort facet also has an options menu (move, only, fold, remove,
 and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
 sent to the API, shows only a count of its facets.
 
+### Reading
+
+The results read through the TanStack Query client around them, so a page needs a
+`QueryClientProvider`, such as over `createQueryClient()`. `toLevelOptions` and
+`toRowsOptions`, each over `({ noun, pageSizes, readLevel | readRows, value }, path)`,
+give the query options one level or page of rows is read by; keys start with
+`noun`, then `"levels"` or `"rows"`. Each read is given a `signal`, aborted once
+nothing waits for its answer. `useAttributeOptions(noun, catalog, readOptions)`
+reads an attribute's options the same way.
+
 ### Reading ahead
 
-`QueryRead` draws an answer already in its cache while it renders, so a page drawn
-on a server only needs its caches filled. `readResults({ depth, pageSizes,
-readLevel, readRows, value })` reads what a query shows: the first level or the rows, then
-what each open heading on the page holds. It returns plain data for
-`useResults(value, ahead)`, which counts the total from it too. A failed read is
-left out, and the page asks it again. `maximumReads` and `timeLimit`
-(milliseconds) bound it: it answers with what has settled, and the page asks for
-the rest. A catalog that lists no views draws no View strip.
+An answer already in the client is drawn while the page renders.
+`readResults({ depth, noun, pageSizes, readLevel, readRows, value })` reads what a
+query shows: the first level or the rows, then what each open heading on the page
+holds. It returns plain data for `useResults(value, ahead)`, which writes it into
+the client and counts the total from it too. A failed read is left out, and the
+page asks it again. `maximumReads` and `timeLimit` (milliseconds) bound it: it
+answers with what has settled, and the page asks for the rest. A catalog that lists no views draws no View strip.
 
 ## Adding Components
 

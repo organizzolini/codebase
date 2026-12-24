@@ -63,6 +63,15 @@ export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.cons
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/option-failures/option-failures";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
+export type {
+  QueryReadKey,
+  QueryReadOptions,
+  QueryReadSettings,
+} from "./components/querying/query-results/components/query-read/query-read.types";
+export {
+  toLevelOptions,
+  toRowsOptions,
+} from "./components/querying/query-results/components/query-read/query-read.utilities";
 export * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options";
 export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";

@@ -1,7 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { serveReads, toSettings } from "../../query-results.fixtures";
+import {
+  serveReads,
+  toSettings,
+  withClient,
+} from "../../query-results.fixtures";
 
 import { HeadingLevel } from "./heading-level";
 
@@ -23,6 +27,7 @@ describe(HeadingLevel, () => {
         path={[]}
         settings={toSettings(serveReads(), { depth: 1, value: GROUPED })}
       />,
+      { wrapper: withClient() },
     );
 
     await screen.findAllByTestId("heading-item");
@@ -38,6 +43,7 @@ describe(HeadingLevel, () => {
         path={[]}
         settings={toSettings(reads, { depth: 1, value: GROUPED })}
       />,
+      { wrapper: withClient() },
     );
 
     expect(screen.getByLabelText("Loading")).toBeDefined();
@@ -60,7 +66,9 @@ describe(HeadingLevel, () => {
         }}
       />
     );
-    const { rerender } = render(level(50));
+    const { rerender } = render(level(50), {
+      wrapper: withClient(),
+    });
     await screen.findAllByTestId("heading-item");
     const release = reads.hold();
 

@@ -1,6 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
+import { createQueryClient } from "../../../query-client/query-client.utilities";
+import { withClient } from "../../query-results.fixtures";
+
 import { useResults } from "./use-results";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
@@ -21,7 +24,9 @@ function drawHeadings(paths: readonly string[]): void {
 
 describe(useResults, () => {
   it("returns its result, the same memory on every render", () => {
-    const { rerender, result } = renderHook(() => useResults(VALUE));
+    const { rerender, result } = renderHook(() => useResults(VALUE), {
+      wrapper: withClient(),
+    });
     const { results } = result.current;
 
     expect(Object.keys(result.current)).toStrictEqual([
@@ -29,12 +34,7 @@ describe(useResults, () => {
       "results",
       "total",
     ]);
-    expect([
-      results.drawn.size,
-      results.kept.size,
-      results.levels.size,
-      results.rows.size,
-    ]).toStrictEqual([0, 0, 0, 0]);
+    expect([results.drawn.size, results.kept.size]).toStrictEqual([0, 0]);
 
     rerender();
 
@@ -44,6 +44,7 @@ describe(useResults, () => {
   it("keeps a total across a page turn, not across another query", () => {
     const { rerender, result } = renderHook(({ value }) => useResults(value), {
       initialProps: { value: VALUE },
+      wrapper: withClient(),
     });
 
     act(() => {
@@ -61,6 +62,7 @@ describe(useResults, () => {
   it("tells a changed query's total though it equals the last", () => {
     const { rerender, result } = renderHook(({ value }) => useResults(value), {
       initialProps: { value: VALUE },
+      wrapper: withClient(),
     });
     act(() => {
       result.current.onTotal(60);
@@ -81,7 +83,7 @@ describe(useResults, () => {
     ["a second resize", { pagination: { page: 1, size: 100 } }, ["second"]],
   ])(
     "scrolls after %s only to what that asked for",
-    (_what, change, expected) => {
+    async (_what, change, expected) => {
       vi.useFakeTimers();
       onTestFinished(() => {
         vi.useRealTimers();
@@ -93,24 +95,28 @@ describe(useResults, () => {
         Reflect.deleteProperty(Element.prototype, "scrollIntoView");
       });
       drawHeadings(["first", "second"]);
+      const client = createQueryClient();
       const { rerender, result } = renderHook(
         ({ value }) => useResults(value),
-        { initialProps: { value: VALUE } },
+        { initialProps: { value: VALUE }, wrapper: withClient(client) },
       );
-      const { kept, levels } = result.current.results;
-      const answer = { headings: [], total: 0 };
-      const read: NonNullable<ReturnType<typeof levels.get>> = {
-        promise: Promise.resolve(answer),
-      };
-      levels.set("level", read);
+      const { kept } = result.current.results;
+      let answer = (): void => {};
+      void client.query({
+        queryFn: async () =>
+          new Promise<number>((resolve) => {
+            answer = () => resolve(0);
+          }),
+        queryKey: ["items", "levels"],
+      });
       const resized = { ...VALUE, pagination: { page: 1, size: 25 } };
 
       kept.add("first");
       rerender({ value: resized });
       for (const path of expected) kept.add(path);
       rerender({ value: { ...resized, ...change } });
-      read.data = answer;
-      vi.advanceTimersByTime(200);
+      answer();
+      await vi.advanceTimersByTimeAsync(200);
 
       expect(
         scrollIntoView.mock.contexts.map((heading) =>
@@ -130,7 +136,7 @@ describe(useResults, () => {
     drawHeadings(["first"]);
     const { rerender, result, unmount } = renderHook(
       ({ value }) => useResults(value),
-      { initialProps: { value: VALUE } },
+      { initialProps: { value: VALUE }, wrapper: withClient() },
     );
 
     result.current.results.kept.add("first");

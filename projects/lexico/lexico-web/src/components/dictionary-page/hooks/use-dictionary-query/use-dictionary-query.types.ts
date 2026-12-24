@@ -22,9 +22,7 @@ export interface UseDictionaryQueryOptions {
 
 /** The query shown, what its results remember, and what changes it. */
 export interface UseDictionaryQueryResult
-  extends
-    Omit<UseOpenPathsResult, "changeQuery">,
-    UseResultsResult<LexemeResult> {
+  extends Omit<UseOpenPathsResult, "changeQuery">, UseResultsResult {
   /** The selected parts, in the selection's order. */
   columns: readonly string[];
   handleChange: (next: QueryState, options?: QueryNavigationOptions) => void;

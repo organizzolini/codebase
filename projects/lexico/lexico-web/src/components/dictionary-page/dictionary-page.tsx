@@ -6,6 +6,7 @@ import {
 } from "@codebase/presentation";
 
 import { LemmaEntry } from "./components/lemma-entry/lemma-entry";
+import { NOUN } from "./dictionary-page.constants";
 import {
   describeFailure,
   readLevel,
@@ -88,7 +89,7 @@ export function DictionaryPage(
           columns={query.headers}
           depth={shown.grouping?.levels?.length ?? 0}
           describeFailure={describeFailure}
-          noun="lemmas"
+          noun={NOUN}
           onChange={handleChange}
           onTotal={query.onTotal}
           readLevel={readLevel}

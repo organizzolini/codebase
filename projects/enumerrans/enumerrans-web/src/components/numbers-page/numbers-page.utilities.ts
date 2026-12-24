@@ -75,18 +75,23 @@ export async function readCatalog(
  */
 export async function readFilterOptions(
   group: string,
+  read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryCatalogOption[]> {
   const filters: QueryCatalogOption[] = [];
   let page = 1;
   let total: number;
 
   do {
-    const { level } = await queryApi(LevelDocument, {
-      query: {
-        grouping: { levels: [group] },
-        pagination: { page, size: FILTER_PAGE_SIZE },
+    const { level } = await queryApi(
+      LevelDocument,
+      {
+        query: {
+          grouping: { levels: [group] },
+          pagination: { page, size: FILTER_PAGE_SIZE },
+        },
       },
-    });
+      read,
+    );
 
     filters.push(
       ...level.headings.map((heading) => ({
@@ -110,11 +115,16 @@ export async function readFilterOptions(
 export async function readLevel(
   query: QueryState,
   path: readonly string[],
+  read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryLevelAnswer> {
-  const { level } = await queryApi(LevelDocument, {
-    metrics: [...(query.selecting?.metrics ?? [])],
-    query: toApiQuery(query, path),
-  });
+  const { level } = await queryApi(
+    LevelDocument,
+    {
+      metrics: [...(query.selecting?.metrics ?? [])],
+      query: toApiQuery(query, path),
+    },
+    read,
+  );
 
   return { headings: level.headings, total: level.pageInfo.total };
 }
@@ -142,10 +152,13 @@ export async function readLimits(
 export async function readRows(
   query: QueryState,
   path: readonly string[],
+  read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryRowsAnswer<NumberRow>> {
-  const { numbers } = await queryApi(NumbersDocument, {
-    query: toApiQuery(query, path),
-  });
+  const { numbers } = await queryApi(
+    NumbersDocument,
+    { query: toApiQuery(query, path) },
+    read,
+  );
 
   return { rows: numbers.numbers, total: numbers.pageInfo.total };
 }

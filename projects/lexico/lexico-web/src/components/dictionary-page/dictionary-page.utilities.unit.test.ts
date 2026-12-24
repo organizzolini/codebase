@@ -3,7 +3,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as z from "zod/mini";
 
-import { ApiError, createQueryClient } from "@codebase/presentation";
+import {
+  ApiError,
+  createQueryClient,
+  toLevelOptions,
+  toRowsOptions,
+} from "@codebase/presentation";
 
 import {
   DICTIONARY_CATALOG,
@@ -259,6 +264,50 @@ describe("dictionary-page utilities", () => {
       [30_000],
       [30_000],
     ]);
+  });
+
+  const settings = {
+    noun: "lemmas",
+    readLevel,
+    readRows,
+    value: { display: [], grouping: { levels: ["gender"] }, layout: "table" },
+  };
+
+  describe.each([
+    [
+      "rows",
+      async (client: QueryClient) => client.query(toRowsOptions(settings, [])),
+    ],
+    [
+      "headings",
+      async (client: QueryClient) => client.query(toLevelOptions(settings, [])),
+    ],
+  ])("a page of %s read through the client", (_kind, read) => {
+    it("is asked again after a crash", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const api = serveDictionaryApi();
+      api.fail("connect ECONNREFUSED", "INTERNAL_SERVER_ERROR");
+      const request = vi.spyOn(globalThis, "fetch");
+
+      await expect(read(toRetryingClient(api.recover))).resolves.toMatchObject({
+        total: expect.any(Number),
+      });
+      expect(request).toHaveBeenCalledTimes(2);
+    });
+
+    it("is not asked again once it ran out of time", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const request = vi
+        .spyOn(globalThis, "fetch")
+        .mockRejectedValue(
+          Object.assign(new Error("Late."), { name: "TimeoutError" }),
+        );
+
+      await expect(read(toRetryingClient())).rejects.toThrow(
+        "The dictionary took too long to answer.",
+      );
+      expect(request).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("reads a lexeme's forms when asked", async () => {

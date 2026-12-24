@@ -28,6 +28,7 @@ import {
   getDictionaryLevel,
   getLexemeForms,
   LAYOUTS,
+  NOUN,
   OPERATORS,
   SEARCH_WAYS,
   STRIPS,
@@ -117,6 +118,7 @@ export async function readDictionary(
   const ahead = await readResults({
     depth: shown.grouping?.levels?.length ?? 0,
     maximumReads: AHEAD_MAXIMUM_READS,
+    noun: NOUN,
     pageSizes: catalog.pageSizes,
     readLevel,
     readRows,
@@ -131,9 +133,13 @@ export async function readDictionary(
 export async function readLevel(
   query: QueryState,
   path: readonly string[],
+  read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryLevelAnswer> {
   const { dictionaryLevel } = unwrap(
-    await getDictionaryLevel({ data: { query: toApiQuery(query, path) } }),
+    await getDictionaryLevel({
+      ...read,
+      data: { query: toApiQuery(query, path) },
+    }),
   );
 
   return {
@@ -146,9 +152,13 @@ export async function readLevel(
 export async function readRows(
   query: QueryState,
   path: readonly string[],
+  read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryRowsAnswer<LexemeResult>> {
   const { dictionaryLemmas } = unwrap(
-    await getDictionaryLemmas({ data: { query: toApiQuery(query, path) } }),
+    await getDictionaryLemmas({
+      ...read,
+      data: { query: toApiQuery(query, path) },
+    }),
   );
   return {
     rows: dictionaryLemmas.lemmas.map((lemma) =>

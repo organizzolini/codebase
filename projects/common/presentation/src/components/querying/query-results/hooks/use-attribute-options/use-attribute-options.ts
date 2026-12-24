@@ -1,16 +1,13 @@
-import {
-  useCallback,
-  useMemo,
-  useReducer,
-  useRef as useReference,
-} from "react";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
 
-import { reduceAttributeOptions } from "./use-attribute-options.utilities";
+import { toAttributeOptions } from "./use-attribute-options.utilities";
 
 import type {
   QueryCatalog,
   QueryCatalogOption,
 } from "../../../query-bar/query-bar.types";
+import type { QueryReadContext } from "../../query-results.types";
 import type { UseAttributeOptionsResult } from "./use-attribute-options.types";
 
 // 🧩 Hook
@@ -19,16 +16,25 @@ import type { UseAttributeOptionsResult } from "./use-attribute-options.types";
  * Fills a catalog with the options asked for, keeping read failures.
  */
 export function useAttributeOptions<TCatalog extends QueryCatalog>(
+  /** What is listed, which the reads' keys start with. */
+  noun: string,
   catalog: TCatalog,
-  readOptions: (slug: string) => Promise<readonly QueryCatalogOption[]>,
+  readOptions: (
+    slug: string,
+    read: QueryReadContext,
+  ) => Promise<readonly QueryCatalogOption[]>,
 ): UseAttributeOptionsResult<TCatalog> {
   // 🪝 Hooks
-  const [{ failures, loaded }, dispatch] = useReducer(reduceAttributeOptions, {
-    failures: {},
-    loaded: {},
+  const client = useQueryClient();
+  const [asked, setAsked] = useState<readonly string[]>([]);
+  const { failures, loaded } = useQueries({
+    combine: (reads) => toAttributeOptions(asked, reads),
+    queries: asked.map((slug) => ({
+      queryFn: async ({ signal }: QueryReadContext) =>
+        readOptions(slug, { signal }),
+      queryKey: [noun, "options", slug],
+    })),
   });
-  // Attributes read or being read; a failed one leaves it, so asking again retries.
-  const asked = useReference(new Set<string>());
 
   // 🏗 Setup
   const filled = useMemo(
@@ -48,21 +54,17 @@ export function useAttributeOptions<TCatalog extends QueryCatalog>(
   // 💪 Handlers
   const loadOptions = useCallback(
     (attribute: string): void => {
-      if (asked.current.has(attribute)) return;
-
-      asked.current.add(attribute);
-      dispatch({ attribute });
-      readOptions(attribute).then(
-        (options) => {
-          dispatch({ attribute, options });
-        },
-        (error: unknown) => {
-          asked.current.delete(attribute);
-          dispatch({ attribute, thrown: error });
-        },
+      setAsked((last) =>
+        last.includes(attribute) ? last : [...last, attribute],
       );
+
+      // Asking again is how a failed read is retried.
+      const queryKey = [noun, "options", attribute];
+      if (client.getQueryState(queryKey)?.status === "error") {
+        void client.refetchQueries({ exact: true, queryKey });
+      }
     },
-    [readOptions],
+    [client, noun],
   );
 
   // ♻️ Lifecycle

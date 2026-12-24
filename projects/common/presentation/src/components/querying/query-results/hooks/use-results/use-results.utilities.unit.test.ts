@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createQueryClient } from "../../../query-client/query-client.utilities";
 import { QueryResults } from "../../query-results";
 import {
   CATALOG,
@@ -9,7 +10,7 @@ import {
   renderCard,
   renderCells,
   serveReads,
-  toMemory,
+  withClient,
 } from "../../query-results.fixtures";
 
 import { useResults } from "./use-results";
@@ -72,7 +73,7 @@ function draw(
     });
   }
 
-  return renderToString(createElement(Page));
+  return renderToString(createElement(withClient(), null, createElement(Page)));
 }
 
 describe("use-results utilities", () => {
@@ -84,6 +85,7 @@ describe("use-results utilities", () => {
     ): Promise<QueryResultsAhead<Item>> {
       return readResults({
         depth: value.grouping?.levels?.length ?? 0,
+        noun: "items",
         readLevel: reads.readLevel,
         readRows: reads.readRows,
         value,
@@ -124,6 +126,7 @@ describe("use-results utilities", () => {
 
       await readResults({
         depth: 0,
+        noun: "items",
         pageSizes: [10, 20],
         readLevel: serveReads().readLevel,
         readRows,
@@ -163,8 +166,13 @@ describe("use-results utilities", () => {
           );
         }
 
-        expect(renderToString(createElement(Total))).toBe(total);
-        expect(renderToString(createElement(Other))).toBe("unknown");
+        const drawTotal = (Drawn: () => ReactNode): string =>
+          renderToString(
+            createElement(withClient(), null, createElement(Drawn)),
+          );
+
+        expect(drawTotal(Total)).toBe(total);
+        expect(drawTotal(Other)).toBe("unknown");
       },
     );
 
@@ -203,11 +211,12 @@ describe("use-results utilities", () => {
 
       const ahead = await readResults({
         depth: 1,
+        noun: "items",
         readLevel: reads.readLevel,
-        readRows: async (query, path) => {
+        readRows: async (query, path, asked) => {
           if (path[0] === "color/red") throw new Error("The API is down.");
 
-          return reads.readRows(query, path);
+          return reads.readRows(query, path, asked);
         },
         value: OPENED,
       });
@@ -228,6 +237,7 @@ describe("use-results utilities", () => {
       const ahead = await readResults({
         depth: 1,
         maximumReads: 2,
+        noun: "items",
         readLevel: reads.readLevel,
         readRows: reads.readRows,
         value: OPENED,
@@ -251,11 +261,12 @@ describe("use-results utilities", () => {
         const late = deferred();
         const reading = readResults({
           depth: 1,
+          noun: "items",
           readLevel: reads.readLevel,
-          readRows: async (query, path) => {
+          readRows: async (query, path, asked) => {
             if (path[0] === "color/red") await late.promise;
 
-            return reads.readRows(query, path);
+            return reads.readRows(query, path, asked);
           },
           timeLimit: 1000,
           value: OPENED,
@@ -282,10 +293,11 @@ describe("use-results utilities", () => {
       const late = deferred();
       const reading = readResults({
         depth: 1,
-        readLevel: async (query, path) => {
+        noun: "items",
+        readLevel: async (query, path, asked) => {
           await late.promise;
 
-          return reads.readLevel(query, path);
+          return reads.readLevel(query, path, asked);
         },
         readRows: reads.readRows,
         timeLimit: 1000,
@@ -307,6 +319,7 @@ describe("use-results utilities", () => {
 
       const ahead = await readResults({
         depth: 1,
+        noun: "items",
         readLevel: reads.readLevel,
         readRows: reads.readRows,
         timeLimit: 1000,
@@ -320,25 +333,33 @@ describe("use-results utilities", () => {
 
   describe(scrollBackWhenRead, () => {
     const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
-    let results: ReturnType<typeof toMemory>;
+    let client: ReturnType<typeof createQueryClient>;
 
     /** Asks a read of rows, answered only when the returned function is called. */
-    function ask(key: string): () => void {
-      const answer = { rows: [], total: 0 };
-      const read: NonNullable<ReturnType<typeof results.rows.get>> = {
-        promise: Promise.resolve(answer),
-      };
-      results.rows.set(key, read);
+    function ask(key: string): () => Promise<void> {
+      let answer = (): void => {};
+      void client.query({
+        queryFn: async () =>
+          new Promise<number>((resolve) => {
+            answer = () => resolve(0);
+          }),
+        queryKey: ["items", "rows", key],
+      });
 
-      return () => {
-        read.data = answer;
+      return async () => {
+        answer();
+        await vi.advanceTimersByTimeAsync(0);
       };
     }
 
     beforeEach(() => {
       vi.useFakeTimers();
       Element.prototype.scrollIntoView = scrollIntoView;
-      results = toMemory();
+      client = createQueryClient();
+      // No timer of the client's own, so that those counted are the scroll's.
+      client.setDefaultOptions({
+        queries: { gcTime: Number.POSITIVE_INFINITY },
+      });
       const heading = document.createElement("button");
       heading.dataset["headingPath"] = "color/red";
       document.body.replaceChildren(heading);
@@ -349,14 +370,14 @@ describe("use-results utilities", () => {
       scrollIntoView.mockReset();
     });
 
-    it("scrolls once the reads are in", () => {
+    it("scrolls once the reads are in", async () => {
       const answer = ask("first");
-      scrollBackWhenRead("color/red", results);
+      scrollBackWhenRead("color/red", client);
       vi.advanceTimersByTime(200);
 
       expect(scrollIntoView).not.toHaveBeenCalled();
 
-      answer();
+      await answer();
       vi.advanceTimersByTime(200);
 
       expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
@@ -366,12 +387,12 @@ describe("use-results utilities", () => {
 
     it.each(["wheel", "touchmove", "pointerdown", "keydown"])(
       "leaves the page to a reader whose %s comes first",
-      (type) => {
+      async (type) => {
         const answer = ask("first");
-        scrollBackWhenRead("color/red", results);
+        scrollBackWhenRead("color/red", client);
 
         document.body.dispatchEvent(new Event(type, { bubbles: true }));
-        answer();
+        await answer();
         vi.advanceTimersByTime(200);
 
         expect(scrollIntoView).not.toHaveBeenCalled();
@@ -379,17 +400,17 @@ describe("use-results utilities", () => {
       },
     );
 
-    it("waits for a read asked after the first is in", () => {
+    it("waits for a read asked after the first is in", async () => {
       const answer = ask("first");
-      scrollBackWhenRead("color/red", results);
+      scrollBackWhenRead("color/red", client);
 
-      answer();
+      await answer();
       const answerLate = ask("late");
       vi.advanceTimersByTime(200);
 
       expect(scrollIntoView).not.toHaveBeenCalled();
 
-      answerLate();
+      await answerLate();
       vi.advanceTimersByTime(200);
 
       expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
@@ -399,7 +420,7 @@ describe("use-results utilities", () => {
 
     it("does not wait forever", () => {
       ask("never");
-      scrollBackWhenRead("color/red", results);
+      scrollBackWhenRead("color/red", client);
 
       vi.advanceTimersByTime(11_000);
 

@@ -1,7 +1,7 @@
 import { toLevelPage } from "../../../query-link/query-link.utilities";
 import { LevelFooter } from "../level-footer/level-footer";
 import { QueryRead } from "../query-read/query-read";
-import { toLevelAsked } from "../query-read/query-read.utilities";
+import { toRowsRead } from "../query-read/query-read.utilities";
 
 import { ResultsEntries } from "./components/results-entries/results-entries";
 
@@ -43,18 +43,12 @@ export function ResultsView<TRow>(
     title = "",
   } = properties;
 
-  const { defaultPageSize, layout, readRows, request, results, value } =
-    settings;
+  const { defaultPageSize, layout, value } = settings;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   const level = toLevelPage(value, path, defaultPageSize);
-  const asked = toLevelAsked(level, {
-    isHeadings: false,
-    path,
-    request,
-  });
 
   // 💪 Handlers
 
@@ -65,10 +59,8 @@ export function ResultsView<TRow>(
   // 🎨 Markup
   return (
     <QueryRead
-      asked={asked}
-      cache={results.rows}
       onTotal={onTotal}
-      read={async () => readRows(level.query, path)}
+      options={toRowsRead(level, settings, path)}
     >
       {({ data, error, isLoading, retry }) => {
         // A failed page draws none of the last one.

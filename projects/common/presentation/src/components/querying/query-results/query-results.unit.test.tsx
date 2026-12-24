@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createQueryClient } from "../query-client/query-client.utilities";
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
 import { OpenNoticeRegion } from "./components/open-notice-region/open-notice-region";
@@ -21,6 +22,7 @@ import {
   renderCard,
   renderCells,
   serveReads,
+  withClient,
 } from "./query-results.fixtures";
 
 import type { QueryState } from "../query-bar/query-bar.types";
@@ -100,8 +102,12 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
         onChange={changeQuery}
         onTotal={onTotal}
         // New functions on every render, as inline ones would be.
-        readLevel={async (query, path) => reads.readLevel(query, path)}
-        readRows={async (query, path) => reads.readRows(query, path)}
+        readLevel={async (query, path, read) =>
+          reads.readLevel(query, path, read)
+        }
+        readRows={async (query, path, read) =>
+          reads.readRows(query, path, read)
+        }
         renderCard={(item) => renderCard(item)}
         renderCells={(item) => renderCells(item)}
         results={results}
@@ -130,6 +136,7 @@ function renderPage(
       overrides={overrides}
       reads={reads}
     />,
+    { wrapper: withClient() },
   );
 
   return reads;
@@ -499,7 +506,7 @@ describe(QueryResults, () => {
       />
     );
     const release = reads.hold();
-    const view = render(page(value));
+    const view = render(page(value), { wrapper: withClient() });
     reads.pass();
     view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));
     await screen.findByText("item-51");
@@ -522,7 +529,7 @@ describe(QueryResults, () => {
         reads={reads}
       />
     );
-    const view = render(page(value));
+    const view = render(page(value), { wrapper: withClient() });
     await screen.findByText("item-1");
 
     await waitFor(() => {
@@ -593,4 +600,112 @@ describe(QueryResults, () => {
       expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest" });
     },
   );
+
+  it("sends one request for two readers of one level", async () => {
+    const reads = serveReads();
+    const client = createQueryClient();
+    const value: QueryState = { display: [], layout: "list" };
+
+    render(
+      <>
+        <Page
+          initial={value}
+          reads={reads}
+        />
+        <Page
+          initial={value}
+          reads={reads}
+        />
+      </>,
+      { wrapper: withClient(client) },
+    );
+
+    await expect(screen.findAllByText("item-1")).resolves.toHaveLength(2);
+    expect(reads.rowRequests).toHaveLength(1);
+  });
+
+  it("shows an earlier query's answer again with no wait or request", async () => {
+    const reads = serveReads();
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <Page
+        initial={value}
+        overrides={{ value: next }}
+        reads={reads}
+      />
+    );
+    const view = render(page(value), { wrapper: withClient() });
+    await screen.findByText("item-1");
+    view.rerender(page({ ...value, viewing: { view: "other" } }));
+    await screen.findByText("item-1");
+
+    view.rerender(page(value));
+
+    expect(screen.getByText("item-1")).toBeDefined();
+    expect(screen.queryByLabelText("Loading")).toBeNull();
+    expect(reads.rowRequests).toHaveLength(2);
+  });
+
+  it("aborts the request of a query left behind", async () => {
+    const reads = serveReads();
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <Page
+        initial={value}
+        overrides={{ value: next }}
+        reads={reads}
+      />
+    );
+    const release = reads.hold();
+    const view = render(page(value), { wrapper: withClient() });
+    await settle();
+
+    expect(reads.rowRequests[0]?.signal.aborted).toBe(false);
+
+    view.rerender(page({ ...value, viewing: { view: "other" } }));
+    await settle();
+
+    expect(reads.rowRequests.map(({ signal }) => signal.aborted)).toStrictEqual(
+      [true, false],
+    );
+
+    release();
+    await settle();
+  });
+
+  it("asks again only for the level that failed, the others drawn", async () => {
+    const reads = serveReads();
+    let isDown = true;
+    renderPage(
+      { ...GROUPED, open: { "color/blue": 1, "color/red": 1 } },
+      reads,
+      {
+        readRows: async (query, path, read) => {
+          if (path[0] === "color/red" && isDown) {
+            reads.rowRequests.push({ path, query, signal: read.signal });
+            throw new Error("Down.");
+          }
+
+          return reads.readRows(query, path, read);
+        },
+      },
+    );
+    await screen.findByText("Down.");
+    await screen.findByRole("rowheader", { name: "item-1" });
+    isDown = false;
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("rowheader", { name: "item-1" })).toHaveLength(
+        2,
+      );
+    });
+    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.rowRequests.map(({ path }) => path[0])).toStrictEqual([
+      "color/red",
+      "color/blue",
+      "color/red",
+    ]);
+  });
 });

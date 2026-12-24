@@ -13,6 +13,7 @@ import {
   renderCells,
   serveReads,
   toMemory,
+  withClient,
 } from "./query-results.fixtures";
 import {
   formatValue,
@@ -77,7 +78,7 @@ async function show(
       value,
     });
   const [first, ...rest] = values;
-  const view = render(toPage(first));
+  const view = render(toPage(first), { wrapper: withClient() });
   await settle();
 
   for (const value of rest) {

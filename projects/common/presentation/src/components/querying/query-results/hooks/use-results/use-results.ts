@@ -1,9 +1,10 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { toRequest } from "../../query-results.utilities";
 
-import { scrollBackWhenRead, toReadCache } from "./use-results.utilities";
+import { scrollBackWhenRead, writeAhead } from "./use-results.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 import type {
@@ -20,14 +21,15 @@ import type { UseResultsResult } from "./use-results.types";
 export function useResults<TRow>(
   value: QueryState,
   ahead?: Readonly<QueryResultsAhead<TRow>>,
-): UseResultsResult<TRow> {
+): UseResultsResult {
   // 🪝 Hooks
-  const [results] = useState<QueryResultsMemory<TRow>>(() => ({
-    drawn: new Map(),
-    kept: new Set(),
-    levels: toReadCache(ahead?.levels ?? []),
-    rows: toReadCache(ahead?.rows ?? []),
-  }));
+  const client = useQueryClient();
+  const [results] = useState<QueryResultsMemory>(() => {
+    // Before any read asks, so that what was read ahead is not asked again.
+    writeAhead(client, ahead);
+
+    return { drawn: new Map(), kept: new Set() };
+  });
   // The query apart from its page: what a total is of.
   const scope = toRequest(toQueryInput(value));
   const [counted, setCounted] = useState(() => {
@@ -63,8 +65,8 @@ export function useResults<TRow>(
     const [kept] = results.kept;
     results.kept.clear();
 
-    return kept === undefined ? undefined : scrollBackWhenRead(kept, results);
-  }, [query, results]);
+    return kept === undefined ? undefined : scrollBackWhenRead(kept, client);
+  }, [client, query, results]);
 
   // 🎁 Result
   return { onTotal, results, total };

@@ -6,10 +6,7 @@ import {
   toLevelPage,
   toPathKey,
 } from "../../../query-link/query-link.utilities";
-import {
-  toLevelAsked,
-  toReadKeys,
-} from "../../components/query-read/query-read.utilities";
+import { toReadKey } from "../../components/query-read/query-read.utilities";
 import { toRequest } from "../../query-results.utilities";
 
 import {
@@ -22,12 +19,12 @@ import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { QueryLevelPage } from "../../../query-link/query-link.types";
 import type {
   QueryLevelAnswer,
-  QueryReadCache,
+  QueryReadContext,
   QueryResultsAhead,
   QueryResultsAheadOptions,
-  QueryResultsMemory,
   QueryRowsAnswer,
 } from "../../query-results.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -37,7 +34,7 @@ import type {
 export async function readResults<TRow>(
   options: Readonly<QueryResultsAheadOptions<TRow>>,
 ): Promise<QueryResultsAhead<TRow>> {
-  const { depth, pageSizes, readLevel, readRows, value } =
+  const { depth, noun, pageSizes, readLevel, readRows, value } =
     toBoundedReads(options);
   const defaultPageSize = toDefaultPageSize(pageSizes);
   const request = toRequest(toQueryInput(value));
@@ -53,13 +50,21 @@ export async function readResults<TRow>(
     for (const path of paths) {
       const level = toLevelPage(value, path, defaultPageSize);
       levels.push(level);
-      reads.push((isHeadings ? readLevel : readRows)(level.query, path));
+      // Bounding gives each read the signal of its own time limit instead.
+      reads.push(
+        (isHeadings ? readLevel : readRows)(
+          level.query,
+          path,
+          new AbortController(),
+        ),
+      );
     }
 
     const outcomes = await Promise.allSettled(reads);
     paths = keepAnswers(ahead, outcomes, {
       isHeadings,
       levels,
+      noun,
       paths,
       request,
       value,
@@ -73,9 +78,9 @@ export async function readResults<TRow>(
  * Brings a heading back into view once no read is pending, unless the reader
  * takes over first. The returned function calls it off.
  */
-export function scrollBackWhenRead<TRow>(
+export function scrollBackWhenRead(
   kept: string,
-  results: QueryResultsMemory<TRow>,
+  client: QueryClient,
 ): () => void {
   const reader = new AbortController();
   const deadline = Date.now() + LONGEST_WAIT;
@@ -85,7 +90,7 @@ export function scrollBackWhenRead<TRow>(
 
   /** Scrolls once nothing is pending, or the wait is up. */
   function look(): void {
-    if (hasPendingRead(results) && Date.now() < deadline) return;
+    if (hasPendingRead(client) && Date.now() < deadline) return;
 
     stop();
     scrollToHeading(kept);
@@ -109,32 +114,30 @@ export function scrollBackWhenRead<TRow>(
   return stop;
 }
 
-/** A cache holding answers already read, as if each read had settled. */
-export function toReadCache<TAnswer>(
-  answers: readonly (readonly [string, TAnswer])[],
-): QueryReadCache<TAnswer> {
-  const cache: QueryReadCache<TAnswer> = new Map();
-
-  for (const [key, data] of answers) {
-    cache.set(key, { data, promise: Promise.resolve(data) });
+/** Puts the answers read ahead into the client, under those it already has. */
+export function writeAhead<TRow>(
+  client: QueryClient,
+  ahead: Readonly<QueryResultsAhead<TRow>> | undefined,
+): void {
+  for (const [key, answer] of [
+    ...(ahead?.levels ?? []),
+    ...(ahead?.rows ?? []),
+  ]) {
+    if (client.getQueryData(key) === undefined) {
+      client.setQueryData(key, answer);
+    }
   }
-
-  return cache;
 }
 
 // 🔏 Private Functions
 
-/** Whether any read asked has yet to be answered. */
-function hasPendingRead<TRow>(results: QueryResultsMemory<TRow>): boolean {
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const { data } of [
-    ...results.levels.values(),
-    ...results.rows.values(),
-  ]) {
-    if (data === undefined) return true;
-  }
+/** Whether any level or page of rows is being read. */
+function hasPendingRead(client: QueryClient): boolean {
+  const reading = client.isFetching({
+    predicate: ({ queryKey: [, kind] }) => kind === "levels" || kind === "rows",
+  });
 
-  return false;
+  return reading > 0;
 }
 
 /** Puts the answers in `ahead`, and returns the paths their open headings lead to. */
@@ -146,12 +149,13 @@ function keepAnswers<TRow>(
   asked: Readonly<{
     isHeadings: boolean;
     levels: readonly QueryLevelPage[];
+    noun: string;
     paths: readonly (readonly string[])[];
     request: string;
     value: QueryState;
   }>,
 ): (readonly string[])[] {
-  const { isHeadings, levels, paths, request, value } = asked;
+  const { isHeadings, levels, noun, paths, request, value } = asked;
   const opened: (readonly string[])[] = [];
 
   // A failed read is left out: the page asks it again, and says why.
@@ -162,9 +166,13 @@ function keepAnswers<TRow>(
     if (outcome.status === "rejected" || level === undefined) continue;
 
     const answer = outcome.value;
-    const { key } = toReadKeys(
-      toLevelAsked(level, { isHeadings, path, request }),
-    );
+    const key = toReadKey({
+      kind: isHeadings ? "levels" : "rows",
+      level,
+      noun,
+      path,
+      request,
+    });
 
     if ("rows" in answer) {
       ahead.rows.push([key, answer]);
@@ -205,7 +213,7 @@ function toBoundedReads<TRow>(
 
   /** One read, if the bounds still allow it. */
   async function bound<TAnswer>(
-    read: () => Promise<TAnswer>,
+    read: (context: QueryReadContext) => Promise<TAnswer>,
   ): Promise<TAnswer> {
     const wait = deadline - Date.now();
 
@@ -213,8 +221,9 @@ function toBoundedReads<TRow>(
 
     readsLeft -= 1;
 
-    if (timeLimit === undefined) return read();
+    if (timeLimit === undefined) return read(new AbortController());
 
+    const signal = AbortSignal.timeout(wait);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(reject, wait, new Error("Left to the page."));
@@ -222,7 +231,7 @@ function toBoundedReads<TRow>(
 
     try {
       // The race handles a read that fails after it is over.
-      return await Promise.race([read(), late]);
+      return await Promise.race([read({ signal }), late]);
     } finally {
       clearTimeout(timer);
     }
@@ -230,7 +239,9 @@ function toBoundedReads<TRow>(
 
   return {
     ...options,
-    readLevel: async (query, path) => bound(async () => readLevel(query, path)),
-    readRows: async (query, path) => bound(async () => readRows(query, path)),
+    readLevel: async (query, path) =>
+      bound(async (context) => readLevel(query, path, context)),
+    readRows: async (query, path) =>
+      bound(async (context) => readRows(query, path, context)),
   };
 }

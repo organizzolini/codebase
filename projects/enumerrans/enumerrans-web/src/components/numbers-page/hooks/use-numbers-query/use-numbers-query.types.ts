@@ -1,4 +1,4 @@
-import type { Columns, NumberRow } from "../../numbers-page.types";
+import type { Columns } from "../../numbers-page.types";
 import type {
   ApiError,
   QueryCatalogOption,
@@ -12,7 +12,7 @@ import type {
 
 /** The query shown, what its results remember, and what changes it. */
 export interface UseNumbersQueryResult
-  extends Omit<UseOpenPathsResult, "changeQuery">, UseResultsResult<NumberRow> {
+  extends Omit<UseOpenPathsResult, "changeQuery">, UseResultsResult {
   /** The shown selection's fields and tags. */
   columns: Columns;
   /** How many levels headings nest by. */
