@@ -389,6 +389,36 @@ describe(scanSkyfieldCalendarEvents, () => {
     ]);
   });
 
+  it("unlocks the eighths for a Wheel span, on the day and from a filter", () => {
+    const event = makeEvent("wheel-1", "Litha to Lammas", [
+      "yearly_wheel_litha-to-lammas",
+    ]);
+    const scanned = scanSkyfieldCalendarEvents([event], NOON);
+    const hinted = scanSkyfieldCalendarEvents([], NOON, {
+      filter: [filterRule("yearly", "IS_ANY_OF", ["yearly_wheel"])],
+    });
+
+    expect(scanned.wheel).toContain("eighths");
+    expect(hinted.wheel).toContain("eighths");
+  });
+
+  it("draws no longitude chord for a declination aspect", () => {
+    const tags = [
+      "body_luminary_sun",
+      "body_planet_venus",
+      "aspect_simple_declination_parallel",
+      "aspect_nature_neutral",
+      "aspect_phase_perfective",
+    ];
+
+    const { aspects } = scanSkyfieldCalendarEvents(
+      [makeEvent("parallel-1", "Sun Venus Parallel", tags)],
+      NOON,
+    );
+
+    expect(aspects).toStrictEqual([]);
+  });
+
   it("names every body of its own event on a chord two patterns share", () => {
     const result = scanSkyfieldCalendarEvents(
       [

@@ -189,6 +189,8 @@ describe(TagMetadataService, () => {
         ["Yearly", "Eighths"],
         ["Yearly", "Hexadecan"],
         ["Yearly", "Interval"],
+        ["Yearly", "Wheel"],
+        ["Yearly", "Light"],
         ["Yearly", "Helios"],
         ["Sign", "Zodiac", "Aries"],
       ].filter((path) => !subject.tagMenuFlags(path).isFilterable);

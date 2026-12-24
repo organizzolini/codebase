@@ -18,6 +18,7 @@ const TAG_BY_LABEL: Readonly<Record<string, string>> = {
   "Aspect patterns": "aspect_compound_triple_yod",
   "Daily lunar cycle": "daily_lunar_rise",
   "Daily solar cycle": "daily_solar_rise",
+  "Declination aspects": "aspect_simple_declination_parallel",
   Directions: "planetary_direction_station_retrograde",
   Eclipses: "eclipse_solar_total",
   "Lunar apsides": "lunar_apsides_perigee",
@@ -74,6 +75,7 @@ describe(useEventColors, () => {
           "aspect_simple_major",
           "aspect_simple_minor",
           "aspect_simple_specialty",
+          "aspect_simple_declination_parallel",
           "aspect_compound_triple_yod",
           "daily_solar",
           "daily_lunar",
@@ -82,7 +84,7 @@ describe(useEventColors, () => {
         ].map((path) => getEventColor(eventWith([path]))),
       );
 
-      expect(colors.size).toBe(8);
+      expect(colors.size).toBe(9);
       expect(colors.has(null)).toBe(false);
     });
 

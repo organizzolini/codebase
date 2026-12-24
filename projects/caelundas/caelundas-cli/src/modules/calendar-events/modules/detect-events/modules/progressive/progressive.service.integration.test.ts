@@ -7,7 +7,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { LoggerModule } from "@codebase/observability";
 
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import { physicalBodies } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { inputSchema } from "../../../../../input/input.constants";
+import { DeclinationAspectsService } from "../../../../../perfective/modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { MajorAspectEventService } from "../../../../../perfective/modules/aspects/modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
 import { RetrogradesService } from "../../../../../perfective/modules/orbital-events/modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "../../../../../perfective/modules/twilights/twilights.service";
@@ -32,6 +34,7 @@ describe("progressiveService span pairing", () => {
   let retrogradesService: RetrogradesService;
   let ephemerisService: EphemerisService;
   let twilightsService: TwilightsService;
+  let declinationAspectsService: DeclinationAspectsService;
 
   const at = (iso: string): moment.Moment => moment.utc(iso);
 
@@ -92,6 +95,11 @@ describe("progressiveService span pairing", () => {
     });
     retrogradesService = module.get(RetrogradesService, { strict: false });
     ephemerisService = module.get(EphemerisService, { strict: false });
+    declinationAspectsService = await module.resolve(
+      DeclinationAspectsService,
+      undefined,
+      { strict: false },
+    );
     twilightsService = await module.resolve(TwilightsService, undefined, {
       strict: false,
     });
@@ -116,6 +124,118 @@ describe("progressiveService span pairing", () => {
 
     expectNoInvertedSpans(progressive);
   });
+
+  it("finds the true boundaries of the parallels in orb through a window", () => {
+    const input = inputSchema.parse({
+      endDate: "2026-03-11",
+      latitude: 51.4779,
+      longitude: 0,
+      startDate: "2026-03-10",
+    });
+    const spans = progressiveService.detect([], input, {
+      families: new Set(["declinationAspects"]),
+    });
+    const isInOrb = (
+      span: DetectedCalendarEvent,
+      minute: moment.Moment,
+    ): boolean => {
+      const bodies = physicalBodies.filter((body) =>
+        span.tags.includes(_.startCase(body)),
+      );
+      const [first, second] = bodies;
+      if (first === undefined || second === undefined) {
+        return false;
+      }
+      const declinations = declinationAspectsService.getDeclinations({
+        bodies,
+        coordinateEphemerisByBody:
+          ephemerisService.getCoordinateEphemerisByBody({
+            bodies,
+            end: minute,
+            start: minute,
+            timezone: "UTC",
+          }),
+        minute,
+      });
+
+      return (
+        declinationAspectsService.getOrbMargin({
+          aspect: span.tags.includes("Parallel")
+            ? "parallel"
+            : "contraparallel",
+          bodies: [first, second],
+          declinations,
+        }) >= 0
+      );
+    };
+    const wrong = spans.filter(
+      (span) =>
+        !isInOrb(span, span.start) ||
+        !isInOrb(span, span.end) ||
+        isInOrb(span, span.start.clone().subtract(1, "minute")) ||
+        isInOrb(span, span.end.clone().add(1, "minute")),
+    );
+
+    expect(spans.length).toBeGreaterThan(0);
+    expect(wrong.map((span) => span.summary)).toStrictEqual([]);
+  });
+
+  it(
+    "gives a parallel the same span from either of two overlapping windows",
+    { timeout: EDGE_SEARCH_TIMEOUT_MILLISECONDS },
+    () => {
+      const sweep = (
+        startDate: string,
+        endDate: string,
+      ): DetectedCalendarEvent[] => {
+        const input = inputSchema.parse({
+          endDate,
+          latitude: 51.4779,
+          longitude: 0,
+          startDate,
+        });
+        // A sweep covers the whole of its last day.
+        const end = at(`${endDate}T23:59:00Z`);
+        const coordinateEphemerisByBody =
+          ephemerisService.getCoordinateEphemerisByBody({
+            bodies: [...physicalBodies],
+            end: end.clone().add(1, "minute"),
+            start: input.start.clone().subtract(1, "minute"),
+            timezone: "UTC",
+          });
+        const perfective = _.range(
+          end.diff(input.start, "minutes") + 1,
+        ).flatMap((offset) =>
+          declinationAspectsService.detect({
+            coordinateEphemerisByBody,
+            minute: input.start.clone().add(offset, "minutes"),
+          }),
+        );
+
+        return progressiveService.detect(perfective, input, {
+          families: new Set(["declinationAspects"]),
+        });
+      };
+      const bounds = (events: DetectedCalendarEvent[]): string[] =>
+        events
+          .filter(
+            (event) =>
+              event.start.isBefore("2026-03-12T00:00:00Z") &&
+              event.end.isAfter("2026-03-11T00:00:00Z"),
+          )
+          .map(
+            (event) =>
+              `${event.summary} ${event.start.toISOString()} ${event.end.toISOString()}`,
+          )
+          .toSorted((first, second) => first.localeCompare(second));
+
+      const earlier = bounds(sweep("2026-03-10", "2026-03-11"));
+
+      // The first window sweeps a boundary the second has to search for.
+      expect(earlier.join("\n")).toContain("2026-03-10T");
+      expect(earlier).toStrictEqual(bounds(sweep("2026-03-11", "2026-03-12")));
+    },
+  );
 
   it("keeps evening astronomical twilight forward when it ends after local midnight", () => {
     const perfective = [
@@ -203,6 +323,42 @@ describe("progressiveService span pairing", () => {
   });
 
   describe(
+    "a window inside one season",
+    { timeout: EDGE_SEARCH_TIMEOUT_MILLISECONDS },
+    () => {
+      it("builds only the solar year spans around it, with true boundaries", () => {
+        const events = progressiveService.detect(
+          [],
+          inputSchema.parse({
+            endDate: "2026-06-10",
+            latitude: 51.4779,
+            longitude: 0,
+            startDate: "2026-06-01",
+          }),
+          { families: new Set(["solarCycle"]) },
+        );
+        const days = events
+          .filter((event) => !/Advancing|Retreating/u.test(event.summary))
+          .map(
+            (event) =>
+              `${event.summary}|${event.start.toISOString().slice(0, 10)}|${event.end.toISOString().slice(0, 10)}`,
+          )
+          .toSorted((first, second) => first.localeCompare(second));
+
+        expect(days).toStrictEqual(
+          [
+            "🌸 Spring|2026-03-20|2026-06-21",
+            "🌼 Beltane to Litha|2026-05-05|2026-06-21",
+            "🌞 Pre-Summer Solstice|2026-05-28|2026-06-21",
+            "🔆 Brighter Half of the Year|2026-03-20|2026-09-23",
+            "🌅 Brightening Half of the Year|2025-12-21|2026-06-21",
+          ].toSorted((first, second) => first.localeCompare(second)),
+        );
+      });
+    },
+  );
+
+  describe(
     "windows touching the range's limits",
     { timeout: EDGE_SEARCH_TIMEOUT_MILLISECONDS },
     () => {
@@ -253,6 +409,26 @@ describe("progressiveService span pairing", () => {
           );
 
           expect(events.some((event) => event.tags.includes(tag))).toBe(true);
+        },
+      );
+
+      it.each([
+        [{ endDate: "1900-01-02", startDate: "1900-01-01" }, "start"],
+        [{ endDate: "2100-12-31", startDate: "2100-12-30" }, "end"],
+      ] as const)(
+        "keeps the solar year's spans clipped in %o",
+        (window, edge) => {
+          const summaries = clipped(window, edge).map((event) => event.summary);
+
+          expect(summaries).toStrictEqual(
+            expect.arrayContaining([
+              "☃️ Winter",
+              "☃️ Yule to Imbolc",
+              "🌅 Brightening Half of the Year",
+              "🔅 Darker Half of the Year",
+            ]),
+          );
+          expect(summaries).not.toContain("🍂 Autumn");
         },
       );
 

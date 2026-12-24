@@ -545,6 +545,14 @@ describe(TagPathsService, () => {
         ["Yearly", "Season", "Spring"],
       ],
       [
+        ["Annual Solar Cycle", "Solar", "Beltane to Litha", "Spring"],
+        ["Yearly", "Wheel", "Beltane to Litha"],
+      ],
+      [
+        ["Annual Solar Cycle", "Solar", "Darker"],
+        ["Yearly", "Light", "Darker"],
+      ],
+      [
         ["Planetary Phase", "Venusian", "Evening Widening"],
         ["Planetary", "Synodic", "Widening", "Evening Widening"],
       ],

@@ -18,7 +18,10 @@ import type {
   OrbitalPointKind,
   Sign,
 } from "../../../ephemeris/ephemeris.types";
-import type { Aspect } from "../../../perfective/modules/aspects/aspects.types";
+import type {
+  Aspect,
+  DeclinationAspect,
+} from "../../../perfective/modules/aspects/aspects.types";
 import type {
   AsteroidSubgroup,
   PointSubgroup,
@@ -346,6 +349,12 @@ export const NATURE_AND_HARMONIC_BY_ASPECT: Record<
   tredecile: ["Soft", 10],
   trine: ["Soft", 3],
   undecile: ["Neutral", 11],
+};
+
+/** A parallel acts as a conjunction, a contraparallel as an opposition. */
+export const NATURE_BY_DECLINATION_ASPECT: Record<DeclinationAspect, string> = {
+  contraparallel: "Hard",
+  parallel: "Neutral",
 };
 
 /** Nature and harmonic of each compound pattern, from its aspects. */

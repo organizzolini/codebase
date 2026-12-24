@@ -25,6 +25,7 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "aspect_nature",
   "aspect_phase",
   "aspect_simple",
+  "aspect_simple_declination",
   "aspect_simple_major",
   "aspect_simple_minor",
   "aspect_simple_specialty",
@@ -78,10 +79,12 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "yearly_helios",
   "yearly_hexadecan",
   "yearly_interval",
+  "yearly_light",
   "yearly_quarters",
   "yearly_quarters_equinox",
   "yearly_quarters_solstice",
   "yearly_season",
+  "yearly_wheel",
 ];
 
 /** Structural tags a view or user filters by, so Filter keeps them. */
@@ -94,6 +97,7 @@ const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "aspect_compound_stellium",
   "aspect_compound_triple",
   "aspect_simple",
+  "aspect_simple_declination",
   "aspect_simple_major",
   "aspect_simple_minor",
   "aspect_simple_specialty",
@@ -122,7 +126,9 @@ const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "yearly_helios",
   "yearly_hexadecan",
   "yearly_interval",
+  "yearly_light",
   "yearly_quarters",
+  "yearly_wheel",
 ]);
 
 /** Dignity's values belong to a planet and a sign together, so only group and sort offer them. */
@@ -179,6 +185,10 @@ export const TAG_METADATA: Readonly<
     "The moment the aspect enters orb.",
   ],
   aspect_simple: ["triangle", "Aspects between two bodies."],
+  aspect_simple_declination: [
+    "move-vertical",
+    "Aspects of declination, north and south of the equator.",
+  ],
   aspect_simple_major: ["star", "The five classical aspects."],
   aspect_simple_minor: ["sparkle", "Aspects of the second rank."],
   aspect_simple_specialty: ["gem", "Rare aspects of higher harmonics."],
@@ -379,6 +389,10 @@ export const TAG_METADATA: Readonly<
     "ruler",
     "The sixteen spans between the year's points, each after a named point or before the next.",
   ],
+  yearly_light: [
+    "lightbulb",
+    "The half years by daylight: growing or shrinking days, longer or shorter than nights.",
+  ],
   yearly_quarters: [
     "calendar-clock",
     "The four turning points of the year: the solstices and equinoxes.",
@@ -386,6 +400,10 @@ export const TAG_METADATA: Readonly<
   yearly_quarters_equinox: ["equal", "Day and night are of equal length."],
   yearly_quarters_solstice: ["sun-medium", "The longest and shortest days."],
   yearly_season: ["leaf", "The season of the year."],
+  yearly_wheel: [
+    "ship-wheel",
+    "The eight spans between neighboring named points of the year.",
+  ],
 };
 
 /** An icon by a node's last name, when its family's is vague. */

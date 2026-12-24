@@ -133,6 +133,10 @@ export const FILE_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Weeks: "weeks-icon.svg",
   Years: "years-icon.svg",
   // The Sun's year and the Moon's month
+  Brightening: "brightening-icon.svg",
+  Brighter: "brighter-icon.svg",
+  Darkening: "darkening-icon.svg",
+  Darker: "darker-icon.svg",
   Eighths: "eighths-icon.svg",
   Equinox: "equinox-icon.svg",
   Hexadecan: "hexadecan-icon.svg",
@@ -227,9 +231,11 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   // Aspects
   Biquintile: "±",
   Conjunct: "☌",
+  Contraparallel: "⋕",
   Decile: "⊥",
   Novile: "N",
   Opposite: "☍",
+  Parallel: "∥",
   Quincunx: "⚻",
   Quintile: "⬠",
   Semisextile: "⚺",

@@ -1,6 +1,10 @@
 // 🔐 Private Constants
 
-import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
+import {
+  SOLAR_INTERVAL_NAMES,
+  SOLAR_LIGHT_NAMES,
+  SOLAR_WHEEL_NAMES,
+} from "../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
 /** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
 const SYNODIC_STAGES: readonly string[] = [
@@ -43,7 +47,8 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   ],
   aspect_nature: ["Hard", "Soft", "Neutral"],
   aspect_phase: ["Forming", "Exact", "Dissolving"],
-  aspect_simple: ["Major", "Minor", "Specialty"],
+  aspect_simple: ["Major", "Minor", "Specialty", "Declination"],
+  aspect_simple_declination: ["Parallel", "Contraparallel"],
   aspect_simple_major: ["Conjunct", "Sextile", "Square", "Trine", "Opposite"],
   aspect_simple_minor: [
     "Semisextile",
@@ -163,9 +168,20 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Decades",
     "Centuries",
   ],
-  yearly: ["Quarters", "Eighths", "Hexadecan", "Interval", "Helios", "Season"],
+  yearly: [
+    "Quarters",
+    "Eighths",
+    "Hexadecan",
+    "Wheel",
+    "Interval",
+    "Light",
+    "Helios",
+    "Season",
+  ],
   yearly_helios: ["Perihelion", "Aphelion", "Advancing", "Retreating"],
   yearly_interval: SOLAR_INTERVAL_NAMES,
+  yearly_light: SOLAR_LIGHT_NAMES,
   yearly_quarters: ["Solstice", "Equinox"],
   yearly_season: ["Spring", "Summer", "Autumn", "Winter"],
+  yearly_wheel: SOLAR_WHEEL_NAMES,
 };

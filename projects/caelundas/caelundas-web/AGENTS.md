@@ -288,7 +288,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `FILE_BY_EVENT_NAME` draws a one-symbol event (Winter, Post-Beltane), and
   `FILES_BY_NAMED_SYMBOL` picks a symbol's files by words in the name (1️⃣ "in decan" is a stay,
   not an ingress). `FILE_BY_ECLIPSE` gives a typed eclipse one icon, in place of its luminary
-  and dragon, on events, tags and the skyfield. Artwork no event or tag uses waits in `src/assets/icons/unused/`.
+  and dragon, on events, tags and the skyfield. The Wheel spans, the light halves of the year, and
+  the parallel and contraparallel (∥, ⋕) each have their own artwork. Artwork no event or tag uses waits in `src/assets/icons/unused/`.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any facet's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=["group","select"]` in the link lists the folded strips

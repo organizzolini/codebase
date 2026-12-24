@@ -46,3 +46,17 @@ export interface SolarDistanceSample {
   current: number;
   previous: number;
 }
+
+/** A span of the Sun's year between two of its points. */
+export interface SolarYearSpan {
+  description: string;
+  /** The point that starts it. */
+  from: string;
+  name: string;
+  /** Absent: the symbol of its named point. */
+  symbol?: string;
+  /** Raw tags beside the cycle's own. */
+  tags: readonly string[];
+  /** The point that ends it. */
+  to: string;
+}
