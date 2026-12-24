@@ -32,32 +32,22 @@ describe("the Postgres compose files", () => {
       expect(text).toMatch(
         /\n {2}ca-bundle:\n {4}file: \$\{SSL_CERT_FILE:-\/dev\/null\}\n/u,
       );
-      expect(text.match(/^ {4}build:$/gmu)).toHaveLength(
-        text.match(/^ {6}secrets:\n {8}- ca-bundle$/gmu)?.length ?? 0,
+      // A build names the secret itself, or takes it with the shared settings.
+      expect(text.match(/^ {4}build:/gmu)).toHaveLength(
+        text.match(/^ {6}(?:secrets:\n {8}- ca-bundle|<<: \*build)$/gmu)
+          ?.length ?? 0,
       );
     },
   );
 
   it("pushes the extension and local images in one build", () => {
-    const [, extension = "", local = ""] =
-      /\n {2}persistence:\n(.*?)\n {2}local:\n(.*?)\nsecrets:\n/su.exec(
-        read("docker-compose.yml"),
-      ) ?? [];
+    const text = read("docker-compose.yml");
 
-    expect(local).toContain("image: ghcr.io/organizzolini/persistence:local\n");
-    // The same build but for the target, and one writer of the shared cache.
-    const settings = (service: string): string =>
-      service
-        .replace(/^.*\bimage: .*\n/u, "")
-        .replace(/ *target: \w+\n/u, "")
-        .replaceAll(/\n *#.*/gu, "")
-        .replace(/\n {6}cache_to:\n {8}- .*/u, "")
-        .trim();
-
-    expect(local).toContain("target: local\n");
-    expect(local).toContain("cache_to:");
-    expect(extension).not.toContain("cache_to:");
-    expect(settings(local)).toBe(settings(extension));
+    expect(text).toContain(
+      "image: ghcr.io/organizzolini/persistence:local\n    build:\n      <<: *build\n      target: local\n",
+    );
+    // Two writers of the shared cache would overwrite each other.
+    expect(text.match(/cache_to:/gu)).toHaveLength(1);
   });
 
   it("leaves publishing to the deployment's push", () => {

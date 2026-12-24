@@ -5,7 +5,7 @@ name: persistence
 services:
   persistence:
     image: ghcr.io/organizzolini/persistence:${IMAGE_TAG:-extension}
-    build:
+    build: &build
       context: docker
       dockerfile: Dockerfile
       target: extension
@@ -23,22 +23,12 @@ services:
   local:
     image: ghcr.io/organizzolini/persistence:local
     build:
-      context: docker
-      dockerfile: Dockerfile
+      <<: *build
       target: local
-      platforms: [linux/amd64]
-      secrets:
-        - ca-bundle
-      provenance: false
-      cache_from:
-        - type=registry,ref=ghcr.io/organizzolini/persistence:buildcache
       # `ignore-error`: a build without write access to the registry still succeeds.
       # The one writer of the cache: this target's layers include `extension`'s compile.
       cache_to:
         - type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max,ignore-error=true
-      labels:
-        org.opencontainers.image.revision: ${GITHUB_SHA:-local}
-        org.opencontainers.image.source: https://github.com/organizzolini/codebase
 
 secrets:
   # The certificates a gateway that re-signs TLS needs; empty when unset.
