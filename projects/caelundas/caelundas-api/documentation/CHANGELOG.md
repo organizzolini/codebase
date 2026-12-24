@@ -1,3 +1,13 @@
+## 0.0.80 (2026-12-24)
+
+### 🔥 Performance
+
+- **infrastructure,caelundas,persistence:** ⚡️ use the node's idle cpu and speed up calendar reads ([#3875](https://github.com/organizzolini/codebase/pull/3875), [#3868](https://github.com/organizzolini/codebase/issues/3868))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.19
+
 ## 0.0.79 (2026-12-24)
 
 ### 🧱 Updated Dependencies

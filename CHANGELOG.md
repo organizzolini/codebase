@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.3.1](https://github.com/organizzolini/codebase/compare/v8.3.0...v8.3.1) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 hydrate the loading screen the build drew before the link's own ([#3910](https://github.com/organizzolini/codebase/issues/3910)) ([bee6275](https://github.com/organizzolini/codebase/commit/bee62753a752cd6c4d3cdd64fd82baddb3a2fee0)), closes [#3909](https://github.com/organizzolini/codebase/issues/3909), references [#3898](https://github.com/organizzolini/codebase/issues/3898) [#3898](https://github.com/organizzolini/codebase/issues/3898)
+* **caelundas:** 🐛 stop the orbit cache test timing out on slow runners ([#3908](https://github.com/organizzolini/codebase/issues/3908)) ([6e0f8ca](https://github.com/organizzolini/codebase/commit/6e0f8cac81b047e600a33af197bbdf188e0c56a8)), closes [#3907](https://github.com/organizzolini/codebase/issues/3907), references [#3896](https://github.com/organizzolini/codebase/issues/3896) [#3904](https://github.com/organizzolini/codebase/issues/3904)
+
+### ⚡ Performance Improvements
+
+* **infrastructure,caelundas,persistence:** ⚡️ use the node's idle cpu and speed up calendar reads ([#3875](https://github.com/organizzolini/codebase/issues/3875)) ([fe3b221](https://github.com/organizzolini/codebase/commit/fe3b2212a24cd491757472ec0a831b19303a4444)), closes [#3868](https://github.com/organizzolini/codebase/issues/3868)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from shipping the production seed ([#3904](https://github.com/organizzolini/codebase/issues/3904)) ([bbb681d](https://github.com/organizzolini/codebase/commit/bbb681dddc36bbf1a07765aee961fb60d05d9a07)), closes [#3903](https://github.com/organizzolini/codebase/issues/3903), references [#3781](https://github.com/organizzolini/codebase/issues/3781)
+* **documentation:** 📝 record the lessons from the lexico dictionary ([#3905](https://github.com/organizzolini/codebase/issues/3905)) ([64fb865](https://github.com/organizzolini/codebase/commit/64fb86578c0df76a7ba61b830d8b60925cc46aa8)), closes [#3556](https://github.com/organizzolini/codebase/issues/3556), references [#3884](https://github.com/organizzolini/codebase/issues/3884) [#3885](https://github.com/organizzolini/codebase/issues/3885)
+
 ## [8.3.0](https://github.com/organizzolini/codebase/compare/v8.2.0...v8.3.0) (2026-12-24)
 
 ### ✨ Features
