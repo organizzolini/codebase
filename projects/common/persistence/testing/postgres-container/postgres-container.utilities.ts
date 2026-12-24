@@ -161,6 +161,44 @@ export function postgresInitializationSql(
 }
 
 /**
+ * The image to start: the local build, or else the one CI published for this
+ * commit's Docker files, pulled on first use.
+ */
+export async function resolvePostgresImage(): Promise<string> {
+  if (await isImageHeld(POSTGRES_CONTAINER_IMAGE)) {
+    return POSTGRES_CONTAINER_IMAGE;
+  }
+
+  try {
+    const tree = await run("git", [
+      "-C",
+      fileURLToPath(POSTGRES_DOCKER_FOLDER_URL),
+      "rev-parse",
+      "HEAD:./",
+    ]);
+    const published = `${PUBLISHED_POSTGRES_IMAGE_PREFIX}${tree.trim()}`;
+    if (!(await isImageHeld(published))) {
+      // Named, so another processor's image fails here rather than runs emulated.
+      const architecture = process.arch === "x64" ? "amd64" : process.arch;
+      await run("docker", [
+        "pull",
+        "--quiet",
+        "--platform",
+        `linux/${architecture}`,
+        published,
+      ]);
+    }
+
+    return published;
+  } catch (error) {
+    throw new Error(
+      `Docker image ${POSTGRES_CONTAINER_IMAGE} is not built, and the published one could not be pulled. Run: nx run persistence:postgres-image:build`,
+      { cause: error },
+    );
+  }
+}
+
+/**
  * Starts a throwaway analytical Postgres with the local layout and the
  * project's real migrations. Resolves with the role's connection, never the
  * admin login.
@@ -288,44 +326,6 @@ function requireIdentifier(value: string, option: string): string {
     throw new Error(`Invalid ${option}: ${value}`);
   }
   return value;
-}
-
-/**
- * The image to start: the local build, or else the one CI published for this
- * commit's Docker files, pulled on first use.
- */
-async function resolvePostgresImage(): Promise<string> {
-  if (await isImageHeld(POSTGRES_CONTAINER_IMAGE)) {
-    return POSTGRES_CONTAINER_IMAGE;
-  }
-
-  try {
-    const tree = await run("git", [
-      "-C",
-      fileURLToPath(POSTGRES_DOCKER_FOLDER_URL),
-      "rev-parse",
-      "HEAD:./",
-    ]);
-    const published = `${PUBLISHED_POSTGRES_IMAGE_PREFIX}${tree.trim()}`;
-    if (!(await isImageHeld(published))) {
-      // Named, so another processor's image fails here rather than runs emulated.
-      const architecture = process.arch === "x64" ? "amd64" : process.arch;
-      await run("docker", [
-        "pull",
-        "--quiet",
-        "--platform",
-        `linux/${architecture}`,
-        published,
-      ]);
-    }
-
-    return published;
-  } catch (error) {
-    throw new Error(
-      `Docker image ${POSTGRES_CONTAINER_IMAGE} is not built, and the published one could not be pulled. Run: nx run persistence:postgres-image:build`,
-      { cause: error },
-    );
-  }
 }
 
 /** Runs a command and resolves with what it printed. */

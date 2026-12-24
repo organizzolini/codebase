@@ -12,10 +12,12 @@ import {
 } from "../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import {
   ANALYTICAL_SETTINGS_URL,
-  POSTGRES_CONTAINER_IMAGE,
   REAPER_CONTAINER_IMAGE,
 } from "../../postgres-container/postgres-container.constants";
-import { analyticalSettingFlags } from "../../postgres-container/postgres-container.utilities";
+import {
+  analyticalSettingFlags,
+  resolvePostgresImage,
+} from "../../postgres-container/postgres-container.utilities";
 
 import type { PostgresConnection } from "../../../src/modules/postgresql/postgresql.types";
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
@@ -64,7 +66,7 @@ describe("compose init script", () => {
       parse(readFileSync(COMPOSE_URL, "utf8")),
     );
     script = compose.configs["postgres-databases"].content;
-    container = await new PostgreSqlContainer(POSTGRES_CONTAINER_IMAGE)
+    container = await new PostgreSqlContainer(await resolvePostgresImage())
       .withCommand([
         "postgres",
         ...analyticalSettingFlags(
