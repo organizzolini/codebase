@@ -522,8 +522,8 @@ nx run caelundas-cli:start
 
 ## Test
 
-Integration and end-to-end suites start a throwaway Postgres in a Testcontainers
-container and run the real migration against it, so Docker must be running.
+Integration suites and the end-to-end suite under `src` start a throwaway Postgres in a
+Testcontainers container and run the real migration against it, so Docker must be running.
 
 ```bash
 nx run caelundas-cli:vitest
