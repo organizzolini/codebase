@@ -182,6 +182,9 @@ other work shared the machine, at a load of 0.9 to 5.5.
   on a table made in the same transaction, which is how a migration makes one and
   how the ingest rebuilds a lost one, so migration `1798300000000` sets it for
   the database's whole DuckLake catalogue.
+- That option costs the other searches nothing that shows. In two whole runs with
+  it and two without, at full row counts, every two-step p95 was 31 to 123 ms
+  with it and 32 to 101 ms without.
 
 ## How the two forms differ
 

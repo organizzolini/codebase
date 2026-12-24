@@ -7,6 +7,9 @@ drop schema if exists benchmark cascade;
 create schema benchmark;
 create schema lexico_analytical;
 
+-- As migration 1798300000000 sets it, so every copy is written as a real one is.
+call ducklake.set_option('parquet_row_group_size', 8192);
+
 create table benchmark.lexemes (
     id uuid,
     lemma text,
