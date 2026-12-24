@@ -10,6 +10,17 @@ import { getRouter } from "../../router";
 import { Route } from "./route";
 
 describe("route", () => {
+  it("renders its page", async () => {
+    serveDictionaryApi();
+    await renderRoute(getRouter(), "/search");
+
+    await expect(
+      screen.findByRole("heading", { level: 1 }),
+    ).resolves.toBeDefined();
+    expect(Route.fullPath).toBe("/search");
+    await settleGraphqlMockServer();
+  });
+
   it.each([
     ["a search", "/search?query=amo", "amo"],
     ["a search the router reads as a number", "/search?query=12", "12"],
@@ -27,7 +38,6 @@ describe("route", () => {
     );
     await screen.findByRole("rowheader", { name: /rosa/u });
 
-    expect(Route.fullPath).toBe("/search");
     expect(router.state.location.pathname).toBe("/dictionary");
     expect(router.state.matches.at(-1)?.meta?.[0]).toStrictEqual({
       title: text === "" ? "Lexico - Dictionary" : `Lexico - Search: ${text}`,
