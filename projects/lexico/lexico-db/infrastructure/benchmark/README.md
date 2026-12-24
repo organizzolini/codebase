@@ -97,6 +97,34 @@ The last row filters and groups with no search.
 | two steps: similar, page   | _love_       | 0               |    76 |     18 |  23 |   69 | 0                 |    97 |     30 |   34 |   95 |
 | filter and group           |              | 558 in 6 groups |    80 |     18 |  22 |   69 | 14787 in 6 groups |    64 |     19 |   28 |   75 |
 
+## Through the API
+
+The warm p95 in milliseconds of the `/dictionary` queries (task #3582) at the
+full row counts: a page of 50, and the slowest of 10 warm runs, timed at the
+API's service without HTTP, in a throwaway container of 2 CPUs and 1 GB, at a
+load of 2.3 to 3.8. Postgres finds text matches; DuckDB does everything else.
+**Bold** misses the 500 ms target.
+
+| `dictionaryLemmas`                                  |              All parts |           No parts |
+| --------------------------------------------------- | ---------------------: | -----------------: |
+| `forms contains` _a_, _am_, _bell_                  |  **752**, **540**, 375 |  **683**, 466, 146 |
+| `text matches` _am_, _puellamque_, _bellun_, _love_ |     342, 218, 234, 260 | 218, 140, 193, 144 |
+| the same, nouns only                                | **507**, 335, 342, 298 | 349, 199, 222, 187 |
+| `text is similar to` the same terms                 |      17, 382, 364, 264 |  20, 271, 296, 243 |
+| `translation contains` _love_                       |                    308 |                207 |
+| part of speech is noun                              |                    169 |                 52 |
+| no filter                                           |                    143 |                 87 |
+
+| `dictionaryLevel`                                           |                p95 |
+| ----------------------------------------------------------- | -----------------: |
+| part of speech, frequency, or a noun's gender or declension |         at most 84 |
+| declension of nouns, `text matches` the four terms          | 300, 201, 197, 190 |
+| first letter, `text matches` _am_                           |                347 |
+
+`forms contains` with one or two letters can take over half a second because it
+matches a large part of the dictionary: _a_ alone matches 45,088 of the 53,257
+lemmas.
+
 ## How the two forms differ
 
 - **Similarity.** One step uses Damerau-Levenshtein distance. Two steps use what
