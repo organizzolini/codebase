@@ -909,6 +909,7 @@ export enum SearchMatchSource {
   LemmaExact = 'LEMMA_EXACT',
   Meaning = 'MEANING',
   Prefix = 'PREFIX',
+  Substring = 'SUBSTRING',
   TranslationExact = 'TRANSLATION_EXACT',
   TranslationFulltext = 'TRANSLATION_FULLTEXT',
   TranslationPrefix = 'TRANSLATION_PREFIX',

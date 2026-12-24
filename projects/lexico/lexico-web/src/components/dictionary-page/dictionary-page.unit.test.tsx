@@ -236,7 +236,7 @@ describe(DictionaryPage, () => {
     ]);
   });
 
-  it("writes a search as one matches rule, and offers relevance", async () => {
+  it("writes a search as every way it looks, any of which may match, and offers relevance", async () => {
     const api = serveDictionaryApi();
     renderPage();
     await screen.findByRole("rowheader", { name: /rosa/u });
@@ -248,16 +248,22 @@ describe(DictionaryPage, () => {
         root: {
           and: [
             {
-              condition: {
-                field: "text",
-                operator: "MATCHES",
-                values: ["rosa"],
-              },
+              or: [
+                ["lemma", "STARTS_WITH"],
+                ["forms", "IS"],
+                ["translation", "CONTAINS"],
+                ["text", "SIMILAR_TO"],
+              ].map(([field, operator]) => ({
+                condition: { field, operator, values: ["rosa"] },
+              })),
             },
           ],
         },
       });
     });
+    expect(
+      within(strip("Filter")).getByRole("button", { name: "or Any text" }),
+    ).toBeDefined();
     expect(
       within(strip("Sort")).getByRole("button", {
         name: "Sorted by Relevance, descending",

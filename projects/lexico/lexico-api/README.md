@@ -19,7 +19,8 @@ Three queries list every Latin lemma, grouped, filtered, sorted and paged:
 - `dictionaryLevel`: one page of headings, such as each part of speech, with
   how many lemmas each holds.
 - `dictionaryLemmas`: one page of lemmas, with the selected parts of each and,
-  under a `matches` or `is similar to` filter, how it matched.
+  under a ranked filter, how it matched. `matches`, `is similar to` and `means`
+  rank; the other text operators do only inside an `or`, against each other.
 
 The last two take the same `QueryInput`. `grouping.levels` names the attributes
 to group by, outermost first. `path` names the opened headings from the top, one

@@ -59,6 +59,9 @@ export const SCORE_TRANSLATION_PREFIX = 0.8;
 export const SCORE_TRANSLATION_FULLTEXT = 0.6;
 export const SCORE_FUZZY = 0.4;
 
+/** Score of a lemma or form holding the text past its start. */
+export const SCORE_SUBSTRING = 0.5;
+
 /** Best score of a match by meaning, below every text match. */
 export const SCORE_MEANING = 0.1;
 
@@ -75,6 +78,7 @@ export const LATIN_TIER_SOURCES: ReadonlyMap<number, SearchMatchSource> =
     [SCORE_ENCLITIC, SearchMatchSource.ENCLITIC],
     [SCORE_LEMMA_EXACT, SearchMatchSource.LEMMA_EXACT],
     [SCORE_PREFIX, SearchMatchSource.PREFIX],
+    [SCORE_SUBSTRING, SearchMatchSource.SUBSTRING],
     [SCORE_WORD_EXACT, SearchMatchSource.WORD_EXACT],
   ]);
 
