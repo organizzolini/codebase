@@ -142,19 +142,26 @@ export class DrawPoolService implements OnModuleDestroy {
     const window = this.workerCount * DRAW_POOL_BATCHES_PER_THREAD;
     const pending: Promise<DrawWorkerReply>[] = [];
     let sent = 0;
+    const sendMore = (): void => {
+      const next = tasks.slice(sent, sent + window - pending.length);
+      pending.push(...this.dispatch(next, sent));
+      sent += next.length;
+    };
 
     try {
-      while (sent < tasks.length || pending.length > 0) {
-        const next = tasks.slice(sent, sent + window - pending.length);
-        pending.push(...this.dispatch(next, sent));
-        sent += next.length;
+      sendMore();
 
-        // The oldest: the loop leaves at least one pending.
-        const reply = await Promise.race(pending.splice(0, 1));
+      for (
+        let oldest = pending.shift();
+        oldest !== undefined;
+        oldest = pending.shift()
+      ) {
+        const reply = await oldest;
 
         if ("error" in reply) throw new DrawWorkerError(reply.error);
 
         yield reply;
+        sendMore();
       }
     } finally {
       await Promise.allSettled(pending);

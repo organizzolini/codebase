@@ -34,7 +34,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **pure**: Adjective for a tree-shaped ink unit with no loops, as IsPureTreeCharacteristicService checks, and for pure value computation.
 - **quarter**: Suffix in corner keys such as Quarter and ThreeQuarter, naming a partial corner count, and also a quarter turn of a unit.
-- **race**: `Promise.race`, over one promise to await it as a value that is always there.
 - **rectangle**: A solid block of inked points, which the rectangle submatrix characteristics count and measure across each unit.
 - **relink**: Replacing one meander's tag links with the set its attributes now give.
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.
