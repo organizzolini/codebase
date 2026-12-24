@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
+import { toSearchQuery } from "../../../../../../../../../dictionary-page/dictionary-page.utilities";
+
 import type { WordCandidate } from "../../word-card.types";
 import type { ReactNode } from "react";
 
@@ -58,8 +60,8 @@ export function WordDetail(
       )}
       <Link
         className="underline"
-        search={{ query: candidate.lemma }}
-        to="/search"
+        search={toSearchQuery(candidate.lemma)}
+        to="/dictionary"
       >
         Full entry
       </Link>

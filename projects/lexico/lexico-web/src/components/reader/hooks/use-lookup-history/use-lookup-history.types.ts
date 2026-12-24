@@ -17,7 +17,7 @@ export type LookupDraft = Omit<LookupEntry, "kind" | "recordedAt">;
 /** One word lookup as the history keeps it. */
 export type LookupEntry = z.infer<typeof lookupEntrySchema>;
 
-/** A search the search page made, before the history stamps it. */
+/** A search the dictionary made, before the history stamps it. */
 export type SearchDraft = Omit<SearchEntry, "kind" | "recordedAt">;
 
 /** One dictionary search as the history keeps it. */

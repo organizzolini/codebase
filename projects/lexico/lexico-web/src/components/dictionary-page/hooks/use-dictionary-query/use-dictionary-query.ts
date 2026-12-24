@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import {
   nameOf,
   toChosen,
@@ -5,8 +7,13 @@ import {
   useResults,
 } from "@codebase/presentation";
 
+import { useLookupHistory } from "../../../reader/hooks/use-lookup-history/use-lookup-history";
 import { DEFAULT_SELECTING } from "../../dictionary-page.constants";
-import { toShownQuery, toUnknownError } from "../../dictionary-page.utilities";
+import {
+  findSearch,
+  toShownQuery,
+  toUnknownError,
+} from "../../dictionary-page.utilities";
 
 import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
 import type {
@@ -37,7 +44,10 @@ export function useDictionaryQuery(
     value,
   });
 
+  const { recordSearch } = useLookupHistory();
+
   // 🏗 Setup
+  const search = findSearch(value);
   const columns = shown.selecting.attributes;
   const headers = [
     { name: "Lemma", slug: "lemma" },
@@ -61,6 +71,10 @@ export function useDictionaryQuery(
   };
 
   // ♻️ Lifecycle
+  // After the hook's own load of the history, so the search joins it.
+  useEffect(() => {
+    recordSearch(search);
+  }, [recordSearch, search]);
 
   // 🎁 Result
   return {

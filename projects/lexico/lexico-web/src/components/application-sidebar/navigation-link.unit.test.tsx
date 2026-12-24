@@ -5,7 +5,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
-import { Search } from "lucide-react";
+import { BookA } from "lucide-react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,7 @@ import { NavigationLink } from "./navigation-link";
 
 import type { ReactNode } from "react";
 
-const ITEM = { href: "/search", icon: Search, label: "Search" };
+const ITEM = { href: "/dictionary", icon: BookA, label: "Dictionary" };
 
 /**
  * A router whose only route draws the row it is handed inside a sidebar menu.
@@ -60,14 +60,14 @@ describe(NavigationLink, () => {
   it("links to its page", async () => {
     render(
       <NavigationLink
-        currentPath="/search"
+        currentPath="/dictionary"
         item={ITEM}
       />,
       { wrapper: RouterWrapper },
     );
 
-    const element = await screen.findByRole("link", { name: "Search" });
+    const element = await screen.findByRole("link", { name: "Dictionary" });
 
-    expect(element.getAttribute("href")).toBe("/search");
+    expect(element.getAttribute("href")).toBe("/dictionary");
   });
 });

@@ -15,7 +15,7 @@ import { ApplicationSidebar } from "./application-sidebar";
 import type { ReactNode } from "react";
 
 /**
- * A router at `/search` whose only route draws the sidebar it is handed, with
+ * A router at `/dictionary` whose only route draws the sidebar it is handed, with
  * the sidebar state the sidebar reads around it.
  */
 function RouterWrapper(
@@ -23,7 +23,7 @@ function RouterWrapper(
 ): ReactNode {
   const [router] = useState(() =>
     createRouter({
-      history: createMemoryHistory({ initialEntries: ["/search"] }),
+      history: createMemoryHistory({ initialEntries: ["/dictionary"] }),
       routeTree: createRootRoute({
         component: () => (
           <SidebarProvider>{properties.children}</SidebarProvider>
@@ -51,8 +51,8 @@ describe(ApplicationSidebar, () => {
   it("links to each page", async () => {
     render(<ApplicationSidebar />, { wrapper: RouterWrapper });
 
-    const element = await screen.findByRole("link", { name: "Search" });
+    const element = await screen.findByRole("link", { name: "Dictionary" });
 
-    expect(element.getAttribute("href")).toBe("/search");
+    expect(element.getAttribute("href")).toBe("/dictionary");
   });
 });
