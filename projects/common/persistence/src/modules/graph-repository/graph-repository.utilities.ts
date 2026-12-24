@@ -444,14 +444,13 @@ async function tree<Node extends ObjectLiteral, Shape extends Node>(
   node: GraphKey | Node,
   { nest, options, step }: GraphTreeSearch<Node, Shape>,
 ): Promise<Shape> {
-  const start = keyOf(context, node);
   const rows = await find<Node>(context, node, { options, step });
   const keys = rows.map((row) => keyOf(context, row));
   const links = await context.edges.find({ where: { [step[0]]: In(keys) } });
   const [found] = nestTrees(context, rows, {
     nest,
     next: linksOf(links, step),
-    starts: keys.filter((key) => key === start),
+    starts: [keyOf(context, node)],
   });
   if (found === undefined) {
     throw new GraphRepositoryError(
