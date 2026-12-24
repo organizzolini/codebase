@@ -10,9 +10,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
 import { CatalogService } from "../catalog/catalog.service";
+import { MacronsService } from "../macrons/macrons.service";
 import { MeaningService } from "../meaning/meaning.service";
-import { MacronsService } from "../search/modules/macrons/macrons.service";
-import { SearchMatchingService } from "../search/modules/search-matching/search-matching.service";
+import { SearchMatchingService } from "../search-matching/search-matching.service";
 
 import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
 

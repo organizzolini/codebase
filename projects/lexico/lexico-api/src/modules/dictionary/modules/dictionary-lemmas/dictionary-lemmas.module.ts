@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { DictionaryFilterSqlModule } from "../dictionary-filter-sql/dictionary-filter-sql.module";
 import { DictionaryRequestsModule } from "../dictionary-requests/dictionary-requests.module";
-import { SearchMatchingModule } from "../search/modules/search-matching/search-matching.module";
+import { SearchMatchingModule } from "../search-matching/search-matching.module";
 
 import { DictionaryLemmasResolver } from "./dictionary-lemmas.resolver";
 import { DictionaryLemmasService } from "./dictionary-lemmas.service";

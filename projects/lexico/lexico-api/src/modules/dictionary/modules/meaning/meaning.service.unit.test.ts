@@ -15,7 +15,7 @@ import {
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MacronsService } from "../search/modules/macrons/macrons.service";
+import { MacronsService } from "../macrons/macrons.service";
 
 import { MeaningService } from "./meaning.service";
 

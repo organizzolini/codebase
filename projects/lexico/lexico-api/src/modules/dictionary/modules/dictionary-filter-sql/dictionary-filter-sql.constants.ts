@@ -6,7 +6,7 @@ import {
   SCORE_TRANSLATION_FULLTEXT,
   SCORE_TRANSLATION_PREFIX,
   SCORE_WORD_EXACT,
-} from "../search/modules/search-matching/search-matching.constants";
+} from "../search-matching/search-matching.constants";
 
 import { inflectionValue } from "./dictionary-filter-sql.utilities";
 

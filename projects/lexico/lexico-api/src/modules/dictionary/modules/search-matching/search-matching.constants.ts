@@ -1,10 +1,10 @@
-import { SearchMatchSource } from "../search-results/search-results.entities";
+import { SearchMatchSource } from "./search-matching.entities";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/* cspell:words ILIKE absque atque cumque denique FULLTEXT itaque neque neve paene pleraque plerique plerumque quaeque qualiscumque quandocumque quantuscumque quicque quidque quilibet quinque quisque quivis quodque quoque sive ubique undique unusquisque uterque utrimque */
+/* cspell:words absque atque cumque denique FULLTEXT itaque neque neve paene pleraque plerique plerumque quaeque qualiscumque quandocumque quantuscumque quicque quidque quilibet quinque quisque quivis quodque quoque sive ubique undique unusquisque uterque utrimque */
 
 /**
  * Known Latin enclitic suffixes.
@@ -88,12 +88,3 @@ export const ENGLISH_TIER_SOURCES: ReadonlyMap<number, SearchMatchSource> =
     [SCORE_TRANSLATION_EXACT, SearchMatchSource.TRANSLATION_EXACT],
     [SCORE_TRANSLATION_PREFIX, SearchMatchSource.TRANSLATION_PREFIX],
   ]);
-
-/** Most lemma prefix or fuzzy lexemes ranked per search term. */
-export const LATIN_TIER_RESULT_LIMIT = 50;
-
-/** Ranks a translation match: exact, then prefix, then any other. */
-export const ENGLISH_MATCH_SCORE_EXPRESSION = `CASE WHEN LOWER(translation.data) = :exactQuery THEN ${SCORE_TRANSLATION_EXACT} WHEN translation.data ILIKE :prefixQuery THEN ${SCORE_TRANSLATION_PREFIX} ELSE ${SCORE_TRANSLATION_FULLTEXT} END`;
-
-/** Lexeme cap for English search, so common words stay cheap. */
-export const ENGLISH_SEARCH_RESULT_LIMIT = 200;

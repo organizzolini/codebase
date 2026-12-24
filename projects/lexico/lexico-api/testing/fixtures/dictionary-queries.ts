@@ -17,9 +17,9 @@ import { DictionaryFilterSqlService } from "../../src/modules/dictionary/modules
 import { DictionaryRankingService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
 import { DictionaryRequestsService } from "../../src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service";
+import { MacronsService } from "../../src/modules/dictionary/modules/macrons/macrons.service";
 import { MeaningService } from "../../src/modules/dictionary/modules/meaning/meaning.service";
-import { MacronsService } from "../../src/modules/dictionary/modules/search/modules/macrons/macrons.service";
-import { SearchMatchingService } from "../../src/modules/dictionary/modules/search/modules/search-matching/search-matching.service";
+import { SearchMatchingService } from "../../src/modules/dictionary/modules/search-matching/search-matching.service";
 import { LexemesService } from "../../src/modules/lexemes/lexemes.service";
 import { FormsService } from "../../src/modules/lexemes/modules/forms/forms.service";
 import { InflectionsService } from "../../src/modules/lexemes/modules/inflections/inflections.service";

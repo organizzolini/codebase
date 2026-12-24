@@ -1,6 +1,5 @@
 import { GraphqlServerService } from "@codebase/interface";
 
-import { SearchMatchingService } from "../src/modules/dictionary/modules/search/modules/search-matching/search-matching.service";
 import { LexemesService } from "../src/modules/lexemes/lexemes.service";
 import { FormsService } from "../src/modules/lexemes/modules/forms/forms.service";
 import { InflectionsService } from "../src/modules/lexemes/modules/inflections/inflections.service";
@@ -38,14 +37,6 @@ export function createLibraryQuery(): LibraryQueryService {
 export function createLiteratureMapper(): LiteratureMappingService {
   return new LiteratureMappingService(
     createWordsMapper(),
-    new GraphqlServerService(),
-  );
-}
-
-/** A search matching service over a lexemes mapper. */
-export function createSearchMatcher(): SearchMatchingService {
-  return new SearchMatchingService(
-    createLexemesMapper(),
     new GraphqlServerService(),
   );
 }

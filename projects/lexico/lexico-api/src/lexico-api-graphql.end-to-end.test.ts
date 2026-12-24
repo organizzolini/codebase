@@ -417,33 +417,6 @@ describe("lexico api graphql end-to-end suite", () => {
     });
   });
 
-  it("returns Latin search results wrapping their lexemes", async () => {
-    expect.hasAssertions();
-
-    const response = await application.query(`{
-      searchLatin(query: "puellam") {
-        totalCount
-        edges { node { source identifiers lexeme { __typename lemma } } }
-      }
-    }`);
-
-    expect(response.errors).toBeUndefined();
-    expect(response.data).toStrictEqual({
-      searchLatin: {
-        edges: [
-          {
-            node: {
-              identifiers: ["accusative singular"],
-              lexeme: { __typename: "Lexeme", lemma: "puella" },
-              source: "WORD_EXACT",
-            },
-          },
-        ],
-        totalCount: 1,
-      },
-    });
-  });
-
   it("returns an author's texts, lines, and tokens down to the dictionary word", async () => {
     expect.hasAssertions();
 

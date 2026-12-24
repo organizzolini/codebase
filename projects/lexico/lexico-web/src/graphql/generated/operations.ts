@@ -324,40 +324,6 @@ export type Lexeme = {
   wordForms: LexemeWordFormConnection;
 };
 
-export type LexemeSearchResult = {
-  __typename?: 'LexemeSearchResult';
-  /** Edit distance of a fuzzy match from the search term */
-  distance?: Maybe<Scalars['Int']['output']>;
-  /** Enclitic suffix separated from search token (e.g. que, ve, ne) */
-  enclitic?: Maybe<Scalars['String']['output']>;
-  /** Morphological and grammatical tags identifying matched form */
-  identifiers: Array<Scalars['String']['output']>;
-  /** Matched dictionary lexeme entry */
-  lexeme: Lexeme;
-  /** Computed search relevance score */
-  score: Scalars['Float']['output'];
-  /** Source and confidence tier of match */
-  source: SearchMatchSource;
-};
-
-export type LexemeSearchResultConnection = {
-  __typename?: 'LexemeSearchResultConnection';
-  /** A list of edges. */
-  edges: Array<LexemeSearchResultEdge>;
-  /** Information to aid in pagination. */
-  pageInfo: PageInfo;
-  /** Identifies the total count of items in the connection. */
-  totalCount: Scalars['Int']['output'];
-};
-
-export type LexemeSearchResultEdge = {
-  __typename?: 'LexemeSearchResultEdge';
-  /** A cursor for use in pagination. */
-  cursor: Scalars['String']['output'];
-  /** The item at the end of the edge. */
-  node: LexemeSearchResult;
-};
-
 export type LexemeWordForm = {
   __typename?: 'LexemeWordForm';
   form: Form;
@@ -697,10 +663,6 @@ export type Query = {
   libraryWorks: LibraryTextsPage;
   lines: LineConnection;
   searchAuthors: AuthorConnection;
-  /** Performs English definition and translation search with relevance ranking, returning at most the 200 best-ranked lexemes. */
-  searchEnglish: LexemeSearchResultConnection;
-  /** Performs tiered Latin dictionary search across exact lemmas, inflected forms, prefixes, and fuzzy matches. */
-  searchLatin: LexemeSearchResultConnection;
   searchLines: LineConnection;
   searchLiterature: LiteratureSearchResult;
   searchTexts: TextConnection;
@@ -791,24 +753,6 @@ export type QueryLinesArgs = {
 
 
 export type QuerySearchAuthorsArgs = {
-  after?: InputMaybe<Scalars['String']['input']>;
-  before?: InputMaybe<Scalars['String']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
-  last?: InputMaybe<Scalars['Int']['input']>;
-  query: Scalars['String']['input'];
-};
-
-
-export type QuerySearchEnglishArgs = {
-  after?: InputMaybe<Scalars['String']['input']>;
-  before?: InputMaybe<Scalars['String']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
-  last?: InputMaybe<Scalars['Int']['input']>;
-  query: Scalars['String']['input'];
-};
-
-
-export type QuerySearchLatinArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   before?: InputMaybe<Scalars['String']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;

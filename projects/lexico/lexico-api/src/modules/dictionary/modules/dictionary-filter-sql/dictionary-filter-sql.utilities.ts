@@ -11,7 +11,7 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import { COMBINING_DIACRITICS_PATTERN } from "../search/modules/macrons/macrons.constants";
+import { COMBINING_DIACRITICS_PATTERN } from "../macrons/macrons.constants";
 import {
   SCORE_ENCLITIC,
   SCORE_FUZZY,
@@ -22,7 +22,7 @@ import {
   SCORE_TRANSLATION_FULLTEXT,
   SCORE_TRANSLATION_PREFIX,
   SCORE_WORD_EXACT,
-} from "../search/modules/search-matching/search-matching.constants";
+} from "../search-matching/search-matching.constants";
 
 import { LITERAL_SCORES, NO_SCORES } from "./dictionary-filter-sql.constants";
 

@@ -12,8 +12,8 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { MacronsService } from "../search/modules/macrons/macrons.service";
-import { SCORE_MEANING } from "../search/modules/search-matching/search-matching.constants";
+import { MacronsService } from "../macrons/macrons.service";
+import { SCORE_MEANING } from "../search-matching/search-matching.constants";
 
 import {
   MEANING_CLOSEST_LEMMAS,
