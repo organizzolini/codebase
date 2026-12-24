@@ -286,7 +286,7 @@ export class EventsQueryService {
           `o${String(at)} ${direction} nulls last`,
       ),
       // The groups' keys, which together name one row.
-      ...query.grouping.slice(1).map((_, at) => `k${String(at)}`),
+      ...query.grouping.slice(0, -1).map((_, at) => `k${String(at)}`),
       `k${String(query.grouping.length - 1)}`,
     ];
 
