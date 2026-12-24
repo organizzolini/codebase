@@ -40,7 +40,11 @@ export class RenderService {
     types,
   }: RenderChangesArguments): string {
     const { items, metrics, sizes, unlisted, unreadTypes } = report;
-    const table = { items, pullRequestUrl, types };
+    const { table, unnamedTable } = this.table.renderTable({
+      items,
+      pullRequestUrl,
+      types,
+    });
 
     return this.sectionFit.fit({
       maximumCharacters,
@@ -48,12 +52,12 @@ export class RenderService {
         fold: this.metricTables.renderFold(metrics),
         problems: this.problems.renderProblems(report),
         sizes: this.metricTables.renderSizes({ baselineUrl, sizes }),
-        table: this.table.renderTable(table),
+        table,
         unchanged: this.table.renderUnchanged({ items, types, unreadTypes }),
         unlisted: this.table.renderUnlisted({ pullRequestUrl, unlisted }),
       },
       unlistedCount: unlisted.length,
-      unnamedTable: this.table.renderUnnamedTable(table),
+      unnamedTable,
     });
   }
 }

@@ -14,6 +14,7 @@ import {
 
 import type {
   ChangeTypeName,
+  RenderedTable,
   RenderTableArguments,
   RenderUnchangedArguments,
   RenderUnlistedArguments,
@@ -114,11 +115,7 @@ export class ChangeTableService {
     const [{ change, type }] = items;
     const { emoji, label, plural } = types.find(
       (candidate) => candidate.label === type,
-    ) ?? {
-      emoji: "",
-      label: type,
-      plural: type,
-    };
+    ) ?? { emoji: "", label: type, plural: type };
     const cells = [
       CHANGE_CELLS[change],
       `${emoji} ${items.length} ${items.length === 1 ? label : plural}`,
@@ -216,11 +213,14 @@ export class ChangeTableService {
 
   // 🌎 Public Methods
 
-  /** The table of changes, one row for each change and type, in the order the items arrive. */
-  public renderTable(args: RenderTableArguments): string[] {
-    return this.renderRows(args, (row) =>
-      this.renderNames(row, args.pullRequestUrl),
-    );
+  /** The table of changes, one row for each change and type in the order the items arrive, and its copy naming nothing. */
+  public renderTable(args: RenderTableArguments): RenderedTable {
+    return {
+      table: this.renderRows(args, (row) =>
+        this.renderNames(row, args.pullRequestUrl),
+      ),
+      unnamedTable: this.renderRows(args, () => UNNAMED_CELL),
+    };
   }
 
   /** A closed fold naming every type known to have no row, when another has one. */
@@ -252,10 +252,5 @@ export class ChangeTableService {
     const links = unlisted.map((path) => this.link(path, path, pullRequestUrl));
 
     return [`**Also changed:** ${links.join(", ")}`];
-  }
-
-  /** The same table, line for line, naming nothing. */
-  public renderUnnamedTable(args: RenderTableArguments): string[] {
-    return this.renderRows(args, () => UNNAMED_CELL);
   }
 }

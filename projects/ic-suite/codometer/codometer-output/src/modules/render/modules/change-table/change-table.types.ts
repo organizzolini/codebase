@@ -14,6 +14,12 @@ export interface ChangeTypeName extends Pick<
   changes: readonly CodometerChangeKind[];
 }
 
+/** The table of changes, and the same table, line for line, naming nothing. */
+export interface RenderedTable {
+  table: string[];
+  unnamedTable: string[];
+}
+
 /** What the table of changes is built from. */
 export interface RenderTableArguments {
   items: readonly ChangedItem[];

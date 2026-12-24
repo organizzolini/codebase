@@ -52,7 +52,7 @@ describe(ChangeTableService, () => {
 
   /** The What and Where cells of the only row, unlinked. */
   function renderCells(items: ChangedItem[]): string[] {
-    const lines = service.renderTable({
+    const { table: lines } = service.renderTable({
       items,
       pullRequestUrl: undefined,
       types: TYPES,
@@ -67,12 +67,12 @@ describe(ChangeTableService, () => {
         items: [],
         pullRequestUrl: undefined,
         types: TYPES,
-      }),
+      }).table,
     ).toStrictEqual(["No structural changes."]);
   });
 
   it("gives each change and type its own row, in the order given", () => {
-    const lines = service.renderTable({
+    const { table: lines } = service.renderTable({
       items: [
         buildItem({}),
         buildItem({ change: "updated", name: "a" }),
@@ -150,7 +150,7 @@ describe(ChangeTableService, () => {
       "3a70875f9c5176de06f2646075f927530e3b4c4b850082cbdd50c69346945a67",
     ],
   ])("links %s by the hash of its path", (path, hash) => {
-    const lines = service.renderTable({
+    const { table: lines } = service.renderTable({
       items: [buildItem({ change: "deleted", name: "gone", path })],
       pullRequestUrl: PULL_REQUEST_URL,
       types: TYPES,
