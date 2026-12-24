@@ -15,7 +15,7 @@ import { WordLexemeResolver } from "./word-lexeme.resolver";
 import { WordLinkLoader } from "./word-link.loader";
 
 import type { WordFormsService } from "../word-forms/word-forms.service";
-import type { WordLexemesService } from "../word-lexemes/word-lexemes.service";
+import type { WordLexemesService } from "./word-lexemes.service";
 
 describe(WordLexemeResolver, () => {
   it("resolves with its dependencies", async () => {

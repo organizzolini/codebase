@@ -95,10 +95,131 @@ input AuthorLookupInput {
   slug: String
 }
 
+type CatalogLimits {
+  """
+  Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
+  """
+  filterNodes: Int!
+
+  """Filters narrowing a grouping."""
+  groupingFilters: Int!
+}
+
+"""How a filter condition compares its field with its values."""
+enum ConditionOperator {
+  BETWEEN
+  CONTAINS
+  IS
+  MATCHES
+  MEANS
+  SIMILAR_TO
+  STARTS_WITH
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+type DictionaryAttribute {
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """Its options; empty when it has no fixed set."""
+  options: [DictionaryOption!]!
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+}
+
+type DictionaryCatalog {
+  attributes: [DictionaryAttribute!]!
+  limits: CatalogLimits!
+
+  """The sorts, the default first."""
+  sorts: [DictionaryOption!]!
+}
+
+type DictionaryLemma {
+  etymology: String
+  forms: FormConnection
+
+  """Uses of its words in the library."""
+  frequency: Int
+  id: ID!
+  inflection: Inflection
+  lemma: String!
+
+  """Null without a scored filter."""
+  match: DictionaryMatch
+  partOfSpeech: String!
+  principalParts: PrincipalPartConnection
+  pronunciation: PronunciationConnection
+  translations: TranslationConnection
+}
+
+type DictionaryLemmaPage {
+  lemmas: [DictionaryLemma!]!
+  pageInfo: LevelPageInfo!
+}
+
+type DictionaryMatch {
+  """Edits of a similar match from the text."""
+  distance: Int
+
+  """The enclitic split from the text to match."""
+  enclitic: String
+  source: SearchMatchSource!
+}
+
+type DictionaryOption {
+  name: String!
+  note: String
+  slug: String!
+}
+
+input FilterConditionInput {
+  """The field's slug."""
+  field: String!
+
+  """How to compare."""
+  operator: ConditionOperator!
+
+  """
+  Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug.
+  """
+  values: [String!]!
+}
+
+input FilterNodeInput {
+  """Every child must hold."""
+  and: [FilterNodeInput!]
+
+  """A comparison of a field."""
+  condition: FilterConditionInput
+
+  """The child must not hold."""
+  not: FilterNodeInput
+
+  """At least one child must hold."""
+  or: [FilterNodeInput!]
+}
+
+input FilteringInput {
+  """
+  The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none).
+  """
+  root: FilterNodeInput!
+}
 
 type FiniteVerbForm implements Form {
   id: ID!
@@ -137,6 +258,16 @@ type GerundForm implements Form {
   id: ID!
 }
 
+input GroupingInput {
+  """
+  Filter slugs to keep as headings, as group/filter; a level naming none keeps all.
+  """
+  filters: [String!]
+
+  """Group slugs, outermost first; at most 8."""
+  levels: [String!]!
+}
+
 type Heading {
   """The heading's count of items."""
   count: Int!
@@ -166,6 +297,11 @@ type InfinitiveForm implements Form {
 
 interface Inflection {
   id: ID!
+}
+
+type LevelPage {
+  headings: [Heading!]!
+  pageInfo: LevelPageInfo!
 }
 
 type LevelPageInfo {
@@ -491,6 +627,14 @@ type PageInfo {
   startCursor: String
 }
 
+input PaginationInput {
+  """The page's place, from 1."""
+  page: Int!
+
+  """Rows per page, from 1 to 100."""
+  size: Int!
+}
+
 type ParticipleForm implements Form {
   id: ID!
   tense: String!
@@ -582,6 +726,21 @@ type Query {
     """Number of edges to return from the end."""
     last: Int
   ): AuthorConnection!
+
+  """
+  The attributes, their options, and the sorts and limits of a dictionary query.
+  """
+  dictionaryCatalog: DictionaryCatalog!
+
+  """
+  One page of the lemmas at the query's path, in the order of its sorts, with the parts selected.
+  """
+  dictionaryLemmas(query: QueryInput!): DictionaryLemmaPage!
+
+  """
+  One page of headings: the options of the level the path opens, with how many lemmas each holds.
+  """
+  dictionaryLevel(query: QueryInput!): LevelPage!
 
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!
@@ -813,6 +972,28 @@ type Query {
   ): [Word!]!
 }
 
+input QueryInput {
+  filtering: FilteringInput
+  grouping: GroupingInput
+  pagination: PaginationInput!
+
+  """
+  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels.
+  """
+  path: [String!]
+  selecting: SelectingInput
+  sorting: SortingInput
+  viewing: ViewingInput
+}
+
+"""A strip of the query bar that offers an attribute."""
+enum QueryStrip {
+  FILTER
+  GROUP
+  SELECT
+  SORT
+}
+
 """Classification of where and how a search match was found."""
 enum SearchMatchSource {
   ENCLITIC
@@ -823,6 +1004,30 @@ enum SearchMatchSource {
   TRANSLATION_FULLTEXT
   TRANSLATION_PREFIX
   WORD_EXACT
+}
+
+input SelectingInput {
+  """Attribute slugs to return; at most 128."""
+  attributes: [String!]!
+}
+
+input SortLevelInput {
+  """The slug to order by."""
+  field: String!
+
+  """Which way to order."""
+  order: SortOrder!
+}
+
+"""Which way a sort level orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
+}
+
+input SortingInput {
+  """Sort levels, most significant first; at most 8."""
+  levels: [SortLevelInput!]!
 }
 
 type SupineForm implements Form {
@@ -1011,6 +1216,11 @@ type VerbInflection implements Inflection {
   conjugation: String!
   id: ID!
   other: String
+}
+
+input ViewingInput {
+  """The view's slug."""
+  view: String!
 }
 
 type Word {

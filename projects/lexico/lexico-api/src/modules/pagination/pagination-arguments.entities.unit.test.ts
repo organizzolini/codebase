@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   SearchEnglishArguments,
   SearchLatinArguments,
-} from "../search/modules/search-arguments/search-arguments.entities";
+} from "../dictionary/modules/search/modules/search-arguments/search-arguments.entities";
 
 import { PaginationArguments } from "./pagination-arguments.entities";
 

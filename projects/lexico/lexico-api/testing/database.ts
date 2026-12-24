@@ -1,3 +1,4 @@
+import { DataSource } from "typeorm";
 import { vi } from "vitest";
 
 import {
@@ -15,6 +16,34 @@ import type {
 
 /** Starting Postgres and running every migration takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
+
+/** Copies the dictionary's tables now, as the minute's cron job would. */
+export async function ingestAnalytical({
+  container,
+  dataSource,
+}: DatabaseTestingModule): Promise<void> {
+  const admin = await new DataSource({
+    type: "postgres",
+    ...container.admin,
+  }).initialize();
+  const job = "ingest_analytical_data/lexico_testing/lexico";
+
+  try {
+    // The schedule, and DuckLake's maintenance, could each overlap the ingest.
+    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
+      job,
+    ]);
+    await admin.query("ALTER SYSTEM SET ducklake.maintenance_enabled = off");
+    await admin.query("SELECT pg_reload_conf()");
+    const [found] = await admin.query<{ command: string }[]>(
+      "SELECT command FROM cron.job WHERE jobname = $1",
+      [job],
+    );
+    await dataSource.query(found?.command ?? "missing job");
+  } finally {
+    await admin.destroy();
+  }
+}
 
 /**
  * Starts a migrated `lexico_testing` database, connected as the API connects, from `LEXICO_POSTGRES_*` alone. `close` also removes the admin login.

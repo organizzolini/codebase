@@ -10,6 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: Comparison grade of an adjective or adverb, such as positive, shown in lexeme inflection data and header details.
 - **dictionary**: Latin reference the app searches in Latin and English, shown as the sidebar brand and as each lexeme entry.
 - **disambiguator**: Float field on GraphQL search results giving a numeric index that tells apart lexemes sharing a lemma.
+- **discrete**: Of a dictionary attribute in the GraphQL types: having a fixed set of options.
 - **displace**: The neighbor a library chip trades places with when its menu moves it left or right.
 - **edition**:
 - **fasti**: Ovid's poem on the Roman calendar, used in tests as a work with numbered books.
@@ -38,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: Spoken form of a lexeme, a list of phonetic variants with their variant label, rendered in the lexeme pronunciations section.
 - **radius**: Pill badge prop choosing rounded-corner or fully round ends, set to full for inflection tags.
 - **recognise**:
+- **similar**: Of the similar-to filter operator in the GraphQL types: matching near spellings of a text.
 - **spot**:
 - **sunrise**: Lucide icon marking the author start year sort attribute.
 - **sunset**: Lucide icon marking the author end year sort attribute.
