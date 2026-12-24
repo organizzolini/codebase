@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  clampCardPosition,
+  clampNumber,
+  computeSiderealDegrees,
+  eclipticToEquatorial,
+  findToggledLeaf,
+  normalizeSlug,
+  roundAngle,
+  wrapLongitude,
+} from "./skyfield-geometry.utilities";
+
+describe("skyfield-geometry.utilities", () => {
+  it("turns the sky as the API does for a moment, to the minute, and a longitude", () => {
+    const midnight = Date.parse("2026-12-01T00:00:00.000Z");
+
+    // The API's own answer for this moment and longitude.
+    expect(computeSiderealDegrees(midnight, -74)).toBeCloseTo(355.869, 1);
+    expect(computeSiderealDegrees(midnight + 59_999, -74)).toBe(
+      computeSiderealDegrees(midnight, -74),
+    );
+    expect(computeSiderealDegrees(midnight, 0)).toBeCloseTo(69.869, 1);
+    expect(
+      computeSiderealDegrees(Date.parse("1990-01-01T00:00:00.000Z"), -360),
+    ).toBeGreaterThanOrEqual(0);
+  });
+
+  it("converts ecliptic longitudes to equatorial coordinates", () => {
+    const vernalEquinox = eclipticToEquatorial(0);
+    const summerSolstice = eclipticToEquatorial(90);
+
+    expect(vernalEquinox.rightAscensionHours).toBeCloseTo(0, 3);
+    expect(vernalEquinox.declinationDegrees).toBeCloseTo(0, 3);
+    expect(summerSolstice.rightAscensionHours).toBeCloseTo(6, 3);
+    expect(summerSolstice.declinationDegrees).toBeCloseTo(23.44, 1);
+  });
+
+  it("normalizes diacritics and whitespace into ASCII slugs and clamps/wraps numbers", () => {
+    expect(normalizeSlug("Boötes")).toBe("bootes");
+    expect(normalizeSlug(" Corona  Borealis ")).toBe("corona_borealis");
+    expect(normalizeSlug("Ursa-Minor")).toBe("ursa_minor");
+
+    expect(clampNumber(120, -90, 90)).toBe(90);
+    expect(clampCardPosition(10, 20)).toStrictEqual({ left: 24, top: 34 });
+    expect(clampCardPosition(5000, 5000)).toStrictEqual({
+      left: window.innerWidth - 310,
+      top: window.innerHeight - 220,
+    });
+
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+
+    Object.defineProperty(globalThis, "innerWidth", {
+      configurable: true,
+      value: 0,
+    });
+    Object.defineProperty(globalThis, "innerHeight", {
+      configurable: true,
+      value: 0,
+    });
+
+    expect(clampCardPosition(5000, 5000)).toStrictEqual({
+      left: 1280 - 310,
+      top: 800 - 220,
+    });
+
+    Object.defineProperty(globalThis, "innerWidth", {
+      configurable: true,
+      value: originalWidth,
+    });
+    Object.defineProperty(globalThis, "innerHeight", {
+      configurable: true,
+      value: originalHeight,
+    });
+
+    expect(roundAngle(-0.01)).toBe(0);
+    expect(wrapLongitude(190)).toBe(-170);
+    expect(wrapLongitude(-180)).toBe(180);
+    expect(wrapLongitude(-0.01)).toBe(0);
+
+    expect(findToggledLeaf(["a"], ["a", "b"])).toBe("b");
+    expect(findToggledLeaf(["a", "b"], ["a"])).toBe("b");
+    expect(findToggledLeaf(["a"], ["a"])).toBeUndefined();
+  });
+});

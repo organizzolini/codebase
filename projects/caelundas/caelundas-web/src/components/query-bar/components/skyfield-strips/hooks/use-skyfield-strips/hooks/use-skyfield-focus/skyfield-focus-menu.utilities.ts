@@ -1,39 +1,39 @@
 import { Compass, Sparkles, Sun, Waypoints } from "lucide-react";
 import { createElement } from "react";
 
-import { normalizeSlug } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { listTargetBodySlugs } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-framing.utilities";
+import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { normalizeSlug } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { listTargetBodySlugs } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-framing.utilities";
 import {
   formatSkyfieldTarget,
   nameSkyfieldTarget,
   parseSkyfieldTarget,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+} from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   SKYFIELD_APSIDES,
   SKYFIELD_DIVISIONS,
   SKYFIELD_TARGET_NAMES,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.constants";
+} from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
 import {
   CONSTELLATIONS,
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
   SKYFIELD_BODIES,
   ZODIAC_SIGNS,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
 import {
   HIDDEN_DESCRIPTIONS,
   SKYFIELD_TARGET_ICONS,
 } from "./use-skyfield-focus.constants";
 
-import type { SkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
 import type {
   ConstellationRegion,
   SkyfieldAlmanacSnapshot,
   SkyfieldDetailsSnapshot,
   SkyfieldNamedStar,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+} from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { SkyfieldHiddenReason } from "./use-skyfield-focus.types";
 import type { CascaderNode } from "@codebase/presentation";
 

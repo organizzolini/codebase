@@ -7,18 +7,22 @@ import {
   InputGroupInput,
 } from "../../../../ui/input-group";
 
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The box's name, value, and typing and Down handlers. */
+/** The box's name, value, pointed row, and typing and key handlers. */
 export interface QuerySearchProperties {
+  /** The id of the row pointed to, the focus staying here. */
+  activeId?: string | undefined;
   className?: string | undefined;
   /** Focuses the box on mount. */
   focusSearch?: boolean | undefined;
   label: string;
-  onArrowDown: () => void;
+  /** The id of the tree. */
+  listId: string;
   onChange: (query: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   placeholder?: string | undefined;
   query: string;
 }
@@ -26,17 +30,19 @@ export interface QuerySearchProperties {
 // 🧩 Component
 
 /**
- * Renders a menu's search box, which Down leaves for the first row.
+ * Renders a menu's search box, a combobox which keeps the focus over its tree.
  */
 export function QuerySearch(
   properties: Readonly<QuerySearchProperties>,
 ): ReactNode {
   const {
+    activeId,
     className = "p-1",
     focusSearch,
     label,
-    onArrowDown,
+    listId,
     onChange,
+    onKeyDown,
     placeholder = "Search…",
     query,
   } = properties;
@@ -69,18 +75,19 @@ export function QuerySearch(
         </InputGroupAddon>
         <InputGroupInput
           ref={inputReference}
+          aria-activedescendant={activeId}
+          aria-autocomplete="list"
+          aria-controls={listId}
+          aria-expanded="true"
+          aria-haspopup="tree"
           aria-label={label}
           autoComplete="off"
           onChange={(event) => {
             onChange(event.target.value);
           }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              onArrowDown();
-            }
-          }}
+          onKeyDown={onKeyDown}
           placeholder={placeholder}
+          role="combobox"
           value={query}
         />
       </InputGroup>

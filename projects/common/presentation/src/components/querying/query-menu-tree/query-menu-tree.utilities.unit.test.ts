@@ -6,9 +6,10 @@ import {
   listRelations,
   listRows,
   nestRows,
+  pressInputOrLink,
   readKey,
-  toCounts,
   toggleValue,
+  toRowId,
 } from "./query-menu-tree.utilities";
 
 import type { QueryMenuNode } from "./query-menu-tree.types";
@@ -74,7 +75,7 @@ describe("query-menu-tree utilities", () => {
       const rows = listRows(ITEMS, {
         open: ["parity", "parity\u001Fodd"],
         query: "",
-      });
+      }).rows;
       const nested = nestRows(rows);
 
       expect(nested.map((entry) => entry.row.node.value)).toStrictEqual([
@@ -90,7 +91,7 @@ describe("query-menu-tree utilities", () => {
   });
 
   describe(readKey, () => {
-    const rows = listRows(ITEMS, { open: ["parity"], query: "" });
+    const rows = listRows(ITEMS, { open: ["parity"], query: "" }).rows;
     const at = (value: string): number =>
       rows.findIndex((row) => row.node.value === value);
 
@@ -125,7 +126,7 @@ describe("query-menu-tree utilities", () => {
           { label: "F", value: "f" },
         ],
         { open: ["e"], query: "" },
-      );
+      ).rows;
 
       expect(readKey("ArrowRight", empty, 0)).toBeUndefined();
     });
@@ -149,34 +150,53 @@ describe("query-menu-tree utilities", () => {
     });
   });
 
-  describe(toCounts, () => {
-    it("counts the picked leaves beneath a node, and says nothing when none are", () => {
-      expect(toCounts(PARITY, ["deep", "prime"])).toBe("1/2");
-      expect(toCounts(PARITY, ["prime"])).toBeUndefined();
-    });
-
-    it("counts a branch that is picked itself, though never the node", () => {
-      const boxed: QueryMenuNode = {
-        checkable: true,
-        children: [{ ...PARITY, checkable: true }],
-        label: "All",
-        value: "all",
-      };
-
-      expect(toCounts(boxed, ["parity", "all"])).toBe("1/3");
-    });
-
-    it("counts a leaf listed twice once", () => {
-      const twice = { children: [PARITY, PARITY], label: "T", value: "t" };
-
-      expect(toCounts(twice, ["deep"])).toBe("1/2");
-    });
-  });
-
   describe(listRows, () => {
+    it.each([
+      [200, false],
+      [201, true],
+    ])("says whether a search of %i matches was cut", (matches, isCut) => {
+      const many = Array.from({ length: matches }, (_, at) => ({
+        label: `Row ${String(at)}`,
+        value: String(at),
+      }));
+      const found = listRows(many, { open: [], query: "row" });
+
+      expect(found.rows).toHaveLength(200);
+      expect(found.isCut).toBe(isCut);
+      expect(listRows(many, { open: [], query: " " }).isCut).toBe(false);
+    });
+
+    it("notes a shared name's branch even when its twin is cut", () => {
+      const toBranch = (label: string): QueryMenuNode => ({
+        children: [
+          ...Array.from({ length: 199 }, (_, at) => ({
+            label: `Row ${label} ${String(at)}`,
+            value: `${label}-${String(at)}`,
+          })),
+          { label: "Row shared", value: `${label}-shared` },
+        ],
+        label,
+        value: label,
+      });
+      const { isCut, rows } = listRows([toBranch("A"), toBranch("B")], {
+        noteBranches: true,
+        open: [],
+        query: "row",
+      });
+
+      expect(isCut).toBe(true);
+      expect(rows.at(-1)?.node).toMatchObject({
+        label: "Row shared",
+        note: "A",
+      });
+      expect(rows[0]?.node.note).toBeUndefined();
+    });
+
     it("draws only the top rows while nothing is open", () => {
       expect(
-        listRows(ITEMS, { open: [], query: "" }).map((row) => row.node.value),
+        listRows(ITEMS, { open: [], query: "" }).rows.map(
+          (row) => row.node.value,
+        ),
       ).toStrictEqual(["parity", "prime", "later"]);
     });
 
@@ -184,7 +204,7 @@ describe("query-menu-tree utilities", () => {
       const rows = listRows(ITEMS, {
         open: ["parity", "parity\u001Fodd"],
         query: " ",
-      });
+      }).rows;
 
       expect(
         rows.map((row) => [
@@ -204,12 +224,14 @@ describe("query-menu-tree utilities", () => {
     });
 
     it("does not list a branch still to load when searching its name", () => {
-      expect(listRows(ITEMS, { open: [], query: "later" })).toStrictEqual([]);
+      expect(listRows(ITEMS, { open: [], query: "later" }).rows).toStrictEqual(
+        [],
+      );
     });
 
     it("lists only the leaves matching the search, flat, whatever is open", () => {
       expect(
-        listRows(ITEMS, { open: [], query: "ITSELF" }).map(
+        listRows(ITEMS, { open: [], query: "ITSELF" }).rows.map(
           (row) => row.node.value,
         ),
       ).toStrictEqual(["prime"]);
@@ -225,7 +247,7 @@ describe("query-menu-tree utilities", () => {
 
     it("keys each row by where it sits", () => {
       expect(
-        listRows(items, { open: ["a", "b"], query: "" }).map((row) => [
+        listRows(items, { open: ["a", "b"], query: "" }).rows.map((row) => [
           row.key,
           row.parent,
         ]),
@@ -239,7 +261,7 @@ describe("query-menu-tree utilities", () => {
 
     it("is listed once by a search, keyed by its value", () => {
       expect(
-        listRows(items, { open: [], query: "two" }).map((row) => row.key),
+        listRows(items, { open: [], query: "two" }).rows.map((row) => row.key),
       ).toStrictEqual(["two"]);
     });
   });
@@ -250,7 +272,7 @@ describe("query-menu-tree utilities", () => {
       { label: "Venus", note: "Morning star", value: "venus" },
     ];
     const search = (query: string): string[] =>
-      listRows(items, { open: [], query }).map((row) => row.key);
+      listRows(items, { open: [], query }).rows.map((row) => row.key);
 
     it("finds a row by a keyword alone", () => {
       expect(search("BODY_")).toStrictEqual(["mars"]);
@@ -286,6 +308,28 @@ describe("query-menu-tree utilities", () => {
         descendants: ["two"],
         leaves: ["two"],
       });
+    });
+  });
+
+  describe(pressInputOrLink, () => {
+    it("leaves a row with neither an input nor a link", () => {
+      const [row] = listRows(ITEMS, { open: [], query: "" }).rows;
+
+      expect(
+        row &&
+          pressInputOrLink(document.createElement("div"), row, {
+            altKey: false,
+            ctrlKey: false,
+            metaKey: false,
+            shiftKey: false,
+          }),
+      ).toBe(false);
+    });
+  });
+
+  describe(toRowId, () => {
+    it("encodes a key, so that an id holds no space or quote", () => {
+      expect(toRowId("menu", 'a b"')).toBe("menu-a%20b%22");
     });
   });
 });

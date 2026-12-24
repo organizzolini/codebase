@@ -12,7 +12,10 @@ import {
   CalendarEventTag,
   type Tag,
 } from "@codebase/caelundas-db";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/caelundas-api.constants";
 import { EventsModule } from "../src/modules/events/events.module";
@@ -30,6 +33,10 @@ import type { Server } from "node:http";
 
 /** Starting Postgres and running the migration takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
+
+/** The pg_cron job that copies the test database's rows every minute. */
+const ANALYTICAL_INGEST_JOB =
+  "ingest_analytical_data/caelundas_testing/caelundas";
 
 /** Validates the body of a GraphQL response. */
 const graphqlResponseSchema = z.object({
@@ -357,6 +364,9 @@ export async function startEventsApplication(
   });
 
   try {
+    // The tests run the analytical ingest themselves, so the schedule must not.
+    await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
+
     const application =
       database.module.createNestApplication<INestApplication<Server>>();
 

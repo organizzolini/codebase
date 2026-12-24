@@ -28,7 +28,7 @@ const [BRANCH = NO_ROW, LEAF = NO_ROW] = listRows(
     { label: "B", value: "b" },
   ],
   { open: [], query: "" },
-);
+).rows;
 
 /** A key press the hook can read. */
 function press(key: string): MenuKeyEvent {

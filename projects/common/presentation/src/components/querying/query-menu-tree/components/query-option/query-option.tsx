@@ -1,11 +1,12 @@
 import { cn } from "cn";
 import { useId } from "react";
 
-import { hasBox, toChecked, toCounts } from "../../query-menu-tree.utilities";
+import { hasBox, isUnloaded, toRowId } from "../../query-menu-tree.utilities";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
 import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
+import { toChecked, toCounts } from "./query-option.utilities";
 
 import type {
   QueryMenuNestedRow,
@@ -64,7 +65,10 @@ export function QueryOption(
   // 🎨 Markup
   return (
     <div
-      {...toAria(row, checked, tree.multiple)}
+      {...toAttributes(row, checked, {
+        multiple: tree.multiple,
+        prefix: tree.idPrefix ?? labelId,
+      })}
       aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
@@ -110,23 +114,19 @@ export function QueryOption(
 
 // 🔏 Private Functions
 
-/** Whether a box stands for leaves that have not arrived. */
-function isUnloaded({ node }: QueryMenuRow): boolean {
-  return node.checkable === "leaves" && node.children === undefined;
-}
-
-/** The ARIA state of a row besides `aria-selected`: a branch opens, a box is checked. */
-function toAria(
+/** A row's id, and whether it opens as a branch or is checked. */
+function toAttributes(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
-  multiple: boolean,
-): Record<string, "mixed" | boolean> {
+  { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,
+): Record<string, boolean | string> {
   const isCheckable = row.isBranch
-    ? hasBox(row.node, multiple) && !isUnloaded(row)
+    ? hasBox(row.node, multiple) && !isUnloaded(row.node)
     : row.node.input === undefined;
   const box = multiple && isCheckable ? { "aria-checked": checked } : {};
+  const own = { id: toRowId(prefix, row.key), ...box };
 
-  return row.isBranch ? { "aria-expanded": row.isExpanded, ...box } : box;
+  return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
 }
 
 /** What is said beneath an open branch, above any rows it has. */

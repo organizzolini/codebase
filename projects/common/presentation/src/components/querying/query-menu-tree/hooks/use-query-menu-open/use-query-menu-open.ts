@@ -13,6 +13,7 @@ import type { UseQueryMenuOpenResult } from "./use-query-menu-open.types";
 export function useQueryMenuOpen(
   items: readonly QueryMenuNode[],
   onExpand: ((value: string) => void) | undefined,
+  revealed: readonly string[] = [],
 ): UseQueryMenuOpenResult {
   // 🪝 Hooks
   // Each branch the reader opened or closed, and which.
@@ -20,11 +21,17 @@ export function useQueryMenuOpen(
     new Map(),
   );
   const loaded = useReference(new Set<string>());
+  // As the menu mounts: a later pick is made where the reader already is.
+  const [leading] = useState(revealed);
 
   // 🏗 Setup
   const defaults = listDefaultOpen(items);
   const open = [
-    ...new Set([...defaults.map((branch) => branch.key), ...toggled.keys()]),
+    ...new Set([
+      ...defaults.map((branch) => branch.key),
+      ...leading,
+      ...toggled.keys(),
+    ]),
   ].filter((key) => toggled.get(key) !== false);
 
   // 💪 Handlers

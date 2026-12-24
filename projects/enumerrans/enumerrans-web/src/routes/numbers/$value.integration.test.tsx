@@ -114,7 +114,7 @@ describe("$value", () => {
     ).toBeDefined();
   });
 
-  it.each(["0", "-5", "10001", "1.5", "abc"])(
+  it.each(["0", "-5", "1000001", "1.5", "abc"])(
     "shows not-found for %s, without asking the API",
     async (value) => {
       const { api } = await renderNumbersRoute(`/numbers/${value}`);
@@ -122,6 +122,9 @@ describe("$value", () => {
       await expect(
         screen.findByRole("heading", { name: "Not found" }),
       ).resolves.toBeDefined();
+      expect(
+        screen.getByText("Only the numbers from 1 to 1,000,000 have pages."),
+      ).toBeDefined();
       await settleGraphqlMockServer();
       expect(api.numberRequests).toHaveLength(0);
     },
@@ -133,8 +136,11 @@ describe("$value", () => {
     });
 
     await expect(
-      screen.findByRole("heading", { name: "Not found" }),
+      screen.findByText("The number 9,999 is not in the database."),
     ).resolves.toBeDefined();
+    expect(
+      screen.queryByText("Only the numbers from 1 to 1,000,000 have pages."),
+    ).toBeNull();
   });
 
   it("shows a catalog the API does not know as the error, not as a missing number", async () => {
@@ -146,7 +152,7 @@ describe("$value", () => {
       screen.findByText("No catalog is served."),
     ).resolves.toBeDefined();
     expect(
-      screen.queryByText("Only the numbers from 1 to 10000 have pages."),
+      screen.queryByText("Only the numbers from 1 to 1,000,000 have pages."),
     ).toBeNull();
   });
 

@@ -86,7 +86,7 @@ export function DictionaryPage(
           catalog={catalog}
           className="mt-4"
           columns={query.headers}
-          depth={shown.grouping?.levels.length ?? 0}
+          depth={shown.grouping?.levels?.length ?? 0}
           describeFailure={describeFailure}
           noun="lemmas"
           onChange={handleChange}

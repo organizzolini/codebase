@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 import type {
+  QueryFilterCondition,
   QueryFilterRule,
   QueryFoldableStrip,
-  QueryOperator,
 } from "../query-bar/query-bar.types";
 import type { QuerySortOrder } from "../query-strip/query-strip.types";
 
@@ -30,7 +30,7 @@ const boundSchema = z
         Number.isFinite(Number(bound))),
   );
 
-/** Every operator, so that the type and the schema cannot drift. */
+/** Every operator a link holds: worded comparisons are their application's. */
 const OPERATORS = {
   BETWEEN: "BETWEEN",
   CONTAINS: "CONTAINS",
@@ -39,7 +39,9 @@ const OPERATORS = {
   MEANS: "MEANS",
   SIMILAR_TO: "SIMILAR_TO",
   STARTS_WITH: "STARTS_WITH",
-} as const satisfies { [Operator in QueryOperator]: Operator };
+} as const satisfies {
+  [Operator in QueryFilterCondition["operator"]]: Operator;
+};
 
 /** Every strip that folds. */
 const STRIPS = {

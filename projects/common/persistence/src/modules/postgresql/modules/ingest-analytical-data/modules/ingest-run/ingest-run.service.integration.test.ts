@@ -4,7 +4,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { startPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.utilities";
+import {
+  pauseCronJob,
+  startPostgresContainer,
+} from "../../../../../../../testing/postgres-container/postgres-container.utilities";
 import { PostgresqlPortForwardService } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
 import { installAnalyticalIngest } from "../../../analytical-ingest/analytical-ingest.utilities";
 import { postgresDataSourceOptions } from "../../../postgresql-connection/postgresql-connection.utilities";
@@ -48,6 +51,11 @@ describe(IngestRunService, () => {
       migrations: [FixtureMigration1700000000002],
       project: "fixture",
     });
+    // The test ingests itself, so pg_cron's own minute must not.
+    await pauseCronJob(
+      container.admin,
+      "ingest_analytical_data/fixture_testing/fixture",
+    );
   });
 
   afterAll(async () => {

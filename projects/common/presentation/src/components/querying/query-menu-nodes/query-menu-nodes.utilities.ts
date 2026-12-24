@@ -151,7 +151,8 @@ export function toGroupRows(
           ? undefined
           : toNodes(offered, `${attribute.slug}/`),
       label: attribute.name,
-      lazy: offered === undefined,
+      // Without `discrete` there is nothing to load, so it is a leaf.
+      lazy: attribute.discrete !== undefined && offered === undefined,
       status: toLoadStatus(attribute, failedAttributes),
       value: attribute.slug,
     });
@@ -167,7 +168,7 @@ export function toLoadStatus(
   attribute: QueryAttribute | undefined,
   failedAttributes: readonly string[],
 ): string | undefined {
-  if (attribute === undefined || attribute.discrete?.options !== undefined) {
+  if (attribute?.discrete === undefined || attribute.discrete.options) {
     return undefined;
   }
 
@@ -191,6 +192,7 @@ export function toNodes(
     const {
       category,
       children,
+      defaultOpen,
       disabled,
       folder,
       icon,
@@ -198,6 +200,7 @@ export function toNodes(
       links,
       name,
       note,
+      picksLeaves,
       solo,
     } = option;
     const nested = children && toNodes(children, prefix);
@@ -205,6 +208,7 @@ export function toNodes(
       label: name,
       links,
       note,
+      ...(defaultOpen === undefined ? {} : { defaultOpen }),
       ...(disabled === undefined ? {} : { disabled }),
       ...(icon === undefined ? {} : { icon }),
       ...(keywords === undefined ? {} : { keywords }),
@@ -212,7 +216,10 @@ export function toNodes(
       value: `${prefix}${option.slug}`,
       ...(nested === undefined
         ? {}
-        : { checkable: folder !== true, children: nested }),
+        : {
+            checkable: picksLeaves === true ? "leaves" : folder !== true,
+            children: nested,
+          }),
       ...option.node,
       // What a row nests follows its own options.
       ...(option.node?.nests === true && {
@@ -261,14 +268,21 @@ export function toPlainWhenFlat(node: QueryMenuNode): QueryMenuNode {
  */
 export function toReplaceMenu(
   items: readonly QueryMenuNode[],
-  picks: Readonly<{ current: string; picked: readonly string[] }>,
+  picks: Readonly<{
+    /** The ellipsis, acting on every pick. */
+    bulk?: Pick<QueryMenuModel, "relations" | "verb"> | undefined;
+    current: string;
+    picked: readonly string[];
+  }>,
   onReplace: (next: string) => void,
 ): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
+  const { bulk, current, picked } = picks;
+  // A bulk pick reads every pick, so its menu lists them all.
+  const others = new Set(bulk === undefined ? picked : []);
   others.delete(current);
 
   return {
+    ...bulk,
     items: toFree(items, others),
     multiple: false,
     onValueChange: toSingle((next) => {

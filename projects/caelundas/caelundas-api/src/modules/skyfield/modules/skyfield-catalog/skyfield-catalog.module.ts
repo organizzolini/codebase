@@ -7,28 +7,20 @@ import {
   Star,
 } from "@codebase/caelundas-db";
 
-import { SkyfieldAspectsModule } from "../skyfield-aspects/skyfield-aspects.module";
-import { SkyfieldBodiesModule } from "../skyfield-bodies/skyfield-bodies.module";
-import { SkyfieldInputModule } from "../skyfield-input/skyfield-input.module";
-import { SkyfieldSiderealTimeModule } from "../skyfield-sidereal-time/skyfield-sidereal-time.module";
-import { SkyfieldSvgModule } from "../skyfield-svg/skyfield-svg.module";
-
+import { SkyfieldColorsModule } from "./modules/skyfield-colors/skyfield-colors.module";
+import { SkyfieldLinesModule } from "./modules/skyfield-lines/skyfield-lines.module";
 import { SkyfieldCatalogService } from "./skyfield-catalog.service";
 
 /**
- * Skyfield catalog module: holds the star catalog and constellation segments
- * the skyfield is drawn from, cached by snapped input.
+ * Skyfield catalog module: holds the stars, constellation figures and borders, read once at startup.
  */
 @Module({
   controllers: [],
   exports: [SkyfieldCatalogService],
   imports: [
     TypeOrmModule.forFeature([Star, Constellation, ConstellationBoundary]),
-    SkyfieldAspectsModule,
-    SkyfieldBodiesModule,
-    SkyfieldInputModule,
-    SkyfieldSiderealTimeModule,
-    SkyfieldSvgModule,
+    SkyfieldColorsModule,
+    SkyfieldLinesModule,
   ],
   providers: [SkyfieldCatalogService],
 })

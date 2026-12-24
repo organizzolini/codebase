@@ -117,7 +117,8 @@ are the catalog's `pageSizes`, else 25, 50 and 100; without 50 among them the fi
 the default, in the page strip and in the results' reads and heading pagers.
 
 Menu searches read each option's label, note and hidden `keywords`; every word typed must
-be in one of them.
+be in one of them. The search box keeps the focus while Up and Down highlight a row,
+which Enter presses; Tab moves into the tree.
 
 The catalog lists its `attributes` once, each naming the `strips` that offer it, in the
 order they list it. A `discrete` one has options to pick, whose `options` may arrive
@@ -151,6 +152,16 @@ The select strip offers the attributes that can be selected, in a branch per
 has one, and the `metrics` when there are any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
 to send. The display strip is for how results are presented, and is not drawn when the
 catalog has no `displays`.
+
+A catalog may set `requiresSelect`, keeping the last pick, and give a branch
+`picksLeaves`, so that its box picks what is beneath it.
+
+A numeric attribute that lists `continuous.operators` is compared in words
+(equals, is at least, is between and so on) instead of by From and Below. Only its
+`BETWEEN` is sent by `toQueryInput`; the application sends the others.
+
+A grouping may instead be `lists` of the attributes and options each level holds,
+edited by `GroupStrip listedLevels`; the application sends those too.
 
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.
 

@@ -1,5 +1,6 @@
 import {
   DEFAULT_PAGE_SIZE,
+  NUMBER_OPERATORS,
   PAGE_KEEPING_SLICES,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
@@ -10,11 +11,15 @@ import type {
   QueryAttribute,
   QueryBarStripProperties,
   QueryCatalogOption,
+  QueryFilterCondition,
   QueryFilterNode,
   QueryFilterRule,
   QueryFoldableStrip,
   QueryInputShape,
+  QueryNumberOperator,
+  QueryOperator,
   QueryPickChanges,
+  QueryRangeLimits,
   QuerySliceKey,
   QuerySortLevel,
   QueryState,
@@ -29,7 +34,10 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   for (const rule of rules) {
     if (isUnset(rule)) continue;
 
-    count += rule.operator === "BETWEEN" ? 1 : toSentValues(rule).length + 1;
+    const isRange =
+      rule.operator === "BETWEEN" || rule.operator === "NOT_BETWEEN";
+
+    count += isRange ? 1 : toSentValues(rule).length + 1;
     count += rule.negated === true ? 1 : 0;
   }
 
@@ -46,6 +54,23 @@ export function findDiscrete(
     if (attribute.slug === slug && attribute.discrete !== undefined) {
       return attribute;
     }
+  }
+
+  return undefined;
+}
+
+/** The limits and operators of a numeric attribute. */
+export function findNumberLimits(
+  attributes: readonly QueryAttribute[],
+  field: string,
+):
+  | (QueryRangeLimits & {
+      operators?: readonly QueryNumberOperator[] | undefined;
+    })
+  | undefined {
+  // A loop rather than a callback keeps these call stacks shallow.
+  for (const { continuous, slug } of attributes) {
+    if (slug === field && continuous?.kind === "number") return continuous;
   }
 
   return undefined;
@@ -86,12 +111,23 @@ export function hasScoredRule(value: QueryState): boolean {
   return false;
 }
 
+/** Whether an operator compares numbers. */
+export function isNumberOperator(
+  operator: QueryOperator,
+): operator is QueryNumberOperator {
+  return Object.hasOwn(NUMBER_OPERATORS, operator);
+}
+
 /** The attributes a query names options of, whose names need loading. */
 export function listNamedAttributes(value: QueryState): string[] {
   const named = new Set<string>();
 
-  for (const reference of value.grouping?.filters ?? []) {
-    named.add(reference.slice(0, reference.indexOf("/")));
+  const { filters = [], lists = [] } = value.grouping ?? {};
+
+  for (const reference of [...filters, ...lists.flat()]) {
+    const end = reference.indexOf("/");
+
+    if (end !== -1) named.add(reference.slice(0, end));
   }
 
   for (const rule of value.filtering?.rules ?? []) {
@@ -279,12 +315,22 @@ export function toQueryInput(
 
   // Its callees call nothing, so that a component's call stack has room for it.
   for (const rule of filtering?.rules ?? []) {
-    if (!isUnset(rule)) clauses.push(toClause(rule, toSentValues(rule)));
+    const { field, operator } = rule;
+
+    if (isUnset(rule)) continue;
+
+    if (operator !== "BETWEEN" && isNumberOperator(operator)) {
+      // Leaving it out would show results it should have removed.
+      throw new Error(`No filter node compares ${field}.`);
+    }
+
+    clauses.push(toClause(rule, operator, toSentValues(rule)));
   }
 
   return {
     ...(clauses.length === 0 ? {} : { filtering: { root: { and: clauses } } }),
-    ...(grouping === undefined
+    // Listed levels are their application's to send.
+    ...(grouping?.levels === undefined
       ? {}
       : {
           grouping: {
@@ -336,7 +382,8 @@ function isUnset({ values }: QueryFilterRule): boolean {
 
 /** A rule with a value as the API's node, over the values it sends. */
 function toClause(
-  { field, negated, operator }: QueryFilterRule,
+  { field, negated }: QueryFilterRule,
+  operator: QueryFilterCondition["operator"],
   values: string[],
 ): QueryFilterNode {
   const node = { condition: { field, operator, values } };

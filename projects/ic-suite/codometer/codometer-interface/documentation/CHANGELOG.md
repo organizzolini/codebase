@@ -1,3 +1,17 @@
+## 0.0.144 (2026-12-24)
+
+### 🚀 Features
+
+- **codometer:** ✨ list what a branch changed by configured types ([#3803](https://github.com/organizzolini/codebase/pull/3803), [#3761](https://github.com/organizzolini/codebase/issues/3761))
+
+### 🩹 Fixes
+
+- **codometer:** 🐛 report a failed input instead of dropping its project ([#3780](https://github.com/organizzolini/codebase/pull/3780), [#3757](https://github.com/organizzolini/codebase/issues/3757))
+
+## 0.0.143 (2026-12-24)
+
+This was a version bump only for codometer-interface to align it with other projects, there were no code changes.
+
 ## 0.0.142 (2026-12-24)
 
 This was a version bump only for codometer-interface to align it with other projects, there were no code changes.

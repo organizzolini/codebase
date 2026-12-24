@@ -17,8 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **average**: Only in divisor averages: the branch over harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
 - **betroth**: In betrothed, the quasi-aliquot fate of a number in a pair whose quasi-aliquot sums are each other, such as 48 and 75.
 - **bi**: Prefix of bi-unitary, the divisors whose only common unitary divisor with the cofactor is 1.
-- **cardinality**: The number of integers a roaringbitmap holds, as `rb_cardinality` returns it. Persistence's `cardinality` is the unrelated ERD relation category.
-- **coarser**: A group a finer group rolls up into, such as hundreds over tens.
+- **bytea**: The Postgres type for raw bytes, which stands in for a filter's set of numbers when the drop migration is reverted.
 - **colossally**: Only in colossally abundant: a number that maximizes sigma(n) / n^(1+e) for some e > 0 (OEIS A004490).
 - **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
 - **deferrable**: A constraint trigger that runs at commit, as the root-name guard on tags does.
@@ -27,34 +26,33 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
 - **divisor**: A number that divides another with no remainder.
 - **ducklake**: The lakehouse format `pg_ducklake` stores the analytical copies in.
-- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
-- **filterable**: Whether the Filter menu offers the tag or group.
-- **finer**: A group that rolls up into a coarser one, such as tens under hundreds.
+- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved where that is open. Each number gets one fate tag per sequence.
+- **filterable**: Whether the Filter menu offers the tag.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
-- **groupable**: Whether the Group menu offers the tag or group.
+- **groupable**: Whether the Group menu offers the tag as a level.
 - **harmonic**: A number whose divisors have an integer harmonic mean, so sigma(n) divides n times d(n) (OEIS A001599).
 - **hemi**: Only in hemi-perfect: a number whose abundancy is an integer and a half (OEIS A159907).
 - **highly**: Only in highly composite: a number with more divisors than any smaller number (OEIS A002182).
 - **infinitary**: Of the divisors whose prime-power parts are binary-digit subsets of the number's own.
+- **information**: Only in `information_schema`, the SQL standard's views of a database's tables and columns.
 - **ingest**: The analytical ingest, the pg_cron job and procedure that copy the numbers and their tags into DuckLake; not the `ingest` command, which computes the numbers.
 - **initially**: Part of INITIALLY DEFERRED: the constraint trigger waits for commit by default.
 - **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
 - **migrator**: A data source built over the migrations, to run the latest one down and up again.
 - **numerator**: The top of the abundancy fraction in lowest terms.
-- **oei**: The On-Line Encyclopedia of Integer Sequences, which gives each tag, group and field its A-number links.
+- **oei**: The On-Line Encyclopedia of Integer Sequences, which gives each tag and field its A-number links.
+- **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
 - **perfection**: Only in Perfection family: perfect numbers and their variants and relatives.
 - **plpgsql**: The Postgres procedural language the guard triggers are written in.
-- **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
+- **primality**: Whether a number is prime, composite or the unit 1; the root tag over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **quad**: Only in quad-perfect: a number whose abundancy is exactly 4.
 - **regclass**: The Postgres type naming a relation, which the ingest and the DuckLake calls take.
 - **rich**: Only in divisor-rich: the branch over numbers with unusually many or large divisors, such as highly composite ones.
-- **roaringbitmap**: A compressed bitmap of integers, the `pg_roaringbitmap` extension's type that enumerrans stores its sets of numbers in.
 - **robin**: In Robin violator: Robin's inequality sigma(n) < e^gamma n ln ln n, whose failure above 5040 would disprove the Riemann Hypothesis.
-- **rolsuper**: The `rolsuper` column of `pg_roles`, true when the role is a superuser.
 - **smallint**: The two-byte integer column type for counts and lengths.
 - **sociable**: An aliquot fate: a number in a cycle of more than two numbers under the aliquot sum.
 - **socially**: Only in socially aspiring: an aliquot sequence that ends in an amicable or sociable cycle it did not start in.

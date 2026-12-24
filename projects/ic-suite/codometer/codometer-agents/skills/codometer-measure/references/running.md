@@ -38,15 +38,14 @@ not recognized and falls back to an empty configuration.
 
 `codometer configuration --limits --config <path>` lists every limit declared by
 the configuration files beneath a directory without measuring anything, and
-`codometer changes --baseline <directory>` diffs committed reports against a
-baseline snapshot; the `codometer-review` skill covers the second. To write or
-edit a configuration, open [configuration.md](configuration.md).
+`codometer compare` reports on a branch, as below. To write or edit a
+configuration, open [configuration.md](configuration.md).
 
 `.gitignore` is already in force through file discovery, including the ones
 above the measured folder up to the repository root — a build directory or
 virtual environment pruned by an ignore file needs no exclusion naming it
-again — and git itself is never invoked, so an unversioned directory measures
-the same way a repository does.
+again — and a measurement never invokes git, so an unversioned directory
+measures the same way a repository does.
 
 ## Every flag is independent
 
@@ -110,3 +109,46 @@ Every file codometer would write is excluded from what it measures, on every
 run regardless of flags — a written report left in the count would be stale
 the instant it landed, and a splice would move the very markdown metrics it
 just wrote into.
+
+## Listing what a branch changed
+
+```bash
+codometer compare --base main --config codometer.config.ts
+```
+
+It prints one markdown section, in this order:
+
+1. Problems, if any: breached limits, and what could not be read or measured.
+2. A row for each item created, updated, deleted or moved since the branch left
+   `--base`.
+3. Also changed: the files no row covers.
+4. Bundle sizes that changed. They need each project's `codometer-report.json`
+   from a build, and `--baseline`; without it only a breached size is reported,
+   under Problems.
+5. The source metrics that changed, in the projects the branch touched.
+
+On a stacked branch, give the parent branch as `--base`. `codometer compare
+--base` reads both sides through git, so it needs git 2.34 or later and the
+history back to that point, and leaves the index and working tree alone. It
+needs no build. What counts as an item is declared in [changes.md](changes.md).
+
+| Flag                       | Purpose                                                                   |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `--base <ref>`             | **Required.** Compare with the point where the branch left this ref       |
+| `--head <ref>`             | Compare this ref, which should be the checked-out commit                  |
+| `--config <path>`          | **Required.** Declares `changes`; read from where the command runs        |
+| `-d, --directory <path>`   | Where the comparison runs                                                 |
+| `--pull-request-url <url>` | Link every name to its file in this pull request                          |
+| `--maximum-characters <n>` | Length to cut the section to where it can be; a longer one warns          |
+| `--baseline <directory>`   | Saved reports from the base, for bundle sizes. Read against `--directory` |
+| `--baseline-url <url>`     | The run those reports came from                                           |
+| `--markdown <file>`        | Splice the section into this document, between its own markers            |
+| `--output <file>`          | Write the section to this file                                            |
+
+Without `--head`, the working tree is compared, uncommitted files included.
+Project configurations and bundle reports are read from the checkout either way,
+so a project configured only in the `--head` commit is reported as a problem.
+
+It exits `0` whenever it writes the section, breaches and problems included,
+and `1`, saying why, when it cannot compare: a bad flag, an unknown ref, or a
+configuration without `changes`.

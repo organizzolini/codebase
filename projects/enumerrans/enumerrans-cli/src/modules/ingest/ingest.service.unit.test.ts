@@ -2,13 +2,11 @@ import { createMock } from "@golevelup/ts-vitest";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerrans-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
@@ -19,7 +17,7 @@ import type { DataSource, EntityManager } from "typeorm";
 const moduleOptions = (
   dataSource: DeepMocked<DataSource>,
 ): Parameters<typeof buildTestingModule>[1] => ({
-  mocks: [CatalogIngestService, FiltersIngestService, NumbersIngestService],
+  mocks: [CatalogIngestService, NumbersIngestService],
   providers: [{ provide: getDataSourceToken(), useValue: dataSource }],
 });
 
@@ -65,16 +63,13 @@ describe(IngestService, () => {
     );
   });
 
-  it("writes the catalog, numbers and filters in one transaction under the default caps", async () => {
+  it("writes the catalog and numbers in one transaction for the maximum", async () => {
     const { built, dataSource } = await build();
 
     await built.instance.ingest(12);
 
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
-    expect(built.mock(NumbersIngestService).compute).toHaveBeenCalledWith(
-      12,
-      DEFAULT_SEQUENCE_CAPS,
-    );
+    expect(built.mock(NumbersIngestService).compute).toHaveBeenCalledWith(12);
   });
 
   it("analyzes the tables it refilled inside that transaction", async () => {
@@ -88,19 +83,7 @@ describe(IngestService, () => {
     await built.instance.ingest(12);
 
     expect(manager.query).toHaveBeenCalledWith(
-      "analyze numbers, number_tags, divisor_edges, aliquot_edges, filters",
-    );
-  });
-
-  it("passes the caps it is given to the numbers", async () => {
-    const { built } = await build();
-    const caps = { maxSteps: 2, maxValue: 200n };
-
-    await built.instance.ingest(12, caps);
-
-    expect(built.mock(NumbersIngestService).compute).toHaveBeenCalledWith(
-      12,
-      caps,
+      "analyze numbers, number_tags, divisor_edges, aliquot_edges",
     );
   });
 });

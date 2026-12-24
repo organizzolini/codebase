@@ -9,4 +9,7 @@ export type {
   PostgresContainerOptions,
   StartedPostgresContainer,
 } from "./postgres-container/postgres-container.types";
-export { startPostgresContainer } from "./postgres-container/postgres-container.utilities";
+export {
+  pauseCronJob,
+  startPostgresContainer,
+} from "./postgres-container/postgres-container.utilities";
