@@ -148,7 +148,7 @@ The app draws the skyfield (the star-field behind the calendar) on a canvas. The
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
 `skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
 `useSkyfieldCamera` runs the one animation loop, which eases the Skyfield layout's camera and
-drifts the backdrop behind the others, publishing a `{ frame, options, scene }` drawing each frame;
+drifts the backdrop behind the others, publishing a `{ background, frame, options, scene }` drawing each frame;
 `SkyfieldCanvas` projects and paints it, and hover and click read the published view.
 `skyfield-projection.utilities.ts` alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored

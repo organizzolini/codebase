@@ -16,7 +16,7 @@ import {
 import { frameSkyfieldTarget } from "../../../use-skyfield-target/skyfield-framing.utilities";
 import { SKYFIELD_DETAILS_STORE } from "../../../use-skyfield/skyfield.constants";
 import {
-  DRIFT_FRAME_MILLISECONDS,
+  DRIFT_STEP_PIXELS,
   MAXIMUM_ZOOM,
   MINIMUM_ZOOM,
 } from "../../use-skyfield-camera.constants";
@@ -177,25 +177,21 @@ export function startMotionLoop(motion: SkyfieldMotionState): void {
   let lastTimestamp = performance.now();
 
   const step = (now: number): void => {
-    const drifting = motion.options?.interactive !== true;
+    const elapsed = (now - lastTimestamp) / 1000;
+    const drift = motion.options?.interactive === false && motion.options;
 
-    // The backdrop turns too slowly to need every frame.
-    if (drifting && now - lastTimestamp < DRIFT_FRAME_MILLISECONDS) {
+    // Too small a turn to see yet, or a playback frame is to ease and draw.
+    if (
+      drift
+        ? elapsed * drift.pixelsPerSecond < DRIFT_STEP_PIXELS
+        : SKYFIELD_DETAILS_STORE.playbackDrawing
+    ) {
       motion.frameId = requestAnimationFrame(step);
 
       return;
     }
-
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
 
     lastTimestamp = now;
-
-    // A playback frame eases and draws, so this one only waits.
-    if (SKYFIELD_DETAILS_STORE.playbackDrawing) {
-      motion.frameId = requestAnimationFrame(step);
-
-      return;
-    }
 
     const followed = readFollowed(motion);
 
@@ -207,9 +203,9 @@ export function startMotionLoop(motion: SkyfieldMotionState): void {
       );
     }
 
-    const settled = drifting
-      ? driftSidereal(motion, dt)
-      : easeMotion(motion, dt);
+    const settled = drift
+      ? driftSidereal(motion, elapsed)
+      : easeMotion(motion, Math.min(0.05, Math.max(0.001, elapsed)));
 
     renderMotionFrame(motion);
     motion.frameId = settled ? 0 : requestAnimationFrame(step);

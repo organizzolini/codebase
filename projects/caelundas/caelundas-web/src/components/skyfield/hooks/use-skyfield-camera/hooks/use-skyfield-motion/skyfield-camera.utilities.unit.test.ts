@@ -177,6 +177,14 @@ describe("skyfield-camera.utilities", () => {
       expect(motion.currentSidereal).toBe(120);
     });
 
+    it("stays still on a sky the Skyfield layout left behind", () => {
+      const motion = createMotionState({ interactive: true });
+
+      motion.options = createSkyfieldOptions();
+
+      expect(driftSidereal(motion, 1)).toBe(true);
+    });
+
     it("stays still under reduced motion", () => {
       setReducedMotion(true);
 

@@ -29,7 +29,7 @@ import type {
 /** Drains queued skyfield queries one at a time, discarding any response from a superseded generation. */
 export async function drainSkyfieldQueue(
   state: SkyfieldRequestState,
-  commitSky: (built: SkyfieldCommitted) => void,
+  commitSky: (sky: SkyfieldCommitted) => void,
 ): Promise<void> {
   if (state.inFlight) {
     return;

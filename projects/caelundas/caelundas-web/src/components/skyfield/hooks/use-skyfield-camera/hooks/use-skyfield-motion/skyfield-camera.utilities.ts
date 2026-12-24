@@ -44,7 +44,13 @@ export function driftSidereal(
 ): boolean {
   const { options, sky, viewport } = motion;
 
-  if (!options || !sky || !viewport || prefersReducedMotion()) {
+  // The layout's own sky is held until the backdrop's arrives.
+  if (
+    !options ||
+    !viewport ||
+    sky?.interactive !== false ||
+    prefersReducedMotion()
+  ) {
     return true;
   }
 

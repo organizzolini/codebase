@@ -91,7 +91,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
-- **dome**: Whole-sky stereographic mode (`fullDome`) requested in the Skyfield layout by `useSkyfield`.
+- **dome**: The whole sky as the Skyfield layout shows it, about the pole, rather than the backdrop's band above the horizon.
 - **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
@@ -235,7 +235,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **planetary**: Of the planets: the tag root for their directions and synodic phases, which `EVENT_COLOR_RULES` colors by kind, and the groups of their orbits' nodes, apsides and foci.
 - **play**:
 - **playback**:
-- **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars `highlightPleiadesStars` tints in the Skyfield layout, from `PLEIADES_HIPPARCOS_NUMBERS`.
+- **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars the Skyfield layout tints and outlines, from `PLEIADES`.
 - **plot**:
 - **pluto**: Dwarf-planet body whose glyph maps to its own SVG icon and appears in event names.
 - **polar**:

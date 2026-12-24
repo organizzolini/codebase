@@ -11,8 +11,8 @@ export const BODY_MOTION_DAMPING_RATE = 8;
 /** Pixel threshold below which animated body coordinates snap. */
 export const BODY_SETTLE_PIXELS = 0.25;
 
-/** Shortest wait between two frames of the drifting backdrop. */
-export const DRIFT_FRAME_MILLISECONDS = 30;
+/** How far the backdrop drifts between two paints, too little to see. */
+export const DRIFT_STEP_PIXELS = 0.2;
 
 /** Offset added to altBottom so default 0° centers at 45° declination. */
 export const DEFAULT_CENTER_ALTITUDE_OFFSET = 45;
