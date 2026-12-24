@@ -46,6 +46,7 @@ import type { SkyfieldInput } from "../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { SkyfieldAlmanacSnapshot } from "./skyfield.types";
 import type {
+  SkyfieldCommitted,
   SkyfieldOptions,
   SkyfieldOverrides,
   SkyfieldRequestState,
@@ -109,22 +110,13 @@ export function useSkyfield(): UseSkyfieldResult {
       baseInput: hidden ? undefined : toSkyfieldInput(options, nextAlmanac),
     };
   }, [calendarEvents, hidden, options, playback.currentTimeMs]);
-  const sky = useMemo(() => {
-    const drawn = hidden ? undefined : (lastSky ?? undefined);
-
-    return drawn === undefined || drawn.interactive === options.interactive
-      ? drawn
-      : carrySkyfield(
-          drawn,
-          computeSiderealDegrees(
-            resolveSkyfieldTimeMs(
-              options.skyDate,
-              options.interactive ? playback.currentTimeMs : undefined,
-            ),
-            options.longitudeDegrees,
-          ),
-        );
-  }, [hidden, lastSky, options, playback.currentTimeMs]);
+  const sky = useMemo(
+    () =>
+      hidden || lastSky === null
+        ? undefined
+        : fitSkyfield(lastSky, options, playback.currentTimeMs),
+    [hidden, lastSky, options, playback.currentTimeMs],
+  );
 
   // 💪 Handlers
 
@@ -139,6 +131,13 @@ export function useSkyfield(): UseSkyfieldResult {
       state.queue = [];
     };
   }, []);
+
+  // Kept as the Skyfield layout draws it, so leaving early turns it to now again.
+  useEffect(() => {
+    if (sky?.interactive === true && sky !== lastSky) {
+      commitSky(sky);
+    }
+  }, [commitSky, lastSky, sky]);
 
   // Publish active almanac overlays and fetch the drawn sky plus lookahead keyframes.
   useEffect(() => {
@@ -238,6 +237,27 @@ function findUnknownConstellationNames(
   }
 
   return names.filter((name) => !known.has(name));
+}
+
+/** The last sky as the open layout draws it: its own as it is, the other's carried over at the angle of now. */
+function fitSkyfield(
+  lastSky: SkyfieldCommitted,
+  options: Readonly<SkyfieldOptions>,
+  playbackTimeMs: number,
+): SkyfieldCommitted {
+  if (lastSky.interactive === options.interactive) {
+    return lastSky;
+  }
+
+  const timeMs = resolveSkyfieldTimeMs(
+    options.skyDate,
+    options.interactive ? playbackTimeMs : undefined,
+  );
+
+  return carrySkyfield(
+    lastSky,
+    computeSiderealDegrees(timeMs, options.longitudeDegrees),
+  );
 }
 
 /**

@@ -14,6 +14,7 @@ import {
   setSkyfieldPlaybackRange,
   toggleSkyfieldPlayback,
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { computeSiderealDegrees } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 
 import { useSkyfield } from "./use-skyfield";
 
@@ -363,6 +364,47 @@ describe(useSkyfield, () => {
     await waitFor(() => {
       expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
     });
+  });
+
+  it("turns a long drawn backdrop to now when the Skyfield layout is left before its sky arrives", async () => {
+    let asked = 0;
+
+    serveGraphqlApi(
+      caelundasApi.query(SkyfieldDocument, async () => {
+        asked += 1;
+
+        // Only the first sky ever arrives.
+        if (asked > 1) {
+          await new Promise(() => {});
+        }
+
+        return HttpResponse.json({
+          data: { skyfield: { sky: createBareSky(120) } },
+        });
+      }),
+    );
+    router.search = {};
+    router.previous = undefined;
+
+    const { rerender, result } = renderHook(() => useSkyfield());
+
+    await waitFor(() => {
+      expect(result.current.sky?.sky.localSiderealDegrees).toBe(120);
+    });
+
+    vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 1));
+    router.search = { layout: "skyfield" };
+    rerender();
+    router.search = {};
+    rerender();
+
+    expect(result.current.sky?.interactive).toBe(false);
+    expect(result.current.sky?.sky.localSiderealDegrees).toBeCloseTo(
+      computeSiderealDegrees(
+        Date.UTC(2026, 11, 1),
+        result.current.options.longitudeDegrees,
+      ),
+    );
   });
 
   it("asks again for a focus only when it adds a plotted body", async () => {
