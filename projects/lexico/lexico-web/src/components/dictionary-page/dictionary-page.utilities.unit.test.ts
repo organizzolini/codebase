@@ -1,9 +1,16 @@
 /* cspell:words rosarum */
 
+import { dehydrate } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as z from "zod/mini";
 
-import { ApiError, createQueryClient } from "@codebase/presentation";
+import { settleGraphqlMockServer } from "@codebase/interface/testing";
+import {
+  ApiError,
+  createQueryClient,
+  toLevelOptions,
+  toRowsOptions,
+} from "@codebase/presentation";
 
 import {
   DICTIONARY_CATALOG,
@@ -28,6 +35,11 @@ import {
 
 import type { ApiLemma } from "./dictionary-page.types";
 import type { QueryClient } from "@tanstack/react-query";
+
+/** The keys of the reads a server would send to the browser. */
+function toCrossed(queryClient: QueryClient): (readonly unknown[])[] {
+  return dehydrate(queryClient).queries.map(({ queryKey }) => queryKey);
+}
 
 /** A client that retries at once, calling a hook before it waits. */
 function toRetryingClient(onRetry = (): void => {}): QueryClient {
@@ -203,12 +215,12 @@ describe("dictionary-page utilities", () => {
 
   it("reads nothing ahead in the browser but the catalog", async () => {
     const api = serveDictionaryApi();
+    const queryClient = createQueryClient();
     vi.stubEnv("SSR", false);
 
-    const read = await readDictionary(createQueryClient(), {});
+    await readDictionary(queryClient, {});
 
-    expect(read.ahead).toBeUndefined();
-    expect(read.catalog.search).toStrictEqual(SEARCH_WAYS);
+    expect(toCrossed(queryClient)).toStrictEqual([["dictionary-catalog"]]);
     expect(api.lemmaRequests).toStrictEqual([]);
   });
 
@@ -227,18 +239,61 @@ describe("dictionary-page utilities", () => {
     expect(api.lemmaRequests).toHaveLength(19);
   });
 
+  it("reads ahead each open heading on its page, of those on the page read", async () => {
+    const api = serveDictionaryApi();
+    api.headings["gender"] = ["feminine", "neuter"];
+    vi.stubEnv("SSR", true);
+
+    await readDictionary(createQueryClient(), {
+      grouping: { levels: ["gender"] },
+      open: { "gender/absent": 1, "gender/neuter": 2 },
+    });
+
+    expect(
+      api.lemmaRequests.map(({ query }) => [query.path, query.pagination.page]),
+    ).toStrictEqual([[["gender/neuter"], 2]]);
+  });
+
   it("answers after a second with whatever the server has read ahead", async () => {
     const api = serveDictionaryApi();
     const release = api.hold();
+    const queryClient = createQueryClient();
     vi.stubEnv("SSR", true);
     const started = Date.now();
 
-    const { ahead } = await readDictionary(createQueryClient(), {});
+    await readDictionary(queryClient, {
+      grouping: { levels: ["gender"] },
+      open: { "gender/feminine": 1 },
+    });
 
     expect(Date.now() - started).toBeGreaterThanOrEqual(1000);
-    expect(ahead?.rows).toStrictEqual([]);
+    // The headings came in time; the held rows did not, and leave nothing.
+    expect(toCrossed(queryClient).map(([, kind]) => kind)).toStrictEqual([
+      undefined,
+      "levels",
+    ]);
+    expect(queryClient.getQueryCache().getAll()).toHaveLength(2);
+    expect(queryClient.isFetching()).toBe(0);
 
     release();
+    await settleGraphqlMockServer();
+  });
+
+  it("leaves a failed read, and why, out of what crosses to the browser", async () => {
+    const api = serveDictionaryApi();
+    const queryClient = createQueryClient();
+    await readCatalog(queryClient);
+    api.fail("password is hunter2", "INTERNAL_SERVER_ERROR");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("SSR", true);
+
+    await readDictionary(queryClient, {});
+
+    // Asked once: a retry is the page's.
+    expect(api.lemmaRequests).toHaveLength(1);
+    expect(toCrossed(queryClient)).toStrictEqual([["dictionary-catalog"]]);
+    expect(queryClient.getQueryCache().getAll()).toHaveLength(1);
+    expect(JSON.stringify(dehydrate(queryClient))).not.toContain("hunter2");
   });
 
   it("gives the catalog ten seconds, and every other read thirty", async () => {
@@ -259,6 +314,50 @@ describe("dictionary-page utilities", () => {
       [30_000],
       [30_000],
     ]);
+  });
+
+  const settings = {
+    noun: "lemmas",
+    readLevel,
+    readRows,
+    value: { display: [], grouping: { levels: ["gender"] }, layout: "table" },
+  };
+
+  describe.each([
+    [
+      "rows",
+      async (client: QueryClient) => client.query(toRowsOptions(settings, [])),
+    ],
+    [
+      "headings",
+      async (client: QueryClient) => client.query(toLevelOptions(settings, [])),
+    ],
+  ])("a page of %s read through the client", (_kind, read) => {
+    it("is asked again after a crash", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const api = serveDictionaryApi();
+      api.fail("connect ECONNREFUSED", "INTERNAL_SERVER_ERROR");
+      const request = vi.spyOn(globalThis, "fetch");
+
+      await expect(read(toRetryingClient(api.recover))).resolves.toMatchObject({
+        total: expect.any(Number),
+      });
+      expect(request).toHaveBeenCalledTimes(2);
+    });
+
+    it("is not asked again once it ran out of time", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const request = vi
+        .spyOn(globalThis, "fetch")
+        .mockRejectedValue(
+          Object.assign(new Error("Late."), { name: "TimeoutError" }),
+        );
+
+      await expect(read(toRetryingClient())).rejects.toThrow(
+        "The dictionary took too long to answer.",
+      );
+      expect(request).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("reads a lexeme's forms when asked", async () => {

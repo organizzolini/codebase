@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **book**: Child text of a work, such as Book 1 of the Aeneid, whose history label follows its parent work's title.
 - **csel**:
 - **degree**: Comparison grade of an adjective or adverb, such as positive, shown in lexeme inflection data and header details.
+- **dehydrate**: To turn the query client's successful reads into data the router sends with a server's page, which the browser hydrates from.
 - **dictionary**: Latin reference the app searches in Latin and English, shown as the sidebar brand and as each lexeme entry.
 - **disambiguator**: Float field on GraphQL search results giving a numeric index that tells apart lexemes sharing a lemma.
 - **discrete**: Of a dictionary attribute in the GraphQL types: having a fixed set of options.
@@ -37,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **opus**: Latin noun, "work", whose nominative, vocative and accusative singular share one spelling, the sample for a matched form with several readings.
 - **perfect**: Verb tense name for the perfect, abbreviated PERF in identifiers and listed among the finite verb tenses.
 - **perseus**:
+- **predicate**: The test a query client filter runs on each query, by which a server drops the reads ahead that have no answer.
 - **printer**: Lucide icon marking the print year filter and sort attributes.
 - **pronunciation**: Spoken form of a lexeme, a list of phonetic variants with their variant label, rendered in the lexeme pronunciations section.
 - **radius**: Pill badge prop choosing rounded-corner or fully round ends, set to full for inflection tags.
@@ -46,6 +48,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **spot**:
 - **sunrise**: Lucide icon marking the author start year sort attribute.
 - **sunset**: Lucide icon marking the author end year sort attribute.
+- **suspense**: React's wait for data, in useSuspenseQuery, by which the dictionary route takes the catalog its loader put in the query client.
 - **tabulate**: Group forms into a table by a row key and a column key, as nonFiniteSections does for infinitives, participles, gerund and supine.
 - **translation**: An English sense of a lexeme, listed as bullets by LexemeTranslations and matched by English search.
 - **verb**: Part of speech whose forms render as a conjugation table, routed to the VerbForms component when partOfSpeech is verb.

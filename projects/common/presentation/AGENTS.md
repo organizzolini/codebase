@@ -116,13 +116,27 @@ wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
-how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
-what `useAttributeOptions` could not read. A read's answer may
-depend only on what an API is sent of the query, its metrics and the path.
+how a row is drawn, and `useResults` what it remembers and the total, on the
+first drawing too if the client holds it. `OptionFailures` draws what
+`useAttributeOptions` could not read. Both read through the TanStack Query
+client around them, so a test or page needs a `QueryClientProvider`. A read's
+answer may depend only on what an API is sent of the query, its metrics and the
+path, which are its query key.
+
+A level or page of rows with no answer yet draws `Skeleton`s in its shape, as
+many as its page size and 12 at most, hidden from assistive technology; the
+results are `aria-busy` and say Loading once. Only the total outlasts a page
+turn, and a heading's pager keeps its place by holding the height of the page
+left, with scroll anchoring off while a read is pending.
 
 The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
 them, the first is the default, which `toQueryInput` asks for when given them,
 and `QueryResults` reads and pages by.
+
+**Required filters.** `QueryAttribute.required.rule` is its default; the page applies
+`withRequiredFilters` (`querying/query-link/`) before anything reads by the query,
+so that all share one read key. The bar never removes the last rule meeting one: route
+a new way of changing rules through `keepRequired`, as `FilterStrip` does.
 
 A range rule with `negated`, the panel's Outside, holds everything not in
 `[start, end)`, records with no value included: the API gets the range under a

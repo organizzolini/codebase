@@ -15,12 +15,12 @@ from [presentation](../../common/presentation/README.md).
 
 ## Projects
 
-| Project | Role |
-| ------- | ---- |
-| 🐺 [lexico-web](README.md) | The SSR web application — routes, server functions, pages |
-| 🎨 [presentation](../../common/presentation/README.md) | Shared React component library on shadcn/ui and Base UI primitives |
-| 📖 [lexico-db](../lexico-db/README.md) | TypeORM entities and migrations for the dictionary and literature schema |
-| 🚰 [lexico-cli](../lexico-cli/README.md) | CLI that scrapes and loads dictionary, literature, and etymology sources |
+| Project                                                | Role                                                                     |
+| ------------------------------------------------------ | ------------------------------------------------------------------------ |
+| 🐺 [lexico-web](README.md)                             | The SSR web application — routes, server functions, pages                |
+| 🎨 [presentation](../../common/presentation/README.md) | Shared React component library on shadcn/ui and Base UI primitives       |
+| 📖 [lexico-db](../lexico-db/README.md)                 | TypeORM entities and migrations for the dictionary and literature schema |
+| 🚰 [lexico-cli](../lexico-cli/README.md)               | CLI that scrapes and loads dictionary, literature, and etymology sources |
 
 ## Quick Start
 
@@ -29,17 +29,17 @@ pnpm install
 nx run lexico-web:start     # http://localhost:7797
 ```
 
-| Target | Does |
-| ------ | ---- |
-| `start` | Vite dev server with hot reload, once the API is ready |
-| `stop` | Free port 7797; `nx stop lexico-api` stops this and then the API |
-| `build` | Production SSR bundle |
-| `codegen` | Generate typed GraphQL operations and Zod schemas |
-| `codegen-watch` | Regenerate GraphQL artifacts as operations or schema change |
-| `preview` | Build, then serve the production build locally |
-| `codometer` | Measure the entry, route, CSS, and server bundles and gate the limit each declares |
-| `vitest` | Tests — `:unit`, `:integration`, `:end-to-end` |
-| `lint-code` | All static analysis; `--configuration=write` to auto-fix |
+| Target          | Does                                                                               |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `start`         | Vite dev server with hot reload, once the API is ready                             |
+| `stop`          | Free port 7797; `nx stop lexico-api` stops this and then the API                   |
+| `build`         | Production SSR bundle                                                              |
+| `codegen`       | Generate typed GraphQL operations and Zod schemas                                  |
+| `codegen-watch` | Regenerate GraphQL artifacts as operations or schema change                        |
+| `preview`       | Build, then serve the production build locally                                     |
+| `codometer`     | Measure the entry, route, CSS, and server bundles and gate the limit each declares |
+| `vitest`        | Tests — `:unit`, `:integration`, `:end-to-end`                                     |
+| `lint-code`     | All static analysis; `--configuration=write` to auto-fix                           |
 
 ## Structure
 
@@ -82,9 +82,12 @@ history keeps the text. The link
 holds the whole query (the grouping, the filter rules with the search among
 them, the sorts, the selected parts, the layout, the page, and which headings
 are open and on what page), so it can be shared, and Back undoes a change. The
-default layout is left out. The loader reads the catalog, then what the link
-opens with `readResults`, so the server's HTML already holds those rows. It
-reads once: after that the page reads what each change asks.
+default layout is left out. The loader reads the catalog into the request's
+query client and, on a server, what the link opens, with the query options the
+page reads by, so the server's HTML already holds those rows. That reading ahead
+is bounded in number and time, and the client is sent to the browser with the
+page, without what failed, so the browser asks only for what the server did not
+read.
 
 ## Technology
 

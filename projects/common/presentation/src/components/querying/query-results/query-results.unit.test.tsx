@@ -1,3 +1,4 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   configure,
@@ -8,11 +9,14 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createQueryClient } from "../query-client/query-client.utilities";
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
 import { OpenNoticeRegion } from "./components/open-notice-region/open-notice-region";
+import { toRowsOptions } from "./components/query-read/query-read.utilities";
 import { useResults } from "./hooks/use-results/use-results";
 import { QueryResults } from "./query-results";
 import {
@@ -21,6 +25,7 @@ import {
   renderCard,
   renderCells,
   serveReads,
+  withClient,
 } from "./query-results.fixtures";
 
 import type { QueryState } from "../query-bar/query-bar.types";
@@ -39,9 +44,28 @@ interface PageProperties {
 
 type Reads = ReturnType<typeof serveReads>;
 
+/** How many times the results say aloud that they are loading. */
+function countAnnounced(): number {
+  return screen.queryAllByRole("status", { name: "Loading" }).length;
+}
+
+/** How many skeletons of a shape, or of any, stand in for what is read. */
+function countSkeletons(shape = ""): number {
+  const selector = shape ? `[data-skeleton="${shape}"]` : "[data-skeleton]";
+
+  return document.querySelectorAll(selector).length;
+}
+
 /** The heading button that starts with a name, once drawn. */
 async function findHeading(name: string): Promise<HTMLElement> {
   return screen.findByRole("button", { name: new RegExp(`^${name} `, "u") });
+}
+
+/** Whether the results say they are being read. */
+function isBusy(): boolean {
+  return (
+    screen.getByTestId("query-results").querySelector("[aria-busy]") !== null
+  );
 }
 
 /** A page over a query it keeps, as a route keeps it in the link. */
@@ -49,7 +73,7 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
   const { initial, overrides, reads } = properties;
   const [kept, setValue] = useState(initial);
   const value = overrides?.value ?? kept;
-  const { onTotal, results, total } = useResults<Item>(value);
+  const { onTotal, results, total } = useResults("items", value);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
     onChange: setValue,
@@ -100,8 +124,12 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
         onChange={changeQuery}
         onTotal={onTotal}
         // New functions on every render, as inline ones would be.
-        readLevel={async (query, path) => reads.readLevel(query, path)}
-        readRows={async (query, path) => reads.readRows(query, path)}
+        readLevel={async (query, path, read) =>
+          reads.readLevel(query, path, read)
+        }
+        readRows={async (query, path, read) =>
+          reads.readRows(query, path, read)
+        }
         renderCard={(item) => renderCard(item)}
         renderCells={(item) => renderCells(item)}
         results={results}
@@ -130,6 +158,7 @@ function renderPage(
       overrides={overrides}
       reads={reads}
     />,
+    { wrapper: withClient() },
   );
 
   return reads;
@@ -301,7 +330,7 @@ describe(QueryResults, () => {
     reads.fail("Down.");
     renderPage(NESTED, reads);
 
-    expect(screen.getByLabelText("Loading").closest("tr")).not.toBeNull();
+    expect(document.querySelector("tr[data-skeleton]")).not.toBeNull();
     await expect(
       screen.findByText("Down.").then((text) => text.closest("tr")),
     ).resolves.not.toBeNull();
@@ -461,7 +490,7 @@ describe(QueryResults, () => {
   });
 
   it.each(["list", "table"] as const)(
-    "keeps a heading's rows and focused pager in a %s until its next page",
+    "keeps a heading's pager, focused, over skeleton %s while its next page is read",
     async (layout) => {
       const reads = serveReads();
       reads.counts.rows = 60;
@@ -472,20 +501,208 @@ describe(QueryResults, () => {
       next.focus();
       fireEvent.click(next);
 
-      const busy = screen.getByText("item-1").closest("[aria-busy='true']");
-
-      expect(busy?.className).toContain("opacity-50");
+      expect(screen.queryByText("item-1")).toBeNull();
+      expect(countSkeletons("rows")).toBe(layout === "table" ? 12 : 0);
+      expect(countSkeletons("cards")).toBe(layout === "table" ? 0 : 12);
       expect(document.activeElement).toBe(next);
-      expect(screen.queryByLabelText("Loading")).toBeNull();
+      expect(
+        screen.getByRole("button", { name: "red 51 to 60 of 60" }),
+      ).toBeDefined();
+
+      release();
+      await screen.findByText("item-51");
+
+      expect(countSkeletons()).toBe(0);
+      expect(document.activeElement).toBe(next);
+    },
+  );
+
+  it.each([
+    // Fifty rows of 37 pixels, twelve of them drawn.
+    ["table", "tr[data-skeleton='gap'] td", "height", "1406px"],
+    ["list", "[data-testid='level-skeleton']", "minHeight", "800px"],
+  ] as const)(
+    "holds a heading's height in a %s while its next page is read",
+    async (layout, selector, property, held) => {
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(
+        37,
+      );
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, 0, 800),
+      );
+      const reads = serveReads();
+      reads.counts.rows = 120;
+      renderPage({ ...GROUPED, layout, open: { "color/red": 1 } }, reads);
+      const next = await screen.findByRole("button", { name: "Next page" });
+      const release = reads.hold();
+
+      fireEvent.click(next);
+
+      expect(
+        document.querySelector<HTMLElement>(selector)?.style[property],
+      ).toBe(held);
+
+      release();
+      await screen.findByText("item-51");
+      vi.restoreAllMocks();
+    },
+  );
+
+  it("holds a heading's height through a page turned from before it is read", async () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 0, 800),
+    );
+    const reads = serveReads();
+    reads.counts.rows = 120;
+    renderPage({ ...GROUPED, layout: "list", open: { "color/red": 1 } }, reads);
+    const next = await screen.findByRole("button", { name: "Next page" });
+    const release = reads.hold();
+
+    fireEvent.click(next);
+    // No entries are drawn to measure this time.
+    fireEvent.click(next);
+
+    expect(screen.getByTestId("level-skeleton").style.minHeight).toBe("800px");
+
+    release();
+    await screen.findByText("item-101");
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["table", "rows"],
+    ["list", "cards"],
+  ] as const)(
+    "draws a %s of skeletons for another query before it is answered",
+    async (layout, shape) => {
+      const reads = serveReads();
+      const value: QueryState = { display: [], layout };
+      const page = (next: QueryState): ReactNode => (
+        <Page
+          initial={value}
+          overrides={{ value: next }}
+          reads={reads}
+        />
+      );
+      const view = render(page(value), { wrapper: withClient() });
+      await screen.findByText("item-1");
+
+      expect(isBusy()).toBe(false);
+      expect(countAnnounced()).toBe(0);
+
+      const release = reads.hold();
+      view.rerender(page({ ...value, viewing: { view: "other" } }));
+
+      expect(screen.queryByText("item-1")).toBeNull();
+      expect(countSkeletons(shape)).toBe(12);
+      expect(isBusy()).toBe(true);
+      expect(countAnnounced()).toBe(1);
+      // Chrome would otherwise scroll after whatever it anchored on goes.
+      expect(
+        screen.getByTestId("query-results").querySelector("[aria-busy]")
+          ?.className,
+      ).toBe("[overflow-anchor:none]");
+
+      // The answer already held is drawn at once.
+      view.rerender(page(value));
+
+      expect(screen.getByText("item-1")).toBeDefined();
+      expect(countSkeletons()).toBe(0);
+
+      release();
+      await settle();
+
+      expect(isBusy()).toBe(false);
+      expect(countAnnounced()).toBe(0);
+    },
+  );
+
+  it("draws as many skeletons as a smaller page holds", () => {
+    renderPage({ pagination: { page: 1, size: 5 } });
+
+    expect(countSkeletons("rows")).toBe(5);
+  });
+
+  it.each(["list", "table"] as const)(
+    "draws skeletons beneath only the heading opened in a %s",
+    async (layout) => {
+      const reads = serveReads();
+      renderPage({ ...GROUPED, layout }, reads);
+      await findHeading("red");
+      const release = reads.hold();
+
+      await press("red");
+
+      expect(countSkeletons("headings")).toBe(0);
+      expect(countSkeletons(layout === "table" ? "rows" : "cards")).toBe(12);
+      await expect(findHeading("blue")).resolves.toBeDefined();
 
       release();
 
-      const arrived = await screen.findByText("item-51");
-
-      expect(arrived.closest("[aria-busy='true']")).toBeNull();
-      expect(screen.queryByText("item-1")).toBeNull();
+      await waitFor(() => {
+        expect(countSkeletons()).toBe(0);
+      });
     },
   );
+
+  it.each(["list", "table"] as const)(
+    "draws heading skeletons in a %s until the level is read",
+    async (layout) => {
+      renderPage({ ...GROUPED, layout });
+
+      expect(countSkeletons("headings")).toBe(12);
+      expect(countAnnounced()).toBe(1);
+
+      await findHeading("red");
+
+      expect(countSkeletons()).toBe(0);
+    },
+  );
+
+  it("draws a failure in place of skeletons, and skeletons on a retry", async () => {
+    const reads = serveReads();
+    reads.fail("Down.");
+    renderPage({}, reads);
+    await screen.findByText("Down.");
+
+    expect(countSkeletons()).toBe(0);
+
+    reads.recover();
+    const release = reads.hold();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => {
+      expect(countSkeletons("rows")).toBe(12);
+    });
+    expect(screen.queryByText("Down.")).toBeNull();
+
+    release();
+    await screen.findByText("item-1");
+  });
+
+  it("writes no skeletons into a server's page that holds the answers", async () => {
+    const reads = serveReads();
+    const client = createQueryClient();
+    const value: QueryState = { display: [], layout: "table" };
+    const page = (
+      <QueryClientProvider client={client}>
+        <Page
+          initial={value}
+          reads={reads}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(renderToString(page)).toContain("data-skeleton");
+
+    await client.query(
+      toRowsOptions({ noun: "items", readRows: reads.readRows, value }, []),
+    );
+    const html = renderToString(page);
+
+    expect(html).toContain("item-1");
+    expect(html).not.toContain("data-skeleton");
+  });
 
   it("never draws a late answer to an older query over a newer one", async () => {
     const reads = serveReads();
@@ -499,7 +716,7 @@ describe(QueryResults, () => {
       />
     );
     const release = reads.hold();
-    const view = render(page(value));
+    const view = render(page(value), { wrapper: withClient() });
     reads.pass();
     view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));
     await screen.findByText("item-51");
@@ -511,7 +728,7 @@ describe(QueryResults, () => {
     expect(screen.queryByText("item-1")).toBeNull();
   });
 
-  it("keeps rows and total across a page turn, not across another query", async () => {
+  it("keeps the total across a page turn, not across another query", async () => {
     const reads = serveReads();
     reads.counts.rows = 60;
     const value: QueryState = { display: [], layout: "list" };
@@ -522,7 +739,7 @@ describe(QueryResults, () => {
         reads={reads}
       />
     );
-    const view = render(page(value));
+    const view = render(page(value), { wrapper: withClient() });
     await screen.findByText("item-1");
 
     await waitFor(() => {
@@ -532,7 +749,7 @@ describe(QueryResults, () => {
     const release = reads.hold();
     view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));
 
-    expect(screen.getByText("item-1")).toBeDefined();
+    expect(screen.queryByText("item-1")).toBeNull();
     expect(screen.getByTestId("total").textContent).toBe("60");
 
     reads.fail("Down.");
@@ -591,6 +808,118 @@ describe(QueryResults, () => {
       });
 
       expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest" });
+      // The pager pressed went with its page, so focus follows the heading.
+      expect(document.activeElement).toBe(headings.at(-1));
     },
   );
+
+  it("sends one request for two readers of one level", async () => {
+    const reads = serveReads();
+    const client = createQueryClient();
+    const value: QueryState = { display: [], layout: "list" };
+
+    render(
+      <>
+        <Page
+          initial={value}
+          reads={reads}
+        />
+        <Page
+          initial={value}
+          reads={reads}
+        />
+      </>,
+      { wrapper: withClient(client) },
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByText("item-1")).toHaveLength(2);
+    });
+    expect(reads.rowRequests).toHaveLength(1);
+  });
+
+  it("shows an earlier query's answer again with no wait or request", async () => {
+    const reads = serveReads();
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <Page
+        initial={value}
+        overrides={{ value: next }}
+        reads={reads}
+      />
+    );
+    const view = render(page(value), { wrapper: withClient() });
+    await screen.findByText("item-1");
+    view.rerender(page({ ...value, viewing: { view: "other" } }));
+    await screen.findByText("item-1");
+
+    view.rerender(page(value));
+
+    expect(screen.getByText("item-1")).toBeDefined();
+    expect(countSkeletons()).toBe(0);
+    expect(reads.rowRequests).toHaveLength(2);
+  });
+
+  it("aborts the request of a query left behind", async () => {
+    const reads = serveReads();
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <Page
+        initial={value}
+        overrides={{ value: next }}
+        reads={reads}
+      />
+    );
+    const release = reads.hold();
+    const view = render(page(value), { wrapper: withClient() });
+    await settle();
+
+    expect(reads.rowRequests[0]?.signal.aborted).toBe(false);
+
+    view.rerender(page({ ...value, viewing: { view: "other" } }));
+    await settle();
+
+    expect(reads.rowRequests.map(({ signal }) => signal.aborted)).toStrictEqual(
+      [true, false],
+    );
+
+    release();
+    await settle();
+  });
+
+  it("asks again only for the level that failed, the others drawn", async () => {
+    const reads = serveReads();
+    let isDown = true;
+    renderPage(
+      { ...GROUPED, open: { "color/blue": 1, "color/red": 1 } },
+      reads,
+      {
+        readRows: async (query, path, read) => {
+          if (path[0] === "color/red" && isDown) {
+            reads.rowRequests.push({ path, query, signal: read.signal });
+            throw new Error("Down.");
+          }
+
+          return reads.readRows(query, path, read);
+        },
+      },
+    );
+    await screen.findByText("Down.");
+    await screen.findByRole("rowheader", { name: "item-1" });
+    isDown = false;
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("rowheader", { name: "item-1" })).toHaveLength(
+        2,
+      );
+    });
+    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.rowRequests.map(({ path }) => path[0])).toStrictEqual([
+      "color/red",
+      "color/blue",
+      "color/red",
+    ]);
+  });
 });

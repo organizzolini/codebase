@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../../../../testing/numbers-catalog";
+import { RouterWrapper } from "../../../../../testing/router-wrapper";
 
 import { useNumbersQuery } from "./use-numbers-query";
 
@@ -11,8 +12,9 @@ const VALUE: QueryState = { display: [], layout: "table" };
 
 describe(useNumbersQuery, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() =>
-      useNumbersQuery(CATALOG, VALUE, vi.fn<() => void>()),
+    const { result } = renderHook(
+      () => useNumbersQuery(CATALOG, VALUE, vi.fn<() => void>()),
+      { wrapper: RouterWrapper },
     );
 
     expect(result.current).toStrictEqual({
@@ -42,8 +44,9 @@ describe(useNumbersQuery, () => {
 
   it("leaves the defaults out of a change", () => {
     const onChange = vi.fn<(next: QueryState) => void>();
-    const { result } = renderHook(() =>
-      useNumbersQuery(CATALOG, VALUE, onChange),
+    const { result } = renderHook(
+      () => useNumbersQuery(CATALOG, VALUE, onChange),
+      { wrapper: RouterWrapper },
     );
 
     act(() => {

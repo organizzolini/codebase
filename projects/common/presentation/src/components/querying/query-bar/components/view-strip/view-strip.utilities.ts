@@ -6,6 +6,7 @@ import { findOption, setSlice } from "../../query-bar.utilities";
 import type {
   QueryCatalogNodeOption,
   QueryCatalogOption,
+  QueryFilterRule,
   QueryState,
 } from "../../query-bar.types";
 import type { MouseEvent, ReactElement } from "react";
@@ -16,7 +17,13 @@ import type { MouseEvent, ReactElement } from "react";
 export function toLinkedViews(
   value: QueryState,
   views: readonly QueryCatalogOption[],
-  toHref: ((next: QueryState) => string | undefined) | undefined,
+  {
+    required,
+    toHref,
+  }: Readonly<{
+    required: ReadonlySet<QueryFilterRule>;
+    toHref: ((next: QueryState) => string | undefined) | undefined;
+  }>,
 ): QueryCatalogNodeOption[] {
   const linked: QueryCatalogNodeOption[] = [];
 
@@ -26,10 +33,13 @@ export function toLinkedViews(
         ? option
         : {
             ...option,
-            children: toLinkedViews(value, option.children, toHref),
+            children: toLinkedViews(value, option.children, {
+              required,
+              toHref,
+            }),
           };
     const href = toHref?.(
-      setSlice(toViewed(value, view), "viewing", { view: view.slug }),
+      setSlice(toViewed(value, view, required), "viewing", { view: view.slug }),
     );
 
     linked.push(
@@ -53,6 +63,7 @@ export function toLinkedViews(
 export function toShownView(
   views: readonly QueryCatalogOption[],
   value: QueryState,
+  required: ReadonlySet<QueryFilterRule>,
 ): string | undefined {
   const picked = value.viewing?.view;
   const query = findOption(views, picked ?? "")?.query;
@@ -70,13 +81,41 @@ export function toShownView(
     ...Object.keys(sets),
   ]);
 
-  return isSame(value, sets, keys) ? picked : undefined;
+  const fields = new Set<string>();
+
+  for (const { field } of required) fields.add(field);
+
+  // Required rules are the reader's under any view, so neither side counts.
+  const isShown =
+    required.size === 0
+      ? isSame(value, sets, keys)
+      : isSame(
+          {
+            ...value,
+            filtering: toFiltering(
+              value.filtering?.rules.filter((rule) => !required.has(rule)),
+            ),
+          },
+          {
+            ...sets,
+            filtering: toFiltering(
+              sets.filtering?.rules.filter(
+                ({ either, field }) =>
+                  either !== undefined || !fields.has(field),
+              ),
+            ),
+          },
+          keys,
+        );
+
+  return isShown ? picked : undefined;
 }
 
-/** The query with a view's slices in place of its filter, group and sort. */
+/** The query with a view's slices in place of all but its required rules. */
 export function toViewed(
   value: QueryState,
   view: QueryCatalogOption | undefined,
+  required: ReadonlySet<QueryFilterRule>,
 ): QueryState {
   if (view?.query === undefined) {
     return value;
@@ -88,8 +127,21 @@ export function toViewed(
     sorting: _sorting,
     ...kept
   } = value;
+  const viewed = { ...kept, ...view.query };
 
-  return { ...kept, ...view.query };
+  if (required.size === 0) return viewed;
+
+  const rules = [...required];
+  const fields = new Set<string>();
+
+  for (const { field } of required) fields.add(field);
+
+  // The reader's own rule on a required attribute wins over the view's.
+  for (const rule of view.query.filtering?.rules ?? []) {
+    if (rule.either !== undefined || !fields.has(rule.field)) rules.push(rule);
+  }
+
+  return { ...viewed, filtering: { rules } };
 }
 
 // 🔏 Private Functions
@@ -120,6 +172,13 @@ function isSame(
   }
 
   return true;
+}
+
+/** A filtering of some rules, or none without any. */
+function toFiltering(
+  rules: readonly QueryFilterRule[] | undefined,
+): QueryState["filtering"] {
+  return rules === undefined || rules.length === 0 ? undefined : { rules };
 }
 
 /** A row's link: the browser's on a modified click, else only a pick. */

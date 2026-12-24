@@ -1,5 +1,6 @@
 import { Eye } from "lucide-react";
 
+import { findRequired } from "../../../query-link/query-link.utilities";
 import {
   toNodes,
   toSingle,
@@ -48,12 +49,13 @@ export function ViewStrip(
 
   // 🏗 Setup
   const views = [CUSTOM_VIEW, ...catalog.views];
-  const view = toShownView(catalog.views, value) ?? CUSTOM_VIEW.slug;
+  const { required } = findRequired(value.filtering?.rules ?? [], catalog);
+  const view = toShownView(catalog.views, value, required) ?? CUSTOM_VIEW.slug;
   const shown = findOption(views, view);
   const menu: QueryMenuModel = {
     items: toNodes([
       CUSTOM_VIEW,
-      ...toLinkedViews(value, catalog.views, toHref),
+      ...toLinkedViews(value, catalog.views, { required, toHref }),
     ]),
     multiple: false,
     onValueChange: toSingle((next) => {
@@ -65,9 +67,11 @@ export function ViewStrip(
       onChange(
         isCleared
           ? setSlice(value, "viewing", undefined)
-          : setSlice(toViewed(value, findOption(views, next)), "viewing", {
-              view: next,
-            }),
+          : setSlice(
+              toViewed(value, findOption(views, next), required),
+              "viewing",
+              { view: next },
+            ),
       );
     }),
     value: [view],

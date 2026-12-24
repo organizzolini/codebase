@@ -1,10 +1,11 @@
-import { useEffect, useRef as useReference } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
-import { useReadState } from "./hooks/use-read-state/use-read-state";
-import { toReadKeys, toReadResult } from "./query-read.utilities";
+import { toError } from "../../query-results.utilities";
 
-import type { QueryReadCache } from "../../query-results.types";
-import type { QueryReading, ReadAsked } from "./query-read.types";
+import { findPageTotal } from "./query-read.utilities";
+
+import type { QueryReading, QueryReadOptions } from "./query-read.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -13,74 +14,37 @@ import type { ReactNode } from "react";
  * Properties for the QueryRead component.
  */
 export interface QueryReadProperties<TAnswer> {
-  /** What the answer depends on, by which it is read once. */
-  asked: Readonly<ReadAsked>;
-  cache?: QueryReadCache<TAnswer> | undefined;
   /** Draws what the read holds so far. */
   children: (reading: QueryReading<TAnswer>) => ReactNode;
   /** Told the total once read. */
   onTotal?: ((total: number) => void) | undefined;
-  /** Asks for the answer; its identity says nothing. */
-  read: () => Promise<TAnswer>;
+  /** By `toLevelOptions` or `toRowsOptions`. */
+  options: QueryReadOptions<TAnswer>;
 }
 
 // 🧩 Component
 
 /**
- * Reads once per thing asked. A cache remembers answers; another page keeps the last until its own arrives.
+ * Reads through the query client. Another page keeps the total while its own answer is awaited.
  */
 export function QueryRead<TAnswer extends { total: number }>(
   properties: Readonly<QueryReadProperties<TAnswer>>,
 ): ReactNode {
-  const { asked, cache, children, onTotal, read } = properties;
+  const { children, onTotal, options } = properties;
 
   // 🪝 Hooks
-  const { key, scope } = toReadKeys(asked);
-  const { answer, attempt, failure, retry, setAnswer, setFailure } =
-    useReadState<TAnswer>(key);
-  // The latest read, taken once the key has changed.
-  const latest = useReference(read);
+  const { data, error, isError, refetch } = useQuery(options);
+  const client = useQueryClient();
 
   // 🏗 Setup
-  const settled = cache?.get(key)?.data;
-  const held = toReadResult(answer, failure, { key, scope, settled });
-  const total = held.data?.total;
+  const total = data?.total ?? findPageTotal(client, options.queryKey);
 
   // 💪 Handlers
+  const retry = (): void => {
+    void refetch();
+  };
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    latest.current = read;
-  });
-  useEffect(() => {
-    let isWanted = true;
-
-    const entry = cache?.get(key) ?? { promise: latest.current() };
-
-    cache?.set(key, entry);
-    entry.promise.then(
-      (data) => {
-        entry.data = data;
-
-        if (isWanted) {
-          setAnswer({ data, key, scope });
-          setFailure(undefined);
-        }
-      },
-      (error_: unknown) => {
-        // A failed read is forgotten, so that it is asked again.
-        cache?.delete(key);
-
-        if (isWanted) {
-          setFailure({ error: error_, key });
-        }
-      },
-    );
-
-    return () => {
-      isWanted = false;
-    };
-  }, [attempt, cache, key, latest, scope, setAnswer, setFailure]);
   useEffect(() => {
     if (total !== undefined) onTotal?.(total);
   }, [onTotal, total]);
@@ -88,5 +52,11 @@ export function QueryRead<TAnswer extends { total: number }>(
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return children({ ...held, retry });
+  return children({
+    data,
+    error: isError ? toError(error) : undefined,
+    isLoading: data === undefined && !isError,
+    retry,
+    total,
+  });
 }

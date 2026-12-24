@@ -53,7 +53,9 @@ export function QueryFacet(
   ): ReactElement => {
     const { menu, onPress, panel } = segment;
     const opens = menu !== undefined || panel !== undefined;
-    const isIdle = segment.iconOnly === true && !opens && onPress === undefined;
+    const isIdle =
+      segment.disabled === true ||
+      (segment.iconOnly === true && !opens && onPress === undefined);
     const trigger = (
       <QueryFacetButton
         aria-disabled={isIdle || undefined}

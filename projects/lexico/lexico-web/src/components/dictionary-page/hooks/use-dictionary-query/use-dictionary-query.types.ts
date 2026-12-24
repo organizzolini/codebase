@@ -1,10 +1,8 @@
-import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
 import type {
   ApiError,
   QueryCatalog,
   QueryCatalogOption,
   QueryNavigationOptions,
-  QueryResultsAhead,
   QueryState,
   UseOpenPathsResult,
   UseResultsResult,
@@ -12,9 +10,8 @@ import type {
 
 // 🏷️ Types
 
-/** The link's query, what reads it, and what was read ahead of it. */
+/** The link's query, and the catalog that reads it. */
 export interface UseDictionaryQueryOptions {
-  ahead?: QueryResultsAhead<LexemeResult> | undefined;
   catalog: QueryCatalog;
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   value: QueryState;
@@ -22,9 +19,7 @@ export interface UseDictionaryQueryOptions {
 
 /** The query shown, what its results remember, and what changes it. */
 export interface UseDictionaryQueryResult
-  extends
-    Omit<UseOpenPathsResult, "changeQuery">,
-    UseResultsResult<LexemeResult> {
+  extends Omit<UseOpenPathsResult, "changeQuery">, UseResultsResult {
   /** The selected parts, in the selection's order. */
   columns: readonly string[];
   handleChange: (next: QueryState, options?: QueryNavigationOptions) => void;
