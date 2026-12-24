@@ -22,27 +22,51 @@ nx run enumerrans-cli:start --args="ingest --max 1000"
 
 ## What `ingest` does
 
-One transaction rebuilds the catalog (tags, measures, metrics and OEIS
-sequences), the `numbers` table with its divisor and aliquot edges and the
-`number_tags` links, then runs `analyze` on the tables it refilled. A number links
-to the tags it carries itself; a branch such as "In a loop" gets its numbers
-through the `tag_trees` view. A rerun keeps every catalog id, because the catalog
-is upserted by slug. A tag the catalog no longer names is deleted, with its links.
-The edges between tags are rewritten each run, so one the catalog reverses is
-replaced.
+One transaction brings the catalog (tags, measures, metrics and OEIS sequences),
+the `numbers` table with its divisor and aliquot edges and the `number_tags` links
+up to date, then runs `analyze` on the numbers' tables. A number links to the tags
+it carries itself; a branch such as "In a loop" gets its numbers through the
+`tag_trees` view. A rerun keeps every catalog id, because the catalog is upserted
+by slug. A tag the catalog no longer names is deleted, with its links. The edges
+between tags are rewritten each run, so one the catalog reverses is replaced.
+
+The numbers are computed and written 10,000 at a time, and only what differs is
+written: a row that is new or changed is inserted or updated, and one that is gone,
+or past `--max`, is deleted. Nothing is truncated, so no reader waits and each sees
+the old rows until the commit.
 
 ## `--max` and its cap
 
-`--max <n>` is the largest number to ingest, 10,000 by default. It accepts a whole
-number up to 50,000. The untouchable sieve inside `createRangeContext` grows faster
-than the square of `n`: it took 2.1 s at 10,000, 21.5 s at 30,000 and 103 s at 50,000
-on a laptop, and 100,000 ran past nine minutes before it was stopped. The cap keeps
-a whole run, tag links included, within about two minutes.
+`--max <n>` is the largest number to ingest, a whole number up to 1,000,000, which
+is also the default. Write it without commas.
 
 The bound appears in four places, each on purpose: this command's default
 (`DEFAULT_MAX`), the Job's `args` in `infrastructure/helm-values.yaml`, the workflow's
 `max` input default, and `enumerrans-web`'s not-found bound (`MAX_NUMBER` in
 `number-page.constants.ts`). Change them together.
+
+## At 1,000,000
+
+Measured in a container limited as the
+Job is (1,536 MiB, 1 CPU), against the repository's Postgres image limited to 1 GB
+and 2 CPUs on the same machine. It writes 1,000,000 numbers, 9,249,518 tag links,
+2,853,708 divisor edges and 1,921,500 aliquot edges.
+
+| Run                          | Time         | Peak memory of the Job | WAL written |
+| ---------------------------- | ------------ | ---------------------- | ----------- |
+| Into an empty database       | 178 to 282 s | 174 to 191 MiB         |             |
+| Rerun                        | 51 to 72 s   | 175 to 226 MiB         | under 1 MB  |
+| Back down to `--max 10000`   | 37 to 78 s   | 121 MiB                |             |
+
+The ranges are two passes on a machine shared with other work. A rerun straight after the
+first load also writes about 1.3 GB of WAL, once, as Postgres marks the loaded rows as
+committed. The database is then 2.1 GB, 1.4 GB of it `number_tags`, and the DuckLake
+folder held 143 MB after three rewrites: the current 44 MB copy and two superseded ones
+that a later ingest cleans up. The copy job took up to 31 s.
+
+Deleting and reinserting every row instead, measured inside the server alone, took over
+4 minutes, wrote 6.5 GB of WAL and left the database at 4.3 GB. Computing every row
+before writing ran out of heap after 36 s.
 
 ## Environment
 
@@ -57,8 +81,8 @@ Start a run from Actions, then **enumerrans-cli**, then **Run workflow**. Its in
 `environment`, the database to fill, and `max`. `enumerrans-api` reads
 `enumerrans_production`, so fill `staging` first, check it, then run `production`.
 
-Each run empties and refills the tables in one transaction, so the site shows the old
-data until the new data is complete. Do not copy staging to production with
+Each run is one transaction, so the site shows the old data until the new data is
+complete. Do not copy staging to production with
 `enumerrans-db:sync`: a merge deletes nothing, so a number would keep a tag it has lost,
 and `--mode replace` cannot drop a table that the `tag_trees` view reads.
 

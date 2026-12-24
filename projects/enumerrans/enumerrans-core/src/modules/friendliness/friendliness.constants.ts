@@ -207,8 +207,5 @@ export const FRIENDLINESS_KNOWN_RESULTS: readonly FriendlinessException[] = [
   },
 ];
 
-/** Per range, counts of m sharing each abundancy; filled on first use. */
-export const ABUNDANCY_COUNTS = new WeakMap<
-  RangeContext,
-  Map<string, number>
->();
+/** Per range, each number's abundancy key, sorted on first use. */
+export const SORTED_ABUNDANCY_KEYS = new WeakMap<RangeContext, Float64Array>();
