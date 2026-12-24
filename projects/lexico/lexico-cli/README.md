@@ -79,6 +79,10 @@ whose every fetch failed also fails, once it ends. They take `--start` and
 `--end`, ends included, and log each position in that form.
 Paths are compared byte by byte, and a bound need not name one.
 
+In the full `lexico-ingestion` run, a source that fails is logged, and the other
+sources and later stages still run on what is stored. The run then fails, naming
+each source that failed.
+
 | Command                                        | Position                                                                        |
 | ---------------------------------------------- | ------------------------------------------------------------------------------- |
 | `perseus`                                      | A file's path in its repository, such as `data/phi0474/phi013/…`                |

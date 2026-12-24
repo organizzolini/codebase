@@ -224,6 +224,37 @@ describe(LexicoIngestionCommand, () => {
     expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
   });
 
+  it("runs the other sources and stages past a failed source, then fails naming each", async () => {
+    perseusCommand.run.mockRejectedValueOnce(new Error("HTTP 500"));
+    epigraphikDatenbankClaussSlabyCommand.run.mockRejectedValueOnce(
+      new Error("HTTP 403"),
+    );
+
+    await expect(
+      command.run([], {
+        dictionary: false,
+        library: true,
+        librarySources: true,
+        literature: true,
+        wikipedia: false,
+      }),
+    ).rejects.toThrow(
+      "Failed downloading the library sources: perseus, epigraphik-datenbank-clauss-slaby",
+    );
+
+    expect(latinLibraryCommand.run).toHaveBeenCalledTimes(1);
+    expect(
+      corpusScriptorumEcclesiasticorumLatinorumCommand.run,
+    ).toHaveBeenCalledTimes(1);
+    expect(libraryCommand.run).toHaveBeenCalledWith([], {});
+    expect(literatureCommand.run).toHaveBeenCalledWith([], {});
+    expect(logger.error).toHaveBeenCalledWith(
+      "📥 Failed downloading a library source",
+      expect.stringContaining("HTTP 403"),
+      { source: "epigraphik-datenbank-clauss-slaby" },
+    );
+  });
+
   it("should skip disabled stages", async () => {
     const options: LexicoIngestionCommandOptions = {
       dictionary: false,

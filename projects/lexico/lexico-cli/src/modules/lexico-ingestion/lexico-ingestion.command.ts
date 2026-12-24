@@ -8,6 +8,7 @@ import { LibraryCommand } from "../library/library.command";
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "../library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command";
 import { EpigraphikDatenbankClaussSlabyCommand } from "../library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.command";
 import { LatinLibraryCommand } from "../library/modules/latin-library/latin-library.command";
+import { LIBRARY_SOURCES } from "../library/modules/library-sources/library-sources.constants";
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
@@ -52,6 +53,19 @@ export class LexicoIngestionCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
+   * Fails the run once its stages are done.
+   *
+   * @throws Naming the library sources that failed to download.
+   */
+  private assertDownloaded(failedSources: string[]): void {
+    if (failedSources.length > 0) {
+      throw new Error(
+        `Failed downloading the library sources: ${failedSources.join(", ")}`,
+      );
+    }
+  }
+
+  /**
    * Processes one workflow step for root ingestion pipeline execution.
    */
   private async executeStages(
@@ -74,9 +88,9 @@ export class LexicoIngestionCommand extends CommandRunner {
       await this.lexemeFrequencyService.refresh();
     }
 
-    if (options.librarySources) {
-      await this.runLibrarySourcesStage(step++);
-    }
+    const failedSources = options.librarySources
+      ? await this.runLibrarySourcesStage(step++)
+      : [];
 
     if (options.library) {
       this.logger.info("📝 Parsing library into markdown", undefined, {
@@ -89,6 +103,8 @@ export class LexicoIngestionCommand extends CommandRunner {
       this.logger.info("📜 Ingesting literature texts", undefined, { step });
       await this.literatureCommand.run([], {});
     }
+
+    this.assertDownloaded(failedSources);
   }
 
   /**
@@ -145,14 +161,41 @@ export class LexicoIngestionCommand extends CommandRunner {
   }
 
   /**
-   * Handles an internal workflow step for root ingestion pipeline execution.
+   * Runs every source command, so one refused site never costs the others.
+   *
+   * @returns The names of the sources that failed.
    */
-  private async runLibrarySourcesStage(step: number): Promise<void> {
+  private async runLibrarySourcesStage(step: number): Promise<string[]> {
     this.logger.info("📥 Downloading library sources", undefined, { step });
-    await this.perseusCommand.run();
-    await this.latinLibraryCommand.run();
-    await this.corpusScriptorumEcclesiasticorumLatinorumCommand.run();
-    await this.epigraphikDatenbankClaussSlabyCommand.run();
+    const commands = [
+      { command: this.perseusCommand, source: LIBRARY_SOURCES.perseus },
+      {
+        command: this.latinLibraryCommand,
+        source: LIBRARY_SOURCES.latinLibrary,
+      },
+      {
+        command: this.corpusScriptorumEcclesiasticorumLatinorumCommand,
+        source: LIBRARY_SOURCES.csel,
+      },
+      {
+        command: this.epigraphikDatenbankClaussSlabyCommand,
+        source: LIBRARY_SOURCES.edcs,
+      },
+    ];
+    const failed: string[] = [];
+    for (const { command, source } of commands) {
+      try {
+        await command.run();
+      } catch (error: unknown) {
+        this.logger.error(
+          "📥 Failed downloading a library source",
+          error instanceof Error ? error.stack : String(error),
+          { source },
+        );
+        failed.push(source);
+      }
+    }
+    return failed;
   }
 
   /**
