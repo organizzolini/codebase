@@ -12,6 +12,7 @@ gh stack merge <top-pr> --yes --squash
 
 - Name the **top** pull request to land the whole stack. Name a lower one to land only a prefix, and only when the user asked for a partial landing.
 - Under this repository's merge queue the whole set enters the queue together. If the queue ejects one, it ejects every pull request above it, so a failure at layer N returns layers N and up to step 1.
+- The layers below an ejected one still merge. GitHub then points the lowest layer left at `main` and rebases its branch itself.
 - A merge group may exceed its maximum size (6) by up to 50%, so a stack fits one group up to 9 entries and otherwise splits across groups, which is normal.
 - GitHub evaluates reviews, CODEOWNERS, status checks, and code scanning against the **stack base** (`main`) and requires every layer below to qualify. One layer short of approval or green blocks the whole merge. Bypassing is unsupported; never pass `--admin`.
 - Each layer squashes to its own commit titled by its own pull request, so each layer carries its own release significance. Compute the expected release **per layer** in step 4; they usually release together through one run on the tip.
@@ -29,6 +30,8 @@ gh api repos/{owner}/{repo}/pulls/<top-pr>/merge-async/<uuid> --jq .status   # u
 ```
 
 `enqueued` means the whole stack is in the queue, and `failed` says which rule refused it. The plain `merge` endpoint does not take a stack.
+
+When GitHub has rebased a layer, the local branch no longer matches. Fetch it, and compare `git rev-parse origin/<branch>^{tree}` with the tree `git merge-tree --write-tree <old tip> <the main it was rebased from>` prints. When they are equal nothing was lost: keep the old tip on a backup branch, then `git reset --hard origin/<branch>`.
 
 To pass on a fix from a lower layer, or from `main`, merge each branch into the one above it, bottom first. The queue squashes each layer, so merge commits do not stop it.
 

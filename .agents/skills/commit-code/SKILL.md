@@ -285,6 +285,7 @@ This is the body"
 ### Tips
 
 - Use `git commit --amend` to edit the last commit message
+- Never pipe `git commit` into `tail` or chain a push after it with `;`: the hook's failure is lost, and the push sends a branch without the commit. Join them with `&&`
 - Test commit messages locally before pushing: `git log --oneline -1`
 - Put detailed explanations in the PR description, not the commit message
 
