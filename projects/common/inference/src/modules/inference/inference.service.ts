@@ -7,6 +7,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { EmbeddingsService } from "../embeddings/embeddings.service";
 import { RateLimiterService } from "../rate-limiter/rate-limiter.service";
+import { pause } from "../rate-limiter/rate-limiter.utilities";
 
 import {
   EMBEDDING_BATCH_SIZE,
@@ -27,7 +28,6 @@ import {
   delayBefore,
   isServerFailure,
   isTransientFailure,
-  pause,
   reasoningSetting,
 } from "./inference.utilities";
 

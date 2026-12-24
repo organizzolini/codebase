@@ -127,6 +127,18 @@ describe(EmbeddingsService, () => {
     });
   });
 
+  it("misses on a vector of zeros, which is like nothing", async () => {
+    expect.hasAssertions();
+
+    fetchStub.mockResolvedValue(
+      Response.json({ data: [{ embedding: [0, 0], index: 0 }] }),
+    );
+
+    await expect(service.request(MODEL, ["a"], {})).rejects.toThrow(
+      "The embedding response did not match the request",
+    );
+  });
+
   it("falls back to the requested model and zero usage when omitted", async () => {
     expect.hasAssertions();
 

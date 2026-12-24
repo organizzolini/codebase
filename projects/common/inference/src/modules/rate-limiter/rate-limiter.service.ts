@@ -1,7 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { pause } from "../inference/inference.utilities";
-
 import {
   DailyQuotaExhaustedError,
   MILLISECONDS_PER_DAY,
@@ -9,6 +7,7 @@ import {
   RATE_LIMIT_REQUESTS_PER_DAY,
   RATE_LIMIT_REQUESTS_PER_MINUTE,
 } from "./rate-limiter.constants";
+import { pause } from "./rate-limiter.utilities";
 
 /**
  * A token bucket at the free-model bounds: it makes callers wait for a free
