@@ -49,7 +49,7 @@ export function useCalendarQuery(
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
   // 🏗 Setup
-  const { state: value } = toCalendarQuery(search, {
+  const value = toCalendarQuery(search, {
     fields,
     layout,
     metricCatalog,
@@ -61,10 +61,13 @@ export function useCalendarQuery(
     void navigate({
       replace: JSON.stringify(toEntry(next)) === JSON.stringify(toEntry(value)),
       search: (previous) =>
-        toQueryString(
-          { state: next },
-          { ...edit, fields, layout, metricCatalog, previous },
-        ),
+        toQueryString(next, {
+          ...edit,
+          fields,
+          layout,
+          metricCatalog,
+          previous,
+        }),
     });
   };
   const onPageChange: UseCalendarQueryResult["onPageChange"] = ({
@@ -86,7 +89,7 @@ export function useCalendarQuery(
     });
   };
   const toSearch: UseCalendarQueryResult["toSearch"] = (next, previous) =>
-    toQueryString({ state: next }, { fields, layout, metricCatalog, previous });
+    toQueryString(next, { fields, layout, metricCatalog, previous });
   const onColumnsChange: UseCalendarQueryResult["onColumnsChange"] = (
     columns,
   ) => {

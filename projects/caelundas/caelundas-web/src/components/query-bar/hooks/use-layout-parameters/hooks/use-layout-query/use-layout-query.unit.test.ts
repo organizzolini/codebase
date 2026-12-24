@@ -37,9 +37,7 @@ describe(useLayoutQuery, () => {
     });
 
     expect(result.current).toStrictEqual({
-      isDefault: true,
       onChange: expect.any(Function),
-      onReset: expect.any(Function),
       value: {},
     });
   });
@@ -57,7 +55,6 @@ describe(useLayoutQuery, () => {
       filter: [dateRule("2026-03-12")],
       layout: "timeline",
     });
-    expect(result.current.isDefault).toBe(false);
   });
 
   it("writes a change over the link as a new history entry, the rest staying", async () => {
@@ -124,28 +121,6 @@ describe(useLayoutQuery, () => {
 
     expect(getSearch().display).toStrictEqual(["compare"]);
     expect(getHistoryLength()).toBe(before);
-  });
-
-  it("clears every layout key and the page on reset, the display staying", async () => {
-    const { getSearch, result } = await setup({
-      display: [],
-      filter: [dateRule("2026-03-12", "2026-03-31")],
-      layout: "calendar-week",
-      page: 2,
-    });
-
-    await act(async () => {
-      result.current.onReset();
-      await Promise.resolve();
-    });
-
-    expect(getSearch()).toMatchObject({ display: [] });
-    expect(getSearch()).not.toHaveProperty("layout");
-    // The days are the filter's, not the layout's, so a reset keeps them.
-    expect(getSearch().filter).toStrictEqual([
-      dateRule("2026-03-12", "2026-03-31"),
-    ]);
-    expect(getSearch().page).toBeUndefined();
   });
 
   it("drops the date groups a layout cannot draw as the layout changes", async () => {

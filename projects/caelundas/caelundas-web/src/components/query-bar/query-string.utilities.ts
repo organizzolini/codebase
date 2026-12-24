@@ -170,7 +170,7 @@ export function toCalendarQuery(
     layout: LayoutName;
     metricCatalog: Readonly<MetricCatalog>;
   }>,
-): { state: QueryState } {
+): QueryState {
   const rules = toQueryRules(readRules(search.filter));
   const selecting = toSelecting(search.select, layout, metricCatalog);
   const levels = search.group ?? [];
@@ -182,22 +182,18 @@ export function toCalendarQuery(
   });
 
   return {
-    state: {
-      display: toShownDisplay(search, layout),
-      layout,
-      ...(search.fold === undefined ? {} : { folded: search.fold }),
-      ...(rules.length === 0 ? {} : { filtering: { rules } }),
-      ...(selecting === undefined
-        ? {}
-        : { selecting: { attributes: selecting } }),
-      ...(levels.length === 0
-        ? {}
-        : { grouping: { lists: toGroupLists(levels, fields) } }),
-      ...(search.sort === undefined
-        ? {}
-        : { sorting: { levels: search.sort } }),
-      ...(view === undefined ? {} : { viewing: { view } }),
-    },
+    display: toShownDisplay(search, layout),
+    layout,
+    ...(search.fold === undefined ? {} : { folded: search.fold }),
+    ...(rules.length === 0 ? {} : { filtering: { rules } }),
+    ...(selecting === undefined
+      ? {}
+      : { selecting: { attributes: selecting } }),
+    ...(levels.length === 0
+      ? {}
+      : { grouping: { lists: toGroupLists(levels, fields) } }),
+    ...(search.sort === undefined ? {} : { sorting: { levels: search.sort } }),
+    ...(view === undefined ? {} : { viewing: { view } }),
   };
 }
 
@@ -240,7 +236,7 @@ export function toLinkLevel(level: readonly string[]): string[] {
 
 /** The link of a state over the previous one; a new grouping, sort or column returns to the first page. */
 export function toQueryString(
-  { state }: Readonly<{ state: QueryState }>,
+  state: Readonly<QueryState>,
   {
     dates,
     fields,

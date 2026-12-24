@@ -49,7 +49,7 @@ const FIELDS = createEventGroupFields([
 const CONTEXT = { fields: FIELDS, metricCatalog: CATALOG };
 
 function read(search: CalendarSearch, layout: LayoutName): QueryState {
-  return toCalendarQuery(search, { ...CONTEXT, layout }).state;
+  return toCalendarQuery(search, { ...CONTEXT, layout });
 }
 
 /** The link after the strips select something else over it. */
@@ -59,7 +59,7 @@ function select(
   attributes: readonly string[],
 ): CalendarSearch {
   return toQueryString(
-    { state: { ...read(previous, layout), selecting: { attributes } } },
+    { ...read(previous, layout), selecting: { attributes } },
     { ...CONTEXT, layout, previous },
   );
 }
@@ -92,7 +92,7 @@ describe("query string", () => {
             sort: [{ field: "name", order: "ASCENDING" }],
           },
           { ...CONTEXT, layout: "timeline" },
-        ).state,
+        ),
       ).toStrictEqual({
         display: ["colors"],
         folded: ["sort"],
@@ -124,7 +124,7 @@ describe("query string", () => {
         },
       ],
     ])("writes %j back as it was read", (search) => {
-      const query = { state: read(search, "table") };
+      const query = read(search, "table");
 
       expect(
         toQueryString(query, {
@@ -154,7 +154,7 @@ describe("query string", () => {
         previous: { page: 2 },
       };
 
-      expect(toQueryString({ state }, context)).toStrictEqual({
+      expect(toQueryString(state, context)).toStrictEqual({
         display: undefined,
         filter: undefined,
         fold: undefined,
@@ -177,7 +177,7 @@ describe("query string", () => {
         previous: { page: 2 },
       };
 
-      expect(toQueryString({ state }, context).page).toBeUndefined();
+      expect(toQueryString(state, context).page).toBeUndefined();
     });
   });
 
@@ -217,8 +217,7 @@ describe("query string", () => {
     };
     const lists = (
       group: NonNullable<CalendarSearch["group"]>,
-    ): QueryState["grouping"] =>
-      toCalendarQuery({ group }, context).state.grouping;
+    ): QueryState["grouping"] => toCalendarQuery({ group }, context).grouping;
 
     it("reads a tag's key under the first root holding it, and the rest as written", () => {
       expect(
@@ -238,7 +237,7 @@ describe("query string", () => {
       };
 
       expect(
-        toQueryString({ state }, { ...context, previous: {} }).group,
+        toQueryString(state, { ...context, previous: {} }).group,
       ).toStrictEqual([["planet"], ["planet"]]);
     });
 
@@ -262,7 +261,7 @@ describe("query string", () => {
       display: readonly string[],
     ): CalendarSearch["display"] {
       return toQueryString(
-        { state: { ...read(previous, layout), display } },
+        { ...read(previous, layout), display },
         { ...CONTEXT, layout, previous },
       ).display;
     }

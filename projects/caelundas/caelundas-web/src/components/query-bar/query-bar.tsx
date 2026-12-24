@@ -1,4 +1,5 @@
-import { ListTree } from "lucide-react";
+import { ChevronLeft, ChevronRight, ListTree } from "lucide-react";
+import { createElement } from "react";
 
 import {
   DisplayStrip,
@@ -7,7 +8,7 @@ import {
   SortStrip,
 } from "@codebase/presentation";
 
-import { useDateFacet } from "./components/date-facet/hooks/use-date-facet/use-date-facet";
+import { DateFacet } from "./components/date-facet/date-facet";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
@@ -29,6 +30,7 @@ import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type { PageData } from "../calendar-frame/events-api.types";
 import type { FilterDateRange } from "./components/date-facet/date-facet.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
+import type { QueryFacetModel } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -52,7 +54,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // 🪝 Hooks
   const query = useCalendarQuery({ facets, layout });
-  const { createDateFacet } = useDateFacet();
   const { catalog, filterCatalog } = useCalendarCatalog({
     facets,
     layout,
@@ -63,7 +64,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const grouping = useGroupCapabilities(layout);
 
   // 🏗 Setup
-  const dates = date === undefined ? [] : [createDateFacet(date)];
+  const dates = date === undefined ? [] : [toDateFacet(date)];
   const filterStrip = (
     <div
       className="contents"
@@ -170,4 +171,53 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       )}
     </div>
   );
+}
+
+// 🔏 Private Functions
+
+/**
+ * The facet of the days the layout shows: back, the range button, forward, and Today while the days shown leave it out.
+ */
+function toDateFacet(date: Readonly<FilterDateRange>): QueryFacetModel {
+  const { navigation, picker } = date;
+
+  return {
+    icon: createElement(ChevronLeft, { "aria-hidden": true }),
+    iconOnly: true,
+    key: "date",
+    label: "Previous",
+    onPress: navigation.prev,
+    pinned: true,
+    segments: [
+      {
+        key: "range",
+        label: navigation.title,
+        ...(picker === undefined
+          ? {}
+          : {
+              panel: (close: () => void) =>
+                createElement(DateFacet, {
+                  onClose: close,
+                  picker,
+                }),
+            }),
+      },
+      {
+        icon: createElement(ChevronRight, { "aria-hidden": true }),
+        iconOnly: true,
+        key: "next",
+        label: "Next",
+        onPress: navigation.next,
+      },
+      ...(navigation.isToday === true
+        ? []
+        : [
+            {
+              key: "today",
+              label: "Today",
+              onPress: navigation.today,
+            },
+          ]),
+    ],
+  };
 }

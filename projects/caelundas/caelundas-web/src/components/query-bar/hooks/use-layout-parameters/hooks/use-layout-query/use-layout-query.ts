@@ -66,17 +66,11 @@ export function useLayoutQuery(): UseLayoutQueryResult {
       }),
     });
   };
-  const onReset = (): void => {
-    onChange({ layout: undefined, page: undefined });
-  };
-
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    isDefault: value.layout === undefined && value.display === undefined,
     onChange,
-    onReset,
     value,
   };
 }
