@@ -53,13 +53,13 @@ jobs:
             emoji: 🧑‍🏭
             timeout: 12
           # Runs take 3.8 minutes at the median and 23.5 at most. A cold
-          # analytical image build measured about 60 minutes, so 80 keeps a
-          # release without a registry cache from being killed before its push, and
-          # 32 more cover 🔖 Tag Codebase waiting for the merge queue.
+          # analytical image build measured about 60 minutes, and 🔖 Tag Codebase
+          # waits up to 32 for the merge queue. The rest of 128 keeps a release
+          # without a registry cache from being killed before its push.
           - id: push-releases
             name: Releases
             emoji: 🦸
-            timeout: 112
+            timeout: 128
           # Applies the Terraform root on a push to main that changes it. State has no
           # lock, so the never-cancelling concurrency group prevents overlap.
           - id: apply-terraform
