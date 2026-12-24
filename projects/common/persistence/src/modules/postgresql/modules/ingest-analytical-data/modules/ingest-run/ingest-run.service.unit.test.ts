@@ -60,8 +60,10 @@ describe(IngestRunService, () => {
       /ECONNREFUSED/,
     );
 
-    expect(forward.open.mock.calls).toStrictEqual([[{ project: "fixture" }]]);
-    expect(connect).toHaveBeenCalledExactlyOnceWith("production");
+    expect(forward.open.mock.calls).toStrictEqual([
+      [{ access: ["write"], project: "fixture" }],
+    ]);
+    expect(connect).toHaveBeenCalledExactlyOnceWith("production", "write");
     expect(close).toHaveBeenCalledExactlyOnceWith();
   });
 
