@@ -92,7 +92,7 @@ export function QueryOption(
         row={row}
         tree={tree}
       />
-      {toStatus(row, children.length)}
+      {toStatus(row)}
       {children.length === 0 ? null : (
         <div role="group">
           {children.map((child) => (
@@ -129,11 +129,9 @@ function toAria(
   return row.isBranch ? { "aria-expanded": row.isExpanded, ...box } : box;
 }
 
-/** What is said beneath an open branch while it has no rows, or is lazy. */
-function toStatus(row: QueryMenuRow, count: number): ReactNode {
-  return row.isExpanded &&
-    (count === 0 || row.node.lazy === true) &&
-    row.node.status !== undefined ? (
+/** What is said beneath an open branch, above any rows it has. */
+function toStatus(row: QueryMenuRow): ReactNode {
+  return row.isExpanded && row.node.status !== undefined ? (
     <p
       className="text-muted-foreground py-1.5 pe-2 text-sm"
       style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}

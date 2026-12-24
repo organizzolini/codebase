@@ -19,7 +19,7 @@ export class CatalogResolver {
   /** Everything a query can name. */
   @Query(() => CatalogEntity, {
     description:
-      "The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.",
+      "The attributes, groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.",
     name: "catalog",
   })
   public catalog(): GraphQLData<CatalogEntity> {

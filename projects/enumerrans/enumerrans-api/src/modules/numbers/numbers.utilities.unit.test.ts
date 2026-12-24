@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { FIELDS } from "@codebase/enumerrans-core";
 
-import { fieldsOf, fieldValuesOf, tagsOf } from "./numbers.utilities";
+import {
+  fieldsOf,
+  fieldValuesOf,
+  selectionOf,
+  tagsOf,
+} from "./numbers.utilities";
 
 describe("enumerrans-api numbers", () => {
   describe(fieldsOf, () => {
@@ -30,14 +35,22 @@ describe("enumerrans-api numbers", () => {
   });
 
   describe(tagsOf, () => {
-    it("is undefined, meaning every tag, when none are named", () => {
-      expect(tagsOf(undefined)).toBeUndefined();
+    it("is every tag a number carries when none are named", () => {
+      expect(tagsOf(undefined)).toStrictEqual({ carried: null, children: [] });
     });
 
-    it("is the set of the named tags", () => {
-      expect(tagsOf(["prime", "composite"])).toStrictEqual(
-        new Set(["composite", "prime"]),
-      );
+    it("asks a tag with no children only whether it is carried", () => {
+      expect(tagsOf(["perfect", "aliquot"])).toStrictEqual({
+        carried: ["perfect", "aliquot"],
+        children: [],
+      });
+    });
+
+    it("adds the children of a branch that is a column", () => {
+      expect(tagsOf(["abundant"])).toStrictEqual({
+        carried: ["abundant"],
+        children: ["primitive-abundant", "weird"],
+      });
     });
 
     it("names an unknown tag NOT_FOUND", () => {
@@ -45,13 +58,28 @@ describe("enumerrans-api numbers", () => {
     });
   });
 
-  describe("tags the catalog does not serve", () => {
-    it.each(["magnitude-1-10", "touchable", "perfection", "perfection-family"])(
-      "names %s NOT_FOUND",
-      (slug) => {
-        expect(() => tagsOf([slug])).toThrow(slug);
-      },
-    );
+  describe(selectionOf, () => {
+    it("selects nothing in particular when a query names no selection", () => {
+      expect(selectionOf(undefined)).toStrictEqual({});
+    });
+
+    it("sorts attributes into fields and tags", () => {
+      expect(
+        selectionOf({ attributes: ["divisor-sum", "abundance", "prime"] }),
+      ).toStrictEqual({
+        fields: ["divisor-sum"],
+        tags: ["abundance", "prime"],
+      });
+    });
+
+    it.each([
+      "no-such-attribute",
+      "number-tens",
+      "divisor-count-by-10",
+      "perfection-family",
+    ])("names %s, which selects nothing, NOT_FOUND", (slug) => {
+      expect(() => selectionOf({ attributes: [slug] })).toThrow(slug);
+    });
   });
 
   describe(fieldValuesOf, () => {

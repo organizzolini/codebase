@@ -1,5 +1,13 @@
 query Catalog {
   catalog {
+    attributes {
+      isDiscrete
+      isNumeric
+      name
+      note
+      slug
+      strips
+    }
     fields {
       name
       note
@@ -7,8 +15,6 @@ query Catalog {
       slug
     }
     groups {
-      name
-      note
       oeis
       slug
     }
@@ -18,9 +24,15 @@ query Catalog {
       slug
     }
     tags {
+      isDisabled
+      isFilterable
+      isGroupable
+      isSelectable
+      isSortable
       name
       note
       oeis
+      parents
       slug
     }
     views {
@@ -28,8 +40,7 @@ query Catalog {
       name
       note
       selecting {
-        fields
-        tags
+        attributes
       }
       slug
       sorting {

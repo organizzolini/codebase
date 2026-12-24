@@ -1,0 +1,592 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useState } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
+
+import { OpenNoticeRegion } from "./components/open-notice-region/open-notice-region";
+import { useResults } from "./hooks/use-results/use-results";
+import { QueryResults } from "./query-results";
+import {
+  CATALOG,
+  COLUMNS,
+  renderCard,
+  renderCells,
+  serveReads,
+} from "./query-results.fixtures";
+
+import type { QueryState } from "../query-bar/query-bar.types";
+import type { QueryResultsProperties } from "./query-results";
+import type { Item } from "./query-results.fixtures";
+import type { ReactNode } from "react";
+
+interface PageProperties {
+  initial: QueryState;
+  overrides?: Partial<QueryResultsProperties<Item>>;
+  reads: Reads;
+}
+
+type Reads = ReturnType<typeof serveReads>;
+
+/** The heading button that starts with a name, once drawn. */
+async function findHeading(name: string): Promise<HTMLElement> {
+  return screen.findByRole("button", { name: new RegExp(`^${name} `, "u") });
+}
+
+/** A page over a query it keeps, as a route keeps it in the link. */
+function Page(properties: Readonly<PageProperties>): ReactNode {
+  const { initial, overrides, reads } = properties;
+  const [kept, setValue] = useState(initial);
+  const value = overrides?.value ?? kept;
+  const { onTotal, results, total } = useResults<Item>(value);
+  const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
+    drawn: results.drawn,
+    onChange: setValue,
+    value,
+  });
+
+  return (
+    <>
+      <output data-testid="total">{total ?? "unknown"}</output>
+      {[0, 1].map((level) => (
+        <button
+          key={level}
+          onClick={() => {
+            expandAll(level);
+          }}
+          type="button"
+        >
+          Expand {level}
+        </button>
+      ))}
+      <button
+        onClick={() => {
+          collapseAll(0);
+        }}
+        type="button"
+      >
+        Collapse 0
+      </button>
+      <button
+        onClick={() => {
+          changeQuery({
+            ...value,
+            display: ["large"],
+            folded: ["select"],
+            layout: value.layout === "table" ? "list" : "table",
+          });
+        }}
+        type="button"
+      >
+        Redraw
+      </button>
+      <OpenNoticeRegion notice={notice} />
+      <QueryResults
+        catalog={CATALOG}
+        columns={COLUMNS}
+        depth={value.grouping?.levels.length ?? 0}
+        noun="items"
+        onChange={changeQuery}
+        onTotal={onTotal}
+        // New functions on every render, as inline ones would be.
+        readLevel={async (query, path) => reads.readLevel(query, path)}
+        readRows={async (query, path) => reads.readRows(query, path)}
+        renderCard={(item) => renderCard(item)}
+        renderCells={(item) => renderCells(item)}
+        results={results}
+        rowKey={(item) => item.id}
+        value={value}
+        {...overrides}
+      />
+    </>
+  );
+}
+
+/** Presses the heading that starts with a name. */
+async function press(name: string): Promise<void> {
+  fireEvent.click(await findHeading(name));
+}
+
+/** Draws the page over a query, the layout a table unless named. */
+function renderPage(
+  state: Partial<QueryState> = {},
+  reads = serveReads(),
+  overrides: Partial<QueryResultsProperties<Item>> = {},
+): Reads {
+  render(
+    <Page
+      initial={{ display: [], layout: "table", ...state }}
+      overrides={overrides}
+      reads={reads}
+    />,
+  );
+
+  return reads;
+}
+
+/** The text of each row, in order. */
+function rowTexts(): string[] {
+  return screen.getAllByRole("row").map((row) => row.textContent.trim());
+}
+
+/** Lets every answered read be drawn. */
+async function settle(): Promise<void> {
+  await act(
+    async () =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      }),
+  );
+}
+
+const NESTED = { grouping: { levels: ["color", "shape"] } };
+const GROUPED = { grouping: { levels: ["color"] } };
+
+describe(QueryResults, () => {
+  // jsdom does not scroll, and a resized heading is scrolled back into view.
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = (): void => {};
+  });
+
+  it.each([
+    ["rows", {}, "rowRequests"],
+    ["headings", GROUPED, "levelRequests"],
+  ] as const)(
+    "reads %s by the catalog's default page size",
+    async (_, state, asked) => {
+      const reads = renderPage(state, serveReads(), {
+        catalog: { ...CATALOG, pageSizes: [10, 20] },
+      });
+      await settle();
+
+      expect(reads[asked][0]?.query.pagination).toStrictEqual({
+        page: 1,
+        size: 10,
+      });
+    },
+  );
+
+  it("reads and pages an opened heading by the catalog's sizes", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 30;
+    renderPage(GROUPED, reads, {
+      catalog: { ...CATALOG, pageSizes: [10, 20] },
+    });
+
+    await press("red");
+    const pager = await screen.findByRole("group", { name: "red pager" });
+
+    expect(reads.rowRequests[0]?.query.pagination).toStrictEqual({
+      page: 1,
+      size: 10,
+    });
+
+    fireEvent.click(within(pager).getByRole("button", { name: /of 30/u }));
+    const sizes = await screen.findByRole("group", { name: "Rows per page" });
+
+    expect(
+      within(sizes)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toStrictEqual(["10", "20"]);
+  });
+
+  it("applies its class name", () => {
+    renderPage({}, serveReads(), { className: "query-results" });
+
+    expect(screen.getByTestId("query-results").className).toBe("query-results");
+  });
+
+  it("draws one table with the application's columns, its header stuck", async () => {
+    renderPage();
+
+    await screen.findByRole("rowheader", { name: "item-1" });
+
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(
+      screen.getAllByRole("columnheader").map((header) => header.textContent),
+    ).toStrictEqual(["Item", "Weight"]);
+    expect(screen.getAllByRole("rowgroup")[0]?.className).toContain("sticky");
+  });
+
+  it("draws cards in a grid as wide at least as the application says", async () => {
+    renderPage({ layout: "list" }, serveReads(), {
+      cardMinimumWidth: "30rem",
+    });
+
+    await screen.findByText("item-1");
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(
+      screen.getByRole("list").style.getPropertyValue("--query-card-width"),
+    ).toBe("30rem");
+  });
+
+  it("nests headings and rows in the one table, reading only the open", async () => {
+    const reads = renderPage(NESTED);
+    await findHeading("red");
+
+    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.rowRequests).toHaveLength(0);
+
+    await press("blue");
+    await press("square");
+    await screen.findByRole("rowheader", { name: "item-1" });
+
+    expect(rowTexts()).toStrictEqual([
+      "OpenItemWeight",
+      "red 2",
+      "blue 2",
+      "round 2",
+      "square 2",
+      "item-10",
+      "item-21",
+      "item-32",
+    ]);
+    expect(reads.levelRequests).toHaveLength(2);
+    expect(reads.rowRequests[0]?.path).toStrictEqual([
+      "color/blue",
+      "shape/square",
+    ]);
+
+    const headings = [await findHeading("blue"), await findHeading("square")];
+    const row = screen.getByRole("rowheader", { name: "item-1" }).parentElement;
+
+    expect(
+      headings.map((caret) => {
+        const name = caret.closest("tr")?.querySelector("th");
+
+        return [name?.colSpan, name?.style.paddingInlineStart];
+      }),
+    ).toStrictEqual([
+      [2, "0.5rem"],
+      [2, "2rem"],
+    ]);
+    expect(row?.style.getPropertyValue("--query-indent")).toBe("3.5rem");
+    expect(row?.className).toContain("[&>th]:ps-(--query-indent)");
+    // The carets' column, then the application's cells.
+    expect(row?.children).toHaveLength(3);
+  });
+
+  it("nests cards, each pager at the bottom of its own", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 60;
+    renderPage({ ...NESTED, layout: "list" }, reads);
+
+    await press("blue");
+    await press("square");
+    const pager = await screen.findByRole("group", { name: "square pager" });
+    const blue = screen
+      .getAllByTestId("heading-item")
+      .find((card) => card.textContent.startsWith("blue"));
+
+    expect(blue?.contains(pager)).toBe(true);
+    expect(screen.queryByRole("group", { name: "blue pager" })).toBeNull();
+  });
+
+  it("shows loading and failing as rows", async () => {
+    const reads = serveReads();
+    reads.fail("Down.");
+    renderPage(NESTED, reads);
+
+    expect(screen.getByLabelText("Loading").closest("tr")).not.toBeNull();
+    await expect(
+      screen.findByText("Down.").then((text) => text.closest("tr")),
+    ).resolves.not.toBeNull();
+    expect(screen.getByText("The items could not be read")).toBeDefined();
+  });
+
+  it("retries a failed read in place, the rest of the page standing", async () => {
+    const reads = serveReads();
+    reads.fail("Down.");
+    renderPage({ layout: "list" }, reads);
+    await screen.findByText("Down.");
+
+    expect(screen.getByRole("button", { name: "Redraw" })).toBeDefined();
+
+    reads.recover();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await expect(screen.findByText("item-1")).resolves.toBeDefined();
+  });
+
+  it("describes a failure as the application does", async () => {
+    const reads = serveReads();
+    reads.fail("Gone.");
+    renderPage({}, reads, {
+      describeFailure: () => ({
+        action: <a href="/">Back</a>,
+        title: "Not found",
+      }),
+    });
+
+    await screen.findByText("Gone.");
+
+    expect(screen.getByText("Not found")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Back" })).toBeDefined();
+  });
+
+  it("says when there is nothing to show", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 0;
+    renderPage({}, reads);
+
+    await expect(screen.findByText("No results")).resolves.toBeDefined();
+  });
+
+  it("pages a heading with a row named after it", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 60;
+    renderPage(GROUPED, reads);
+
+    await press("red");
+    const pager = await screen.findByRole("group", { name: "red pager" });
+
+    expect(pager.closest("td")?.getAttribute("colspan")).toBe("2");
+
+    fireEvent.click(within(pager).getByRole("button", { name: "Next page" }));
+
+    await screen.findByRole("button", { name: "red 51 to 60 of 60" });
+    expect(reads.rowRequests.at(-1)).toMatchObject({
+      path: ["color/red"],
+      query: { pagination: { page: 2, size: 50 } },
+    });
+    // The headings' own page did not turn, so they are not read again.
+    expect(reads.levelRequests).toHaveLength(1);
+  });
+
+  it("changes every level's page size from a heading's pager", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 120;
+    renderPage({ ...GROUPED, open: { "color/red": 2 } }, reads);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "red 51 to 100 of 120" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "25" }));
+
+    await screen.findByRole("button", { name: "red 1 to 25 of 120" });
+    expect(reads.rowRequests.at(-1)?.query.pagination).toStrictEqual({
+      page: 1,
+      size: 25,
+    });
+    expect(reads.levelRequests.at(-1)?.query.pagination?.size).toBe(25);
+  });
+
+  it("lets a reader back from a page past the last", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 60;
+    renderPage({ ...GROUPED, open: { "color/red": 3 } }, reads);
+
+    fireEvent.click(
+      within(await screen.findByRole("group", { name: "red pager" })).getByRole(
+        "button",
+        { name: "Previous page" },
+      ),
+    );
+
+    await expect(
+      screen.findByRole("button", { name: "red 51 to 60 of 60" }),
+    ).resolves.toBeDefined();
+  });
+
+  it("opens every drawn heading of a level, and closes them", async () => {
+    const reads = renderPage(NESTED);
+    await findHeading("red");
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand 1" }));
+    await settle();
+
+    // The second level's headings are not drawn, so there is nothing to open.
+    expect(reads.levelRequests).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand 0" }));
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: /^round /u })).toHaveLength(
+        2,
+      );
+    });
+    await settle();
+    expect(reads.rowRequests).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand 1" }));
+    await waitFor(() => {
+      expect(reads.rowRequests).toHaveLength(4);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Collapse 0" }));
+
+    expect(screen.queryByRole("button", { name: /^round /u })).toBeNull();
+  });
+
+  it("says aloud that no more headings can be opened", async () => {
+    renderPage({ ...GROUPED, open: { [`x/${"x".repeat(5960)}`]: 1 } });
+
+    await press("red");
+
+    expect(screen.getByTestId("open-notice-region").textContent).toBe(
+      "Too many headings are open. Close some to open more.",
+    );
+  });
+
+  it("reads nothing for a change only the page draws", async () => {
+    const reads = renderPage({
+      ...GROUPED,
+      open: { "color/red": 1 },
+    });
+    await screen.findByRole("rowheader", { name: "item-1" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Redraw" }));
+    await screen.findByText("item-1");
+    fireEvent.click(screen.getByRole("button", { name: "Redraw" }));
+    await press("red");
+    await press("red");
+    await screen.findByRole("rowheader", { name: "item-1" });
+    await settle();
+
+    expect(reads.levelRequests).toHaveLength(1);
+    expect(reads.rowRequests).toHaveLength(1);
+  });
+
+  it.each(["list", "table"] as const)(
+    "keeps a heading's rows and focused pager in a %s until its next page",
+    async (layout) => {
+      const reads = serveReads();
+      reads.counts.rows = 60;
+      renderPage({ ...GROUPED, layout, open: { "color/red": 1 } }, reads);
+      const next = await screen.findByRole("button", { name: "Next page" });
+      const release = reads.hold();
+
+      next.focus();
+      fireEvent.click(next);
+
+      const busy = screen.getByText("item-1").closest("[aria-busy='true']");
+
+      expect(busy?.className).toContain("opacity-50");
+      expect(document.activeElement).toBe(next);
+      expect(screen.queryByLabelText("Loading")).toBeNull();
+
+      release();
+
+      const arrived = await screen.findByText("item-51");
+
+      expect(arrived.closest("[aria-busy='true']")).toBeNull();
+      expect(screen.queryByText("item-1")).toBeNull();
+    },
+  );
+
+  it("never draws a late answer to an older query over a newer one", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 60;
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <Page
+        initial={value}
+        overrides={{ value: next }}
+        reads={reads}
+      />
+    );
+    const release = reads.hold();
+    const view = render(page(value));
+    reads.pass();
+    view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));
+    await screen.findByText("item-51");
+
+    release();
+    await settle();
+
+    expect(screen.getByText("item-51")).toBeDefined();
+    expect(screen.queryByText("item-1")).toBeNull();
+  });
+
+  it("keeps rows and total across a page turn, not across another query", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 60;
+    const value: QueryState = { display: [], layout: "list" };
+    const page = (next: QueryState): ReactNode => (
+      <Page
+        initial={value}
+        overrides={{ value: next }}
+        reads={reads}
+      />
+    );
+    const view = render(page(value));
+    await screen.findByText("item-1");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("total").textContent).toBe("60");
+    });
+
+    const release = reads.hold();
+    view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));
+
+    expect(screen.getByText("item-1")).toBeDefined();
+    expect(screen.getByTestId("total").textContent).toBe("60");
+
+    reads.fail("Down.");
+    view.rerender(page({ ...value, viewing: { view: "other" } }));
+
+    expect(screen.queryByText("item-1")).toBeNull();
+    expect(screen.getByTestId("total").textContent).toBe("unknown");
+
+    release();
+    await screen.findByText("Down.");
+
+    expect(screen.getByTestId("total").textContent).toBe("unknown");
+  });
+
+  it.each([
+    ["a heading low on the top page", ["color"], ["color29"]],
+    [
+      "one low on its parent's page",
+      ["color", "shape"],
+      ["color29", "shape40"],
+    ],
+  ])(
+    "keeps %s drawn and in view at a smaller page",
+    async (_what, levels, names) => {
+      const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const reads = serveReads();
+      reads.counts.headings = 120;
+      reads.counts.rows = 120;
+      const open: Record<string, number> = { "color/color29": 1 };
+      if (levels.length > 1) open["color/color29>shape/shape40"] = 1;
+      renderPage({ grouping: { levels }, layout: "list", open }, reads);
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: `${names.at(-1)} 1 to 50 of 120`,
+        }),
+      );
+      fireEvent.click(await screen.findByRole("button", { name: "25" }));
+
+      await screen.findByRole("button", {
+        name: `${names.at(-1)} 1 to 25 of 120`,
+      });
+      await settle();
+
+      const headings = await Promise.all(
+        names.map(async (name) =>
+          screen.findByRole("button", {
+            expanded: true,
+            name: new RegExp(`^${name} `, "u"),
+          }),
+        ),
+      );
+      await vi.waitFor(() => {
+        expect(scrollIntoView.mock.contexts.at(-1)).toBe(headings.at(-1));
+      });
+
+      expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "nearest" });
+    },
+  );
+});

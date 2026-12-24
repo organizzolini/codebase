@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import {
   countSetKeys,
-  isSet,
+  findBetweenProblem,
   isWithinFilterTreeLimits,
   readRoot,
 } from "./query-inputs.utilities";
@@ -19,10 +19,24 @@ const FILTER_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // 🔑 Public Constants
 
+/** How a filter condition compares its field with its values. */
+export const CONDITION_OPERATORS = {
+  BETWEEN: "between",
+  CONTAINS: "contains",
+  IS: "is",
+  MATCHES: "matches",
+  MEANS: "means",
+  SIMILAR_TO: "similar-to",
+  STARTS_WITH: "starts-with",
+} as const;
+
+/** The most characters one value of a filter condition holds. */
+export const CONDITION_MAXIMUM_LENGTH = 256;
+
 /** The most levels a filter tree nests, a leaf counting one. */
 export const FILTER_MAXIMUM_DEPTH = 8;
 
-/** The most nodes a filter tree holds in all. */
+/** The most nodes a filter tree holds, condition values counted. */
 export const FILTER_MAXIMUM_NODES = 64;
 
 /** The most filters a grouping keeps as headings. */
@@ -34,11 +48,8 @@ export const GROUPING_MAXIMUM_LEVELS = 8;
 /** The most levels a sorting holds. */
 export const SORTING_MAXIMUM_LEVELS = 8;
 
-/** The most fields a selection holds. */
-export const SELECTING_MAXIMUM_FIELDS = 64;
-
-/** The most tags a selection holds. */
-export const SELECTING_MAXIMUM_TAGS = 64;
+/** The most attributes a selection holds. */
+export const SELECTING_MAXIMUM_ATTRIBUTES = 128;
 
 /** The most metrics one level query asks for. */
 export const METRICS_MAXIMUM_LENGTH = 8;
@@ -53,23 +64,22 @@ const kebabSlugSchema = z.string().regex(KEBAB_SLUG);
 
 const filterSlugSchema = z.string().regex(FILTER_SLUG);
 
-const rangeSchema = z
+const conditionSchema = z
   .object({
-    end: z.number().nullish(),
     field: kebabSlugSchema,
-    start: z.number().nullish(),
+    operator: z.enum(CONDITION_OPERATORS),
+    values: z.array(z.string().max(CONDITION_MAXIMUM_LENGTH)).min(1),
   })
-  .superRefine((range, context) => {
-    if (!isSet(range.start) && !isSet(range.end)) {
+  .superRefine(({ operator, values }, context) => {
+    if (operator === CONDITION_OPERATORS.BETWEEN) {
+      const message = findBetweenProblem(values);
+      if (message !== undefined) {
+        context.addIssue({ code: "custom", message });
+      }
+    } else if (values.some((value) => value.trim() === "")) {
       context.addIssue({
         code: "custom",
-        message: "A range needs a start, an end, or both.",
-      });
-    }
-    if (isSet(range.start) && isSet(range.end) && range.start > range.end) {
-      context.addIssue({
-        code: "custom",
-        message: "A range's start must not be after its end.",
+        message: "A condition's values must not be blank.",
       });
     }
   });
@@ -78,13 +88,12 @@ const filterNodeSchema: z.ZodType<FilterNodeValue> = z.lazy(() =>
   z
     .object({
       and: z.array(filterNodeSchema).min(1).nullish(),
-      filter: filterSlugSchema.nullish(),
+      condition: conditionSchema.nullish(),
       not: filterNodeSchema.nullish(),
       or: z.array(filterNodeSchema).min(1).nullish(),
-      range: rangeSchema.nullish(),
     })
     .refine((node) => countSetKeys(node) === 1, {
-      error: "A filter node sets exactly one of and, or, not, filter or range.",
+      error: "A filter node sets exactly one of and, or, not or condition.",
     }),
 );
 
@@ -98,11 +107,12 @@ const filteringSchema = z
       !isWithinFilterTreeLimits(readRoot(filtering), {
         depth: FILTER_MAXIMUM_DEPTH,
         nodes: FILTER_MAXIMUM_NODES,
+        rangeOperator: CONDITION_OPERATORS.BETWEEN,
       })
     ) {
       context.addIssue({
         code: "custom",
-        message: `A filter tree is at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes.`,
+        message: `A filter tree is at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes and condition values.`,
       });
     }
   })
@@ -133,8 +143,7 @@ const sortingSchema = z.object({
 });
 
 const selectingSchema = z.object({
-  fields: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_FIELDS),
-  tags: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_TAGS),
+  attributes: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_ATTRIBUTES),
 });
 
 /** The metric slugs a level query asks for. */
