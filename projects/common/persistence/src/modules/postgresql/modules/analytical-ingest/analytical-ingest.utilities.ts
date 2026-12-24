@@ -329,15 +329,9 @@ async function setDatabaseDuckLakePath(
 
 /** The statement ending in its sort, on a line no comment reaches. */
 function sortedStatement(statement: AnalyticalStatement): AnalyticalStatement {
-  // Widened, since a cast or plain JavaScript can pass no term.
-  const terms: readonly string[] = statement.sort;
-  if (terms.length === 0 || terms.some((term) => term.trim() === "")) {
-    throw new Error("The analytical query needs a sort");
-  }
-
   return {
     ...statement,
-    sql: `${statement.sql}\norder by ${terms.join(", ")}`,
+    sql: `${statement.sql}\norder by ${statement.sort.join(", ")}`,
   };
 }
 

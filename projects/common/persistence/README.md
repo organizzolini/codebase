@@ -236,7 +236,7 @@ The timings print as `first DuckDB query per fresh connection (ms)`.
 With two DuckLake threads, a second thread can read a Postgres table, such as
 DuckLake's own catalog. An unsorted query returns rows while that thread still
 reads, and Postgres code is not safe to run on two threads at once, so a backend
-crashes and Postgres restarts, for every project it serves. A final sort
+can crash, which restarts Postgres for every project it serves. A final sort
 finishes all reading before the first row.
 
 So `queryAnalytical` requires `sort`, the terms of the final `order by`, and

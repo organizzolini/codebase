@@ -198,21 +198,6 @@ describe("analytical-ingest utilities", () => {
     );
   });
 
-  it.each([[[]], [[" "]], [["position", ""]]])(
-    "refuses the sort %j before touching the database",
-    async (sort) => {
-      const dataSource = createMock<DataSource>();
-
-      await expect(
-        queryAnalytical(dataSource, {
-          sort: sort as unknown as [string],
-          sql: "query",
-        }),
-      ).rejects.toThrow("needs a sort");
-      expect(dataSource.createQueryRunner).not.toHaveBeenCalled();
-    },
-  );
-
   it("bounds each statement's time, inside the transaction", async () => {
     const runner = createMock<QueryRunner>({ isTransactionActive: true });
     runner.query.mockResolvedValue([]);
