@@ -165,7 +165,8 @@ data source from `@codebase/meanderaw-db`, whose `migration` target finds it thr
 A draw run commits nothing: the HTML pages it writes stay in the gitignored `output/`. Integration suites start
 their own throwaway `persistence-postgres:local` container, migrated by the real migrations, through
 `startDatabaseTestingModule` from `@codebase/persistence/testing` against `meanderaw_testing`, so Docker
-must be running to test them; build the image first with `nx run persistence:postgres-image:build`. `DatabaseModule` is the project's own database module and
+must be running to test them; without a login to ghcr.io, build the image first with
+`nx run persistence:postgres-image:build`. `DatabaseModule` is the project's own database module and
 is passed to that helper as `database`.
 
 There is deliberately no second command, and no other flag — see "One Command" and

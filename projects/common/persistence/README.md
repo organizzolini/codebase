@@ -124,8 +124,9 @@ for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
 (`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
 (the official `postgres` image plus the extensions and pgvector), tagged
 `persistence-postgres:local`. Compose builds the `local` target itself, and the
-Testcontainers harness starts that tag, so build it first on a machine that runs
-integration tests:
+Testcontainers harness starts that tag when it exists. Otherwise it pulls the image CI
+published for the commit's Docker files, which needs linux/amd64 and a login to ghcr.io.
+Build it on any other machine, and after every change to the Docker files:
 
 ```bash
 pnpm exec nx run persistence:postgres-image:build   # both targets, host platform
@@ -153,9 +154,9 @@ pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgre
 
 The release's `push-images` step pushes it with the extension image, in one
 `docker:push`, so it changes only when an image input does. No pull request
-pushes it, so a branch that changes the Dockerfile has to build its own. The
-release does not test it: CI's Test Common leg, which a merge requires, runs
-`postgres-image:test` and the integration tests on its own build.
+pushes that tag, so a branch that changes the Dockerfile has to build its own. The
+release does not test it: CI's `🐘 Postgres Image` job runs `postgres-image:test`
+before it publishes an image, and the test legs a merge requires fail without one.
 
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
@@ -177,12 +178,15 @@ release's `push-images` step moves it only when what goes into the image changes
 `inputs` of the `docker` target in `project.json`, which are the Dockerfile,
 `trust-ca-bundle.sh`, `cron-scheduler`, and that Compose file. It then pushes and tags this package's version
 (`package.json`); otherwise the deployed tag stays. Add any new file either image copies or mounts in
-to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
-which exports every layer to the registry cache
-`ghcr.io/organizzolini/persistence:buildcache-<git tree of infrastructure/docker>`.
-The test legs and the release's Compose build read it, so neither compiles DuckDB
-cold, and runs with different images never overwrite each other's. Only runs on
-`main` also write the shared `buildcache` tag, which every build falls back to. The `ghcr-pull` Secret in
+to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:publish`,
+which tests the `local` image and pushes it as
+`ghcr.io/organizzolini/persistence:postgres-<git tree of infrastructure/docker>`. The test legs
+pull that image when a test starts a database, and wait for the job only while the tag is missing.
+The job ends at once when the tag exists, except on a push to `main` that changes the folder. It
+also exports every layer to the registry cache `buildcache-<the same tree>`, which the release's
+Compose build reads, so it does not compile DuckDB cold and runs with different images never
+overwrite each other's. Only runs on `main` also write the shared `buildcache` tag, which every
+build falls back to. The `ghcr-pull` Secret in
 the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 
@@ -531,7 +535,8 @@ generated column or view:
 ### Integration tests
 
 `@codebase/persistence/testing` starts a throwaway `persistence-postgres:local`
-(built by `persistence:postgres-image:build`, never pulled), laid out the way the
+(built by `persistence:postgres-image:build`, or the
+[published image](#postgres-extension-image) when it is not built), laid out the way the
 local container is: a `<project>_username` role owning a `<project>_testing` database with a
 `<project>` schema in it. It then builds the schema by running the project's
 real migrations, so every integration suite exercises them too.
