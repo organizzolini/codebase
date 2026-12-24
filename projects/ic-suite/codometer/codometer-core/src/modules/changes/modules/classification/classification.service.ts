@@ -180,6 +180,7 @@ export class ClassificationService {
       after: readable.items.after,
       before: readable.items.before,
       branch: args.branch,
+      settings: args.settings,
     });
     // Rules 4, 5 and 7.
     const decisions = this.decisions.decide({

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { isCounted } from "../../../items/items.utilities";
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
 import { pathPrefixOf } from "../ownership/ownership.utilities";
@@ -69,17 +70,20 @@ export class PairingService {
   }
 
   /**
-   * The after folder item most of a folder's files were renamed into, when that is more than half of them. The deepest of equals.
+   * The after folder item most of a folder's counted files were renamed into, if more than half of them. The deepest of equals.
    */
   private folderHolding(
-    { extent }: TreeItem,
+    before: TreeItem,
     candidates: TreeItem[],
-    { before: { paths }, files }: PairArguments["branch"],
+    state: PairingState,
   ): TreeItem | undefined {
-    const prefix = pathPrefixOf(extent.path);
-    const half = paths.filter((each) => each.startsWith(prefix)).length / 2;
-    const moved = files.flatMap(({ after, before }) =>
-      after && before?.startsWith(prefix) ? [after] : [],
+    const prefix = pathPrefixOf(before.extent.path);
+    const weighed = (filePath: string): boolean =>
+      filePath.startsWith(prefix) && state.weighs(before, filePath);
+    const { before: tree, files } = state.branch;
+    const half = tree.paths.filter((each) => weighed(each)).length / 2;
+    const moved = files.flatMap((file) =>
+      file.after && file.before && weighed(file.before) ? [file.after] : [],
     );
     let found: undefined | { count: number; item: TreeItem };
 
@@ -156,7 +160,7 @@ export class PairingService {
       const candidates = [...left.after].filter((each) =>
         accepts(before, each),
       );
-      const after = this.folderHolding(before, candidates, state.branch);
+      const after = this.folderHolding(before, candidates, state);
 
       if (after) {
         pairs.push({ after, before });
@@ -310,7 +314,7 @@ export class PairingService {
   }
 
   /** What the stages share: git's renames applied, and each item's code once. */
-  private start({ branch }: PairArguments): PairingState {
+  private start({ branch, settings }: PairArguments): PairingState {
     const codes = new Map<TreeItem, string | undefined>();
 
     return {
@@ -323,6 +327,11 @@ export class PairingService {
         return codes.get(item);
       },
       translated: ({ path }) => branch.renames.get(path) ?? path,
+      weighs: ({ type }, filePath) =>
+        settings.types.some(
+          (each) =>
+            each.label === type && isCounted(settings.ignore, each, filePath),
+        ),
     };
   }
 

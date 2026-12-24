@@ -334,4 +334,67 @@ describe("classification of what moved with its folder", () => {
 
     expect(rows(result)).toStrictEqual(["updated page page.tsx b/page.tsx"]);
   });
+
+  it("pairs a component moved to another project beside its rewritten test", async () => {
+    expect.hasAssertions();
+
+    // Long enough that git still reads it as the same file after one edit.
+    const component = `export function LevelStatus({ level }) {\n  const name = level.name;\n  const count = level.works.length;\n  const label = name + " holds " + count + " works";\n\n  return <span title={label}>{name}</span>;\n}\n`;
+    const result = await classify({
+      before: {
+        "shared/project.json": "{}\n",
+        "web/level-status/level-status.test.ts": body("old"),
+        "web/level-status/level-status.tsx": component,
+        "web/project.json": "{}\n",
+      },
+      change: ({ move, remove, write }) => {
+        move(
+          "web/level-status/level-status.tsx",
+          "shared/level-status/level-status.tsx",
+        );
+        remove("web/level-status/level-status.test.ts");
+        write({
+          "shared/level-status/level-status.test.ts": body("new"),
+          "shared/level-status/level-status.tsx": component.replace(
+            "<span ",
+            "<span role='status' ",
+          ),
+        });
+      },
+      types: TYPES.filter(({ label }) => label === "module").map((type) => ({
+        ...type,
+        files: ["**/*.tsx"],
+        label: "component",
+        name: { ...type.name, from: "declaration" as const },
+        selector: "FunctionDeclaration",
+      })),
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated component LevelStatus shared/level-status/level-status.tsx",
+    ]);
+  });
+
+  it("pairs nothing by ignored files renamed into another item's folder", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/a/a.module.ts": moduleOf("A"),
+        "s/a/one.test.ts": body("one"),
+        "s/a/two.test.ts": body("two"),
+      },
+      change: ({ git, move, write }) => {
+        move("s/a/one.test.ts", "s/b/one.test.ts");
+        move("s/a/two.test.ts", "s/b/two.test.ts");
+        git("rm", "--quiet", "s/a/a.module.ts");
+        write({ "s/b/b.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "created module b s/b/b.module.ts",
+      "deleted module a s/a/a.module.ts",
+    ]);
+  });
 });
