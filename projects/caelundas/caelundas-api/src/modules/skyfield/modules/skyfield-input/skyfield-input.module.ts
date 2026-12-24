@@ -1,16 +1,14 @@
 import { Module } from "@nestjs/common";
 
-import { SkyfieldColorsModule } from "../skyfield-colors/skyfield-colors.module";
-
 import { SkyfieldInputService } from "./skyfield-input.service";
 
 /**
- * Skyfield input module: reads what a query asks for: checks it, fills what it left out, and snaps it to the input a sky is really drawn from.
+ * Skyfield input module: reads what a query asks for: checks it and fills what it left out.
  */
 @Module({
   controllers: [],
   exports: [SkyfieldInputService],
-  imports: [SkyfieldColorsModule],
+  imports: [],
   providers: [SkyfieldInputService],
 })
 export class SkyfieldInputModule {}

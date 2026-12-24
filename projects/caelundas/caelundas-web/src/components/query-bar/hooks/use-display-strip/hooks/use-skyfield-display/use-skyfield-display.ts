@@ -10,12 +10,12 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
+import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import {
   findToggledLeaf,
   normalizeSlug,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
+} from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { CONSTELLATIONS } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { useDisplayQuery } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-display-query/use-display-query";
 import {
   CONSTELLATION_OPTION_VALUES,
@@ -27,9 +27,9 @@ import {
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { ConstellationRegion } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { QueryMenuInput } from "../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
+import type { ConstellationRegion } from "../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { QueryMenuModel } from "../../../../components/query-strip/query-strip.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {

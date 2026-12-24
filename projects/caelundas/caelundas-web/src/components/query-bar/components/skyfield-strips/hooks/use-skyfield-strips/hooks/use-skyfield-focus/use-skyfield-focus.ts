@@ -1,13 +1,13 @@
 import { Crosshair, EyeOff, X } from "lucide-react";
 import { createElement, useEffect, useRef as useReference } from "react";
 
+import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
   formatSkyfieldTarget,
   nameSkyfieldTarget,
   parseSkyfieldTarget,
-} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
-import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.constants";
-import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+} from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
+import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
 import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
 
 import { findSkyfieldHiddenReason } from "./skyfield-focus-menu.utilities";
@@ -18,8 +18,8 @@ import {
   TEXT_FIELD_SELECTOR,
 } from "./use-skyfield-focus.constants";
 
-import type { SkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.types";
-import type { SkyfieldNamedStar } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldNamedStar } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   UseSkyfieldFocusParameters,

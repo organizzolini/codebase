@@ -1,7 +1,7 @@
 import { configure } from "@testing-library/react";
 import { beforeEach } from "vitest";
 
-import { installViewport } from "./viewport";
+import { installViewport } from "./browser/viewport";
 
 // A loaded CI runner can take over a second, the default, to draw what a press loads; a wait that succeeds ends at once either way.
 configure({ asyncUtilTimeout: 10_000 });

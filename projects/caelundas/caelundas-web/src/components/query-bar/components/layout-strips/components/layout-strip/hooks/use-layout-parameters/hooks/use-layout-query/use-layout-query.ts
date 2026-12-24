@@ -1,5 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { toLayoutViewSearch } from "../../../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
+
 import { layoutSearchSchema } from "./calendar-search.schemas";
 
 import type {
@@ -28,7 +30,12 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const onChange = (change: LayoutQueryChange, replace = false): void => {
     void navigate({
       replace,
-      search: (previous) => ({ ...previous, ...change }),
+      search: (previous) => ({
+        ...previous,
+        ...("layout" in change &&
+          toLayoutViewSearch(previous.layout, change.layout)),
+        ...change,
+      }),
     });
   };
   const onReset = (): void => {

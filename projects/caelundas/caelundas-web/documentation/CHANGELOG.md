@@ -1,3 +1,9 @@
+## 0.0.82 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas:** ✨ draw the skyfield on canvas and glide between layouts ([#3806](https://github.com/organizzolini/codebase/pull/3806), [#3398](https://github.com/organizzolini/codebase/issues/3398))
+
 ## 0.0.81 (2026-12-24)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
