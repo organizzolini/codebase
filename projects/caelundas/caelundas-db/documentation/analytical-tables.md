@@ -173,9 +173,9 @@ before. Century `heavy` and `heavy-grouped` still fail at A.
 Not restricted: the tag filter's link subquery, the tag facets, the tag sort and the
 distinct tag counts still read links without a `start` range.
 
-### After two threads, a fixed zone, and the tag graph in two queries
+### After more threads, a fixed zone, and the tag graph in two queries
 
-Measured on 2026-12-24 on 5,000,000 events and 28,323,105 tag links, with Postgres at the
+Measured on 2026-12-24 on 5,000,000 events and 28.3 million tag links, with Postgres at the
 pod's 3 GB and the node's 4 CPUs, on a 4 CPU virtual machine that also ran the API. Postgres
 was 18.7 with pg_ducklake 1.2.0 from its public image, not the shipped 18.4 with 1.1.0, so
 compare the columns with each other, not with the tables above. Warm medians of 6 requests
@@ -183,19 +183,22 @@ at the 384 MB cap, in milliseconds:
 
 | Shape | Year, before | Year, after | Decade, before | Decade, after |
 | --- | --- | --- | --- | --- |
-| events | 153 | 50 | 198 | 81 |
-| tag-filter | 163 | 77 | 339 | 188 |
-| group-1 | 164 | 79 | 327 | 205 |
-| group-2 | 207 | 128 | 594 | 383 |
-| group-days | 310 | 209 | 892 | 645 |
-| heavy | 186 | 98 | 779 | 442 |
-| heavy-grouped | 246 | 154 | 1356 | 865 |
+| events | 153 | 62 | 198 | 66 |
+| tag-filter | 163 | 93 | 339 | 167 |
+| group-1 | 164 | 87 | 327 | 180 |
+| group-2 | 207 | 149 | 594 | 318 |
+| group-days | 310 | 246 | 892 | 506 |
+| heavy | 186 | 106 | 779 | 353 |
+| heavy-grouped | 246 | 157 | 1356 | 590 |
 
 - **Zone.** Each request scanned every event for the most common zone, about 45 ms. All are in
   New York's, so the API no longer looks.
 - **Tag graph.** Each request read it with two queries a root, in turn; it now takes two.
-- **Threads.** Two DuckLake threads instead of one. Four would halve most reads, but on three
-  or four the century `heavy-grouped` read runs out of memory, at 384 MB and at 512 MB. It
-  took 21 s on one thread and 15 s on two.
-- **At once.** With four API processes always busy on decade reads, two threads made each read
-  2 to 25% slower than one, and none failed.
+- **Threads.** Four DuckLake threads for a read bounded to ten years, and two for any other,
+  instead of one. On three or four the century `heavy-grouped` read runs out of memory, at
+  384 MB and at 512 MB. It took 21 s on one thread and 15 s on two.
+- **At once.** With four API processes always busy on decade reads, none failed. Four threads
+  against two made `heavy` and `heavy-grouped` 18 to 20% faster, `events`, `tag-filter` and
+  `group-1` 8 to 13% slower, and peaked at 925 MB in the pod against 835 MB.
+- **Tag facets.** A year took 0.1 s and a decade 0.6 s. With no dates they took 11 s on two
+  threads and 19 s on one. Over the whole century they run out of memory on either.
