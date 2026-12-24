@@ -54,11 +54,13 @@ takes an exclusive lock, so readers would not keep the old rows until the commit
 `VACUUM ANALYZE` comes after it. A draw writes no file.
 
 **There are no families: a meander is filtered by its Attributes.** No row stores a
-label. A _pattern attribute_ is a compound boolean under `compound/pattern/` — `isWhirl`,
-`isArcade`, and so on — built only from other Attributes, and listed in
-`PATTERN_ATTRIBUTE_KEYS`. A meander can hold several patterns or none; most of the
-enumerated space holds none, which is the design rather than a gap. Adding a pattern means
-adding an evaluator there and its key to that list, never a motif service or a stored column.
+label. An Attribute is either _measured_ from the drawing by its own evaluator service, or
+_combined_ from other Attributes, `rows`, `columns` (the repeating unit's width) and
+constants. A combined one is an expression tree under `modules/attribute-expressions/`,
+its only definition, which `AttributeExpressionsService` evaluates; never write it an
+evaluator too. A _pattern attribute_ is a combined boolean such as `isWhirl`, listed in
+`PATTERN_ATTRIBUTE_KEYS`. A meander can hold several patterns or none. Adding one means
+adding its tree and its key, never a motif service or a stored column.
 
 **Every attribute is also a tag.** `TagsService.sync` writes the catalog, `rows` and
 `columns` into `tags` under `modules/tags/`, and `addValues` adds a tag per value found. A new

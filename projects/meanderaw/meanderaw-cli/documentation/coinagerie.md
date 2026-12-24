@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**:
 - **degree**: The number of ink edges meeting a point, which path and end characteristics read to find degree-one ends and degree-two runs.
 - **disagreement**: A meander whose pattern links differ from what its evaluators hold, which the patterns integration test lists.
+- **divide**: The operator of an attribute expression that divides its first operand by its second.
 - **filterable**: Offered by the Filter strip, as a tag's isFilterable flag says, which TagsService sets for every tag.
 - **fork**: A point with three branches of ink, which IsForkCharacteristicService and the fork submatrix count for each unit.
 - **groupable**: Offered by the Group strip, true for a tag that has tags beneath it: a group, or a number with its values.
@@ -25,14 +26,17 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **letter**: A script glyph whose ink is characterized by a letter service with sixteen orientation evaluators, held in the letter submatrix folder.
 - **lookalike**: A slug spelled like a value of a number, which no attribute or group may take.
 - **meander**: Greek key or fret border motif that the meanderaw project generates as SVG from composable motif and modifier definitions.
+- **measurer**: The one evaluator AttributesService keeps for a key no expression defines.
 - **mesh**: A pattern characteristic named for a mesh of crossed strands, computed for each unit by IsMeshCharacteristicService.
 - **minima**: The canonical orbit minimum of each symmetry class, which draw pool cuts into batches for worker threads to draw.
 - **narrowest**: The fewest columns a row count is enumerated at, two past the single-column row limit.
 - **north**: The top side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
 - **owe**: A reply a worker thread has been sent the task for and has not yet posted.
+- **product**: An attribute expression that multiplies its operands.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **pure**: Adjective for a tree-shaped ink unit with no loops, as IsPureTreeCharacteristicService checks, and for pure value computation.
 - **quarter**: Suffix in corner keys such as Quarter and ThreeQuarter, naming a partial corner count, and also a quarter turn of a unit.
+- **quotient**: An attribute expression that divides one operand by another, as density divides ink points by points.
 - **rectangle**: A solid block of inked points, which the rectangle submatrix characteristics count and measure across each unit.
 - **relink**: Replacing one meander's tag links with the set its attributes now give.
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.

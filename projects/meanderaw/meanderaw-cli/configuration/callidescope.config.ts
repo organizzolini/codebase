@@ -14,9 +14,8 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
  * limit passes, so this gate is green the day it arrives and each number is a
  * starting point to ratchet down from rather than a target to grow into.
  *
- * Seven is the widest callable: four read seven collaborators each,
- * `IsForkAttributeService.compute` and `DrawRecordService.record` among
- * them. An eighth callee is a callable to split into named steps.
+ * Seven is the widest callable, `DrawRecordService.record` among those that
+ * reach it. An eighth callee is a callable to split into named steps.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override

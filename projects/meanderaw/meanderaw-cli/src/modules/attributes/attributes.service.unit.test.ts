@@ -14,15 +14,29 @@ import {
 } from "./attributes.constants";
 import { AttributesService } from "./attributes.service";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
+import { AttributeExpressionsService } from "./modules/attribute-expressions/attribute-expressions.service";
+import { CombinedAttributesService } from "./modules/attribute-expressions/modules/combined-attributes/combined-attributes.service";
 import { TileCrossingComponentDeltaCountAttributeService } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-attribute/tile-crossing-component-delta-count-attribute.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { ModuleMetadata } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
 
+/** The keys no evaluator may claim, since a tree defines them. */
+const COMBINED_KEYS: ReadonlySet<string> = new Set(
+  new CombinedAttributesService()
+    .definitions()
+    .map(({ metadata }) => metadata.key),
+);
+
 /** A provider as `DiscoveryService.getProviders` hands it back: only its instance is read. */
 interface Provider {
   readonly instance: unknown;
+}
+
+/** The key a stand-in claims. */
+function claimedKey({ instance }: Provider): string {
+  return (instance as { metadata: { key: string } }).metadata.key;
 }
 
 /** The collaborators a registry is compiled with: a discovery that returns whatever `getProviders` returns at the time, and a stubbed tile-crossing scorer. */
@@ -31,6 +45,8 @@ function collaborators(
 ): NonNullable<ModuleMetadata["providers"]> {
   return [
     AttributeContextService,
+    AttributeExpressionsService,
+    CombinedAttributesService,
     { provide: DiscoveryService, useValue: { getProviders } },
     {
       provide: TileCrossingComponentDeltaCountAttributeService,
@@ -42,13 +58,15 @@ function collaborators(
   ];
 }
 
-/** A well-formed stand-in for every key: `false` under each boolean key and the key's index under each numeric one. */
+/** A well-formed stand-in for every measured key: `false` under each boolean key and the key's index under each numeric one. */
 function completeRegistry(): Provider[] {
-  return ATTRIBUTE_KEYS.map((key, index) =>
-    isBooleanKey(key)
-      ? fake(key, "boolean", false)
-      : fake(key, "number", index),
-  );
+  return ATTRIBUTE_KEYS.flatMap((key, index) => {
+    if (COMBINED_KEYS.has(key)) return [];
+
+    return isBooleanKey(key)
+      ? [fake(key, "boolean", false)]
+      : [fake(key, "number", index)];
+  });
 }
 
 /** A stand-in evaluator for `key`, claiming `valueType` and yielding `value`. */
@@ -144,12 +162,10 @@ describe(AttributesService, () => {
   it("registers every member of a discovered evaluator group as its own evaluator", async () => {
     const grouped = new Set(["aSoutheastLatinCount", "aSouthwestLatinCount"]);
     const members = providers
-      .filter((_provider, index) => grouped.has(ATTRIBUTE_KEYS[index] ?? ""))
+      .filter((provider) => grouped.has(claimedKey(provider)))
       .map(({ instance }) => instance);
     providers = [
-      ...providers.filter(
-        (_provider, index) => !grouped.has(ATTRIBUTE_KEYS[index] ?? ""),
-      ),
+      ...providers.filter((provider) => !grouped.has(claimedKey(provider))),
       { instance: { evaluators: members } },
     ];
     const fresh = await registry();
@@ -163,7 +179,9 @@ describe(AttributesService, () => {
   });
 
   it("throws when a group and a lone evaluator claim the same key", async () => {
-    const member = providers[ATTRIBUTE_KEYS.indexOf("aSoutheastLatinCount")];
+    const member = providers.find(
+      (provider) => claimedKey(provider) === "aSoutheastLatinCount",
+    );
     providers.push({ instance: { evaluators: [member?.instance] } });
     const fresh = await registry();
 
@@ -224,7 +242,7 @@ describe(AttributesService, () => {
 
   it("refuses to boot when a key in the key list has no evaluator", async () => {
     providers = providers.filter(
-      (_provider, index) => ATTRIBUTE_KEYS[index] !== "dotCount",
+      (provider) => claimedKey(provider) !== "dotCount",
     );
     const module = await compiled();
 
@@ -233,7 +251,7 @@ describe(AttributesService, () => {
 
   it("throws when a key in the key list has no evaluator", async () => {
     providers = providers.filter(
-      (_provider, index) => ATTRIBUTE_KEYS[index] !== "dotCount",
+      (provider) => claimedKey(provider) !== "dotCount",
     );
     const fresh = await registry();
 
@@ -255,28 +273,35 @@ describe(AttributesService, () => {
     expect(() => fresh.metadata()).toThrow(/dotCount/u);
   });
 
-  it("throws when an evaluator's declared value type disagrees with its key's list", async () => {
-    providers = providers.map((provider, index) =>
-      ATTRIBUTE_KEYS[index] === "isDots"
-        ? fake("isDots", "number", 0)
-        : provider,
-    );
+  it("throws when an evaluator claims an attribute a tree defines", async () => {
+    providers.push(fake("isDots", "boolean", true));
     const fresh = await registry();
 
     expect(() => fresh.metadata()).toThrow(/isDots/u);
   });
 
+  it("throws when an evaluator's declared value type disagrees with its key's list", async () => {
+    providers = providers.map((provider) =>
+      claimedKey(provider) === "endsOnBorderRules"
+        ? fake("endsOnBorderRules", "number", 0)
+        : provider,
+    );
+    const fresh = await registry();
+
+    expect(() => fresh.metadata()).toThrow(/endsOnBorderRules/u);
+  });
+
   it("throws when an evaluator computes a value of the wrong type", async () => {
-    providers = providers.map((provider, index) =>
-      ATTRIBUTE_KEYS[index] === "isDots"
-        ? fake("isDots", "boolean", 3)
+    providers = providers.map((provider) =>
+      claimedKey(provider) === "endsOnBorderRules"
+        ? fake("endsOnBorderRules", "boolean", 3)
         : provider,
     );
     const fresh = await registry();
 
     expect(fresh.metadata()).toHaveLength(ATTRIBUTE_KEYS.length);
     expect(() => fresh.compute("02x01y2c")).toThrow(AttributeRegistryError);
-    expect(() => fresh.compute("02x01y2c")).toThrow(/isDots/u);
+    expect(() => fresh.compute("02x01y2c")).toThrow(/endsOnBorderRules/u);
   });
 
   it("scores the tile-crossing component delta on the Code as filed, not its unit", () => {
@@ -303,7 +328,9 @@ describe(AttributesService, () => {
     expect(
       catalog.filter(({ isPattern }) => isPattern).map(({ key }) => key),
     ).toStrictEqual([...PATTERN_ATTRIBUTE_KEYS]);
-    expect(catalog.find(({ key }) => key === "isDots")).toMatchObject({
+    expect(
+      catalog.find(({ key }) => key === "endsOnBorderRules"),
+    ).toMatchObject({
       category: "submatrix",
       documentationUrl: null,
       formula: null,
@@ -316,8 +343,8 @@ describe(AttributesService, () => {
   });
 
   it("refuses to store a negative number, which the bridge's above-0 cutoff would silently drop", async () => {
-    providers = providers.map((provider, index) =>
-      ATTRIBUTE_KEYS[index] === "dotCount"
+    providers = providers.map((provider) =>
+      claimedKey(provider) === "dotCount"
         ? fake("dotCount", "number", -1)
         : provider,
     );
@@ -331,8 +358,8 @@ describe(AttributesService, () => {
   });
 
   it("refuses to store a NaN number, which fails both comparisons against 0", async () => {
-    providers = providers.map((provider, index) =>
-      ATTRIBUTE_KEYS[index] === "dotCount"
+    providers = providers.map((provider) =>
+      claimedKey(provider) === "dotCount"
         ? fake("dotCount", "number", Number.NaN)
         : provider,
     );
@@ -350,12 +377,14 @@ describe(AttributesService, () => {
 
     expect(NUMERIC_ATTRIBUTE_KEYS[0]).toBe("aNortheastHalfLatinCount");
     expect(attributes.aNortheastHalfLatinCount).toBe(0);
-    expect(Object.keys(stored)).toStrictEqual(NUMERIC_ATTRIBUTE_KEYS.slice(1));
+    expect(
+      Object.keys(stored).filter((key) => !BOOLEAN_ATTRIBUTE_KEY_SET.has(key)),
+    ).toStrictEqual(NUMERIC_ATTRIBUTE_KEYS.slice(1));
     expect(stored.dotCount).toBe(attributes.dotCount);
     expect(stored.aSoutheastLatinCount).toBe(attributes.aSoutheastLatinCount);
   });
 
-  it("stores no boolean key when none of them hold, and isReducible only when the Code is reducible", () => {
+  it("stores only the boolean keys that hold, and isReducible only when the Code is reducible", () => {
     const attributes = service.compute("02x01y2c");
 
     const irreducible = service.stored(attributes, false);
@@ -363,15 +392,15 @@ describe(AttributesService, () => {
 
     expect(
       BOOLEAN_ATTRIBUTE_KEYS.filter((key) => key in irreducible),
-    ).toStrictEqual([]);
+    ).toStrictEqual(BOOLEAN_ATTRIBUTE_KEYS.filter((key) => attributes[key]));
     expect(irreducible).not.toHaveProperty("isReducible");
     expect(reducible.isReducible).toBe(true);
   });
 
   it("stores true under every boolean key that holds, after every number, then isReducible last", async () => {
-    providers = providers.map((provider, index) =>
-      ATTRIBUTE_KEYS[index] === "isDots"
-        ? fake("isDots", "boolean", true)
+    providers = providers.map((provider) =>
+      claimedKey(provider) === "endsOnBorderRules"
+        ? fake("endsOnBorderRules", "boolean", true)
         : provider,
     );
     const fresh = await registry();
@@ -379,10 +408,7 @@ describe(AttributesService, () => {
 
     const stored = fresh.stored(attributes, true);
 
-    expect(Object.keys(stored).slice(-2)).toStrictEqual([
-      "isDots",
-      "isReducible",
-    ]);
-    expect(stored.isDots).toBe(true);
+    expect(Object.keys(stored).at(-1)).toBe("isReducible");
+    expect(stored.endsOnBorderRules).toBe(true);
   });
 });

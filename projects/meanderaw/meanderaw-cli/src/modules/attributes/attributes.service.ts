@@ -14,6 +14,7 @@ import {
   PATTERN_ATTRIBUTE_KEY_SET,
 } from "./attributes.constants";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
+import { AttributeExpressionsService } from "./modules/attribute-expressions/attribute-expressions.service";
 import { TileCrossingComponentDeltaCountAttributeService } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-attribute/tile-crossing-component-delta-count-attribute.service";
 
 import type {
@@ -34,9 +35,8 @@ import type { CharacteristicRecord } from "@codebase/meanderaw-db";
 import type { OnApplicationBootstrap } from "@nestjs/common";
 
 /**
- * Orchestrates every registered attribute evaluator. It discovers them through Nest's
- * `DiscoveryService`, checks them against the key lists at boot, and fills one
- * {@link Attributes} record per Code from a shared context.
+ * Fills one {@link Attributes} record per Code: measured by the evaluators it
+ * discovers through Nest's `DiscoveryService`, then combined by their trees.
  *
  * It also reduces a record to the sparse map a meander row stores.
  */
@@ -51,11 +51,20 @@ export class AttributesService implements OnApplicationBootstrap {
     private readonly contextService: AttributeContextService,
     @Inject(DiscoveryService)
     private readonly discoveryService: DiscoveryService,
+    @Inject(AttributeExpressionsService)
+    private readonly expressionsService: AttributeExpressionsService,
     @Inject(TileCrossingComponentDeltaCountAttributeService)
     private readonly tileCrossingComponentDeltaCountService: TileCrossingComponentDeltaCountAttributeService,
-  ) {}
+  ) {
+    this.combined = new Map(
+      expressionsService.metadata().map((metadata) => [metadata.key, metadata]),
+    );
+  }
 
   // 🔐 Private Fields
+
+  /** The catalog entries of the attributes trees define, by key. */
+  private readonly combined: ReadonlyMap<string, AttributeMetadata>;
 
   /** Evaluators in key-list order, found at boot or lazily. */
   private registered: readonly AttributeEvaluator[] | undefined;
@@ -110,15 +119,7 @@ export class AttributesService implements OnApplicationBootstrap {
       byKey.set(evaluator.metadata.key, evaluator);
     }
 
-    return ATTRIBUTE_KEYS.map((key) => {
-      const evaluator = byKey.get(key);
-      if (evaluator === undefined) {
-        throw new AttributeRegistryError(
-          `No evaluator is registered for attribute "${key}"`,
-        );
-      }
-      return evaluator;
-    });
+    return ATTRIBUTE_KEYS.flatMap((key) => this.measurer(key, byKey.get(key)));
   }
 
   /** One evaluator's value for a context, keyed by its attribute. */
@@ -177,6 +178,26 @@ export class AttributesService implements OnApplicationBootstrap {
     );
   }
 
+  /** The evaluator a key needs: none when a tree defines it, else one. */
+  private measurer(
+    key: AttributeKey,
+    evaluator: AttributeEvaluator | undefined,
+  ): readonly AttributeEvaluator[] {
+    if (this.combined.has(key)) {
+      if (evaluator === undefined) return [];
+      throw new AttributeRegistryError(
+        `Attribute "${key}" has both an evaluator and an expression`,
+      );
+    }
+    if (evaluator === undefined) {
+      throw new AttributeRegistryError(
+        `No evaluator is registered for attribute "${key}"`,
+      );
+    }
+
+    return [evaluator];
+  }
+
   /** The value type a key's list promises. */
   private valueTypeOf(key: string): AttributeValueType<AttributeValue> {
     return BOOLEAN_ATTRIBUTE_KEY_SET.has(key) ? "boolean" : "number";
@@ -230,11 +251,15 @@ export class AttributesService implements OnApplicationBootstrap {
     ];
   }
 
-  /** Every attribute of a Code's repeating unit, computed by every evaluator from one shared context. */
+  /** Every attribute of a Code's repeating unit: measured from one shared context, then combined. */
   public compute(code: Code | CodeObject): Attributes {
     const context = this.contextService.create(code);
-    const values = Object.fromEntries(
+    const measured = Object.fromEntries(
       this.evaluators().map((evaluator) => this.entry(evaluator, context)),
+    );
+    const values = Object.assign(
+      measured,
+      this.expressionsService.evaluate(measured, context),
     );
 
     this.assertAttributes(values);
@@ -252,7 +277,13 @@ export class AttributesService implements OnApplicationBootstrap {
 
   /** Every registered attribute's metadata, in key-list order. */
   public metadata(): readonly AttributeMetadata[] {
-    return this.evaluators().map((evaluator) => evaluator.metadata);
+    const measured = new Map<string, AttributeMetadata>(
+      this.evaluators().map(({ metadata }) => [metadata.key, metadata]),
+    );
+
+    return ATTRIBUTE_KEYS.flatMap(
+      (key) => this.combined.get(key) ?? measured.get(key) ?? [],
+    );
   }
 
   /**
