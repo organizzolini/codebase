@@ -3,7 +3,7 @@ import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
 // 🧬 Entities
 
 /**
- * Shared fields of a tag root and any tag value beneath it.
+ * Shared fields of a tag field and its values.
  */
 @ObjectType({ isAbstract: true })
 class EventFacetNodeEntity {
@@ -48,7 +48,7 @@ class EventFacetNodeEntity {
 
   @Field(() => String, {
     description:
-      "The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.",
+      "The tag's display name; a value's is prefixed with its field's name when another value shares it.",
   })
   name!: string;
 
@@ -57,6 +57,13 @@ class EventFacetNodeEntity {
     nullable: true,
   })
   note!: null | string;
+
+  @Field(() => String, {
+    description:
+      "For display only: the heading a field sits under, or the section of its field's list a value sits in.",
+    nullable: true,
+  })
+  section!: null | string;
 
   @Field(() => String, {
     description: "The tag's name as a slug, unique among its siblings.",
@@ -71,32 +78,24 @@ class EventFacetNodeEntity {
 export class EventFacetValueEntity extends EventFacetNodeEntity {
   @Field(() => Int, {
     description:
-      "The events that carry the tag or any tag beneath it, among those that touch the days of the date filter, or all of them with none.",
+      "The events that carry the tag, among those that touch the days of the date filter, or all of them with none.",
   })
   count!: number;
 
   @Field(() => Int, {
-    description:
-      "How far beneath its root the tag sits by this path, so a root's children are 1.",
+    deprecationReason: "Tags are flat: every value is 1 deep.",
   })
   depth!: number;
 
-  @Field(() => [String], {
-    description:
-      "The names from beneath the root down to this tag along `path`, for display.",
-  })
+  @Field(() => [String], { deprecationReason: "Read name." })
   names!: string[];
 
   @Field(() => [String], {
-    description:
-      "The names of the other parents the tag sits under, for display, when it has several; empty for a tag with one. Each parent lists the tag as a value of its own, with this id.",
+    deprecationReason: "Every value has one parent, its field.",
   })
   parents!: string[];
 
-  @Field(() => String, {
-    description:
-      "The slugs from beneath the root down to this tag by one of its paths, joined by `_`; a tag with several parents is listed once a path.",
-  })
+  @Field(() => String, { deprecationReason: "Read slug." })
   path!: string;
 }
 
@@ -107,7 +106,7 @@ export class EventFacetValueEntity extends EventFacetNodeEntity {
 @ObjectType({ isAbstract: true })
 export class EventFacetEntity extends EventFacetNodeEntity {
   @Field(() => [EventFacetValueEntity], {
-    description: "The tags beneath the root, depth first.",
+    description: "The field's values, in rank order.",
   })
   values!: EventFacetValueEntity[];
 }

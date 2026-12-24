@@ -30,8 +30,8 @@ const EVENT: GraphQLData<CalendarEventEntity> = {
       depth: 1,
       id: "a",
       name: "Mars",
-      names: ["Planet", "Mars"],
-      path: "planet_mars",
+      names: ["Body", "Mars"],
+      path: "body_mars",
       slug: "mars",
     },
     {
@@ -46,8 +46,8 @@ const EVENT: GraphQLData<CalendarEventEntity> = {
       depth: 1,
       id: "c",
       name: "Mars",
-      names: ["Planetary", "Mars"],
-      path: "planetary_mars",
+      names: ["Focal Body", "Mars Focal"],
+      path: "focal-body_mars-focal",
       slug: "mars",
     },
   ],
@@ -162,7 +162,7 @@ describe(SelectionService, () => {
       expect.hasAssertions();
 
       expect(
-        service.sanitize({ tags: ["sign_zodiac_nowhere", TAG] }, index),
+        service.sanitize({ tags: ["sign_nowhere", TAG] }, index),
       ).toStrictEqual({
         columns: null,
         tagPaths: [],
@@ -216,7 +216,7 @@ describe(SelectionService, () => {
     it("keeps only the tags beneath a selected tag", () => {
       const [event] = service.apply([EVENT], {
         columns: null,
-        tagPaths: ["planet", "sign"],
+        tagPaths: ["body", "sign"],
       });
 
       expect(event?.tags.map((tag) => tag.id)).toStrictEqual(["a", "b"]);
@@ -226,7 +226,7 @@ describe(SelectionService, () => {
       const [none] = service.apply([EVENT], { columns: null, tagPaths: [] });
       const [itself] = service.apply([EVENT], {
         columns: null,
-        tagPaths: ["planet_mars"],
+        tagPaths: ["body_mars"],
       });
 
       expect(none?.tags).toStrictEqual([]);

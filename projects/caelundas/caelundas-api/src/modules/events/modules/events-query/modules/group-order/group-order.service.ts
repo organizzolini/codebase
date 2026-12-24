@@ -149,20 +149,18 @@ export class GroupOrderService {
     ];
   }
 
-  /** The level's heading of each tag with a path at it, by the tag's key. */
+  /** The level's heading of each tag it picks, by the tag's key. */
   private listHeadings(
     level: EventGroupLevel,
     index: TagIndex,
   ): (GroupHeading & { key: string })[] {
-    return (
-      [...index.idByKey.keys()]
-        .map((key) => ({
-          ...this.groupingService.describe(level, key, index),
-          key,
-        }))
-        // A tag with a path ranks by it, not by its key.
-        .filter(({ key, rank }) => rank !== key)
-    );
+    return level.tags.flatMap((id) => {
+      const key = index.keyById.get(id);
+
+      return key === undefined
+        ? []
+        : [{ ...this.groupingService.describe(level, key, index), key }];
+    });
   }
 
   /** Each month's number and name. */

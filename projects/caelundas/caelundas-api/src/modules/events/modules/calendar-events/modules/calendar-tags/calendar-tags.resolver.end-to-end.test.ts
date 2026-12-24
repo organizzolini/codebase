@@ -7,7 +7,6 @@ import {
   seedEvents,
   seedFilterTags,
   startEventsApplication,
-  tagCalendarEvent,
 } from "../../../../../../../testing/events-application";
 import { tagRepository } from "../../../../../../../testing/tags/tag-repository";
 
@@ -120,21 +119,12 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
   beforeAll(async () => {
     application = await startEventsApplication();
     await seedEvents(application.database);
-    const filterTags = await seedFilterTags(application.database);
+    await seedFilterTags(application.database);
     const tags = tagRepository(application.database.dataSource);
+    const body = await tags.findOneByOrFail({ key: "body" });
 
-    const bodyPlanet = await tags.save(
-      tags.create({
-        name: "Planet",
-        parent: filterTags.body,
-        slug: "planet",
-      }),
-    );
-    const bodyPlanetMars = await tags.save(
-      tags.create({ name: "Mars", parent: bodyPlanet, slug: "mars" }),
-    );
-    const bodyPlanetVenus = await tags.save(
-      tags.create({ name: "Venus", parent: bodyPlanet, slug: "venus" }),
+    const venus = await tags.save(
+      tags.create({ name: "Venus", parent: body, slug: "venus" }),
     );
 
     blockedTag = await tags.save(
@@ -156,17 +146,11 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     await rawTags.update(unselectableTag.id, { isSelectable: false });
     await rawTags.update(unsortableTag.id, { isSortable: false });
 
-    await tagCalendarEvent(application.database, "Mars Retrograde", [
-      bodyPlanetMars,
-    ]);
-    await tagCalendarEvent(application.database, "Moon Conjunct Mars", [
-      bodyPlanetMars,
-    ]);
     await insertCalendarEvent(application.database, {
       end: "2026-04-02T10:00:00.000Z",
       name: "April Crossing",
       start: "2026-04-01T12:00:00.000Z",
-      tags: [bodyPlanetVenus],
+      tags: [venus],
       timezone: "America/New_York",
     });
 
@@ -182,12 +166,12 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
 
     const fromTags = await readTags();
     const bodyRoot = fromTags.find((root) => root.id === "body");
-    const planetValue = bodyRoot?.values.find(
-      (value) => value.id === "body_planet",
+    const marsValue = bodyRoot?.values.find(
+      (value) => value.id === "body_mars",
     );
 
     expect(bodyRoot?.isDerived).toBe(false);
-    expect(planetValue?.count).toBe(3);
+    expect(marsValue?.count).toBe(2);
     expect(
       fromTags.some((root) => root.id === "duration" && root.isDerived),
     ).toBe(true);
@@ -216,7 +200,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
           {
             field: "body",
             operator: "IS_ANY_OF",
-            values: ["body_planet_mars"],
+            values: ["body_mars"],
           },
         ],
       }),
@@ -226,18 +210,16 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     const combinedBody = combinedTags.find((root) => root.id === "body");
 
     expect(
-      dateBody?.values.find((value) => value.id === "body_planet_mars")?.count,
+      dateBody?.values.find((value) => value.id === "body_mars")?.count,
     ).toBe(2);
     expect(
-      dateBody?.values.find((value) => value.id === "body_planet_venus")?.count,
+      dateBody?.values.find((value) => value.id === "body_venus")?.count,
     ).toBe(0);
     expect(
-      combinedBody?.values.find((value) => value.id === "body_planet_mars")
-        ?.count,
+      combinedBody?.values.find((value) => value.id === "body_mars")?.count,
     ).toBe(2);
     expect(
-      combinedBody?.values.find((value) => value.id === "body_planet_venus")
-        ?.count,
+      combinedBody?.values.find((value) => value.id === "body_venus")?.count,
     ).toBe(0);
   });
 
@@ -246,7 +228,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
 
     const [marsTags, marchTags] = await Promise.all([
       readTags({
-        filtering: [{ operator: "IS_ANY_OF", values: ["body_planet_mars"] }],
+        filtering: [{ operator: "IS_ANY_OF", values: ["body_mars"] }],
       }),
       readTags({
         filtering: [{ operator: "IS_ANY_OF", values: ["month_2026_03"] }],
@@ -256,26 +238,23 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     const marsBodyRoot = marsTags.find((root) => root.id === "body");
 
     expect(
-      marsBodyRoot?.values.find((value) => value.id === "body_planet_mars"),
+      marsBodyRoot?.values.find((value) => value.id === "body_mars"),
     ).toMatchObject({
       count: 2,
-      names: ["Planet", "Mars"],
-      path: "planet_mars",
+      names: ["Mars"],
+      path: "mars",
     });
     expect(
-      marsBodyRoot?.values.find((value) => value.id === "body_planet_venus")
-        ?.count,
+      marsBodyRoot?.values.find((value) => value.id === "body_venus")?.count,
     ).toBe(0);
 
     const marchBodyRoot = marchTags.find((root) => root.id === "body");
 
     expect(
-      marchBodyRoot?.values.find((value) => value.id === "body_planet_mars")
-        ?.count,
+      marchBodyRoot?.values.find((value) => value.id === "body_mars")?.count,
     ).toBe(2);
     expect(
-      marchBodyRoot?.values.find((value) => value.id === "body_planet_venus")
-        ?.count,
+      marchBodyRoot?.values.find((value) => value.id === "body_venus")?.count,
     ).toBe(0);
   });
 
@@ -306,21 +285,19 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
           {
             field: "tag:body",
             operator: "IS_ANY_OF",
-            values: ["body_planet_mars"],
+            values: ["body_mars"],
           },
         ],
       }),
       application.query(TAGS_QUERY, {
-        filtering: [
-          { operator: "IS_ANY_OF", values: ["tag:body_planet_mars"] },
-        ],
+        filtering: [{ operator: "IS_ANY_OF", values: ["tag:body_mars"] }],
       }),
       application.query(TAGS_QUERY, {
         filtering: [
           {
             field: "unknown_field",
             operator: "IS_ANY_OF",
-            values: ["body_planet_mars"],
+            values: ["body_mars"],
           },
         ],
       }),
@@ -328,7 +305,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
         grouping: [[blockedTag.slug]],
       }),
       application.query(TAGS_QUERY, {
-        grouping: [["tag:body_planet"]],
+        grouping: [["tag:body"]],
       }),
       application.query(TAGS_QUERY, {
         grouping: [["unknown_tag"]],
@@ -337,7 +314,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
         sorting: [{ field: unsortableTag.slug, order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
-        sorting: [{ field: "tag:body_planet", order: "ASCENDING" }],
+        sorting: [{ field: "tag:body", order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
         sorting: [{ field: "unknown_tag", order: "ASCENDING" }],
@@ -346,7 +323,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
         selection: [unselectableTag.slug],
       }),
       application.query(TAGS_QUERY, {
-        selection: ["tag:body_planet"],
+        selection: ["tag:body"],
       }),
       application.query(TAGS_QUERY, {
         selection: ["unknown_tag"],

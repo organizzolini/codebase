@@ -7,7 +7,6 @@ import {
   createTagIndex,
   createTags,
 } from "../../../../../testing/tags/tag-index";
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 
 import { MAXIMUM_GROUP_LEVELS, NO_GROUP_RANK } from "./grouping.constants";
@@ -18,13 +17,8 @@ import type { TagSpec } from "../../../../../testing/tags/tag-index";
 import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevel } from "./grouping.types";
 
-const naturalOrder = new NaturalOrderService();
 const periods = new GroupingPeriodsService();
-const service = new GroupingService(
-  naturalOrder,
-  periods,
-  createMock<TagsService>(),
-);
+const service = new GroupingService(periods, createMock<TagsService>());
 
 /** Builds GroupingService over a real TagIndex for sanitize tests. */
 async function buildWithTags(
@@ -34,41 +28,18 @@ async function buildWithTags(
 
   return {
     index,
-    service: new GroupingService(naturalOrder, periods, tags),
+    service: new GroupingService(periods, tags),
   };
 }
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
-const PLANET = "0199b1a0-0000-7000-8000-000000000003";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
-const RETROGRADE = "0199b1a0-0000-7000-8000-000000000004";
-const PLANET_KEY = "body_planet";
-const MARS_KEY = "body_planet_mars";
+const MARS_KEY = "body_mars";
 
-/** The graph the tag levels read: Planet / Mars / Retrograde. */
+/** The graph the tag levels read: Body / Mars. */
 const INDEX = createTagIndex([
   {
-    children: [
-      {
-        children: [
-          {
-            children: [
-              {
-                id: RETROGRADE,
-                key: "body_planet_mars_retrograde",
-                name: "Retrograde",
-              },
-            ],
-            id: MARS,
-            key: MARS_KEY,
-            name: "Mars",
-          },
-        ],
-        id: PLANET,
-        key: PLANET_KEY,
-        name: "Planet",
-      },
-    ],
+    children: [{ id: MARS, key: MARS_KEY, name: "Mars" }],
     id: ROOT,
     key: "body",
     name: "Body",
@@ -89,7 +60,7 @@ describe(GroupingService, () => {
 
     const { instance } = await buildTestingModule(GroupingService, {
       mocks: [TagsService],
-      providers: [GroupingPeriodsService, NaturalOrderService],
+      providers: [GroupingPeriodsService],
     });
 
     expect(instance).toBeInstanceOf(GroupingService);
@@ -149,30 +120,23 @@ describe(GroupingService, () => {
       ).toMatchObject({ key: MARS_KEY, label: "Mars" });
     });
 
-    it("names a tag key by the path the level places it on", async () => {
+    it("names a tag key and ranks it by its path", async () => {
       expect.hasAssertions();
 
       const index = await INDEX;
-      const levels = [
-        level(`tag:${ROOT}`, { depth: 2 }),
-        level("tag:", { parent: PLANET }),
-        level("tag:", { tags: [MARS] }),
-      ];
 
-      for (const grouping of levels) {
-        expect(service.describe(grouping, MARS_KEY, index)).toMatchObject({
-          key: MARS_KEY,
-          label: index.nodes.get(MARS)?.label,
-        });
-      }
-
-      // Without a depth, a root level places only its direct children.
       expect(
-        service.describe(level(`tag:${ROOT}`), MARS_KEY, index),
-      ).toMatchObject({ key: MARS_KEY, rank: MARS_KEY });
-      expect(
-        service.describe(level(`tag:${ROOT}`), "nobody", index),
-      ).toStrictEqual({ key: "nobody", label: "nobody", rank: "nobody" });
+        service.describe(level("tag:*", { tags: [MARS] }), MARS_KEY, index),
+      ).toStrictEqual({
+        key: MARS_KEY,
+        label: "Mars",
+        rank: "00000:body_00000:mars",
+      });
+      expect(service.describe(level("tag:*"), "nobody", index)).toStrictEqual({
+        key: "nobody",
+        label: "nobody",
+        rank: "nobody",
+      });
     });
   });
 
@@ -189,11 +153,11 @@ describe(GroupingService, () => {
 
       expect(
         service.parse({
-          levels: [{ field: "year" }, { depth: 2, field: `tag:${ROOT}` }],
+          levels: [{ field: "year" }, { field: `tag:${ROOT}`, tags: null }],
         }),
       ).toStrictEqual([
         { field: "year", tags: [] },
-        { depth: 2, field: `tag:${ROOT}`, tags: [] },
+        { field: `tag:${ROOT}`, tags: [] },
       ]);
     });
 
@@ -210,17 +174,6 @@ describe(GroupingService, () => {
       expect(() =>
         service.parse({ levels: [...most, { field: "hour" }] }),
       ).toThrow("too_big");
-    });
-
-    it("refuses a depth beyond the deepest a grouping may reach", () => {
-      expect.hasAssertions();
-
-      expect(() =>
-        service.parse({ levels: [{ depth: 17, field: `tag:${ROOT}` }] }),
-      ).toThrow("depth");
-      expect(() =>
-        service.parse({ levels: [{ depth: 0, field: `tag:${ROOT}` }] }),
-      ).toThrow("depth");
     });
   });
 
@@ -261,9 +214,7 @@ describe(GroupingService, () => {
 
       expect(
         grouped.sanitize(index, [
-          { field: "tag:root", parent: "root_kept" },
-          { field: "tag:root", parent: "sign_zodiac_nowhere" },
-          { depth: 2, field: "tag:*" },
+          { field: "tag:*" },
           { field: "day" },
           {
             field: "month",
@@ -274,14 +225,11 @@ describe(GroupingService, () => {
               "during-day",
             ],
           },
-          { field: "tag:root", tags: ["root_kept", "sign_zodiac_nowhere"] },
-          { field: "tag:no-group", tags: ["root_kept"] },
+          { field: "tag:root", tags: ["root_kept", "sign_nowhere"] },
         ]),
       ).toStrictEqual({
         levels: [
-          { field: `tag:${rootId}`, parent: keptId },
-          { field: `tag:${rootId}`, parent: "" },
-          { depth: 2, field: "tag:*" },
+          { field: "tag:*" },
           { field: "day" },
           {
             field: "month",
@@ -293,7 +241,6 @@ describe(GroupingService, () => {
             ],
           },
           { field: `tag:${rootId}`, tags: [keptId, ""] },
-          { field: `tag:${hiddenId}`, tags: [keptId] },
         ],
       });
     });
@@ -320,16 +267,19 @@ describe(GroupingService, () => {
       ]);
 
       expect(() =>
-        grouped.sanitize(index, [{ field: "tag:no-group" }]),
-      ).toThrow(/no-group.*isGroupable/u);
-      expect(() =>
-        grouped.sanitize(index, [{ field: "tag:root", parent: "no-group" }]),
+        grouped.sanitize(index, [
+          { field: "tag:no-group", tags: ["root_kept"] },
+        ]),
       ).toThrow(/no-group.*isGroupable/u);
       expect(() =>
         grouped.sanitize(index, [
-          { field: "tag:root", tags: ["no-group", "root_kept"] },
+          { field: "tag:*", tags: ["no-group", "root_kept"] },
         ]),
       ).toThrow(/no-group.*isGroupable/u);
+      // A field is picked by its own flag, not by its values'.
+      expect(() =>
+        grouped.sanitize(index, [{ field: "tag:root", tags: ["no-group"] }]),
+      ).not.toThrow();
     });
 
     it("resolves stored tags starting with a time prefix before checking time entries", async () => {
@@ -371,35 +321,18 @@ describe(GroupingService, () => {
     it("checks single levels and lists via keepLevel and sanitizeLevels", () => {
       expect.hasAssertions();
 
-      expect(() =>
-        service.keepLevel({ field: "tag:root", parent: "header" }, BLOCKED),
-      ).toThrow(/header.*isGroupable/u);
       expect(() => service.keepLevel({ field: "tag:header" }, BLOCKED)).toThrow(
         /header.*isGroupable/u,
       );
       expect(() =>
         service.keepLevel(
-          { field: "tag:root", tags: ["header", "leaf"] },
+          { field: "tag:*", tags: ["header", "leaf"] },
           BLOCKED,
         ),
       ).toThrow(/header.*isGroupable/u);
       expect(service.keepLevel(null, BLOCKED)).toBeUndefined();
-      expect(
-        service.keepLevel({ field: "tag:header", tags: ["leaf"] }, BLOCKED),
-      ).toStrictEqual({ field: "tag:header", tags: ["leaf"] });
       expect(service.keepLevel({ field: "day" }, BLOCKED)).toStrictEqual({
         field: "day",
-      });
-      expect(
-        service.keepLevel(
-          { depth: 2, field: "tag:root", parent: "leaf", tags: ["leaf"] },
-          BLOCKED,
-        ),
-      ).toStrictEqual({
-        depth: 2,
-        field: "tag:root",
-        parent: "leaf",
-        tags: ["leaf"],
       });
       expect(service.sanitizeLevels(null, BLOCKED)).toBeNull();
       expect(service.sanitizeLevels(undefined, BLOCKED)).toBeUndefined();
@@ -408,7 +341,7 @@ describe(GroupingService, () => {
       ).toStrictEqual([{ field: "day" }]);
       expect(() =>
         service.sanitizeLevels(
-          [{ field: "day" }, { field: "tag:root", parent: "header" }],
+          [{ field: "day" }, { field: "tag:header" }],
           BLOCKED,
         ),
       ).toThrow(/header.*isGroupable/u);

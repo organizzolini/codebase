@@ -9,7 +9,7 @@ import type {
 import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type { SortLevel, TagRanks } from "../sorting/sorting.types";
+import type { SortLevel } from "../sorting/sorting.types";
 
 // 🏷️ Types
 
@@ -34,12 +34,11 @@ export interface EventsQuery {
   metrics: readonly CatalogMetric[];
   /** The page of groups or events. */
   page: Page;
-  ranks: TagRanks;
   /** The order of the groups, or of the events. */
   sort: readonly SortLevel[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;
-  /** The tags each group counts the paths beneath. */
+  /** The tags whose distinct values each group counts. */
   tags: readonly string[];
   /** The zone days and instants are read in. */
   zone: string;

@@ -8,23 +8,13 @@ import { NaturalOrderService } from "./modules/natural-order/natural-order.servi
 import { FACET_FLAGS, PATH_SEPARATOR, RANK_WIDTH } from "./tags.constants";
 
 import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
-import type { RankedName } from "./modules/natural-order/natural-order.types";
-import type {
-  FacetOperation,
-  FacetRow,
-  TagIndex,
-  TagNode,
-  TagPath,
-} from "./tags.types";
+import type { FacetOperation, TagIndex, TagNode, TagPath } from "./tags.types";
 import type { GraphQLData } from "@codebase/interface";
-import type {
-  GraphDescendantsTree,
-  GraphRepository,
-} from "@codebase/persistence";
+import type { GraphRepository } from "@codebase/persistence";
 
 /**
- * Owns the tag graph's reading: the index of every tag and path, and the facet
- * rows and facets it makes.
+ * Owns the tags' reading: the index of every field and value, and the facets
+ * it makes.
  */
 @Injectable()
 export class TagsService {
@@ -43,229 +33,72 @@ export class TagsService {
   // 🔏 Private Methods
 
   /**
-   * The path to a node: its parent's path carried one level further.
+   * Prefixes a value name that another value shares with its field's name.
    */
-  private buildPath(
-    node: GraphDescendantsTree<Tag>,
-    parent: null | TagPath,
-  ): TagPath {
-    const rank = String(node.rank).padStart(RANK_WIDTH, "0");
-    const rankStep = `${rank}:${node.slug}`;
-    const own = {
-      name: node.name,
-      tagId: node.id,
-      tagKey: node.key,
-    };
+  private labelRepeats({
+    nodes,
+    paths,
+  }: Pick<TagIndex, "nodes" | "paths">): void {
+    const values = [...paths].filter(([, path]) => path.parentId !== null);
+    const uses = new Map<string, number>();
 
-    if (parent === null) {
-      return {
-        ...own,
-        depth: 0,
-        ids: [node.id],
-        names: [node.name],
-        parentId: null,
-        path: node.slug,
-        rankPath: rankStep,
-        rootId: node.id,
-        rootKey: node.key,
-      };
+    for (const [, { name }] of values) {
+      uses.set(name, (uses.get(name) ?? 0) + 1);
     }
 
+    for (const [id, { name, names }] of values) {
+      const node = nodes.get(id);
+
+      if (node !== undefined && (uses.get(name) ?? 0) > 1) {
+        node.label = `${String(names[0])} ${name}`;
+      }
+    }
+  }
+
+  /**
+   * A tag as the index holds it.
+   */
+  private toNode(tag: Tag): TagNode {
     return {
-      ...own,
-      depth: parent.depth + 1,
-      ids: [...parent.ids, node.id],
-      names: [...parent.names, node.name],
-      parentId: parent.tagId,
-      path: `${parent.path}${PATH_SEPARATOR}${node.slug}`,
-      rankPath: `${parent.rankPath}${PATH_SEPARATOR}${rankStep}`,
-      rootId: parent.rootId,
-      rootKey: parent.rootKey,
+      icon: tag.icon ?? null,
+      id: tag.id,
+      isDefaultGroup: tag.isDefaultGroup,
+      isFilterable: tag.isFilterable,
+      isGroupable: tag.isGroupable,
+      isSelectable: tag.isSelectable,
+      isSortable: tag.isSortable,
+      key: tag.key,
+      label: tag.name,
+      name: tag.name,
+      note: tag.note ?? null,
+      rank: tag.rank,
+      section: tag.section ?? null,
+      slug: tag.slug,
     };
   }
 
   /**
-   * Each tag's parents, by id, with the names along one path of each.
+   * The path to a tag: its field's path carried to it, or its own for a field.
    */
-  private collectParents(
-    rows: readonly FacetRow[],
-  ): Map<string, Map<string, readonly string[]>> {
-    const parentNames = new Map<string, Map<string, readonly string[]>>();
-
-    for (const row of rows) {
-      if (row.parentId !== null) {
-        const parents =
-          parentNames.get(row.id) ?? new Map<string, readonly string[]>();
-
-        parents.set(row.parentId, parents.get(row.parentId) ?? row.parentNames);
-        parentNames.set(row.id, parents);
-      }
-    }
-
-    return parentNames;
-  }
-
-  /**
-   * Labels tags that share a name using the nearest primary-path ancestor that tells them apart.
-   */
-  private labelDuplicates(
-    primary: ReadonlyMap<string, TagPath>,
-  ): Map<string, string> {
-    const byName = new Map<
-      string,
-      { ancestors: string[]; name: string; tagId: string }[]
-    >();
-
-    for (const path of primary.values()) {
-      const ancestors = path.names.slice(0, -1).toReversed();
-      const group = byName.get(path.name) ?? [];
-
-      group.push({ ancestors, name: path.name, tagId: path.tagId });
-      byName.set(path.name, group);
-    }
-
-    const labels = new Map<string, string>();
-
-    for (const group of byName.values()) {
-      if (group.length > 1) {
-        for (const entry of group) {
-          labels.set(entry.tagId, this.pickLabel(entry, group));
-        }
-      }
-    }
-
-    return labels;
-  }
-
-  /**
-   * Picks the nearest primary-path ancestor whose name differs from every colliding tag's.
-   */
-  private pickLabel(
-    entry: { ancestors: readonly string[]; name: string },
-    group: readonly { ancestors: readonly string[]; name: string }[],
-  ): string {
-    let chosen = entry.ancestors[0];
-    let peers = group.filter((other) => other !== entry);
-
-    for (const [step, ancestor] of entry.ancestors.entries()) {
-      chosen = ancestor;
-      peers = peers.filter((other) => other.ancestors[step] === ancestor);
-
-      if (peers.length === 0) {
-        break;
-      }
-    }
-
-    return chosen === undefined ? entry.name : `${chosen} ${entry.name}`;
-  }
-
-  /**
-   * Records that a tag sits under a parent, inheriting the parent's ancestors.
-   */
-  private recordAncestors(
-    id: string,
-    parentId: string,
-    found: {
-      ancestors: Map<string, Set<string>>;
-      children: Map<string, Set<string>>;
-    },
-  ): void {
-    const above = found.ancestors.get(id) ?? new Set<string>();
-
-    above.add(parentId);
-
-    for (const ancestor of found.ancestors.get(parentId) ?? []) {
-      above.add(ancestor);
-    }
-
-    found.ancestors.set(id, above);
-    found.children.set(
-      parentId,
-      (found.children.get(parentId) ?? new Set<string>()).add(id),
-    );
-  }
-
-  /**
-   * Records every node, key and path beneath one root's tree.
-   */
-  private recordTree(
-    tree: GraphDescendantsTree<Tag>,
-    found: {
-      ancestors: Map<string, Set<string>>;
-      children: Map<string, Set<string>>;
-      idByKey: Map<string, string>;
-      keyById: Map<string, string>;
-      nodes: Map<string, TagNode>;
-      paths: Map<string, TagPath[]>;
-    },
-  ): void {
-    const pending = [tree];
-
-    for (const node of pending) {
-      found.idByKey.set(node.key, node.id);
-      found.keyById.set(node.id, node.key);
-      found.nodes.set(node.id, {
-        icon: node.icon ?? null,
-        id: node.id,
-        isDefaultGroup: node.isDefaultGroup,
-        isFilterable: node.isFilterable,
-        isGroupable: node.isGroupable,
-        isSelectable: node.isSelectable,
-        isSortable: node.isSortable,
-        key: node.key,
-        label: node.name,
-        name: node.name,
-        note: node.note ?? null,
-        rank: node.rank,
-        slug: node.slug,
-      });
-      pending.push(...node.children);
-    }
-
-    this.walk(tree, null, found);
-  }
-
-  /**
-   * Walks one root's tree, recording each path, parent and child it holds.
-   */
-  private walk(
-    node: GraphDescendantsTree<Tag>,
-    parent: null | TagPath,
-    found: {
-      ancestors: Map<string, Set<string>>;
-      children: Map<string, Set<string>>;
-      paths: Map<string, TagPath[]>;
-    },
-  ): void {
-    const path = this.buildPath(node, parent);
-
-    found.paths.set(node.id, [...(found.paths.get(node.id) ?? []), path]);
-
-    if (parent !== null) {
-      this.recordAncestors(node.id, parent.tagId, found);
-    }
-
-    for (const child of node.children) {
-      this.walk(child, path, found);
-    }
+  private toPath(
+    tag: Tag,
+    field: null | TagPath,
+    fieldId: null | string,
+  ): TagPath {
+    const step = `${String(tag.rank).padStart(RANK_WIDTH, "0")}:${tag.slug}`;
+    return {
+      name: tag.name,
+      names: [...(field?.names ?? []), tag.name],
+      parentId: fieldId,
+      path:
+        field === null ? tag.slug : `${field.path}${PATH_SEPARATOR}${tag.slug}`,
+      rankPath:
+        field === null ? step : `${field.rankPath}${PATH_SEPARATOR}${step}`,
+      tagKey: tag.key,
+    };
   }
 
   // 🌎 Public Methods
-
-  /**
-   * The ids a set of directly carried tags stand for: themselves and their ancestors.
-   */
-  public closeIds(index: TagIndex, direct: readonly string[]): Set<string> {
-    const ids = new Set(direct);
-
-    for (const id of direct) {
-      for (const ancestor of index.ancestors.get(id) ?? []) {
-        ids.add(ancestor);
-      }
-    }
-
-    return ids;
-  }
 
   /**
    * The ids of the tags an operation's flag keeps out.
@@ -283,150 +116,61 @@ export class TagsService {
   }
 
   /**
-   * Reads the whole tag graph: each root with the tags beneath it, then every path, ancestor and child.
+   * Reads every field with its values, the values in their rank.
    */
   public async index(): Promise<TagIndex> {
     const roots = await this.tagRepository.getRoots();
-    const found = {
-      ancestors: new Map<string, Set<string>>(),
-      children: new Map<string, Set<string>>(),
-      idByKey: new Map<string, string>(),
-      keyById: new Map<string, string>(),
-      nodes: new Map<string, TagNode>(),
-      paths: new Map<string, TagPath[]>(),
-    };
+    const children = new Map<string, readonly string[]>();
+    const nodes = new Map<string, TagNode>();
+    const paths = new Map<string, TagPath>();
 
     for (const root of roots) {
-      this.recordTree(
-        await this.tagRepository.findDescendantsTree(root),
-        found,
+      const tree = await this.tagRepository.findDescendantsTree(root);
+      const values = tree.children.toSorted((left, right) =>
+        this.naturalOrderService.compareRanked(left, right),
       );
-    }
+      const field = this.toPath(tree, null, null);
 
-    const primary = new Map<string, TagPath>();
-
-    for (const [id, paths] of found.paths) {
-      const [first] = paths.toSorted(
-        (left, right) =>
-          left.depth - right.depth ||
-          this.naturalOrderService.compareText(left.rankPath, right.rankPath),
+      nodes.set(tree.id, this.toNode(tree));
+      paths.set(tree.id, field);
+      children.set(
+        tree.id,
+        values.map(({ id }) => id),
       );
 
-      if (first !== undefined) {
-        primary.set(id, first);
+      for (const value of values) {
+        nodes.set(value.id, this.toNode(value));
+        paths.set(value.id, this.toPath(value, field, tree.id));
       }
     }
 
-    const labels = this.labelDuplicates(primary);
-
-    for (const node of found.nodes.values()) {
-      node.label = labels.get(node.id) ?? node.name;
-    }
+    this.labelRepeats({ nodes, paths });
 
     return {
-      ancestors: found.ancestors,
-      children: new Map([...found.children].map(([id, ids]) => [id, [...ids]])),
-      idByKey: found.idByKey,
-      keyById: found.keyById,
-      nodes: found.nodes,
-      paths: found.paths,
-      primary,
+      children,
+      idByKey: new Map([...nodes.values()].map(({ id, key }) => [key, id])),
+      keyById: new Map([...nodes.values()].map(({ id, key }) => [id, key])),
+      nodes,
+      paths,
       roots: roots.map(({ id }) => id),
     };
   }
 
   /**
-   * One row a path each tag sits at, ordered by path, counting the events of each tag.
+   * Every field in its rank, each with its values and their event counts.
    */
-  public toFacetRows(
+  public toFacets(
     index: TagIndex,
     counts: ReadonlyMap<string, number> = new Map(),
-  ): FacetRow[] {
-    const rows: FacetRow[] = [];
+  ): GraphQLData<EventFacetEntity>[] {
+    const toNodes = (ids: readonly string[]): TagNode[] =>
+      ids.flatMap((id) => index.nodes.get(id) ?? []);
 
-    for (const paths of index.paths.values()) {
-      for (const path of paths) {
-        const node = index.nodes.get(path.tagId);
-        const root = index.nodes.get(path.rootId);
-
-        if (node === undefined || root === undefined) {
-          continue;
-        }
-
-        rows.push({
-          count: counts.get(path.tagId) ?? 0,
-          depth: path.depth,
-          icon: node.icon,
-          id: node.id,
-          isDefaultGroup: node.isDefaultGroup,
-          isFilterable: node.isFilterable,
-          isGroupable: node.isGroupable,
-          isSelectable: node.isSelectable,
-          isSortable: node.isSortable,
-          key: node.key,
-          label: node.label,
-          name: node.name,
-          namesBelowRoot: path.names.slice(1),
-          note: node.note,
-          parentId: path.parentId,
-          parentNames: path.names.slice(0, -1),
-          pathBelowRoot: path.path.slice(
-            root.slug.length + PATH_SEPARATOR.length,
-          ),
-          rank: node.rank,
-          rootId: path.rootId,
-          slug: node.slug,
-          tagRank: path.rankPath,
-        });
-      }
-    }
-
-    return rows.toSorted((left, right) => {
-      const leftPath = `${left.rootId}${left.pathBelowRoot}`;
-      const rightPath = `${right.rootId}${right.pathBelowRoot}`;
-
-      return this.naturalOrderService.compareText(leftPath, rightPath);
-    });
-  }
-
-  /**
-   * Assembles the tag roots, each with its tags, one value a path.
-   */
-  public toFacets(rows: readonly FacetRow[]): GraphQLData<EventFacetEntity>[] {
-    const facets = new Map<string, GraphQLData<EventFacetEntity>>();
-    const levelsByPath = new Map<string, RankedName[]>();
-    const parentNames = this.collectParents(rows);
-    const roots = this.facetsService.rankRoots(
-      rows.filter((row) => row.depth === 0),
-    );
-
-    for (const root of roots) {
-      facets.set(root.id, this.facetsService.toFacetRoot(root));
-    }
-
-    for (const row of rows) {
-      if (row.depth !== 0) {
-        levelsByPath.set(
-          `${row.key}\u0000${row.pathBelowRoot}`,
-          this.naturalOrderService.toRankedLevels(row.tagRank),
-        );
-        facets
-          .get(row.rootId)
-          ?.values.push(
-            this.facetsService.toFacetValue(row, parentNames.get(row.id)),
-          );
-      }
-    }
-
-    for (const facet of facets.values()) {
-      facet.values.sort((left, right) =>
-        this.naturalOrderService.compareRankedPaths(
-          levelsByPath.get(`${left.id}\u0000${left.path}`) ?? [],
-          levelsByPath.get(`${right.id}\u0000${right.path}`) ?? [],
-        ),
-      );
-    }
-
-    return [...facets.values()];
+    return this.facetsService.rankRoots(toNodes(index.roots)).map((field) => ({
+      ...this.facetsService.toFacetRoot(field),
+      values: toNodes(index.children.get(field.id) ?? []).map((value) =>
+        this.facetsService.toFacetValue(value, counts.get(value.id) ?? 0),
+      ),
+    }));
   }
 }

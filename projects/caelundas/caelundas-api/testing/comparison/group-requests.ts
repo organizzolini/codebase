@@ -7,7 +7,7 @@ const YEAR = [
 
 /** Tag, time, During, and mixed groupings. */
 const GROUPINGS = [
-  ["planet"],
+  ["body"],
   ["month"],
   ["week"],
   ["day"],
@@ -19,10 +19,10 @@ const GROUPINGS = [
   ["during_year"],
   ["during_week"],
   ["during_day"],
-  ["sign_zodiac_aries", "planet", "weekday_4", "month"],
-  ["during_month_2026_03", "sign_zodiac", "month_2026_03"],
+  ["sign_aries", "body", "weekday_4", "month"],
+  ["during_month_2026_03", "sign", "month_2026_03"],
   ["during_day", "year_2026"],
-  ["hour_12", "aspect_harmonic", "duration_weeks"],
+  ["hour_12", "harmonic", "duration_weeks"],
 ];
 
 /** Every reserved sort key, then catalog metrics. */
@@ -39,7 +39,7 @@ const SORTS = [
     "covered-duration",
   ].map((metric) => ({ metric, sortKey: "METRIC" })),
   { sortKey: "TAG" },
-  { sortKey: "TAG", tag: "planet" },
+  { sortKey: "TAG", tag: "body" },
   { sortKey: "TAG", tag: "sign" },
 ];
 
@@ -53,7 +53,7 @@ const LEVELS = [
     { metric: "name", sortKey: "METRIC" },
   ],
   [
-    { sortKey: "TAG", tag: "planet" },
+    { sortKey: "TAG", tag: "body" },
     { metric: "shortest-duration", sortDirection: "DESC", sortKey: "METRIC" },
   ],
 ];
@@ -65,7 +65,7 @@ const CENTURY_GROUPINGS = [
   ["day"],
   ["end_day"],
   ["during_month"],
-  ["month_2026_03", "year_1999", "planet", "weekday_4", "hour_12"],
+  ["month_2026_03", "year_1999", "body", "weekday_4", "hour_12"],
 ];
 
 /** The group sorts and pages the comparison runs. */
@@ -97,7 +97,7 @@ export function listGroupRequests(): ComparisonRequest[] {
       ),
     ),
   );
-  const twice = ["planet", "month", "during_week"].flatMap((level) =>
+  const twice = ["body", "month", "during_week"].flatMap((level) =>
     LEVELS.map((sorting) =>
       read(`groups ${level} by ${JSON.stringify(sorting)}`, {
         grouping: [[level]],
@@ -106,7 +106,7 @@ export function listGroupRequests(): ComparisonRequest[] {
     ),
   );
   const byCount = { metric: "count", sortDirection: "DESC", sortKey: "METRIC" };
-  const paged = ["planet", "during_week"].flatMap((level) =>
+  const paged = ["body", "during_week"].flatMap((level) =>
     [
       { page: 2, size: 3 },
       { page: 999, size: 3 },

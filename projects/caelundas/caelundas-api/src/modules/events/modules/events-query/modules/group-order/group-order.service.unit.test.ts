@@ -29,12 +29,12 @@ async function compile(
   const index = await createTagIndex([
     {
       children: [
-        { id: "ten", key: "planet_ten", name: "Harmonic 10", rank: 1 },
-        { id: "two", key: "planet_two", name: "Harmonic 2's", rank: 2 },
+        { id: "ten", key: "body_ten", name: "Harmonic 10", rank: 1 },
+        { id: "two", key: "body_two", name: "Harmonic 2's", rank: 2 },
       ],
-      id: "planet",
-      key: "planet",
-      name: "Planet",
+      id: "body",
+      key: "body",
+      name: "Body",
     },
   ]);
 
@@ -53,7 +53,7 @@ function written({ keys }: ReturnType<GroupOrderService["compile"]>): string {
 }
 
 /** A level over tags. */
-const BY_PLANET = [{ field: "tag:planet", tags: [] }];
+const BY_BODY = [{ field: "tag:body", tags: ["ten", "two"] }];
 
 describe(GroupOrderService, () => {
   it("resolves with its dependencies", async () => {
@@ -76,7 +76,7 @@ describe(GroupOrderService, () => {
       "asc",
     ]);
     expect(order.keys.at(-1)?.expression).toBe("k0");
-    expect(written(order)).not.toContain("case k0 when 'planet");
+    expect(written(order)).not.toContain("case k0 when 'body");
     expect(order.labelled).toStrictEqual([]);
   });
 
@@ -84,7 +84,7 @@ describe(GroupOrderService, () => {
     expect.hasAssertions();
 
     const order = await compile({
-      grouping: [...BY_PLANET, { field: "month", tags: [] }],
+      grouping: [...BY_BODY, { field: "month", tags: [] }],
     });
 
     expect(order.keys).toHaveLength(4);
@@ -97,13 +97,13 @@ describe(GroupOrderService, () => {
 
     const order = written(
       await compile({
-        grouping: BY_PLANET,
+        grouping: BY_BODY,
         sort: [{ direction: "asc", kind: "name" }],
       }),
     );
-    const own = /case k0 when 'planet_ten' then 1 when 'planet_two' then 2 /u;
+    const own = /case k0 when 'body_ten' then 1 when 'body_two' then 2 /u;
     const [, ten, two] =
-      /when 'planet_ten' then (\d+) when 'planet_two' then (\d+) else null end, case when k0 = '' then \d+ else case split_part/u.exec(
+      /when 'body_ten' then (\d+) when 'body_two' then (\d+) else null end, case when k0 = '' then \d+ else case split_part/u.exec(
         order,
       ) ?? [""];
 
@@ -118,13 +118,13 @@ describe(GroupOrderService, () => {
     expect.hasAssertions();
 
     const order = await compile({
-      places: new Map([["planet", "place0"]]),
+      places: new Map([["body", "place0"]]),
       sort: [
         ...(["count", "start", "end"] as const).map((kind) => ({
           direction: "desc" as const,
           kind,
         })),
-        { direction: "desc", kind: "tag", tag: "planet" },
+        { direction: "desc", kind: "tag", tag: "body" },
       ],
     });
 
@@ -142,7 +142,7 @@ describe(GroupOrderService, () => {
     expect.hasAssertions();
 
     const order = await compile({
-      sort: [{ direction: "asc", kind: "tag", tag: "planet" }],
+      sort: [{ direction: "asc", kind: "tag", tag: "body" }],
     });
 
     expect(order.keys).toHaveLength(2);

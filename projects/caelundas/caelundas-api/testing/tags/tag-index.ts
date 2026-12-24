@@ -37,6 +37,8 @@ export interface TagSpec {
   key?: string;
   name: string;
   rank?: number;
+  section?: string;
+  slug?: string;
 }
 
 /** The tree a graph repository answers for one tag. */
@@ -53,6 +55,7 @@ interface TagTree {
   name: string;
   note: null;
   rank: number;
+  section: null | string;
   slug: string;
 }
 
@@ -67,8 +70,7 @@ export async function createTagIndex(
 
 /**
  * Builds the real `TagsService` over a graph repository that answers with the
- * given roots, and reads the graph through it; a tag listed under two parents
- * is a spec written under each.
+ * given fields and their values, and reads the graph through it.
  */
 export async function createTags(
   roots: readonly TagSpec[],
@@ -114,6 +116,7 @@ function toTree(spec: TagSpec): TagTree {
     name: spec.name,
     note: null,
     rank: spec.rank ?? 0,
-    slug: spec.name.toLowerCase(),
+    section: spec.section ?? null,
+    slug: spec.slug ?? spec.name.toLowerCase().replaceAll(" ", "-"),
   };
 }

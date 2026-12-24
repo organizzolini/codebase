@@ -19,7 +19,7 @@ const service = new FilteringService(
   values,
 );
 
-const MARS_KEY = "planet_mars";
+const MARS_KEY = "body_mars";
 
 /** A group of rules, and groups when given. */
 function group(

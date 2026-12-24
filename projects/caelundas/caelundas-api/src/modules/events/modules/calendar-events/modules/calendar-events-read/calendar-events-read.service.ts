@@ -9,7 +9,6 @@ import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
-import { SortingService } from "../../../sorting/sorting.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 
 import type { MetricValueEntity } from "../../../../../metrics/metrics.entities";
@@ -44,7 +43,6 @@ export class CalendarEventsReadService {
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
-    private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -159,8 +157,6 @@ export class CalendarEventsReadService {
       index,
       metrics: selection.metrics,
       page: parsed.page,
-      // Each tag's place in facet order, which sorts by a tag read.
-      ranks: this.sortingService.rank(this.eventsService.rankFacets(index)),
       sort: parsed.sort,
       spanDates: parsed.overlapDates,
       tags: grouped ? selection.tags : [],
@@ -183,7 +179,7 @@ export class CalendarEventsReadService {
         column = `distinct_tag${String(tag)}`;
       }
 
-      // A tag with no path beneath it has no column, and counts none.
+      // A tag with no values has no column, and counts none.
       const value = row[column] ?? (tag === -1 ? null : 0);
 
       return { field, value: value === null ? null : Number(value) };

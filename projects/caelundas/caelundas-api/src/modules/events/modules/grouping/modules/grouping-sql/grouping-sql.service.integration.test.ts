@@ -33,28 +33,20 @@ const SOURCE: GroupingSource = {
 describe(GroupingSqlService, { timeout: 60_000 }, () => {
   let application: EventsApplication;
   let index: TagIndex;
-  let keys: Record<"aries" | "harmonic" | "planet" | "sign", string>;
 
   beforeAll(async () => {
     application = await startEventsApplication();
     const { database } = application;
     await seedEvents(database);
-    const tags = await seedFilterTags(database);
+    const { aries } = await seedFilterTags(database);
     await insertCalendarEvent(database, {
       end: "2026-04-14T10:00:00.000Z",
       name: "Long Watch",
       start: "2026-03-28T20:00:00.000Z",
-      tags: [tags.aries],
+      tags: [aries],
     });
     await ingestAnalyticalData(database);
     index = await database.module.get(TagsService, { strict: false }).index();
-    const keyOf = (id: string): string => index.keyById.get(id) ?? "";
-    keys = {
-      aries: keyOf(tags.aries.id),
-      harmonic: keyOf(tags.harmonic.id),
-      planet: keyOf(tags.planet.id),
-      sign: keyOf(tags.sign.id),
-    };
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -73,10 +65,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     return `with span_days as (select * from ${spanDays} as d)`;
   }
 
-  /**
-   * The `event|key` pairs each level holds, a line a level, tag keys written by
-   * their names since they differ by run.
-   */
+  /** The `event|key` pairs each level holds, a line a level. */
   async function pairs(
     levels: EventGroupLevelInput[],
     dates?: DateRange,
@@ -109,7 +98,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       );
       lines.push(
         rows
-          .map((row) => `${row.name}|${write(row.group_key)}`)
+          .map((row) => `${row.name}|${row.group_key}`)
           .toSorted()
           .join(", "),
       );
@@ -118,25 +107,17 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     return lines;
   }
 
-  /** A key with the run's tag keys written by their names. */
-  function write(key: string): string {
-    return Object.entries(keys).reduce(
-      (text, [name, tag]) => text.replaceAll(tag, name),
-      key,
-    );
-  }
-
-  it("groups by a tag's children and nests a calendar level under it", async () => {
+  it("groups by a field's values and nests a calendar level under it", async () => {
     expect.hasAssertions();
 
     const found = await pairs([
-      { field: `tag:${keys.sign}` },
+      { field: "tag:sign", tags: ["sign_aries", "sign_taurus"] },
       { field: "month" },
     ]);
 
     expect(found).toMatchInlineSnapshot(`
       [
-        "Equinox Watch|sign_zodiac, Long Watch|sign_zodiac, Mars Retrograde|sign_transit, Mars Retrograde|sign_zodiac, Sun Enters Aries|sign_transit, Sun Enters Aries|sign_zodiac",
+        "Equinox Watch|sign_aries, Long Watch|sign_aries, Mars Retrograde|sign_taurus, Sun Enters Aries|sign_aries",
         "Equinox Watch|month_2026_03, Long Watch|month_2026_03, Mars Retrograde|month_2026_03, Moon Conjunct Mars|month_2026_03, Sun Enters Aries|month_2026_03",
       ]
     `);
@@ -146,11 +127,13 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const found = await pairs([
-      { depth: 2, field: `tag:${keys.sign}` },
-      { depth: 2, field: `tag:${keys.planet}` },
-      { field: "tag:", parent: keys.planet },
+      { field: "tag:body", tags: ["body_mars", "body_moon"] },
+      { field: "tag:body-type", tags: ["body-type"] },
       { field: "tag:*" },
-      { field: "tag:", tags: [keys.aries, keys.planet, "weekday_4", "month"] },
+      {
+        field: "tag:*",
+        tags: ["sign_aries", "body", "weekday_4", "month"],
+      },
     ]);
     // A second grouping: one holds at most 16 levels.
     const derived = await pairs([
@@ -170,14 +153,13 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       { field: "during_week" },
     ]);
 
-    // Line two holds a leaf above the asked depth: nothing beneath `moon`.
+    // A field as its own pick holds the events carrying any of its values.
     expect(found).toMatchInlineSnapshot(`
       [
-        "Equinox Watch|aries, Long Watch|aries, Mars Retrograde|sign_transit_full, Mars Retrograde|sign_zodiac_taurus, Sun Enters Aries|aries, Sun Enters Aries|sign_transit_full",
-        "Mars Retrograde|planet_mars_retrograde, Moon Conjunct Mars|planet_moon",
-        "Mars Retrograde|planet_mars, Moon Conjunct Mars|planet_moon",
+        "Mars Retrograde|body_mars, Moon Conjunct Mars|body_mars, Moon Conjunct Mars|body_moon",
+        "Mars Retrograde|body-type, Moon Conjunct Mars|body-type",
         "",
-        "Equinox Watch|aries, Equinox Watch|month_2026_03, Long Watch|aries, Long Watch|month_2026_03, Mars Retrograde|month_2026_03, Mars Retrograde|planet, Moon Conjunct Mars|month_2026_03, Moon Conjunct Mars|planet, Sun Enters Aries|aries, Sun Enters Aries|month_2026_03",
+        "Equinox Watch|month_2026_03, Equinox Watch|sign_aries, Long Watch|month_2026_03, Long Watch|sign_aries, Mars Retrograde|body, Mars Retrograde|month_2026_03, Moon Conjunct Mars|body, Moon Conjunct Mars|month_2026_03, Sun Enters Aries|month_2026_03, Sun Enters Aries|sign_aries",
       ]
     `);
     expect(derived).toMatchInlineSnapshot(`
@@ -255,7 +237,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     const grouping = module.get(GroupingService, { strict: false });
     const levels = grouping.parse({
       levels: grouping.sanitize(index, [
-        { field: `tag:${keys.sign}` },
+        { field: "tag:sign", tags: ["sign_aries", "sign_taurus"] },
         { field: "during_month" },
       ]).levels,
     });
@@ -267,7 +249,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         {
           filterOperator: "is_any_of",
           path: [""],
-          values: [keys.aries],
+          values: ["sign_aries"],
         },
       ],
     });
@@ -289,16 +271,12 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
 
     expect(
       rows
-        .map(
-          (row) =>
-            `${write(row.sign)}|${write(row.month)}|${String(Number(row.count))}`,
-        )
+        .map((row) => `${row.sign}|${row.month}|${String(Number(row.count))}`)
         .toSorted(),
     ).toMatchInlineSnapshot(`
       [
-        "sign_transit|during_month_2026_03|1",
-        "sign_zodiac|during_month_2026_03|3",
-        "sign_zodiac|during_month_2026_04|1",
+        "sign_aries|during_month_2026_03|3",
+        "sign_aries|during_month_2026_04|1",
       ]
     `);
   });

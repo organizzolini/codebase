@@ -12,9 +12,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aphelion**: The point of Earth's orbit farthest from the Sun, reached in early July, marked on the ecliptic by `SkyfieldWheelService`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `aphelion` holds the lunar apogee.
 - **apside**: Either of the two ends of Earth's orbit, perihelion and aphelion, which `SkyfieldWheelService` places beside the ecliptic.
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
-- **aspect**: An angular relationship between two bodies, the root tag most calendar events are filed under.
+- **aspect**: An angular relationship between two bodies, also the fields, such as Simple Aspect, that class it.
 - **average**:
-- **beneath**:
 - **border**: The line between two IAU constellations, which `SkyfieldLinesService` samples along right ascension and declination.
 - **century**: A hundred years of events, the largest span the analytical reads are sized for.
 - **chiron**: A small body orbiting between Saturn and Uranus, plotted with its own glyph. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
@@ -27,9 +26,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **daylight**: As in daylight saving time, which makes some local days 23 or 25 hours long.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
 - **decade**: Ten years of events, a span the analytical reads are sized for.
-- **decan**: A 10-degree third of a zodiac sign, drawn as ticks along the ecliptic when `decans` is requested. See `SkyfieldEclipticService`.
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
+- **deprecation**: Marking a schema field as on its way out, with a one-line reason, while the web still reads it.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **discrete**: Picked from a set of separate tags or keys, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filter-rule.entities.ts` holds `is_any_of` and `is_none_of`.
 - **divide**:
@@ -58,7 +57,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
 - **lilith**: Black Moon Lilith, the mean apogee of the Moon's orbit, a calculated point and not a physical body. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`, computed as `SE_MEAN_APOG` in `skyfield-bodies.service.ts`.
 - **longitude**: The observer's east-west position in degrees, which with sidereal time sets the sky's rotation.
-- **luminary**: The Sun or the Moon, the two bright lights of astrology. Used as a tag holding the Moon in the fixtures of `testing/events-application.ts`, and in the comment on `SKYFIELD_BODIES`.
+- **luminary**: The Sun or the Moon, the two bright lights of astrology. Used as a Body Type value in the fixtures of `testing/events-application.ts`, and in the comment on `SKYFIELD_BODIES`.
 - **lunar**: Of the Moon, as in the lunar nodes, apogee, and perigee plotted beside the bodies. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
@@ -75,22 +74,21 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pause**: Deactivating the analytical ingest's pg_cron job before the tests run that ingest themselves.
 - **percentile**:
 - **perihelion**: The point of Earth's orbit nearest the Sun, reached in early January, marked on the ecliptic by `SkyfieldWheelService`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `perihelion` holds the lunar perigee.
-- **phase**: The tag root holding `Forming` and `Dissolving`, the stages of an aspect that event queries leave out.
 - **pie**: Full-sky meridian division mode (`signPie`) extending zodiac boundaries from the ecliptic poles across the map in `SkyfieldEclipticService`.
-- **planet**: The class of body tags under `body_planet`, such as Mars or Venus.
-- **planetary**: Between or about the plotted bodies, as in planetary aspects, which count the Sun, Moon, asteroids, and lunar points too. See `SKYFIELD_ASPECTS` in `skyfield.constants.ts`; the test fixtures also have a `Planetary` tag root.
+- **planet**: A value of the Body Type field, the class of bodies such as Mars or Venus.
 - **pluto**: The dwarf planet Pluto, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
+- **portion**: As in the Sign Portion field, which part of a sign, such as a decan or a half.
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **ra**: Right ascension property returned by `astronomy-engine`'s `EquatorFromVector` in `SkyfieldService.computeBodies`.
 - **radius**: Distance in pixels from the pole, as in the inner and outer radius of the rings stars are drawn on.
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
 - **saturn**: The sixth planet from the Sun, plotted as a celestial body in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
+- **saver**: The fixture helper `tagSaver`, which saves fields and their values in `testing/events-application.ts`.
 - **scorpius**: A constellation used as a fixture in the skyfield input tests.
 - **season**: Spring, summer, autumn, or winter, the 90-degree stretch of the ecliptic from one quarter to the next. The active one is highlighted by `SkyfieldWheelService`.
 - **seeder**: A database connection of its own that writes a test's rows and is closed afterwards, so none of the API's connections holds that memory: `seedMonthView` in `testing/comparison/month-view.ts`.
 - **separation**: The angle between two points or two bodies in degrees; `separationDegrees` is an aspect's actual angle in the `sky` data.
-- **shallower**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky as coordinate data, in right ascension hours and declination degrees, that the skyfield query's `sky` field serves for a client to project and draw. Built by `SkyfieldSkyService` in `skyfield-sky.service.ts`.
 - **skyfield**: The real stars behind the calendar, served as coordinates by the skyfield query and drawn by the web app.
@@ -101,8 +99,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **subdivision**:
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
 - **taurus**: The second sign of the zodiac, covering ecliptic longitudes 30 to 60 degrees. Listed in `ZODIAC_SIGNS` in `skyfield.constants.ts`.
-- **temporality**: The tag root classing an event as `Perfective` or `Progressive`.
-- **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
+- **temporality**: The field classing an event as `Perfective` or `Progressive`.
+- **twilight**: The dim light before sunrise and after sunset, a field and a fixture name in the tag tests.
 - **unoffered**:
 - **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
 - **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.
