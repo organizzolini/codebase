@@ -49,10 +49,6 @@ export function getRenderedRouter(): RenderedRouter {
   return result.value;
 }
 
-export const ALL_EVENTS = `&filter=${encodeURIComponent(
-  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
-)}`;
-
 /**
  * Waits for the load to land and the reads pending to answer, then pauses to catch a late read.
  */

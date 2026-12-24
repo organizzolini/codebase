@@ -1,8 +1,8 @@
 import { formatCalendarDay } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
-import { WEEKDAY_LABELS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { DERIVED_GROUPS } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
+import { DERIVED_GROUPS } from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
-import type { DerivedPeriodId } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { DerivedPeriodId } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🔐 Private Constants
 
@@ -51,4 +51,4 @@ export const NO_GROUP_RANK = "￿";
 /**
  * What a sort's direction multiplies a comparison by.
  */
-export const SORT_SIGNS = { ASC: 1, DESC: -1 } as const;
+export const SORT_SIGNS = { ASCENDING: 1, DESCENDING: -1 } as const;

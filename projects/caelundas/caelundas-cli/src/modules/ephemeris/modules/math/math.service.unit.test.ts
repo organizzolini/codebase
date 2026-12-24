@@ -324,4 +324,24 @@ describe(MathService, () => {
       expect(advance * MathService.arcsecondsPerDegree).toBeCloseTo(50.3, 0);
     });
   });
+
+  describe("getDeclination", () => {
+    const obliquity = 23.44;
+
+    it("puts the Sun at a solstice at the obliquity, and at an equinox on the equator", () => {
+      const declinationAt = (longitude: number): number =>
+        service.getDeclination({ latitude: 0, longitude, obliquity });
+
+      expect(declinationAt(90)).toBeCloseTo(23.44, 10);
+      expect(declinationAt(270)).toBeCloseTo(-23.44, 10);
+      expect(declinationAt(0)).toBeCloseTo(0, 10);
+      expect(declinationAt(180)).toBeCloseTo(0, 10);
+    });
+
+    it("adds a body's ecliptic latitude at a solstice", () => {
+      expect(
+        service.getDeclination({ latitude: 5, longitude: 90, obliquity }),
+      ).toBeCloseTo(28.44, 10);
+    });
+  });
 });

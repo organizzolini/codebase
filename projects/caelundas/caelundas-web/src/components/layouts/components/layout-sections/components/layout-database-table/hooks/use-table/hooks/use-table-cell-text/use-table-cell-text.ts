@@ -13,7 +13,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Writes what a cell says of an event: its name, time, length, or tags beneath the column's tag.
+ * Writes what a cell says of an event: its name, time, length, or values of the column's field.
  */
 export function useTableCellText(
   input: Readonly<UseTableCellTextInput>,
@@ -30,7 +30,7 @@ export function useTableCellText(
     [formatDurationSpan],
   );
 
-  // A cell's text: name, time, or tags beneath the column's tag.
+  // A cell's text: name, time, or values of the column's field.
   const getCellText = useCallback(
     (
       record: CalendarEventRecord,

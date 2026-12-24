@@ -1,4 +1,4 @@
-import type { QueryStripModel } from "../../../query-strip/query-strip.types";
+import type { QueryStripModel } from "@codebase/presentation";
 
 // 🏷️ Types
 

@@ -14,6 +14,7 @@ import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
 export const detectorFamilies = [
   "aspects",
   "dailyCycles",
+  "declinationAspects",
   "eclipses",
   "ingresses",
   "lunarCycle",
@@ -34,6 +35,7 @@ export const familyEphemerisNeeds: Record<
 > = {
   aspects: { coordinate: "all" },
   dailyCycles: { azimuthElevation: ["moon", "sun"] },
+  declinationAspects: { coordinate: physicalBodies },
   eclipses: { azimuthElevation: ["moon", "sun"], distance: ["moon", "sun"] },
   ingresses: { coordinate: "all" },
   lunarCycle: { coordinate: ["moon", "sun"], distance: ["moon"] },

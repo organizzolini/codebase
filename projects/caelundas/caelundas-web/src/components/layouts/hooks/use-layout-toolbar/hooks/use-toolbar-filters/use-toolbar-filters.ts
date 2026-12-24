@@ -1,4 +1,4 @@
-import { useCalendarDatePicker } from "../../../../../query-bar/components/filter-strip/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker";
+import { useCalendarDatePicker } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker";
 
 import type {
   UseToolbarFiltersProperties,

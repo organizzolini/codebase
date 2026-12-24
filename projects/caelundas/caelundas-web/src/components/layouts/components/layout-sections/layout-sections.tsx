@@ -1,15 +1,17 @@
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
 import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { TimelineScale } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
+import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
+import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
@@ -28,7 +30,7 @@ export interface LayoutSectionsProperties {
   facets: readonly FacetFieldsFragment[];
   firstPosition?: number | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   lastDay?: string | undefined;
   layout: "table" | "timeline";
   layoutClassName?: string | undefined;
@@ -36,9 +38,9 @@ export interface LayoutSectionsProperties {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
   scale?: TimelineScale | undefined;
-  sort?: readonly QuerySortLevel[] | undefined;
+  sort?: readonly SortLevelInput[] | undefined;
   timeZone: string;
   tree: GroupTree | null;
 }

@@ -5,8 +5,8 @@ import { SORT_SIGNS } from "../../../../../layout-calendar/hooks/use-layout-cale
 import { NO_RANK } from "./use-metric-compare.constants";
 import { getSortMetric } from "./use-metric-compare.utilities";
 
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
 import type { UseEventGroupOrderResult } from "../use-event-group-order/use-event-group-order.types";
 import type { UseMetricCompareResult } from "./use-metric-compare.types";
@@ -43,11 +43,11 @@ export function useMetricCompare(
    */
   const compareMetricGroups = useCallback(
     (
-      sort: QuerySortLevel,
+      sort: SortLevelInput,
       pair: readonly [MetricGroup, MetricGroup],
     ): number => {
       const [left, right] = pair;
-      const sign = SORT_SIGNS[sort.sortDirection ?? "ASC"];
+      const sign = SORT_SIGNS[sort.order];
       const metric = getSortMetric(sort);
 
       if (metric !== undefined) {
@@ -63,7 +63,7 @@ export function useMetricCompare(
         return sign * (first - second);
       }
 
-      if (sort.sortKey === "NAME") {
+      if (sort.field === "name") {
         return sign * compareNatural(left.label, right.label);
       }
 
@@ -77,7 +77,7 @@ export function useMetricCompare(
    */
   const createGroupCompare = useCallback(
     (
-      sorts: readonly QuerySortLevel[],
+      sorts: readonly SortLevelInput[],
     ): ((left: MetricGroup, right: MetricGroup) => number) =>
       (left, right) => {
         for (const sort of sorts) {

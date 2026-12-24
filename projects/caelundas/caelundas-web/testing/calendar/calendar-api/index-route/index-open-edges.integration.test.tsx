@@ -1,18 +1,15 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { dateParameter } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
 
 import type { FixtureEvent } from "../../calendar-fixture";
 
-const ALL_EVENTS = `&filter=${encodeURIComponent(
-  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
-)}`;
-
 // The calendar draws a group closed until the link opens it.
 const OPEN_MERCURY = `&group=${encodeURIComponent(
-  JSON.stringify([{ field: "tag:body" }]),
-)}&open=${encodeURIComponent("/0:body_planet_mercury")}`;
+  JSON.stringify([["body"]]),
+)}&open=${encodeURIComponent(JSON.stringify(["/0:body_mercury"]))}`;
 
 const OPEN: FixtureEvent = {
   end: "2026-03-05T17:00:00.000Z",
@@ -20,7 +17,7 @@ const OPEN: FixtureEvent = {
   name: "Neptune Ingress",
   note: "Neptune stays in a sign",
   start: "2026-03-03T17:00:00.000Z",
-  tagIds: ["body_planet_mercury"],
+  tagIds: ["body_mercury"],
   timezone: "America/New_York",
 };
 
@@ -38,9 +35,9 @@ vi.setConfig({ testTimeout: 30_000 });
 describe("open edges in every layout", () => {
   it.each(
     [
-      { api: {}, layout: "day", link: OPEN_MERCURY },
-      { api: {}, layout: "week", link: OPEN_MERCURY },
-      { api: {}, layout: "month", link: OPEN_MERCURY },
+      { api: {}, layout: "calendar-day", link: OPEN_MERCURY },
+      { api: {}, layout: "calendar-week", link: OPEN_MERCURY },
+      { api: {}, layout: "calendar-month", link: OPEN_MERCURY },
       { api: { tags: [] }, layout: "table", link: "" },
       { api: { tags: [] }, layout: "timeline", link: "" },
     ].flatMap((view) =>
@@ -54,7 +51,7 @@ describe("open edges in every layout", () => {
     "shows $edges in the $layout layout and never the date it is drawn to",
     async ({ api, edges, layout, link }) => {
       await renderCalendarRoute(
-        `/?layout=${layout}&layout.date=2026-03-04${ALL_EVENTS}${link}`,
+        `/?layout=${layout}&${dateParameter("2026-03-04")}${link}`,
         { api: { ...api, events: [{ ...OPEN, ...edges }] } },
       );
       await waitFor(() => {
@@ -72,7 +69,7 @@ describe("open edges in every layout", () => {
     "writes an open edge as endless in the %s layout",
     async (layout) => {
       await renderCalendarRoute(
-        `/?layout=${layout}&layout.date=2026-03-04${ALL_EVENTS}`,
+        `/?layout=${layout}&${dateParameter("2026-03-04")}`,
         { api: { events: [{ ...OPEN, isEndOpen: true }], tags: [] } },
       );
 

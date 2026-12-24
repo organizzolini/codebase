@@ -29,7 +29,7 @@ export class CalendarEventsResolver {
    */
   @Query(() => CalendarEventsResultEntity, {
     description:
-      "Filters, groups, sorts, selects and pages calendar events, returning the dataset timezone and either a groupPage or an eventPage.",
+      "Filters, groups, sorts, selects and pages calendar events, returning their time zone and either a groupPage or an eventPage.",
     name: "calendarEvents",
   })
   public async calendarEvents(

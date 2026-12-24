@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -19,6 +19,10 @@ describe(LocalServicesCommand, () => {
     service = await module.resolve(LocalServicesService);
   });
 
+  afterEach(() => {
+    process.exitCode = 0;
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LocalServicesCommand, {
       mocks: [LocalServicesService],
@@ -33,11 +37,17 @@ describe(LocalServicesCommand, () => {
     });
   });
 
-  it("starts the local services", async () => {
+  it.each([
+    ["succeeds when Postgres started", true, 0],
+    ["exits non-zero when Postgres was not started", false, 1],
+  ])("%s", async (_name, isStarted, exitCode) => {
     expect.hasAssertions();
+
+    vi.mocked(service.startLocalServices).mockResolvedValue(isStarted);
 
     await command.run();
 
     expect(service.startLocalServices).toHaveBeenCalledWith();
+    expect(process.exitCode ?? 0).toBe(exitCode);
   });
 });

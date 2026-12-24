@@ -20,7 +20,7 @@ describe(useEventQuerySort, () => {
     });
   });
 
-  it("lists the whole tag tree, graying the tags a sort cannot rank by", () => {
+  it("lists the event's fields and values, graying the values a sort cannot rank by", () => {
     const { tags } = buildSortSections(QUERY_EVENT, createQueryValue());
 
     expect(
@@ -28,14 +28,12 @@ describe(useEventQuerySort, () => {
     ).toStrictEqual([
       ["Body", 0, false],
       ["Mars", 1, true],
-      ["Aspect", 0, false],
-      ["Simple", 1, false],
-      ["Major", 2, false],
-      ["Conjunct", 3, true],
+      ["Simple Aspect", 0, false],
+      ["Conjunct", 1, true],
     ]);
   });
 
-  it("offers the roots and the branch tags, and the event's own times", () => {
+  it("offers the fields, and the event's own times", () => {
     const { tags, timings } = buildSortSections(
       QUERY_EVENT,
       createQueryValue(),
@@ -43,7 +41,7 @@ describe(useEventQuerySort, () => {
 
     expect(
       tags.filter((item) => item.disabled !== true).map((item) => item.label),
-    ).toStrictEqual(["Body", "Aspect", "Simple", "Major"]);
+    ).toStrictEqual(["Body", "Simple Aspect"]);
     expect(timings.map((item) => item.label)).toStrictEqual([
       "Duration",
       "Start",
@@ -59,39 +57,39 @@ describe(useEventQuerySort, () => {
     start?.onSelect();
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "ASC", sortKey: "ORDER" },
-      { sortDirection: "ASC", sortKey: "START" },
+      { field: "group", order: "ASCENDING" },
+      { field: "start", order: "ASCENDING" },
     ]);
   });
 
   it("shows a sort's direction and flips it", () => {
     const query = createQueryValue({
-      sort: [{ sortDirection: "ASC", sortKey: "DURATION" }],
+      sort: [{ field: "duration", order: "ASCENDING" }],
     });
     const duration = buildSortSections(QUERY_EVENT, query).timings[0];
 
-    expect(duration).toMatchObject({ checked: true, direction: "ASC" });
+    expect(duration).toMatchObject({ checked: true, direction: "ASCENDING" });
 
     duration?.onSelect();
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "DESC", sortKey: "DURATION" },
+      { field: "duration", order: "DESCENDING" },
     ]);
   });
 
-  it("sorts by the tags beneath a branch tag", () => {
+  it("sorts by a field's values", () => {
     const query = createQueryValue({
-      sort: [{ sortDirection: "ASC", sortKey: "END" }],
+      sort: [{ field: "end", order: "ASCENDING" }],
     });
-    const major = buildSortSections(QUERY_EVENT, query).tags.find(
-      (item) => item.label === "Major",
+    const body = buildSortSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Body",
     );
 
-    major?.onSelect();
+    body?.onSelect();
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "ASC", sortKey: "END" },
-      { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple_major" },
+      { field: "end", order: "ASCENDING" },
+      { field: "body", order: "ASCENDING" },
     ]);
   });
 });

@@ -1,12 +1,19 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 
-import { parseAllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
-import { createEventGroupFields } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useSortQuery } from "../../../../../query-bar/components/sort-strip/hooks/use-sort-query/use-sort-query";
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/event-glyphs/calendar-symbols.constants";
+import {
+  readDateView,
+  toFilterEdit,
+} from "../../../../../query-bar/components/date-facet/date-facet.utilities";
+import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { readDisplay } from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type {
+  EventGrouping,
+  FilterRule,
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
@@ -18,13 +25,14 @@ import type {
  * Derives the anchor date, display flags, group fields, and sort state for `IndexCalendar`.
  */
 export function useIndexCalendar(
-  options: Readonly<UseIndexCalendarOptions> = {},
+  options: Readonly<UseIndexCalendarOptions>,
 ): UseIndexCalendarResult {
-  const { facets = [], page, search = {} } = options;
-  const day = search["layout.date"];
+  const { facets = [], page, query, search = {} } = options;
+  const { onChange, value } = query;
+  const opening = readOpeningLayout(search.layout);
+  const { day } = readDateView(search.filter, opening);
 
   // 🪝 Hooks
-  const { isDefault, onChange, value } = useSortQuery();
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
@@ -32,31 +40,42 @@ export function useIndexCalendar(
   const firstPosition =
     page === null || page === undefined
       ? undefined
-      : (page.page - 1) * page.limit + 1;
-  const sort = isDefault ? undefined : value;
-  const symbols = search["layout.symbols"] ?? DEFAULT_CALENDAR_SYMBOLS;
+      : (page.page - 1) * page.size + 1;
+  const sort = value.sorting?.levels;
 
   // 💪 Handlers
-  // The table's headers and the Charts layout still hand over no sorts as `undefined`.
-  const handleSortChange = useCallback(
-    (next: readonly QuerySortLevel[] | undefined): void => {
-      onChange(next ?? []);
-    },
-    [onChange],
+  // The event menu writes through the strips' writer, so the link has one.
+  const handlers = useMemo(
+    () => ({
+      handleFilterChange: (rules: FilterRule[]): void => {
+        const { dates, rules: narrowing } = toFilterEdit(rules);
+
+        onChange({ ...value, filtering: { rules: narrowing } }, { dates });
+      },
+      handleFilterClear: (): void => {
+        // The days shown stay; only the rules narrowing them go.
+        onChange({ ...value, filtering: { rules: [] } });
+      },
+      handleGroupingChange: (lists: EventGrouping): void => {
+        onChange({ ...value, grouping: { lists } });
+      },
+      // The table's headers and the Charts layout still hand over no sorts as `undefined`.
+      handleSortChange: (next: readonly SortLevelInput[] | undefined): void => {
+        onChange({ ...value, sorting: next && { levels: next } });
+      },
+    }),
+    [onChange, value],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    allDayMode: parseAllDayMode(search["layout.ad"]),
+    ...readDisplay(search.display),
     anchor,
-    colors: search["layout.colors"] !== false,
-    compare: search["layout.compare"] === true,
     fields,
     firstPosition,
-    handleSortChange,
+    ...handlers,
     sort,
-    symbols,
   };
 }

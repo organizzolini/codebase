@@ -202,8 +202,8 @@ describe(CalendarEventsService, () => {
       summary: "Sunrise",
       tags: ["Sun"],
     };
-    const planet: TagPath = ["Planet", "Sun"];
-    const type: TagPath = ["Type", "Cycle", "Daily Solar Cycle"];
+    const planet: TagPath = ["Body", "Sun"];
+    const type: TagPath = ["Solar Day", "Sunrise"];
     const classified = { event, paths: [planet, type, planet] };
     const tagIds = new Map([
       [tagPaths.tagPathKey(planet), "sun"],
@@ -230,7 +230,7 @@ describe(CalendarEventsService, () => {
           new Map([["key", "event"]]),
           new Map([[tagPaths.tagPathKey(planet), "sun"]]),
         ),
-      ).toThrow(/Daily Solar Cycle/u);
+      ).toThrow(/Solar Day > Sunrise/u);
     });
 
     it("throws for an event no id was read back for", () => {

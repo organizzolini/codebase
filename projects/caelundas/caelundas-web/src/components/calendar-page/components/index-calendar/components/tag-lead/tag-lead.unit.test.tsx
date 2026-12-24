@@ -21,7 +21,7 @@ describe(TagLead, () => {
   it("leads a name that has a symbol with it, as an icon under the glyphs setting", () => {
     render(
       <CalendarSymbolsContext value="glyphs">
-        <TagLead label="Major / Conjunction" />
+        <TagLead label="Simple Aspect / Conjunct" />
       </CalendarSymbolsContext>,
     );
 
@@ -45,13 +45,30 @@ describe(TagLead, () => {
     render(
       <CalendarSymbolsContext value="emojis">
         <TagLead
-          id="sign_transit_full"
-          label="Full"
+          id="sign-portion_whole"
+          label="Whole"
         />
       </CalendarSymbolsContext>,
     );
 
     expect(screen.getByTestId("tag-lead").textContent).toBe("→");
+  });
+
+  it("draws a tag's own icon file, under emojis too when it has no emoji", () => {
+    render(
+      <CalendarSymbolsContext value="emojis">
+        <TagLead
+          icon="crown"
+          label="Domicile"
+        />
+      </CalendarSymbolsContext>,
+    );
+
+    expect(
+      screen
+        .getByTestId("tag-lead")
+        .querySelector("[data-icon='domicile-icon.svg']"),
+    ).not.toBeNull();
   });
 
   it("prefers the symbol to the icon the facets or the caller give", () => {

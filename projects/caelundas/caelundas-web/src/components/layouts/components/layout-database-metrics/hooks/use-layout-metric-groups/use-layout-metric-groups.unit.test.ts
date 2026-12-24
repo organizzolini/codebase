@@ -8,9 +8,9 @@ import { LayoutGroupsProvider } from "../../../../../calendar-page/components/in
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
 
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricGroupsResult } from "./use-layout-metric-groups.types";
 import type { ReactNode } from "react";
 
@@ -69,7 +69,7 @@ const LEVELS = new Map<null | readonly LoadedGroup[], UseGroupLevelsResult>();
 /** The groups of a layout, over the open state the page shares. */
 function useLayout(
   loaded: null | readonly LoadedGroup[],
-  sort?: readonly QuerySortLevel[],
+  sort?: readonly SortLevelInput[],
 ): UseLayoutMetricGroupsResult {
   const open = useLayoutOpen();
   let levels = LEVELS.get(loaded);
@@ -100,7 +100,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current).toStrictEqual({
       expanded: new Set<string>(),
       groups: [],
-      open: expect.any(Function) as () => void,
       rows: [],
       toggle: expect.any(Function) as () => void,
     });
@@ -135,7 +134,7 @@ describe(useLayoutMetricGroups, () => {
 
   it("keeps the API's order under a sort that is not a metric", () => {
     const { result } = renderHook(
-      () => useLayout(PAIR, [{ sortDirection: "DESC", sortKey: "NAME" }]),
+      () => useLayout(PAIR, [{ field: "name", order: "DESCENDING" }]),
       { wrapper },
     );
 
@@ -146,8 +145,8 @@ describe(useLayoutMetricGroups, () => {
     const { result } = renderHook(
       () =>
         useLayout(PAIR, [
-          { sortKey: "NAME" },
-          { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
+          { field: "name", order: "ASCENDING" },
+          { field: "events", order: "ASCENDING" },
         ]),
       { wrapper },
     );
@@ -161,8 +160,8 @@ describe(useLayoutMetricGroups, () => {
         useLayout(
           [group("/0:Zed", 4), group("/0:Beta", 4), group("/0:Alpha", 6)],
           [
-            { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
-            { sortDirection: "ASC", sortKey: "NAME" },
+            { field: "events", order: "ASCENDING" },
+            { field: "name", order: "ASCENDING" },
           ],
         ),
       { wrapper },
@@ -176,10 +175,7 @@ describe(useLayoutMetricGroups, () => {
     const empty: LoadedGroup = gone;
     const { result } = renderHook(
       () =>
-        useLayout(
-          [empty, ...PAIR],
-          [{ metric: "events", sortDirection: "ASC", sortKey: "METRIC" }],
-        ),
+        useLayout([empty, ...PAIR], [{ field: "events", order: "ASCENDING" }]),
       { wrapper },
     );
 
@@ -219,25 +215,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current.groups.state.picked).toStrictEqual([]);
   });
 
-  it("opens the groups named over the top-level ones, naming the last", () => {
-    const { result } = renderHook(
-      () => ({ groups: use(LayoutGroupsContext), layout: useLayout(LOADED) }),
-      { wrapper },
-    );
-
-    act(() => {
-      result.current.layout.open("/0:Alpha", "/0:Alpha/1:One");
-    });
-
-    expect([...result.current.layout.expanded]).toStrictEqual([
-      "/0:Alpha",
-      "/0:Alpha/1:One",
-    ]);
-    expect(result.current.groups.state.picked).toStrictEqual([
-      { color: undefined, id: "/0:Alpha/1:One", label: "One" },
-    ]);
-  });
-
   it("names nothing for a group the tree does not hold", () => {
     const { result } = renderHook(
       () => ({ groups: use(LayoutGroupsContext), layout: useLayout(LOADED) }),
@@ -246,7 +223,6 @@ describe(useLayoutMetricGroups, () => {
 
     act(() => {
       result.current.layout.toggle("/0:gone");
-      result.current.layout.open("/0:Alpha", "/0:gone");
     });
 
     expect(result.current.groups.state.picked).toStrictEqual([]);
@@ -254,10 +230,7 @@ describe(useLayoutMetricGroups, () => {
 
   it("sorts the groups at every level by a metric before it shows them", () => {
     const { result } = renderHook(
-      () =>
-        useLayout(LOADED, [
-          { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
-        ]),
+      () => useLayout(LOADED, [{ field: "events", order: "ASCENDING" }]),
       { wrapper },
     );
 
@@ -278,9 +251,7 @@ describe(useLayoutMetricGroups, () => {
   });
 
   it("keeps its groups' identity across a rerender with the same inputs, sorted", () => {
-    const sort: QuerySortLevel[] = [
-      { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
-    ];
+    const sort: SortLevelInput[] = [{ field: "events", order: "DESCENDING" }];
     const { rerender, result } = renderHook(() => useLayout(LOADED, sort), {
       wrapper,
     });

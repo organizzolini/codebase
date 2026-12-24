@@ -31,14 +31,14 @@ describe(useSymbolIcons, () => {
 
   describe(findSymbolFiles, () => {
     it("finds one file for a plain symbol", () => {
-      expect(findSymbolFiles(["♀"], 0, false)).toStrictEqual({
+      expect(findSymbolFiles(["♀"], 0, { leading: false })).toStrictEqual({
         files: ["venus-icon.svg"],
         length: 1,
       });
     });
 
     it("finds two files for a composite symbol", () => {
-      expect(findSymbolFiles(["🐉"], 0, false)).toStrictEqual({
+      expect(findSymbolFiles(["🐉"], 0, { leading: false })).toStrictEqual({
         files: ["north-node-icon.svg", "south-node-icon.svg"],
         length: 1,
       });
@@ -46,33 +46,42 @@ describe(useSymbolIcons, () => {
 
     it("takes the keycap with a decan digit", () => {
       expect(
-        findSymbolFiles(["1", "\uFE0F", "\u20E3"], 0, false),
+        findSymbolFiles(["1", "\uFE0F", "\u20E3"], 0, { leading: false }),
       ).toStrictEqual({
         files: ["ingress-first-decan-icon.svg"],
         length: 3,
       });
     });
 
+    it("tells a stay in a decan from the ingress by the event's name", () => {
+      expect(
+        findSymbolFiles(["1", "\uFE0F", "\u20E3"], 0, {
+          leading: false,
+          name: "Sun in decan 1 Aries",
+        }),
+      ).toStrictEqual({ files: ["first-decan-icon.svg"], length: 3 });
+    });
+
     it("uses the leading arrow icon only when leading", () => {
-      expect(findSymbolFiles(["➡"], 0, true).files).toStrictEqual([
-        "waxing-icon.png",
+      expect(findSymbolFiles(["➡"], 0, { leading: true }).files).toStrictEqual([
+        "aspect-forming-icon.svg",
       ]);
-      expect(findSymbolFiles(["➡"], 0, false).files).toStrictEqual([
-        "east-elongation-icon.svg",
-      ]);
+      expect(findSymbolFiles(["➡"], 0, { leading: false }).files).toStrictEqual(
+        ["east-elongation-icon.svg"],
+      );
     });
   });
 
   describe(readSymbol, () => {
     it("reads a symbol's icons and length", () => {
-      expect(readSymbol(["♀"], 0, false)).toMatchObject({
+      expect(readSymbol(["♀"], 0, { leading: false })).toMatchObject({
         icons: [{ file: "venus-icon.svg" }],
         length: 1,
       });
     });
 
     it("reads nothing for a symbol with no icon", () => {
-      expect(readSymbol(["x"], 0, false)).toBeUndefined();
+      expect(readSymbol(["x"], 0, { leading: false })).toBeUndefined();
     });
   });
 

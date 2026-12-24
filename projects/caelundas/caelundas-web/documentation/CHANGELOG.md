@@ -1,3 +1,31 @@
+## 0.0.89 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ make every tag a field or one of its values ([#3899](https://github.com/organizzolini/codebase/pull/3899), [#3878](https://github.com/organizzolini/codebase/issues/3878))
+- **caelundas:** ✨ add year spans and parallels ([#3893](https://github.com/organizzolini/codebase/pull/3893), [#3873](https://github.com/organizzolini/codebase/issues/3873))
+
+## 0.0.88 (2026-12-24)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 hydrate the loading screen the build drew before the link's own ([#3910](https://github.com/organizzolini/codebase/pull/3910), [#3909](https://github.com/organizzolini/codebase/issues/3909))
+
+### 🔥 Performance
+
+- **infrastructure,caelundas,persistence:** ⚡️ use the node's idle cpu and speed up calendar reads ([#3875](https://github.com/organizzolini/codebase/pull/3875), [#3868](https://github.com/organizzolini/codebase/issues/3868))
+
+## 0.0.87 (2026-12-24)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.86 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ explore the calendar with the shared query strips and one plain link ([#3898](https://github.com/organizzolini/codebase/pull/3898), [#3736](https://github.com/organizzolini/codebase/issues/3736), [#3737](https://github.com/organizzolini/codebase/issues/3737), [#3738](https://github.com/organizzolini/codebase/issues/3738), [#3739](https://github.com/organizzolini/codebase/issues/3739), [#3740](https://github.com/organizzolini/codebase/issues/3740), [#3741](https://github.com/organizzolini/codebase/issues/3741), [#3742](https://github.com/organizzolini/codebase/issues/3742), [#3743](https://github.com/organizzolini/codebase/issues/3743), [#3744](https://github.com/organizzolini/codebase/issues/3744), [#3745](https://github.com/organizzolini/codebase/issues/3745), [#3746](https://github.com/organizzolini/codebase/issues/3746), [#3747](https://github.com/organizzolini/codebase/issues/3747), [#3748](https://github.com/organizzolini/codebase/issues/3748), [#3749](https://github.com/organizzolini/codebase/issues/3749))
+- **caelundas:** ✨ draw calendar tags and events with their own glyphs ([#3823](https://github.com/organizzolini/codebase/pull/3823), [#3820](https://github.com/organizzolini/codebase/issues/3820))
+
 ## 0.0.85 (2026-12-24)
 
 ### 🩹 Fixes

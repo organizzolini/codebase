@@ -56,6 +56,9 @@
         "kubeconfig": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register installation/src/installation.main.ts kubeconfig"
         },
+        "local-services": {
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register installation/src/installation.main.ts local-services"
+        },
         "remote-cache": {
           "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register installation/src/installation.main.ts remote-cache"
         },

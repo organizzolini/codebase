@@ -112,7 +112,7 @@ export class EventFilterNumbersService {
   }
 
   /**
-   * The tags at or beneath a root whose name ends in a number meeting the condition.
+   * A field and its values whose name ends in a number meeting the condition.
    */
   public listTagNumberIds(
     rootKey: string,
@@ -125,17 +125,10 @@ export class EventFilterNumbersService {
       return [];
     }
 
-    return [...index.nodes.values()]
-      .filter((node) => {
-        const number = this.readTagNumber(node.name);
+    return [rootId, ...(index.children.get(rootId) ?? [])].filter((id) => {
+      const number = this.readTagNumber(index.nodes.get(id)?.name ?? "");
 
-        return (
-          (index.primary.get(node.id)?.rootId === rootId ||
-            index.ancestors.get(node.id)?.has(rootId) === true) &&
-          number !== null &&
-          condition.test(number)
-        );
-      })
-      .map((node) => node.id);
+      return number !== null && condition.test(number);
+    });
   }
 }

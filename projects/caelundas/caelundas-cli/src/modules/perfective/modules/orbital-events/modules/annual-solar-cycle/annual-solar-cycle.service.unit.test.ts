@@ -297,6 +297,101 @@ describe(AnnualSolarCycleService, () => {
   });
 
   describe("detectProgressive", () => {
+    const point = (name: string, iso: string): DetectedCalendarEvent => ({
+      description: name,
+      end: moment.utc(iso),
+      start: moment.utc(iso),
+      summary: `* ${name}`,
+      tags: ["Astronomy", "Astrology", "Annual Solar Cycle", "Solar", name],
+    });
+    const summaries = (events: DetectedCalendarEvent[]): string[] =>
+      service
+        .detectProgressive(events)
+        .filter((event) => event.end.isAfter(event.start))
+        .map((event) => event.summary);
+
+    it("builds the eight Wheel spans between neighboring named points", () => {
+      const spans = service.detectProgressive(
+        [
+          "Vernal Equinox",
+          "Beltane",
+          "Summer Solstice",
+          "Lammas",
+          "Autumnal Equinox",
+          "Samhain",
+          "Winter Solstice",
+          "Imbolc",
+          "Vernal Equinox",
+        ].map((name, index) =>
+          point(
+            name,
+            moment
+              .utc("2026-03-20")
+              .add(index * 45, "days")
+              .format(),
+          ),
+        ),
+      );
+      const wheel = spans.filter((event) => / to /u.test(event.summary));
+
+      expect(wheel.map((event) => event.summary)).toStrictEqual([
+        "* Ostara to Beltane",
+        "* Beltane to Litha",
+        "* Litha to Lammas",
+        "* Lammas to Mabon",
+        "* Mabon to Samhain",
+        "* Samhain to Yule",
+        "* Yule to Imbolc",
+        "* Imbolc to Ostara",
+      ]);
+      expect(wheel[1]?.tags).toStrictEqual([
+        "Astronomy",
+        "Astrology",
+        "Annual Solar Cycle",
+        "Solar",
+        "Beltane to Litha",
+        "Spring",
+      ]);
+    });
+
+    it.each([
+      ["Winter Solstice", "Summer Solstice", "🌅", "Brightening"],
+      ["Summer Solstice", "Winter Solstice", "🌇", "Darkening"],
+      ["Vernal Equinox", "Autumnal Equinox", "🔆", "Brighter"],
+      ["Autumnal Equinox", "Vernal Equinox", "🔅", "Darker"],
+    ])("builds the half from %s to %s", (from, to, symbol, word) => {
+      const spans = service.detectProgressive([
+        point(from, "2026-01-01T00:00:00Z"),
+        point(to, "2026-07-01T00:00:00Z"),
+      ]);
+
+      expect(spans).toStrictEqual([
+        expect.objectContaining({
+          summary: `${symbol} ${word} Half of the Year`,
+          tags: ["Astronomy", "Astrology", "Annual Solar Cycle", "Solar", word],
+        }),
+      ]);
+    });
+
+    it("pairs points clipped to one minute by name, in either order", () => {
+      const clipped = "1900-01-01T00:00:00Z";
+      const events = [
+        point("Winter Solstice", clipped),
+        point("Autumnal Equinox", clipped),
+        point("Thirteenth Hexadecan", "1900-01-13T00:00:00Z"),
+        point("Vernal Equinox", "1900-03-21T00:00:00Z"),
+      ];
+      const expected = [
+        "* Winter",
+        "* Post-Winter Solstice",
+        "🔅 Darker Half of the Year",
+      ].map((summary) => summary.replace("* Winter", "☃️ Winter"));
+
+      for (const order of [events, events.toReversed()]) {
+        expect(summaries(order).toSorted()).toStrictEqual(expected.toSorted());
+      }
+    });
+
     it("creates advancing progressive event from aphelion to perihelion", () => {
       const aphelionEvent: DetectedCalendarEvent = {
         description: "Solar Aphelion",
@@ -609,7 +704,7 @@ describe(AnnualSolarCycleService, () => {
     const spanNames = (events: DetectedCalendarEvent[]): string[] =>
       service
         .detectProgressive(events)
-        .filter((span) => span.description.includes(" to "))
+        .filter((span) => /^(?:Post|Pre)-/u.test(span.description))
         .map((span) => span.description);
 
     it("splits the gap from a named point to the next at the hexadecan between", () => {

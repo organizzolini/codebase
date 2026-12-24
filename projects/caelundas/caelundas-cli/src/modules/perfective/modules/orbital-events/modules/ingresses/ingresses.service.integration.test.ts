@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
+import { SweepScheduleService } from "../../../../../boundary-search/modules/sweep-schedule/sweep-schedule.service";
 import { EphemerisDownloadService } from "../../../../../ephemeris-download/ephemeris-download.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
@@ -65,7 +66,6 @@ function createFullEphemeris(
 const ephemerisService = new EphemerisService(
   createMock<EphemerisAggregationService>(),
   createMock<EphemerisCoordinateService>(),
-  createMock<EphemerisConstantsService>(),
   new EphemerisDownloadService(new LoggerService()),
   createMock<EphemerisHorizonService>(),
   createMock<EphemerisPhenomenaService>(),
@@ -92,6 +92,9 @@ const service = new IngressesService(
   logger,
   signTransitsService,
   new EphemerisConstantsService(),
+  new BoundarySearchService(),
+  ephemerisService,
+  new SweepScheduleService(),
 );
 
 describe("ingresses.events integration", () => {

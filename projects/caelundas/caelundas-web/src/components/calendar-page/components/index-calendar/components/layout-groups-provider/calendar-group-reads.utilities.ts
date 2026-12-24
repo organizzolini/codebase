@@ -1,10 +1,9 @@
-import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 
 import { readGroupBatch } from "./group-pages-api.utilities";
 import {
   applyEvents,
   applyPages,
-  countGroupLevels,
   emptyStore,
   findMissing,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -62,13 +61,12 @@ export async function readGroupTree(
   options: Readonly<GroupTreeOptions>,
 ): Promise<GroupTree> {
   const { isEveryPage, open, signal } = options;
-  const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
-  const levelCount = countGroupLevels(query.grouping);
+  const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  const levelCount = query.grouping?.length ?? 0;
   const key = JSON.stringify(query);
   let store = emptyStore(key);
 
   const scope = {
-    groupableParents: query.groupableParents,
     levelCount,
   };
 
@@ -89,7 +87,7 @@ export async function readGroupTree(
       wave = buildNextWave(wave, answered, isEveryPage);
     }
 
-    store = holdEmpty(store, missing, limit);
+    store = holdEmpty(store, missing, size);
   }
 
   return { query, store };
@@ -109,7 +107,7 @@ export function toGroupPagesOptions(
   return {
     depth: options.depth,
     extras: query.extras,
-    page: { limit: query.pageSize ?? DEFAULT_PAGE_SIZE, page: options.page },
+    page: { page: options.page, size: query.pageSize ?? DEFAULT_PAGE_SIZE },
     parents: options.parents,
   };
 }
@@ -179,11 +177,11 @@ function buildNextWave(
 function holdEmpty(
   store: GroupLevelsStore,
   asked: Readonly<{ events: string[]; parents: string[]; top: boolean }>,
-  limit: number,
+  size: number,
 ): GroupLevelsStore {
   const events = new Map(store.events);
   const levels = new Map(store.levels);
-  const page = { count: 1, limit, page: 1, total: 0 };
+  const page = { count: 1, page: 1, size, total: 0 };
   const parents = asked.top ? [TOP_LEVEL, ...asked.parents] : asked.parents;
 
   for (const parent of parents) {
@@ -206,7 +204,6 @@ function listMissing(
   store: GroupLevelsStore,
   open: readonly string[],
   scope: Readonly<{
-    groupableParents?: readonly string[] | undefined;
     levelCount: number;
   }>,
 ): { events: string[]; isAny: boolean; parents: string[]; top: boolean } {

@@ -7,6 +7,8 @@ import {
 import { PostgresqlMergeSqlService } from "../postgresql-merge-sql/postgresql-merge-sql.service";
 
 import {
+  POSTGRES_MERGE_SEQUENCES_SCHEMA,
+  POSTGRES_MERGE_SEQUENCES_SQL,
   POSTGRES_MERGE_TOUCHED_SCHEMA,
   POSTGRES_MERGE_UPSERT_SCHEMA,
   POSTGRES_MERGE_VALUES_SCHEMA,
@@ -44,17 +46,35 @@ export class PostgresqlMergeRowsService {
 
   // 🔏 Private Methods
 
+  /** Moves each sequence the table draws from past its rows, never back. */
+  private async advanceSequences(
+    query: PostgresQuery,
+    name: string,
+  ): Promise<void> {
+    const sequences = POSTGRES_MERGE_SEQUENCES_SCHEMA.parse(
+      await query(POSTGRES_MERGE_SEQUENCES_SQL, [name]),
+    );
+
+    for (const { name: column, sequence } of sequences) {
+      await query(
+        `SELECT setval($1::regclass, counted.maximum) FROM (SELECT max(${this.sql.quoteIdentifier(column)}) AS maximum FROM ${name}) AS counted WHERE counted.maximum IS NOT NULL AND counted.maximum > coalesce(pg_sequence_last_value($1::regclass), 0)`,
+        [sequence],
+      );
+    }
+  }
+
   /** The statements that read the table and its deferred links, named after `cursor`. */
   private declarationsOf(
-    { columns, links, name }: PostgresMergeTable,
+    { columns, limit, links, name }: PostgresMergeTable,
     cursor: string,
   ): Pick<PostgresMergeStatements, "declare" | "declareDeferred"> {
     return {
-      declare: this.sql.declareCursorSql(name, columns, cursor),
+      declare: this.sql.declareCursorSql(name, { ...columns, limit }, cursor),
       declareDeferred: this.sql.declareCursorSql(
         name,
         {
           all: [...columns.primary, ...this.sql.deferredColumns(links)],
+          limit,
           matchKey: columns.matchKey,
         },
         `${cursor}_deferred`,
@@ -241,6 +261,7 @@ export class PostgresqlMergeRowsService {
    * upserts each page; its deferred links wait for `finishDeferred`.
    */
   async mergeRows({
+    advance,
     cursor,
     details,
     pageRows,
@@ -268,6 +289,10 @@ export class PostgresqlMergeRowsService {
       const written = await this.upsertPage(queries.target, statements, page);
       counts.inserted += written.inserted;
       counts.updated += written.updated;
+    }
+    // Sequences are not transactional, so a dry run must not move them.
+    if (advance === true) {
+      await this.advanceSequences(queries.target, details.name);
     }
 
     return {

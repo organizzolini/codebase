@@ -12,7 +12,6 @@ const TREE: readonly MetricGroup[] = [
     children: [
       {
         id: "/0:alpha/1:one",
-        isPreview: false,
         key: "one",
         label: "One",
         level: 1,
@@ -22,7 +21,6 @@ const TREE: readonly MetricGroup[] = [
       },
     ],
     id: "/0:alpha",
-    isPreview: false,
     key: "alpha",
     label: "Alpha",
     level: 0,
@@ -60,7 +58,6 @@ describe(useMetricExpansion, () => {
 
     expect(result.current).toStrictEqual({
       expanded: new Set<string>(),
-      open: expect.any(Function),
       toggle: expect.any(Function),
     });
   });
@@ -75,38 +72,5 @@ describe(useMetricExpansion, () => {
     });
 
     expect([...result.current.expanded]).toStrictEqual(["/0:alpha"]);
-  });
-
-  it("opens a group and the one above it", () => {
-    const { result } = renderHook(() => useExpansion(TREE));
-
-    act(() => {
-      result.current.open("/0:alpha", "/0:alpha/1:one");
-    });
-
-    expect([...result.current.expanded]).toStrictEqual([
-      "/0:alpha",
-      "/0:alpha/1:one",
-    ]);
-  });
-
-  it("opens nothing for a group the tree does not hold", () => {
-    const { result } = renderHook(() => useExpansion(TREE));
-
-    act(() => {
-      result.current.open("/0:alpha", "/0:gone");
-    });
-
-    expect(result.current.expanded.size).toBe(0);
-  });
-
-  it("opens nothing before any group is loaded", () => {
-    const { result } = renderHook(() => useExpansion([]));
-
-    act(() => {
-      result.current.open("/0:alpha", "/0:alpha/1:one");
-    });
-
-    expect(result.current.expanded.size).toBe(0);
   });
 });

@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { AspectsService } from "../../../../../perfective/modules/aspects/aspects.service";
+import { DeclinationAspectsService } from "../../../../../perfective/modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { DailyCyclesService } from "../../../../../perfective/modules/daily-cycles/daily-cycles.service";
 import { EclipsesService } from "../../../../../perfective/modules/eclipses/eclipses.service";
 import { AnnualSolarCycleService } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.service";
@@ -45,6 +46,9 @@ describe(ProgressiveService, () => {
   const dailyCyclesMock = {
     detectProgressive: vi.fn<DailyCyclesService["detectProgressive"]>(),
   };
+  const declinationAspectsMock = {
+    detectProgressive: vi.fn<DeclinationAspectsService["detectProgressive"]>(),
+  };
   const eclipsesMock = {
     detectProgressive: vi.fn<EclipsesService["detectProgressive"]>(),
   };
@@ -70,6 +74,7 @@ describe(ProgressiveService, () => {
       { provide: AspectsService, useValue: aspectsMock },
       BoundarySearchService,
       { provide: DailyCyclesService, useValue: dailyCyclesMock },
+      { provide: DeclinationAspectsService, useValue: declinationAspectsMock },
       { provide: EclipsesService, useValue: eclipsesMock },
       { provide: IngressesService, useValue: ingressesMock },
       { provide: MonthlyLunarCycleService, useValue: monthlyLunarCycleMock },
@@ -103,6 +108,7 @@ describe(ProgressiveService, () => {
         annualSolarCycleMock,
         aspectsMock,
         dailyCyclesMock,
+        declinationAspectsMock,
         eclipsesMock,
         ingressesMock,
         monthlyLunarCycleMock,
@@ -147,6 +153,7 @@ describe(ProgressiveService, () => {
         annualSolarCycleMock,
         aspectsMock,
         dailyCyclesMock,
+        declinationAspectsMock,
         eclipsesMock,
         ingressesMock,
         monthlyLunarCycleMock,
@@ -162,6 +169,7 @@ describe(ProgressiveService, () => {
       for (const subMock of [
         annualSolarCycleMock,
         dailyCyclesMock,
+        declinationAspectsMock,
         eclipsesMock,
         monthlyLunarCycleMock,
         phasesMock,
@@ -186,6 +194,7 @@ describe(ProgressiveService, () => {
         annualSolarCycleMock,
         aspectsMock,
         dailyCyclesMock,
+        declinationAspectsMock,
         eclipsesMock,
         ingressesMock,
         monthlyLunarCycleMock,
@@ -234,6 +243,7 @@ describe(ProgressiveService, () => {
         annualSolarCycleMock,
         aspectsMock,
         dailyCyclesMock,
+        declinationAspectsMock,
         eclipsesMock,
         ingressesMock,
         monthlyLunarCycleMock,
@@ -287,6 +297,7 @@ describe(ProgressiveService, () => {
         annualSolarCycleMock,
         aspectsMock,
         dailyCyclesMock,
+        declinationAspectsMock,
         eclipsesMock,
         ingressesMock,
         monthlyLunarCycleMock,

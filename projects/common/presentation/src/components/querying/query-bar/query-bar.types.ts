@@ -38,7 +38,7 @@ export interface QueryAttribute extends QueryCatalogOption {
   select?:
     | undefined
     | { heading?: string | undefined; note?: string | undefined };
-  strips: readonly Exclude<QueryFoldableStrip, "display">[];
+  strips: readonly QueryFoldableStrip[];
 }
 
 /** An option as a menu lists it, perhaps beneath others. */
@@ -48,17 +48,12 @@ export interface QueryAttributeRow extends QueryCatalogNodeOption {
   strips?: QueryAttribute["strips"] | undefined;
 }
 
-/** A strip whose facets replace one pick each. */
-export interface QueryBarFacetStripProperties extends QueryBarStripProperties {
-  /**
-   * Gives facet menus the ellipsis, acting on all of the strip's picks.
-   */
-  bulkFacets?: boolean | undefined;
-}
-
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
-  Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>
+  Record<
+    "display" | "layout" | "page" | "view" | QueryFoldableStrip,
+    LucideIcon | null
+  >
 >;
 
 /** A strip that also lists the caller's own rows. */
@@ -240,12 +235,7 @@ export interface QueryFilterRule {
 }
 
 /** A strip that can fold its facets into a count. */
-export type QueryFoldableStrip =
-  | "display"
-  | "filter"
-  | "group"
-  | "select"
-  | "sort";
+export type QueryFoldableStrip = "filter" | "group" | "select" | "sort";
 
 // Plain types, so this package does not import the decorated interface classes.
 /** The query as the API takes it, with the page named. */

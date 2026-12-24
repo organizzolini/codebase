@@ -5,8 +5,10 @@ import { LoggerService } from "@codebase/observability";
 import { BoundarySearchService } from "../../../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import {
+  DEGREES_PER_HALF_YEAR,
   DEGREES_PER_SEASON,
   DEGREES_PER_SOLAR_YEAR_POINT,
+  DEGREES_PER_WHEEL_SPAN,
   SOLAR_SEARCH_STEP_MINUTES,
 } from "../../../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import { AnnualSolarCycleService } from "../../../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.service";
@@ -21,7 +23,7 @@ import type { Moment } from "moment-timezone";
 
 /**
  * Finds the points of the Sun's year and the apsis a sweep window cut off, so
- * the season, the pre- and post- interval and the advancing or retreating
+ * every span of the year and the advancing or retreating
  * underway at its start or end are whole spans.
  */
 @Injectable()
@@ -102,28 +104,31 @@ export class AnnualSolarCycleEdgesService implements EdgeEventsFinder {
   // 🌎 Public Methods
 
   /**
-   * The point of the year, season start and apsis just outside the window, by
-   * the Sun's longitude slice and radial speed.
+   * The points bounding each span of the year underway just outside the
+   * window, by the Sun's longitude, and the apsis by its radial speed.
    */
   findEdgeEvents(window: SweepWindow): DetectedCalendarEvent[] {
-    const sliceOf =
-      (degrees: number) =>
-      (minute: Moment): number =>
-        Math.floor(this.getSunLongitude(minute) / degrees);
+    // Half years start at the equinoxes and, 90° on, at the solstices, so
+    // the two bound every season too.
+    const slices = [
+      [DEGREES_PER_SOLAR_YEAR_POINT, 0],
+      [DEGREES_PER_WHEEL_SPAN, 0],
+      [DEGREES_PER_HALF_YEAR, 0],
+      [DEGREES_PER_HALF_YEAR, DEGREES_PER_SEASON],
+    ] as const;
 
     return [
-      ...this.boundarySearchService.findEdgeEvents({
-        detectAt: (minute) => this.detectPointAt(minute),
-        stateAt: sliceOf(DEGREES_PER_SOLAR_YEAR_POINT),
-        stepMinutes: SOLAR_SEARCH_STEP_MINUTES,
-        window,
-      }),
-      ...this.boundarySearchService.findEdgeEvents({
-        detectAt: (minute) => this.detectPointAt(minute),
-        stateAt: sliceOf(DEGREES_PER_SEASON),
-        stepMinutes: SOLAR_SEARCH_STEP_MINUTES,
-        window,
-      }),
+      ...slices.flatMap(([degrees, offset]) =>
+        this.boundarySearchService.findEdgeEvents({
+          detectAt: (minute) => this.detectPointAt(minute),
+          stateAt: (minute) =>
+            Math.floor(
+              ((this.getSunLongitude(minute) - offset + 360) % 360) / degrees,
+            ),
+          stepMinutes: SOLAR_SEARCH_STEP_MINUTES,
+          window,
+        }),
+      ),
       ...this.boundarySearchService.findEdgeEvents({
         detectAt: (minute) => this.detectApsisAt(minute),
         stateAt: (minute) =>

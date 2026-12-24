@@ -1,9 +1,17 @@
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../components/group-strip/hooks/use-group-query/event-groups.types";
-import type { LayoutName } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { EventGroupField } from "../use-group-query/event-groups.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
+import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🏷️ Types
+
+/**
+ * A row, and the heading it sits beneath.
+ */
+export interface SectionedRow {
+  row: QueryCatalogOption;
+  section?: null | string | undefined;
+}
 
 /**
  * What the tree is built from.
@@ -12,10 +20,10 @@ export interface UseFacetTreeProperties {
   /**
    * The menu the tree is for.
    */
-  capability: "group" | "select" | "sort";
+  capability: "filter" | "group" | "select" | "sort";
   facets: readonly FacetFieldsFragment[];
   /**
-   * Whether the selected columns limit the tag roots listed.
+   * Whether the selected columns limit the tag fields listed.
    */
   isLimited?: boolean;
   /**
@@ -37,7 +45,7 @@ export interface UseFacetTreeResult {
    */
   fields: EventGroupField[];
   /**
-   * The Tag row, then Start and End rows.
+   * The headings over the tag fields, then the Date folder.
    */
-  items: CascaderNode[];
+  items: QueryCatalogOption[];
 }

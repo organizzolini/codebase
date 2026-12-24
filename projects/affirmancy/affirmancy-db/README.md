@@ -35,6 +35,11 @@ about a run (sources, documents, model messages, failed attempts, token usage)
 lives in LangGraph checkpoints, found by that thread id. Write affirmations with
 `GenerationService.addAffirmations`.
 
+### Seeding a local database
+
+Run `nx run affirmancy-db:seed`; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file

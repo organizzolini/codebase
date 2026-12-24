@@ -52,38 +52,6 @@ export const METRIC_BRANCHES = [
   value: string;
 }[];
 
-/** Old and renamed metric slugs, so old links open. */
-export const OLD_METRIC_ALIASES: Readonly<Record<string, string>> = {
-  AVERAGE_DURATION_MINUTES: "average-duration",
-  COVERED_MINUTES: "covered-duration",
-  COVERED_PERCENT: "covered-percent",
-  DAYS_WITH_EVENTS: "days-with-events",
-  EVENTS: "events",
-  FIRST_START: "first-start",
-  INSTANTS: "perfective-events",
-  instants: "perfective-events",
-  LAST_START: "last-start",
-  LONGEST_DURATION_MINUTES: "longest-duration",
-  MEDIAN_DURATION_MINUTES: "median-duration",
-  "progressive-duration": "duration",
-  PROGRESSIVE_COVERED_PERCENT: "progressive-covered-percent",
-  PROGRESSIVE_HOURS: "duration",
-  PROGRESSIVE_TOTAL_PERCENT: "progressive-total-percent",
-  SHORTEST_DURATION_MINUTES: "shortest-duration",
-  SPANS: "progressive-events",
-  spans: "progressive-events",
-  "total-duration": "duration",
-  TOTAL_DURATION_MINUTES: "duration",
-  TOTAL_TIME_PERCENT: "total-time-percent",
-  UNIQUE_NAMES: "unique-names",
-  UNIQUE_TAGS: "unique-tags",
-};
-
-/**
- * What a metric's slug looks like: lowercase words joined by hyphens.
- */
-export const METRIC_SLUG_PATTERN = /^[a-z][\da-z]*(?:-[\da-z]+)*$/u;
-
 /**
  * Formats an instant's date and time, by zone.
  */

@@ -5,7 +5,7 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 
 import { LayoutCalendarMonth } from "./layout-calendar-month";
 
-import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
+import type { EventGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
@@ -15,7 +15,7 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const GROUPING: readonly EventGroupLevelInput[] = [];
+const GROUPING: EventGrouping = [];
 
 const calendar = renderHook(() =>
   useLayoutCalendar({
@@ -24,7 +24,7 @@ const calendar = renderHook(() =>
     events: [],
     fields: [],
     grouping: GROUPING,
-    layout: "month",
+    layout: "calendar-month",
     opening: OPENING,
     timeZone: "UTC",
   }),

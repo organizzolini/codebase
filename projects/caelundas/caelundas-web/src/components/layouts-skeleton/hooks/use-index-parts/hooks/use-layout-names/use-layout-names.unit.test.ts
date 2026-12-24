@@ -18,13 +18,13 @@ describe(useLayoutNames, () => {
       .current;
 
     expect(getDefaultLayout(false)).toBe("table");
-    expect(getDefaultLayout(true)).toBe("month");
+    expect(getDefaultLayout(true)).toBe("calendar-month");
   });
 
   it("names the calendar's own view", () => {
     const { toEventCalendarView } = renderHook(() => useLayoutNames()).result
       .current;
 
-    expect(toEventCalendarView("week")).toBe("week");
+    expect(toEventCalendarView("calendar-week")).toBe("week");
   });
 });

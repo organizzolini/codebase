@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 
 import { setViewportWidth } from "../../../testing/browser/viewport";
 
@@ -34,9 +35,9 @@ describe(LayoutsSkeleton, () => {
   });
 
   it.each([
-    ["month", "grid", "layout-calendar-skeleton"],
-    ["week", "columns", "skeleton-columns"],
-    ["day", "columns", "skeleton-columns"],
+    ["calendar-month", "grid", "layout-calendar-skeleton"],
+    ["calendar-week", "columns", "skeleton-columns"],
+    ["calendar-day", "columns", "skeleton-columns"],
     ["table", "list", "layout-database-table-skeleton"],
     ["charts", "bars", "layout-skeleton"],
     ["totals", "cards", "layout-skeleton"],
@@ -64,20 +65,37 @@ describe(LayoutsSkeleton, () => {
   });
 
   it("draws a column for each day a view shows", () => {
-    const { rerender } = render(<LayoutsSkeleton layout="week" />);
+    const { rerender } = render(<LayoutsSkeleton layout="calendar-week" />);
 
     expect(screen.getAllByTestId("skeleton-column")).toHaveLength(7);
 
-    rerender(<LayoutsSkeleton layout="day" />);
+    rerender(<LayoutsSkeleton layout="calendar-day" />);
 
     expect(screen.getAllByTestId("skeleton-column")).toHaveLength(1);
   });
 
   it("keeps the view the link names whatever the width", () => {
     setViewportWidth(375);
-    render(<LayoutsSkeleton layout="week" />);
+    render(<LayoutsSkeleton layout="calendar-week" />);
 
-    expect(screen.getByRole("status").dataset["view"]).toBe("week");
+    expect(screen.getByRole("status").dataset["view"]).toBe("calendar-week");
+  });
+
+  it("hydrates the build's month, then takes the layout the link names", () => {
+    const container = document.createElement("div");
+    const onRecoverableError = vi.fn<(error: unknown) => void>();
+
+    document.body.append(container);
+    container.innerHTML = renderToString(<LayoutsSkeleton />);
+
+    render(<LayoutsSkeleton layout="table" />, {
+      container,
+      hydrate: true,
+      onRecoverableError,
+    });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").dataset["view"]).toBe("table");
   });
 
   it("is a busy status with a hidden label and nothing to press", () => {

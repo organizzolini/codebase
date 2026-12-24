@@ -25,8 +25,8 @@ const OPTIONS = {
   limit: 1,
   timeZone: ZONE,
 };
-const ASPECT = "aspect_simple_major_square";
-const SIGN = "sign_ingress_sign-ingress";
+const ASPECT = "simple-aspect_square";
+const SIGN = "event-type_sign-transit";
 
 function at(
   id: string,
@@ -98,7 +98,7 @@ describe(useClusterEvents, () => {
     expect(clustered.events[0]).toMatchObject({
       color: "#f43f5e",
       id: `${CLUSTER_ID_PREFIX}a`,
-      name: "3 aspect",
+      name: "3 simple-aspect",
     });
     expect(
       clustered.members
@@ -106,16 +106,16 @@ describe(useClusterEvents, () => {
         ?.map((member) => member.id),
     ).toStrictEqual(["a", "b", "c"]);
     expect(clustered.groups.get(`${CLUSTER_ID_PREFIX}a`)).toStrictEqual({
-      id: "aspect",
-      key: "aspect",
-      label: "aspect",
+      id: "simple-aspect",
+      key: "simple-aspect",
+      label: "simple-aspect",
     });
   });
 
   it("colors a cluster by its group's color when given, and merges events with no group key", () => {
     const colored = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
       ...OPTIONS,
-      colors: new Map([["aspect", "#112233"]]),
+      colors: new Map([["simple-aspect", "#112233"]]),
     });
     const keyless = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
       ...OPTIONS,
@@ -201,8 +201,8 @@ describe(useClusterEvents, () => {
   it("merges the events of any group, not only some kinds", () => {
     const clustered = clusterEvents(
       [
-        at("a", "10:00", "daily_twilight_civil-dawn"),
-        at("b", "10:05", "daily_twilight_civil-dawn"),
+        at("a", "10:00", "twilight_civil-dawn"),
+        at("b", "10:05", "twilight_civil-dawn"),
       ],
       OPTIONS,
     );

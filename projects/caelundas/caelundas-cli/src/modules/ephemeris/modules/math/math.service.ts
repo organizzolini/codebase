@@ -121,6 +121,26 @@ export class MathService {
   }
 
   /**
+   * Degrees north of the celestial equator of an ecliptic position, under the
+   * given obliquity of the ecliptic.
+   */
+  getDeclination(args: {
+    latitude: number;
+    longitude: number;
+    obliquity: number;
+  }): number {
+    const latitude = args.latitude * RADIANS_PER_DEGREE;
+    const longitude = args.longitude * RADIANS_PER_DEGREE;
+    const obliquity = args.obliquity * RADIANS_PER_DEGREE;
+    return (
+      Math.asin(
+        Math.sin(latitude) * Math.cos(obliquity) +
+          Math.cos(latitude) * Math.sin(obliquity) * Math.sin(longitude),
+      ) / RADIANS_PER_DEGREE
+    );
+  }
+
+  /**
    * The ecliptic longitude and latitude of date, in degrees, of a J2000.0
    * equatorial position: turned to the J2000.0 ecliptic, then precessed by
    * `centuries` since J2000.0 (Meeus, chapter 21).

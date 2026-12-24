@@ -69,17 +69,6 @@ export function eclipticToEquatorial(longitudeDegrees: number): {
   };
 }
 
-/** Returns the single menu leaf added or removed between `previous` and `next`. */
-export function findToggledLeaf(
-  previous: readonly string[],
-  next: readonly string[],
-): string | undefined {
-  return (
-    next.find((entry) => !previous.includes(entry)) ??
-    previous.find((entry) => !next.includes(entry))
-  );
-}
-
 /** Normalizes a name or tag to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`). */
 export function normalizeSlug(name: string): string {
   return name

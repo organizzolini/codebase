@@ -36,8 +36,8 @@ describe(ChartSortButton, () => {
   });
 
   it.each([
-    ["ASC", "ascending"],
-    ["DESC", "descending"],
+    ["ASCENDING", "ascending"],
+    ["DESCENDING", "descending"],
   ] as const)("says the groups are sorted %s", (direction, word) => {
     render(
       <ChartSortButton

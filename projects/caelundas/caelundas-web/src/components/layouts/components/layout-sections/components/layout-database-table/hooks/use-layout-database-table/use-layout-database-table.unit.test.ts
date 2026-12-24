@@ -93,11 +93,8 @@ const FACETS = [
     values: [
       facetValue({
         count: 2,
-        depth: 1,
         id: "aspect",
         name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
       }),
     ],
   }),
@@ -147,7 +144,7 @@ describe(useLayoutDatabaseTable, () => {
   it("keeps its colors and toolbar navigation across a rerender", () => {
     const onNavigationChange = vi.fn();
     const groupColors = new Map([["a", "#ff0000"]]);
-    const grouping = [{ field: "tag:type" }];
+    const grouping = [["type"]];
     const anchor = new Date("2026-03-01T12:00:00.000Z");
     const { rerender, result } = renderHook(() =>
       useTable({
@@ -190,7 +187,7 @@ describe(useLayoutDatabaseTable, () => {
     try {
       const { result } = renderTable({
         groupColors: new Map([["Aspect", "#ff0000"]]),
-        grouping: [{ field: "tag:type" }, { field: "tag:body" }],
+        grouping: [["type"], ["body"]],
       });
 
       expect(result.current.nodeColors?.get("Aspect")).toBe("#ff0000");
@@ -211,7 +208,7 @@ describe(useLayoutDatabaseTable, () => {
 
   it("leads a grouped table with the group column", () => {
     const { result } = renderTable({
-      grouping: [{ field: "tag:type" }],
+      grouping: [["type"]],
     });
 
     expect(result.current.columns[0]?.kind).toBe("group");

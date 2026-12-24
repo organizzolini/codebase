@@ -1,5 +1,7 @@
 import { createContext } from "react";
 
+import { FILE_BY_EVENT_NAME } from "../event-glyphs/hooks/use-event-icons/use-event-icons.constants";
+
 // 🔐 Private Constants
 
 const GLYPH_BY_PLANET = {
@@ -58,6 +60,98 @@ export const NO_TAG_ICONS: ReadonlyMap<string, string> = new Map();
  */
 export const TagIconsContext =
   createContext<ReadonlyMap<string, string>>(NO_TAG_ICONS);
+
+/**
+ * A tag's own icon file, its symbol being shared or missing.
+ */
+export const FILE_BY_TAG_NAME: Readonly<Record<string, string>> = {
+  ...FILE_BY_EVENT_NAME,
+  // Fields and event types whose lucide icons another tag leads with
+  "Aspect Nature": "neutral-nature-icon.svg",
+  "Aspect Stage": "aspect-exact-icon.svg",
+  "Compound Aspect": "hexagram-icon.svg",
+  "Deep Sky": "andromeda-galaxy-icon.svg",
+  Eclipse: "total-solar-eclipse-icon.svg",
+  "Eclipse Stage": "eclipse-maximum-icon.svg",
+  "Simple Aspect": "trine-120-icon.svg",
+  "Synodic Phase": "elongation-icon.svg",
+  // Aspect classes, natures and phases
+  Dissolving: "aspect-dissolving-icon.svg",
+  Exact: "aspect-exact-icon.svg",
+  Forming: "aspect-forming-icon.svg",
+  Hard: "hard-nature-icon.svg",
+  Major: "major-aspects-icon.svg",
+  Minor: "minor-aspects-icon.svg",
+  Neutral: "neutral-nature-icon.svg",
+  Soft: "soft-nature-icon.svg",
+  Specialty: "specialty-aspects-icon.svg",
+  // Groups of asteroids
+  Asteroid: "asteroids-icon.svg",
+  Centaur: "centaurs-icon.svg",
+  "Main Belt": "main-belt-icon.svg",
+  "Trans-Neptunian": "trans-neptunian-icon.svg",
+  "Trans Neptunian": "trans-neptunian-icon.svg",
+  // Planets' directions and their phases with the Sun
+  Closing: "closing-icon.svg",
+  Direction: "direction-icon.svg",
+  "Evening Closing": "evening-closing-icon.svg",
+  "Evening Widening": "evening-widening-icon.svg",
+  "Morning Closing": "morning-closing-icon.svg",
+  "Morning Widening": "morning-widening-icon.svg",
+  Station: "station-icon.svg",
+  Widening: "widening-icon.svg",
+  // Parts of a sign, what signs imply, and dignities
+  Detriment: "detriment-icon.svg",
+  Domicile: "domicile-icon.svg",
+  Element: "elements-icon.svg",
+  Exaltation: "exaltation-icon.svg",
+  Fall: "fall-icon.svg",
+  "First Decan": "first-decan-icon.svg",
+  "First Half": "first-half-icon.svg",
+  Modality: "modality-icon.svg",
+  Peregrine: "peregrine-icon.svg",
+  "Second Decan": "second-decan-icon.svg",
+  "Second Half": "second-half-icon.svg",
+  "Sign Polarity": "polarity-icon.svg",
+  "Third Decan": "third-decan-icon.svg",
+  // Eclipses by type and stage
+  "Eclipse Stage / Beginning": "eclipse-beginning-icon.svg",
+  "Eclipse Stage / Ending": "eclipse-ending-icon.svg",
+  "Eclipse Stage / Maximum": "eclipse-maximum-icon.svg",
+  "Eclipse Type / Annular": "annular-solar-eclipse-icon.svg",
+  "Eclipse Type / Hybrid": "hybrid-solar-eclipse-icon.svg",
+  "Eclipse Type / Partial": "partial-solar-eclipse-icon.svg",
+  "Eclipse Type / Penumbral": "penumbral-lunar-eclipse-icon.svg",
+  "Eclipse Type / Total": "total-solar-eclipse-icon.svg",
+  // How long an event lasts
+  Boundary: "boundary-icon.svg",
+  Centuries: "centuries-icon.svg",
+  Days: "days-icon.svg",
+  Decades: "decades-icon.svg",
+  Hours: "hours-icon.svg",
+  Minutes: "minutes-icon.svg",
+  Months: "months-icon.svg",
+  Perfective: "perfective-icon.svg",
+  Progressive: "progressive-icon.svg",
+  Weeks: "weeks-icon.svg",
+  Years: "years-icon.svg",
+  // The Sun's year and the Moon's month
+  Brightening: "brightening-icon.svg",
+  Brighter: "brighter-icon.svg",
+  Darkening: "darkening-icon.svg",
+  Darker: "darker-icon.svg",
+  Eighths: "eighths-icon.svg",
+  "Event Type / Lunar Phase": "lunar-phase-icon.svg",
+  Hexadecans: "hexadecan-icon.svg",
+  "Moon Phase": "lunar-phase-icon.svg",
+  Quarters: "quarters-icon.svg",
+  Season: "seasons-icon.svg",
+  // The year's season spans, drawn as their seasons
+  "Autumn Season": "autumn-icon.svg",
+  "Spring Season": "spring-icon.svg",
+  "Summer Season": "summer-icon.svg",
+  "Winter Season": "winter-icon.svg",
+};
 
 /**
  * A tag's symbol by name: bodies, signs, aspects, moon phases.
@@ -119,6 +213,7 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   "Supergalactic Center": "✷",
   // Groups of two or three bodies or points, by their members
   Benefic: "♃♀",
+  "Earth Apsis": "🌍🔥❄️",
   Luminary: "☀️🌙",
   Malefic: "♄♂",
   Outer: "♅♆♇",
@@ -127,7 +222,6 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   "Planetary Focus": "◉",
   "Planetary Node": "☊☋",
   Social: "♃♄",
-  "Solar Apsis": "🌍🔥❄️",
   // Signs
   Aquarius: "♒",
   Aries: "♈",
@@ -144,9 +238,11 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   // Aspects
   Biquintile: "±",
   Conjunct: "☌",
+  Contraparallel: "⋕",
   Decile: "⊥",
   Novile: "N",
   Opposite: "☍",
+  Parallel: "∥",
   Quincunx: "⚻",
   Quintile: "⬠",
   Semisextile: "⚺",
@@ -176,6 +272,7 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Forming: "➡️",
   // Elements, modalities and polarities
   Air: "🜁",
+  "Body Class / Lunar": "🌙",
   Cardinal: "✚",
   Earth: "🜃",
   Fire: "🜂",
@@ -191,6 +288,8 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Opposition: "☍",
   Prograde: "↪️",
   Retrograde: "↩️",
+  "Stations Prograde": "↪️",
+  "Stations Retrograde": "↩️",
   Venusian: "♀",
   // The planets' phases with the Sun, with the symbols their events carry
   Brightest: "🔆",
@@ -204,7 +303,7 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   "Morning Rise": "🌄↥",
   "Morning Set": "🌄↧",
   "Morning Visibility": "🌄",
-  "Rise and set": "↥↧",
+  "Rise and Set": "↥↧",
   "Solar Conjunction": "🌕☌",
   "Solar Opposition": "🌕☍",
   "Superior Conjunction": "🌕☌",
@@ -212,36 +311,32 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   "Western Brightest": "🔆",
   "Western Elongation": "📏⬅️",
   // The Sun's and the Moon's days and eclipses, told apart by the luminary
-  "Eclipse / Lunar": "🌙🐉",
-  "Eclipse / Solar": "☀️🐉",
   Geocentric: "🌐",
-  Lunar: "🌙",
-  "Lunar / Nadir": "🌙⏬",
-  "Lunar / Rise": "🌙🔼",
-  "Lunar / Set": "🌙🔽",
-  "Lunar / Zenith": "🌙⏫",
+  "Lunar Day": "🌙",
+  "Lunar Eclipse": "🌙🐉",
+  "Lunar Nadir": "🌙⏬",
+  "Lunar Zenith": "🌙⏫",
   "Moon Down": "🌑",
+  Moonrise: "🌙🔼",
+  Moonset: "🌙🔽",
   "Moon Up": "🌙",
-  Nadir: "⏬",
-  Rise: "🔼",
-  Set: "🔽",
-  Solar: "☀️",
-  "Solar / Nadir": "☀️⏬",
-  "Solar / Rise": "☀️🔼",
-  "Solar / Set": "☀️🔽",
-  "Solar / Zenith": "☀️⏫",
+  "Solar Day": "☀️",
+  "Solar Eclipse": "☀️🐉",
+  "Solar Nadir": "☀️⏬",
+  "Solar Zenith": "☀️⏫",
+  Sunrise: "☀️🔼",
+  Sunset: "☀️🔽",
   Topocentric: "📍",
-  Zenith: "⏫",
   // The Sun's nearing and leaving of the Earth
   Aphelion: "☀️❄️",
-  Helios: "☀️🔥❄️",
-  "Helios / Advancing": "☀️🔥",
-  "Helios / Retreating": "☀️❄️",
   Perihelion: "☀️🔥",
+  "Solar Apsis": "☀️🔥❄️",
+  "Solar Apsis / Advancing": "☀️🔥",
+  "Solar Apsis / Retreating": "☀️❄️",
   // The Moon's nearing and leaving of the Earth, by the apsis it moves toward
-  Apsides: "🔥❄️",
-  "Apsides / Advancing": "🌝",
-  "Apsides / Retreating": "🌚",
+  "Lunar Apsis": "🔥❄️",
+  "Lunar Apsis / Advancing": "🌝",
+  "Lunar Apsis / Retreating": "🌚",
   // Moon phases and the Moon's apsides
   Apogee: "🌚",
   "First Quarter": "🌓",
@@ -263,9 +358,9 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   "First Hexadecan": "🌳",
   "Ninth Hexadecan": "🍁",
   "Seventh Hexadecan": "🎑",
+  "Solar Year": "☀️",
   "Third Hexadecan": "🌻",
   "Thirteenth Hexadecan": "❄️",
-  Yearly: "☀️",
   // The spans leaving and nearing those days
   ...Object.fromEntries(
     Object.entries(GLYPH_BY_SOLAR_DAY).flatMap(([day, glyph]) => [
@@ -276,12 +371,11 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   // Ingresses, with the symbols their events carry
   "First Decan": "1️⃣",
   "First Half": "→⛰",
-  Half: "⛰",
   "Second Decan": "2️⃣",
   "Second Half": "⛰→",
+  "Sign Transit": "→",
   "Third Decan": "3️⃣",
-  Transit: "→",
-  "Transit / Full": "→",
+  Whole: "→",
   // The twilights, with the symbols their events carry
   "Astronomical Dawn": "🌠",
   "Astronomical Dusk": "🌌",
@@ -295,16 +389,16 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Night: "🌃",
   Twilight: "🌆",
   // Compound aspects: classes, patterns and stelliums by their bodies
-  "3 Body": "✨",
-  "4 Body": "🌟",
-  "5 Body": "⭐",
-  "6 Body": "💫",
-  "7 Body": "🌠",
-  "8 Body": "✴️",
-  "9 Body": "✳️",
-  "10 Body": "❇️",
-  "11 Body": "🎇",
-  "12 Body": "🎆",
+  "3 Bodies": "✨",
+  "4 Bodies": "🌟",
+  "5 Bodies": "⭐",
+  "6 Bodies": "💫",
+  "7 Bodies": "🌠",
+  "8 Bodies": "✴️",
+  "9 Bodies": "✳️",
+  "10 Bodies": "❇️",
+  "11 Bodies": "🎇",
+  "12 Bodies": "🎆",
   Boomerang: "🪃",
   Butterfly: "🦋",
   Cradle: "🛏",
@@ -316,11 +410,7 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Kite: "🪁",
   "Mystic Rectangle": "🚪",
   Pentagram: "⭐",
-  Quadruple: "🌟",
-  Quintuple: "⭐",
-  Sextuple: "💫",
   Stellium: "🎆",
-  Triple: "✨",
   "T Square": "⊤",
   Yod: "⚛",
 };

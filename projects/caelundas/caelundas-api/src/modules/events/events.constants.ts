@@ -5,6 +5,12 @@ import type { GraphQLData } from "@codebase/interface";
 
 // 🔑 Public Constants
 
+/**
+ * DuckLake threads of a calendar read. Three run the heaviest century read out
+ * of the memory cap.
+ */
+export const ANALYTICAL_QUERY_THREADS = 2;
+
 /** Milliseconds in a minute. */
 export const MILLISECONDS_PER_MINUTE = 60_000;
 
@@ -23,6 +29,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "Start / Year",
     note: "The year an event starts in",
+    section: null,
     slug: "year",
     values: [],
   },
@@ -37,6 +44,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "Start / Month",
     note: "The month an event starts in",
+    section: null,
     slug: "month",
     values: [],
   },
@@ -51,6 +59,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "Start / Week",
     note: "The week, Sunday to Saturday, an event starts in",
+    section: null,
     slug: "week",
     values: [],
   },
@@ -65,6 +74,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "Start / Day",
     note: "The day an event starts on",
+    section: null,
     slug: "day",
     values: [],
   },
@@ -79,6 +89,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "Start / Weekday",
     note: "The day of the week an event starts on",
+    section: null,
     slug: "weekday",
     values: [],
   },
@@ -93,6 +104,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "Start / Hour",
     note: "The hour of the day an event starts in",
+    section: null,
     slug: "hour",
     values: [],
   },
@@ -107,6 +119,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "End / Year",
     note: "The year an event ends in",
+    section: null,
     slug: "end-year",
     values: [],
   },
@@ -121,6 +134,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "End / Month",
     note: "The month an event ends in",
+    section: null,
     slug: "end-month",
     values: [],
   },
@@ -135,6 +149,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "End / Week",
     note: "The week, Sunday to Saturday, an event ends in",
+    section: null,
     slug: "end-week",
     values: [],
   },
@@ -149,6 +164,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "End / Day",
     note: "The day an event ends on",
+    section: null,
     slug: "end-day",
     values: [],
   },
@@ -163,6 +179,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "End / Weekday",
     note: "The day of the week an event ends on",
+    section: null,
     slug: "end-weekday",
     values: [],
   },
@@ -177,6 +194,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "End / Hour",
     note: "The hour of the day an event ends in",
+    section: null,
     slug: "end-hour",
     values: [],
   },
@@ -191,6 +209,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "During / Year",
     note: "The years an event covers",
+    section: null,
     slug: "during-year",
     values: [],
   },
@@ -205,6 +224,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "During / Month",
     note: "The months an event covers",
+    section: null,
     slug: "during-month",
     values: [],
   },
@@ -219,6 +239,7 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "During / Week",
     note: "The weeks, Sunday to Saturday, an event covers",
+    section: null,
     slug: "during-week",
     values: [],
   },
@@ -233,21 +254,8 @@ export const DERIVED_TAG_ROOTS: readonly GraphQLData<EventTagRootEntity>[] = [
     isSortable: false,
     name: "During / Day",
     note: "The days an event covers",
+    section: null,
     slug: "during-day",
-    values: [],
-  },
-  {
-    icon: "timer",
-    id: "duration",
-    isDefaultGroup: false,
-    isDerived: true,
-    isFilterable: true,
-    isGroupable: true,
-    isSelectable: false,
-    isSortable: false,
-    name: "Duration",
-    note: "How long an event lasts",
-    slug: "duration",
     values: [],
   },
 ];

@@ -58,6 +58,12 @@ export const symbolBySpecialtyAspect = {
   undecile: "U",
 } as const satisfies Record<(typeof specialtyAspectNames)[number], string>;
 
+/** Maps each declination aspect to its symbol. */
+export const symbolByDeclinationAspect = {
+  contraparallel: "⋕",
+  parallel: "∥",
+} as const satisfies Record<"contraparallel" | "parallel", string>;
+
 /** Triple aspect pattern names. */
 export const tripleAspects = [
   "grand trine",

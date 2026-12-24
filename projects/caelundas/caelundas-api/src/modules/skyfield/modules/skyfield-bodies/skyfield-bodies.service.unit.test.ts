@@ -61,7 +61,11 @@ describe(SkyfieldBodiesService, () => {
 
     // Handles out-of-ephemeris-range years gracefully without throwing
     expect(
-      moshier.compute(new Date(Date.UTC(50_000, 0, 1)), ["chiron"]),
+      moshier.compute(new Date(Date.UTC(50_000, 0, 1)), [
+        "chiron",
+        "lunar_apogee",
+        "south_lunar_node",
+      ]),
     ).toStrictEqual([]);
   });
 });

@@ -2,13 +2,14 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BUILDER_WAIT } from "../../../../../../../testing/calendar/calendar-page";
+import { monthParameter } from "../../../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 
 // Each test renders the whole route, which a loaded continuous integration
 // runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
+const GROUP = encodeURIComponent(JSON.stringify([["body"]]));
 
 /**
  * Whether any element of the screen, or of one in it, reads exactly this text.
@@ -39,25 +40,7 @@ describe("empty groups", () => {
 
   it("draws a bar for every group, empty ones too", async () => {
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select.metrics=events`,
-      { api: { emptyGroups: true, groupsLikeMetrics: true } },
-    );
-
-    await waitFor(() => {
-      expect(readBars().length).toBeGreaterThan(0);
-    }, BUILDER_WAIT);
-
-    expect(readBars()).toStrictEqual([
-      "Alpha: 6",
-      "Beta: 4",
-      "Zero: 0",
-      "Hollow: 0",
-    ]);
-  });
-
-  it("ignores the removed hideEmpty parameter of an old link, drawing every bar", async () => {
-    await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select.metrics=events&hideEmpty=true`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&group=${GROUP}&select=%5B%22events%22%5D`,
       { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 
@@ -75,7 +58,7 @@ describe("empty groups", () => {
 
   it("shows every subtotal card on the totals, empty ones too", async () => {
     await renderCalendarRoute(
-      `/?layout=totals&layout.date=2026-03-04&group=${GROUP}&hideEmpty=true`,
+      `/?layout=totals&${monthParameter("2026-03-04")}&group=${GROUP}`,
       { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 

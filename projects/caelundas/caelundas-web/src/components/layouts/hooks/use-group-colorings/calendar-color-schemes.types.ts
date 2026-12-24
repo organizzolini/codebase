@@ -7,10 +7,6 @@ import type { CalendarEventRecord } from "../../../calendar-frame/events-api.typ
  */
 export interface ColorLegendEntry {
   color: string;
-  /**
-   * How many tags above it are colored, so a nested color indents.
-   */
-  depth: number;
   key: string;
   label: string;
 }
@@ -39,36 +35,4 @@ export interface OklchColor {
   chroma: number;
   hue: number;
   lightness: number;
-}
-
-/**
- * What painting one level's tags shares.
- */
-export interface PaintContext {
-  colors: Map<string, { color: string; depth: number }>;
-  legend: ColorLegendEntry[];
-  offset: number;
-  tops: ReadonlySet<string>;
-  used: number;
-}
-
-/**
- * One tag to paint, and where it sits among its siblings.
- */
-export interface PaintStep {
-  depth: number;
-  index: number;
-  node: TagNode;
-  parent: string | undefined;
-  siblings: number;
-}
-
-/**
- * A tag with the tags directly beneath it.
- */
-export interface TagNode {
-  children: TagNode[];
-  depth: number;
-  id: string;
-  label: string;
 }

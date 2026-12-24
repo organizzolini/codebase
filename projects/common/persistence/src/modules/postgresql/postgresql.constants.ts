@@ -38,6 +38,14 @@ export const PROJECT_NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
 /** Advisory lock key serializing migrations across instances starting at once. */
 export const MIGRATION_LOCK_KEY = 7_361_040_911;
 
+/** A project's read-only login, the chart's `<project>_reader` role. */
+export const postgresReaderRole = (project: string): string =>
+  `${project}_reader`;
+
+/** Schemas no read-only login is granted on. */
+export const POSTGRES_READER_REFUSED_SCHEMA_PATTERN =
+  /^(?:cron|ducklake|public)$|_analytical$/;
+
 /** Injection token for the options `PostgresqlModule.forRoot` receives. */
 export const DATABASE_OPTIONS = Symbol("DATABASE_OPTIONS");
 

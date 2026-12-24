@@ -54,7 +54,9 @@ A browser calls the API directly, so a web bundle already open in a tab keeps se
 - **Expand**, together with the client's move to the new fields: add the new field or input beside the old one, and give each old field a `deprecationReason` naming its replacement, such as `"Read nodes."`. Make a replaced input field nullable, and have the server read the new one and fall back to the old.
 - **Contract**, once the release that deploys the moved client is live: remove the old fields and the fallback.
 
-One release deploys both projects with no order between them, so a new web can briefly meet the old API. When that matters, ship the API's half of the expand step first.
+An application with no entry in `infrastructure/helm/argocd` is not deployed, so no open page needs the wait, and both steps can land together.
+
+One release deploys both projects with no order between them, so a new web can meet the old API. The API waits for its migrations and the web does not, so a release whose migration rewrites a large table leaves the page broken for as long as the migration runs. Ship the API's half of the expand step, migration included, in an earlier release.
 
 ## Bound What a Client Can Ask For
 

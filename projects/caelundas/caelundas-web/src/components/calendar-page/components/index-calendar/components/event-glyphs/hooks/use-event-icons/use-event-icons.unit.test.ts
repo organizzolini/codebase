@@ -8,6 +8,7 @@ import {
   FILE_BY_LEADING_SYMBOL,
   FILE_BY_SYMBOL,
   FILES_BY_COMPOSITE_SYMBOL,
+  FILES_BY_NAMED_SYMBOL,
   URL_BY_FILE,
 } from "./use-event-icons.constants";
 
@@ -40,11 +41,11 @@ describe(useEventIcons, () => {
   describe(toGlyphParts, () => {
     it("draws each symbol as one icon, in order, spaces kept", () => {
       expect(files("➡️ ♀️ □ ♂️")).toStrictEqual([
-        "waxing-icon.png",
+        "aspect-forming-icon.svg",
         '" "',
         "venus-icon.svg",
         '" "',
-        "square-90-icon.png",
+        "square-90-icon.svg",
         '" "',
         "mars-icon.svg",
       ]);
@@ -53,14 +54,14 @@ describe(useEventIcons, () => {
     it("runs together symbols written with no space between them", () => {
       expect(files("⚷N🌙")).toStrictEqual([
         "chiron-icon.svg",
-        "novile-40-icon.png",
+        "novile-40-icon.svg",
         "moon-icon.svg",
       ]);
     });
 
     it("keeps the hyphens of a pattern's bodies as text", () => {
       expect(files("⊤ ☿-⚷")).toStrictEqual([
-        "t-square-icon.png",
+        "t-square-icon.svg",
         '" "',
         "mercury-icon.svg",
         '"-"',
@@ -73,7 +74,7 @@ describe(useEventIcons, () => {
     });
 
     it("reads an arrow as forming or dissolving only at the start", () => {
-      expect(files("➡️")).toStrictEqual(["waxing-icon.png"]);
+      expect(files("➡️")).toStrictEqual(["aspect-forming-icon.svg"]);
       expect(files("☿📏➡️")).toStrictEqual([
         "mercury-icon.svg",
         "elongation-icon.svg",
@@ -90,7 +91,7 @@ describe(useEventIcons, () => {
       expect(files("🌙 ☍ 🌚")).toStrictEqual([
         "moon-icon.svg",
         '" "',
-        "opposition-180-icon.png",
+        "opposition-180-icon.svg",
         '" "',
         "moon-icon.svg",
         "apoapsis-icon.svg",
@@ -149,7 +150,7 @@ describe(useEventIcons, () => {
       expect(files("♀️🌇↧")).toStrictEqual([
         "venus-icon.svg",
         "evening-star-icon.svg",
-        "setting-2-icon.svg",
+        "setting-icon.svg",
       ]);
     });
 
@@ -159,13 +160,13 @@ describe(useEventIcons, () => {
           files(symbol),
         ),
       ).toStrictEqual([
-        ["septuple-stellium-icon.png"],
-        ["octuple-stellium-icon.png"],
-        ["nonuple-stellium-icon.png"],
-        ["decuple-stellium-icon.png"],
-        ["undecuple-stellium-icon.png"],
-        ["duodecuple-stellium-icon.png"],
-        ["beltane-icon.png"],
+        ["septuple-stellium-icon.svg"],
+        ["octuple-stellium-icon.svg"],
+        ["nonuple-stellium-icon.svg"],
+        ["decuple-stellium-icon.svg"],
+        ["undecuple-stellium-icon.svg"],
+        ["duodecuple-stellium-icon.svg"],
+        ["beltane-icon.svg"],
       ]);
     });
 
@@ -250,7 +251,7 @@ describe(useEventIcons, () => {
         "sun-icon.svg",
         "north-node-icon.svg",
         "south-node-icon.svg",
-        '"▶️"',
+        "eclipse-beginning-icon.svg",
       ]);
       expect(files("📍 🌙🐉◀️")).toStrictEqual([
         "local-eclipse-icon.svg",
@@ -258,7 +259,28 @@ describe(useEventIcons, () => {
         "moon-icon.svg",
         "north-node-icon.svg",
         "south-node-icon.svg",
-        '"◀️"',
+        "eclipse-ending-icon.svg",
+      ]);
+    });
+
+    it("draws a typed eclipse as one icon between its frame and its phase", () => {
+      const named = (glyphs: string, name: string): (string | undefined)[] => {
+        const { result } = renderHook(() => useEventIcons());
+
+        return result.current
+          .toGlyphParts(glyphs, name)
+          .map((part) => (part.kind === "icon" ? part.file : part.text));
+      };
+
+      expect(named("🌐🌙🐉▶️", "Total Lunar Eclipse begins")).toStrictEqual([
+        "geocentric-eclipse-icon.svg",
+        "total-lunar-eclipse-icon.svg",
+        "eclipse-beginning-icon.svg",
+      ]);
+      expect(named("📍☀️🐉🎯", "Partial Solar Eclipse maximum")).toStrictEqual([
+        "local-eclipse-icon.svg",
+        "partial-solar-eclipse-icon.svg",
+        "eclipse-maximum-icon.svg",
       ]);
     });
 
@@ -289,11 +311,111 @@ describe(useEventIcons, () => {
 
   it("draws a grand trine and a stellium of five as themselves, not a trine and a pentagram", () => {
     expect(toGlyphParts("△", "Grand Trine")).toMatchObject([
-      { file: "grand-trine-icon.png" },
+      { file: "grand-trine-icon.svg" },
     ]);
     expect(toGlyphParts("⭐", "5 Body")).toMatchObject([
-      { file: "quintuple-stellium-icon.png" },
+      { file: "quintuple-stellium-icon.svg" },
     ]);
+  });
+
+  describe("a symbol events share, told apart by the event's name", () => {
+    it.each([
+      ["☀️1️⃣♑︎", "Sun in decan 1 Capricorn", "first-decan-icon.svg"],
+      [
+        "☀️1️⃣♑︎",
+        "Sun ingress decan 1 Capricorn",
+        "ingress-first-decan-icon.svg",
+      ],
+      ["☀️⛰️♑︎", "Sun in first half of Capricorn", "first-half-icon.svg"],
+      ["☀️⛰️♑︎", "Sun in second half of Capricorn", "second-half-icon.svg"],
+      ["☀️⛰️♑︎", "Sun peak ingress Capricorn", "ingress-peak-icon.svg"],
+      ["♀️🌄", "Venus Morning Star Closing", "morning-closing-icon.svg"],
+      ["☿🌇", "Mercury Evening Star Widening", "evening-widening-icon.svg"],
+      ["♀️🌇↧", "Venus Evening Set", "evening-star-icon.svg"],
+      ["△☀️🌙♂️", "Sun, Moon, Mars grand trine", "grand-trine-icon.svg"],
+      ["☀️△🌙", "Sun trine Moon", "trine-120-icon.svg"],
+      ["⭐☀️🌙", "Sun, Moon quintuple stellium", "quintuple-stellium-icon.svg"],
+      ["⭐☀️🌙", "Sun, Moon pentagram", "pentagram-icon.svg"],
+    ])("draws %s in %s with %s", (glyphs, name, file) => {
+      expect(
+        toGlyphParts(glyphs, name).map((part) =>
+          part.kind === "icon" ? part.file : part.text,
+        ),
+      ).toContain(file);
+    });
+
+    it("draws a station before the direction it turns to, unlike the span", () => {
+      expect(toGlyphParts("♀️↩️", "Venus Stationary Retrograde")).toMatchObject(
+        [
+          { file: "venus-icon.svg" },
+          { file: "station-icon.svg" },
+          { file: "retrograde-icon.svg" },
+        ],
+      );
+      expect(toGlyphParts("♀️↩️", "Venus Retrograde")).toMatchObject([
+        { file: "venus-icon.svg" },
+        { file: "retrograde-icon.svg" },
+      ]);
+    });
+
+    it("draws seasons, intervals and the Moon's spans by name", () => {
+      expect(toGlyphParts("☃️", "Winter")).toMatchObject([
+        { file: "winter-icon.svg" },
+      ]);
+      expect(toGlyphParts("☃️", "Pre-Winter Solstice")).toMatchObject([
+        { file: "eleventh-hexadecan-to-yule-icon.svg" },
+      ]);
+      expect(toGlyphParts("☃️", "Winter Solstice")).toMatchObject([
+        { file: "yule-icon.svg" },
+      ]);
+      expect(toGlyphParts("🌑", "Moon Down")).toMatchObject([
+        { file: "moon-down-icon.svg" },
+      ]);
+    });
+
+    it("draws the Wheel spans, the light halves and declination aspects", () => {
+      const wheel = [
+        ["🌸", "Ostara to Beltane"],
+        ["🌼", "Beltane to Litha"],
+        ["🌞", "Litha to Lammas"],
+        ["🌾", "Lammas to Mabon"],
+        ["🍂", "Mabon to Samhain"],
+        ["🎃", "Samhain to Yule"],
+        ["☃️", "Yule to Imbolc"],
+        ["🐑", "Imbolc to Ostara"],
+      ] as const;
+
+      for (const [symbol, name] of wheel) {
+        expect(toGlyphParts(symbol, name)).toMatchObject([
+          { file: `${name.toLowerCase().replaceAll(" ", "-")}-icon.svg` },
+        ]);
+      }
+
+      for (const [symbol, word] of [
+        ["🌅", "brightening"],
+        ["🌇", "darkening"],
+        ["🔆", "brighter"],
+        ["🔅", "darker"],
+      ] as const) {
+        const name = `${word.charAt(0).toUpperCase()}${word.slice(1)} Half of the Year`;
+
+        expect(toGlyphParts(symbol, name)).toMatchObject([
+          { file: `${word}-icon.svg` },
+        ]);
+      }
+
+      expect(toGlyphParts("∥⋕")).toMatchObject([
+        { file: "parallel-icon.svg" },
+        { file: "contraparallel-icon.svg" },
+      ]);
+    });
+
+    it("draws the file it is given in place of the symbols, which a missing one leaves", () => {
+      expect(toGlyphParts("🌼→", "", "missing-icon.svg")).toHaveLength(2);
+      expect(toGlyphParts("🌼→", "", "seasons-icon.svg")).toMatchObject([
+        { file: "seasons-icon.svg" },
+      ]);
+    });
   });
 
   describe("minor planets and Earth", () => {
@@ -338,8 +460,26 @@ describe(useEventIcons, () => {
       expect(files(glyphs)).toStrictEqual(expected);
     });
 
-    it("draws a empty focus, which has no icon, as its planet's icon and its text", () => {
-      expect(files("♂◉")).toStrictEqual(["mars-icon.svg", '"◉"']);
+    it("draws an empty focus beside its planet, and marks a mean or interpolated point", () => {
+      expect(files("♂◉")).toStrictEqual([
+        "mars-icon.svg",
+        "empty-focus-icon.svg",
+      ]);
+      expect(files("◔")).toStrictEqual([
+        "moon-icon.svg",
+        "north-node-icon.svg",
+        "mean-or-interpolated-icon.svg",
+      ]);
+      expect(files("🌙☊≈")).toStrictEqual(files("◔"));
+      expect(files("🌚≈")).toStrictEqual(files("◕"));
+      expect(files("🌝≈")).toStrictEqual(files("◒"));
+    });
+
+    it("draws every deep-sky point as an icon of its own", () => {
+      const points = files("✵✧✸✼✺✻⊛❂✽✹➶✷");
+
+      expect(points.filter((file) => file.startsWith('"'))).toStrictEqual([]);
+      expect(new Set(points).size).toBe(12);
     });
   });
 
@@ -359,6 +499,9 @@ describe(useEventIcons, () => {
         ...Object.values(FILE_BY_EVENT_NAME),
         ...Object.values(FILE_BY_LEADING_SYMBOL),
         ...Object.values(FILES_BY_COMPOSITE_SYMBOL).flat(),
+        ...Object.values(FILES_BY_NAMED_SYMBOL)
+          .flat()
+          .flatMap(([, named]) => named),
       ];
 
       expect(

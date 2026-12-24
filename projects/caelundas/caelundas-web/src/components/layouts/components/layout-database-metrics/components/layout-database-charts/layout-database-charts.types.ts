@@ -14,7 +14,7 @@ export interface ChartAxis {
 }
 
 /**
- * A chart column: a group's value, drawn from segments, plus the previous's.
+ * A chart column: a group's value, plus the previous period's.
  */
 export interface ChartBar {
   /**
@@ -23,7 +23,7 @@ export interface ChartBar {
   ariaLabel: string;
   change: MetricChange | undefined;
   /**
-   * The group's color, which its pieces shade; none when colors are off.
+   * The group's color; none when colors are off.
    */
   color: string | undefined;
   id: string;
@@ -38,12 +38,19 @@ export interface ChartBar {
    */
   previous: null | number;
   previousText: string;
-  segments: readonly ChartSegment[];
+  /**
+   * The group's share of every bar shown; empty when not additive.
+   */
+  share: string;
   /**
    * The id of the group a click opens or closes; none when nothing can.
    */
   target: string | undefined;
   text: string;
+  /**
+   * The bar's height: the group's value, or none.
+   */
+  value: number;
 }
 
 /**
@@ -65,25 +72,6 @@ export interface ChartPaint {
   fill: string;
   fillOpacity?: number;
   stroke?: string;
-}
-
-/**
- * A piece of a bar: a subgroup's value, or a whole group's.
- */
-export interface ChartSegment {
-  color: string | undefined;
-  id: string;
-  /**
-   * Whether the piece's group has subgroups a click could open it into.
-   */
-  isExpandable: boolean;
-  label: string;
-  /**
-   * The piece's share of every bar shown, as text; empty when a metric does not add up.
-   */
-  share: string;
-  text: string;
-  value: number;
 }
 
 /**

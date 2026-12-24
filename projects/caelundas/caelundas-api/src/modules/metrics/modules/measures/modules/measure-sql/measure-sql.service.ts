@@ -1,10 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { TAG_PREFIX } from "../../../../../events/modules/grouping/grouping.constants";
-import {
-  PATH_SEPARATOR,
-  PROGRESSIVE_TAG_PATH,
-} from "../../../../../tags/tags.constants";
+import { PROGRESSIVE_TAG_KEY } from "../../../../../tags/tags.constants";
 import { EMPTY_VALUES, PERIOD_AGGREGATES } from "../../measures.constants";
 
 import { REACH_SQL, SORT_COLUMNS, toNamedSql } from "./measure-sql.constants";
@@ -163,24 +160,7 @@ export class MeasureSqlService {
     return { joined, plain };
   }
 
-  /** The count of the distinct paths beneath each counted tag. */
-  private compilePaths(options: MeasureSqlOptions): Column[] {
-    return options.tags.flatMap((tag, at) => {
-      const pairs = this.listSuffixes(tag, options.index);
-
-      // A tag with no path beneath it counts none.
-      if (pairs.length === 0) {
-        return [];
-      }
-
-      const values = ` join (values ${pairs.join(", ")}) as p(tag_id, path) on p.tag_id = l.tag_id`;
-      const name = `distinct_tag${String(at)}`;
-
-      return [this.compileTagged(options, [name, "p.path", values])];
-    });
-  }
-
-  /** The distinct tags of each group, or the distinct paths beneath a tag. */
+  /** The distinct tags of each group, or the distinct values of a field. */
   private compileTagged(
     options: MeasureSqlOptions,
     [name, counted, values]: readonly [string, string, string],
@@ -194,43 +174,30 @@ export class MeasureSqlService {
     ]);
   }
 
-  /** The events carrying the Progressive tag, or a tag beneath it. */
-  private listProgressive(index: TagIndex): string[] {
-    return [...index.paths]
-      .filter(([, paths]) =>
-        paths.some(
-          ({ path }) =>
-            path === PROGRESSIVE_TAG_PATH ||
-            path.startsWith(`${PROGRESSIVE_TAG_PATH}${PATH_SEPARATOR}`),
-        ),
-      )
-      .map(([id]) => id);
+  /** The count of each counted field's distinct values. */
+  private compileValues(options: MeasureSqlOptions): Column[] {
+    return options.tags.flatMap((tag, at) => {
+      const pairs = this.listValues(tag, options.index);
+
+      // A tag with no values counts none.
+      if (pairs.length === 0) {
+        return [];
+      }
+
+      const values = ` join (values ${pairs.join(", ")}) as p(tag_id, path) on p.tag_id = l.tag_id`;
+      const name = `distinct_tag${String(at)}`;
+
+      return [this.compileTagged(options, [name, "p.path", values])];
+    });
   }
 
-  /** The numbers of the distinct paths beneath each path of a counted tag. */
-  private listSuffixes(tag: string, index: TagIndex): string[] {
+  /** The numbers of a counted field's values; a value has none. */
+  private listValues(tag: string, index: TagIndex): string[] {
     const id = index.idByKey.get(tag.replace(TAG_PREFIX, ""));
-    const prefixes = (id === undefined ? [] : (index.paths.get(id) ?? [])).map(
-      ({ path }) => `${path}${PATH_SEPARATOR}`,
+
+    return (index.children.get(id ?? "") ?? []).map(
+      (value, number) => `(cast('${value}' as uuid), ${String(number)})`,
     );
-    const numbers = new Map<string, number>();
-    const pairs: string[] = [];
-
-    for (const [tagId, paths] of index.paths) {
-      for (const { path } of paths) {
-        for (const prefix of prefixes) {
-          if (path.startsWith(prefix)) {
-            const suffix = path.slice(prefix.length);
-            const number = numbers.get(suffix) ?? numbers.size;
-
-            numbers.set(suffix, number);
-            pairs.push(`(cast('${tagId}' as uuid), ${String(number)})`);
-          }
-        }
-      }
-    }
-
-    return pairs;
   }
 
   /** A measure read over no value as its kind reads no events. */
@@ -291,7 +258,7 @@ export class MeasureSqlService {
   public compile(options: MeasureSqlOptions): MeasureSqlRelation {
     const carried = this.compileCarried(options);
     const { joined, plain } = this.compileMeasures(options);
-    const tagged = this.compilePaths(options);
+    const tagged = this.compileValues(options);
 
     return {
       carried: [...carried, ...tagged].map(([name]) => name),
@@ -305,10 +272,9 @@ export class MeasureSqlService {
 
   /** Whether an event carries a Progressive tag, as a condition on `e`. */
   public compileProgressive(index: TagIndex, links: string): string {
-    const ids = this.listProgressive(index).map(
-      (id) => `l.tag_id = cast('${id}' as uuid)`,
-    );
-    const where = ids.length === 0 ? "false" : ids.join(" or ");
+    const id = index.idByKey.get(PROGRESSIVE_TAG_KEY);
+    const where =
+      id === undefined ? "false" : `l.tag_id = cast('${id}' as uuid)`;
 
     return `e.id in (select l.calendar_event_id from ${links} l where ${where}) as progressive`;
   }

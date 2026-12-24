@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
 import type {
-  QuerySortLevel,
-  SortDirection,
-} from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+  SortLevelInput,
+  SortOrder,
+} from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { HeaderActions } from "../../components/table-header-cell/table-header-cell.types";
 import type {
@@ -25,37 +25,35 @@ export function useSortColumns(): UseSortColumnsResult {
   const getColumnSort = useCallback(
     (column: TableColumn): SortTarget | undefined => {
       if (column.kind === "name") {
-        return { sortKey: "NAME" };
+        return { field: "name" };
       }
 
       if (column.kind === "start" || column.kind === "end") {
-        return { sortKey: column.kind === "start" ? "START" : "END" };
+        return { field: column.kind };
       }
 
       if (column.kind === "duration") {
-        return { sortKey: "DURATION" };
+        return { field: "duration" };
       }
 
-      return column.kind === "tag"
-        ? { sortKey: "TAG", tag: column.id }
-        : undefined;
+      return column.kind === "tag" ? { field: column.id } : undefined;
     },
     [],
   );
 
   // Whether a sort orders by the target.
   const isSameTarget = useCallback(
-    (sort: QuerySortLevel, target: SortTarget): boolean =>
-      sort.sortKey === target.sortKey && sort.tag === target.tag,
+    (sort: SortLevelInput, target: SortTarget): boolean =>
+      sort.field === target.field,
     [],
   );
 
   // The sorts without the column's, or nothing when none are left.
   const clearColumnSort = useCallback(
     (
-      sort: readonly QuerySortLevel[],
+      sort: readonly SortLevelInput[],
       column: TableColumn,
-    ): QuerySortLevel[] | undefined => {
+    ): SortLevelInput[] | undefined => {
       const target = getColumnSort(column);
       const rest =
         target === undefined
@@ -70,10 +68,10 @@ export function useSortColumns(): UseSortColumnsResult {
   // The sorts with the column's put first in a direction, replacing its earlier entry.
   const setColumnSort = useCallback(
     (
-      sort: readonly QuerySortLevel[],
+      sort: readonly SortLevelInput[],
       column: TableColumn,
-      direction: SortDirection,
-    ): QuerySortLevel[] => {
+      direction: SortOrder,
+    ): SortLevelInput[] => {
       const target = getColumnSort(column);
 
       if (target === undefined) {
@@ -81,7 +79,7 @@ export function useSortColumns(): UseSortColumnsResult {
       }
 
       return [
-        { ...target, sortDirection: direction },
+        { ...target, order: direction },
         ...sort.filter((entry) => !isSameTarget(entry, target)),
       ];
     },

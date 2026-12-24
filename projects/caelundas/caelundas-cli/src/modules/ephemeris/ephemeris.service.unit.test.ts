@@ -8,7 +8,6 @@ import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-downlo
 
 import { EphemerisService } from "./ephemeris.service";
 import { EphemerisAggregationService } from "./modules/ephemeris-aggregation/ephemeris-aggregation.service";
-import { EphemerisConstantsService } from "./modules/ephemeris-constants/ephemeris-constants.service";
 import { bodies } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 import { EphemerisCoordinateService } from "./modules/ephemeris-coordinate/ephemeris-coordinate.service";
 import { EphemerisHorizonService } from "./modules/ephemeris-horizon/ephemeris-horizon.service";
@@ -111,24 +110,10 @@ describe(EphemerisService, () => {
       {
         provide: EphemerisCoordinateService,
         useValue: createMock<EphemerisCoordinateService>({
-          computeBodyCoordinate: vi
-            .fn<
-              (
-                body: string,
-                julianDayEphemerisTime: number,
-              ) => { latitude: number; longitude: number }
-            >()
-            .mockReturnValue({ latitude: -1.2, longitude: 120.5 }),
-          computeCalculatedPointBodyMinutes: vi
-            .fn<
-              (args: {
-                body: string;
-                end: Moment;
-                start: Moment;
-              }) => CoordinateEphemeris
-            >()
+          computeBodyMinutes: vi
+            .fn<EphemerisCoordinateService["computeBodyMinutes"]>()
             .mockReturnValue({
-              "2024-03-21T00:00:00.000Z": { latitude: 0, longitude: 45 },
+              "2024-03-21T00:00:00.000Z": { latitude: -1.2, longitude: 120.5 },
             }),
           computeDistanceForBody: vi
             .fn<
@@ -144,14 +129,6 @@ describe(EphemerisService, () => {
                 distanceSpeed: 0,
               },
             }),
-        }),
-      },
-      {
-        provide: EphemerisConstantsService,
-        useValue: createMock<EphemerisConstantsService>({
-          isCalculatedPoint: vi.fn<(body: string) => boolean>(
-            (body: string) => body.includes("node") || body === "lunar perigee",
-          ),
         }),
       },
       { provide: EphemerisDownloadService, useValue: downloadMock },
@@ -552,24 +529,23 @@ describe(EphemerisService, () => {
       expect(result.sun).toBeDefined();
     });
 
-    it("handles both CalculatedPoint and non-CalculatedPoint coordinate paths", () => {
-      const result = service.getCoordinateEphemerisByBody({
-        bodies: ["north lunar node", "sun"],
+    it("computes the minutes of every body asked for", () => {
+      const range = {
         end: moment.utc("2024-03-21T00:01:00.000Z"),
         start: moment.utc("2024-03-21T00:00:00.000Z"),
+      };
+      const result = service.getCoordinateEphemerisByBody({
+        ...range,
+        bodies: ["north lunar node", "sun"],
         timezone: "UTC",
       });
 
       expect(
-        ephemerisCoordinateService.computeCalculatedPointBodyMinutes,
-      ).toHaveBeenCalledWith({
-        body: "north lunar node",
-        end: moment.utc("2024-03-21T00:01:00.000Z"),
-        start: moment.utc("2024-03-21T00:00:00.000Z"),
-      });
+        ephemerisCoordinateService.computeBodyMinutes,
+      ).toHaveBeenCalledWith({ ...range, body: "north lunar node" });
       expect(
-        ephemerisCoordinateService.computeBodyCoordinate,
-      ).toHaveBeenCalledWith("sun", 2_460_395.5);
+        ephemerisCoordinateService.computeBodyMinutes,
+      ).toHaveBeenCalledWith({ ...range, body: "sun" });
       expect(result["north lunar node"]).toBeDefined();
       expect(result.sun).toBeDefined();
     });

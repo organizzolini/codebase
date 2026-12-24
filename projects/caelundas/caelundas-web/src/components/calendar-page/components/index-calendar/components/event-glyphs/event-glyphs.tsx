@@ -9,6 +9,10 @@ import type { ReactNode } from "react";
  */
 export interface EventGlyphsProperties {
   className?: string;
+  /**
+   * An icon file to draw in place of the symbols.
+   */
+  file?: string | undefined;
   glyphs: string;
   /**
    * The event's name, which tells apart the events whose one symbol is shared.
@@ -24,13 +28,13 @@ export interface EventGlyphsProperties {
 export function EventGlyphs(
   properties: Readonly<EventGlyphsProperties>,
 ): ReactNode {
-  const { className = "inline", glyphs, name } = properties;
+  const { className = "inline", file, glyphs, name } = properties;
 
   // 🪝 Hooks
   const { toGlyphParts } = useEventIcons();
 
   // 🏗 Setup
-  const parts = toGlyphParts(glyphs, name);
+  const parts = toGlyphParts(glyphs, name, file);
 
   // 💪 Handlers
 

@@ -18,7 +18,7 @@ export interface UseTableCellTextInput {
    */
   formatDurationSpan: UseDurationSpanResult["formatDurationSpan"];
   /**
-   * The names of the tags an event has beneath a path.
+   * The names of the values an event has of a field.
    */
   getTagCellText: UseTableCellsResult["getTagCellText"];
 }

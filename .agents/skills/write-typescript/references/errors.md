@@ -4,6 +4,7 @@
 
 - Validate untrusted input at the boundary with Zod: command-line arguments, environment, API payloads, files read from disk.
 - Type caught errors as `unknown`, then narrow.
+- Refuse input you cannot read, naming the part and what it takes. Returning `null` so the caller skips it answers a different question without saying so.
 - Never swallow an error: handle it, log it with context and rethrow, or let it propagate.
 - Prefer early returns over deep nesting.
 
@@ -23,6 +24,19 @@ const input = SEARCH_INPUT_SCHEMA.parse(raw);
 ```
 
 Use `parse` where invalid input should stop the program, and `safeParse` where the caller reports the failure itself.
+
+An environment variable is input too, even one no visitor can reach. Parse it before it becomes an address, a path, or a command: CodeQL's scan here counts environment variables as user input, and fails the pull request with an alert such as "Server-side request forgery".
+
+```ts
+// ❌ WRONG
+await fetch(process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL);
+
+// ✅ CORRECT
+const url = z
+  ._default(z.url({ protocol: /^https?$/u }), DEFAULT_LEXICO_API_URL)
+  .parse(process.env["LEXICO_API_URL"]);
+await fetch(url);
+```
 
 ## Catch Clauses Use unknown
 

@@ -74,6 +74,11 @@ Detection runs in two passes.
 **Perfective** — the moment something is exact. Ephemerides are computed
 day by day and scanned at minute resolution for the instant an aspect
 perfects, a planet stations, or a body crosses a sign boundary.
+A body's position is computed when a detector first reads it. A pair is
+checked for simple aspects, and a body for ingresses, only at the minutes it
+could reach a boundary moving at its top speed (`maximumSpeedByBody`), so
+checking less never changes an event. A bound that is too low would lose
+events: measure one over the whole supported range before adding it.
 
 **Progressive** — the span around it. The same domain services turn those exact
 moments into the periods a reader actually wants on a calendar: the days an
@@ -82,13 +87,14 @@ aspect is in orb, the weeks a planet is retrograde.
 | Family              | Events                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Aspects             | Major (conjunct, opposite, sextile, square, trine), minor, and harmonic aspects among 89 bodies: 29 physical (the Sun, Moon, planets, and 19 minor planets) and 60 points (Lilith, the lunar nodes and apsides, the Earth's apsides, each planet's orbital points, and 12 deep-sky points), in 1,063 tracked pairs; exact moments, and the span from forming to dissolving, through both edges of the window            |
+| Declination aspects | Parallels (equal declinations) and contraparallels (equal and opposite) between the 29 physical bodies, 1° orb: exact moments, and the span from forming to dissolving, through both edges of the window                                                                                                                                                                                                                |
 | Compound aspects    | Triple (grand trine, hammer, T-square, yod), quadruple (boomerang, butterfly, cradle, grand cross, hourglass, kite, mystic rectangle), pentagram, hexagram, and stelliums of three or more of the 32 compound bodies (the physical bodies, Lilith, the north lunar node, and the lunar apogee), each beginning when the last of its aspects forms and ending when the first dissolves, through both edges of the window |
 | Monthly lunar cycle | The eight Moon phases, each as the span until the next                                                                                                                                                                                                                                                                                                                                                                  |
 | Planetary phases    | Mercury, Venus, and Mars: rise and set, their conjunctions with the Sun, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                                                                                                                      |
 | Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                                                                                                                            |
 | Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                                                                                                                |
 | Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                                                                                                                       |
-| Annual solar cycle  | The four seasons, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                                                                                                                    |
+| Annual solar cycle  | The four seasons, the eight Wheel spans, the halves of the year by light, the sixteen pre- and post- intervals between the points of the year (solstices, equinoxes, cross-quarter days, hexadecans), and the Sun's advancing and retreating between perihelion and aphelion                                                                                                                                            |
 | Lunar apsides       | The Moon's advancing and retreating between apogee and perigee, where its radial speed changes sign                                                                                                                                                                                                                                                                                                                     |
 | Daily cycles        | Sunrise, sunset, solar zenith and nadir, lunar zenith and nadir, and the span the Moon is up                                                                                                                                                                                                                                                                                                                            |
 | Twilights           | The Daylight, twilight, and Night spans, between civil, nautical, and astronomical dawn and dusk                                                                                                                                                                                                                                                                                                                        |
@@ -98,8 +104,8 @@ aspect is in orb, the weeks a planet is retrograde.
 A perfective event is an instant: a boundary that starts or ends something, or
 a point inside it. A progressive event is the span between a start boundary and
 an end boundary. It classifies as `temporality_progressive`, and an instant as
-`temporality_perfective`. A progressive event is filed under one unit tag directly beneath `Progressive`, the
-largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constants.ts` in `calendar-events/modules/tag-paths/`):
+`temporality_perfective`. A progressive event also carries one `Duration` value, the
+largest unit its length reaches (see `DURATION_UNITS` in `tag-values.constants.ts` in `calendar-events/modules/tag-paths/`):
 `Minutes` from 1 minute (a shorter span too), `Hours` from 60 minutes, `Days` from 24 hours,
 `Weeks` from 7 days, `Months` from 30 days, `Years` from 365 days,
 `Decades` from 3,650 days and `Centuries` from 36,500 days; an instant carries none.
@@ -107,6 +113,7 @@ largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constan
 | Span                                             | From                                    | To                                 | Window edges |
 | ------------------------------------------------ | --------------------------------------- | ---------------------------------- | ------------ |
 | Simple aspect in orb                             | Forming                                 | Dissolving                         | Completed    |
+| Parallel or contraparallel in orb                | Forming                                 | Dissolving                         | Completed    |
 | Compound aspect (triple through stellium)        | Latest forming of its aspects           | Earliest dissolving of its aspects | Completed    |
 | Moon phase                                       | A phase                                 | The next phase                     | Completed    |
 | Lunar advancing and retreating                   | Apogee or perigee                       | The other                          | Completed    |
@@ -123,6 +130,9 @@ largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constan
 | Stay on one side of a sign's peak                | A sign or peak ingress                  | The next one                       | Completed    |
 | Season                                           | An equinox or solstice                  | The next one                       | Completed    |
 | Pre- and post- interval of the year              | A named point or the hexadecan after it | The next point                     | Completed    |
+| Wheel of the year, such as Beltane to Litha      | A named point of the year               | The next named point               | Completed    |
+| Brightening and darkening half of the year       | A solstice                              | The other                          | Completed    |
+| Brighter and darker half of the year             | An equinox                              | The other                          | Completed    |
 | Solar advancing and retreating                   | Aphelion or perihelion                  | The other                          | Completed    |
 | Twilight, Daylight, and Night                    | Dawn or dusk                            | The next boundary                  | Completed    |
 | Moon up                                          | Moonrise                                | Moonset                            | Completed    |
@@ -131,14 +141,13 @@ largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constan
 #### Which instants are stored
 
 Every instant is stored. An instant a span of its family starts or ends on is
-tagged `temporality_perfective_boundary`, as is every station: forming and
+tagged `temporality_boundary` instead of `Perfective`, as is every station: forming and
 dissolving, the moon phases, rise and set, the ingresses, eclipse beginning and
 ending, the points of the year, the twilight boundaries and the stations. The
 spans show those periods, so the built-in views leave the tag out, and All Events
 keeps every instant. Exact aspects, eclipse maxima, sunrise and sunset, and the
 other instants no span replaces stay visible. A station is filed under
-`planetary_direction_station` as `Retrograde` or `Prograde`, beside the
-`Boundary` tag.
+`Station`, as `station_stations-retrograde` or `station_stations-prograde`.
 
 The run writes as it goes: each local day's perfective events are stored as the
 day is detected, then the progressive events in chunks of 100. The boundary
@@ -174,6 +183,8 @@ sweep uses on the minutes around that change, so both name the same minute:
   dissolving event they would have given there. An aspect in orb through the
   whole window, such as a slow sextile, gets both: a span from its true
   forming to its true dissolving, however far outside the window they lie.
+- **Declination aspects**: an hour-long probe, leaping by the pair's top
+  speeds, for a pair in orb at either edge to leave it.
 - **Compound aspects**: the window's simple aspects, with the edges just found,
   are replayed in order, and the compound detectors run at each change outside
   the window. A compound therefore begins at the
@@ -187,9 +198,11 @@ sweep uses on the minutes around that change, so both name the same minute:
   change, then a minute-by-minute scan with the station detection. The search
   gives up after 1,100 days. Lilith, the mean apogee, never stations and is not
   among the bodies that retrograde.
-- **Stays in a sign, a decan, and on a side of the peak**, **seasons**, and the
-  **pre- and post- intervals**: a day-long probe for the slice of the zodiac or
-  of the Sun's longitude (30°, 10°, 15°, 90°, 22.5°) to change.
+- **Stays in a sign, a decan, and on a side of the peak**, **seasons**, the
+  **pre- and post- intervals**, the **Wheel** spans and the **halves of the
+  year**: a day-long probe for the slice of the zodiac or of the Sun's
+  longitude (30°, 10°, 15°, 90°, 22.5°, 45°, 180°) to change. A span the edge
+  points pair up wholly outside the window is left out.
 - **Moon phases and lunar apsides**: a six-hour probe for the octant of the
   Moon's elongation, or the sign of its radial speed, to change.
 - **Solar apsides**: a day-long probe for the sign of the Sun's radial speed.
@@ -276,6 +289,16 @@ not halfway, and its extremes miss New and Full Moon by up to half an hour.
   tens of degrees. Most astrology software offers one or the other,
   so expect one of the two to match it.
 
+### Declination aspects
+
+A body's declination is its angle north or south of the celestial equator,
+worked out from its ecliptic longitude and latitude and the true obliquity of
+date. Two physical bodies are parallel while their declinations differ by 1° or
+less, and contraparallel while their sum is 1° or less either way. Each is exact
+when that difference, or sum, crosses zero. The two are judged independently, so
+a pair near the equator can be both at once. No compound pattern is built from
+either.
+
 ### Stelliums
 
 A stellium is three or more bodies that are all in conjunction with one
@@ -295,15 +318,16 @@ member leaves or another body joins, which begins a larger stellium.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  tags, and classifies as `sign_transit_full` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
+  tags, and classifies as `event-type_sign-transit`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
-Aries`, and **peak transit** its stay in the first or second 15° of a sign,
+  Aries`, and **peak transit** its stay in the first or second 15° of a sign,
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
-  and peak ingresses, and each classifies only under its decan, `sign_transit_decan_second-decan`, or its half,
-  `sign_transit_half_first-half` or `Second Half`, never `sign_transit_full`. Each slice is read from the ephemeris at
+  and peak ingresses, and each classifies under its decan, `sign-portion_second-decan`, or its half,
+  `sign-portion_first-half` or `Second Half`, never `sign-portion_whole`. A peak
+  ingress, which enters the second half, carries `sign-portion_second-half`. Each slice is read from the ephemeris at
   the change, not from the tags, since a retrograde body leaving a sign enters
   its last decan, and the second half, not the first.
 - **Window edges.** See Window edges above: the stay in progress at the window
@@ -357,52 +381,54 @@ An event's tags live in two more tables rather than a column:
 
 | Table                 | Holds                                                                                                                                   |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `tags`                | A graph of labels with many roots, a tag possibly under several parents: a `name`, unique among its siblings                            |
+| `tags`                | The fields and their values: a `name`, unique among its siblings                                                                        |
 | `tag_edges`           | One `(source_node, target_node)` row per parent and child, generated by `@Graph` on `Tag`                                               |
 | `tag_trees`           | A materialized view: one `(ancestor_id, descendant_id)` row per pair over every path of the graph, each tag paired with itself included |
 | `calendar_event_tags` | The links between events and tags, keyed on `(calendar_event_id, tag_id)`, with a second index leading with the tag                     |
 
-The upsert classifies each event's raw tags into paths of the tree, inserting
-any node that is missing, and replaces the event's links, so a re-run that
-drops a tag drops its link. `TagMapService` in `src/modules/calendar-events/modules/tag-paths/modules/tag-map/` turns each raw
-tag into one or more paths, implied tags included, and a raw tag the map does
-not know falls back to a root of its own. The roots follow the modules of
-this project, about ten of them at most, since every filter, group and sort menu opens
-on them. A root groups what one module family detects with the attributes that
-travel with it, and a tag with several parents is carried as several paths on
-the event, not as a node with two parents, so an Aries event carries
-`sign_zodiac_aries`, `sign_zodiac_element_fire`, `sign_zodiac_modality_cardinal` and `sign_zodiac_polarity_positive` side by side:
+The upsert classifies each event's raw tags into the values they stand for,
+inserting any tag that is missing, and replaces the event's links, so a re-run
+that drops a tag drops its link. Every tag is a **field**, a root such as
+`Body`, or a **value** of exactly one field, such as `Mars`; nothing is deeper
+and nothing has two parents. An event links to every value that applies to it,
+so an Aries ingress of Mars carries `body_mars`, `body-type_planet`,
+`body-class_personal`, `sign_aries`, `element_fire`, `modality_cardinal`,
+`sign-polarity_positive` and `dignity_domicile` side by side. A tag's `key` is
+its field's slug, then `_` and its value's slug. `TagMapService` in
+`src/modules/calendar-events/modules/tag-paths/modules/tag-map/` turns each raw
+tag into values, implied ones included, and a raw tag the map does not know
+falls back to a root of its own.
 
-| Root          | Its nodes                                                                                                                                                                                                                                                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Sign`        | `Transit`, a body moving through a sign (`Full` for the stay in the whole sign, `Decan` or `Half` for a part of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a planet's `Dignity` in the sign it enters                                                              |
-| `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer` and `Polarity`, holding `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                        |
-| `Aspect`      | `Simple` (`Major`, `Minor` and `Specialty`) and `Compound` (`Triple`, `Quadruple`, `Quintuple`, `Sextuple` and `Stellium`) aspects by name, with their `Nature`, `Harmonic` (`Harmonic 1` to `Harmonic 12`) and `Phase` (`Exact`, the only phase stored); a compound pattern's `Focal Body` sits under `Compound`             |
-| `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                     |
-| `Planetary`   | `Direction` (`Retrograde` and `Prograde`), `Synodic` (`Mercurian`, `Venusian` and `Martian` cycle markers alongside the shared stages `Conjunction`, `Rise and set`, `Visibility`, `Widening`, `Elongation`, `Brightest`, `Opposition` and `Closing`, with each distinct phase beneath its shared stage)                      |
-| `Daily`       | The `Solar` and `Lunar` cycles of a day, each with its `Rise`, `Set`, `Zenith` and `Nadir` (and the Moon's `Moon Up` and `Moon Down` spans), its `Twilight` events and spans, and its `Daylight` and `Night` (under `Solar`)                                                                                                  |
-| `Yearly`      | The turning points of the Sun's year (`Quarters`, holding the solstices and equinoxes, the `Eighths`, hexadecans, `Helios`, holding the apsides and their spans, and the sixteen `Interval`s) and its `Season`                                                                                                                |
-| `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                   |
-| `Temporality` | `Perfective`, an instant in time, or `Progressive`, progressing over a duration of time, holding `Minutes`, `Hours`, `Days`, `Weeks`, `Months`, `Years`, `Decades` and `Centuries`: the largest unit a span reaches (1 minute, 60 minutes, 24 hours, 7 days, 30 days, 365 days, 3,650 days, 36,500 days), none for an instant |
+The fields, in menu order, each under its heading (`section`):
 
-Every passage of a planet past the Sun is filed under `Conjunction`, by its
-canonical name: Mercury's and Venus's `Inferior Conjunction` (crossing from
+| Heading       | Fields                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Event`       | `Event Type`                                                                                                                                |
+| `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                          |
+| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole`, a decan or a half)                                      |
+| `Aspect`      | `Simple Aspect`, `Aspect Rank`, `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage`               |
+| `Solar`       | `Year Division` (`Halves`, `Quarters`, `Eighths`, `Wheel Eighths`, `Hexadecans`, `Wheel Sixteenths`), `Year Event`, `Season`, `Solar Apsis` |
+| `Lunar`       | `Moon Phase`, `Lunar Apsis`                                                                                                                 |
+| `Terrestrial` | `Solar Day` (with `Daylight` and `Night`), `Lunar Day` (with `Moon Up` and `Moon Down`), `Twilight`                                         |
+| `Planetary`   | `Direction`, `Station`, `Synodic Cycle`, `Synodic Stage`, `Synodic Phase`                                                                   |
+| `Eclipse`     | `Eclipse`, `Eclipse Type`, `Eclipse Frame`, `Eclipse Stage`                                                                                 |
+| `Time`        | `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                               |
+
+Every passage of a planet past the Sun is the `Conjunction` synodic stage, by
+its canonical name: Mercury's and Venus's `Inferior Conjunction` (crossing from
 east of the Sun to west, between it and the Earth) and `Superior Conjunction`
 (west to east, behind it), and Mars's `Solar Conjunction` (east to west, behind
-it). Mars's `Solar Opposition` sits under `Opposition` the same way. These are
+it). Mars's `Solar Opposition` is the `Opposition` stage the same way. These are
 synodic events of their own, beside the Sun's conjunction and opposition
 aspects. Mars is brightest near opposition, so it has no `Brightest` phase.
 
 A focal body is typed as `Sun Focal`, so no event carries one name twice.
 
-Each node also has an optional `note`, a sentence saying what it means, and
-an `icon`, the slug of a lucide icon, both from `calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts`,
-and a `rank`, its place among its siblings from `calendar-events/modules/tag-paths/tag-rank.constants.ts`
-(0 when unlisted, sorted first by name). All three are written when a node is
-first created.
-
-An event links only to the deepest node of each branch it is classified
-under, and carries the nodes above through the tag trees view; a node declared under several parents (`TagParentsService.otherParents`, such as Venus under `body_planet_polarity_benefic` as well as `body_planet_inner_personal`, Aries under Fire, Cardinal and Positive as well as Sign, or a square under Hard and Harmonic 4) is one node with an edge from each, so an event carrying it is under every parent.
+Each tag also has a `note`, a sentence saying what it means, an `icon`, the slug
+of a lucide icon, a `rank`, its place among its siblings, a `section`, its menu
+heading or its group in its field's list, and four menu flags. All come from the
+taxonomy in `calendar-events/modules/tags/modules/tag-metadata/`, and a re-run
+brings a stored tag up to date.
 
 Coordinates are `numeric(9, 6)`: the driver returns them as strings, such as
 `"39.949309"`, and a number is written fixed to six decimals, so the natural key
@@ -493,7 +519,7 @@ On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its `ing
 
 Size: 310 MB (310,239,522 bytes; 68 MB compressed) on `gcr.io/distroless/nodejs26-debian13`, down from 506 MB on `node:26.13.1-trixie-slim` and 2.12 GB before the pruning. The build stage bundles the ingest and the ephemeris download with rolldown (`nx run caelundas-cli:bundle`, to `dist/<project>` at the workspace root), one file per module at its source path so the migrations stay files, and the image ships only that output, `tini` and no shell, the ephemeris files, and a `node_modules` of the production packages it imports, `sweph` included and cut to its compiled binding, with no source maps, declarations, or documentation: no transpiler, TypeScript, or test tooling. See [container-images.md](../../../infrastructure/documentation/container-images.md) for where the bytes are.
 
-Measured against a local Postgres 18 with the Job's limits (`--memory 1536m --cpus 1`), one year (`START_DATE=2026-01-01`, `END_DATE=2026-12-31`) stored 50,492 events in 45 minutes and peaked at about 802 MiB, sampled once a second with `docker stats`, well under the Job's 1.5 GiB limit. Node's default heap under that limit is about 760 MB, which the run overran after storing the events, so the image sets `NODE_OPTIONS=--max-old-space-size=1024`.
+Measured against a local Postgres 18 with the Job's memory limit and one CPU (`--memory 1536m --cpus 1`; the Job has no CPU limit, and the ingest runs on one thread), one year (`START_DATE=2026-01-01`, `END_DATE=2026-12-31`) stored 50,492 events in 45 minutes and peaked at about 802 MiB, sampled once a second with `docker stats`, well under the Job's 1.5 GiB limit. Node's default heap under that limit is about 760 MB, which the run overran after storing the events, so the image sets `NODE_OPTIONS=--max-old-space-size=1024`.
 
 ## Structure
 

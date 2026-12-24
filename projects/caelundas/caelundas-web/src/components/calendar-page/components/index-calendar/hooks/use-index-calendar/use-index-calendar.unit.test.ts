@@ -1,14 +1,36 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  dateRule,
+  filterRule,
+} from "../../../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
+import { useCalendarQuery } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query";
 
 import { useIndexCalendar } from "./use-index-calendar";
+
+import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+
+/** The event menu's handlers on a layout, writing through the strips' writer. */
+function useEventMenuHandlers(
+  layout: LayoutName,
+): ReturnType<typeof useIndexCalendar> {
+  return useIndexCalendar({
+    query: useCalendarQuery({ facets: [], layout }),
+  });
+}
 
 describe(useIndexCalendar, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
-    const { result } = renderHook(() => useIndexCalendar(), { wrapper });
+    const { result } = renderHook(
+      () =>
+        useIndexCalendar({
+          query: useCalendarQuery({ facets: [], layout: "calendar-month" }),
+        }),
+      { wrapper },
+    );
 
     await act(async () => {
       await Promise.resolve();
@@ -21,6 +43,9 @@ describe(useIndexCalendar, () => {
       compare: false,
       fields: [],
       firstPosition: undefined,
+      handleFilterChange: expect.any(Function),
+      handleFilterClear: expect.any(Function),
+      handleGroupingChange: expect.any(Function),
       handleSortChange: expect.any(Function),
       sort: undefined,
       symbols: "glyphs",
@@ -32,20 +57,18 @@ describe(useIndexCalendar, () => {
     const { result } = renderHook(
       () =>
         useIndexCalendar({
-          page: { count: 3, limit: 25, page: 2, total: 60 },
+          page: { count: 3, page: 2, size: 25, total: 60 },
+          query: useCalendarQuery({ facets: [], layout: "calendar-month" }),
           search: {
-            "layout.colors": false,
-            "layout.compare": true,
-            "layout.date": "2026-03-04",
+            display: ["compare"],
+            filter: [dateRule("2026-03-04")],
           },
         }),
       { wrapper },
     );
 
     await act(async () => {
-      result.current.handleSortChange([
-        { sortDirection: "DESC", sortKey: "NAME" },
-      ]);
+      result.current.handleSortChange([{ field: "name", order: "DESCENDING" }]);
       await Promise.resolve();
     });
 
@@ -61,5 +84,104 @@ describe(useIndexCalendar, () => {
     });
 
     expect(getSearch().sort).toBeUndefined();
+  });
+
+  it("writes a date grouping from a link naming no layout with the layout, so the link reads back", async () => {
+    const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper({
+      fold: ["group"],
+      page: 3,
+    });
+    const { result } = renderHook(() => useEventMenuHandlers("table"), {
+      wrapper,
+    });
+    const before = getHistoryLength();
+
+    await act(async () => {
+      result.current.handleGroupingChange([["month"]]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toStrictEqual({
+      fold: ["group"],
+      group: [["month"]],
+      layout: "table",
+    });
+    expect(getHistoryLength()).toBe(before + 1);
+  });
+
+  it("keeps a root apiece as levels, which the default grouping is not", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper({
+      group: [["body"]],
+    });
+    const { result } = renderHook(() => useEventMenuHandlers("table"), {
+      wrapper,
+    });
+
+    await act(async () => {
+      result.current.handleGroupingChange([["body"], ["aspect"]]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch().group).toStrictEqual([["body"], ["aspect"]]);
+
+    await act(async () => {
+      result.current.handleGroupingChange([]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch().group).toBeUndefined();
+  });
+
+  it("snaps the days an event menu filter edits, keeps the rest, and drops an cleared day", async () => {
+    const days = dateRule("2026-03-04", "2026-03-20");
+    const rule = filterRule("body", "IS_ANY_OF", ["body_sun"]);
+    const { getSearch, wrapper } = await createSearchWrapper({
+      filter: [days],
+      page: 2,
+    });
+    const { result } = renderHook(() => useEventMenuHandlers("calendar-week"), {
+      wrapper,
+    });
+
+    await act(async () => {
+      result.current.handleFilterChange([days, rule]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toStrictEqual({ filter: [rule, days] });
+
+    await act(async () => {
+      result.current.handleFilterChange([rule, dateRule("2026-04-01")]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch().filter).toStrictEqual([
+      rule,
+      dateRule("2026-03-29", "2026-04-04"),
+    ]);
+
+    await act(async () => {
+      result.current.handleFilterChange([rule]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch().filter).toStrictEqual([rule]);
+  });
+
+  it("clears the rules and keeps the days", async () => {
+    const days = dateRule("2026-03-04");
+    const { getSearch, wrapper } = await createSearchWrapper({
+      filter: [days, filterRule("body", "IS_ANY_OF", ["body_sun"])],
+    });
+    const { result } = renderHook(() => useEventMenuHandlers("table"), {
+      wrapper,
+    });
+
+    await act(async () => {
+      result.current.handleFilterClear();
+      await Promise.resolve();
+    });
+
+    expect(getSearch().filter).toStrictEqual([days]);
   });
 });

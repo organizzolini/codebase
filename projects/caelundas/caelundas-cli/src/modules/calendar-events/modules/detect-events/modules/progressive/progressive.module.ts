@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { BoundarySearchModule } from "../../../../../boundary-search/boundary-search.module";
 import { AspectsModule } from "../../../../../perfective/modules/aspects/aspects.module";
+import { DeclinationAspectsModule } from "../../../../../perfective/modules/aspects/modules/declination-aspects/declination-aspects.module";
 import { DailyCyclesModule } from "../../../../../perfective/modules/daily-cycles/daily-cycles.module";
 import { EclipsesModule } from "../../../../../perfective/modules/eclipses/eclipses.module";
 import { AnnualSolarCycleModule } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.module";
@@ -15,6 +16,8 @@ import { AnnualSolarCycleEdgesModule } from "./modules/annual-solar-cycle-edges/
 import { AnnualSolarCycleEdgesService } from "./modules/annual-solar-cycle-edges/annual-solar-cycle-edges.service";
 import { DailyCyclesEdgesModule } from "./modules/daily-cycles-edges/daily-cycles-edges.module";
 import { DailyCyclesEdgesService } from "./modules/daily-cycles-edges/daily-cycles-edges.service";
+import { DeclinationAspectsEdgesModule } from "./modules/declination-aspects-edges/declination-aspects-edges.module";
+import { DeclinationAspectsEdgesService } from "./modules/declination-aspects-edges/declination-aspects-edges.service";
 import { EclipsesEdgesModule } from "./modules/eclipses-edges/eclipses-edges.module";
 import { EclipsesEdgesService } from "./modules/eclipses-edges/eclipses-edges.service";
 import { MonthlyLunarCycleEdgesModule } from "./modules/monthly-lunar-cycle-edges/monthly-lunar-cycle-edges.module";
@@ -39,6 +42,7 @@ import type { EdgeEventsFinder } from "../../../../../boundary-search/boundary-s
   imports: [
     AnnualSolarCycleEdgesModule,
     DailyCyclesEdgesModule,
+    DeclinationAspectsEdgesModule,
     EclipsesEdgesModule,
     MonthlyLunarCycleEdgesModule,
     PhasesEdgesModule,
@@ -47,6 +51,7 @@ import type { EdgeEventsFinder } from "../../../../../boundary-search/boundary-s
     AspectsModule,
     BoundarySearchModule,
     DailyCyclesModule,
+    DeclinationAspectsModule,
     EclipsesModule,
     IngressesModule,
     MonthlyLunarCycleModule,
@@ -59,6 +64,7 @@ import type { EdgeEventsFinder } from "../../../../../boundary-search/boundary-s
       inject: [
         AnnualSolarCycleEdgesService,
         DailyCyclesEdgesService,
+        DeclinationAspectsEdgesService,
         EclipsesEdgesService,
         MonthlyLunarCycleEdgesService,
         PhasesEdgesService,

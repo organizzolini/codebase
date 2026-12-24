@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef as useReference } from "react";
 
-import { useSkyfieldParameters } from "../../../../../../../query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters";
 import { subscribeLiveSkyfieldCamera } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldParameters } from "../../../../../../hooks/use-skyfield-parameters/use-skyfield-parameters";
 import {
   formatSkyfieldTarget,
   toPoseSearch,

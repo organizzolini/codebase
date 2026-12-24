@@ -14,6 +14,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { BoundarySearchModule } from "../../../../../boundary-search/boundary-search.module";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
+import { maximumSpeedByBody } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import {
@@ -445,7 +446,12 @@ describe(IngressesService, () => {
         ]);
 
       const events = service.detect({
-        coordinateEphemerisByBody: {},
+        coordinateEphemerisByBody: Object.fromEntries(
+          signIngressBodies.map((body) => [
+            body,
+            { [minute.toISOString()]: { latitude: 0, longitude: 5 } },
+          ]),
+        ),
         minute,
       });
 
@@ -454,6 +460,55 @@ describe(IngressesService, () => {
       detectSignSpy.mockRestore();
       detectDecanSpy.mockRestore();
       detectPeakSpy.mockRestore();
+    });
+
+    it("finds every ingress of a sweep that checks each body every minute, in fewer reads", () => {
+      const start = moment.utc("2024-03-21T00:00:00.000Z");
+      const minutes = Array.from({ length: 241 }, (_value, offset) =>
+        start.clone().add(offset, "minutes"),
+      );
+      // Each body at its top speed, starting just short of a boundary or past one.
+      const coordinateEphemerisByBody = Object.fromEntries(
+        signIngressBodies.map((body, index) => {
+          const speed = Math.min(maximumSpeedByBody[body], 360);
+          return [
+            body,
+            Object.fromEntries(
+              minutes.map((minute, offset) => [
+                minute.toISOString(),
+                {
+                  latitude: 0,
+                  longitude:
+                    (index * 5 - speed / 24 + (speed * offset) / 1440 + 360) %
+                    360,
+                },
+              ]),
+            ),
+          ];
+        }),
+      );
+      const composerSpy = vi.spyOn(helperService, "getLongitudes");
+      const everyMinute = minutes.slice(1).flatMap((minute) => {
+        const args = { coordinateEphemerisByBody, minute };
+        return [
+          ...service.getSignIngressEvents(args),
+          ...service.getDecanIngressEvents(args),
+          ...service.getPeakIngressEvents(args),
+        ];
+      });
+      const readsEveryMinute = composerSpy.mock.calls.length;
+      composerSpy.mockClear();
+      const scheduled = minutes
+        .slice(1)
+        .flatMap((minute) =>
+          service.detect({ coordinateEphemerisByBody, minute }),
+        );
+
+      expect(everyMinute.length).toBeGreaterThan(50);
+      expect(scheduled).toStrictEqual(everyMinute);
+      expect(composerSpy.mock.calls.length).toBeLessThan(readsEveryMinute / 2);
+
+      composerSpy.mockRestore();
     });
 
     it("skips progressive processing for empty body group keys", () => {

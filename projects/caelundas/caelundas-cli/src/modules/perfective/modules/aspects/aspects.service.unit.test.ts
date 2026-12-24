@@ -6,6 +6,7 @@ import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { BoundarySearchService } from "../../../boundary-search/boundary-search.service";
+import { SweepScheduleService } from "../../../boundary-search/modules/sweep-schedule/sweep-schedule.service";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
@@ -19,6 +20,7 @@ import {
 } from "./aspects.constants";
 import { AspectsService } from "./aspects.service";
 import { AspectEdgesService } from "./modules/aspect-edges/aspect-edges.service";
+import { AspectScheduleService } from "./modules/aspect-schedule/aspect-schedule.service";
 import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 import { AspectEphemerisService } from "./modules/aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
 import { AspectEventFormattingService } from "./modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
@@ -64,6 +66,10 @@ import type {
   SimpleAspectDetector,
 } from "./aspects.types";
 
+const oneDuePair = createMock<AspectScheduleService>({
+  listDuePairs: () => [["sun", "moon"]],
+});
+
 describe(AspectsService, () => {
   let service: AspectsService;
 
@@ -71,6 +77,7 @@ describe(AspectsService, () => {
     imports: [EphemerisModule],
     providers: [
       AspectEdgesService,
+      AspectScheduleService,
       AspectsUtilitiesService,
       CompositeAspectsService,
       CompoundShapesService,
@@ -104,6 +111,7 @@ describe(AspectsService, () => {
       SpecialtyAspectsEventService,
       SpecialtyAspectsProgressiveService,
       StelliumService,
+      SweepScheduleService,
       TripleAspectsService,
       TripleAspectsComposerService,
       TripleAspectsDetectorService,
@@ -543,6 +551,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        oneDuePair,
       );
 
       const { events } = delegatedService.detect({
@@ -555,6 +564,34 @@ describe(AspectsService, () => {
         forming,
         kite(["Moon", "Mars", "Jupiter", "Venus"]),
       ]);
+    });
+
+    it("keeps the registry and looks for no compound when no aspect changes", () => {
+      const compositeDetector = {
+        detect: vi.fn<CompositeAspectDetector["detect"]>(),
+      };
+      const quietService = new AspectsService(
+        [{ detect: () => [], detectActive: () => [] }],
+        new CompositeAspectsService([compositeDetector], []),
+        [],
+        createMock<AspectEdgesService>(),
+        new LoggerService(),
+        new AspectsUtilitiesService(new MathService()),
+        oneDuePair,
+      );
+      const previousAspectBodies: AspectBodies[] = [
+        { aspect: "conjunct", bodies: ["sun", "moon"] },
+      ];
+
+      const result = quietService.detect({
+        coordinateEphemerisByBody: {},
+        minute: moment.utc("2026-10-20T12:00:00Z"),
+        previousAspectBodies,
+      });
+
+      expect(result.aspectBodies).toBe(previousAspectBodies);
+      expect(result.events).toStrictEqual([]);
+      expect(compositeDetector.detect).not.toHaveBeenCalled();
     });
 
     it("combines detector outputs and progressive events", () => {
@@ -628,6 +665,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        oneDuePair,
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -637,7 +675,8 @@ describe(AspectsService, () => {
         previousAspectBodies: [],
       });
 
-      expect(mockSimpleAspectDetector.detect).toHaveBeenCalledWith({
+      expect(mockSimpleAspectDetector.detect).toHaveBeenCalledExactlyOnceWith({
+        bodies: ["sun", "moon"],
         coordinateEphemerisByBody,
         minute,
       });
@@ -774,6 +813,7 @@ describe(AspectsService, () => {
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        oneDuePair,
       );
 
       edgeService.detectProgressive([detected], window);
@@ -869,6 +909,7 @@ describe(AspectsService, () => {
           edges,
           new LoggerService(),
           new AspectsUtilitiesService(new MathService()),
+          oneDuePair,
         );
 
         service.detectProgressive(inWindow, sweep);
@@ -991,6 +1032,7 @@ describe(AspectsService, () => {
           edges,
           new LoggerService(),
           new AspectsUtilitiesService(new MathService()),
+          oneDuePair,
         );
 
         expect(outsideService.detectProgressive([], window)).toStrictEqual(
@@ -1032,6 +1074,7 @@ describe(AspectsService, () => {
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        oneDuePair,
       );
 
       plainService.detectProgressive([detected]);
@@ -1087,6 +1130,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        oneDuePair,
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -1115,6 +1159,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        oneDuePair,
       );
 
       const seeded = seedingService.seed({

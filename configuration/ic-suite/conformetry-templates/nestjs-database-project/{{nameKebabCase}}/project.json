@@ -41,6 +41,7 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "seed": {},
     "spell-check": {},
     "test-code": {},
     "type-coverage": {},

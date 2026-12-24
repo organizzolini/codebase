@@ -4,12 +4,11 @@ import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
-import { DEFAULT_TIMEZONE } from "../../../events-query/events-query.constants";
+import { TIMEZONE } from "../../../events-query/events-query.constants";
 import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
-import { SortingService } from "../../../sorting/sorting.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 
 import type { MetricValueEntity } from "../../../../../metrics/metrics.entities";
@@ -44,7 +43,6 @@ export class CalendarEventsReadService {
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
-    private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -124,14 +122,6 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
-  /** The zone every read is in: the dataset's most common. */
-  private async readZone(): Promise<string> {
-    const statement = this.eventsQueryService.compileZone();
-    const [row] = await this.run<{ timezone: string }>(statement);
-
-    return row?.timezone ?? DEFAULT_TIMEZONE;
-  }
-
   /** Runs one compiled statement. */
   private async run<T extends object = EventsRow>(
     statement: EventsStatement,
@@ -142,10 +132,10 @@ export class CalendarEventsReadService {
   }
 
   /** What the page's statement compiles from. */
-  private async toQuery(
+  private toQuery(
     parsed: ParsedCalendarEventsInput,
     context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
-  ): Promise<EventsQuery> {
+  ): EventsQuery {
     const { catalog, index } = context;
     const { grouping, selection } = parsed;
     const grouped = grouping.length > 0;
@@ -159,12 +149,10 @@ export class CalendarEventsReadService {
       index,
       metrics: selection.metrics,
       page: parsed.page,
-      // Each tag's place in facet order, which sorts by a tag read.
-      ranks: this.sortingService.rank(this.eventsService.rankFacets(index)),
       sort: parsed.sort,
       spanDates: parsed.overlapDates,
       tags: grouped ? selection.tags : [],
-      zone: await this.readZone(),
+      zone: TIMEZONE,
     };
   }
 
@@ -183,7 +171,7 @@ export class CalendarEventsReadService {
         column = `distinct_tag${String(tag)}`;
       }
 
-      // A tag with no path beneath it has no column, and counts none.
+      // A tag with no values has no column, and counts none.
       const value = row[column] ?? (tag === -1 ? null : 0);
 
       return { field, value: value === null ? null : Number(value) };
@@ -203,7 +191,7 @@ export class CalendarEventsReadService {
       index,
       context.catalog,
     );
-    const query = await this.toQuery(parsed, context);
+    const query = this.toQuery(parsed, context);
     const rows = await this.run(this.eventsQueryService.compile(query));
     const options = { index, parsed };
     const events =

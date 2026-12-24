@@ -1,3 +1,51 @@
+## 0.0.81 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ make every tag a field or one of its values ([#3899](https://github.com/organizzolini/codebase/pull/3899), [#3878](https://github.com/organizzolini/codebase/issues/3878))
+- **caelundas:** ✨ add year spans and parallels ([#3893](https://github.com/organizzolini/codebase/pull/3893), [#3873](https://github.com/organizzolini/codebase/issues/3873))
+- **persistence,caelundas:** ✨ read any graph through general graph methods ([#3912](https://github.com/organizzolini/codebase/pull/3912), [#3906](https://github.com/organizzolini/codebase/issues/3906))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.20
+
+## 0.0.80 (2026-12-24)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 stop the orbit cache test timing out on slow runners ([#3908](https://github.com/organizzolini/codebase/pull/3908), [#3907](https://github.com/organizzolini/codebase/issues/3907))
+
+### 🔥 Performance
+
+- **infrastructure,caelundas,persistence:** ⚡️ use the node's idle cpu and speed up calendar reads ([#3875](https://github.com/organizzolini/codebase/pull/3875), [#3868](https://github.com/organizzolini/codebase/issues/3868))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.19
+
+## 0.0.79 (2026-12-24)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ skip the minutes no aspect or ingress can change ([#3896](https://github.com/organizzolini/codebase/pull/3896), [#3879](https://github.com/organizzolini/codebase/issues/3879))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.18
+
+## 0.0.78 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.17
+
+## 0.0.77 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.16
+
 ## 0.0.76 (2026-12-24)
 
 ### 🧱 Updated Dependencies

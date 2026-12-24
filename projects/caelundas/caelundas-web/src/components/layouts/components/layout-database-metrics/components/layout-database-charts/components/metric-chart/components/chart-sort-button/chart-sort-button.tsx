@@ -4,7 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { SORT_DIRECTIONS } from "./chart-sort-button.constants";
 
-import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortOrder } from "../../../../../../../../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
  */
 export interface ChartSortButtonProperties {
   className?: string;
-  direction: SortDirection | undefined;
+  direction: SortOrder | undefined;
   label: string;
   onClick: () => void;
 }
@@ -37,7 +37,7 @@ export function ChartSortButton(
   const Icon =
     direction === undefined
       ? ArrowUpDown
-      : direction === "ASC"
+      : direction === "ASCENDING"
         ? ArrowUp
         : ArrowDown;
 

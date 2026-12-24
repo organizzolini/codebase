@@ -25,6 +25,15 @@ override_resource {
   target = module.linode.terraform_data.cluster_ready
 }
 
+# The cluster fills the reader's token in after the Secret is created, so a fixed one tells it apart from the administrator's.
+override_resource {
+  target          = module.cluster_reader.kubernetes_secret_v1.token
+  override_during = plan
+  values = {
+    data = { token = "mock-reader-token" }
+  }
+}
+
 # A plan never runs provisioners, and an overridden ID keeps the record's content known in a plan.
 override_resource {
   target          = module.cloudflare.cloudflare_zero_trust_tunnel_cloudflared.organizzolini
@@ -99,8 +108,8 @@ run "the_kubernetes_and_database_modules_wire_the_namespaces_and_secrets" {
   }
 
   assert {
-    condition     = { for project, database in module.database : project => [database.namespace, database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"] }
-    error_message = "The database module must create the caelundas and enumerrans namespaces and serve each project's role."
+    condition     = { for project, database in module.database : project => [database.namespace, database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"] }
+    error_message = "The database module must create the caelundas, enumerrans and meanderaw namespaces and serve each project's role."
   }
 }
 
@@ -115,6 +124,35 @@ run "publishes_the_cluster_kubeconfig_as_KUBECONFIG_and_as_the_output" {
   assert {
     condition     = output.kubeconfig == module.github.kubeconfig_secret_value
     error_message = "The kubeconfig output must be the same decoded kubeconfig."
+  }
+}
+
+run "publishes_a_read_only_kubeconfig_for_the_cluster_reader" {
+  command = plan
+
+  assert {
+    condition     = issensitive(output.cluster_reader_kubeconfig)
+    error_message = "The reader's kubeconfig holds a token, so it must be sensitive."
+  }
+
+  assert {
+    condition     = nonsensitive(yamldecode(output.cluster_reader_kubeconfig).users[0].user.token == "mock-reader-token" && !strcontains(output.cluster_reader_kubeconfig, "mock-token"))
+    error_message = "The reader's kubeconfig must hold its own token and not the administrator's."
+  }
+
+  assert {
+    condition     = nonsensitive(yamldecode(output.cluster_reader_kubeconfig).clusters[0].cluster.server == "https://cluster.example.com" && yamldecode(output.cluster_reader_kubeconfig).clusters[0].cluster["certificate-authority-data"] == yamldecode(output.kubeconfig).clusters[0].cluster["certificate-authority-data"])
+    error_message = "The reader's kubeconfig must name the same cluster as the administrator's."
+  }
+
+  assert {
+    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["caelundas-postgres-reader", "enumerrans-postgres-reader", "meanderaw-postgres-reader"])
+    error_message = "The only Secrets the account may read are each project's read-only login."
+  }
+
+  assert {
+    condition     = toset(module.cluster_reader.port_forward_namespaces) == toset(["organizzolini", "caelundas", "enumerrans", "meanderaw"])
+    error_message = "Port forwarding must be granted in the platform and application namespaces only."
   }
 }
 

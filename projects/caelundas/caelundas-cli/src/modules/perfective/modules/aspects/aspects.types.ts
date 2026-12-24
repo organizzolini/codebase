@@ -5,7 +5,11 @@ import type {
   Body,
   CoordinateEphemeris,
 } from "../../../ephemeris/ephemeris.types";
-import type { aspectPhases, aspects } from "./aspects.constants";
+import type {
+  aspectPhases,
+  aspects,
+  declinationAspects,
+} from "./aspects.constants";
 import type {
   symbolByMajorAspect,
   symbolByMinorAspect,
@@ -83,6 +87,9 @@ export interface CompositeAspectDetectorArguments {
   minute: Moment;
   previousAspectBodies: AspectBodies[];
 }
+
+/** A parallel or contraparallel of declination. */
+export type DeclinationAspect = (typeof declinationAspects)[number];
 
 /**
  * Ecliptic longitudes of two bodies at the previous, current, and next minute.

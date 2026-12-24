@@ -10,3 +10,9 @@ export const DOCKER_DAEMON_LOG_PATH = ".local/state/dockerd.log";
 
 /** The Nx target that starts the local Postgres container. */
 export const POSTGRES_UP_TARGET = "persistence:postgres:up";
+
+/** Milliseconds `docker info` may take. */
+export const DOCKER_INFO_TIMEOUT = 10_000;
+
+/** Milliseconds starting the Postgres container may take. */
+export const POSTGRES_UP_TIMEOUT = 300_000;

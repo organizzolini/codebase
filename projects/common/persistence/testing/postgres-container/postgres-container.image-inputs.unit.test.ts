@@ -12,8 +12,8 @@ const DOCKER_DIRECTORY = "infrastructure/docker";
 const read = (file: string): string =>
   fs.readFileSync(path.join(PROJECT_ROOT, file), "utf8");
 
-// The release keeps the extension image's tag while these inputs are unchanged.
-describe("extension image inputs", () => {
+// The release pushes both images only when one of these inputs changed.
+describe("image inputs", () => {
   const { targets } = z
     .object({
       targets: z.looseObject({
@@ -26,10 +26,10 @@ describe("extension image inputs", () => {
     input.replace("{projectRoot}/", ""),
   );
 
-  /** The files the Dockerfile copies in from its build context. */
+  /** The files the Dockerfile copies or mounts from its build context. */
   const copied = [
     ...read(`${DOCKER_DIRECTORY}/Dockerfile`).matchAll(
-      /^(?:COPY|ADD) (?!--from=)(\S+)/gm,
+      /(?:^(?:COPY|ADD) (?!--from=)|--mount=type=bind,source=)([^\s,]+)/gm,
     ),
   ].flatMap(([, source = ""]) =>
     [
@@ -40,7 +40,7 @@ describe("extension image inputs", () => {
     ].filter((file) => fs.statSync(path.join(PROJECT_ROOT, file)).isFile()),
   );
 
-  it("name every file that goes into the image", () => {
+  it("name every file that goes into either image", () => {
     const missing = [
       "infrastructure/docker-compose.yml",
       `${DOCKER_DIRECTORY}/Dockerfile`,

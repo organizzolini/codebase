@@ -190,12 +190,12 @@ appended to their opener's menu; only the catalog's picks reach the query. The
 display and filter strips tick the rows in `picked` and hand `onPick` every one
 a menu change toggles. A strip of your own does the same by giving `QueryStrip`
 those three as `caller`. The group strip takes a `hint`, its opener's tooltip.
+The display strip ticks its picks in its menu alone, with no facet of its own and no fold.
 Lazy filter loading is then yours to wire.
 
 Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
-branches leading to a pick), `noteBranches` (tell apart matches sharing a name)
-and `pickOnEnter`. The sort and select strips take `bulkFacets`, which gives
-their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
+branches leading to a pick), `noteBranches` (tell apart matches sharing a name),
+`pickOnEnter`, and `plain` (no branch has an ellipsis menu). The group strip takes `canCollapse` and `canExpand`.
 
 The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`

@@ -35,16 +35,12 @@ describe(useEventGroupOrder, () => {
     });
 
     it("puts a parent before the tags beneath it, and keeps them together", () => {
-      const paths = [
-        "aspect-harmonic_harmonic-10",
-        "aspect-harmonic",
-        "aspect-harmonic_harmonic-2",
-      ];
+      const paths = ["harmonic_harmonic-10", "harmonic", "harmonic_harmonic-2"];
 
       expect(paths.toSorted(compareNatural)).toStrictEqual([
-        "aspect-harmonic",
-        "aspect-harmonic_harmonic-2",
-        "aspect-harmonic_harmonic-10",
+        "harmonic",
+        "harmonic_harmonic-2",
+        "harmonic_harmonic-10",
       ]);
     });
 
