@@ -5,20 +5,15 @@ import type { COVERED_PERIODS } from "./grouping.constants";
 /** A period a During field groups by. */
 export type CoveredPeriod = (typeof COVERED_PERIODS)[number];
 
-/** A grouping level: its field, and tags or a depth. */
+/** A grouping level: its field, and the tags it picks. */
 export interface EventGroupLevel {
-  depth?: number | undefined;
   field: string;
-  /** The tag whose children the level groups by, in place of the root's own. */
-  parent?: string | undefined;
   tags: string[];
 }
 
 /** Unvalidated grouping level input. */
 export interface EventGroupLevelInput {
-  depth?: null | number;
   field: string;
-  parent?: null | string;
   tags?: null | string[];
 }
 

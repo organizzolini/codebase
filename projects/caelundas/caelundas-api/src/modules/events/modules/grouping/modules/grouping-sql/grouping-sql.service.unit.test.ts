@@ -26,16 +26,12 @@ const MOON = "0199b1a0-0000-7000-8000-000000000003";
 const INDEX: Promise<TagIndex> = createTagIndex([
   {
     children: [
-      {
-        children: [{ id: MOON, key: "planet_mars_moon", name: "Moon" }],
-        id: MARS,
-        key: "planet_mars",
-        name: "Mars",
-      },
+      { id: MARS, key: "body_mars", name: "Mars" },
+      { id: MOON, key: "body_moon", name: "Moon" },
     ],
     id: ROOT,
-    key: "planet",
-    name: "Planet",
+    key: "body",
+    name: "Body",
   },
 ]);
 
@@ -64,30 +60,17 @@ describe(GroupingSqlService, () => {
     expect(instance).toBeInstanceOf(GroupingSqlService);
   });
 
-  it("joins event tags to tag trees and tags for a parent's children", async () => {
+  it("joins event tags to tag trees and tags for a level's picks", async () => {
     expect.hasAssertions();
 
     const { parameters, relations } = await compile([
-      { field: "tag:", parent: ROOT, tags: [] },
+      { field: `tag:${ROOT}`, tags: [MARS, MOON] },
     ]);
 
     expect(relations).toStrictEqual([
-      "select l.calendar_event_id as event_id, g.key as group_key from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id join tags g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid) group by l.calendar_event_id, g.id, g.key",
+      "select l.calendar_event_id as event_id, g.key as group_key from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id join tags g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid or t.ancestor_id = $2::uuid) group by l.calendar_event_id, g.id, g.key",
     ]);
-    expect(parameters).toStrictEqual([MARS]);
-  });
-
-  it("keeps a shallower tag only where the event carries nothing beneath it", async () => {
-    expect.hasAssertions();
-
-    const { parameters, relations } = await compile([
-      { depth: 2, field: `tag:${ROOT}`, tags: [] },
-    ]);
-
-    expect(relations[0]).toContain(
-      "having min(cast(l.tag_id = t.ancestor_id as integer)) = 1 or g.id = $3::uuid",
-    );
-    expect(parameters).toStrictEqual([MOON, MARS, MOON]);
+    expect(parameters).toStrictEqual([MARS, MOON]);
   });
 
   it("is an empty relation for a level that names nothing", async () => {
@@ -128,31 +111,17 @@ describe(GroupingSqlService, () => {
     expect(parameters).toStrictEqual([]);
   });
 
-  it("is empty for a childless parent and for entries naming nothing", async () => {
+  it("is empty for entries naming nothing", async () => {
     expect.hasAssertions();
 
     const { relations } = await compile([
-      { field: "tag:", parent: MOON, tags: [] },
+      { field: "tag:*", tags: ["nothing"] },
       { field: "year", tags: ["nothing"] },
-      { depth: 1, field: `tag:${ROOT}`, tags: [] },
     ]);
     const empty =
       "select e.id as event_id, e.name as group_key from calendar_events e where false";
 
-    expect(relations.slice(0, 2)).toStrictEqual([empty, empty]);
-    expect(relations[2]).not.toContain("having");
-  });
-
-  it("keeps only leaves where no tag sits at the asked depth", async () => {
-    expect.hasAssertions();
-
-    const { relations } = await compile([
-      { depth: 3, field: `tag:${ROOT}`, tags: [] },
-    ]);
-
-    expect(relations[0]).toMatch(
-      /having min\(cast\(l\.tag_id = t\.ancestor_id as integer\)\) = 1$/u,
-    );
+    expect(relations).toStrictEqual([empty, empty]);
   });
 
   it("knows which levels measure their groups over their own periods", () => {
@@ -190,7 +159,7 @@ describe(GroupingSqlService, () => {
     const [derived, tagged] = service.compile(
       [
         { field: "during_day", tags: [] },
-        { field: "tag:", parent: ROOT, tags: [] },
+        { field: `tag:${ROOT}`, tags: [MARS] },
       ],
       { index: await INDEX, parameters: [], source },
     );

@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../../../../testing/calendar/calendar-builders";
+import {
   CATALOG,
   getMetric,
 } from "../../../../../../../testing/metrics/metric-catalog";
 import { EMPTY_CATALOG } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
+import { createEventGroupFields } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
-import { toGroupAttributes, toTitledOptions } from "./group-catalog.utilities";
+import { toGroupAttributes } from "./group-catalog.utilities";
 import { toCalendarCatalog } from "./use-calendar-catalog.utilities";
 
 import type { QueryCatalog } from "@codebase/presentation";
@@ -15,8 +20,8 @@ import type { QueryCatalog } from "@codebase/presentation";
 const TAGS = [
   {
     children: [{ name: "Type", slug: "type" }],
-    name: "Tags",
-    slug: "tags",
+    name: "Kind",
+    slug: "heading:Kind",
   },
 ];
 
@@ -44,10 +49,10 @@ describe(toCalendarCatalog, () => {
     layout: "timeline",
     metricCatalog: CATALOG,
     selectable: [],
-    tags: TAGS,
+    tags: [{ name: "Type", slug: "type" }],
   } as const;
 
-  it("defaults to the tag order, holding each tag root", () => {
+  it("defaults to the tag order, holding each tag field", () => {
     const catalog = toCalendarCatalog(base);
 
     expect(catalog.defaultSort).toStrictEqual({
@@ -114,38 +119,8 @@ describe(toCalendarCatalog, () => {
     ]);
   });
 
-  it("titles each tag beneath a root with its path", () => {
-    const catalog = toCalendarCatalog({
-      ...base,
-      tags: [
-        {
-          children: [
-            {
-              children: [
-                {
-                  children: [{ name: "Barycenter", slug: "barycenter" }],
-                  name: "Mars",
-                  slug: "mars",
-                },
-              ],
-              name: "Body",
-              slug: "body",
-            },
-          ],
-          name: "Tags",
-          slug: "tags",
-        },
-      ],
-    });
-    const root = catalog.sorts?.[0]?.children?.[0];
-
-    expect(root?.title).toBeUndefined();
-    expect(root?.children?.[0]?.title).toBe("Body › Mars");
-    expect(root?.children?.[0]?.children?.[0]?.title).toBe("Body › Barycenter");
-  });
-
-  it("offers the table its columns, then the tag roots under an open Tag row", () => {
-    const selectable = toTitledOptions(TAGS[0]?.children ?? []);
+  it("offers the table its columns, then the tag fields under their open headings", () => {
+    const selectable = TAGS[0]?.children ?? [];
     const { attributes, requiresSelect } = toCalendarCatalog({
       ...base,
       groups: toGroupAttributes(TAGS, selectable),
@@ -161,10 +136,12 @@ describe(toCalendarCatalog, () => {
       "type",
     ]);
     expect(attributes.find(({ slug }) => slug === "type")).toMatchObject({
-      parents: ["tags"],
+      parents: ["heading:Kind"],
       strips: ["group", "select"],
     });
-    expect(attributes.find(({ slug }) => slug === "tags")).toMatchObject({
+    expect(
+      attributes.find(({ slug }) => slug === "heading:Kind"),
+    ).toMatchObject({
       defaultOpen: true,
       name: TAGS[0]?.name,
       strips: [],
@@ -172,41 +149,23 @@ describe(toCalendarCatalog, () => {
     expect(requiresSelect).toBeUndefined();
   });
 
-  it("draws a selected tag Select lists only beneath its root", () => {
-    const tags = [
-      {
-        children: [
-          {
-            children: [{ name: "Sun", slug: "body_sun" }],
-            name: "Body",
-            slug: "body",
-          },
-        ],
-        name: "Tags",
-        slug: "tags",
-      },
-    ];
-    const selectable = toTitledOptions(tags[0]?.children ?? []);
+  it("draws a selected value Select does not offer by its field and name", () => {
     const { attributes } = toCalendarCatalog({
       ...base,
-      groups: toGroupAttributes(tags, selectable),
+      fields: createEventGroupFields([
+        facet({
+          id: "body",
+          name: "Body",
+          values: [facetValue({ count: 1, id: "body_sun", name: "Sun" })],
+        }),
+      ]),
       layout: "table",
-      selectable,
       selected: ["name", "body_sun", "nothing"],
     });
 
-    expect(attributes.find(({ slug }) => slug === "body")).toMatchObject({
-      children: [{ slug: "body_sun" }],
-    });
     expect(attributes.filter(({ slug }) => slug === "name")).toHaveLength(1);
-    expect(attributes.slice(-1)).toStrictEqual([
-      {
-        icon: undefined,
-        name: "Sun",
-        slug: "body_sun",
-        strips: [],
-        title: "Body › Sun",
-      },
+    expect(attributes.slice(-1)).toMatchObject([
+      { name: "Sun", slug: "body_sun", strips: [], title: "Body / Sun" },
     ]);
   });
 

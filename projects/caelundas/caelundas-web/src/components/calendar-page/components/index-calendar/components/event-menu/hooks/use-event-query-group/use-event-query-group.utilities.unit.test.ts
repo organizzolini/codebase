@@ -1,71 +1,45 @@
-import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createQueryValue } from "../../../../../../../../../testing/calendar/calendar-event-query";
-import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
 
-import {
-  addPick,
-  expandLevel,
-  moveToEnd,
-  removePick,
-  toRootGrouping,
-} from "./use-event-query-group.utilities";
+import { moveToEnd } from "./use-event-query-group.utilities";
 
-const { listChildTags } = renderHook(() => useEventGroupTags()).result.current;
 const { fields } = createQueryValue();
-const CONTEXT = { fields, listChildTags };
-const MARS = "body_planet_mars";
-const SUN = "body_luminary_sun";
+const MARS = "body_mars";
+const SUN = "body_sun";
 
 describe("the event menu's grouping changes", () => {
-  describe(toRootGrouping, () => {
-    it("lists every tag root as a level of its own, and no date group", () => {
-      expect(toRootGrouping(fields)).toStrictEqual([["body"], ["aspect"]]);
-    });
-  });
-
-  describe(expandLevel, () => {
-    it("stands a root alone for the tags beneath it", () => {
-      expect(expandLevel(["body"], CONTEXT)).toStrictEqual([SUN, MARS]);
-      expect(expandLevel([MARS], CONTEXT)).toStrictEqual([MARS]);
-    });
-  });
-
   describe(moveToEnd, () => {
-    it("moves a root's picks with the new one to the innermost level", () => {
-      expect(moveToEnd([["body"], ["aspect"]], MARS, CONTEXT)).toStrictEqual([
-        ["aspect"],
+    it.each([
+      ["a value in place of its field", [["body"], ["month"]], MARS, [MARS]],
+      [
+        "a value with its field's other values",
+        [[SUN], ["month"]],
+        MARS,
         [SUN, MARS],
+      ],
+      [
+        "a value picked already, once",
+        [[MARS, SUN], ["month"]],
+        MARS,
+        [SUN, MARS],
+      ],
+      ["a field in place of its values", [[MARS], ["month"]], "body", ["body"]],
+    ])("moves %s to the innermost level", (_, grouping, id, innermost) => {
+      expect(moveToEnd(grouping, id, fields)).toStrictEqual([
+        ["month"],
+        innermost,
       ]);
     });
 
-    it("puts a root in place of its tags", () => {
-      expect(moveToEnd([[MARS], ["month"]], "body", CONTEXT)).toStrictEqual([
-        ["month"],
-        ["body"],
-      ]);
-    });
-  });
-
-  describe(addPick, () => {
-    it("joins a tag to its root's last level, and a period goes last", () => {
-      expect(addPick([[SUN], ["month"]], MARS, CONTEXT)).toStrictEqual([
+    it("keeps the other slugs of a level a pick leaves, and adds a period", () => {
+      expect(moveToEnd([[SUN, "simple-aspect"]], MARS, fields)).toStrictEqual([
+        ["simple-aspect"],
         [SUN, MARS],
-        ["month"],
       ]);
-      expect(addPick([[SUN]], "month", CONTEXT)).toStrictEqual([
+      expect(moveToEnd([[SUN]], "end_month", fields)).toStrictEqual([
         [SUN],
-        ["month"],
-      ]);
-    });
-  });
-
-  describe(removePick, () => {
-    it("takes a tag from a root's tags, and drops an emptied level", () => {
-      expect(removePick([["body"]], MARS, CONTEXT)).toStrictEqual([[SUN]]);
-      expect(removePick([["month"], [MARS]], "month", CONTEXT)).toStrictEqual([
-        [MARS],
+        ["end_month"],
       ]);
     });
   });

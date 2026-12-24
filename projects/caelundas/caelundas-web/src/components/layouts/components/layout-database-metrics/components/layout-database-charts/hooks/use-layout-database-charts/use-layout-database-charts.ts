@@ -41,7 +41,6 @@ export function useLayoutDatabaseCharts(
   return {
     charts,
     isEmpty,
-    open: grouped.open,
     readError: levels.error,
     toggle: grouped.toggle,
   };

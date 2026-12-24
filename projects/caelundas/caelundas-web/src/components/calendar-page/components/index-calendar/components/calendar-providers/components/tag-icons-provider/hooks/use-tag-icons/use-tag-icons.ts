@@ -6,7 +6,7 @@ import type { UseTagIconsResult } from "./use-tag-icons.types";
 // 🧩 Hook
 
 /**
- * Maps each root and tag with an icon, by its id, across the facets.
+ * Maps each field and value with an icon, by its id, across the facets.
  */
 export function useTagIcons(
   facets: readonly FacetFieldsFragment[],

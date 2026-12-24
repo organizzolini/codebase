@@ -16,21 +16,21 @@ describe(useEventTagChanges, () => {
     const { result } = renderHook(() => useEventTagChanges());
     const onSelect = vi.fn<() => void>();
     const items = [
-      { checked: false, depth: 0, id: "root", label: "Sign", onSelect },
-      { checked: false, depth: 1, id: "transit", label: "Transit", onSelect },
-      { checked: true, depth: 2, id: "full", label: "Full", onSelect },
+      { checked: false, depth: 0, id: "sign", label: "Sign", onSelect },
+      { checked: false, depth: 1, id: "leo", label: "Leo", onSelect },
+      { checked: true, depth: 1, id: "aries", label: "Aries", onSelect },
     ];
 
     expect(
-      result.current.toEventTagChanges(items, ["root", "transit", "transit"]),
+      result.current.toEventTagChanges(items, ["sign", "leo", "leo"]),
     ).toStrictEqual([
-      { checked: true, id: "root" },
-      { checked: true, id: "transit" },
-      { checked: false, id: "full" },
+      { checked: true, id: "sign" },
+      { checked: true, id: "leo" },
+      { checked: false, id: "aries" },
     ]);
-    expect(result.current.toEventTagChanges(items, ["transit"])).toStrictEqual([
-      { checked: true, id: "transit" },
-      { checked: false, id: "full" },
+    expect(result.current.toEventTagChanges(items, ["leo"])).toStrictEqual([
+      { checked: true, id: "leo" },
+      { checked: false, id: "aries" },
     ]);
   });
 
@@ -42,13 +42,13 @@ describe(useEventTagChanges, () => {
         checked: false,
         depth: 0,
         disabled: true,
-        id: "root",
+        id: "sign",
         label: "Sign",
         onSelect,
       },
     ];
 
-    expect(result.current.toEventTagChanges(items, ["root"])).toStrictEqual([]);
+    expect(result.current.toEventTagChanges(items, ["sign"])).toStrictEqual([]);
   });
 
   it("returns the same function across renders", () => {

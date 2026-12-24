@@ -63,19 +63,30 @@ describe(EventFilterTimeKeysService, () => {
       period: "weekday",
       value: 4,
     });
-    expect(service.parseTimeKey("duration_hours")).toStrictEqual({
-      bucket: "hours",
-      edge: "start",
-      period: "duration",
-    });
+    // A tag, not a time key.
+    expect(service.parseTimeKey("duration_hours")).toBeNull();
     expect(service.parseTimeKey("year_bad")).toBeNull();
+    expect(service.parseTimeKey("day_bad")).toBeNull();
     expect(service.parseTimeKey("day_2026_02_30")).toBeNull();
+    expect(service.parseTimeKey("month_bad")).toBeNull();
+    expect(service.parseTimeKey("month_2026_13")).toBeNull();
     expect(service.parseTimeKey("week_2026_03_30")).toBeNull();
     expect(service.parseTimeKey("during_hour_09")).toBeNull();
     expect(service.parseTimeKey("hour_25")).toBeNull();
     expect(service.parseTimeKey("hour_9")).toBeNull();
-    expect(service.parseTimeKey("end_duration_hours")).toBeNull();
     expect(service.parseTimeKey("plain")).toBeNull();
+  });
+
+  it.each([
+    ["month", true],
+    ["end-month", true],
+    ["during-month", true],
+    ["end-body", false],
+    ["body", false],
+  ])("tells whether %s is a time period: %s", (field, expected) => {
+    expect.hasAssertions();
+
+    expect(service.isTimePeriod(field)).toBe(expected);
   });
 
   it("extracts bounding date ranges from positive time-key rules", () => {

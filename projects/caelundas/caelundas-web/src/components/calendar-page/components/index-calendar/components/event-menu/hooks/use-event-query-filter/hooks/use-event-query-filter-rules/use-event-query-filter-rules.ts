@@ -73,9 +73,12 @@ function nextValues(
 
   const held = target?.values ?? [];
 
-  return on
-    ? held.filter((value) => !pick.values.includes(value))
-    : [...held, ...pick.values];
+  if (on) return held.filter((value) => !pick.values.includes(value));
+
+  // A field's own key means every value, so it and a value replace each other.
+  return pick.values.includes(pick.fieldId)
+    ? [...pick.values]
+    : [...held.filter((value) => value !== pick.fieldId), ...pick.values];
 }
 
 /**

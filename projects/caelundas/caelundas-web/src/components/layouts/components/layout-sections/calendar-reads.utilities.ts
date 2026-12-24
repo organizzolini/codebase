@@ -1,4 +1,3 @@
-import { PATH_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import {
   findEventPage,
   toEventFilterInput,
@@ -175,8 +174,6 @@ export function resolveTreeInputs(
   }>,
 ): TreeInputs {
   const { anchor, chosen, facets, filter, grouping } = context;
-  const groupableParents = listPreviewKeys(facets);
-  const previews = search.layout === "charts" ? groupableParents : undefined;
 
   return {
     anchor,
@@ -184,7 +181,6 @@ export function resolveTreeInputs(
     compare: isLinkComparing(search.display, grouping),
     ...toDayInputs(search, anchor),
     filter,
-    ...(isDefaultOfData(grouping, facets) ? { groupableParents } : {}),
     grouping,
     open: [
       ...listReadGroups(
@@ -192,53 +188,12 @@ export function resolveTreeInputs(
         DRAWN_PLACES[search.layout ?? "calendar-month"],
       ),
     ],
-    ...(previews && previews.length > 0 ? { previews } : {}),
     sort: search.sort ?? [],
     table: resolveTableInputs(search, facets),
   };
 }
 
 // 🔏 Private Functions
-
-/** Adds groupable parent tag keys from one non-derived facet into `keys`. */
-function collectFacetPreviewKeys(
-  facet: FacetFieldsFragment,
-  keys: Set<string>,
-): void {
-  const groupable: FacetFieldsFragment["values"] = [];
-  const parentPaths = new Set<string>();
-
-  for (const value of facet.values) {
-    if (value.isGroupable) {
-      groupable.push(value);
-
-      const last = value.path.lastIndexOf(PATH_SEPARATOR);
-
-      parentPaths.add(last > 0 ? value.path.slice(0, last) : "");
-    }
-  }
-
-  if (facet.isGroupable && parentPaths.has("")) {
-    keys.add(facet.id);
-  }
-
-  for (const value of groupable) {
-    if (parentPaths.has(value.path)) {
-      keys.add(value.id);
-    }
-  }
-}
-
-/** Whether facets are present and the grouping is their default. */
-function isDefaultOfData(
-  grouping: EventGrouping,
-  facets: readonly FacetFieldsFragment[],
-): boolean {
-  return (
-    facets.length > 0 &&
-    isDefaultGroup(grouping, defaultGroup(createEventGroupFields(facets)))
-  );
-}
 
 /** Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals. */
 function isGroupedLayout(
@@ -253,19 +208,6 @@ function isGroupedLayout(
       isMetricLayout(search.layout)) &&
     grouping.length > 0
   );
-}
-
-/** Tag keys from `facets` that are groupable and have at least one child tag. */
-function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
-  const keys = new Set<string>();
-
-  for (const facet of facets) {
-    if (!facet.isDerived) {
-      collectFacetPreviewKeys(facet, keys);
-    }
-  }
-
-  return [...keys];
 }
 
 /** The grouping for any view: the link's as written, else the default. */
@@ -320,7 +262,7 @@ function toPageQuery(search: CalendarSearch): PageQuery {
   };
 }
 
-/** The grouping the API reads: the default's first root alone on the month, week and day, which only color by it. */
+/** The grouping the API reads: the default's first field alone on the month, week and day, which only color by it. */
 function toQueriedGrouping(
   context: Readonly<{
     grouping: EventGrouping;
@@ -360,7 +302,7 @@ function toQueries(
     days: toDays(context.read),
     filter: context.filter,
     grouping: toQueriedGrouping(context),
-    // The table selects its columns and the tags beneath them, and every tag when colors read them; other layouts select nothing.
+    // The table selects its columns and their values, and every tag when colors read them; other layouts select nothing.
     select:
       search.layout === "table"
         ? toEventSelectInput(

@@ -13,7 +13,6 @@ import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.ser
 import {
   DAY_PERIODS,
   NO_PERIOD_SQL,
-  toDurationKeySql,
   toTaggedSql,
 } from "./grouping-sql.constants";
 
@@ -79,29 +78,6 @@ export class GroupingSqlService {
     return `select e.id as event_id, ${this.keyOf(period, "cast(p.period as date)", DURING_FIELD_PREFIX)} as group_key, p.period as from_day, p.period + interval '${step}' as next_day from ${source.events} e cross join ${source.days} d, lateral generate_series(${starts[period]}, cast(${last} as timestamp), interval '${step}') as p(period) where ${first} <= ${last}`;
   }
 
-  /** The tags at the level's depth beneath its root, or a leaf above it. */
-  private toDepth(level: EventGroupLevel, context: LevelContext): string {
-    const { index } = context;
-    const root = level.field.slice(TAG_PREFIX.length);
-    const depth = level.depth ?? 1;
-    const exact: string[] = [];
-    const shallower: string[] = [];
-
-    for (const [id, paths] of index.paths) {
-      const depths = paths
-        .filter((path) => path.rootId === root && path.depth > 0)
-        .map((path) => path.depth);
-
-      if (depths.includes(depth)) {
-        exact.push(id);
-      } else if (depths.some((found) => found < depth)) {
-        shallower.push(id);
-      }
-    }
-
-    return this.toTagged(exact, shallower, context);
-  }
-
   /** The keys of a derived field: one time key, or one per covered period. */
   private toDerived(field: string, source: GroupingSource): string {
     const normalized = this.periodsService.normalizeField(field);
@@ -117,9 +93,7 @@ export class GroupingSqlService {
       return this.toCovered(during, source);
     }
 
-    return id === "duration"
-      ? toDurationKeySql(source.events)
-      : this.toTimeKey(id, source.events);
+    return this.toTimeKey(id, source.events);
   }
 
   /** A level no event falls in any group of. */
@@ -131,10 +105,10 @@ export class GroupingSqlService {
   private toEntries(level: EventGroupLevel, context: LevelContext): string {
     const { index, source } = context;
     const named = level.field.startsWith(TAG_PREFIX)
-      ? level.tags.filter((id) => index.primary.has(id))
+      ? level.tags.filter((id) => index.paths.has(id))
       : [];
     const parts = [
-      ...(named.length > 0 ? [this.toTagged(named, [], context)] : []),
+      ...(named.length > 0 ? [this.toTagged(named, context)] : []),
       ...level.tags.flatMap((entry) => this.toTimeEntry(entry, context)),
     ];
     // Beside During periods, the other parts give no period of their own.
@@ -151,54 +125,24 @@ export class GroupingSqlService {
       : columns.join(" union ");
   }
 
-  /** The keys of one level. */
+  /** The keys of one level: its picks, else its derived field's. */
   private toLevel(level: EventGroupLevel, context: LevelContext): string {
-    const tagged = level.field.startsWith(TAG_PREFIX);
-
-    if (tagged && level.parent !== undefined) {
-      const children = context.index.children.get(level.parent) ?? [];
-
-      return this.toTagged(children, [], context);
-    }
-
-    if (level.tags.length > 0) {
-      return this.toEntries(level, context);
-    }
-
-    return tagged
-      ? this.toDepth(level, context)
+    return level.tags.length > 0
+      ? this.toEntries(level, context)
       : this.toDerived(level.field, context.source);
   }
 
-  /**
-   * The events carrying each of the tags. A tag among `leaves` counts only
-   * where the event carries nothing beneath it.
-   */
+  /** The events carrying each of the tags, or one beneath it. */
   private toTagged(
     tags: readonly string[],
-    leaves: readonly string[],
     { parameters, source }: LevelContext,
   ): string {
-    const ids = [...tags, ...leaves];
-
-    if (ids.length === 0) {
-      return this.toEmpty(source);
-    }
-
     // Not `in (...)`: Postgres reads that as an array, which loses the types.
-    const anyOf = (column: string, picked: readonly string[]): string =>
-      picked
-        .map((id) => `${column} = ${this.bind(parameters, id, "uuid")}`)
-        .join(" or ");
-    const relation = `${toTaggedSql(source.links)} where (${anyOf("t.ancestor_id", ids)}) group by l.calendar_event_id, g.id, g.key`;
+    const anyOf = tags
+      .map((id) => `t.ancestor_id = ${this.bind(parameters, id, "uuid")}`)
+      .join(" or ");
 
-    if (leaves.length === 0) {
-      return relation;
-    }
-
-    const exempt = tags.length > 0 ? ` or ${anyOf("g.id", tags)}` : "";
-
-    return `${relation} having min(cast(l.tag_id = t.ancestor_id as integer)) = 1${exempt}`;
+    return `${toTaggedSql(source.links)} where (${anyOf}) group by l.calendar_event_id, g.id, g.key`;
   }
 
   /** The rows of one time period or time key picked on a level. */

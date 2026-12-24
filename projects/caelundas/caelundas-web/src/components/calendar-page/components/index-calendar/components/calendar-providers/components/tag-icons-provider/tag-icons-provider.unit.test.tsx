@@ -54,12 +54,9 @@ describe(TagIconsProvider, () => {
             values: [
               facetValue({
                 count: 1,
-                depth: 1,
                 icon: "shapes",
                 id: "aspect",
                 name: "Aspect",
-                names: ["Aspect"],
-                path: "aspect",
               }),
             ],
           }),

@@ -16,7 +16,6 @@ import type {
 
 /** The foldable strips, in link order. */
 export const FOLDABLE_STRIPS = [
-  "display",
   "select",
   "group",
   "sort",
@@ -150,6 +149,7 @@ export const SKYFIELD_MENUS = {
 export const PICKER_MENUS = {
   noteBranches: true,
   pickOnEnter: true,
+  plain: true,
   revealPicks: true,
 } as const;
 

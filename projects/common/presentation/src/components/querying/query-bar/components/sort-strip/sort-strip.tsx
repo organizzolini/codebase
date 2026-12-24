@@ -32,7 +32,7 @@ import type {
 import type {
   QueryAttribute,
   QueryAttributeRow,
-  QueryBarFacetStripProperties,
+  QueryBarStripProperties,
   QueryCatalog,
   QueryCatalogOption,
   QuerySortLevel,
@@ -63,7 +63,7 @@ interface SortingDrawn {
  * Renders the sort strip: what the results order by, most significant first, each with its order.
  */
 export function SortStrip(
-  properties: Readonly<QueryBarFacetStripProperties>,
+  properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
   const {
     catalog,
@@ -113,7 +113,6 @@ export function SortStrip(
     };
 
   const items = toAttributeTree(sorting.listed, "sort").nodes;
-  // Every pick, so that a facet's ellipsis acts as the opener's does.
   // Without the standing default, so that a bulk pick asks for it too.
   const relations = {
     onValueChange: (picked: readonly string[]): void => {
@@ -138,7 +137,6 @@ export function SortStrip(
       menu: toReplaceMenu(
         items,
         {
-          bulk: properties.bulkFacets ? { relations, verb: "Sort" } : undefined,
           current: level.field,
           picked: slugs,
         },

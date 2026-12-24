@@ -26,13 +26,8 @@ import type {
   FacetValueFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
 import type {
-  OfferedValue,
-  TagMenuFlag,
-} from "../../../../../calendar-frame/events-api.types";
-import type {
   EventFilterOption,
   EventGroupField,
-  GroupNodeOption,
 } from "../../../use-group-query/event-groups.types";
 import type { CalendarSearch } from "./calendar-search.types";
 import type { ReactNode } from "react";
@@ -40,7 +35,7 @@ import type { ReactNode } from "react";
 // 🌎 Public Functions
 
 /**
- * The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each event.
+ * The fields events group by: one per tag field in facet order, then the start's and the end's periods, derived from each event.
  */
 export function createEventGroupFields(
   facets: readonly FacetFieldsFragment[],
@@ -52,14 +47,12 @@ export function createEventGroupFields(
   for (const facet of facets) {
     if (facet.isDerived) {
       derivedFields.push({
-        description: describeRoot(facet),
-        ...findDerivedRoot(facet),
+        description: describeField(facet),
+        ...findDerivedField(facet),
         id: facet.id,
         isDerived: true,
         label: facet.name,
-        levels: [],
         menus: toMenus(facet),
-        nodes: [],
         options: [],
         values: [],
       });
@@ -67,25 +60,16 @@ export function createEventGroupFields(
       continue;
     }
 
-    const levels: string[][] = [];
-
-    for (const value of facet.values) {
-      const names = levels[value.depth - 1] ?? [];
-
-      names.push(value.name);
-      levels[value.depth - 1] = names;
-    }
-
     tagFields.push({
-      description: describeRoot(facet),
-      icon: createRootIcon(facet),
+      description: describeField(facet),
+      icon: createFieldIcon(facet),
       id: facet.id,
+      isDefault: facet.isDefaultGroup,
       isDerived: false,
       label: facet.name,
-      levels: levels.map((names) => [...new Set(names)]),
       menus: toMenus(facet),
-      nodes: listGroupNodes(facet.values),
-      options: createTagOptions(listOfferedValues(facet.values)),
+      options: createTagOptions(facet, facet.values),
+      section: facet.section,
       values: facet.values,
     });
   }
@@ -94,9 +78,9 @@ export function createEventGroupFields(
 }
 
 /**
- * The icon of a tag root, drawn beside its field's name.
+ * The icon of a tag field, drawn beside its field's name.
  */
-export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
+export function createFieldIcon(facet: FacetFieldsFragment): ReactNode {
   return createElement(TagLead, {
     icon: facet.icon ?? undefined,
     label: facet.name,
@@ -104,38 +88,54 @@ export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
 }
 
 /**
- * Lists a root's offered tags as options in tree order, each labeled as the API answers it.
+ * Lists a field's offered values as options in rank order, searchable by field and headings.
  */
 export function createTagOptions(
-  offered: readonly OfferedValue[],
+  facet: FacetFieldsFragment,
+  offered: readonly FacetValueFieldsFragment[],
 ): EventFilterOption[] {
   const options: EventFilterOption[] = [];
 
-  for (const { folder, value } of offered) {
+  for (const value of offered) {
+    const fullName = `${facet.name}${NAME_SEPARATOR}${value.name}`;
+    const keywords = [value.name, fullName, `${facet.name} ${value.name}`];
+
+    for (const heading of [facet.section, value.section]) {
+      if (typeof heading === "string") {
+        keywords.push(heading);
+      }
+    }
+
     // Written here rather than through a function, which would be one more
     // call on every stack beneath.
     options.push({
       data: {
-        depth: value.depth - 1,
-        folder,
         name: value.name,
-        parents: value.parents,
         ...(typeof value.note === "string" ? { note: value.note } : {}),
-        path: value.path,
+        ...(typeof value.section === "string"
+          ? { section: value.section }
+          : {}),
       },
       description: `${String(value.count)} ${EVENT_COUNT_NOUNS[EVENT_COUNT_FORMAT.select(value.count)]}`,
       icon: createElement(TagLead, {
         icon: value.icon ?? undefined,
         id: value.id,
-        label: value.names.join(NAME_SEPARATOR),
+        label: fullName,
       }),
-      keywords: [value.name, value.names.join(NAME_SEPARATOR)],
+      keywords,
       label: value.name,
       value: value.id,
     });
   }
 
   return options;
+}
+
+/**
+ * What a tag field means: its note from the tag data, or one derived from its name for a field with none.
+ */
+export function describeField(facet: FacetFieldsFragment): string {
+  return facet.note ?? `The ${facet.name.toLowerCase()} of the event`;
 }
 
 /** Where a link is wrong and why; nothing for another failure. */
@@ -157,13 +157,6 @@ export function describeLinkError(error: unknown): string | undefined {
   }
 
   return reasons.join("\n");
-}
-
-/**
- * What a tag root means: its note from the tag data, or one derived from its name for a root with none.
- */
-export function describeRoot(facet: FacetFieldsFragment): string {
-  return facet.note ?? `The ${facet.name.toLowerCase()} of the event`;
 }
 
 /**
@@ -199,37 +192,6 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
 }
 
 /**
- * The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
- */
-export function listOfferedValues(
-  values: readonly FacetValueFieldsFragment[],
-  flag?: TagMenuFlag,
-): OfferedValue[] {
-  const listed: OfferedValue[] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const [index, value] of values.entries()) {
-    if (flag === undefined || value[flag]) {
-      listed.push({ folder: false, value });
-      continue;
-    }
-
-    for (const below of values.slice(index + 1)) {
-      if (below.depth <= value.depth) {
-        break;
-      }
-
-      if (below[flag]) {
-        listed.push({ folder: true, value });
-        break;
-      }
-    }
-  }
-
-  return listed;
-}
-
-/**
  * The link's search less the backdrop's keys, so a sky change does not re-render the page.
  */
 export function readCalendarSearch(
@@ -252,9 +214,9 @@ export function validateCalendarSearch(
 // 🔏 Private Functions
 
 /**
- * The edge, period label and icon of a derived root; one with no period has no edge.
+ * The edge, period label and icon of a derived field; one with no period has no edge.
  */
-function findDerivedRoot(
+function findDerivedField(
   facet: FacetFieldsFragment,
 ): Pick<EventGroupField, "edge" | "icon" | "menuLabel"> {
   // A loop rather than `find` keeps the call stack shallow.
@@ -272,42 +234,7 @@ function findDerivedRoot(
 }
 
 /**
- * The tags with tags beneath them, from a root's tags in tree order, each with the note and icon to show.
- */
-function listGroupNodes(
-  values: readonly FacetValueFieldsFragment[],
-): GroupNodeOption[] {
-  const nodes: GroupNodeOption[] = [];
-  // The last tag seen at each depth, which the next one deeper sits beneath.
-  const above: string[] = [];
-
-  for (const [index, value] of values.entries()) {
-    above[value.depth] = value.id;
-
-    if ((values[index + 1]?.depth ?? 0) > value.depth) {
-      nodes.push({
-        count: value.count,
-        depth: value.depth,
-        icon: createElement(TagLead, {
-          icon: value.icon ?? undefined,
-          id: value.id,
-          label: value.names.join(NAME_SEPARATOR),
-        }),
-        id: value.id,
-        name: value.name,
-        names: value.names,
-        ...(typeof value.note === "string" ? { note: value.note } : {}),
-        parentId: above[value.depth - 1] ?? null,
-        path: value.path,
-      });
-    }
-  }
-
-  return nodes;
-}
-
-/**
- * The menus a root's own flags offer it in.
+ * The menus a field's own flags offer it in.
  */
 function toMenus(facet: FacetFieldsFragment): EventGroupField["menus"] {
   return {

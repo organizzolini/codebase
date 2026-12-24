@@ -14,22 +14,23 @@ const { colorEvents, getEventColor } = renderHook(() => useEventColors()).result
  * A tag the CLI gives events, by its color rule's label.
  */
 const TAG_BY_LABEL: Readonly<Record<string, string>> = {
-  "Annual solar cycle": "yearly_quarters_equinox_vernal-equinox",
-  "Aspect patterns": "aspect_compound_triple_yod",
-  "Daily lunar cycle": "daily_lunar_rise",
-  "Daily solar cycle": "daily_solar_rise",
-  "Declination aspects": "aspect_simple_declination_parallel",
-  Directions: "planetary_direction_station_retrograde",
-  Eclipses: "eclipse_solar_total",
-  "Lunar apsides": "lunar_apsides_perigee",
-  "Major aspects": "aspect_simple_major",
-  "Minor aspects": "aspect_simple_minor",
-  "Monthly lunar cycle": "lunar_phase_full",
-  "Planetary phases": "planetary_synodic_venusian",
-  Retrogrades: "planetary_direction_retrograde",
-  "Sign transits": "sign_transit_full",
-  "Specialty aspects": "aspect_simple_specialty",
-  Twilight: "daily_twilight_civil-dawn",
+  "Annual solar cycle": "event-type_solar-year",
+  "Aspect patterns": "event-type_compound-aspect",
+  "Daily lunar cycle": "event-type_lunar-day",
+  "Daily solar cycle": "event-type_solar-day",
+  "Declination aspects": "aspect-rank_declination",
+  Directions: "event-type_direction",
+  Eclipses: "event-type_eclipse",
+  "Lunar apsides": "event-type_lunar-apsis",
+  "Major aspects": "aspect-rank_major",
+  "Minor aspects": "aspect-rank_minor",
+  "Monthly lunar cycle": "event-type_lunar-phase",
+  "Planetary phases": "event-type_synodic-phase",
+  Retrogrades: "direction_retrograde",
+  "Sign transits": "event-type_sign-transit",
+  "Solar apsides": "event-type_solar-apsis",
+  "Specialty aspects": "aspect-rank_specialty",
+  Twilight: "event-type_twilight",
 };
 
 function colorOf(path: string): null | string {
@@ -37,23 +38,23 @@ function colorOf(path: string): null | string {
 }
 
 function eventWith(
-  paths: string[],
+  keys: string[],
   color: null | string = null,
 ): CalendarEventRecord {
   return {
     color,
     durationMinutes: 0,
     end: new Date("2026-03-01T00:00:00Z"),
-    id: paths.join("|"),
+    id: keys.join("|"),
     name: "An event",
     note: "",
     start: new Date("2026-03-01T00:00:00Z"),
-    tags: paths.map((path, index) => ({
-      depth: path.split("_").length - 1,
-      id: `tag-${String(index)}`,
-      name: path.split("_").at(-1) ?? path,
-      names: path.split("_"),
-      path,
+    tags: keys.map((key) => ({
+      depth: 1,
+      id: key,
+      name: key,
+      names: [key],
+      path: key,
     })),
     timezone: "America/New_York",
   };
@@ -61,48 +62,47 @@ function eventWith(
 
 describe(useEventColors, () => {
   describe(getEventColor, () => {
-    it("colors an event by the kind its tag falls under", () => {
+    it("colors an event by the kind one of its values names", () => {
       expect(
-        getEventColor(
-          eventWith(["aspect_compound_triple_yod", "body_planet_mars"]),
-        ),
-      ).toBe(colorOf("aspect_compound"));
+        getEventColor(eventWith(["event-type_compound-aspect", "body_mars"])),
+      ).toBe(colorOf("event-type_compound-aspect"));
     });
 
     it("separates the kinds of aspect and the kinds of cycle", () => {
       const colors = new Set(
         [
-          "aspect_simple_major",
-          "aspect_simple_minor",
-          "aspect_simple_specialty",
-          "aspect_simple_declination_parallel",
-          "aspect_compound_triple_yod",
-          "daily_solar",
-          "daily_lunar",
-          "sign_transit_full",
-          "daily_twilight_civil-dawn",
-        ].map((path) => getEventColor(eventWith([path]))),
+          "aspect-rank_major",
+          "aspect-rank_minor",
+          "aspect-rank_specialty",
+          "aspect-rank_declination",
+          "event-type_compound-aspect",
+          "event-type_solar-day",
+          "event-type_lunar-day",
+          "event-type_sign-transit",
+          "event-type_twilight",
+        ].map((key) => getEventColor(eventWith([key]))),
       );
 
       expect(colors.size).toBe(9);
       expect(colors.has(null)).toBe(false);
     });
 
-    it("takes the most specific rule when several apply", () => {
-      expect(
-        getEventColor(eventWith(["aspect", "aspect_compound_triple_yod"])),
-      ).toBe(colorOf("aspect_compound"));
+    it.each([
+      ["aspect-rank_major", "event-type_compound-aspect"],
+      ["event-type_direction", "direction_retrograde"],
+    ])("takes the later rule of %s and %s", (earlier, later) => {
+      expect(getEventColor(eventWith([later, earlier]))).toBe(colorOf(later));
     });
 
-    it("does not take a tag whose name only starts like a rule's", () => {
-      expect(getEventColor(eventWith(["sign_transitory"]))).toBeNull();
+    it("does not take a key that only starts like a rule's", () => {
+      expect(
+        getEventColor(eventWith(["event-type_sign-transitory"])),
+      ).toBeNull();
     });
 
     it("gives none for an event no kind rule covers, whatever color it carries", () => {
-      expect(
-        getEventColor(eventWith(["body_planet_mars"], "#123456")),
-      ).toBeNull();
-      expect(getEventColor(eventWith(["body_planet_mars"]))).toBeNull();
+      expect(getEventColor(eventWith(["body_mars"], "#123456"))).toBeNull();
+      expect(getEventColor(eventWith(["body_mars"]))).toBeNull();
     });
 
     it.each(EVENT_COLOR_RULES)(
@@ -126,14 +126,14 @@ describe(useEventColors, () => {
 
   describe(colorEvents, () => {
     const events = [
-      eventWith(["planetary_direction"], "#123456"),
-      eventWith(["body_planet_mars"]),
+      eventWith(["event-type_direction"], "#123456"),
+      eventWith(["body_mars"]),
     ];
 
     it("colors each event when enabled", () => {
       expect(
         colorEvents(events, true).map((event) => event.color),
-      ).toStrictEqual([colorOf("planetary_direction"), null]);
+      ).toStrictEqual([colorOf("event-type_direction"), null]);
     });
 
     it("leaves every event uncolored when disabled, the data's color too", () => {

@@ -145,7 +145,7 @@ describe("calendar search schemas", () => {
     });
 
     it("reads each level's slugs, at any depth, as the link names them", () => {
-      const group = [["sign_zodiac_aries"], ["sign_zodiac_taurus"], ["a", "b"]];
+      const group = [["sign_aries"], ["sign_taurus"], ["a", "b"]];
 
       expect(read({ group })["group"]).toStrictEqual(group);
       expect(
@@ -237,7 +237,7 @@ describe("calendar search schemas", () => {
     it("reads each rule as written, so a written link round trips", () => {
       const filter = [
         dateRule("2026-03-01", "2026-04-30"),
-        filterRule("body", "IS_NONE_OF", ["body_planet_mars"]),
+        filterRule("body", "IS_NONE_OF", ["body_mars"]),
         filterRule("weekday", "IS_ANY_OF", ["0", "6"]),
         filterRule("hour", "NOT_BETWEEN", ["0", "23"]),
         filterRule("duration-minutes", "LT", ["1.5"]),

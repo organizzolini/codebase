@@ -30,49 +30,36 @@ export interface ChartPlotProperties {
   bars: readonly ChartBar[];
   className?: string;
   metric: MetricFieldsFragment;
-  /**
-   * Opens a piece's group, with the bar's group above it, in the piece's color.
-   */
-  onOpen: (parent: string, id: string, color?: string) => void;
   onToggle: (id: string, color?: string) => void;
 }
 
 // 🧩 Component
 
 /**
- * Renders a column for each group, stacked by its subgroups where the metric adds up, with the previous period's beside it and a tooltip.
+ * Renders a column for each group, with the previous period's beside it and a tooltip.
  */
 export function ChartPlot(
   properties: Readonly<ChartPlotProperties>,
 ): ReactNode {
-  const { bars, className, metric, onOpen, onToggle } = properties;
+  const { bars, className, metric, onToggle } = properties;
 
   // 🪝 Hooks
   const { buildChartAxis, findChartMaximum, formatChartTick } = useChartsAxis();
   const chartTools = useCharts();
-  const { findChartSegment, isMonochrome } = chartTools;
+  const { isMonochrome } = chartTools;
 
   // 🏗 Setup
   const config: ChartConfig = {};
-  const series = chartTools.listChartSeries(bars);
   const isCompared = bars.some((bar) => bar.previous !== null);
   const axis = buildChartAxis(metric, findChartMaximum(bars));
   const plain = isMonochrome(bars);
 
   // 💪 Handlers
-  // A piece with subgroups opens into them; any other click opens or closes the bar's own group.
-  const handleClick = (index: number, position?: number): void => {
+  // A click opens or closes the bar's group.
+  const handleClick = (index: number): void => {
     const bar = bars[index];
 
-    if (bar === undefined) {
-      return;
-    }
-
-    const segment = findChartSegment(bar, position);
-
-    if (segment?.isExpandable === true && segment.id !== bar.id) {
-      onOpen(bar.id, segment.id, segment.color);
-    } else if (bar.target !== undefined) {
+    if (bar?.target !== undefined) {
       onToggle(bar.target, bar.color);
     }
   };
@@ -127,31 +114,22 @@ export function ChartPlot(
               />
             )}
           />
-          {series.map((position) => (
-            <Bar
-              key={position}
-              className="cursor-pointer"
-              dataKey={(bar: ChartBar) =>
-                findChartSegment(bar, position)?.value
-              }
-              name={String(position)}
-              onClick={(_data: unknown, index: number) => {
-                handleClick(index, position);
-              }}
-              radius={2}
-              shape={(shape: BarShapeProps) => (
-                <Rectangle
-                  {...shape}
-                  {...chartTools.findSeriesPaint(
-                    bars[shape.index]?.segments[position]?.color,
-                    plain,
-                  )}
-                  className={chartTools.findBarClassName(bars[shape.index])}
-                />
-              )}
-              stackId="current"
-            />
-          ))}
+          <Bar
+            className="cursor-pointer"
+            dataKey="value"
+            name="value"
+            onClick={(_data: unknown, index: number) => {
+              handleClick(index);
+            }}
+            radius={2}
+            shape={(shape: BarShapeProps) => (
+              <Rectangle
+                {...shape}
+                {...chartTools.findSeriesPaint(bars[shape.index]?.color, plain)}
+                className={chartTools.findBarClassName(bars[shape.index])}
+              />
+            )}
+          />
           {isCompared ? (
             <Bar
               dataKey="previous"
@@ -160,7 +138,6 @@ export function ChartPlot(
                 handleClick(index);
               }}
               radius={2}
-              stackId="previous"
               strokeDasharray="4 2"
               {...chartTools.findPreviousPaint(plain)}
             />

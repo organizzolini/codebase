@@ -22,7 +22,7 @@ describe(getSortMetric, () => {
   });
 
   it("names none for a sort by name, tag order or a tag", () => {
-    for (const field of ["name", "group", "sign_transit_full"]) {
+    for (const field of ["name", "group", "sign-portion_whole"]) {
       expect(getSortMetric({ field, order: "ASCENDING" })).toBeUndefined();
     }
   });

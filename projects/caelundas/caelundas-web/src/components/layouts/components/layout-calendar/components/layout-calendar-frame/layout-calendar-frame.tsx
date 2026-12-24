@@ -3,7 +3,7 @@ import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-ca
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
 
-import type { TagTree } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { TagIndex } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { CalendarLayoutProperties } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
@@ -17,7 +17,7 @@ export interface LayoutCalendarFrameProperties extends CalendarLayoutProperties 
   className?: string;
   fields: UseLayoutCalendarProperties["fields"];
   opening: UseLayoutCalendarProperties["opening"];
-  tags?: TagTree;
+  tags?: TagIndex;
 }
 
 // 🧩 Component

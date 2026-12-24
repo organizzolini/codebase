@@ -269,20 +269,16 @@ export function toPlainWhenFlat(node: QueryMenuNode): QueryMenuNode {
 export function toReplaceMenu(
   items: readonly QueryMenuNode[],
   picks: Readonly<{
-    /** The ellipsis, acting on every pick. */
-    bulk?: Pick<QueryMenuModel, "relations" | "verb"> | undefined;
     current: string;
     picked: readonly string[];
   }>,
   onReplace: (next: string) => void,
 ): QueryMenuModel {
-  const { bulk, current, picked } = picks;
-  // A bulk pick reads every pick, so its menu lists them all.
-  const others = new Set(bulk === undefined ? picked : []);
+  const { current, picked } = picks;
+  const others = new Set(picked);
   others.delete(current);
 
   return {
-    ...bulk,
     items: toFree(items, others),
     multiple: false,
     onValueChange: toSingle((next) => {

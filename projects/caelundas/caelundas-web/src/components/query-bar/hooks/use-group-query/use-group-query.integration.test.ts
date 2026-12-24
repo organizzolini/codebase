@@ -5,6 +5,7 @@ import { readServedApi } from "../../../../../testing/calendar/calendar-api/cale
 import {
   BUILDER_WAIT,
   findToolbar,
+  getFieldRow,
   pickCalendarLayout,
 } from "../../../../../testing/calendar/calendar-page";
 import {
@@ -58,74 +59,72 @@ async function readGrouping(): Promise<string> {
 
 describe("the link's grouping", () => {
   describe("event grouping", () => {
-    it("starts the table grouped by Tags unless told otherwise", async () => {
+    it("starts the table grouped by Event Type unless told otherwise", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupTags");
+      await expect(readGrouping()).resolves.toBe("GroupEvent Type");
     });
 
-    it("starts the table with the tag roots as its first rows, then the tags beneath each", async () => {
+    it("starts the table with one row per event type", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-04")}`,
       );
       const api = readServedApi();
 
       await waitFor(() => {
-        // The first level alone, of the four the tag roots give.
-        expect(api.requests.calendarEvents.at(-1)?.grouping).toHaveLength(1);
+        expect(api.requests.calendarEvents.at(-1)?.grouping).toStrictEqual([
+          ["event-type"],
+        ]);
       });
 
-      // The roots head the rows, and open Aspect to show the tags beneath it.
-      fireEvent.click(await screen.findByRole("button", { name: "Aspect" }));
-
       await expect(
-        screen.findByRole("button", { name: "Simple" }),
+        screen.findByRole("button", { name: "Sign Transit" }),
       ).resolves.toBeDefined();
     });
 
     it("reads the table's groups again with the grouping picked", async () => {
-      await renderCalendarRoute(groupedLink("2026-03-04", [["aspect"]]));
+      await renderCalendarRoute(groupedLink("2026-03-04", [["simple-aspect"]]));
       const api = readServedApi();
 
-      // A root opens to show the tags beneath it.
       await openGroupBy();
-      fireEvent.click(findRow("Element"));
-      fireEvent.click(await waitFor(() => findRow("Fire")));
+      fireEvent.click(
+        within(getFieldRow("Element")).getByTestId("query-option-box"),
+      );
 
       // Only the first of the levels picked is sent: an open group reads the next.
       await waitFor(() => {
         expect(
           api.requests.calendarEvents.map((request) => request.grouping),
-        ).toContainEqual([["aspect"]]);
+        ).toContainEqual([["simple-aspect"]]);
       });
 
       await waitFor(async () => {
-        await expect(readGrouping()).resolves.toContain("Fire");
+        await expect(readGrouping()).resolves.toContain("Element");
       }, BUILDER_WAIT);
     });
 
     it("restores the grouping a link holds", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", [["body"], ["aspect_simple"]]),
+        groupedLink("2026-03-04", [["body"], ["simple-aspect_square"]]),
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupBodySimple");
+      await expect(readGrouping()).resolves.toBe("GroupBodySquare");
     });
 
-    it("returns to the Tags facet when the last level is removed from the link", async () => {
-      await renderCalendarRoute(groupedLink("2026-03-04", [["aspect"]]));
+    it("returns to Event Type when the last level is removed from the link", async () => {
+      await renderCalendarRoute(groupedLink("2026-03-04", [["simple-aspect"]]));
 
       fireEvent.click(
         await within(await findToolbar()).findByRole("button", {
-          name: "Aspect options",
+          name: "Simple Aspect options",
         }),
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(async () => {
-        await expect(readGrouping()).resolves.toBe("GroupTags");
+        await expect(readGrouping()).resolves.toBe("GroupEvent Type");
       }, BUILDER_WAIT);
     });
 
@@ -150,36 +149,38 @@ describe("the link's grouping", () => {
           `/?layout=table&${monthParameter("2026-03-04")}`,
         );
 
-        // Nothing is open at first: Aspect opens to show Simple, which is then opened and closed.
-        fireEvent.click(await screen.findByRole("button", { name: "Aspect" }));
-
-        const simple = await screen.findByRole("button", { name: "Simple" });
-
-        fireEvent.click(simple);
-        await waitFor(() => {
-          expect(simple.getAttribute("aria-expanded")).toBe("true");
+        // Nothing is open at first, so the group is opened and closed.
+        const group = await screen.findByRole("button", {
+          name: "Sign Transit",
         });
-        fireEvent.click(simple);
+
+        fireEvent.click(group);
         await waitFor(() => {
-          expect(simple.getAttribute("aria-expanded")).toBe("false");
+          expect(group.getAttribute("aria-expanded")).toBe("true");
+        });
+        fireEvent.click(group);
+        await waitFor(() => {
+          expect(group.getAttribute("aria-expanded")).toBe("false");
         });
 
         await pickCalendarLayout(layout);
         await screen.findByTestId(`layout-database-${layout.toLowerCase()}`);
         await pickCalendarLayout("Table");
 
-        const back = await screen.findByRole("button", { name: "Simple" });
+        const back = await screen.findByRole("button", {
+          name: "Sign Transit",
+        });
 
         expect(back.getAttribute("aria-expanded")).toBe("false");
       },
     );
 
-    it("colors the month by the first group, shown as Tags", async () => {
+    it("colors the month by the first group, shown as Event Type", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayTags");
+      await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayEvent Type");
     });
   });
 
@@ -234,37 +235,38 @@ describe("the link's grouping", () => {
 
       const strip = await screen.findByTestId("group-strip");
 
-      fireEvent.click(within(strip).getByRole("button", { name: "Tags" }));
+      fireEvent.click(
+        within(strip).getByRole("button", { name: "Event Type" }),
+      );
       await expectMenuOpen();
 
-      // The default groups by the roots' children, not by each root itself.
-      expect(findRow("Sign").getAttribute("aria-checked")).toBe("false");
+      const sign = getFieldRow("Sign");
 
-      fireEvent.click(findRow("Sign"));
-      fireEvent.click(await waitFor(() => findRow("Transit")));
+      expect(sign.getAttribute("aria-checked")).toBe("false");
+
+      // The arrow opens the field to its values, and picks nothing.
+      fireEvent.keyDown(sign, { key: "ArrowRight" });
+      fireEvent.click(await waitFor(() => findRow("Aries")));
 
       await waitFor(() => {
-        expect(readGroupedTags()).toStrictEqual(["sign_transit_full"]);
+        expect(readGroupedTags()).toStrictEqual(["sign_aries"]);
       });
       await expectMenuOpen();
+
+      fireEvent.click(findRow("Cancer"));
+
+      await waitFor(() => {
+        expect(readGroupedTags()).toStrictEqual(["sign_aries", "sign_cancer"]);
+      });
+      await expectMenuOpen();
+
+      expect(within(strip).getByText("2 of 2 Signs")).toBeDefined();
 
       fireEvent.click(findRow("Aries"));
-
       await waitFor(() => {
-        expect(readGroupedTags()).toStrictEqual([
-          "sign_transit_full",
-          "sign_zodiac_aries",
-        ]);
+        expect(readGroupedTags()).toStrictEqual(["sign_cancer"]);
       });
-      await expectMenuOpen();
-
-      expect(within(strip).getByText("2 Signs")).toBeDefined();
-
-      fireEvent.click(findRow("Transit"));
-      await waitFor(() => {
-        expect(readGroupedTags()).toStrictEqual(["sign_zodiac_aries"]);
-      });
-      fireEvent.click(findRow("Aries"));
+      fireEvent.click(findRow("Cancer"));
 
       await waitFor(() => {
         expect(readGroupedTags()).toStrictEqual([]);
@@ -274,16 +276,18 @@ describe("the link's grouping", () => {
   });
 
   describe("the Group facet beside the filter", () => {
-    it("writes no filter rule when the grouping is narrowed to a tag", async () => {
+    it("writes no filter rule when the grouping is narrowed to a value", async () => {
       await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
       const strip = await screen.findByTestId("group-strip");
       const before = readSearch()["filter"];
 
-      fireEvent.click(within(strip).getByRole("button", { name: "Tags" }));
+      fireEvent.click(
+        within(strip).getByRole("button", { name: "Event Type" }),
+      );
       await screen.findByTestId("query-menu-tree");
-      fireEvent.click(findRow("Sign"));
-      fireEvent.click(await waitFor(() => findRow("Transit")));
+      fireEvent.keyDown(getFieldRow("Sign"), { key: "ArrowRight" });
+      fireEvent.click(await waitFor(() => findRow("Aries")));
 
       await waitFor(() => {
         expect(readSearch()["group"]).toBeDefined();
@@ -293,9 +297,7 @@ describe("the link's grouping", () => {
     });
 
     it("draws an event in none of the groups under Other", async () => {
-      const group = encodeURIComponent(
-        JSON.stringify([["body_planet_mercury"]]),
-      );
+      const group = encodeURIComponent(JSON.stringify([["body_mercury"]]));
 
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-01")}&group=${group}`,
@@ -310,14 +312,14 @@ describe("the link's grouping", () => {
   describe("a link of levels", () => {
     it("draws the levels it names, sending each as written", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", [["sign_zodiac_aries"], ["element_fire"]]),
+        groupedLink("2026-03-04", [["sign_aries"], ["element_fire"]]),
       );
 
       await expect(readGrouping()).resolves.toBe("GroupAriesFire");
       await waitFor(() => {
         expect(
           readServedApi().requests.calendarEvents.at(-1)?.grouping,
-        ).toStrictEqual([["sign_zodiac_aries"]]);
+        ).toStrictEqual([["sign_aries"]]);
       });
     });
   });

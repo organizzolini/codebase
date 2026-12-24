@@ -1,3 +1,6 @@
+import { Shapes, Smile } from "lucide-react";
+import { createElement } from "react";
+
 import { numberOperatorSchema } from "../../query-string.constants";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
@@ -11,7 +14,8 @@ import type {
   ViewLink,
   ViewSearch,
 } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
-import type { QueryFilterRule } from "@codebase/presentation";
+import type { UseCalendarQueryResult } from "./use-calendar-query.types";
+import type { QueryFacetModel, QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -59,7 +63,7 @@ export function listKnownViews(known: ReadonlySet<string>): ViewLink[] {
   return views;
 }
 
-/** The key of every tag there is: each root and each tag beneath it. */
+/** The key of every tag there is: each field and each of its values. */
 export function listTagKeys(
   facets: readonly Readonly<{
     id: string;
@@ -81,7 +85,7 @@ export function listTagKeys(
 }
 
 /**
- * The link's levels as the group strip's references: a tag's key under the first root holding it.
+ * The link's levels as the group strip's references: a value's key under its field.
  */
 export function toGroupLists(
   levels: EventGrouping,
@@ -90,9 +94,7 @@ export function toGroupLists(
   const references = new Map<string, string>();
 
   for (const field of fields) {
-    for (const { id } of field.values) {
-      if (!references.has(id)) references.set(id, `${field.id}/${id}`);
-    }
+    for (const { id } of field.values) references.set(id, `${field.id}/${id}`);
   }
 
   // A loop rather than a nested mapping keeps the call stacks shallow.
@@ -156,6 +158,31 @@ export function toQueryRules(rules: readonly FilterRule[]): QueryFilterRule[] {
   }
 
   return drawn;
+}
+
+/** The Display strip's one facet: which symbols are drawn, a press switching them. */
+export function toSymbolsFacet({
+  onChange,
+  value,
+}: Readonly<
+  Pick<UseCalendarQueryResult, "onChange" | "value">
+>): QueryFacetModel {
+  const isEmojis = value.display.includes("emojis");
+
+  return {
+    icon: createElement(isEmojis ? Smile : Shapes, { "aria-hidden": "true" }),
+    key: "symbols",
+    label: isEmojis ? "Emojis" : "Glyphs",
+    onPress: () => {
+      onChange({
+        ...value,
+        display: isEmojis
+          ? value.display.filter((slug) => slug !== "emojis")
+          : [...value.display, "emojis"],
+      });
+    },
+    title: isEmojis ? "Emojis, switch to glyphs" : "Glyphs, switch to emojis",
+  };
 }
 
 // 🔏 Private Functions

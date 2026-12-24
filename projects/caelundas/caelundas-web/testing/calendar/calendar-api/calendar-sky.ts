@@ -38,9 +38,10 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
     note: "",
     start: "2026-03-04T06:00:00.000Z",
     tagIds: [
-      "aspect_harmonic_harmonic-3_trine",
-      "body_planet_mars",
-      "body_planet_venus",
+      "event-type_simple-aspect",
+      "simple-aspect_trine",
+      "body_mars",
+      "body_venus",
     ],
     timezone: "America/New_York",
   },
@@ -50,7 +51,12 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
     name: "Total Lunar Eclipse",
     note: "",
     start: "2026-03-04T06:00:00.000Z",
-    tagIds: ["eclipse_lunar_total", "body_luminary_moon"],
+    tagIds: [
+      "event-type_eclipse",
+      "eclipse_lunar-eclipse",
+      "eclipse-type_total",
+      "body_moon",
+    ],
     timezone: "America/New_York",
   },
 ];
@@ -59,13 +65,22 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
 export const SKY_TAGS: readonly FixtureTag[] = [
   ...FIXTURE_TAGS,
   {
-    id: "aspect_harmonic_harmonic-3_trine",
+    id: "simple-aspect_trine",
     name: "Trine",
-    parentId: "aspect_simple_major",
+    parentId: "simple-aspect",
+    section: "Major",
   },
-  { id: "body_luminary_moon", name: "Moon", parentId: "body" },
-  { id: "eclipse", name: "Eclipse", parentId: null },
-  { id: "eclipse_lunar_total", name: "Total Lunar", parentId: "eclipse" },
+  { id: "body_moon", name: "Moon", parentId: "body", section: "Luminaries" },
+  { id: "event-type_eclipse", name: "Eclipse", parentId: "event-type" },
+  { id: "eclipse", name: "Eclipse", parentId: null, section: "Eclipse" },
+  { id: "eclipse_lunar-eclipse", name: "Lunar Eclipse", parentId: "eclipse" },
+  {
+    id: "eclipse-type",
+    name: "Eclipse Type",
+    parentId: null,
+    section: "Eclipse",
+  },
+  { id: "eclipse-type_total", name: "Total", parentId: "eclipse-type" },
 ];
 
 /** A sky with nothing on it, at a sidereal angle. */

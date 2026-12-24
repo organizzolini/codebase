@@ -173,9 +173,15 @@ export class CalendarEventsInputService {
       throw new BadRequestException(`Unknown grouping entry "${entry}".`);
     }
 
-    return (index.children.get(id)?.length ?? 0) > 0
-      ? { field: ALL_TAGS_FIELD, parent: entry }
-      : { field: ALL_TAGS_FIELD, tags: [entry] };
+    // A field stands for its values, a group each.
+    const values = (index.children.get(id) ?? []).flatMap(
+      (value) => index.keyById.get(value) ?? [],
+    );
+
+    return {
+      field: `${TAG_FIELD_PREFIX}${entry}`,
+      tags: values.length > 0 ? values : [entry],
+    };
   }
 
   // 🌎 Public Methods

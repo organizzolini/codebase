@@ -346,11 +346,7 @@ export class EventsQueryService {
         continue;
       }
 
-      const pairs = this.sortingService.listPlaces(
-        level.tag,
-        query.index,
-        query.ranks,
-      );
+      const pairs = this.sortingService.listPlaces(level.tag, query.index);
 
       if (pairs.length > 0) {
         const column = `place${String(places.size)}`;

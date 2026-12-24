@@ -1,6 +1,7 @@
 import { ChartTooltipContent } from "@codebase/presentation";
 
 import { useCharts } from "../../../../hooks/use-charts/use-charts";
+import { PREVIOUS_SERIES } from "../../../layout-database-charts/layout-database-charts.constants";
 
 import { ChartTooltipHeading } from "./components/chart-tooltip-heading/chart-tooltip-heading";
 import { ChartTooltipRow } from "./components/chart-tooltip-row/chart-tooltip-row";
@@ -23,7 +24,7 @@ export interface ChartBarTooltipProperties {
 // 🧩 Component
 
 /**
- * Renders the hovered group's label and change, then the first pieces of its bar with their values and shares, and the previous period's.
+ * Renders the hovered group's label and change, then its value and share, and the previous period's.
  */
 export function ChartBarTooltip(
   properties: Readonly<ChartBarTooltipProperties>,
@@ -31,11 +32,10 @@ export function ChartBarTooltip(
   const { bars, className, tooltip } = properties;
 
   // 🪝 Hooks
-  const { findChartSegment, isMonochrome, limitTooltipRows } = useCharts();
+  const { isMonochrome } = useCharts();
 
   // 🏗 Setup
   const bar = bars.find((candidate) => candidate.id === tooltip.label);
-  const { hidden, shown } = limitTooltipRows(tooltip.payload);
   const plain = isMonochrome(bars);
 
   // 💪 Handlers
@@ -57,10 +57,10 @@ export function ChartBarTooltip(
         active={tooltip.active}
         formatter={(_value, name) => (
           <ChartTooltipRow
+            bar={name === PREVIOUS_SERIES ? undefined : bar}
             className="contents"
             plain={plain}
             previousText={bar.previousText}
-            segment={findChartSegment(bar, Number(name))}
           />
         )}
         label={tooltip.label}
@@ -68,10 +68,9 @@ export function ChartBarTooltip(
           <ChartTooltipHeading
             bar={bar}
             className="contents"
-            hidden={hidden}
           />
         )}
-        payload={shown}
+        payload={tooltip.payload}
       />
     </div>
   );

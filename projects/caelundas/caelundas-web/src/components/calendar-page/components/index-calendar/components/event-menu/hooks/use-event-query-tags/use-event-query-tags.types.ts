@@ -8,7 +8,7 @@ import type { EventQueryItem, EventQueryTag } from "../../event-menu.types";
  */
 export interface UseEventQueryTagsResult {
   /**
-   * The event's tag tree as menu rows; the rule decides.
+   * The event's tags as menu rows; the rule decides.
    */
   buildTagItems: (
     tags: readonly EventQueryTag[],

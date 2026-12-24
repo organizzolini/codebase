@@ -681,6 +681,29 @@ describe(QueryMenuTree, () => {
     );
   });
 
+  it.each([
+    { menus: 1, plain: undefined },
+    { menus: 0, plain: true },
+  ])(
+    "gives a branch $menus ellipsis menus when plain is $plain",
+    ({ menus, plain }) => {
+      render(
+        <QueryMenuTree
+          items={ITEMS}
+          onValueChange={() => {}}
+          plain={plain}
+          value={[]}
+          verb="Filter"
+          multiple
+        />,
+      );
+
+      expect(
+        screen.queryAllByRole("button", { name: "Parity options" }),
+      ).toHaveLength(menus);
+    },
+  );
+
   describe("how a menu searches and opens", () => {
     it.each([true, false])(
       "notes the branch of matches sharing a name when noteBranches is %s",
