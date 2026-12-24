@@ -1,5 +1,4 @@
-import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   LevelPainter,
   PaintContext,
@@ -22,7 +21,6 @@ export interface UsePaintTagRootsResult {
    */
   paintTagRoots: (
     fields: readonly EventGroupField[],
-    level: EventGroupLevelInput,
     paint: Readonly<{
       offset: number;
       readDepth: UseTagOptionResult["readDepth"];

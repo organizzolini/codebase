@@ -10,6 +10,118 @@ nx run lexico-api:start
 nx run lexico-api:vitest
 ```
 
+## Dictionary queries
+
+Three queries list every Latin lemma, grouped, filtered, sorted and paged:
+
+- `dictionaryCatalog`: what a query may name. Attributes with their operators
+  and options, sorts and limits.
+- `dictionaryLevel`: one page of headings, such as each part of speech, with
+  how many lemmas each holds.
+- `dictionaryLemmas`: one page of lemmas, with the selected parts of each and,
+  under a ranked filter, how it matched. `matches`, `is similar to` and `means`
+  rank; the other text operators do only inside an `or`, against each other.
+
+The last two take the same `QueryInput`. `grouping.levels` names the attributes
+to group by, outermost first. `path` names the opened headings from the top, one
+`attribute/option` per level: `dictionaryLevel` returns the next level's
+headings, and `dictionaryLemmas` the lemmas there, as many as that heading
+counted. `grouping.filters` hides headings, never lemmas. `selecting` names the
+parts `dictionaryLemmas` returns; without it, all of them.
+
+The nouns that match _amor_, grouped by declension:
+
+```graphql
+{
+  dictionaryCatalog {
+    attributes { slug operators options { slug } }
+    sorts { slug }
+  }
+  dictionaryLevel(
+    query: {
+      filtering: {
+        root: {
+          and: [
+            { condition: { field: "text", operator: MATCHES, values: ["amor"] } }
+            { condition: { field: "part-of-speech", operator: IS, values: ["noun"] } }
+          ]
+        }
+      }
+      grouping: { levels: ["declension"] }
+      pagination: { page: 1, size: 20 }
+    }
+  ) {
+    headings { filter name count }
+    pageInfo { total }
+  }
+}
+```
+
+The third declension's lemmas, best match first, with only their translations:
+
+```graphql
+{
+  dictionaryLemmas(
+    query: {
+      filtering: {
+        root: {
+          condition: { field: "text", operator: MATCHES, values: ["amor"] }
+        }
+      }
+      grouping: { levels: ["declension"] }
+      path: ["declension/third"]
+      selecting: { attributes: ["translations"] }
+      pagination: { page: 1, size: 20 }
+    }
+  ) {
+    lemmas { lemma match { source } translations { edges { node { data } } } }
+    pageInfo { total }
+  }
+}
+```
+
+Postgres finds text matches; DuckDB does the rest over the
+[analytical copies](../lexico-db/documentation/analytical-tables.md). Timings at
+full size are in the
+[benchmark README](../lexico-db/infrastructure/benchmark/README.md#through-the-api).
+
+### Search by meaning
+
+`means`, on `translation` alone, finds lemmas whose translations are close in
+meaning to the words, such as _fire_ for _ignis_. For each value it takes the
+200 lemmas with the closest
+[meaning vectors](../lexico-db/documentation/analytical-tables.md#meaning-vectors),
+before any other filter or path, so headings and totals count from those.
+Several values are alternatives. Its matches report `MEANING`, and rank below
+every text match.
+
+It is offered only when both of these are set. Without them the API works as
+before, and `means` is refused as an operator that does not apply.
+
+| Variable | What it is |
+| --- | --- |
+| `OPENROUTER_API_KEY` | The OpenRouter key |
+| `OPENROUTER_EMBEDDING_MODEL` | The model the lemmas were embedded with |
+
+To set it up:
+
+1. Run the lexico migrations.
+2. Set both variables for `lexico-cli`, and run its `embeddings` command.
+3. Set both for the API, with the same model. Where the command has not run,
+   `means` finds nothing. Vectors of another model never match; to
+   change it, see [`embeddings`](../lexico-cli/README.md#meaning-vectors).
+
+Its limits:
+
+- A query holds at most 8 different meanings, of at most 256 characters each.
+- Words that differ only in case, macrons or spacing are one. Their vector is
+  saved, and asked for only once.
+- New words cost one request, never retried, within 10 seconds. The process
+  allows 20 requests a minute and 1,000 a day, counted per replica and reset by
+  a restart, and the key's own allowance is shared with everything else using it.
+- When a vector cannot be had, the query fails with `MEANING_UNAVAILABLE`, and
+  the cause is logged. Queries without `means` are not affected.
+
 ## GraphQL types
 
 The API's object types are its own, not lexico-db' TypeORM entities.

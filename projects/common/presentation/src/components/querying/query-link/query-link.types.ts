@@ -10,6 +10,16 @@ export interface QueryChosenDefaults {
   sorting?: QueryState["sorting"];
 }
 
+/** A level's page and its query. */
+export interface QueryLevelPage {
+  /** The page the level is on. */
+  page: number;
+  /** The query to read, with this level's page. */
+  query: QueryState;
+  /** Rows per page, from the URL. */
+  size: number;
+}
+
 /** How a change to the query moves through history. */
 export interface QueryNavigationOptions {
   /** Replaces the history entry instead of adding one. */

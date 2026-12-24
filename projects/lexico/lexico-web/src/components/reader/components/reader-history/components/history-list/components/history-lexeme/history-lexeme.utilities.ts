@@ -1,14 +1,19 @@
 import * as z from "zod/mini";
 
-import { LexemeCardDocument } from "../../../../../../../../graphql/generated/operations";
+import {
+  ConditionOperator,
+  DictionaryLemmasDocument,
+  LexemeCardDocument,
+} from "../../../../../../../../graphql/generated/operations";
 import {
   queryApi,
-  searchDictionary,
   toLexemeResult,
-} from "../../../../../../../search-page/search-page.utilities";
+} from "../../../../../../../lexeme-card/lexeme-card.utilities";
 
-import type { LexemeResult } from "../../../../../../../lexeme-card/lexeme-card.types";
-import type { ResultNode } from "../../../../../../../search-page/search-page.types";
+import type {
+  LexemeResult,
+  ResultNode,
+} from "../../../../../../../lexeme-card/lexeme-card.types";
 import type { HistoryLexemeInput } from "./history-lexeme.types";
 
 // 🌎 Public Functions
@@ -21,30 +26,52 @@ export async function findHistoryLexeme(
   input: Readonly<HistoryLexemeInput>,
 ): Promise<LexemeResult | null> {
   const { lexemeId, word } = input;
+  const found = lexemeId
+    ? { id: lexemeId, match: null }
+    : await findBestLemma(word);
 
-  if (lexemeId === undefined || lexemeId === null) {
-    const [best] = await searchDictionary(word);
+  if (found === undefined) return null;
 
-    return best ?? null;
-  }
+  const { lexeme } = await queryApi(LexemeCardDocument, { id: found.id });
 
-  const { lexeme } = await queryApi(LexemeCardDocument, { id: lexemeId });
-
-  if (lexeme === null) {
-    return null;
-  }
+  if (lexeme === null) return null;
 
   return toLexemeResult(
     {
-      distance: null,
-      enclitic: null,
-      identifiers: [],
+      ...(found.match ?? {
+        distance: null,
+        enclitic: null,
+        source: "WORD_EXACT",
+      }),
       lexeme: z.custom<ResultNode["lexeme"]>().parse(lexeme),
-      score: 1,
-      source: "WORD_EXACT",
     },
     word.toLowerCase(),
   );
 }
 
 // 🔏 Private Functions
+
+/** The lemma that best matches a word, and how, or none. */
+async function findBestLemma(
+  word: string,
+): Promise<
+  undefined | { id: string; match: null | Omit<ResultNode, "lexeme"> }
+> {
+  const { dictionaryLemmas } = await queryApi(DictionaryLemmasDocument, {
+    query: {
+      filtering: {
+        root: {
+          condition: {
+            field: "text",
+            operator: ConditionOperator.Matches,
+            values: [word],
+          },
+        },
+      },
+      pagination: { page: 1, size: 1 },
+      selecting: { attributes: [] },
+    },
+  });
+
+  return dictionaryLemmas.lemmas[0];
+}

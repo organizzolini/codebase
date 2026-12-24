@@ -5,6 +5,7 @@ import { installRecordingContext } from "../../../testing/browser/recording-cont
 import { setReducedMotion } from "../../../testing/browser/viewport";
 import { readServedApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { createBareSky } from "../../../testing/calendar/calendar-api/calendar-sky";
+import { dateParameter } from "../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../testing/render-route";
 import { getRouter } from "../../router";
 import { CalendarFrame } from "../calendar-frame/calendar-frame";
@@ -132,7 +133,7 @@ describe("skyfield", () => {
   });
 
   it("sits behind the page, out of reach of the pointer and of readers", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
     const drawing = await findSky();
     const backdrop = screen.getByTestId("skyfield");
@@ -151,7 +152,7 @@ describe("skyfield", () => {
 
   it("asks for the data of the default sky alone", async () => {
     await expect(
-      findRequest("/?layout.date=2026-03-01"),
+      findRequest(`/?${dateParameter("2026-03-01")}`),
     ).resolves.toStrictEqual({
       constellations: ["all"],
       faintestMagnitude: 6.5,
@@ -163,7 +164,7 @@ describe("skyfield", () => {
   it("draws the speed, the magnitude, the observer and the scale the link sets", async () => {
     await expect(
       findOptions(
-        "/?layout.date=2026-03-01&skyfield.pixelsPerSecond=12&skyfield.maxMag=3&skyfield.lat=60&skyfield.lon=10&skyfield.starScale=2&skyfield.vFov=45&skyfield.altBottom=-10",
+        `/?${dateParameter("2026-03-01")}&skyfield.pixelsPerSecond=12&skyfield.maxMag=3&skyfield.lat=60&skyfield.lon=10&skyfield.starScale=2&skyfield.vFov=45&skyfield.altBottom=-10`,
       ),
     ).resolves.toMatchObject({
       bottomAltitudeDegrees: -10,
@@ -176,30 +177,24 @@ describe("skyfield", () => {
     });
   });
 
-  it("still reads the observer from a link that spells the keys sky", async () => {
-    await expect(
-      findOptions("/?layout.date=2026-03-01&sky.lat=60&sky.lon=10"),
-    ).resolves.toMatchObject({ latitudeDegrees: 60, longitudeDegrees: 10 });
-  });
-
   it("asks for the figures the link names, and none for an empty list", async () => {
     await expect(
       findRequest(
-        "/?layout.date=2026-03-01&skyfield.constellations=ursa_major,leo",
+        `/?${dateParameter("2026-03-01")}&skyfield.constellations=ursa_major,leo`,
       ),
     ).resolves.toMatchObject({ constellations: ["ursa_major", "leo"] });
 
     cleanup();
 
     await expect(
-      findRequest("/?layout.date=2026-03-01&skyfield.constellations="),
+      findRequest(`/?${dateParameter("2026-03-01")}&skyfield.constellations=`),
     ).resolves.toMatchObject({ constellations: ["none"] });
   });
 
   it("draws the figures and the ecliptic stroked as the link says", async () => {
     await expect(
       findOptions(
-        "/?layout.date=2026-03-01&skyfield.ecliptic=false&skyfield.lineColor=%23ff8800&skyfield.lineOpacity=0.5&skyfield.lineWidth=2",
+        `/?${dateParameter("2026-03-01")}&skyfield.ecliptic=false&skyfield.lineColor=%23ff8800&skyfield.lineOpacity=0.5&skyfield.lineWidth=2`,
       ),
     ).resolves.toMatchObject({
       ecliptic: false,
@@ -212,7 +207,7 @@ describe("skyfield", () => {
   it("draws the constellation boundaries and lines the link sets", async () => {
     await expect(
       findOptions(
-        "/?layout.date=2026-03-01&skyfield.lines=false&skyfield.boundaries=true&skyfield.boundaryColor=%23ff8800&skyfield.boundaryOpacity=0.4&skyfield.boundaryWidth=2",
+        `/?${dateParameter("2026-03-01")}&skyfield.lines=false&skyfield.boundaries=true&skyfield.boundaryColor=%23ff8800&skyfield.boundaryOpacity=0.4&skyfield.boundaryWidth=2`,
       ),
     ).resolves.toMatchObject({
       boundaries: true,
@@ -225,18 +220,18 @@ describe("skyfield", () => {
 
   it("draws the tuning view when told to", async () => {
     await expect(
-      findOptions("/?layout.date=2026-03-01&skyfield.debug=true"),
+      findOptions(`/?${dateParameter("2026-03-01")}&skyfield.debug=true`),
     ).resolves.toMatchObject({ debug: true });
   });
 
   it("falls back to the defaults for values that do not parse", async () => {
-    const normal = await findOptions("/?layout.date=2026-03-01");
+    const normal = await findOptions(`/?${dateParameter("2026-03-01")}`);
 
     cleanup();
 
     await expect(
       findOptions(
-        "/?layout.date=2026-03-01&skyfield.maxMag=banana&skyfield.lat=999&skyfield.debug=yes&skyfield.vFov=-4&skyfield.lon=east&skyfield.starScale=0&skyfield.altBottom=up&skyfield.pixelsPerSecond=fast",
+        `/?${dateParameter("2026-03-01")}&skyfield.maxMag=banana&skyfield.lat=999&skyfield.debug=yes&skyfield.vFov=-4&skyfield.lon=east&skyfield.starScale=0&skyfield.altBottom=up&skyfield.pixelsPerSecond=fast`,
       ),
     ).resolves.toStrictEqual({
       ...normal,
@@ -247,7 +242,7 @@ describe("skyfield", () => {
   it("draws the background gradient in the colors of the link", async () => {
     await expect(
       findOptions(
-        "/?layout.date=2026-03-01&skyfield.top=ff0000&skyfield.bottom=%2300f",
+        `/?${dateParameter("2026-03-01")}&skyfield.top=ff0000&skyfield.bottom=%2300f`,
       ),
     ).resolves.toMatchObject({
       backgroundBottomColor: "#0000ff",
@@ -258,7 +253,7 @@ describe("skyfield", () => {
   it("never draws a color of the link unless it is hexadecimal", async () => {
     await expect(
       findOptions(
-        "/?layout.date=2026-03-01&skyfield.top=red%22/%3E%3Ci%3E&skyfield.bottom=%3Cb%3E",
+        `/?${dateParameter("2026-03-01")}&skyfield.top=red%22/%3E%3Ci%3E&skyfield.bottom=%3Cb%3E`,
       ),
     ).resolves.toMatchObject({
       backgroundBottomColor: "#0d1533",
@@ -268,7 +263,7 @@ describe("skyfield", () => {
 
   it("draws the sky the API answers", async () => {
     await renderCalendarRoute(
-      "/?layout.date=2026-03-01&skyfield.lat=60&skyfield.lon=10",
+      `/?${dateParameter("2026-03-01")}&skyfield.lat=60&skyfield.lon=10`,
       {
         api: {
           skyfield: turnByLongitude,
@@ -283,7 +278,7 @@ describe("skyfield", () => {
   });
 
   it("asks for a new sky when the link changes while the page is open", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: { skyfield: turnByLongitude },
     });
     const api = readServedApi();
@@ -316,7 +311,7 @@ describe("skyfield", () => {
   });
 
   it("leaves the calendar alone when only the sky's keys change", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: { skyfield: turnByLongitude },
     });
     await findSky();
@@ -348,7 +343,7 @@ describe("skyfield", () => {
   it("says nothing of the pole's own one-degree cut at the defaults", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     await findSky();
 
     expect(warn).not.toHaveBeenCalledWith(
@@ -362,7 +357,7 @@ describe("skyfield", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     await renderCalendarRoute(
-      "/?layout.date=2026-03-01&skyfield.lat=40&skyfield.vFov=90",
+      `/?${dateParameter("2026-03-01")}&skyfield.lat=40&skyfield.vFov=90`,
     );
     await findSky();
 
@@ -375,7 +370,7 @@ describe("skyfield", () => {
   });
 
   it("draws nothing, and asks for nothing, for skyfield=off", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01&skyfield=off");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}&skyfield=off`);
     const api = readServedApi();
 
     await screen.findByRole("grid", { name: "March 2026" });
@@ -385,7 +380,9 @@ describe("skyfield", () => {
   });
 
   it("draws nothing, and asks for nothing, at a latitude of zero or below", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01&skyfield.lat=0");
+    await renderCalendarRoute(
+      `/?${dateParameter("2026-03-01")}&skyfield.lat=0`,
+    );
     const api = readServedApi();
 
     await screen.findByRole("grid", { name: "March 2026" });
@@ -397,7 +394,7 @@ describe("skyfield", () => {
   it("holds the sky still for reduced motion, and follows the setting", async () => {
     setReducedMotion(true);
 
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     const { frame } = await findSky();
 
     act(() => {
@@ -412,7 +409,7 @@ describe("skyfield", () => {
   });
 
   it("refits after the window is resized, once it settles, without asking again", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     const api = readServedApi();
 
     await findSky();

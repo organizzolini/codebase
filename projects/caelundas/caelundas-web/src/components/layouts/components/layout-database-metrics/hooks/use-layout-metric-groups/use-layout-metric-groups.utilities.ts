@@ -1,11 +1,12 @@
 import { getPendingContents } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
+import { METRIC_SORT_PATTERN } from "../../../../../query-bar/query-string.constants";
 
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   LoadedGroup,
   MetricGroup,
   PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🌎 Public Functions
 
@@ -61,10 +62,12 @@ export function toMetricGroups(
  * The sorts the client applies: the leading metric ones; the API's order holds from the first other.
  */
 export function toMetricSort(
-  sort: readonly QuerySortLevel[] | undefined,
-): QuerySortLevel[] {
+  sort: readonly SortLevelInput[] | undefined,
+): SortLevelInput[] {
   const levels = sort ?? [];
-  const other = levels.findIndex((level) => level.sortKey !== "METRIC");
+  const other = levels.findIndex(
+    ({ field }) => field !== "duration" && !METRIC_SORT_PATTERN.test(field),
+  );
 
   return levels.slice(0, other === -1 ? levels.length : other);
 }

@@ -27,7 +27,7 @@ describe(useTableColumns, () => {
   });
 
   it("leads a grouped table with the group column, and keeps the columns across a rerender", () => {
-    const grouping = [{ field: "year" }];
+    const grouping = [["year"]];
     const { rerender, result } = renderHook(() =>
       useTableColumns({ facets: FACETS, grouping }),
     );

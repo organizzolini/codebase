@@ -1,7 +1,6 @@
-import { flattenFilterRules } from "@codebase/presentation";
-
 import { isEventActiveAt } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
+  HINT_OPERATORS,
   SKYFIELD_ASPECT_STYLES,
   SKYFIELD_BODY_CLASS_SLUGS,
   SKYFIELD_BODY_EVENT_PREFIXES,
@@ -14,8 +13,10 @@ import {
   ZODIAC_SIGN_SLUGS,
 } from "./layout-skyfield.constants";
 
-import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type {
+  CalendarEventRecord,
+  FilterRule,
+} from "../../../calendar-frame/events-api.types";
 import type {
   SkyfieldAlmanacScanOptions,
   SkyfieldAlmanacScanState,
@@ -106,23 +107,19 @@ function attachBodyEvent(
   state.bodySlugs.add(bodySlug);
 }
 
-/** Separates positive and excluded (`is_none_of`) string tag keys from a filter. */
-function collectFilterHints(filter?: Readonly<EventFilterQuery>): {
+/** Separates a filter's named and excluded (`IS_NONE_OF`) values; a comparison names no tag. */
+function collectFilterHints(filter: readonly FilterRule[] = []): {
   excluded: string[];
   included: string[];
 } {
   const excluded: string[] = [];
   const included: string[] = [];
 
-  for (const rule of filter ? flattenFilterRules(filter) : []) {
-    const target = rule.operator === "is_none_of" ? excluded : included;
-
-    if (Array.isArray(rule.value)) {
-      for (const value of rule.value) {
-        if (typeof value === "string") {
-          target.push(value);
-        }
-      }
+  for (const { operator, values } of filter) {
+    if (operator === "IS_NONE_OF") {
+      excluded.push(...values);
+    } else if (HINT_OPERATORS.has(operator)) {
+      included.push(...values);
     }
   }
 
@@ -207,7 +204,7 @@ function getAllowedAspectPair(
 
 /** Collects filter hints, creates the mutable scan state, and seeds reference layers. */
 function initializeScanState(
-  filter?: Readonly<EventFilterQuery>,
+  filter?: readonly FilterRule[],
 ): SkyfieldAlmanacScanState {
   const { excluded, included } = collectFilterHints(filter);
   const excludedBodySlugs = new Set<string>();

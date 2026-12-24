@@ -4,7 +4,22 @@ import {
   listTextOperators,
   toRangeBounds,
   toRangeRule,
+  toWithEither,
 } from "./move-menu.utilities";
+
+import type { QueryFilterRule } from "../../../../query-bar.types";
+
+/** A rule named by its field, an alternative when it has a group. */
+function rule(name: string): QueryFilterRule {
+  const [field = "", either] = name.split("/");
+
+  return {
+    ...(either === undefined ? {} : { either }),
+    field,
+    operator: "CONTAINS",
+    values: ["a"],
+  };
+}
 
 describe("move menu utilities", () => {
   describe(listTextOperators, () => {
@@ -18,6 +33,22 @@ describe("move menu utilities", () => {
           strips: ["filter"],
         }),
       ).toStrictEqual(["CONTAINS"]);
+    });
+  });
+
+  describe(toWithEither, () => {
+    it.each([
+      ["a b/x c/x", 1, "a d c/x", "a d/x c/x"],
+      ["a b/x c/x", 1, "a b/x d c/x", "a b/x d/x c/x"],
+      ["a b/x c/x", 1, "a c/x", "a c/x"],
+      ["a b/x", 0, "d b/x", "d b/x"],
+    ])("in %s, writing at %i %s gives %s", (before, index, next, after) => {
+      const toRules = (names: string): QueryFilterRule[] =>
+        names.split(" ").map((name) => rule(name));
+
+      expect(toWithEither(toRules(before), index, toRules(next))).toStrictEqual(
+        toRules(after),
+      );
     });
   });
 

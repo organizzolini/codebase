@@ -29,6 +29,13 @@ describe(LexemeMatch, () => {
     expect(screen.getByLabelText("Starts with")).toBeDefined();
   });
 
+  it("shows an English icon and says a match by meaning is close in meaning", () => {
+    render(<LexemeMatch match={{ kind: "meaning" }} />);
+
+    expect(screen.getByLabelText("English match")).toBeDefined();
+    expect(screen.getByLabelText("Close in meaning")).toBeDefined();
+  });
+
   it("calls a match a few edits away fuzzy", () => {
     render(<LexemeMatch match={{ distance: 1, kind: "fuzzy" }} />);
 

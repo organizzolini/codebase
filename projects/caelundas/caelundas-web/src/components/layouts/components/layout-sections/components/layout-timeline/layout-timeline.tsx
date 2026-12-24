@@ -25,10 +25,10 @@ import {
 
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { TimelineScale } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { TimelineScale } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { ReactNode } from "react";
@@ -60,7 +60,7 @@ export interface LayoutTimelineProperties {
   /**
    * The levels the rows nest by.
    */
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * Called with the new day when the toolbar moves the timeline.
    */

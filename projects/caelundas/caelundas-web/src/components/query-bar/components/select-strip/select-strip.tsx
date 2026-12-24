@@ -1,45 +1,48 @@
-import { isMetricLayout } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { QueryStripView } from "../query-strip/query-strip-view";
+import { MousePointer2 } from "lucide-react";
 
-import { useSelectStrip } from "./hooks/use-select-strip/use-select-strip";
+import { SelectStrip as SharedSelectStrip } from "@codebase/presentation";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { StripFold } from "../query-strip/query-strip.types";
+import { PICKER_MENUS } from "../../query-string.constants";
+
+import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
+import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Facets and layout; the columns and metrics shown are the link's. */
+/** What can be selected, what is, and the layout that shows it. */
 export interface SelectStripProperties {
+  catalog: QueryCatalog;
   className?: string;
-  facets?: readonly FacetFieldsFragment[] | undefined;
-  /** How the strip folds; it does not when absent. */
-  fold?: StripFold | undefined;
   layout: LayoutName;
+  onChange: (next: QueryState) => void;
+  value: QueryState;
 }
 
 // 🧩 Component
 
-/** Renders the Select button, opening a searchable list of the table's columns or the charts' metrics, with one facet for each shown. */
+/** Renders the shared Select strip: the table's columns, or a metric layout's metrics. */
 export function SelectStrip(
   properties: Readonly<SelectStripProperties>,
 ): ReactNode {
-  const { className = "contents", facets, fold, layout } = properties;
+  const {
+    catalog,
+    className = "contents",
+    layout,
+    onChange,
+    value,
+  } = properties;
 
   // 🪝 Hooks
-  const model = useSelectStrip({ facets, fold, layout });
 
   // 🏗 Setup
+  const placeholder = layout === "table" ? "Select..." : "Select metrics";
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (layout !== "table" && !isMetricLayout(layout)) {
-    return null;
-  }
 
   // 🎨 Markup
   return (
@@ -47,9 +50,14 @@ export function SelectStrip(
       className={className}
       data-testid="select-strip"
     >
-      <QueryStripView
-        fold={fold}
-        model={model}
+      <SharedSelectStrip
+        catalog={catalog}
+        className="contents"
+        icon={MousePointer2}
+        menus={{ ...PICKER_MENUS, placeholder }}
+        onChange={onChange}
+        value={value}
+        bulkFacets
       />
     </div>
   );

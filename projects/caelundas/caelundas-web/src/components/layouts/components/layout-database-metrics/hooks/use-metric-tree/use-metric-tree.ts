@@ -5,11 +5,11 @@ import { useMetricValues } from "../use-metric-values/use-metric-values";
 import { useEventGroupOrder } from "./hooks/use-event-group-order/use-event-group-order";
 import { useMetricCompare } from "./hooks/use-metric-compare/use-metric-compare";
 
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
 } from "../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 
 // 🧩 Hook
@@ -75,7 +75,7 @@ export function useMetricTree(): UseMetricTreeResult {
   const sortMetricGroups = useCallback(
     (
       groups: readonly MetricGroup[],
-      sorts: readonly QuerySortLevel[] | undefined,
+      sorts: readonly SortLevelInput[] | undefined,
     ): readonly MetricGroup[] => {
       if (sorts === undefined || sorts.length === 0) {
         return groups;

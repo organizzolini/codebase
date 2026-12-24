@@ -29,6 +29,17 @@ ends a run whose day is spent. Set
 `OPENROUTER_EMBEDDING_MODEL` and pass it as the model; a `@preset/<slug>` id is
 sent unchanged but has not been confirmed with a live call.
 
+A caller that cannot wait, such as a web request, uses `embedOnce` instead: one
+request, never retried, with a `signal` that ends both the request and the wait
+for the limiter's place. A caller that gave up spends nothing of the day's count.
+
+```ts
+await inference.embedOnce(embeddingModel, texts, {
+  dimensions: 512,
+  signal: AbortSignal.timeout(10_000),
+});
+```
+
 `embed` is all-or-nothing: if a later batch throws, the vectors of earlier
 batches in that call are discarded. Pass slices of at most 500 texts per call
 and checkpoint after each call. `DailyQuotaExhaustedError` means stop,

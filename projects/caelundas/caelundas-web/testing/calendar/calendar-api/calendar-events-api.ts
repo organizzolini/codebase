@@ -2,10 +2,7 @@ import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import {
-  DISCRETE_OPERATORS,
-  FILTER_OPERATORS,
-} from "../../../src/components/query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { VIEWS } from "../../../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type {
@@ -115,14 +112,15 @@ const TIME_PERIOD_IDS = new Set([
   "year",
 ]);
 
-const DISCRETE_FILTER_OPERATORS = new Set(
-  Object.values(DISCRETE_OPERATORS).map((name) => FILTER_OPERATORS[name]),
-);
+const DISCRETE_FILTER_OPERATORS = new Set(["IS_ANY_OF", "IS_NONE_OF"]);
 
 const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
 );
 
+const VIEW_GROUP_KEYS: ReadonlySet<string> = new Set(
+  VIEWS.flatMap(({ search }) => search.group?.flat() ?? []),
+);
 const COLUMN_NAMES: ReadonlySet<string> = new Set([
   "duration",
   "end",
@@ -1661,6 +1659,8 @@ function validateFilterItem(
     field.length > 0 &&
     !isCalendarField &&
     !isPeriodField &&
+    // The data always holds this root, which the Signs view names and the fixtures draw nothing of.
+    field !== "temporality" &&
     !tree.byId.has(field)
   ) {
     throw new Error(`Unknown tag "${field}".`);
@@ -1691,6 +1691,9 @@ function validateGrouping(
       }
 
       const tag = tree.byId.get(entry);
+
+      // The stored taxonomy holds every tag a preset view names.
+      if (tag === undefined && VIEW_GROUP_KEYS.has(entry)) continue;
 
       if (tag === undefined) {
         throw new Error(`Unknown grouping entry "${entry}".`);

@@ -77,7 +77,7 @@ describe(EventDatabase, () => {
   it("draws a tag column's tags as pills", () => {
     render(
       <EventDatabase
-        column={{ id: "tag:body", kind: "tag", label: "Body", prefix: "body" }}
+        column={{ id: "body", kind: "tag", label: "Body", prefix: "body" }}
         row={{
           ...ROW,
           record: {

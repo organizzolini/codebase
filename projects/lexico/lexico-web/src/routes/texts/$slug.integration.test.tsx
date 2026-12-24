@@ -9,15 +9,17 @@ import {
 import { HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { graphqlMockServer } from "@codebase/interface/testing";
+import {
+  graphqlMockServer,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
+import { serveDictionaryApi } from "../../../testing/dictionary-api";
 import { lexicoApi } from "../../../testing/lexico-api";
 import {
   AuthorEra,
   LexemeCardDocument,
-  SearchEnglishDocument,
-  SearchLatinDocument,
   TextCollection,
   TextReaderDocument,
   WordCandidatesDocument,
@@ -527,7 +529,7 @@ describe("$slug", () => {
         within(card)
           .getByRole("link", { name: "Full entry" })
           .getAttribute("href"),
-      ).toBe("/search?query=arma");
+      ).toMatch(/^\/dictionary\?.*arma/u);
     });
 
     it("lists every candidate for an ambiguous spelling and expands the one chosen", async () => {
@@ -773,7 +775,7 @@ describe("$slug", () => {
       ).toBeDefined();
     });
 
-    it("shows the full dictionary card of each word looked up, as the search page does", async () => {
+    it("shows the full dictionary card of each word looked up, as the dictionary does", async () => {
       graphqlMockServer.use(
         lexicoApi.query(LexemeCardDocument, ({ variables }) =>
           HttpResponse.json({
@@ -1016,15 +1018,8 @@ describe("$slug", () => {
       });
     });
 
-    it("opens a search from the history on the search page", async () => {
-      graphqlMockServer.use(
-        lexicoApi.query(SearchLatinDocument, () =>
-          HttpResponse.json({ data: { searchLatin: { edges: [] } } }),
-        ),
-        lexicoApi.query(SearchEnglishDocument, () =>
-          HttpResponse.json({ data: { searchEnglish: { edges: [] } } }),
-        ),
-      );
+    it("opens a search from the history in the dictionary", async () => {
+      serveDictionaryApi();
       globalThis.localStorage.setItem(HISTORY_KEY, JSON.stringify([SEARCH]));
       const router = getRouter();
       await renderRoute(router, "/texts/vergil-aeneid-1");
@@ -1033,10 +1028,14 @@ describe("$slug", () => {
       fireEvent.click(within(panel).getByRole("button", { name: /^amo/u }));
 
       await waitFor(() => {
-        expect(router.state.location.pathname).toBe("/search");
+        expect(router.state.location.pathname).toBe("/dictionary");
       });
 
-      expect(router.state.location.search).toMatchObject({ query: "amo" });
+      await expect(screen.findByRole("searchbox")).resolves.toHaveProperty(
+        "value",
+        "amo",
+      );
+      await settleGraphqlMockServer();
     });
 
     it("keeps lookups and searches within one cap", async () => {

@@ -8,6 +8,7 @@ import { TranslationsModule } from "../../../lexemes/modules/translations/transl
 import { WordsModule } from "../../../lexemes/modules/words/words.module";
 import { ManualModule } from "../../../manual/manual.module";
 import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.module";
+import { LexemeFrequencyModule } from "../lexeme-frequency/lexeme-frequency.module";
 
 import { DictionaryCommand } from "./dictionary.command";
 
@@ -20,6 +21,7 @@ import { DictionaryCommand } from "./dictionary.command";
   imports: [
     IngestionOptionsModule,
     FormsModule,
+    LexemeFrequencyModule,
     LexemesModule,
     ManualModule,
     PrincipalPartsModule,

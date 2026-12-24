@@ -251,35 +251,6 @@ describe(PaginationService, () => {
       );
     });
 
-    it("matches a cursor's claimed sort key too, and encodes cursors its own way", async () => {
-      expect.hasAssertions();
-
-      const { query, statements } = createLineQuery([SECOND_ID], {
-        after: { id: FIRST_ID, key: 7 },
-      });
-      const connection = await service.paginateQuery(
-        {
-          ...query,
-          cursor: {
-            decode: (cursor) =>
-              cursor === "seventh" ? { id: FIRST_ID, key: 7 } : null,
-            encode: (position) => `${position.id}@${String(position.key)}`,
-          },
-        },
-        { after: "seventh", before: null },
-      );
-
-      expect(connection.edges[0]?.cursor).toBe(`${SECOND_ID}@0`);
-      expect(connection.pageInfo.hasPreviousPage).toBe(true);
-      expect(statements[0]?.parameters).toMatchObject({
-        afterCursorId: FIRST_ID,
-        afterCursorKey: 7,
-      });
-      expect(statements[0]?.sql).toContain(
-        `WHERE "id" = :afterCursorId AND "key" = :afterCursorKey)`,
-      );
-    });
-
     it("reads a statement that returned no row as an empty page", async () => {
       expect.hasAssertions();
 

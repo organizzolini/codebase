@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LexemeCard } from "./lexeme-card";
 
-import type { LexemeResult, LoadLexemeForms } from "./lexeme-card.types";
+import type {
+  LexemePart,
+  LexemeResult,
+  LoadLexemeForms,
+} from "./lexeme-card.types";
 
 const result: LexemeResult = {
   etymology: "From Proto-Italic.",
@@ -25,6 +29,17 @@ const result: LexemeResult = {
 };
 
 const loadForms = vi.fn<LoadLexemeForms>().mockResolvedValue([]);
+
+/** Finds what each part puts on the card, or null when it is left out. */
+const PARTS: Record<LexemePart, () => HTMLElement | null> = {
+  etymology: () => screen.queryByTestId("lexeme-etymology"),
+  frequency: () => screen.queryByText("1,204 times in the library"),
+  "inflected-forms": () => screen.queryByTestId("lexeme-forms"),
+  inflection: () => screen.queryByText(/first conjugation/u),
+  "principal-parts": () => screen.queryByText("amō, amāre"),
+  pronunciation: () => screen.queryByTestId("lexeme-pronunciations"),
+  translations: () => screen.queryByTestId("lexeme-translations"),
+};
 
 describe(LexemeCard, () => {
   it("applies its class name", () => {
@@ -129,5 +144,86 @@ describe(LexemeCard, () => {
 
     expect(screen.queryByTestId("lexeme-etymology")).toBeNull();
     expect(screen.queryByTestId("lexeme-pronunciations")).toBeNull();
+  });
+
+  it("shows every part but the frequency when none are chosen", () => {
+    render(
+      <LexemeCard
+        loadForms={loadForms}
+        result={{ ...result, frequency: 1204 }}
+      />,
+    );
+
+    const shown = Object.entries(PARTS)
+      .filter(([, find]) => find() !== null)
+      .map(([part]) => part);
+
+    expect(shown).toStrictEqual(
+      Object.keys(PARTS).filter((part) => part !== "frequency"),
+    );
+  });
+
+  it.each(Object.keys(PARTS) as LexemePart[])(
+    "shows only the %s when it alone is chosen",
+    (chosen) => {
+      render(
+        <LexemeCard
+          loadForms={loadForms}
+          parts={new Set([chosen])}
+          result={{ ...result, frequency: 1204 }}
+        />,
+      );
+
+      const shown = Object.entries(PARTS)
+        .filter(([, find]) => find() !== null)
+        .map(([part]) => part);
+
+      expect(shown).toStrictEqual([chosen]);
+    },
+  );
+
+  it("shows only the lemma and part of speech when no part is chosen", () => {
+    render(
+      <LexemeCard
+        loadForms={loadForms}
+        parts={new Set()}
+        result={{ ...result, frequency: 1204, matchedForms: [] }}
+      />,
+    );
+
+    expect(screen.getByText("amo")).toBeDefined();
+    expect(screen.getByText("verb")).toBeDefined();
+    expect(Object.values(PARTS).map((find) => find())).toStrictEqual(
+      Object.values(PARTS).map(() => null),
+    );
+  });
+
+  it("shows no match label for a lexeme no search matched", () => {
+    const { match: _match, ...unmatched } = result;
+
+    render(
+      <LexemeCard
+        loadForms={loadForms}
+        result={unmatched}
+      />,
+    );
+
+    expect(screen.queryByTestId("lexeme-match")).toBeNull();
+  });
+
+  it.each([
+    [0, "Not in the library"],
+    [1, "1 time in the library"],
+    [1204, "1,204 times in the library"],
+  ])("says a chosen frequency of %i as %s", (frequency, words) => {
+    render(
+      <LexemeCard
+        loadForms={loadForms}
+        parts={new Set(["frequency"])}
+        result={{ ...result, frequency }}
+      />,
+    );
+
+    expect(screen.getByText(words)).toBeDefined();
   });
 });

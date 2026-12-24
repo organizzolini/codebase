@@ -2,14 +2,14 @@ import { readGroupTree } from "../../../src/components/calendar-page/components/
 import { toMetricInputQuery } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 import { createTestQueryClient } from "../../api/query-client";
 
-import type { EventGroupLevelInput } from "../../../src/components/calendar-frame/events-api.types";
+import type { EventGrouping } from "../../../src/components/calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type {
   GroupLevelsQuery,
   GroupTree,
   GroupTreeOptions,
 } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { QuerySortLevel } from "../../../src/components/query-bar/components/sort-strip/sort-strip.types";
+import type { SortLevelInput } from "../../../src/graphql/generated/operations";
 
 // 🌎 Public Functions
 
@@ -33,10 +33,10 @@ export async function readCalendarTree(
 export async function readMetricTree(
   layout: Readonly<{
     compare: boolean;
-    grouping: readonly EventGroupLevelInput[];
+    grouping: EventGrouping;
     loadedMetrics: LoadedMetrics;
     previews?: readonly string[] | undefined;
-    sort?: readonly QuerySortLevel[] | undefined;
+    sort?: readonly SortLevelInput[] | undefined;
   }>,
   options: Readonly<Partial<GroupTreeOptions>> = {},
 ): Promise<GroupTree> {

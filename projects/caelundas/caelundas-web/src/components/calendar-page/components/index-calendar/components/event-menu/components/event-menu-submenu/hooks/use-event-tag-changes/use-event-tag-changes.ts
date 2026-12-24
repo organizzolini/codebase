@@ -21,8 +21,8 @@ export function useEventTagChanges(): UseEventTagChangesResult {
     ): { checked: boolean; id: string }[] => {
       const changes = new Map<string, { checked: boolean; id: string }>();
 
-      for (const [index, item] of items.entries()) {
-        const checked = next.includes(String(index));
+      for (const item of items) {
+        const checked = next.includes(item.id);
 
         if (item.checked !== checked && item.disabled !== true) {
           changes.set(item.id, { checked, id: item.id });

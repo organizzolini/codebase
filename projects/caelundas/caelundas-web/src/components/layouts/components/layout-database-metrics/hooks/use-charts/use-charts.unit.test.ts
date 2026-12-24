@@ -11,12 +11,14 @@ import { useMetricCompact } from "../use-metric-compact/use-metric-compact";
 
 import { useCharts } from "./use-charts";
 
-import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type {
+  MetricFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
 } from "../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 const {
   buildChartBars,
@@ -113,56 +115,48 @@ describe(useCharts, () => {
   });
 
   describe(cycleMetricSort, () => {
-    const ascending: QuerySortLevel = {
-      metric: "events",
-      sortDirection: "ASC",
-      sortKey: "METRIC",
-    };
+    const ascending: SortLevelInput = { field: "events", order: "ASCENDING" };
 
     it("appends an ascending sort by the metric", () => {
       expect(cycleMetricSort(undefined, "events")).toStrictEqual([ascending]);
       expect(
-        cycleMetricSort([{ sortDirection: "ASC", sortKey: "NAME" }], "events"),
-      ).toStrictEqual([{ sortDirection: "ASC", sortKey: "NAME" }, ascending]);
+        cycleMetricSort([{ field: "name", order: "ASCENDING" }], "events"),
+      ).toStrictEqual([{ field: "name", order: "ASCENDING" }, ascending]);
     });
 
     it("turns an ascending sort descending, and keeps the others", () => {
-      const other: QuerySortLevel = {
-        metric: "progressive-events",
-        sortDirection: "ASC",
-        sortKey: "METRIC",
+      const other: SortLevelInput = {
+        field: "progressive-events",
+        order: "ASCENDING",
       };
 
       expect(cycleMetricSort([other, ascending], "events")).toStrictEqual([
         other,
-        { ...ascending, sortDirection: "DESC" },
+        { ...ascending, order: "DESCENDING" },
       ]);
     });
 
     it("removes a descending sort, and is nothing when none is left", () => {
-      const descending: QuerySortLevel = {
-        ...ascending,
-        sortDirection: "DESC",
-      };
+      const descending: SortLevelInput = { ...ascending, order: "DESCENDING" };
 
       expect(
         cycleMetricSort(
-          [{ sortDirection: "ASC", sortKey: "NAME" }, descending],
+          [{ field: "name", order: "ASCENDING" }, descending],
           "events",
         ),
-      ).toStrictEqual([{ sortDirection: "ASC", sortKey: "NAME" }]);
+      ).toStrictEqual([{ field: "name", order: "ASCENDING" }]);
       expect(cycleMetricSort([descending], "events")).toBeUndefined();
     });
   });
 
   describe(findMetricSortDirection, () => {
     it("is the way the metric's sort goes, or nothing without one", () => {
-      const sorts: QuerySortLevel[] = [
-        { sortDirection: "ASC", sortKey: "NAME" },
-        { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
+      const sorts: SortLevelInput[] = [
+        { field: "name", order: "ASCENDING" },
+        { field: "events", order: "DESCENDING" },
       ];
 
-      expect(findMetricSortDirection(sorts, "events")).toBe("DESC");
+      expect(findMetricSortDirection(sorts, "events")).toBe("DESCENDING");
       expect(
         findMetricSortDirection(sorts, "progressive-events"),
       ).toBeUndefined();
@@ -173,7 +167,9 @@ describe(useCharts, () => {
   describe(findSeriesPaint, () => {
     it("paints a piece in its color with no border, or the default fill", () => {
       expect(findSeriesPaint("red", false)).toStrictEqual({ fill: "red" });
-      expect(findSeriesPaint(undefined, false).fill).toBe("var(--primary)");
+      expect(findSeriesPaint(undefined, false).fill).toBe(
+        "hsl(var(--primary))",
+      );
     });
 
     it("paints a piece black with a white border when colors are off", () => {

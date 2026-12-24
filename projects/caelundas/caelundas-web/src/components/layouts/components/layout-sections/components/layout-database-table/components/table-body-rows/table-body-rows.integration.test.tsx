@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { dateParameter } from "../../../../../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../../../../../testing/render-route";
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
@@ -11,15 +12,13 @@ vi.setConfig({ testTimeout: 30_000 });
  * The link of a table grouped by year, then month, over March 2026, with the groups it holds open.
  */
 function levelsLink(open: readonly string[] = []): string {
-  const group = encodeURIComponent(
-    JSON.stringify([{ field: "year" }, { field: "month" }]),
-  );
+  const group = encodeURIComponent(JSON.stringify([["year"], ["month"]]));
   const opened =
     open.length === 0
       ? ""
       : `&open=${encodeURIComponent(JSON.stringify(open))}`;
 
-  return `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${opened}`;
+  return `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}${opened}`;
 }
 
 describe("placeholders while a group loads", () => {

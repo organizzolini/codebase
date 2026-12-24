@@ -1,4 +1,5 @@
 import type {
+  QueryCatalog,
   QueryCatalogOption,
   QueryState,
 } from "../query-bar/query-bar.types";
@@ -40,6 +41,26 @@ export interface QueryReadEntry<TAnswer> {
   data?: TAnswer;
   promise: Promise<TAnswer>;
 }
+
+/** Answers read before drawing, each by its read's key, as plain data. */
+export interface QueryResultsAhead<TRow> {
+  levels: [string, QueryLevelAnswer][];
+  /** What was asked, apart from its page. */
+  request: string;
+  rows: [string, QueryRowsAnswer<TRow>][];
+}
+
+/** What reading ahead takes of what draws the results. */
+export type QueryResultsAheadOptions<TRow> = Pick<QueryCatalog, "pageSizes"> &
+  Pick<
+    QueryResultsShared<TRow>,
+    "depth" | "readLevel" | "readRows" | "value"
+  > & {
+    /** The most reads made; none unbounded. */
+    maximumReads?: number;
+    /** Milliseconds after which reading stops. */
+    timeLimit?: number;
+  };
 
 /** What one page of results remembers. */
 export interface QueryResultsMemory<TRow> {

@@ -1,15 +1,12 @@
 import { useMemo } from "react";
 
-import { EMPTY_TAG_TREE } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { readLevelGroupKeys } from "../../../../../../../../event-group-keys.utilities";
+import { EMPTY_TAG_TREE } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { readGroupKeys } from "../../../../../../../../event-group-keys.utilities";
 import { formatTimeKey } from "../../../../../use-layout-calendar-groups/event-group-time.utilities";
 import { NO_GROUP } from "../../calendar-clusters.constants";
 
-import type {
-  CalendarEventRecord,
-  EventGroupLevelInput,
-} from "../../../../../../../../../calendar-frame/events-api.types";
-import type { TagTree } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { TagTree } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   UseClusterInputOptions,
@@ -111,7 +108,7 @@ function pickFirstKey(
 function readFirstGroup(
   event: CalendarEventRecord,
   context: Readonly<{
-    level: EventGroupLevelInput;
+    level: readonly string[];
     ranks: ReadonlyMap<null | string, number>;
     tags: TagTree;
   }>,
@@ -123,7 +120,7 @@ function readFirstGroup(
     tagNames.set(tag.id, tag.name);
   }
 
-  const first = pickFirstKey(readLevelGroupKeys(event, level, tags), ranks);
+  const first = pickFirstKey(readGroupKeys(event, level, tags), ranks);
 
   return first === undefined
     ? { id: "/0:", key: null, label: NO_GROUP.label }

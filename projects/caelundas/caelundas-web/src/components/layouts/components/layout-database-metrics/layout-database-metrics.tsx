@@ -4,7 +4,7 @@ import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 import { useMetricCatalog } from "./hooks/use-metric-catalog/use-metric-catalog";
 
 import type { LoadedMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
-import type { MetricLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { MetricLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { MetricLayoutProperties } from "./layout-database-metrics.types";
 import type { ReactNode } from "react";
 

@@ -1,4 +1,6 @@
-import { QueryStripView } from "../query-strip/query-strip-view";
+import { QueryStrip } from "@codebase/presentation";
+
+import { SKYFIELD_MENUS } from "../../query-string.constants";
 
 import { useSkyfieldStrips } from "./hooks/use-skyfield-strips/use-skyfield-strips";
 
@@ -39,8 +41,9 @@ export function SkyfieldStrips(
       data-testid="skyfield-strips"
     >
       {strips.map((model) => (
-        <QueryStripView
+        <QueryStrip
           key={model.title}
+          menus={SKYFIELD_MENUS}
           model={model}
         />
       ))}

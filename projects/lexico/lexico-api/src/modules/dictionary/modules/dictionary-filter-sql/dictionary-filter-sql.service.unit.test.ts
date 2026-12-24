@@ -1,0 +1,251 @@
+import { createMock } from "@golevelup/ts-vitest";
+import { ConfigService } from "@nestjs/config";
+import { getRepositoryToken } from "@nestjs/typeorm";
+import { GraphQLError } from "graphql";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+import { ConditionOperator, FilteringInput } from "@codebase/interface";
+import { Lexeme, type Repository } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
+import { CatalogService } from "../catalog/catalog.service";
+import { MacronsService } from "../macrons/macrons.service";
+import { MeaningService } from "../meaning/meaning.service";
+import { SearchMatchingService } from "../search-matching/search-matching.service";
+
+import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
+
+/** A filtering input as GraphQL builds it. */
+function filtering(root: object): FilteringInput {
+  return Object.assign(new FilteringInput(), { root });
+}
+
+/** The error a filter is refused with. */
+async function refusal(
+  service: DictionaryFilterSqlService,
+  root: object,
+): Promise<unknown> {
+  try {
+    await service.compile(filtering(root));
+  } catch (error) {
+    return error instanceof GraphQLError
+      ? [error.extensions["code"], error.message]
+      : error;
+  }
+
+  return undefined;
+}
+
+/** The service over a repository whose statements `query` answers. */
+async function serviceWith(
+  query: (sql: string, values?: unknown[]) => Promise<unknown[]>,
+): Promise<DictionaryFilterSqlService> {
+  const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
+    providers: [
+      ...PROVIDERS.slice(0, -1),
+      {
+        provide: getRepositoryToken(Lexeme),
+        useValue: createMock<Repository<Lexeme>>({
+          manager: {
+            dataSource: { getMetadata: () => ({ tablePath: "table" }) },
+            transaction: async (run: (manager: object) => Promise<unknown>) =>
+              run({ query }),
+          },
+        }),
+      },
+    ],
+  });
+
+  return instance;
+}
+
+const PROVIDERS = [
+  CatalogService,
+  { provide: ConfigService, useValue: new ConfigService({}) },
+  {
+    provide: MeaningService,
+    useValue: createMock<MeaningService>({
+      relationsOf: vi.fn<MeaningService["relationsOf"]>().mockResolvedValue([]),
+    }),
+  },
+  MacronsService,
+  {
+    provide: SearchMatchingService,
+    useValue: createMock<SearchMatchingService>(),
+  },
+  {
+    provide: getRepositoryToken(Lexeme),
+    useValue: createMock<Repository<Lexeme>>(),
+  },
+];
+
+describe(DictionaryFilterSqlService, () => {
+  let service: DictionaryFilterSqlService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      DictionaryFilterSqlService,
+      { providers: PROVIDERS },
+    ));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
+      providers: PROVIDERS,
+    });
+
+    expect(instance).toBeInstanceOf(DictionaryFilterSqlService);
+  });
+
+  it("has an expression for every discrete attribute", () => {
+    const values = DICTIONARY_ATTRIBUTES.filter(({ options }) => options).map(
+      ({ slug }) => service.expressionOf(slug).value,
+    );
+
+    expect(values).not.toContain("");
+  });
+
+  it.each([
+    ["shade", ConditionOperator.IS, "red", "NOT_FOUND"],
+    ["gender", ConditionOperator.IS, "purple", "NOT_FOUND"],
+    ["gender", ConditionOperator.CONTAINS, "neuter", "BAD_USER_INPUT"],
+    ["lemma", ConditionOperator.MEANS, "love", "BAD_USER_INPUT"],
+    ["lemma", ConditionOperator.BETWEEN, "a", "BAD_USER_INPUT"],
+    ["etymology", ConditionOperator.IS, "a", "BAD_USER_INPUT"],
+    ["lemma", ConditionOperator.IS, "a\0", "BAD_USER_INPUT"],
+  ])("refuses %s %s %j as %s", async (field, operator, value, code) => {
+    await expect(
+      refusal(service, {
+        condition: { field, operator, values: [value] },
+      }),
+    ).resolves.toStrictEqual([code, expect.any(String)]);
+  });
+
+  it("refuses a node that sets nothing", async () => {
+    await expect(refusal(service, {})).resolves.toStrictEqual([
+      "BAD_USER_INPUT",
+      expect.any(String),
+    ]);
+  });
+
+  it("refuses an attribute that has no expression", () => {
+    expect(() => service.expressionOf("lemma")).toThrow("lemma");
+  });
+
+  it("binds one list, not three, for a text condition without scores", async () => {
+    const query = vi
+      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([
+        { condition: 0, ids: "first,second", latin_scores: null, scores: null },
+      ]);
+    const instance = await serviceWith(query);
+
+    const { parameters } = await instance.compile(
+      filtering({
+        condition: {
+          field: "forms",
+          operator: ConditionOperator.CONTAINS,
+          values: ["am"],
+        },
+      }),
+    );
+
+    expect(parameters).toStrictEqual(["first,second"]);
+  });
+
+  it("binds each value a reader gives, never writing it", async () => {
+    const query = vi
+      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([]);
+    const instance = await serviceWith(query);
+
+    const { parameters, sql } = await instance.compile(
+      filtering({
+        condition: {
+          field: "forms",
+          operator: ConditionOperator.STARTS_WITH,
+          values: ["a'm%"],
+        },
+      }),
+    );
+    const [, [statement, values] = ["", []]] = query.mock.calls;
+
+    expect(values).toStrictEqual([[String.raw`a'm\%%`]]);
+    expect(statement).not.toContain("a'm");
+    expect(parameters).toStrictEqual([]);
+    expect(sql).not.toContain("a'm");
+  });
+
+  it.each([
+    [
+      "a value given many times",
+      {
+        condition: {
+          field: "lemma",
+          operator: ConditionOperator.IS,
+          values: [
+            ...Array.from({ length: 31 }, () => "amo"),
+            "AMO ",
+            "am\u014D",
+          ],
+        },
+      },
+    ],
+    [
+      "a condition given many times",
+      {
+        and: Array.from({ length: 31 }, () => ({
+          condition: {
+            field: "lemma",
+            operator: ConditionOperator.IS,
+            values: ["amo"],
+          },
+        })),
+      },
+    ],
+  ])("runs one select, under a time limit, for %s", async (_, root) => {
+    const query = vi
+      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([]);
+    const instance = await serviceWith(query);
+
+    await instance.compile(filtering(root));
+
+    expect(query.mock.calls).toStrictEqual([
+      ["SET LOCAL statement_timeout = '5s'"],
+      [expect.not.stringContaining("union all"), [["amo"]]],
+    ]);
+  });
+
+  it("checks a text filter without asking Postgres", async () => {
+    const query =
+      vi.fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>();
+    const instance = await serviceWith(query);
+    const condition = (field: string): object => ({
+      condition: { field, operator: ConditionOperator.IS, values: ["amo"] },
+    });
+
+    instance.check(filtering(condition("lemma")));
+    instance.check(undefined);
+
+    expect(() => {
+      instance.check(filtering(condition("shade")));
+    }).toThrow("shade");
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("asks Postgres nothing for a filter without text", async () => {
+    const { parameters } = await service.compile(
+      filtering({
+        condition: {
+          field: "gender",
+          operator: ConditionOperator.IS,
+          values: ["neuter", "none"],
+        },
+      }),
+    );
+
+    expect(parameters).toStrictEqual(["neuter,"]);
+  });
+});

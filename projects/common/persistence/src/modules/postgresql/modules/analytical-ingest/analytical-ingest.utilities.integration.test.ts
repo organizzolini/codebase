@@ -328,6 +328,29 @@ describe("analytical ingest", () => {
     expect(left).toStrictEqual({ n: 0 });
   });
 
+  it("copies enum columns as text, keeping nulls and empty strings", async () => {
+    await owner.query(
+      `CREATE TYPE fixture.kind AS ENUM ('', 'noun');
+       CREATE TABLE fixture.word (id integer, kind fixture.kind, doubled integer GENERATED ALWAYS AS (id * 2) VIRTUAL);
+       INSERT INTO fixture.word VALUES (1, ''), (2, 'noun'), (3, NULL);
+       CREATE TABLE fixture_analytical.word (id integer, kind text, doubled integer) USING ducklake`,
+    );
+    const call =
+      "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['word'])";
+
+    // Twice on one session, as a staging table must not outlive its run.
+    await owner.query(call);
+    await owner.query(call);
+
+    await expect(
+      rows("SELECT id, kind, doubled FROM fixture_analytical.word ORDER BY id"),
+    ).resolves.toStrictEqual([
+      { doubled: 2, id: 1, kind: "" },
+      { doubled: 4, id: 2, kind: "noun" },
+      { doubled: 6, id: 3, kind: null },
+    ]);
+  });
+
   it("is run by pg_cron itself", async () => {
     await owner.query(
       "INSERT INTO fixture.event VALUES (90002, 'cron', '2021-01-01')",

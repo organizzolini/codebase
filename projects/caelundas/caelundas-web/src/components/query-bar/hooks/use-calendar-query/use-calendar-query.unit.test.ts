@@ -1,0 +1,168 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { createSearchWrapper } from "../../../../../testing/render-with-search";
+
+import { useCalendarQuery } from "./use-calendar-query";
+
+import type { RenderedSearch } from "../../../../../testing/render-with-search";
+import type { QueryState } from "@codebase/presentation";
+
+const PROPERTIES = { facets: [], layout: "table" } as const;
+
+/** The hook over a link, settled. */
+async function renderCalendarQuery(search: Record<string, unknown>): Promise<{
+  getSearch: RenderedSearch["getSearch"];
+  result: { current: ReturnType<typeof useCalendarQuery> };
+}> {
+  const { getSearch, wrapper } = await createSearchWrapper(search);
+  const { result } = renderHook(() => useCalendarQuery(PROPERTIES), {
+    wrapper,
+  });
+
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  return { getSearch, result };
+}
+
+describe(useCalendarQuery, () => {
+  it("returns its result", async () => {
+    const { wrapper } = await createSearchWrapper();
+    const { result } = renderHook(() => useCalendarQuery(PROPERTIES), {
+      wrapper,
+    });
+
+    expect(result.current).toStrictEqual({
+      columns: undefined,
+      onChange: expect.any(Function),
+      onColumnsChange: expect.any(Function),
+      onPageChange: expect.any(Function),
+      pagination: { page: 1, size: 100 },
+      toSearch: expect.any(Function),
+      value: expect.objectContaining({ layout: "table" }),
+    });
+  });
+
+  it("reads the link's sort as the strips' state", async () => {
+    const sort = [{ field: "duration", order: "DESCENDING" }];
+    const { result } = await renderCalendarQuery({ sort });
+
+    expect(result.current.value.sorting).toStrictEqual({ levels: sort });
+  });
+
+  it("writes a new sort and returns to the first page", async () => {
+    const { getSearch, result } = await renderCalendarQuery({ page: 2 });
+    const levels = [{ field: "name", order: "ASCENDING" as const }];
+
+    await act(async () => {
+      result.current.onChange({
+        ...result.current.value,
+        sorting: { levels },
+      });
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toStrictEqual({ sort: levels });
+  });
+
+  it("folds a strip without leaving the page", async () => {
+    const { getSearch, result } = await renderCalendarQuery({ page: 2 });
+
+    await act(async () => {
+      result.current.onChange({ ...result.current.value, folded: ["sort"] });
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toStrictEqual({ fold: ["sort"], page: 2 });
+  });
+
+  it("changes a look in place, a sort as a new history entry", async () => {
+    const { getHistoryLength, wrapper } = await createSearchWrapper({
+      layout: "charts",
+    });
+    const { result } = renderHook(
+      () => useCalendarQuery({ facets: [], layout: "charts" }),
+      { wrapper },
+    );
+    const write = async (change: Partial<QueryState>): Promise<void> => {
+      await act(async () => {
+        result.current.onChange({ ...result.current.value, ...change });
+        await Promise.resolve();
+      });
+    };
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const before = getHistoryLength();
+
+    await write({ display: ["colors", "compare"] });
+    await write({});
+
+    expect(getHistoryLength()).toBe(before);
+
+    await write({
+      sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+    });
+
+    expect(getHistoryLength()).toBe(before + 1);
+  });
+
+  it("writes the columns a table head orders as a new history entry", async () => {
+    const { getSearch, result } = await renderCalendarQuery({ page: 2 });
+
+    await act(async () => {
+      result.current.onColumnsChange(["end", "name"]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toStrictEqual({ select: ["end", "name"] });
+  });
+
+  it("writes a page and its size, leaving the defaults out", async () => {
+    const { getSearch, result } = await renderCalendarQuery({
+      layout: "table",
+    });
+    const write = async (page: number, size: number): Promise<void> => {
+      await act(async () => {
+        result.current.onPageChange({ page, size });
+        await Promise.resolve();
+      });
+    };
+
+    await write(2, 250);
+
+    expect(getSearch()).toStrictEqual({ layout: "table", page: 2, size: 250 });
+
+    await write(1, 100);
+
+    expect(getSearch()).toStrictEqual({ layout: "table" });
+  });
+
+  it("derives the view from the link, Custom after an edit", async () => {
+    const { result } = await renderCalendarQuery({});
+
+    expect(result.current.value.viewing).toStrictEqual({ view: "all-events" });
+
+    await act(async () => {
+      result.current.onChange({
+        ...result.current.value,
+        sorting: { levels: [{ field: "name", order: "DESCENDING" }] },
+      });
+      await Promise.resolve();
+    });
+
+    expect(result.current.value.viewing).toBeUndefined();
+  });
+
+  it("writes a state over a previous link, keeping its other keys", async () => {
+    const { result } = await renderCalendarQuery({});
+
+    expect(
+      result.current.toSearch(result.current.value, { "skyfield.lat": 10 }),
+    ).toMatchObject({ "skyfield.lat": 10 });
+  });
+});

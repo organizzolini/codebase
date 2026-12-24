@@ -1,7 +1,7 @@
 import type {
-  QuerySortLevel,
-  SortDirection,
-} from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+  SortLevelInput,
+  SortOrder,
+} from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { HeaderActions } from "../../components/table-header-cell/table-header-cell.types";
 import type {
@@ -19,9 +19,9 @@ export interface UseTableColumnHeadsResult {
    * The sorts without the column's.
    */
   clearColumnSort: (
-    sort: readonly QuerySortLevel[],
+    sort: readonly SortLevelInput[],
     column: TableColumn,
-  ) => QuerySortLevel[] | undefined;
+  ) => SortLevelInput[] | undefined;
   /**
    * What a header's menu does: sort, move, and deselect the column.
    */
@@ -37,15 +37,15 @@ export interface UseTableColumnHeadsResult {
    * The direction the column is the primary sort in.
    */
   getSortDirection: (
-    sort: readonly QuerySortLevel[],
+    sort: readonly SortLevelInput[],
     column: TableColumn,
-  ) => SortDirection | undefined;
+  ) => SortOrder | undefined;
   /**
    * The sorts with the column's put first in a direction.
    */
   setColumnSort: (
-    sort: readonly QuerySortLevel[],
+    sort: readonly SortLevelInput[],
     column: TableColumn,
-    direction: SortDirection,
-  ) => QuerySortLevel[];
+    direction: SortOrder,
+  ) => SortLevelInput[];
 }

@@ -24,7 +24,7 @@ export const B_X = "/0:b/1:x";
 
 export const EVENTS: EventPageRead = {
   events: [],
-  page: { count: 1, limit: 100, page: 1, total: 0 },
+  page: { count: 1, page: 1, size: 100, total: 0 },
 };
 
 /**
@@ -57,7 +57,7 @@ export function level(
 ): GroupPageRead {
   return {
     nodes,
-    page: page ?? { count: 1, limit: 100, page: 1, total: nodes.length },
+    page: page ?? { count: 1, page: 1, size: 100, total: nodes.length },
     parent,
   };
 }
@@ -102,12 +102,12 @@ export function toRecord(index: number): CalendarEventRecord {
 
 export const EVENT_ONE = toRecord(1);
 export const EVENT_TWO = toRecord(2);
-export const PAGE_ONE_OF_TWO = { count: 2, limit: 1, page: 1, total: 2 };
-export const PAGE_TWO_OF_TWO = { count: 2, limit: 1, page: 2, total: 2 };
+export const PAGE_ONE_OF_TWO = { count: 2, page: 1, size: 1, total: 2 };
+export const PAGE_TWO_OF_TWO = { count: 2, page: 2, size: 1, total: 2 };
 export const OTHER: GroupLevelsQuery = { days: ["2026-04-01", "2026-04-30"] };
 export const GROUPED: GroupLevelsQuery = {
   ...QUERY,
-  grouping: { levels: [{ field: "month" }] },
+  grouping: [["month"]],
 };
 
 /**

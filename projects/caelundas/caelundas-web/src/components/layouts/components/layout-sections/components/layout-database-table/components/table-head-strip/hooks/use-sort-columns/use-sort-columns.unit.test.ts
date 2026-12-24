@@ -35,20 +35,26 @@ describe(useSortColumns, () => {
 
   it("sorts a column first and clears it again", () => {
     const { result } = renderHook(() => useSortColumns());
-    const sorted = result.current.setColumnSort([], NAME, "DESC");
+    const sorted = result.current.setColumnSort([], NAME, "DESCENDING");
 
-    expect(sorted).toStrictEqual([{ sortDirection: "DESC", sortKey: "NAME" }]);
+    expect(sorted).toStrictEqual([{ field: "name", order: "DESCENDING" }]);
     expect(result.current.clearColumnSort(sorted, NAME)).toBeUndefined();
   });
 
-  it("names a target the same only for its key and tag", () => {
+  it("names a target the same only for its field", () => {
     const { result } = renderHook(() => useSortColumns());
 
     expect(
-      result.current.isSameTarget({ sortKey: "NAME" }, { sortKey: "NAME" }),
+      result.current.isSameTarget(
+        { field: "name", order: "ASCENDING" },
+        { field: "name" },
+      ),
     ).toBe(true);
     expect(
-      result.current.isSameTarget({ sortKey: "NAME" }, { sortKey: "START" }),
+      result.current.isSameTarget(
+        { field: "name", order: "ASCENDING" },
+        { field: "start" },
+      ),
     ).toBe(false);
   });
 
@@ -61,10 +67,10 @@ describe(useSortColumns, () => {
       sort: [],
     });
 
-    actions.onSort?.("ASC");
+    actions.onSort?.("ASCENDING");
 
     expect(onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "ASC", sortKey: "NAME" },
+      { field: "name", order: "ASCENDING" },
     ]);
   });
 });

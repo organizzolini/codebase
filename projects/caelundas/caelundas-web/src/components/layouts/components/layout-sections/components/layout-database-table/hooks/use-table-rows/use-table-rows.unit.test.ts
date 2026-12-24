@@ -78,7 +78,7 @@ const OPTIONS: UseTableRowsOptions = {
   events: EVENTS,
   grouping: [],
 };
-const FIRST_OF_TWO: PageData = { count: 2, limit: 1, page: 1, total: 2 };
+const FIRST_OF_TWO: PageData = { count: 2, page: 1, size: 1, total: 2 };
 
 /**
  * The data a table is given: the levels, and the groups open with where to change them.
@@ -140,7 +140,7 @@ describe(useTableRows, () => {
   describe("a grouped table", () => {
     const grouped: UseTableRowsOptions = {
       ...OPTIONS,
-      grouping: [{ field: "year" }, { field: "month" }],
+      grouping: [["year"], ["month"]],
     };
 
     /**
@@ -179,7 +179,7 @@ describe(useTableRows, () => {
     it("lists the groups beneath an open group, depth first, and the events of an open leaf", () => {
       const events = {
         events: [record(0), record(1)],
-        page: { count: 1, limit: 100, page: 1, total: 2 },
+        page: { count: 1, page: 1, size: 100, total: 2 },
       };
 
       expect(

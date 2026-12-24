@@ -79,7 +79,9 @@ describe(MetricChart, () => {
     const onSort = vi.fn<() => void>();
 
     render(
-      <MetricChart {...createProperties({ onSort, sortDirection: "ASC" })} />,
+      <MetricChart
+        {...createProperties({ onSort, sortDirection: "ASCENDING" })}
+      />,
     );
     fireEvent.click(
       screen.getByRole("button", { name: "Sort by Events: ascending" }),

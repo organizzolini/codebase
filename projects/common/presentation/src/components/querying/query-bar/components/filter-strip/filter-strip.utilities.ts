@@ -22,6 +22,7 @@ import {
   toRangeRule,
   toReplacedRules,
   toTextRule,
+  toWithEither,
   toWithoutKind,
 } from "./components/move-menu/move-menu.utilities";
 import { isTextRule } from "./components/text-panel/text-panel.utilities";
@@ -217,6 +218,10 @@ export function toOpener(
   picked: string[];
   targets: QueryMenuNode[];
   texts: ReadonlySet<QueryFilterRule>;
+  toKept: (
+    index: number,
+    next: readonly QueryFilterRule[],
+  ) => QueryFilterRule[];
   toLimit: FilterFacetContext["toLimit"];
   toPicked: (toggled: readonly string[]) => QueryFilterRule[];
   /** The attributes whose numbers are compared in words. */
@@ -250,6 +255,7 @@ export function toOpener(
     picked: toPickedValues(rules, texts),
     targets,
     texts,
+    toKept: (index, next) => toWithEither(rules, index, next),
     toLimit: toFilterLimit(catalog.limits?.filterNodes),
     // The caller's rows make no rule.
     toPicked: (toggled) =>

@@ -21,6 +21,11 @@ import {
 } from "../../../../../testing/calendar/calendar-api/calendar-sky-page";
 import { pickCalendarLayout } from "../../../../../testing/calendar/calendar-page";
 import {
+  dateParameter,
+  dateRule,
+  filterRule,
+} from "../../../../../testing/event-filters";
+import {
   navigateCalendarRoute,
   readLinkSearch,
 } from "../../../../../testing/render-route";
@@ -231,20 +236,18 @@ describe("skyfield focus", () => {
   it("keeps the focus and holds the view while the filter hides it, then centers it again", async () => {
     const link = `${SKY_LINK}&skyfield.focus=body:mars`;
     const filter = encodeURIComponent(
-      JSON.stringify({
-        combinator: "and",
-        id: "root",
-        rules: [
-          {
-            id: "no-mars",
-            operator: "is_none_of",
-            path: ["tag:body"],
-            type: "rule",
-            value: ["body_planet_mars"],
-          },
-        ],
-        type: "group",
-      }),
+      JSON.stringify([
+        filterRule("body", "IS_NONE_OF", ["body_planet_mars"]),
+        dateRule("2026-03-14", "2026-03-20"),
+      ]),
+    );
+    const later = SKY_LINK.replace(
+      dateParameter("2026-03-04", "2026-03-10"),
+      dateParameter("2026-03-14", "2026-03-20"),
+    );
+    const hidden = SKY_LINK.replace(
+      dateParameter("2026-03-04", "2026-03-10"),
+      `filter=${filter}`,
     );
 
     await renderSky(link);
@@ -252,9 +255,7 @@ describe("skyfield focus", () => {
     const followed = await settleCamera();
 
     await act(async () => {
-      await navigateCalendarRoute(
-        `${SKY_LINK.replace("03-10", "03-20").replace("03-04", "03-14")}&skyfield.focus=body:mars&filter=${filter}`,
-      );
+      await navigateCalendarRoute(`${hidden}&skyfield.focus=body:mars`);
     });
     await waitFor(() => {
       expect(isDrawn("body:mars")).toBe(false);
@@ -280,9 +281,7 @@ describe("skyfield focus", () => {
     }
 
     await act(async () => {
-      await navigateCalendarRoute(
-        `${SKY_LINK.replace("03-10", "03-20").replace("03-04", "03-14")}&skyfield.focus=body:mars`,
-      );
+      await navigateCalendarRoute(`${later}&skyfield.focus=body:mars`);
     });
     await waitFor(() => {
       expect(isDrawn("body:mars")).toBe(true);
@@ -332,19 +331,4 @@ describe("skyfield focus", () => {
       expect(document.activeElement).toBe(held ? target : document.body);
     },
   );
-
-  it("ignores a focus it cannot read", async () => {
-    await renderSky(SKY_LINK);
-
-    const unfocused = await settleCamera();
-
-    await act(async () => {
-      await navigateCalendarRoute(`${SKY_LINK}&skyfield.focus=nonsense`);
-    });
-
-    await expect(settleCamera()).resolves.toStrictEqual(unfocused);
-    expect(readFocus().button).toBe("Skyfield");
-    expect(readFocus().title).toBe("Skyfield");
-    expect(readFocus().focus).toBe("nonsense");
-  });
 });

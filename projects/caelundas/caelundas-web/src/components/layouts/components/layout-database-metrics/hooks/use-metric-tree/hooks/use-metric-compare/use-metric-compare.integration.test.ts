@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readServedApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { BUILDER_WAIT } from "../../../../../../../../../testing/calendar/calendar-page";
+import { monthParameter } from "../../../../../../../../../testing/event-filters";
 import {
   navigateCalendarRoute,
   readLinkSearch,
@@ -13,7 +14,7 @@ import {
 // runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
+const GROUP = encodeURIComponent(JSON.stringify([["body"]]));
 const API = { api: { compareOnlyGroups: true, groupsLikeMetrics: true } };
 
 /**
@@ -29,7 +30,7 @@ function link(
       ? ""
       : `&sort=${encodeURIComponent(JSON.stringify(sort))}`;
 
-  return `/?layout=${layout}&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select.metrics=${encodeURIComponent(JSON.stringify(metrics))}${order}`;
+  return `/?layout=${layout}&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&group=${GROUP}&select=${encodeURIComponent(JSON.stringify(metrics))}${order}`;
 }
 
 /**
@@ -59,7 +60,7 @@ describe("compare-only groups", () => {
 
   it("keeps the API's order under a sort that is not a metric", async () => {
     await renderCalendarRoute(
-      link("charts", ["events"], [{ direction: "desc", key: "name" }]),
+      link("charts", ["events"], [{ field: "name", order: "DESCENDING" }]),
       API,
     );
 
@@ -70,14 +71,14 @@ describe("compare-only groups", () => {
     expect(readBars()).toStrictEqual(["Alpha: 6", "Azure: 0", "Beta: 4"]);
   });
 
-  it.each(["asc", "desc"])(
+  it.each(["ASCENDING", "DESCENDING"] as const)(
     "sorts a group with no value for a metric last under a %s metric sort",
     async (direction) => {
       await renderCalendarRoute(
         link(
           "totals",
           ["events", "first-start"],
-          [{ direction, key: "metric", metric: "first-start" }],
+          [{ field: "first-start", order: direction }],
         ),
         API,
       );
@@ -103,10 +104,10 @@ describe("compare-only groups", () => {
   );
 
   it("asks for no comparison while grouped by a date, and asks again once the date goes", async () => {
-    const dated = encodeURIComponent(JSON.stringify([{ field: "during-day" }]));
+    const dated = encodeURIComponent(JSON.stringify([["during_day"]]));
 
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${dated}&select.metrics=events`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&group=${dated}&select=%5B%22events%22%5D`,
       API,
     );
 
@@ -130,7 +131,7 @@ describe("compare-only groups", () => {
     ).toHaveLength(0);
 
     await navigateCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select.metrics=events`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&group=${GROUP}&select=%5B%22events%22%5D`,
     );
 
     await waitFor(() => {
@@ -149,7 +150,7 @@ describe("compare-only groups", () => {
       ).toBe(true);
     }, BUILDER_WAIT);
 
-    expect(readLinkSearch()).toMatchObject({ "layout.compare": true });
+    expect(readLinkSearch()).toMatchObject({ display: ["colors", "compare"] });
   });
 
   it("shows a dash for a metric the group has no value for", async () => {
