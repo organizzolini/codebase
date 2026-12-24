@@ -54,11 +54,12 @@ jobs:
             timeout: 12
           # Runs take 3.8 minutes at the median and 23.5 at most. A cold
           # analytical image build measured about 60 minutes, so 80 keeps a
-          # release without a registry cache from being killed before its push.
+          # release without a registry cache from being killed before its push, and
+          # 32 more cover 🔖 Tag Codebase waiting for the merge queue.
           - id: push-releases
             name: Releases
             emoji: 🦸
-            timeout: 80
+            timeout: 112
           # Applies the Terraform root on a push to main that changes it. State has no
           # lock, so the never-cancelling concurrency group prevents overlap.
           - id: apply-terraform
@@ -338,7 +339,8 @@ jobs:
       # `v*` release the README badge shows, never an ic-suite package. Its one
       # `chore(release): 🔖 tag codebase` commit also carries the package
       # versions and changelogs the step above wrote, so it comes before
-      # anything is published.
+      # anything is published. It waits for the merge queue to empty first,
+      # since a push to `main` restarts every queued group.
       - name: 🔖 Tag Codebase
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
