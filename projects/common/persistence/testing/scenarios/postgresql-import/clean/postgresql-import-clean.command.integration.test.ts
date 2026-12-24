@@ -126,7 +126,7 @@ describe("postgresql-import --clean --ddl", () => {
   );
 
   it(
-    "creates the selected table when the target lacks it",
+    "imports nothing when the target lacks the selected table, which DuckLake's event triggers refuse",
     async () => {
       expect.hasAssertions();
 
@@ -134,10 +134,11 @@ describe("postgresql-import --clean --ddl", () => {
 
       const result = await runClean(["archive.notes"]);
 
-      expect(result.exitCode).toBe(0);
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain("Nothing was imported");
       await expect(
-        rows("SELECT count(*)::int AS count FROM archive.notes"),
-      ).resolves.toStrictEqual([{ count: 2 }]);
+        rows("SELECT to_regclass('archive.notes') AS notes"),
+      ).resolves.toStrictEqual([{ notes: null }]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

@@ -343,7 +343,6 @@ export async function startEventsApplication(
   const database = await startDatabaseTestingModule({
     ...options,
     // The migrations create DuckLake tables.
-    analytical: true,
     database: CaelundasDatabaseModule,
     entities: [...CAELUNDAS_DATABASE_ENTITIES],
     imports: [

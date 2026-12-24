@@ -40,7 +40,6 @@ describe(DatabaseService, () => {
       vi.stubEnv("POSTGRES_DB", "postgres");
 
       database = await startDatabaseTestingModule({
-        analytical: true,
         database: DatabaseModule,
         entities: [Meander],
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
@@ -118,7 +117,6 @@ describe(DatabaseService, () => {
 
     beforeAll(async () => {
       database = await startDatabaseTestingModule({
-        analytical: true,
         database: DatabaseModule,
         entities: [...DATABASE_ENTITIES],
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
@@ -226,7 +224,6 @@ describe(DatabaseService, () => {
 
     beforeAll(async () => {
       database = await startDatabaseTestingModule({
-        analytical: true,
         database: DatabaseModule,
         entities: [Meander],
         migrations: [],

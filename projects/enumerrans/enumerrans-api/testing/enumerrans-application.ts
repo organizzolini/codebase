@@ -172,7 +172,6 @@ export async function startNumbersDatabase(
   imports: NonNullable<ModuleMetadata["imports"]>,
 ): Promise<DatabaseTestingModule> {
   const database = await startDatabaseTestingModule({
-    analytical: true,
     database: EnumerransDatabaseModule,
     entities: [...ENUMERRANS_DATABASE_ENTITIES],
     imports,

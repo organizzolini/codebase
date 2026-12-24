@@ -61,7 +61,6 @@ describe(TagsService, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
-      analytical: true,
       database: MeanderawDatabaseModule,
       entities: [...MEANDERAW_DATABASE_ENTITIES],
       imports: [CharacteristicsModule, CodeModule, MatrixModule, TagsModule],

@@ -79,7 +79,6 @@ export async function startDrawRun(
   mocks: readonly Provider[],
 ): Promise<DrawRunFixture> {
   const database = await startDatabaseTestingModule({
-    analytical: true,
     database: MeanderawDatabaseModule,
     entities: [...MEANDERAW_DATABASE_ENTITIES],
     imports: [

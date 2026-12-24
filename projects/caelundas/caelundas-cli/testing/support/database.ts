@@ -24,7 +24,6 @@ export async function startCaelundasDatabase(
 ): Promise<DatabaseTestingModule> {
   return startDatabaseTestingModule({
     // The migrations create DuckLake tables.
-    analytical: true,
     database: CaelundasDatabaseModule,
     entities: [...CAELUNDAS_DATABASE_ENTITIES],
     imports,

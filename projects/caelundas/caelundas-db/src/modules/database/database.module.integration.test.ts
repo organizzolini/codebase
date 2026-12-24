@@ -45,7 +45,6 @@ describe(DatabaseModule, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
-      analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
       migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
@@ -584,7 +583,6 @@ describe(DatabaseModule, () => {
 
     beforeAll(async () => {
       database = await startDatabaseTestingModule({
-        analytical: true,
         entities: [...DATABASE_ENTITIES],
         // Every migration before 1798200000000.
         migrations: [

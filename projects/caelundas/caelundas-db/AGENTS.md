@@ -132,8 +132,7 @@ migrations/                              # The migrations, each with its .sql pa
 
 - **`caelundas_analytical` mirrors five tables** (`calendar_events`, `calendar_event_tags` with the event's
   `start`, `tags`, `tag_edges`, `tag_trees`) in DuckLake, ingested by pg_cron through a procedure frozen in
-  `1798100000000`. A migration that changes one of their columns changes the copy too, and any suite that
-  runs the migrations passes `analytical: true`. See the README.
+  `1798100000000`. A migration that changes one of their columns changes the copy too. See the README.
 
 ## Open edges
 
@@ -143,13 +142,13 @@ The one rule every Caelundas project follows. The ephemeris data runs from 1900 
 instant is never open. Because the edge is an infinity, comparing, sorting,
 filtering and clipping need no special case. It changes form only here:
 
-| Boundary | What it does | Where |
-| --- | --- | --- |
-| Detection to database | Opens a span's edge at an ephemeris limit | `CalendarEventsService.openEdges` in `caelundas-cli` |
-| Database to code | Reads `±Infinity` (`CalendarEdge`), and the local day as the text `-infinity` or `infinity` | `createMomentTransformer`, `createLocalDayTransformer` here |
-| API to JSON | Answers null, as JSON has no infinity | `EventsService.toRecord` in `caelundas-api` |
-| JSON to page | Reads null as a day outside any event, which every view draws and sorts | `mapBatchEventPage` in `caelundas-web` |
-| Page to text | Writes `∞` | `OPEN_EDGE_TIMES` in `caelundas-web` |
+| Boundary              | What it does                                                                                | Where                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Detection to database | Opens a span's edge at an ephemeris limit                                                   | `CalendarEventsService.openEdges` in `caelundas-cli`        |
+| Database to code      | Reads `±Infinity` (`CalendarEdge`), and the local day as the text `-infinity` or `infinity` | `createMomentTransformer`, `createLocalDayTransformer` here |
+| API to JSON           | Answers null, as JSON has no infinity                                                       | `EventsService.toRecord` in `caelundas-api`                 |
+| JSON to page          | Reads null as a day outside any event, which every view draws and sorts                     | `mapBatchEventPage` in `caelundas-web`                      |
+| Page to text          | Writes `∞`                                                                                  | `OPEN_EDGE_TIMES` in `caelundas-web`                        |
 
 Two questions have no answer for an infinity. The code that asks them tests for one
 first (`isfinite`, `Number.isFinite`), or reads its epoch, which DuckDB answers with

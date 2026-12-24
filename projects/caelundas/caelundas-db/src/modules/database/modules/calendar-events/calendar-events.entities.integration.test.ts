@@ -73,7 +73,6 @@ describe(CalendarEvent, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
-      analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
       migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],

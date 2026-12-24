@@ -4,7 +4,6 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **analytical**: Of the `meanderaw_analytical` DuckLake copy the ingest keeps for DuckDB; as a test database option, adds what making it needs.
 - **brute**: A check that compares a query's result with a plain evaluator trying every meander, to prove the query exact.
 - **characteristic**:
 - **contradict**: What the marker row does when its meander count differs from the shape totals, which sends a request to the computed path.

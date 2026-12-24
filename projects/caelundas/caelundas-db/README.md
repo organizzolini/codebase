@@ -107,17 +107,17 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity                | Table                                              | Holds                                                                                       |
-| --------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `CalendarEvent`       | `calendar_events`                                  | One detected event for one observer location                                                |
-| `Tag`                 | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
-| `CalendarEventTag`    | `calendar_event_tags`                              | An event carrying a tag                                                                     |
-| `Star`                | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
-| `Constellation`       | `constellations`                                   | One of the 88 IAU constellations                                                            |
-| `ConstellationEdge`   | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
-| `Measure`             | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
-| `Metric`              | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
-| `MetricExpression`    | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
+| Entity              | Table                                              | Holds                                                                                       |
+| ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CalendarEvent`     | `calendar_events`                                  | One detected event for one observer location                                                |
+| `Tag`               | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
+| `CalendarEventTag`  | `calendar_event_tags`                              | An event carrying a tag                                                                     |
+| `Star`              | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
+| `Constellation`     | `constellations`                                   | One of the 88 IAU constellations                                                            |
+| `ConstellationEdge` | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
+| `Measure`           | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
+| `Metric`            | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
+| `MetricExpression`  | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -128,7 +128,7 @@ plural and the columns snake case, so no entity names a table or a schema.
   star and constellation catalogs, and the edge tables keep their natural
   keys.
 - **`calendar_events` upserts on its natural key,** `(name, start, end,
-latitude, longitude)`, so a re-run updates the row it wrote and a second
+  latitude, longitude)`, so a re-run updates the row it wrote and a second
   place adds rows of its own. It also holds a `note` and the `timezone`.
 - **`tags.slug` is the machine-readable name:** `name` lowercased, each run of
   characters outside a-z and 0-9 replaced by one `-`, leading and trailing `-`
@@ -190,7 +190,7 @@ nx run caelundas-db:ingest --args="--environment staging"
 ```
 
 The migrations need DuckLake (pg_duckdb and pg_ducklake, with the role granted
-`ducklake_superuser`), so a test harness that runs them passes `analytical: true`.
+`ducklake_superuser`), which every test database has.
 They also schedule a pg_cron job, which every project's role may do.
 
 ## Migrations
