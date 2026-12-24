@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { TagsService } from "../../../../../tags/tags.service";
+import { MILLISECONDS_PER_MINUTE } from "../../../../events.constants";
 import { EventsService } from "../../../../events.service";
 import { DEFAULT_TIMEZONE } from "../../../events-query/events-query.constants";
 import { EventsQueryService } from "../../../events-query/events-query.service";
@@ -49,6 +50,9 @@ export class CalendarEventsReadService {
   ) {}
 
   // 🔐 Private Fields
+
+  /** The zone last read, and when it was asked for. */
+  private zone: null | { askedAt: number; value: Promise<string> } = null;
 
   // 🔑 Public Fields
 
@@ -124,12 +128,36 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
-  /** The zone every read is in: the dataset's most common. */
-  private async readZone(): Promise<string> {
+  /** The dataset's most common zone, which takes a scan of every event. */
+  private async loadZone(): Promise<string> {
     const statement = this.eventsQueryService.compileZone();
     const [row] = await this.run<{ timezone: string }>(statement);
 
     return row?.timezone ?? DEFAULT_TIMEZONE;
+  }
+
+  /**
+   * The zone every read is in, kept a minute, as often as the analytical ingest
+   * runs; a failed load retries next call.
+   */
+  private async readZone(): Promise<string> {
+    const now = Date.now();
+
+    if (
+      this.zone === null ||
+      now - this.zone.askedAt >= MILLISECONDS_PER_MINUTE
+    ) {
+      this.zone = {
+        askedAt: now,
+        value: this.loadZone().catch((error: unknown) => {
+          this.zone = null;
+
+          throw error;
+        }),
+      };
+    }
+
+    return this.zone.value;
   }
 
   /** Runs one compiled statement. */

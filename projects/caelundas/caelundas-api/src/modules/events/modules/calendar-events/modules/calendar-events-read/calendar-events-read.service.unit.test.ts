@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -102,6 +102,10 @@ async function create(
 }
 
 describe(CalendarEventsReadService, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
@@ -131,6 +135,39 @@ describe(CalendarEventsReadService, () => {
       expect.objectContaining({ zone: "Asia/Kolkata" }),
     );
     expect(events["query"]).toHaveBeenCalledTimes(2);
+  });
+
+  it("remembers the zone for a minute, for reads made together too", async () => {
+    expect.hasAssertions();
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+
+    const { events, service } = await create();
+    const countZoneReads = (): number =>
+      events["query"]?.mock.calls.filter(([sql]) => sql === "zone").length ?? 0;
+
+    await Promise.all([service.read({}), service.read({})]);
+    vi.advanceTimersByTime(59_999);
+    await service.read({});
+
+    expect(countZoneReads()).toBe(1);
+
+    vi.advanceTimersByTime(1);
+    await service.read({});
+
+    expect(countZoneReads()).toBe(2);
+  });
+
+  it("reads the zone again after a failed read", async () => {
+    expect.hasAssertions();
+
+    const { events, service } = await create(() => [], "Asia/Kolkata");
+    events["query"]?.mockRejectedValueOnce(new Error("no connection"));
+
+    await expect(service.read({})).rejects.toThrow("no connection");
+    await expect(service.read({})).resolves.toMatchObject({
+      timezone: "Asia/Kolkata",
+    });
   });
 
   it("reads records for the ids of the event rows, in their order", async () => {
