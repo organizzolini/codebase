@@ -80,6 +80,27 @@ describe("list group strip utilities", () => {
     });
   });
 
+  describe("a tick of what another level holds", () => {
+    it.each([
+      ["an option", "parity/even"],
+      ["a group's box", "parity"],
+    ])("moves %s into the level picked from", (_what, entry) => {
+      expect(toAddedLevels([[entry], ["primes"]], [entry], 1)).toStrictEqual([
+        ["primes", entry],
+      ]);
+    });
+
+    it("is allowed at the caps, adding neither level nor option", () => {
+      const limit = toLevelLimit([["parity/even"], ["primes/two"]], 1, {
+        groupingFilters: 1,
+        groupingLevels: 1,
+      });
+
+      expect(limit?.blocks(["parity/even"])).toBe(false);
+      expect(limit?.blocks(["parity/odd"])).toBe(true);
+    });
+  });
+
   describe(toRemovedLevels, () => {
     it("drops an emptied level, never widening it", () => {
       expect(toRemovedLevels([["parity/even"]], ["parity/even"])).toStrictEqual(

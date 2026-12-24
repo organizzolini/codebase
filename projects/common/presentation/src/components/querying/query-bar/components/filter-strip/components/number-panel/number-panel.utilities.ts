@@ -39,13 +39,16 @@ export function toNumberFacet(
   const toRules = ([next]: readonly string[]): QueryFilterRule[] => {
     const operator = limits?.operators?.find((other) => other === next);
 
-    return operator === undefined
-      ? [...rules]
-      : toReplacedRules(rules, index, {
-          field,
-          operator,
-          values: values.slice(0, NUMBER_OPERATORS[operator].count),
-        });
+    if (operator === undefined) return [...rules];
+
+    const needed = NUMBER_OPERATORS[operator].count;
+
+    // Too few values leave it unfinished, never a one-ended range.
+    return toReplacedRules(rules, index, {
+      field,
+      operator,
+      values: values.length < needed ? [] : values.slice(0, needed),
+    });
   };
   let label = "Enter...";
 
@@ -53,11 +56,11 @@ export function toNumberFacet(
     label = `${values.join(" – ")}${values.length < count ? " – …" : ""}`;
   }
 
-  // Any values count the same, so two stand for those not yet typed.
+  // Any values count the same, so zeros stand for those not yet typed.
   const toBlocked = (): string | undefined => {
     const filled = toReplacedRules(rules, index, {
       ...rule,
-      values: ["0", "0"],
+      values: count === 2 ? ["0", "0"] : ["0"],
     });
     const cap =
       countFilterNodes(filled) > countFilterNodes(rules)

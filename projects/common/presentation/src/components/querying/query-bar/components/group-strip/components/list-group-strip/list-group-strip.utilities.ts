@@ -20,7 +20,7 @@ import type {
 
 /**
  * The levels after ticks: each joins its group's level, preferring the one
- * picked from, else adds a level; a group's box replaces its options.
+ * picked from, which takes one held elsewhere; else adds a level.
  */
 export function toAddedLevels(
   levels: readonly (readonly string[])[],
@@ -73,6 +73,8 @@ export function toLevelLimit(
   const count = groupingLevels ?? Number.POSITIVE_INFINITY;
   const options = groupingFilters ?? Number.POSITIVE_INFINITY;
 
+  const held = levels.flat().filter((entry) => isOption(entry)).length;
+
   return {
     blocks: (added) => {
       const next = toAddedLevels(levels, added, at);
@@ -81,7 +83,8 @@ export function toLevelLimit(
         next.length > Math.max(count, levels.length) ||
         // A group's own box adds no option, so only an option is capped.
         (added.some((entry) => isOption(entry)) &&
-          next.flat().filter((entry) => isOption(entry)).length > options)
+          next.flat().filter((entry) => isOption(entry)).length >
+            Math.max(options, held))
       );
     },
     reason: [
@@ -196,6 +199,11 @@ function placeEntry(draft: LevelDraft, entry: string): void {
   const isWhole = group === entry;
   // The picked level where it holds the group, else the first or last that does.
   let target: string[] | undefined;
+
+  // An entry another level holds moves to the level picked from.
+  for (const level of draft.levels) {
+    if (level.includes(entry)) target = draft.here;
+  }
 
   for (const level of draft.levels) {
     for (const held of level) {

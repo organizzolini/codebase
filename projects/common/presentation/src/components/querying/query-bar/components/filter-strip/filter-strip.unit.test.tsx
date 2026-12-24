@@ -775,7 +775,7 @@ describe("filter strip", () => {
     });
 
     it.each([
-      [compared("EQ", "9"), /^is between/, compared("BETWEEN", "9")],
+      [compared("EQ", "9"), /^is between/, compared("BETWEEN")],
       [compared("BETWEEN", "9", "17"), /^equals/, compared("EQ", "9")],
       [
         compared("BETWEEN", "9", "17"),

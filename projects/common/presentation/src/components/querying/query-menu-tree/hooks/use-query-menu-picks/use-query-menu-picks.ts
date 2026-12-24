@@ -1,7 +1,6 @@
 import {
   hasBox,
-  listLeaves,
-  listValues,
+  listStandIns,
   toggleAll,
   toggleValue,
 } from "../../query-menu-tree.utilities";
@@ -46,7 +45,7 @@ export function useQueryMenuPicks(
 
     const stands =
       isBranch && node.checkable === "leaves"
-        ? listValues(listLeaves(node))
+        ? listStandIns(node)
         : [node.value];
     const missing = stands.filter((entry) => !value.includes(entry));
 
@@ -67,7 +66,7 @@ export function useQueryMenuPicks(
     let next: string[] | undefined;
 
     if (row.isBranch && node.checkable === "leaves") {
-      next = toggleAll(value, listValues(listLeaves(node)), limit);
+      next = toggleAll(value, listStandIns(node), limit);
     } else {
       next = multiple ? toggleValue(value, node.value) : [node.value];
     }

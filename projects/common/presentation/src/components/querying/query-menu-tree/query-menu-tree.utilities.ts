@@ -138,7 +138,7 @@ export function listRelations(
       nodes.filter((found) => node.children?.includes(found)),
     ),
     descendants: listValues(nodes),
-    leaves: listValues(listLeaves(node).filter((found) => !found.solo)),
+    leaves: listStandIns(node),
   };
 }
 
@@ -152,6 +152,11 @@ export function listRows(
   return words.length === 0
     ? listOpenRows(items, state.open)
     : listMatches(items, words);
+}
+
+/** The values a box picking leaves stands for: none picked only by itself. */
+export function listStandIns(node: QueryMenuNode): string[] {
+  return listValues(listLeaves(node).filter((found) => found.solo !== true));
 }
 
 /** The distinct values of some nodes. */
@@ -251,7 +256,7 @@ export function toChecked(
   const { node } = row;
 
   if (row.isBranch && node.checkable === "leaves") {
-    const state = toPickState(listValues(listLeaves(node)), picked);
+    const state = toPickState(listStandIns(node), picked);
 
     return state === false && node.partial === true ? "mixed" : state;
   }

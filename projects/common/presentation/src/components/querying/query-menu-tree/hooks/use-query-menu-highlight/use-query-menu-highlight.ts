@@ -50,7 +50,15 @@ export function useQueryMenuHighlight(
     onMove(key);
   };
   const onKeyDown: UseQueryMenuHighlightResult["onKeyDown"] = (event) => {
-    const { key } = event;
+    const { altKey, ctrlKey, key, metaKey, nativeEvent } = event;
+    const isModifiedArrow =
+      key.startsWith("Arrow") && (altKey || ctrlKey || metaKey);
+
+    // An IME's keys are its own, and a modified arrow is not the tree's.
+    if (nativeEvent.isComposing || isModifiedArrow) {
+      return;
+    }
+
     const index = held === undefined ? -1 : reachable.indexOf(held);
     let action = index === -1 ? toEndMove(key, reachable) : undefined;
 
