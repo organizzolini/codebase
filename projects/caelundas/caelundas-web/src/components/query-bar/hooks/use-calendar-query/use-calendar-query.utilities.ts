@@ -1,3 +1,6 @@
+import { Shapes, Smile } from "lucide-react";
+import { createElement } from "react";
+
 import { numberOperatorSchema } from "../../query-string.constants";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
@@ -11,7 +14,8 @@ import type {
   ViewLink,
   ViewSearch,
 } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
-import type { QueryFilterRule } from "@codebase/presentation";
+import type { UseCalendarQueryResult } from "./use-calendar-query.types";
+import type { QueryFacetModel, QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -154,6 +158,31 @@ export function toQueryRules(rules: readonly FilterRule[]): QueryFilterRule[] {
   }
 
   return drawn;
+}
+
+/** The Display strip's one facet: which symbols are drawn, a press switching them. */
+export function toSymbolsFacet({
+  onChange,
+  value,
+}: Readonly<
+  Pick<UseCalendarQueryResult, "onChange" | "value">
+>): QueryFacetModel {
+  const isEmojis = value.display.includes("emojis");
+
+  return {
+    icon: createElement(isEmojis ? Smile : Shapes, { "aria-hidden": "true" }),
+    key: "symbols",
+    label: isEmojis ? "Emojis" : "Glyphs",
+    onPress: () => {
+      onChange({
+        ...value,
+        display: isEmojis
+          ? value.display.filter((slug) => slug !== "emojis")
+          : [...value.display, "emojis"],
+      });
+    },
+    title: isEmojis ? "Emojis, switch to glyphs" : "Glyphs, switch to emojis",
+  };
 }
 
 // 🔏 Private Functions

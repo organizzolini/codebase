@@ -16,7 +16,6 @@ import type {
 
 /** The foldable strips, in link order. */
 export const FOLDABLE_STRIPS = [
-  "display",
   "select",
   "group",
   "sort",

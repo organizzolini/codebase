@@ -274,6 +274,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
   all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
+  Its one facet names the symbols drawn, Glyphs or Emojis, and a press switches them.
 - **Tag glyphs.** A tag with an astrological symbol leads with it, from
   `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`). `FILE_BY_TAG_NAME` names the artwork
   of a tag whose symbol or lucide icon is shared or missing (Forming, Season, Eclipse, Hours); with no emoji
