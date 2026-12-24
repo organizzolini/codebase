@@ -28,7 +28,7 @@ import type {
 import type {
   QueryAttribute,
   QueryAttributeRow,
-  QueryBarStripProperties,
+  QueryBarFacetStripProperties,
   QueryCatalog,
   QueryCatalogOption,
   QuerySortLevel,
@@ -59,7 +59,7 @@ interface SortingDrawn {
  * Renders the sort strip: what the results order by, most significant first, each with its order.
  */
 export function SortStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<QueryBarFacetStripProperties>,
 ): ReactNode {
   const {
     catalog,
@@ -124,6 +124,9 @@ export function SortStrip(
     };
 
   const items = toAttributeTree(sorting.listed, "sort").nodes;
+  // Every pick, so that a facet's ellipsis acts as the opener's does.
+  // Without the standing default, so that a bulk pick asks for it too.
+  const relations = { onValueChange: handleBulkPick, value: named };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -138,7 +141,11 @@ export function SortStrip(
       label: option?.name ?? level.field,
       menu: toReplaceMenu(
         items,
-        { current: level.field, picked: slugs },
+        {
+          bulk: properties.bulkFacets ? { relations, verb: "Sort" } : undefined,
+          current: level.field,
+          picked: slugs,
+        },
         toReplaceHandler(level),
       ),
       options: {
@@ -156,6 +163,7 @@ export function SortStrip(
         reverseTo: reversed,
       },
       order: level.order,
+      title: option?.title,
     });
   }
 
@@ -169,6 +177,7 @@ export function SortStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "sort")}
+      menus={properties.menus}
       model={{
         facets,
         icon,
@@ -176,8 +185,7 @@ export function SortStrip(
           items,
           multiple: true,
           onValueChange: handlePick,
-          // Without the standing default, so that a bulk pick asks for it too.
-          relations: { onValueChange: handleBulkPick, value: named },
+          relations,
           value: slugs,
           verb: "Sort",
         },

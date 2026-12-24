@@ -191,6 +191,7 @@ export function toNodes(
     const {
       category,
       children,
+      defaultOpen,
       disabled,
       folder,
       icon,
@@ -205,6 +206,7 @@ export function toNodes(
       label: name,
       links,
       note,
+      ...(defaultOpen === undefined ? {} : { defaultOpen }),
       ...(disabled === undefined ? {} : { disabled }),
       ...(icon === undefined ? {} : { icon }),
       ...(keywords === undefined ? {} : { keywords }),
@@ -261,14 +263,21 @@ export function toPlainWhenFlat(node: QueryMenuNode): QueryMenuNode {
  */
 export function toReplaceMenu(
   items: readonly QueryMenuNode[],
-  picks: Readonly<{ current: string; picked: readonly string[] }>,
+  picks: Readonly<{
+    /** The ellipsis, acting on every pick. */
+    bulk?: Pick<QueryMenuModel, "relations" | "verb"> | undefined;
+    current: string;
+    picked: readonly string[];
+  }>,
   onReplace: (next: string) => void,
 ): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
+  const { bulk, current, picked } = picks;
+  // A bulk pick reads every pick, so its menu lists them all.
+  const others = new Set(bulk === undefined ? picked : []);
   others.delete(current);
 
   return {
+    ...bulk,
     items: toFree(items, others),
     multiple: false,
     onValueChange: toSingle((next) => {

@@ -36,7 +36,6 @@ import type {
   QueryAttributeRow,
   QueryCatalog,
   QueryFilterRule,
-  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { FilterFacetContext } from "./filter-strip.types";
 import type { ReactNode } from "react";
@@ -290,6 +289,10 @@ export function toRangeFacet(
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field } = rule;
   const option = findOption(catalog.attributes, field);
+  const continuous = catalog.attributes.find(
+    (attribute) => attribute.slug === field,
+  )?.continuous;
+  const limits = continuous?.kind === "number" ? continuous : undefined;
   const [start = "", end = ""] = rule.values;
   let label = end === "" ? "any value" : `below ${end}`;
 
@@ -333,7 +336,7 @@ export function toRangeFacet(
         key: "bounds",
         label,
         panel: (close) =>
-          renderPanel(bounds, toBlocked, (next: QueryRangeFilter) => {
+          renderPanel({ bounds, limits }, toBlocked, (next) => {
             close();
 
             const isBounded =

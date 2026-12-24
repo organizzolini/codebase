@@ -154,6 +154,11 @@ a menu change toggles. A strip of your own does the same by giving `QueryStrip`
 those three as `caller`. The group strip takes a `hint`, its opener's tooltip.
 Lazy filter loading is then yours to wire.
 
+Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
+branches leading to a pick), `noteBranches` (tell apart matches sharing a name)
+and `pickOnEnter`. The sort and select strips take `bulkFacets`, which gives
+their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
+
 The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
 takes a search `placeholder`, and `focusSearch` for that box where nothing else focuses it.

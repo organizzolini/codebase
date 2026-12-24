@@ -1,5 +1,6 @@
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
+  QueryMenuOptions,
   QuerySortOrder,
   QueryStripAdditions,
 } from "../query-strip/query-strip.types";
@@ -8,6 +9,14 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
+/** A strip whose facets replace one pick each. */
+export interface QueryBarFacetStripProperties extends QueryBarStripProperties {
+  /**
+   * Gives facet menus the ellipsis, acting on all of the strip's picks.
+   */
+  bulkFacets?: boolean | undefined;
+}
+
 /** One thing a query can name, and the strips that offer it. */
 export interface QueryAttribute extends QueryCatalogOption {
   /**
@@ -15,7 +24,7 @@ export interface QueryAttribute extends QueryCatalogOption {
    */
   continuous?:
     | undefined
-    | { kind: "number" }
+    | (QueryRangeLimits & { kind: "number" })
     | { kind: "text"; operators: readonly QueryOperator[] };
   /**
    * A set of options to pick from.
@@ -78,6 +87,10 @@ export interface QueryBarStripProperties {
    * Drawn in the opener: the strip's own when absent, none when null.
    */
   icon?: LucideIcon | null | undefined;
+  /**
+   * How the strip's menus search and open.
+   */
+  menus?: QueryMenuOptions | undefined;
   /**
    * Hands over the whole next query, with only this strip's slice changed.
    */
@@ -151,6 +164,8 @@ export interface QueryCatalogOption {
    * An option's own options; it can still be picked unless a folder.
    */
   children?: readonly QueryCatalogOption[] | undefined;
+  /** A branch open from the start. */
+  defaultOpen?: boolean | undefined;
   /** Listed, never picked; so is all beneath. */
   disabled?: boolean | undefined;
   /** A parent that only opens, never picked. */
@@ -175,6 +190,8 @@ export interface QueryCatalogOption {
   slug: string;
   /** Picked only by itself, never in bulk. */
   solo?: boolean | undefined;
+  /** Its facet's full text, as a path: the tooltip. */
+  title?: string | undefined;
 }
 
 /** A comparison of one attribute with some values. */
@@ -235,6 +252,9 @@ export interface QueryPickChanges {
   removed: readonly string[];
 }
 
+/** How a pick's facet is drawn. */
+export type QueryPickLook = Pick<QueryCatalogOption, "icon" | "name" | "title">;
+
 /** A range's bounds, either open when absent. */
 export interface QueryRangeBounds {
   end?: number;
@@ -245,6 +265,14 @@ export interface QueryRangeBounds {
 export interface QueryRangeFilter extends QueryRangeBounds {
   /** Everything not in [start, end), records with no value included. */
   outside?: boolean;
+}
+
+/** What a range's typed bounds must keep to. */
+export interface QueryRangeLimits {
+  maximum?: number | undefined;
+  minimum?: number | undefined;
+  /** The spacing of allowed values; any when absent. */
+  step?: number | undefined;
 }
 
 /** An optional query slice, which the bar may remove. */

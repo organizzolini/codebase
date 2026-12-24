@@ -12,6 +12,7 @@ import { QueryFacetLocked } from "./components/query-facet-locked/query-facet-lo
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,
+  QueryMenuOptions,
 } from "../../query-strip.types";
 import type { ReactElement, ReactNode } from "react";
 
@@ -21,6 +22,8 @@ import type { ReactElement, ReactNode } from "react";
 export interface QueryFacetProperties {
   className?: string | undefined;
   facet: QueryFacetModel;
+  /** How the facet's menus search and open. */
+  menus?: QueryMenuOptions | undefined;
 }
 
 // 🧩 Component
@@ -31,20 +34,17 @@ export interface QueryFacetProperties {
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
 ): ReactNode {
-  const { className, facet } = properties;
+  const { className, facet, menus } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   const Arrow = facet.order === "ASCENDING" ? ArrowUp : ArrowDown;
   const name = facet.order === "ASCENDING" ? "ascending" : "descending";
-  const first = {
-    ...facet,
-    title:
-      facet.order === undefined
-        ? facet.title
-        : `Sorted by ${facet.label}, ${name}`,
-  };
+  // A sort is named by its order, which its tooltip says unless titled.
+  const sorted =
+    facet.order === undefined ? undefined : `Sorted by ${facet.label}, ${name}`;
+  const first = { ...facet, title: facet.title ?? sorted };
 
   // 💪 Handlers
   const toButton = (
@@ -58,6 +58,9 @@ export function QueryFacet(
       <QueryFacetButton
         aria-disabled={isIdle || undefined}
         arrow={arrow}
+        {...(segment === first && sorted !== undefined
+          ? { "aria-label": sorted }
+          : {})}
         icon={segment.icon}
         iconOnly={segment.iconOnly}
         label={segment.label}
@@ -77,7 +80,7 @@ export function QueryFacet(
         {opens ? (
           <QueryMenuPopover
             closeOnPick={segment.closeOnPick ?? menu?.multiple !== true}
-            menu={menu}
+            menu={menu && { ...menus, ...menu }}
             onOpen={segment.onOpen}
             panel={panel}
             title={segment.title ?? segment.label}

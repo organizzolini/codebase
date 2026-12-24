@@ -1,10 +1,17 @@
-import { useEffect, useRef as useReference, useState } from "react";
+import { useState } from "react";
 
 import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QuerySearch } from "./components/query-search/query-search";
+import { useQueryMenuFocus } from "./hooks/use-query-menu-focus/use-query-menu-focus";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
-import { hasBox, listRows, readKey } from "./query-menu-tree.utilities";
+import {
+  hasBox,
+  listPickedBranches,
+  listRows,
+  noteShared,
+  readKey,
+} from "./query-menu-tree.utilities";
 
 import type {
   QueryMenuLimit,
@@ -34,10 +41,16 @@ export interface QueryMenuTreeProperties {
    */
   multiple: boolean;
   /**
+   * Notes matches that share a name with the branch of each.
+   */
+  noteBranches?: boolean | undefined;
+  /**
    * Called with a lazy branch's value as it first opens.
    */
   onExpand?: ((value: string) => void) | undefined;
   onValueChange: (value: string[]) => void;
+  /** Enter in the search box presses the first match. */
+  pickOnEnter?: boolean | undefined;
   /** What the empty search box says, else "Search…". */
   placeholder?: string | undefined;
   /**
@@ -49,6 +62,8 @@ export interface QueryMenuTreeProperties {
         onValueChange: (value: string[]) => void;
         value: readonly string[];
       };
+  /** Opens the branches leading to a pick on mount. */
+  revealPicks?: boolean | undefined;
   /**
    * Said in place of "No results", as while options are on their way.
    */
@@ -85,17 +100,21 @@ export function QueryMenuTree(
 
   // 🪝 Hooks
   const [query, setQuery] = useState("");
-  const { open: openKeys, toggle } = useQueryMenuOpen(items, onExpand);
-  // The row holding the tree's one tab stop, and the row to move focus to.
-  const [active, setActive] = useState<string | undefined>();
-  const [focusRequest, setFocusRequest] = useState<{ key: string }>();
-  const treeReference = useReference<HTMLDivElement>(null);
+  const { open: openKeys, toggle } = useQueryMenuOpen(
+    items,
+    onExpand,
+    properties.revealPicks === true ? listPickedBranches(items, value) : [],
+  );
+
+  const listed = listRows(items, { open: openKeys, query });
+  const rows =
+    properties.noteBranches === true && query.trim() !== ""
+      ? noteShared(items, listed)
+      : listed;
+  const { activeKey, moveTo, setActive, treeReference } =
+    useQueryMenuFocus(rows);
 
   // 🏗 Setup
-  const rows = listRows(items, { open: openKeys, query });
-  const activeKey = rows.some((row) => row.key === active)
-    ? active
-    : rows[0]?.key;
   const picks = useQueryMenuPicks(rows, {
     limit,
     multiple,
@@ -117,10 +136,6 @@ export function QueryMenuTree(
       picks.pick(row);
     }
   };
-  const moveTo = (next: string): void => {
-    setActive(next);
-    setFocusRequest({ key: next });
-  };
   const handleKeyDown = (
     event: KeyboardEvent<HTMLElement>,
     row: QueryMenuRow,
@@ -140,16 +155,6 @@ export function QueryMenuTree(
     }
   };
 
-  // ♻️ Lifecycle
-  useEffect(() => {
-    const found =
-      treeReference.current?.querySelectorAll<HTMLElement>('[role="treeitem"]');
-
-    [...(found ?? [])]
-      .find((entry) => entry.dataset["key"] === focusRequest?.key)
-      ?.focus();
-  }, [focusRequest, treeReference]);
-
   // 🏁 Early Returns
 
   // 🎨 Markup
@@ -167,6 +172,13 @@ export function QueryMenuTree(
           }
         }}
         onChange={setQuery}
+        onEnter={() => {
+          const [first] = rows;
+
+          if (properties.pickOnEnter === true && query !== "" && first) {
+            handlePress(first);
+          }
+        }}
         placeholder={placeholder}
         query={query}
       />

@@ -64,6 +64,7 @@ export type {
   QueryFacetOptions,
   QueryFacetSegmentModel,
   QueryMenuModel,
+  QueryMenuOptions,
   QueryStripAdditions,
   QueryStripFold,
   QueryStripModel,

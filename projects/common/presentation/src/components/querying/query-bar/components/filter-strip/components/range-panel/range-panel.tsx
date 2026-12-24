@@ -4,7 +4,10 @@ import { Button } from "../../../../../../ui/button";
 import { Checkbox } from "../../../../../../ui/checkbox";
 import { Input } from "../../../../../../ui/input";
 
-import type { QueryRangeFilter } from "../../../../query-bar.types";
+import type {
+  QueryRangeFilter,
+  QueryRangeLimits,
+} from "../../../../query-bar.types";
 import type { ReactNode, SubmitEvent } from "react";
 
 // 🔖 Type
@@ -13,6 +16,10 @@ import type { ReactNode, SubmitEvent } from "react";
 export interface RangePanelProperties {
   bounds: QueryRangeFilter;
   className?: string | undefined;
+  /**
+   * What typed bounds must keep to; the form refuses others.
+   */
+  limits?: QueryRangeLimits | undefined;
   onApply: (bounds: QueryRangeFilter) => void;
   /**
    * Why no bounds can be applied inside, or outside, when none can.
@@ -34,6 +41,7 @@ export function RangePanel(
     onApply,
     toBlocked,
   } = properties;
+  const { maximum, minimum, step = "any" } = properties.limits ?? {};
 
   // 🪝 Hooks
   const outsideId = useId();
@@ -85,10 +93,12 @@ export function RangePanel(
         >
           <span className="w-12">{label}</span>
           <Input
+            max={maximum}
+            min={minimum}
             onChange={(event) => {
               onChange(event.target.value);
             }}
-            step="any"
+            step={step}
             type="number"
             value={value}
           />

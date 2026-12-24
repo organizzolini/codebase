@@ -11,7 +11,7 @@ import type {
   QueryAttributeRow,
   QueryCatalog,
   QueryCatalogNodeOption,
-  QueryCatalogOption,
+  QueryPickLook,
   QueryState,
 } from "../../query-bar.types";
 import type { SelectMenu } from "./select-strip.types";
@@ -39,7 +39,7 @@ export function toSelectMenu(
   const items = toNodes(rows, ATTRIBUTE_PREFIX);
   const { ranks, sections } = toSections(offered, attributes);
   const options = catalog.metrics ?? [];
-  const measured = new Map<string, Pick<QueryCatalogOption, "icon" | "name">>();
+  const measured = new Map<string, QueryPickLook>();
 
   for (const slug of metrics) {
     measured.set(
@@ -109,17 +109,11 @@ function toSections(
   selected: readonly string[],
 ): {
   ranks: Map<string, number>;
-  sections: Map<
-    string | undefined,
-    Map<string, Pick<QueryCatalogOption, "icon" | "name">>
-  >;
+  sections: Map<string | undefined, Map<string, QueryPickLook>>;
 } {
   const found = new Map<string, QueryAttribute>();
   const ranks = new Map<string, number>();
-  const sections = new Map<
-    string | undefined,
-    Map<string, Pick<QueryCatalogOption, "icon" | "name">>
-  >();
+  const sections = new Map<string | undefined, Map<string, QueryPickLook>>();
 
   for (const attribute of attributes) {
     const heading = attribute.select?.heading;
@@ -133,9 +127,7 @@ function toSections(
   for (const slug of selected) {
     const attribute = found.get(slug);
     const heading = attribute?.select?.heading;
-    const chosen =
-      sections.get(heading) ??
-      new Map<string, Pick<QueryCatalogOption, "icon" | "name">>();
+    const chosen = sections.get(heading) ?? new Map<string, QueryPickLook>();
 
     sections.set(
       heading,
