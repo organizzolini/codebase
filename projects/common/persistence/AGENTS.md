@@ -125,6 +125,12 @@ grants when a migrating application of the project (API or CLI) starts
 `pg_read_all_data` or DuckLake access: DuckDB reads server files as the
 database server, so either would expose them.
 
+CI never runs `docker:push`, only a release does, and a failure there stops every
+project's release. After changing `infrastructure/docker-compose.yml`, pipe its
+`docker compose build --print` output into `docker buildx bake -f -` on a
+`docker-container` builder. It refuses a file outside the workspace, such as
+`/dev/null`, which a newer Docker Compose than the runner's allows on its own.
+
 ## Rules this package holds
 
 - **Never read an unprefixed `POSTGRES_*` variable.** They are the shared
