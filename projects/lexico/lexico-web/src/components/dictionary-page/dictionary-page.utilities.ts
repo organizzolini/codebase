@@ -94,6 +94,7 @@ export async function readDictionary(
   const shown = toShownQuery(value);
   const ahead = await readResults({
     depth: shown.grouping?.levels.length ?? 0,
+    pageSizes: catalog.pageSizes,
     readLevel,
     readRows,
     value: shown,

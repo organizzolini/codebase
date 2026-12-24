@@ -1,4 +1,3 @@
-import { DEFAULT_PAGE_SIZE } from "../../../query-bar/query-bar.constants";
 import { toPathKey } from "../../query-link.utilities";
 import { withHeadingPagination } from "../use-open-paths/use-open-paths.utilities";
 
@@ -15,7 +14,8 @@ import type {
 export function useHeadingPaging(
   properties: Readonly<UseHeadingPagingProperties>,
 ): UseHeadingPagingResult {
-  const { drawn, onChange, onResize, path, value } = properties;
+  const { defaultPageSize, drawn, onChange, onResize, path, value } =
+    properties;
 
   // 🪝 Hooks
 
@@ -23,11 +23,13 @@ export function useHeadingPaging(
 
   // 💪 Handlers
   const paginate: UseHeadingPagingResult["paginate"] = (pagination) => {
-    if (pagination.size !== (value.pagination?.size ?? DEFAULT_PAGE_SIZE)) {
+    if (pagination.size !== (value.pagination?.size ?? defaultPageSize)) {
       onResize(toPathKey(path));
     }
 
-    onChange(withHeadingPagination(value, path, { drawn, pagination }), {
+    const change = { defaultPageSize, drawn, pagination };
+
+    onChange(withHeadingPagination(value, path, change), {
       resetScroll: false,
     });
   };

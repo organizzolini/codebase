@@ -1,11 +1,9 @@
 import { Filter } from "lucide-react";
 
-import {
-  toCallerMenu,
-  toGroupNodes,
-} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { setSlice, toFold, toListOptions } from "../../query-bar.utilities";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
@@ -14,6 +12,7 @@ import {
 } from "./components/text-panel/text-panel";
 import { toTextFacet } from "./components/text-panel/text-panel.utilities";
 import {
+  toChangedRules,
   toDiscreteFacet,
   toOpener,
   toRangeFacet,
@@ -69,7 +68,7 @@ export function FilterStrip(
   const opener = toOpener(
     catalog,
     rules,
-    toGroupNodes(catalog.attributes, false, failedAttributes),
+    toGroupRows(catalog.attributes, false, failedAttributes),
   );
   const { targets, texts, toLimit, toPicked } = opener;
 
@@ -83,17 +82,14 @@ export function FilterStrip(
       ),
     );
   };
-  const handleToggled = (_next: string[], toggled: string[]): void => {
-    handleRules(toPicked(toggled));
+  const handlePick = (next: readonly string[]): void => {
+    const { added, removed } = toChanges(opener.picked, next);
+    const toggled = [...added, ...removed];
+
+    if (toggled.length > 0) {
+      handleRules(toChangedRules(rules, toggled, catalog.attributes));
+    }
   };
-  const menu = toCallerMenu(
-    {
-      items: opener.items,
-      onChange: handleToggled,
-      value: opener.picked,
-    },
-    { items, onPick, picked },
-  );
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -132,10 +128,10 @@ export function FilterStrip(
 
     if (rule.operator === "BETWEEN") {
       facets.push(toRangeFacet(rule, context));
+    } else if (texts.has(rule)) {
+      facets.push(toTextFacet(rule, context));
     } else {
-      const toValueFacet = texts.has(rule) ? toTextFacet : toDiscreteFacet;
-
-      facets.push(toValueFacet(rule, context));
+      facets.push(toDiscreteFacet(rule, context));
     }
   }
 
@@ -147,16 +143,19 @@ export function FilterStrip(
   return (
     <QueryStrip
       added={properties.facets}
+      caller={{ items, onPick, picked }}
       className={className}
       fold={toFold(properties, "filter")}
       model={{
         facets,
         icon,
         menu: {
-          ...menu,
+          items: opener.items,
           limit: toLimit(toPicked),
           multiple: true,
           onExpand: onLoadOptions,
+          onValueChange: handlePick,
+          value: opener.picked,
           verb: "Filter",
         },
         title: "Filter",

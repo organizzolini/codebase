@@ -1,27 +1,25 @@
 import { Layers } from "lucide-react";
 
-import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
-import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  listOffered,
-  setSlice,
-  toChanges,
-  toFold,
-  toListOptions,
-} from "../../query-bar.utilities";
+  toAttributeTree,
+  toGroupRows,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import {
   toBulkChanges,
   toGrouping,
-  toGroupingLimit,
+  toGroupOpener,
   toLevelFacet,
-  toPartialNodes,
   toPicks,
   toToggleOrder,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
+  QueryAttributeRow,
   QueryBarStripProperties,
   QueryPickChanges,
 } from "../../query-bar.types";
@@ -74,17 +72,14 @@ export function GroupStrip(
   // 🏗 Setup
   const levels = value.grouping?.levels ?? [];
   const filters = value.grouping?.filters ?? [];
-  // The opener ticks each unrestricted level, and each narrowed level's filters.
-  const unrestricted = new Set(levels);
-
-  for (const filter of filters) {
-    unrestricted.delete(filter.slice(0, filter.indexOf("/")));
-  }
-
-  const picked = [...filters, ...unrestricted];
-
-  const maximum = catalog.limits?.groupingFilters;
-  const limit = toGroupingLimit({ filters, levels }, maximum);
+  const { items, limit, picked } = toGroupOpener(
+    { filters, levels },
+    toAttributeTree<QueryAttributeRow>(
+      toGroupRows(catalog.attributes, true, failedAttributes),
+      "group",
+    ).nodes,
+    catalog.limits?.groupingFilters,
+  );
 
   // 💪 Handlers
   const handleLevels = (next: readonly string[]): void => {
@@ -146,14 +141,7 @@ export function GroupStrip(
         hint,
         icon,
         menu: {
-          items: toPartialNodes(
-            toGroupNodes(
-              listOffered(catalog.attributes, "group"),
-              true,
-              failedAttributes,
-            ),
-            [...levels, ...filters],
-          ),
+          items,
           limit,
           multiple: true,
           onExpand: onLoadOptions,

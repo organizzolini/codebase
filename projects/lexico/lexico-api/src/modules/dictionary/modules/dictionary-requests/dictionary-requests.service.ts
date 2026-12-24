@@ -17,6 +17,7 @@ import type {
   DictionaryHeading,
   DictionaryRequest,
   DictionarySelect,
+  DictionarySort,
 } from "./dictionary-requests.types";
 import type {
   FilteringInput,
@@ -88,6 +89,25 @@ export class DictionaryRequestsService {
     return path;
   }
 
+  /** The sort levels, each in the catalog, at most one of them by count. */
+  private sortsOf(query: QueryInputValue): DictionarySort[] {
+    const catalog = this.catalogService.catalog();
+    const sorts = query.sorting?.levels ?? [];
+
+    for (const { field } of sorts) {
+      if (!catalog.sorts.some(({ slug }) => slug === field)) {
+        throw notFound("sort", field);
+      }
+    }
+    if (sorts.filter(({ field }) => field === "count").length > 1) {
+      throw new GraphQLError("A sorting takes at most one count level.", {
+        extensions: { code: "BAD_USER_INPUT" },
+      });
+    }
+
+    return sorts;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -138,13 +158,7 @@ export class DictionaryRequestsService {
     );
     const levels = query.grouping?.levels ?? [];
     const path = this.pathOf(query.path ?? [], levels);
-    const sorts = query.sorting?.levels ?? [];
-
-    for (const { field } of sorts) {
-      if (!catalog.sorts.some(({ slug }) => slug === field)) {
-        throw notFound("sort", field);
-      }
-    }
+    const sorts = this.sortsOf(query);
 
     return { chosen, levels, pagination: query.pagination, path, sorts };
   }

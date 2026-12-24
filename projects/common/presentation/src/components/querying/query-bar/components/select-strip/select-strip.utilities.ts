@@ -8,11 +8,13 @@ import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 
 import type {
   QueryAttribute,
+  QueryAttributeRow,
   QueryCatalog,
   QueryCatalogNodeOption,
+  QueryCatalogOption,
   QueryState,
 } from "../../query-bar.types";
-import type { Heading, SelectChoice, SelectMenu } from "./select-strip.types";
+import type { SelectMenu } from "./select-strip.types";
 
 // 🌎 Public Functions
 
@@ -20,24 +22,24 @@ import type { Heading, SelectChoice, SelectMenu } from "./select-strip.types";
 export function toSelectMenu(
   catalog: QueryCatalog,
   selecting: QueryState["selecting"],
+  tree: readonly QueryAttributeRow[],
 ): SelectMenu {
   const { attributes = [], metrics = [] } = selecting ?? {};
   const offered = listOffered(catalog.attributes, "select");
-  const { headings, rows } = toRows(offered);
+  const { headings, rows } = toRows(tree);
 
-  // A heading's branch is drawn whole, with its own categories beneath it.
-  for (const [heading, { options: beneath, row }] of headings) {
-    row.node = toPlainWhenFlat({
-      children: toNodes(beneath, ATTRIBUTE_PREFIX),
-      label: heading,
-      value: `heading:${heading}`,
+  for (const [heading, members] of headings) {
+    heading.node = toPlainWhenFlat({
+      children: toNodes(members, ATTRIBUTE_PREFIX),
+      label: heading.name,
+      value: `heading:${heading.name}`,
     });
   }
 
   const items = toNodes(rows, ATTRIBUTE_PREFIX);
   const { ranks, sections } = toSections(offered, attributes);
   const options = catalog.metrics ?? [];
-  const measured = new Map<string, SelectChoice>();
+  const measured = new Map<string, Pick<QueryCatalogOption, "icon" | "name">>();
 
   for (const slug of metrics) {
     measured.set(
@@ -65,30 +67,34 @@ export function toSelectMenu(
 
 // 🔏 Private Functions
 
-/** The menu's rows: one per heading as first met, the rest at the top. */
-function toRows(attributes: readonly QueryAttribute[]): {
-  headings: Map<string, Heading>;
+/**
+ * The menu's options as first met: one standing for each heading, over its
+ * members, and the rest at the top.
+ */
+function toRows(attributes: readonly QueryAttributeRow[]): {
+  headings: Map<QueryCatalogNodeOption, QueryCatalogNodeOption[]>;
   rows: QueryCatalogNodeOption[];
 } {
-  const headings = new Map<string, Heading>();
+  const found = new Map<string, QueryCatalogNodeOption>();
+  const headings = new Map<QueryCatalogNodeOption, QueryCatalogNodeOption[]>();
   const rows: QueryCatalogNodeOption[] = [];
 
   for (const attribute of attributes) {
-    const { note, select } = attribute;
-    const option = { ...attribute, note: select?.note ?? note };
-    const heading = select?.heading;
-    const found = headings.get(heading ?? "");
+    const name = attribute.select?.heading;
 
-    if (heading === undefined) {
-      rows.push(option);
-    } else if (found === undefined) {
-      const row = { name: heading, slug: heading };
-
-      headings.set(heading, { options: [option], row });
-      rows.push(row);
-    } else {
-      found.options.push(option);
+    if (name === undefined) {
+      rows.push(attribute);
+      continue;
     }
+
+    const heading = found.get(name) ?? { name, slug: name };
+
+    if (!found.has(name)) {
+      found.set(name, heading);
+      rows.push(heading);
+    }
+
+    headings.set(heading, [...(headings.get(heading) ?? []), attribute]);
   }
 
   return { headings, rows };
@@ -103,11 +109,17 @@ function toSections(
   selected: readonly string[],
 ): {
   ranks: Map<string, number>;
-  sections: Map<string | undefined, Map<string, SelectChoice>>;
+  sections: Map<
+    string | undefined,
+    Map<string, Pick<QueryCatalogOption, "icon" | "name">>
+  >;
 } {
   const found = new Map<string, QueryAttribute>();
   const ranks = new Map<string, number>();
-  const sections = new Map<string | undefined, Map<string, SelectChoice>>();
+  const sections = new Map<
+    string | undefined,
+    Map<string, Pick<QueryCatalogOption, "icon" | "name">>
+  >();
 
   for (const attribute of attributes) {
     const heading = attribute.select?.heading;
@@ -119,11 +131,16 @@ function toSections(
   }
 
   for (const slug of selected) {
-    const heading = found.get(slug)?.select?.heading;
-    const chosen = sections.get(heading) ?? new Map<string, SelectChoice>();
-    const choice = found.get(slug) ?? { name: slug };
+    const attribute = found.get(slug);
+    const heading = attribute?.select?.heading;
+    const chosen =
+      sections.get(heading) ??
+      new Map<string, Pick<QueryCatalogOption, "icon" | "name">>();
 
-    sections.set(heading, chosen.set(`${ATTRIBUTE_PREFIX}${slug}`, choice));
+    sections.set(
+      heading,
+      chosen.set(`${ATTRIBUTE_PREFIX}${slug}`, attribute ?? { name: slug }),
+    );
   }
 
   return { ranks, sections };

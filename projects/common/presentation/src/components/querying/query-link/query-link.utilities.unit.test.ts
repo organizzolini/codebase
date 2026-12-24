@@ -52,7 +52,7 @@ describe("query-link utilities", () => {
     };
 
     it("takes the query's page at the top", () => {
-      expect(toLevelPage(paged, [])).toStrictEqual({
+      expect(toLevelPage(paged, [], 50)).toStrictEqual({
         page: 4,
         query: paged,
         size: 25,
@@ -60,7 +60,7 @@ describe("query-link utilities", () => {
     });
 
     it("starts an opened heading at page 1 with the query's size", () => {
-      const level = toLevelPage(paged, ["color/red"]);
+      const level = toLevelPage(paged, ["color/red"], 50);
 
       expect(level.page).toBe(1);
       expect(level.query.pagination).toStrictEqual({ page: 1, size: 25 });
@@ -69,8 +69,18 @@ describe("query-link utilities", () => {
     it("reads an opened heading's page from the query, by its path", () => {
       const open = { ...paged, open: { "color/red>shape/round": 3 } };
 
-      expect(toLevelPage(open, ["color/red", "shape/round"]).page).toBe(3);
+      expect(toLevelPage(open, ["color/red", "shape/round"], 50).page).toBe(3);
     });
+
+    it.each([[[]], [["color/red"]]])(
+      "names the default size at %j when the query names none",
+      (path) => {
+        const level = toLevelPage(NOTHING_OPEN, path, 10);
+
+        expect(level.size).toBe(10);
+        expect(level.query.pagination).toStrictEqual({ page: 1, size: 10 });
+      },
+    );
   });
 
   describe(readQuery, () => {

@@ -21,6 +21,7 @@ import {
   NO_SCORES,
   SIMILAR_MAXIMUM_LENGTH,
   TEXT_SOURCES,
+  TEXT_STATEMENT_TIMEOUT,
 } from "./dictionary-filter-sql.constants";
 import {
   analyticalList,
@@ -31,6 +32,7 @@ import {
   matchTier,
   notFound,
   similarTier,
+  textRelation,
   translationTier,
 } from "./dictionary-filter-sql.utilities";
 
@@ -73,6 +75,23 @@ export class DictionaryFilterSqlService {
     return new GraphQLError(message, {
       extensions: { code: "BAD_USER_INPUT" },
     });
+  }
+
+  /** A tree compiled as far as it goes without Postgres, refusing a bad one. */
+  private build(filtering: FilteringInput | undefined): {
+    bound: unknown[];
+    compilation: FilterCompilation;
+    matched: string | undefined;
+  } {
+    const { parameters: bound, writer } = this.writer();
+    const compilation: FilterCompilation = {
+      analytical: [],
+      postgres: writer,
+      texts: [],
+    };
+    const matched = filtering && this.compileNode(compilation, filtering.root);
+
+    return { bound, compilation, matched };
   }
 
   /** `and` keeps lemmas every child has, `or` any; the best score wins. */
@@ -181,15 +200,14 @@ export class DictionaryFilterSqlService {
       values: readonly string[];
     },
   ): string | undefined {
-    if (values.some((value) => value.includes("\0"))) {
-      throw this.badInput("A filter value holds a null character.");
-    }
-
-    const queries = values
-      .map((value) => value.trim().toLowerCase())
-      .filter((value) => this.toLatin(value) !== "");
+    const queries = this.queriesOf(values);
 
     if (queries.length === 0) return undefined;
+
+    const key = JSON.stringify([sources, operator, queries]);
+    const found = texts.findIndex((text) => text.key === key);
+
+    if (found !== -1) return textRelation(found);
 
     const tiers = sources.flatMap((source) =>
       this.tiersOf(postgres, source, { operator, queries }),
@@ -204,12 +222,13 @@ export class DictionaryFilterSqlService {
     // Without a ranking every score is null, so only ids are needed.
     const index = texts.push({
       isScored,
+      key,
       sql: isScored
         ? `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as tiers group by lexeme_id`
         : `select lexeme_id from (${union}) as tiers`,
     });
 
-    return `select lexeme_id, score, latin_score from text_${String(index - 1)}`;
+    return textRelation(index - 1);
   }
 
   /** The enclitics of the values that `matches` or `is similar to` compare with Latin. */
@@ -261,12 +280,23 @@ export class DictionaryFilterSqlService {
         ? `${condition}, ${joinedScores("score")} as scores, ${joinedScores("latin_score")} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and ${live} having count(*) > 0`
         : `${condition}, null::text as scores, null::text as latin_scores from ${lexemes} as lexemes where ${live} and lexemes.id in (${sql}) having count(*) > 0`;
     });
-    const rows = await this.lexemeRepository.manager.query<TextMatches[]>(
-      selects.join(" union all "),
-      [...parameters],
-    );
+    const rows = await this.queryText<TextMatches[]>({
+      parameters: [...parameters],
+      sql: selects.join(" union all "),
+    });
 
     return new Map(rows.map((row) => [row.condition, row]));
+  }
+
+  /** A text condition's values as searched, each once, blanks dropped. */
+  private queriesOf(values: readonly string[]): string[] {
+    if (values.some((value) => value.includes("\0"))) {
+      throw this.badInput("A filter value holds a null character.");
+    }
+
+    return [
+      ...new Set(values.map((value) => value.trim().toLowerCase())),
+    ].filter((value) => this.toLatin(value) !== "");
   }
 
   /** The similar tier of a term long enough for an edit. */
@@ -306,7 +336,7 @@ export class DictionaryFilterSqlService {
       queries,
     }: { operator: ConditionOperator; queries: readonly string[] },
   ): string[] {
-    const terms = queries.map((query) => this.toLatin(query));
+    const terms = [...new Set(queries.map((query) => this.toLatin(query)))];
 
     if (operator === ConditionOperator.SIMILAR_TO) {
       return this.withHosts(source, terms).flatMap((term) =>
@@ -373,20 +403,19 @@ export class DictionaryFilterSqlService {
 
   // 🌎 Public Methods
 
+  /** Refuses a bad tree, asking Postgres nothing. */
+  public check(filtering: FilteringInput | undefined): void {
+    this.build(filtering);
+  }
+
   /**
    * Selects `lexeme_id, score, latin_score` in DuckDB, one row per live lemma; scores are null without a scored condition. Placeholders start at `$1`.
    */
   public async compile(
     filtering: FilteringInput | undefined,
   ): Promise<CompiledFilter> {
-    const parameters: unknown[] = [];
-    const { parameters: bound, writer } = this.writer();
-    const compilation: FilterCompilation = {
-      analytical: parameters,
-      postgres: writer,
-      texts: [],
-    };
-    const matched = filtering && this.compileNode(compilation, filtering.root);
+    const { bound, compilation, matched } = this.build(filtering);
+    const { analytical: parameters } = compilation;
     const found = await this.matchesOf(compilation.texts, bound);
     const relations = compilation.texts.map(
       (_, index) =>
@@ -441,5 +470,34 @@ export class DictionaryFilterSqlService {
       joins: expression.join ? [joins[expression.join]] : [],
       value: expression.value,
     };
+  }
+
+  /**
+   * Runs a Postgres text statement under `TEXT_STATEMENT_TIMEOUT`.
+   * @throws a BAD_USER_INPUT error past it.
+   */
+  public async queryText<Rows>({
+    parameters,
+    sql,
+  }: CompiledFilter): Promise<Rows> {
+    try {
+      return await this.lexemeRepository.manager.transaction(
+        async (manager) => {
+          await manager.query(
+            `SET LOCAL statement_timeout = '${TEXT_STATEMENT_TIMEOUT}'`,
+          );
+
+          return manager.query<Rows>(sql, parameters);
+        },
+      );
+    } catch (error) {
+      // Postgres's code for a cancelled statement.
+      if (error instanceof Error && "code" in error && error.code === "57014") {
+        throw this.badInput(
+          "This search takes too long. Try longer or fewer texts.",
+        );
+      }
+      throw error;
+    }
   }
 }

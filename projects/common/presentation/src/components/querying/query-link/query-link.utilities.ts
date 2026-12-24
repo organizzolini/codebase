@@ -1,10 +1,8 @@
 import {
-  DEFAULT_PAGE_SIZE,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
 } from "../query-bar/query-bar.constants";
-import { listAttributes } from "../query-bar/query-bar.utilities";
 
 import {
   OPEN_COUNTED_PAGE,
@@ -34,11 +32,9 @@ export function findUnknownSlug(
   value: QueryState,
 ): QueryUnknownSlug | undefined {
   const filtered = listFilterSlugs(value);
-  // A nested attribute is named like any other.
-  const attributes = listAttributes(catalog.attributes);
 
   for (const { kind, known, slugs } of listNamedSlugs(
-    { ...catalog, attributes },
+    catalog,
     value,
     filtered,
   )) {
@@ -116,11 +112,15 @@ export function toChosen(
 export function toLevelPage(
   value: QueryState,
   path: readonly string[],
+  defaultPageSize: number,
 ): QueryLevelPage {
-  const size = value.pagination?.size ?? DEFAULT_PAGE_SIZE;
+  const size = value.pagination?.size ?? defaultPageSize;
 
   if (path.length === 0) {
-    return { page: value.pagination?.page ?? 1, query: value, size };
+    // A read is given its page and size, so none takes a default of its own.
+    const pagination = value.pagination ?? { page: 1, size };
+
+    return { page: pagination.page, query: { ...value, pagination }, size };
   }
 
   const page = value.open?.[toPathKey(path)] ?? 1;
@@ -303,12 +303,7 @@ function toOffered({
   const offered: Record<
     QueryAttribute["strips"][number],
     QueryCatalogOption[]
-  > = {
-    filter: [],
-    group: [],
-    select: [],
-    sort: [...sorts],
-  };
+  > = { filter: [], group: [], select: [], sort: [...sorts] };
 
   for (const attribute of attributes) {
     for (const strip of attribute.strips) offered[strip].push(attribute);

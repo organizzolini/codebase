@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "projects/sempientor/sempientor-core",
   "tags": [
+    "domain:sempientor",
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",

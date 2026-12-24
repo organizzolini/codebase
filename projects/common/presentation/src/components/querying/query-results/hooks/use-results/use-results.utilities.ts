@@ -1,4 +1,7 @@
-import { toQueryInput } from "../../../query-bar/query-bar.utilities";
+import {
+  toDefaultPageSize,
+  toQueryInput,
+} from "../../../query-bar/query-bar.utilities";
 import {
   toLevelPage,
   toPathKey,
@@ -33,7 +36,8 @@ import type {
 export async function readResults<TRow>(
   options: Readonly<QueryResultsAheadOptions<TRow>>,
 ): Promise<QueryResultsAhead<TRow>> {
-  const { depth, readLevel, readRows, value } = options;
+  const { depth, pageSizes, readLevel, readRows, value } = options;
+  const defaultPageSize = toDefaultPageSize(pageSizes);
   const request = toRequest(toQueryInput(value));
   const ahead: QueryResultsAhead<TRow> = { levels: [], request, rows: [] };
   let paths: (readonly string[])[] = [[]];
@@ -45,7 +49,7 @@ export async function readResults<TRow>(
     const reads: Promise<QueryLevelAnswer | QueryRowsAnswer<TRow>>[] = [];
 
     for (const path of paths) {
-      const level = toLevelPage(value, path);
+      const level = toLevelPage(value, path, defaultPageSize);
       const asked = toLevelAsked(level, { isHeadings, path, request });
       keys.push(toReadKeys(asked).key);
       reads.push((isHeadings ? readLevel : readRows)(level.query, path));

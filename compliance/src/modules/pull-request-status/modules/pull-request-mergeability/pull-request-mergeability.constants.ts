@@ -8,10 +8,11 @@ import { z } from "zod";
 // request that a person's token can merge.
 /** Reads what decides one pull request's status. */
 export const PULL_REQUEST_MERGEABILITY_QUERY =
-  '{body: (.body // ""), draft, mergeable, merged, sha: .head.sha, state}';
+  '{body: (.body // ""), closedAt: .closed_at, draft, mergeable, merged, sha: .head.sha, state}';
 
 export const pullRequestMergeabilitySchema = z.object({
   body: z.string(),
+  closedAt: z.iso.datetime().nullable(),
   draft: z.boolean(),
   mergeable: z.boolean().nullable(),
   merged: z.boolean(),

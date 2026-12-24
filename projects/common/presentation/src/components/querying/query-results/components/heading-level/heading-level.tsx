@@ -42,12 +42,13 @@ export function HeadingLevel<TRow>(
     settings,
     title = "",
   } = properties;
-  const { depth, readLevel, request, results, value } = settings;
+  const { defaultPageSize, depth, readLevel, request, results, value } =
+    settings;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const level = toLevelPage(value, path);
+  const level = toLevelPage(value, path, defaultPageSize);
   const asked = toLevelAsked(level, {
     isHeadings: true,
     path,

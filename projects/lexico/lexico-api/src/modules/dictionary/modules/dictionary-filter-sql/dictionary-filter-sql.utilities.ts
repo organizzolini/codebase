@@ -174,6 +174,11 @@ export function similarTier(
   });
 }
 
+/** The relation of one text condition's matches. */
+export function textRelation(index: number): string {
+  return `select lexeme_id, score, latin_score from text_${String(index)}`;
+}
+
 /** A translation that is the query, starts with it, holds it or its stem. */
 export function translationTier(
   writer: FilterWriter,

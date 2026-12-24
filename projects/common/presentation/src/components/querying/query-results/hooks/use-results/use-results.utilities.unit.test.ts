@@ -101,6 +101,25 @@ describe("use-results utilities", () => {
       },
     );
 
+    it("reads pages of the catalog's own size", async () => {
+      const readRows = vi
+        .fn<(query: QueryState) => Promise<{ rows: Item[]; total: number }>>()
+        .mockResolvedValue({ rows: [], total: 0 });
+
+      await readResults({
+        depth: 0,
+        pageSizes: [10, 20],
+        readLevel: serveReads().readLevel,
+        readRows,
+        value: { display: [], layout: "list" },
+      });
+
+      expect(readRows.mock.calls[0]?.[0].pagination).toStrictEqual({
+        page: 1,
+        size: 10,
+      });
+    });
+
     it.each<[string, QueryState, string]>([
       ["rows", { display: [], layout: "list" }, "3"],
       ["headings", OPENED, "2"],

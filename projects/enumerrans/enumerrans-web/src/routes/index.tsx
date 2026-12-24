@@ -3,12 +3,12 @@ import {
   stripSearchParams as stripSearchParameters,
 } from "@tanstack/react-router";
 
+import { toQueryCatalog } from "../components/numbers-page/components/numbers-query-bar/numbers-catalog.utilities";
 import { NumbersPage } from "../components/numbers-page/numbers-page";
 import { DEFAULT_LAYOUT } from "../components/numbers-page/numbers-page.constants";
 import {
   queryApi,
   readLimits,
-  toQueryCatalog,
   validateNumbersSearch,
 } from "../components/numbers-page/numbers-page.utilities";
 import { RouteFailure } from "../components/route-failure/route-failure";

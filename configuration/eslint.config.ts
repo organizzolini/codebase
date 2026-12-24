@@ -651,18 +651,18 @@ const MODULE_BOUNDARIES = {
       notDependOnLibsWithTags: ["framework:nestjs"],
       sourceTag: "framework:react",
     },
-    {
-      notDependOnLibsWithTags: ["domain:enumerrans", "domain:lexico"],
-      sourceTag: "domain:caelundas",
-    },
-    {
-      notDependOnLibsWithTags: ["domain:caelundas", "domain:enumerrans"],
-      sourceTag: "domain:lexico",
-    },
-    {
-      notDependOnLibsWithTags: ["domain:caelundas", "domain:lexico"],
-      sourceTag: "domain:enumerrans",
-    },
+    // A domain may import no other; codependix states the same rule.
+    ...[
+      "affirmancy",
+      "caelundas",
+      "enumerrans",
+      "lexico",
+      "meanderaw",
+      "sempientor",
+    ].map((domain) => ({
+      notDependOnLibsWithTags: [`/^domain:(?!${domain}$)/`],
+      sourceTag: `domain:${domain}`,
+    })),
   ],
   enforceBuildableLibDependency: true,
   // `@codebase/observability/testing` builds its logger-context assertion on

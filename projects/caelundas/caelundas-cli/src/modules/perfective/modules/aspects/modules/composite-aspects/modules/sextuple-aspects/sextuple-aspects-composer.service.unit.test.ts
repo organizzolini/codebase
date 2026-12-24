@@ -1,3 +1,4 @@
+import moment from "moment-timezone";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -37,6 +38,26 @@ describe(SextupleAspectsComposerService, () => {
     );
 
     expect(instance).toBeInstanceOf(SextupleAspectsComposerService);
+  });
+
+  it("names a hexagram the same whatever order its bodies are found in", () => {
+    const orders: Body[][] = [
+      ["neptune", "pluto", "mars", "sun", "lunar apogee", "moon"],
+      ["mars", "sun", "lunar apogee", "moon", "neptune", "pluto"],
+    ];
+    const summaries = orders.map(
+      (found) =>
+        service.buildHexagramEvent(
+          found,
+          "forming",
+          moment.utc("2024-07-16T12:00:00.000Z"),
+        )?.summary,
+    );
+
+    expect(summaries).toStrictEqual([
+      "🔯♂️🌙♆♇☀️🌚 Lunar Apogee, Mars, Moon, Neptune, Pluto, Sun hexagram",
+      "🔯♂️🌙♆♇☀️🌚 Lunar Apogee, Mars, Moon, Neptune, Pluto, Sun hexagram",
+    ]);
   });
 
   it("returns false for hexagon sextiles when a sparse arrangement has missing bodies", () => {

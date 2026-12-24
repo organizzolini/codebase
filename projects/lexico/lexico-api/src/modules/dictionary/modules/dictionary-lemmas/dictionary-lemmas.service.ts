@@ -1,7 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
-
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 import { SCORE_FUZZY } from "../search/modules/search-matching/search-matching.constants";
@@ -27,8 +25,6 @@ export class DictionaryLemmasService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @InjectRepository(Lexeme)
-    private readonly lexemeRepository: Repository<Lexeme>,
     @Inject(DictionaryFilterSqlService)
     private readonly filterSqlService: DictionaryFilterSqlService,
     @Inject(DictionaryRequestsService)
@@ -59,38 +55,12 @@ export class DictionaryLemmasService {
 
     if (!statement) return new Map();
 
-    const rows = await this.lexemeRepository.manager.query<
-      { enclitic: string; lexeme_id: string }[]
-    >(statement.sql, statement.parameters);
+    const rows =
+      await this.filterSqlService.queryText<
+        { enclitic: string; lexeme_id: string }[]
+      >(statement);
 
     return new Map(rows.map((row) => [row.lexeme_id, row.enclitic] as const));
-  }
-
-  /** The ranked rows as lemmas with their parts and matches. */
-  private async lemmasOf(
-    input: GraphQLData<QueryInput>,
-    rows: readonly DictionaryPageRow[],
-    selection: ReadonlySet<string>,
-  ): Promise<GraphQLData<DictionaryLemmaEntity>[]> {
-    const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
-    const lemmas = await this.selectionService.lemmasOf(ids, selection);
-    const hosts = rows.some(({ score }) => score !== null)
-      ? await this.hostsOf(input, ids)
-      : new Map<string, string>();
-
-    // A lemma deleted since the copies were made is left out.
-    return rows.flatMap((row) => {
-      const lemma = lemmas.get(String(row.id));
-
-      return lemma
-        ? [
-            {
-              ...lemma,
-              match: this.matchOf(row, lemma.lemma, hosts.get(lemma.id)),
-            },
-          ]
-        : [];
-    });
   }
 
   /** How a scored row matched, or null for a row without a score. */
@@ -120,6 +90,33 @@ export class DictionaryLemmasService {
     };
   }
 
+  /** The ranked rows as lemmas with their parts and matches. */
+  private async rankedLemmasOf(
+    input: GraphQLData<QueryInput>,
+    rows: readonly DictionaryPageRow[],
+    selection: ReadonlySet<string>,
+  ): Promise<GraphQLData<DictionaryLemmaEntity>[]> {
+    const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
+    const lemmas = await this.selectionService.lemmasOf(ids, selection);
+    const hosts = rows.some(({ score }) => score !== null)
+      ? await this.hostsOf(input, ids)
+      : new Map<string, string>();
+
+    // A lemma deleted since the copies were made is left out.
+    return rows.flatMap((row) => {
+      const lemma = lemmas.get(String(row.id));
+
+      return lemma
+        ? [
+            {
+              ...lemma,
+              match: this.matchOf(row, lemma.lemma, hosts.get(lemma.id)),
+            },
+          ]
+        : [];
+    });
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -137,7 +134,7 @@ export class DictionaryLemmasService {
     );
 
     return {
-      lemmas: await this.lemmasOf(input, rows, selection),
+      lemmas: await this.rankedLemmasOf(input, rows, selection),
       pageInfo: {
         ...request.pagination,
         total: Number(rows[0]?.total ?? 0),

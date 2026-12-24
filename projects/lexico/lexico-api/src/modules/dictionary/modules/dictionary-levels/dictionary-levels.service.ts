@@ -153,7 +153,7 @@ export class DictionaryLevelsService {
 
     if (level === undefined) {
       // A bad filter is refused at every depth.
-      await this.filterSqlService.compile(filtering);
+      this.filterSqlService.check(filtering);
 
       return { headings: [], pageInfo: { ...request.pagination, total: 0 } };
     }

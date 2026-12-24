@@ -1,4 +1,7 @@
-import { toQueryInput } from "../query-bar/query-bar.utilities";
+import {
+  toDefaultPageSize,
+  toQueryInput,
+} from "../query-bar/query-bar.utilities";
 
 import { HeadingLevel } from "./components/heading-level/heading-level";
 import { ResultsTable } from "./components/results-table/results-table";
@@ -38,8 +41,10 @@ export function QueryResults<TRow>(
   const isGrouped = shared.depth > 0;
   const settings: QueryResultsSettings<TRow> = {
     ...shared,
+    defaultPageSize: toDefaultPageSize(catalog.pageSizes),
     layout: shared.value.layout === "table" ? "table" : "list",
     metrics: catalog.metrics ?? [],
+    pageSizes: catalog.pageSizes,
     request: toRequest(toQueryInput(shared.value)),
   };
   const content = isGrouped ? (

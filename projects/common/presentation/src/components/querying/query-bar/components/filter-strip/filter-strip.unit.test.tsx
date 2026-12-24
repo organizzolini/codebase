@@ -364,6 +364,30 @@ describe("filter strip", () => {
     expect(button("Two")).toBeDefined();
   });
 
+  it("searches the move menu by an attribute's keywords", async () => {
+    const attributes = CATALOG.attributes.map((attribute) =>
+      attribute.slug === "primes"
+        ? { ...attribute, keywords: ["sieve"] }
+        : attribute,
+    );
+
+    render(
+      <Harness
+        catalog={{ ...CATALOG, attributes }}
+        initial={[EVEN]}
+      />,
+    );
+    const tree = await open("Parity");
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "sieve" },
+    });
+
+    expect(
+      within(tree).getByRole("treeitem", { name: /Primes/u }),
+    ).toBeDefined();
+  });
+
   it("adds another empty rule on the same group beside it", async () => {
     render(<Harness initial={[EVEN, DIGITS]} />);
     await option("Add another");
@@ -407,7 +431,7 @@ describe("filter strip", () => {
     [["40", ""], true, "outside from 40"],
     [["", "100"], true, "outside below 100"],
     [["", ""], true, "any value"],
-  ])("draws the range %j, negated %s, as %s", (values, negated, label) => {
+  ])("draws the range %j as %s", (values, negated, label) => {
     render(<Harness initial={[{ ...DIGITS, negated, values }]} />);
 
     expect(names()).toStrictEqual([
@@ -529,7 +553,7 @@ describe("filter strip", () => {
     ]);
   });
 
-  it("says a negated range is not one", () => {
+  it("says a negated range is outside it", () => {
     render(
       <Harness initial={[{ ...DIGITS, negated: true, values: ["40", ""] }]} />,
     );
@@ -643,36 +667,5 @@ describe("filter strip", () => {
       filtering: { rules: [EVEN] },
     });
     expect(onPick).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["Loading…", []],
-    ["Could not load", ["shapes"]],
-  ])("says %s of a lazy group above nested ones", async (status, failed) => {
-    const children: QueryAttribute[] = [
-      { discrete: {}, name: "Primes", slug: "primes", strips: ["filter"] },
-    ];
-
-    render(
-      <Harness
-        catalog={{
-          ...CATALOG,
-          attributes: [
-            {
-              children,
-              discrete: {},
-              name: "Shapes",
-              slug: "shapes",
-              strips: ["filter"],
-            },
-          ],
-        }}
-        failedAttributes={failed}
-      />,
-    );
-
-    press(await open("Filter"), /^Shapes/);
-
-    expect(screen.getByText(status)).toBeDefined();
   });
 });

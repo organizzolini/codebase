@@ -43,12 +43,13 @@ export function ResultsView<TRow>(
     title = "",
   } = properties;
 
-  const { layout, readRows, request, results, value } = settings;
+  const { defaultPageSize, layout, readRows, request, results, value } =
+    settings;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const level = toLevelPage(value, path);
+  const level = toLevelPage(value, path, defaultPageSize);
   const asked = toLevelAsked(level, {
     isHeadings: false,
     path,

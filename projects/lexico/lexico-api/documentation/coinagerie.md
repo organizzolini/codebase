@@ -38,7 +38,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.
 - **provenance**:
 - **recognise**: Stem of recognisedWordCount, the count of a text's Tokens linked to a dictionary Word.
-- **recorder**:
 - **similar**: Of the similar-to filter operator: matching near spellings of a text.
 - **spot**: Part of findSpot, the place where an inscription was found.
 - **translation**: English sense of a lexeme, a Translation entity joined to lexemes and returned in search results and lexeme types.

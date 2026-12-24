@@ -10,6 +10,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../../src/lexico-api.constants";
 import { ORPHANED_GRAPHQL_TYPES } from "../../src/modules/lexemes/lexemes.constants";
+import { ingestAnalytical } from "../database";
 
 import type { RepositoryOf } from "../word-lookups";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -19,7 +20,14 @@ import type { Server } from "node:http";
 /** Validates the body of a GraphQL response. */
 const graphqlResponseSchema = z.object({
   data: z.record(z.string(), z.unknown()).nullish(),
-  errors: z.array(z.object({ message: z.string() })).optional(),
+  errors: z
+    .array(
+      z.object({
+        extensions: z.object({ code: z.string() }).optional(),
+        message: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 /** The body of a GraphQL response: data, errors, or both. */
@@ -27,6 +35,8 @@ export type GraphqlResponse = z.infer<typeof graphqlResponseSchema>;
 
 /** A lexico GraphQL API served over HTTP from a migrated test database. */
 export interface LexicoGraphqlApplication {
+  /** Copies what is seeded to the analytical tables. */
+  readonly ingest: () => Promise<void>;
   readonly query: (
     document: string,
     variables?: Record<string, unknown>,
@@ -80,6 +90,7 @@ async function serve(
   const endpoint = `${await application.getUrl()}/graphql`;
 
   return {
+    ingest: async (): Promise<void> => ingestAnalytical(database),
     query: async (document, variables): Promise<GraphqlResponse> => {
       const response = await fetch(endpoint, {
         body: JSON.stringify({ query: document, variables }),
