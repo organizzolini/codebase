@@ -2,6 +2,26 @@
 
 // 🔑 Public Constants
 
+/** Run by `node`: `nx run` puts arguments in a shell. */
+export const CHANGES_CLI =
+  "projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts";
+
+/** What `codometer-cli`'s `start` target sets for `node`. */
+export const CHANGES_ENVIRONMENT = {
+  SWC_NODE_PROJECT:
+    "projects/ic-suite/codometer/codometer-cli/configuration/tsconfig.json",
+};
+
+/** The configuration that declares what a change lists. */
+export const CHANGES_CONFIGURATION =
+  "configuration/ic-suite/codometer.config.ts";
+
+/** GitHub's limit on a pull request's description. */
+export const MAXIMUM_BODY_CHARACTERS = 65_536;
+
+/** Held back for edits made to the description while the job runs. */
+export const RESERVED_CHARACTERS = 1000;
+
 /** The file `codometer changes` writes, and then the body to save. */
 export const BODY_FILE_NAME = ".pull-request-body.md";
 
@@ -11,6 +31,9 @@ export const CHANGES_PATTERN =
 
 export const PULL_REQUEST_UNSET_MESSAGE =
   "❌ PULL_REQUEST is unset; name the pull request to report on";
+
+export const PULL_REQUEST_BASE_UNSET_MESSAGE =
+  "❌ PULL_REQUEST_BASE is unset; name the branch the pull request targets";
 
 export const NO_BASELINE_MESSAGE =
   "ℹ️ No codometer baseline from main to compare against yet.";
@@ -26,3 +49,12 @@ export const baselineFoundMessage = (url: string): string =>
 /** Reports a step of the report that failed, and what it printed. */
 export const failedMessage = (step: string, reason: string): string =>
   `❌ ${step} failed${reason === "" ? "" : `: ${reason}`}`;
+
+/** The most the section may hold beside the rest of the description. */
+export const maximumSectionCharacters = (body: string): number =>
+  Math.max(
+    1,
+    MAXIMUM_BODY_CHARACTERS -
+      body.replace(CHANGES_PATTERN, "").length -
+      RESERVED_CHARACTERS,
+  );

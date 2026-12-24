@@ -248,7 +248,7 @@ runs:
         cache-suffix: uv-0.12.3
         # Only a job that syncs may save the cache. The first job to finish
         # reserves the key and every later save is refused, so a job that
-        # installs nothing, like `build-projects`, would keep a cache with no
+        # installs nothing, like `end-to-end`, would keep a cache with no
         # packages in it for every sync after it.
         enable-cache: ${{ inputs.python-dependencies }}
         cache-dependency-glob: configuration/python/uv.lock

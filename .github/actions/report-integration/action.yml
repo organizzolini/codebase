@@ -17,6 +17,9 @@ inputs:
   pull-request-number:
     description: The pull request number
     required: false
+  pull-request-base:
+    description: The branch the pull request targets
+    required: false
   target:
     description: The matrix check target being run
     required: true
@@ -52,13 +55,14 @@ runs:
         retention-days: 90
         if-no-files-found: ignore
 
-    # Fetches that baseline, if there is one, and writes the changes against it
-    # into the pull request body. See the `report-codometer-changes` command.
+    # Writes what the pull request changed, compared with its base, into its body.
+    # That baseline gives the bundle sizes. See the `report-codometer-changes` command.
     - name: ⏲️ Report Codometer Changes
       if: inputs.target == 'build-projects' && inputs.is-pull-request == 'true'
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         PULL_REQUEST: ${{ inputs.pull-request-number }}
+        PULL_REQUEST_BASE: ${{ inputs.pull-request-base }}
       shell: bash
       run: |
         NODE_OPTIONS='' node --import @swc-node/register/esm-register \

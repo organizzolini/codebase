@@ -88,6 +88,8 @@ export const environmentSchema = z.object({
   PULL_REQUEST: z.string().optional(),
   /** The pull request author login checked by `verify-codeql`. */
   PULL_REQUEST_AUTHOR: z.string().optional(),
+  /** The branch `PULL_REQUEST` is to be merged into. */
+  PULL_REQUEST_BASE: z.string().optional(),
   RUNNER_TEMP: z.string().optional(),
   TARGET: z.string().optional(),
 });
