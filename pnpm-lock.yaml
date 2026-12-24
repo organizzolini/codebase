@@ -4783,6 +4783,9 @@ importers:
 
   projects/lexico/lexico-cli:
     dependencies:
+      '@codebase/inference':
+        specifier: workspace:*
+        version: link:../../common/inference
       '@codebase/lexico-db':
         specifier: workspace:*
         version: link:../lexico-db

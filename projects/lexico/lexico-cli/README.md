@@ -40,6 +40,7 @@ nx run lexico-cli:start:clear
 | Command | Source |
 | ------- | ------ |
 | `dictionary` | Dictionary entries, resumable with `--startLemma` / `--endLemma` |
+| `embeddings` | Meaning vectors of each lemma's translations; [below](#meaning-vectors) |
 | `wiktionary` | Wiktionary page dumps |
 | `perseus` | The Perseus Digital Library |
 | `latin-library` | The Latin Library |
@@ -64,6 +65,33 @@ missing value — a bare `--startLemma`, or an omitted `--provider`, `--author`,
 or `--text` on `library` and `literature` — is asked for only when standard
 input is a terminal; otherwise the command takes its default of no bound or
 "All". A cancelled prompt, like any error a command throws, exits non-zero.
+
+## Meaning vectors
+
+`embeddings` makes the vectors that search by meaning reads. It is not a stage
+of the pipeline: run it once, after an import has finished.
+
+```bash
+nx run lexico-cli:start:embeddings
+```
+
+It embeds each live lemma's translations, joined with semicolons and cut at a whole
+translation to 8,000 characters (one longer translation alone is cut short), and skips a lemma whose stored vector was made
+from the same text by the same model. A lemma left with no translations loses
+its vector. Each request of 500 lemmas is saved before the next, so a stopped
+run continues where it left off. A full dictionary takes about 110 requests and
+6 minutes, of the 1,000 requests a day OpenRouter allows the key. When the day's
+requests are spent, run it again tomorrow. That count lives in one process, so
+a rerun before the real window ends can instead reach OpenRouter's own limit,
+which is retried and then fails.
+
+It needs `OPENROUTER_API_KEY` and `OPENROUTER_EMBEDDING_MODEL`, a model that
+returns 512 numbers, in `configuration/.env` or the environment. No other
+command needs them. **The translations are sent to a hosted model**
+(OpenRouter).
+
+After changing the model, let this finish before switching the API to it: a
+search compares only vectors of one model.
 
 ## Moving data between databases
 
