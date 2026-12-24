@@ -3,12 +3,11 @@ import {
   toLoadStatus,
   toNodes,
 } from "../../../query-menu-nodes/query-menu-nodes.utilities";
-import { CATEGORY_PREFIX } from "../../query-bar.constants";
+import { CATEGORY_PREFIX, NUMBER_OPERATORS } from "../../query-bar.constants";
 import {
   countFilterNodes,
   findDiscrete,
   findOption,
-  isNumberOperator,
   toChanges,
 } from "../../query-bar.utilities";
 
@@ -219,9 +218,11 @@ export function toOpener(
   texts: ReadonlySet<QueryFilterRule>;
   toLimit: FilterFacetContext["toLimit"];
   toPicked: (toggled: readonly string[]) => QueryFilterRule[];
+  /** The attributes whose numbers are compared in words. */
+  worded: ReadonlySet<string>;
 } {
   const { attributes } = catalog;
-  const { discrete, kinds } = toKinds(attributes);
+  const { discrete, kinds, worded } = toKinds(attributes);
   const branches = toNodes(rows);
   const items = toBranches(branches, discrete, false);
   const targets = toBranches(branches, discrete, true);
@@ -252,6 +253,7 @@ export function toOpener(
     // The caller's rows make no rule.
     toPicked: (toggled) =>
       toChangedRules(rules, splitCallerValues(toggled).catalog, attributes),
+    worded,
   };
 }
 
@@ -264,7 +266,7 @@ export function toPickedValues(
   const ticked = new Set<string>();
 
   for (const rule of rules) {
-    if (isNumberOperator(rule.operator)) {
+    if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
       picked.push(`${RANGE_PREFIX}${rule.field}`);
     } else if (texts.has(rule)) {
       picked.push(`${TEXT_PREFIX}${rule.field}`);
@@ -432,14 +434,21 @@ function toBranches(
 function toKinds(attributes: readonly QueryAttribute[]): {
   discrete: ReadonlyMap<string, string | undefined>;
   kinds: ReadonlyMap<string, readonly QueryAttribute[]>;
+  worded: ReadonlySet<string>;
 } {
   const discrete = new Map<string, string | undefined>();
   const kinds = new Map<string, QueryAttribute[]>();
+  const worded = new Set<string>();
 
   for (const attribute of attributes) {
     if (!attribute.strips.includes("filter")) continue;
 
     const { continuous } = attribute;
+
+    if (continuous?.kind === "number" && continuous.operators) {
+      worded.add(attribute.slug);
+    }
+
     let prefix = continuous?.kind === "number" ? RANGE_PREFIX : undefined;
 
     const operators = continuous?.kind === "text" ? continuous.operators : [];
@@ -456,7 +465,7 @@ function toKinds(attributes: readonly QueryAttribute[]): {
     }
   }
 
-  return { discrete, kinds };
+  return { discrete, kinds, worded };
 }
 
 /** The filter slugs of an attribute's menu values. */

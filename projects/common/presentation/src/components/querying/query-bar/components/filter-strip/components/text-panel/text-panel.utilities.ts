@@ -1,4 +1,5 @@
-import { isNumberOperator, nameOf } from "../../../../query-bar.utilities";
+import { NUMBER_OPERATORS } from "../../../../query-bar.constants";
+import { nameOf } from "../../../../query-bar.utilities";
 import {
   listTextOperators,
   toMoveMenu,
@@ -24,7 +25,7 @@ export function isTextRule(
   { field, operator }: QueryFilterRule,
   attributes: readonly QueryAttribute[],
 ): boolean {
-  if (operator !== "IS") return !isNumberOperator(operator);
+  if (operator !== "IS") return !Object.hasOwn(NUMBER_OPERATORS, operator);
 
   for (const { continuous, discrete, slug } of attributes) {
     if (slug === field) {

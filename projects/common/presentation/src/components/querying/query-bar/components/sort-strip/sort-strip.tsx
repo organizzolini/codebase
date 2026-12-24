@@ -20,9 +20,9 @@ import {
 } from "../../query-bar.utilities";
 
 import {
-  toBulkLevels,
   toPickedLevels,
   toReplaced,
+  toStandingKept,
 } from "./sort-strip.utilities";
 
 import type {
@@ -117,9 +117,9 @@ export function SortStrip(
   // Without the standing default, so that a bulk pick asks for it too.
   const relations = {
     onValueChange: (picked: readonly string[]): void => {
-      const next = toBulkLevels(picked, { ...context, levels: chosen });
-
-      if (next !== undefined) handleLevels(next);
+      const own = { ...context, levels: chosen, standing: undefined };
+      const next = toPickedLevels(picked, own);
+      if (next !== undefined) handleLevels(toStandingKept(next, standing));
     },
     value: named,
   };

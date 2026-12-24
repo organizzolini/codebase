@@ -13,14 +13,14 @@ import type { ReactNode } from "react";
 
 /** The comparison, and what writes its new values. */
 export interface NumberPanelProperties {
-  /**
-   * Why no value can be applied, when none can.
-   */
-  blocked?: string | undefined;
   className?: string | undefined;
   limits?: QueryRangeLimits | undefined;
   onApply: (values: readonly string[]) => void;
   operator: QueryNumberOperator;
+  /**
+   * Why no value can be applied, when none can.
+   */
+  toBlocked?: (() => string | undefined) | undefined;
   values: readonly string[];
 }
 
@@ -32,7 +32,8 @@ export interface NumberPanelProperties {
 export function NumberPanel(
   properties: Readonly<NumberPanelProperties>,
 ): ReactNode {
-  const { blocked, className, limits, onApply, operator, values } = properties;
+  const { className, limits, onApply, operator, toBlocked, values } =
+    properties;
 
   // 🪝 Hooks
   const [from, setFrom] = useState(values[0] ?? "");
@@ -55,7 +56,7 @@ export function NumberPanel(
   const [first = "0", second = first] = typed;
   // Clearing a rule's values removes it, which no cap refuses.
   const isCleared = typed.length === 0 && values.length > 0;
-  let reason = isCleared ? undefined : blocked;
+  let reason = isCleared ? undefined : toBlocked?.();
 
   if (typed.length > 0 && typed.length < boxes.length) {
     reason = "Enter both values.";

@@ -6,7 +6,7 @@ import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { NUMBER_OPERATORS } from "../../query-bar.constants";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
-import { toNumericFacet } from "./components/number-panel/number-panel.utilities";
+import { toNumberFacet } from "./components/number-panel/number-panel.utilities";
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
   TextPanel,
@@ -17,6 +17,7 @@ import {
   toChangedRules,
   toDiscreteFacet,
   toOpener,
+  toRangeFacet,
 } from "./filter-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -72,7 +73,7 @@ export function FilterStrip(
     rules,
     toGroupRows(catalog.attributes, false, failedAttributes),
   );
-  const { targets, texts, toLimit, toPicked } = opener;
+  const { targets, texts, toLimit, toPicked, worded } = opener;
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -136,7 +137,9 @@ export function FilterStrip(
     };
 
     if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
-      facets.push(toNumericFacet(rule, context));
+      const isRange = rule.operator === "BETWEEN" && !worded.has(rule.field);
+      const toFacet = isRange ? toRangeFacet : toNumberFacet;
+      facets.push(toFacet(rule, context));
     } else if (texts.has(rule)) {
       facets.push(toTextFacet(rule, context));
     } else {

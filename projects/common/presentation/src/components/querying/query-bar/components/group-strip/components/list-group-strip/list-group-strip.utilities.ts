@@ -1,28 +1,15 @@
-import {
-  toAttributeTree,
-  toGroupRows,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
-import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
 import { findOption, toChanges } from "../../../../query-bar.utilities";
-import {
-  toLevelHandlers,
-  toPartialNodes,
-  toPlacedNodes,
-} from "../../group-strip.utilities";
+import { toPartialNodes, toPlacedNodes } from "../../group-strip.utilities";
 
-import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
+import { OPTION_TAIL } from "./list-group-strip.constants";
+
+import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
-  QueryFacetModel,
-  QueryMenuModel,
-} from "../../../../../query-strip/query-strip.types";
-import type {
-  QueryAttributeRow,
   QueryCatalog,
   QueryCatalogLimits,
   QueryPickChanges,
   QueryPickLook,
 } from "../../../../query-bar.types";
-import type { LevelCapabilities } from "../../group-strip.types";
 import type {
   LevelDraft,
   TreeContext,
@@ -30,11 +17,6 @@ import type {
 } from "./list-group-strip.types";
 
 // 🌎 Public Functions
-
-/** The attribute an entry is, or is an option of. */
-export function groupOf(entry: string): string {
-  return entry.split("/", 1)[0] ?? entry;
-}
 
 /**
  * The levels after ticks: each joins its group's level, preferring the one
@@ -66,12 +48,14 @@ export function toBulkChanges(
   next: readonly string[],
 ): QueryPickChanges {
   // A narrowed group counts as picked, so that a bulk pick keeps its options.
-  const counted = new Set([
-    ...ticked,
-    ...ticked.map((entry) => groupOf(entry)),
-  ]);
+  const counted = new Set(ticked);
+
+  for (const entry of ticked) counted.add(entry.replace(OPTION_TAIL, ""));
+
   const { added, removed } = toChanges([...counted], next);
-  const cleared = ticked.filter((entry) => removed.includes(groupOf(entry)));
+  const cleared = ticked.filter((entry) =>
+    removed.includes(entry.replace(OPTION_TAIL, "")),
+  );
 
   return { added, removed: [...new Set([...removed, ...cleared])] };
 }
@@ -88,6 +72,7 @@ export function toLevelLimit(
 
   const count = groupingLevels ?? Number.POSITIVE_INFINITY;
   const options = groupingFilters ?? Number.POSITIVE_INFINITY;
+
   return {
     blocks: (added) => {
       const next = toAddedLevels(levels, added, at);
@@ -121,58 +106,36 @@ export function toLevelLook(
     return described;
   }
 
-  const labels: string[] = [];
+  const parts = new Map<string, string[]>();
 
-  for (const [name, names] of toLevelParts(attributes, level)) {
-    labels.push(names.length === 0 ? name : `${name}: ${names.join(", ")}`);
+  for (const entry of level) {
+    const group = entry.replace(OPTION_TAIL, "");
+    const attribute = findOption(attributes, group);
+    const name = attribute?.name ?? group;
+    const names = parts.get(name) ?? [];
+
+    parts.set(name, names);
+
+    if (entry !== group) {
+      const slug = entry.slice(group.length + 1);
+      // Walked here, as the options may not have loaded.
+      const offered = attributes.find((found) => found.slug === group);
+
+      names.push(
+        findOption(offered?.discrete?.options ?? [], slug)?.name ?? slug,
+      );
+    }
   }
+
+  const labels = [...parts].map(([name, names]) =>
+    names.length === 0 ? name : `${name}: ${names.join(", ")}`,
+  );
 
   return {
-    icon: findOption(attributes, groupOf(level[0] ?? ""))?.icon,
+    icon: findOption(attributes, level[0]?.replace(OPTION_TAIL, "") ?? "")
+      ?.icon,
     name: labels.join(", "),
   };
-}
-
-/** A facet per level drawn, the default levels standing as one. */
-export function toListedFacets(
-  catalog: QueryCatalog,
-  context: Readonly<TreeContext>,
-  handlers: Readonly<
-    LevelCapabilities & {
-      onLevels: (levels: readonly (readonly string[])[]) => void;
-      standing: readonly (readonly string[])[];
-    }
-  >,
-): QueryFacetModel[] {
-  const { levels, onLoadOptions } = context;
-  const { onLevels, standing } = handlers;
-  const isStanding = standing.length > 0;
-  const drawn = isStanding ? [[...new Set(standing.flat())]] : levels;
-  const facets: QueryFacetModel[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [index, level] of drawn.entries()) {
-    const look = toLevelLook(catalog, level);
-    const indexes = isStanding ? [...standing.keys()] : [index];
-
-    facets.push({
-      icon: look.icon,
-      // Levels may share a group: the strip keeps each by its place.
-      key: groupOf(level[0] ?? ""),
-      label: look.name,
-      menu: toTreeMenu(isStanding ? context : { ...context, at: index }),
-      onOpen: () => {
-        for (const entry of level) onLoadOptions?.(groupOf(entry));
-      },
-      options: {
-        ...(isStanding ? {} : toListOptions(levels, index, onLevels)),
-        ...toLevelHandlers(indexes, handlers),
-      },
-      title: look.title ?? look.name,
-    });
-  }
-
-  return facets;
 }
 
 /** The levels less what was cleared, from one level or all; empty ones go. */
@@ -197,10 +160,12 @@ export function toRemovedLevels(
 export function toTreeMenu(context: Readonly<TreeContext>): QueryMenuModel {
   const { at, levels, onChanges } = context;
   const ticked = [...new Set(at === undefined ? levels.flat() : levels[at])];
-  const counted = [...ticked, ...ticked.map((entry) => groupOf(entry))];
+  const counted = [...ticked];
+
+  for (const entry of ticked) counted.push(entry.replace(OPTION_TAIL, ""));
 
   return {
-    items: toPartialNodes(context.nodes, ticked),
+    items: toPartialNodes(toPlacedNodes(context.nodes), ticked),
     limit: toLevelLimit(levels, at, context.limits),
     multiple: true,
     onExpand: context.onLoadOptions,
@@ -218,16 +183,6 @@ export function toTreeMenu(context: Readonly<TreeContext>): QueryMenuModel {
   };
 }
 
-/** The whole tree of attributes, as every level's menu lists it. */
-export function toTreeNodes(
-  attributes: QueryCatalog["attributes"],
-  failedAttributes: readonly string[],
-): QueryMenuNode[] {
-  const rows = toGroupRows(attributes, true, failedAttributes);
-
-  return toPlacedNodes(toAttributeTree<QueryAttributeRow>(rows, "group").nodes);
-}
-
 // 🔏 Private Functions
 
 /** Whether an entry is an option, not a group. */
@@ -237,7 +192,7 @@ function isOption(entry: string): boolean {
 
 /** Moves an entry into the level holding its group, else into a new one. */
 function placeEntry(draft: LevelDraft, entry: string): void {
-  const group = groupOf(entry);
+  const group = entry.replace(OPTION_TAIL, "");
   const isWhole = group === entry;
   // The picked level where it holds the group, else the first or last that does.
   let target: string[] | undefined;
@@ -249,7 +204,8 @@ function placeEntry(draft: LevelDraft, entry: string): void {
         target === undefined ||
         (!isWhole && target !== draft.here);
 
-      if (groupOf(held) === group && isPreferred) target = level;
+      if (held.replace(OPTION_TAIL, "") === group && isPreferred)
+        target = level;
     }
   }
 
@@ -257,7 +213,7 @@ function placeEntry(draft: LevelDraft, entry: string): void {
   for (const level of draft.levels) {
     for (const held of level.splice(0)) {
       const isReplaced = isWhole
-        ? groupOf(held) === group
+        ? held.replace(OPTION_TAIL, "") === group
         : level === target && held === group;
 
       if (held !== entry && !isReplaced) level.push(held);
@@ -270,33 +226,4 @@ function placeEntry(draft: LevelDraft, entry: string): void {
   } else {
     target.push(entry);
   }
-}
-
-/** The options' names a level holds of each group, by the group's name. */
-function toLevelParts(
-  attributes: QueryCatalog["attributes"],
-  level: readonly string[],
-): Map<string, string[]> {
-  const parts = new Map<string, string[]>();
-
-  for (const entry of level) {
-    const group = groupOf(entry);
-    const attribute = findOption(attributes, group);
-    const name = attribute?.name ?? group;
-    const names = parts.get(name) ?? [];
-
-    parts.set(name, names);
-
-    if (entry !== group) {
-      const slug = entry.slice(group.length + 1);
-      // Walked here, as the options may not have loaded.
-      const offered = attributes.find((found) => found.slug === group);
-
-      names.push(
-        findOption(offered?.discrete?.options ?? [], slug)?.name ?? slug,
-      );
-    }
-  }
-
-  return parts;
 }

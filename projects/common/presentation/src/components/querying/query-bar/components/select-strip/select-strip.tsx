@@ -8,8 +8,8 @@ import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { toFold } from "../../query-bar.utilities";
 
-import { ATTRIBUTE_PREFIX } from "./select-strip.constants";
-import { toSelecting, toSelectMenu } from "./select-strip.utilities";
+import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
+import { toSelectMenu } from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarFacetStripProperties } from "../../query-bar.types";
@@ -40,9 +40,39 @@ export function SelectStrip(
   const handleChange = (next: readonly string[]): void => {
     if (catalog.requiresSelect === true && next.length === 0) return;
 
-    onChange({ ...value, selecting: toSelecting(next, ranks) });
+    const attributes: string[] = [];
+    const metrics: string[] = [];
+
+    for (const entry of next) {
+      if (entry.startsWith(ATTRIBUTE_PREFIX)) {
+        attributes.push(entry.slice(ATTRIBUTE_PREFIX.length));
+      } else if (entry.startsWith(METRIC_PREFIX)) {
+        metrics.push(entry.slice(METRIC_PREFIX.length));
+      }
+    }
+
+    // A heading at a time, as the facets list them.
+    const ranked: string[][] = [];
+
+    for (const slug of attributes) {
+      (ranked[ranks.get(slug) ?? 0] ??= []).push(slug);
+    }
+
+    onChange({
+      ...value,
+      selecting: {
+        attributes: ranked.flat(),
+        ...(metrics.length === 0 ? {} : { metrics }),
+      },
+    });
   };
   const facets: QueryFacetModel[] = [];
+  const bulk = properties.bulkFacets
+    ? {
+        relations: { onValueChange: handleChange, value: values },
+        verb: "Select",
+      }
+    : undefined;
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const section of chosen) {
@@ -68,16 +98,7 @@ export function SelectStrip(
         label: name,
         menu: toReplaceMenu(
           items,
-          {
-            bulk: properties.bulkFacets
-              ? {
-                  relations: { onValueChange: handleChange, value: values },
-                  verb: "Select",
-                }
-              : undefined,
-            current,
-            picked: values,
-          },
+          { bulk, current, picked: values },
           (next) => {
             const replaced = values.map((entry) =>
               entry === current ? next : entry,

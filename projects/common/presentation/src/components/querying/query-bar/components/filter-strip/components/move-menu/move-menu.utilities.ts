@@ -1,4 +1,4 @@
-import { isNumberOperator } from "../../../../query-bar.utilities";
+import { NUMBER_OPERATORS } from "../../../../query-bar.constants";
 import { RANGE_PREFIX, TEXT_PREFIX } from "../../filter-strip.constants";
 import { TEXT_OPERATORS } from "../text-panel/text-panel.constants";
 
@@ -64,7 +64,7 @@ export function toMoveMenu(
   const { index, onRules, rules, targets, texts } = context;
   let current = rule.field;
 
-  if (isNumberOperator(rule.operator)) {
+  if (Object.hasOwn(NUMBER_OPERATORS, rule.operator)) {
     current = `${RANGE_PREFIX}${rule.field}`;
   } else if (texts.has(rule)) {
     current = `${TEXT_PREFIX}${rule.field}`;
@@ -94,7 +94,7 @@ export function toNumberRule(
     continuous?.kind === "number" ? continuous.operators?.[0] : undefined;
 
   return operator === undefined
-    ? toRangeRule(field)
+    ? { field, operator: "BETWEEN", values: ["", ""] }
     : { field, operator, values: [] };
 }
 
@@ -165,8 +165,8 @@ export function toWithoutKind(
     // An IS beside options picks them, so it is no text rule.
     const isPick = rule.operator === "IS" && attribute?.discrete;
     const isTicked = isText
-      ? !isNumberOperator(rule.operator) && !isPick
-      : isNumberOperator(rule.operator);
+      ? !Object.hasOwn(NUMBER_OPERATORS, rule.operator) && !isPick
+      : Object.hasOwn(NUMBER_OPERATORS, rule.operator);
 
     if (rule.field !== field || !isTicked) others.push(rule);
   }

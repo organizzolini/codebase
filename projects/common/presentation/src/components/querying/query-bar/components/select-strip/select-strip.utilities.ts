@@ -18,31 +18,6 @@ import type { SelectMenu } from "./select-strip.types";
 
 // 🌎 Public Functions
 
-/** A menu's picks as the query's selection, a heading at a time. */
-export function toSelecting(
-  next: readonly string[],
-  ranks: ReadonlyMap<string, number>,
-): NonNullable<QueryState["selecting"]> {
-  const ranked: string[][] = [];
-  const metrics: string[] = [];
-
-  for (const entry of next) {
-    if (entry.startsWith(ATTRIBUTE_PREFIX)) {
-      const slug = entry.slice(ATTRIBUTE_PREFIX.length);
-
-      // Listed as the facets list them.
-      (ranked[ranks.get(slug) ?? 0] ??= []).push(slug);
-    } else if (entry.startsWith(METRIC_PREFIX)) {
-      metrics.push(entry.slice(METRIC_PREFIX.length));
-    }
-  }
-
-  return {
-    attributes: ranked.flat(),
-    ...(metrics.length === 0 ? {} : { metrics }),
-  };
-}
-
 /** The menu of what can be selected; metrics only when the catalog holds some. */
 export function toSelectMenu(
   catalog: QueryCatalog,

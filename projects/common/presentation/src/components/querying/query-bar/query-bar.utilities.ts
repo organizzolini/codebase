@@ -11,6 +11,7 @@ import type {
   QueryAttribute,
   QueryBarStripProperties,
   QueryCatalogOption,
+  QueryFilterCondition,
   QueryFilterNode,
   QueryFilterRule,
   QueryFoldableStrip,
@@ -296,7 +297,16 @@ export function toQueryInput(
 
   // Its callees call nothing, so that a component's call stack has room for it.
   for (const rule of filtering?.rules ?? []) {
-    if (!isUnset(rule)) clauses.push(toClause(rule, toSentValues(rule)));
+    const { field, operator } = rule;
+
+    if (isUnset(rule)) continue;
+
+    if (operator !== "BETWEEN" && isNumberOperator(operator)) {
+      // Leaving it out would show results it should have removed.
+      throw new Error(`No filter node compares ${field}.`);
+    }
+
+    clauses.push(toClause(rule, operator, toSentValues(rule)));
   }
 
   return {
@@ -354,14 +364,10 @@ function isUnset({ values }: QueryFilterRule): boolean {
 
 /** A rule with a value as the API's node, over the values it sends. */
 function toClause(
-  { field, negated, operator }: QueryFilterRule,
+  { field, negated }: QueryFilterRule,
+  operator: QueryFilterCondition["operator"],
   values: string[],
 ): QueryFilterNode {
-  if (operator !== "BETWEEN" && isNumberOperator(operator)) {
-    // Leaving it out would show results it should have removed.
-    throw new Error(`No filter node compares ${field}.`);
-  }
-
   const node = { condition: { field, operator, values } };
 
   return negated === true ? { not: node } : node;

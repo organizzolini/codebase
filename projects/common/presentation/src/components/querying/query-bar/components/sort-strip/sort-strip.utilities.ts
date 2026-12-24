@@ -29,19 +29,6 @@ export function toApplied(
   return applied;
 }
 
-/** The same after a bulk pick, which asks for the standing default too. */
-export function toBulkLevels(
-  picked: readonly string[],
-  { standing, ...context }: Readonly<SortPickContext>,
-): QuerySortLevel[] | undefined {
-  const own = { ...context, standing: undefined };
-
-  // Asked for with others, the default is written in its own order.
-  return toPickedLevels(picked, own)?.map((level) =>
-    level.field === standing?.field ? standing : level,
-  );
-}
-
 /** The levels to write after the opener's picks change, if they do. */
 export function toPickedLevels(
   picked: readonly string[],
@@ -95,6 +82,16 @@ export function toReplaced(
   }
 
   return toApplied(next, field, sets);
+}
+
+/** The levels of a bulk pick: the default, asked for, keeps its order. */
+export function toStandingKept(
+  levels: readonly QuerySortLevel[],
+  standing: QuerySortLevel | undefined,
+): QuerySortLevel[] {
+  return levels.map((level) =>
+    level.field === standing?.field ? standing : level,
+  );
 }
 
 // 🔏 Private Functions

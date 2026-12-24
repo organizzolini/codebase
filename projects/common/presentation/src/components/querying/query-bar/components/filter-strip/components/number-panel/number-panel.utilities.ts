@@ -6,7 +6,6 @@ import {
   findOption,
   isNumberOperator,
 } from "../../../../query-bar.utilities";
-import { toRangeFacet } from "../../filter-strip.utilities";
 import { toMoveMenu, toReplacedRules } from "../move-menu/move-menu.utilities";
 
 import { NumberPanel } from "./number-panel";
@@ -22,62 +21,8 @@ import type { FilterFacetContext } from "../../filter-strip.types";
 
 // 🌎 Public Functions
 
-/** Whether a rule is worded: a number compared other than as a range. */
-export function isComparison(
-  { field, operator }: QueryFilterRule,
-  attributes: readonly QueryAttribute[],
-): boolean {
-  if (operator !== "BETWEEN") return isNumberOperator(operator);
-
-  return toComparing(attributes, field)?.operators !== undefined;
-}
-
-/** A numeric rule's facet: in words where offered, else its range. */
-export function toNumericFacet(
-  rule: QueryFilterRule,
-  context: FilterFacetContext,
-): QueryFacetModel {
-  return isComparison(rule, context.catalog.attributes)
-    ? toNumberFacet(rule, context)
-    : toRangeFacet(rule, context);
-}
-
-// 🔏 Private Functions
-
-/** Why no value can be applied to a comparison, when the cap says none. */
-function toBlockedReason(
-  rule: QueryFilterRule,
-  { index, rules, toLimit }: FilterFacetContext,
-): string | undefined {
-  // Any values count the same, so two stand for those not yet typed.
-  const filled = toReplacedRules(rules, index, { ...rule, values: ["0", "0"] });
-  const cap =
-    countFilterNodes(filled) > countFilterNodes(rules)
-      ? toLimit(() => filled)
-      : undefined;
-
-  return cap?.blocks([rule.field]) === true ? cap.reason : undefined;
-}
-
-/** The limits and operators of a numeric attribute. */
-function toComparing(
-  attributes: readonly QueryAttribute[],
-  field: string,
-):
-  | (QueryRangeLimits & {
-      operators?: readonly QueryNumberOperator[] | undefined;
-    })
-  | undefined {
-  // A loop rather than a callback keeps these call stacks shallow.
-  for (const { continuous, slug } of attributes) {
-    if (slug === field && continuous?.kind === "number") return continuous;
-  }
-
-  return undefined;
-}
-
 /** A comparison's facet: its attribute, operator and value buttons. */
-function toNumberFacet(
+export function toNumberFacet(
   rule: QueryFilterRule,
   context: FilterFacetContext,
 ): QueryFacetModel {
@@ -108,7 +53,19 @@ function toNumberFacet(
     label = `${values.join(" – ")}${values.length < count ? " – …" : ""}`;
   }
 
-  const blocked = toBlockedReason(rule, context);
+  // Any values count the same, so two stand for those not yet typed.
+  const toBlocked = (): string | undefined => {
+    const filled = toReplacedRules(rules, index, {
+      ...rule,
+      values: ["0", "0"],
+    });
+    const cap =
+      countFilterNodes(filled) > countFilterNodes(rules)
+        ? context.toLimit(() => filled)
+        : undefined;
+
+    return cap?.blocks([field]) === true ? cap.reason : undefined;
+  };
 
   return {
     icon: option?.icon,
@@ -136,7 +93,6 @@ function toNumberFacet(
         panel: (close) =>
           // Typed values are of one rule; a replaced one starts from its own.
           createElement(NumberPanel, {
-            blocked,
             key: JSON.stringify(rule),
             limits,
             onApply: (next: readonly string[]) => {
@@ -155,11 +111,31 @@ function toNumberFacet(
               }
             },
             operator: current,
+            toBlocked,
             values: rule.values,
           }),
       },
     ],
   };
+}
+
+// 🔏 Private Functions
+
+/** The limits and operators of a numeric attribute. */
+function toComparing(
+  attributes: readonly QueryAttribute[],
+  field: string,
+):
+  | (QueryRangeLimits & {
+      operators?: readonly QueryNumberOperator[] | undefined;
+    })
+  | undefined {
+  // A loop rather than a callback keeps these call stacks shallow.
+  for (const { continuous, slug } of attributes) {
+    if (slug === field && continuous?.kind === "number") return continuous;
+  }
+
+  return undefined;
 }
 
 /** The menu rows of the operators an attribute offers. */

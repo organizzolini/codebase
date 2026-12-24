@@ -1,17 +1,24 @@
 import { Layers } from "lucide-react";
 
+import {
+  toAttributeTree,
+  toGroupRows,
+} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
+import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
 import { setSlice, toFold } from "../../../../query-bar.utilities";
+import { toLevelHandlers } from "../../group-strip.utilities";
 
 import {
   toAddedLevels,
-  toListedFacets,
+  toLevelLook,
   toRemovedLevels,
   toTreeMenu,
-  toTreeNodes,
 } from "./list-group-strip.utilities";
 
+import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type {
+  QueryAttributeRow,
   QueryBarStripProperties,
   QueryPickChanges,
 } from "../../../../query-bar.types";
@@ -59,7 +66,13 @@ export function ListGroupStrip(
   // 🏗 Setup
   const chosen = value.grouping?.lists ?? [];
   const standing = value.grouping ? [] : (catalog.defaultGroup ?? []);
-  const nodes = toTreeNodes(catalog.attributes, failedAttributes);
+  // The levels standing in for none draw as one, any pick replacing them.
+  const isStanding = standing.length > 0;
+  const drawn = isStanding ? [[...new Set(standing.flat())]] : chosen;
+  const { nodes } = toAttributeTree<QueryAttributeRow>(
+    toGroupRows(catalog.attributes, true, failedAttributes),
+    "group",
+  );
 
   // 💪 Handlers
   const handleLevels = (lists: readonly (readonly string[])[]): void => {
@@ -83,11 +96,31 @@ export function ListGroupStrip(
     onLoadOptions,
   };
   const opener = toTreeMenu(tree);
-  const facets = toListedFacets(catalog, tree, {
-    ...properties,
-    onLevels: handleLevels,
-    standing,
-  });
+  const facets: QueryFacetModel[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const [index, level] of drawn.entries()) {
+    const look = toLevelLook(catalog, level);
+    const indexes = isStanding ? [...standing.keys()] : [index];
+
+    facets.push({
+      icon: look.icon,
+      // Levels may share a group: the strip keeps each by its place.
+      key: level[0]?.split("/", 1)[0] ?? "",
+      label: look.name,
+      menu: isStanding ? opener : toTreeMenu({ ...tree, at: index }),
+      onOpen: () => {
+        for (const entry of level) {
+          onLoadOptions?.(entry.split("/", 1)[0] ?? entry);
+        }
+      },
+      options: {
+        ...(isStanding ? {} : toListOptions(chosen, index, handleLevels)),
+        ...toLevelHandlers(indexes, properties),
+      },
+      title: look.title ?? look.name,
+    });
+  }
 
   // ♻️ Lifecycle
 
