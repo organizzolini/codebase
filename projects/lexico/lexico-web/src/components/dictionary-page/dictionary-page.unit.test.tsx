@@ -139,7 +139,10 @@ describe(DictionaryPage, () => {
     ]);
     expect(screen.getByRole("cell", { name: "1,234" })).toBeDefined();
     expect(screen.getByText("rosa comes from somewhere")).toBeDefined();
-    expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({ attributes });
+    // Forms are read as a table opens, so no page waits for them.
+    expect(api.lemmaRequests[0]?.query.selecting).toStrictEqual({
+      attributes: ["frequency", "etymology", "pronunciation"],
+    });
 
     fireEvent.click(screen.getByRole("button", { name: /declension/iu }));
 

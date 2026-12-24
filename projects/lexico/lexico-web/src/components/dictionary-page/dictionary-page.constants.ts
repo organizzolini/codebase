@@ -89,7 +89,7 @@ export const OPERATORS: Readonly<Record<ConditionOperator, QueryOperator>> = {
   [ConditionOperator.StartsWith]: "STARTS_WITH",
 };
 
-/** Every way the search box looks for a text, which together find what the API's `matches` does. */
+/** Every way the search box looks for a text. */
 export const SEARCH_WAYS: readonly QuerySearchWay[] = [
   { field: "lemma", operator: "STARTS_WITH" },
   { field: "forms", operator: "IS" },

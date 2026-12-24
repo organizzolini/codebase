@@ -212,8 +212,18 @@ export function validateDictionarySearch(
 
 /** The API's query for one heading's page. */
 function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
+  const { selecting, ...query } = toQueryInput(state);
+
   return z.custom<QueryInput>().parse({
-    ...toQueryInput(state),
+    ...query,
+    // A page's forms are many and slow; `loadForms` reads those opened.
+    ...(selecting && {
+      selecting: {
+        attributes: selecting.attributes.filter(
+          (attribute) => attribute !== "inflected-forms",
+        ),
+      },
+    }),
     ...(path.length === 0 ? {} : { path }),
   });
 }
