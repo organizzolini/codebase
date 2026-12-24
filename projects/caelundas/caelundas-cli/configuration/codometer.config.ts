@@ -1,4 +1,5 @@
 import {
+  applicationBundleInput,
   codometerConfiguration,
   compiledJavaScriptTarget,
   directoryLimits,
@@ -11,15 +12,7 @@ export default {
       ...compiledJavaScriptTarget,
       include: ["dist/**/*.js"],
     },
-    // The bundle the image ships, weighed by `codometer-weigh` after `bundle` builds it. The glob
-    // reaches the pnpm store explicitly, since discovery skips `node_modules`.
-    {
-      analyses: ["size"],
-      compression: "none",
-      directory: "../../../dist/caelundas-cli",
-      include: ["**/*", "node_modules/.pnpm/**/*"],
-      name: "Application Bundle",
-    },
+    applicationBundleInput("caelundas-cli"),
   ],
   limits: [
     ...directoryLimits,
