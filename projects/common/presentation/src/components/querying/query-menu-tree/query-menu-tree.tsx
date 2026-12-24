@@ -3,6 +3,7 @@ import { useState } from "react";
 import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QuerySearch } from "./components/query-search/query-search";
 import { useQueryMenuFocus } from "./hooks/use-query-menu-focus/use-query-menu-focus";
+import { useQueryMenuHighlight } from "./hooks/use-query-menu-highlight/use-query-menu-highlight";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 import {
@@ -49,7 +50,7 @@ export interface QueryMenuTreeProperties {
    */
   onExpand?: ((value: string) => void) | undefined;
   onValueChange: (value: string[]) => void;
-  /** Enter in the search box presses the first match. */
+  /** Typing highlights the first match, so Enter picks it. */
   pickOnEnter?: boolean | undefined;
   /** What the empty search box says, else "Search…". */
   placeholder?: string | undefined;
@@ -136,6 +137,12 @@ export function QueryMenuTree(
       picks.pick(row);
     }
   };
+  const search = useQueryMenuHighlight(rows, {
+    isCapped: picks.isCapped,
+    leads: properties.pickOnEnter === true && query.trim() !== "",
+    onMove: setActive,
+    onPress: handlePress,
+  });
   const handleKeyDown = (
     event: KeyboardEvent<HTMLElement>,
     row: QueryMenuRow,
@@ -164,21 +171,15 @@ export function QueryMenuTree(
       data-testid="query-menu-tree"
     >
       <QuerySearch
+        activeId={search.activeId}
         focusSearch={properties.focusSearch}
         label={label}
-        onArrowDown={() => {
-          if (activeKey !== undefined) {
-            moveTo(activeKey);
-          }
+        listId={search.idPrefix}
+        onChange={(next) => {
+          search.clear();
+          setQuery(next);
         }}
-        onChange={setQuery}
-        onEnter={() => {
-          const [first] = rows;
-
-          if (properties.pickOnEnter === true && query !== "" && first) {
-            handlePress(first);
-          }
-        }}
+        onKeyDown={search.onKeyDown}
         placeholder={placeholder}
         query={query}
       />
@@ -189,13 +190,15 @@ export function QueryMenuTree(
         tree={{
           active: activeKey,
           ellipsis: picks.ellipsis,
+          highlighted: search.highlighted,
+          idPrefix: search.idPrefix,
           isBlocked: picks.isBlocked,
           isCapped: picks.isCapped,
           multiple,
           onCheck: (checked) => {
             handlePress(checked, true);
           },
-          onFocus: setActive,
+          onFocus: search.onRowFocus,
           onKeyDown: handleKeyDown,
           onPress: handlePress,
           picked: value,

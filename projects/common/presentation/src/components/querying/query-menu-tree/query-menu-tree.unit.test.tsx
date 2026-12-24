@@ -42,6 +42,20 @@ function box(name: RegExp): HTMLElement {
   return found;
 }
 
+/** The name of the row the search box points to, if any. */
+function highlighted(): string | undefined {
+  const id = screen.getByRole("combobox").getAttribute("aria-activedescendant");
+  const found = id === null ? null : document.querySelector(`[id="${id}"]`);
+
+  expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(
+    found === null ? 0 : 1,
+  );
+
+  return found === null
+    ? undefined
+    : (found.querySelector("[data-highlighted]")?.textContent ?? undefined);
+}
+
 /** Renders the checkable tree and returns its handlers. */
 function renderTree(value: readonly string[]): {
   onExpand: (value: string) => void;
@@ -104,9 +118,43 @@ function search(
       multiple
     />,
   );
-  fireEvent.change(screen.getByRole("textbox"), { target: { value: query } });
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: query } });
 
   return onValueChange;
+}
+
+/** The search box, its keys and the row they highlight. */
+function searching(
+  items: readonly QueryMenuNode[] = ITEMS,
+  options: Readonly<{ pickOnEnter?: boolean }> = {},
+): {
+  input: HTMLElement;
+  onValueChange: (value: string[]) => void;
+  press: (key: string) => boolean;
+  type: (query: string) => void;
+} {
+  const onValueChange = vi.fn<(value: string[]) => void>();
+
+  render(
+    <QueryMenuTree
+      {...options}
+      items={items}
+      onValueChange={onValueChange}
+      value={[]}
+      focusSearch
+      multiple
+    />,
+  );
+  const input = screen.getByRole("combobox");
+
+  return {
+    input,
+    onValueChange,
+    press: (key) => fireEvent.keyDown(input, { key }),
+    type: (query) => {
+      fireEvent.change(input, { target: { value: query } });
+    },
+  };
 }
 
 describe(QueryMenuTree, () => {
@@ -123,7 +171,7 @@ describe(QueryMenuTree, () => {
         />,
       );
 
-      expect(document.activeElement === screen.getByRole("textbox")).toBe(
+      expect(document.activeElement === screen.getByRole("combobox")).toBe(
         focusSearch,
       );
     },
@@ -238,7 +286,7 @@ describe(QueryMenuTree, () => {
         multiple
       />,
     );
-    const search = screen.getByRole("textbox", { name: "Search" });
+    const search = screen.getByRole("combobox", { name: "Search" });
 
     fireEvent.change(search, { target: { value: "two" } });
 
@@ -354,7 +402,7 @@ describe(QueryMenuTree, () => {
     it("finds a checkable branch by searching, and picks it", () => {
       const { onValueChange } = renderTree(["parity/even"]);
 
-      fireEvent.change(screen.getByRole("textbox"), {
+      fireEvent.change(screen.getByRole("combobox"), {
         target: { value: "Parity" },
       });
 
@@ -590,7 +638,7 @@ describe(QueryMenuTree, () => {
       />,
     );
 
-    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
+    expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe(
       "Search…",
     );
 
@@ -604,7 +652,7 @@ describe(QueryMenuTree, () => {
       />,
     );
 
-    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
+    expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe(
       "Search tags…",
     );
   });
@@ -631,7 +679,7 @@ describe(QueryMenuTree, () => {
       (pickOnEnter) => {
         const onValueChange = search({ pickOnEnter });
 
-        fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+        fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
 
         expect(onValueChange).toHaveBeenCalledTimes(pickOnEnter ? 1 : 0);
       },
@@ -640,7 +688,7 @@ describe(QueryMenuTree, () => {
     it("picks nothing on Enter with no search", () => {
       const onValueChange = search({ pickOnEnter: true }, "");
 
-      fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+      fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
 
       expect(onValueChange).not.toHaveBeenCalled();
     });
@@ -677,6 +725,279 @@ describe(QueryMenuTree, () => {
       fireEvent.click(row(/^Body/u));
 
       expect(row(/^Body/u).getAttribute("aria-expanded")).toBe("false");
+    });
+  });
+
+  describe("moving through a menu from its search box", () => {
+    it("is a combobox over the tree, pointing at nothing yet", () => {
+      const { input } = searching();
+
+      expect(input.getAttribute("aria-controls")).toBe(
+        screen.getByRole("tree").id,
+      );
+      expect(input.getAttribute("aria-expanded")).toBe("true");
+      expect(input.getAttribute("aria-haspopup")).toBe("tree");
+      expect(highlighted()).toBeUndefined();
+    });
+
+    it("highlights with Down and Up, keeping the focus, and stops at the ends", () => {
+      const { input, press } = searching();
+
+      press("ArrowDown");
+      expect(highlighted()).toBe("Parity");
+
+      press("ArrowDown");
+      press("ArrowDown");
+      press("ArrowDown");
+      expect(highlighted()).toBe("Later");
+
+      press("ArrowUp");
+      expect(highlighted()).toBe("Prime");
+      expect(document.activeElement).toBe(input);
+      expect(row(/^Prime/).tabIndex).toBe(0);
+    });
+
+    it("starts at the last row with Up", () => {
+      const { press } = searching();
+
+      press("ArrowUp");
+
+      expect(highlighted()).toBe("Later");
+    });
+
+    it("presses the highlighted row with Enter, and nothing without one", () => {
+      const { input, onValueChange, press } = searching();
+
+      press("Enter");
+      press("ArrowDown");
+      press("Enter");
+
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("true");
+
+      press("ArrowDown");
+      press("Enter");
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["even"]);
+      expect(document.activeElement).toBe(input);
+    });
+
+    it("opens, enters, leaves and closes branches with Right and Left while nothing is typed", () => {
+      const { press } = searching();
+
+      // With no highlight the keys stay the caret's.
+      expect(press("ArrowRight")).toBe(true);
+
+      press("ArrowDown");
+
+      expect(press("ArrowRight")).toBe(false);
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("true");
+
+      press("ArrowRight");
+      expect(highlighted()).toBe("EvenDivisible by two");
+
+      // A leaf has nowhere to go.
+      expect(press("ArrowRight")).toBe(true);
+
+      press("ArrowLeft");
+      expect(highlighted()).toBe("Parity");
+
+      press("ArrowLeft");
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("leaves Left, Right, Space and Home to the caret while typing", () => {
+      const { press, type } = searching();
+
+      type("e");
+      press("ArrowDown");
+
+      for (const key of ["ArrowLeft", "ArrowRight", " ", "Home", "End"]) {
+        expect(press(key)).toBe(true);
+      }
+    });
+
+    it("forgets the highlight as the search changes, or a row takes the focus", () => {
+      const { press, type } = searching();
+
+      press("ArrowDown");
+      type("e");
+      expect(highlighted()).toBeUndefined();
+
+      press("ArrowDown");
+      fireEvent.focus(row(/^Even/));
+      expect(highlighted()).toBeUndefined();
+    });
+
+    it("highlights the first match as it is typed when Enter picks it", () => {
+      const { onValueChange, press, type } = searching(ITEMS, {
+        pickOnEnter: true,
+      });
+
+      type("d");
+      expect(highlighted()).toBe("EvenDivisible by two");
+
+      press("ArrowDown");
+      press("Enter");
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["odd"]);
+    });
+
+    it("scrolls the highlighted row's line into view", () => {
+      const scrolled = vi.fn<(options: unknown) => void>();
+      Element.prototype.scrollIntoView = scrolled;
+      const { press } = searching();
+
+      press("ArrowDown");
+
+      expect(scrolled).toHaveBeenCalledExactlyOnceWith({ block: "nearest" });
+
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    });
+
+    it("follows a highlighted link, or enters a highlighted row's input", () => {
+      const onClick = vi.fn<() => void>();
+      const { onValueChange, press } = searching([
+        {
+          label: "Saved",
+          render: (
+            <a
+              href="#saved"
+              onClick={onClick}
+            >
+              Saved
+            </a>
+          ),
+          value: "saved",
+        },
+        {
+          input: {
+            kind: "buttons",
+            label: "Size",
+            onValueChange: () => {},
+            options: [{ label: "Small", value: "small" }],
+            value: "small",
+          },
+          label: "Size",
+          value: "size",
+        },
+      ]);
+
+      press("ArrowDown");
+      press("Enter");
+
+      expect(onClick).toHaveBeenCalledExactlyOnceWith(expect.anything());
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["saved"]);
+
+      press("ArrowDown");
+      press("Enter");
+
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Small" }),
+      );
+    });
+
+    it("picks a highlighted branch that has a box, with Enter", () => {
+      const { onValueChange, press } = searching(CHECKABLE);
+
+      press("ArrowDown");
+      press("Enter");
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["parity"]);
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("false");
+
+      press("ArrowRight");
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("true");
+
+      press("ArrowLeft");
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("opens a branch whose box cannot be picked, with Enter", () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      render(
+        <QueryMenuTree
+          items={[
+            { checkable: "leaves", label: "Unloaded", lazy: true, value: "a" },
+            {
+              checkable: true,
+              children: [{ label: "Two", value: "two" }],
+              label: "Capped",
+              value: "b",
+            },
+          ]}
+          limit={{ blocks: () => true, reason: "Full." }}
+          onValueChange={onValueChange}
+          value={[]}
+          multiple
+        />,
+      );
+      const input = screen.getByRole("combobox");
+
+      for (const name of [/^Unloaded/, /^Capped/]) {
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+        fireEvent.keyDown(input, { key: "Enter" });
+
+        expect(row(name).getAttribute("aria-expanded")).toBe("true");
+      }
+
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("picks a checkable branch found by searching, led by pickOnEnter", () => {
+      const { onValueChange, press, type } = searching(CHECKABLE, {
+        pickOnEnter: true,
+      });
+
+      type("primes");
+      press("Enter");
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["primes"]);
+    });
+
+    it("skips disabled rows, leading past them too", () => {
+      const items = [
+        { disabled: true, label: "Gone", value: "gone" },
+        { label: "One", value: "one" },
+        { disabled: true, label: "Gone too", value: "gone-too" },
+        { label: "Other one", value: "other" },
+      ];
+      const { press, type } = searching(items, { pickOnEnter: true });
+
+      press("ArrowDown");
+      expect(highlighted()).toBe("One");
+
+      press("ArrowDown");
+      expect(highlighted()).toBe("Other one");
+
+      press("ArrowUp");
+      press("ArrowUp");
+      expect(highlighted()).toBe("One");
+
+      type("o");
+      expect(highlighted()).toBe("One");
+    });
+
+    it("opens with Right once the caret is at the end of the text", () => {
+      const { input, press, type } = searching(CHECKABLE);
+      const caret = (at: number): void => {
+        fireEvent.select(input, {
+          target: { selectionEnd: at, selectionStart: at },
+        });
+      };
+
+      // Spaces alone leave the tree drawn, with text for the caret to cross.
+      type("  ");
+      press("ArrowDown");
+      caret(0);
+
+      expect(press("ArrowRight")).toBe(true);
+
+      caret(2);
+
+      expect(press("ArrowRight")).toBe(false);
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("true");
+      expect(press("ArrowLeft")).toBe(true);
     });
   });
 });

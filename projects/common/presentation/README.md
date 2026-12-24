@@ -117,7 +117,8 @@ are the catalog's `pageSizes`, else 25, 50 and 100; without 50 among them the fi
 the default, in the page strip and in the results' reads and heading pagers.
 
 Menu searches read each option's label, note and hidden `keywords`; every word typed must
-be in one of them.
+be in one of them. The search box keeps the focus while Up and Down highlight a row,
+which Enter presses; Tab moves into the tree.
 
 The catalog lists its `attributes` once, each naming the `strips` that offer it, in the
 order they list it. A `discrete` one has options to pick, whose `options` may arrive

@@ -25,6 +25,11 @@ export function isModified(event: Readonly<Modifiers>): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
+/** Whether a box stands for leaves that have not arrived. */
+export function isUnloaded({ checkable, children }: QueryMenuNode): boolean {
+  return checkable === "leaves" && children === undefined;
+}
+
 /** Every branch open from the start, with the key of where it sits. */
 export function listDefaultOpen(
   items: readonly QueryMenuNode[],

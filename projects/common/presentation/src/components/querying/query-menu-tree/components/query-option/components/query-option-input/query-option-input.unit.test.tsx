@@ -95,7 +95,7 @@ describe(QueryOptionInput, () => {
         />,
       );
 
-      fireEvent.change(screen.getByRole("textbox"), {
+      fireEvent.change(screen.getByRole("combobox"), {
         target: { value: "angle" },
       });
 
