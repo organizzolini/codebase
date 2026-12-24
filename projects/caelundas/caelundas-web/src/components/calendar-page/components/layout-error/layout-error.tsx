@@ -49,7 +49,9 @@ export function LayoutError(
       <Empty className="h-dvh">
         <EmptyHeader>
           <EmptyTitle>The events could not be loaded</EmptyTitle>
-          <EmptyDescription>{String(error)}</EmptyDescription>
+          <EmptyDescription>
+            {error instanceof Error ? error.message : String(error)}
+          </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button onClick={onRetry}>Retry</Button>

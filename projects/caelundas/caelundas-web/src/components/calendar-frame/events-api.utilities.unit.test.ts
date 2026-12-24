@@ -158,6 +158,49 @@ describe("events api", () => {
       await expect(queryApi(TagsDocument, {})).rejects.toThrow("no window");
     });
 
+    it.each([502, 503, 504])(
+      "says the service is unavailable when the gateway answers %i with a page",
+      async (status) => {
+        expect.hasAssertions();
+
+        stubFetch(new Response("<!DOCTYPE html>", { status }));
+
+        await expect(queryApi(TagsDocument, {})).rejects.toThrow(
+          `The calendar service is unavailable (${status}). It may be restarting — try again in a moment.`,
+        );
+      },
+    );
+
+    it.each([
+      ["a page", 200, "<!DOCTYPE html>"],
+      ["JSON that is no GraphQL answer", 200, "[]"],
+      ["JSON with neither data nor errors", 200, "{}"],
+      ["a page", 404, "<!DOCTYPE html>"],
+      ["JSON with no GraphQL error", 404, '{"message":"Not Found"}'],
+      ["data with a failed status", 500, '{"data":{"tags":[]}}'],
+    ])(
+      "names the status when the answer is %s (%i)",
+      async (_answer, status, body) => {
+        expect.hasAssertions();
+
+        stubFetch(new Response(body, { status }));
+
+        await expect(queryApi(TagsDocument, {})).rejects.toThrow(
+          `The calendar service did not answer as expected (${status}).`,
+        );
+      },
+    );
+
+    it("throws the error the API reports with a failed status", async () => {
+      expect.hasAssertions();
+
+      stubFetch(
+        Response.json({ errors: [{ message: "bad tag" }] }, { status: 400 }),
+      );
+
+      await expect(queryApi(TagsDocument, {})).rejects.toThrow("bad tag");
+    });
+
     describe("reads through the client", () => {
       it("throws when calendarEvents returns no eventPage for a page read", async () => {
         expect.hasAssertions();
@@ -584,7 +627,9 @@ describe("events api", () => {
     it("gives up after the third server error", async () => {
       const stub = stubAnswers(down, down, down, tags);
 
-      await expect(findFacets(client)).rejects.toThrow("is not valid JSON");
+      await expect(findFacets(client)).rejects.toThrow(
+        "The calendar service is unavailable (503).",
+      );
       expect(stub).toHaveBeenCalledTimes(3);
     });
 
