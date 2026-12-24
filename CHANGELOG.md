@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.29.0](https://github.com/organizzolini/codebase/compare/v7.28.0...v7.29.0) (2026-12-24)
+
+### ✨ Features
+
+* **presentation:** ✨ give the shared query strips the calendar's comparisons, levels and menus ([#3813](https://github.com/organizzolini/codebase/issues/3813)) ([d4b13bc](https://github.com/organizzolini/codebase/commit/d4b13bceff221d16bebc16eb0782ca04c6120052)), closes [#3812](https://github.com/organizzolini/codebase/issues/3812), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
 ## [7.28.0](https://github.com/organizzolini/codebase/compare/v7.27.1...v7.28.0) (2026-12-24)
 
 ### ✨ Features
