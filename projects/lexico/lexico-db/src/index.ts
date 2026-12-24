@@ -89,6 +89,11 @@ export { WordForm } from "./modules/dictionary/modules/word/word-form.entities";
 export { WordLexeme } from "./modules/dictionary/modules/word/word-lexeme.entities";
 export { Word } from "./modules/dictionary/modules/word/word.entities";
 export {
+  LibrarySource,
+  LibraryText,
+  WiktionaryPage,
+} from "./modules/ingestion/ingestion.entities";
+export {
   Author,
   type AuthorEra,
   authorEra,

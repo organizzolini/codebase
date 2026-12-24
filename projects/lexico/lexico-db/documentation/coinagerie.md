@@ -68,5 +68,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: Part-of-speech value and inflection kind for verbs, covered by VerbInflection and the verb conjugation enum.
 - **volatile**: Postgres volatility of a function that may answer differently on each call, as `benchmark.unit_vector` does.
 - **warm**: A run after the session's first, when DuckDB and the file caches are ready.
+- **wiktionary**: The online dictionary whose scraped pages the `WiktionaryPage` entity in `ingestion.entities.ts` keeps, so the dictionary can be rebuilt without scraping again.
 
 <!-- coinagerie:end -->

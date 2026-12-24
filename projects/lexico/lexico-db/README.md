@@ -128,9 +128,22 @@ date. A merging `lexico-db:sync` takes the source's counts, so recount after it:
 | `Line` | A line of that work |
 | `Token` | One word occurrence, linking a line back to the dictionary |
 
+### Ingestion
+
+What [lexico-cli](../lexico-cli/README.md) scrapes and cleans, kept so a later
+run need not fetch it again. These tables have no analytical copies and are not
+in the API.
+
+| Entity | Holds |
+| ------ | ----- |
+| `WiktionaryPage` | A scraped Wiktionary page, one per word, case included |
+| `LibrarySource` | A file scraped from a library source |
+| `LibraryText` | A cleaned library text, filed by source and author |
+
 ### Base classes
 
-The two embedding entities hold derived data, so extend
+The two embedding entities and the three ingestion entities are overwritten in
+place, so extend
 [`@codebase/persistence`](../../common/persistence/README.md)'s
 `PostgresqlUpdatableEntity`, without soft deletion. Every other entity but
 `Inflection` extends its `PostgresqlDeletableEntity` directly. It

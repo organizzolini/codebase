@@ -103,8 +103,9 @@ describe("analytical tables", { timeout: 60_000 }, () => {
     await owner.query(job?.command ?? "missing job");
   }
 
-  /** Reverses the meaning vectors' migration, then the copies'. */
+  /** Reverses the ingestion tables' migration, the meaning vectors', then the copies'. */
   async function undoCopies(): Promise<void> {
+    await owner.undoLastMigration();
     await owner.undoLastMigration();
     await owner.undoLastMigration();
   }
