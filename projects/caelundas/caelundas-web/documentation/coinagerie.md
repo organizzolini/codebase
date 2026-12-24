@@ -22,7 +22,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aphelion**: Earth's farthest point from the Sun, a skyfield focus target at ecliptic longitude 283 degrees.
 - **apogee**:
 - **appearance**:
-- **applicable**:
 - **apside**: Stem of Apsides, the Moon's nearest and farthest points, in the glyph key for its advancing and retreating tags.
 - **aquarius**: Zodiac sign and constellation name whose sign glyph maps to its icon file in the calendar glyphs.
 - **ascension**: Celestial east-west coordinate (`rightAscensionHours`) used for star, body, and focus calculations in `skyfield-details.utilities.ts`.

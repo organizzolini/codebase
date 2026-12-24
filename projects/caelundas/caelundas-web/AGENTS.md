@@ -38,7 +38,7 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `view-strip.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
 3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
@@ -104,9 +104,8 @@ src/
                                  # event-card, event-row-list, pill, and tag-pills
     layouts-skeleton/            # The skeleton each layout shows while it loads
     page-not-found/
-    query-bar/                   # The query bar: the shared strips on the calendar's catalog
+    query-bar/                   # The query bar: presentation's strips on the calendar's catalog
                                  # (components/) and the link's hooks (hooks/)
-    query-menu-tree/             # The tag tree every strip and the event menu share
   graphql/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
@@ -268,21 +267,17 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - **Tags in the Group strip.** The strip holds a tag as `root/key`, the link and
   the API as the bare key. `query-string.utilities.ts` converts both ways, and
   reads a key under two roots as the first root's, in the facets' order.
-- **One strip, one facet.** Select, Group, Sort and Filter are all drawn by
-  `QueryStripView` over the model `useQueryStrip` builds (its button, facets
-  and fold, wrapped as one by `useStripLines`) with `QueryFacet` as the facet:
-  connected buttons of field, operator or value, and an ellipsis menu. A strip's facets flow beside its button and
-  wrap like text rather than taking a line each.
-- **The Display strip** is `@codebase/presentation`'s: `display` names what is ticked
+- **The strips are presentation's.** The query bar keeps no strip, facet or
+  menu tree of its own: it composes the exported strips of
+  [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
+  calendar's catalog (`useCalendarCatalog`) and query state (`useCalendarQuery`).
+  Rows, boxes, ellipsis menus, search keys and facets behave as that file says;
+  `query-string.constants.ts` sets each strip's `menus`. What a strip lacks is
+  added there, not here.
+- **The Display strip** `display` names what is ticked
   (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
   all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
   (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
-- **One row size.** Every strip's menu (Layout, Display, View, Page, Select,
-  Group, Sort, Filter) draws its rows with the one `QueryOption`, which alone
-  sets the row (at least 2.75rem high, 0.5rem of padding), its 16px icon (the
-  symbol's `[&_svg]:size-4`), the name in `text-sm` and the note in `text-xs`;
-  no menu passes its own classes. A slider, color or button group sits at the
-  row's right, except in the shared strips' menus, which draw it beneath the note.
 - **Tag glyphs.** A tag with an astrological symbol leads with it, from
   `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`). `FILE_BY_TAG_NAME` names the artwork
   of a tag whose symbol is shared or missing (Forming, Season, Decan, Hours); with no emoji
@@ -294,29 +289,6 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `FILES_BY_NAMED_SYMBOL` picks a symbol's files by words in the name (1️⃣ "in decan" is a stay,
   not an ingress). `FILE_BY_ECLIPSE` gives a typed eclipse one icon, in place of its luminary
   and dragon, on events, tags and the skyfield. Artwork no event or tag uses waits in `src/assets/icons/unused/`.
-- **Node menus.** In the Group, Sort and Filter pickers every row reads, left
-  to right: a caret (a tag with tags beneath it), a box (a tag that can be
-  picked), the tag's icon and name with its note beneath, the count of its
-  descendants picked over all of them ("3/12", hidden at 0), and, for a tag
-  with tags beneath it, a ⋮ button (`useNodeMenu`, drawn by the query option's ellipsis menu)
-  with Group, Sort or Filter "by descendants", then "by children" and "by leaves" indented beneath it
-  (the graph repository's `getChildren`, `getDescendants` and `getLeaves`),
-  each with an icon (a network for descendants) and a box: checked when all of
-  its tags are picked, dashed when some are, empty when none (`toNodeStates`,
-  `role="menuitemcheckbox"`). Pressing an item adds its tags to the picks, or
-  clears them all when all were picked (`toggleNodeValues`), so a menu both
-  selects and unselects a whole level. Rows come from `listBranchRelations` in
-  `useQueryMenuTree`, skipping folders and taking a shared tag once. Group and Sort
-  facet menus and the Filter value editor use the same branch actions. A Sort
-  facet's single-row pick still replaces that sort, while its branch actions
-  update the full sort list and preserve the other sorts' order and directions.
-  The Filter field-name menu selects one field and has no bulk actions. The list's
-  row cancels every pointer-down inside it (to keep focus in the search box),
-  so a browser sends the ⋮ no mouse-down, which is what opens a menu: the
-  button opens its menu on click as well, and stops presses and keys, its
-  portaled menu's too, from reaching the row beneath. It must still let the real
-  click through: a menu item that runs on a synthetic click and again on the real
-  one undoes itself, so "by children" does nothing from empty.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any facet's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=["group","select"]` in the link lists the folded strips
@@ -431,14 +403,20 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `EventMenuItems`). A box inside another's menu adds none
   (`EventQueryNestedContext`), so a right click on a pill in a box opens one
   menu. A group's own block or card, a count marker and a row title stand for
-  no single event, so they have none. All three submenus use `QueryMenuTree`
+  no single event, so they have none. All three submenus use presentation's `QueryMenuTree`
   for the event's tag tree, built by `buildTagItems`: each root and the tags
-  the event carries, with their ancestors. Branch actions select only offered
-  tags in that event's tree and update the query once; tag picks stay open for
-  further editing. Ineligible rows have no checkbox. Group
-  enables every tag its flags offer, Sort a root with tags beneath or a tag with
-  some beneath it, Filter a carried tag that is no number (a root is a
-  folder). The menu draws every tag at its depth from the API's tag tree (with Element, Modality and Polarity sitting beneath Zodiac in the data). Timings follow; the submenu scrolls within `SUBMENU_CLASS_NAME`.
+  the event carries, with their ancestors, every branch open. The search box
+  takes the focus as the submenu opens and finds a tag by name or path; the
+  menu never reads its keys (`keepMenuKeys`). A branch's ellipsis menu takes
+  only offered tags in that event's tree and updates the query once; tag picks
+  stay open for further editing. A branch that cannot be picked has no box and
+  a leaf that cannot is grayed. Group enables every tag its flags offer, Sort a
+  root with tags beneath or a tag with some beneath it, Filter a carried tag
+  that is no number (a root is a folder). The menu draws every tag at its depth
+  from the API's tag tree (with Element, Modality and Polarity sitting beneath
+  Zodiac in the data). A Group by row also counts the picks beneath it over
+  every tag beneath it, the event's or not (`countTag`). Timings follow; the
+  submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups its events only where they are crowded, a day at a time
   (`useClusterEvents`): where more than `CROWDING_LIMITS` (4 in the week and on a
   phone's day, 12 in the day) stand side by side, edge blocks included and each at
@@ -627,67 +605,45 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
-- The Filter button opens a searchable tree of every offered field's values
-  (the shared query menu), ticking a value adds it to that field's rule. Each
-  rule is one facet drawn by the shared parts (`useFilterStrip` builds the model,
-  `QueryStripView` draws it): its field button, an operation button and a value
-  button, then an ellipsis with Fold and Remove. The facets wrap onto more rows
-  at every width, a phone's too, and the date navigator is joined to the Filter
-  button as everywhere.
-- The Filter menu also lists the fields with no set of values to pick (Hour,
 - The Filter strip is presentation's `FilterStrip` over `filterCatalog`
-  (`useCalendarCatalog`), with the date facet as its one extra facet.
-  A rule with no value yet is kept in the link and not sent.
-- The View strip's views (`view-strip.constants.ts`: Aspects,
-  Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
-  All Events) are constant links in `_`-joined tag keys (`search: { filter, group, sort }`, the filter naming no days, so a pick keeps them,
-  typed with `calendar-search.schemas.ts`), and each menu item is a TanStack
-  Router `<Link>` to the current location with `filter`, `group` and `sort`
-  replaced by the view's. Every view is always listed. Every view but All Events
-  also omits the boundary moments (`temporality` `IS_NONE_OF`
-  `temporality_perfective_boundary`, a moment a span starts or ends on, and each
-  station), ANDed beside its kept tags. Signs groups by each sign
-  (`sign_zodiac_*`) then each body (`body_*`), Aspects by each pattern leaf then
-  each body, and Synodic by each stage (`planetary_synodic_*`, in cycle order)
-  then each body, sorted by their tag orders. The date, layout and display are
-  untouched; a menu item is active and the facet shows its name while the link's
-  three equal the view's, else Custom. A link with none of `filter`, `group` and
-  `sort` redirects in place to Signs (`OPENING_VIEW_SEARCH`) inside the route's
-  `beforeLoad`, with no wait for facets; an omitted `filter` when
-  `group` or `sort` is set means unfiltered.
+  (`useCalendarCatalog`), with the date facet as its one extra facet. A rule
+  with no value yet is kept in the link and not sent. The catalog also lists the
+  fields with no set of values to pick (Hour, Duration and Text).
+- The View strip's views (`calendar-views.constants.ts`: Aspects, Signs,
+  Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses, All Events) are
+  constant links in `_`-joined tag keys (`search: { filter, group, sort }`, the
+  filter naming no days, so a pick keeps them). A view shows only the tags the
+  database has, and a view whose kept tags it lacks is not offered
+  (`listKnownViews`). Every view but All Events also omits the boundary moments
+  (`temporality` `IS_NONE_OF` `temporality_perfective_boundary`, a moment a span
+  starts or ends on, and each station), ANDed beside its kept tags. Signs groups
+  by each sign (`sign_zodiac_*`) then each body (`body_*`), Aspects by each
+  pattern leaf then each body, and Synodic by each stage
+  (`planetary_synodic_*`, in cycle order) then each body, sorted by their tag
+  orders. The date, layout and display are untouched; the strip says Custom once
+  the three differ from every view. A link with none of `filter`, `group` and
+  `sort` redirects in place to Signs inside the route's `beforeLoad`, after
+  reading the tags (`readOpeningView`); an omitted `filter` when `group` or
+  `sort` is set means unfiltered.
 - Tags are named by their `_`-joined key everywhere in the link (`<root>`
   fields, filter values, `group` `parent` and `tags`, `sort` `field`,
   `select` and `open` group ids), and display `name`s come from the
   API's facets (which name same-named tags apart, such as "Synodic Conjunction"
-  and "Major Conjunction", drawn as given by the menus). A tag field's value
-  button opens the same tree as the
-  Filter menu, scoped to that field. Picking a parent selects that tag alone,
-  not its descendants; a branch's ellipsis can pick its children, descendants,
-  or leaves. Non-filterable folders have no checkbox. A tag under two parents
+  and "Major Conjunction", drawn as given by the menus). A tag under two parents
   (the API lists it once a path, with the same key and count, and `parents`
-  naming its other parents) is a row under each, with "also Benefic" under its
-  name; ticking it anywhere ticks it everywhere, and the rule's facet carries a
-  link mark. Event pills show it once. The Filter menu's tree (`use-filter-cascader.ts`, under `useQueryMenuTree`) gives every tag `key@@path` row values, a click on any row ticking or clearing it everywhere. Like Group and Sort, each branch has an ellipsis menu to tick or clear its filterable descendants, children or leaves; a filterable tag root or parent has its own box, while a non-filterable folder has none. The Group menu lists the groupable tags, leaves too,
-  and a shared tag is a row under each parent with "also Benefic" in its description and one key
-  (the menu tree holds one row to a value, so every row's value is `key@@path`, not only a
-  shared tag's: a tag with one parent repeats too when that parent is shared, as the
-  body counts under Stellium are, and rows with one value duplicate and trap the scroll;
-  `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).
-  Every tag ticked in the Group list or a Group facet's menu, a tag with tags beneath it too, is one group of one level of its tag root (`tags` on the level), with no depth and no parent or child implied: an event falls in every group of the ticked tags it carries (or sits beneath), so with Inner and Jupiter both ticked it shows under both at that level, and the web never removes the duplicate. In the Group, Sort and Filter lists and the facets' menus (the query menu tree's parent boxes), pressing a parent row anywhere but its box, a tag root and the Tag row too, only opens or closes it and never changes a pick; only a leaf's press picks it. Every parent has a box at the head of its row (`role="checkbox"`): a parent that is a pick has an interactive box, focusable by Tab and pressed by Enter or Space, that ticks or clears that tag alone, and a parent that cannot be picked (the Tag row, a folder, or a tag the facet does not offer: the menu's `isFilterable`, `isGroupable` or `isSortable` flag says which) has no box, only its caret, icon and label, in full text color like any row, so the box marks exactly the rows a press can pick. A box means that tag alone and has two states, ticked or empty, never a dash. A root tag is a pick in its own right; the default grouping of its children does not tick that root's box. The Filter list opens as wide as the Group and Sort lists. Only a ticked box is a solid fill, and no state changes its fill under the pointer. Left on an open parent row closes that row and keeps focus on it; on a leaf or a closed parent it closes the parent above and moves to it (`findLeftTarget`). Enter on the highlighted parent row opens or closes it, as the list's focus stays in its search box. A leaf that cannot be picked has no box (`createTagPickModel`, `branchTags` and `branchBoxes`). The facet menus open up to 32rem wide, bounded by the screen, and the list grows to 40rem or 75% of the screen's height before it scrolls; the box and the icon sit apart with a gap. The box of a parent that can be picked is that tag alone (one group; the API matches events that carry it or sit beneath it). Every parent row with a descendant picked also shows a muted pill at its right (`data-slot="branch-count"`, a `trailing` node on the row) of picked descendants over all its descendants, "3/12", in tabular numerals that never squeeze the name, which truncates first; it is hidden at 0, and the event menu's Group by rows carry it too (`countTag`). The Group, Sort and Filter lists draw tags strictly from their depths in the API's tag tree (where Element, Modality and Polarity sit under Zodiac after its twelve signs; a sign that sits beneath Zodiac more than once counts once in a parent's total and picked count, `listBranchRelations`). A level of one root is one facet: a tag picked in another facet's menu from a root the grouping already holds joins that root's level (`replaceGroupRun`). A facet of several tags is a count, as the plural of the nearest tag above them all (`summarizeTags`): of every leaf beneath it when only leaves are picked ("12 Lunars" when every leaf beneath is picked, "3 of 12 Lunars" when some are, M counting leaves, never the tags between), else of the tags beside the picked ones, their parents' children (the Aspects kinds read "8 Aspects"), through each tag's shortest path, or the root's plural when no tag is above them. Every tag is named in its tooltip, and one tag says its own name. A link from before (`parent`, or a root alone) still parses and groups as it did; its menu ticks the tags it groups by. Each tag has four
-  flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent
-  means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
-  tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
-  opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
-  `caelundas-api` rejects a tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
-  error, so a direct link naming one in `group` fails the page load and shows `LayoutError`.
-  `isFilterable` is menu-only: `filter` keeps every pick, and the menu only hides
-  the tag, a pick of which is still named (`valueNames`). Nothing is dropped from the link.
-  The table's Select button and its facet buttons use the same tree and branch
-  actions: a facet pick replaces that facet, while its branch actions add or
-  remove selections without replacing the facet or unrelated selections.
-  A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
-  shows (the facets are read for those days and kept per range of days), not of
-  the whole dataset.
+  naming its other parents) is a row under each, and ticking it anywhere ticks it
+  everywhere. Event pills show it once. A level of one root is one facet, and a
+  facet of several tags is a count, as the plural of the nearest tag above them
+  all (`summarizeTags`). A link from before (`parent`, or a root alone) still
+  parses and groups as it did. Each tag has four flags the API passes on
+  (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent means on)
+  and each menu offers only its own; a tag a menu leaves out stays as a folder
+  when a tag beneath it is offered. `caelundas-api` rejects a tag that
+  `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400 error, so a
+  direct link naming one in `group` fails the page load and shows `LayoutError`.
+  `isFilterable` is menu-only: `filter` keeps every pick. Each tag's count is of
+  the events in the days the view shows (the facets are read for those days and
+  kept per range of days), not of the whole dataset.
 - Each facet is an OR within itself, and facets are ANDed: a tag or weekday rule is any of (any listed value) or none of. An intersection is a second facet.
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. Weekday, hour, duration in minutes and

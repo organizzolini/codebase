@@ -223,9 +223,6 @@ export const groupSchema = z
   .min(1)
   .max(16);
 
-/** Joins a tag's id and its row's path in a menu. */
-export const ROW_PATH_SEPARATOR = "@@";
-
 /** The link's `sort` levels, spelled as the API takes them. */
 export const sortSchema = z.array(
   z.strictObject({
