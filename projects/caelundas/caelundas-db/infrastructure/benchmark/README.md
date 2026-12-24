@@ -109,7 +109,7 @@ timings), but the full table was not measured again on them.
   sweep did not compare 2 threads with 4. `ducklake.threads` is now 1: on 2, the
   API's heaviest reads needed all of the 96 MB cap of the time.
 - **Pod memory: 3Gi.** The decade target is met at the 1 GB measured here; the rest
-  lets three API replicas query at once at the 384 MB cap.
+  lets both API replicas query at once at the 384 MB cap.
 - **Node type: shared `g6-standard-4`** (about $48 a month, against about $72 for
   a dedicated node), chosen for cost. The decade target does not need 4 CPUs, but
   4 CPUs cut the century view by about a third (186 ms median against 276 ms with
