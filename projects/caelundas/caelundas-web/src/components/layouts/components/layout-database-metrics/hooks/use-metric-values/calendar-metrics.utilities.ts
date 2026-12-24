@@ -1,16 +1,16 @@
-import { readCalendarEvents } from "../../../../../../../calendar-frame/events-api.utilities";
-import { resolveMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
-import { getSortMetric } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
-import { isComparing } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
-import { isMetricLayout } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import {
   shiftPreviousDays,
   toCalendarEventsInput,
-} from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { isComparing } from "../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
+import { isMetricLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { resolveMetrics } from "../use-metric-catalog/use-metric-catalog.utilities";
+import { getSortMetric } from "../use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
 
-import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
-import type { MetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
+import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { MetricValue } from "../../../../../calendar-frame/events-api.types";
+import type { MetricCatalog } from "../../layout-database-metrics.types";
 import type {
   ChooseMetricsOptions,
   ChosenMetrics,

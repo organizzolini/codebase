@@ -355,14 +355,13 @@ function toMetricsSelect(
   previous: readonly string[] | undefined,
   selected: readonly string[],
   {
-    layout,
+    defaults,
     metricCatalog,
   }: Readonly<{
-    layout: LayoutName;
+    defaults: readonly string[];
     metricCatalog: Readonly<MetricCatalog>;
   }>,
 ): string[] | undefined {
-  const defaults = defaultSelect(layout, metricCatalog);
   const select = [...(readSelectedColumns(previous, metricCatalog) ?? [])];
   const metrics = isSame(selected, defaults) ? [] : selected;
 
@@ -408,7 +407,7 @@ function toSelectSearch(
 
   if (isMetricLayout(layout)) {
     const select = toMetricsSelect(search.select, selecting ?? [], {
-      layout,
+      defaults: defaultSelect(layout, metricCatalog),
       metricCatalog,
     });
 

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { CATALOG } from "../../../../../../../../../../../testing/metrics/metric-catalog";
 import {
   dateRule,
   monthRule,
 } from "../../../../../../../../../../../testing/event-filters";
+import { CATALOG } from "../../../../../../../../../../../testing/metrics/metric-catalog";
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { chooseMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { readSelectedMetrics } from "../../../../../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
-import { chooseMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
 import {
   toCalendarInputQuery,
   toMetricInputQuery,

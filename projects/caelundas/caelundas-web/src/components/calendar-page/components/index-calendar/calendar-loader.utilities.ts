@@ -7,9 +7,14 @@ import {
   readShared,
 } from "../../../calendar-frame/events-api.utilities";
 import {
+  buildMetricCatalog,
   dropMetricSorts,
   isMetricName,
 } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import {
+  chooseMetrics,
+  readLayoutMetrics,
+} from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities";
 import {
   readEvents,
   resolveQueries,
@@ -24,11 +29,6 @@ import {
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
-import {
-  chooseMetrics,
-  readLayoutMetrics,
-} from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
-import { buildMetricCatalog } from "./components/calendar-providers/components/metric-catalog-provider/hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
 import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
@@ -43,10 +43,10 @@ import type {
   DateSpan,
   EventsDataset,
 } from "../../../calendar-frame/events-api.types";
+import type { ChosenMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./calendar-loader.types";
-import type { ChosenMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
@@ -119,6 +119,7 @@ export async function loadCalendar(
 
   return {
     anchor,
+    catalog,
     dataset,
     emptiness,
     events: eventRead.events,
@@ -159,15 +160,13 @@ async function readBasics(
   visible: DateSpan;
 }> {
   const { anchor, read, search, visible } = resolveWindow(linkSearch);
-  const [facets, dataset, metrics] = await Promise.all([
+  const [facets, dataset, catalog] = await Promise.all([
     findFacets(client, toDays(visible), signal),
     describeDataset(client, signal),
-    readShared(client, metricCatalogOptions(), signal),
+    readMetricCatalog(client, signal),
   ]);
-  const catalog = buildMetricCatalog(metrics);
 
-  refuseUnknownNames(search.select ?? [], facets, catalog);
-  refuseMetricSorts(search, catalog);
+  refuseBrokenLink(search, facets, catalog);
 
   const chosen = chooseMetrics(catalog, {
     layout: search.layout,
@@ -179,34 +178,22 @@ async function readBasics(
 }
 
 /**
- * Refuses the link as a broken one, its fault under the parameter it is in.
+ * The metric catalog the API reads from the metrics table.
  */
-function refuseLink(parameter: string, message: string): never {
-  throw new Error(message, {
-    cause: new ZodError([{ code: "custom", message, path: [parameter] }]),
-  });
+async function readMetricCatalog(
+  client: QueryClient,
+  signal: AbortSignal,
+): Promise<MetricCatalog> {
+  return buildMetricCatalog(
+    await readShared(client, metricCatalogOptions(), signal),
+  );
 }
 
 /**
- * Refuses a sort by a metric on a layout that measures none.
+ * Refuses a link selecting a name that no column, tag or metric has, or sorting by a metric on a layout that measures none.
  */
-function refuseMetricSorts(
-  { layout, sort = [] }: Readonly<CalendarSearch>,
-  catalog: Readonly<MetricCatalog>,
-): void {
-  if (
-    !isMetricLayout(layout) &&
-    dropMetricSorts(catalog, sort).length < sort.length
-  ) {
-    refuseLink("sort", "This layout cannot sort by a metric.");
-  }
-}
-
-/**
- * Refuses a selected name that no column, tag or metric has.
- */
-function refuseUnknownNames(
-  select: readonly string[],
+function refuseBrokenLink(
+  { layout, select = [], sort = [] }: Readonly<CalendarSearch>,
   facets: readonly FacetFieldsFragment[],
   catalog: Readonly<MetricCatalog>,
 ): void {
@@ -221,6 +208,22 @@ function refuseUnknownNames(
   if (unknown !== undefined) {
     refuseLink("select", `No column, tag or metric is named "${unknown}".`);
   }
+
+  if (
+    !isMetricLayout(layout) &&
+    dropMetricSorts(catalog, sort).length < sort.length
+  ) {
+    refuseLink("sort", "This layout cannot sort by a metric.");
+  }
+}
+
+/**
+ * Refuses the link as a broken one, its fault under the parameter it is in.
+ */
+function refuseLink(parameter: string, message: string): never {
+  throw new Error(message, {
+    cause: new ZodError([{ code: "custom", message, path: [parameter] }]),
+  });
 }
 
 /**

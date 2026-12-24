@@ -1,4 +1,4 @@
-import { isMetricName } from "../../../use-metric-catalog/use-metric-catalog.utilities";
+import { TOTAL_DURATION_NAME } from "../../../../../../../calendar-frame/events-api.constants";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { MetricCatalog } from "../../../../layout-database-metrics.types";
@@ -20,9 +20,10 @@ export function getSortMetric(
     return "first-start";
   }
 
-  return field === "duration" || isMetricName(catalog, field)
-    ? field
-    : undefined;
+  // The link names the duration metric in full, and the catalog by its slug.
+  const slug = field === TOTAL_DURATION_NAME ? "duration" : field;
+
+  return catalog.bySlug.has(slug) ? slug : undefined;
 }
 
 // 🔏 Private Functions

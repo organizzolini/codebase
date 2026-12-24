@@ -10,9 +10,9 @@ import {
   readOpeningView,
 } from "../components/calendar-page/calendar-page-query.utilities";
 import { LayoutError } from "../components/calendar-page/components/layout-error/layout-error";
-import { MetricCatalogProvider } from "../components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider";
 import { useIndexParts } from "../components/layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { LayoutsSkeleton } from "../components/layouts-skeleton/layouts-skeleton";
+import { MetricCatalogContext } from "../components/layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.constants";
 import {
   describeLinkError,
   readCalendarSearch,
@@ -169,14 +169,14 @@ function IndexPage(): ReactNode {
     >
       <h1 className="sr-only">Caelundas</h1>
       {/* Above the page, whose own hooks tell metrics from tags by it. */}
-      <MetricCatalogProvider className="contents">
+      <MetricCatalogContext value={data.catalog}>
         <CalendarPage
           className="contents"
           isFetching={isFetching}
           isWide={isWide}
           loaded={data}
         />
-      </MetricCatalogProvider>
+      </MetricCatalogContext>
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { MetricCatalogFixture } from "../../../../../../../testing/metrics/metric-catalog";
+
 import { useMetricTree } from "./use-metric-tree";
 
 import type { MetricGroup } from "../../../../../calendar-frame/events-api.types";

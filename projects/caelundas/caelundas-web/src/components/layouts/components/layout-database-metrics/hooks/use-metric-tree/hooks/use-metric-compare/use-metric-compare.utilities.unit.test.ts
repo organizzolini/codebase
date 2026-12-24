@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
+
 import { getSortMetric } from "./use-metric-compare.utilities";
 
 describe(getSortMetric, () => {
@@ -20,6 +21,12 @@ describe(getSortMetric, () => {
     expect(
       getSortMetric(CATALOG, { field: "unique-names", order: "ASCENDING" }),
     ).toBe("unique-names");
+  });
+
+  it("names the duration metric by its slug when the link names it in full", () => {
+    expect(
+      getSortMetric(CATALOG, { field: "total-duration", order: "ASCENDING" }),
+    ).toBe("duration");
   });
 
   it("names none for a sort by name, tag order or a tag", () => {

@@ -47,9 +47,9 @@ import type {
   PageData,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
-import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { ChosenMetrics } from "../layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricCatalog } from "../layout-database-metrics/layout-database-metrics.types";
 import type {
   LoadQueries,

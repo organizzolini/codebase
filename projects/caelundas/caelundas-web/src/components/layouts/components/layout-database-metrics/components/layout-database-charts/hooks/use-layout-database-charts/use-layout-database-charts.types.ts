@@ -2,9 +2,9 @@ import type {
   MetricFieldsFragment,
   SortOrder,
 } from "../../../../../../../../graphql/generated/operations";
-import type { LoadedMetrics } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { UseGroupLevelsResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { UseLayoutMetricGroupsResult } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.types";
+import type { LoadedMetrics } from "../../../../hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutProperties } from "../../../../layout-database-metrics.types";
 import type { ChartBar } from "../../layout-database-charts.types";
 

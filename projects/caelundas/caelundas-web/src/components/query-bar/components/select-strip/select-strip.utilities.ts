@@ -64,10 +64,17 @@ function dropHiddenSorts(
 ): SortLevelInput[] {
   const keys = restrictSortKeys(columns);
 
-  return (sorts ?? []).filter(
-    ({ field }) =>
-      // `duration`, also a column, is read as the column.
-      isMetricName(catalog, field) ||
-      (SORT_KEYS.has(field) ? keys : columns).includes(field),
-  );
+  const shown: SortLevelInput[] = [];
+
+  // A loop rather than a filter callback keeps the call stacks shallow.
+  for (const sort of sorts ?? []) {
+    const shownBy = SORT_KEYS.has(sort.field) ? keys : columns;
+
+    // `duration`, also a column, is read as the column.
+    if (isMetricName(catalog, sort.field) || shownBy.includes(sort.field)) {
+      shown.push(sort);
+    }
+  }
+
+  return shown;
 }

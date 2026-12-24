@@ -236,12 +236,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the load did not. A group the API has no values for draws as having no data. The loader reads no
   events for a grouped Charts or Totals.
   The metric
-  catalog is not in this app: `MetricCatalogProvider` (mounted by the route above the page, whose own hooks read it) reads the API's `metrics` query once, keeps it in
-  memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
-  status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
-  `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts
-  show a skeleton, or the error with Retry, and ask for nothing. The `select`
-  search parameter names metrics by slug (`average-duration`); the loader refuses a name no column, tag or metric has (`refuseUnknownNames`).
+  catalog is not in this app: every page load reads the API's `metrics` query beside its facets, so one that cannot be read
+  fails the load on any layout, with Retry. The route hands the loaded `catalog` to `MetricCatalogContext`, and `useMetricCatalog()`
+  gives it to every consumer: `metrics` in the order the API returns them (the picker's order), `bySlug`, the
+  `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. The `select`
+  search parameter names metrics by slug (`average-duration`); the loader refuses a name no column, tag or metric has (`refuseBrokenLink`).
   `compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
@@ -308,7 +307,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   names, times and tags whatever the Select strip says. A metric sort is applied
   only on the metric layouts: `dropMetricSorts` leaves metric sorts out of the
   events read (`toQueries`) and the group reads (`resolveTreeInputs`), so `toMetricSort` can sort by them client-side. The Sort strip offers a metric sort only on the metric layouts
-  (charts, totals), never on those three; the loader refuses a link carrying one on another layout (`refuseMetricSorts`), which shows the error screen. A month cell's
+  (charts, totals), never on those three; the loader refuses a link carrying one on another layout (`refuseBrokenLink`), which shows the error screen. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
 - Three widths are told apart, in `useWideViewport` (`src/components/layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/`): a

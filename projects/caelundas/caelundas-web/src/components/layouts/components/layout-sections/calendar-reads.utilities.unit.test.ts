@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { createTestQueryClient } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { facetValue } from "../../../../../testing/calendar/calendar-builders";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
+import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { toDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import {

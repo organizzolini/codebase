@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 import { stubFetch } from "@codebase/testing";
 
-import { createTestQueryClient } from "../../../../../../../../../testing/api/query-client";
+import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import {
   serveCalendarApi,
   toReadResponse,
-} from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+} from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
 
 import { chooseMetrics, readLayoutMetrics } from "./calendar-metrics.utilities";
 

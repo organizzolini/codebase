@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
-import { EMPTY_CATALOG } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { METRIC_CATALOG_FIXTURE } from "../../../../../../../testing/metrics/metric-catalog-fixture";
 
+import { EMPTY_CATALOG } from "./use-metric-catalog.constants";
 import {
+  buildMetricCatalog,
   dropMetricSorts,
   isMetricName,
   listChartMetrics,
@@ -13,10 +15,11 @@ import {
 describe("use-metric-catalog utilities", () => {
   describe(isMetricName, () => {
     it("takes every metric of the catalog, the duration one by its full name", () => {
-      for (const { slug } of CATALOG.metrics) {
-        expect(isMetricName(CATALOG, slug), slug).toBe(slug !== "duration");
-      }
+      const refused = CATALOG.metrics.filter(
+        ({ slug }) => !isMetricName(CATALOG, slug),
+      );
 
+      expect(refused.map(({ slug }) => slug)).toStrictEqual(["duration"]);
       expect(isMetricName(CATALOG, "total-duration")).toBe(true);
     });
 
@@ -27,7 +30,7 @@ describe("use-metric-catalog utilities", () => {
         "sign_aries",
         "body",
       ]) {
-        expect(isMetricName(CATALOG, name), name).toBe(false);
+        expect(isMetricName(CATALOG, name)).toBe(false);
       }
     });
   });
@@ -110,6 +113,57 @@ describe("use-metric-catalog utilities", () => {
       expect(
         resolveMetrics(EMPTY_CATALOG, "totals", ["progressive-events"]),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe(buildMetricCatalog, () => {
+    it("keeps the metrics in the order the API gave them", () => {
+      const reversed = METRIC_CATALOG_FIXTURE.metrics.toReversed();
+      const catalog = buildMetricCatalog({
+        ...METRIC_CATALOG_FIXTURE,
+        metrics: reversed,
+      });
+
+      expect(catalog.metrics).toStrictEqual(reversed);
+      expect(catalog.metrics[0]?.slug).toBe("last-start");
+      expect(catalog.measures).toBe(METRIC_CATALOG_FIXTURE.measures);
+    });
+
+    it("finds each metric by its slug", () => {
+      expect(CATALOG.bySlug.size).toBe(18);
+      expect(CATALOG.bySlug.get("duration")?.unit).toBe("DURATION");
+      expect(CATALOG.bySlug.get("covered-percent")?.unit).toBe("NONE");
+      expect(CATALOG.bySlug.get("first-start")?.unit).toBe("INSTANT");
+      expect(CATALOG.bySlug.get("nope")).toBeUndefined();
+    });
+
+    it("takes each layout's defaults from the web's lists, in their order", () => {
+      expect(CATALOG.defaults.charts).toStrictEqual([
+        "events",
+        "unique-names",
+        "duration",
+      ]);
+      expect(CATALOG.defaults.totals).toStrictEqual([
+        "events",
+        "unique-names",
+        "unique-tags",
+        "days-with-events",
+        "duration",
+        "average-duration",
+        "longest-duration",
+      ]);
+    });
+
+    it("leaves out a default metric the catalog lacks", () => {
+      const catalog = buildMetricCatalog({
+        ...METRIC_CATALOG_FIXTURE,
+        metrics: METRIC_CATALOG_FIXTURE.metrics.filter(
+          (metric) => metric.slug !== "unique-names",
+        ),
+      });
+
+      expect(catalog.defaults.charts).toStrictEqual(["events", "duration"]);
+      expect(catalog.defaults.totals).not.toContain("unique-names");
     });
   });
 });

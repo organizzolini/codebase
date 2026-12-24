@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
+import { CATALOG } from "../../../testing/metrics/metric-catalog";
 import { createSearchWrapper } from "../../../testing/render-with-search";
 
 import { CalendarPage } from "./calendar-page";
@@ -10,6 +11,7 @@ import type { CalendarData } from "./components/index-calendar/calendar-loader.t
 
 const LOADED: CalendarData = {
   anchor: new Date("2026-03-04T12:00:00.000Z"),
+  catalog: CATALOG,
   dataset: null,
   emptiness: null,
   events: [],

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
+
 import { restrictSortKeys, toColumnsSearch } from "./select-strip.utilities";
 
 describe("select strip utilities", () => {

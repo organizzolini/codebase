@@ -1,11 +1,50 @@
 import { TOTAL_DURATION_NAME } from "../../../../../calendar-frame/events-api.constants";
 import { isMetricLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { DEFAULT_METRICS } from "../../layout-database-metrics.constants";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type {
+  MetricFieldsFragment,
+  MetricsQuery,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 
 // 🌎 Public Functions
+
+/**
+ * Indexes the API's metrics by slug, in order, with layout defaults.
+ */
+export function buildMetricCatalog(
+  answer: Readonly<MetricsQuery["metrics"]>,
+): MetricCatalog {
+  const bySlug = new Map<string, MetricFieldsFragment>();
+
+  for (const metric of answer.metrics) {
+    bySlug.set(metric.slug, metric);
+  }
+
+  const defaults: Record<"charts" | "totals", string[]> = {
+    charts: [],
+    totals: [],
+  };
+
+  // Loops rather than filter callbacks keep the call stacks shallow.
+  for (const layout of ["charts", "totals"] as const) {
+    for (const slug of DEFAULT_METRICS[layout]) {
+      if (bySlug.has(slug)) {
+        defaults[layout].push(slug);
+      }
+    }
+  }
+
+  return {
+    bySlug,
+    defaults,
+    measures: answer.measures,
+    metrics: answer.metrics,
+  };
+}
 
 /** The sorts that are not by a metric, which only the metric layouts order by. */
 export function dropMetricSorts(
@@ -29,10 +68,9 @@ export function isMetricName(
   catalog: Readonly<MetricCatalog>,
   name: string,
 ): boolean {
-  return (
-    name === TOTAL_DURATION_NAME ||
-    (name !== "duration" && catalog.bySlug.has(name))
-  );
+  if (name === "duration") return false;
+
+  return catalog.bySlug.has(name === TOTAL_DURATION_NAME ? "duration" : name);
 }
 
 /**

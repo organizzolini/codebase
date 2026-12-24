@@ -1219,13 +1219,16 @@ describe(loadCalendar, () => {
       });
     });
 
-    it("fails the load when the catalog could not be read", async () => {
-      serveCalendarApi({ catalogError: "The catalog is down" });
+    it.each(["totals", "calendar-month"] as const)(
+      "fails the load of %s when the catalog could not be read, as nothing else tells a metric from a tag",
+      async (layout) => {
+        serveCalendarApi({ catalogError: "The catalog is down" });
 
-      await expect(loadCalendar(client, TOTALS)).rejects.toThrow(
-        "The catalog is down",
-      );
-    });
+        await expect(
+          loadCalendar(client, { ...MARCH, layout }),
+        ).rejects.toThrow("The catalog is down");
+      },
+    );
   });
 
   describe("the group tree", () => {
