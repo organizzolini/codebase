@@ -31,6 +31,11 @@ export function describeFrequency(frequency: number): string {
   return `${frequency.toLocaleString("en-US")} ${times} in the library`;
 }
 
+/** The API names parts of speech in camel case, such as `properNoun`. */
+export function describePartOfSpeech(partOfSpeech: string): string {
+  return partOfSpeech.replaceAll(/([A-Z])/gu, " $1").toLowerCase();
+}
+
 /**
  * Finds the written forms of a lexeme that a search matched, each with its distinct readings. A word matches ignoring case and accents, and the host of a word with a split-off enclitic matches too.
  */

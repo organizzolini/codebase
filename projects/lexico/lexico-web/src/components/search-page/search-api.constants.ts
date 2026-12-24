@@ -7,6 +7,18 @@ import type { ResultNode } from "./search-page.types";
 
 // 🔑 Public Constants
 
+/** What the API answered with instead of data. */
+export class ApiError extends Error {
+  constructor(message: string, code: string | undefined) {
+    super(message);
+    this.code = code;
+    this.name = "ApiError";
+  }
+
+  /** The code the API gave, such as `NOT_FOUND`. */
+  readonly code: string | undefined;
+}
+
 /**
  * Where the lexico API serves GraphQL when `LEXICO_API_URL` is not set.
  */

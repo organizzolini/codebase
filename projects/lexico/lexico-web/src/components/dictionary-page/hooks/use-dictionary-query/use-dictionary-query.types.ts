@@ -1,0 +1,27 @@
+import type { LexemeResult } from "../../../lexeme-card/lexeme-card.types";
+import type { ApiError } from "../../../search-page/search-api.constants";
+import type {
+  QueryCatalogOption,
+  QueryNavigationOptions,
+  QueryState,
+  UseOpenPathsResult,
+  UseResultsResult,
+} from "@codebase/presentation";
+
+// 🏷️ Types
+
+/** The query shown, what its results remember, and what changes it. */
+export interface UseDictionaryQueryResult
+  extends
+    Omit<UseOpenPathsResult, "changeQuery">,
+    UseResultsResult<LexemeResult> {
+  /** The selected parts, in the selection's order. */
+  columns: readonly string[];
+  handleChange: (next: QueryState, options?: QueryNavigationOptions) => void;
+  /** The table's columns after the carets'. */
+  headers: readonly QueryCatalogOption[];
+  /** The query drawn and read, its defaults filled in. */
+  shown: QueryState;
+  /** A slug the link names that the catalog lacks, so nothing is read. */
+  unknownError: ApiError | undefined;
+}

@@ -1,5 +1,7 @@
 import { CardDescription, CardHeader, CardTitle } from "@codebase/presentation";
 
+import { describePartOfSpeech } from "../../lexeme-card.utilities";
+
 import { LexemeMatch } from "./components/lexeme-match/lexeme-match";
 import { useLexemeHeader } from "./hooks/use-lexeme-header/use-lexeme-header";
 
@@ -39,12 +41,8 @@ export function LexemeHeader(
 
   // 🏗 Setup
   const title = principalParts.length === 0 ? lemma : principalParts.join(", ");
-  // The API names parts of speech in camel case, such as `properNoun`.
-  const partOfSpeechWords = partOfSpeech
-    .replaceAll(/([A-Z])/gu, " $1")
-    .toLowerCase();
   const details = [
-    partOfSpeechWords,
+    describePartOfSpeech(partOfSpeech),
     ...describeInflection(partOfSpeech, inflection),
   ];
 

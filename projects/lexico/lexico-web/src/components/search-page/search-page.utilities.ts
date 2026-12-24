@@ -8,6 +8,7 @@ import {
 import { matchForms } from "../lexeme-card/lexeme-card.utilities";
 
 import {
+  ApiError,
   connectionSchema,
   DEFAULT_LEXICO_API_URL,
   MATCH_KINDS,
@@ -20,10 +21,29 @@ import type {
   LexemeMatchInfo,
   LexemeResult,
 } from "../lexeme-card/lexeme-card.types";
-import type { ApiResponse, ResultNode } from "./search-page.types";
+import type { ApiAnswer, ApiResponse, ResultNode } from "./search-page.types";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
+
+/**
+ * Reads like `queryApi`, but returns the API's refusal as data: only an error's message crosses a server function.
+ */
+export async function answerApi<
+  TResult,
+  TVariables extends Record<string, unknown>,
+>(
+  document: TypedDocumentNode<TResult, TVariables>,
+  variables: TVariables,
+): Promise<ApiAnswer<TResult>> {
+  try {
+    return { data: await queryApi(document, variables) };
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+
+    return { code: error.code, message: error.message };
+  }
+}
 
 /**
  * Says how a search matched a lexeme, from the API's tier. Prefix matches count extra letters; fuzzy matches carry edit distance.
@@ -70,7 +90,9 @@ export async function queryApi<
   const body = (await response.json()) as ApiResponse;
 
   if (body.errors?.[0] !== undefined) {
-    throw new Error(body.errors[0].message);
+    const [{ extensions, message }] = body.errors;
+
+    throw new ApiError(message, extensions?.code);
   }
 
   return z.custom<TResult>().parse(body.data);

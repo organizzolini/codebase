@@ -1,0 +1,60 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { DICTIONARY_CATALOG } from "../../../../../testing/dictionary-api";
+import { toQueryCatalog } from "../../dictionary-page.utilities";
+
+import { useDictionaryQuery } from "./use-dictionary-query";
+
+import type { QueryState } from "@codebase/presentation";
+
+const CATALOG = toQueryCatalog(DICTIONARY_CATALOG);
+const VALUE: QueryState = { display: [], layout: "table" };
+
+describe(useDictionaryQuery, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useDictionaryQuery(CATALOG, VALUE, vi.fn<() => void>()),
+    );
+
+    expect(result.current).toStrictEqual({
+      collapseAll: result.current.collapseAll,
+      columns: ["principal-parts", "translations", "inflection"],
+      expandAll: result.current.expandAll,
+      handleChange: result.current.handleChange,
+      headers: [
+        { name: "Lemma", slug: "lemma" },
+        { name: "Principal parts", slug: "principal-parts" },
+        { name: "Translations", slug: "translations" },
+        { name: "Inflection", slug: "inflection" },
+      ],
+      notice: undefined,
+      onTotal: result.current.onTotal,
+      results: result.current.results,
+      shown: {
+        ...VALUE,
+        selecting: {
+          attributes: ["principal-parts", "translations", "inflection"],
+        },
+      },
+      total: undefined,
+      unknownError: undefined,
+    });
+  });
+
+  it("leaves the default selection out of a change", () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const { result } = renderHook(() =>
+      useDictionaryQuery(CATALOG, VALUE, onChange),
+    );
+
+    act(() => {
+      result.current.handleChange({ ...result.current.shown, layout: "list" });
+    });
+
+    expect(onChange.mock.lastCall?.[0]).toStrictEqual({
+      display: [],
+      layout: "list",
+    });
+  });
+});
