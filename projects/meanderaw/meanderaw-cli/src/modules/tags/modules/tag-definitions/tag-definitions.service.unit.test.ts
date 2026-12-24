@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import { UnplacedAttributeError } from "./tag-definitions.constants";
 import { TagDefinitionsService } from "./tag-definitions.service";
@@ -14,9 +14,9 @@ async function definitionsOver(
   entries: readonly CharacteristicRecord[],
 ): Promise<TagDefinitionsService> {
   const { instance, mock } = await buildTestingModule(TagDefinitionsService, {
-    mocks: [CharacteristicsService],
+    mocks: [AttributesService],
   });
-  mock(CharacteristicsService).catalog.mockReturnValue(entries);
+  mock(AttributesService).catalog.mockReturnValue(entries);
 
   return instance;
 }
@@ -44,7 +44,7 @@ describe(TagDefinitionsService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(TagDefinitionsService, {
-      mocks: [CharacteristicsService],
+      mocks: [AttributesService],
     });
 
     expect(instance).toBeInstanceOf(TagDefinitionsService);

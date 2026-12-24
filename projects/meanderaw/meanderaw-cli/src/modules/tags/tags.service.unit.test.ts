@@ -20,7 +20,7 @@ describe(TagsService, () => {
     expect(instance).toBeInstanceOf(TagsService);
   });
 
-  it("links a meander's rows, columns and characteristics", async () => {
+  it("links a meander's rows, columns and attributes", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(TagsService, {
@@ -32,7 +32,7 @@ describe(TagsService, () => {
 
     expect(
       instance.toSlugs({
-        characteristics: { dotCount: 2, isArcade: true, isClosedLoop: true },
+        attributes: { dotCount: 2, isArcade: true, isClosedLoop: true },
         columns: 3,
         rows: 4,
       }),

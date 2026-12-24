@@ -15,8 +15,8 @@ import {
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/meanderaw-cli.constants";
-import { CharacteristicsModule } from "../src/modules/characteristics/characteristics.module";
-import { CharacteristicsService } from "../src/modules/characteristics/characteristics.service";
+import { AttributesModule } from "../src/modules/attributes/attributes.module";
+import { AttributesService } from "../src/modules/attributes/attributes.service";
 import { CorpusService } from "../src/modules/corpus/corpus.service";
 import { HistoricalCorpusService } from "../src/modules/corpus/modules/historical-corpus/historical-corpus.service";
 import { DrawCommand } from "../src/modules/draw/draw.command";
@@ -55,7 +55,7 @@ export interface DrawRunFixture {
   drawRunService: DrawRunService;
   enumeration: EnumerationService;
   /** The evaluators the draw run measures with, to recompute what a row should hold. */
-  evaluators: CharacteristicsService;
+  evaluators: AttributesService;
   /** The pattern step a draw runs last. */
   patterns: PatternsService;
   /** The `patterns` command, a writer of its own. */
@@ -83,7 +83,7 @@ export async function startDrawRun(
     entities: [...MEANDERAW_DATABASE_ENTITIES],
     imports: [
       GeometryModule,
-      CharacteristicsModule,
+      AttributesModule,
       CodeModule,
       EnumerationModule,
       SymmetryModule,
@@ -123,7 +123,7 @@ export async function startDrawRun(
     dataSource: database.dataSource,
     drawRunService: database.module.get(DrawRunService),
     enumeration: database.module.get(EnumerationService),
-    evaluators: database.module.get(CharacteristicsService),
+    evaluators: database.module.get(AttributesService),
     patterns: database.module.get(PatternsService, { strict: false }),
     patternsCommand: await database.module.resolve(PatternsCommand),
     records: database.module.get(DrawRecordService),

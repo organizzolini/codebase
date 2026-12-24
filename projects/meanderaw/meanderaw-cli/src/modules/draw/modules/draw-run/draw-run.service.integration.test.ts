@@ -70,7 +70,7 @@ describe("drawRunService draw run", () => {
     });
 
     for (const meander of [...sample, whirl]) {
-      const { characteristics, columns, rows } = drawRun.records.record(
+      const { attributes, columns, rows } = drawRun.records.record(
         meander.code,
         meander,
       );
@@ -83,7 +83,7 @@ describe("drawRunService draw run", () => {
       );
 
       expect(links.map(({ slug }) => slug).toSorted()).toStrictEqual(
-        drawRun.tags.toSlugs({ characteristics, columns, rows }).toSorted(),
+        drawRun.tags.toSlugs({ attributes, columns, rows }).toSorted(),
       );
     }
 
@@ -108,7 +108,7 @@ describe("drawRunService draw run", () => {
     ).resolves.toBe(await count("meanderaw.tags"));
   });
 
-  it("fills no characteristic table and leaves no aggregate marker", async () => {
+  it("fills no attribute table and leaves no aggregate marker", async () => {
     await expect(count("meanderaw.meander_characteristics")).resolves.toBe(0);
     await expect(count("meanderaw.aggregate_markers")).resolves.toBe(0);
   });
@@ -125,7 +125,9 @@ describe("drawRunService draw run", () => {
       // Numbered next after the full draw.
       await expect(
         drawRun.repository.findOneByOrFail({ code: TYPED }),
-      ).resolves.toMatchObject({ number: 3043 });
+      ).resolves.toMatchObject({
+        number: 3043,
+      });
 
       const patterns = drawRun.patterns;
       const write = patterns.refreshTagsAndPatterns.bind(patterns);
@@ -166,7 +168,9 @@ describe("drawRunService draw run", () => {
 
       await expect(
         drawRun.repository.findOneByOrFail({ code: TYPED }),
-      ).resolves.toMatchObject({ number: 3043 });
+      ).resolves.toMatchObject({
+        number: 3043,
+      });
     },
     DRAW_RUN_TIMEOUT_MILLISECONDS,
   );
@@ -231,17 +235,19 @@ describe("drawRunService draw run", () => {
 
       await expect(
         drawRun.repository.findOneByOrFail({ code: typed }),
-      ).resolves.toMatchObject({ number: 3043 });
+      ).resolves.toMatchObject({
+        number: 3043,
+      });
       const drawn = await drawRun.dataSource.query<{ slug: string }[]>(
         `SELECT tag.slug FROM meanderaw.meander_tags AS link
          INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
          WHERE link.meander_number = 3043
            AND tag.slug NOT IN (SELECT slug FROM meanderaw.views)`,
       );
-      const { characteristics, columns, rows } = drawRun.records.record(typed);
+      const { attributes, columns, rows } = drawRun.records.record(typed);
 
       expect(drawn.map(({ slug }) => slug).toSorted()).toStrictEqual(
-        drawRun.tags.toSlugs({ characteristics, columns, rows }).toSorted(),
+        drawRun.tags.toSlugs({ attributes, columns, rows }).toSorted(),
       );
       // Every tag under itself, and every child under its parent.
       await expect(
@@ -270,7 +276,9 @@ describe("drawRunService draw run", () => {
     expect(logger).toHaveBeenCalledWith(
       "🧹 Skipped the vacuum after a draw",
       undefined,
-      { error: "Error: 💥 no vacuum" },
+      {
+        error: "Error: 💥 no vacuum",
+      },
     );
     await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(first);
   });

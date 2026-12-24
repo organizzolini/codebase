@@ -7,7 +7,7 @@ import {
   MeanderawDatabaseService,
 } from "@codebase/meanderaw-db";
 
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { AttributesService } from "../../../attributes/attributes.service";
 import { TagsService } from "../../../tags/tags.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
@@ -26,8 +26,8 @@ export class DrawCodeService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(CharacteristicsService)
-    private readonly characteristicsService: CharacteristicsService,
+    @Inject(AttributesService)
+    private readonly attributesService: AttributesService,
     @Inject(DataSource) private readonly dataSource: DataSource,
     @Inject(DrawRecordService)
     private readonly drawRecordService: DrawRecordService,
@@ -88,7 +88,7 @@ export class DrawCodeService {
 
     return inMeanderWriteTransaction(this.dataSource, async (manager) => {
       await this.databaseService.syncCharacteristics(
-        this.characteristicsService.catalog(),
+        this.attributesService.catalog(),
         manager,
       );
       const meander = await this.store(manager, record);

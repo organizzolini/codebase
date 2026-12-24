@@ -19,8 +19,8 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { WIDE_COMB, WIDE_PURE_TREE } from "../../../../../testing/meanders";
 import { environmentSchema } from "../../../../meanderaw-cli.constants";
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { AttributesModule } from "../../../attributes/attributes.module";
+import { AttributesService } from "../../../attributes/attributes.service";
 import { HistoricalCorpusService } from "../../../corpus/modules/historical-corpus/historical-corpus.service";
 import { EnumerationModule } from "../../../enumeration/enumeration.module";
 import { EnumerationService } from "../../../enumeration/enumeration.service";
@@ -31,7 +31,7 @@ import { PatternsCommand } from "./patterns.command";
 import { PatternsModule } from "./patterns.module";
 import { PatternsService } from "./patterns.service";
 
-import type { Characteristics } from "../../../characteristics/characteristics.types";
+import type { Attributes } from "../../../attributes/attributes.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
@@ -45,16 +45,16 @@ const EDGE_BUDGET = 16;
 const CHUNK_SIZE = 5000;
 
 /** The evaluator key behind a pattern's slug: `pure-tree` is `isPureTree`. */
-function evaluatorKey(slug: string): keyof Characteristics {
-  return `is${_.upperFirst(_.camelCase(slug))}` as keyof Characteristics;
+function evaluatorKey(slug: string): keyof Attributes {
+  return `is${_.upperFirst(_.camelCase(slug))}` as keyof Attributes;
 }
 
 /** Stores every meander at sixteen edges, the historical ones and two wider, then links the named patterns from their tags. */
 describe(PatternsService, () => {
   let database: DatabaseTestingModule;
   let service: PatternsService;
-  /** Each meander's characteristics, its number being its place plus one. */
-  let measured: Characteristics[];
+  /** Each meander's attributes, its number being its place plus one. */
+  let measured: Attributes[];
 
   const write = async (): Promise<void> => {
     await database.dataSource.transaction(async (manager) => {
@@ -103,7 +103,7 @@ describe(PatternsService, () => {
       database: MeanderawDatabaseModule,
       entities: [...MEANDERAW_DATABASE_ENTITIES],
       imports: [
-        CharacteristicsModule,
+        AttributesModule,
         CodeModule,
         EnumerationModule,
         LoggerModule,
@@ -119,7 +119,7 @@ describe(PatternsService, () => {
     });
     service = database.module.get(PatternsService, { strict: false });
 
-    const characteristics = database.module.get(CharacteristicsService, {
+    const attributes = database.module.get(AttributesService, {
       strict: false,
     });
     const codes = database.module.get(CodeService, { strict: false });
@@ -134,12 +134,9 @@ describe(PatternsService, () => {
       WIDE_PURE_TREE,
     ].map(({ code, columns, rows }, index) => {
       const parsed = codes.parse(code, rows, columns);
-      const values = characteristics.compute(parsed);
+      const values = attributes.compute(parsed);
       const slugs = tags.toSlugs({
-        characteristics: characteristics.stored(
-          values,
-          characteristics.isReducible(parsed),
-        ),
+        attributes: attributes.stored(values, attributes.isReducible(parsed)),
         columns: parsed.columns,
         rows: parsed.rows,
       });

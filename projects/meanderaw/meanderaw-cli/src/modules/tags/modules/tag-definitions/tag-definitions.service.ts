@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import {
   COMPARISONS_SLUG,
@@ -19,15 +19,15 @@ import type { TagDefinition, TagKind } from "./tag-definitions.types";
 import type { CharacteristicRecord } from "@codebase/meanderaw-db";
 
 /**
- * Describes every attribute of a meander as a tag, from the characteristics catalog: its slug, its place in the graph, and the slug each value links to.
+ * Describes every attribute of a meander as a tag, from the attribute catalog: its slug, its place in the graph, and the slug each value links to.
  */
 @Injectable()
 export class TagDefinitionsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(CharacteristicsService)
-    private readonly characteristicsService: CharacteristicsService,
+    @Inject(AttributesService)
+    private readonly attributesService: AttributesService,
   ) {}
 
   // 🔐 Private Fields
@@ -108,7 +108,7 @@ export class TagDefinitionsService {
     const groups = new Map<string, TagDefinition>();
     // Each attribute beside the key a meander holds it under.
     const attributes = [
-      ...this.characteristicsService
+      ...this.attributesService
         .catalog()
         .map((row) => [row.key, this.attribute(row, groups)] as const),
       ...[ROWS_SLUG, "columns"].map(
@@ -159,7 +159,10 @@ export class TagDefinitionsService {
       return this.group(
         groups,
         `${_.kebabCase(letter)}-${_.kebabCase(script)}`,
-        { name: _.startCase(letter), parent: scripts },
+        {
+          name: _.startCase(letter),
+          parent: scripts,
+        },
       );
     }
     if (!ROOT_ATTRIBUTE_KEYS.has(row.key)) {

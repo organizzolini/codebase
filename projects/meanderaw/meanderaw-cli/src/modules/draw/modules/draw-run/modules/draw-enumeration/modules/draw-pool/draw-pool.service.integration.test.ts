@@ -9,7 +9,7 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { environmentSchema } from "../../../../../../../../meanderaw-cli.constants";
-import { CharacteristicsModule } from "../../../../../../../characteristics/characteristics.module";
+import { AttributesModule } from "../../../../../../../attributes/attributes.module";
 import { EnumerationModule } from "../../../../../../../enumeration/enumeration.module";
 import { DrawRecordService } from "../../../../../draw-record/draw-record.service";
 
@@ -28,7 +28,7 @@ async function compilePool(workers: number): Promise<DrawPoolService> {
         isGlobal: true,
         validate: () => environmentSchema.parse({ DRAW_WORKERS: workers }),
       }),
-      CharacteristicsModule,
+      AttributesModule,
       CodeModule,
       DrawingModule,
       EnumerationModule,

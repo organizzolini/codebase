@@ -245,7 +245,7 @@ describe("meanders filter end-to-end suite", () => {
       ],
       FIXTURES.map((fixture) =>
         meanderRow({
-          characteristics: {
+          attributes: {
             ...(fixture.junctionCount > 0
               ? { junctionCount: fixture.junctionCount }
               : {}),

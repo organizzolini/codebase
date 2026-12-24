@@ -95,7 +95,7 @@ describe(DatabaseService, () => {
     it("persists a meander row with every field it was given", async () => {
       const saved = await service.save(
         meanderRecord({
-          characteristics: {
+          attributes: {
             bettiNumber0Count: 1,
             density: 0.5,
             forkCount: 1,
@@ -175,7 +175,7 @@ describe(DatabaseService, () => {
     it("writes one bridge row per number above 0 and per true boolean, a boolean as 1", async () => {
       await service.save(
         meanderRecord({
-          characteristics: {
+          attributes: {
             aSoutheastLatinCount: 2,
             crossCount: 1,
             density: 0.25,
@@ -211,7 +211,7 @@ describe(DatabaseService, () => {
         { length: MEANDER_INSERT_CHUNK_SIZE + 1 },
         (_row, index) =>
           meanderRecord({
-            characteristics: { oSoutheastLatinCount: index + 1 },
+            attributes: { oSoutheastLatinCount: index + 1 },
             code: `bridge-chunk-${index}`,
             lattice: `bridge-chunk-${index}`,
           }),
@@ -237,7 +237,7 @@ describe(DatabaseService, () => {
       await expect(
         service.save(
           meanderRecord({
-            characteristics: { unregisteredCount: 1 },
+            attributes: { unregisteredCount: 1 },
             code: "bridge-unknown",
             lattice: "bridge-unknown",
           }),
@@ -246,7 +246,7 @@ describe(DatabaseService, () => {
       await expect(
         service.saveAll([
           meanderRecord({
-            characteristics: { unregisteredCount: 1 },
+            attributes: { unregisteredCount: 1 },
             code: "bridge-unknown-batch",
             lattice: "bridge-unknown-batch",
           }),
@@ -337,7 +337,7 @@ describe(DatabaseService, () => {
     it("deletes an entry no longer registered, and the bridge rows that held it", async () => {
       await service.save(
         meanderRecord({
-          characteristics: { crossCount: 3, forkCount: 1 },
+          attributes: { crossCount: 3, forkCount: 1 },
           code: "sync-stale",
           lattice: "sync-stale",
         }),
@@ -374,7 +374,7 @@ describe(DatabaseService, () => {
 
     it("stores every column and bridge row exactly as save would, the array column included", async () => {
       const fields: Partial<MeanderRecord> = {
-        characteristics: { aSoutheastLatinCount: 2, crossCount: 1 },
+        attributes: { aSoutheastLatinCount: 2, crossCount: 1 },
         symmetricalCodes: ["01x02y12", "01x02y21"],
       };
 
@@ -428,7 +428,7 @@ describe(DatabaseService, () => {
     it("deletes every meander row, so a regenerated draw run writes the same codes again rather than colliding with them", async () => {
       await service.save(
         meanderRecord({
-          characteristics: { crossCount: 1 },
+          attributes: { crossCount: 1 },
           code: "clear-first-row",
         }),
       );

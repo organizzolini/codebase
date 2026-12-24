@@ -241,7 +241,7 @@ export class TagsService {
     return Object.entries({
       columns: meander.columns,
       rows: meander.rows,
-      ...meander.characteristics,
+      ...meander.attributes,
     }).flatMap(
       ([key, value]) => this.definitionsService.linkSlug(key, value) ?? [],
     );

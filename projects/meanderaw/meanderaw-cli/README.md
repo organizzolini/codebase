@@ -75,7 +75,7 @@ and what was measured off it.
 
 A full draw is one transaction on one connection:
 
-1. Delete every meander, tag link and characteristic row, and the count tables' marker.
+1. Delete every meander, tag link and attribute row, and the count tables' marker.
 2. Bring `tags` up to date, then write the meanders and their links a batch at a time.
 3. Drop the value tags nothing holds, then write the pattern links and views.
 4. After the commit, `VACUUM ANALYZE` the written tables.
@@ -88,7 +88,7 @@ fewer than the default 24 edges.
 ### What a row holds
 
 A `meanders` row has one column per fact about the row itself. What was measured off it
-lives in two further tables, a catalog of characteristics and a bridge to the meanders that
+lives in two further tables, a catalog of attributes and a bridge to the meanders that
 hold them.
 
 | Column         | Type    | Holds                                                                                        |
@@ -104,16 +104,16 @@ hold them.
 
 Columns are snake case, so raw SQL never quotes one.
 
-**A full draw no longer fills the two characteristic tables**; only `--code` does, until
+**A full draw no longer fills the two attribute tables**; only `--code` does, until
 they are dropped. What a drawn meander holds is its tags, in `tags` and `meander_tags`.
 
-**`characteristics` is the catalog.** One row per characteristic: its `key`, `name`,
+**`characteristics` is the catalog.** One row per attribute: its `key`, `name`,
 `description`, `category`, `value_type`, whether it `is_pattern`, and an optional `formula`
 and `documentation_url`. Each `--code` drawing registers one row per evaluator, and `isReducible`,
 which is stored beside them, and deletes any row whose evaluator is gone.
 
 **`meander_characteristics` is the bridge, and it leaves out every zero and every
-`false`.** A row holds a meander, a characteristic and a `value`: a number above 0, or 1 for
+`false`.** A row holds a meander, an attribute and a `value`: a number above 0, or 1 for
 a boolean that holds. Two dots in a two-row band, `01x02y00`, store `bettiNumber0Count` 2,
 `dotCount` 2 and `isDots` 1, and nothing else. A check constraint refuses a value of 0 or less.
 
@@ -130,13 +130,13 @@ WHERE NOT EXISTS (
 );
 ```
 
-A Characteristic added, renamed, or removed needs no schema change: the next `--code`
+An Attribute added, renamed, or removed needs no schema change: the next `--code`
 drawing rewrites the catalog, and a removed one takes its bridge rows with it.
 
 **Nothing checks the database against a fresh draw run.** A drift check used to
 run on every commit, and a `drawingHash` column fed it; both are gone, for now. The one
 property the schema enforces is that a Code is unique, so after changing the renderer, the
-enumerator, or a Characteristic, regenerate the database with `nx run meanderaw-cli:start`.
+enumerator, or an Attribute, regenerate the database with `nx run meanderaw-cli:start`.
 
 **Two halves fill the table, told apart by `isHardcoded`, and they partition the corpus
 rather than overlapping.**
@@ -160,7 +160,7 @@ measured over the ten generator families this project once drew, which are retir
 family names below record where each measurement came from. Three of those properties — orthogonality, space-filling channels, and the band
 model — are **guaranteed by construction**: no assignment of direction bits to a lattice
 can violate them, so no family gates them and none ever could. The other two — branching
-and crossing — are **demoted to measured characteristics**, `hasTJunctions` and
+and crossing — are **demoted to measured attributes**, `hasTJunctions` and
 `hasXJunctions`, rather than kept as invariants with declared exceptions: whether a
 family's ink branches or crosses is measured, never gated, and a family is free to do
 either as much as its own structure earns.
@@ -189,15 +189,15 @@ most of that space branches and crosses; the four named modes it once had, `plai
 `meander-topology.service.integration.test.ts` with a `permutations` flag, measured from
 committed output rather than from a generated drawing.
 
-| #   | Invariant                                                                          | Status                                                                                                                                                                                                                                                                          |
-| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Orthogonal only** — horizontal and vertical movement, no diagonals               | Guaranteed by construction                                                                                                                                                                                                                                                      |
-| 2   | **Space-filling** — every interior white channel is exactly one stroke width       | Guaranteed by construction                                                                                                                                                                                                                                                      |
-| 3   | **No branching** — ink contains no T-junctions                                     | Demoted to characteristic `hasTJunctions` — present in `branch` in every mode, in `negative` in every mode but `ruled-closed`, in `parallel` wherever a border strip has depth, in `mosaic` across its enumerated half, and in `chain` and `snake` under `edge` and `edge-flip` |
-| 4   | **No crossing** — ink contains no X-junctions                                      | Demoted to characteristic `hasXJunctions` — present in `cross` except under `interrupted`, in `mosaic` across its enumerated half, and in `negative` under `brick-straight`, `brick-upright`, and `grid`                                                                        |
-| 5   | **Band, not field** — fixed canvas height, `rows` is density, tiling is horizontal | Guaranteed by construction                                                                                                                                                                                                                                                      |
-| 6   | **Flat path model** — unordered paths, no z-order, one stroke width per document   | May be relaxed only by an explicit design decision                                                                                                                                                                                                                              |
-| 7   | Invariants hold within a band, not at its termination                              | See [#338](https://github.com/Organizzolini/codebase/issues/338)                                                                                                                                                                                                                |
+| #   | Invariant                                                                          | Status                                                                                                                                                                                                                                                                     |
+| --- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Orthogonal only** — horizontal and vertical movement, no diagonals               | Guaranteed by construction                                                                                                                                                                                                                                                 |
+| 2   | **Space-filling** — every interior white channel is exactly one stroke width       | Guaranteed by construction                                                                                                                                                                                                                                                 |
+| 3   | **No branching** — ink contains no T-junctions                                     | Demoted to attribute `hasTJunctions` — present in `branch` in every mode, in `negative` in every mode but `ruled-closed`, in `parallel` wherever a border strip has depth, in `mosaic` across its enumerated half, and in `chain` and `snake` under `edge` and `edge-flip` |
+| 4   | **No crossing** — ink contains no X-junctions                                      | Demoted to attribute `hasXJunctions` — present in `cross` except under `interrupted`, in `mosaic` across its enumerated half, and in `negative` under `brick-straight`, `brick-upright`, and `grid`                                                                        |
+| 5   | **Band, not field** — fixed canvas height, `rows` is density, tiling is horizontal | Guaranteed by construction                                                                                                                                                                                                                                                 |
+| 6   | **Flat path model** — unordered paths, no z-order, one stroke width per document   | May be relaxed only by an explicit design decision                                                                                                                                                                                                                         |
+| 7   | Invariants hold within a band, not at its termination                              | See [#338](https://github.com/Organizzolini/codebase/issues/338)                                                                                                                                                                                                           |
 
 What the measurements found. They were taken across the 114 named patterns and 3,179
 enumerated `mosaic` tiles that existed before `cross`; every count below is restated

@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
+import { AttributesModule } from "../../../attributes/attributes.module";
 import { TagsModule } from "../../../tags/tags.module";
 import { DrawRecordModule } from "../draw-record/draw-record.module";
 import { DrawWriteModule } from "../draw-write/draw-write.module";
@@ -17,7 +17,7 @@ import { DrawCodeService } from "./draw-code.service";
   controllers: [],
   exports: [DrawCodeService],
   imports: [
-    CharacteristicsModule,
+    AttributesModule,
     DrawRecordModule,
     DrawWriteModule,
     MeanderawDatabaseModule,

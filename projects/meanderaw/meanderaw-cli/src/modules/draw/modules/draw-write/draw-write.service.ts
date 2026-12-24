@@ -87,7 +87,7 @@ export class DrawWriteService {
   // 🌎 Public Methods
 
   /**
-   * Deletes the meanders, their links and characteristics, and the marker
+   * Deletes the meanders, their links and attributes, and the marker
    * that says the count tables are current.
    */
   async clear(manager: EntityManager): Promise<void> {

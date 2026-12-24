@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { CodeService } from "@codebase/meanderaw-core";
 
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import type { CodeObject } from "@codebase/meanderaw-core";
 import type { MeanderRecord } from "@codebase/meanderaw-db";
@@ -10,16 +10,16 @@ import type { MeanderRecord } from "@codebase/meanderaw-db";
 /**
  * Turns one Code into its database row, measured from the same single reading.
  *
- * Shared by `--code` and the draw run. Only nonzero or true Characteristics are
- * stored, in one `characteristics` map.
+ * Shared by `--code` and the draw run. Only nonzero or true Attributes are
+ * stored, in one `attributes` map.
  */
 @Injectable()
 export class DrawRecordService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(CharacteristicsService)
-    private readonly characteristicsService: CharacteristicsService,
+    @Inject(AttributesService)
+    private readonly attributesService: AttributesService,
     @Inject(CodeService)
     private readonly codeService: CodeService,
   ) {}
@@ -28,7 +28,7 @@ export class DrawRecordService {
 
   /** Scores a rotation for {@link CodeService.canonicalRotation}. */
   private readonly scoreTileCrossing = (rotation: CodeObject): number =>
-    this.characteristicsService.tileCrossingComponentDeltaCount(rotation);
+    this.attributesService.tileCrossingComponentDeltaCount(rotation);
 
   // 🔑 Public Fields
 
@@ -69,14 +69,11 @@ export class DrawRecordService {
     isHardcoded = true,
   ): MeanderRecord {
     const canonical = this.canonical(code, shape, shape.repeats);
-    const characteristics = this.characteristicsService.compute(canonical);
-    const isReducible = this.characteristicsService.isReducible(canonical);
+    const attributes = this.attributesService.compute(canonical);
+    const isReducible = this.attributesService.isReducible(canonical);
 
     return {
-      characteristics: this.characteristicsService.stored(
-        characteristics,
-        isReducible,
-      ),
+      attributes: this.attributesService.stored(attributes, isReducible),
       code: this.codeService.format(canonical),
       columns: canonical.columns,
       isHardcoded,

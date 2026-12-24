@@ -11,7 +11,7 @@ import {
 } from "@codebase/meanderaw-db";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { CharacteristicsModule } from "../characteristics/characteristics.module";
+import { AttributesModule } from "../attributes/attributes.module";
 import { DrawRecordService } from "../draw/modules/draw-record/draw-record.service";
 
 import { TagDefinitionsService } from "./modules/tag-definitions/tag-definitions.service";
@@ -63,7 +63,7 @@ describe(TagsService, () => {
     database = await startDatabaseTestingModule({
       database: MeanderawDatabaseModule,
       entities: [...MEANDERAW_DATABASE_ENTITIES],
-      imports: [CharacteristicsModule, CodeModule, MatrixModule, TagsModule],
+      imports: [AttributesModule, CodeModule, MatrixModule, TagsModule],
       migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
       project: "meanderaw",
       providers: [DrawRecordService],
@@ -115,7 +115,7 @@ describe(TagsService, () => {
       await refreshTagTrees(manager);
     });
 
-    expect(record.characteristics["isArcade"]).toBe(true);
+    expect(record.attributes["isArcade"]).toBe(true);
     expect(slugs.toSorted()).toStrictEqual(
       [
         "rows-3",
@@ -229,7 +229,9 @@ describe(TagsService, () => {
     expect(after).toStrictEqual(ids);
     await expect(
       manager.findOneByOrFail(Tag, { slug: "dot-count" }),
-    ).resolves.not.toMatchObject({ name: "Renamed" });
+    ).resolves.not.toMatchObject({
+      name: "Renamed",
+    });
     await expect(
       manager.query(
         "SELECT 1 FROM meanderaw.tag_edges WHERE target_node = $1",

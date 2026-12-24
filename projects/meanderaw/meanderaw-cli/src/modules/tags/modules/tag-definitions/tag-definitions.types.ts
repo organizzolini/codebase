@@ -4,7 +4,7 @@
 export interface TagDefinition {
   readonly documentationUrl: null | string;
   readonly formula: null | string;
-  /** The characteristic key, `rows` or `columns`; null for a group or value. */
+  /** The attribute key, `rows` or `columns`; null for a group or value. */
   readonly key: null | string;
   readonly kind: TagKind;
   readonly name: string;

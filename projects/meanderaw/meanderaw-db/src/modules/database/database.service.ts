@@ -20,7 +20,7 @@ import type { ColumnMetadata } from "typeorm/metadata/ColumnMetadata.js";
 /**
  * Persists meanders to the Postgres database `MEANDERAW_POSTGRES_DATABASE` names,
  * the one seam between the rendering pipeline and TypeORM. A meander's
- * characteristics are bridge rows, one per true boolean or number above 0,
+ * attributes are bridge rows, one per true boolean or number above 0,
  * keyed by the catalog; a missing row reads as 0 or false.
  */
 @Injectable()
@@ -80,14 +80,14 @@ export class DatabaseService {
    */
   private async writeCharacteristics(
     manager: EntityManager,
-    records: readonly Pick<MeanderRecord, "characteristics" | "code">[],
+    records: readonly Pick<MeanderRecord, "attributes" | "code">[],
   ): Promise<void> {
     const registered = await manager.getRepository(Characteristic).find({
       select: { key: true },
     });
     const known = new Set(registered.map(({ key }) => key));
-    const rows = records.flatMap(({ characteristics, code }) =>
-      Object.entries(characteristics).map(([key, value]) => ({
+    const rows = records.flatMap(({ attributes, code }) =>
+      Object.entries(attributes).map(([key, value]) => ({
         code,
         key,
         value: value === true ? 1 : value,
@@ -138,13 +138,13 @@ export class DatabaseService {
     record: MeanderRecord,
     within: EntityManager = this.meanderRepository.manager,
   ): Promise<Meander> {
-    const { characteristics, ...row } = record;
+    const { attributes, ...row } = record;
 
     return within.transaction(async (manager) => {
       const meander = await manager.save(Meander, row);
 
       await this.writeCharacteristics(manager, [
-        { characteristics, code: record.code },
+        { attributes, code: record.code },
       ]);
       await this.invalidateAggregates(manager);
 

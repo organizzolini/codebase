@@ -5,7 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { AttributesService } from "../../../attributes/attributes.service";
 import { TagsService } from "../../../tags/tags.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
@@ -33,7 +33,7 @@ describe(DrawCodeService, () => {
   });
   const moduleOptions: TestingModuleOptions = {
     mocks: [
-      CharacteristicsService,
+      AttributesService,
       DrawRecordService,
       DrawWriteService,
       MeanderawDatabaseService,

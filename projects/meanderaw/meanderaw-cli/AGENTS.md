@@ -53,10 +53,10 @@ on every run and for any number of workers.
 takes an exclusive lock, so readers would not keep the old rows until the commit. Only
 `VACUUM ANALYZE` comes after it. A draw writes no file.
 
-**There are no families: a meander is filtered by its Characteristics.** No row stores a
-label. A _pattern characteristic_ is a compound boolean under `compound/pattern/` — `isWhirl`,
-`isArcade`, and so on — built only from other Characteristics, and listed in
-`PATTERN_CHARACTERISTIC_KEYS`. A meander can hold several patterns or none; most of the
+**There are no families: a meander is filtered by its Attributes.** No row stores a
+label. A _pattern attribute_ is a compound boolean under `compound/pattern/` — `isWhirl`,
+`isArcade`, and so on — built only from other Attributes, and listed in
+`PATTERN_ATTRIBUTE_KEYS`. A meander can hold several patterns or none; most of the
 enumerated space holds none, which is the design rather than a gap. Adding a pattern means
 adding an evaluator there and its key to that list, never a motif service or a stored column.
 
@@ -89,13 +89,13 @@ measurements behind it, is in [README.md](./README.md), under "Meander Charter".
 
 **The property test that gated them is gone with the corpus it drawn.** It measured every
 drawing the procedural draw run produced, and that draw run no longer exists; the structural
-facts it asserted are now computed per row by `CharacteristicsService` and stored in the
+facts it asserted are now computed per row by `AttributesService` and stored in the
 bridge's rows (`meander_characteristics`), so they are queryable rather than gated.
 Rebuilding a gate over the database is open work, not something this project claims to
 have.
 
 **A full draw fills only tags; `--code` still writes the old catalog and bridge rows**, where a
-missing row means zero or `false`. No Characteristic has a column of its own, so adding one needs no
+missing row means zero or `false`. No Attribute has a column of its own, so adding one needs no
 schema change.
 Raw SQL reads one by joining `meander_characteristics` to `characteristics` on its key; a
 meander with no row for it holds 0, so a zero filter needs an anti-join.
@@ -109,7 +109,7 @@ The three invariants that most often catch a change:
   the lattice-first corpus relaxes both wholesale: the enumerated space is every subset of
   a repeat's edges, junctions and crossings included. `forkCount` and `crossCount`, and the
   four directional fork counts behind them (`northForkCount`/`southForkCount`/
-  `eastForkCount`/`westForkCount`), are recorded in each row's `characteristics` map
+  `eastForkCount`/`westForkCount`), are recorded in each row's `attributes` map
   rather than forbidden.
 - **Band, not field.** Canvas height is fixed and `rows` sets density, not size. These
   patterns are meant for borders.
@@ -118,7 +118,7 @@ Two things that look like defects and are not:
 
 - **Gaps wider than one stroke where a band terminates** are expected, and owned by
   [#338](https://github.com/Organizzolini/codebase/issues/338). Do not chase them.
-- **Most enumerated rows holding no pattern characteristic at all** is the design.
+- **Most enumerated rows holding no pattern attribute at all** is the design.
   Enumeration produces every structurally distinct repeat within budget, and which patterns
   hold is measured afterwards.
 

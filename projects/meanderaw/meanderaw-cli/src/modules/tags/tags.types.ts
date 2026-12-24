@@ -31,7 +31,7 @@ export type TagFields = Required<
 /** What a meander's links are read from. */
 export type TaggableMeander = Pick<
   MeanderRecord,
-  "characteristics" | "columns" | "rows"
+  "attributes" | "columns" | "rows"
 >;
 
 /** Each stored tag's id by its slug. */

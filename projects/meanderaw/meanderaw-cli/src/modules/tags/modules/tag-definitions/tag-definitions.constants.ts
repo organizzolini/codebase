@@ -1,4 +1,4 @@
-import { LETTER_ORIENTATION_NAMES } from "../../../characteristics/modules/submatrix-utilities/modules/letter-utilities/letter.constants";
+import { LETTER_ORIENTATION_NAMES } from "../../../attributes/modules/submatrix-utilities/modules/letter-utilities/letter.constants";
 
 // 🔐 Private Constants
 

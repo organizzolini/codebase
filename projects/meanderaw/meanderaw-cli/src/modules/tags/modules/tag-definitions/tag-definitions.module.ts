@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
+import { AttributesModule } from "../../../attributes/attributes.module";
 
 import { TagDefinitionsService } from "./tag-definitions.service";
 
@@ -10,7 +10,7 @@ import { TagDefinitionsService } from "./tag-definitions.service";
 @Module({
   controllers: [],
   exports: [TagDefinitionsService],
-  imports: [CharacteristicsModule],
+  imports: [AttributesModule],
   providers: [TagDefinitionsService],
 })
 export class TagDefinitionsModule {}

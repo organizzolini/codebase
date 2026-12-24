@@ -10,7 +10,7 @@ import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
  * One row of the `meanders` table: a single meander addressed by its Code.
  * `lattice`, `rows`, and `columns` sit beside it for filtering, and
  * `isHardcoded` records whether it came from the historical corpus. The
- * characteristics it holds live in `meander_characteristics`.
+ * attributes it holds live in `meander_characteristics`.
  */
 @Entity({ name: "meanders" })
 @Index("meanders_natural_key", ["code"], { unique: true })

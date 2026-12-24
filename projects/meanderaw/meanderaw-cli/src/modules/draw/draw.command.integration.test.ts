@@ -30,9 +30,9 @@ import {
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
 
-import { storedCharacteristics } from "../../../testing/bridge";
+import { storedAttributes } from "../../../testing/bridge";
 import { snapshot } from "../../../testing/draw-snapshot";
-import { CharacteristicsModule } from "../characteristics/characteristics.module";
+import { AttributesModule } from "../attributes/attributes.module";
 import { TagsModule } from "../tags/tags.module";
 import { TagsService } from "../tags/tags.service";
 
@@ -70,7 +70,7 @@ describe("drawCommand --code mode", () => {
       database: MeanderawDatabaseModule,
       entities: [...MEANDERAW_DATABASE_ENTITIES],
       imports: [
-        CharacteristicsModule,
+        AttributesModule,
         CodeModule,
         DrawingModule,
         MatrixModule,
@@ -132,10 +132,10 @@ describe("drawCommand --code mode", () => {
       rows: 2,
     });
     await expect(
-      storedCharacteristics(database.dataSource, "02x02y3c9a"),
+      storedAttributes(database.dataSource, "02x02y3c9a"),
     ).resolves.not.toHaveProperty("crossCount");
     await expect(
-      storedCharacteristics(database.dataSource, "02x02y3c9a"),
+      storedAttributes(database.dataSource, "02x02y3c9a"),
     ).resolves.not.toHaveProperty("forkCount");
     expect(rows[0]).not.toHaveProperty("pitch");
   });
@@ -157,7 +157,7 @@ describe("drawCommand --code mode", () => {
     });
   });
 
-  it("populates a row's Characteristics from its Code, for a code with a three-armed ink junction", async () => {
+  it("populates a row's Attributes from its Code, for a code with a three-armed ink junction", async () => {
     await command.run([], {
       code: "e",
       columns: 1,
@@ -173,10 +173,12 @@ describe("drawCommand --code mode", () => {
       repeats: 1,
     });
     await expect(
-      storedCharacteristics(database.dataSource, "01x01ye"),
-    ).resolves.toMatchObject({ forkCount: 1 });
+      storedAttributes(database.dataSource, "01x01ye"),
+    ).resolves.toMatchObject({
+      forkCount: 1,
+    });
     await expect(
-      storedCharacteristics(database.dataSource, "01x01ye"),
+      storedAttributes(database.dataSource, "01x01ye"),
     ).resolves.not.toHaveProperty("crossCount");
   });
 
@@ -194,13 +196,10 @@ describe("drawCommand --code mode", () => {
     await command.run([], { code: WHIRL });
 
     const tags = database.module.get(TagsService, { strict: false });
-    const { characteristics, columns, rows } = database.module
+    const { attributes, columns, rows } = database.module
       .get(DrawRecordService)
       .record(WHIRL);
-    const expected = [
-      ...tags.toSlugs({ characteristics, columns, rows }),
-      "whirl",
-    ];
+    const expected = [...tags.toSlugs({ attributes, columns, rows }), "whirl"];
     const held = await links();
 
     expect(held).toStrictEqual(expect.arrayContaining(expected));

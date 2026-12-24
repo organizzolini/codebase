@@ -15,7 +15,7 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
  * starting point to ratchet down from rather than a target to grow into.
  *
  * Seven is the widest callable: four read seven collaborators each,
- * `IsForkCharacteristicService.compute` and `DrawRecordService.record` among
+ * `IsForkAttributeService.compute` and `DrawRecordService.record` among
  * them. An eighth callee is a callable to split into named steps.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below

@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { AttributesModule } from "../../../attributes/attributes.module";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import { TagDefinitionsService } from "./tag-definitions.service";
 
@@ -29,12 +29,14 @@ describe(TagDefinitionsService, () => {
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
       TagDefinitionsService,
-      { imports: [CharacteristicsModule, CodeModule, MatrixModule] },
+      {
+        imports: [AttributesModule, CodeModule, MatrixModule],
+      },
     );
     await module.init();
 
     service = instance;
-    catalog = module.get(CharacteristicsService, { strict: false }).catalog();
+    catalog = module.get(AttributesService, { strict: false }).catalog();
     definitions = service.definitions();
     bySlug = new Map(
       definitions.map((definition) => [definition.slug, definition]),

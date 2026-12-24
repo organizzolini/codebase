@@ -24,10 +24,10 @@
 `│└` **[caelundas-db](projects/caelundas/caelundas-db)** - Stores astronomical events for calendar applications\
 `├` 🏺 **[meanderaw](projects/meanderaw)** — Enumerates and explores Greek meander patterns\
 `│├` **[meanderaw-web](projects/meanderaw/meanderaw-web)** - Explores Greek meander patterns\
-`│├` **[meanderaw-api](projects/meanderaw/meanderaw-api)** - Serves meanders, drawings, and their characteristics\
+`│├` **[meanderaw-api](projects/meanderaw/meanderaw-api)** - Serves meanders, drawings, and their attributes\
 `│├` **[meanderaw-cli](projects/meanderaw/meanderaw-cli)** - Enumerates, measures, and classifies Greek meanders\
 `│├` **[meanderaw-core](projects/meanderaw/meanderaw-core)** - Draws and analyzes Greek meander patterns\
-`│└` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their characteristics\
+`│└` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their attributes\
 `├` 💬 **[sempientor](projects/sempientor)** — Ingests attested English words, senses and pronunciations\
 `│├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
 `│├` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\

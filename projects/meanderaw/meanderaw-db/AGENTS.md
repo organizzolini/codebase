@@ -73,7 +73,7 @@ testing/
 - **Call `refreshTagTrees` after writing `tags` or `tag_edges`**, in the same transaction.
 - **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest the newest migration installs. A new column needs its copy's column too.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;
-  the characteristics column is typed loosely here until #2277 replaces it.
+  the record's attributes are typed loosely here until #2277 replaces it.
 
 ## Commands
 

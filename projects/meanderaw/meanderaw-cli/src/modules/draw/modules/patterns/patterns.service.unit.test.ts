@@ -5,7 +5,7 @@ import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { PATTERN_DEFINITIONS } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
+import { AttributesModule } from "../../../attributes/attributes.module";
 import { PATTERNS_SLUG } from "../../../tags/modules/tag-definitions/tag-definitions.constants";
 import { TagDefinitionsService } from "../../../tags/modules/tag-definitions/tag-definitions.service";
 import { TagsService } from "../../../tags/tags.service";
@@ -15,7 +15,7 @@ import { PatternsService } from "./patterns.service";
 /** The catalog's tags, to check the definitions against. */
 async function buildDefinitions(): Promise<TagDefinitionsService> {
   const { instance, module } = await buildTestingModule(TagDefinitionsService, {
-    imports: [CharacteristicsModule, CodeModule, DiscoveryModule, MatrixModule],
+    imports: [AttributesModule, CodeModule, DiscoveryModule, MatrixModule],
   });
   await module.init();
 

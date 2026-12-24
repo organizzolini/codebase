@@ -155,7 +155,7 @@ describe("meanders resolver end-to-end suite", () => {
       ],
       MEANDERS.map((meander, index) =>
         meanderRow({
-          characteristics: {
+          attributes: {
             ...("junctions" in meander
               ? { junctionCount: meander.junctions }
               : {}),
