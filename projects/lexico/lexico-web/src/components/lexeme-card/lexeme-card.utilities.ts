@@ -3,7 +3,7 @@ import * as z from "zod/mini";
 
 import {
   ApiError,
-  DEFAULT_LEXICO_API_URL,
+  lexicoApiUrlSchema,
   MATCH_KINDS,
   READING_FIELDS,
 } from "./lexeme-card.constants";
@@ -153,15 +153,13 @@ export async function queryApi<
   variables: TVariables,
   signal?: AbortSignal,
 ): Promise<TResult> {
-  const response = await fetch(
-    process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL,
-    {
-      body: JSON.stringify({ query: print(document), variables }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-      ...(signal && { signal }),
-    },
-  );
+  const url = lexicoApiUrlSchema.parse(process.env["LEXICO_API_URL"]);
+  const response = await fetch(url, {
+    body: JSON.stringify({ query: print(document), variables }),
+    headers: { "content-type": "application/json" },
+    method: "POST",
+    ...(signal && { signal }),
+  });
   const body = (await response.json()) as ApiResponse;
 
   if (body.errors?.[0] !== undefined) {

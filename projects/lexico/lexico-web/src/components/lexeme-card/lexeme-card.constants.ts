@@ -1,3 +1,5 @@
+import * as z from "zod/mini";
+
 import type { LexemeMatchKind, LexemePart } from "./lexeme-card.types";
 
 // 🔐 Private Constants
@@ -20,6 +22,15 @@ export class ApiError extends Error {
  * Where the lexico API serves GraphQL when `LEXICO_API_URL` is not set.
  */
 export const DEFAULT_LEXICO_API_URL = "http://localhost:5003/graphql";
+
+/** The address `LEXICO_API_URL` gives, else the default. */
+export const lexicoApiUrlSchema = z._default(
+  z.url({
+    error: "LEXICO_API_URL must be an http or https address.",
+    protocol: /^https?$/u,
+  }),
+  DEFAULT_LEXICO_API_URL,
+);
 
 /** The parts a card shows unless told which. */
 export const DEFAULT_PARTS: ReadonlySet<LexemePart> = new Set([

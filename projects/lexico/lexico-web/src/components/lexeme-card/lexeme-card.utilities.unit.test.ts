@@ -53,6 +53,7 @@ function answerWith(body: unknown): ReturnType<typeof vi.fn> {
 
 describe("lexeme card utilities", () => {
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
@@ -223,16 +224,42 @@ describe("lexeme card utilities", () => {
 
   describe(queryApi, () => {
     it("posts the query to the lexico API and returns its data", async () => {
+      vi.stubEnv("LEXICO_API_URL", undefined);
       const fetchStandIn = answerWith({ data: { libraryFacets: {} } });
 
       await expect(queryApi(LibraryFacetsDocument, {})).resolves.toStrictEqual({
         libraryFacets: {},
       });
       expect(fetchStandIn).toHaveBeenCalledWith(
-        process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL,
+        DEFAULT_LEXICO_API_URL,
         expect.objectContaining({ method: "POST" }),
       );
     });
+
+    it("posts to the address it is given", async () => {
+      vi.stubEnv("LEXICO_API_URL", "https://api.example.test/graphql");
+      const fetchStandIn = answerWith({ data: {} });
+
+      await queryApi(LibraryFacetsDocument, {});
+
+      expect(fetchStandIn).toHaveBeenCalledWith(
+        "https://api.example.test/graphql",
+        expect.anything(),
+      );
+    });
+
+    it.each(["", "api.example.test", "file:///etc/passwd"])(
+      "refuses %j as the address, asking nothing",
+      async (address) => {
+        vi.stubEnv("LEXICO_API_URL", address);
+        const fetchStandIn = answerWith({ data: {} });
+
+        await expect(queryApi(LibraryFacetsDocument, {})).rejects.toThrow(
+          "LEXICO_API_URL",
+        );
+        expect(fetchStandIn).not.toHaveBeenCalled();
+      },
+    );
 
     it("throws the first error the API reports", async () => {
       answerWith({ errors: [{ message: "no such field" }] });
