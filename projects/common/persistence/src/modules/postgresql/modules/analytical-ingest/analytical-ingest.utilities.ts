@@ -6,6 +6,7 @@ import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-
 
 import {
   ANALYTICAL_QUERY_QUEUE,
+  ANALYTICAL_SNAPSHOT_SQL,
   CRON_DATABASE,
   FREE_DUCKLAKE_MEMORY_SQL,
   IDENTIFIER_PATTERN,
@@ -102,6 +103,19 @@ export async function queryAnalytical<
   } finally {
     giveBackQueryPlace();
   }
+}
+
+/**
+ * The id of the database's latest DuckLake snapshot. Read it before the copies,
+ * to know when what was read from them is stale.
+ */
+export async function readAnalyticalSnapshot(
+  dataSource: DataSource,
+): Promise<string> {
+  const [row] = await dataSource.query<[{ snapshot: string }]>(
+    ANALYTICAL_SNAPSHOT_SQL,
+  );
+  return row.snapshot;
 }
 
 /**

@@ -36,9 +36,9 @@ export class MeandersResolver {
   /** A page of meanders. */
   @Query(() => MeanderConnection, {
     description: MEANDERS_QUERY_DESCRIPTION,
-    name: "meanders",
+    name: "galleryMeanders",
   })
-  async meanders(
+  async galleryMeanders(
     @Arguments({ type: () => MeandersArguments })
     arguments_: GraphQLData<MeandersArguments>,
   ): Promise<GraphQLData<MeanderConnection>> {

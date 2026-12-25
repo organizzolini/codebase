@@ -17,9 +17,28 @@ import { MeanderSortInput } from "./modules/meander-sort/meander-sort.entities";
 
 // 🧬 Entities
 
+/** The values one meander holds of one selected attribute. */
+@ObjectType("MeanderAttribute")
+export class MeanderAttributeEntity {
+  @Field(() => String, { description: "The selected attribute's slug." })
+  slug!: string;
+
+  @Field(() => [String], {
+    description: "The slugs of the values it holds there; empty for none.",
+  })
+  values!: string[];
+}
+
 /** One meander, addressed by its Code. */
 @ObjectType({ description: "A meander, addressed by its Code." })
 export class MeanderEntity {
+  @Field(() => [MeanderAttributeEntity], {
+    description:
+      "The values of the attributes `meanders` selects; null from `galleryMeanders`.",
+    nullable: true,
+  })
+  attributes?: MeanderAttributeEntity[] | null;
+
   @Field(() => String, { description: "The meander's Code." })
   code!: string;
 

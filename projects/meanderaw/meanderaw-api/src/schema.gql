@@ -2,6 +2,91 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Attribute {
+  """How many items hold it; null when they are not counted."""
+  count: Int
+
+  """Its lucide icon slug."""
+  icon: String
+
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether a filter must keep it."""
+  isFilterRequired: Boolean!
+
+  """Whether items group by it unpicked."""
+  isGroupDefault: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+
+  """Whether it is selected unpicked."""
+  isSelectedDefault: Boolean!
+
+  """Whether items sort by it unpicked."""
+  isSortedDefault: Boolean!
+
+  """Where it is explained."""
+  link: String
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """The slug of the field it is a value of; null for a field."""
+  parent: String
+
+  """The heading a field is listed under."""
+  section: String
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+
+  """The number it stands for, if it stands for one."""
+  value: Float
+}
+
+type AttributeMetric {
+  """Its lucide icon slug."""
+  icon: String
+
+  """What it is called."""
+  name: String!
+
+  """What it means."""
+  note: String!
+
+  """The metric's slug."""
+  slug: String!
+}
+
+type Attributes {
+  """One per slug, each field then its values, in menu order."""
+  attributes: [Attribute!]!
+
+  """The most of each part a query may hold."""
+  limits: CatalogLimits!
+
+  """The metrics a query may ask for, in menu order."""
+  metrics: [AttributeMetric!]!
+}
+
+type CatalogLimits {
+  """
+  Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
+  """
+  filterNodes: Int!
+
+  """Filters narrowing a grouping."""
+  groupingFilters: Int!
+}
+
 """A characteristic the draw run measures."""
 type CharacteristicEntity {
   """Where it is measured: submatrix, path, or compound."""
@@ -47,6 +132,61 @@ type CharacteristicValueCountEntity {
   value: Float!
 }
 
+"""How a filter condition compares its field with its values."""
+enum ConditionOperator {
+  BETWEEN
+  CONTAINS
+  IS
+  MATCHES
+  MEANS
+  SIMILAR_TO
+  STARTS_WITH
+}
+
+input FilterConditionInput {
+  """The field's slug."""
+  field: String!
+
+  """How to compare."""
+  operator: ConditionOperator!
+
+  """
+  Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug.
+  """
+  values: [String!]!
+}
+
+input FilterNodeInput {
+  """Every child must hold."""
+  and: [FilterNodeInput!]
+
+  """A comparison of a field."""
+  condition: FilterConditionInput
+
+  """The child must not hold."""
+  not: FilterNodeInput
+
+  """At least one child must hold."""
+  or: [FilterNodeInput!]
+}
+
+input FilteringInput {
+  """
+  The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none).
+  """
+  root: FilterNodeInput!
+}
+
+input GroupingInput {
+  """
+  Filter slugs to keep as headings, as group/filter; a level naming none keeps all.
+  """
+  filters: [String!]
+
+  """Group slugs, outermost first; at most 8."""
+  levels: [String!]!
+}
+
 type Heading {
   """The heading's count of items."""
   count: Int!
@@ -68,12 +208,25 @@ type HeadingMetric {
   value: Float
 }
 
+type LevelPage {
+  headings: [Heading!]!
+  pageInfo: LevelPageInfo!
+}
+
 type LevelPageInfo {
   page: Int!
   size: Int!
 
   """How many headings the level holds."""
   total: Int!
+}
+
+type MeanderAttribute {
+  """The selected attribute's slug."""
+  slug: String!
+
+  """The slugs of the values it holds there; empty for none."""
+  values: [String!]!
 }
 
 """A characteristic a meander holds at a non-zero value."""
@@ -105,6 +258,11 @@ type MeanderConnection {
 
 """A meander, addressed by its Code."""
 type MeanderEntity {
+  """
+  The values of the attributes `meanders` selects; null from `galleryMeanders`.
+  """
+  attributes: [MeanderAttribute!]
+
   """
   The characteristics the meander holds, by key; a missing one reads as 0 or false.
   """
@@ -236,6 +394,17 @@ input MeanderSortInput {
   field: String!
 }
 
+type MeandersPage {
+  """The page's headings; null once the path is as deep as the grouping."""
+  groups: LevelPage
+
+  """The page's meanders; null until the path is as deep as the grouping."""
+  meanders: [MeanderEntity!]
+
+  """The page's place and size, and how many meanders the path holds."""
+  pageInfo: LevelPageInfo!
+}
+
 """Information about pagination in a connection."""
 type PageInfo {
   """When paginating forwards, the cursor to continue."""
@@ -251,29 +420,29 @@ type PageInfo {
   startCursor: String
 }
 
+input PaginationInput {
+  """The page's place, from 1."""
+  page: Int!
+
+  """Rows per page, from 1 to 100."""
+  size: Int!
+}
+
 type Query {
+  """
+  Every attribute a meander can be queried by, each field and its values, and a query's limits, all from the database.
+  """
+  attributes: Attributes!
+
   """
   The characteristic catalog, by key, each with how many meanders hold each stored value. The 0 or false bucket has no row.
   """
   characteristics: [CharacteristicEntity!]!
 
   """
-  Counts the meanders a filter keeps, grouped by one or more levels, nested level by level. Counts are exact; the 0 or false bucket of a characteristic is its own group.
-  """
-  meanderGroups(
-    """The meanders to group, as in `meanders`; all when left out."""
-    filter: MeanderFilterGroupInput
-
-    """
-    The levels, outermost first: rows, columns, rowsColumns, lattice, isHardcoded or a characteristic key.
-    """
-    groupBy: [MeanderGroupLevelInput!]!
-  ): [MeanderGroupEntity!]!
-
-  """
   A page of meanders, sorted by any characteristic or shape field, ties broken by Code. A missing characteristic value sorts as 0 or false. Pagination is by keyset cursor.
   """
-  meanders(
+  galleryMeanders(
     """The cursor of the last meander already seen."""
     after: String
 
@@ -295,10 +464,79 @@ type Query {
     """
     sort: [MeanderSortInput!]
   ): MeanderConnection!
+
+  """
+  Counts the meanders a filter keeps, grouped by one or more levels, nested level by level. Counts are exact; the 0 or false bucket of a characteristic is its own group.
+  """
+  meanderGroups(
+    """The meanders to group, as in `meanders`; all when left out."""
+    filter: MeanderFilterGroupInput
+
+    """
+    The levels, outermost first: rows, columns, rowsColumns, lattice, isHardcoded or a characteristic key.
+    """
+    groupBy: [MeanderGroupLevelInput!]!
+  ): [MeanderGroupEntity!]!
+
+  """
+  One page of the meanders a query keeps, filtered by their attributes and sorted by their values, then Code; under a grouping, one page of headings until the path opens its last level.
+  """
+  meanders(query: QueryInput!): MeandersPage!
+}
+
+input QueryInput {
+  filtering: FilteringInput
+  grouping: GroupingInput
+  pagination: PaginationInput!
+
+  """
+  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels.
+  """
+  path: [String!]
+  selecting: SelectingInput
+  sorting: SortingInput
+  viewing: ViewingInput
+}
+
+"""A strip of the query bar that offers an attribute."""
+enum QueryStrip {
+  FILTER
+  GROUP
+  SELECT
+  SORT
+}
+
+input SelectingInput {
+  """Attribute slugs to return; at most 128."""
+  attributes: [String!]!
 }
 
 """The direction a sort runs."""
 enum SortDirection {
   ASC
   DESC
+}
+
+input SortLevelInput {
+  """The slug to order by."""
+  field: String!
+
+  """Which way to order."""
+  order: SortOrder!
+}
+
+"""Which way a sort level orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
+}
+
+input SortingInput {
+  """Sort levels, most significant first; at most 8."""
+  levels: [SortLevelInput!]!
+}
+
+input ViewingInput {
+  """The view's slug."""
+  view: String!
 }

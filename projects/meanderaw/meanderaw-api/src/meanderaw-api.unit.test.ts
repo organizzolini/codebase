@@ -1,8 +1,11 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { NestFactory } from "@nestjs/core";
+import { buildSchema, parse, validate } from "graphql";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { overrideEnvironment } from "@codebase/testing";
+
+import { singleScanRule } from "./meanderaw-api.constants";
 
 import type { INestApplication } from "@nestjs/common";
 
@@ -131,6 +134,61 @@ describe("meanderaw api bootstrap suite", () => {
     expect(listenMock).toHaveBeenCalledWith(9999);
     expect(enableCorsMock).toHaveBeenCalledWith({
       origin: ["http://localhost:2161", "http://127.0.0.1:2161"],
+    });
+  });
+
+  const SCHEMA = buildSchema(
+    "type Query { meanders(page: Int): Int attributes: Int other: Int }",
+  );
+
+  /** What the rule says of a document. */
+  const problems = (document: string): string[] =>
+    validate(SCHEMA, parse(document), [singleScanRule]).map(
+      ({ message }) => message,
+    );
+
+  describe(singleScanRule, () => {
+    it.each<[string, string]>([
+      ["one of each", "{ meanders attributes other }"],
+      [
+        "one repeated, which runs once",
+        "{ meanders meanders ...F } fragment F on Query { meanders }",
+      ],
+      ["any number of cheap fields", "{ a: other b: other }"],
+      [
+        "one in each of two operations",
+        "query A { meanders } query B { meanders }",
+      ],
+    ])("allows %s", (_case, document) => {
+      expect(problems(document)).toStrictEqual([]);
+    });
+
+    it.each<[string, string, string]>([
+      ["two aliases", "{ a: meanders b: meanders }", "meanders"],
+      [
+        "an alias beside the field",
+        "{ attributes b: attributes }",
+        "attributes",
+      ],
+      [
+        "an inline fragment",
+        "{ meanders ... on Query { b: meanders } }",
+        "meanders",
+      ],
+      [
+        "nested fragments",
+        "{ ...F } fragment F on Query { a: meanders ...G } fragment G on Query { b: meanders }",
+        "meanders",
+      ],
+      [
+        "different arguments",
+        "query { a: meanders(page: 1) b: meanders(page: 2) }",
+        "meanders",
+      ],
+    ])("refuses %s", (_case, document, field) => {
+      expect(problems(document)).toStrictEqual([
+        `One operation may ask for ${field} once. Send each in its own request.`,
+      ]);
     });
   });
 });
