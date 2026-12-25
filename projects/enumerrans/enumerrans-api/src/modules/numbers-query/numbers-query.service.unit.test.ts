@@ -65,17 +65,20 @@ describe(NumbersQueryService, () => {
   });
 
   it.each([
-    ["a branch's headings, from its summed rows", "primality", `sum("count")`],
+    [
+      "a branch's headings, from its summed rows",
+      "primality",
+      `coalesce(sum("count"), 0)::integer`,
+    ],
     [
       "a bucket set's headings, from its rows",
       "divisor-count-by-10",
-      "count(*)",
+      "count(*)::integer",
     ],
-  ])("counts the numbers of the path beside %s", (_, level, counted) => {
+  ])("counts the numbers of the path beside %s", (_, level, items) => {
     const { sql } = service.compileLevel({ levels: [level], page });
 
-    expect(sql).toContain(counted);
-    expect(sql).toMatch(/as "items" from "grouping"/u);
+    expect(sql).toContain(`(select ${items} as "items" from "grouping") as k`);
   });
 
   it("counts the path's numbers for a level with no heading to group", () => {

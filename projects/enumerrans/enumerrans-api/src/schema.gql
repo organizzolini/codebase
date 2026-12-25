@@ -85,23 +85,6 @@ type CatalogLimits {
   sortingLevels: Int!
 }
 
-type CatalogMeasure {
-  icon: String!
-  name: String!
-  note: String!
-  rank: Int!
-  slug: String!
-  unit: String!
-}
-
-type CatalogOeis {
-  """Its A-number."""
-  id: String!
-  name: String!
-  note: String!
-  rank: Int!
-}
-
 """How a filter condition compares its field with its values."""
 enum ConditionOperator {
   BETWEEN
@@ -186,11 +169,11 @@ type EnumerransAttributes {
 
   """The most of each part a query may hold."""
   limits: CatalogLimits!
-  measures: [CatalogMeasure!]!
+  measures: [EnumerransMeasure!]!
 
   """The metrics a query may ask for, in menu order."""
   metrics: [EnumerransMetric!]!
-  oeis: [CatalogOeis!]!
+  oeis: [EnumerransOeis!]!
 }
 
 type EnumerransBucket {
@@ -198,6 +181,15 @@ type EnumerransBucket {
 
   """The slug a filter picks it by."""
   slug: String!
+}
+
+type EnumerransMeasure {
+  icon: String!
+  name: String!
+  note: String!
+  rank: Int!
+  slug: String!
+  unit: String!
 }
 
 type EnumerransMetric {
@@ -214,6 +206,14 @@ type EnumerransMetric {
   """The metric's slug."""
   slug: String!
   unit: String!
+}
+
+type EnumerransOeis {
+  """Its A-number."""
+  id: String!
+  name: String!
+  note: String!
+  rank: Int!
 }
 
 input FilterConditionInput {

@@ -21,11 +21,13 @@ nx run enumerrans-api:start
 
 | Query | Answers |
 | --- | --- |
-| `attributes` | Every tag with its count of numbers, bucket set with the buckets that hold numbers, and field a query can name, with the query's limits, measures, metrics, OEIS sequences and views. |
+| `attributes` | Every tag with its count of numbers, bucket set with the buckets that hold numbers, and field a query can name, with the query's limits, measures, metrics and OEIS sequences. |
 | `numbers(query, metrics)` | Until the path is as deep as the grouping, one page of headings in `groups`: the children of the branch the path opens (chosen headings may lie deeper), or its buckets, counted within the query, with the metrics asked for, ordered by catalog rank or bucket start, or by count when a count sort is asked, `other` last. Then one page of the numbers at the path in `numbers`, in value order or ordered by a field or a sortable branch, with the fields and tags selected. |
 | `number(value)` | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners. |
 
-`attributes` and `numbers` read the DuckLake copy, which follows a change within about a minute.
+`numbers`, and an attribute's `count`, `isDisabled` and `buckets`, read the DuckLake copy,
+which follows a change within about a minute. The rest of `attributes` comes from the
+constants, with no database call, so ask only for the fields a page draws.
 Selecting a tag returns it when a number carries it; selecting a branch also returns which of
 its children the number is under.
 

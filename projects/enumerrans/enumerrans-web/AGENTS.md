@@ -9,7 +9,7 @@
 ## Rules
 
 - The app reads the API in the browser only (`ssr: false`); the query lives in the link.
-- The API's queries are `attributes`, `numbers` and `number`. Read them through `queryApi`; the attributes and number pages also go through the router's query client, which keeps them.
+- The API's queries are `attributes`, `numbers` and `number`. Read them through `queryApi`; the attributes and number pages also go through the router's query client, which keeps them. The number page reads its own `NumberAttributes` document, which asks for no count or bucket.
 - Views are only this app's: `VIEWS` in `numbers-page.constants.ts`. `toApiQuery` turns a link's `viewing` into what the view sets, and never sends it.
 - The query client also keeps each level of headings and page of rows, by its query, path and page, so reopening a heading asks nothing.
 - `numbers-query-bar/numbers-catalog.utilities.ts` maps the attributes once. Menus draw `toMenuCatalog`, and links are checked against a wider one, which knows every branch and tag.

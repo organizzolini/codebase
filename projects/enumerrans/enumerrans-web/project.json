@@ -87,7 +87,12 @@
     "type-coverage": {},
     "typecheck": {},
     "typecheck-code": {},
-    "vitest": {},
+    "vitest": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/projects/enumerrans/enumerrans-api/testing/attribute-strips.txt"
+      ]
+    },
     "yaml-lint": {}
   }
 }

@@ -9,7 +9,7 @@
 ## Stack
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run enumerrans-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
-- **Queries**: `attributes`, `numbers` and `number`. `numbers` runs one analytical statement from `numbers-query` through `queryAnalytical`. Until the path is as deep as the grouping, it answers `groups` through `LevelsService`, whose statement's `items` column counts the path's numbers; then it lists numbers, reading fields and tags from Postgres, and `number` reads only Postgres. `attributes` counts each tag's numbers with one analytical statement and reads every bucket set's buckets with a second, both kept until the DuckLake snapshot changes.
+- **Queries**: `attributes`, `numbers` and `number`. `numbers` runs one analytical statement from `numbers-query` through `queryAnalytical`. Until the path is as deep as the grouping, it answers `groups` through `LevelsService`, whose statement's `items` column counts the path's numbers; then it lists numbers, reading fields and tags from Postgres, and `number` reads only Postgres. `attributes` answers from the constants; only when `count` or `isDisabled` is asked does one analytical statement count each tag's numbers, and only when `buckets` is asked does a second read every bucket set's, each kept until the DuckLake snapshot changes. A unit test writes `testing/attribute-strips.txt`, which `enumerrans-web` checks its views against.
 - **Errors**: `guarded` in `requests.utilities.ts` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
 
 ## Modules

@@ -17,7 +17,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divisor**: A number that divides another with no remainder.
 - **exponent**: The power of ten after the `e` of a decimal bound such as `1e-7`.
 - **filterable**: Whether the Filter menu offers the tag or group.
-- **forget**: To drop a failed build of `attributes` from the one answer `AttributesService` keeps, so the next request builds again.
 - **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.
 - **groupable**: Whether the Group menu offers the tag or group.
 - **ingest**: The `enumerrans-cli` run that computes every number and fills the database the API reads.

@@ -7,8 +7,10 @@ import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
 
 import { NumberSequence } from "./components/number-sequence/number-sequence";
 
-import type { NumberQuery } from "../../graphql/generated/operations";
-import type { ApiAttributes } from "../numbers-page/numbers-page.types";
+import type {
+  NumberAttributesQuery,
+  NumberQuery,
+} from "../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -17,7 +19,7 @@ import type { ReactNode } from "react";
  * Properties for the NumberPage component.
  */
 export interface NumberPageProperties {
-  attributes: ApiAttributes["attributes"];
+  attributes: NumberAttributesQuery["attributes"]["attributes"];
   className?: string;
   page: NumberQuery["number"];
 }

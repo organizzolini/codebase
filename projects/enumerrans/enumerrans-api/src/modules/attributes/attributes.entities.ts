@@ -8,44 +8,6 @@ import {
 
 // 🧬 Entities
 
-/** A total over a set of numbers. */
-@ObjectType("CatalogMeasure")
-export class CatalogMeasureEntity {
-  @Field(() => String)
-  icon!: string;
-
-  @Field(() => String)
-  name!: string;
-
-  @Field(() => String)
-  note!: string;
-
-  @Field(() => Int)
-  rank!: number;
-
-  @Field(() => String)
-  slug!: string;
-
-  @Field(() => String)
-  unit!: string;
-}
-
-/** An OEIS sequence a tag, bucket set or field cites. */
-@ObjectType("CatalogOeis")
-export class CatalogOeisEntity {
-  @Field(() => String, { description: "Its A-number." })
-  id!: string;
-
-  @Field(() => String)
-  name!: string;
-
-  @Field(() => String)
-  note!: string;
-
-  @Field(() => Int)
-  rank!: number;
-}
-
 /** One value of a bucket set that holds numbers. */
 @ObjectType("EnumerransBucket")
 export class EnumerransBucketEntity {
@@ -83,6 +45,28 @@ export class EnumerransAttributeEntity extends Attribute {
   oeis!: string[];
 }
 
+/** A total over a set of numbers. */
+@ObjectType("EnumerransMeasure")
+export class EnumerransMeasureEntity {
+  @Field(() => String)
+  icon!: string;
+
+  @Field(() => String)
+  name!: string;
+
+  @Field(() => String)
+  note!: string;
+
+  @Field(() => Int)
+  rank!: number;
+
+  @Field(() => String)
+  slug!: string;
+
+  @Field(() => String)
+  unit!: string;
+}
+
 /** A metric, with its unit and menu rank. */
 @ObjectType("EnumerransMetric")
 export class EnumerransMetricEntity extends AttributeMetric {
@@ -93,6 +77,22 @@ export class EnumerransMetricEntity extends AttributeMetric {
   unit!: string;
 }
 
+/** An OEIS sequence a tag, bucket set or field cites. */
+@ObjectType("EnumerransOeis")
+export class EnumerransOeisEntity {
+  @Field(() => String, { description: "Its A-number." })
+  id!: string;
+
+  @Field(() => String)
+  name!: string;
+
+  @Field(() => String)
+  note!: string;
+
+  @Field(() => Int)
+  rank!: number;
+}
+
 /** Everything a query can name, with its measures and sequences. */
 @ObjectType("EnumerransAttributes")
 export class EnumerransAttributesEntity extends Attributes {
@@ -101,14 +101,14 @@ export class EnumerransAttributesEntity extends Attributes {
   })
   override attributes: EnumerransAttributeEntity[] = [];
 
-  @Field(() => [CatalogMeasureEntity])
-  measures!: CatalogMeasureEntity[];
+  @Field(() => [EnumerransMeasureEntity])
+  measures!: EnumerransMeasureEntity[];
 
   @Field(() => [EnumerransMetricEntity], {
     description: "The metrics a query may ask for, in menu order.",
   })
   override metrics: EnumerransMetricEntity[] = [];
 
-  @Field(() => [CatalogOeisEntity])
-  oeis!: CatalogOeisEntity[];
+  @Field(() => [EnumerransOeisEntity])
+  oeis!: EnumerransOeisEntity[];
 }

@@ -141,7 +141,7 @@ describe("enumerrans api bootstrap suite", () => {
     });
   });
 
-  it("serves the catalog, levels, numbers and number over its database", async () => {
+  it("serves attributes, numbers and number over its database", async () => {
     // The bootstrap tests mock the module; read the real one, and compare by class name.
     const { EnumerransApiModule: RealModule } = await vi.importActual<
       typeof ApiModule
@@ -156,7 +156,6 @@ describe("enumerrans api bootstrap suite", () => {
         "DatabaseModule",
         "AttributesModule",
         "CorsModule",
-        "LevelsModule",
         "NumberModule",
         "NumbersModule",
         "RequestsModule",

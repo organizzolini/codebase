@@ -18,7 +18,6 @@ import {
 
 import { environmentSchema } from "../src/enumerrans-api.constants";
 import { AttributesModule } from "../src/modules/attributes/attributes.module";
-import { LevelsModule } from "../src/modules/levels/levels.module";
 import { NumberModule } from "../src/modules/number/number.module";
 import { NumbersModule } from "../src/modules/numbers/numbers.module";
 
@@ -120,7 +119,6 @@ export async function startEnumerransApplication(): Promise<EnumerransApplicatio
       playground: false,
     }),
     AttributesModule,
-    LevelsModule,
     NumberModule,
     NumbersModule,
   ]);

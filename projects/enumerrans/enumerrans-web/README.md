@@ -117,6 +117,9 @@ back to the defaults.
 | `/`               | The query bar over the results: headings by its grouping (else its view's) with numbers beneath. |
 | `/numbers/$value` | One number's page. A value outside 1 to 1,000,000 is not found.                                  |
 
+The number page reads its own, smaller `attributes` request: each attribute's name and note,
+with no count and no bucket, so it never waits on one.
+
 ## Generate the API client
 
 `src/graphql/generated/` is committed output of GraphQL Code Generator, from the documents in

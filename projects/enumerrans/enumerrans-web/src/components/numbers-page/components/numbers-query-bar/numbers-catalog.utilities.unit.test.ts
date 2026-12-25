@@ -62,7 +62,13 @@ describe("numbers-catalog utilities", () => {
   describe(toQueryCatalog, () => {
     const api = {
       attributes: [],
-      limits: { filterNodes: 64, groupingFilters: 8 },
+      limits: {
+        filterNodes: 64,
+        groupingFilters: 8,
+        groupingLevels: 8,
+        selectingAttributes: 128,
+        sortingLevels: 8,
+      },
       metrics: [],
     };
     const attribute = {

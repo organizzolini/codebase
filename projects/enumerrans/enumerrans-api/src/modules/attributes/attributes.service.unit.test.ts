@@ -92,6 +92,17 @@ const isAccepted = (work: () => unknown): boolean => {
   }
 };
 
+/** One attribute as a whole answer holds it, every field asked. */
+const answered = async (
+  service: AttributesService,
+  slug: string,
+): Promise<Record<string, unknown>> => ({
+  ...service.findAll().attributes.find((candidate) => candidate.slug === slug),
+  buckets: await service.bucketsOf(slug),
+  count: await service.countOf(slug),
+  isDisabled: await service.isDisabled(slug),
+});
+
 /** Every value some condition could pick, and a number. */
 const PICKS = [...TAGS.map(({ slug }) => slug), "other", "1"];
 
@@ -142,21 +153,21 @@ describe(AttributesService, () => {
 
   it("carries each bucket set's buckets from one statement over every set", async () => {
     const service = await build();
-    const { attributes } = await service.findAll();
-    const find = (slug: string): unknown =>
-      attributes.find((attribute) => attribute.slug === slug);
 
-    expect(find("divisor-count-by-10")).toMatchObject({
+    await expect(
+      answered(service, "divisor-count-by-10"),
+    ).resolves.toMatchObject({
       buckets: [
         { name: "10–19", slug: "10" },
         { name: "Other", slug: "other" },
       ],
     });
-    expect(find("prime")).toMatchObject({ buckets: null });
-    expect(find("divisor-sum")).toMatchObject({ buckets: null });
+    await expect(service.bucketsOf("prime")).resolves.toBeNull();
+    await expect(service.bucketsOf("divisor-sum")).resolves.toBeNull();
     expect(buckets).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(/\norder by "set", "rank" is null, "rank"$/),
     );
+    expect(statement).not.toHaveBeenCalled();
   });
 
   it("resolves with its dependencies", async () => {
@@ -170,7 +181,8 @@ describe(AttributesService, () => {
   it("counts every tag with one statement that ends in an order", async () => {
     const service = await build();
 
-    await service.findAll();
+    await service.countOf("prime");
+    await service.countOf("perfect");
 
     expect(statement).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(/\norder by "total"$/),
@@ -178,30 +190,62 @@ describe(AttributesService, () => {
     expect(statement.mock.calls[0]?.[0]).toContain(
       `count(*) filter (where n."perfect")`,
     );
+    expect(buckets).not.toHaveBeenCalled();
   });
 
   it("disables a tag no number holds, and leaves what is not counted null", async () => {
     const service = await build();
-    const { attributes } = await service.findAll();
-    const find = (slug: string): unknown =>
-      attributes.find((attribute) => attribute.slug === slug);
 
-    expect(find("sociable")).toMatchObject({ count: 0, isDisabled: true });
-    expect(find("prime")).toMatchObject({
+    await expect(answered(service, "sociable")).resolves.toMatchObject({
+      count: 0,
+      isDisabled: true,
+    });
+    await expect(answered(service, "prime")).resolves.toMatchObject({
       count: 2,
       isDisabled: false,
       isTag: true,
     });
-    expect(find("divisor-sum")).toMatchObject({
+    await expect(answered(service, "divisor-sum")).resolves.toMatchObject({
       count: null,
       isDisabled: false,
       isTag: false,
     });
   });
 
+  it("answers what the constants settle without reading the database", async () => {
+    const service = await build();
+
+    service.findAll();
+    await service.countOf("divisor-sum");
+    await service.isDisabled("divisor-sum");
+    await service.isDisabled("quasi-perfect");
+    await service.bucketsOf("prime");
+
+    expect(snapshot).not.toHaveBeenCalled();
+    expect(statement).not.toHaveBeenCalled();
+    expect(buckets).not.toHaveBeenCalled();
+  });
+
+  it("reads the snapshot once for every attribute asked together", async () => {
+    const service = await build();
+    const slugs = service.findAll().attributes.map(({ slug }) => slug);
+
+    await Promise.all(
+      slugs.flatMap((slug) => [
+        service.countOf(slug),
+        service.isDisabled(slug),
+        service.bucketsOf(slug),
+      ]),
+    );
+
+    expect(snapshot).toHaveBeenCalledTimes(1);
+    expect(statement).toHaveBeenCalledTimes(1);
+    expect(buckets).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps a tag's first parent as its parent and the rest beside it", async () => {
     const service = await build();
-    const { attributes } = await service.findAll();
+    const { attributes } = service.findAll();
 
     expect(attributes.find(({ slug }) => slug === "perfect")).toMatchObject({
       furtherParents: ["in-a-loop", "multi-perfect"],
@@ -216,26 +260,58 @@ describe(AttributesService, () => {
     });
   });
 
-  it("builds once per snapshot, and again after a failed build", async () => {
-    const service = await build();
+  it.each([
+    [
+      "counts",
+      statement,
+      async (service: AttributesService) => service.countOf("prime"),
+    ],
+    [
+      "buckets",
+      buckets,
+      async (service: AttributesService) =>
+        service.bucketsOf("divisor-count-by-10"),
+    ],
+  ])(
+    "builds the %s once per snapshot, and again after a failed build",
+    async (_what, rows, ask) => {
+      const service = await build();
 
-    await Promise.all([service.findAll(), service.findAll()]);
-    await service.findAll();
+      await Promise.all([ask(service), ask(service)]);
+      await ask(service);
 
-    expect(statement).toHaveBeenCalledTimes(1);
+      expect(rows).toHaveBeenCalledTimes(1);
 
-    snapshot.mockResolvedValue([{ snapshot: "2" }]);
-    statement.mockImplementationOnce(() => {
+      snapshot.mockResolvedValue([{ snapshot: "2" }]);
+      rows.mockImplementationOnce(() => {
+        throw new Error("gone");
+      });
+
+      await expect(ask(service)).rejects.toThrow("gone");
+      await expect(ask(service)).resolves.toBeDefined();
+    },
+  );
+
+  it("tells everyone waiting on a failed build why it failed", async () => {
+    snapshot.mockResolvedValue([{ snapshot: "7" }]);
+    statement.mockImplementation(() => {
       throw new Error("gone");
     });
+    const service = await build();
+    const asked = await Promise.allSettled([
+      service.countOf("sociable"),
+      service.countOf("sociable"),
+    ]);
 
-    await expect(service.findAll()).rejects.toThrow("gone");
-    await expect(service.findAll()).resolves.toHaveProperty("limits");
+    expect(asked).toMatchObject([
+      { reason: { message: "gone" } },
+      { reason: { message: "gone" } },
+    ]);
   });
 
   it("lists every entry by slug, from the core constants", async () => {
     const service = await build();
-    const { attributes, measures, metrics, oeis } = await service.findAll();
+    const { attributes, measures, metrics, oeis } = service.findAll();
     const slugs = attributes.map(({ slug }) => slug);
 
     expect(new Set(slugs).size).toBe(slugs.length);
@@ -249,9 +325,21 @@ describe(AttributesService, () => {
     );
   });
 
+  // enumerrans-web may not import the core constants, so it checks its views against this file.
+  it("publishes each attribute's strips for the web app's views", async () => {
+    const service = await build();
+    const lines = service
+      .findAll()
+      .attributes.map(({ slug, strips }) => [slug, ...strips].join(" "));
+
+    await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot(
+      "../../../testing/attribute-strips.txt",
+    );
+  });
+
   it("carries each entry's note and OEIS ids, a bucket set's from its field", async () => {
     const service = await build();
-    const { attributes } = await service.findAll();
+    const { attributes } = service.findAll();
     const oeisOf = (slug: string): string[] | undefined =>
       attributes.find((attribute) => attribute.slug === slug)?.oeis;
 
@@ -293,7 +381,7 @@ describe(AttributesService, () => {
     "says what %s may do",
     async (_what, slug, isDiscrete, operators, strips) => {
       const service = await build();
-      const { attributes } = await service.findAll();
+      const { attributes } = service.findAll();
       const attribute = attributes.find((candidate) => candidate.slug === slug);
 
       expect(attribute).toMatchObject({
@@ -308,7 +396,7 @@ describe(AttributesService, () => {
   it("offers a field BETWEEN, to filter, select and sort", async () => {
     const service = await build();
 
-    const { attributes } = await service.findAll();
+    const { attributes } = service.findAll();
 
     expect(attributes.find(({ slug }) => slug === "divisor-sum")).toMatchObject(
       {
@@ -325,7 +413,7 @@ describe(AttributesService, () => {
     "lists exactly the operators and strips the statements answer for %s",
     async (slug) => {
       const service = await build();
-      const { attributes } = await service.findAll();
+      const { attributes } = service.findAll();
       const attribute = attributes.find((candidate) => candidate.slug === slug);
       const operators = operatorsOf(slug);
 
@@ -339,7 +427,7 @@ describe(AttributesService, () => {
   it("offers SELECT only for an attribute a query can select", async () => {
     const service = await build();
 
-    const { attributes } = await service.findAll();
+    const { attributes } = service.findAll();
 
     for (const { slug, strips } of attributes) {
       if (!strips.includes(QueryStrip.SELECT)) continue;
@@ -350,13 +438,13 @@ describe(AttributesService, () => {
 
   it("tells each tag's parents and flags", async () => {
     const service = await build();
-    const { attributes } = await service.findAll();
+    const { attributes } = service.findAll();
 
+    await expect(service.isDisabled("quasi-perfect")).resolves.toBe(true);
     expect(
       attributes.find(({ slug }) => slug === "quasi-perfect"),
     ).toMatchObject({
       furtherParents: ["near-misses", "quasi-abundance"],
-      isDisabled: true,
       isFilterable: true,
       parent: "in-a-quasi-loop",
       strips: [],
@@ -365,7 +453,7 @@ describe(AttributesService, () => {
 
   it("tells the caps a query is held to, from the shared schema", async () => {
     const service = await build();
-    const { limits } = await service.findAll();
+    const { limits } = service.findAll();
 
     expect(limits).toStrictEqual({
       filterNodes: FILTER_MAXIMUM_NODES,

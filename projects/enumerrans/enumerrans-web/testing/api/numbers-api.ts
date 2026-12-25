@@ -5,6 +5,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import {
   AttributesDocument,
   LevelDocument,
+  NumberAttributesDocument,
   NumberDocument,
   NumbersDocument,
 } from "../../src/graphql/generated/operations";
@@ -260,6 +261,22 @@ export function serveNumbersApi(): NumbersApi {
           })
         : refuse(attributesFailure);
     }),
+    enumerransApi.query(NumberAttributesDocument, () =>
+      HttpResponse.json({
+        data: {
+          attributes: {
+            attributes: FIXTURE_ATTRIBUTES.attributes.map(
+              ({ isNumeric, name, note, slug }) => ({
+                isNumeric,
+                name,
+                note,
+                slug,
+              }),
+            ),
+          },
+        },
+      }),
+    ),
     enumerransApi.query(LevelDocument, async ({ variables }) => {
       api.levelRequests.push(variables);
       await gate;

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -24,6 +27,23 @@ import {
 } from "./numbers-page.utilities";
 
 import type { QueryState } from "@codebase/presentation";
+
+/** Each attribute's strips, as enumerrans-api's snapshot test publishes them. */
+const STRIPS = new Map(
+  readFileSync(
+    path.resolve(
+      import.meta.dirname,
+      "../../../../enumerrans-api/testing/attribute-strips.txt",
+    ),
+    "utf8",
+  )
+    .split("\n")
+    .map((line) => {
+      const [slug = "", ...strips] = line.split(" ");
+
+      return [slug, strips] as const;
+    }),
+);
 
 /** Answers the next fetch with a body. */
 function answerWith(body: unknown): void {
@@ -158,6 +178,28 @@ describe("numbers-page utilities", () => {
         toApiQuery(CATALOG.views, { ...link, viewing }, []).selecting,
       ).toStrictEqual({ attributes: ["digit-sum"] });
     });
+  });
+
+  describe("the real views", () => {
+    it.each(VIEWS.map((view) => [view.slug, view] as const))(
+      "%s names only attributes the API offers for that use",
+      (_slug, view) => {
+        const uses = [
+          ...view.grouping.map((slug) => [slug, "group"] as const),
+          ...(view.selecting?.attributes ?? []).map(
+            (slug) => [slug, "select"] as const,
+          ),
+          // `count` sorts headings by their size, and is no attribute.
+          ...(view.sorting?.levels ?? [])
+            .filter(({ field }) => field !== "count")
+            .map(({ field }) => [field, "sort"] as const),
+        ];
+
+        for (const [slug, strip] of uses) {
+          expect(STRIPS.get(slug)).toContain(strip);
+        }
+      },
+    );
   });
 
   describe("the reads of the results", () => {

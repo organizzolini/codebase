@@ -34,14 +34,11 @@ import {
   TAG_COUNTS_SQL,
 } from "./attributes.constants";
 
+import type { EnumerransBucketEntity } from "./attributes.entities";
 import type {
-  EnumerransAttributeEntity,
-  EnumerransAttributesEntity,
-  EnumerransBucketEntity,
-} from "./attributes.entities";
-import type {
+  AttributeDefinition,
+  AttributeDefinitions,
   BucketRow,
-  CountedRows,
   TagAttribute,
   TagCountsRow,
 } from "./attributes.types";
@@ -49,9 +46,8 @@ import type { CatalogAttribute, GraphQLData } from "@codebase/interface";
 
 /**
  * Serves everything a query can name from the constants `enumerrans-core`
- * defines, the source `enumerrans-cli` writes the database from. `attributes`
- * adds each tag's count and each bucket set's buckets, kept until the DuckLake
- * copies change.
+ * defines, the source `enumerrans-cli` writes the database from. Only each
+ * tag's count and each bucket set's buckets read the DuckLake copies.
  */
 @Injectable()
 export class AttributesService {
@@ -61,13 +57,14 @@ export class AttributesService {
 
   // 🔐 Private Fields
 
-  /** The one answer kept, and the snapshot read before it. */
-  private latest:
-    | undefined
-    | {
-        answer: Promise<GraphQLData<EnumerransAttributesEntity>>;
-        snapshot: string;
-      };
+  /** Each bucket set's buckets, kept until the copies change. */
+  private readonly buckets = this.perSnapshot(async () => this.bucketValues());
+
+  /** Each tag's numbers, kept until the copies change. */
+  private readonly counts = this.perSnapshot(async () => this.tagCounts());
+
+  /** The snapshot read now in flight, shared by everything asked meanwhile. */
+  private reading: Promise<string> | undefined;
 
   // 🔑 Public Fields
 
@@ -76,24 +73,17 @@ export class AttributesService {
   /** One attribute, with what its tag, field or bucket set adds. */
   private attribute(
     attribute: GraphQLData<CatalogAttribute>,
-    { buckets, counts }: CountedRows,
-  ): GraphQLData<EnumerransAttributeEntity> {
+  ): AttributeDefinition {
     const tag = TAGS.find(({ slug }) => slug === attribute.slug);
-    const shared = {
+
+    return {
       ...attribute,
+      ...(tag === undefined ? this.untagged(attribute.slug) : this.tagged(tag)),
       isFilterRequired: false,
       isGroupDefault: false,
       isSelectedDefault: false,
       isSortedDefault: false,
     };
-
-    return tag === undefined
-      ? {
-          ...shared,
-          ...this.untagged(attribute.slug),
-          buckets: buckets.get(attribute.slug) ?? null,
-        }
-      : { ...shared, ...this.tagged(tag, counts[tag.slug] ?? 0) };
   }
 
   /** Each bucket set's values, from one statement over every set. */
@@ -119,51 +109,6 @@ export class AttributesService {
         ];
       }),
     );
-  }
-
-  /** Every attribute as the copies hold it now. */
-  private async build(): Promise<GraphQLData<EnumerransAttributesEntity>> {
-    const [counts = {}] = await queryAnalytical<TagCountsRow>(this.dataSource, {
-      ...ANALYTICAL_QUERY_SETTINGS,
-      sort: TAG_COUNTS_SORT,
-      sql: TAG_COUNTS_SQL,
-    });
-    const buckets = await this.bucketValues();
-
-    return {
-      attributes: this.definitions().map((attribute) =>
-        this.attribute(attribute, { buckets, counts }),
-      ),
-      limits: {
-        filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
-        groupingLevels: GROUPING_MAXIMUM_LEVELS,
-        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
-        sortingLevels: SORTING_MAXIMUM_LEVELS,
-      },
-      measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
-        icon,
-        name,
-        note,
-        rank,
-        slug,
-        unit,
-      })),
-      metrics: METRICS.map(({ icon, name, note, rank, slug, unit }) => ({
-        icon,
-        name,
-        note,
-        rank,
-        slug,
-        unit,
-      })),
-      oeis: OEIS_SEQUENCES.map(({ id, name, note, rank }) => ({
-        id,
-        name,
-        note,
-        rank,
-      })),
-    };
   }
 
   /**
@@ -194,11 +139,41 @@ export class AttributesService {
     ];
   }
 
-  /** Drops a failed build, unless a newer one has replaced it. */
-  private forget(
-    answer: Promise<GraphQLData<EnumerransAttributesEntity>>,
-  ): void {
-    if (this.latest?.answer === answer) this.latest = undefined;
+  /**
+   * Builds once per snapshot, shared by callers that arrive together. A failed
+   * build is dropped.
+   */
+  private perSnapshot<Value>(
+    build: () => Promise<Value>,
+  ): () => Promise<Value> {
+    let latest: undefined | { answer: Promise<Value>; snapshot: string };
+
+    return async () => {
+      // Read before the rows: a refresh in between only costs another build.
+      const snapshot = await this.snapshot();
+
+      // Nothing awaits between these lines, so callers arriving together share a build.
+      if (latest?.snapshot !== snapshot) {
+        const answer = build();
+
+        latest = { answer, snapshot };
+        // Once per build, not per caller: the first would clear it under the rest.
+        answer.catch(() => {
+          if (latest?.answer === answer) latest = undefined;
+        });
+      }
+
+      return latest.answer;
+    };
+  }
+
+  /** The snapshot the copies are at, read once however many ask together. */
+  private async snapshot(): Promise<string> {
+    this.reading ??= readAnalyticalSnapshot(this.dataSource).finally(() => {
+      this.reading = undefined;
+    });
+
+    return this.reading;
   }
 
   /**
@@ -232,15 +207,23 @@ export class AttributesService {
     });
   }
 
-  /** A tag's place in the graph, its count, and what it cites. */
-  private tagged(tag: (typeof TAGS)[number], count: number): TagAttribute {
+  /** Every tag's numbers, from one statement. */
+  private async tagCounts(): Promise<TagCountsRow> {
+    const [counts = {}] = await queryAnalytical<TagCountsRow>(this.dataSource, {
+      ...ANALYTICAL_QUERY_SETTINGS,
+      sort: TAG_COUNTS_SORT,
+      sql: TAG_COUNTS_SQL,
+    });
+
+    return counts;
+  }
+
+  /** A tag's place in the graph, and what it cites. */
+  private tagged(tag: (typeof TAGS)[number]): TagAttribute {
     const [parent = null, ...furtherParents] = tag.parents;
 
     return {
-      buckets: null,
-      count,
       furtherParents,
-      isDisabled: tag.isDisabled || count === 0,
       isFilterable: tag.isFilterable,
       isTag: true,
       oeis: [...tag.oeis],
@@ -248,15 +231,12 @@ export class AttributesService {
     };
   }
 
-  /** A field or bucket set, citing its field's sequences: uncounted, under nothing. */
+  /** A field or bucket set, citing its field's sequences, under nothing. */
   private untagged(slug: string): TagAttribute {
     const bucket = BUCKETS.find((candidate) => candidate.slug === slug);
 
     return {
-      buckets: null,
-      count: null,
       furtherParents: [],
-      isDisabled: false,
       isFilterable: false,
       isTag: false,
       oeis: [...fieldOf(bucket?.field ?? slug).oeis],
@@ -266,22 +246,69 @@ export class AttributesService {
 
   // 🌎 Public Methods
 
-  /** Every attribute and limit, rebuilt once the copies change. */
-  public async findAll(): Promise<GraphQLData<EnumerransAttributesEntity>> {
-    // Read before the rows: a refresh in between only costs another build.
-    const snapshot = await readAnalyticalSnapshot(this.dataSource);
+  /** A bucket set's values that hold numbers; null for a tag or a field. */
+  public async bucketsOf(
+    slug: string,
+  ): Promise<EnumerransBucketEntity[] | null> {
+    if (!BUCKETS.some((bucket) => bucket.slug === slug)) return null;
 
-    // Nothing awaits between these lines, so requests arriving together share a build.
-    if (this.latest?.snapshot !== snapshot) {
-      this.latest = { answer: this.build(), snapshot };
-    }
-    const { answer } = this.latest;
+    const buckets = await this.buckets();
 
-    try {
-      return await answer;
-    } catch (error) {
-      this.forget(answer);
-      throw error;
-    }
+    return buckets.get(slug) ?? [];
+  }
+
+  /** How many numbers hold a tag; null for a field or a bucket set. */
+  public async countOf(slug: string): Promise<null | number> {
+    if (!TAGS.some((tag) => tag.slug === slug)) return null;
+
+    const counts = await this.counts();
+
+    return counts[slug] ?? 0;
+  }
+
+  /** Every attribute and limit, from the constants alone. */
+  public findAll(): AttributeDefinitions {
+    return {
+      attributes: this.definitions().map((attribute) =>
+        this.attribute(attribute),
+      ),
+      limits: {
+        filterNodes: FILTER_MAXIMUM_NODES,
+        groupingFilters: GROUPING_MAXIMUM_FILTERS,
+        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingLevels: SORTING_MAXIMUM_LEVELS,
+      },
+      measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
+        icon,
+        name,
+        note,
+        rank,
+        slug,
+        unit,
+      })),
+      metrics: METRICS.map(({ icon, name, note, rank, slug, unit }) => ({
+        icon,
+        name,
+        note,
+        rank,
+        slug,
+        unit,
+      })),
+      oeis: OEIS_SEQUENCES.map(({ id, name, note, rank }) => ({
+        id,
+        name,
+        note,
+        rank,
+      })),
+    };
+  }
+
+  /** Whether menus grey a tag out: the constants say so, or it holds nothing. */
+  public async isDisabled(slug: string): Promise<boolean> {
+    const tag = TAGS.find((candidate) => candidate.slug === slug);
+    if (tag === undefined) return false;
+
+    return tag.isDisabled || (await this.countOf(slug)) === 0;
   }
 }
