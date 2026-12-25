@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 import prompts from "prompts";
 
@@ -13,6 +13,7 @@ import { LIBRARY_SOURCES } from "../library/modules/library-sources/library-sour
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
+import { IngestionOptionsService } from "./modules/ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
 import { WiktionaryCommand } from "./modules/wiktionary/wiktionary.command";
@@ -42,6 +43,8 @@ export class LexicoIngestionCommand extends CommandRunner {
     private readonly literatureCommand: LiteratureCommand,
     private readonly perseusCommand: PerseusCommand,
     private readonly wiktionaryCommand: WiktionaryCommand,
+    @Inject(IngestionOptionsService)
+    private readonly optionsService: IngestionOptionsService,
   ) {
     super();
     this.logger.setContext(LexicoIngestionCommand.name);
@@ -122,6 +125,16 @@ export class LexicoIngestionCommand extends CommandRunner {
   private async promptForMissingOptions(
     options: LexicoIngestionCommandOptions,
   ): Promise<void> {
+    const flags: [flag: string, value: boolean | undefined][] = [
+      ["--wikipedia", options.wikipedia],
+      ["--dictionary", options.dictionary],
+      ["--library-sources", options.librarySources],
+      ["--library", options.library],
+      ["--literature", options.literature],
+    ];
+    this.optionsService.requireTerminal(
+      flags.flatMap(([flag, value]) => (value === undefined ? [flag] : [])),
+    );
     options.wikipedia = await this.promptOption(
       options.wikipedia,
       "Run the Wikipedia (Wiktionary) stage?",

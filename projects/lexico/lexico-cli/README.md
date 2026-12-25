@@ -12,11 +12,13 @@ cp configuration/.env.default configuration/.env      # Database connection
 nx run lexico-cli:start
 ```
 
-The default command is the root pipeline, which prompts for any stage flags it
-was not given and then runs the selected stages in order.
+The default command is the root pipeline, which runs the selected stages in
+order. In a terminal it asks about each stage flag it was not given. Without one,
+as in a Job or a pipe, it fails before any stage starts and names the flags left
+out, so give all five, as `false` to skip a stage.
 
 ```bash
-nx run lexico-cli:start -- --dictionary --literature
+nx run lexico-cli:start -- --wikipedia=false --dictionary --library-sources=false --library=false --literature
 ```
 
 | Stage flag          | Ingests                                    |
@@ -144,7 +146,8 @@ no longer produces at all: only a run without `--author` does.
 unknown value fails the run. `--author` and `--text` on `library` are taken as
 given. An omitted `--provider`, `--author` or `--text` on either command is asked
 for only when standard input is a terminal; otherwise it is "All". A cancelled
-prompt, like any error a command throws, exits non-zero.
+prompt, like any error a command throws, exits non-zero. `clear` likewise needs
+`--dictionary` or `--literature` without a terminal.
 
 ## Meaning vectors
 

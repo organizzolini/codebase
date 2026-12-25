@@ -5,6 +5,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { mockStandardInputTerminal } from "../../../testing/mocks";
 import { LibraryCommand } from "../library/library.command";
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "../library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command";
 import { EpigraphikDatenbankClaussSlabyCommand } from "../library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.command";
@@ -13,6 +14,7 @@ import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { LexicoIngestionCommand } from "./lexico-ingestion.command";
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
+import { IngestionOptionsService } from "./modules/ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
 import { WiktionaryCommand } from "./modules/wiktionary/wiktionary.command";
@@ -34,7 +36,10 @@ describe(LexicoIngestionCommand, () => {
   let perseusCommand: DeepMocked<PerseusCommand>;
   let wiktionaryCommand: DeepMocked<WiktionaryCommand>;
 
+  const setStandardInputTerminal = mockStandardInputTerminal();
+
   const createProviders = (): Provider[] => [
+    IngestionOptionsService,
     {
       provide: CorpusScriptorumEcclesiasticorumLatinorumCommand,
       useValue: createMock<CorpusScriptorumEcclesiasticorumLatinorumCommand>(),
@@ -95,6 +100,7 @@ describe(LexicoIngestionCommand, () => {
     libraryCommand.loadSources.mockResolvedValue([]);
     vi.clearAllMocks();
     promptsMock.mockResolvedValue({ value: true });
+    setStandardInputTerminal(true);
   });
 
   it("resolves with its dependencies", async () => {
@@ -332,6 +338,34 @@ describe(LexicoIngestionCommand, () => {
     expect(epigraphikDatenbankClaussSlabyCommand.run).toHaveBeenCalledTimes(1);
     expect(libraryCommand.loadSources).not.toHaveBeenCalled();
     expect(literatureCommand.run).toHaveBeenCalledWith([], {});
+  });
+
+  it("fails without a terminal, naming the flags left out, before any stage", async () => {
+    setStandardInputTerminal(false);
+
+    await expect(
+      command.run([], { dictionary: true, literature: true }),
+    ).rejects.toThrow(
+      "No terminal to ask on: pass --wikipedia, --library-sources, --library",
+    );
+
+    expect(promptsMock).not.toHaveBeenCalled();
+    expect(dictionaryCommand.ingestAll).not.toHaveBeenCalled();
+    expect(literatureCommand.run).not.toHaveBeenCalled();
+  });
+
+  it("runs without a terminal when every stage flag is given", async () => {
+    setStandardInputTerminal(false);
+
+    await command.run([], {
+      dictionary: false,
+      library: false,
+      librarySources: false,
+      literature: true,
+      wikipedia: false,
+    });
+
+    expect(literatureCommand.run).toHaveBeenCalledExactlyOnceWith([], {});
   });
 
   it("should run only library sources stage helper", async () => {

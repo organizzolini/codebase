@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Command, CommandRunner, Option } from "nest-commander";
 import prompts from "prompts";
@@ -15,6 +15,7 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import type { ClearCommandOptions, ClearPromptResponse } from "./clear.types";
@@ -47,6 +48,8 @@ export class ClearCommand extends CommandRunner {
     @InjectRepository(Token)
     private readonly tokensRepository: Repository<Token>,
     private readonly lexemeFrequencyService: LexemeFrequencyService,
+    @Inject(IngestionOptionsService)
+    private readonly optionsService: IngestionOptionsService,
   ) {
     super();
     this.logger.setContext(ClearCommand.name);
@@ -143,6 +146,7 @@ export class ClearCommand extends CommandRunner {
     options: ClearCommandOptions,
   ): Promise<void> {
     if (options.dictionary === undefined && options.literature === undefined) {
+      this.optionsService.requireTerminal(["--dictionary", "--literature"]);
       const response: unknown = await prompts([
         {
           initial: true,
