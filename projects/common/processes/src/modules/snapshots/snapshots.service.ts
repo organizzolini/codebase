@@ -4,35 +4,27 @@ import {
   cpSync,
   existsSync,
   fstatSync,
-  lstatSync,
   mkdirSync,
-  mkdtempSync,
   openSync,
-  readdirSync,
   readFileSync,
   readlinkSync,
-  realpathSync,
   rmSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
+import { ScratchService } from "./modules/scratch/scratch.service";
 import {
   CHECKOUT_ARGUMENTS,
   DIFF_ARGUMENTS,
   GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
-  InvalidPrefixError,
-  LEFTOVER_AGE_MILLISECONDS,
   MAXIMUM_OUTPUT_BYTES,
   NoSharedCommitError,
   NotARepositoryError,
-  PATH_SEPARATOR,
-  SCRATCH_SUFFIX_LENGTH,
   SUBMODULE_MODE,
   UnknownRevisionError,
 } from "./snapshots.constants";
@@ -55,7 +47,10 @@ import type {
 export class SnapshotsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly execution: ExecutionService) {}
+  constructor(
+    private readonly execution: ExecutionService,
+    private readonly scratchService: ScratchService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -98,19 +93,6 @@ export class SnapshotsService {
 
       position += name ? 1 : 3;
     }
-  }
-
-  /** Makes a temporary folder named from `prefix`, after clearing leftovers. */
-  private createScratch(prefix: string): string {
-    // An empty one would take other people's folders for leftovers.
-    if (prefix === "" || PATH_SEPARATOR.test(prefix)) {
-      throw new InvalidPrefixError(prefix);
-    }
-
-    const temporary = realpathSync(tmpdir());
-    this.removeLeftovers(temporary, prefix);
-
-    return mkdtempSync(path.join(temporary, prefix));
   }
 
   /** The files two trees differ in. */
@@ -200,43 +182,6 @@ export class SnapshotsService {
     } catch {
       // Whatever else it is, or is not, opening it will say.
       return undefined;
-    }
-  }
-
-  /** Removes a leftover folder. A link or a younger one stays. */
-  private removeLeftover(folder: string): void {
-    try {
-      const found = lstatSync(folder);
-
-      if (
-        found.isDirectory() &&
-        Date.now() - found.mtimeMs > LEFTOVER_AGE_MILLISECONDS
-      ) {
-        rmSync(folder, { force: true, recursive: true });
-      }
-    } catch {
-      // Another person's, or gone already: no reason to fail this run.
-    }
-  }
-
-  /** Removes what interrupted runs left: Ctrl-C ends a run before its `finally`. */
-  private removeLeftovers(temporary: string, prefix: string): void {
-    let names: string[] = [];
-
-    try {
-      names = readdirSync(temporary);
-    } catch {
-      // A folder that can be written to but not listed still serves.
-    }
-
-    for (const name of names) {
-      // The length too, so `tool-` leaves `tool-diff-` folders alone.
-      if (
-        name.startsWith(prefix) &&
-        name.length === prefix.length + SCRATCH_SUFFIX_LENGTH
-      ) {
-        this.removeLeftover(path.join(temporary, name));
-      }
     }
   }
 
@@ -367,7 +312,7 @@ export class SnapshotsService {
     const root = this.findRoot(args.workingDirectory);
     const { headCommit, mergeBase } = this.resolveSides(root, args);
     // Resolved first, so no failure can leave a folder behind.
-    const scratch = this.createScratch(args.prefix);
+    const scratch = this.scratchService.create(args.prefix);
 
     try {
       const tree =

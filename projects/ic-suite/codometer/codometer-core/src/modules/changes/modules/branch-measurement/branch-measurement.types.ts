@@ -1,6 +1,6 @@
 import type { PreparedProject } from "../project-metrics/project-metrics.types";
 import type { SideProject } from "../side-measurement/side-measurement.types";
-import type { Branch } from "@codebase/processes";
+import type { Branch, Side } from "@codebase/processes";
 
 // 🏷️ Types
 
@@ -11,7 +11,4 @@ export interface MeasureBranchArguments {
 }
 
 /** The projects to measure on each side. */
-export interface SideRequests {
-  after: SideProject[];
-  before: SideProject[];
-}
+export type SideRequests = Record<Side, SideProject[]>;

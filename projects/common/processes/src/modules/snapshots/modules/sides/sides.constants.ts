@@ -1,24 +1,24 @@
 import type { ExecutionResult } from "../../../execution/execution.types";
-import type { SideFailure } from "./sides.types";
+import type { Side, SideFailure } from "./sides.types";
 
 // 🔐 Private Constants
 
 /** The signals a process out of memory dies by. */
 const OUT_OF_MEMORY_SIGNALS = new Set<NodeJS.Signals>(["SIGABRT", "SIGKILL"]);
 
+// 🔑 Public Constants
+
 /** Ahead of the stack dump V8 prints as it aborts. */
-const NATIVE_STACK_MARKER = "----- Native stack trace -----";
+export const NATIVE_STACK_MARKER = "----- Native stack trace -----";
 
 /** How much of a killed side's standard error is repeated. */
-const STDERR_TAIL_CHARACTERS = 2000;
-
-// 🔑 Public Constants
+export const STDERR_TAIL_CHARACTERS = 2000;
 
 /** A side, in words. */
 export const SIDE_NAMES = {
   after: "the side after",
   before: "the side before the branch",
-} as const;
+} as const satisfies Record<Side, string>;
 
 /** What a `data:` URL holds, in base64. */
 export const DATA_URL_PAYLOAD = /data:[^,\s"']*;base64,([A-Za-z0-9+/=]+)/g;
@@ -51,7 +51,7 @@ export const VALUED_FLAGS = new Set([
   "-pe",
 ]);
 
-/** What a side with no command reports. */
+/** What a side that was not started reports. */
 export const NOTHING_RAN: ExecutionResult = {
   status: 0,
   stderr: "",
@@ -63,7 +63,7 @@ export const NOTHING_RAN: ExecutionResult = {
 
 /** Raised when a side, or both, ended well with no output to read. */
 export class SideOutputError extends Error {
-  constructor(failures: [side: keyof typeof SIDE_NAMES, reason: string][]) {
+  constructor(failures: [side: Side, reason: string][]) {
     super(
       failures
         .map(
@@ -78,13 +78,13 @@ export class SideOutputError extends Error {
 
 /** Raised when a side's request file cannot be written. */
 export class SideRequestError extends Error {
-  constructor(side: keyof typeof SIDE_NAMES, reason: string) {
+  constructor(side: Side, reason: string) {
     super(`❌ ${SIDE_NAMES[side]} could not be asked: ${reason}`);
     this.name = "SideRequestError";
   }
 }
 
-/** Raised when the command of one side, or of both, did not exit 0. */
+/** Raised when the script of one side, or of both, did not exit 0. */
 export class SidesFailedError extends Error {
   constructor(failures: SideFailure[]) {
     super(
@@ -110,7 +110,7 @@ export class SidesFailedError extends Error {
 
   /** A killed side's line, with the end of what it logged. */
   private static describeSignal(
-    ...[side, signal, stderr]: [keyof typeof SIDE_NAMES, NodeJS.Signals, string]
+    ...[side, signal, stderr]: [Side, NodeJS.Signals, string]
   ): string {
     const memory = OUT_OF_MEMORY_SIGNALS.has(signal)
       ? ": it probably ran out of memory"
@@ -119,18 +119,5 @@ export class SidesFailedError extends Error {
     const tail = logged.trim().slice(-STDERR_TAIL_CHARACTERS);
 
     return `❌ ${SIDE_NAMES[side]} was killed by ${signal}${memory}${tail && `\n${tail}`}`;
-  }
-
-  /** What a failed side printed that its line leaves out. */
-  static leftOut({ failure, stderr, stdout }: ExecutionResult): string {
-    if (failure?.signal === undefined) {
-      // Standard output is the line's own when nothing else was printed.
-      return stderr.trim() === "" ? "" : stdout;
-    }
-
-    const [logged = ""] = stderr.split(NATIVE_STACK_MARKER);
-    const head = logged.trim().slice(0, -STDERR_TAIL_CHARACTERS);
-
-    return `${stdout}${head && `${head}\n`}`;
   }
 }

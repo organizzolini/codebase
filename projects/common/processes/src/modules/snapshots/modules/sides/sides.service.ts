@@ -1,24 +1,19 @@
-import {
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../../../execution/execution.service";
-import { InvalidPrefixError, PATH_SEPARATOR } from "../../snapshots.constants";
+import { ScratchService } from "../scratch/scratch.service";
 
 import {
   DATA_URL_PAYLOAD,
+  NATIVE_STACK_MARKER,
   NOTHING_RAN,
   SideOutputError,
   SideRequestError,
   SidesFailedError,
+  STDERR_TAIL_CHARACTERS,
   TYPESCRIPT_LOADER,
   TYPESCRIPT_LOADER_NAME,
   UNSAFE_FLAG,
@@ -29,7 +24,6 @@ import type {
   Command,
   ExecutionResult,
 } from "../../../execution/execution.types";
-import type { Snapshot } from "../../snapshots.types";
 import type {
   CommandArguments,
   ExchangeArguments,
@@ -37,22 +31,24 @@ import type {
   OutputsArguments,
   ReadArguments,
   RequestArguments,
-  RunArguments,
+  Side,
   SideFailure,
   SideResults,
-  SpawnArguments,
 } from "./sides.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
- * Runs a command or a script for each side of a branch at once.
+ * Runs a script for each side of a branch at once.
  */
 @Injectable()
 /* v8 ignore stop */
 export class SidesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly executionService: ExecutionService) {}
+  constructor(
+    private readonly executionService: ExecutionService,
+    private readonly scratchService: ScratchService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -104,23 +100,17 @@ export class SidesService {
     ];
   }
 
-  /** Asks the callbacks for a side's command now, and returns what starts it. */
-  private prepare(
-    side: Snapshot,
-    { branch, command, directory, environment }: SpawnArguments,
-  ): () => Promise<ExecutionResult> {
-    const line = command(side);
+  /** What a failed side printed that its error line leaves out. */
+  private leftOut({ failure, stderr, stdout }: ExecutionResult): string {
+    if (failure?.signal === undefined) {
+      // Standard output is the line's own when nothing else was printed.
+      return stderr.trim() === "" ? "" : stdout;
+    }
 
-    const variables = line === undefined ? {} : { ...environment?.(side) };
+    const [logged = ""] = stderr.split(NATIVE_STACK_MARKER);
+    const head = logged.trim().slice(0, -STDERR_TAIL_CHARACTERS);
 
-    // The checkout, as a snapshot cannot resolve what `NODE_OPTIONS` names.
-    return async () =>
-      line === undefined
-        ? { ...NOTHING_RAN }
-        : this.executionService.executeAsync(line, {
-            cwd: directory ?? branch.root,
-            env: variables,
-          });
+    return `${stdout}${head && `${head}\n`}`;
   }
 
   /** A side's output file, checked. */
@@ -139,17 +129,19 @@ export class SidesService {
     bodies,
     branch,
     folder,
-    output,
+    outputSchema,
     scrub,
   }: OutputsArguments<Output>): ExchangeResults<Output> {
-    const unread: [side: "after" | "before", reason: string][] = [];
-    const read = (side: "after" | "before"): Output | undefined => {
+    const unread: [side: Side, reason: string][] = [];
+    const read = (side: Side): Output | undefined => {
       let value: Output | undefined;
 
       try {
         if (bodies[side] !== undefined) {
           const schema =
-            typeof output === "function" ? output(branch[side]) : output;
+            typeof outputSchema === "function"
+              ? outputSchema(branch[side], side)
+              : outputSchema;
           value = this.readOutput({ folder, schema, side });
         }
       } catch (error: unknown) {
@@ -203,33 +195,34 @@ export class SidesService {
       process.stderr.write(
         result.status === 0
           ? `${result.stdout}${result.stderr}`
-          : SidesFailedError.leftOut(result),
+          : this.leftOut(result),
       );
     }
 
     return this.requireSuccess(scrubbed);
   }
 
-  /** Runs both commands at once, and waits for both. */
-  private async spawn(sides: SpawnArguments): Promise<SideResults> {
-    // Both prepared before either starts, so a throwing callback leaves no child.
-    const startBefore = this.prepare(sides.branch.before, sides);
-    const startAfter = this.prepare(sides.branch.after, sides);
-    const [before, after] = await Promise.all([startBefore(), startAfter()]);
+  /** Runs both commands at once, from this process's folder, and waits for both. */
+  private async spawn(
+    commands: Record<Side, Command | undefined>,
+  ): Promise<SideResults> {
+    const start = async (
+      command: Command | undefined,
+    ): Promise<ExecutionResult> =>
+      command === undefined
+        ? { ...NOTHING_RAN }
+        : this.executionService.executeAsync(command);
+    const [before, after] = await Promise.all([
+      start(commands.before),
+      start(commands.after),
+    ]);
 
     return { after, before };
   }
 
   /** Takes a folder's path out of a message. */
   private withoutFolder(folder: string): (text: string) => string {
-    // The real path first, as a link's holds the other within it.
-    const roots = [realpathSync(folder), folder];
-
-    return (text) =>
-      roots.reduce(
-        (scrubbed, root) => scrubbed.replaceAll(`${root}${path.sep}`, ""),
-        text,
-      );
+    return (text) => text.replaceAll(`${folder}${path.sep}`, "");
   }
 
   /** Writes each side's request file. */
@@ -254,54 +247,39 @@ export class SidesService {
    */
   async exchange<Output>({
     branch,
-    output,
+    outputSchema,
     prefix,
-    request,
+    requestFor,
     script,
   }: ExchangeArguments<Output>): Promise<ExchangeResults<Output>> {
-    if (prefix === "" || PATH_SEPARATOR.test(prefix)) {
-      throw new InvalidPrefixError(prefix);
-    }
-
     const bodies = {
-      after: request(branch.after),
-      before: request(branch.before),
+      after: requestFor(branch.after, "after"),
+      before: requestFor(branch.before, "before"),
     };
 
     if (bodies.after === undefined && bodies.before === undefined) {
       return { after: undefined, before: undefined };
     }
 
-    const folder = mkdtempSync(path.join(tmpdir(), prefix));
+    const folder = this.scratchService.create(prefix);
     const scrub = this.withoutFolder(folder);
+    const commandOf = (side: Side): Command | undefined =>
+      bodies[side] === undefined
+        ? undefined
+        : this.commandFor({ folder, script, side });
 
     try {
       this.writeRequests({ bodies, folder, scrub });
+      // Where this process runs, so relative flags and variables still resolve.
       const results = await this.spawn({
-        branch,
-        command: (snapshot) => {
-          const side = snapshot === branch.before ? "before" : "after";
-
-          return bodies[side] === undefined
-            ? undefined
-            : this.commandFor({ folder, script, side });
-        },
-        // Where this process runs, so relative flags and variables still resolve.
-        directory: process.cwd(),
+        after: commandOf("after"),
+        before: commandOf("before"),
       });
       this.settle(results, scrub);
 
-      return this.readOutputs({ bodies, branch, folder, output, scrub });
+      return this.readOutputs({ bodies, branch, folder, outputSchema, scrub });
     } finally {
       rmSync(folder, { force: true, recursive: true });
     }
-  }
-
-  /**
-   * Waits for both commands to end, so the snapshots are then safe to remove.
-   * @throws SidesFailedError when either does not exit 0.
-   */
-  async run(sides: RunArguments): Promise<SideResults> {
-    return this.requireSuccess(await this.spawn(sides));
   }
 }

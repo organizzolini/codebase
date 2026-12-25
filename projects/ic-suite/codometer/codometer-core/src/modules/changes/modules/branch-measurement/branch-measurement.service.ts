@@ -12,15 +12,11 @@ import type {
   PreparedProject,
   ProjectOutcome,
 } from "../project-metrics/project-metrics.types";
-import type {
-  SideOutcome,
-  SideProject,
-} from "../side-measurement/side-measurement.types";
+import type { SideOutcome } from "../side-measurement/side-measurement.types";
 import type {
   MeasureBranchArguments,
   SideRequests,
 } from "./branch-measurement.types";
-import type { Snapshot } from "@codebase/processes";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -94,14 +90,12 @@ export class BranchMeasurementService {
       after: loaded.map(({ after }) => after),
       before: loaded.flatMap(({ before }) => before ?? []),
     };
-    const projectsOf = (snapshot: Snapshot): SideProject[] =>
-      requests[snapshot === branch.before ? "before" : "after"];
     const { after, before } = await this.sides.exchange({
       branch,
-      output: (snapshot) => sideOutputSchema(projectsOf(snapshot).length),
+      outputSchema: (_, side) => sideOutputSchema(requests[side].length),
       prefix: SIDE_FILES_PREFIX,
-      request: (snapshot) => {
-        const projects = projectsOf(snapshot);
+      requestFor: (_, side) => {
+        const projects = requests[side];
 
         return projects.length > 0 ? { projects } : undefined;
       },

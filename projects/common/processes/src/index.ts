@@ -27,6 +27,9 @@ export { NotInstalledError } from "./modules/snapshots/modules/links/links.const
 export { LinksModule } from "./modules/snapshots/modules/links/links.module";
 export { LinksService } from "./modules/snapshots/modules/links/links.service";
 export type { LinkArguments } from "./modules/snapshots/modules/links/links.types";
+export { InvalidPrefixError } from "./modules/snapshots/modules/scratch/scratch.constants";
+export { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
+export { ScratchService } from "./modules/snapshots/modules/scratch/scratch.service";
 export {
   SideOutputError,
   SideRequestError,
@@ -37,12 +40,10 @@ export { SidesService } from "./modules/snapshots/modules/sides/sides.service";
 export type {
   ExchangeArguments,
   ExchangeResults,
-  RunArguments,
-  SideResults,
+  Side,
 } from "./modules/snapshots/modules/sides/sides.types";
 export {
   GIT_LOCATION_VARIABLES,
-  InvalidPrefixError,
   NoSharedCommitError,
   NotARepositoryError,
   UnknownRevisionError,

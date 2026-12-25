@@ -15,6 +15,7 @@ import type {
   Branch,
   ExchangeArguments,
   ExchangeResults,
+  Side,
 } from "@codebase/processes";
 
 const branch: Branch = {
@@ -27,7 +28,7 @@ const branch: Branch = {
 
 const report = { failures: [], targets: [] };
 
-type Answer = (name: "after" | "before", projects: SideProject[]) => unknown;
+type Answer = (name: Side, projects: SideProject[]) => unknown;
 
 type Results = ExchangeResults<unknown>;
 
@@ -57,15 +58,15 @@ const prepared = (
 /** Stands in for both children, each answering what `answer` says of its side. */
 function fakeChildren(answer: Answer): {
   exchange: (args: ExchangeArguments<unknown>) => Promise<Results>;
-  requests: Partial<Record<"after" | "before", unknown>>;
+  requests: Partial<Record<Side, unknown>>;
 } {
-  const requests: Partial<Record<"after" | "before", unknown>> = {};
+  const requests: Partial<Record<Side, unknown>> = {};
 
   return {
-    exchange: async ({ branch: asked, output, request }) => {
+    exchange: async ({ branch: asked, outputSchema, requestFor }) => {
       await Promise.resolve();
-      const ask = (name: "after" | "before"): unknown => {
-        const body = request(asked[name]);
+      const ask = (name: Side): unknown => {
+        const body = requestFor(asked[name], name);
 
         if (body === undefined) {
           return;
@@ -73,7 +74,9 @@ function fakeChildren(answer: Answer): {
 
         requests[name] = body;
         const schema =
-          typeof output === "function" ? output(asked[name]) : output;
+          typeof outputSchema === "function"
+            ? outputSchema(asked[name], name)
+            : outputSchema;
 
         return schema.parse(
           answer(name, sideRequestSchema.parse(body).projects),
@@ -100,7 +103,9 @@ async function build(
 }> {
   const { instance, module } = await buildTestingModule(
     BranchMeasurementService,
-    { mocks: [SidesService] },
+    {
+      mocks: [SidesService],
+    },
   );
   const sides = module.get(SidesService);
   vi.mocked(sides.exchange).mockImplementation(exchange);

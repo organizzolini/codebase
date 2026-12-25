@@ -1,7 +1,7 @@
 import { ConfigurationService } from "@codometer/input";
 import { describe, expect, it, vi } from "vitest";
 
-import { SnapshotsService } from "@codebase/processes";
+import { ScratchService, SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MissingChangesError } from "./changes.constants";
@@ -35,6 +35,7 @@ const MOCKS = [
   ItemsService,
   ProjectMetricsService,
   ProjectsService,
+  ScratchService,
   SnapshotsService,
 ];
 
