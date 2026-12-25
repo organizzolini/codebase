@@ -22,6 +22,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pause**: Test step that stops the scheduled ingest, so a test decides when the copies change.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **under**: Said of the meanders a path keeps: those holding each heading it names.
-- **unnamed**:
 
 <!-- coinagerie:end -->

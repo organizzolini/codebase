@@ -63,6 +63,12 @@ export const NUMBER_OPERATORS: readonly ConditionOperator[] = [
 /** More than every attribute, so a root always fits once written out. */
 export const EXPANDED_MAXIMUM_LEVELS = 256;
 
+/** The longest slug the database holds. */
+export const SLUG_MAXIMUM_LENGTH = 128;
+
+/** Every root alone fits; more spill until the statement times out. */
+export const SORTING_MAXIMUM_ATTRIBUTES = 12;
+
 /** The DuckLake threads of every statement on the copies. */
 export const ANALYTICAL_QUERY_THREADS = 2;
 

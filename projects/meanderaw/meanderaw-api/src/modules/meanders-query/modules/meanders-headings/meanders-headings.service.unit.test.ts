@@ -82,6 +82,14 @@ describe(MeandersHeadingsService, () => {
     ]);
   });
 
+  it("names no more of a malformed heading than two slugs could be", async () => {
+    const service = await build();
+
+    expect(
+      service.slugsOf(["letter/alef/beh/gimel", `letter/${"a".repeat(129)}`]),
+    ).toStrictEqual(["letter", "alef", "letter"]);
+  });
+
   it("opens Other as the meanders holding no value of the field", async () => {
     const service = await build();
     const { level, opened } = service.plan(

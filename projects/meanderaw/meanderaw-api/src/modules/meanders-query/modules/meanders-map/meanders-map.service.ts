@@ -267,7 +267,7 @@ export class MeandersMapService {
       numbers: { aggregates: [], columns: [], wanted: [] },
       storages: new Map(),
     };
-    const values = this.valuesOf(
+    const values = this.numberTermsOf(
       { binder, conditions, read },
       catalog,
       passes.numbers,
@@ -306,7 +306,7 @@ export class MeandersMapService {
   /**
    * A number's term for a level or a sort, 0 where no count of it is stored.
    */
-  private valueOf(
+  private numberTermOf(
     { id }: NamedAttribute,
     pass: MeandersPass,
     binder: QuerySqlBinder,
@@ -321,7 +321,7 @@ export class MeandersMapService {
   }
 
   /** The term of each number whose value a level or a sort reads. */
-  private valuesOf(
+  private numberTermsOf(
     { binder, read }: MeandersRead & Pick<NumberConditions, "binder">,
     catalog: AttributeCatalog,
     pass: MeandersPass,
@@ -331,7 +331,7 @@ export class MeandersMapService {
     for (const slug of new Set(read)) {
       const attribute = catalog.bySlug.get(slug);
       if (attribute && this.isLinkedNumber(attribute)) {
-        values.set(slug, this.valueOf(attribute, pass, binder));
+        values.set(slug, this.numberTermOf(attribute, pass, binder));
       }
     }
 

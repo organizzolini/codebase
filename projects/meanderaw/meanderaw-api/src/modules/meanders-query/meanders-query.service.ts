@@ -14,6 +14,7 @@ import {
 import {
   ANALYTICAL_QUERY_THREADS,
   EXPANDED_MAXIMUM_LEVELS,
+  SORTING_MAXIMUM_ATTRIBUTES,
 } from "../../meanderaw-api.constants";
 import { MeanderAttributeEntity } from "../meanders/meanders.entities";
 
@@ -224,6 +225,12 @@ export class MeandersQueryService {
     levels: NonNullable<QueryInputValue["sorting"]>["levels"],
     catalog: AttributeCatalog,
   ): QuerySqlSorting[] {
+    if (levels.length > SORTING_MAXIMUM_ATTRIBUTES) {
+      throw badInput(
+        `A sorting takes at most ${String(SORTING_MAXIMUM_ATTRIBUTES)} attributes, and its roots stand for ${String(levels.length)}.`,
+      );
+    }
+
     return levels.map(({ field, order }) => {
       const attribute = attributeOf(catalog, field);
       if (!attribute.isSortable || attribute.level !== "attribute") {

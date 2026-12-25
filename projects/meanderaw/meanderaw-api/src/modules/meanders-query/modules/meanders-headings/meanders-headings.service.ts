@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
+import { SLUG_MAXIMUM_LENGTH } from "../../../../meanderaw-api.constants";
 import {
   attributeOf,
   badInput,
@@ -95,13 +96,13 @@ export class MeandersHeadingsService {
   ): GraphQLData<Heading> {
     const isNumber = field.valueType === AttributeValueType.NUMBER;
     // A number's slug is it, a dot written `-`.
-    const unnamed = {
+    const plain = {
       name: isNumber ? slug.replace("-", ".") : "Other",
       note: null,
     };
     const { name, note } =
       isNumber || slug === QUERY_SQL_OTHER
-        ? unnamed
+        ? plain
         : attributeOf(catalog, slug, "value");
 
     return {
@@ -212,10 +213,13 @@ export class MeandersHeadingsService {
     return { ...this.levelOf(fields[opened.length], chosen, catalog), opened };
   }
 
-  /** Every slug the `level/value` headings name. */
+  /** The slugs `level/value` headings name, not yet checked. */
   public slugsOf(headings: readonly string[]): string[] {
     return headings
-      .flatMap((heading) => heading.split("/"))
-      .filter((slug) => slug !== QUERY_SQL_OTHER);
+      .flatMap((heading) => heading.split("/", 2))
+      .filter(
+        (slug) =>
+          slug !== QUERY_SQL_OTHER && slug.length <= SLUG_MAXIMUM_LENGTH,
+      );
   }
 }

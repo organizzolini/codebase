@@ -35,6 +35,10 @@ const LOOKUP = [
   lookup("mute", { is_selectable: false, is_sortable: false }),
   // Every flag set, so only its level refuses it.
   lookup("size", { level: "root" }),
+  lookup("crowd", { level: "root" }),
+  ...Array.from({ length: 13 }, (_unused, index) =>
+    lookup(`crowd-${String(index)}`, { parent_id: "crowd" }),
+  ),
 ];
 
 /** The columns of two meanders, in another order than their page's. */
@@ -285,6 +289,11 @@ describe(MeandersQueryService, () => {
       "a sort by a root",
       { sorting: { levels: [{ field: "size", order: SortOrder.ASCENDING }] } },
       "size cannot be sorted by.",
+    ],
+    [
+      "a sort by a root of too many attributes",
+      { sorting: { levels: [{ field: "crowd", order: SortOrder.ASCENDING }] } },
+      "at most 12 attributes",
     ],
     [
       "a root selected",

@@ -49,12 +49,18 @@ export function expandedQuery<
     }),
     ...(sorting && {
       sorting: {
-        levels: sorting.levels.flatMap(({ field, order }) =>
-          expandedLevels([field], catalog, "isSortable").map((each) => ({
-            field: each,
-            order,
-          })),
-        ),
+        // A field sorted by again orders nothing its first place left.
+        levels: sorting.levels
+          .flatMap(({ field, order }) =>
+            expandedLevels([field], catalog, "isSortable").map((each) => ({
+              field: each,
+              order,
+            })),
+          )
+          .filter(
+            ({ field }, index, all) =>
+              all.findIndex((level) => level.field === field) === index,
+          ),
       },
     }),
   };
@@ -62,9 +68,11 @@ export function expandedQuery<
 
 /** A number heading's number, `0-125` being 0.125, else undefined. */
 export function headingNumber(slug: string): number | undefined {
-  return /^\d+(?:-\d+)?$/u.test(slug)
+  const number = /^\d+(?:-\d+)?$/u.test(slug)
     ? Number(slug.replace("-", "."))
-    : undefined;
+    : Number.NaN;
+
+  return Number.isFinite(number) ? number : undefined;
 }
 
 /** A number's heading, whose slug may hold no dot. */

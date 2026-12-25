@@ -72,6 +72,8 @@ describe("query lookup utilities", () => {
     expect(headingNumber("0-125")).toBe(0.125);
     expect(headingNumber("4")).toBe(4);
     expect(headingNumber("rows-4")).toBeUndefined();
+    // More digits than a number holds.
+    expect(headingNumber("9".repeat(400))).toBeUndefined();
   });
 
   const field = (
@@ -111,6 +113,22 @@ describe("query lookup utilities", () => {
         levels: [
           { field: "height", order: SortOrder.DESCENDING },
           { field: "area", order: SortOrder.DESCENDING },
+        ],
+      },
+    });
+  });
+
+  it("sorts by each field once, in its first place", () => {
+    const levels = ["area", "size"].map((slug) => ({
+      field: slug,
+      order: SortOrder.ASCENDING,
+    }));
+
+    expect(expandedQuery({ sorting: { levels } }, ROOTED)).toStrictEqual({
+      sorting: {
+        levels: [
+          { field: "area", order: SortOrder.ASCENDING },
+          { field: "height", order: SortOrder.ASCENDING },
         ],
       },
     });
