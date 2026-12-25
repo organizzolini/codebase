@@ -5,6 +5,7 @@ import { DEFAULT_REPEATS } from "../../gallery-controls.constants";
 import {
   DEFAULT_GALLERY_VIEW,
   DEFAULT_PAGE_SIZE,
+  gallerySearchSchema,
 } from "./use-gallery-search.constants";
 
 import type { FilterLink } from "../../gallery-controls.types";
@@ -23,7 +24,8 @@ import type {
 export function useGallerySearch(): UseGallerySearchResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
-  const search = useSearch({ from: "/" });
+  // The route no longer draws the gallery, so it no longer types its search.
+  const search = gallerySearchSchema.parse(useSearch({ strict: false }));
 
   // 🏗 Setup
   const view = search.view ?? DEFAULT_GALLERY_VIEW;

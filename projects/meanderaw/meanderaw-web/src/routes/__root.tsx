@@ -2,6 +2,8 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 
 import applicationCss from "../styles/application.css?url";
 
+import type { QueryClient } from "@tanstack/react-query";
+import type { Register } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -9,7 +11,11 @@ import type { ReactNode } from "react";
 /**
  * The document shell every other route renders inside.
  */
-export const Route = createRootRoute({
+export const Route = createRootRoute<
+  Register,
+  undefined,
+  { queryClient: QueryClient }
+>({
   head: () => ({
     links: [
       { href: "/favicon.svg", rel: "icon", type: "image/svg+xml" },

@@ -1,0 +1,24 @@
+query Attributes {
+  attributes {
+    attributes {
+      count
+      isDisabled
+      isFilterRequired
+      isGroupDefault
+      isSelectedDefault
+      isSortedDefault
+      link
+      name
+      note
+      parent
+      section
+      slug
+      strips
+      value
+    }
+    limits {
+      filterNodes
+      groupingFilters
+    }
+  }
+}

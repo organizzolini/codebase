@@ -1,0 +1,18 @@
+query Level($query: QueryInput!) {
+  meanders(query: $query) {
+    groups {
+      headings {
+        count
+        filter
+        metrics {
+          slug
+          value
+        }
+        name
+      }
+      pageInfo {
+        total
+      }
+    }
+  }
+}

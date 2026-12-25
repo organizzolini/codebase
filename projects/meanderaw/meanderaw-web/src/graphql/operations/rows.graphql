@@ -1,0 +1,17 @@
+query MeanderRows($query: QueryInput!) {
+  meanders(query: $query) {
+    meanders {
+      attributes {
+        slug
+        values
+      }
+      code
+      columns
+      id
+      rows
+    }
+    pageInfo {
+      total
+    }
+  }
+}

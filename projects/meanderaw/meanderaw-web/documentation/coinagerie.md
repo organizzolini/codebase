@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **border**:
 - **characteristic**:
 - **deal**:
+- **discrete**: Picked from a set of options, as an attribute filtered by its values is.
 - **estimate**:
 - **fire**:
 - **flight**:
