@@ -3,10 +3,10 @@ query Attributes {
     attributes {
       count
       isDisabled
-      isFilterRequired
-      isGroupDefault
-      isSelectedDefault
-      isSortedDefault
+      isFilteringRequired
+      isGroupingDefault
+      isSelectingDefault
+      isSortingDefault
       link
       name
       note
