@@ -11,7 +11,7 @@ export interface UseQueryMenuFocusResult {
   activeKey: string | undefined;
   /** Moves to the row a key names, or presses the one it was typed on. */
   followKey: (
-    event: KeyboardEvent<HTMLElement>,
+    event: Pick<KeyboardEvent<HTMLElement>, "key" | "preventDefault">,
     row: QueryMenuRow,
     press: (row: QueryMenuRow, isCheck: boolean) => void,
   ) => void;

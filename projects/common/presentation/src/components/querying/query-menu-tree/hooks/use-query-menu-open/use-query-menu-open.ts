@@ -26,14 +26,16 @@ export function useQueryMenuOpen(
   );
   const loaded = useReference(new Set<string>());
   // As the menu mounts: a later pick is made where the reader already is.
-  const [leading] = useState(listPickedBranches(items, revealed));
+  // Walked once. A `useState` initialiser would add a frame to the call stack.
+  const leading = useReference<null | string[]>(null);
+  leading.current ??= listPickedBranches(items, revealed);
 
   // 🏗 Setup
   const defaults = listDefaultOpen(items);
   const open = [
     ...new Set([
       ...defaults.map((branch) => branch.key),
-      ...leading,
+      ...leading.current,
       ...toggled.keys(),
     ]),
   ].filter((key) => toggled.get(key) !== false);
