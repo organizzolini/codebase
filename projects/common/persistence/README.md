@@ -142,8 +142,8 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 Compiling the bundled query engine takes a long time on a cold layer cache.
 
 Behind a gateway that re-signs TLS, as in a Claude Code cloud session, the build
-must trust its certificates. When `SSL_CERT_FILE` is set, the `build` and `ci`
-configurations pass that file as the optional build secret `ca-bundle`, which
+must trust its certificates. When `SSL_CERT_FILE` is set, the `build`
+configuration passes that file as the optional build secret `ca-bundle`, which
 each downloading step trusts through `infrastructure/docker/trust-ca-bundle.sh`,
 leaving no copy or setting in the image. Both compose files pass the same
 secret, from `SSL_CERT_FILE`, and an empty one when it is unset, so
