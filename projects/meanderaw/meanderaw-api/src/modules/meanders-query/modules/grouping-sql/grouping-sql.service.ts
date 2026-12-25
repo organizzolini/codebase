@@ -45,7 +45,7 @@ export class GroupingSqlService {
   ): NamedAttribute[] {
     return levels.map((slug) => {
       const field = attributeOf(catalog, slug);
-      if (!field.isGroupable || field.parentId !== null) {
+      if (!field.isGroupable || field.level !== "attribute") {
         throw badInput(`${slug} cannot be grouped by.`);
       }
 
@@ -59,6 +59,9 @@ export class GroupingSqlService {
     value: string,
     catalog: AttributeCatalog,
   ): FilterPlan {
+    if (level.level === "root") {
+      throw badInput(`${level.slug} cannot be grouped by.`);
+    }
     if (value === OTHER_SLUG) {
       return {
         child: { field: level, kind: "links", picks: [level] },

@@ -10,6 +10,7 @@ export interface AttributeDefinition extends AttributeFlags {
   readonly isNumber: boolean;
   /** The attribute key or `rows` or `columns`; null for a field over flags, and for a number's value. */
   readonly key: null | string;
+  readonly level: AttributeLevel;
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;
@@ -33,3 +34,6 @@ export interface AttributeFlags {
   readonly isSortable: boolean;
   readonly isSortedDefault: boolean;
 }
+
+/** Where a row sits: above the attributes, among them, or below. */
+export type AttributeLevel = "attribute" | "root" | "value";

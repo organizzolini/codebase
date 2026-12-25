@@ -16,7 +16,9 @@ async function definitionsOver(
 ): Promise<AttributeDefinitionsService> {
   const { instance, mock } = await buildTestingModule(
     AttributeDefinitionsService,
-    { mocks: [AttributesService, AttributeExpressionsService] },
+    {
+      mocks: [AttributesService, AttributeExpressionsService],
+    },
   );
   mock(AttributesService).metadata.mockReturnValue(entries);
   mock(AttributeExpressionsService).expression.mockReturnValue(undefined);
@@ -81,6 +83,7 @@ describe(AttributeDefinitionsService, () => {
     expect(service.linkSlug("density", 1)).toBe("density-1");
     expect(service.valueDefinition("density-0-3333")).toStrictEqual(
       expect.objectContaining({
+        level: "value",
         name: "0.3333",
         parentSlug: "density",
         value: 0.3333,
@@ -111,6 +114,23 @@ describe(AttributeDefinitionsService, () => {
       ["closed-loop", "trait"],
       ["arcade", "pattern"],
     ]);
+  });
+
+  it("tells an attribute from a value by its level", async () => {
+    expect.hasAssertions();
+
+    const service = await definitionsOver([
+      numberEntry("dotCount"),
+      flagEntry("isArcade", "pattern"),
+    ]);
+    const levels = new Map(
+      service.definitions().map(({ level, slug }) => [slug, level]),
+    );
+
+    expect(levels.get("rows")).toBe("attribute");
+    expect(levels.get("pattern")).toBe("attribute");
+    expect(levels.get("dot-count")).toBe("attribute");
+    expect(levels.get("arcade")).toBe("value");
   });
 
   it("copies a metadata's link", async () => {

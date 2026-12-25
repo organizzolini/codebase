@@ -54,6 +54,8 @@ Scaffold with the `nestjs-service-module` template, then add the resolver and en
 
 An attribute is a field, or a value whose `parent` is its field: two levels and no more. A value is linked to meanders in `meander_attributes`; a field is not.
 
+- **Levels**: a row is a `root`, an `attribute` or a `value`, worked out in `ATTRIBUTE_LEVEL_SQL` alone; code reads the level, never a missing parent. No root is written yet, and a query naming one is refused. `valueType` is `NUMBER` or `CATEGORY` for an attribute, null otherwise.
+
 - **Counts**: a number (every value of it has a `value`) is the sum of its values' links, since a meander holds one value of it (`meanderaw-cli` tests this). Only other fields count distinct meanders.
 - **Kept answer**: in memory until the copies' latest DuckLake snapshot changes.
 

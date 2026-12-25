@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ConditionOperator, SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ATTRIBUTE_LEVEL_SQL } from "../../meanderaw-api.constants";
 import { AttributesService } from "../attributes/attributes.service";
 
 import { MeandersQueryService } from "./meanders-query.service";
@@ -20,6 +21,7 @@ const lookup = (slug: string, overrides: object = {}): object => ({
   is_groupable: true,
   is_selectable: true,
   is_sortable: true,
+  level: "attribute",
   parent_id: null,
   slug,
   ...overrides,
@@ -29,6 +31,8 @@ const LOOKUP = [
   lookup("rows", { is_filter_required: true }),
   lookup("dot-count"),
   lookup("mute", { is_selectable: false, is_sortable: false }),
+  // Every flag set, so only its level refuses it.
+  lookup("size", { level: "root" }),
 ];
 
 /** Two meanders of a page, which the page statement answers with. */
@@ -48,8 +52,16 @@ const PAGE = ["9", "4"].map((id) => ({
 const answerTo = (sql: string): object[] => {
   if (sql.includes("is_filter_required or")) return LOOKUP;
   if (sql.includes('"picked" as') && sql.includes('"sorted" as')) return PAGE;
-  if (sql.includes('"option".parent_id from')) {
-    return [{ id: "r2", meander_id: "4", parent_id: "rows", slug: "rows-2" }];
+  if (sql.includes('"option".parent_id,')) {
+    return [
+      {
+        id: "r2",
+        level: "value",
+        meander_id: "4",
+        parent_id: "rows",
+        slug: "rows-2",
+      },
+    ];
   }
 
   return [];
@@ -159,14 +171,14 @@ describe(MeandersQueryService, () => {
       selecting: { attributes: ["rows", "dot-count"] },
     });
     const [sql = "", parameters] =
-      query.mock.calls.find(([text]) =>
-        text.includes('"option".parent_id from'),
-      ) ?? [];
+      query.mock.calls.find(([text]) => text.includes('"option".parent_id,')) ??
+      [];
 
     expect(sql).toContain(
       `("option".parent_id = $1 or "option".parent_id = $2)`,
     );
     expect(sql).not.toContain("select id from attributes");
+    expect(sql).toContain(`${ATTRIBUTE_LEVEL_SQL} as level`);
     expect(parameters?.slice(0, 2)).toStrictEqual(["rows", "dot-count"]);
   });
 
@@ -241,6 +253,16 @@ describe(MeandersQueryService, () => {
       "an unselectable attribute",
       { selecting: { attributes: ["mute"] } },
       "mute cannot be selected.",
+    ],
+    [
+      "a sort by a root",
+      { sorting: { levels: [{ field: "size", order: SortOrder.ASCENDING }] } },
+      "size cannot be sorted by.",
+    ],
+    [
+      "a root selected",
+      { selecting: { attributes: ["size"] } },
+      "size cannot be selected.",
     ],
     ["a view", { viewing: { view: "arcade" } }, "Meanderaw keeps no views"],
     ["an oversized page", { pagination: { page: 1, size: 101 } }, "100"],

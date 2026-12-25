@@ -232,6 +232,23 @@ describe("the meanders page's utilities", () => {
     });
   });
 
+  it("reads an attribute by its value type, so no root is offered", () => {
+    const catalog = toQueryCatalog({
+      ...API_ATTRIBUTES,
+      attributes: [
+        toApiAttribute({
+          isSelectingDefault: true,
+          slug: "size",
+          valueType: null,
+        }),
+        toApiAttribute({ slug: "rows" }),
+      ],
+    });
+
+    expect(catalog.attributes.map(({ slug }) => slug)).toStrictEqual(["rows"]);
+    expect(catalog.defaults.selecting.attributes).toStrictEqual([]);
+  });
+
   describe(readRepeats, () => {
     it.each([
       [[], 12],

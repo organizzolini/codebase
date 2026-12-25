@@ -1,3 +1,5 @@
+import { ATTRIBUTE_LEVEL_SQL } from "../../meanderaw-api.constants";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -14,7 +16,7 @@ export const ATTRIBUTES_SQL = `with links as (
   select attribute_id as id, count(*) as count from meander_attributes group by attribute_id
 ), fields as (
   select parent_id as id, count(*) as options, count("value") as numbers
-  from attributes where parent_id is not null group by parent_id
+  from attributes where ${ATTRIBUTE_LEVEL_SQL} = 'value' group by parent_id
 ), counts as (
   select id, count from links
   union all
@@ -35,9 +37,10 @@ select attribute.slug, attribute."name", attribute.note, attribute.icon, attribu
   attribute.is_filterable, attribute.is_filter_required, attribute.is_groupable,
   attribute.is_group_default, attribute.is_selectable, attribute.is_selected_default,
   attribute.is_sortable, attribute.is_sorted_default,
-  fields.options, fields.numbers, counts.count
+  fields.options, fields.numbers, counts.count,
+  ${ATTRIBUTE_LEVEL_SQL} as level
 from attributes as attribute
-left join attributes as field on field.id = attribute.parent_id
+left join (select id, slug, rank from attributes) as field on field.id = attribute.parent_id
 left join counts on counts.id = attribute.id
 left join fields on fields.id = attribute.id`;
 
@@ -45,7 +48,7 @@ left join fields on fields.id = attribute.id`;
 export const ATTRIBUTES_SORT = [
   "coalesce(field.rank, attribute.rank)",
   "coalesce(field.slug, attribute.slug)",
-  "attribute.parent_id is not null",
+  "level",
   `attribute."value"`,
   "attribute.slug",
 ] as const;

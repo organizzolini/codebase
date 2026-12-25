@@ -159,7 +159,7 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
 
   return {
     attributes: api.attributes
-      .filter(({ parent }) => parent === null)
+      .filter(({ valueType }) => valueType !== null)
       .map((field) => toField(field, values.get(field.slug) ?? [])),
     defaults: toDefaults(api),
     displays: [],
@@ -202,7 +202,7 @@ export function validateMeandersSearch(
 
 /** What the API's flags select, group and sort by. */
 function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
-  const fields = attributes.filter(({ parent }) => parent === null);
+  const fields = attributes.filter(({ valueType }) => valueType !== null);
   const slugsOf = (
     flag: "isGroupingDefault" | "isSelectingDefault" | "isSortingDefault",
   ): string[] => fields.filter((field) => field[flag]).map(({ slug }) => slug);

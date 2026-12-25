@@ -1,5 +1,8 @@
 // 🏷️ Types
 
+/** Where a row sits: above the attributes, among them, or below. */
+export type AttributeLevel = "attribute" | "root" | "value";
+
 /** A row of `ATTRIBUTES_SQL`; a `bigint` count comes back as a string. */
 export interface AttributeRow {
   /** Null when no meander holds it. */
@@ -13,6 +16,7 @@ export interface AttributeRow {
   readonly is_selected_default: boolean;
   readonly is_sortable: boolean;
   readonly is_sorted_default: boolean;
+  readonly level: AttributeLevel;
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;
@@ -20,7 +24,7 @@ export interface AttributeRow {
   readonly numbers: null | string;
   /** A field's values; null for a value or a field with none. */
   readonly options: null | string;
-  /** Null for a field. */
+  /** Null for a row with no parent. */
   readonly parent_slug: null | string;
   readonly section: null | string;
   readonly slug: string;

@@ -25,7 +25,7 @@ const QUERY = `{ attributes {
   attributes {
     slug name note icon link section value parent count isDisabled isNumeric
     isDiscrete isFilteringRequired isGroupingDefault isSelectingDefault
-    isSortingDefault operators strips
+    isSortingDefault operators strips valueType
   }
   limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
   metrics { slug }
@@ -197,6 +197,7 @@ describe("attributes resolver end-to-end suite", () => {
       slug: "pattern",
       strips: ["FILTER", "GROUP", "SELECT"],
       value: null,
+      valueType: "CATEGORY",
     });
     expect(attributes.get("arcade")).toMatchObject({
       isDiscrete: false,
@@ -205,6 +206,7 @@ describe("attributes resolver end-to-end suite", () => {
       parent: "pattern",
       section: null,
       strips: ["FILTER", "SELECT"],
+      valueType: null,
     });
     expect(attributes.get("bars")).toHaveProperty("note", "Stripes.");
     expect(attributes.get("rows")).toMatchObject({
@@ -212,6 +214,7 @@ describe("attributes resolver end-to-end suite", () => {
       isNumeric: true,
       isSortingDefault: true,
       strips: ["FILTER", "GROUP", "SELECT", "SORT"],
+      valueType: "NUMBER",
     });
     expect(attributes.get("rows-2")).toMatchObject({
       icon: "rows-2",

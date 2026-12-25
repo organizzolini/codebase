@@ -20,6 +20,7 @@ const attribute = (
   isRequired: false,
   isSelectable: true,
   isSortable: true,
+  level: "attribute",
   parentId: null,
   slug,
   ...overrides,
@@ -28,9 +29,11 @@ const attribute = (
 const LETTER = attribute("letter");
 const ATTRIBUTES = [
   LETTER,
-  attribute("alef", { isGroupable: false, parentId: "letter" }),
+  attribute("alef", { isGroupable: false, level: "value", parentId: "letter" }),
   attribute("trait"),
   attribute("mute", { isGroupable: false }),
+  // Every flag set, so only its level refuses it.
+  attribute("size", { level: "root" }),
 ];
 const CATALOG: AttributeCatalog = {
   bySlug: new Map(ATTRIBUTES.map((entry) => [entry.slug, entry])),
@@ -113,6 +116,7 @@ describe(GroupingSqlService, () => {
   it.each<[string, readonly string[], string]>([
     ["a field not to group by", ["mute"], "mute cannot be grouped by."],
     ["a value as a level", ["alef"], "alef cannot be grouped by."],
+    ["a root as a level", ["size"], "size cannot be grouped by."],
     ["an unknown level", ["nope"], "nope"],
   ])("refuses %s", async (_case, levels, message) => {
     const service = await build();
@@ -120,5 +124,14 @@ describe(GroupingSqlService, () => {
     expect(() =>
       service.plan({ grouping: { levels: [...levels] }, pagination }, CATALOG),
     ).toThrow(message);
+  });
+
+  it("refuses a root's heading among the chosen ones", async () => {
+    const service = await build();
+    const grouping = { filters: ["size/other"], levels: ["letter"] };
+
+    expect(() => service.plan({ grouping, pagination }, CATALOG)).toThrow(
+      "size cannot be grouped by.",
+    );
   });
 });

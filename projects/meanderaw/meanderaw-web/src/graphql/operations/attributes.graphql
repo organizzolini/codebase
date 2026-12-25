@@ -15,6 +15,7 @@ query Attributes {
       slug
       strips
       value
+      valueType
     }
     limits {
       filterNodes

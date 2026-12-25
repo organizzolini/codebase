@@ -23,6 +23,7 @@ export function toApiAttribute(
         ? ["FILTER", "GROUP", "SELECT", "SORT"]
         : ["FILTER", "SELECT"],
     value: null,
+    valueType: attribute.parent === undefined ? "NUMBER" : null,
     ...attribute,
   };
 }
@@ -62,6 +63,7 @@ export const API_ATTRIBUTES: ApiAttributes = {
       name: "Pattern",
       slug: "pattern",
       strips: ["FILTER", "GROUP", "SELECT"],
+      valueType: "CATEGORY",
     }),
     toApiAttribute({
       count: 1234,

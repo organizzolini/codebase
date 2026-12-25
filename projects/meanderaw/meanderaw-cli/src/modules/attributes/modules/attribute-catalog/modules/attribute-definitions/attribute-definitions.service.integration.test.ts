@@ -35,7 +35,7 @@ describe(AttributeDefinitionsService, () => {
 
   /** The fields' slugs beneath which a definition sits. */
   const fields = (): AttributeDefinition[] =>
-    definitions.filter(({ parentSlug }) => parentSlug === null);
+    definitions.filter(({ level }) => level === "attribute");
 
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(

@@ -60,6 +60,7 @@ export class AttributeDefinitionsService {
       expression: this.expressionsService.expression(key) ?? null,
       isNumber: !isFlag,
       key,
+      level: isFlag ? "value" : "attribute",
       link: ("link" in metadata ? metadata.link : undefined) ?? null,
       name: name.replace(/^Is /u, ""),
       note: description,
@@ -79,6 +80,7 @@ export class AttributeDefinitionsService {
         expression: null,
         isNumber: true,
         key,
+        level: "attribute",
         link: null,
         name,
         note: description,
@@ -95,6 +97,7 @@ export class AttributeDefinitionsService {
         expression: null,
         isNumber: false,
         key: null,
+        level: "attribute",
         link: null,
         name,
         note: description,
@@ -112,7 +115,7 @@ export class AttributeDefinitionsService {
     let rank = 0;
 
     return [...shapes, ...groups, ...measured].map((definition) =>
-      definition.parentSlug === null
+      definition.level === "attribute"
         ? { ...definition, rank: (rank += 1) }
         : definition,
     );
@@ -166,6 +169,7 @@ export class AttributeDefinitionsService {
       expression: null,
       isNumber: false,
       key: null,
+      level: "value",
       link: null,
       name: String(value),
       note: null,

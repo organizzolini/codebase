@@ -11,6 +11,7 @@ import {
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
+import { AttributeValueType } from "@codebase/interface/attributes";
 import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
 
 import { ANALYTICAL_QUERY_THREADS } from "../../meanderaw-api.constants";
@@ -61,11 +62,12 @@ export class AttributesService {
       name: row.name,
       note: row.note ?? "",
       operators: row.is_filterable ? [ConditionOperator.IS] : [],
-      parent: row.parent_slug,
+      parent: row.level === "value" ? row.parent_slug : null,
       section: row.section,
       slug: row.slug,
       strips,
       value: row.value,
+      valueType: this.valueType(row),
     };
   }
 
@@ -105,6 +107,15 @@ export class AttributesService {
     ];
 
     return offered.flatMap(([isOffered, strip]) => (isOffered ? [strip] : []));
+  }
+
+  /** The kind of values an attribute holds; null for any other row. */
+  private valueType(row: AttributeRow): AttributeValueType | null {
+    if (row.level !== "attribute") return null;
+
+    return Number(row.numbers ?? 0) > 0
+      ? AttributeValueType.NUMBER
+      : AttributeValueType.CATEGORY;
   }
 
   // 🌎 Public Methods

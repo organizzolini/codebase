@@ -1,3 +1,4 @@
+import type { AttributeLevel } from "../../../attributes/attributes.types";
 import type { QueryInputValue } from "@codebase/interface";
 import type { AnalyticalStatement } from "@codebase/persistence";
 
@@ -20,7 +21,8 @@ export interface NamedAttribute {
   readonly isRequired: boolean;
   readonly isSelectable: boolean;
   readonly isSortable: boolean;
-  /** Its field's id; null for a field. */
+  readonly level: AttributeLevel;
+  /** The id of the row above it, if any. */
   readonly parentId: null | string;
   readonly slug: string;
 }
@@ -33,6 +35,7 @@ export interface NamedAttributeRow {
   readonly is_groupable: boolean;
   readonly is_selectable: boolean;
   readonly is_sortable: boolean;
+  readonly level: AttributeLevel;
   readonly parent_id: null | string;
   readonly slug: string;
 }
@@ -40,6 +43,7 @@ export interface NamedAttributeRow {
 /** A value of a selected attribute that a meander holds. */
 export interface SelectionRow {
   readonly id: string;
+  readonly level: AttributeLevel;
   readonly meander_id: string;
   readonly parent_id: null | string;
   readonly slug: string;

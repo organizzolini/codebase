@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ATTRIBUTE_LEVEL_SQL } from "../../../../meanderaw-api.constants";
+
 import { QueryLookupService } from "./query-lookup.service";
 
 /** A lookup row: the required `rows` field. */
@@ -13,6 +15,7 @@ const ROW = {
   is_groupable: true,
   is_selectable: true,
   is_sortable: false,
+  level: "attribute",
   parent_id: null,
   slug: "rows",
 };
@@ -56,9 +59,14 @@ describe(QueryLookupService, () => {
     expect(catalog.bySlug.get("rows")).toMatchObject({
       id: "r",
       isRequired: true,
+      level: "attribute",
       parentId: null,
     });
     expect(catalog.required.map(({ slug }) => slug)).toStrictEqual(["rows"]);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining(`${ATTRIBUTE_LEVEL_SQL} as level`),
+      ["rows"],
+    );
     expect(query).toHaveBeenCalledWith(
       expect.stringContaining("is_filter_required or slug = $1\norder by id"),
       ["rows"],

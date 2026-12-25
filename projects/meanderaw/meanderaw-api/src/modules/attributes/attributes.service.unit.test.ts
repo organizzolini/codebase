@@ -51,6 +51,7 @@ const ROW = {
   is_selected_default: false,
   is_sortable: false,
   is_sorted_default: false,
+  level: "attribute",
   link: null,
   name: "Lone",
   note: null,
@@ -106,6 +107,7 @@ describe(AttributesService, () => {
         count: "3",
         is_selectable: true,
         is_sortable: true,
+        level: "value",
         parent_slug: "lone",
       },
     ]);
@@ -129,13 +131,44 @@ describe(AttributesService, () => {
     ]);
   });
 
+  it("kinds an attribute by its values, and a value or a root not at all", async () => {
+    expect.hasAssertions();
+
+    const service = await build([
+      ROW,
+      { ...ROW, numbers: "0", options: "2" },
+      { ...ROW, numbers: "2", options: "2" },
+      { ...ROW, level: "value", parent_slug: "lone" },
+      { ...ROW, level: "root" },
+    ]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes.map(({ valueType }) => valueType)).toStrictEqual([
+      "category",
+      "category",
+      "number",
+      null,
+      null,
+    ]);
+  });
+
+  it("names a parent only for a value", async () => {
+    expect.hasAssertions();
+
+    const service = await build([{ ...ROW, parent_slug: "size" }]);
+
+    await expect(service.findAll()).resolves.toMatchObject({
+      attributes: [{ parent: null }],
+    });
+  });
+
   it("calls only a field with options discrete", async () => {
     expect.hasAssertions();
 
     const service = await build([
       ROW,
       { ...ROW, options: "3" },
-      { ...ROW, parent_slug: "lone" },
+      { ...ROW, level: "value", parent_slug: "lone" },
     ]);
     const { attributes } = await service.findAll();
 
