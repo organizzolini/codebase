@@ -67,29 +67,29 @@ what a task runner that always names a command spells. `depth`, `breadth`,
 the default, so they are unaffected — and a word that names none of them is
 refused rather than quietly traced.
 
-| Flag                           | Meaning                                                                                                                                                                                                                            |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--config`                     | Required. Path to the workspace `callidescope.config.ts`. Nothing is searched for, and a run without it is refused naming the flag                                                                                                 |
-| `-d, --directories`            | Comma-separated project directories to trace, each holding a tsconfig at the configuration's `projectTsconfigPath`. The projects their imports reach are traced too. Every such directory under the working directory when omitted |
-| `--entry-point-addresses`      | Comma-separated `path#name` roots, overriding `entryPoints.addresses`                                                                                                                                                              |
-| `--entry-point-decorators`     | Comma-separated decorator names, overriding `entryPoints.decorators`                                                                                                                                                               |
-| `--exclude`                    | Comma-separated globs, overriding an authored `exclude`. The tool's own default globs are kept, exactly as they are under a configured `exclude`                                                                                   |
-| `--exclude-callees`            | Comma-separated callee patterns, overriding `excludeCallees`                                                                                                                                                                       |
-| `-f, --format`                 | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten                                                                                                          |
-| `--include-exported-functions` | `true` or `false`, overriding `entryPoints.includeExportedFunctions`. The bare flag means `true`                                                                                                                                   |
-| `--include-orphans`            | `true` or `false`, overriding `entryPoints.includeOrphans`. The bare flag means `true`                                                                                                                                             |
-| `--include-tests`              | `true` or `false`, overriding `entryPoints.includeTests`. The bare flag means `true`                                                                                                                                               |
-| `--json`                       | Where the machine-readable report goes. Overrides the path of a declared `write.json`, and nothing else about it. Needs `--write` or `--check reports`                                                                             |
-| `-m, --markdown`               | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
-| `--maximum-callable-breadth`   | A number, overriding `limits.maximumCallableBreadth` wherever a project declared one. Refused against a configuration declaring none, because callable breadth has no default to override                                          |
-| `--maximum-callable-depth`     | A number, overriding `limits.maximumCallableDepth` wherever a project declared one                                                                                                                                                 |
-| `--maximum-component-breadth`  | A number, overriding `limits.maximumComponentBreadth`                                                                                                                                                                              |
-| `--maximum-component-depth`    | A number, overriding `limits.maximumComponentDepth`                                                                                                                                                                                |
-| `--maximum-dom-breadth`        | A number, overriding `limits.maximumDomBreadth`                                                                                                                                                                                    |
-| `--maximum-dom-depth`          | A number, overriding `limits.maximumDomDepth`                                                                                                                                                                                      |
-| `--mermaid`                    | Where the diagram goes. Overrides the path of a declared `write.mermaid`, and nothing else about it. Needs `--write` or `--check reports`                                                                                          |
-| `--check`                      | Fail on a comma-separated set drawn from `breadth`, `depth`, `component-breadth`, `component-depth`, `dom-breadth`, `dom-depth`, and `reports`                                                                                     |
-| `--write`                      | Write every configured destination                                                                                                                                                                                                 |
+| Flag                          | Meaning                                                                                                                                                                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--config`                    | Required. Path to the workspace `callidescope.config.ts`. Nothing is searched for, and a run without it is refused naming the flag                                                                                                 |
+| `-d, --directories`           | Comma-separated project directories to trace, each holding a tsconfig at the configuration's `projectTsconfigPath`. The projects their imports reach are traced too. Every such directory under the working directory when omitted |
+| `--entry-point-addresses`     | Comma-separated `path#name` roots, overriding `entryPoints.addresses`                                                                                                                                                              |
+| `--entry-point-decorators`    | Comma-separated decorator names, overriding `entryPoints.decorators`                                                                                                                                                               |
+| `--exclude`                   | Comma-separated globs, overriding an authored `exclude`. The tool's own default globs are kept, exactly as they are under a configured `exclude`                                                                                   |
+| `--exclude-callees`           | Comma-separated callee patterns, overriding `excludeCallees`                                                                                                                                                                       |
+| `-f, --format`                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten                                                                                                          |
+| `--include-exports`           | `true` or `false`, overriding `entryPoints.includeExports`. The bare flag means `true`                                                                                                                                             |
+| `--include-orphans`           | `true` or `false`, overriding `entryPoints.includeOrphans`. The bare flag means `true`                                                                                                                                             |
+| `--include-tests`             | `true` or `false`, overriding `entryPoints.includeTests`. The bare flag means `true`                                                                                                                                               |
+| `--json`                      | Where the machine-readable report goes. Overrides the path of a declared `write.json`, and nothing else about it. Needs `--write` or `--check reports`                                                                             |
+| `-m, --markdown`              | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
+| `--maximum-callable-breadth`  | A number, overriding `limits.maximumCallableBreadth` wherever a project declared one. Refused against a configuration declaring none, because callable breadth has no default to override                                          |
+| `--maximum-callable-depth`    | A number, overriding `limits.maximumCallableDepth` wherever a project declared one                                                                                                                                                 |
+| `--maximum-component-breadth` | A number, overriding `limits.maximumComponentBreadth`                                                                                                                                                                              |
+| `--maximum-component-depth`   | A number, overriding `limits.maximumComponentDepth`                                                                                                                                                                                |
+| `--maximum-dom-breadth`       | A number, overriding `limits.maximumDomBreadth`                                                                                                                                                                                    |
+| `--maximum-dom-depth`         | A number, overriding `limits.maximumDomDepth`                                                                                                                                                                                      |
+| `--mermaid`                   | Where the diagram goes. Overrides the path of a declared `write.mermaid`, and nothing else about it. Needs `--write` or `--check reports`                                                                                          |
+| `--check`                     | Fail on a comma-separated set drawn from `breadth`, `depth`, `component-breadth`, `component-depth`, `dom-breadth`, `dom-depth`, and `reports`                                                                                     |
+| `--write`                     | Write every configured destination                                                                                                                                                                                                 |
 
 `callidescope limits` lists the workspace defaults and every project's
 call-stack and React thresholds, including which configuration file declared
@@ -342,7 +342,7 @@ rather than drawing a menu nothing can answer.
 Both accept every graph-shaping flag `callidescope` itself does, since
 resolving an address still means tracing the workspace first:
 `--directories`, `--entry-point-addresses`, `--entry-point-decorators`,
-`--exclude`, `--exclude-callees`, `--include-exported-functions`,
+`--exclude`, `--exclude-callees`, `--include-exports`,
 `--include-orphans`, and `--include-tests`, plus the required `--config` and
 `--format`.
 Each means exactly what it means above.
@@ -599,8 +599,8 @@ on their own is not usable as a gate.
 
 Depth is only meaningful relative to a root, and most code here is called by a
 framework rather than by the repository. Roots are therefore configurable:
-decorated methods, lifecycle hooks, `main.ts` bootstraps, and every `src/index.ts`
-export.
+decorated methods, lifecycle hooks, `main.ts` bootstraps, and everything a
+package's `exports` hands out, public class methods included.
 
 Anything left with no caller is promoted to an **orphan root**. That is the
 safety net: without it, a missing rule silently removes a whole subtree from

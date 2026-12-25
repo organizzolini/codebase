@@ -54,7 +54,7 @@ export const projectDefaults = {
   entryPoints: {
     addresses: [],
     decorators: [...DEFAULT_ENTRY_POINT_DECORATORS],
-    includeExportedFunctions: true,
+    includeExports: true,
     includeOrphans: true,
     includeTests: false,
   },

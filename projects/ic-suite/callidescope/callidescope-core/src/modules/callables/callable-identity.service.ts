@@ -92,29 +92,6 @@ export class CallableIdentityService {
     return body.statements.length;
   }
 
-  /**
-   * True when a declaration is reachable from outside its own file.
-   * The keyword may sit on the variable statement, not the arrow.
-   */
-  public isExported(declaration: CallableDeclaration): boolean {
-    const modifierFlags = ts.getCombinedModifierFlags(declaration);
-
-    if ((modifierFlags & ts.ModifierFlags.Export) !== 0) {
-      return true;
-    }
-
-    const owner = ts.findAncestor(
-      declaration,
-      (node): node is ts.ClassDeclaration | ts.VariableDeclaration =>
-        ts.isClassDeclaration(node) || ts.isVariableDeclaration(node),
-    );
-
-    return (
-      owner !== undefined &&
-      (ts.getCombinedModifierFlags(owner) & ts.ModifierFlags.Export) !== 0
-    );
-  }
-
   /** Builds the qualified name a report prints for a callable. */
   public readDisplayName(declaration: CallableDeclaration): string {
     const memberName = this.readMemberName(declaration);

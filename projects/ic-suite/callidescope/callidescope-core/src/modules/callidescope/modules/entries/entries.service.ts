@@ -6,12 +6,12 @@ import { LoggerService } from "@codebase/observability";
 import { AddressService } from "../../../callables/modules/address/address.service";
 
 import {
-  BARREL_FILE_SUFFIX,
   BOOTSTRAP_FILE_SUFFIX,
   BOOTSTRAP_FUNCTION_NAMES,
   COMMAND_RUNNER_METHOD_NAME,
   LIFECYCLE_METHOD_NAMES,
 } from "./entries.constants";
+import { PackageExportsService } from "./modules/package-exports/package-exports.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type {
@@ -29,8 +29,8 @@ import type { CallableId, EntryPointKind } from "@callidescope/interface";
 /**
  * Decides which callables are the roots of a call stack.
  *
- * Most roots are called by a framework, so they must be named, by configuration
- * or address.
+ * Most roots are called by a framework or another package, so they are named:
+ * by configuration, by address, or by `exports`.
  *
  * Orphan promotion catches misses: anything with no caller becomes a root.
  */
@@ -41,6 +41,7 @@ export class EntriesService {
   constructor(
     private readonly addressService: AddressService,
     private readonly logger: LoggerService,
+    private readonly packageExportsService: PackageExportsService,
   ) {
     this.logger.setContext(EntriesService.name);
   }
@@ -54,6 +55,7 @@ export class EntriesService {
   /** Classifies a callable's declaration, or leaves it unrooted. */
   private classify(args: {
     callable: DiscoveredCallable;
+    exportedIds: ReadonlySet<CallableId>;
     rules: ProjectEntryRules;
   }): EntryPointKind | undefined {
     const { declaration, node } = args.callable;
@@ -79,18 +81,21 @@ export class EntriesService {
       return "module-bootstrap";
     }
 
-    return args.rules.includeExportedFunctions &&
-      node.isExported &&
-      node.location.filePath.endsWith(BARREL_FILE_SUFFIX)
-      ? "exported-function"
+    return args.rules.includeExports && args.exportedIds.has(node.id)
+      ? "exported"
       : undefined;
   }
 
   /** Roots every callable one of the entry-point rules recognizes. */
   private classifyEveryCallable(args: ClassificationPassArguments): void {
+    const exportedIds = this.packageExportsService.collect(
+      args.resolveArguments,
+    );
+
     for (const callable of args.resolveArguments.callablesById.values()) {
       const kind = this.classify({
         callable,
+        exportedIds,
         rules: this.readRules(args, callable),
       });
 
@@ -265,7 +270,7 @@ export class EntriesService {
   ): ProjectEntryRules {
     return {
       decorators: new Set(entryPoints.decorators),
-      includeExportedFunctions: entryPoints.includeExportedFunctions,
+      includeExports: entryPoints.includeExports,
       includeOrphans: entryPoints.includeOrphans,
     };
   }

@@ -43,7 +43,7 @@ function completeConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -150,7 +150,9 @@ describe(ProjectConfigurationService, () => {
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
       ProjectConfigurationService,
-      { providers: [ConfigurationFileService] },
+      {
+        providers: [ConfigurationFileService],
+      },
     );
 
     configurationService = await module.resolve(ConfigurationFileService);
@@ -579,7 +581,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: [],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },
@@ -613,7 +615,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: [],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },
@@ -733,7 +735,7 @@ describe(ProjectConfigurationService, () => {
         entryPoints: {
           addresses: ["packages/allowed/src/index.ts#publicApi"],
           decorators: [],
-          includeExportedFunctions: true,
+          includeExports: true,
           includeOrphans: true,
           includeTests: false,
         },

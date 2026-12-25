@@ -41,7 +41,7 @@ export interface EntryPointPassArguments {
 /** Entry-point rules, with decorator names in a set, built once. */
 export interface ProjectEntryRules {
   readonly decorators: ReadonlySet<string>;
-  readonly includeExportedFunctions: boolean;
+  readonly includeExports: boolean;
   readonly includeOrphans: boolean;
 }
 

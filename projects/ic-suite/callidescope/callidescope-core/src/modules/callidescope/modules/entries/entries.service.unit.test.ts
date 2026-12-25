@@ -23,8 +23,9 @@ import { EntriesService } from "./entries.service";
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { CallGraph } from "../../../graph/graph.types";
 import type { EntryPointCollection } from "./entries.types";
+import type { PackageExportsService } from "./modules/package-exports/package-exports.service";
 import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
-import type { EntryPointKind } from "@callidescope/interface";
+import type { CallableId, EntryPointKind } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
@@ -43,6 +44,8 @@ interface EntriesFixture {
   readonly entryPointsByProject?:
     | ReadonlyMap<string, ResolvedCallidescopeEntryPoints>
     | undefined;
+  /** Display names the package's `exports` reaches. */
+  readonly exportedNames?: readonly string[] | undefined;
   readonly files: Record<string, string>;
 }
 
@@ -53,11 +56,23 @@ function buildRules(
   return {
     addresses: [],
     decorators: ["Command", "Get", "Option"],
-    includeExportedFunctions: true,
+    includeExports: true,
     includeOrphans: true,
     includeTests: true,
     ...overrides,
   };
+}
+
+/** The rules under test, with the package's exports standing in for disk. */
+function buildService(
+  exportedIds: ReadonlySet<CallableId> = new Set(),
+  logger: LoggerService = createMock<LoggerService>(),
+): EntriesService {
+  return new EntriesService(
+    new AddressService(),
+    logger,
+    createMock<PackageExportsService>({ collect: () => exportedIds }),
+  );
 }
 
 /** Resolves the entry points of a handful of already-described callables. */
@@ -68,15 +83,12 @@ function resolveDescribedEntries(args: {
     | ReadonlyMap<string, ResolvedCallidescopeEntryPoints>
     | undefined;
 }): EntryPointCollection {
-  return new EntriesService(
-    new AddressService(),
-    createMock<LoggerService>(),
-  ).resolve({
+  return buildService().resolve({
     callablesById: new Map(
       args.callables.map((callable) => [callable.node.id, callable]),
     ),
     entryPoints: buildRules({
-      includeExportedFunctions: false,
+      includeExports: false,
       includeOrphans: false,
       ...args.entryPoints,
     }),
@@ -127,9 +139,14 @@ function resolveEntries(
   );
 
   return {
-    collection: new EntriesService(
-      new AddressService(),
-      createMock<LoggerService>(),
+    collection: buildService(
+      new Set(
+        [...callablesById.values()]
+          .filter((callable) =>
+            args.exportedNames?.includes(callable.node.displayName),
+          )
+          .map((callable) => callable.node.id),
+      ),
     ).resolve({
       callablesById,
       entryPoints: buildRules(args.entryPoints),
@@ -189,7 +206,7 @@ describe(EntriesService, () => {
       }),
     );
 
-    new EntriesService(new AddressService(), logger).resolve({
+    buildService(new Set(), logger).resolve({
       callablesById: collection.byId,
       entryPoints: buildRules({ decorators: [] }),
       entryPointsByProject: new Map(),
@@ -207,11 +224,11 @@ describe(EntriesService, () => {
   it("logs how many entry points it resolved, orphans excluded", () => {
     const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
 
-    new EntriesService(new AddressService(), logger).resolve({
+    buildService(new Set(), logger).resolve({
       callablesById: new Map(),
       entryPoints: buildRules({
         decorators: [],
-        includeExportedFunctions: false,
+        includeExports: false,
         includeOrphans: false,
       }),
       entryPointsByProject: new Map(),
@@ -295,25 +312,45 @@ describe(EntriesService, () => {
     });
   });
 
-  it("roots a function exported from a package barrel", () => {
+  it("roots a callable the package exports, even one something calls", () => {
     const entryPoints = resolveEntryPoints({
+      exportedNames: ["publicApi"],
       files: {
+        "packages/example/src/example.main.ts": `
+          import { publicApi } from "./index";
+          export function main(): void { publicApi(); }
+        `,
         "packages/example/src/index.ts": "export function publicApi(): void {}",
       },
     });
 
     expect(entryPoints).toContainEqual({
-      kind: "exported-function",
+      kind: "exported",
       name: "publicApi",
     });
   });
 
-  it("does not root barrel exports when they are turned off", () => {
+  it("keeps an earlier kind for a callable the package also exports", () => {
+    const entryPoints = resolveEntryPoints({
+      exportedNames: ["main"],
+      files: {
+        "packages/example/src/example.main.ts":
+          "export function main(): void {}",
+      },
+    });
+
+    expect(entryPoints).toStrictEqual([
+      { kind: "module-bootstrap", name: "main" },
+    ]);
+  });
+
+  it("does not root exports when they are turned off", () => {
     const entryPoints = resolveEntryPoints({
       entryPoints: {
-        includeExportedFunctions: false,
+        includeExports: false,
         includeOrphans: false,
       },
+      exportedNames: ["publicApi"],
       files: {
         "packages/example/src/index.ts": "export function publicApi(): void {}",
       },
@@ -367,6 +404,7 @@ describe(EntriesService, () => {
 
   it("roots each callable only once", () => {
     const entryPoints = resolveEntryPoints({
+      exportedNames: ["publicApi"],
       files: {
         "packages/example/src/index.ts": "export function publicApi(): void {}",
       },
@@ -458,13 +496,14 @@ describe(EntriesService, () => {
         addresses: ["packages/example/src/index.ts#publicApi"],
         includeOrphans: false,
       },
+      exportedNames: ["publicApi"],
       files: {
         "packages/example/src/index.ts": "export function publicApi(): void {}",
       },
     });
 
     expect(entryPoints).toStrictEqual([
-      { kind: "exported-function", name: "publicApi" },
+      { kind: "exported", name: "publicApi" },
     ]);
   });
 
@@ -474,6 +513,7 @@ describe(EntriesService, () => {
         addresses: ["packages/example/src/index.ts#publicApi"],
         includeOrphans: false,
       },
+      exportedNames: ["publicApi"],
       files: {
         "packages/example/src/index.ts": "export function publicApi(): void {}",
       },

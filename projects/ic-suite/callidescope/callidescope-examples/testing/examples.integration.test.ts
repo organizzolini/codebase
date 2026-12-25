@@ -707,7 +707,7 @@ describe("callidescope examples (integration)", () => {
       expect([...kinds].toSorted()).toStrictEqual([
         "declared",
         "decorated-method",
-        "exported-function",
+        "exported",
         "lifecycle",
         "module-bootstrap",
         "orphan-root",
@@ -754,6 +754,7 @@ describe("callidescope examples (integration)", () => {
         ["ProjectDepthLimitService.judge", 5],
         ["LoggerService.debug", 4],
         ["LoggerService.error", 4],
+        ["LoggerService.info", 4],
         ["LoggerService.verbose", 4],
         ["LoggerService.warn", 4],
         ["GatedLeafService.read", 3],

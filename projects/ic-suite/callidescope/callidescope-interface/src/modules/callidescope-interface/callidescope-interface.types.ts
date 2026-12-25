@@ -113,8 +113,8 @@ export interface CallidescopeEntryPoints {
   addresses?: string[] | undefined;
   /** Decorators whose methods a framework invokes; matched by name, then confirmed against the declaring package. */
   decorators?: string[] | undefined;
-  /** Treat every `src/index.ts` export as a root. Defaults to true. */
-  includeExportedFunctions?: boolean | undefined;
+  /** Treat every callable `exports` reaches as a root. Defaults to true. */
+  includeExports?: boolean | undefined;
   /** Promote callables nothing calls to roots. Defaults to true; without it, a missing rule silently drops whole subtrees. */
   includeOrphans?: boolean | undefined;
   /** Trace test files too. Defaults to false. */
@@ -159,7 +159,7 @@ export interface CallidescopeProjectConfiguration {
 export interface CallidescopeProjectEntryPoints {
   addresses: string[];
   decorators: string[];
-  includeExportedFunctions: boolean;
+  includeExports: boolean;
   includeOrphans: boolean;
   includeTests: boolean;
 }
@@ -216,7 +216,7 @@ export interface DeepStackFinding
 export type EntryPointKind =
   | "declared"
   | "decorated-method"
-  | "exported-function"
+  | "exported"
   | "lifecycle"
   | "module-bootstrap"
   | "orphan-root";

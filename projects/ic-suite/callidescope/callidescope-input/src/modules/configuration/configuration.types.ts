@@ -88,7 +88,7 @@ export interface ResolvedCallidescopeConfiguration {
 export interface ResolvedCallidescopeEntryPoints {
   addresses: string[];
   decorators: string[];
-  includeExportedFunctions: boolean;
+  includeExports: boolean;
   includeOrphans: boolean;
   includeTests: boolean;
 }

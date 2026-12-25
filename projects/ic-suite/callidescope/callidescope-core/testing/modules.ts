@@ -8,6 +8,7 @@ import {
 
 import { CallablesModule } from "../src/modules/callables/callables.module";
 import { EntriesModule } from "../src/modules/callidescope/modules/entries/entries.module";
+import { PackageExportsModule } from "../src/modules/callidescope/modules/entries/modules/package-exports/package-exports.module";
 import { ReportBuilderModule } from "../src/modules/callidescope/modules/report-builder/report-builder.module";
 import { ClassesModule } from "../src/modules/classes/classes.module";
 import { GraphModule } from "../src/modules/graph/graph.module";
@@ -21,6 +22,7 @@ export const ANALYSIS_MODULES = [
   ClassesModule,
   EntriesModule,
   GraphModule,
+  PackageExportsModule,
   ProgramModule,
   SignaturesModule,
   WorkspaceModule,

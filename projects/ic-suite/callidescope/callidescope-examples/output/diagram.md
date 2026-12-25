@@ -4,13 +4,13 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 291 |
-| Files | 163 |
-| Calls traced | 242 |
-| Call stacks | 116 |
+| Callables | 378 |
+| Files | 182 |
+| Calls traced | 357 |
+| Call stacks | 143 |
 | Deepest stack | 8 |
-| Stacks through recursion | 1 |
-| Unfollowable calls | 29 |
+| Stacks through recursion | 3 |
+| Unfollowable calls | 44 |
 
 ## Projects
 
@@ -23,7 +23,7 @@
 | `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/codometer/codometer-interface` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-interface` | 0 | 1 | 1 | 0 |
-| `projects/common/processes` | 3 | 17 | 14 | 7 |
+| `projects/common/processes` | 7 | 17 | 10 | 7 |
 | `projects/ic-suite/callidescope/callidescope-interface` | 0 | 17 | 17 | 0 |
 
 ## Depth headroom
@@ -37,7 +37,7 @@
 | 4+ | 1 |
 | no stacks | 4 |
 
-## Call stacks over the depth limit (11)
+## Call stacks over the depth limit (12)
 
 ```mermaid
 flowchart LR

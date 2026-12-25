@@ -22,8 +22,8 @@ export interface CallidescopeRunFlags {
   readonly excludeCallees?: readonly string[] | undefined;
   /** Presentation. `--format`, exactly as it was typed. */
   readonly format?: string | undefined;
-  /** Judgement. `--include-exported-functions`, exactly as typed. `true` is a flag written with no value, not a coercion. */
-  readonly includeExportedFunctions?: string | true | undefined;
+  /** Judgement. `--include-exports`, exactly as typed. `true` is a flag written with no value, not a coercion. */
+  readonly includeExports?: string | true | undefined;
   /** Judgement. `--include-orphans`, exactly as it was typed. */
   readonly includeOrphans?: string | true | undefined;
   /** Judgement. `--include-tests`, exactly as it was typed. */

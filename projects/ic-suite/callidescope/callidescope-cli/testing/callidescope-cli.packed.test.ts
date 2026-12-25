@@ -15,7 +15,7 @@ const PROJECT_CONFIGURATION = `export default {
   entryPoints: {
     addresses: [],
     decorators: [],
-    includeExportedFunctions: true,
+    includeExports: true,
     includeOrphans: true,
     includeTests: false,
   },

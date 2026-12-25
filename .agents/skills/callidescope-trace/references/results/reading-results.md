@@ -18,7 +18,7 @@ Stack #1 | 🚨 [DEPTH ≥ 10 > 6] (decorated-method)
   the real depth is at least ten. It is not a defect: `≥ 10` against a limit of
   6 is a genuine failure. `Unfollowable calls` in the summary counts them.
 - **The parenthesized kind is the entry-point rule that claimed the root**:
-  `declared`, `decorated-method`, `exported-function`, `lifecycle`,
+  `declared`, `decorated-method`, `exported`, `lifecycle`,
   `module-bootstrap`, or `orphan-root`. An `orphan-root` has no caller in the
   repository: dead code, or an entry-point rule the configuration lacks.
 - **Every frame carries `file:line`** and a type-checker signature plus its
@@ -49,7 +49,7 @@ prints only the two findings it weighed:
 - **The summary's `Deepest stack` is not the number the verdict used.** A
   scoped run's counts cover the whole trace, dependency closure included. Take
   the number a verdict gives, never a summary line or a `🔬 Finished an
-analysis` log line.
+  analysis` log line.
 - **`## Read nothing of its own (0 files)` is a failure about the run**, not
   the code. See [gate-failures.md](../failure-modes/gate-failures.md).
 

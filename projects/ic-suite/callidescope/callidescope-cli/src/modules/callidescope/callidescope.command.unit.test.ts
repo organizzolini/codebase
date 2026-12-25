@@ -67,7 +67,7 @@ function buildConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -444,7 +444,7 @@ describe(CallidescopeCommand, () => {
   // decide, so a value nobody recognizes has to reach it to be refused.
   it.each([
     ["parseConfig", "callidescope.config.ts"],
-    ["parseIncludeExportedFunctions", "false"],
+    ["parseIncludeExports", "false"],
     ["parseIncludeOrphans", "false"],
     ["parseIncludeTests", "true"],
     ["parseJson", "output/report.json"],
@@ -539,7 +539,9 @@ describe(CallidescopeCommand, () => {
     expect(logger.error).toHaveBeenCalledWith(
       "🔬 Rejected the command line",
       undefined,
-      { reason: buildUnknownCommandMessage("deep") },
+      {
+        reason: buildUnknownCommandMessage("deep"),
+      },
     );
   });
 
@@ -549,7 +551,10 @@ describe(CallidescopeCommand, () => {
     expect(logger.debug).toHaveBeenCalledWith(
       "🔬 Starting a call-stack trace",
       undefined,
-      { format: undefined, workspaceRoot: process.cwd() },
+      {
+        format: undefined,
+        workspaceRoot: process.cwd(),
+      },
     );
   });
 
@@ -559,7 +564,9 @@ describe(CallidescopeCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Tracing a workspace",
       undefined,
-      { workspaceRoot: process.cwd() },
+      {
+        workspaceRoot: process.cwd(),
+      },
     );
   });
 
@@ -588,7 +595,11 @@ describe(CallidescopeCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Finished a call-stack trace",
       undefined,
-      { deepStackCount: 1, staleReportCount: 0, wideCallableCount: 0 },
+      {
+        deepStackCount: 1,
+        staleReportCount: 0,
+        wideCallableCount: 0,
+      },
     );
   });
 
@@ -1345,7 +1356,9 @@ describe(CallidescopeCommand, () => {
       1,
       "🔬 Tracing a workspace",
       undefined,
-      { workspaceRoot: process.cwd() },
+      {
+        workspaceRoot: process.cwd(),
+      },
     );
     expect(logger.info).toHaveBeenNthCalledWith(
       2,

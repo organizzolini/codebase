@@ -36,7 +36,6 @@ export type {
   LocateResult,
 } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
 export {
-  BARREL_FILE_SUFFIX,
   BOOTSTRAP_FILE_SUFFIX,
   BOOTSTRAP_FUNCTION_NAMES,
   COMMAND_RUNNER_METHOD_NAME,

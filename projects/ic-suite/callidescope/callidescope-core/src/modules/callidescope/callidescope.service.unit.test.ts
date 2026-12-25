@@ -36,6 +36,7 @@ import { EntriesService } from "./modules/entries/entries.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { FixtureServices } from "../../../testing/programs";
+import type { PackageExportsService } from "./modules/entries/modules/package-exports/package-exports.service";
 import type {
   LoadedProjectConfiguration,
   ProjectLimits,
@@ -91,7 +92,7 @@ function buildConfiguration(
     entryPoints: {
       addresses: [],
       decorators: ["Command", "Get"],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: true,
     },
@@ -136,7 +137,11 @@ function buildSubject(args: {
     args.fixture.callables,
     args.fixture.hierarchy,
     args.entryPointsService ??
-      new EntriesService(new AddressService(), createMock<LoggerService>()),
+      new EntriesService(
+        new AddressService(),
+        createMock<LoggerService>(),
+        createMock<PackageExportsService>({ collect: () => new Set<string>() }),
+      ),
     args.fixture.external,
     args.fixture.fileFilter,
     new GraphService(
@@ -415,7 +420,7 @@ describe(CallidescopeService, () => {
             "packages/example/src/modules/a/a.service.ts#Service.read",
           ],
           decorators: [],
-          includeExportedFunctions: false,
+          includeExports: false,
           includeOrphans: false,
           includeTests: true,
         },
@@ -452,7 +457,7 @@ describe(CallidescopeService, () => {
         entryPoints: {
           addresses: ["packages/example/src/modules/a/a.service.ts#Gone.away"],
           decorators: [],
-          includeExportedFunctions: false,
+          includeExports: false,
           includeOrphans: false,
           includeTests: true,
         },

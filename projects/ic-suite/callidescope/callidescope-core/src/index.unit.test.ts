@@ -11,7 +11,6 @@ describe("callidescope-core index", () => {
         "AddressLookupModule",
         "AddressLookupService",
         "AddressService",
-        "BARREL_FILE_SUFFIX",
         "BOOTSTRAP_FILE_SUFFIX",
         "BOOTSTRAP_FUNCTION_NAMES",
         "COMMAND_RUNNER_METHOD_NAME",

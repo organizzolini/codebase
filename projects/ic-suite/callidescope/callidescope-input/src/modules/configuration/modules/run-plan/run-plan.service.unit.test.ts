@@ -28,7 +28,7 @@ function buildConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -359,7 +359,7 @@ describe(RunPlanService, () => {
         exclude: undefined,
         excludeCallees: undefined,
         format: undefined,
-        includeExportedFunctions: undefined,
+        includeExports: undefined,
         includeOrphans: undefined,
         includeTests: undefined,
         json: undefined,

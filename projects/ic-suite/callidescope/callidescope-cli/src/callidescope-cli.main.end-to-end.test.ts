@@ -40,7 +40,7 @@ function projectConfigurationFile(
       entryPoints: {
         addresses: [],
         decorators: [],
-        includeExportedFunctions: true,
+        includeExports: true,
         includeOrphans: true,
         includeTests: false,
       },
@@ -66,7 +66,7 @@ function reactProjectFiles(
       entryPoints: {
         addresses: ["packages/${name}/src/index.tsx#Root"],
         decorators: [],
-        includeExportedFunctions: false,
+        includeExports: false,
         includeOrphans: false,
         includeTests: false,
       },

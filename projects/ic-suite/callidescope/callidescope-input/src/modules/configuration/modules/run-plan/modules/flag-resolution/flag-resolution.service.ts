@@ -128,11 +128,11 @@ export class FlagResolutionService {
         configured: configured.decorators,
         flagged: flags.entryPointDecorators,
       }),
-      includeExportedFunctions: this.resolveSwitch({
-        configured: configured.includeExportedFunctions,
+      includeExports: this.resolveSwitch({
+        configured: configured.includeExports,
         errors,
-        flag: "--include-exported-functions",
-        flagged: flags.includeExportedFunctions,
+        flag: "--include-exports",
+        flagged: flags.includeExports,
       }),
       includeOrphans: this.resolveSwitch({
         configured: configured.includeOrphans,

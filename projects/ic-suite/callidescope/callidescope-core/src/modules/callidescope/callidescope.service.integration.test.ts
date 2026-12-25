@@ -16,7 +16,7 @@ import { ProgramConfigurationError } from "../program/program.constants";
 import { CallidescopeService } from "./callidescope.service";
 
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
-import type { CallGraphResult } from "@callidescope/interface";
+import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
 
 /** A workspace file beside no traced project, so none is skipped. */
 const WORKSPACE_CONFIGURATION_PATH = "/workspace/callidescope.config.ts";
@@ -58,7 +58,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     entryPoints: {
       addresses: [],
       decorators: ["Command"],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -401,7 +401,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
             "packages/render/src/index.tsx#plain",
           ],
           decorators: [],
-          includeExportedFunctions: false,
+          includeExports: false,
           includeOrphans: false,
           includeTests: false,
         },
@@ -1069,5 +1069,69 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     expect(
       commandId !== undefined && located.graph.calleeIdsByCaller.get(commandId),
     ).toStrictEqual([serviceId]);
+  });
+
+  // 📦 A package's exports
+
+  it("measures a project the same, whatever is measured beside it", async () => {
+    const workspaceRoot = makeWorkspaceRoot("callidescope-beside");
+
+    writeProject({
+      name: "library",
+      sources: {
+        // Only `application` calls `open`, so without its export it would be
+        // a root alone and a frame under another's stack in a batch.
+        "src/index.ts": `
+          export class Repository {
+            public open(): void { this.connect(); }
+            private connect(): void {}
+          }
+          export function close(): void { drain(); }
+          function drain(): void {}
+        `,
+      },
+      workspaceRoot,
+    });
+    writeFileTree(path.join(workspaceRoot, "packages", "library"), {
+      "package.json": JSON.stringify({ exports: "./src/index.ts" }),
+    });
+    writeProject({
+      name: "application",
+      sources: {
+        "src/application.main.ts": `
+          import { close, Repository } from "../../library/src/index";
+
+          export function bootstrap(repository: Repository): void {
+            repository.open();
+            close();
+          }
+        `,
+      },
+      workspaceRoot,
+    });
+
+    const library = path.join("packages", "library");
+    const application = path.join("packages", "application");
+    const measured: (ProjectReport | undefined)[] = [];
+
+    for (const directories of [[library], [library, application], []]) {
+      const outcome = await service.trace({
+        configuration: buildConfiguration(),
+        configurationPath: WORKSPACE_CONFIGURATION_PATH,
+        directories,
+        workspaceRoot,
+      });
+      measured.push(
+        outcome.result.projects.find(
+          (project) => project.projectName === library,
+        ),
+      );
+    }
+
+    expect(
+      measured[0]?.stacks.map((stack) => stack.entryPointKind),
+    ).toStrictEqual(["exported", "exported"]);
+    expect(measured[1]).toStrictEqual(measured[0]);
+    expect(measured[2]).toStrictEqual(measured[0]);
   });
 });

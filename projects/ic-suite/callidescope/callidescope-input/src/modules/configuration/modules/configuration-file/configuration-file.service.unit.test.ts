@@ -217,7 +217,7 @@ describe(ConfigurationFileService, () => {
     expect(configuration.entryPoints).toStrictEqual({
       addresses: [],
       decorators: [...DEFAULT_ENTRY_POINT_DECORATORS],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     });
@@ -247,7 +247,7 @@ describe(ConfigurationFileService, () => {
       entryPoints: {
         addresses: ["packages/example/src/index.ts#publicApi"],
         decorators: ["Get"],
-        includeExportedFunctions: false,
+        includeExports: false,
         includeOrphans: false,
         includeTests: true,
       },
@@ -256,7 +256,7 @@ describe(ConfigurationFileService, () => {
     expect(configuration.entryPoints).toStrictEqual({
       addresses: ["packages/example/src/index.ts#publicApi"],
       decorators: ["Get"],
-      includeExportedFunctions: false,
+      includeExports: false,
       includeOrphans: false,
       includeTests: true,
     });

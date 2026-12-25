@@ -41,7 +41,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -159,7 +159,7 @@ describe(DepthCommand, () => {
   });
 
   it.each([
-    ["parseIncludeExportedFunctions", "false"],
+    ["parseIncludeExports", "false"],
     ["parseIncludeOrphans", "false"],
     ["parseIncludeTests", "true"],
   ] as const)("passes %s through unchanged", (method, value) => {

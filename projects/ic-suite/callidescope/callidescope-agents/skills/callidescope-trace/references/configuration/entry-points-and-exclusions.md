@@ -2,13 +2,22 @@
 
 ## `entryPoints`
 
-| Option                     | Default                 | Meaning                                                           |
-| -------------------------- | ----------------------- | ----------------------------------------------------------------- |
-| `addresses`                | none                    | Callables named outright as roots, each `<file>#<qualified-name>` |
-| `decorators`               | 13 framework decorators | Decorators whose methods a framework invokes                      |
-| `includeExportedFunctions` | `true`                  | Treat every `src/index.ts` export as a root                       |
-| `includeOrphans`           | `true`                  | Promote callables nothing in the repository calls                 |
-| `includeTests`             | `false`                 | Trace test files too                                              |
+| Option           | Default                 | Meaning                                                           |
+| ---------------- | ----------------------- | ----------------------------------------------------------------- |
+| `addresses`      | none                    | Callables named outright as roots, each `<file>#<qualified-name>` |
+| `decorators`     | 13 framework decorators | Decorators whose methods a framework invokes                      |
+| `includeExports` | `true`                  | Treat every callable the package exports as a root                |
+| `includeOrphans` | `true`                  | Promote callables nothing in the repository calls                 |
+| `includeTests`   | `false`                 | Trace test files too                                              |
+
+**`includeExports` reads each project's own `package.json` `exports`**: every
+source file it names, under any subpath or condition, patterns expanded. Each
+exported function, and each public method of an exported class or function held
+by an exported object, is a root even when something calls it. Re-exports are
+followed, but only to callables of the same project. A project without
+`exports` exports nothing; `main`, `types`, and `publishConfig` are not read.
+Files the project's tsconfig leaves out, and test files (`testing/` included)
+unless `includeTests`, are never traced.
 
 **`addresses` states the surface a package means to be measured on**, in the
 form frames print (`:<line>` when a name is declared twice):

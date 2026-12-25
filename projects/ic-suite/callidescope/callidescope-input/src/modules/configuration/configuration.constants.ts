@@ -58,7 +58,7 @@ const entryPointsSchema = z
   .strictObject({
     addresses: z.array(z.string()).optional(),
     decorators: z.array(z.string()).optional(),
-    includeExportedFunctions: z.boolean().optional(),
+    includeExports: z.boolean().optional(),
     includeOrphans: z.boolean().optional(),
     includeTests: z.boolean().optional(),
   })
@@ -172,7 +172,7 @@ export const PROJECT_CONFIGURATION_REQUIRED_FIELDS = {
   entryPoints: [
     "addresses",
     "decorators",
-    "includeExportedFunctions",
+    "includeExports",
     "includeOrphans",
     "includeTests",
   ],

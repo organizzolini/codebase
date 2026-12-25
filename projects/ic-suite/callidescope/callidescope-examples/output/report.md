@@ -4,13 +4,13 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 291 |
-| Files | 163 |
-| Calls traced | 242 |
-| Call stacks | 116 |
+| Callables | 378 |
+| Files | 182 |
+| Calls traced | 357 |
+| Call stacks | 143 |
 | Deepest stack | 8 |
-| Stacks through recursion | 1 |
-| Unfollowable calls | 29 |
+| Stacks through recursion | 3 |
+| Unfollowable calls | 44 |
 
 ## Projects
 
@@ -23,7 +23,7 @@
 | `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/codometer/codometer-interface` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-interface` | 0 | 1 | 1 | 0 |
-| `projects/common/processes` | 3 | 17 | 14 | 7 |
+| `projects/common/processes` | 7 | 17 | 10 | 7 |
 | `projects/ic-suite/callidescope/callidescope-interface` | 0 | 17 | 17 | 0 |
 
 ## Depth headroom
@@ -37,7 +37,7 @@
 | 4+ | 1 |
 | no stacks | 4 |
 
-## Call stacks over the depth limit (11)
+## Call stacks over the depth limit (12)
 
 **1. `ComputedMemberService.dispatch`** — depth ≥ 8 · orphan-root
 
@@ -103,7 +103,7 @@
 ```
 
 <details>
-<summary>8 more call stacks</summary>
+<summary>9 more call stacks</summary>
 
 **4. `FrameAnnotationsService.trace`** — depth 7 · orphan-root
 
@@ -124,7 +124,7 @@
                ↳ Finishes the chain and returns what the layers above it built, in one long sentence the printed frame shortens and the…
 ```
 
-**5. `LoggerService.log`** — depth 6 · orphan-root
+**5. `LoggerService.log`** — depth 6 · exported
 
 ```text
 🚀 LoggerService.log(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:275]
@@ -158,7 +158,7 @@
              ↳ Reads the file the number the verdict used was written in.
 ```
 
-**7. `LoggerService.debug`** — depth 5 · orphan-root
+**7. `LoggerService.debug`** — depth 5 · exported
 
 ```text
 🚀 LoggerService.debug(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:231]
@@ -173,7 +173,7 @@
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
-**8. `LoggerService.error`** — depth 5 · orphan-root
+**8. `LoggerService.error`** — depth 5 · exported
 
 ```text
 🚀 LoggerService.error(…): void [projects/common/observability/src/modules/logger/logger.service.ts:243]
@@ -188,7 +188,22 @@
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
-**9. `LoggerService.verbose`** — depth 5 · orphan-root
+**9. `LoggerService.info`** — depth 5 · exported
+
+```text
+🚀 LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:263]
+   ↳ Logs an informational message at the `info` level.
+  └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:124]
+     ↳ Assembles the object pino merges into the line.
+    └─> LoggerService.assertConventionalMessage(args: { context: string | undefined; parsed: ParsedLogMessage; }): void [projects/common/observability/src/modules/logger/logger.service.ts:105]
+       ↳ Fails a malformed message in development only, since a throw in production would turn logging into an outage.
+      └─> LoggerService.getConventionalMessageViolation(parsed: ParsedLogMessage): string | undefined [projects/common/observability/src/modules/logger/logger.service.ts:143]
+         ↳ Returns a human-readable explanation when the message format is invalid.
+        └─> LoggerService.isConventionalVerb(word: string): boolean [projects/common/observability/src/modules/logger/logger.service.ts:166]
+           ↳ Whether a word is a present-progressive or past-tense verb.
+```
+
+**10. `LoggerService.verbose`** — depth 5 · exported
 
 ```text
 🚀 LoggerService.verbose(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:286]
@@ -203,7 +218,7 @@
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
-**10. `LoggerService.warn`** — depth 5 · orphan-root
+**11. `LoggerService.warn`** — depth 5 · exported
 
 ```text
 🚀 LoggerService.warn(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:295]
@@ -218,7 +233,7 @@
            ↳ Whether a word is a present-progressive or past-tense verb.
 ```
 
-**11. `GatedLeafService.read`** — depth 4 · declared
+**12. `GatedLeafService.read`** — depth 4 · declared
 
 ```text
 🚀 GatedLeafService.read(key: string): string [projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts:33]
