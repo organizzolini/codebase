@@ -22,7 +22,7 @@ import {
   combine,
   encliticTier,
   filterTables,
-  headingsOf,
+  headingOptionsOf,
   literalTier,
   matchedRelation,
   matchesSelect,
@@ -165,7 +165,7 @@ export class DictionaryFilterSqlService {
     }: Pick<TextComparison, "operator" | "values"> & { field: string },
   ): string | undefined {
     const isAny = operator === ConditionOperator.ANY;
-    const headings = headingsOf(field);
+    const headings = headingOptionsOf(field);
     // `any` excepts values, never `other`, the lack of one.
     const options = isAny
       ? headings.filter((heading) => heading !== OTHER_HEADING)

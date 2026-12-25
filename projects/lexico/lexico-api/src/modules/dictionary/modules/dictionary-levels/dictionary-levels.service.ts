@@ -7,7 +7,7 @@ import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-
 import {
   analyticalList,
   analyticalValue,
-  headingsOf,
+  headingOptionsOf,
 } from "../dictionary-filter-sql/dictionary-filter-sql.utilities";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
@@ -55,7 +55,7 @@ export class DictionaryLevelsService {
       heading_count: count,
     }: { heading: string; heading_count: string },
   ): GraphQLData<Heading> {
-    const option = headingsOf(level).find(({ value }) => value === heading);
+    const option = headingOptionsOf(level).find(({ value }) => value === heading);
 
     // A value without an option would leave the counts short of the total.
     if (!option) throw new Error(`No ${level} option stores ${heading}.`);
@@ -84,7 +84,7 @@ export class DictionaryLevelsService {
         : "";
     const options = analyticalList(
       parameters,
-      headingsOf(level).map(({ value }) => value),
+      headingOptionsOf(level).map(({ value }) => value),
     );
 
     return `headings as (select heading, heading = '' as heading_other, count(*) as heading_count, array_position(${options}, heading) as heading_order from matched ${where} group by heading)`;

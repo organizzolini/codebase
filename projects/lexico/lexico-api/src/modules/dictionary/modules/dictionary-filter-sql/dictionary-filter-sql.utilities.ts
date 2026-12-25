@@ -106,7 +106,7 @@ export function filterTables(dataSource: DataSource): FilterTables {
 }
 
 /** The options a heading of an attribute may name, `other` last. */
-export function headingsOf(
+export function headingOptionsOf(
   attribute: string,
 ): readonly DictionaryOptionDefinition[] {
   const options = DICTIONARY_ATTRIBUTES.find(

@@ -8,7 +8,7 @@ import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-
 import {
   analyticalValue,
   badInput,
-  headingsOf,
+  headingOptionsOf,
   notFound,
   refusalOf,
 } from "../dictionary-filter-sql/dictionary-filter-sql.utilities";
@@ -69,7 +69,7 @@ export class DictionaryRequestsService {
   /** The heading an `attribute/option` or `attribute/other` slug names. */
   private headingOf(reference: string): DictionaryHeading {
     const [attribute = "", slug = ""] = reference.split("/");
-    const options = headingsOf(attribute);
+    const options = headingOptionsOf(attribute);
     const option = options.find((candidate) => candidate.slug === slug);
 
     if (!option) {
