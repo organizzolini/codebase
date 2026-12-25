@@ -6,6 +6,7 @@ import {
   boundsAt,
   carriedTagsOf,
   columnOf,
+  largestFractionAtMost,
   smallestFractionAtLeast,
   tagColumnOf,
 } from "./filtering-sql.utilities";
@@ -94,6 +95,30 @@ describe("filtering SQL utilities", () => {
 
       expect(atLeast(text, 1_000_000)).toBe(expected);
       expect(performance.now() - started).toBeLessThan(1000);
+    });
+  });
+
+  describe(largestFractionAtMost, () => {
+    it.each([
+      ["5", 1, "5/1"],
+      ["4.9999999999999999999", 1, "4/1"],
+      ["2.5", 1, "2/1"],
+      ["-2.5", 1, "-3/1"],
+      ["0", 1, "0/1"],
+      ["1e+21", 1, "1000/1"],
+      ["-1e+21", 1, "-1000/1"],
+      ["1e-999999999", 1, "0/1"],
+      ["1.33333333333333333333333334", 1_000_000, "4/3"],
+      ["1.33333333333333333333333333", 1_000_000, "1333333/1000000"],
+    ])("rounds %s down", (text, maximumDenominator, expected) => {
+      expect.hasAssertions();
+
+      const { denominator, numerator } = largestFractionAtMost(text, {
+        limit: 1000,
+        maximumDenominator,
+      });
+
+      expect(`${numerator}/${denominator}`).toBe(expected);
     });
   });
 

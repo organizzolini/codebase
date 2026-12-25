@@ -23,6 +23,7 @@ import {
   checkBelow,
   checkFilterable,
   columnOf,
+  largestFractionAtMost,
   smallestFractionAtLeast,
   tagColumnOf,
 } from "./filtering-sql.utilities";
@@ -51,21 +52,6 @@ export class FilteringSqlService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Whether a column is at least a decimal bound. */
-  private atLeastSql(bindings: Bindings, column: string, text: string): string {
-    // Abundancy is compared as its two integers, never as its double.
-    const isRatio = column === "abundancy";
-    const { denominator, numerator } = smallestFractionAtLeast(text, {
-      limit: isRatio ? ABUNDANCY_BOUND_LIMIT : FIELD_BOUND_LIMIT,
-      maximumDenominator: isRatio ? ABUNDANCY_MAXIMUM_DENOMINATOR : 1,
-    });
-    const bound = this.bind(bindings, numerator);
-
-    return isRatio
-      ? `n."abundancy_numerator" * ${this.bind(bindings, denominator)} >= ${bound} * n."abundancy_denominator"`
-      : `n."${column}" >= ${bound}`;
-  }
 
   /** A placeholder for a value, the same one each time it is bound. */
   private bind(bindings: Bindings, value: number): string {
@@ -114,11 +100,33 @@ export class FilteringSqlService {
 
       return this.rangeSql(bindings, column, {
         end: String(bounds.end),
+        isEndIncluded: false,
         start: bounds.start === undefined ? "" : String(bounds.start),
       });
     });
 
     return `(${terms.join(" or ")})`;
+  }
+
+  /** Whether a column is at least, or at most, a decimal bound. */
+  private compareSql(
+    bindings: Bindings,
+    column: string,
+    { operator, text }: { operator: "<=" | ">="; text: string },
+  ): string {
+    // Abundancy is compared as its two integers, never as its double.
+    const isRatio = column === "abundancy";
+    const nearest =
+      operator === ">=" ? smallestFractionAtLeast : largestFractionAtMost;
+    const { denominator, numerator } = nearest(text, {
+      limit: isRatio ? ABUNDANCY_BOUND_LIMIT : FIELD_BOUND_LIMIT,
+      maximumDenominator: isRatio ? ABUNDANCY_MAXIMUM_DENOMINATOR : 1,
+    });
+    const bound = this.bind(bindings, numerator);
+
+    return isRatio
+      ? `n."abundancy_numerator" * ${this.bind(bindings, denominator)} ${operator} ${bound} * n."abundancy_denominator"`
+      : `n."${column}" ${operator} ${bound}`;
   }
 
   /** `IS` picks tags below a branch or buckets; `BETWEEN` ranges a field. */
@@ -135,7 +143,11 @@ export class FilteringSqlService {
       // Validated as two numbers, an empty one an open side.
       const [start = "", end = ""] = values;
 
-      return this.rangeSql(bindings, column, { end, start });
+      return this.rangeSql(bindings, column, {
+        end,
+        isEndIncluded: true,
+        start,
+      });
     }
 
     throw this.refusalOf(field, operator);
@@ -206,14 +218,17 @@ export class FilteringSqlService {
   private rangeSql(
     bindings: Bindings,
     column: string,
-    { end, start }: Range,
+    { end, isEndIncluded, start }: Range,
   ): string {
-    const bounds = [
-      ...(start === "" ? [] : [this.atLeastSql(bindings, column, start)]),
-      ...(end === ""
-        ? []
-        : [`not (${this.atLeastSql(bindings, column, end)})`]),
-    ];
+    const compare = (operator: "<=" | ">=", text: string): string =>
+      this.compareSql(bindings, column, { operator, text });
+    const bounds = start === "" ? [] : [compare(">=", start)];
+
+    if (end !== "") {
+      bounds.push(
+        isEndIncluded ? compare("<=", end) : `not (${compare(">=", end)})`,
+      );
+    }
 
     return `coalesce(${bounds.join(" and ")}, false)`;
   }

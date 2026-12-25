@@ -249,7 +249,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       expect.hasAssertions();
 
       // sigma(n) = 12 for 6 and 11 alone.
-      const filter = between("divisor-sum", "12", "13");
+      const filter = between("divisor-sum", "12", "12");
 
       // 6 reaches chosen-divisors through more than one of its tags.
       await expect(
@@ -325,7 +325,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         expect.hasAssertions();
 
         const request = {
-          filter: between("divisor-sum", "12", "13"),
+          filter: between("divisor-sum", "12", "12"),
           levels: ["perfection"],
           sorting: [{ field: "count", order }],
         };
@@ -648,8 +648,8 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     const filters: [string, FilterTreeNode | undefined, string][] = [
       ["every number", undefined, "true"],
       ["the composites", is("primality", "composite"), "n.composite"],
-      ["one number", between("divisor-sum", "1", "2"), "n.divisor_sum < 2"],
-      ["no number", between("divisor-sum", "0", "1"), "false"],
+      ["one number", between("divisor-sum", "1", "2"), "n.divisor_sum <= 2"],
+      ["no number", between("divisor-sum", "0", "0"), "false"],
     ];
     const pages = [
       [7, 0],

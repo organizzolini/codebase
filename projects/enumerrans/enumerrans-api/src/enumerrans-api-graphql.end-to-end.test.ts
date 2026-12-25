@@ -371,7 +371,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         ["mean-divisor-sum"],
       );
       const prime = headings.find(({ filter }) => filter === "primality/prime");
-      const inside = PRIMES.filter((value) => sigma(value) < 50);
+      const inside = PRIMES.filter((value) => sigma(value) <= 50);
 
       expect(prime?.count).toBe(inside.length);
       expect(prime?.metrics[0]?.value).toBe(
@@ -844,12 +844,12 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       ["divisor-sum", "300", "", (value: number) => sigma(value)],
       ["abundancy", "", "1.5", (value: number) => sigma(value) / value],
     ])(
-      "answers %s BETWEEN %j and %j as its half-open range",
+      "answers %s BETWEEN %j and %j as its closed range",
       async (field, start, end, measure) => {
         const inside = VALUES.filter(
           (value) =>
             (start === "" || measure(value) >= Number(start)) &&
-            (end === "" || measure(value) < Number(end)),
+            (end === "" || measure(value) <= Number(end)),
         );
         const { level: headings, numbers: found } = await answer(
           between(field, start, end),
