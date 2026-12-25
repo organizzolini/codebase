@@ -13,6 +13,8 @@ fills it is gathered by
 [lexico-cli](../lexico-cli/README.md), and the interface is built
 from [presentation](../../common/presentation/README.md).
 
+The public host `lexico.organizzolini.net`, its DNS record and tunnel routes, come from [infrastructure/terraform/address](infrastructure/terraform/address/main.tf), which the one Terraform root in [infrastructure](../../../infrastructure/README.md) calls.
+
 ## Projects
 
 | Project                                                | Role                                                                     |
