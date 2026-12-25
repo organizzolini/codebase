@@ -269,7 +269,10 @@ export class ExecutionService {
         ? completion.signal === null
           ? {}
           : {
-              failure: { message: `terminated by signal ${completion.signal}` },
+              failure: {
+                message: `terminated by signal ${completion.signal}`,
+                signal: completion.signal,
+              },
             }
         : {
             failure: {
@@ -331,7 +334,10 @@ export class ExecutionService {
         child.exitCode,
         child.signalCode === null
           ? undefined
-          : { message: `terminated by signal ${child.signalCode}` },
+          : {
+              message: `terminated by signal ${child.signalCode}`,
+              signal: child.signalCode,
+            },
       );
     } catch (error: unknown) {
       await this.settle(child, progress.deadline);

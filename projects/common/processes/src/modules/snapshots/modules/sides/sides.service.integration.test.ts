@@ -263,7 +263,9 @@ describe(SidesService, () => {
             ? node("process.kill(process.pid, 'SIGKILL')")
             : node(""),
       }),
-    ).rejects.toThrow("❌ after exited 1: terminated by signal SIGKILL");
+    ).rejects.toThrow(
+      "❌ the side after was killed by SIGKILL: it probably ran out of memory",
+    );
   });
 
   it("rejects only once the other side has ended", async () => {

@@ -22,6 +22,18 @@ try {
 }
 ```
 
+`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file.
+
+```ts
+const { after, before } = await sidesService.exchange({
+  branch,
+  output: z.object({ files: z.number() }),
+  prefix: "my-tool-sides-",
+  request: (side) => ({ directory: side.directory }), // undefined starts nothing
+  script: fileURLToPath(import.meta.resolve("my-tool/side")),
+});
+```
+
 `NxService.listAffected({ base, head, target })` names the projects, with their folders, whose `target` task `nx affected` would run. Without `head`, uncommitted work counts.
 
 ## Test

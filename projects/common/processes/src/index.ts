@@ -27,10 +27,15 @@ export { NotInstalledError } from "./modules/snapshots/modules/links/links.const
 export { LinksModule } from "./modules/snapshots/modules/links/links.module";
 export { LinksService } from "./modules/snapshots/modules/links/links.service";
 export type { LinkArguments } from "./modules/snapshots/modules/links/links.types";
-export { SidesFailedError } from "./modules/snapshots/modules/sides/sides.constants";
+export {
+  SideOutputError,
+  SidesFailedError,
+} from "./modules/snapshots/modules/sides/sides.constants";
 export { SidesModule } from "./modules/snapshots/modules/sides/sides.module";
 export { SidesService } from "./modules/snapshots/modules/sides/sides.service";
 export type {
+  ExchangeArguments,
+  ExchangeResults,
   RunArguments,
   SideResults,
 } from "./modules/snapshots/modules/sides/sides.types";
