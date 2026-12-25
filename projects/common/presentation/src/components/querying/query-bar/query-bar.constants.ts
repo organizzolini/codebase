@@ -101,9 +101,21 @@ export const VALUE_MAXIMUM_LENGTH = 256;
 /** The name the search box's rules share. */
 export const SEARCH_EITHER = "search";
 
+/** The operators whose values are options picked from the field. */
+export const PICKING_OPERATORS: ReadonlySet<QueryOperator> = new Set([
+  "ALL_OF",
+  "ANY",
+  "IS",
+]);
+
 /** The operators whose matches have a score. */
 export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "MATCHES",
   "MEANS",
   "SIMILAR_TO",
+]);
+
+/** The operators whose rules are finished with no value. */
+export const VALUE_OPTIONAL_OPERATORS: ReadonlySet<QueryOperator> = new Set([
+  "ANY",
 ]);

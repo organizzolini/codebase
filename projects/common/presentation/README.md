@@ -127,7 +127,7 @@ in one filter branch. A `text` one takes values compared by the `operators` it l
 Each slug is listed once.
 
 An attribute with `required: { rule }` requires its filter. The default `rule` is on that
-attribute, has a value and names no `either`. `withRequiredFilters(state, catalog)` adds
+attribute, is finished and names no `either`. `withRequiredFilters(state, catalog)` adds
 each missing default ahead of the other rules, else returns `state` itself. A link that
 names a view and no filter starts from the view's rules, since a query's own filter
 replaces its view's. Call it on
@@ -135,7 +135,7 @@ the query read from the link, before anything reads by it: a loader, `useResults
 `QueryResults` and the bar. An application that reads worded comparisons itself calls it
 after adding them.
 
-A rule meets the requirement when it is on the attribute, has a value and names no
+A rule meets the requirement when it is on the attribute, is finished and names no
 `either`, so it holds for every result; `negated` or not. While only one rule does, its
 facet has no Remove and no menu to change the attribute, and no edit, tick, clearing or
 other facet's "Only" takes it away. Picking a view keeps these rules and replaces the
@@ -143,9 +143,14 @@ rest, and a view stays shown while the query differs from it only by them.
 
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
 `IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start and an end, both included, either
-`""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
-text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`. A `negated`
+`""` when open. `toQueryInput` writes each finished rule as a `condition`: one with a
+value, blank text being none, or an `ANY` rule, finished with none. `STARTS_WITH` and `CONTAINS` can be `negated`. A `negated`
 `BETWEEN` keeps what is outside the range, records with no value included.
+
+`ANY` matches any value but those in `values`, which are value slugs, never
+attributes; with none it is still sent, and `negated` it is "no value". `ALL_OF` takes value slugs. `GREATER_THAN`, `AT_LEAST`, `LESS_THAN` and
+`AT_MOST` take exactly one finite number. A link keeps all six, dropping a number
+comparison that holds anything else.
 
 Results match every rule, except that rules sharing an `either` name are
 alternatives: the strip joins them with "or", moves keep them together, and
@@ -156,7 +161,7 @@ a search box above the strips. It writes one rule for each way, alternatives of 
 other, 300 ms after typing stops, or on Enter. Typing on changes the text of those the
 reader has left, and emptying the box removes them all; while the filter is full, the
 text waits for room. While a `MATCHES`, `SIMILAR_TO` or `MEANS` rule that is not
-`negated`, or two alternatives, have a value, blank text being none, the sort strip offers `relevance` and shows it as the default, best first,
+`negated`, or two alternatives, are finished, the sort strip offers `relevance` and shows it as the default, best first,
 until any sort replaces it. That default is not sent: the API must order rows by
 relevance when a query with such a condition names no sort level at all. With any
 level, `count` included, relevance applies only if named.

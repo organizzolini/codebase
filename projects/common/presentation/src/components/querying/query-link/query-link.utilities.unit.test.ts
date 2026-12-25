@@ -7,11 +7,19 @@ import {
   REQUIRED_CATALOG,
   ROWS,
 } from "../query-bar/query-bar.fixtures";
-import { toRankedQuery } from "../query-bar/query-bar.utilities";
+import {
+  countFilterNodes,
+  hasScoredRule,
+  toQueryInput,
+  toRankedQuery,
+} from "../query-bar/query-bar.utilities";
 
 import {
+  findRequired,
   findUnknownSlug,
   fitOpen,
+  isRequiredRule,
+  keepRequired,
   readQuery,
   toChosen,
   toLevelPage,
@@ -21,6 +29,7 @@ import {
 
 import type {
   QueryCatalog,
+  QueryFilterNode,
   QueryFilterRule,
   QueryState,
 } from "../query-bar/query-bar.types";
@@ -283,6 +292,133 @@ describe("query-link utilities", () => {
     });
   });
 
+  describe("any, all-of and number filters", () => {
+    const filters = [
+      ["any value", "ANY", []],
+      ["any value with exceptions", "ANY", ["red", "blue"]],
+      ["all of", "ALL_OF", ["red", "blue"]],
+      ["more than", "GREATER_THAN", ["4"]],
+      ["at least", "AT_LEAST", ["-4.5"]],
+      ["less than", "LESS_THAN", ["0"]],
+      ["at most", "AT_MOST", ["1e+21"]],
+    ] as const;
+
+    it.each(filters)(
+      "reads back and sends %s: plain, reversed and joined by or",
+      (_name, operator, values) => {
+        const plain: QueryFilterRule = { field: "size", operator, values };
+        const node: QueryFilterNode = {
+          condition: { field: "size", operator, values: [...values] },
+        };
+        const either = { ...plain, either: "one" };
+        const cases: [QueryFilterRule[], QueryFilterNode[], number][] = [
+          [[plain], [node], values.length + 2],
+          [[{ ...plain, negated: true }], [{ not: node }], values.length + 3],
+          [
+            [either, { ...either, negated: true }],
+            [{ or: [node, { not: node }] }],
+            2 * values.length + 5,
+          ],
+        ];
+
+        for (const [rules, clauses, count] of cases) {
+          const filtering = { rules };
+          const read = readQuery(writeQuery({ filtering }), OPTIONS);
+
+          expect(read.filtering).toStrictEqual(filtering);
+          expect(toQueryInput(read).filtering).toStrictEqual({
+            root: { and: clauses },
+          });
+          expect(countFilterNodes(rules)).toBe(count);
+        }
+      },
+    );
+
+    it.each(["GREATER_THAN", "AT_LEAST", "LESS_THAN", "AT_MOST"])(
+      "drops a %s rule not holding exactly one finite number",
+      (operator) => {
+        const kept = { field: "color", operator: "ANY", values: [] };
+
+        for (const values of [
+          [],
+          [""],
+          ["1", "2"],
+          ["large"],
+          [" 4"],
+          ["Infinity"],
+          ["1e+400"],
+        ]) {
+          const rules = [{ field: "size", operator, values }, kept];
+
+          expect(
+            readQuery({ filtering: { rules } }, OPTIONS).filtering,
+          ).toStrictEqual({ rules: [kept] });
+        }
+      },
+    );
+
+    it("is finished without values only for any value", () => {
+      const rule = { field: "color", values: [] };
+
+      expect(countFilterNodes([{ ...rule, operator: "ANY" }])).toBe(2);
+
+      for (const operator of ["ALL_OF", "IS", "AT_LEAST"] as const) {
+        expect(countFilterNodes([{ ...rule, operator }])).toBe(0);
+      }
+    });
+
+    it("meets and keeps a required filter with any value", () => {
+      const any: QueryFilterRule = {
+        field: "color",
+        operator: "ANY",
+        values: [],
+      };
+      const catalog: QueryCatalog = {
+        ...EMPTY,
+        attributes: [
+          {
+            name: "Color",
+            required: { rule: any },
+            slug: "color",
+            strips: ["filter"],
+          },
+        ],
+      };
+      const { required } = findRequired([any], catalog);
+      const other: QueryFilterRule = { ...any, operator: "IS", values: ["a"] };
+
+      expect(isRequiredRule(any, catalog)).toBe(true);
+      expect(required).toStrictEqual(new Set([any]));
+      expect(keepRequired([], [any], required)).toStrictEqual([any]);
+      // Its replacement meets the filter, so it may go.
+      expect(keepRequired([any], [other], new Set([other]))).toStrictEqual([
+        any,
+      ]);
+      expect(
+        withRequiredFilters(
+          { ...NOTHING_OPEN, filtering: { rules: [any] } },
+          catalog,
+        ).filtering,
+      ).toStrictEqual({ rules: [any] });
+    });
+
+    it("counts any value among the alternatives ranked by a score", () => {
+      const either = { either: "one", field: "color", values: [] };
+
+      expect(
+        hasScoredRule({
+          ...NOTHING_OPEN,
+          filtering: {
+            rules: [
+              { ...either, operator: "ANY" },
+              { ...either, operator: "ANY" },
+            ],
+          },
+        }),
+      ).toBe(true);
+    });
+  });
+
   describe(findUnknownSlug, () => {
     const catalog: QueryCatalog = {
       ...EMPTY,
@@ -368,6 +504,17 @@ describe("query-link utilities", () => {
         ),
       ).toStrictEqual({ kind: "field", slug: "relevance" });
     });
+
+    it.each(["ALL_OF", "ANY"] as const)(
+      "takes an %s filter for a pick",
+      (operator) => {
+        const rules = [{ field: "gone", operator, values: [] }];
+
+        expect(
+          findUnknownSlug(catalog, { ...query, filtering: { rules } }),
+        ).toStrictEqual({ kind: "group", slug: "gone" });
+      },
+    );
 
     it.each<[string, Partial<QueryState>, string, string]>([
       [

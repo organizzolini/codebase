@@ -110,9 +110,12 @@ rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them i
 `querying/query-link/` keeps the query in the page's link, without a router:
 `readQuery` reads it, dropping each invalid part (it restores no worded
 comparison but `BETWEEN`, and no `lists`: an application using those reads and
-sends them itself), `findUnknownSlug` checks it against the catalog, `toChosen`
-leaves out defaults, and its hooks take `value` and `onChange`, which the page
-wires to its router.
+sends them itself), and it keeps `ANY`, `ALL_OF`, `GREATER_THAN`, `AT_LEAST`,
+`LESS_THAN` and `AT_MOST`, which `toQueryInput` sends. An `ANY` rule with no
+values is finished: a rule is unfinished only when its operator is not in
+`VALUE_OPTIONAL_OPERATORS` (`querying/query-bar/`) and its values are blank. `findUnknownSlug` checks it against the catalog,
+`toChosen` leaves out defaults, and its hooks take `value` and `onChange`, which
+the page wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
