@@ -2,13 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { ConditionOperator } from "@codebase/interface";
 
-import {
-  inflectionValue,
-  literalTier,
-  similarTier,
-} from "./dictionary-filter-sql.utilities";
+import { literalTier, similarTier } from "./dictionary-text.utilities";
 
-import type { FilterWriter } from "./dictionary-filter-sql.types";
+import type { FilterWriter } from "./dictionary-text.types";
 
 /** A writer that keeps what it binds. */
 function bindingWriter(bound: (string | string[])[]): FilterWriter {
@@ -27,17 +23,7 @@ function bindingWriter(bound: (string | string[])[]): FilterWriter {
   };
 }
 
-describe("dictionary filter SQL utilities", () => {
-  describe(inflectionValue, () => {
-    it("reads the column only for the types that have it", () => {
-      expect(inflectionValue("degree", "adjective", "adverb")).toStrictEqual({
-        join: "inflections",
-        value:
-          "coalesce(case when inflections.type in ('adjective', 'adverb') then inflections.degree end, '')",
-      });
-    });
-  });
-
+describe("dictionary text utilities", () => {
   describe(literalTier, () => {
     it.each([
       [ConditionOperator.IS, "a_", "="],

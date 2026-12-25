@@ -6,7 +6,8 @@ import { Lexeme, type Repository } from "@codebase/lexico-db";
 import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryRequestsService } from "../../../dictionary-requests/dictionary-requests.service";
+import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
+import { DictionaryMapService } from "../../../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 
 import { DictionaryRankingService } from "./dictionary-ranking.service";
 
@@ -15,57 +16,58 @@ vi.mock("@codebase/persistence", async (importOriginal) => ({
   queryAnalytical: vi.fn<typeof queryAnalytical>(),
 }));
 
+const REPOSITORY = {
+  provide: getRepositoryToken(Lexeme),
+  useValue: createMock<Repository<Lexeme>>(),
+};
+
 describe(DictionaryRankingService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DictionaryRankingService, {
       providers: [
         {
-          provide: DictionaryRequestsService,
-          useValue: createMock<DictionaryRequestsService>(),
+          provide: DictionaryFilteringService,
+          useValue: createMock<DictionaryFilteringService>(),
         },
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: createMock<Repository<Lexeme>>(),
-        },
+        REPOSITORY,
       ],
     });
 
     expect(instance).toBeInstanceOf(DictionaryRankingService);
   });
 
-  it("gives its statement a final sort ending in the lemma's id", async () => {
+  it("pages through the shared builder, the path's attributes mapped", async () => {
+    const { instance: mapService } =
+      await buildTestingModule(DictionaryMapService);
+    const prepare = vi.fn<DictionaryFilteringService["prepare"]>(
+      async () =>
+        await Promise.resolve({
+          filter: undefined,
+          latinScore: "latin",
+          map: mapService.mapOf(["gender"], new Map(), () => "scored"),
+          score: "scored",
+        }),
+    );
     const { instance } = await buildTestingModule(DictionaryRankingService, {
       providers: [
-        {
-          provide: DictionaryRequestsService,
-          useValue: createMock<DictionaryRequestsService>({
-            matched: async () =>
-              await Promise.resolve({ parameters: [], sql: "with matched" }),
-          }),
-        },
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: createMock<Repository<Lexeme>>(),
-        },
+        { provide: DictionaryFilteringService, useValue: { prepare } },
+        REPOSITORY,
       ],
     });
 
     await instance.rank(undefined, {
       chosen: [],
-      levels: [],
-      pagination: { page: 1, size: 5 },
-      path: [],
+      levels: ["gender"],
+      pagination: { page: 3, size: 5 },
+      path: [{ field: "gender", value: "neuter" }],
       sorts: [],
     });
-    const statement = vi.mocked(queryAnalytical).mock.lastCall?.[1];
+    const [, statement, parameters] =
+      vi.mocked(queryAnalytical).mock.lastCall ?? [];
 
-    expect(statement).toMatchObject({
-      sort: ["score desc nulls last", "sort_lemma", "lemma", "id"],
-    });
-    // The final sort is left to `queryAnalytical` to append.
-    expect(statement).toHaveProperty(
-      "sql",
-      expect.stringMatching(/as page on true$/u),
-    );
+    expect(prepare.mock.lastCall?.[2]).toStrictEqual(["gender"]);
+    expect(statement?.sort).toStrictEqual([`p."position"`, `p."id"`]);
+    expect(statement?.sql).toContain(`as "latin_score"`);
+    expect(parameters).toStrictEqual([5, 10]);
   });
 });

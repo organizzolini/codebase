@@ -12,7 +12,7 @@ import { AttributesService } from "../../../attributes/attributes.service";
 import {
   notFound,
   refusalOf,
-} from "../../../dictionary-filter-sql/dictionary-filter-sql.utilities";
+} from "../../../dictionary-filtering/dictionary-filtering.utilities";
 
 import { SELECTED_RELATIONS } from "./dictionary-selection.constants";
 

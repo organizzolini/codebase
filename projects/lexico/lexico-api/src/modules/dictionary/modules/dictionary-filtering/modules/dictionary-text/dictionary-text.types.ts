@@ -2,31 +2,6 @@ import type { ConditionOperator } from "@codebase/interface";
 
 // 🏷️ Types
 
-/** A filter as SQL selecting `lexeme_id, score, latin_score`, and its values. */
-export interface CompiledFilter {
-  parameters: unknown[];
-  sql: string;
-}
-
-/** An attribute's value as SQL over `lexemes`, and what it joins. */
-export interface DictionaryExpression {
-  join?: DictionaryJoin;
-  value: string;
-}
-
-/** A join an expression reads beyond `lexemes`. */
-export type DictionaryJoin = "inflections" | "ranks";
-
-/** One filter's compiling: its DuckDB values, and its text for Postgres. */
-export interface FilterCompilation {
-  analytical: unknown[];
-  /** The wordings searched by meaning, numbered by place. */
-  meanings: string[];
-  postgres: FilterWriter;
-  /** One Postgres select for each text condition. */
-  texts: TextSelect[];
-}
-
 /** The Postgres tables text is matched in, schema included. */
 export interface FilterTables {
   lexemes: string;
@@ -40,6 +15,12 @@ export interface FilterWriter {
   /** The placeholder of a newly bound value, cast to text or text[]. */
   bind: (value: string | string[]) => string;
   tables: FilterTables;
+}
+
+/** A Postgres statement and its values. */
+export interface PostgresStatement {
+  parameters: unknown[];
+  sql: string;
 }
 
 /** How a text condition compares, and whether its matches are scored. */
@@ -57,11 +38,14 @@ export interface TextMatches {
   scores: null | string;
 }
 
+/** One condition's comparison, and where it looks. */
+export interface TextSearch extends TextComparison {
+  sources: readonly TextSource[];
+}
+
 /** One text condition's Postgres select of the lexemes it matches. */
 export interface TextSelect {
   isScored: boolean;
-  /** The condition it reads, to find an equal one once. */
-  key: string;
   sql: string;
 }
 

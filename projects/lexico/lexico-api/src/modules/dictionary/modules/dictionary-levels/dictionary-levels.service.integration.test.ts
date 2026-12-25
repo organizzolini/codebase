@@ -254,7 +254,9 @@ describe("dictionary levels integration suite", () => {
         for (const { count, filter } of level.headings) {
           await expect(
             read([attribute], { filtering, path: [filter] }),
-          ).resolves.toMatchObject({ total: count });
+          ).resolves.toMatchObject({
+            total: count,
+          });
         }
       },
     );
@@ -482,6 +484,20 @@ describe("dictionary levels integration suite", () => {
         )
         .then(counts),
     ).resolves.toStrictEqual(["gender/other 5"]);
+  });
+
+  it("lists chosen headings in the attributes' order, not the reader's", async () => {
+    const filters = ["gender/other", "gender/neuter", "gender/masculine"];
+
+    await expect(
+      service
+        .level(query({ grouping: { filters, levels: ["gender"] } }))
+        .then(counts),
+    ).resolves.toStrictEqual([
+      "gender/masculine 1",
+      "gender/neuter 1",
+      "gender/other 5",
+    ]);
   });
 
   it.each([

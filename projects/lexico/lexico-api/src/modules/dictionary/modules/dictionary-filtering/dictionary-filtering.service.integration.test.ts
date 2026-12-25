@@ -21,7 +21,11 @@ import {
   Word,
   WordLexeme,
 } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  compileFilter,
+  queryAnalytical,
+  QuerySqlBinder,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -31,20 +35,23 @@ import {
 } from "../../../../../testing/database";
 import { DICTIONARY_PROVIDERS } from "../../../../../testing/fixtures/dictionary-queries";
 
-import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
+import { DictionaryFilteringService } from "./dictionary-filtering.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type * as Testing from "@codebase/testing";
 
-vi.mock("./dictionary-filter-sql.constants", async (importOriginal) => {
-  const { mockPartially } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
+vi.mock(
+  "./modules/dictionary-text/dictionary-text.constants",
+  async (importOriginal) => {
+    const { mockPartially } =
+      await vi.importActual<typeof Testing>("@codebase/testing");
 
-  // Short, so a locked table passes it soon.
-  return mockPartially(await importOriginal<Record<string, unknown>>(), {
-    TEXT_STATEMENT_TIMEOUT: "1s",
-  });
-});
+    // Short, so a locked table passes it soon.
+    return mockPartially(await importOriginal<Record<string, unknown>>(), {
+      TEXT_STATEMENT_TIMEOUT: "1s",
+    });
+  },
+);
 
 /** One lemma to seed, with its words and English senses. */
 interface Seed {
@@ -163,9 +170,9 @@ const EVERY_LEMMA = SEEDS.map(({ lemma }) => lemma).filter(
 /**
  * Runs the SQL the service compiles against a real `lexico_testing` database.
  */
-describe("dictionary filter SQL integration suite", () => {
+describe("dictionary filtering integration suite", () => {
   let database: DatabaseTestingModule;
-  let service: DictionaryFilterSqlService;
+  let service: DictionaryFilteringService;
 
   /** Saves a lexeme with its inflection, translations and words. */
   async function seed({
@@ -203,10 +210,17 @@ describe("dictionary filter SQL integration suite", () => {
   /** The lemmas a filter matches with their scores, one row each. */
   async function matches(
     root?: FilterNodeInput,
+    column: "latinScore" | "score" = "score",
   ): Promise<Record<string, null | number>> {
-    const { parameters, sql } = await service.compile(
+    const binder = new QuerySqlBinder();
+    const prepared = await service.prepare(
       root && Object.assign(new FilteringInput(), { root }),
+      binder,
     );
+    const { filter, map } = prepared;
+    const score = prepared[column];
+    const condition = await compileFilter(filter, map, binder);
+    const filtered = `filtered as (select lexemes.id as lexeme_id, ${score} as score from ${map.items.from} where ${condition})`;
     const rows = await queryAnalytical<{
       lemma: string;
       score: null | number;
@@ -214,9 +228,9 @@ describe("dictionary filter SQL integration suite", () => {
       database.dataSource,
       {
         sort: ["lexemes.lemma", "lexemes.id"],
-        sql: `with filtered as (${sql}) select lexemes.lemma, filtered.score from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id`,
+        sql: `with ${[...binder.expressions, filtered].join(", ")} select lexemes.lemma, filtered.score from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id`,
       },
-      parameters,
+      [...binder.parameters],
     );
     const scores = Object.fromEntries(
       rows.map(({ lemma, score }) => [lemma, score]),
@@ -246,7 +260,7 @@ describe("dictionary filter SQL integration suite", () => {
     }
     await ingestAnalytical(database);
     ({ instance: service } = await buildTestingModule(
-      DictionaryFilterSqlService,
+      DictionaryFilteringService,
       {
         providers: [
           ...DICTIONARY_PROVIDERS,
@@ -564,6 +578,61 @@ describe("dictionary filter SQL integration suite", () => {
       ).resolves.toStrictEqual({ amo: 1, amor: 1, bellum: null });
     });
 
+    it("scores an and among alternatives only where all of it matches", async () => {
+      await expect(
+        matches(
+          node({
+            or: [
+              {
+                and: [
+                  where("lemma", MATCHES, "amo"),
+                  where("part-of-speech", IS, "noun"),
+                ],
+              },
+              where("lemma", CONTAINS, "mo"),
+            ],
+          }),
+        ),
+      ).resolves.toStrictEqual({ amo: 0.5, amor: 0.7 });
+    });
+
+    it.each(["latinScore", "score"] as const)(
+      "gives the %s of a text condition only for where an or holds it",
+      async (column) => {
+        const amo = where("lemma", IS, "amo");
+
+        await expect(matches(amo, column)).resolves.toStrictEqual({
+          amo: null,
+        });
+        await expect(
+          matches(
+            node({
+              and: [amo, { or: [amo, where("gender", IS, "neuter")] }],
+            }),
+            column,
+          ),
+        ).resolves.toStrictEqual({ amo: 1 });
+      },
+    );
+
+    it.each(["latinScore", "score"] as const)(
+      "gives no %s for an or holding a not",
+      async (column) => {
+        const found = await matches(
+          node({
+            or: [
+              { not: where("text", MATCHES, "love") },
+              where("gender", IS, "neuter"),
+            ],
+          }),
+          column,
+        );
+
+        expect(Object.keys(found)).toContain("bellum");
+        expect(new Set(Object.values(found))).toStrictEqual(new Set([null]));
+      },
+    );
+
     it("negates without a score", async () => {
       const rest = await matches(node({ not: where("text", MATCHES, "love") }));
 
@@ -774,11 +843,5 @@ describe("dictionary filter SQL integration suite", () => {
     await expect(
       lemmas(where("translation", CONTAINS, "girl")),
     ).resolves.toStrictEqual(["puella"]);
-  });
-
-  it("leaves any other database error as it is", async () => {
-    await expect(
-      service.queryText({ parameters: [], sql: "select 1 / 0" }),
-    ).rejects.toThrow("division by zero");
   });
 });

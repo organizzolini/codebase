@@ -10,6 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
 - **atque**: Latin for "and also", a test lemma ending in -que that is no enclitic.
 - **band**: A range of frequency ranks, such as the top 100 lemmas, that the dictionary's frequency attribute offers as an option.
+- **binder**: A `QuerySqlBinder`, which numbers one statement's bound values and names its common table expressions.
 - **book**: Division of a literary work used as a text locator, such as book one of Vergil's Aeneid in literature fixtures.
 - **cano**: Latin verb "to sing" seeded as the one-candidate word in the word-card fixture, whose first-person singular form the card describes.
 - **corpus**: Fixture collection of literary texts and lines seeded into the database, used by literature search and lookup tests.
@@ -55,6 +56,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: Part of speech whose finite forms, such as indicative or subjunctive, are modeled and tested across the search and forms code.
 - **vergil**: Latin poet whose Aeneid, Eclogues, and Georgics seed most literature search and integration test fixtures.
 - **window**: Slice of ordered row ids bounded by the before and after cursors, which cursor pagination cuts to the first or last count and loads one page at a time.
-- **writer**: What a compiling dictionary filter writes its statement with: the table names, and a binder giving each reader value a placeholder.
+- **writer**: What Postgres text matching writes a statement with: the table names, and a binder giving each reader value a placeholder.
 
 <!-- coinagerie:end -->

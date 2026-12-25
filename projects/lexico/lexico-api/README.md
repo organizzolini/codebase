@@ -153,8 +153,10 @@ The third declension's lemmas, best match first, with only their translations:
 }
 ```
 
-Postgres finds text matches; DuckDB does the rest over the
-[analytical copies](../lexico-db/documentation/analytical-tables.md). Timings at
+Postgres finds text matches. DuckDB does the rest over the
+[analytical copies](../lexico-db/documentation/analytical-tables.md), grouping,
+filtering, sorting and paging through `@codebase/persistence`'s
+[shared query builder](../../common/persistence/README.md). Timings at
 full size are in the
 [benchmark README](../lexico-db/infrastructure/benchmark/README.md#through-the-api).
 

@@ -1,7 +1,5 @@
 /* cspell:words FULLTEXT */
 
-import { GraphQLError } from "graphql";
-
 import { ConditionOperator } from "@codebase/interface";
 import {
   type DataSource,
@@ -11,12 +9,7 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import {
-  ATTRIBUTE_ROWS,
-  DICTIONARY_ATTRIBUTES,
-  OTHER_HEADING,
-} from "../attributes/attributes.constants";
-import { COMBINING_DIACRITICS_PATTERN } from "../macrons/macrons.constants";
+import { COMBINING_DIACRITICS_PATTERN } from "../../../macrons/macrons.constants";
 import {
   SCORE_ENCLITIC,
   SCORE_FUZZY,
@@ -27,53 +20,19 @@ import {
   SCORE_TRANSLATION_FULLTEXT,
   SCORE_TRANSLATION_PREFIX,
   SCORE_WORD_EXACT,
-} from "../search-matching/search-matching.constants";
+} from "../../../search-matching/search-matching.constants";
 
-import { LITERAL_SCORES, NO_SCORES } from "./dictionary-filter-sql.constants";
+import { LITERAL_SCORES } from "./dictionary-text.constants";
 
-import type { DictionaryOptionDefinition } from "../attributes/attributes.types";
 import type {
-  DictionaryExpression,
   FilterTables,
   FilterWriter,
   TextComparison,
-  TextMatches,
   TextSelect,
   TextSource,
-} from "./dictionary-filter-sql.types";
+} from "./dictionary-text.types";
 
 // 🌎 Public Functions
-
-/** Comma-free values as one DuckDB list. */
-export function analyticalList(
-  parameters: unknown[],
-  values: readonly string[],
-): string {
-  return `string_to_array(${analyticalValue(parameters, values.join(","))}, ',')`;
-}
-
-/** A placeholder cast to text, as a bare value reaches DuckDB untyped. */
-export function analyticalValue(parameters: unknown[], value: string): string {
-  return `$${String(parameters.push(value))}::text`;
-}
-
-/** An error that blames the query. */
-export function badInput(message: string): GraphQLError {
-  return new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT" } });
-}
-
-/** `and` keeps lemmas every child has, `or` any; the best score wins. */
-export function combine(
-  children: readonly string[],
-  isEvery: boolean,
-): string | undefined {
-  if (children.length <= 1) return children[0];
-
-  const union = children.map((child) => `(${child})`).join(" union all ");
-  const having = isEvery ? ` having count(*) = ${String(children.length)}` : "";
-
-  return `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as children group by lexeme_id${having}`;
-}
 
 /** The host's enclitic, as the lemma `-que`, when the host is a word. */
 export function encliticTier(
@@ -105,30 +64,6 @@ export function filterTables(dataSource: DataSource): FilterTables {
   };
 }
 
-/** The options a heading of an attribute may name, `other` last. */
-export function headingOptionsOf(
-  attribute: string,
-): readonly DictionaryOptionDefinition[] {
-  const options = DICTIONARY_ATTRIBUTES.find(
-    ({ slug }) => slug === attribute,
-  )?.options;
-
-  return options ? [...options, OTHER_HEADING] : [];
-}
-
-/** A column only some inflections have; empty for the rest. */
-export function inflectionValue(
-  column: string,
-  ...types: readonly string[]
-): DictionaryExpression {
-  const list = types.map((type) => `'${type}'`).join(", ");
-
-  return {
-    join: "inflections",
-    value: `coalesce(case when inflections.type in (${list}) then inflections.${column} end, '')`,
-  };
-}
-
 /** Text compared as written by `is`, `starts with` or `contains`; scored only to rank it against alternatives. */
 export function literalTier(
   writer: FilterWriter,
@@ -147,26 +82,6 @@ export function literalTier(
     score: isScored ? literalScore(writer, source, values) : "null::numeric",
     source,
   });
-}
-
-/** What Postgres found for one text condition, as a DuckDB relation. */
-export function matchedRelation(
-  parameters: unknown[],
-  matches: TextMatches | undefined,
-): string {
-  if (!matches) {
-    return `select cast(null as uuid) as lexeme_id, ${NO_SCORES} where false`;
-  }
-
-  const column = (values: string): string =>
-    `unnest(string_to_array(${analyticalValue(parameters, values)}, ','))`;
-  const score = (values: null | string): string =>
-    values === null
-      ? "cast(null as double precision)"
-      : `cast(nullif(${column(values)}, '') as double precision)`;
-  const lexemeId = `cast(${column(matches.ids)} as uuid) as lexeme_id`;
-
-  return `select ${lexemeId}, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
 }
 
 /** One row of a text condition's live lemmas, comma joined with any scores. */
@@ -208,26 +123,6 @@ export function matchTier(
   });
 }
 
-/** A NOT_FOUND error naming what nothing is called. */
-export function notFound(kind: string, name: string): GraphQLError {
-  return new GraphQLError(`No ${kind} is named ${name}.`, {
-    extensions: { code: "NOT_FOUND" },
-  });
-}
-
-/** A known slug used wrongly is bad input; an unknown one is `missing`. */
-export function refusalOf(
-  slug: string,
-  misuse: string,
-  missing: GraphQLError,
-): GraphQLError {
-  const isKnown =
-    slug === OTHER_HEADING.slug ||
-    ATTRIBUTE_ROWS.some((row) => row.slug === slug);
-
-  return isKnown ? badInput(misuse) : missing;
-}
-
 /** A lemma, word or translation within `edits` of the term, closer first. */
 export function similarTier(
   writer: FilterWriter,
@@ -259,11 +154,6 @@ export function stemTier(writer: FilterWriter, query: string): string {
     score: String(SCORE_TRANSLATION_FULLTEXT),
     source: "translation",
   });
-}
-
-/** The relation of one text condition's matches. */
-export function textRelation(index: number): string {
-  return `select lexeme_id, score, latin_score from text_${String(index)}`;
 }
 
 /** A translation that is the query, starts with it, holds it or its stem. */

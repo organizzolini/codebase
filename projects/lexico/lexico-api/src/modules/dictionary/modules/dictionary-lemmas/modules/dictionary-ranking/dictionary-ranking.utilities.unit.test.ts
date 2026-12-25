@@ -1,30 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { orderOf } from "./dictionary-ranking.utilities";
+import { sortingOf } from "./dictionary-ranking.utilities";
 
-describe(orderOf, () => {
-  it("defaults to relevance, then the lemma and id", () => {
-    expect(orderOf([{ field: "count", order: "ascending" }])).toStrictEqual([
-      "score desc nulls last",
-      "sort_lemma",
-      "lemma",
-      "id",
+describe(sortingOf, () => {
+  it("defaults to relevance, best first, count ordering headings only", () => {
+    expect(sortingOf([{ field: "count", order: "ascending" }])).toStrictEqual([
+      { field: "sort:score", order: "descending" },
     ]);
   });
 
-  it("keeps the chosen sorts in turn", () => {
+  it("keeps the chosen sorts in turn, the lemma's two keys in one direction", () => {
     expect(
-      orderOf([
+      sortingOf([
         { field: "frequency", order: "ascending" },
         { field: "lemma", order: "descending" },
       ]),
     ).toStrictEqual([
-      "frequency asc nulls last",
-      "sort_lemma desc nulls last",
-      "lemma desc",
-      "sort_lemma",
-      "lemma",
-      "id",
+      { field: "sort:uses", order: "ascending" },
+      { field: "sort:alphabetical", order: "descending" },
+      { field: "sort:lemma", order: "descending" },
     ]);
   });
 });
