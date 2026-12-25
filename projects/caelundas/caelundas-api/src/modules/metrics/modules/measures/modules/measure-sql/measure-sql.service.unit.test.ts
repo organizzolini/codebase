@@ -32,7 +32,7 @@ async function compile(
     index: await createTagIndex(roots),
     isSpanned: false,
     keys: ["k0"],
-    links: "calendar_event_tags",
+    links: "calendar_event_attributes",
     measures: [...createSeedCatalog().measures.values()],
     places: new Map(),
     sorts: new Set(),
@@ -88,14 +88,16 @@ describe(MeasureSqlService, () => {
     const { instance } = await buildTestingModule(MeasureSqlService);
     const progressive = instance.compileProgressive(
       await createTagIndex([TEMPORALITY]),
-      "calendar_event_tags",
+      "calendar_event_attributes",
     );
     const without = instance.compileProgressive(
       await createTagIndex([]),
-      "calendar_event_tags",
+      "calendar_event_attributes",
     );
 
-    expect(progressive).toContain("l.tag_id = cast('progressive' as uuid)");
+    expect(progressive).toContain(
+      "l.attribute_id = cast('progressive' as uuid)",
+    );
     expect(progressive).not.toContain("boundary");
     expect(without).toContain("where false) as progressive");
   });
@@ -124,7 +126,7 @@ describe(MeasureSqlService, () => {
     expect(sql).toContain("min(e.place0)");
     // The distinct values of a counted field, numbered.
     expect(sql).toContain(
-      "(values (cast('boundary' as uuid), 0), (cast('progressive' as uuid), 1)) as p(tag_id, path)",
+      "(values (cast('boundary' as uuid), 0), (cast('progressive' as uuid), 1)) as p(attribute_id, path)",
     );
   });
 

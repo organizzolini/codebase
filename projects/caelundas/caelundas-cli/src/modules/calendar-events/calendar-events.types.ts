@@ -2,7 +2,7 @@
 import type {
   CalendarEdge,
   CalendarEvent,
-  CalendarEventTag,
+  CalendarEventAttribute,
 } from "@codebase/caelundas-db";
 import type { PostgresqlUpdatableEntity } from "@codebase/persistence";
 import type { Moment } from "moment-timezone";
@@ -18,8 +18,8 @@ export type CalendarEventRow = Omit<
 
 /** Upsert link from an event to a tag node. */
 export type CalendarEventTagLink = Pick<
-  CalendarEventTag,
-  "calendarEventId" | "tagId"
+  CalendarEventAttribute,
+  "attributeId" | "calendarEventId"
 >;
 
 /** A detected event, in iCalendar terms, before its row. */

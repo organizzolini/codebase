@@ -18,8 +18,8 @@ export async function findStoredEvents(
           '{}'
         ) as tags
       from calendar_events as e
-      left join calendar_event_tags as l on l.calendar_event_id = e.id
-      left join tags as t on t.id = l.tag_id
+      left join calendar_event_attributes as l on l.calendar_event_id = e.id
+      left join attributes as t on t.id = l.attribute_id
       where e.latitude = $1
         and e.longitude = $2
         and e."start" < $3

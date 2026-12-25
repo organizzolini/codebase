@@ -218,8 +218,8 @@ describe(CalendarEventsService, () => {
           tagIds,
         ),
       ).toStrictEqual([
-        { calendarEventId: "event", tagId: "sun" },
-        { calendarEventId: "event", tagId: "cycle" },
+        { attributeId: "sun", calendarEventId: "event" },
+        { attributeId: "cycle", calendarEventId: "event" },
       ]);
     });
 

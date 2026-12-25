@@ -5,7 +5,7 @@ import { In, Repository } from "typeorm";
 import {
   CaelundasDatabaseService,
   CalendarEvent,
-  CalendarEventTag,
+  CalendarEventAttribute,
 } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
@@ -78,7 +78,7 @@ export class CalendarEventsService {
     eventIds: readonly string[],
     links: readonly CalendarEventTagLink[],
   ): Promise<void> {
-    await manager.getRepository(CalendarEventTag).delete({
+    await manager.getRepository(CalendarEventAttribute).delete({
       calendarEventId: In([...eventIds]),
     });
 
@@ -90,7 +90,7 @@ export class CalendarEventsService {
       await manager
         .createQueryBuilder()
         .insert()
-        .into(CalendarEventTag)
+        .into(CalendarEventAttribute)
         .values(links.slice(offset, offset + CALENDAR_EVENT_TAG_BATCH_SIZE))
         .orIgnore()
         .execute();
@@ -258,8 +258,8 @@ export class CalendarEventsService {
           );
         }
         links.set(`${calendarEventId}\u0000${tagId}`, {
+          attributeId: tagId,
           calendarEventId,
-          tagId,
         });
       }
     }

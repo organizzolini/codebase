@@ -144,7 +144,7 @@ export class MeasureSqlService {
       if (aggregate === "union" || aggregate === "clipped-union") {
         joined.push(this.compileCovered(measure, options));
       } else if (aggregate === "distinct-tags") {
-        joined.push(this.compileTagged(options, [slug, "l.tag_id", ""]));
+        joined.push(this.compileTagged(options, [slug, "l.attribute_id", ""]));
       } else {
         const period = isSpanned ? PERIOD_AGGREGATES[slug] : undefined;
         const value = this.compileAggregate(aggregate, measure, spanLength);
@@ -184,7 +184,7 @@ export class MeasureSqlService {
         return [];
       }
 
-      const values = ` join (values ${pairs.join(", ")}) as p(tag_id, path) on p.tag_id = l.tag_id`;
+      const values = ` join (values ${pairs.join(", ")}) as p(attribute_id, path) on p.attribute_id = l.attribute_id`;
       const name = `distinct_tag${String(at)}`;
 
       return [this.compileTagged(options, [name, "p.path", values])];
@@ -274,7 +274,7 @@ export class MeasureSqlService {
   public compileProgressive(index: TagIndex, links: string): string {
     const id = index.idByKey.get(PROGRESSIVE_TAG_KEY);
     const where =
-      id === undefined ? "false" : `l.tag_id = cast('${id}' as uuid)`;
+      id === undefined ? "false" : `l.attribute_id = cast('${id}' as uuid)`;
 
     return `e.id in (select l.calendar_event_id from ${links} l where ${where}) as progressive`;
   }

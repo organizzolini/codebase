@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
+import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
 
 import { TagsModule } from "../tags/tags.module";
 
@@ -17,7 +17,7 @@ import { EventsQueryModule } from "./modules/events-query/events-query.module";
   controllers: [],
   exports: [EventsService],
   imports: [
-    TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
+    TypeOrmModule.forFeature([CalendarEvent, CalendarEventAttribute]),
     EventsQueryModule,
     TagsModule,
   ],

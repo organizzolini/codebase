@@ -1,26 +1,26 @@
-import { Tag } from "@codebase/caelundas-db";
+import { Attribute } from "@codebase/caelundas-db";
 
 import type { DataSource, FindOptionsWhere } from "typeorm";
 
 /** A tag to save: a field, or a value of its `parent`. */
 export interface TagInput {
   name: string;
-  parent?: Tag | undefined;
+  parent?: Attribute | undefined;
   slug: string;
 }
 
 /** What the tests use of a tag repository. */
 export interface TagRepository {
   create: (input: TagInput) => TagInput;
-  findOneByOrFail: (where: FindOptionsWhere<Tag>) => Promise<Tag>;
-  save: (input: TagInput) => Promise<Tag>;
+  findOneByOrFail: (where: FindOptionsWhere<Attribute>) => Promise<Attribute>;
+  save: (input: TagInput) => Promise<Attribute>;
 }
 
 /**
- * Saves tags as a test reads them, `parent` becoming a `tag_edges` row; refresh `tag_trees` before reading it.
+ * Saves tags as a test reads them, `parent` becoming an `attribute_edges` row; refresh `attribute_trees` before reading it.
  */
 export function tagRepository(dataSource: DataSource): TagRepository {
-  const tags = dataSource.getRepository(Tag);
+  const tags = dataSource.getRepository(Attribute);
 
   return {
     create: (input) => input,
@@ -35,7 +35,7 @@ export function tagRepository(dataSource: DataSource): TagRepository {
         if (parent !== undefined) {
           await manager
             .getRepository<{ sourceNode: string; targetNode: string }>(
-              "TagEdge",
+              "AttributeEdge",
             )
             .insert({ sourceNode: parent.id, targetNode: saved.id });
         }
@@ -46,6 +46,6 @@ export function tagRepository(dataSource: DataSource): TagRepository {
 }
 
 /** The key a saved tag takes: its field's key, then its slug. */
-function tagKey(parent: Tag | undefined, slug: string): string {
+function tagKey(parent: Attribute | undefined, slug: string): string {
   return parent === undefined ? slug : `${parent.key}_${slug}`;
 }

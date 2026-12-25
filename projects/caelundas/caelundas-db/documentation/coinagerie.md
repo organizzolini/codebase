@@ -45,6 +45,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **progressive**:
 - **quarter**:
+- **race**: To settle with whichever comes first, the job runs finishing or a timer, as the attribute rename test does to show the runs are still waiting.
 - **regclass**:
 - **season**: A `season_<name>` tag; a span with no other yearly tag is that season's Year Event.
 - **skyfield**: The tables of the real stars and constellations the backdrop draws.

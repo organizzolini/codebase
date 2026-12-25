@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 
-import { Tag } from "@codebase/caelundas-db";
+import { Attribute } from "@codebase/caelundas-db";
 
 import { FacetsService } from "./modules/facets/facets.service";
 import { NaturalOrderService } from "./modules/natural-order/natural-order.service";
@@ -21,7 +21,8 @@ export class TagsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectRepository(Tag) private readonly tagRepository: GraphRepository<Tag>,
+    @InjectRepository(Attribute)
+    private readonly tagRepository: GraphRepository<Attribute>,
     private readonly facetsService: FacetsService,
     private readonly naturalOrderService: NaturalOrderService,
   ) {}
@@ -60,7 +61,7 @@ export class TagsService {
    */
   private async readTags(): Promise<{
     fieldIds: Map<string, string>;
-    tags: Tag[];
+    tags: Attribute[];
   }> {
     const graphs = await this.tagRepository.findConnectedComponents();
     const edges = graphs.flatMap((graph) => graph.edges);
@@ -79,7 +80,7 @@ export class TagsService {
   /**
    * A tag as the index holds it.
    */
-  private toNode(tag: Tag): TagNode {
+  private toNode(tag: Attribute): TagNode {
     return {
       icon: tag.icon ?? null,
       id: tag.id,
@@ -102,7 +103,7 @@ export class TagsService {
    * The path to a tag: its field's path carried to it, or its own for a field.
    */
   private toPath(
-    tag: Tag,
+    tag: Attribute,
     field: null | TagPath,
     fieldId: null | string,
   ): TagPath {

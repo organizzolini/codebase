@@ -19,17 +19,17 @@ Duration minutes and temporality are computed inline by the API's SQL, not store
 
 ## Tag trees
 
-`tags` and `tag_edges` form a directed acyclic graph, a tag may have several parents.
-`tag_trees` is a materialized view over every path of `tag_edges`, one row per
+`attributes` and `attribute_edges` form a directed acyclic graph, a tag may have several parents.
+`attribute_trees` is a materialized view over every path of `attribute_edges`, one row per
 `(ancestor_id, descendant_id)` pair, the tag itself included. Refresh it with
 `CaelundasDatabaseService.refreshViews`, which runs concurrently. The API reads
-ancestors and descendants from it, never from a path. The `tag_edges_guard` and
-`tags_root_guard` triggers keep the graph acyclic and its siblings and roots unique.
+ancestors and descendants from it, never from a path. The `attribute_edges_guard` and
+`attributes_root_guard` triggers keep the graph acyclic and its siblings and roots unique.
 
 ## Analytical copies
 
 `caelundas_analytical` mirrors five tables in DuckLake: `calendar_events`,
-`calendar_event_tags` (with its event's `start`), `tags`, `tag_edges` and `tag_trees`.
+`calendar_event_attributes` (with its event's `start`), `attributes`, `attribute_edges` and `attribute_trees`.
 pg_cron ingests them through `ingest_analytical_data`, a procedure frozen in
 `1798100000000`. A migration that changes one of their columns changes the copy too.
 The README's analytical section has the schema and the ingest schedule.

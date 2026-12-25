@@ -11,9 +11,9 @@ import {
 } from "vitest";
 
 import {
+  Attribute,
   CaelundasDatabaseService,
   CalendarEvent,
-  Tag,
 } from "@codebase/caelundas-db";
 import { LoggerModule } from "@codebase/observability";
 
@@ -81,7 +81,7 @@ describe(
     let database: DatabaseTestingModule;
     let service: CalendarEventsService;
     let repository: Repository<CalendarEvent>;
-    let tags: Repository<Tag>;
+    let tags: Repository<Attribute>;
 
     beforeAll(async () => {
       database = await startCaelundasDatabase([
@@ -90,7 +90,7 @@ describe(
       ]);
       service = database.module.get(CalendarEventsService);
       repository = database.repository(CalendarEvent);
-      tags = database.repository(Tag);
+      tags = database.repository(Attribute);
     }, DATABASE_TIMEOUT_MILLISECONDS);
 
     afterEach(() => {
@@ -158,10 +158,10 @@ describe(
       );
       const ancestors = await repository.manager.query<{ name: string }[]>(
         `select distinct a.name
-        from calendar_event_tags l
+        from calendar_event_attributes l
         inner join calendar_events e on e.id = l.calendar_event_id
-        inner join tag_trees tt on tt.descendant_id = l.tag_id
-        inner join tags a on a.id = tt.ancestor_id
+        inner join attribute_trees tt on tt.descendant_id = l.attribute_id
+        inner join attributes a on a.id = tt.ancestor_id
         where e.name = 'Read model'`,
       );
 
@@ -427,9 +427,9 @@ describe(
       /** Saves a tag; `key` is overridden to let the guards, not the unique key, refuse a repeat. */
       async function tag(
         name: string,
-        parent?: Tag,
+        parent?: Attribute,
         key?: string,
-      ): Promise<Tag> {
+      ): Promise<Attribute> {
         return tagRepository(database.dataSource).save({
           key,
           name,
@@ -440,16 +440,18 @@ describe(
 
       /** The names of the tags the tag trees hold above (or beneath) `node`, itself included, after refreshing it. */
       async function treeOf(
-        node: Tag,
+        node: Attribute,
         direction: "ancestors" | "descendants",
       ): Promise<string[]> {
-        await database.dataSource.query("refresh materialized view tag_trees");
+        await database.dataSource.query(
+          "refresh materialized view attribute_trees",
+        );
         const [near, far] =
           direction === "ancestors"
             ? ["descendant_id", "ancestor_id"]
             : ["ancestor_id", "descendant_id"];
         const rows = await database.dataSource.query<{ name: string }[]>(
-          `select t."name" from tag_trees c join tags t on t.id = c.${far} where c.${near} = $1 order by t."name"`,
+          `select t."name" from attribute_trees c join attributes t on t.id = c.${far} where c.${near} = $1 order by t."name"`,
           [node.id],
         );
 
@@ -463,9 +465,9 @@ describe(
           return undefined;
         }
         const rows = await database.dataSource.query<{ name: string }[]>(
-          `select t."name" from tag_trees c join tags t on t.id = c.ancestor_id
+          `select t."name" from attribute_trees c join attributes t on t.id = c.ancestor_id
         where c.descendant_id = $1
-          and not exists (select 1 from tag_edges e where e.target_node = t.id)`,
+          and not exists (select 1 from attribute_edges e where e.target_node = t.id)`,
           [node.id],
         );
         return rows[0]?.name;
@@ -506,7 +508,7 @@ describe(
           where: { name: In(["rooted a", "rooted b"]) },
         });
         const edges = await database.dataSource
-          .getRepository("TagEdge")
+          .getRepository("AttributeEdge")
           .countBy({ targetNode: In(roots.map(({ id }) => id)) });
 
         expect(roots.map(({ name }) => name)).toStrictEqual([
@@ -786,8 +788,9 @@ describe(
         expect.hasAssertions();
 
         // It only writes the flat tags where old ones are stored, so store one and run it again.
-        await database.dataSource.query(`delete from tags`);
-        // The body links, the section column, then the event move.
+        await database.dataSource.query(`delete from attributes`);
+        // The rename, the body links, the section column, then the event move.
+        await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
@@ -798,7 +801,7 @@ describe(
 
         const stored = async (): Promise<unknown> =>
           database.dataSource.query(
-            `select t.*, array(select source_node from tag_edges where target_node = t.id) as parents from tags t order by t."key"`,
+            `select t.*, array(select source_node from attribute_edges where target_node = t.id) as parents from attributes t order by t."key"`,
           );
         const migrated = await stored();
         const paths = database.module

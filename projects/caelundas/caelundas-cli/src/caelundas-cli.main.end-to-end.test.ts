@@ -274,7 +274,7 @@ describe("main end-to-end suite", () => {
 
       const before = await calendarEvents.find({ order: { name: "ASC" } });
       const links = await database.dataSource.query<{ count: string }[]>(
-        "select count(*) as count from calendar_event_tags",
+        "select count(*) as count from calendar_event_attributes",
       );
       await run(philadelphia, marchFirstHalf);
       const after = await calendarEvents.find({ order: { name: "ASC" } });
@@ -284,7 +284,7 @@ describe("main end-to-end suite", () => {
       );
       await expect(
         database.dataSource.query(
-          "select count(*) as count from calendar_event_tags",
+          "select count(*) as count from calendar_event_attributes",
         ),
       ).resolves.toStrictEqual(links);
     });
@@ -382,11 +382,11 @@ describe("main end-to-end suite", () => {
       const fresh = await dataSource.query<
         { is_direct: boolean; tag_name: string }[]
       >(
-        `select t.name as tag_name, t.id = l.tag_id as is_direct
+        `select t.name as tag_name, t.id = l.attribute_id as is_direct
           from calendar_events as e
-          inner join calendar_event_tags as l on l.calendar_event_id = e.id
-          inner join tag_trees as tt on tt.descendant_id = l.tag_id
-          inner join tags as t on t.id = tt.ancestor_id
+          inner join calendar_event_attributes as l on l.calendar_event_id = e.id
+          inner join attribute_trees as tt on tt.descendant_id = l.attribute_id
+          inner join attributes as t on t.id = tt.ancestor_id
           where e.name = 'Fresh'
           order by t.name`,
       );

@@ -84,6 +84,7 @@ kubelet
 kubernetes
 libpq
 lockfiles
+locktype
 messagebird
 migra
 moby
@@ -124,6 +125,7 @@ preemptible
 projectcalico
 proname
 pronamespace
+prosrc
 psql
 raspberrypi
 readyz

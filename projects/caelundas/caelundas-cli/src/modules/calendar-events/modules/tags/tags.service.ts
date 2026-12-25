@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import _ from "lodash";
 
-import { Tag } from "@codebase/caelundas-db";
+import { Attribute } from "@codebase/caelundas-db";
 
 import { TagPathsService } from "../tag-paths/tag-paths.service";
 
@@ -23,7 +23,8 @@ export class TagsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectRepository(Tag) private readonly tagRepository: GraphRepository<Tag>,
+    @InjectRepository(Attribute)
+    private readonly tagRepository: GraphRepository<Attribute>,
     private readonly tagMetadataService: TagMetadataService,
     private readonly tagPathsService: TagPathsService,
   ) {}
@@ -97,7 +98,7 @@ export class TagsService {
   }
 
   /** Records stored nodes, each value under its field. */
-  private recordGraph(known: KnownTags, graph: GraphSubgraph<Tag>): void {
+  private recordGraph(known: KnownTags, graph: GraphSubgraph<Attribute>): void {
     const parents = new Map(
       graph.edges.map(({ source, target }) => [String(target), String(source)]),
     );
@@ -139,8 +140,8 @@ export class TagsService {
     const [field, value] = path;
     const slug = this.claimSlug(known.slugs, parentId, name);
     const fields = this.tagMetadataService.tagFields(path);
-    const saved = await manager.getRepository(Tag).save(
-      manager.create(Tag, {
+    const saved = await manager.getRepository(Attribute).save(
+      manager.create(Attribute, {
         ...fields,
         // Only a field or a value is saved, so a path's key is its slugs.
         key: tagSlugPath(value === undefined ? [field] : [field, value]),
@@ -171,7 +172,7 @@ export class TagsService {
     const wanted = this.tagMetadataService.tagFields(node.path);
 
     if (!_.isEqual(known.fields.get(node.id), wanted)) {
-      await manager.getRepository(Tag).update(node.id, wanted);
+      await manager.getRepository(Attribute).update(node.id, wanted);
       known.fields.set(node.id, wanted);
     }
   }

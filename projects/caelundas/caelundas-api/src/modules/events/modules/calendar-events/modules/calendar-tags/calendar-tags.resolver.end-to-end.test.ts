@@ -11,7 +11,7 @@ import {
 import { tagRepository } from "../../../../../../../testing/tags/tag-repository";
 
 import type { EventsApplication } from "../../../../../../../testing/events-application";
-import type { Tag } from "@codebase/caelundas-db";
+import type { Attribute } from "@codebase/caelundas-db";
 
 /** Full GraphQL shape of one EventTagRoot. */
 interface TagRootAnswer {
@@ -93,9 +93,9 @@ const TAGS_QUERY = `
  */
 describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
-  let blockedTag: Tag;
-  let unselectableTag: Tag;
-  let unsortableTag: Tag;
+  let blockedTag: Attribute;
+  let unselectableTag: Attribute;
+  let unsortableTag: Attribute;
 
   /** Executes tags and fails if any GraphQL error occurs. */
   async function readTags(
@@ -129,7 +129,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
       tags.create({ name: "HiddenSort", slug: "hidden-sort" }),
     );
 
-    const rawTags = application.database.dataSource.getRepository("Tag");
+    const rawTags = application.database.dataSource.getRepository("Attribute");
 
     await rawTags.update(blockedTag.id, {
       isFilterable: false,

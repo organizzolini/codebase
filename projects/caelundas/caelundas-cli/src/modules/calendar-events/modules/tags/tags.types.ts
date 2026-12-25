@@ -44,7 +44,7 @@ export interface TagDefinition {
   section?: string;
 }
 
-/** One row of `tag_edges`: a parent and its child. */
+/** One row of `attribute_edges`: a parent and its child. */
 export interface TagEdgeRow {
   sourceNode: string;
   targetNode: string;

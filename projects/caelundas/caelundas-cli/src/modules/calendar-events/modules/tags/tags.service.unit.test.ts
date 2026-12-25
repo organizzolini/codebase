@@ -1,7 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { Tag } from "@codebase/caelundas-db";
+import { Attribute } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TAG_PATHS_PROVIDERS } from "../../../../../testing/support/tag-paths";
@@ -16,7 +16,7 @@ describe(TagsService, () => {
     const { instance } = await buildTestingModule(TagsService, {
       providers: [
         ...TAG_PATHS_PROVIDERS,
-        { provide: getRepositoryToken(Tag), useValue: {} },
+        { provide: getRepositoryToken(Attribute), useValue: {} },
         TagPathsService,
       ],
     });
@@ -45,7 +45,7 @@ describe(TagsService, () => {
       providers: [
         ...TAG_PATHS_PROVIDERS,
         {
-          provide: getRepositoryToken(Tag),
+          provide: getRepositoryToken(Attribute),
           useValue: {
             findConnectedComponents: vi
               .fn<() => Promise<object[]>>()

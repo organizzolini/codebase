@@ -3,14 +3,14 @@ import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
 import {
+  type Attribute,
   CAELUNDAS_DATABASE_ENTITIES,
   CAELUNDAS_DATABASE_MIGRATIONS,
   CAELUNDAS_PROJECT,
   CaelundasDatabaseModule,
   CaelundasDatabaseService,
   CalendarEvent,
-  CalendarEventTag,
-  type Tag,
+  CalendarEventAttribute,
 } from "@codebase/caelundas-db";
 import {
   pauseCronJob,
@@ -56,21 +56,21 @@ export interface EventsApplication {
 
 /** The tags {@link seedFilterTags} adds, by name. */
 export interface FilterTags {
-  readonly aries: Tag;
-  readonly aspectRank: Tag;
-  readonly bodyType: Tag;
-  readonly harmonic: Tag;
-  readonly harmonic2: Tag;
-  readonly harmonic6: Tag;
-  readonly harmonic12: Tag;
-  readonly luminary: Tag;
-  readonly major: Tag;
-  readonly moon: Tag;
-  readonly planet: Tag;
-  readonly sign: Tag;
-  readonly signPortion: Tag;
-  readonly taurus: Tag;
-  readonly whole: Tag;
+  readonly aries: Attribute;
+  readonly aspectRank: Attribute;
+  readonly bodyType: Attribute;
+  readonly harmonic: Attribute;
+  readonly harmonic2: Attribute;
+  readonly harmonic6: Attribute;
+  readonly harmonic12: Attribute;
+  readonly luminary: Attribute;
+  readonly major: Attribute;
+  readonly moon: Attribute;
+  readonly planet: Attribute;
+  readonly sign: Attribute;
+  readonly signPortion: Attribute;
+  readonly taurus: Attribute;
+  readonly whole: Attribute;
 }
 
 /** The body of a GraphQL response: data, errors, or both. */
@@ -81,7 +81,7 @@ export interface InsertedEvent {
   readonly end: string;
   readonly name: string;
   readonly start: string;
-  readonly tags: readonly Tag[];
+  readonly tags: readonly Attribute[];
   readonly timezone?: string;
 }
 
@@ -98,7 +98,7 @@ export async function ingestAnalyticalData(
 ): Promise<void> {
   const ingest = async (): Promise<void> => {
     await database.dataSource.query(
-      `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_tags', 'tags', 'tag_edges', 'tag_trees'])`,
+      `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_attributes', 'attributes', 'attribute_edges', 'attribute_trees'])`,
     );
   };
 
@@ -158,7 +158,7 @@ export async function refreshTagViews(
  */
 export async function seedEvents(
   database: DatabaseTestingModule,
-): Promise<Record<string, Tag>> {
+): Promise<Record<string, Attribute>> {
   const { field, value } = tagSaver(database);
   const body = await field("Body", "body");
   const mars = await value(body, "Mars", "mars");
@@ -253,7 +253,7 @@ export async function seedFilterTags(
     await value(await field(name, slug), "Advancing", "advancing");
   }
 
-  const given: [string, Tag[]][] = [
+  const given: [string, Attribute[]][] = [
     ["Moon Conjunct Mars", [major, mars, moon, luminary, planet, harmonic2]],
     ["Sun Enters Aries", [whole, harmonic12, aries]],
     ["Mars Retrograde", [planet, whole, taurus]],
@@ -350,7 +350,7 @@ export async function startEventsApplication(
 export async function tagCalendarEvent(
   database: DatabaseTestingModule,
   event: CalendarEvent | string,
-  tags: readonly Tag[],
+  tags: readonly Attribute[],
 ): Promise<void> {
   const found =
     typeof event === "string"
@@ -361,15 +361,15 @@ export async function tagCalendarEvent(
 
   for (const tag of tags) {
     await database
-      .repository(CalendarEventTag)
-      .insert({ calendarEventId: found.id, tagId: tag.id });
+      .repository(CalendarEventAttribute)
+      .insert({ attributeId: tag.id, calendarEventId: found.id });
   }
 }
 
 /** Saves fields and their values. */
 function tagSaver(database: DatabaseTestingModule): {
-  field: (name: string, slug: string) => Promise<Tag>;
-  value: (field: Tag, name: string, slug: string) => Promise<Tag>;
+  field: (name: string, slug: string) => Promise<Attribute>;
+  value: (field: Attribute, name: string, slug: string) => Promise<Attribute>;
 } {
   const tags = tagRepository(database.dataSource);
 
