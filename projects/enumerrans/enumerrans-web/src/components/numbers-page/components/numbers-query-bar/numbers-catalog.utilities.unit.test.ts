@@ -19,6 +19,7 @@ import type { QueryAttribute } from "@codebase/presentation";
 
 const EMPTY: NumbersCatalog = {
   attributes: [],
+  defaultSelecting: { attributes: ["ds", "mean"] },
   displays: [],
   layouts: [],
   tags: [],
@@ -51,11 +52,9 @@ describe("numbers-catalog utilities", () => {
     expect(
       toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
     ).toStrictEqual({ depth: 1, selecting, sorting: undefined });
-    expect(toQueryDefaults(catalog, value).selecting.attributes).toStrictEqual([
-      "divisor-count",
-      "divisor-sum",
-      "aliquot-sum",
-    ]);
+    expect(toQueryDefaults(catalog, value).selecting).toStrictEqual(
+      EMPTY.defaultSelecting,
+    );
   });
 
   describe(toQueryCatalog, () => {
@@ -79,6 +78,22 @@ describe("numbers-catalog utilities", () => {
         "perfect-family",
         "aliquot-fates",
       ]);
+    });
+
+    it("selects by default the attributes the API marks, in its order", () => {
+      const marked = { isSelectingDefault: true };
+      const catalog = toQueryCatalog({
+        ...api,
+        attributes: [
+          toRow("b", "B", marked),
+          toRow("c", "C"),
+          toRow("a", "A", marked),
+        ],
+      });
+
+      expect(catalog.defaultSelecting).toStrictEqual({
+        attributes: ["b", "a"],
+      });
     });
 
     it("links the OEIS sequences and leaves out an empty note", () => {
@@ -105,7 +120,6 @@ describe("numbers-catalog utilities", () => {
           links: [{ href: "https://oeis.org/A007953", label: "A007953" }],
           name: "Digit sum",
           note: undefined,
-          select: { heading: "Fields" },
           slug: "ds",
           strips: ["filter", "select", "sort"],
         },
@@ -150,22 +164,23 @@ describe("numbers-catalog utilities", () => {
       ]);
     });
 
-    it("puts each attribute under its root, and its steps under ranges", () => {
-      expect(toSlugs(CATALOG.attributes.slice(-5))).toStrictEqual([
+    it("puts each attribute and grouping step under its root's name", () => {
+      expect(toSlugs(CATALOG.attributes.slice(-7))).toStrictEqual([
         "digit-sum",
-        "divisor-count",
-        "repetend-length",
         "parity",
         "size",
+        "divisor-count",
+        "divisor-sum",
+        "aliquot-sum",
+        "repetend-length",
       ]);
       expect(find("abundance")).toMatchObject({
         category: "Aliquot",
         picksLeaves: true,
-        select: { heading: "Tags" },
       });
       expect(find("quasi-abundance").category).toBe("Quasi aliquot");
       expect(find("parity")).toMatchObject({
-        category: "Values in ranges",
+        category: "Number",
         discrete: {
           options: [
             { name: "even", slug: "even" },
@@ -202,13 +217,20 @@ describe("numbers-catalog utilities", () => {
         "loop-type",
         "quasi-abundance",
       ];
-      const fields = ["digit-sum", "divisor-count", "repetend-length"];
+      const rest = [
+        "divisor-count",
+        "divisor-sum",
+        "aliquot-sum",
+        "repetend-length",
+      ];
+      const fields = ["digit-sum", ...rest];
 
       expect(inStrip("filter")).toStrictEqual([
         ...listed,
-        ...fields,
+        "digit-sum",
         "parity",
         "size",
+        ...rest,
       ]);
       expect(inStrip("group")).toStrictEqual([...listed, "parity", "size"]);
       expect(inStrip("sort")).toStrictEqual([
@@ -270,9 +292,7 @@ describe("numbers-catalog utilities", () => {
 
       expect(toShown({ ...EMPTY, views }, value).shown).toStrictEqual({
         ...value,
-        selecting: {
-          attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
-        },
+        selecting: EMPTY.defaultSelecting,
         sorting,
       });
     });

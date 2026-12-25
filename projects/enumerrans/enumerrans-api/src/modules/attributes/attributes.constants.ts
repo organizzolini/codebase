@@ -98,6 +98,7 @@ const ATTRIBUTE_ROWS = ATTRIBUTES.map((attribute) => {
     isGroupable: steps.length > 0,
     isMultivalued: false,
     isSelectable: true,
+    isSelectingDefault: attribute.isSelectingDefault === true,
     isSortable: true,
     operators: [...NUMBER_ATTRIBUTE_OPERATORS],
     valueType: AttributeValueType.NUMBER,

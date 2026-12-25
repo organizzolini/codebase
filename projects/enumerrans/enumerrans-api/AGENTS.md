@@ -14,7 +14,7 @@
 
 ## Modules
 
-- `attributes`, `numbers` and `number`: one per query. `levels` reads the headings `numbers` answers. `attributes` offers `@codebase/interface/attributes` types extended there, and lists core's roots, attributes and values; its strips must match what `numbers-query` accepts, which a unit test calls both to check.
+- `attributes`, `numbers` and `number`: one per query. `levels` reads the headings `numbers` answers. `attributes` offers `@codebase/interface/attributes` types extended there, and lists core's roots, attributes and values (values in tag rank order, which the menus nest by); its strips must match what `numbers-query` accepts, which a unit test calls both to check.
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
 - A root as a grouping level stands for its groupable attributes, and a number attribute for its first bucket set, once, in `requests.utilities.ts`.
 - `requests`: the query's validation. Views are the web's alone, so `viewing` is refused. `cors`: the allowed browser origins.

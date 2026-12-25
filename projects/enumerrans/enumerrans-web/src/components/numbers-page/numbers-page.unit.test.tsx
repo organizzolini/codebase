@@ -233,7 +233,7 @@ describe(NumbersPage, () => {
       within(aliquot).getByRole("treeitem", { name: "Abundance" }),
     ).toBeDefined();
     expect(
-      within(tree).getByRole("treeitem", { name: "Values in ranges" }),
+      within(under(tree, "Number")).getByRole("treeitem", { name: "Parity" }),
     ).toBeDefined();
   });
 
@@ -263,8 +263,8 @@ describe(NumbersPage, () => {
         ({ slug }) => slug === row.parents?.[0]?.slug,
       );
 
-      const tags = walk(await openMenu("Select"), "Tags");
-      const attribute = walk(under(tags, root?.name ?? ""), row.name);
+      const tree = await openMenu("Select");
+      const attribute = walk(under(tree, root?.name ?? ""), row.name);
 
       expect(
         within(attribute)
@@ -282,12 +282,30 @@ describe(NumbersPage, () => {
     },
   );
 
+  it.each(["Filter", "Select"])(
+    "heads the %s menu with the roots' names alone",
+    async (strip) => {
+      serveNumbersApi();
+      renderPage();
+      const tree = await openMenu(strip);
+
+      for (const root of ["Number", "Perfection", "Aliquot"]) {
+        expect(under(tree, root)).toBeDefined();
+      }
+      for (const heading of ["Tags", "Fields", "Values in ranges"]) {
+        expect(
+          within(tree).queryByRole("treeitem", { name: heading }),
+        ).toBeNull();
+      }
+    },
+  );
+
   it("selects every value of an attribute by its box", async () => {
     serveNumbersApi();
     renderPage();
 
-    const tags = walk(await openMenu("Select"), "Tags");
-    const abundance = walk(under(tags, "Aliquot"), "Abundance");
+    const tree = await openMenu("Select");
+    const abundance = walk(under(tree, "Aliquot"), "Abundance");
     const [own] = within(abundance).getAllByTestId("query-option-box");
     fireEvent.click(own ?? abundance);
 
@@ -306,10 +324,7 @@ describe(NumbersPage, () => {
 
     walk(under(tree, "Aliquot"), "Abundant type");
     // A category starts open, so it is not pressed.
-    const parity = walk(
-      within(tree).getByRole("treeitem", { name: "Values in ranges" }),
-      "Parity",
-    );
+    const parity = walk(under(tree, "Number"), "Parity");
     await settleGraphqlMockServer();
 
     expect(

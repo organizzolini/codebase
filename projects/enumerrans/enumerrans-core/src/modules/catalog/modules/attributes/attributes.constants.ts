@@ -110,7 +110,10 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     values: ["terminates", "in-a-loop", "joins-a-loop", "unresolved"],
   },
   "aliquot-length": fieldAttribute("aliquot-length", "aliquot", 27),
-  "aliquot-sum": fieldAttribute("aliquot-sum", "aliquot", 26),
+  "aliquot-sum": {
+    ...fieldAttribute("aliquot-sum", "aliquot", 26),
+    isSelectingDefault: true,
+  },
   "bi-unitary-divisor-sum": fieldAttribute(
     "bi-unitary-divisor-sum",
     "divisors",
@@ -137,7 +140,10 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     slug: "divisor-average-type",
     values: ["harmonic", "sublime"],
   },
-  "divisor-count": fieldAttribute("divisor-count", "divisors", 5),
+  "divisor-count": {
+    ...fieldAttribute("divisor-count", "divisors", 5),
+    isSelectingDefault: true,
+  },
   "divisor-rich": {
     name: "Divisor-rich",
     note: "Numbers with unusually many or large divisors for their size.",
@@ -151,7 +157,10 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
       "robin-violator",
     ],
   },
-  "divisor-sum": fieldAttribute("divisor-sum", "divisors", 6),
+  "divisor-sum": {
+    ...fieldAttribute("divisor-sum", "divisors", 6),
+    isSelectingDefault: true,
+  },
   "exact-ratio-type": {
     name: "Exact Ratio",
     note: "Numbers whose sigma(n) / n hits an exact ratio.",

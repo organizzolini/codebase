@@ -14,6 +14,7 @@
 - The query client also keeps each level of headings and page of rows, by its query, path and page, so reopening a heading asks nothing.
 - `numbers-query-bar/numbers-catalog.utilities.ts` maps the API's roots, attributes and values to the menus once; a link is checked against the same catalog. A root only names a category.
 - A selected slug is a tag column unless it is a number attribute.
+- Menu headings are the API's root names and the default selection its `isSelectingDefault` rows; the site names no attribute but in its views.
 - The view's or default selection is added for drawing and reading only; never write it to the link.
 - Table rows are drawn by early returns, since every component's markup is a `div`.
 - `MAX_NUMBER` in `number-page.constants.ts` is the not-found bound. It matches `enumerrans-cli`'s default `--max`; change them together.

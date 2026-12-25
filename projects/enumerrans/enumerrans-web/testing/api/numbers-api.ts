@@ -95,8 +95,11 @@ export const FIXTURE_ATTRIBUTES: Omit<
       oeis: ["A007953"],
     }),
     field("divisor-count", "Divisor count", {
+      isSelectingDefault: true,
       note: "How many divisors it has.",
     }),
+    field("divisor-sum", "Divisor sum", { isSelectingDefault: true }),
+    field("aliquot-sum", "Aliquot sum", { isSelectingDefault: true }),
     field("repetend-length", "Repetend length", {
       note: "The digits that repeat in 1/n, when it has a repetend.",
     }),
@@ -120,6 +123,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 3 },
         { slug: "divisor-count", value: 6 },
+        { slug: "divisor-sum", value: 28 },
+        { slug: "aliquot-sum", value: 16 },
         { slug: "repetend-length", value: null },
       ],
       partners: [],
@@ -138,6 +143,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 12 },
         { slug: "divisor-count", value: 8 },
+        { slug: "divisor-sum", value: 288 },
+        { slug: "aliquot-sum", value: 150 },
         { slug: "repetend-length", value: null },
       ],
       partners: [],
@@ -158,6 +165,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 4 },
         { slug: "divisor-count", value: 12 },
+        { slug: "divisor-sum", value: 504 },
+        { slug: "aliquot-sum", value: 284 },
         { slug: "repetend-length", value: null },
       ],
       partners: [284],
@@ -172,6 +181,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 14 },
         { slug: "divisor-count", value: 6 },
+        { slug: "divisor-sum", value: 504 },
+        { slug: "aliquot-sum", value: 220 },
         { slug: "repetend-length", value: null },
       ],
       partners: [220],

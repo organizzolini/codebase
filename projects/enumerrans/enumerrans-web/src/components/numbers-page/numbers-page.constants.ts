@@ -32,14 +32,6 @@ export const DEFAULT_SORT = {
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 
-/** What a query that names no selection selects. */
-export const DEFAULT_SELECTING = {
-  attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
-};
-
-/** The Select menu's branch for what has a value. */
-export const FIELDS_HEADING = "Fields";
-
 /** An attribute's last option: numbers holding none of its values. */
 export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
   name: "Other",
@@ -47,12 +39,6 @@ export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
   slug: "other",
   solo: true,
 };
-
-/** The Group and Filter menus' heading over the bucket sets. */
-export const BUCKETS_CATEGORY = "Values in ranges";
-
-/** The Select menu's branch for what a number is or is not. */
-export const TAGS_HEADING = "Tags";
 
 /** The layout a link names none for. */
 export const DEFAULT_LAYOUT = "list";

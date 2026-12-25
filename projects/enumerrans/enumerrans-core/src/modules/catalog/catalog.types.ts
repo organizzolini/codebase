@@ -13,6 +13,8 @@ export type AttributeDefinition = (
       readonly field: FieldSlug;
       /** The bucket sets its numbers group by. */
       readonly groupingSteps: readonly BucketSlug[];
+      /** Whether a query naming no selection returns it. */
+      readonly isSelectingDefault?: true;
     }
 ) & {
   readonly name: string;

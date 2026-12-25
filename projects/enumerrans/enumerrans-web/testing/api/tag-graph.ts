@@ -73,6 +73,7 @@ export function toRow(
     isGroupable: false,
     isNumeric: false,
     isSelectable: false,
+    isSelectingDefault: false,
     isSortable: false,
     name,
     note: "",

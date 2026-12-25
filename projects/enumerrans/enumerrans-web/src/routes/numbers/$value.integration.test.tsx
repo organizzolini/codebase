@@ -50,12 +50,18 @@ describe("$value", () => {
       within(fields)
         .getAllByRole("term")
         .map((term) => term.textContent),
-    ).toStrictEqual(["Digit sum", "Divisor count", "Repetend length"]);
+    ).toStrictEqual([
+      "Digit sum",
+      "Divisor count",
+      "Divisor sum",
+      "Aliquot sum",
+      "Repetend length",
+    ]);
     expect(
       within(fields)
         .getAllByRole("definition")
         .map((definition) => definition.firstElementChild?.textContent),
-    ).toStrictEqual(["3", "6", "—"]);
+    ).toStrictEqual(["3", "6", "28", "16", "—"]);
     expect(within(fields).getByText("The sum of its digits.")).toBeDefined();
     expect(within(fields).getByText("How many divisors it has.")).toBeDefined();
 

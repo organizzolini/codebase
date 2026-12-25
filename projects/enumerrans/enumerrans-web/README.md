@@ -49,7 +49,8 @@ A heading or page with no answer yet draws skeletons of what it will hold, and o
 read is drawn at once. Turning a page keeps only the total, and so the pager, which stays
 where it was. A failed page offers to try again.
 
-A query that names no selection shows divisor count, divisor sum and aliquot sum.
+A query that names no selection shows what the API marks with `isSelectingDefault`, in its
+order: divisor count, divisor sum and aliquot sum.
 
 The link keeps the whole query, including which headings are open and their pages (`open`,
 keyed by the headings' filters joined by `>`) and which strips are folded (`folded`).
@@ -73,13 +74,13 @@ The menus draw the API's three levels, built from one `attributes` request that 
 the limits, the metrics and every option, so no menu asks for more: an attribute sits under
 its root's name, and its values are its options, in its own order. A value several
 attributes list, such as Perfect, appears under each. Each value shows its count of numbers;
-one no number holds is greyed and cannot be picked. Attributes come root by root, then the
-bucket sets under "Values in ranges".
+one no number holds is greyed and cannot be picked. Attributes come root by root, each
+number followed by its bucket sets, under the same root.
 
 ## Select menu
 
-The select menu offers the values as a tree under "Tags", then the numbers under "Fields",
-and the metrics, which each heading shows for the numbers under it. Ticking an attribute
+The select menu offers, under each root, its numbers and its attributes' values, then the
+metrics, which each heading shows for the numbers under it. Ticking an attribute
 picks all its values. Metrics show nothing in a query without groups, and are sent as the
 `numbers` query's `metrics` argument. The query bar draws no display strip while the catalog
 of displays is empty, as it is today.
@@ -87,8 +88,8 @@ of displays is empty, as it is today.
 ## Filter menu
 
 The filter menu lists each attribute with its values: Weird is `abundant-type` IS `weird`.
-Bucket sets sit under "Values in ranges", and their filters are the buckets that hold
-numbers, from each number's grouping steps. A number filters by range.
+A bucket set's filters are the buckets that hold numbers, from each number's grouping
+steps. A number filters by range.
 
 An attribute's options end in Other, the numbers holding none of its values, which no
 bulk pick takes.

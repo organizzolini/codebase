@@ -234,4 +234,32 @@ describe("attributes", () => {
       weird: ["abundant"],
     });
   });
+
+  it("selects three numbers when a query names no selection", () => {
+    const selected = ATTRIBUTES.filter(
+      (attribute) =>
+        "isSelectingDefault" in attribute && attribute.isSelectingDefault,
+    );
+
+    expect(selected.map(({ slug }) => slug)).toStrictEqual([
+      "divisor-count",
+      "divisor-sum",
+      "aliquot-sum",
+    ]);
+  });
+
+  it.each(ROOTS)(
+    "names no two rows of $slug alike, grouping steps among them",
+    ({ slug: root }) => {
+      const names = ATTRIBUTES.flatMap((attribute) => {
+        if (attribute.root !== root) return [];
+        const field = "field" in attribute ? attribute.field : undefined;
+        const steps = BUCKETS.filter((bucket) => bucket.field === field);
+
+        return [attribute.name, ...steps.map(({ name }) => name)];
+      });
+
+      expect(new Set(names).size).toBe(names.length);
+    },
+  );
 });

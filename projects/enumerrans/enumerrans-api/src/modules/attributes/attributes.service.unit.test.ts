@@ -552,4 +552,17 @@ describe(AttributesService, () => {
       sortingLevels: SORTING_MAXIMUM_LEVELS,
     });
   });
+
+  it("marks the numbers a query selects when it names none", async () => {
+    const service = await build();
+    const selected = service
+      .findAll()
+      .attributes.filter(({ isSelectingDefault }) => isSelectingDefault);
+
+    expect(selected.map(({ slug }) => slug)).toStrictEqual([
+      "divisor-count",
+      "divisor-sum",
+      "aliquot-sum",
+    ]);
+  });
 });

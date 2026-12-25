@@ -6,14 +6,10 @@ import {
 } from "@codebase/presentation";
 
 import {
-  BUCKETS_CATEGORY,
-  DEFAULT_SELECTING,
   DEFAULT_SORT,
-  FIELDS_HEADING,
   LAYOUTS,
   OTHER_OPTION,
   SORTS,
-  TAGS_HEADING,
   VALUE_SORT,
   VIEWS,
 } from "../../numbers-page.constants";
@@ -65,6 +61,7 @@ export function toGroupingLevels(
 /** The query bar's catalog, with no way to display yet. */
 export function toQueryCatalog(api: ApiAttributes): NumbersCatalog {
   const orders = [VALUE_SORT];
+  const selected: string[] = [];
   const tags: string[] = [];
   const attributes = toAttributes(api.attributes);
 
@@ -73,12 +70,14 @@ export function toQueryCatalog(api: ApiAttributes): NumbersCatalog {
   }
 
   // A number's tags are every slug that is not a number attribute's.
-  for (const { slug, valueType } of api.attributes) {
+  for (const { isSelectingDefault, slug, valueType } of api.attributes) {
+    if (isSelectingDefault) selected.push(slug);
     if (valueType !== "NUMBER") tags.push(slug);
   }
 
   return {
     attributes,
+    defaultSelecting: { attributes: selected },
     defaultSort: DEFAULT_SORT,
     displays: [],
     // The API orders numbers by one column, so these replace each other.
@@ -101,7 +100,7 @@ export function toQueryDefaults(
 
   return {
     depth: toGroupingLevels(catalog, value).length,
-    selecting: view?.selecting ?? DEFAULT_SELECTING,
+    selecting: view?.selecting ?? catalog.defaultSelecting,
     sorting: view?.sorting,
   };
 }
@@ -168,13 +167,12 @@ export function toUnknownError(
 // 🔏 Private Functions
 
 /**
- * The API's rows as the strips read them, in the API's order, then every
- * grouping step. A root only names a category.
+ * The API's rows as the strips read them, in the API's order, each number
+ * before its grouping steps. A root only names a category.
  */
 function toAttributes(rows: readonly ApiAttribute[]): QueryAttribute[] {
   const names = new Map<string, string>();
   const attributes: QueryAttribute[] = [];
-  const steps: QueryAttribute[] = [];
 
   for (const row of rows) {
     names.set(row.slug, row.name);
@@ -186,11 +184,11 @@ function toAttributes(rows: readonly ApiAttribute[]): QueryAttribute[] {
       row.valueType === "CATEGORY"
         ? toCategory(row, category, toOptions(row.slug, rows))
         : toColumn(row, category),
+      ...toSteps(row, category),
     );
-    steps.push(...toSteps(row));
   }
 
-  return [...attributes, ...steps];
+  return attributes;
 }
 
 /**
@@ -212,7 +210,6 @@ function toCategory(
     category,
     discrete: { options: [...options, OTHER_OPTION] },
     picksLeaves: true,
-    select: { heading: TAGS_HEADING },
     strips: [...strips, "select"],
   };
 }
@@ -230,7 +227,6 @@ function toColumn(
       ...toOption(row),
       category,
       continuous: { kind: "number" },
-      select: { heading: FIELDS_HEADING },
       // Grouped by through its steps, each a row of its own.
       strips: ["filter", "select", "sort"],
     };
@@ -240,7 +236,6 @@ function toColumn(
     ...toOption(row),
     ...toCounted(row),
     parents: row.parents?.map(({ slug }) => slug),
-    select: { heading: TAGS_HEADING },
     strips: ["select"],
   };
 }
@@ -298,7 +293,10 @@ function toOptions(
 }
 
 /** A number's grouping steps, their buckets the options. */
-function toSteps({ groupingSteps, oeis }: ApiAttribute): QueryAttribute[] {
+function toSteps(
+  { groupingSteps, oeis }: ApiAttribute,
+  category: string | undefined,
+): QueryAttribute[] {
   const steps: QueryAttribute[] = [];
 
   for (const step of groupingSteps ?? []) {
@@ -307,7 +305,7 @@ function toSteps({ groupingSteps, oeis }: ApiAttribute): QueryAttribute[] {
     for (const { name, slug } of step.buckets) options.push({ name, slug });
     steps.push({
       ...toOption({ ...step, oeis }),
-      category: BUCKETS_CATEGORY,
+      category,
       discrete: { options },
       strips: ["filter", "group"],
     });

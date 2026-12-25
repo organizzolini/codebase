@@ -15,6 +15,7 @@ query Attributes {
       isFilterable
       isGroupable
       isSelectable
+      isSelectingDefault
       isSortable
       name
       note
