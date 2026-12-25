@@ -1,10 +1,9 @@
-import * as fs from "node:fs/promises";
-
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -30,32 +29,16 @@ export class PerseusCommand extends CommandRunner {
   ) {
     super();
     this.logger.setContext(PerseusCommand.name);
-
-    this.errorLogFilePath =
-      this.logger.createTimestampedOutputLogFilePath("perseus");
   }
 
   // 🔐 Private Fields
 
-  private readonly errorLogFilePath: string;
   private readonly sourceHost =
     "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/";
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Append source download error log for Perseus source ingestion.
-   */
-  private async appendSourceDownloadErrorLog(
-    xmlPath: string,
-    error: unknown,
-  ): Promise<void> {
-    const { logLine } = this.logger.buildErrorLogEntry(xmlPath, error);
-    this.logger.error("📥 Failed downloading", String(error), { xmlPath });
-    await fs.appendFile(this.errorLogFilePath, logLine);
-  }
 
   /**
    * Fetches one XML file and stores it. A failed fetch keeps the stored row.
@@ -120,9 +103,12 @@ export class PerseusCommand extends CommandRunner {
       if (response.ok) return await response.text();
       this.logger.warn("📥 Failed fetching", undefined, {
         fileUrl: this.sourceHost + xmlPath,
+        status: response.status,
       });
     } catch (error: unknown) {
-      await this.appendSourceDownloadErrorLog(xmlPath, error);
+      this.logger.error("📥 Failed downloading", describeError(error), {
+        xmlPath,
+      });
     }
     return null;
   }

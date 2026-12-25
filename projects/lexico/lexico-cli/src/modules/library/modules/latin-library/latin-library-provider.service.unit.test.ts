@@ -3,6 +3,7 @@ import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, Text } from "@codebase/lexico-db";
+import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
@@ -61,6 +62,16 @@ describe(LatinLibraryProviderService, () => {
     });
 
     expect(instance).toBeInstanceOf(LatinLibraryProviderService);
+  });
+
+  it("names itself in what it logs", async () => {
+    await expectLoggerContext(LatinLibraryProviderService, {
+      mocks: [
+        LatinLibraryBuilderService,
+        LibrarySourcesService,
+        LibraryService,
+      ],
+    });
   });
 
   it("should initialize the provider instance", () => {
@@ -841,12 +852,16 @@ describe(LatinLibraryProviderService, () => {
 
     expect((logger.error as ReturnType<typeof vi.fn>).mock.calls).toStrictEqual(
       expect.arrayContaining([
-        ["📕 Failed fetching work", expect.any(String), { title: "Aeneid" }],
+        [
+          "📕 Failed fetching work",
+          expect.any(String),
+          { textSlug: "vergil/aeneid", title: "Aeneid" },
+        ],
       ]),
     );
   });
 
-  it("should log provider errors without stack when processWork rejects with non-Error", async () => {
+  it("should log the reason when processWork rejects with non-Error", async () => {
     latinLibraryBuilder.getTextSlug = vi
       .fn<(...parameters: unknown[]) => unknown>()
       .mockReturnValue("vergil/aeneid") as never;
@@ -894,10 +909,8 @@ describe(LatinLibraryProviderService, () => {
 
     expect(logger.error).toHaveBeenCalledWith(
       "📕 Failed fetching work",
-      undefined,
-      {
-        title: "Aeneid",
-      },
+      "boom",
+      { textSlug: "vergil/aeneid", title: "Aeneid" },
     );
   });
 
@@ -1620,4 +1633,34 @@ describe(LatinLibraryProviderService, () => {
 
     expect(library.kept).toStrictEqual(new Set(["vergil/aeneid"]));
   });
+
+  it.each(["expandCategoryAuthors" as const, "processAuthorPage" as const])(
+    "turns removal off in %s for an author without a page",
+    async (step) => {
+      const author = new Author();
+      author.slug = "vergil";
+      author.metadata = { nickname: "Vergil" };
+      const library: LoadedLibrary = {
+        kept: new Set(),
+        texts: new Map(),
+        unreadable: new Set(),
+      };
+      const provider = latinLibraryProvider as unknown as Record<
+        typeof step,
+        (
+          authors: Author | Author[],
+          host: string,
+          library: LoadedLibrary,
+        ) => Promise<unknown>
+      >;
+
+      await provider[step](
+        step === "expandCategoryAuthors" ? [author] : author,
+        "https://www.thelatinlibrary.com/",
+        library,
+      );
+
+      expect(library.unreadable).toStrictEqual(new Set(["no page for vergil"]));
+    },
+  );
 });

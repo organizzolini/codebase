@@ -29,7 +29,9 @@ export class PerseusLibraryService {
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
     private readonly librarySourcesService: LibrarySourcesService,
-  ) {}
+  ) {
+    this.logger.setContext(PerseusLibraryService.name);
+  }
 
   readonly name = "perseus";
 

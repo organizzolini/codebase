@@ -1,10 +1,9 @@
-import * as fs from "node:fs/promises";
-
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -32,14 +31,10 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
     this.logger.setContext(
       CorpusScriptorumEcclesiasticorumLatinorumCommand.name,
     );
-
-    this.errorLogFilePath =
-      this.logger.createTimestampedOutputLogFilePath("csel");
   }
 
   // 🔐 Private Fields
 
-  private readonly errorLogFilePath: string;
   private readonly sourceHost =
     "https://raw.githubusercontent.com/OpenGreekAndLatin/csel-dev/master/";
 
@@ -103,11 +98,14 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
     try {
       const response = await fetch(fileUrl);
       if (response.ok) return await response.text();
-      this.logger.warn("📥 Failed fetching", undefined, { fileUrl });
+      this.logger.warn("📥 Failed fetching", undefined, {
+        fileUrl,
+        status: response.status,
+      });
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(xmlPath, error);
-      this.logger.error("📥 Failed downloading", String(error), { xmlPath });
-      await fs.appendFile(this.errorLogFilePath, logLine);
+      this.logger.error("📥 Failed downloading", describeError(error), {
+        xmlPath,
+      });
     }
     return null;
   }

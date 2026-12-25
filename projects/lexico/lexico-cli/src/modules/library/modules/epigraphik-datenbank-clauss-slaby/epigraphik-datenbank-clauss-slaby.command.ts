@@ -1,10 +1,9 @@
-import * as fs from "node:fs/promises";
-
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -35,15 +34,11 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
   ) {
     super();
     this.logger.setContext(EpigraphikDatenbankClaussSlabyCommand.name);
-
-    this.errorLogFilePath =
-      this.logger.createTimestampedOutputLogFilePath("edcs");
   }
 
   // 🔐 Private Fields
 
   private readonly batchSize = 1000;
-  private readonly errorLogFilePath: string;
   private readonly limit = 1_000_000;
   private readonly sourceHost = "https://edcs.hist.uzh.ch/api/query";
 
@@ -66,12 +61,9 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
     try {
       data = await this.fetchChunk(start);
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(
-        `chunk-${start}`,
-        error,
-      );
-      this.logger.error("🌐 Failed fetching chunk", String(error), { start });
-      await fs.appendFile(this.errorLogFilePath, logLine);
+      this.logger.error("🌐 Failed fetching chunk", describeError(error), {
+        start,
+      });
       return false;
     }
     if (!data) return false;
@@ -104,7 +96,10 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
       `${this.sourceHost}?start=${start}&length=${this.batchSize}`,
     );
     if (!response.ok) {
-      this.logger.warn("🌐 Failed fetching records", undefined, { start });
+      this.logger.warn("🌐 Failed fetching records", undefined, {
+        start,
+        status: response.status,
+      });
       return null;
     }
 
@@ -112,7 +107,11 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
     const parsedChunkResponse =
       epigraphikDatenbankChunkResponseSchema.safeParse(payload);
     if (!parsedChunkResponse.success) {
-      this.logger.warn("🌐 Received an unexpected EDCS payload shape");
+      this.logger.warn(
+        "🌐 Received an unexpected EDCS payload shape",
+        undefined,
+        { start },
+      );
       return null;
     }
     return parsedChunkResponse.data;

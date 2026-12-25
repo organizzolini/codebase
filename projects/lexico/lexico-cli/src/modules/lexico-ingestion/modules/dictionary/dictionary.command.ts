@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -10,6 +7,7 @@ import { LoggerService } from "@codebase/observability";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
+import { describeError } from "../../lexico-ingestion.utilities";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
@@ -48,19 +46,10 @@ export class DictionaryCommand extends CommandRunner {
   ) {
     super();
     this.logger.setContext(DictionaryCommand.name);
-
-    const outputDirectory = path.join(process.cwd(), "output");
-    if (!fs.existsSync(outputDirectory))
-      fs.mkdirSync(outputDirectory, { recursive: true });
-    this.errorLogFilePath = path.join(
-      outputDirectory,
-      `dictionary-${new Date().toISOString().replaceAll(/[:.]/g, "-")}.log`,
-    );
   }
 
   // 🔐 Private Fields
 
-  private readonly errorLogFilePath: string;
   /** Named words this run could not ingest, so their markers stay. */
   private readonly failedWords = new Set<string>();
   private readonly inProgressWords = new Set<string>();
@@ -173,9 +162,9 @@ export class DictionaryCommand extends CommandRunner {
 
   /** Records a word that could not be ingested, and lets the run carry on. */
   private logFailure(word: string, error: unknown): void {
-    const { logLine } = this.logger.buildErrorLogEntry(word, error);
-    this.logger.error("📄 Failed processing page", undefined, { word });
-    fs.appendFileSync(this.errorLogFilePath, logLine);
+    this.logger.error("📄 Failed processing page", describeError(error), {
+      word,
+    });
   }
 
   /**

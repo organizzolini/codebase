@@ -1,14 +1,8 @@
-import { appendFile } from "node:fs/promises";
-
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import {
-  buildTestingModule,
-  mockErrorLogEntries,
-  setErrorLogFilePath,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
@@ -16,16 +10,7 @@ import { LibrarySourcesService } from "../library-sources/library-sources.servic
 import { LatinLibraryCommand } from "./latin-library.command";
 import { LatinLibraryCrawlService } from "./modules/latin-library-crawl/latin-library-crawl.service";
 
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-
-vi.mock("node:fs/promises", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
 
 type Fetch = (url: string) => Promise<Response>;
 
@@ -47,11 +32,8 @@ describe(LatinLibraryCommand, () => {
 
   beforeEach(() => {
     resetCommandTestHarness();
-    vi.mocked(appendFile).mockResolvedValue(undefined);
     librarySources.save.mockResolvedValue(undefined);
     librarySources.selectRange.mockImplementation((paths) => paths);
-    mockErrorLogEntries(logger);
-    setErrorLogFilePath(command, "/tmp/latin-library-errors.log");
   });
 
   it("resolves with its dependencies", async () => {
@@ -215,6 +197,7 @@ describe(LatinLibraryCommand, () => {
 
     expect(savedPaths()).toStrictEqual(["index.html", "b.html"]);
     expect(logger.warn).toHaveBeenCalledWith("📥 Failed fetching", undefined, {
+      status: 404,
       url: `${HOST}a.html`,
     });
   });
@@ -237,7 +220,17 @@ describe(LatinLibraryCommand, () => {
     await command.run();
 
     expect(savedPaths()).toStrictEqual(["index.html", "b.html"]);
-    expect(vi.mocked(appendFile)).toHaveBeenCalledTimes(2);
+    expect(logger.error).toHaveBeenCalledTimes(2);
+    expect(logger.error).toHaveBeenCalledWith(
+      "📥 Failed downloading",
+      expect.stringContaining("Error: reset\n    at ") as string,
+      { url: `${HOST}a.html` },
+    );
+    expect(logger.error).toHaveBeenCalledWith(
+      "📜 Failed processing",
+      expect.stringContaining("Invalid URL\n    at ") as string,
+      { urlString: `${HOST}b.html` },
+    );
   });
 
   it("stops when a listing cannot be fetched", async () => {

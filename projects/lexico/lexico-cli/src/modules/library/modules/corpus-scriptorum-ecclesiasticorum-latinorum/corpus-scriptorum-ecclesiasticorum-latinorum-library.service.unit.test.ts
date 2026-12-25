@@ -3,6 +3,7 @@ import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, type Text } from "@codebase/lexico-db";
+import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
@@ -39,6 +40,15 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
 
     expect(instance).toBeInstanceOf(
       CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
+    );
+  });
+
+  it("names itself in what it logs", async () => {
+    await expectLoggerContext(
+      CorpusScriptorumEcclesiasticorumLatinorumLibraryService,
+      {
+        mocks: [LibrarySourcesService, LibraryService],
+      },
     );
   });
 

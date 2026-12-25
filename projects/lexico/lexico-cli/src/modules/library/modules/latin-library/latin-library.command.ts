@@ -1,4 +1,3 @@
-import * as fs from "node:fs/promises";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -8,6 +7,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -34,15 +34,11 @@ export class LatinLibraryCommand extends CommandRunner {
   ) {
     super();
     this.logger.setContext(LatinLibraryCommand.name);
-
-    this.errorLogFilePath =
-      this.logger.createTimestampedOutputLogFilePath("latin-library");
   }
 
   // 🔐 Private Fields
 
   private readonly concurrency = 5;
-  private readonly errorLogFilePath: string;
   private readonly sourceHost = "https://www.thelatinlibrary.com/";
 
   // 🔑 Public Fields
@@ -162,13 +158,14 @@ export class LatinLibraryCommand extends CommandRunner {
     try {
       const response = await fetch(url.href);
       if (response.ok) return await response.text();
-      this.logger.warn("📥 Failed fetching", undefined, { url: url.href });
-    } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(url.href, error);
-      this.logger.error("📥 Failed downloading", String(error), {
+      this.logger.warn("📥 Failed fetching", undefined, {
+        status: response.status,
         url: url.href,
       });
-      await fs.appendFile(this.errorLogFilePath, logLine);
+    } catch (error: unknown) {
+      this.logger.error("📥 Failed downloading", describeError(error), {
+        url: url.href,
+      });
     }
     return null;
   }
@@ -336,11 +333,9 @@ export class LatinLibraryCommand extends CommandRunner {
         enqueue,
       );
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(urlString, error);
-      this.logger.error("📜 Failed processing", String(error), {
+      this.logger.error("📜 Failed processing", describeError(error), {
         urlString,
       });
-      await fs.appendFile(this.errorLogFilePath, logLine);
     }
   }
 

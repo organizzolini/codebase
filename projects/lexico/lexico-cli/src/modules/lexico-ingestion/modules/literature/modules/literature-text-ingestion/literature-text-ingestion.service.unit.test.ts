@@ -1,15 +1,8 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Author, Text } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
-import { createTemporaryDirectory } from "@codebase/testing";
-import {
-  buildTestingModule,
-  mockErrorLogEntries,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LiteratureTextIngestionService } from "./literature-text-ingestion.service";
 
@@ -19,22 +12,12 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 describe(LiteratureTextIngestionService, () => {
   let service: LiteratureTextIngestionService;
   let logger: DeepMocked<LoggerService>;
-  let logFilePath: string;
 
   beforeAll(async () => {
     const built = await buildTestingModule(LiteratureTextIngestionService);
 
     service = built.instance;
     logger = built.mock(LoggerService);
-  });
-
-  beforeEach(() => {
-    logFilePath = path.join(
-      createTemporaryDirectory("literature-text-ingestion"),
-      "literature-errors.log",
-    );
-
-    mockErrorLogEntries(logger);
   });
 
   it("resolves with its dependencies", async () => {
@@ -77,7 +60,6 @@ describe(LiteratureTextIngestionService, () => {
           authorEntity,
           authorSlug: "author",
           currentText: 1,
-          logFilePath,
           parentTexts: new Map<string, Text>(),
           textEntry,
           totalTexts: 2,
@@ -129,7 +111,6 @@ describe(LiteratureTextIngestionService, () => {
           authorEntity,
           authorSlug: "author",
           currentText: 2,
-          logFilePath,
           parentTexts: new Map<string, Text>([["author/book-1", parentText]]),
           textEntry,
           totalTexts: 2,
@@ -159,7 +140,7 @@ describe(LiteratureTextIngestionService, () => {
       );
     });
 
-    it("logs and appends error details when ingestion fails", async () => {
+    it("logs a text that fails once, with its stack, and goes on", async () => {
       const ingestTextMock = vi.fn<
         (args: IngestTextArguments) => Promise<void>
       >(
@@ -184,20 +165,21 @@ describe(LiteratureTextIngestionService, () => {
           authorEntity,
           authorSlug: "author",
           currentText: 1,
-          logFilePath,
           parentTexts: new Map<string, Text>(),
           textEntry,
           totalTexts: 1,
         },
       );
 
-      expect(logger.error).toHaveBeenCalledWith(
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
         "📜 Failed processing text",
-        expect.any(String),
-        expect.objectContaining({ title: "Work" }),
-      );
-      await expect(readFile(logFilePath, "utf8")).resolves.toStrictEqual(
-        expect.stringContaining("provider/author/work"),
+        expect.stringContaining("Error: ingestion failed\n    at ") as string,
+        {
+          hierarchy: "",
+          position: "author/work",
+          provider: "provider",
+          title: "Work",
+        },
       );
       expect(logger.info).toHaveBeenCalledWith(
         "📜 Ingested text",
@@ -228,20 +210,21 @@ describe(LiteratureTextIngestionService, () => {
           authorEntity,
           authorSlug: "author",
           currentText: 1,
-          logFilePath,
           parentTexts: new Map<string, Text>(),
           textEntry,
           totalTexts: 1,
         },
       );
 
-      expect(logger.error).toHaveBeenCalledWith(
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
         "📜 Failed processing text",
-        expect.any(String),
-        expect.objectContaining({ title: "Work" }),
-      );
-      await expect(readFile(logFilePath, "utf8")).resolves.toStrictEqual(
-        expect.stringContaining("provider/author/work: ingestion failed"),
+        "ingestion failed",
+        {
+          hierarchy: "",
+          position: "author/work",
+          provider: "provider",
+          title: "Work",
+        },
       );
     });
 
@@ -270,15 +253,21 @@ describe(LiteratureTextIngestionService, () => {
           authorEntity,
           authorSlug: "author",
           currentText: 1,
-          logFilePath,
           parentTexts: new Map<string, Text>(),
           textEntry,
           totalTexts: 1,
         },
       );
 
-      await expect(readFile(logFilePath, "utf8")).resolves.toStrictEqual(
-        expect.stringContaining("ingestion failed without stack"),
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        "📜 Failed processing text",
+        "ingestion failed without stack",
+        {
+          hierarchy: "",
+          position: "author/work",
+          provider: "provider",
+          title: "Work",
+        },
       );
     });
   });

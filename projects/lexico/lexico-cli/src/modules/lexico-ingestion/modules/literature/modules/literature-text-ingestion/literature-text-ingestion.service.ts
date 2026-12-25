@@ -1,8 +1,8 @@
-import * as fs from "node:fs/promises";
-
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+
+import { describeError } from "../../../../lexico-ingestion.utilities";
 
 import type { IngestTextArguments, LibraryEntry } from "../../literature.types";
 import type { Text } from "@codebase/lexico-db";
@@ -62,7 +62,6 @@ export class LiteratureTextIngestionService {
       authorEntity: IngestTextArguments["author"];
       authorSlug: string;
       currentText: number;
-      logFilePath: string;
       parentTexts: Map<string, Text>;
       textEntry: LibraryEntry;
       totalTexts: number;
@@ -72,7 +71,6 @@ export class LiteratureTextIngestionService {
       authorEntity,
       authorSlug,
       currentText,
-      logFilePath,
       parentTexts,
       textEntry,
       totalTexts,
@@ -90,9 +88,8 @@ export class LiteratureTextIngestionService {
       source: textEntry.provider,
     };
 
-    this.logger.info("📍 Reached position", undefined, {
-      position: `${key.author}/${key.path}`,
-    });
+    const position = `${key.author}/${key.path}`;
+    this.logger.info("📍 Reached position", undefined, { position });
 
     this.logger.info("📜 Ingesting text", undefined, {
       hierarchy,
@@ -109,16 +106,12 @@ export class LiteratureTextIngestionService {
         title: textEntry.title,
       });
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(
-        `${key.source}/${key.author}/${key.path}`,
-        error,
-      );
-      this.logger.error("📜 Failed processing text", String(error), {
+      this.logger.error("📜 Failed processing text", describeError(error), {
         hierarchy,
+        position,
         provider: textEntry.provider,
         title: textEntry.title,
       });
-      await fs.appendFile(logFilePath, logLine);
     }
 
     this.logger.info("📜 Ingested text", undefined, {

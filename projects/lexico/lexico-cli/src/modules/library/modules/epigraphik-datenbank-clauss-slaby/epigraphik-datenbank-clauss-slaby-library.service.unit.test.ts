@@ -4,6 +4,7 @@ import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type Author, textCollection } from "@codebase/lexico-db";
+import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { StoredTextService } from "../../../stored-text/stored-text.service";
@@ -112,6 +113,12 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     expect(instance).toBeInstanceOf(
       EpigraphikDatenbankClaussSlabyLibraryService,
     );
+  });
+
+  it("names itself in what it logs", async () => {
+    await expectLoggerContext(EpigraphikDatenbankClaussSlabyLibraryService, {
+      mocks: [LibrarySourcesService, StoredTextService],
+    });
   });
 
   it("should initialize the provider instance", () => {

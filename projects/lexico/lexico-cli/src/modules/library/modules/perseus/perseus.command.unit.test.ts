@@ -1,30 +1,15 @@
-import { appendFile } from "node:fs/promises";
-
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import {
-  buildTestingModule,
-  mockErrorLogEntries,
-  setErrorLogFilePath,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { PerseusCommand } from "./perseus.command";
 
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-
-vi.mock("node:fs/promises", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
 
 type Fetch = (url: string) => Promise<Response>;
 
@@ -45,11 +30,8 @@ describe(PerseusCommand, () => {
 
   beforeEach(() => {
     resetCommandTestHarness();
-    vi.mocked(appendFile).mockResolvedValue(undefined);
     librarySources.save.mockResolvedValue(undefined);
     librarySources.selectRange.mockImplementation((paths) => paths);
-    mockErrorLogEntries(logger);
-    setErrorLogFilePath(command, "/tmp/perseus-errors.log");
   });
 
   it("resolves with its dependencies", async () => {
@@ -91,29 +73,40 @@ describe(PerseusCommand, () => {
     ]);
   });
 
-  it.each([
-    ["a refused file", "warn", () => new Response("", { status: 403 })],
-    [
-      "a broken connection",
-      "error",
-      (): Response => {
-        throw new Error("reset");
-      },
-    ],
-  ])("saves nothing for %s and goes on", async (_name, level, file) => {
-    serve(["data/a-lat.xml", "data/b-lat.xml"], file);
+  it("logs a refused file with its status, and goes on", async () => {
+    serve(
+      ["data/a-lat.xml", "data/b-lat.xml"],
+      () => new Response("", { status: 403 }),
+    );
 
     await command.run();
 
     expect(librarySources.save).not.toHaveBeenCalled();
-    expect(logger[level as "error" | "warn"]).toHaveBeenCalledWith(
-      level === "warn" ? "📥 Failed fetching" : "📥 Failed downloading",
-      level === "warn" ? undefined : "Error: reset",
-      expect.anything(),
-    );
+    expect(logger.warn).toHaveBeenCalledWith("📥 Failed fetching", undefined, {
+      fileUrl:
+        "https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/data/a-lat.xml",
+      status: 403,
+    });
     expect(logger.info).toHaveBeenCalledWith("📍 Reached position", undefined, {
       position: "data/b-lat.xml",
     });
+  });
+
+  it("logs a broken connection once, with its stack, and goes on", async () => {
+    serve(["data/a-lat.xml", "data/b-lat.xml"], () => {
+      throw new Error("reset");
+    });
+
+    await command.run();
+
+    expect(librarySources.save).not.toHaveBeenCalled();
+    expect(vi.mocked(logger.error).mock.calls).toStrictEqual(
+      ["data/a-lat.xml", "data/b-lat.xml"].map((xmlPath) => [
+        "📥 Failed downloading",
+        expect.stringContaining("Error: reset\n    at ") as string,
+        { xmlPath },
+      ]),
+    );
   });
 
   it("stops when a file cannot be saved", async () => {

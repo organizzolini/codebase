@@ -1,5 +1,3 @@
-import { appendFileSync, existsSync, mkdirSync } from "node:fs";
-
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,10 +5,7 @@ import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { promptsMock } from "@codebase/testing";
-import {
-  buildTestingModule,
-  mockErrorLogEntries,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   resetCommandTestHarness,
@@ -27,22 +22,9 @@ import { DictionaryCommand } from "./dictionary.command";
 import { WORD_BATCH_SIZE } from "./modules/wiktionary-pages/wiktionary-pages.constants";
 import { WiktionaryPagesService } from "./modules/wiktionary-pages/wiktionary-pages.service";
 
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
 import type { EntityManager } from "typeorm";
-
-const appendFileSyncMock = vi.mocked(appendFileSync);
-const existsSyncMock = vi.mocked(existsSync);
-const mkdirSyncMock = vi.mocked(mkdirSync);
-
-vi.mock("node:fs", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
 
 describe(DictionaryCommand, () => {
   let command: DictionaryCommand;
@@ -109,7 +91,6 @@ describe(DictionaryCommand, () => {
   beforeEach(() => {
     resetCommandTestHarness({ unstubGlobals: false });
 
-    existsSyncMock.mockReturnValue(true);
     pagesService.countWords.mockResolvedValue(1);
     pagesService.findWords.mockResolvedValue([]);
     pagesService.findPage.mockImplementation(
@@ -132,8 +113,6 @@ describe(DictionaryCommand, () => {
     translationsService.saveTranslations.mockResolvedValue(undefined);
 
     manualService.ingestManual.mockResolvedValue(undefined);
-
-    mockErrorLogEntries(logger);
   });
 
   it("resolves with its dependencies", async () => {
@@ -148,42 +127,6 @@ describe(DictionaryCommand, () => {
     await expectLoggerContext(DictionaryCommand, {
       providers: [...createProviders(), IngestionOptionsService],
     });
-  });
-
-  it("should create output directory when it does not exist", async () => {
-    existsSyncMock.mockImplementation((inputPath?: unknown) => {
-      if (typeof inputPath === "string" && inputPath.endsWith("/output")) {
-        return false;
-      }
-      return true;
-    });
-
-    await buildTestingModule(DictionaryCommand, {
-      providers: [
-        IngestionOptionsService,
-        {
-          provide: LexemesService,
-          useValue: lexemesService,
-        },
-        {
-          provide: TranslationsService,
-          useValue: translationsService,
-        },
-        {
-          provide: ManualService,
-          useValue: manualService,
-        },
-        { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
-        { provide: WiktionaryPagesService, useValue: pagesService },
-      ],
-    });
-
-    expect(mkdirSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining("output"),
-      {
-        recursive: true,
-      },
-    );
   });
 
   it("should page through the words of the range, a batch at a time", async () => {
@@ -221,7 +164,7 @@ describe(DictionaryCommand, () => {
     expect(pagesService.findWords).not.toHaveBeenCalled();
   });
 
-  it("should log the position and append the error log when a page fails", async () => {
+  it("should log the position, then the page that fails, once", async () => {
     pagesService.findWords.mockResolvedValue(["amo"]);
     pagesService.findPage.mockResolvedValue(null);
 
@@ -230,7 +173,13 @@ describe(DictionaryCommand, () => {
     expect(logger.info).toHaveBeenCalledWith("📍 Reached position", undefined, {
       position: "amo",
     });
-    expect(appendFileSyncMock).toHaveBeenCalledTimes(1);
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "📄 Failed processing page",
+      expect.stringContaining(
+        "Error: Missing wiktionary page for word: amo\n    at ",
+      ) as string,
+      { word: "amo" },
+    );
   });
 
   it("should look a word up as written, then without its macrons", async () => {
@@ -618,21 +567,19 @@ describe(DictionaryCommand, () => {
       it.each([
         ["a string", "boom"],
         ["an Error without a stack", new Error("boom")],
-      ])(
-        "should append %s failure to the error log",
-        async (_name, failure) => {
-          if (failure instanceof Error) failure.stack = "";
-          lexemesService.parseLexemes.mockRejectedValueOnce(failure);
-          pagesService.findWords.mockResolvedValue(["amo"]);
+      ])("should log %s", async (_name, failure) => {
+        if (failure instanceof Error) failure.stack = "";
+        lexemesService.parseLexemes.mockRejectedValueOnce(failure);
+        pagesService.findWords.mockResolvedValue(["amo"]);
 
-          await command.ingestAll();
+        await command.ingestAll();
 
-          expect(appendFileSyncMock).toHaveBeenCalledWith(
-            expect.any(String),
-            expect.stringContaining("boom"),
-          );
-        },
-      );
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+          "📄 Failed processing page",
+          "boom",
+          { word: "amo" },
+        );
+      });
     });
 
     describe("ingestTranslationReference", () => {
@@ -818,7 +765,7 @@ describe(DictionaryCommand, () => {
       expect(state.failedWords).toContain("absent");
       expect(logger.error).toHaveBeenCalledWith(
         "📄 Failed processing page",
-        undefined,
+        expect.stringContaining("word: absent\n    at ") as string,
         { word: "absent" },
       );
       state.failedWords.clear();

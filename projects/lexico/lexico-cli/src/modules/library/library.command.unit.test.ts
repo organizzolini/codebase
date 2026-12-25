@@ -1,17 +1,12 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { appendFile } from "node:fs/promises";
-import path from "node:path";
+import { readdirSync } from "node:fs";
 
-import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
+import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { createTemporaryDirectory, promptsMock } from "@codebase/testing";
-import {
-  buildTestingModule,
-  mockErrorLogEntries,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   resetCommandTestHarness,
@@ -26,7 +21,6 @@ import { LibraryTextsService } from "./modules/library-texts/library-texts.servi
 
 import type { LibrarySourceProvider, LoadedLibrary } from "./library.types";
 import type { LibraryTextKey } from "./modules/library-texts/library-texts.types";
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
 
@@ -38,15 +32,6 @@ function createProviders(): LibrarySourceProvider[] {
     name,
   }));
 }
-
-const appendFileMock = vi.mocked(appendFile);
-vi.mock("node:fs/promises", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
 
 const KEYS: LibraryTextKey[] = [
   { author: "vergil", path: "epic/aeneid", source: "perseus" },
@@ -98,10 +83,7 @@ describe(LibraryCommand, () => {
           KEYS.filter((key) => source === undefined || key.source === source),
         ),
     );
-    appendFileMock.mockResolvedValue(undefined);
     promptsMock.mockResolvedValue({ provider: "ALL" });
-
-    mockErrorLogEntries(logger);
   });
 
   it("resolves with its dependencies", async () => {
@@ -291,10 +273,10 @@ describe(LibraryCommand, () => {
       });
 
       expect(libraryTexts.replace).not.toHaveBeenCalled();
-      expect(logger.error).toHaveBeenCalledTimes(1);
-      expect(appendFileMock).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.stringContaining(line),
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        "🔌 Failed running provider",
+        expect.stringContaining(line) as string,
+        { providerName: "failing" },
       );
     },
   );
@@ -362,47 +344,22 @@ describe(LibraryCommand, () => {
     );
   });
 
-  it("creates output directory when missing", () => {
+  it("writes nothing when constructed", () => {
     const previousWorkingDirectory = process.cwd();
     const temporaryDirectory = createTemporaryDirectory("library-command");
 
     try {
       process.chdir(temporaryDirectory);
 
-      const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
       const command = new LibraryCommand(
-        logger,
+        createMock<LoggerService>(),
         [],
         new IngestionOptionsService(),
         libraryTexts,
       );
 
       expect(command).toBeDefined();
-      expect(existsSync(path.join(temporaryDirectory, "output"))).toBe(true);
-    } finally {
-      process.chdir(previousWorkingDirectory);
-    }
-  });
-
-  it("initializes when output directory already exists", () => {
-    const previousWorkingDirectory = process.cwd();
-    const temporaryDirectory = createTemporaryDirectory("library-command");
-    const outputDirectory = path.join(temporaryDirectory, "output");
-
-    try {
-      mkdirSync(outputDirectory, { recursive: true });
-      process.chdir(temporaryDirectory);
-
-      const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
-      const command = new LibraryCommand(
-        logger,
-        [],
-        new IngestionOptionsService(),
-        libraryTexts,
-      );
-
-      expect(command).toBeDefined();
-      expect(existsSync(outputDirectory)).toBe(true);
+      expect(readdirSync(temporaryDirectory)).toStrictEqual([]);
     } finally {
       process.chdir(previousWorkingDirectory);
     }

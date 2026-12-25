@@ -1,5 +1,3 @@
-import { existsSync, mkdirSync } from "node:fs";
-
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { type EntityManager, InsertResult, type Repository } from "typeorm";
@@ -22,7 +20,6 @@ import { LiteratureWordLinkingService } from "./modules/literature-word-linking/
 import { LiteratureWordNormalizationService } from "./modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.service";
 
 import type { IngestTextArguments, LibraryEntry } from "./literature.types";
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 
 const fixedDate = new Date("2026-01-01T00:00:00.000Z");
 
@@ -54,17 +51,6 @@ function createTextFixture(overrides: Partial<Text> = {}): Text {
   Object.assign(text, overrides);
   return text;
 }
-
-const existsSyncMock = vi.mocked(existsSync);
-const mkdirSyncMock = vi.mocked(mkdirSync);
-
-vi.mock("node:fs", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
 
 describe(LiteratureService, () => {
   let service: LiteratureService;
@@ -152,7 +138,6 @@ describe(LiteratureService, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    existsSyncMock.mockReturnValue(true);
 
     authorRepository.findOneOrFail.mockResolvedValue(createAuthorFixture());
     authorRepository.save.mockResolvedValue(createAuthorFixture());
@@ -259,38 +244,6 @@ describe(LiteratureService, () => {
 
     expect(initializedService).toBeDefined();
     expect(logger.setContext).toHaveBeenCalledWith("LiteratureService");
-  });
-
-  it("should create output directory when it does not exist", async () => {
-    existsSyncMock.mockReturnValue(false);
-
-    await buildTestingModule(LiteratureService, {
-      providers: [
-        LiteratureAttributesService,
-        { provide: getRepositoryToken(Author), useValue: authorRepository },
-        { provide: NumeralsService, useValue: numeralsService },
-        { provide: getRepositoryToken(Text), useValue: textRepository },
-        { provide: getRepositoryToken(Word), useValue: wordRepository },
-        { provide: LibraryTextsService, useValue: libraryTexts },
-        { provide: LiteratureLineParsingService, useValue: lineParsing },
-        {
-          provide: LiteratureLibraryScanService,
-          useValue: literatureLibraryScanService,
-        },
-        {
-          provide: LiteratureTextIngestionService,
-          useValue: literatureTextIngestionService,
-        },
-        {
-          provide: LiteratureWordLinkingService,
-          useValue: literatureWordLinkingService,
-        },
-      ],
-    });
-
-    expect(mkdirSyncMock).toHaveBeenCalledWith(expect.any(String), {
-      recursive: true,
-    });
   });
 
   it("should parse frontmatter and tolerate invalid yaml", () => {
@@ -1275,7 +1228,6 @@ describe(LiteratureService, () => {
           authorEntity: Author;
           authorSlug: string;
           currentText: number;
-          logFilePath: string;
           parentTexts: Map<string, Text>;
           textEntry: LibraryEntry;
           totalTexts: number;

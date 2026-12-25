@@ -23,7 +23,11 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
     private readonly librarySourcesService: LibrarySourcesService,
-  ) {}
+  ) {
+    this.logger.setContext(
+      CorpusScriptorumEcclesiasticorumLatinorumLibraryService.name,
+    );
+  }
 
   readonly name = "corpus-scriptorum-ecclesiasticorum-latinorum";
 

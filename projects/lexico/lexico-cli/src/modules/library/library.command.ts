@@ -1,12 +1,9 @@
-import { existsSync, mkdirSync } from "node:fs";
-import * as fs from "node:fs/promises";
-import path from "node:path";
-
 import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { describeError } from "../lexico-ingestion/lexico-ingestion.utilities";
 import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
@@ -42,19 +39,9 @@ export class LibraryCommand extends CommandRunner {
   ) {
     super();
     this.logger.setContext(LibraryCommand.name);
-
-    const outputDirectory = path.join(process.cwd(), "output");
-    if (!existsSync(outputDirectory))
-      mkdirSync(outputDirectory, { recursive: true });
-    this.logFilePath = path.join(
-      outputDirectory,
-      `library-${new Date().toISOString().replaceAll(/[:.]/g, "-")}.log`,
-    );
   }
 
   // 🔐 Private Fields
-
-  private readonly logFilePath: string;
 
   // 🔑 Public Fields
 
@@ -176,13 +163,9 @@ export class LibraryCommand extends CommandRunner {
     try {
       await provider.ingest(library, ingestOptions);
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(provider.name, error);
-      this.logger.error(
-        "🔌 Failed running provider",
-        error instanceof Error ? error.stack : undefined,
-        { providerName },
-      );
-      await fs.appendFile(this.logFilePath, logLine);
+      this.logger.error("🔌 Failed running provider", describeError(error), {
+        providerName,
+      });
       return true;
     }
     await this.libraryTextsService.replace({

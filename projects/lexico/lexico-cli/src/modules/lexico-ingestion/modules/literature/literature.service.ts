@@ -1,6 +1,3 @@
-import { existsSync, mkdirSync } from "node:fs";
-import path from "node:path";
-
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import _ from "lodash";
@@ -56,20 +53,9 @@ export class LiteratureService {
     private readonly attributes: LiteratureAttributesService,
   ) {
     this.logger.setContext(LiteratureService.name);
-    const outputDirectory = path.join(process.cwd(), "output");
-    if (!existsSync(outputDirectory)) {
-      mkdirSync(outputDirectory, { recursive: true });
-    }
-
-    this.logFilePath = path.join(
-      outputDirectory,
-      `literature-${new Date().toISOString().replaceAll(/[:.]/g, "-")}.log`,
-    );
   }
 
   // 🔐 Private Fields
-
-  private readonly logFilePath: string;
 
   private readonly memoizedWordCache = new Map<string, null | string>();
   private wordsCache: Map<string, string> | null = null;
@@ -298,7 +284,6 @@ export class LiteratureService {
             authorEntity,
             authorSlug,
             currentText,
-            logFilePath: this.logFilePath,
             parentTexts,
             textEntry,
             totalTexts,

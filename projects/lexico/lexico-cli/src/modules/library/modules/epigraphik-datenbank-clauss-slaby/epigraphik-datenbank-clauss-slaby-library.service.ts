@@ -37,7 +37,9 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     private readonly librarySourcesService: LibrarySourcesService,
     private readonly storedTextService: StoredTextService,
     private readonly logger: LoggerService,
-  ) {}
+  ) {
+    this.logger.setContext(EpigraphikDatenbankClaussSlabyLibraryService.name);
+  }
 
   readonly name = "epigraphik-datenbank-clauss-slaby";
 

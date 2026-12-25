@@ -3,6 +3,7 @@ import * as cheerio from "cheerio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author } from "@codebase/lexico-db";
+import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LibraryService } from "../../library.service";
@@ -57,6 +58,16 @@ describe(PerseusLibraryService, () => {
     });
 
     expect(instance).toBeInstanceOf(PerseusLibraryService);
+  });
+
+  it("names itself in what it logs", async () => {
+    await expectLoggerContext(PerseusLibraryService, {
+      mocks: [
+        LibrarySourcesService,
+        LibraryService,
+        PerseusLibraryTextExtractionService,
+      ],
+    });
   });
 
   it("should initialize the provider instance", () => {

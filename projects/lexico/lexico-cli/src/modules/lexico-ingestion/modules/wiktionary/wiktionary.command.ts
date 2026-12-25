@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import * as cheerio from "cheerio";
@@ -12,6 +9,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 import { LEXICO_INGESTION_BY_ID } from "../../lexico-ingestion.constants";
+import { describeError } from "../../lexico-ingestion.utilities";
 
 import { categories } from "./wiktionary.constants";
 
@@ -44,19 +42,10 @@ export class WiktionaryCommand extends CommandRunner {
   ) {
     super();
     this.logger.setContext(WiktionaryCommand.name);
-
-    const outputDirectory = path.join(process.cwd(), "output");
-    if (!fs.existsSync(outputDirectory))
-      fs.mkdirSync(outputDirectory, { recursive: true });
-    this.errorLogFilePath = path.join(
-      outputDirectory,
-      `wiktionary-${new Date().toISOString().replaceAll(/[:.]/g, "-")}.log`,
-    );
   }
 
   // 🔐 Private Fields
 
-  private readonly errorLogFilePath: string;
   private readonly host = "https://en.wiktionary.org";
   private readonly maximumRetries = 5;
   private readonly maximumRetryDelayMilliseconds = 60_000;
@@ -130,16 +119,10 @@ export class WiktionaryCommand extends CommandRunner {
     urlPath: string,
     error: unknown,
   ): void {
-    const errorMessage =
-      error instanceof Error ? error.stack || error.message : String(error);
-    this.logger.error("🌐 Failed ingesting category", errorMessage, {
+    this.logger.error("🌐 Failed ingesting category", describeError(error), {
       category,
       url: `${this.host}${urlPath}`,
     });
-    fs.appendFileSync(
-      this.errorLogFilePath,
-      `[${new Date().toISOString()}] category ${category}: ${errorMessage}\n`,
-    );
   }
 
   /**
@@ -332,18 +315,10 @@ export class WiktionaryCommand extends CommandRunner {
       await new Promise((resolve) => {
         setTimeout(resolve, this.requestDelayMilliseconds);
       });
-    } catch (wordError: unknown) {
-      const errorMessage =
-        wordError instanceof Error
-          ? wordError.stack || wordError.message
-          : String(wordError);
-      this.logger.error("🔤 Failed ingesting word", String(wordError), {
+    } catch (error: unknown) {
+      this.logger.error("🔤 Failed ingesting word", describeError(error), {
         word,
       });
-      fs.appendFileSync(
-        this.errorLogFilePath,
-        `[${new Date().toISOString()}] ${word}: ${errorMessage}\n`,
-      );
     }
   }
 

@@ -1,8 +1,2 @@
 # 🙈 Ignore
-data/wiktionary
-data/wikipedia
-data/*-source
-data/library/*
-!data/library/open-greek-and-latin
-output/**
 *.dump
