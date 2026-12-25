@@ -6,6 +6,7 @@
     "@nestjs/common": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/devkit": "catalog:",
+    "@swc-node/register": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@testing-library/react": "catalog:",
     "prompts": "catalog:",

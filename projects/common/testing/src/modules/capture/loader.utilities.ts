@@ -10,12 +10,10 @@ import { overrideEnvironment } from "./environment.utilities";
  * Gives node processes the test starts a TypeScript loader, whatever their folder.
  */
 export function loadTypescriptInChildren(tsconfig: string): void {
+  const require = createRequire(import.meta.url);
   // Its `./esm` export answers `import` alone, so the main entry is resolved.
   const loader = pathToFileURL(
-    path.resolve(
-      createRequire(import.meta.url).resolve("@swc-node/register"),
-      "../esm/esm.mjs",
-    ),
+    path.resolve(require.resolve("@swc-node/register"), "../esm/esm.mjs"),
   );
   // Registered by path: `esm-register` would look it up from the working folder.
   const registration = `import{register}from"node:module";register("${loader.href}")`;
