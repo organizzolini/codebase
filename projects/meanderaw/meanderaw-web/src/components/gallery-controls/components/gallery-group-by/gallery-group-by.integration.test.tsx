@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
@@ -6,14 +6,23 @@ import { renderRoute } from "@codebase/testing/react";
 import { serveMeandersApi } from "../../../../../testing/meanders-api";
 import { getRouter } from "../../../../router";
 
+/**
+ * The Group button and its levels. A role query over the whole page names every
+ * control of every card, which is slow in jsdom.
+ */
+function groupBy(): HTMLElement {
+  return screen.getByTestId("gallery-group-by");
+}
+
 /** Opens the Group surface. */
-async function openGroup(): Promise<void> {
-  fireEvent.click(await screen.findByRole("button", { name: "Group" }));
-  await screen.findByRole("dialog", { name: "Group" });
+async function openGroup(): Promise<HTMLElement> {
+  fireEvent.click(within(groupBy()).getByRole("button", { name: "Group" }));
+
+  return screen.findByRole("dialog", { name: "Group" });
 }
 
 describe("gallery group-by", () => {
-  it("ticks and clears levels, keeping them in the link, and groups by rows again with none left", async () => {
+  it("ticks and clears levels, keeping them in the link", async () => {
     serveMeandersApi(3);
     const router = getRouter();
 
@@ -26,9 +35,9 @@ describe("gallery group-by", () => {
         value: 4,
       });
     });
-    await openGroup();
-    fireEvent.click(screen.getByRole("option", { name: /Shape/u }));
-    fireEvent.click(screen.getByRole("option", { name: /Columns/u }));
+    const surface = within(await openGroup());
+    fireEvent.click(surface.getByRole("option", { name: /Shape/u }));
+    fireEvent.click(surface.getByRole("option", { name: /Columns/u }));
 
     await waitFor(() => {
       expect(router.state.location.search.group).toStrictEqual([
@@ -38,11 +47,11 @@ describe("gallery group-by", () => {
     });
 
     // The level shows once the page has read, so the next tick builds on it.
-    await screen.findByRole("button", {
+    await within(groupBy()).findByRole("button", {
       hidden: true,
       name: "Grouped by Columns",
     });
-    fireEvent.click(screen.getByRole("option", { name: /Rows/u }));
+    fireEvent.click(surface.getByRole("option", { name: /Rows/u }));
 
     await waitFor(() => {
       expect(router.state.location.search.group).toStrictEqual(["columns"]);
@@ -50,13 +59,22 @@ describe("gallery group-by", () => {
     // The link moves at once, but the level goes once the page has read again.
     await waitFor(() => {
       expect(
-        screen.queryByRole("button", { hidden: true, name: "Grouped by Rows" }),
+        within(groupBy()).queryByRole("button", {
+          hidden: true,
+          name: "Grouped by Rows",
+        }),
       ).toBeNull();
     });
+  });
 
+  it("groups by rows again once its menu removes the last level", async () => {
+    serveMeandersApi(3);
+    const router = getRouter();
+
+    await renderRoute(router, '/?group=["columns"]');
+    await screen.findAllByTestId("meander-card");
     fireEvent.click(
-      screen.getByRole("button", {
-        hidden: true,
+      within(groupBy()).getByRole("button", {
         name: "Columns grouping options",
       }),
     );
@@ -66,10 +84,13 @@ describe("gallery group-by", () => {
       expect(router.state.location.search.group).toBeUndefined();
     });
 
-    // With no level left the page groups by rows again.
-    expect(
-      screen.getByRole("button", { hidden: true, name: "Grouped by Rows" }),
-    ).toBeDefined();
+    // With no level left the page groups by rows again, once it has read.
+    await expect(
+      within(groupBy()).findByRole("button", {
+        hidden: true,
+        name: "Grouped by Rows",
+      }),
+    ).resolves.toBeDefined();
   });
 
   it("opens on the levels a shared link names, leaving out the unknown and the repeated", async () => {

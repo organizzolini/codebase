@@ -18,8 +18,7 @@ const MODULES = {
 /** A declaration that moves. */
 const MOVED = "export class Moved {\n  value = 'as it was';\n}\n";
 
-// Each report starts a process for each side, which loads its TypeScript from source.
-describe("the change report of one project", { timeout: 30_000 }, () => {
+describe("the change report of one project", () => {
   it("reports and measures only that project", async () => {
     expect.hasAssertions();
 
