@@ -256,6 +256,41 @@ export class MeandersMapService {
     return new Map([...terms, ...this.bitTermsOf(linked, pass, binder)]);
   }
 
+  /**
+   * A number's term for a level or a sort, 0 where no count of it is stored.
+   */
+  private numberTermOf(
+    { id }: NamedAttribute,
+    pass: MeandersPass,
+    binder: QuerySqlBinder,
+  ): string {
+    const name = `"number_${String(pass.columns.length)}"`;
+    const own = `"option".parent_id = ${binder.bind(id, "uuid")}`;
+    pass.wanted.push(own);
+    pass.columns.push(`case when ${own} then "option"."value" end as ${name}`);
+    pass.aggregates.push(`max("wanted".${name}) as ${name}`);
+
+    return `coalesce(counted.${name}, 0)`;
+  }
+
+  /** The term of each number whose value a level or a sort reads. */
+  private numberTermsOf(
+    { binder, read }: MeandersRead & Pick<NumberConditions, "binder">,
+    catalog: AttributeCatalog,
+    pass: MeandersPass,
+  ): Map<string, string> {
+    const values = new Map<string, string>();
+
+    for (const slug of new Set(read)) {
+      const attribute = catalog.bySlug.get(slug);
+      if (attribute && this.isLinkedNumber(attribute)) {
+        values.set(slug, this.numberTermOf(attribute, pass, binder));
+      }
+    }
+
+    return values;
+  }
+
   /** The passes over the links, and the storages of what only they hold. */
   private async passesOf(
     { conditions, read }: MeandersRead,
@@ -301,41 +336,6 @@ export class MeandersMapService {
     }
 
     return passes;
-  }
-
-  /**
-   * A number's term for a level or a sort, 0 where no count of it is stored.
-   */
-  private numberTermOf(
-    { id }: NamedAttribute,
-    pass: MeandersPass,
-    binder: QuerySqlBinder,
-  ): string {
-    const name = `"number_${String(pass.columns.length)}"`;
-    const own = `"option".parent_id = ${binder.bind(id, "uuid")}`;
-    pass.wanted.push(own);
-    pass.columns.push(`case when ${own} then "option"."value" end as ${name}`);
-    pass.aggregates.push(`max("wanted".${name}) as ${name}`);
-
-    return `coalesce(counted.${name}, 0)`;
-  }
-
-  /** The term of each number whose value a level or a sort reads. */
-  private numberTermsOf(
-    { binder, read }: MeandersRead & Pick<NumberConditions, "binder">,
-    catalog: AttributeCatalog,
-    pass: MeandersPass,
-  ): Map<string, string> {
-    const values = new Map<string, string>();
-
-    for (const slug of new Set(read)) {
-      const attribute = catalog.bySlug.get(slug);
-      if (attribute && this.isLinkedNumber(attribute)) {
-        values.set(slug, this.numberTermOf(attribute, pass, binder));
-      }
-    }
-
-    return values;
   }
 
   // 🌎 Public Methods
