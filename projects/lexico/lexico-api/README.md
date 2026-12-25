@@ -22,9 +22,7 @@ the tag is empty and nothing is deployed. The deployed API allows only
 `https://lexico.organizzolini.net`, and sets no OpenRouter variable, so it does
 not offer `means`.
 
-The API never migrates its database, at startup or otherwise: apply a new
-migration to the deployed database with `lexico-db:migration:run` before
-releasing the code that needs it. It answers `/ready` with no tables too.
+The API applies `lexico-db`'s pending migrations when it starts.
 
 ## Dictionary queries
 

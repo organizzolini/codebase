@@ -51,7 +51,7 @@ infrastructure/
 
 ### kubernetes-deployment Chart
 
-**Purpose**: Deploy long-running services as a Deployment, Service, and PodDisruptionBudget. The application migrates its own database at startup, under a Postgres advisory lock, so replicas starting together migrate one at a time and the chart has no hook. `lexico-api` is the exception: it never migrates, so its migrations are applied by hand with `lexico-db:migration:run`.
+**Purpose**: Deploy long-running services as a Deployment, Service, and PodDisruptionBudget. The application migrates its own database at startup, under a Postgres advisory lock, so replicas starting together migrate one at a time and the chart has no hook.
 
 - `image.tag: ""` (default) renders nothing, so Argo CD reports the app Synced/Healthy before the first release. The release commit sets the tag to the project's own version, from its `package.json`.
 - The Deployment exposes `containerPort` (8080 for every application) as `http`, and a `probes` port when liveness probes use another port (Lightship uses 9000).
