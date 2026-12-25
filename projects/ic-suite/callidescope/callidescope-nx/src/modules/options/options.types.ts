@@ -1,5 +1,7 @@
 // 🏷️ Types
 
+import type { TargetConfiguration } from "@nx/devkit";
+
 /** Options accepted from this plugin's `nx.json` registration. */
 export interface CallidescopePluginOptions {
   /** Name of the inferred per-project breadth-lookup target. */
@@ -10,6 +12,8 @@ export interface CallidescopePluginOptions {
   readonly depthTargetName: string;
   /** Name of the inferred per-project gate target. */
   readonly gateTargetName: string;
+  /** Extra cache inputs for every inferred target, in Nx's syntax. */
+  readonly inputs: readonly PluginInput[];
   /** Where each project keeps its own configuration, project-root relative. No default, and never searched for. */
   readonly projectConfigurationPath: string;
   /** Where each project keeps its TypeScript configuration, project-root relative. No default, and never searched for. */
@@ -19,3 +23,6 @@ export interface CallidescopePluginOptions {
   /** Name of the inferred per-project trace target. */
   readonly traceTargetName: string;
 }
+
+/** One Nx cache input: a string or an object. */
+export type PluginInput = NonNullable<TargetConfiguration["inputs"]>[number];

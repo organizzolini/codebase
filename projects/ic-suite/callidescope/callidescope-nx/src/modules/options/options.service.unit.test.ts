@@ -58,6 +58,7 @@ describe(OptionsService, () => {
           configurationPath: "configuration/callidescope.config.ts",
           depthTargetName: "callidescope-depth",
           gateTargetName: "callidescope-restrict",
+          inputs: [" {workspaceRoot}/tool ", { env: "CI" }, "", 7, null],
           projectConfigurationPath: "configuration/callidescope.config.ts",
           projectTsconfigPath: "tsconfig.json",
           sourceInput: "callidescope-source",
@@ -68,6 +69,7 @@ describe(OptionsService, () => {
         configurationPath: "configuration/callidescope.config.ts",
         depthTargetName: "callidescope-depth",
         gateTargetName: "callidescope-restrict",
+        inputs: ["{workspaceRoot}/tool", { env: "CI" }],
         projectConfigurationPath: "configuration/callidescope.config.ts",
         projectTsconfigPath: "tsconfig.json",
         sourceInput: "callidescope-source",
@@ -80,6 +82,7 @@ describe(OptionsService, () => {
       ["a non-string target name", { traceTargetName: 7 }],
       ["an empty target name", { traceTargetName: "" }],
       ["an empty source input", { sourceInput: "" }],
+      ["inputs that are no list", { inputs: "{workspaceRoot}/tool" }],
     ])(
       "falls back to the default target names given %s",
       (_description, extra) => {
@@ -98,6 +101,7 @@ describe(OptionsService, () => {
           configurationPath: "callidescope.config.ts",
           depthTargetName: "callidescope-depth",
           gateTargetName: "callidescope-restrict",
+          inputs: [],
           projectConfigurationPath: "callidescope.config.ts",
           projectTsconfigPath: "tsconfig.json",
           sourceInput: "default",

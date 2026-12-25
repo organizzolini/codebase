@@ -84,6 +84,11 @@
     {
       "options": {
         "configurationPath": "configuration/ic-suite/callidescope.config.ts",
+        "inputs": [
+          "{workspaceRoot}/configuration/ic-suite/.callidescopeignore",
+          "{workspaceRoot}/projects/ic-suite/callidescope/*/src/**/!(*.test.*|*.spec.*)",
+          "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-nx/executors.json"
+        ],
         "projectConfigurationPath": "configuration/callidescope.config.ts",
         "projectTsconfigPath": "configuration/tsconfig.json",
         "sourceInput": "callidescope-source"

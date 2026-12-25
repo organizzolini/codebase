@@ -14,7 +14,7 @@ import {
   PLUGIN_PROJECT_TSCONFIG_SURFACE,
 } from "./options.constants";
 
-import type { CallidescopePluginOptions } from "./options.types";
+import type { CallidescopePluginOptions, PluginInput } from "./options.types";
 import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
 /**
@@ -34,9 +34,36 @@ export class OptionsService {
 
   // 🔏 Private Methods
 
+  /** Narrows an untrusted value to an Nx input object, such as `{ env }`. */
+  private isInputObject(value: unknown): value is Exclude<PluginInput, string> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+
   /** Narrows an untrusted value to an array without widening it to `any`. */
   private isUnknownArray(value: unknown): value is unknown[] {
     return Array.isArray(value);
+  }
+
+  /**
+   * Reads inputs from an untrusted record. Nx input objects pass whole, so a
+   * cached verdict cannot outlive what it tracks; junk is dropped.
+   */
+  private readInputs(options: Record<string, unknown>): PluginInput[] {
+    const value = options["inputs"];
+
+    if (!this.isUnknownArray(value)) {
+      return [];
+    }
+
+    return value.flatMap((entry): PluginInput[] => {
+      if (this.isInputObject(entry)) {
+        return [entry];
+      }
+
+      const trimmed = typeof entry === "string" ? entry.trim() : "";
+
+      return trimmed === "" ? [] : [trimmed];
+    });
   }
 
   /** Reads a string field from an untrusted record, or `undefined`. */
@@ -139,6 +166,7 @@ export class OptionsService {
       gateTargetName:
         this.readString({ key: "gateTargetName", options: record }) ??
         DEFAULT_GATE_TARGET_NAME,
+      inputs: this.readInputs(record),
       projectConfigurationPath,
       projectTsconfigPath,
       sourceInput:

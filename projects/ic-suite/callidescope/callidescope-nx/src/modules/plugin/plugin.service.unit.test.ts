@@ -304,6 +304,28 @@ describe(PluginService, () => {
       ]);
     });
 
+    it("adds the registration's own inputs to every target", async () => {
+      expect.hasAssertions();
+
+      const targets = await service.inferTargets({
+        options: {
+          configurationPath: CONFIGURATION_PATH,
+          inputs: ["{workspaceRoot}/tool/**"],
+          projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+          projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+        },
+        projectConfigurationFiles: ["packages/alpha/project.json"],
+        workspaceRoot: "/workspace",
+      });
+      const inferred = Object.values(targets.get("packages/alpha") ?? {});
+
+      expect(inferred).toHaveLength(4);
+
+      for (const target of inferred) {
+        expect(target.inputs).toContain("{workspaceRoot}/tool/**");
+      }
+    });
+
     it("points each target at its own executor, cached on the configuration", async () => {
       expect.hasAssertions();
 

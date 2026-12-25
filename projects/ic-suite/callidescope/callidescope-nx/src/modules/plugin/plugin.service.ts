@@ -144,6 +144,7 @@ export class PluginService {
       pluginOptions.sourceInput,
       `^${pluginOptions.sourceInput}`,
       `{workspaceRoot}/${pluginOptions.configurationPath}`,
+      ...pluginOptions.inputs,
     ];
     // Per project rather than workspace-wide, so one project's edit to its
     // limits never invalidates another's gate.
