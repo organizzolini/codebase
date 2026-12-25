@@ -187,6 +187,44 @@ const DURATION_ROWS: Readonly<Record<string, readonly [string, string]>> = {
 
 // 🔑 Public Constants
 
+/** The fields of an event's own times, under the Event root. */
+export const EVENT_TIME_FIELDS: readonly AttributeFieldDefinition[] = [
+  field(
+    "Event",
+    [
+      "Temporality",
+      "timer",
+      "Whether an event is an instant or progresses over time.",
+    ],
+    rows([
+      ["Perfective", "zap", "An instant in time."],
+      [
+        "Boundary",
+        "ban",
+        "A moment a span starts or ends on, or a station. Stored, but left out of the built-in views.",
+      ],
+      [
+        "Progressive",
+        "hourglass",
+        "Progressing over a duration of time; its tags say how long, by the largest unit it reaches.",
+      ],
+    ]),
+  ),
+  field(
+    "Event",
+    [
+      "Duration",
+      "timer-reset",
+      "How long an event lasts, by the largest unit it reaches.",
+    ],
+    rows(
+      DURATION_UNITS.map(
+        ([unit]) => [unit, ...(DURATION_ROWS[unit] ?? ["", ""])] as const,
+      ),
+    ),
+  ),
+];
+
 /** The fields under the Solar to Time headings. */
 export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
   field(
@@ -462,39 +500,5 @@ export const CYCLE_FIELDS: readonly AttributeFieldDefinition[] = [
       ["Maximum", "maximize", "The eclipse is at its greatest."],
       ["Ending", "circle-stop", "The eclipse ends."],
     ]),
-  ),
-  field(
-    "Time",
-    [
-      "Temporality",
-      "timer",
-      "Whether an event is an instant or progresses over time.",
-    ],
-    rows([
-      ["Perfective", "zap", "An instant in time."],
-      [
-        "Boundary",
-        "ban",
-        "A moment a span starts or ends on, or a station. Stored, but left out of the built-in views.",
-      ],
-      [
-        "Progressive",
-        "hourglass",
-        "Progressing over a duration of time; its tags say how long, by the largest unit it reaches.",
-      ],
-    ]),
-  ),
-  field(
-    "Time",
-    [
-      "Duration",
-      "timer-reset",
-      "How long an event lasts, by the largest unit it reaches.",
-    ],
-    rows(
-      DURATION_UNITS.map(
-        ([unit]) => [unit, ...(DURATION_ROWS[unit] ?? ["", ""])] as const,
-      ),
-    ),
   ),
 ];

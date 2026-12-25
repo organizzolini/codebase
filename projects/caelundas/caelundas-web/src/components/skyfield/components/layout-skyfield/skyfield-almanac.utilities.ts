@@ -499,7 +499,7 @@ function seedSignHint(state: SkyfieldAlmanacScanState, key: string): void {
   if (ZODIAC_SIGN_SLUGS.has(slug)) {
     state.signSlugs.add(slug);
   } else if (
-    (key.startsWith("sign-portion") || key === "event-type_sign-transit") &&
+    (key.startsWith("sign-portion") || key === "event-subtype_sign-transit") &&
     !state.hasExplicitSignFilter
   ) {
     for (const signSlug of ZODIAC_SIGN_SLUGS) {

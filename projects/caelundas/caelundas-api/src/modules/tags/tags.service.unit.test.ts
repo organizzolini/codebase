@@ -90,6 +90,24 @@ describe(TagsService, () => {
     });
   });
 
+  it("counts no root as a field or a value, but names each field's section for it", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([
+      { ...BODY, section: "Sky" },
+      { ...SECRET, section: "Sky" },
+    ]);
+
+    expect(index.roots).toStrictEqual(["body", "secret"]);
+    expect([...index.nodes.keys()]).not.toContain("root:Sky");
+    expect([...index.paths.keys()]).not.toContain("root:Sky");
+    expect(index.idByKey.has("root_sky")).toBe(false);
+    expect([...instance.findBlocked(index, "sort")]).toStrictEqual(["secret"]);
+    expect(
+      instance.toFacets(index).map(({ section }) => section),
+    ).toStrictEqual(["Sky", "Sky"]);
+  });
+
   it("finds the tags an operation's flag keeps out", async () => {
     expect.hasAssertions();
 
@@ -108,7 +126,7 @@ describe(TagsService, () => {
 
     expect(facets.map((facet) => [facet.id, facet.section])).toStrictEqual([
       ["body", "Body"],
-      ["secret", null],
+      ["secret", "Root"],
     ]);
     expect(facets[0]?.values).toMatchObject([
       { count: 3, id: "body_mars", name: "Mars", section: "Planets" },

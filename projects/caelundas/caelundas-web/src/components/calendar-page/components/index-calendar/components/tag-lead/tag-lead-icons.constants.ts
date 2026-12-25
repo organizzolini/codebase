@@ -141,7 +141,7 @@ export const FILE_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Darkening: "darkening-icon.svg",
   Darker: "darker-icon.svg",
   Eighths: "eighths-icon.svg",
-  "Event Type / Lunar Phase": "lunar-phase-icon.svg",
+  "Event Subtype / Lunar Phase": "lunar-phase-icon.svg",
   Hexadecans: "hexadecan-icon.svg",
   "Moon Phase": "lunar-phase-icon.svg",
   Quarters: "quarters-icon.svg",

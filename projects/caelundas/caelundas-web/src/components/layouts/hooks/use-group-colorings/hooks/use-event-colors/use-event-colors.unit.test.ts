@@ -14,23 +14,23 @@ const { colorEvents, getEventColor } = renderHook(() => useEventColors()).result
  * A tag the CLI gives events, by its color rule's label.
  */
 const TAG_BY_LABEL: Readonly<Record<string, string>> = {
-  "Annual solar cycle": "event-type_solar-year",
-  "Aspect patterns": "event-type_compound-aspect",
-  "Daily lunar cycle": "event-type_lunar-day",
-  "Daily solar cycle": "event-type_solar-day",
+  "Annual solar cycle": "event-subtype_solar-year",
+  "Aspect patterns": "event-subtype_compound-aspect",
+  "Daily lunar cycle": "event-subtype_lunar-day",
+  "Daily solar cycle": "event-subtype_solar-day",
   "Declination aspects": "aspect-rank_declination",
-  Directions: "event-type_direction",
-  Eclipses: "event-type_eclipse",
-  "Lunar apsides": "event-type_lunar-apsis",
+  Directions: "event-subtype_direction",
+  Eclipses: "event-subtype_eclipse",
+  "Lunar apsides": "event-subtype_lunar-apsis",
   "Major aspects": "aspect-rank_major",
   "Minor aspects": "aspect-rank_minor",
-  "Monthly lunar cycle": "event-type_lunar-phase",
-  "Planetary phases": "event-type_synodic-phase",
+  "Monthly lunar cycle": "event-subtype_lunar-phase",
+  "Planetary phases": "event-subtype_synodic-phase",
   Retrogrades: "direction_retrograde",
-  "Sign transits": "event-type_sign-transit",
-  "Solar apsides": "event-type_solar-apsis",
+  "Sign transits": "event-subtype_sign-transit",
+  "Solar apsides": "event-subtype_solar-apsis",
   "Specialty aspects": "aspect-rank_specialty",
-  Twilight: "event-type_twilight",
+  Twilight: "event-subtype_twilight",
 };
 
 function colorOf(path: string): null | string {
@@ -64,8 +64,10 @@ describe(useEventColors, () => {
   describe(getEventColor, () => {
     it("colors an event by the kind one of its values names", () => {
       expect(
-        getEventColor(eventWith(["event-type_compound-aspect", "body_mars"])),
-      ).toBe(colorOf("event-type_compound-aspect"));
+        getEventColor(
+          eventWith(["event-subtype_compound-aspect", "body_mars"]),
+        ),
+      ).toBe(colorOf("event-subtype_compound-aspect"));
     });
 
     it("separates the kinds of aspect and the kinds of cycle", () => {
@@ -75,11 +77,11 @@ describe(useEventColors, () => {
           "aspect-rank_minor",
           "aspect-rank_specialty",
           "aspect-rank_declination",
-          "event-type_compound-aspect",
-          "event-type_solar-day",
-          "event-type_lunar-day",
-          "event-type_sign-transit",
-          "event-type_twilight",
+          "event-subtype_compound-aspect",
+          "event-subtype_solar-day",
+          "event-subtype_lunar-day",
+          "event-subtype_sign-transit",
+          "event-subtype_twilight",
         ].map((key) => getEventColor(eventWith([key]))),
       );
 
@@ -88,15 +90,15 @@ describe(useEventColors, () => {
     });
 
     it.each([
-      ["aspect-rank_major", "event-type_compound-aspect"],
-      ["event-type_direction", "direction_retrograde"],
+      ["aspect-rank_major", "event-subtype_compound-aspect"],
+      ["event-subtype_direction", "direction_retrograde"],
     ])("takes the later rule of %s and %s", (earlier, later) => {
       expect(getEventColor(eventWith([later, earlier]))).toBe(colorOf(later));
     });
 
     it("does not take a key that only starts like a rule's", () => {
       expect(
-        getEventColor(eventWith(["event-type_sign-transitory"])),
+        getEventColor(eventWith(["event-subtype_sign-transitory"])),
       ).toBeNull();
     });
 
@@ -126,14 +128,14 @@ describe(useEventColors, () => {
 
   describe(colorEvents, () => {
     const events = [
-      eventWith(["event-type_direction"], "#123456"),
+      eventWith(["event-subtype_direction"], "#123456"),
       eventWith(["body_mars"]),
     ];
 
     it("colors each event when enabled", () => {
       expect(
         colorEvents(events, true).map((event) => event.color),
-      ).toStrictEqual([colorOf("event-type_direction"), null]);
+      ).toStrictEqual([colorOf("event-subtype_direction"), null]);
     });
 
     it("leaves every event uncolored when disabled, the data's color too", () => {

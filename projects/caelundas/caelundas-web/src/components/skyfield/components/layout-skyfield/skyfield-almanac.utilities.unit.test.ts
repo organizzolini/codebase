@@ -218,7 +218,7 @@ describe(scanSkyfieldCalendarEvents, () => {
 
     const filter = [
       filterRule("sign", "IS_ANY_OF", [
-        "event-type_sign-transit",
+        "event-subtype_sign-transit",
         "solar-apsis_perihelion",
       ]),
     ];
@@ -247,7 +247,7 @@ describe(scanSkyfieldCalendarEvents, () => {
           "body_vulcan",
           "sign_ophiuchus",
           "year-division_wheel-sixteenths",
-          "event-type_simple-aspect",
+          "event-subtype_simple-aspect",
         ]),
       ],
       0,
@@ -270,7 +270,7 @@ describe(scanSkyfieldCalendarEvents, () => {
 
     // Synodic filter seeds Sun, Mercury, Venus, Mars; range-window bodies stay plotted when inactive at timeMs
     const synodicFilter = [
-      filterRule("event-type", "IS_ANY_OF", ["event-type_synodic-phase"]),
+      filterRule("event-subtype", "IS_ANY_OF", ["event-subtype_synodic-phase"]),
     ];
     const synodicGap = scanSkyfieldCalendarEvents(
       [
@@ -297,8 +297,8 @@ describe(scanSkyfieldCalendarEvents, () => {
     const bodyFilter = [
       filterRule("body", "IS_ANY_OF", ["body_sun", "body-type_planet"]),
       filterRule("aspect", "IS_ANY_OF", [
-        "event-type_simple-aspect",
-        "event-type_compound-aspect",
+        "event-subtype_simple-aspect",
+        "event-subtype_compound-aspect",
       ]),
     ];
     const filtered = scanSkyfieldCalendarEvents(
@@ -338,8 +338,8 @@ describe(scanSkyfieldCalendarEvents, () => {
         "body-type_point",
       ]),
       filterRule("aspect", "IS_ANY_OF", [
-        "event-type_simple-aspect",
-        "event-type_compound-aspect",
+        "event-subtype_simple-aspect",
+        "event-subtype_compound-aspect",
       ]),
     ];
     const excluded = scanSkyfieldCalendarEvents(
@@ -492,7 +492,7 @@ describe(scanSkyfieldCalendarEvents, () => {
           "body_saturn",
           "focal-body_saturn-focal",
           "compound-size_3-bodies",
-          "event-type_compound-aspect",
+          "event-subtype_compound-aspect",
           "compound-aspect_t-square",
         ]),
       ],
@@ -530,12 +530,12 @@ describe(scanSkyfieldCalendarEvents, () => {
     ["body-class_social", ["jupiter", "saturn"]],
     ["body-class_main-belt", ["ceres", "pallas", "juno", "vesta"]],
     ["body-polarity_benefic", ["venus", "jupiter"]],
-    ["event-type_lunar-phase", ["sun", "moon"]],
-    ["event-type_lunar-apsis", ["sun", "moon"]],
-    ["event-type_solar-year", ["sun"]],
+    ["event-subtype_lunar-phase", ["sun", "moon"]],
+    ["event-subtype_lunar-apsis", ["sun", "moon"]],
+    ["event-subtype_solar-year", ["sun"]],
     ["year-event_beltane", ["sun"]],
-    ["event-type_solar-day", []],
-    ["event-type_lunar-day", []],
+    ["event-subtype_solar-day", []],
+    ["event-subtype_lunar-day", []],
     ["lunar-day_moonrise", []],
   ])("seeds the bodies a filter on %s names", (key, expected) => {
     const { bodies, wheel } = scanSkyfieldCalendarEvents([], NOON, {

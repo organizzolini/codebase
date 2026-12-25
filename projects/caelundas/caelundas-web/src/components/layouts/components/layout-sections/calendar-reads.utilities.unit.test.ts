@@ -96,13 +96,13 @@ describe("calendar reads", () => {
         ],
         group: [["sign", "nope"]],
         layout: "table",
-        select: ["name", "sign", "hidden_select", "unknown", "event-type"],
+        select: ["name", "sign", "hidden_select", "unknown", "event-subtype"],
         sort: [
           { field: "sign", order: "ASCENDING" },
           { field: "sign-portion_whole", order: "ASCENDING" },
           { field: "unknown", order: "ASCENDING" },
           { field: "count", order: "DESCENDING" },
-          { field: "event-type", order: "ASCENDING" },
+          { field: "event-subtype", order: "ASCENDING" },
         ],
       };
 
@@ -139,7 +139,7 @@ describe("calendar reads", () => {
       expect(queries.selected.sort).toStrictEqual(search.sort);
       expect(queries.selected.select).toStrictEqual({
         columns: ["name"],
-        tags: ["sign", "hidden_select", "unknown", "event-type"],
+        tags: ["sign", "hidden_select", "unknown", "event-subtype"],
       });
       expect(inputs.sort).toStrictEqual(search.sort);
       expect(inputs.table.columnIds).toStrictEqual(search.select);

@@ -14,7 +14,7 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Eclipse",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [["event-type_direction", "event-type_eclipse"]];
+const GROUPING = [["event-subtype_direction", "event-subtype_eclipse"]];
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -53,14 +53,14 @@ describe(useClusterInput, () => {
     const { result } = renderHook(() => useClusterInput(OPTIONS));
 
     expect(result.current.groupOf(BOTH)).toStrictEqual({
-      id: "/0:event-type_direction",
-      key: "event-type_direction",
+      id: "/0:event-subtype_direction",
+      key: "event-subtype_direction",
       label: "Direction",
     });
   });
 
   it("takes the group the tree has first, whatever the event's own order", () => {
-    const groups = ["event-type_eclipse", "event-type_direction"].map(
+    const groups = ["event-subtype_eclipse", "event-subtype_direction"].map(
       (key) => ({
         children: null,
         count: 1,
@@ -76,7 +76,7 @@ describe(useClusterInput, () => {
       useClusterInput({ ...OPTIONS, groups }),
     );
 
-    expect(result.current.groupOf(BOTH).key).toBe("event-type_eclipse");
+    expect(result.current.groupOf(BOTH).key).toBe("event-subtype_eclipse");
   });
 
   it("names a derived time group by its formatted heading", () => {
@@ -150,14 +150,14 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [square],
-        grouping: [["event-type"]],
+        grouping: [["event-subtype"]],
         tags,
       }),
     );
 
     expect(result.current.groupOf(square)).toStrictEqual({
-      id: "/0:event-type_simple-aspect",
-      key: "event-type_simple-aspect",
+      id: "/0:event-subtype_simple-aspect",
+      key: "event-subtype_simple-aspect",
       label: "Simple Aspect",
     });
   });

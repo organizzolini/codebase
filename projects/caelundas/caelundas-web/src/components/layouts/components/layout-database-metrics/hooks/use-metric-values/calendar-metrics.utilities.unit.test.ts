@@ -87,7 +87,7 @@ describe("calendar metrics", () => {
           sort: [
             { field: "count", order: "ASCENDING" },
             { field: "unique-names", order: "DESCENDING" },
-            { field: "event-type", order: "ASCENDING" },
+            { field: "event-subtype", order: "ASCENDING" },
             { field: "name", order: "ASCENDING" },
           ],
         }),

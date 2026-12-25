@@ -322,6 +322,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tally**: The record of a merge in the hour grid: the group of each stand-in block and the events behind it, by block id (`MergeTally`, `use-merge-runs.types.ts`).
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
+- **taxonomy**: The roots, attributes and values `caelundas-cli` declares; a site test reads its listing to check the keys the site writes.
 - **topocentric**: Seen from one place on Earth's surface, as an eclipse from the observer's own location, unlike geocentric.
 - **tran**: Stem of Trans in Trans-Neptunian, meaning beyond, in the tag and icon for bodies past Neptune.
 - **transit**: Sign Transit, the Event Type of a body moving through a sign, a decan or a half, which the Signs view filters by.

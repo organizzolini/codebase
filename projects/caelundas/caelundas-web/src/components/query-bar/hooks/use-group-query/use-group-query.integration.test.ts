@@ -59,12 +59,12 @@ async function readGrouping(): Promise<string> {
 
 describe("the link's grouping", () => {
   describe("event grouping", () => {
-    it("starts the table grouped by Event Type unless told otherwise", async () => {
+    it("starts the table grouped by Event Subtype unless told otherwise", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupEvent Type");
+      await expect(readGrouping()).resolves.toBe("GroupEvent Subtype");
     });
 
     it("starts the table with one row per event type", async () => {
@@ -75,7 +75,7 @@ describe("the link's grouping", () => {
 
       await waitFor(() => {
         expect(api.requests.calendarEvents.at(-1)?.grouping).toStrictEqual([
-          ["event-type"],
+          ["event-subtype"],
         ]);
       });
 
@@ -113,7 +113,7 @@ describe("the link's grouping", () => {
       await expect(readGrouping()).resolves.toBe("GroupBodySquare");
     });
 
-    it("returns to Event Type when the last level is removed from the link", async () => {
+    it("returns to Event Subtype when the last level is removed from the link", async () => {
       await renderCalendarRoute(groupedLink("2026-03-04", [["simple-aspect"]]));
 
       fireEvent.click(
@@ -124,7 +124,7 @@ describe("the link's grouping", () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(async () => {
-        await expect(readGrouping()).resolves.toBe("GroupEvent Type");
+        await expect(readGrouping()).resolves.toBe("GroupEvent Subtype");
       }, BUILDER_WAIT);
     });
 
@@ -175,12 +175,14 @@ describe("the link's grouping", () => {
       },
     );
 
-    it("colors the month by the first group, shown as Event Type", async () => {
+    it("colors the month by the first group, shown as Event Subtype", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-04")}`,
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayEvent Type");
+      await expect(readGrouping()).resolves.toBe(
+        "GroupMonthWeekDayEvent Subtype",
+      );
     });
   });
 
@@ -236,7 +238,7 @@ describe("the link's grouping", () => {
       const strip = await screen.findByTestId("group-strip");
 
       fireEvent.click(
-        within(strip).getByRole("button", { name: "Event Type" }),
+        within(strip).getByRole("button", { name: "Event Subtype" }),
       );
       await expectMenuOpen();
 
@@ -283,7 +285,7 @@ describe("the link's grouping", () => {
       const before = readSearch()["filter"];
 
       fireEvent.click(
-        within(strip).getByRole("button", { name: "Event Type" }),
+        within(strip).getByRole("button", { name: "Event Subtype" }),
       );
       await screen.findByTestId("query-menu-tree");
       fireEvent.keyDown(getFieldRow("Sign"), { key: "ArrowRight" });

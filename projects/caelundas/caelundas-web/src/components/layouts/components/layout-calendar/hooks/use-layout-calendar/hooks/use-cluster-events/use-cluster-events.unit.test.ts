@@ -26,7 +26,7 @@ const OPTIONS = {
   timeZone: ZONE,
 };
 const ASPECT = "simple-aspect_square";
-const SIGN = "event-type_sign-transit";
+const SIGN = "event-subtype_sign-transit";
 
 function at(
   id: string,

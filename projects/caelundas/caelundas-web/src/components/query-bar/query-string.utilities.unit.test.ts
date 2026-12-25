@@ -369,9 +369,11 @@ describe("query string", () => {
     });
 
     it("reads a hyphenated tag as a column, not a metric", () => {
-      const names = ["event-type", "first-start"];
+      const names = ["event-subtype", "first-start"];
 
-      expect(readSelectedColumns(names, CATALOG)).toStrictEqual(["event-type"]);
+      expect(readSelectedColumns(names, CATALOG)).toStrictEqual([
+        "event-subtype",
+      ]);
       expect(readSelectedMetrics(names, CATALOG)).toStrictEqual([
         "first-start",
       ]);
@@ -496,8 +498,8 @@ describe("query string", () => {
     });
 
     describe(defaultGroup, () => {
-      it("opens on Event Type alone", () => {
-        expect(defaultGroup(fields)).toStrictEqual([["event-type"]]);
+      it("opens on Event Subtype alone", () => {
+        expect(defaultGroup(fields)).toStrictEqual([["event-subtype"]]);
       });
 
       it("leaves out a default field the Group menu does not offer", () => {

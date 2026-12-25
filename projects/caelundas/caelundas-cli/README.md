@@ -318,7 +318,7 @@ member leaves or another body joins, which begins a larger stellium.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  raw tags, and classifies as `event-type_sign-transit`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
+  raw tags, and classifies as `event-type_sign`, `event-subtype_sign-transit`, `sign-division_whole-sign`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
@@ -388,33 +388,38 @@ An event's attributes live in two more tables rather than a column:
 
 The upsert classifies each event's raw tags into the values they stand for,
 inserting any attribute that is missing, and replaces the event's links, so a re-run
-that drops an attribute drops its link. Every attribute is a **field**, a root such as
-`Body`, or a **value** of exactly one field, such as `Mars`; nothing is deeper
-and nothing has two parents. An event links to every value that applies to it,
-so an Aries ingress of Mars carries `body_mars`, `body-type_planet`,
+that drops an attribute drops its link. The attributes are a graph two levels
+deep: nine **roots** (`Event` to `Eclipse`), the **attributes** beneath each,
+such as `Body Type`, and the **values** of exactly one attribute, such as `Mars`;
+nothing has two parents. An event links to every value that applies to it, so an
+Aries ingress of Mars carries `body_mars`, `body-type_planet`,
 `body-class_personal`, `sign_aries`, `element_fire`, `modality_cardinal`,
-`sign-polarity_positive` and `dignity_domicile` side by side. An attribute's `key` is
-its field's slug, then `_` and its value's slug. `AttributeMapService` in
+`sign-polarity_positive` and `dignity_domicile` side by side. A root's `key` is
+`root_` and its slug, and a value's its attribute's slug, then `_` and its own.
+`AttributeMapService` in
 `src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/` turns each raw
 tag into values, implied ones included, and a raw tag the map does not know
-falls back to a root of its own. A raw tag is a word a detector puts on an
-event, such as `Sun` or `Ingress`: the map turns raw tags into attributes, so
-they keep the name tag.
+stops the run, naming it, before anything is written. A raw tag is a word a
+detector puts on an event, such as `Sun` or `Ingress`: the map turns raw tags
+into attributes, so they keep the name tag.
 
-The fields, in menu order, each under its heading (`section`):
+The roots and their attributes, in menu order:
 
-| Heading       | Fields                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Event`       | `Event Type`                                                                                                                                |
-| `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                          |
-| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Portion` (`Whole`, a decan or a half)                                      |
-| `Aspect`      | `Simple Aspect`, `Aspect Rank`, `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage`               |
-| `Solar`       | `Year Division` (`Halves`, `Quarters`, `Eighths`, `Wheel Eighths`, `Hexadecans`, `Wheel Sixteenths`), `Year Event`, `Season`, `Solar Apsis` |
-| `Lunar`       | `Moon Phase`, `Lunar Apsis`                                                                                                                 |
-| `Terrestrial` | `Solar Day` (with `Daylight` and `Night`), `Lunar Day` (with `Moon Up` and `Moon Down`), `Twilight`                                         |
-| `Planetary`   | `Direction`, `Station`, `Synodic Cycle`, `Synodic Stage`, `Synodic Phase`                                                                   |
-| `Eclipse`     | `Eclipse`, `Eclipse Type`, `Eclipse Frame`, `Eclipse Stage`                                                                                 |
-| `Time`        | `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                               |
+| Root          | Attributes                                                                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Event`       | `Event Type`, `Event Subtype`, `Temporality` (`Perfective`, `Boundary` or `Progressive`, exactly one), `Duration` (`Minutes` to `Centuries`)                 |
+| `Body`        | `Body`, `Body Type`, `Body Class`, `Body Polarity`                                                                                                           |
+| `Sign`        | `Sign`, `Element`, `Modality`, `Sign Polarity`, `Dignity`, `Sign Division` (`Whole Sign`, `Decans` or `Halves`), `Sign Portion` (`Whole`, a decan or a half) |
+| `Aspect`      | `Simple Aspect`, `Aspect Rank`, `Compound Aspect`, `Compound Size`, `Focal Body`, `Aspect Nature`, `Harmonic`, `Aspect Stage`                                |
+| `Solar`       | `Year Division` (`Halves`, `Quarters`, `Eighths`, `Wheel Eighths`, `Hexadecans`, `Wheel Sixteenths`), `Year Event`, `Season`, `Solar Apsis`                  |
+| `Lunar`       | `Moon Phase`, `Lunar Apsis`                                                                                                                                  |
+| `Terrestrial` | `Solar Day` (with `Daylight` and `Night`), `Lunar Day` (with `Moon Up` and `Moon Down`), `Twilight`                                                          |
+| `Planetary`   | `Direction`, `Station`, `Synodic Cycle`, `Synodic Stage`, `Synodic Phase`                                                                                    |
+| `Eclipse`     | `Eclipse`, `Eclipse Type`, `Eclipse Frame`, `Eclipse Stage`                                                                                                  |
+
+Each event has exactly one `Event Type` and one `Event Subtype`: the type is
+`Sign`, `Aspect`, `Solar`, `Lunar`, `Terrestrial`, `Planetary` or `Eclipse`,
+and the subtype says which kind of it, such as `Sign Transit`.
 
 Every passage of a planet past the Sun is the `Conjunction` synodic stage, by
 its canonical name: Mercury's and Venus's `Inferior Conjunction` (crossing from
@@ -427,8 +432,8 @@ aspects. Mars is brightest near opposition, so it has no `Brightest` phase.
 A focal body is typed as `Sun Focal`, so no event carries one name twice.
 
 Each attribute also has a `note`, a sentence saying what it means, an `icon`, the slug
-of a lucide icon, a `rank`, its place among its siblings, a `section`, its menu
-heading or its group in its field's list, and four menu flags. All come from the
+of a lucide icon, a `rank`, its place among its siblings, a value's `section`, its
+group in its attribute's list, and four menu flags. All come from the
 taxonomy in `calendar-events/modules/attributes/modules/attribute-metadata/`, and a re-run
 brings a stored attribute up to date.
 

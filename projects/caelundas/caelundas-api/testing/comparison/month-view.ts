@@ -85,9 +85,9 @@ const VIEW_FILTER = [
     values: ["2026-11-23", "2027-01-15"],
   },
   {
-    field: "event-type",
+    field: "event-subtype",
     operator: "IS_ANY_OF",
-    values: ["event-type_simple-aspect", "event-type_compound-aspect"],
+    values: ["event-subtype_simple-aspect", "event-subtype_compound-aspect"],
   },
   {
     field: "body",
@@ -281,8 +281,8 @@ export async function seedMonthView(
     const parents = DAY_TAGS.map((key) =>
       id(
         key.startsWith("compound")
-          ? "event-type_compound-aspect"
-          : "event-type_simple-aspect",
+          ? "event-subtype_compound-aspect"
+          : "event-subtype_simple-aspect",
       ),
     );
     const event = `cast('00000000-0000-7000-8000-' || lpad(cast(i as text), 12, '0') as uuid)`;
@@ -332,8 +332,8 @@ async function saveTags(
   const tags = attributeRepository(dataSource);
   const saved = new Map<string, Attribute>();
   const keys = [
-    "event-type_simple-aspect",
-    "event-type_compound-aspect",
+    "event-subtype_simple-aspect",
+    "event-subtype_compound-aspect",
     "temporality_progressive",
     ...GROUP_TAGS,
     ...LEFT_OUT,

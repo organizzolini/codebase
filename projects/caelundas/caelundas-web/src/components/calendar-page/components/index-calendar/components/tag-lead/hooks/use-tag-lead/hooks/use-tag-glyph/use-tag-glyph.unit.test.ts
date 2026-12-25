@@ -113,7 +113,7 @@ describe(useTagGlyph, () => {
 
   it("tells same-named tags apart by their field", () => {
     expect(file("Moon Phase", "moon-phase")).toBe("lunar-phase-icon.svg");
-    expect(file("Lunar Phase", "event-type_lunar-phase")).toBe(
+    expect(file("Lunar Phase", "event-subtype_lunar-phase")).toBe(
       "lunar-phase-icon.svg",
     );
     expect(file("Sign Polarity", "sign-polarity")).toBe("polarity-icon.svg");
@@ -208,7 +208,7 @@ describe(useTagGlyph, () => {
   it("tells the Earth's apsis class of body from the Sun's apsis events", () => {
     expect(glyph("Earth Apsis", "body-class_earth-apsis")).toBe("🌍🔥❄️");
     expect(glyph("Solar Apsis", "solar-apsis")).toBe("☀️🔥❄️");
-    expect(glyph("Solar Apsis", "event-type_solar-apsis")).toBe("☀️🔥❄️");
+    expect(glyph("Solar Apsis", "event-subtype_solar-apsis")).toBe("☀️🔥❄️");
   });
 
   it("gives a synodic stage of rising and setting both arrows", () => {

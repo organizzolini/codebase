@@ -64,8 +64,8 @@ describe("calendar query rules", () => {
         view(
           [
             "body",
-            "event-type",
-            "event-type_sign-transit",
+            "event-subtype",
+            "event-subtype_sign-transit",
             "sign",
             "sign-portion",
             "sign-portion_whole",
@@ -75,7 +75,9 @@ describe("calendar query rules", () => {
       ).toStrictEqual({
         // No boundary moment is tagged, so none needs omitting.
         filter: [
-          filterRule("event-type", "IS_ANY_OF", ["event-type_sign-transit"]),
+          filterRule("event-subtype", "IS_ANY_OF", [
+            "event-subtype_sign-transit",
+          ]),
           filterRule("sign-portion", "IS_ANY_OF", ["sign-portion_whole"]),
         ],
         group: [["sign"], ["body"]],

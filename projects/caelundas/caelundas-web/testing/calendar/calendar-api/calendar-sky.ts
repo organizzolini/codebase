@@ -38,7 +38,7 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
     note: "",
     start: "2026-03-04T06:00:00.000Z",
     tagIds: [
-      "event-type_simple-aspect",
+      "event-subtype_simple-aspect",
       "simple-aspect_trine",
       "body_mars",
       "body_venus",
@@ -52,7 +52,7 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
     note: "",
     start: "2026-03-04T06:00:00.000Z",
     tagIds: [
-      "event-type_eclipse",
+      "event-subtype_eclipse",
       "eclipse_lunar-eclipse",
       "eclipse-type_total",
       "body_moon",
@@ -71,7 +71,7 @@ export const SKY_TAGS: readonly FixtureTag[] = [
     section: "Major",
   },
   { id: "body_moon", name: "Moon", parentId: "body", section: "Luminaries" },
-  { id: "event-type_eclipse", name: "Eclipse", parentId: "event-type" },
+  { id: "event-subtype_eclipse", name: "Eclipse", parentId: "event-subtype" },
   { id: "eclipse", name: "Eclipse", parentId: null, section: "Eclipse" },
   { id: "eclipse_lunar-eclipse", name: "Lunar Eclipse", parentId: "eclipse" },
   {

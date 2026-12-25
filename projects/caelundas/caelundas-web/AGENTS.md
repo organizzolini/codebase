@@ -527,7 +527,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   with no key at a level, or with none of the values ticked, gather in a last
   "Other" group.
 - Without a `group` search parameter, or with an empty or unparsable one,
-  every view groups by the default fields (`defaultGroup`: Event Type);
+  every view groups by the default fields (`defaultGroup`: Event Type, then Body);
   its facet cannot be removed, and removing the last facet returns to it and
   drops the parameter. The sort follows the same rule: an empty `sort` is the
   "Tag order" sort. A `group` or `sort` that does not parse is a bad link,
@@ -695,7 +695,7 @@ through `toCalendarQuery` and `toQueryString` and offered by `toCalendarCatalog`
 keys and metric slugs, in the order shown. A layout reads only its own kind and
 shows its defaults when the list names none. **The metrics table alone says what
 is a metric**: `isMetricName` asks the catalog the API reads from it, and nothing
-guesses by the shape of a name, as tag keys such as `event-type` are hyphenated
+guesses by the shape of a name, as tag keys such as `event-subtype` are hyphenated
 too. The duration metric is written `total-duration`, since `duration` is the
 column.
 

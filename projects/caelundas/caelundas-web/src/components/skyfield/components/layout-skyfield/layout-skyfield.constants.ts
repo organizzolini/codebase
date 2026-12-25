@@ -251,13 +251,13 @@ export const SKYFIELD_ECLIPSE_BODY_SLUGS = [
 /** Default reference body slugs seeded by eclipse, lunar, and synodic filter hints. */
 export const SKYFIELD_DOMAIN_BODY_SLUGS = [
   ["eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
-  ["event-type_eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
+  ["event-subtype_eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
   ["moon-phase", ["sun", "moon"]],
   ["lunar-apsis", ["sun", "moon"]],
-  ["event-type_lunar-apsis", ["sun", "moon"]],
-  ["event-type_lunar-phase", ["sun", "moon"]],
+  ["event-subtype_lunar-apsis", ["sun", "moon"]],
+  ["event-subtype_lunar-phase", ["sun", "moon"]],
   ["synodic-", ["sun", "mercury", "venus", "mars"]],
-  ["event-type_synodic-phase", ["sun", "mercury", "venus", "mars"]],
+  ["event-subtype_synodic-phase", ["sun", "mercury", "venus", "mars"]],
 ] as const;
 
 /** Wheel of the Year tokens unlocked by each year division tag. */
@@ -270,7 +270,7 @@ export const SKYFIELD_WHEEL_TAG_TOKENS = [
 
 /** Matches a tag key that belongs to the Wheel of the Year. */
 export const SKYFIELD_YEAR_PATTERN =
-  /^(?:year-|season|solar-apsis|event-type_solar-(?:apsis|year))/u;
+  /^(?:year-|season|solar-apsis|event-subtype_solar-(?:apsis|year))/u;
 
 /** Wheel of the Year tokens seeded from year filter hints. */
 export const SKYFIELD_YEARLY_HINT_PATTERNS = [

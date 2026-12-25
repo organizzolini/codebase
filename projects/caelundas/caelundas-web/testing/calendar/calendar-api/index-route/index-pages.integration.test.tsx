@@ -261,8 +261,10 @@ describe("index", () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "duration"]));
 
     // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
-    const tags = encodeURIComponent(JSON.stringify([["event-type"], ["body"]]));
-    const SIMPLE = "/0:event-type_simple-aspect";
+    const tags = encodeURIComponent(
+      JSON.stringify([["event-subtype"], ["body"]]),
+    );
+    const SIMPLE = "/0:event-subtype_simple-aspect";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
@@ -333,7 +335,7 @@ describe("index", () => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
             // A date grouping rules the comparison out, so the levels are tags.
-            group: [["event-type"], ["body"]],
+            group: [["event-subtype"], ["body"]],
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
@@ -342,7 +344,7 @@ describe("index", () => {
 
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
-          ["event-type_simple-aspect"],
+          ["event-subtype_simple-aspect"],
         ]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
@@ -359,8 +361,8 @@ describe("index", () => {
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
-          ["event-type_simple-aspect"],
-          ["event-type_simple-aspect"],
+          ["event-subtype_simple-aspect"],
+          ["event-subtype_simple-aspect"],
         ]);
 
         fireEvent.click(
@@ -383,10 +385,10 @@ describe("index", () => {
           [],
           [],
           [],
-          ["event-type_simple-aspect"],
-          ["event-type_simple-aspect"],
-          ["event-type_simple-aspect"],
-          ["event-type_simple-aspect"],
+          ["event-subtype_simple-aspect"],
+          ["event-subtype_simple-aspect"],
+          ["event-subtype_simple-aspect"],
+          ["event-subtype_simple-aspect"],
         ]);
       },
       BUILDER_TEST.timeout,
@@ -554,7 +556,7 @@ describe("index", () => {
       const href = signsLink.getAttribute("href") ?? "";
 
       expect(href).toContain("sign-portion_whole");
-      expect(href).toContain("event-type_sign-transit");
+      expect(href).toContain("event-subtype_sign-transit");
 
       fireEvent.click(signsLink);
 

@@ -53,7 +53,8 @@ export async function createTagIndex(
 
 /**
  * Builds the real `TagsService` over a graph repository that answers with the
- * given fields and their values, and reads the graph through it.
+ * given fields and their values, each field under the root its `section`
+ * names, and reads the graph through it.
  */
 export async function createTags(
   roots: readonly TagSpec[],
@@ -83,17 +84,30 @@ function toGraph(roots: readonly TagSpec[]): GraphSubgraph<Attribute> {
   const edges = new Map<string, GraphRepositoryEdge>();
   const nodes = new Map<string, Attribute>();
   const pending = [...roots];
+  const link = (source: string, target: string): void => {
+    edges.set(`${source} ${target}`, {
+      label: null,
+      source,
+      target,
+      weight: null,
+    });
+  };
+
+  for (const field of roots) {
+    const name = field.section ?? "Root";
+    const id = `root:${name}`;
+
+    nodes.set(id, toTag({ id, key: `root_${name.toLowerCase()}`, name }));
+    link(id, field.id);
+  }
+
+  const fields = new Set(roots.map(({ id }) => id));
 
   for (const spec of pending) {
-    nodes.set(spec.id, toTag(spec));
+    nodes.set(spec.id, toTag(spec, fields.has(spec.id)));
 
     for (const child of spec.children ?? []) {
-      edges.set(`${spec.id} ${child.id}`, {
-        label: null,
-        source: spec.id,
-        target: child.id,
-        weight: null,
-      });
+      link(spec.id, child.id);
       pending.push(child);
     }
   }
@@ -101,8 +115,8 @@ function toGraph(roots: readonly TagSpec[]): GraphSubgraph<Attribute> {
   return { edges: [...edges.values()], nodes: [...nodes.values()] };
 }
 
-/** A spec as the stored tag. */
-function toTag(spec: TagSpec): Attribute {
+/** A spec as the stored tag, a field storing no heading of its own. */
+function toTag(spec: TagSpec, isField = false): Attribute {
   return Object.assign(new Attribute(), {
     icon: null,
     id: spec.id,
@@ -115,7 +129,7 @@ function toTag(spec: TagSpec): Attribute {
     name: spec.name,
     note: null,
     rank: spec.rank ?? 0,
-    section: spec.section ?? null,
+    section: isField ? null : (spec.section ?? null),
     slug: spec.slug ?? spec.name.toLowerCase().replaceAll(" ", "-"),
   });
 }

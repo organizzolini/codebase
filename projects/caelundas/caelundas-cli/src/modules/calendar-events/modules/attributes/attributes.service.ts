@@ -12,6 +12,8 @@ import { AttributeMetadataService } from "./modules/attribute-metadata/attribute
 
 import type {
   AttributeEdgeRow,
+  AttributeFields,
+  AttributeNode,
   AttributePath,
   KnownAttributes,
 } from "./attributes.types";
@@ -20,7 +22,7 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Turns the paths events are classified under into nodes of the stored
- * `attributes` graph, inserting any field, value or edge that is missing.
+ * `attributes` graph, inserting any root, field, value or edge that is missing.
  */
 @Injectable()
 export class AttributesService {
@@ -62,7 +64,7 @@ export class AttributesService {
   }
 
   /**
-   * The id of a path's last node, saving missing nodes on the way down and recording them in `known`.
+   * The id of a path's last node, saving missing nodes from its root down and recording them in `known`.
    */
   private async ensurePath(
     manager: EntityManager,
@@ -72,28 +74,16 @@ export class AttributesService {
     let parentId: null | string = null;
     let id = "";
 
-    const [field, value] = path;
-    const nodePaths: AttributePath[] = [[field]];
-
-    if (value !== undefined) {
-      nodePaths.push(path);
-    }
-
-    for (const nodePath of nodePaths) {
-      const name = nodePath[1] ?? nodePath[0];
+    for (const node of this.pathNodes(path)) {
       const stored = known.ids.get(
-        this.attributePathsService.attributeNodeKey(parentId, name),
+        this.attributePathsService.attributeNodeKey(parentId, node.name),
       );
 
       if (stored === undefined) {
-        id = await this.saveNode(
-          manager,
-          { name, parentId, path: nodePath },
-          known,
-        );
+        id = await this.saveNode(manager, { ...node, parentId }, known);
       } else {
         id = stored;
-        await this.syncFields(manager, { id, path: nodePath }, known);
+        await this.syncFields(manager, { fields: node.fields, id }, known);
       }
       parentId = id;
     }
@@ -101,7 +91,36 @@ export class AttributesService {
     return id;
   }
 
-  /** Records stored nodes, each value under its field. */
+  /** A path's nodes from the top: its root, its field, then its value. */
+  private pathNodes(path: AttributePath): AttributeNode[] {
+    const [field, value] = path;
+    const root = this.attributeMetadataService.rootOf(field);
+    const nodes = [
+      {
+        fields: this.attributeMetadataService.rootFields(root),
+        key: attributeSlugPath(["root", root]),
+        name: root,
+      },
+      {
+        fields: this.attributeMetadataService.attributeFields([field]),
+        key: attributeSlugPath([field]),
+        name: field,
+      },
+    ];
+
+    return value === undefined
+      ? nodes
+      : [
+          ...nodes,
+          {
+            fields: this.attributeMetadataService.attributeFields(path),
+            key: attributeSlugPath([field, value]),
+            name: value,
+          },
+        ];
+  }
+
+  /** Records stored nodes, each under its parent. */
   private recordGraph(
     known: KnownAttributes,
     graph: GraphSubgraph<Attribute>,
@@ -135,27 +154,17 @@ export class AttributesService {
     }
   }
 
-  /**
-   * Saves the node a path ends in, under its parent, and returns its id.
-   */
+  /** Saves a node under its parent and returns its id. */
   private async saveNode(
     manager: EntityManager,
-    node: { name: string; parentId: null | string; path: AttributePath },
+    node: AttributeNode & { parentId: null | string },
     known: KnownAttributes,
   ): Promise<string> {
-    const { name, parentId, path } = node;
-    const [field, value] = path;
+    const { fields, key, name, parentId } = node;
     const slug = this.claimSlug(known.slugs, parentId, name);
-    const fields = this.attributeMetadataService.attributeFields(path);
-    const saved = await manager.getRepository(Attribute).save(
-      manager.create(Attribute, {
-        ...fields,
-        // Only a field or a value is saved, so a path's key is its slugs.
-        key: attributeSlugPath(value === undefined ? [field] : [field, value]),
-        name,
-        slug,
-      }),
-    );
+    const saved = await manager
+      .getRepository(Attribute)
+      .save(manager.create(Attribute, { ...fields, key, name, slug }));
 
     if (parentId !== null) {
       await manager
@@ -176,14 +185,12 @@ export class AttributesService {
    */
   private async syncFields(
     manager: EntityManager,
-    node: { id: string; path: AttributePath },
+    node: { fields: AttributeFields; id: string },
     known: KnownAttributes,
   ): Promise<void> {
-    const wanted = this.attributeMetadataService.attributeFields(node.path);
-
-    if (!_.isEqual(known.fields.get(node.id), wanted)) {
-      await manager.getRepository(Attribute).update(node.id, wanted);
-      known.fields.set(node.id, wanted);
+    if (!_.isEqual(known.fields.get(node.id), node.fields)) {
+      await manager.getRepository(Attribute).update(node.id, node.fields);
+      known.fields.set(node.id, node.fields);
     }
   }
 

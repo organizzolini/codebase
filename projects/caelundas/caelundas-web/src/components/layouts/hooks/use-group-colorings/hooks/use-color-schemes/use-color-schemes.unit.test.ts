@@ -130,7 +130,7 @@ describe(useColorSchemes, () => {
     expect(scheme.colorOf(event(["sign_aries"]))).toBe(COLOR_PALETTE[1]);
   });
 
-  it("colors by Event Type under the default grouping", () => {
+  it("colors by Event Subtype under the default grouping", () => {
     const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
@@ -138,7 +138,7 @@ describe(useColorSchemes, () => {
       "Simple Aspect",
       "Direction",
     ]);
-    expect(scheme.colorOf(event(["event-type_direction"]))).toBe(
+    expect(scheme.colorOf(event(["event-subtype_direction"]))).toBe(
       COLOR_PALETTE[2],
     );
     expect(scheme.colorOf(event(["missing"]))).toBeNull();
@@ -147,7 +147,9 @@ describe(useColorSchemes, () => {
   it("keeps an event's kind color when it has no value in the field colored by, and ignores any color it carries", () => {
     const scheme = createColorScheme([["body"]], FIELDS);
 
-    expect(scheme.colorOf(event(["event-type_sign-transit"]))).toBe("#10b981");
+    expect(scheme.colorOf(event(["event-subtype_sign-transit"]))).toBe(
+      "#10b981",
+    );
     expect(
       scheme.colorOf(event([], "2026-03-01T00:00:00Z", "#123456")),
     ).toBeNull();

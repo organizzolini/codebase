@@ -142,7 +142,7 @@ describe(useLayoutQuery, () => {
       layout: "charts",
       sort: [
         { field: "unique-names", order: "ASCENDING" },
-        { field: "event-type", order: "ASCENDING" },
+        { field: "event-subtype", order: "ASCENDING" },
       ],
     });
 
@@ -152,7 +152,7 @@ describe(useLayoutQuery, () => {
     });
 
     expect(getSearch().sort).toStrictEqual([
-      { field: "event-type", order: "ASCENDING" },
+      { field: "event-subtype", order: "ASCENDING" },
     ]);
   });
 

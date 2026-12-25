@@ -269,7 +269,7 @@ describe("calendar search", () => {
 
       it("offers each tag field with its heading and values, then the derived fields", () => {
         expect(fields.map(({ id }) => id)).toStrictEqual([
-          "event-type",
+          "event-subtype",
           "body",
           "body-type",
           "body-polarity",
@@ -299,7 +299,7 @@ describe("calendar search", () => {
           isDefault: false,
           section: "Body",
         });
-        expect(fieldOf("event-type").isDefault).toBe(true);
+        expect(fieldOf("event-subtype").isDefault).toBe(true);
         expect(fieldOf("body").values.map((value) => value.id)).toStrictEqual([
           "body_sun",
           "body_mercury",

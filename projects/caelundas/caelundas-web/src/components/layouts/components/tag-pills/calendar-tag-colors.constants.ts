@@ -6,7 +6,7 @@
  * Tag fields, by slug, in palette-color order, most-shared first.
  */
 export const TAG_FIELD_ORDER: readonly string[] = [
-  "event-type",
+  "event-subtype",
   "body",
   "sign",
   "simple-aspect",

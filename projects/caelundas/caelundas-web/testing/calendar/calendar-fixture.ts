@@ -44,18 +44,27 @@ const NEW_YORK = {
 } as const;
 
 export const FIXTURE_TAGS: readonly FixtureTag[] = [
-  { id: "event-type", name: "Event Type", parentId: null, section: "Event" },
   {
-    id: "event-type_sign-transit",
+    id: "event-subtype",
+    name: "Event Subtype",
+    parentId: null,
+    section: "Event",
+  },
+  {
+    id: "event-subtype_sign-transit",
     name: "Sign Transit",
-    parentId: "event-type",
+    parentId: "event-subtype",
   },
   {
-    id: "event-type_simple-aspect",
+    id: "event-subtype_simple-aspect",
     name: "Simple Aspect",
-    parentId: "event-type",
+    parentId: "event-subtype",
   },
-  { id: "event-type_direction", name: "Direction", parentId: "event-type" },
+  {
+    id: "event-subtype_direction",
+    name: "Direction",
+    parentId: "event-subtype",
+  },
   { id: "body", name: "Body", parentId: null, section: "Body" },
   { id: "body_sun", name: "Sun", parentId: "body", section: "Luminaries" },
   { id: "body_mercury", name: "Mercury", parentId: "body", section: "Planets" },
@@ -111,7 +120,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "Mercury appears to move backward through the zodiac",
     start: "2026-02-26T06:48:00.000Z",
     tagIds: [
-      "event-type_direction",
+      "event-subtype_direction",
       "direction_retrograde",
       "body_mercury",
       "body-type_planet",
@@ -125,7 +134,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "Mars and Venus meet at the same zodiacal longitude",
     start: "2026-03-04T15:20:00.000Z",
     tagIds: [
-      "event-type_simple-aspect",
+      "event-subtype_simple-aspect",
       "simple-aspect_conjunct",
       "body_mars",
       "body_venus",
@@ -142,7 +151,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "The Sun enters Aries at the vernal equinox",
     start: "2026-03-20T14:46:00.000Z",
     tagIds: [
-      "event-type_sign-transit",
+      "event-subtype_sign-transit",
       "sign-portion_whole",
       "body_sun",
       "body-type_luminary",
@@ -158,7 +167,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "Venus enters Aries",
     start: "2026-03-26T03:12:00.000Z",
     tagIds: [
-      "event-type_sign-transit",
+      "event-subtype_sign-transit",
       "sign-portion_whole",
       "body_venus",
       "body-type_planet",
@@ -175,7 +184,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "Mars and Saturn stand ninety degrees apart",
     start: "2026-04-10T22:05:00.000Z",
     tagIds: [
-      "event-type_simple-aspect",
+      "event-subtype_simple-aspect",
       "simple-aspect_square",
       "body_mars",
       "body_saturn",
@@ -191,7 +200,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     note: "The Sun enters Cancer at the summer solstice",
     start: "2026-06-21T08:24:00.000Z",
     tagIds: [
-      "event-type_sign-transit",
+      "event-subtype_sign-transit",
       "sign-portion_whole",
       "body_sun",
       "body-type_luminary",

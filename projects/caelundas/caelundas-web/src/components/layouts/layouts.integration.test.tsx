@@ -383,7 +383,7 @@ describe("calendar views", () => {
 
       await screen.findByRole(
         "treeitem",
-        { name: /^Event Type/u },
+        { name: /^Event Subtype/u },
         BUILDER_WAIT,
       );
 

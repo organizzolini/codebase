@@ -87,19 +87,19 @@ describe(loadCalendar, () => {
     await loadCalendar(client, {
       ...MARCH,
       layout,
-      sort: [{ field: "event-type", order: "ASCENDING" }],
+      sort: [{ field: "event-subtype", order: "ASCENDING" }],
     });
 
     const calls = layoutCalendarCalls(api);
 
     expect(calls.flatMap(({ sorting }) => sorting ?? [])).toContainEqual({
-      field: "event-type",
+      field: "event-subtype",
       order: "ASCENDING",
     });
     // And measures no metric of that name.
     expect(
       calls.flatMap((call) => readCalendarEventsMetrics(call.selection)),
-    ).not.toContain("event-type");
+    ).not.toContain("event-subtype");
   });
 
   it.each(["calendar-month", "table", "timeline"] as const)(
@@ -685,13 +685,13 @@ describe(loadCalendar, () => {
     });
   });
 
-  it("falls back to Event Type when the link's grouping is empty", async () => {
+  it("falls back to Event Subtype when the link's grouping is empty", async () => {
     serveCalendarApi();
 
     const fallback = await loadCalendar(client, MARCH);
     const none = await loadCalendar(client, { ...MARCH, group: [] });
 
-    expect(fallback.grouping).toStrictEqual([["event-type"]]);
+    expect(fallback.grouping).toStrictEqual([["event-subtype"]]);
     expect(none.grouping).toStrictEqual(fallback.grouping);
   });
 
@@ -704,7 +704,7 @@ describe(loadCalendar, () => {
     const week = await loadCalendar(client, MARCH);
 
     expect(week.grouping).toStrictEqual(timeline.grouping);
-    expect(week.grouping).toStrictEqual([["event-type"]]);
+    expect(week.grouping).toStrictEqual([["event-subtype"]]);
     // The timeline reads its groups itself, so the week's is the one flat events read.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),

@@ -34,6 +34,35 @@ export class TagsService {
   // 🔏 Private Methods
 
   /**
+   * The fields, the children of roots, each takes its root's name as its section.
+   */
+  private indexFields(
+    tags: readonly Attribute[],
+    parentIds: ReadonlyMap<string, string>,
+  ): {
+    children: Map<string, string[]>;
+    nodes: Map<string, TagNode>;
+    paths: Map<string, TagPath>;
+  } {
+    const byId = new Map(tags.map((tag) => [tag.id, tag]));
+    const children = new Map<string, string[]>();
+    const nodes = new Map<string, TagNode>();
+    const paths = new Map<string, TagPath>();
+
+    for (const field of tags) {
+      const root = byId.get(parentIds.get(field.id) ?? "");
+
+      if (root && !parentIds.has(root.id)) {
+        children.set(field.id, []);
+        nodes.set(field.id, this.toNode(field, root));
+        paths.set(field.id, this.toPath(field, null, null));
+      }
+    }
+
+    return { children, nodes, paths };
+  }
+
+  /**
    * Prefixes a value name that another value shares with its field's name.
    */
   private labelRepeats({
@@ -57,10 +86,10 @@ export class TagsService {
   }
 
   /**
-   * Every tag in rank order, and the field each value belongs to.
+   * Every tag in rank order, and the parent of each but the roots.
    */
   private async readTags(): Promise<{
-    fieldIds: Map<string, string>;
+    parentIds: Map<string, string>;
     tags: Attribute[];
   }> {
     const graphs = await this.attributeRepository.findConnectedComponents();
@@ -68,7 +97,7 @@ export class TagsService {
     const tags = graphs.flatMap((graph) => graph.nodes);
 
     return {
-      fieldIds: new Map(
+      parentIds: new Map(
         edges.map(({ source, target }) => [String(target), String(source)]),
       ),
       tags: tags.toSorted((left, right) =>
@@ -78,9 +107,9 @@ export class TagsService {
   }
 
   /**
-   * A tag as the index holds it.
+   * A tag as the index holds it, a field taking its root's name as its section.
    */
-  private toNode(tag: Attribute): TagNode {
+  private toNode(tag: Attribute, root?: Attribute): TagNode {
     return {
       icon: tag.icon ?? null,
       id: tag.id,
@@ -94,7 +123,7 @@ export class TagsService {
       name: tag.name,
       note: tag.note ?? null,
       rank: tag.rank,
-      section: tag.section ?? null,
+      section: root?.name ?? tag.section ?? null,
       slug: tag.slug,
     };
   }
@@ -138,28 +167,19 @@ export class TagsService {
   }
 
   /**
-   * Reads every field with its values, the values in their rank.
+   * Reads every field with its values, the values in their rank. A root only heads its fields, so it is indexed as neither.
    */
   public async index(): Promise<TagIndex> {
-    const { fieldIds, tags } = await this.readTags();
-    const children = new Map<string, string[]>();
-    const nodes = new Map<string, TagNode>();
-    const paths = new Map<string, TagPath>();
+    const { parentIds, tags } = await this.readTags();
+    const { children, nodes, paths } = this.indexFields(tags, parentIds);
 
     for (const tag of tags) {
-      nodes.set(tag.id, this.toNode(tag));
+      const fieldId = parentIds.get(tag.id);
+      const values = fieldId === undefined ? undefined : children.get(fieldId);
 
-      if (!fieldIds.has(tag.id)) {
-        children.set(tag.id, []);
-        paths.set(tag.id, this.toPath(tag, null, null));
-      }
-    }
-
-    for (const tag of tags) {
-      const fieldId = fieldIds.get(tag.id);
-
-      if (fieldId !== undefined) {
-        children.get(fieldId)?.push(tag.id);
+      if (fieldId !== undefined && values !== undefined) {
+        values.push(tag.id);
+        nodes.set(tag.id, this.toNode(tag));
         paths.set(
           tag.id,
           this.toPath(tag, paths.get(fieldId) ?? null, fieldId),

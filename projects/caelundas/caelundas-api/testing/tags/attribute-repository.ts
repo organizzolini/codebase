@@ -2,6 +2,9 @@ import { Attribute } from "@codebase/caelundas-db";
 
 import type { DataSource, FindOptionsWhere } from "typeorm";
 
+/** The root every field a test saves sits under. */
+const ROOT = { key: "root_test", name: "Test", slug: "test" };
+
 /** An attribute to save: a field, or a value of its `parent`. */
 export interface AttributeInput {
   name: string;
@@ -17,7 +20,7 @@ export interface AttributeRepository {
 }
 
 /**
- * Saves attributes as a test reads them, `parent` becoming an `attribute_edges` row; refresh `attribute_trees` before reading it.
+ * Saves attributes as a test reads them, a field going under one root and `parent` becoming an `attribute_edges` row; refresh `attribute_trees` before reading it.
  */
 export function attributeRepository(
   dataSource: DataSource,
@@ -30,17 +33,19 @@ export function attributeRepository(
     save: async ({ name, parent, slug }) =>
       // One transaction, as the name check runs when it commits, after the edges.
       dataSource.transaction(async (manager) => {
+        const above =
+          parent ??
+          (await manager.findOneBy(Attribute, { key: ROOT.key })) ??
+          (await manager.save(attributes.create({ ...ROOT })));
         const saved = await manager.save(
           attributes.create({ key: attributeKey(parent, slug), name, slug }),
         );
 
-        if (parent !== undefined) {
-          await manager
-            .getRepository<{ sourceNode: string; targetNode: string }>(
-              "AttributeEdge",
-            )
-            .insert({ sourceNode: parent.id, targetNode: saved.id });
-        }
+        await manager
+          .getRepository<{ sourceNode: string; targetNode: string }>(
+            "AttributeEdge",
+          )
+          .insert({ sourceNode: above.id, targetNode: saved.id });
 
         return saved;
       }),

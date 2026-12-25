@@ -185,10 +185,10 @@ describe(Layouts, () => {
       tags: [
         {
           depth: 1,
-          id: "event-type_sign-transit",
+          id: "event-subtype_sign-transit",
           name: "Sign Transit",
-          names: ["Event Type", "Sign Transit"],
-          path: "event-type_sign-transit",
+          names: ["Event Subtype", "Sign Transit"],
+          path: "event-subtype_sign-transit",
         },
       ],
       timezone: "America/New_York",
