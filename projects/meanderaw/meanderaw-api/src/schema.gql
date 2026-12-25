@@ -85,6 +85,15 @@ type CatalogLimits {
 
   """Filters narrowing a grouping."""
   groupingFilters: Int!
+
+  """Levels in a grouping."""
+  groupingLevels: Int!
+
+  """Attributes a selection returns."""
+  selectingAttributes: Int!
+
+  """Levels in a sorting."""
+  sortingLevels: Int!
 }
 
 """A characteristic the draw run measures."""

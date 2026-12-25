@@ -224,4 +224,22 @@ describe("select strip", () => {
       expect(emitted).toStrictEqual([]);
     });
   });
+
+  it("stops at the most attributes a query takes, saying why", async () => {
+    emitted.length = 0;
+    const tree = await openMenu("Select", ["parity"], {
+      ...TREE_CATALOG,
+      limits: { selectingAttributes: 1 },
+    });
+    const size = open(tree, /^Size/);
+
+    expect(row(size, /^Square/).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("status").textContent).toBe(
+      "Most this selection takes: attributes 1.",
+    );
+
+    fireEvent.click(row(size, /^Square/));
+
+    expect(emitted).toStrictEqual([]);
+  });
 });

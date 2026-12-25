@@ -110,6 +110,12 @@ export type CatalogLimits = {
   filterNodes: Scalars['Int']['output'];
   /** Filters narrowing a grouping. */
   groupingFilters: Scalars['Int']['output'];
+  /** Levels in a grouping. */
+  groupingLevels: Scalars['Int']['output'];
+  /** Attributes a selection returns. */
+  selectingAttributes: Scalars['Int']['output'];
+  /** Levels in a sorting. */
+  sortingLevels: Scalars['Int']['output'];
 };
 
 /** How a filter condition compares its field with its values. */

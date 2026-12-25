@@ -28,7 +28,7 @@ export function SelectStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { chosen, items, ranks, values } = toSelectMenu(
+  const { chosen, items, limit, ranks, values } = toSelectMenu(
     catalog,
     value.selecting,
     toAttributeTree(catalog.attributes, "select", ATTRIBUTE_PREFIX).rows,
@@ -127,6 +127,7 @@ export function SelectStrip(
         icon,
         menu: {
           items,
+          limit,
           multiple: true,
           onValueChange: handleChange,
           value: values,
