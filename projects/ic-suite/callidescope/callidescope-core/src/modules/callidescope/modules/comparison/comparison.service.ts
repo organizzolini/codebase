@@ -135,8 +135,8 @@ export class ComparisonService {
   }
 
   /**
-   * The cause each callable on a moved stack is counted under: one whose stack
-   * moved the callable's own way, where there is one.
+   * The cause each callable on a moved stack is counted under: only one whose
+   * stack moved the callable's own way.
    */
   private listCountedCauses(
     after: ComparisonSide,
@@ -154,20 +154,13 @@ export class ComparisonService {
         (causes.get(cause) ?? []).map((entry) => ({ cause, entry })),
       );
     const counted = new Map<string, string>();
-    const agreeing = new Set<string>();
 
     for (const { cause, entry } of stacks) {
       const side = moves(entry) > 0 ? after : before;
 
       for (const key of side.paths.get(entry) ?? []) {
-        const agrees = moves(key) === moves(entry);
-
-        if (!counted.has(key) || (agrees && !agreeing.has(key))) {
+        if (!counted.has(key) && moves(key) === moves(entry)) {
           counted.set(key, String(after.callables.get(cause)?.address));
-        }
-
-        if (agrees) {
-          agreeing.add(key);
         }
       }
     }

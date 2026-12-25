@@ -320,6 +320,28 @@ describe(ComparisonService, () => {
     expect(off).not.toHaveProperty("countedCause");
   });
 
+  it("counts nothing under a stack that moved the other way", async () => {
+    expect.hasAssertions();
+
+    const before: Row[] = [
+      { breadth: 1, calls: ["a.ts#u", "a.ts#v"], depth: 4, id: "a.ts#t" },
+      { breadth: 1, depth: 3, id: "a.ts#u" },
+      { breadth: 1, depth: 2, id: "a.ts#v" },
+    ];
+    const after: Row[] = [
+      { breadth: 1, calls: ["a.ts#w"], depth: 2, id: "a.ts#t" },
+      { breadth: 2, depth: 4, id: "a.ts#u" },
+      { breadth: 1, depth: 2, id: "a.ts#v" },
+      { depth: 1, id: "a.ts#w" },
+    ];
+
+    const { updated } = await compare(before, after);
+    const row = updated.find(({ address }) => address === "a.ts#u");
+
+    expect(row).toHaveProperty("depth");
+    expect(row).not.toHaveProperty("countedCause");
+  });
+
   it("passes over a callable whose depth moved against the stack", async () => {
     expect.hasAssertions();
 
@@ -357,11 +379,10 @@ describe(ComparisonService, () => {
         movedOwnStack: true,
         projectName: "app",
       },
-      // Not a cause, but its depth moved and it is on the stack.
+      // Shallower on a deeper stack, which explains nothing.
       {
         address: "a.ts#y",
         breadth: { after: 0, before: 1 },
-        countedCause: "a.ts#one",
         depth: { after: exact(1), before: exact(2) },
         entryPoints: [],
         projectName: "app",

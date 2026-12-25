@@ -330,6 +330,25 @@ describe(ComparisonReportService, () => {
     }
   });
 
+  it("adds the file of a cause named as its row is", () => {
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        updated: [
+          update("x/b.ts#Run.go", {
+            countedCause: "y/a.ts#Run.go",
+            depth: { after: depth(3), before: depth(2) },
+            projectName: "x",
+          }),
+        ],
+      },
+    });
+
+    expect(markdown).toContain(
+      "counted under <code>Run.go</code> <code>(y/a.ts)</code>",
+    );
+  });
+
   it("says which project a stack starts in, where the heading does not", () => {
     const markdown = service.render({
       comparison: {

@@ -74,9 +74,11 @@ export class ComparisonReportService {
 
   /** Why a row names the entry points it does, or none. */
   private describeAffected(
-    { countedCause, depth, entryPoints, movedOwnStack }: CallStackUpdate,
+    update: CallStackUpdate,
     label: (address: string) => string,
   ): string {
+    const { address, countedCause, depth, entryPoints, movedOwnStack } = update;
+
     if (movedOwnStack === true || entryPoints.length > 0) {
       return this.renderEntryPoints(entryPoints, movedOwnStack === true);
     }
@@ -85,9 +87,17 @@ export class ComparisonReportService {
       return "none: depth unchanged";
     }
 
-    return countedCause === undefined
-      ? "none: no stack moved because of it"
-      : `counted under ${label(countedCause)}`;
+    if (countedCause === undefined) {
+      return "none: no stack moved because of it";
+    }
+
+    // Named as its row is, a cause says nothing without its file.
+    const sharesName =
+      this.comparisonItemsService.shortenAddress(countedCause) ===
+      this.comparisonItemsService.shortenAddress(address);
+    const name = sharesName ? this.labelNames([address, countedCause]) : label;
+
+    return `counted under ${name(countedCause)}`;
   }
 
   /** A depth, saying when the true one is at least that. */
