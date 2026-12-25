@@ -9,6 +9,7 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   buildArgumentMessage,
+  NO_DIRECTORIES,
   readRefusalHeadline,
   readRejectionHeadline,
   REJECTED_COMMAND_LINE,
@@ -127,11 +128,29 @@ export class MeasureCommand extends CommandRunner {
     process.exitCode = 1;
   }
 
-  /** Refuses an argument, which `measure` has none of. */
-  private rejectArgument(unexpected: string): void {
-    this.reject(REJECTED_COMMAND_LINE, {
-      reason: buildArgumentMessage(unexpected),
-    });
+  /**
+   * Refuses an argument, which `measure` has none of, and `--directories` naming none. Says whether it did.
+   */
+  private rejectCommandLine(
+    passedParameters: string[],
+    options: CallidescopeCommandOptions,
+  ): boolean {
+    const [unexpected] = passedParameters;
+
+    // `-d ""` splits to no names, which the run would read as every project.
+    const reason =
+      unexpected === undefined
+        ? options.directories?.length === 0
+          ? NO_DIRECTORIES
+          : undefined
+        : buildArgumentMessage(unexpected);
+
+    if (reason === undefined) {
+      return false;
+    }
+
+    this.reject(REJECTED_COMMAND_LINE, { reason });
+    return true;
   }
 
   /**
@@ -161,10 +180,10 @@ export class MeasureCommand extends CommandRunner {
   // 🌎 Public Methods
 
   /**
-   * Parses the set of checks that fail the run. A `--check` with no value means depth and breadth.
+   * Parses the set of checks that fail the run. A `--check` with no value is refused later.
    */
   @Option({
-    description: `Fail on a comma-separated set drawn from ${CHECK_NAMES.map((name) => `"${name}"`).join(" and ")} (depth and breadth when omitted or given no value; nothing when --write stands alone)`,
+    description: `Fail on a comma-separated set drawn from ${CHECK_NAMES.map((name) => `"${name}"`).join(" and ")} (depth and breadth when omitted; nothing when --write stands alone)`,
     flags: "--check [check]",
   })
   public parseCheck(value: string): string {
@@ -188,7 +207,7 @@ export class MeasureCommand extends CommandRunner {
   /** Parses `--directories`, a comma-separated list of project directories. */
   @Option({
     description: "Comma-separated project directories to trace",
-    flags: "-d, --directories [directories]",
+    flags: "-d, --directories <directories>",
   })
   public parseDirectories(value: string | undefined): string[] {
     return this.configurationService.parseCommaDelimitedOption(value);
@@ -197,7 +216,7 @@ export class MeasureCommand extends CommandRunner {
   /** Parses `--entry-point-addresses`, overriding `entryPoints.addresses`. */
   @Option({
     description: "Comma-separated callable addresses to root stacks at",
-    flags: "--entry-point-addresses [entryPointAddresses]",
+    flags: "--entry-point-addresses <entryPointAddresses>",
   })
   public parseEntryPointAddresses(value: string | undefined): string[] {
     return this.configurationService.parseCommaDelimitedOption(value);
@@ -206,7 +225,7 @@ export class MeasureCommand extends CommandRunner {
   /** Parses `--entry-point-decorators`, overriding `entryPoints.decorators`. */
   @Option({
     description: "Comma-separated decorators whose methods a framework invokes",
-    flags: "--entry-point-decorators [entryPointDecorators]",
+    flags: "--entry-point-decorators <entryPointDecorators>",
   })
   public parseEntryPointDecorators(value: string | undefined): string[] {
     return this.configurationService.parseCommaDelimitedOption(value);
@@ -215,7 +234,7 @@ export class MeasureCommand extends CommandRunner {
   /** Parses `--exclude`, overriding `exclude`. */
   @Option({
     description: "Comma-separated globs to leave untraced",
-    flags: "--exclude [exclude]",
+    flags: "--exclude <exclude>",
   })
   public parseExclude(value: string | undefined): string[] {
     return this.configurationService.parseCommaDelimitedOption(value);
@@ -224,7 +243,7 @@ export class MeasureCommand extends CommandRunner {
   /** Parses `--exclude-callees`, overriding `excludeCallees`. */
   @Option({
     description: "Comma-separated display-name globs to drop calls landing on",
-    flags: "--exclude-callees [excludeCallees]",
+    flags: "--exclude-callees <excludeCallees>",
   })
   public parseExcludeCallees(value: string | undefined): string[] {
     return this.configurationService.parseCommaDelimitedOption(value);
@@ -235,7 +254,7 @@ export class MeasureCommand extends CommandRunner {
    */
   @Option({
     description: "What to print: markdown, mermaid, or json",
-    flags: "-f, --format [format]",
+    flags: "-f, --format <format>",
   })
   public parseFormat(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
@@ -275,7 +294,7 @@ export class MeasureCommand extends CommandRunner {
   @Option({
     description:
       "Where the JSON report goes when --write or --check reports asks for it",
-    flags: "--json [json]",
+    flags: "--json <json>",
   })
   public parseJson(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
@@ -285,7 +304,7 @@ export class MeasureCommand extends CommandRunner {
   @Option({
     description:
       "Where the markdown block goes when --write or --check reports asks for it",
-    flags: "-m, --markdown [markdown]",
+    flags: "-m, --markdown <markdown>",
   })
   public parseMarkdown(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
@@ -360,7 +379,7 @@ export class MeasureCommand extends CommandRunner {
   @Option({
     description:
       "Where the mermaid block goes when --write or --check reports asks for it",
-    flags: "--mermaid [mermaid]",
+    flags: "--mermaid <mermaid>",
   })
   public parseMermaid(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
@@ -389,10 +408,7 @@ export class MeasureCommand extends CommandRunner {
     passedParameters: string[],
     options: CallidescopeCommandOptions,
   ): Promise<void> {
-    const [unexpected] = passedParameters;
-
-    if (unexpected !== undefined) {
-      this.rejectArgument(unexpected);
+    if (this.rejectCommandLine(passedParameters, options)) {
       return;
     }
 

@@ -12,6 +12,7 @@ import {
   NOTHING_CHANGED,
   readMaximumCharacters,
   readReport,
+  refuseRequest,
 } from "./compare.constants";
 
 import type { CompareCommandOptions } from "./compare.types";
@@ -73,7 +74,7 @@ export class CompareCommand extends CommandRunner {
   /** Parses `--directories`, a comma-separated list of project directories. */
   @Option({
     description: "Comma-separated project directories to compare",
-    flags: "-d, --directories [directories]",
+    flags: "-d, --directories <directories>",
   })
   public parseDirectories(value: string | undefined): string[] {
     return this.configurationService.parseCommaDelimitedOption(value);
@@ -108,10 +109,12 @@ export class CompareCommand extends CommandRunner {
 
   /** Compares the two refs, then prints the report or writes it. */
   public async run(
-    _passedParameters: string[],
+    passedParameters: string[],
     options: CompareCommandOptions,
   ): Promise<void> {
     try {
+      refuseRequest({ options, passedParameters });
+
       const maximumCharacters = readMaximumCharacters(
         options.maximumCharacters,
       );
@@ -126,7 +129,7 @@ export class CompareCommand extends CommandRunner {
         comparison,
         maximumCharacters,
       });
-      const report = readReport({ comparison, markdown, maximumCharacters });
+      const report = readReport({ markdown, maximumCharacters });
 
       // A bare `--output` arrives as `true`, and names no file.
       if (typeof options.output === "string") {

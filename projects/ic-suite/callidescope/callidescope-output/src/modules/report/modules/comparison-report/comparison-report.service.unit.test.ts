@@ -413,10 +413,11 @@ describe(ComparisonReportService, () => {
       })),
       updated: [update("a.ts#first")],
     };
-    const whole = service.render({ comparison }).length;
+    const whole = (service.render({ comparison }) ?? "").length;
     const over = Array.from({ length: whole + 1 }, (_, limit) => limit).filter(
       (limit) =>
-        service.render({ comparison, maximumCharacters: limit }).length > limit,
+        (service.render({ comparison, maximumCharacters: limit }) ?? "")
+          .length > limit,
     );
 
     expect(over).toStrictEqual([]);
@@ -451,10 +452,8 @@ describe(ComparisonReportService, () => {
       // Every name a render shows is escaped by one call.
       const escaped = vi.spyOn(String.prototype, "replaceAll");
 
-      const markdown = service.render({
-        comparison,
-        maximumCharacters: 20_000,
-      });
+      const markdown =
+        service.render({ comparison, maximumCharacters: 20_000 }) ?? "";
       const calls = escaped.mock.calls.length;
       escaped.mockRestore();
 
@@ -518,14 +517,15 @@ describe(ComparisonReportService, () => {
       updated: [update("a.ts#first"), update("a.ts#second")],
     };
     const names = ["shown", "leaf", "made", "second", "first"];
-    let maximumCharacters = service.render({ comparison }).length;
+    let maximumCharacters = (service.render({ comparison }) ?? "").length;
 
     // Each step shorter than the last drops the next in line, and only that.
     for (const [dropped] of names.entries()) {
-      const markdown = service.render({
-        comparison,
-        maximumCharacters: maximumCharacters - 1,
-      });
+      const markdown =
+        service.render({
+          comparison,
+          maximumCharacters: maximumCharacters - 1,
+        }) ?? "";
 
       expect(
         names.filter((name) => !markdown.includes(`<code>${name}</code>`)),
@@ -540,6 +540,8 @@ describe(ComparisonReportService, () => {
     expect(service.render({ comparison, maximumCharacters: 30 })).toBe(
       "_5 items left out to fit._",
     );
-    expect(service.render({ comparison, maximumCharacters: 0 })).toBe("");
+    expect(
+      service.render({ comparison, maximumCharacters: 0 }),
+    ).toBeUndefined();
   });
 });

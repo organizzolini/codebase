@@ -1401,13 +1401,10 @@ describe(MeasureCommand, () => {
     expect(outputJsonService.sync).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { options: {}, spelling: "a bare run" },
-    { options: { check: true as const }, spelling: "--check with no value" },
-  ])("fails $spelling on a stack that is too deep", async ({ options }) => {
+  it("fails a bare run on a stack that is too deep", async () => {
     stubDeepStack();
 
-    await command.run([], { ...options, config: CONFIGURATION_PATH });
+    await command.run([], { config: CONFIGURATION_PATH });
 
     expect(exitCode()).toBe(1);
   });
@@ -1451,6 +1448,20 @@ describe(MeasureCommand, () => {
 
     expect(outputJsonService.sync).toHaveBeenCalledTimes(1);
     expect(exitCode()).toBe(1);
+  });
+
+  it("refuses a check flag carrying no value", async () => {
+    await command.run([], { check: true, config: CONFIGURATION_PATH });
+
+    expect(exitCode()).toBe(1);
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
+  });
+
+  it("refuses --directories naming none, rather than tracing every project", async () => {
+    await command.run([], { config: CONFIGURATION_PATH, directories: [] });
+
+    expect(exitCode()).toBe(1);
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   it("refuses an empty check set", async () => {

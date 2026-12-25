@@ -1,6 +1,11 @@
+import { statSync } from "node:fs";
+import path from "node:path";
+
 import { z } from "zod";
 
-import type { CallidescopeComparison } from "@callidescope/interface";
+import { NO_DIRECTORIES } from "../measure/measure.constants";
+
+import type { CompareCommandOptions } from "./compare.types";
 
 // 🔐 Private Constants
 
@@ -27,31 +32,48 @@ export const readMaximumCharacters = (
   return parsed.data;
 };
 
-/** The text to publish: empty when nothing changed, and a refusal when changes did not fit. */
+/** The text to publish. The renderer alone says whether nothing changed (empty) or nothing fit. */
 export const readReport = (args: {
-  comparison: CallidescopeComparison;
-  markdown: string;
+  markdown: string | undefined;
   maximumCharacters: number | undefined;
 }): string => {
-  const { comparison, markdown, maximumCharacters } = args;
+  const { markdown, maximumCharacters } = args;
 
-  if (markdown !== "") {
-    return `${markdown}\n`;
-  }
-
-  const changed = [
-    comparison.created,
-    comparison.deleted,
-    comparison.unresolved,
-    comparison.updated,
-  ].some((rows) => rows.length > 0);
-
-  // Only a limit leaves changes with no report, and that must not read as none.
-  if (changed && maximumCharacters !== undefined) {
+  if (markdown === undefined) {
     throw new Error(
-      `--maximum-characters ${maximumCharacters} is too small to hold any of the report.`,
+      `--maximum-characters ${String(maximumCharacters)} is too small to hold any of the report.`,
     );
   }
 
-  return "";
+  return markdown === "" ? "" : `${markdown}\n`;
+};
+
+/** Refuses what would compare something other than what was asked, or fail only after comparing. */
+export const refuseRequest = (args: {
+  options: CompareCommandOptions;
+  passedParameters: readonly string[];
+}): void => {
+  const { directories, output } = args.options;
+  const [unexpected] = args.passedParameters;
+
+  if (unexpected !== undefined) {
+    throw new Error(
+      `compare takes no arguments, so ${unexpected} is refused. Name the ref with --base.`,
+    );
+  }
+
+  // `-d ""` splits to no names, which would compare every project.
+  if (directories?.length === 0) {
+    throw new Error(NO_DIRECTORIES);
+  }
+
+  if (
+    typeof output === "string" &&
+    statSync(path.dirname(output), { throwIfNoEntry: false })?.isDirectory() !==
+      true
+  ) {
+    throw new Error(
+      `--output is in a folder that does not exist: ${path.dirname(output)}`,
+    );
+  }
 };

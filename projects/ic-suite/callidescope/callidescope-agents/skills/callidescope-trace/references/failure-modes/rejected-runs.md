@@ -8,7 +8,7 @@ refused project configuration, an unreadable project, or nothing traced.
 Nothing was traced. The message lists every reason; the usual ones:
 
 - **`--config` is missing.** Every command that loads a configuration needs it.
-- **`--check` is empty, or holds an unrecognized value.** `--check "$GATES"`
+- **`--check` has no value, an empty one, or an unrecognized one.** `--check $GATES`
   with the variable unset is a mistake, not the default. Accepted values are
   listed in the message.
 - **`--write` combined with `--check reports`.** A report cannot be stale in

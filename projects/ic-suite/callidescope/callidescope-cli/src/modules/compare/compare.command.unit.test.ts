@@ -63,7 +63,7 @@ describe(CompareCommand, () => {
   /** Has the comparison find `comparison`, rendered as `markdown`. */
   function stubComparison(
     comparison: CallidescopeComparison,
-    markdown: string,
+    markdown: string | undefined,
   ): void {
     built
       .mock(BranchComparisonService)
@@ -138,7 +138,7 @@ describe(CompareCommand, () => {
     "fails a limit too small for any of the report, writing nothing to $destination",
     async ({ named }) => {
       const file = path.join(directory, "comparison.md");
-      stubComparison(CHANGED, "");
+      stubComparison(CHANGED, undefined);
 
       await command.run([], {
         config: CONFIGURATION_PATH,
@@ -213,6 +213,46 @@ describe(CompareCommand, () => {
         "🔬 Failed to compare the call stacks",
         undefined,
         { reason: expect.stringContaining("--maximum-characters") as string },
+      );
+    },
+  );
+
+  it.each([
+    {
+      name: "a positional argument",
+      options: {},
+      parameters: ["HEAD~3"],
+      reason:
+        "compare takes no arguments, so HEAD~3 is refused. Name the ref with --base.",
+    },
+    {
+      name: "--directories naming none",
+      options: { directories: [] },
+      parameters: [],
+      reason: "--directories names no directory.",
+    },
+    {
+      name: "an --output in a folder that does not exist",
+      options: { output: "/no-such-folder/comparison.md" },
+      parameters: [],
+      reason: "--output is in a folder that does not exist: /no-such-folder",
+    },
+  ])(
+    "refuses $name before comparing",
+    async ({ options, parameters, reason }) => {
+      await command.run(parameters, {
+        config: CONFIGURATION_PATH,
+        ...options,
+      });
+
+      expect(exitCode()).toBe(1);
+      expect(
+        built.mock(BranchComparisonService).compareReferences,
+      ).not.toHaveBeenCalled();
+      expect(built.logger.error).toHaveBeenCalledWith(
+        "🔬 Failed to compare the call stacks",
+        undefined,
+        { reason },
       );
     },
   );

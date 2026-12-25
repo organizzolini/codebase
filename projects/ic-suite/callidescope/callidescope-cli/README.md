@@ -111,7 +111,8 @@ not supply one it does not, so no flag can make an under-configured run legal.
 `excludeFrom` is the one configured field with no flag — it names the ignore
 files a run _reads_, which is what the run is rather than a value it judges by.
 A list flag written empty reads as absent, so a configured list cannot be
-cleared from the command line.
+cleared from the command line. `--directories` written empty is refused
+instead, rather than read as every project.
 
 ### Findings, named separately
 
@@ -132,13 +133,13 @@ messages unreadable.
 | `dom-breadth`       | A component rendering more DOM nodes directly than `limits.maximumDomBreadth`        |
 | `reports`           | A configured destination no longer holding what a fresh run would write              |
 
-Checking is the default. A bare `measure`, like `--check` with no value, judges
+Checking is the default. A bare `measure` judges
 `depth`, and `breadth` wherever a limit for it is configured: it prints the
 report and exits non-zero on a breach. It does not look for stale reports.
 `--write` alone writes and judges nothing; add `--check` to judge as well.
 
-`--check` refuses a value it does not recognize, and an empty one:
-`--check "$GATES"` with the variable unset is a mistake, not the default. Every
+`--check` refuses a value it does not recognize, an empty one, and none at all:
+`--check $GATES` with the variable unset is a mistake, not the default. Every
 traced project's own configuration is complete, so
 `limits.maximumCallableBreadth` is always there to judge `--check breadth`
 against — there is no project left to leave it undeclared, and so nothing left
@@ -324,6 +325,8 @@ configuration, and only what changed is printed as markdown: stacks created and
 deleted, and each callable whose depth or breadth moved. Nothing changed prints
 one sentence. It exits `0` whatever changed, and fails only when it cannot
 compare. The workspace must be in a git repository with its packages installed.
+A positional argument, and an `--output` in a folder that does not exist, are
+refused before anything is compared.
 
 | Flag                   | Meaning                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------- |

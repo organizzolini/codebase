@@ -49,7 +49,7 @@ export class RunPlanService {
   }
 
   /**
-   * Reads `--check` into the checks a run fails on: depth and breadth unless it names others, none for `--write` alone.
+   * Reads `--check` into the checks a run fails on: depth and breadth without it, none for `--write` alone.
    */
   private readCheckNames(
     options: Partial<CallidescopeCommandOptions>,
@@ -57,11 +57,12 @@ export class RunPlanService {
   ): Set<string> {
     const { check: value, write } = options;
 
-    if (value === true || (value === undefined && write !== true)) {
-      return new Set([CHECK_BREADTH, CHECK_DEPTH]);
+    if (value === undefined) {
+      return write === true ? new Set() : new Set([CHECK_BREADTH, CHECK_DEPTH]);
     }
 
-    if (value === undefined) {
+    if (value === true) {
+      errors.push(this.describeAcceptedCheckNames("--check needs a value"));
       return new Set();
     }
 

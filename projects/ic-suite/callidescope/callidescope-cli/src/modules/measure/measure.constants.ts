@@ -31,6 +31,9 @@ export const REJECTED_PROJECT_CONFIGURATION =
 export const buildArgumentMessage = (argument: string): string =>
   `measure takes no arguments, so ${argument} is refused. Name projects with --directories.`;
 
+/** Refuses `--directories` given an empty value. */
+export const NO_DIRECTORIES = "--directories names no directory.";
+
 /** Whether an error is a project's refused configuration, not a bug. */
 export const isRefusedProjectConfiguration = (
   error: unknown,

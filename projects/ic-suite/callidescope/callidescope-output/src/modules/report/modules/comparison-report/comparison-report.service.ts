@@ -412,10 +412,10 @@ export class ComparisonReportService {
   // 🌎 Public Methods
 
   /**
-   * A comparison as markdown, never longer than asked, and nothing at all for
-   * an empty one.
+   * A comparison as markdown, never longer than asked: empty when nothing
+   * changed, and `undefined` when a limit leaves no room for what did.
    */
-  public render(args: RenderComparisonArguments): string {
+  public render(args: RenderComparisonArguments): string | undefined {
     const { comparison } = args;
     const items = this.comparisonItemsService.listItems(comparison);
     const maximum = args.maximumCharacters ?? Number.POSITIVE_INFINITY;
@@ -429,12 +429,10 @@ export class ComparisonReportService {
     const note = this.renderNote(items.length).join("");
 
     // A limit too small for even the counts gets less, never more.
-    return (
-      [
-        this.renderKept(comparison, items, kept),
-        [this.countChanges(comparison, items), note].join("\n\n"),
-        note,
-      ].find((markdown) => markdown.length <= maximum) ?? ""
-    );
+    return [
+      this.renderKept(comparison, items, kept),
+      [this.countChanges(comparison, items), note].join("\n\n"),
+      note,
+    ].find((markdown) => markdown !== "" && markdown.length <= maximum);
   }
 }

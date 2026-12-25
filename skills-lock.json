@@ -15,7 +15,7 @@
     "callidescope-trace": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
       "sourceType": "local",
-      "computedHash": "8d6482e699c787c73afa4d6480840437d290629bbd07e00ca7665c2b7f8a2a4b"
+      "computedHash": "2190aa27137482483ee084a2ca56228334c2b5af5209e306ef43f30e2d412dce"
     },
     "codependix-map": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",

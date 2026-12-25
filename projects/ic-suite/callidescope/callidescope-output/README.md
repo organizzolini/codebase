@@ -20,7 +20,7 @@ npm install --save-dev @callidescope/output
 - **`output-json`** — JSON file output
 - **`report`** — assembles findings, as markdown or a mermaid diagram, into the reportable shape
 - **`project-reports`** — picks the findings each project owns, judged against its own limits
-- **`comparison-report`** — renders what two refs' call stacks differ in as markdown (`ComparisonReportService`): nothing for an empty comparison, else counts, then each project's tables and the stacks to read. It also names the declared entry points not found, ambiguous or invalid. It never exceeds a `maximumCharacters`: it leaves out entry points that only changed role first, then stacks, then entry points not found, then created and deleted rows, then depth and breadth rows
+- **`comparison-report`** — renders what two refs' call stacks differ in as markdown (`ComparisonReportService`): nothing for an empty comparison and `undefined` when a limit leaves no room, else counts, then each project's tables and the stacks to read. It also names the declared entry points not found, ambiguous or invalid. It never exceeds a `maximumCharacters`: it leaves out entry points that only changed role first, then stacks, then entry points not found, then created and deleted rows, then depth and breadth rows
 
 ## Test
 

@@ -72,11 +72,8 @@ describe(RunPlanService, () => {
 
   // 🎛️ Reading the check set
 
-  it.each([
-    { options: {}, spelling: "no flag" },
-    { options: { check: true as const }, spelling: "--check with no value" },
-  ])("judges depth and breadth on $spelling", ({ options }) => {
-    const { errors, mode } = service.selectMode(options);
+  it("judges depth and breadth on no flag", () => {
+    const { errors, mode } = service.selectMode({});
 
     expect(errors).toStrictEqual([]);
     expect(mode).toStrictEqual({
@@ -91,20 +88,21 @@ describe(RunPlanService, () => {
     });
   });
 
+  it.each([{ write: false }, { write: true }])(
+    "refuses --check with no value when writing is $write",
+    ({ write }) => {
+      const { errors } = service.selectMode({ check: true, write });
+
+      expect(errors).toStrictEqual([`--check needs a value. ${ACCEPTED}`]);
+    },
+  );
+
   it("judges nothing when --write was given alone", () => {
     const { errors, mode } = service.selectMode({ write: true });
 
     expect(errors).toStrictEqual([]);
     expect(mode.checksBreadth).toBe(false);
     expect(mode.checksDepth).toBe(false);
-    expect(mode.writes).toBe(true);
-  });
-
-  it("judges and writes when --check with no value joins --write", () => {
-    const { errors, mode } = service.selectMode({ check: true, write: true });
-
-    expect(errors).toStrictEqual([]);
-    expect(mode.checksDepth).toBe(true);
     expect(mode.writes).toBe(true);
   });
 

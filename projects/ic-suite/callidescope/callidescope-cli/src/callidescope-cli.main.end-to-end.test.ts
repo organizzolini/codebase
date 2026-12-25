@@ -336,6 +336,35 @@ describe("main end-to-end suite", () => {
         expect(output).toContain("4 > 1");
       });
 
+      it.each([
+        ["compare", "-d"],
+        ["measure", "-d"],
+        ["measure", "--entry-point-addresses"],
+        ["measure", "--entry-point-decorators"],
+        ["measure", "--exclude"],
+        ["measure", "--exclude-callees"],
+        ["measure", "--format"],
+        ["measure", "--json"],
+        ["measure", "--markdown"],
+        ["measure", "--mermaid"],
+      ])("refuses %s %s with no value, with a reason", async (name, flag) => {
+        expect.hasAssertions();
+
+        const workspaceRoot = writeWorkspace([
+          readableProjectFiles("readable"),
+        ]);
+        const { output, status } = await runCallidescope(workspaceRoot, [
+          name,
+          "--config",
+          path.join(workspaceRoot, "callidescope.config.json"),
+          flag,
+        ]);
+
+        expect(status).toBe(1);
+        expect(output).toContain("argument missing");
+        expect(output).not.toContain("    at ");
+      });
+
       it("passes an explicitly addressed component tree at its render-depth limit", async () => {
         expect.hasAssertions();
 
