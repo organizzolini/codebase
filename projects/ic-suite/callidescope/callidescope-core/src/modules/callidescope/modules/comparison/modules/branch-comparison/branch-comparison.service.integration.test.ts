@@ -134,7 +134,12 @@ describe("branchComparisonService (integration)", () => {
       created: [],
       deleted: [],
       unresolved: [
-        { address: `${after}#added`, kind: "not-found", side: "before" },
+        {
+          address: `${after}#added`,
+          kind: "not-found",
+          projectName: "packages/lib",
+          side: "before",
+        },
       ],
       updated: [],
     });
