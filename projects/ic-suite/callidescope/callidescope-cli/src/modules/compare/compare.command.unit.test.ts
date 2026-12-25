@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -131,16 +131,34 @@ describe(CompareCommand, () => {
     expect(output.stdout()).toBe("No call stacks changed.\n");
   });
 
-  it("does not say nothing changed when the report did not fit", async () => {
-    stubComparison(CHANGED, "");
+  it.each([
+    { destination: "standard output", named: false },
+    { destination: "--output", named: true },
+  ])(
+    "fails a limit too small for any of the report, writing nothing to $destination",
+    async ({ named }) => {
+      const file = path.join(directory, "comparison.md");
+      stubComparison(CHANGED, "");
 
-    await command.run([], {
-      config: CONFIGURATION_PATH,
-      maximumCharacters: "1",
-    });
+      await command.run([], {
+        config: CONFIGURATION_PATH,
+        maximumCharacters: "1",
+        ...(named ? { output: file } : {}),
+      });
 
-    expect(output.stdout()).toBe("");
-  });
+      expect(exitCode()).toBe(1);
+      expect(output.stdout()).toBe("");
+      expect(existsSync(file)).toBe(false);
+      expect(built.logger.error).toHaveBeenCalledWith(
+        "🔬 Failed to compare the call stacks",
+        undefined,
+        {
+          reason:
+            "--maximum-characters 1 is too small to hold any of the report.",
+        },
+      );
+    },
+  );
 
   it.each([
     ["the report", CHANGED, "report", "report\n"],

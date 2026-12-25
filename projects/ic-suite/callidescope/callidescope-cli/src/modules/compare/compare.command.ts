@@ -8,7 +8,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { NOTHING_CHANGED, readMaximumCharacters } from "./compare.constants";
+import {
+  NOTHING_CHANGED,
+  readMaximumCharacters,
+  readReport,
+} from "./compare.constants";
 
 import type { CompareCommandOptions } from "./compare.types";
 
@@ -122,21 +126,13 @@ export class CompareCommand extends CommandRunner {
         comparison,
         maximumCharacters,
       });
-      const report = markdown === "" ? "" : `${markdown}\n`;
+      const report = readReport({ comparison, markdown, maximumCharacters });
 
       // A bare `--output` arrives as `true`, and names no file.
       if (typeof options.output === "string") {
         await writeFile(options.output, report, "utf8");
       } else {
-        // An empty report may only be one too long for its limit.
-        const unchanged = [
-          comparison.created,
-          comparison.deleted,
-          comparison.unresolved,
-          comparison.updated,
-        ].every((rows) => rows.length === 0);
-
-        process.stdout.write(unchanged ? NOTHING_CHANGED : report);
+        process.stdout.write(report === "" ? NOTHING_CHANGED : report);
       }
     } catch (error: unknown) {
       this.logger.error("🔬 Failed to compare the call stacks", undefined, {
