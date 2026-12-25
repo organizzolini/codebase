@@ -157,7 +157,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **imbolc**: The cross-quarter festival of early February, mapped to its SVG icon in the event glyph table.
 - **inert**:
 - **inferior**: Describes the conjunction where Mercury or Venus passes between Earth and the Sun, the new phase of its synodic cycle.
-- **ingress**: A planet's entry into a new zodiac sign, tagged under `sign_transit` so the calendar can color and filter it.
+- **ingress**: A planet's entry into a new zodiac sign, tagged under `sign_transit` so the calendar can color and filter it; in Terraform's `ingress_rules`, a tunnel route into the cluster.
 - **innermost**: The deepest level of a grouping, whose groups hold the events themselves.
 - **inspect**:
 - **instant**: A zero-length event: a moment with no duration, which the duration filter and legend list as Instant.

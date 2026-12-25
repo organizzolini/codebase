@@ -122,10 +122,33 @@ import {
 module "cloudflare" {
   source = "./modules/cloudflare"
 
-  account_id          = var.cloudflare_account_id
-  zone_id             = var.cloudflare_zone_id
-  hostname            = var.hostname
-  enumerrans_hostname = var.enumerrans_hostname
+  account_id = var.cloudflare_account_id
+  # The tunnel matches the first rule that fits, and each project's rules name only its own host.
+  ingress_rules = concat(module.caelundas_address.ingress_rules, module.enumerrans_address.ingress_rules)
+}
+
+module "caelundas_address" {
+  source = "../../projects/caelundas/caelundas-web/infrastructure/terraform/address"
+
+  # The folder names its provider, so the root has to pass it.
+  providers = {
+    cloudflare = cloudflare
+  }
+
+  zone_id   = var.cloudflare_zone_id
+  tunnel_id = module.cloudflare.tunnel_id
+}
+
+module "enumerrans_address" {
+  source = "../../projects/enumerrans/enumerrans-web/infrastructure/terraform/address"
+
+  # The folder names its provider, so the root has to pass it.
+  providers = {
+    cloudflare = cloudflare
+  }
+
+  zone_id   = var.cloudflare_zone_id
+  tunnel_id = module.cloudflare.tunnel_id
 }
 
 # 🤖 OpenRouter
@@ -220,13 +243,19 @@ module "cluster_reader" {
   source = "./modules/cluster-reader"
 
   namespace = module.kubernetes.platform_namespace
-  port_forward_namespaces = concat(
-    [module.kubernetes.platform_namespace],
-    [for database in module.database : database.namespace],
-  )
-  postgres_reader_secret_names = [for database in module.database : database.reader_secret_name]
-  server                       = local.server
-  certificate_authority_data   = base64encode(local.ca)
+  port_forward_namespaces = [
+    module.kubernetes.platform_namespace,
+    module.caelundas_database.namespace,
+    module.enumerrans_database.namespace,
+    module.meanderaw_database.namespace,
+  ]
+  postgres_reader_secret_names = [
+    module.caelundas_database.reader_secret_name,
+    module.enumerrans_database.reader_secret_name,
+    module.meanderaw_database.reader_secret_name,
+  ]
+  server                     = local.server
+  certificate_authority_data = base64encode(local.ca)
 
   # The ClusterRole references nothing that waits for the cluster.
   depends_on = [module.linode.cluster_ready_id]
@@ -234,12 +263,26 @@ module "cluster_reader" {
 
 # 🚀 Applications
 
-# One entry per deployed project, so every database is set up the same way.
-module "database" {
-  source   = "../../projects/common/persistence/infrastructure/terraform/database"
-  for_each = toset(["caelundas", "enumerrans", "meanderaw"])
+# Every database is the shared module, so each is set up the same way.
+module "caelundas_database" {
+  source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
 
-  project            = each.key
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
+module "enumerrans_database" {
+  source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
+module "meanderaw_database" {
+  source = "../../projects/meanderaw/meanderaw-db/infrastructure/terraform/database"
+
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username
   registry_token     = var.ghcr_pull_token

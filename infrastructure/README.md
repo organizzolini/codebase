@@ -48,15 +48,17 @@ Continuous Integration plans a pull request that changes the root and comments t
 
 ### The Cluster in the Terraform Root
 
-The root also holds everything the cluster needs. Through `modules/linode` and `modules/cloudflare`, it creates the `organizzolini` LKE cluster (region `us-east`, Newark, one shared `g6-standard-4` pool (4 CPUs, 8 GB, about $48 a month per node) whose autoscaler is capped at one node, on the Kubernetes version hardcoded in `modules/linode/main.tf`; bump it by hand together with the version the `kubeconform` and `pluto` targets check against) and everything Cloudflare does for the public host `caelundas.organizzolini.net`. It imports the existing `organizzolini.net` zone, which it refuses to destroy, and manages no zone settings or other records. Its tunnel routes `/graphql` to `caelundas-api:80` (the Service port, which targets the API's development port) and everything else to `caelundas-web:80`, and a proxied CNAME points the host at the tunnel.
+The root also holds everything the cluster needs. Through `modules/linode`, `modules/cloudflare` and `modules/public-address` (each host through its web project's `infrastructure/terraform/address`), it creates the `organizzolini` LKE cluster (region `us-east`, Newark, one shared `g6-standard-4` pool (4 CPUs, 8 GB, about $48 a month per node) whose autoscaler is capped at one node, on the Kubernetes version hardcoded in `modules/linode/main.tf`; bump it by hand together with the version the `kubeconform` and `pluto` targets check against) and everything Cloudflare does for the public hosts `caelundas.organizzolini.net` and `enumerrans.organizzolini.net`. It imports the existing `organizzolini.net` zone, which it refuses to destroy, and manages no zone settings or other records. On each host its tunnel routes `/graphql` to the project's `<project>-api:80` (the Service port, which targets the API's development port) and everything else to its `<project>-web:80`, and a proxied CNAME points the host at the tunnel.
 
-Inside the cluster (`modules/kubernetes` and persistence's `database` module, called once per deployed project) it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini`, `caelundas`, `enumerrans`, and `meanderaw` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. Through those and the persistence modules they call, it attaches a `ghcr-pull` image-pull secret in `caelundas`, `enumerrans`, and `meanderaw`, writes another `ghcr-pull` into `organizzolini` for the Postgres cluster's extension image (not on a service account: the cluster names it in `imagePullSecrets`), generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both `caelundas` and `organizzolini`, does the same for `enumerrans` and `meanderaw`, generates each project's read-only login as the `<project>-postgres-reader` secret in `organizzolini` alone, writes `postgres-backups` and `cloudflared-token` there, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret.
+Inside the cluster (`modules/kubernetes`, and `modules/database` called once per deployed project, through its database project's `infrastructure/terraform/database`) it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini`, `caelundas`, `enumerrans`, and `meanderaw` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. Through those and `modules/database/modules/image-pull-secret`, which both call, it attaches a `ghcr-pull` image-pull secret in `caelundas`, `enumerrans`, and `meanderaw`, writes another `ghcr-pull` into `organizzolini` for the Postgres cluster's extension image (not on a service account: the cluster names it in `imagePullSecrets`), generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both `caelundas` and `organizzolini`, does the same for `enumerrans` and `meanderaw`, generates each project's read-only login as the `<project>-postgres-reader` secret in `organizzolini` alone, writes `postgres-backups` and `cloudflared-token` there, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret.
+
+To add a deployed project, follow [AGENTS.md](AGENTS.md): it gets a `database` folder in its `*-db` and, with a public host, an `address` folder in its `*-web`, which the root calls; a new project needs no `moved` block.
 
 In CI the Cloudflare account and zone IDs come from the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_ID` repository secrets, next to `CLOUDFLARE_API_TOKEN`. The readiness wait runs `kubectl`, which must be on `PATH`.
 
 **Known caveat**: the kubernetes and helm providers are configured from the cluster resource's kubeconfig in the same root. That suits one cluster and one maintainer, but the provider configuration is unknown at plan time until the cluster exists, so the first plan shows the cluster and its dependents, and replacing or destroying the cluster requires removing the Kubernetes and Helm resources from state, or destroying them first, since Terraform cannot configure the providers for a cluster that is going away.
 
-The Cloudflare token needs these permissions, and nothing else (the tunnel and its configuration need the first, the zone import only reads the second, and the `caelundas` CNAME record needs the third):
+The Cloudflare token needs these permissions, and nothing else (the tunnel and its configuration need the first, the zone import only reads the second, and the public hosts' CNAME records need the third):
 
 - Account → Cloudflare Tunnel → Edit
 - Zone → Zone → Read, on `organizzolini.net` only
@@ -77,7 +79,7 @@ Cloud agents get the `cluster-reader` account, never the administrator's kubecon
 
 Each Secret holds that project's `<project>_reader` database login, for its production and staging databases alike. It may read only that project's schema, has no write grant on any table, and cannot read DuckLake tables. It gets its grants when the project's API or CLI next starts against a database. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads server files.
 
-**Port forwarding is wider than that.** Kubernetes cannot limit it by port, so the account reaches every port a pod in those three namespaces listens on, loopback included, and only the service behind a port guards it. The CloudNativePG instance manager serves `localhost:8010` without authentication, so the account can re-run an existing `Backup` and set the cluster's WAL archiving status condition.
+**Port forwarding is wider than that.** Kubernetes cannot limit it by port, so the account reaches every port a pod in those four namespaces listens on, loopback included, and only the service behind a port guards it. The CloudNativePG instance manager serves `localhost:8010` without authentication, so the account can re-run an existing `Backup` and set the cluster's WAL archiving status condition.
 
 After the apply, with the backend variables above exported and the root initialized (`nx run infrastructure:terraform-init`), print its kubeconfig as one base64 line, on macOS or Linux, and hand that to the agent's environment as a secret:
 
@@ -106,9 +108,9 @@ A new token does not change the database passwords its holder has already read. 
 
 ```bash
 (cd infrastructure/terraform && terraform apply \
-  -replace='module.database["caelundas"].random_password.reader' \
-  -replace='module.database["enumerrans"].random_password.reader' \
-  -replace='module.database["meanderaw"].random_password.reader')
+  -replace='module.caelundas_database.module.database.random_password.reader' \
+  -replace='module.enumerrans_database.module.database.random_password.reader' \
+  -replace='module.meanderaw_database.module.database.random_password.reader')
 ```
 
 ### Merging the Stack

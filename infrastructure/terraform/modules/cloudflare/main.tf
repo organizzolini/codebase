@@ -41,48 +41,8 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "organizzolini" {
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.organizzolini.id
 
   config = {
-    ingress = [
-      {
-        hostname = var.hostname
-        path     = "^/graphql"
-        service  = "http://caelundas-api.caelundas.svc.cluster.local:80"
-      },
-      {
-        hostname = var.hostname
-        service  = "http://caelundas-web.caelundas.svc.cluster.local:80"
-      },
-      {
-        hostname = var.enumerrans_hostname
-        path     = "^/graphql"
-        service  = "http://enumerrans-api.enumerrans.svc.cluster.local:80"
-      },
-      {
-        hostname = var.enumerrans_hostname
-        service  = "http://enumerrans-web.enumerrans.svc.cluster.local:80"
-      },
-      {
-        service = "http_status:404"
-      },
-    ]
+    ingress = concat(var.ingress_rules, [{ service = "http_status:404" }])
   }
-}
-
-resource "cloudflare_dns_record" "organizzolini_caelundas" {
-  zone_id = var.zone_id
-  name    = var.hostname
-  type    = "CNAME"
-  content = "${cloudflare_zero_trust_tunnel_cloudflared.organizzolini.id}.cfargotunnel.com"
-  proxied = true
-  ttl     = 1
-}
-
-resource "cloudflare_dns_record" "organizzolini_enumerrans" {
-  zone_id = var.zone_id
-  name    = var.enumerrans_hostname
-  type    = "CNAME"
-  content = "${cloudflare_zero_trust_tunnel_cloudflared.organizzolini.id}.cfargotunnel.com"
-  proxied = true
-  ttl     = 1
 }
 
 data "cloudflare_zero_trust_tunnel_cloudflared_token" "organizzolini" {
