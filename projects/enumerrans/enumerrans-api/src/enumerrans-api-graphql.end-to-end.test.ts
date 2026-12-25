@@ -345,6 +345,39 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       });
       expect(bySlug.get("divisor-sum")?.count).toBeNull();
     });
+
+    it("lists each bucket set's buckets as its level's headings", async () => {
+      const { attributes } = await application.query(
+        z.object({
+          attributes: z.object({
+            attributes: z.array(
+              z.object({
+                buckets: z
+                  .array(z.object({ name: z.string(), slug: z.string() }))
+                  .nullable(),
+                slug: z.string(),
+              }),
+            ),
+          }),
+        }),
+        `{ attributes { attributes { slug buckets { name slug } } } }`,
+      );
+      const bySlug = new Map(
+        attributes.attributes.map((found) => [found.slug, found.buckets]),
+      );
+
+      for (const { slug } of BUCKETS) {
+        const { headings } = await level({ grouping: { levels: [slug] } });
+
+        expect(bySlug.get(slug)).toStrictEqual(
+          headings.map(({ filter, name }) => ({
+            name,
+            slug: filter.slice(slug.length + 1),
+          })),
+        );
+      }
+      expect(bySlug.get("prime")).toBeNull();
+    });
   });
 
   describe("level", () => {

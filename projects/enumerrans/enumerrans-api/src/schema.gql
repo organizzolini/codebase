@@ -192,6 +192,11 @@ enum ConditionOperator {
 }
 
 type EnumerransAttribute {
+  """
+  A bucket set's values that hold numbers, in order; null for a tag or a field.
+  """
+  buckets: [EnumerransBucket!]
+
   """How many items hold it; null when they are not counted."""
   count: Int
 
@@ -265,6 +270,13 @@ type EnumerransAttributes {
   metrics: [EnumerransMetric!]!
   oeis: [CatalogOeis!]!
   views: [View!]!
+}
+
+type EnumerransBucket {
+  name: String!
+
+  """The slug a filter picks it by."""
+  slug: String!
 }
 
 type EnumerransMetric {
@@ -427,7 +439,7 @@ input PaginationInput {
 
 type Query {
   """
-  Every tag, bucket set and field a query can name, each tag with its count of numbers, the query's limits, and the measures, metrics, OEIS sequences and views.
+  Every tag, bucket set and field a query can name, each tag with its count of numbers and each bucket set with its buckets, the query's limits, and the measures, metrics, OEIS sequences and views.
   """
   attributes: EnumerransAttributes!
 

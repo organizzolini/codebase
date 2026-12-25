@@ -21,6 +21,7 @@ nx run enumerrans-api:start
 
 | Query | Answers |
 | --- | --- |
+| `attributes` | Every tag with its count of numbers, bucket set with the buckets that hold numbers, and field a query can name, with the query's limits, measures, metrics, OEIS sequences and views. |
 | `catalog` | The attributes (one per tag, bucket set and field), the groups (branches that group, and bucket sets), every tag with its parents and flags, fields, measures, metrics, OEIS sequences and views a query can name. |
 | `level(query, metrics)` | One page of headings: the children of the branch the path opens (chosen headings may lie deeper), or its buckets, counted within the query, with the metrics asked for. Headings order by catalog rank or bucket start, or by count when a count sort is asked; `other` is last. |
 | `numbers(query)` | One page of the numbers at the query's path, in value order or ordered by a field or a sortable branch, with the fields and tags selected. |

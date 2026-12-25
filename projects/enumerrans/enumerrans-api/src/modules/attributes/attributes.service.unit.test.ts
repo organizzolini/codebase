@@ -34,8 +34,11 @@ const statement = vi.fn<(sql: string) => unknown>();
 /** The analytical session `queryAnalytical` opens, its statement answered. */
 const runner = {
   commitTransaction: vi.fn<() => void>(),
-  query: (sql: string): unknown =>
-    sql.startsWith("select (count(*)") ? statement(sql) : [],
+  query: (sql: string): unknown => {
+    if (sql.startsWith("select (count(*)")) return statement(sql);
+
+    return sql.startsWith("select * from") ? buckets(sql) : [];
+  },
   release: vi.fn<() => void>(),
   rollbackTransaction: vi.fn<() => void>(),
   startTransaction: vi.fn<() => void>(),
@@ -43,6 +46,9 @@ const runner = {
 
 /** Reads the snapshot the copies are at. */
 const snapshot = vi.fn<() => Promise<unknown>>();
+
+/** Each bucket set's rows, its second the numbers without a value. */
+const buckets = vi.fn<(sql: string) => unknown>();
 
 const build = async (): Promise<AttributesService> => {
   const { instance } = await buildTestingModule(AttributesService, {
@@ -128,6 +134,31 @@ describe(AttributesService, () => {
   beforeEach(() => {
     statement.mockReset().mockReturnValue([counts]);
     snapshot.mockReset().mockResolvedValue([{ snapshot: "1" }]);
+    buckets.mockReset().mockReturnValue(
+      BUCKETS.flatMap(({ slug: set }) => [
+        { count: 1, set, slug: "10" },
+        { count: 1, set, slug: "other" },
+      ]),
+    );
+  });
+
+  it("carries each bucket set's buckets from one statement over every set", async () => {
+    const service = await build();
+    const { attributes } = await service.findAll();
+    const find = (slug: string): unknown =>
+      attributes.find((attribute) => attribute.slug === slug);
+
+    expect(find("divisor-count-by-10")).toMatchObject({
+      buckets: [
+        { name: "10–19", slug: "10" },
+        { name: "Other", slug: "other" },
+      ],
+    });
+    expect(find("prime")).toMatchObject({ buckets: null });
+    expect(find("divisor-sum")).toMatchObject({ buckets: null });
+    expect(buckets).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/\norder by "set", "rank" is null, "rank"$/),
+    );
   });
 
   it("resolves with its dependencies", async () => {

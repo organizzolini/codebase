@@ -3,20 +3,18 @@ import { HttpResponse } from "msw";
 import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import {
-  CatalogDocument,
+  AttributesDocument,
   LevelDocument,
-  LimitsDocument,
   NumberDocument,
   NumbersDocument,
 } from "../../src/graphql/generated/operations";
 
 import { enumerransApi } from "./enumerrans-api";
-import { TAG_GRAPH } from "./tag-graph";
+import { TAG_ATTRIBUTES } from "./tag-graph";
 
 import type {
-  CatalogQuery,
+  AttributesQuery,
   LevelQueryVariables,
-  LimitsQuery,
   NumberQuery,
   NumberQueryVariables,
   NumbersQueryVariables,
@@ -24,21 +22,21 @@ import type {
 
 /** A mock API: its reads, and a way to fail them. */
 export interface NumbersApi {
-  /** How many times the catalog was read. */
-  catalogRequests: number;
-  /** Answers the reads of levels and numbers with the error, not the catalog's. */
+  /** How many times the attributes were read. */
+  attributeRequests: number;
+  /** Answers the reads of levels and numbers with the error, not the attributes'. */
   fail: (message: string, code: string) => void;
-  /** Answers the catalog's read with the error. */
-  failCatalog: (message: string, code: string) => void;
-  /** Answers the number read with the error, not the catalog's. */
+  /** Answers the attributes' read with the error. */
+  failAttributes: (message: string, code: string) => void;
+  /** Answers the number read with the error, not the attributes'. */
   failNumber: (message: string, code: string) => void;
   /** How many headings a group holds, paged as asked, over its usual two. */
   headingCounts: Partial<Record<string, number>>;
   /** Holds the reads of levels and numbers until released. */
   hold: () => () => void;
   levelRequests: LevelQueryVariables[];
-  /** The API's limits; absent, it knows of none. */
-  limits: LimitsQuery["catalog"]["limits"] | undefined;
+  /** The API's limits. */
+  limits: AttributesQuery["attributes"]["limits"];
   numberRequests: NumberQueryVariables[];
   numbersRequests: NumbersQueryVariables[];
   /** Answers the reads of levels and numbers again. */
@@ -47,105 +45,76 @@ export interface NumbersApi {
   totals: { level: number; numbers: number };
 }
 
+/** One attribute of the fixture API. */
+type FixtureAttribute = AttributesQuery["attributes"]["attributes"][number];
+
+/** A bucket set holding two buckets. */
+function bucketSet(
+  slug: string,
+  name: string,
+  buckets: readonly string[],
+): FixtureAttribute {
+  return {
+    buckets: buckets.map((bucket) => ({ name: bucket, slug: bucket })),
+    count: null,
+    furtherParents: [],
+    isDisabled: false,
+    isDiscrete: true,
+    isFilterable: false,
+    isNumeric: false,
+    isTag: false,
+    name,
+    note: "",
+    oeis: [],
+    parent: null,
+    slug,
+    strips: ["FILTER", "GROUP"],
+  };
+}
+
+/** A field, citing the sequences named. */
+function field(
+  slug: string,
+  name: string,
+  { note, oeis = [] }: { note: string; oeis?: string[] },
+): FixtureAttribute {
+  return {
+    ...bucketSet(slug, name, []),
+    buckets: null,
+    isDiscrete: false,
+    isNumeric: true,
+    note,
+    oeis,
+    strips: ["FILTER", "SELECT", "SORT"],
+  };
+}
+
 /** Tags, two bucket sets, three fields and one metric. */
-export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
+export const FIXTURE_ATTRIBUTES: AttributesQuery["attributes"] = {
   // As the API orders them: tags, bucket sets, then fields.
   attributes: [
-    ...TAG_GRAPH.attributes,
-    {
-      isDiscrete: true,
-      isNumeric: false,
-      name: "Parity",
-      note: "",
-      slug: "parity",
-      strips: ["FILTER", "GROUP"],
-    },
-    {
-      isDiscrete: true,
-      isNumeric: false,
-      name: "Size",
-      note: "",
-      slug: "size",
-      strips: ["FILTER", "GROUP"],
-    },
-    {
-      isDiscrete: false,
-      isNumeric: true,
-      name: "Digit sum",
-      note: "The sum of its digits.",
-      slug: "digit-sum",
-      strips: ["FILTER", "SELECT", "SORT"],
-    },
-    {
-      isDiscrete: false,
-      isNumeric: true,
-      name: "Divisor count",
-      note: "How many divisors it has.",
-      slug: "divisor-count",
-      strips: ["FILTER", "SELECT", "SORT"],
-    },
-    {
-      isDiscrete: false,
-      isNumeric: true,
-      name: "Repetend length",
-      note: "The digits that repeat in 1/n, when it has a repetend.",
-      slug: "repetend-length",
-      strips: ["FILTER", "SELECT", "SORT"],
-    },
-  ],
-  fields: [
-    {
-      name: "Digit sum",
+    ...TAG_ATTRIBUTES,
+    bucketSet("parity", "Parity", ["even", "odd"]),
+    bucketSet("size", "Size", ["large", "small"]),
+    field("digit-sum", "Digit sum", {
       note: "The sum of its digits.",
       oeis: ["A007953"],
-      slug: "digit-sum",
-    },
-    {
-      name: "Divisor count",
+    }),
+    field("divisor-count", "Divisor count", {
       note: "How many divisors it has.",
-      oeis: [],
-      slug: "divisor-count",
-    },
-    {
-      name: "Repetend length",
+    }),
+    field("repetend-length", "Repetend length", {
       note: "The digits that repeat in 1/n, when it has a repetend.",
-      oeis: [],
-      slug: "repetend-length",
-    },
+    }),
   ],
-  groups: [
-    { oeis: [], slug: "parity" },
-    { oeis: [], slug: "size" },
-  ],
+  limits: {
+    filterNodes: 64,
+    groupingFilters: 64,
+    groupingLevels: 8,
+    selectingAttributes: 128,
+    sortingLevels: 8,
+  },
   metrics: [{ name: "Mean digit sum", note: "", slug: "mean-digit-sum" }],
-  tags: TAG_GRAPH.tags,
-  views: [
-    {
-      grouping: ["parity", "size"],
-      name: "By parity",
-      note: "",
-      selecting: null,
-      slug: "by-parity",
-      sorting: null,
-    },
-    // Test data: no real view selects anything of its own.
-    {
-      grouping: ["parity"],
-      name: "Digit sums",
-      note: "",
-      selecting: { attributes: ["digit-sum"] },
-      slug: "digit-sums",
-      sorting: null,
-    },
-    {
-      grouping: ["parity"],
-      name: "Biggest first",
-      note: "",
-      selecting: null,
-      slug: "biggest-first",
-      sorting: [{ field: "count", order: "DESCENDING" }],
-    },
-  ],
 };
 
 // Each chain is walked with enumerrans-core's aliquotSum; 138's leaves the stored range at 10746.
@@ -222,23 +191,26 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
 
 /** The headings each group's level holds, as `group/filter`. */
 const HEADINGS: Readonly<Record<string, readonly string[]>> = {
+  "aliquot-fate": ["terminates", "in-a-loop"],
+  "aliquot-length-by-10": ["0"],
   parity: ["even", "odd"],
+  perfection: ["near-misses"],
   size: ["large", "small"],
 };
 
-/** Serves the fixture catalog, levels, numbers and number pages, and returns a handle to watch the reads. */
+/** Serves the fixture attributes, levels, numbers and number pages, and returns a handle to watch the reads. */
 export function serveNumbersApi(): NumbersApi {
   let failure: undefined | { code: string; message: string };
-  let catalogFailure: undefined | { code: string; message: string };
+  let attributesFailure: undefined | { code: string; message: string };
   let numberFailure: undefined | { code: string; message: string };
   let gate = Promise.resolve();
   const api: NumbersApi = {
-    catalogRequests: 0,
+    attributeRequests: 0,
     fail: (message, code) => {
       failure = { code, message };
     },
-    failCatalog: (message, code) => {
-      catalogFailure = { code, message };
+    failAttributes: (message, code) => {
+      attributesFailure = { code, message };
     },
     failNumber: (message, code) => {
       numberFailure = { code, message };
@@ -256,13 +228,7 @@ export function serveNumbersApi(): NumbersApi {
       return release;
     },
     levelRequests: [],
-    limits: {
-      filterNodes: 64,
-      groupingFilters: 64,
-      groupingLevels: 8,
-      selectingAttributes: 128,
-      sortingLevels: 8,
-    },
+    limits: FIXTURE_ATTRIBUTES.limits,
     numberRequests: [],
     numbersRequests: [],
     recover: () => {
@@ -283,33 +249,22 @@ export function serveNumbersApi(): NumbersApi {
     });
 
   serveGraphqlApi(
-    enumerransApi.query(CatalogDocument, () => {
-      api.catalogRequests += 1;
+    enumerransApi.query(AttributesDocument, () => {
+      api.attributeRequests += 1;
 
-      return catalogFailure === undefined
-        ? HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } })
-        : refuse(catalogFailure);
-    }),
-    enumerransApi.query(LimitsDocument, () =>
-      api.limits === undefined
-        ? refuse({
-            code: "GRAPHQL_VALIDATION_FAILED",
-            message: 'Cannot query field "limits" on type "Catalog".',
+      return attributesFailure === undefined
+        ? HttpResponse.json({
+            data: {
+              attributes: { ...FIXTURE_ATTRIBUTES, limits: api.limits },
+            },
           })
-        : HttpResponse.json({
-            data: { catalog: { limits: api.limits } },
-          }),
-    ),
+        : refuse(attributesFailure);
+    }),
     enumerransApi.query(LevelDocument, async ({ variables }) => {
       api.levelRequests.push(variables);
       await gate;
 
-      // Like the API, a query's own grouping overrides its view's.
-      const levels =
-        variables.query.grouping?.levels ??
-        FIXTURE_CATALOG.views.find(
-          (view) => view.slug === variables.query.viewing?.view,
-        )?.grouping;
+      const levels = variables.query.grouping?.levels;
       const group = levels?.[variables.query.path?.length ?? 0] ?? "";
       const count = api.headingCounts[group];
       const { page, size } = variables.query.pagination;
@@ -324,18 +279,20 @@ export function serveNumbersApi(): NumbersApi {
       return failure === undefined
         ? HttpResponse.json({
             data: {
-              level: {
-                headings: filters.map((filter, index) => ({
-                  count: 5 - index,
-                  filter: `${group}/${filter}`,
-                  metrics: [],
-                  name: filter,
-                  note: null,
-                })),
-                pageInfo: {
-                  page: variables.query.pagination.page,
-                  size: variables.query.pagination.size,
-                  total: count ?? api.totals.level,
+              numbers: {
+                groups: {
+                  headings: filters.map((filter, index) => ({
+                    count: 5 - index,
+                    filter: `${group}/${filter}`,
+                    metrics: [],
+                    name: filter,
+                    note: null,
+                  })),
+                  pageInfo: {
+                    page: variables.query.pagination.page,
+                    size: variables.query.pagination.size,
+                    total: count ?? api.totals.level,
+                  },
                 },
               },
             },
@@ -403,7 +360,6 @@ function selected(
 ): string[] {
   return (query.selecting?.attributes ?? []).filter(
     (slug) =>
-      FIXTURE_CATALOG.tags.some((tag) => tag.slug === slug) ===
-      (kind === "tags"),
+      TAG_ATTRIBUTES.some((tag) => tag.slug === slug) === (kind === "tags"),
   );
 }

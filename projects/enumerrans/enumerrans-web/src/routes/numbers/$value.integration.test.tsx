@@ -143,13 +143,13 @@ describe("$value", () => {
     ).toBeNull();
   });
 
-  it("shows a catalog the API does not know as the error, not as a missing number", async () => {
+  it("shows attributes the API does not know as the error, not as a missing number", async () => {
     await renderNumbersRoute("/numbers/12", (api) => {
-      api.failCatalog("No catalog is served.", "NOT_FOUND");
+      api.failAttributes("No attributes are served.", "NOT_FOUND");
     });
 
     await expect(
-      screen.findByText("No catalog is served."),
+      screen.findByText("No attributes are served."),
     ).resolves.toBeDefined();
     expect(
       screen.queryByText("Only the numbers from 1 to 1,000,000 have pages."),

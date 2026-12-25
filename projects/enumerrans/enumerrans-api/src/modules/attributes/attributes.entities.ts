@@ -166,9 +166,26 @@ export class CatalogEntity {
   views!: ViewEntity[];
 }
 
+/** One value of a bucket set that holds numbers. */
+@ObjectType("EnumerransBucket")
+export class EnumerransBucketEntity {
+  @Field(() => String)
+  name!: string;
+
+  @Field(() => String, { description: "The slug a filter picks it by." })
+  slug!: string;
+}
+
 /** An attribute, with its place in the tag graph and what it cites. */
 @ObjectType("EnumerransAttribute")
 export class EnumerransAttributeEntity extends Attribute {
+  @Field(() => [EnumerransBucketEntity], {
+    description:
+      "A bucket set's values that hold numbers, in order; null for a tag or a field.",
+    nullable: true,
+  })
+  buckets?: EnumerransBucketEntity[] | null;
+
   @Field(() => [String], {
     description: "The slugs of the other tags it is under, beside `parent`.",
   })

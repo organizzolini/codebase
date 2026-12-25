@@ -22,7 +22,7 @@ export class AttributesResolver {
   /** Everything a query can name. */
   @Query(() => EnumerransAttributesEntity, {
     description:
-      "Every tag, bucket set and field a query can name, each tag with its count of numbers, the query's limits, and the measures, metrics, OEIS sequences and views.",
+      "Every tag, bucket set and field a query can name, each tag with its count of numbers and each bucket set with its buckets, the query's limits, and the measures, metrics, OEIS sequences and views.",
     name: "attributes",
   })
   public async attributes(): Promise<GraphQLData<EnumerransAttributesEntity>> {

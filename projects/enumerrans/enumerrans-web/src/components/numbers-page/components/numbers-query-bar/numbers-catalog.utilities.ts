@@ -1,4 +1,9 @@
-import { ApiError, findUnknownSlug, nameOf } from "@codebase/presentation";
+import {
+  ApiError,
+  COUNT_FORMAT,
+  findUnknownSlug,
+  nameOf,
+} from "@codebase/presentation";
 
 import {
   BUCKETS_CATEGORY,
@@ -11,10 +16,12 @@ import {
   STRIPS,
   TAGS_HEADING,
   VALUE_SORT,
+  VIEWS,
 } from "../../numbers-page.constants";
 
 import type {
-  ApiCatalog,
+  ApiAttribute,
+  ApiAttributes,
   Columns,
   NumbersCatalog,
   QueryDefaults,
@@ -69,17 +76,19 @@ export function toMenuCatalog(
 }
 
 /** The query bar's catalog, with no way to display yet. */
-export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
-  const attributes = toAttributes(catalog);
+export function toQueryCatalog(api: ApiAttributes): NumbersCatalog {
   const orders = [VALUE_SORT];
   const filterable: string[] = [];
+  const tags: string[] = [];
+  const attributes = toAttributes(api);
 
   for (const { slug, strips } of attributes) {
     if (strips.includes("sort")) orders.push(slug);
   }
 
-  for (const { slug, strips } of catalog.attributes) {
+  for (const { isTag, slug, strips } of api.attributes) {
     if (strips.includes("FILTER")) filterable.push(slug);
+    if (isTag) tags.push(slug);
   }
 
   return {
@@ -90,15 +99,11 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
     exclusiveSorts: [orders],
     filterable,
     layouts: LAYOUTS,
-    metrics: catalog.metrics.map((metric) => toOption(metric)),
+    limits: api.limits,
+    metrics: api.metrics.map((metric) => toOption(metric)),
     sorts: SORTS,
-    tags: catalog.tags.map((tag) => tag.slug),
-    views: catalog.views.map((view) => ({
-      ...toOption(view),
-      grouping: view.grouping,
-      selecting: view.selecting ?? undefined,
-      sorting: view.sorting ? { levels: view.sorting } : undefined,
-    })),
+    tags,
+    views: VIEWS,
   };
 }
 
@@ -168,7 +173,11 @@ export function toUnknownError(
     "select",
     catalog.tags,
   );
-  const unknown = findUnknownSlug(known, value);
+  const view = value.viewing?.view;
+  const unknown =
+    view === undefined || catalog.views.some(({ slug }) => slug === view)
+      ? findUnknownSlug(known, value)
+      : { kind: "view", slug: view };
 
   return (
     unknown &&
@@ -177,34 +186,6 @@ export function toUnknownError(
 }
 
 // 🔏 Private Functions
-
-/** The tags by slug, the sequences groups and fields cite, and the folders' names. */
-function indexCatalog(catalog: ApiCatalog): {
-  cited: ReadonlyMap<string, readonly string[]>;
-  folders: ReadonlyMap<string, string>;
-  tags: ReadonlyMap<string, ApiCatalog["tags"][number]>;
-} {
-  const tags = new Map<string, ApiCatalog["tags"][number]>();
-  const cited = new Map<string, readonly string[]>();
-  // A folder is a top tag no strip but Filter would offer: it only opens.
-  const folders = new Map<string, string>();
-
-  for (const list of [catalog.groups, catalog.fields]) {
-    for (const { oeis, slug } of list) cited.set(slug, oeis);
-  }
-
-  for (const tag of catalog.tags) {
-    const { isGroupable, isSelectable, isSortable, name, parents, slug } = tag;
-
-    tags.set(slug, tag);
-
-    if (parents.length === 0 && !(isGroupable || isSelectable || isSortable)) {
-      folders.set(slug, name);
-    }
-  }
-
-  return { cited, folders, tags };
-}
 
 /** A tag's folders, as its category, apart from the parents that nest it. */
 function splitParents(
@@ -224,28 +205,54 @@ function splitParents(
   return { category, parents };
 }
 
+/** The tags a tag is under. */
+function toAbove({ furtherParents, parent }: ApiAttribute): string[] {
+  return parent === null ? [...furtherParents] : [parent, ...furtherParents];
+}
+
 /** The API's attributes as the strips read them, in the API's order. */
-function toAttributes(catalog: ApiCatalog): QueryAttribute[] {
-  const { cited, folders, tags } = indexCatalog(catalog);
+function toAttributes(api: ApiAttributes): QueryAttribute[] {
+  const tags = api.attributes.filter(({ isTag }) => isTag);
+  // A folder is a top tag no strip but Filter would offer: it only opens.
+  const folders = new Map<string, string>();
   const attributes: QueryAttribute[] = [];
 
-  // A loop, its options read here, keeps the call stacks shallow.
-  for (const attribute of catalog.attributes) {
-    const tag = tags.get(attribute.slug);
+  for (const { name, parent, slug, strips } of tags) {
+    if (parent === null && strips.every((strip) => strip === "FILTER")) {
+      folders.set(slug, name);
+    }
+  }
 
+  // A loop, its options read here, keeps the call stacks shallow.
+  for (const attribute of api.attributes) {
     attributes.push(
-      tag === undefined
-        ? toValueAttribute(attribute, cited.get(attribute.slug))
-        : toTagAttribute(attribute, tag, {
+      attribute.isTag
+        ? toTagAttribute(attribute, {
             folders,
             options: attribute.isDiscrete
-              ? toOptions(tag.slug, catalog.tags)
+              ? toOptions(attribute.slug, tags)
               : undefined,
-          }),
+          })
+        : toValueAttribute(attribute),
     );
   }
 
   return attributes;
+}
+
+/** A tag's count of numbers, before its note, and greyed when it has none. */
+function toCounted({
+  count,
+  isDisabled,
+  note,
+}: ApiAttribute): Pick<QueryCatalogOption, "disabled" | "note"> {
+  const held = Number(count);
+  const counted = `${COUNT_FORMAT.format(held)} number${held === 1 ? "" : "s"}`;
+
+  return {
+    note: note === "" ? counted : `${counted}. ${note}`,
+    ...(isDisabled ? { disabled: true } : {}),
+  };
 }
 
 /** The catalog with a strip also offering the attributes of some slugs. */
@@ -286,18 +293,18 @@ function toOption(
 /** The tags beneath a branch, each with its own beneath it. */
 function toOptions(
   branch: string,
-  tags: ApiCatalog["tags"],
+  tags: readonly ApiAttribute[],
 ): QueryCatalogOption[] {
   const options: QueryCatalogOption[] = [];
 
   for (const tag of tags) {
-    if (!tag.parents.includes(branch)) continue;
+    if (!toAbove(tag).includes(branch)) continue;
 
     const children = toOptions(tag.slug, tags);
 
     options.push({
       ...toOption(tag),
-      ...(tag.isDisabled ? { disabled: true } : {}),
+      ...toCounted(tag),
       ...(children.length === 0 ? {} : { children, folder: !tag.isFilterable }),
     });
   }
@@ -310,8 +317,7 @@ function toOptions(
  * and Filter lists it only when it has none of those.
  */
 function toTagAttribute(
-  attribute: ApiCatalog["attributes"][number],
-  tag: ApiCatalog["tags"][number],
+  tag: ApiAttribute,
   {
     folders,
     options,
@@ -320,17 +326,17 @@ function toTagAttribute(
     options: QueryCatalogOption[] | undefined;
   }>,
 ): QueryAttribute {
-  const { slug } = attribute;
-  const { category, parents } = splitParents(tag.parents, folders);
-  const isListed = parents.length === 0 && !folders.has(slug);
+  const { category, parents } = splitParents(toAbove(tag), folders);
+  const isListed = parents.length === 0 && !folders.has(tag.slug);
   const strips: QueryAttribute["strips"][number][] = [];
 
-  for (const strip of attribute.strips) {
+  for (const strip of tag.strips) {
     if (strip !== "FILTER" || isListed) strips.push(STRIPS[strip]);
   }
 
   return {
     ...toOption(tag),
+    ...toCounted(tag),
     ...(category === undefined ? {} : { category }),
     ...(options === undefined
       ? {}
@@ -346,17 +352,21 @@ function toTagAttribute(
   };
 }
 
-/** A bucket set, whose options are read as its menu opens, or a field. */
-function toValueAttribute(
-  attribute: ApiCatalog["attributes"][number],
-  oeis: readonly string[] = [],
-): QueryAttribute {
-  const { isDiscrete, isNumeric, strips } = attribute;
+/** A bucket set, with its buckets as its options, or a field. */
+function toValueAttribute(attribute: ApiAttribute): QueryAttribute {
+  const { buckets, isNumeric, strips } = attribute;
 
   return {
-    ...toOption({ ...attribute, oeis }),
+    ...toOption(attribute),
     ...(isNumeric ? { continuous: { kind: "number" } } : {}),
-    ...(isDiscrete ? { category: BUCKETS_CATEGORY, discrete: {} } : {}),
+    ...(buckets === null
+      ? {}
+      : {
+          category: BUCKETS_CATEGORY,
+          discrete: {
+            options: buckets.map(({ name, slug }) => ({ name, slug })),
+          },
+        }),
     ...(strips.includes("SELECT")
       ? { select: { heading: FIELDS_HEADING } }
       : {}),

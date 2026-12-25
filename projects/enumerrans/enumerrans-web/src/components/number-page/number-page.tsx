@@ -8,7 +8,7 @@ import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
 import { NumberSequence } from "./components/number-sequence/number-sequence";
 
 import type { NumberQuery } from "../../graphql/generated/operations";
-import type { ApiCatalog } from "../numbers-page/numbers-page.types";
+import type { ApiAttributes } from "../numbers-page/numbers-page.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
  * Properties for the NumberPage component.
  */
 export interface NumberPageProperties {
-  catalog: ApiCatalog;
+  attributes: ApiAttributes["attributes"];
   className?: string;
   page: NumberQuery["number"];
 }
@@ -25,12 +25,12 @@ export interface NumberPageProperties {
 // 🧩 Component
 
 /**
- * Renders one number: its fields in catalog order with their notes, its tags, divisors, sequences and partners.
+ * Renders one number: its fields in the API's order with their notes, its tags, divisors, sequences and partners.
  */
 export function NumberPage(
   properties: Readonly<NumberPageProperties>,
 ): ReactNode {
-  const { catalog, className, page } = properties;
+  const { attributes, className, page } = properties;
 
   // 🪝 Hooks
 
@@ -60,22 +60,26 @@ export function NumberPage(
         className="flex flex-col gap-2"
       >
         <dl className="flex flex-col gap-3">
-          {catalog.fields.map((field) => (
-            <div key={field.slug}>
-              <dt className="font-medium">{field.name}</dt>
-              <dd className="tabular-nums">
-                <span>
-                  {formatValue(
-                    page.fields.find((option) => option.slug === field.slug)
-                      ?.value,
+          {attributes.map((field) =>
+            field.isNumeric ? (
+              <div key={field.slug}>
+                <dt className="font-medium">{field.name}</dt>
+                <dd className="tabular-nums">
+                  <span>
+                    {formatValue(
+                      page.fields.find((option) => option.slug === field.slug)
+                        ?.value,
+                    )}
+                  </span>
+                  {field.note === "" ? null : (
+                    <p className="text-muted-foreground text-sm">
+                      {field.note}
+                    </p>
                   )}
-                </span>
-                {field.note === "" ? null : (
-                  <p className="text-muted-foreground text-sm">{field.note}</p>
-                )}
-              </dd>
-            </div>
-          ))}
+                </dd>
+              </div>
+            ) : null,
+          )}
         </dl>
       </section>
       <section
@@ -85,7 +89,7 @@ export function NumberPage(
         <ul className="flex flex-wrap gap-1">
           {page.tags.map((tag) => (
             <li key={tag}>
-              <Badge variant="secondary">{nameOf(catalog.tags, tag)}</Badge>
+              <Badge variant="secondary">{nameOf(attributes, tag)}</Badge>
             </li>
           ))}
         </ul>

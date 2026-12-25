@@ -4,12 +4,12 @@ import { ApiError, toError } from "@codebase/presentation";
 
 import { NumberDocument } from "../../graphql/generated/operations";
 import { queryApi } from "../numbers-page/numbers-page.constants";
-import { readCatalog } from "../numbers-page/numbers-page.utilities";
+import { readAttributes } from "../numbers-page/numbers-page.utilities";
 
 import { MAX_NUMBER, NUMBER_PATTERN } from "./number-page.constants";
 
 import type { NumberQuery } from "../../graphql/generated/operations";
-import type { ApiCatalog } from "../numbers-page/numbers-page.types";
+import type { ApiAttributes } from "../numbers-page/numbers-page.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
@@ -30,16 +30,16 @@ export function isStoredNumber(term: number): boolean {
 }
 
 /**
- * The number's page and its catalog, read together. Unknown numbers are not found; an unknown catalog is an error.
+ * The number's page and the attributes, read together. Unknown numbers are not found; unknown attributes are an error.
  */
 export async function readNumberPage(
   queryClient: QueryClient,
   value: number,
 ): Promise<{
-  catalog: ApiCatalog;
+  attributes: ApiAttributes["attributes"];
   page: NumberQuery["number"];
 }> {
-  const [page, catalog] = await Promise.all([
+  const [page, { attributes }] = await Promise.all([
     queryClient
       .query({
         queryFn: async ({ signal }) =>
@@ -47,10 +47,10 @@ export async function readNumberPage(
         queryKey: ["number", value],
       })
       .then(({ number }) => number, failMissingNumber),
-    readCatalog(queryClient),
+    readAttributes(queryClient),
   ]);
 
-  return { catalog, page };
+  return { attributes, page };
 }
 
 /**

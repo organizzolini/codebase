@@ -23,25 +23,38 @@ import {
 } from "@codebase/interface";
 import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
 
+import { headingsOf } from "../levels/levels.utilities";
 import { ViewsService } from "../requests/modules/views/views.service";
 import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
 import { fieldOf } from "../requests/requests.utilities";
 
-import { TAG_COUNTS_SORT, TAG_COUNTS_SQL } from "./attributes.constants";
+import {
+  BUCKETS_SORT,
+  BUCKETS_SQL,
+  TAG_COUNTS_SORT,
+  TAG_COUNTS_SQL,
+} from "./attributes.constants";
 
 import type {
   CatalogEntity,
   CatalogTagEntity,
   EnumerransAttributeEntity,
   EnumerransAttributesEntity,
+  EnumerransBucketEntity,
 } from "./attributes.entities";
-import type { TagAttribute, TagCountsRow } from "./attributes.types";
+import type {
+  BucketRow,
+  CountedRows,
+  TagAttribute,
+  TagCountsRow,
+} from "./attributes.types";
 import type { CatalogAttribute, GraphQLData } from "@codebase/interface";
 
 /**
  * Serves everything a query can name from the constants `enumerrans-core`
  * defines, the source `enumerrans-cli` writes the database from. `attributes`
- * adds each tag's count of numbers, kept until the DuckLake copies change.
+ * adds each tag's count and each bucket set's buckets, kept until the DuckLake
+ * copies change.
  */
 @Injectable()
 export class AttributesService {
@@ -70,7 +83,7 @@ export class AttributesService {
   private attribute(
     attribute: GraphQLData<CatalogAttribute>,
     catalog: GraphQLData<CatalogEntity>,
-    counts: TagCountsRow,
+    { buckets, counts }: CountedRows,
   ): GraphQLData<EnumerransAttributeEntity> {
     const tag = catalog.tags.find(({ slug }) => slug === attribute.slug);
     const shared = {
@@ -82,8 +95,37 @@ export class AttributesService {
     };
 
     return tag === undefined
-      ? { ...shared, ...this.untagged(attribute.slug, catalog) }
+      ? {
+          ...shared,
+          ...this.untagged(attribute.slug, catalog),
+          buckets: buckets.get(attribute.slug) ?? null,
+        }
       : { ...shared, ...this.tagged(tag, counts[tag.slug] ?? 0) };
+  }
+
+  /** Each bucket set's values, from one statement over every set. */
+  private async bucketValues(): Promise<
+    ReadonlyMap<string, EnumerransBucketEntity[]>
+  > {
+    const rows = await queryAnalytical<BucketRow>(this.dataSource, {
+      ...ANALYTICAL_QUERY_SETTINGS,
+      sort: BUCKETS_SORT,
+      sql: BUCKETS_SQL,
+    });
+
+    return new Map(
+      BUCKETS.map(({ slug }) => {
+        const own = rows.filter(({ set }) => set === slug);
+
+        return [
+          slug,
+          headingsOf(own, slug, []).map(({ filter, name }) => ({
+            name,
+            slug: filter.slice(slug.length + 1),
+          })),
+        ];
+      }),
+    );
   }
 
   /** Every attribute as the copies hold it now. */
@@ -93,12 +135,13 @@ export class AttributesService {
       sort: TAG_COUNTS_SORT,
       sql: TAG_COUNTS_SQL,
     });
+    const buckets = await this.bucketValues();
     const catalog = this.catalog();
     const { limits, measures, metrics, oeis, views } = catalog;
 
     return {
       attributes: catalog.attributes.map((attribute) =>
-        this.attribute(attribute, catalog, counts),
+        this.attribute(attribute, catalog, { buckets, counts }),
       ),
       limits,
       measures,
@@ -198,6 +241,7 @@ export class AttributesService {
     const [parent = null, ...furtherParents] = tag.parents;
 
     return {
+      buckets: null,
       count,
       furtherParents,
       isDisabled: tag.isDisabled || count === 0,
@@ -216,6 +260,7 @@ export class AttributesService {
     const cited = [...fields, ...groups].find((found) => found.slug === slug);
 
     return {
+      buckets: null,
       count: null,
       furtherParents: [],
       isDisabled: false,
