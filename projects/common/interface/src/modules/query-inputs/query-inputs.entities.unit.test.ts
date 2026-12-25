@@ -42,9 +42,15 @@ describe("query inputs schema", () => {
     }
     expect(sdl).toContain("enum SortOrder {");
     for (const operator of [
+      "ALL_OF",
+      "ANY",
+      "AT_LEAST",
+      "AT_MOST",
       "BETWEEN",
       "CONTAINS",
+      "GREATER_THAN",
       "IS",
+      "LESS_THAN",
       "MATCHES",
       "MEANS",
       "SIMILAR_TO",

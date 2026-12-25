@@ -290,7 +290,9 @@ function toAttribute({
       ? {
           continuous: {
             kind: "text",
-            operators: operators.map((operator) => OPERATORS[operator]),
+            operators: operators.flatMap(
+              (operator) => OPERATORS[operator] ?? [],
+            ),
           },
         }
       : {}),

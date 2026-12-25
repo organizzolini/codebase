@@ -10,7 +10,15 @@ import { ConditionOperator } from "./query-inputs.entities";
 
 const pagination = { page: 1, size: 10 };
 
+const numberOperators = [
+  ConditionOperator.AT_LEAST,
+  ConditionOperator.AT_MOST,
+  ConditionOperator.GREATER_THAN,
+  ConditionOperator.LESS_THAN,
+];
+
 const textOperators = [
+  ConditionOperator.ALL_OF,
   ConditionOperator.CONTAINS,
   ConditionOperator.MATCHES,
   ConditionOperator.MEANS,
@@ -127,7 +135,69 @@ describe("queryInputSchema conditions and attributes", () => {
       );
     });
 
+    describe("any", () => {
+      it.each([[[]], [["light"]], [["light", "heavy"]]])(
+        "accepts the exceptions %j",
+        (exceptions) => {
+          expect.hasAssertions();
+
+          expect(parsesCondition(ConditionOperator.ANY, exceptions)).toBe(true);
+        },
+      );
+
+      it("refuses a blank exception", () => {
+        expect.hasAssertions();
+
+        expect(parsesCondition(ConditionOperator.ANY, ["light", " "])).toBe(
+          false,
+        );
+      });
+    });
+
+    describe("number comparisons", () => {
+      it.each(numberOperators)("accepts one number for %s", (operator) => {
+        expect.hasAssertions();
+
+        for (const value of ["0", "-2.5", "1e-7", "1e+21"]) {
+          expect(parsesCondition(operator, [value])).toBe(true);
+        }
+      });
+
+      it.each(numberOperators)(
+        "refuses anything but one number for %s",
+        (operator) => {
+          expect.hasAssertions();
+
+          for (const refused of [
+            [],
+            [""],
+            [" 5 "],
+            ["five"],
+            ["1e3"],
+            ["1e+999"],
+            ["1", "2"],
+          ]) {
+            expect(parsesCondition(operator, refused)).toBe(false);
+          }
+        },
+      );
+    });
+
     describe("limits", () => {
+      it("counts each exception toward the most nodes of a tree", () => {
+        expect.hasAssertions();
+
+        expect(
+          parsesCondition(
+            ConditionOperator.ANY,
+            values(FILTER_MAXIMUM_NODES - 1),
+          ),
+        ).toBe(true);
+        expect(
+          parsesCondition(ConditionOperator.ANY, values(FILTER_MAXIMUM_NODES)),
+        ).toBe(false);
+      });
+
       it("refuses a long range by the tree's limit, before walking it", () => {
         expect.hasAssertions();
 
@@ -242,9 +312,15 @@ describe("queryInputSchema conditions and attributes", () => {
       expect.hasAssertions();
 
       expect(ConditionOperator).toStrictEqual({
+        ALL_OF: "all-of",
+        ANY: "any",
+        AT_LEAST: "at-least",
+        AT_MOST: "at-most",
         BETWEEN: "between",
         CONTAINS: "contains",
+        GREATER_THAN: "greater-than",
         IS: "is",
+        LESS_THAN: "less-than",
         MATCHES: "matches",
         MEANS: "means",
         SIMILAR_TO: "similar-to",

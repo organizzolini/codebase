@@ -58,8 +58,10 @@ export const LEXEME_PARTS: readonly LexemePart[] = [
   "translations",
 ];
 
-/** The API's operators, as the query bar names them. */
-export const OPERATORS: Readonly<Record<ConditionOperator, QueryOperator>> = {
+/** The API's operators the query bar draws, as it names them. */
+export const OPERATORS: Readonly<
+  Partial<Record<ConditionOperator, QueryOperator>>
+> = {
   [ConditionOperator.Between]: "BETWEEN",
   [ConditionOperator.Contains]: "CONTAINS",
   [ConditionOperator.Is]: "IS",

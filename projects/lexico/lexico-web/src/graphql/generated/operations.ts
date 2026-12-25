@@ -120,9 +120,15 @@ export type CatalogLimits = {
 
 /** How a filter condition compares its field with its values. */
 export enum ConditionOperator {
+  AllOf = 'ALL_OF',
+  Any = 'ANY',
+  AtLeast = 'AT_LEAST',
+  AtMost = 'AT_MOST',
   Between = 'BETWEEN',
   Contains = 'CONTAINS',
+  GreaterThan = 'GREATER_THAN',
   Is = 'IS',
+  LessThan = 'LESS_THAN',
   Matches = 'MATCHES',
   Means = 'MEANS',
   SimilarTo = 'SIMILAR_TO',
@@ -198,7 +204,7 @@ export type FilterConditionInput = {
   field: Scalars['String']['input'];
   /** How to compare. */
   operator: ConditionOperator;
-  /** Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug. */
+  /** Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug. ALL_OF needs every value. ANY takes the exceptions, possibly none. GREATER_THAN, AT_LEAST, LESS_THAN and AT_MOST each take one number. */
   values: Array<Scalars['String']['input']>;
 };
 

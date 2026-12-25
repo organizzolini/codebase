@@ -5,9 +5,15 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** How a filter condition compares its field with its values. */
 export type ConditionOperator =
+  | 'ALL_OF'
+  | 'ANY'
+  | 'AT_LEAST'
+  | 'AT_MOST'
   | 'BETWEEN'
   | 'CONTAINS'
+  | 'GREATER_THAN'
   | 'IS'
+  | 'LESS_THAN'
   | 'MATCHES'
   | 'MEANS'
   | 'SIMILAR_TO'
@@ -18,7 +24,7 @@ export type FilterConditionInput = {
   field: string;
   /** How to compare. */
   operator: ConditionOperator;
-  /** Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug. */
+  /** Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug. ALL_OF needs every value. ANY takes the exceptions, possibly none. GREATER_THAN, AT_LEAST, LESS_THAN and AT_MOST each take one number. */
   values: Array<string>;
 };
 

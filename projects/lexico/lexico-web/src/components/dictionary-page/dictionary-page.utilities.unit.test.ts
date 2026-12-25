@@ -16,6 +16,7 @@ import {
   serveDictionaryApi,
   toLemma,
 } from "../../../testing/dictionary-api";
+import { ConditionOperator } from "../../graphql/generated/operations";
 
 import { SEARCH_WAYS } from "./dictionary-page.constants";
 import {
@@ -104,6 +105,23 @@ describe("dictionary-page utilities", () => {
       kind: "text",
       operators: ["MATCHES", "IS", "STARTS_WITH", "CONTAINS", "SIMILAR_TO"],
     });
+  });
+
+  it("leaves out an operator the query bar cannot draw", () => {
+    const attribute = DICTIONARY_CATALOG.attributes.find(
+      ({ slug }) => slug === "text",
+    );
+    const { attributes } = toQueryCatalog({
+      ...DICTIONARY_CATALOG,
+      attributes: z.custom<typeof DICTIONARY_CATALOG.attributes>().parse([
+        {
+          ...attribute,
+          operators: [ConditionOperator.Any, ConditionOperator.Is],
+        },
+      ]),
+    });
+
+    expect(attributes[0]?.continuous?.operators).toStrictEqual(["IS"]);
   });
 
   it("maps a lemma's match as a search result's", () => {

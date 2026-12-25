@@ -3,6 +3,8 @@ import { z } from "zod";
 import {
   countSetKeys,
   findBetweenProblem,
+  findNumberProblem,
+  findTextProblem,
   isWithinFilterTreeLimits,
   readRoot,
 } from "./query-inputs.utilities";
@@ -21,9 +23,15 @@ const FILTER_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** How a filter condition compares its field with its values. */
 export const CONDITION_OPERATORS = {
+  ALL_OF: "all-of",
+  ANY: "any",
+  AT_LEAST: "at-least",
+  AT_MOST: "at-most",
   BETWEEN: "between",
   CONTAINS: "contains",
+  GREATER_THAN: "greater-than",
   IS: "is",
+  LESS_THAN: "less-than",
   MATCHES: "matches",
   MEANS: "means",
   SIMILAR_TO: "similar-to",
@@ -60,6 +68,14 @@ export const PATH_MAXIMUM_LENGTH = 8;
 /** The most rows a page may hold. */
 export const PAGE_MAXIMUM_SIZE = 100;
 
+/** The operators comparing with one number. */
+const NUMBER_OPERATORS: ReadonlySet<string> = new Set([
+  CONDITION_OPERATORS.AT_LEAST,
+  CONDITION_OPERATORS.AT_MOST,
+  CONDITION_OPERATORS.GREATER_THAN,
+  CONDITION_OPERATORS.LESS_THAN,
+]);
+
 const kebabSlugSchema = z.string().regex(KEBAB_SLUG);
 
 const filterSlugSchema = z.string().regex(FILTER_SLUG);
@@ -68,19 +84,23 @@ const conditionSchema = z
   .object({
     field: kebabSlugSchema,
     operator: z.enum(CONDITION_OPERATORS),
-    values: z.array(z.string().max(CONDITION_MAXIMUM_LENGTH)).min(1),
+    values: z.array(z.string().max(CONDITION_MAXIMUM_LENGTH)),
   })
   .superRefine(({ operator, values }, context) => {
+    let message: string | undefined;
+
     if (operator === CONDITION_OPERATORS.BETWEEN) {
-      const message = findBetweenProblem(values);
-      if (message !== undefined) {
-        context.addIssue({ code: "custom", message });
-      }
-    } else if (values.some((value) => value.trim() === "")) {
-      context.addIssue({
-        code: "custom",
-        message: "A condition's values must not be blank.",
+      message = findBetweenProblem(values);
+    } else if (NUMBER_OPERATORS.has(operator)) {
+      message = findNumberProblem(values);
+    } else {
+      message = findTextProblem(values, {
+        isOptional: operator === CONDITION_OPERATORS.ANY,
       });
+    }
+
+    if (message !== undefined) {
+      context.addIssue({ code: "custom", message });
     }
   });
 
