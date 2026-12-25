@@ -131,6 +131,15 @@ describe(CallableIdentityService, () => {
     expect(node.kind).toBe("object-literal-method");
   });
 
+  it("keeps the brackets of a computed method name", () => {
+    const node = findNode(
+      "export class Service { public [Symbol.iterator](): void {} }",
+      "Service.[Symbol.iterator]",
+    );
+
+    expect(node.kind).toBe("method");
+  });
+
   it("names a callback by the call it was passed to", () => {
     // Far more useful in a printed stack than `anonymous`, and it is the only
     // name a function literal ever really has.

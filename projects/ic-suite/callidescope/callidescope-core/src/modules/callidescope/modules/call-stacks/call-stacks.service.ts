@@ -92,14 +92,19 @@ export class CallStacksService {
     callable: DiscoveredCallable,
     breadth: number,
   ): MeasuredCallable {
-    const component = args.condensed.componentIdByNode.get(callable.node.id);
-    const measured = args.measurement.byComponent[component ?? -1];
+    // Every callable is in the graph, so in one of its components.
+    const component = Number(
+      args.condensed.componentIdByNode.get(callable.node.id),
+    );
+    const measured = args.measurement.byComponent[component];
+    const members = args.condensed.memberIdsByComponent[component];
 
     return {
       address: `${callable.node.location.filePath}#${callable.node.displayName}`,
       breadth,
-      depth: measured?.depth ?? 0,
-      isLowerBound: measured?.reachesUnresolved ?? false,
+      ...(Number(members?.length) > 1 ? { cycle: component } : {}),
+      depth: Number(measured?.depth),
+      isLowerBound: measured?.reachesUnresolved === true,
       projectName: callable.node.projectName,
     };
   }
@@ -133,7 +138,6 @@ export class CallStacksService {
       callables,
       entryPoints,
       projectNames: args.projectNames,
-      unreachedProjectNames: args.unreachedProjectNames,
     };
   }
 }

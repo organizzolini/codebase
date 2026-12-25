@@ -12,6 +12,7 @@ const callStacksSchema: z.ZodType<MeasuredCallStacks> = z.object({
     z.object({
       address: z.string(),
       breadth: z.number(),
+      cycle: z.number().optional(),
       depth: z.number(),
       isLowerBound: z.boolean(),
       projectName: z.string(),
@@ -19,7 +20,6 @@ const callStacksSchema: z.ZodType<MeasuredCallStacks> = z.object({
   ),
   entryPoints: z.array(z.array(z.number())),
   projectNames: z.array(z.string()),
-  unreachedProjectNames: z.array(z.string()),
 });
 
 // 🔑 Public Constants
@@ -29,7 +29,6 @@ export const NO_CALL_STACKS: MeasuredCallStacks = {
   callables: [],
   entryPoints: [],
   projectNames: [],
-  unreachedProjectNames: [],
 };
 
 /** Keeps the side script's bootstrap quiet. */
@@ -42,14 +41,17 @@ export const sideArgumentsSchema = z.tuple([z.string(), z.string()]);
 
 /** A side's output file. */
 export const sideOutcomeSchema: z.ZodType<SideOutcome> = z.union([
-  z.object({ absent: z.array(z.string()), callStacks: callStacksSchema }),
   z.object({
-    failures: z.array(z.object({ directory: z.string(), reason: z.string() })),
+    absent: z.array(z.string()),
+    callStacks: callStacksSchema,
+    unresolved: z.array(z.string()),
   }),
+  z.object({ failure: z.string() }),
 ]);
 
 /** One side's request file. */
 export const sideRequestSchema: z.ZodType<SideRequest> = z.object({
+  addressRenames: z.array(z.tuple([z.string(), z.string()])),
   configurationPath: z.string(),
   configurationRoot: z.string(),
   directories: z.array(z.string()),

@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ExecutionModule } from "@codebase/processes";
 
 import { FileFilterService } from "./file-filter.service";
 import { WorkspaceService } from "./workspace.service";
@@ -11,7 +12,7 @@ import { WorkspaceService } from "./workspace.service";
 @Module({
   controllers: [],
   exports: [FileFilterService, WorkspaceService],
-  imports: [LoggerModule],
+  imports: [ExecutionModule, LoggerModule],
   providers: [FileFilterService, WorkspaceService],
 })
 export class WorkspaceModule {}

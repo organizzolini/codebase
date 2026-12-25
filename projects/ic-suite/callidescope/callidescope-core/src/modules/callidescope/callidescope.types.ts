@@ -57,8 +57,6 @@ export interface DiscoveredWorkspace extends ProjectDeclarations {
    * name — the starting projects, not the closure they reached.
    */
   readonly startingProjectRoots: ReadonlyMap<string, string>;
-  /** Workspace projects the walk left alone, none of them reached. */
-  readonly unreachedProjectNames: readonly string[];
 }
 
 /** The collected callables and their graph, without any analysis run over them. */
@@ -71,6 +69,8 @@ export interface LocateOutcome {
 
 /** Arguments for one measurement of a workspace. */
 export interface MeasureArguments {
+  /** Where to find a declared address's file when its own path resolves nothing. */
+  readonly addressRenames?: ReadonlyMap<string, string> | undefined;
   /** The limits the workspace file wrote, as authored. Resolution defaults `maximumCallableDepth`, so only this names the file for the row. */
   readonly authoredLimits?: CallidescopeLimits | undefined;
   readonly configuration: ResolvedCallidescopeConfiguration;

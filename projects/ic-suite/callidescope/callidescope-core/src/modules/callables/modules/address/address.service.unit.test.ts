@@ -114,6 +114,21 @@ describe(AddressService, () => {
     });
   });
 
+  it("resolves a private member, whose name holds a '#' of its own", () => {
+    const callable = buildDiscoveredCallable({
+      displayName: "Foo.#bar",
+      location: buildSourceLocation({ filePath: "src/foo.ts" }),
+    });
+
+    const resolution = service.resolve({
+      address: "src/foo.ts#Foo.#bar",
+      callablesById: toMap([callable]),
+      workspaceRoot: WORKSPACE_ROOT,
+    });
+
+    expect(resolution.kind).toBe("resolved");
+  });
+
   it("resolves a file path given relative to the workspace root", () => {
     const callable = buildDiscoveredCallable({
       displayName: "FooService.bar",

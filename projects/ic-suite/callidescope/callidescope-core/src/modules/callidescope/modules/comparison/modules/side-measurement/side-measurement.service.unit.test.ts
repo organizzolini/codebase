@@ -12,9 +12,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { FileFilterService } from "../../../../../workspace/file-filter.service";
-import { WorkspaceModule } from "../../../../../workspace/workspace.module";
-import { WorkspaceService } from "../../../../../workspace/workspace.service";
 import { CallidescopeModule } from "../../../../callidescope.module";
 import { CallidescopeService } from "../../../../callidescope.service";
 
@@ -29,18 +26,17 @@ const CALL_STACKS = {
   callables: [],
   entryPoints: [],
   projectNames: ["packages/example"],
-  unreachedProjectNames: [],
 };
 
-/** A measurement, of which a side sends back only the call stacks. */
+/** A measurement, of which a side sends back what a comparison reads. */
 const MEASUREMENT = createMock<CallidescopeMeasurement>({
   callStacks: CALL_STACKS,
+  unresolvedAddresses: [{ address: "src/gone.ts#run" }],
 });
 
 describe(SideMeasurementService, () => {
   const callidescopeService = createMock<CallidescopeService>();
   const configurationService = createMock<ConfigurationService>();
-  const workspaceService = createMock<WorkspaceService>();
   let root: string;
   let measure: (directories: string[]) => Promise<SideOutcome>;
 
@@ -49,11 +45,6 @@ describe(SideMeasurementService, () => {
       providers: [
         { provide: CallidescopeService, useValue: callidescopeService },
         { provide: ConfigurationService, useValue: configurationService },
-        {
-          provide: FileFilterService,
-          useValue: createMock<FileFilterService>(),
-        },
-        { provide: WorkspaceService, useValue: workspaceService },
       ],
     });
     const service: SideMeasurementService = instance;
@@ -75,6 +66,7 @@ describe(SideMeasurementService, () => {
       writeFileSync(
         request,
         JSON.stringify({
+          addressRenames: [["src/new.ts", "src/old.ts"]],
           configurationPath: "/after/callidescope.config.ts",
           configurationRoot: root,
           directories,
@@ -89,7 +81,7 @@ describe(SideMeasurementService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SideMeasurementService, {
-      imports: [CallidescopeModule, ConfigurationModule, WorkspaceModule],
+      imports: [CallidescopeModule, ConfigurationModule],
     });
 
     expect(instance).toBeInstanceOf(SideMeasurementService);
@@ -103,8 +95,10 @@ describe(SideMeasurementService, () => {
     ).resolves.toStrictEqual({
       absent: ["packages/gone"],
       callStacks: CALL_STACKS,
+      unresolved: ["src/gone.ts#run"],
     });
     expect(callidescopeService.measure.mock.lastCall?.[0]).toMatchObject({
+      addressRenames: new Map([["src/new.ts", "src/old.ts"]]),
       configuration: { excludeFrom: [path.join(root, ".ignore")] },
       directories: ["packages/example"],
       projectConfigurationRoot: root,
@@ -121,60 +115,21 @@ describe(SideMeasurementService, () => {
     expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
-  it("names each project that cannot be read alone, told from the root", async () => {
-    expect.hasAssertions();
+  it.each([
+    {
+      thrown: (): unknown => new Error(`Could not read ${root}/packages/a`),
+    },
+    { thrown: (): unknown => "Could not read packages/a" },
+  ])(
+    "sends back why a side could not be read, told from its root",
+    async ({ thrown }) => {
+      expect.hasAssertions();
 
-    workspaceService.discoverProjects.mockReturnValue(
-      ["example", "other"].map((name) => ({
-        configurationPath: path.join(root, name, "tsconfig.json"),
-        hasPackageManifest: true,
-        name,
-        root: `packages/${name}`,
-      })),
-    );
-    callidescopeService.measure.mockImplementation(async (args) =>
-      args.directories.includes("packages/other")
-        ? Promise.resolve(MEASUREMENT)
-        : Promise.reject(
-            new Error(`cannot read ${root}/packages/example/tsconfig.json`),
-          ),
-    );
+      callidescopeService.measure.mockRejectedValue(thrown());
 
-    await expect(measure([])).resolves.toStrictEqual({
-      failures: [
-        {
-          directory: "packages/example",
-          reason: "cannot read packages/example/tsconfig.json",
-        },
-      ],
-    });
-  });
-
-  it("names a project whose run failed with what was no error, without a marker to look for", async () => {
-    expect.hasAssertions();
-
-    configurationService.loadConfigurationFile.mockResolvedValue(
-      createMock<LoadedCallidescopeConfiguration>({
-        configuration: { excludeFrom: [], projectTsconfigPath: undefined },
-      }),
-    );
-    workspaceService.discoverProjects.mockReturnValue([]);
-    callidescopeService.measure.mockRejectedValue("out of memory");
-
-    await expect(measure(["packages/example"])).resolves.toStrictEqual({
-      failures: [{ directory: "packages/example", reason: "out of memory" }],
-    });
-    await expect(measure([])).rejects.toBe("out of memory");
-    expect(workspaceService.discoverProjects).toHaveBeenCalledWith(
-      expect.objectContaining({ projectTsconfigPath: "" }),
-    );
-  });
-
-  it("raises what failed a whole run that no project fails alone", async () => {
-    expect.hasAssertions();
-
-    callidescopeService.measure.mockRejectedValueOnce("out of memory");
-
-    await expect(measure(["packages/example"])).rejects.toBe("out of memory");
-  });
+      await expect(measure([])).resolves.toStrictEqual({
+        failure: "Could not read packages/a",
+      });
+    },
+  );
 });

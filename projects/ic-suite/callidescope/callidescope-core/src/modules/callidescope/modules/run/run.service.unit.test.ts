@@ -82,7 +82,6 @@ function buildOutcome(
       callables: [],
       entryPoints: [],
       projectNames: [],
-      unreachedProjectNames: [],
     },
     projectLimits: createMock<ProjectLimitsLookup>(),
     projectNames: [],

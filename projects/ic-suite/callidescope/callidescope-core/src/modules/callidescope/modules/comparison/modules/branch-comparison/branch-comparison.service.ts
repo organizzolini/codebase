@@ -8,6 +8,7 @@ import {
   ExecutionService,
   GIT_LOCATION_VARIABLES,
   LinksService,
+  SIDE_NAMES,
   SidesService,
   SnapshotsService,
 } from "@codebase/processes";
@@ -18,13 +19,12 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 import {
   INDEX_COMMANDS,
   MissingComparedProjectError,
-  SIDE_NAMES,
   SIDE_PREFIX,
   SIDE_SCRIPT,
   UnmeasuredSideError,
 } from "./branch-comparison.constants";
 
-import type { MeasuredCallStacks } from "../../../call-stacks/call-stacks.types";
+import type { ComparedSide } from "../../comparison.types";
 import type {
   SideOutcome,
   SideRequest,
@@ -57,6 +57,8 @@ export class BranchComparisonService {
 
   /** Measures both sides at once, each asked for its own workspace root. */
   private async exchange(args: {
+    /** Each renamed file's path after, to the one it had before. */
+    addressRenames: readonly (readonly [string, string])[];
     branch: Branch;
     configurationPath: string;
     directories: readonly string[];
@@ -69,7 +71,8 @@ export class BranchComparisonService {
       branch,
       outputSchema: sideOutcomeSchema,
       prefix: SIDE_PREFIX,
-      requestFor: ({ directory }): SideRequest => ({
+      requestFor: ({ directory }, side): SideRequest => ({
+        addressRenames: side === "before" ? args.addressRenames : [],
         configurationPath: path.join(
           branch.after.directory,
           args.configurationPath,
@@ -85,10 +88,8 @@ export class BranchComparisonService {
 
   /** Makes a side ready to be traced, as the checkout is. */
   private prepare(directory: string, root: string): void {
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([name]) => !GIT_LOCATION_VARIABLES.has(name),
-      ),
+    const environment = this.executionService.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
     );
 
     // Before the links, which are no part of the side.
@@ -105,27 +106,25 @@ export class BranchComparisonService {
     this.linksService.link({ directory, root });
   }
 
-  /** Both sides' call stacks, or one error naming every project not measured. */
+  /** Both sides as measured, or one error naming what could not be read. */
   private readStacks(
     outcomes: ExchangeResults<SideOutcome>,
     directories: readonly string[],
-  ): Record<Side, MeasuredCallStacks> {
+  ): Record<Side, ComparedSide> {
     const failures: string[] = [];
     const absent: (readonly string[])[] = [];
-    const read = (side: Side): MeasuredCallStacks | undefined => {
+    const read = (side: Side): ComparedSide | undefined => {
       const outcome = outcomes[side];
 
       if (outcome !== undefined && "callStacks" in outcome) {
         absent.push(outcome.absent);
 
-        return outcome.callStacks;
+        return outcome;
       }
 
-      for (const { directory, reason } of outcome?.failures ?? []) {
-        failures.push(
-          `❌ ${SIDE_NAMES[side]} could not measure ${directory}: ${reason}`,
-        );
-      }
+      failures.push(
+        `❌ ${SIDE_NAMES[side]} could not be measured: ${String(outcome?.failure)}`,
+      );
 
       return undefined;
     };
@@ -168,7 +167,15 @@ export class BranchComparisonService {
 
       // Where the workspace sits in the repository, which each side repeats.
       const folder = path.relative(branch.root, workingDirectory);
+      const renames = [...branch.renames].map(
+        ([from, to]) =>
+          [
+            path.posix.relative(folder, from),
+            path.posix.relative(folder, to),
+          ] as const,
+      );
       const outcomes = await this.exchange({
+        addressRenames: renames.map(([from, to]) => [to, from]),
         branch,
         configurationPath: path.relative(
           branch.root,
@@ -180,14 +187,9 @@ export class BranchComparisonService {
       const { after, before } = this.readStacks(outcomes, args.directories);
 
       return this.comparisonService.compare({
-        after: { callStacks: after },
-        before: { callStacks: before },
-        renames: new Map(
-          [...branch.renames].map(([from, to]) => [
-            path.posix.relative(folder, from),
-            path.posix.relative(folder, to),
-          ]),
-        ),
+        after,
+        before,
+        renames: new Map(renames),
       });
     } finally {
       this.snapshotsService.remove(branch);

@@ -4,8 +4,6 @@ import path from "node:path";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
-import { FileFilterService } from "../../../../../workspace/file-filter.service";
-import { WorkspaceService } from "../../../../../workspace/workspace.service";
 import { CallidescopeService } from "../../../../callidescope.service";
 
 import {
@@ -15,11 +13,7 @@ import {
 } from "./side-measurement.constants";
 
 import type { MeasureArguments } from "../../../../callidescope.types";
-import type {
-  SideFailure,
-  SideOutcome,
-  SideRequest,
-} from "./side-measurement.types";
+import type { SideOutcome, SideRequest } from "./side-measurement.types";
 
 /**
  * Measures one side of a branch, from a request file into an output file.
@@ -31,8 +25,6 @@ export class SideMeasurementService {
   constructor(
     private readonly callidescopeService: CallidescopeService,
     private readonly configurationService: ConfigurationService,
-    private readonly fileFilterService: FileFilterService,
-    private readonly workspaceService: WorkspaceService,
   ) {}
 
   // 🔐 Private Fields
@@ -49,27 +41,6 @@ export class SideMeasurementService {
       (text, root) => text.replaceAll(`${realpathSync(root)}${path.sep}`, ""),
       message,
     );
-  }
-
-  /** Every project of a side, to find which one a whole run failed on. */
-  private listProjects({
-    configuration,
-    workspaceRoot,
-  }: MeasureArguments): string[] {
-    const { exclude, excludeFrom, projectTsconfigPath } = configuration;
-
-    return this.workspaceService
-      .discoverProjects({
-        directories: [],
-        fileFilter: this.fileFilterService.buildFileFilter({
-          exclude,
-          excludeFrom,
-          workspaceRoot,
-        }),
-        projectTsconfigPath: projectTsconfigPath ?? "",
-        workspaceRoot,
-      })
-      .map(({ root }) => root);
   }
 
   /** The arguments of one measurement, and the directories that hold no project. */
@@ -92,6 +63,7 @@ export class SideMeasurementService {
     return {
       absent,
       measureArguments: {
+        addressRenames: new Map(request.addressRenames),
         configuration: {
           ...configuration,
           // The side's own ignore files would report an edited rule as a changed stack.
@@ -128,43 +100,27 @@ export class SideMeasurementService {
   public async measure(args: string[]): Promise<void> {
     const { outputPath, request } = this.readRequest(args);
     const { absent, measureArguments } = await this.prepare(request);
-    let outcome: SideOutcome = { absent, callStacks: NO_CALL_STACKS };
+    let outcome: SideOutcome = {
+      absent,
+      callStacks: NO_CALL_STACKS,
+      unresolved: [],
+    };
 
     // No directory asked for means every project, so none left means nothing.
     if (
       request.directories.length === 0 ||
       measureArguments.directories.length > 0
     ) {
-      // Measured here, not in a helper, to stay within the call depth limit.
       try {
-        const { callStacks } =
+        const { callStacks, unresolvedAddresses } =
           await this.callidescopeService.measure(measureArguments);
-        outcome = { absent, callStacks };
+        outcome = {
+          absent,
+          callStacks,
+          unresolved: unresolvedAddresses.map(({ address }) => address),
+        };
       } catch (error: unknown) {
-        const failures: SideFailure[] = [];
-
-        // Each alone, to name the one that cannot be read.
-        for (const directory of measureArguments.directories.length > 0
-          ? measureArguments.directories
-          : this.listProjects(measureArguments)) {
-          try {
-            await this.callidescopeService.measure({
-              ...measureArguments,
-              directories: [directory],
-            });
-          } catch (error_: unknown) {
-            failures.push({
-              directory,
-              reason: this.describeFailure(error_, request),
-            });
-          }
-        }
-
-        if (failures.length === 0) {
-          throw error;
-        }
-
-        outcome = { failures };
+        outcome = { failure: this.describeFailure(error, request) };
       }
     }
 

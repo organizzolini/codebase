@@ -30,24 +30,40 @@ export class ComparisonService {
   // 🔏 Private Methods
 
   /**
-   * The last callable on an entry point's path that is new, gone, or of another
-   * depth: what moved the stack. One the other side never reached says nothing.
+   * The last callable of the deeper stack, there on both sides, whose depth
+   * moved as the stack's did. A cycle names one member.
    */
   private findCause(
     entry: string,
-    side: ComparisonSide,
+    deeper: ComparisonSide,
     other: ComparisonSide,
   ): string {
-    const cause = side.paths.get(entry)?.findLast((key) => {
-      const own = side.callables.get(key);
-      const counterpart = other.callables.get(key);
+    const path = deeper.paths.get(entry) ?? [];
+    const moved = (key: string): boolean =>
+      Number(deeper.callables.get(key)?.depth) >
+      Number(other.callables.get(key)?.depth);
+    // The entry point moved, so the path always holds one.
+    const cause = String(path.findLast((key) => moved(key)));
+    const cycle = deeper.callables.get(cause)?.cycle;
 
-      return counterpart === undefined
-        ? !other.unreached.has(String(own?.projectName))
-        : counterpart.depth !== own?.depth;
-    });
+    if (cycle === undefined) {
+      return cause;
+    }
 
-    return cause ?? entry;
+    const isWider = (key: string): number =>
+      Number(
+        deeper.callables.get(key)?.breadth !==
+          other.callables.get(key)?.breadth,
+      );
+    // The same member whichever one a path enters the cycle by.
+    const members = path
+      .filter((key) => deeper.callables.get(key)?.cycle === cycle && moved(key))
+      .toSorted(
+        (first, second) =>
+          isWider(second) - isWider(first) || first.localeCompare(second),
+      );
+
+    return String(members[0]);
   }
 
   /** The entry points each moved stack's cause accounts for, by the cause. */
@@ -112,11 +128,22 @@ export class ComparisonService {
           depth: this.toDepth(callable),
           projectName: callable.projectName,
           ...(other.callables.has(key) ? { remains } : {}),
+          frames: this.listFrames(side, key),
         },
       ];
     });
 
     return this.sort(changes, ({ depth }) => depth.value);
+  }
+
+  /** The addresses down a path that shows the stack through a callable. */
+  private listFrames(side: ComparisonSide, key: string): string[] {
+    const path =
+      side.paths.get(key) ??
+      [...side.paths.values()].find((keys) => keys.includes(key)) ??
+      [];
+
+    return path.flatMap((frame) => side.callables.get(frame)?.address ?? []);
   }
 
   /** One row for each callable that moved stacks or whose breadth differs. */
@@ -130,36 +157,41 @@ export class ComparisonService {
     const updates = [...keys].flatMap((key): CallStackUpdate[] => {
       const now = after.callables.get(key);
       const then = before.callables.get(key);
-      const moved = causes.get(key);
-      const callable = now ?? then;
-      const isWider =
-        now !== undefined &&
-        then !== undefined &&
-        scope.has(now.projectName) &&
-        now.breadth !== then.breadth;
 
-      if (callable === undefined || (moved === undefined && !isWider)) {
+      // New and gone callables are stacks' business, not rows of their own.
+      if (now === undefined || then === undefined) {
+        return [];
+      }
+
+      const moved = causes.get(key);
+      const isWider =
+        scope.has(now.projectName) && now.breadth !== then.breadth;
+
+      if (moved === undefined && !isWider) {
         return [];
       }
 
       return [
         {
-          address: callable.address,
+          address: now.address,
           ...(isWider
             ? { breadth: { after: now.breadth, before: then.breadth } }
             : {}),
-          ...(moved === undefined
+          ...(now.depth === then.depth
             ? {}
             : {
                 depth: {
-                  after: now && this.toDepth(now),
-                  before: then && this.toDepth(then),
+                  after: this.toDepth(now),
+                  before: this.toDepth(then),
                 },
               }),
+          ...(now.depth > then.depth
+            ? { frames: this.listFrames(after, key) }
+            : {}),
           entryPoints: (moved ?? []).toSorted((first, second) =>
             first.localeCompare(second),
           ),
-          projectName: callable.projectName,
+          projectName: now.projectName,
         },
       ];
     });
@@ -169,7 +201,7 @@ export class ComparisonService {
 
   /** How far a row moved: the larger of its depth and breadth changes. */
   private measureUpdate({ breadth, depth }: CallStackUpdate): number {
-    const deeper = (depth?.after?.value ?? 0) - (depth?.before?.value ?? 0);
+    const deeper = (depth?.after.value ?? 0) - (depth?.before.value ?? 0);
     const wider = (breadth?.after ?? 0) - (breadth?.before ?? 0);
 
     return Math.max(Math.abs(deeper), Math.abs(wider));
@@ -205,7 +237,6 @@ export class ComparisonService {
           return [String(own[0]), own];
         }),
       ),
-      unreached: new Set(callStacks.unreachedProjectNames),
     };
   }
 
@@ -262,6 +293,16 @@ export class ComparisonService {
     return {
       created: this.listChanges(now, then, scope),
       deleted: this.listChanges(then, now, scope),
+      unresolved: [
+        ...before.unresolved.map((address) => ({
+          address,
+          side: "before" as const,
+        })),
+        ...after.unresolved.map((address) => ({
+          address,
+          side: "after" as const,
+        })),
+      ],
       updated: this.listUpdates(now, then, scope),
     };
   }

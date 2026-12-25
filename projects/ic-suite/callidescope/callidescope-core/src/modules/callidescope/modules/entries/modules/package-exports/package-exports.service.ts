@@ -11,6 +11,7 @@ import { PACKAGE_MANIFEST_NAME } from "../../../../../workspace/workspace.consta
 import { WorkspaceService } from "../../../../../workspace/workspace.service";
 
 import {
+  PackageManifestError,
   REGULAR_EXPRESSION_SYNTAX,
   TYPESCRIPT_SOURCE_PATTERN,
 } from "./package-exports.constants";
@@ -175,9 +176,7 @@ export class PackageExportsService {
     }
 
     const projectRoot = path.join(args.workspaceRoot, root);
-    const manifest: unknown = JSON.parse(
-      readFileSync(path.join(projectRoot, PACKAGE_MANIFEST_NAME), "utf8"),
-    );
+    const manifest = this.readManifest(projectRoot, name);
     const realRoot = this.programService.toRealPath(projectRoot);
     const owned = new Set(
       [...args.projectProgram.ownedFilePaths].map((filePath) =>
@@ -373,6 +372,17 @@ export class PackageExportsService {
         (parent) => ts.isClassLike(parent),
       )
     );
+  }
+
+  /** A project's `package.json`, failing under the project's name. */
+  private readManifest(projectRoot: string, project: string): unknown {
+    try {
+      return JSON.parse(
+        readFileSync(path.join(projectRoot, PACKAGE_MANIFEST_NAME), "utf8"),
+      );
+    } catch (error: unknown) {
+      throw new PackageManifestError(project, error);
+    }
   }
 
   /** A member's name, apart for static ones, which may share one. */

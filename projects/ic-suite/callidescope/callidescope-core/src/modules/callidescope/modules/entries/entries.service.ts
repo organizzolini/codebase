@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
@@ -208,6 +210,21 @@ export class EntriesService {
     );
   }
 
+  /** The same address with its file renamed, or nothing when it was not. */
+  private renameAddress(
+    address: string,
+    renames: ReadonlyMap<string, string> | undefined,
+  ): string | undefined {
+    const separator = address.indexOf("#");
+    const renamed = renames?.get(
+      path.posix.normalize(address.slice(0, separator)),
+    );
+
+    return renamed === undefined
+      ? undefined
+      : `${renamed}${address.slice(separator)}`;
+  }
+
   /**
    * Resolves an address among its declaring project's callables, refusing one
    * that names another project's.
@@ -265,7 +282,15 @@ export class EntriesService {
       projectName: string | undefined;
     },
   ): undefined | UnresolvedEntryPointAddress {
-    const resolution = this.resolveAddress(args);
+    let resolution = this.resolveAddress(args);
+    const renamed = this.renameAddress(
+      args.address,
+      args.resolveArguments.addressRenames,
+    );
+
+    if (resolution.kind === "not-found" && renamed !== undefined) {
+      resolution = this.resolveAddress({ ...args, address: renamed });
+    }
 
     if (resolution.kind !== "resolved") {
       return {

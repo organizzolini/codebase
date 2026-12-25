@@ -1,5 +1,3 @@
-import type { Side } from "@codebase/processes";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -10,12 +8,6 @@ export const INDEX_COMMANDS: readonly (readonly string[])[] = [
   // Records the paths alone, hashing nothing.
   ["add", "--all", "--force", "--intent-to-add"],
 ];
-
-/** A side, in words. */
-export const SIDE_NAMES = {
-  after: "the side after",
-  before: "the side before the branch",
-} as const satisfies Record<Side, string>;
 
 /** Names the temporary folders that hold both sides and their files. */
 export const SIDE_PREFIX = "callidescope-compare-";

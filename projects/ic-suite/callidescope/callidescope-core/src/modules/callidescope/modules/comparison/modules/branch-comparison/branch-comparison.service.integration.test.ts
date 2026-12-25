@@ -50,7 +50,12 @@ describe("branchComparisonService (integration)", () => {
 
     await expect(
       repository.compare({ base: "HEAD", head: "HEAD" }),
-    ).resolves.toStrictEqual({ created: [], deleted: [], updated: [] });
+    ).resolves.toStrictEqual({
+      created: [],
+      deleted: [],
+      unresolved: [],
+      updated: [],
+    });
     expect(repository.sides).toHaveLength(2);
   });
 
@@ -71,7 +76,7 @@ describe("branchComparisonService (integration)", () => {
     expect(created).toStrictEqual([]);
     expect(updated).toContainEqual(
       expect.objectContaining({
-        address: "packages/lib/src/index.ts#check",
+        address: "packages/lib/src/index.ts#parse",
         entryPoints: [
           "packages/app/src/index.ts#other",
           "packages/app/src/index.ts#start",
@@ -104,6 +109,35 @@ describe("branchComparisonService (integration)", () => {
     expect([deleted, updated]).toStrictEqual([[], []]);
   });
 
+  it("finds a declared address through a rename, and says which resolves nowhere", async () => {
+    expect.hasAssertions();
+
+    const declaring = (file: string, ...names: string[]): string =>
+      projectFiles("lib", {})["packages/lib/callidescope.config.js"]?.replace(
+        "addresses: []",
+        `addresses: ${JSON.stringify(names.map((name) => `${file}#${name}`))}`,
+      ) ?? "";
+    const before = "packages/lib/src/index.ts";
+    const after = "packages/lib/src/a.ts";
+    const repository = await comparedRepository({
+      ...FILES,
+      "packages/lib/callidescope.config.js": declaring(before, "read"),
+    });
+    repository.git("mv", before, after);
+    repository.write({
+      [after]: `${LIBRARY["src/index.ts"]}\nexport function added(): void {}`,
+      "packages/app/src/index.ts": APP["src/index.ts"].replace("index", "a"),
+      "packages/lib/callidescope.config.js": declaring(after, "read", "added"),
+    });
+
+    await expect(repository.compare()).resolves.toStrictEqual({
+      created: [],
+      deleted: [],
+      unresolved: [{ address: `${after}#added`, side: "before" }],
+      updated: [],
+    });
+  });
+
   it("compares the working tree with a base written in an older format", async () => {
     expect.hasAssertions();
 
@@ -121,6 +155,7 @@ describe("branchComparisonService (integration)", () => {
     await expect(repository.compare()).resolves.toStrictEqual({
       created: [],
       deleted: [],
+      unresolved: [],
       updated: [],
     });
   });
@@ -144,7 +179,7 @@ describe("branchComparisonService (integration)", () => {
       });
 
       await expect(repository.compare({ directories })).rejects.toThrow(
-        /❌ the side before the branch could not measure packages\/lib: /,
+        /❌ the side before the branch could not be measured: Could not read packages\/lib\/tsconfig\.json: /,
       );
     },
   );
@@ -197,8 +232,8 @@ describe("branchComparisonService (integration)", () => {
     });
 
     expect(repository.sides).toStrictEqual([
-      { absent: [], callStacks },
-      { absent: [], callStacks },
+      { absent: [], callStacks, unresolved: [] },
+      { absent: [], callStacks, unresolved: [] },
     ]);
     expect(callStacks.callables.map(({ address }) => address)).not.toContain(
       "packages/app/src/ignored.ts#ignored",
@@ -225,7 +260,12 @@ describe("branchComparisonService (integration)", () => {
       repository.compare({
         workingDirectory: path.join(repository.root, "nested"),
       }),
-    ).resolves.toStrictEqual({ created: [], deleted: [], updated: [] });
+    ).resolves.toStrictEqual({
+      created: [],
+      deleted: [],
+      unresolved: [],
+      updated: [],
+    });
   });
 
   it("fails when a side writes nothing to compare", async () => {

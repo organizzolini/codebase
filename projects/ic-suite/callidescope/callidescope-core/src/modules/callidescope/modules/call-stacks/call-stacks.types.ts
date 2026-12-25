@@ -15,6 +15,8 @@ export interface MeasuredCallable {
   readonly address: string;
   /** Distinct callees, counting those of the unnamed callbacks inside it. */
   readonly breadth: number;
+  /** Shared by the members of one cycle of calls. Absent outside one. */
+  readonly cycle?: number | undefined;
   readonly depth: number;
   /** True when the depth runs through a call that could not be followed. */
   readonly isLowerBound: boolean;
@@ -29,8 +31,6 @@ export interface MeasuredCallStacks {
   readonly entryPoints: readonly (readonly number[])[];
   /** The projects the run was scoped to: the ones a comparison covers. */
   readonly projectNames: readonly string[];
-  /** Workspace projects the run did not reach, so says nothing about. */
-  readonly unreachedProjectNames: readonly string[];
 }
 
 /** Arguments for reading a run's call stacks. */
@@ -41,5 +41,4 @@ export interface ReadCallStacksArguments {
   readonly graph: CallGraph;
   readonly measurement: DepthMeasurement;
   readonly projectNames: readonly string[];
-  readonly unreachedProjectNames: readonly string[];
 }

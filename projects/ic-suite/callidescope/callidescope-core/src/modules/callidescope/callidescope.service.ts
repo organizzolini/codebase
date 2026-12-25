@@ -194,13 +194,8 @@ export class CallidescopeService {
   private async discoverCallables(
     args: MeasureArguments,
   ): Promise<DiscoveredWorkspace> {
-    const {
-      fileFilter,
-      programSet,
-      projects,
-      startingProjects,
-      unreachedProjectNames,
-    } = this.discoverPrograms(args);
+    const { fileFilter, programSet, projects, startingProjects } =
+      this.discoverPrograms(args);
     const projectNames = projects.map((project) => project.name);
     // Between discovery and collection, which is the only moment either
     // answer can be had: a project's own file sits at a root discovery is
@@ -249,7 +244,6 @@ export class CallidescopeService {
       startingProjectRoots: new Map(
         startingProjects.map((project) => [project.name, project.root]),
       ),
-      unreachedProjectNames,
     };
   }
 
@@ -262,7 +256,6 @@ export class CallidescopeService {
     programSet: ProgramSet;
     projects: WorkspaceProject[];
     startingProjects: WorkspaceProject[];
-    unreachedProjectNames: string[];
   } {
     const fileFilter = this.fileFilterService.buildFileFilter({
       exclude: args.configuration.exclude,
@@ -297,10 +290,6 @@ export class CallidescopeService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const reached = new Set(
-      programSet.programs.map(({ project }) => project.name),
-    );
-
     return {
       fileFilter,
       programSet,
@@ -311,9 +300,6 @@ export class CallidescopeService {
         (projectProgram) => projectProgram.project,
       ),
       startingProjects,
-      unreachedProjectNames: workspaceProjects
-        .map(({ name }) => name)
-        .filter((name) => !reached.has(name)),
     };
   }
 
@@ -426,7 +412,6 @@ export class CallidescopeService {
       projectLimits,
       projectNames,
       startingProjectRoots,
-      unreachedProjectNames,
       writeByProject,
     } = await this.discoverCallables(args);
     const assembled = this.graphService.assembleCallables({
@@ -436,6 +421,7 @@ export class CallidescopeService {
       workspaceRoot: args.workspaceRoot,
     });
     const entryPoints = this.entryPointsService.resolve({
+      addressRenames: args.addressRenames,
       callablesById: collection.byId,
       entryPoints: args.configuration.entryPoints,
       entryPointsByProject,
@@ -466,7 +452,6 @@ export class CallidescopeService {
         callablesById: collection.byId,
         entryPoints: entryPoints.entryPoints,
         projectNames: [...startingProjectRoots.keys()],
-        unreachedProjectNames,
       }),
       projectNames,
       startingProjectRoots,

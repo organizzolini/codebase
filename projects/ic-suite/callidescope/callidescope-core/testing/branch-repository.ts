@@ -62,10 +62,8 @@ export async function comparedRepository(
   { processes = false }: { processes?: boolean } = {},
 ): Promise<ComparedRepository> {
   const root = createTemporaryDirectory("callidescope-compare-test");
-  const environment = Object.fromEntries(
-    Object.entries(process.env).filter(
-      ([name]) => !GIT_LOCATION_VARIABLES.has(name),
-    ),
+  const environment = new ExecutionService().readEnvironmentWithout(
+    GIT_LOCATION_VARIABLES,
   );
   const git = (...args: string[]): void => {
     execFileSync("git", ["-C", root, ...args], {

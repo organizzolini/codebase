@@ -47,9 +47,12 @@ const comparison = await branchComparisonService.compareReferences({
 Without a `head`, the after side is the working tree. Both sides are measured
 with the after side's configuration and ignore files, so only the code differs.
 A stack is named by its entry point's `<file>#<name>`, and a renamed file is
-followed. Stacks that moved because of one callable are reported once, as that
-callable. A project that cannot be read fails the comparison, naming the project
-and the side.
+followed, in declared entry-point addresses too. A stack that moved is reported
+as its cause: the last callable on its path, there on both sides, whose depth
+moved the same way. A cycle of calls names one of its members. A project that
+cannot be read fails the comparison, naming the project and the side. A declared
+entry point that resolves nowhere on a side does not, and the comparison lists
+it.
 
 Unnamed callbacks get no row, so a compared breadth counts what a callable and
 the callbacks inside it call, which can differ from the number a gate reports.

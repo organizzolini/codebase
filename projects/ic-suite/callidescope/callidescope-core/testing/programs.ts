@@ -1,6 +1,8 @@
 import { createMock } from "@golevelup/ts-vitest";
 import ts from "typescript";
 
+import { ExecutionService } from "@codebase/processes";
+
 import { CallableIdentityService } from "../src/modules/callables/callable-identity.service";
 import { CallablesService } from "../src/modules/callables/callables.service";
 import { ClassesService } from "../src/modules/classes/classes.service";
@@ -145,7 +147,11 @@ export function buildFixtureServices(args: {
       createMock<LoggerService>(),
     ),
     external,
-    fileFilter: new FileFilterService(workspace, createMock<LoggerService>()),
+    fileFilter: new FileFilterService(
+      new ExecutionService(),
+      workspace,
+      createMock<LoggerService>(),
+    ),
     hierarchy,
     identity,
     programService,

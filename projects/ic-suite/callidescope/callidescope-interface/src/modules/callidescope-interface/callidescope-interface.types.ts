@@ -93,6 +93,8 @@ export interface CallGraphSummary {
 export interface CallidescopeComparison {
   readonly created: readonly CallStackChange[];
   readonly deleted: readonly CallStackChange[];
+  /** Declared entry points that named no callable on one side. */
+  readonly unresolved: readonly UnresolvedComparedAddress[];
   readonly updated: readonly CallStackUpdate[];
 }
 
@@ -216,6 +218,8 @@ export interface CallStackChange {
   /** The entry point, as `<file>#<qualified-name>`. */
   readonly address: string;
   readonly depth: ComparedDepth;
+  /** The stack's addresses, entry point first. */
+  readonly frames?: readonly string[];
   readonly projectName: string;
   /** Set when the other side has the callable: it rooted nothing, or called nothing. */
   readonly remains?: "calls-nothing" | "not-an-entry-point" | undefined;
@@ -226,13 +230,15 @@ export interface CallStackUpdate {
   readonly address: string;
   /** Present when the breadth differs. */
   readonly breadth?: { readonly after: number; readonly before: number };
-  /** Present when this callable moved stacks. A missing side means no callable. */
+  /** Present when the depth differs. */
   readonly depth?: {
-    readonly after: ComparedDepth | undefined;
-    readonly before: ComparedDepth | undefined;
+    readonly after: ComparedDepth;
+    readonly before: ComparedDepth;
   };
   /** Other entry points whose depth this callable's change moved. */
   readonly entryPoints: readonly string[];
+  /** When deeper: the addresses of a stack running through this callable. */
+  readonly frames?: readonly string[];
   readonly projectName: string;
 }
 
@@ -355,6 +361,12 @@ export interface StackFrame {
   readonly location: SourceLocation;
   /** Absent when the checker could not resolve a signature. */
   readonly signature: CallableSignature | undefined;
+}
+
+/** A declared entry point, as its configuration wrote it, and where. */
+export interface UnresolvedComparedAddress {
+  readonly address: string;
+  readonly side: "after" | "before";
 }
 
 /** A callable calling more callables directly than the configured limit. */

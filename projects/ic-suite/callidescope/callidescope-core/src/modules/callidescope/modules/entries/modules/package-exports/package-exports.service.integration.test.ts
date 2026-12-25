@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -13,6 +14,7 @@ import { WorkspaceService } from "../../../../../workspace/workspace.service";
 
 import { PackageExportsService } from "./package-exports.service";
 
+import type { CallableId } from "@callidescope/interface";
 /** The `exports` of the package fixture: a condition map, subpaths, a pattern. */
 const EXPORTS = {
   ".": { default: "./src/index.ts", types: "./src/index.ts" },
@@ -125,6 +127,7 @@ function writeProject(args: {
 describe(`${PackageExportsService.name} (integration)`, () => {
   const getRoot = useTemporaryDirectory("callidescope-exports");
   let exported: string[];
+  let collectExports: () => ReadonlySet<CallableId>;
   const warnings: unknown[] = [];
 
   beforeAll(async () => {
@@ -179,10 +182,9 @@ describe(`${PackageExportsService.name} (integration)`, () => {
       },
     );
 
-    const ids = instance.collect({
-      callablesById: collection.byId,
-      workspaceRoot,
-    });
+    collectExports = (): ReadonlySet<CallableId> =>
+      instance.collect({ callablesById: collection.byId, workspaceRoot });
+    const ids = collectExports();
 
     exported = [...ids]
       .map((id) => collection.byId.get(id)?.node.displayName ?? id)
@@ -192,8 +194,8 @@ describe(`${PackageExportsService.name} (integration)`, () => {
   it("lists every callable the package hands out, and nothing else", () => {
     expect(exported).toStrictEqual(
       [
-        "anonymous",
         "arrow",
+        "wrapped",
         "Base.inherited",
         "Base.overridden",
         "deep",
@@ -213,8 +215,16 @@ describe(`${PackageExportsService.name} (integration)`, () => {
         "shorthand",
         "supported",
         "tool",
-        "anonymous",
+        "default",
       ].toSorted((first, second) => first.localeCompare(second)),
+    );
+  });
+
+  it("names the project whose manifest cannot be read", () => {
+    writeFileSync(path.join(getRoot(), "packages/example/package.json"), "{");
+
+    expect(() => collectExports()).toThrow(
+      /^Could not read packages\/example\/package\.json: /,
     );
   });
 

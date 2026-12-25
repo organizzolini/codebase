@@ -2,23 +2,24 @@
 
 import type { MeasuredCallStacks } from "../../../call-stacks/call-stacks.types";
 
-/** A project that could not be measured, and why. */
-export interface SideFailure {
-  readonly directory: string;
-  readonly reason: string;
-}
-
-/** A side's call stacks, or the projects that could not be read. */
+/** A side's call stacks, or why it could not be read. */
 export type SideOutcome =
+  | {
+      /** Names the project that could not be read. */
+      readonly failure: string;
+    }
   | {
       /** The directories asked for that hold no project on this side. */
       readonly absent: readonly string[];
       readonly callStacks: MeasuredCallStacks;
-    }
-  | { readonly failures: readonly SideFailure[] };
+      /** Declared entry-point addresses that named no callable here. */
+      readonly unresolved: readonly string[];
+    };
 
 /** What one side is asked to measure. */
 export interface SideRequest {
+  /** Each renamed file's path after, to the one it has on this side. */
+  readonly addressRenames: readonly (readonly [string, string])[];
   /** The workspace configuration file both sides are measured with. */
   readonly configurationPath: string;
   /** The workspace root holding that file, whose project files are read first. */

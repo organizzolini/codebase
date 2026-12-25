@@ -1,7 +1,6 @@
 import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
-import { WorkspaceModule } from "../../../../../workspace/workspace.module";
 import { CallidescopeModule } from "../../../../callidescope.module";
 
 import { SideMeasurementService } from "./side-measurement.service";
@@ -12,7 +11,7 @@ import { SideMeasurementService } from "./side-measurement.service";
 @Module({
   controllers: [],
   exports: [SideMeasurementService],
-  imports: [CallidescopeModule, ConfigurationModule, WorkspaceModule],
+  imports: [CallidescopeModule, ConfigurationModule],
   providers: [SideMeasurementService],
 })
 export class SideMeasurementModule {}

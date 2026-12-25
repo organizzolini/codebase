@@ -19,7 +19,9 @@ import type { MeasuredCallStacks } from "./call-stacks.types";
 function paths(stacks: MeasuredCallStacks): string[] {
   return stacks.entryPoints.map((path) =>
     path
-      .map((position) => stacks.callables[position]?.address.split("#")[1])
+      .map((position) =>
+        stacks.callables[position]?.address.replace(/^[^#]*#/, ""),
+      )
       .join(" > "),
   );
 }
@@ -59,7 +61,6 @@ async function read(
     graph,
     measurement,
     projectNames: ["example"],
-    unreachedProjectNames: ["other"],
   });
 }
 
@@ -132,6 +133,58 @@ describe(CallStacksService, () => {
       true,
     ]);
     expect(stacks.projectNames).toStrictEqual(["example"]);
-    expect(stacks.unreachedProjectNames).toStrictEqual(["other"]);
+  });
+
+  it("gives a private or string-named method a row, and the calls its callbacks make", async () => {
+    expect.hasAssertions();
+
+    const stacks = await read({
+      "packages/example/index.ts": `
+        declare function each(run: () => void): void;
+        export class Task {
+          run(): void { this.#step(); }
+          #step(): void { this["do it"](); }
+          "do it"(): void { each(() => { leaf(); }); }
+        }
+        function leaf(): void {}
+      `,
+    });
+
+    expect(paths(stacks)).toStrictEqual([
+      "Task.run > Task.#step > Task.do it > leaf",
+    ]);
+    expect(stacks.callables.map(({ breadth }) => breadth)).toStrictEqual([
+      1, 1, 1, 0,
+    ]);
+  });
+
+  it.each([
+    "export default function (): void { leaf(); }",
+    "export default (): void => { leaf(); };",
+  ])("keeps the stack of `%s`", async (source) => {
+    expect.hasAssertions();
+
+    const stacks = await read({
+      "packages/example/index.ts": `${source}\nfunction leaf(): void {}`,
+    });
+
+    expect(paths(stacks)).toStrictEqual(["default > leaf"]);
+  });
+
+  it("marks the members of a cycle as one", async () => {
+    expect.hasAssertions();
+
+    const stacks = await read({
+      "packages/example/index.ts": `
+        export function start(): void { even(); }
+        function even(): void { odd(); }
+        function odd(): void { even(); }
+      `,
+    });
+    const [start, even, odd] = stacks.callables.map(({ cycle }) => cycle);
+
+    expect(start).toBeUndefined();
+    expect(even).toBeDefined();
+    expect(odd).toBe(even);
   });
 });

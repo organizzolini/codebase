@@ -47,6 +47,8 @@ export interface ProjectEntryRules {
 
 /** Arguments for deciding which callables root a call stack. */
 export interface ResolveEntriesArguments {
+  /** Where to find a declared address's file when its own path resolves nothing. */
+  readonly addressRenames?: ReadonlyMap<string, string> | undefined;
   readonly callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;
   /**
    * The rules a project with no configuration of its own is judged by — the

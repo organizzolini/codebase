@@ -12,6 +12,8 @@ interface Row {
   breadth?: number;
   /** Rows after this one on its deepest path; its presence makes it an entry point. */
   calls?: string[] | undefined;
+  /** Set on the members of one cycle. */
+  cycle?: number;
   depth?: number;
   floor?: boolean;
   /** `<file>#<name>`, and `@project` when not in `app`. */
@@ -37,7 +39,7 @@ async function compare(
   options: {
     projects?: { after?: string[]; before?: string[] };
     renames?: [string, string][];
-    unreached?: { after?: string[]; before?: string[] };
+    unresolved?: { after?: string[]; before?: string[] };
   } = {},
 ): Promise<CallidescopeComparison> {
   const { instance } = await buildTestingModule(ComparisonService);
@@ -45,34 +47,24 @@ async function compare(
 
   return service.compare({
     after: {
-      callStacks: side(
-        after,
-        options.projects?.after,
-        options.unreached?.after,
-      ),
+      callStacks: side(after, options.projects?.after),
+      unresolved: options.unresolved?.after ?? [],
     },
     before: {
-      callStacks: side(
-        before,
-        options.projects?.before,
-        options.unreached?.before,
-      ),
+      callStacks: side(before, options.projects?.before),
+      unresolved: options.unresolved?.before ?? [],
     },
     renames: new Map(options.renames),
   });
 }
 
 /** A side as a measurement writes it. A path names the first row of an id. */
-function side(
-  rows: Row[],
-  projectNames = ["app"],
-  unreachedProjectNames: string[] = [],
-): MeasuredCallStacks {
+function side(rows: Row[], projectNames = ["app"]): MeasuredCallStacks {
   const ids = rows.map(({ id }) => id);
 
   return {
     callables: rows.map(
-      ({ breadth = 0, depth = 1, floor = false, id }: Row) => {
+      ({ breadth = 0, cycle, depth = 1, floor = false, id }: Row) => {
         const [address = "", projectName = "app"] = id.split("@");
 
         return {
@@ -81,6 +73,7 @@ function side(
           depth,
           isLowerBound: floor,
           projectName,
+          ...(cycle === undefined ? {} : { cycle }),
         };
       },
     ),
@@ -90,7 +83,6 @@ function side(
         : [[index, ...calls.map((call) => ids.indexOf(call))]],
     ),
     projectNames,
-    unreachedProjectNames,
   };
 }
 
@@ -115,6 +107,7 @@ describe(ComparisonService, () => {
     await expect(compare(rows, rows)).resolves.toStrictEqual({
       created: [],
       deleted: [],
+      unresolved: [],
       updated: [],
     });
   });
@@ -128,10 +121,20 @@ describe(ComparisonService, () => {
     );
 
     expect(created).toStrictEqual([
-      { address: "a.ts#new", depth: exact(2), projectName: "app" },
+      {
+        address: "a.ts#new",
+        depth: exact(2),
+        frames: ["a.ts#new", "a.ts#other"],
+        projectName: "app",
+      },
     ]);
     expect(deleted).toStrictEqual([
-      { address: "a.ts#old", depth: exact(2), projectName: "app" },
+      {
+        address: "a.ts#old",
+        depth: exact(2),
+        frames: ["a.ts#old", "a.ts#leaf"],
+        projectName: "app",
+      },
     ]);
     expect(updated).toStrictEqual([]);
   });
@@ -158,6 +161,7 @@ describe(ComparisonService, () => {
       {
         address: "a.ts#one",
         depth: exact(2),
+        frames: ["a.ts#one", "a.ts#two"],
         projectName: "app",
         remains: "not-an-entry-point",
       },
@@ -166,41 +170,42 @@ describe(ComparisonService, () => {
       {
         address: "a.ts#one",
         depth: exact(2),
+        frames: ["a.ts#one", "a.ts#two"],
         projectName: "app",
         remains: "calls-nothing",
       },
     ]);
   });
 
-  it("names the deepest callable that moved a stack, and the entry points moved", async () => {
+  it("names the last callable there on both sides that moved a stack", async () => {
     expect.hasAssertions();
 
     const before: Row[] = [
-      { calls: ["a.ts#shared"], depth: 2, id: "a.ts#one" },
-      { calls: ["a.ts#shared"], depth: 2, id: "a.ts#two" },
+      { breadth: 1, calls: ["a.ts#shared"], depth: 2, id: "a.ts#one" },
+      { breadth: 1, calls: ["a.ts#shared"], depth: 2, id: "a.ts#two" },
       { depth: 1, id: "a.ts#shared" },
     ];
+    const path = ["a.ts#shared", "a.ts#n1", "a.ts#n2"];
     const after: Row[] = [
-      { calls: ["a.ts#shared", "a.ts#leaf"], depth: 3, id: "a.ts#one" },
-      { calls: ["a.ts#shared", "a.ts#leaf"], depth: 3, id: "a.ts#two" },
-      { breadth: 1, depth: 2, id: "a.ts#shared" },
-      { depth: 1, id: "a.ts#leaf" },
+      { breadth: 1, calls: path, depth: 4, id: "a.ts#one" },
+      { breadth: 1, calls: path, depth: 4, id: "a.ts#two" },
+      { breadth: 1, depth: 3, id: "a.ts#shared" },
+      { breadth: 1, depth: 2, id: "a.ts#n1" },
+      { depth: 1, id: "a.ts#n2" },
     ];
 
-    await expect(compare(before, after)).resolves.toMatchObject({
-      updated: [
-        {
-          address: "a.ts#leaf",
-          depth: { after: exact(1), before: undefined },
-          entryPoints: ["a.ts#one", "a.ts#two"],
-        },
-        {
-          address: "a.ts#shared",
-          breadth: { after: 1, before: 0 },
-          entryPoints: [],
-        },
-      ],
-    });
+    const { updated } = await compare(before, after);
+
+    expect(updated).toStrictEqual([
+      {
+        address: "a.ts#shared",
+        breadth: { after: 1, before: 0 },
+        depth: { after: exact(3), before: exact(1) },
+        entryPoints: ["a.ts#one", "a.ts#two"],
+        frames: ["a.ts#one", ...path],
+        projectName: "app",
+      },
+    ]);
   });
 
   it("follows the path before when a stack got shallower", async () => {
@@ -211,12 +216,100 @@ describe(ComparisonService, () => {
 
     const { updated } = await compare(before, after);
 
-    expect(updated).toContainEqual({
-      address: "a.ts#three",
-      depth: { after: undefined, before: exact(1) },
-      entryPoints: ["a.ts#one"],
-      projectName: "app",
-    });
+    expect(updated).toStrictEqual([
+      {
+        address: "a.ts#two",
+        breadth: { after: 0, before: 1 },
+        depth: { after: exact(1), before: exact(2) },
+        entryPoints: ["a.ts#one"],
+        projectName: "app",
+      },
+    ]);
+  });
+
+  it("passes over a callable whose depth moved against the stack", async () => {
+    expect.hasAssertions();
+
+    const before: Row[] = [
+      { breadth: 1, calls: ["a.ts#p", "a.ts#q"], depth: 3, id: "a.ts#one" },
+      { breadth: 1, depth: 2, id: "a.ts#p" },
+      { depth: 1, id: "a.ts#q" },
+      { breadth: 1, depth: 4, id: "a.ts#h" },
+      { breadth: 1, depth: 3, id: "a.ts#x" },
+      { breadth: 1, depth: 2, id: "a.ts#y" },
+    ];
+    const after: Row[] = [
+      {
+        breadth: 1,
+        calls: ["a.ts#h", "a.ts#x", "a.ts#y"],
+        depth: 4,
+        id: "a.ts#one",
+      },
+      { breadth: 1, depth: 2, id: "a.ts#p" },
+      { depth: 1, id: "a.ts#q" },
+      { breadth: 1, depth: 3, id: "a.ts#h" },
+      { breadth: 1, depth: 2, id: "a.ts#x" },
+      { depth: 1, id: "a.ts#y" },
+    ];
+
+    const { updated } = await compare(before, after);
+
+    expect(updated).toStrictEqual([
+      {
+        address: "a.ts#one",
+        depth: { after: exact(4), before: exact(3) },
+        entryPoints: [],
+        frames: ["a.ts#one", "a.ts#h", "a.ts#x", "a.ts#y"],
+        projectName: "app",
+      },
+      // Not a cause, but its depth moved, so its row says so.
+      {
+        address: "a.ts#y",
+        breadth: { after: 0, before: 1 },
+        depth: { after: exact(1), before: exact(2) },
+        entryPoints: [],
+        projectName: "app",
+      },
+    ]);
+  });
+
+  it.each([
+    { breadth: 2, cause: "a.ts#b", what: "the member whose breadth changed" },
+    { breadth: 1, cause: "a.ts#a", what: "one member, whatever the entry" },
+  ])("names $what of a cycle", async ({ breadth, cause }) => {
+    expect.hasAssertions();
+
+    const fixture = (after: boolean): Row[] => {
+      const depth = after ? 1 : 0;
+      const tail = after ? ["a.ts#c"] : [];
+
+      return [
+        {
+          calls: ["a.ts#a", "a.ts#b", ...tail],
+          depth: 3 + depth,
+          id: "a.ts#e1",
+        },
+        {
+          calls: ["a.ts#b", "a.ts#a", ...tail],
+          depth: 3 + depth,
+          id: "a.ts#e2",
+        },
+        { breadth: 1, cycle: 0, depth: 2 + depth, id: "a.ts#a" },
+        {
+          breadth: after ? breadth : 1,
+          cycle: 0,
+          depth: 2 + depth,
+          id: "a.ts#b",
+        },
+        ...(after ? [{ depth: 1, id: "a.ts#c" }] : []),
+      ];
+    };
+
+    const { updated } = await compare(fixture(false), fixture(true));
+
+    expect(updated).toMatchObject([
+      { address: cause, entryPoints: ["a.ts#e1", "a.ts#e2"] },
+    ]);
   });
 
   it("reports an entry point that is its own cause as a plain update", async () => {
@@ -250,6 +343,32 @@ describe(ComparisonService, () => {
     ]);
   });
 
+  it("shows no stack for a deeper callable that is on no path", async () => {
+    expect.hasAssertions();
+
+    const { updated } = await compare(
+      [{ breadth: 1, depth: 2, id: "a.ts#off" }],
+      [{ breadth: 2, depth: 3, id: "a.ts#off" }],
+    );
+
+    expect(updated).toMatchObject([{ frames: [] }]);
+  });
+
+  it("says which side a declared entry point resolved nowhere on", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compare([], [], {
+        unresolved: { after: ["a.ts#no"], before: ["b.ts#x"] },
+      }),
+    ).resolves.toMatchObject({
+      unresolved: [
+        { address: "b.ts#x", side: "before" },
+        { address: "a.ts#no", side: "after" },
+      ],
+    });
+  });
+
   it("takes a renamed file for the same one", async () => {
     expect.hasAssertions();
 
@@ -263,7 +382,12 @@ describe(ComparisonService, () => {
       compare(before, chain("one", "two"), {
         renames: [["old.ts", "a.ts"]],
       }),
-    ).resolves.toStrictEqual({ created: [], deleted: [], updated: [] });
+    ).resolves.toStrictEqual({
+      created: [],
+      deleted: [],
+      unresolved: [],
+      updated: [],
+    });
   });
 
   it("pairs same-named callables in source order, and keeps the surplus", async () => {
@@ -288,6 +412,7 @@ describe(ComparisonService, () => {
     await expect(compare(chain("one", "two"), floor)).resolves.toStrictEqual({
       created: [],
       deleted: [],
+      unresolved: [],
       updated: [],
     });
   });
@@ -329,31 +454,6 @@ describe(ComparisonService, () => {
     });
 
     expect(created.map(({ address }) => address)).toStrictEqual(["a.ts#one"]);
-  });
-
-  it("calls no callable new that the other side never reached", async () => {
-    expect.hasAssertions();
-
-    const before: Row[] = [{ calls: [], depth: 1, id: "a.ts#one" }];
-    const after: Row[] = [
-      { calls: ["l.ts#far@lib"], depth: 2, id: "a.ts#one" },
-      { depth: 1, id: "l.ts#far@lib" },
-    ];
-    const unreached = await compare(
-      [{ calls: ["a.ts#two"], depth: 2, id: "a.ts#one" }, { id: "a.ts#two" }],
-      [
-        { calls: ["a.ts#two", "l.ts#far@lib"], depth: 3, id: "a.ts#one" },
-        { depth: 2, id: "a.ts#two" },
-        { id: "l.ts#far@lib" },
-      ],
-      { unreached: { before: ["lib"] } },
-    );
-    const absent = await compare(before, after);
-
-    expect(unreached.updated.map(({ address }) => address)).toStrictEqual([
-      "a.ts#two",
-    ]);
-    expect(absent.created).toMatchObject([{ remains: "calls-nothing" }]);
   });
 
   it("sorts by project, then the biggest change, then address", async () => {

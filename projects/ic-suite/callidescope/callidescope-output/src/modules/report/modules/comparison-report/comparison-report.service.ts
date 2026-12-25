@@ -7,7 +7,10 @@ import {
   UNFOLDED_ROWS,
 } from "./comparison-report.constants";
 
-import type { RenderComparisonArguments } from "./comparison-report.types";
+import type {
+  ComparisonItem,
+  RenderComparisonArguments,
+} from "./comparison-report.types";
 import type {
   CallidescopeComparison,
   CallStackChange,
@@ -16,8 +19,8 @@ import type {
 } from "@callidescope/interface";
 
 /**
- * Renders a comparison as markdown: the counts, then a table of the stacks
- * created and deleted and one of the depths and breadths that moved.
+ * Renders a comparison as markdown: the counts, then for each project the stacks
+ * created and deleted, the depths and breadths that moved, and the stacks to read.
  */
 @Injectable()
 export class ComparisonReportService {
@@ -40,30 +43,34 @@ export class ComparisonReportService {
       updated.filter((update) => direction(update) > 0).length,
       updated.filter((update) => direction(update) < 0).length,
     ];
-    // A callable new to a stack adds depth, and one gone from it takes some.
-    const [deeper, shallower] = moved(({ depth }) =>
-      depth === undefined
-        ? 0
-        : (depth.after?.value ?? 0) - (depth.before?.value ?? 0),
+    const [deeper, shallower] = moved(
+      ({ depth }) => (depth?.after.value ?? 0) - (depth?.before.value ?? 0),
     );
-    const [wider, narrower] = moved(({ breadth }) =>
-      breadth === undefined ? 0 : breadth.after - breadth.before,
+    const [wider, narrower] = moved(
+      ({ breadth }) => (breadth?.after ?? 0) - (breadth?.before ?? 0),
     );
+    const started = created.filter((change) => this.isEntryOnly(change)).length;
+    const stopped = deleted.filter((change) => this.isEntryOnly(change)).length;
     // A list, not an object, so the words keep this order.
     const counts = (
       [
-        ["created", created.length],
-        ["deleted", deleted.length],
-        ["deeper", deeper],
-        ["shallower", shallower],
-        ["wider", wider],
-        ["narrower", narrower],
+        [created.length - started, "created"],
+        [deleted.length - stopped, "deleted"],
+        [deeper, "deeper"],
+        [shallower, "shallower"],
+        [wider, "wider"],
+        [narrower, "narrower"],
+        [started, started === 1 ? "now an entry point" : "now entry points"],
+        [
+          stopped,
+          stopped === 1 ? "no longer an entry point" : "no longer entry points",
+        ],
       ] as const
     )
-      .filter(([, count]) => count > 0)
-      .map(([word, count]) => `${String(count)} ${word}`);
+      .filter(([count]) => count > 0)
+      .map(([count, words]) => `${String(count)} ${words}`);
 
-    return `**Call stacks:** ${counts.join(" · ")}`;
+    return counts.length === 0 ? "" : `**Call stacks:** ${counts.join(" · ")}`;
   }
 
   /** A depth, saying when the true one is at least that. */
@@ -81,25 +88,199 @@ export class ComparisonReportService {
     return `<code>${escaped}</code>`;
   }
 
-  /** One created or deleted stack as a table row. */
-  private renderChange(
-    change: "created" | "deleted",
-    { address, depth, remains }: CallStackChange,
-  ): string {
-    const note = remains === undefined ? "" : REMAINS_NOTES[change][remains];
+  /** Whether a stack appeared or went only as its callable's role changed. */
+  private isEntryOnly({ remains }: CallStackChange): boolean {
+    return remains === "not-an-entry-point";
+  }
 
-    return `| ${change} | ${this.formatName(address)} | ${this.formatDepth(depth)} | ${note} |`;
+  /** Names each address by its callable, adding the file where two would match. */
+  private labelNames(
+    addresses: readonly string[],
+  ): (address: string) => string {
+    const distinct = [...new Set(addresses)].map((address) =>
+      this.shortenAddress(address),
+    );
+
+    return (address) => {
+      const name = this.shortenAddress(address);
+      const label = this.formatName(name);
+
+      return distinct.indexOf(name) === distinct.lastIndexOf(name)
+        ? label
+        : `${label} ${this.formatName(`(${address.slice(0, address.indexOf("#"))})`)}`;
+    };
+  }
+
+  /** Names a project's rows, told apart across both of its tables. */
+  private labelRows(
+    items: readonly ComparisonItem[],
+  ): (address: string) => string {
+    return this.labelNames(
+      items.flatMap((item) => {
+        if (item.kind === "change") {
+          return [item.change.address];
+        }
+
+        return item.kind === "updated" ? [item.update.address] : [];
+      }),
+    );
+  }
+
+  /** What was created or deleted: table rows, and entry points alone. */
+  private listChanges({ created, deleted }: CallidescopeComparison): {
+    entries: ComparisonItem[];
+    rows: ComparisonItem[];
+  } {
+    const changes = [
+      ...created.map((change) => ({ change, side: "created" as const })),
+      ...deleted.map((change) => ({ change, side: "deleted" as const })),
+    ];
+
+    return {
+      entries: changes
+        .filter(({ change }) => this.isEntryOnly(change))
+        .map(({ change, side }) => ({
+          change,
+          kind: "entry" as const,
+          projectName: change.projectName,
+          started: side === "created",
+        })),
+      rows: changes
+        .filter(({ change }) => !this.isEntryOnly(change))
+        .map((item) => ({
+          ...item,
+          kind: "change" as const,
+          projectName: item.change.projectName,
+        })),
+    };
+  }
+
+  /** Every row, stack and name there is to show, the last to be dropped first. */
+  private listItems(comparison: CallidescopeComparison): ComparisonItem[] {
+    const { entries, rows } = this.listChanges(comparison);
+
+    return [
+      ...comparison.updated.map((update) => ({
+        kind: "updated" as const,
+        projectName: update.projectName,
+        update,
+      })),
+      ...rows,
+      ...this.listStacks(comparison),
+      ...entries,
+    ];
+  }
+
+  /** The projects some items are of, in order. */
+  private listProjects(items: readonly ComparisonItem[]): string[] {
+    return [...new Set(items.map(({ projectName }) => projectName))].toSorted(
+      (first, second) => first.localeCompare(second),
+    );
+  }
+
+  /**
+   * The stacks of what was created or got deeper, one for each chain, marking
+   * the callables whose rows run down it.
+   */
+  private listStacks({
+    created,
+    updated,
+  }: CallidescopeComparison): ComparisonItem[] {
+    const stacks = new Map<
+      string,
+      { frames: readonly string[]; marked: string[]; projectName: string }
+    >();
+    const add = (
+      projectName: string,
+      frames: readonly string[],
+      marked: string[],
+    ): void => {
+      const key = `${projectName}\n${frames.join("\n")}`;
+      const stack = stacks.get(key) ?? { frames, marked: [], projectName };
+
+      stack.marked.push(...marked);
+      stacks.set(key, stack);
+    };
+
+    for (const { address, frames = [], projectName } of updated) {
+      if (frames.length > 0) {
+        add(projectName, frames, [address]);
+      }
+    }
+
+    for (const { frames = [], projectName, remains } of created) {
+      if (frames.length > 0 && remains !== "not-an-entry-point") {
+        add(projectName, frames, []);
+      }
+    }
+
+    return [...stacks.values()].map((stack) => ({
+      ...stack,
+      kind: "stack" as const,
+    }));
+  }
+
+  /** The table of stacks created and deleted. */
+  private renderChangeTable(
+    changes: readonly {
+      change: CallStackChange;
+      side: "created" | "deleted";
+    }[],
+    label: (address: string) => string,
+  ): string[] {
+    return this.renderTable(
+      "Created and deleted",
+      ["Change", "Entry point", "Depth", "Note"],
+      changes.map(({ change, side }) => {
+        const note =
+          change.remains === "calls-nothing" ? REMAINS_NOTES[side] : "";
+
+        return `| ${side} | ${label(change.address)} | ${this.formatDepth(change.depth)} | ${note} |`;
+      }),
+    );
+  }
+
+  /** A folded section, or nothing when it is empty. */
+  private renderDetails(title: string, count: number, body: string): string[] {
+    return count === 0
+      ? []
+      : [
+          `<details><summary>${title} (${String(count)})</summary>\n\n${body}\n\n</details>`,
+        ];
+  }
+
+  /** The names that only started or stopped being entry points, by project. */
+  private renderEntryOnly(items: readonly ComparisonItem[]): string[] {
+    const entries = items.filter((item) => item.kind === "entry");
+    const body = this.listProjects(entries).map((projectName) => {
+      const own = entries.filter((item) => item.projectName === projectName);
+      const label = this.labelNames(own.map(({ change }) => change.address));
+      const lines = [false, true].flatMap((started) => {
+        const names = own
+          .filter((item) => item.started === started)
+          .map(({ change }) => label(change.address));
+
+        return names.length === 0
+          ? []
+          : [`- ${started ? "now" : "no longer"}: ${names.join(", ")}`];
+      });
+
+      return `**${this.formatName(projectName)}**\n\n${lines.join("\n")}`;
+    });
+
+    return this.renderDetails(
+      "Only started or stopped being an entry point",
+      entries.length,
+      body.join("\n\n"),
+    );
   }
 
   /** The entry points a cause moved, a long list folded. */
   private renderEntryPoints(entryPoints: readonly string[]): string {
-    if (entryPoints.length === 0) {
-      return "";
-    }
-
+    const label = this.labelNames(entryPoints);
     const names = entryPoints
       .slice(0, LISTED_ENTRY_POINTS)
-      .map((name) => this.formatName(name));
+      .map((address) => label(address));
 
     if (entryPoints.length > LISTED_ENTRY_POINTS) {
       names.push(
@@ -112,6 +293,42 @@ export class ComparisonReportService {
     return entryPoints.length > UNFOLDED_ENTRY_POINTS
       ? `<details><summary>${String(entryPoints.length)} entry points</summary>${list}</details>`
       : list;
+  }
+
+  /** One project's tables and stacks. */
+  private renderProject(
+    projectName: string,
+    items: readonly ComparisonItem[],
+  ): string[] {
+    const own = items.filter((item) => item.projectName === projectName);
+    const stacks = own.filter((item) => item.kind === "stack");
+
+    return [
+      `### ${this.formatName(projectName)}`,
+      ...this.renderTables(own),
+      ...this.renderDetails(
+        "Stacks, entry point first",
+        stacks.length,
+        stacks.map((stack) => this.renderStack(stack)).join("\n"),
+      ),
+    ];
+  }
+
+  /** One chain of calls, the callables whose rows run down it in bold. */
+  private renderStack({
+    frames,
+    marked,
+  }: {
+    frames: readonly string[];
+    marked: readonly string[];
+  }): string {
+    const names = frames.map((address) => {
+      const name = this.formatName(this.shortenAddress(address));
+
+      return marked.includes(address) ? `<b>${name}</b>` : name;
+    });
+
+    return `- ${names.join(" → ")}`;
   }
 
   /** A titled table, folded when long, or nothing when it has no rows. */
@@ -130,74 +347,99 @@ export class ComparisonReportService {
       ...rows,
     ].join("\n");
 
+    return rows.length > UNFOLDED_ROWS
+      ? this.renderDetails(title, rows.length, table)
+      : [`**${title}**\n\n${table}`];
+  }
+
+  /** One project's two tables, its rows named apart. */
+  private renderTables(items: readonly ComparisonItem[]): string[] {
+    const changes = items.filter((item) => item.kind === "change");
+    const updates = items.filter((item) => item.kind === "updated");
+    const label = this.labelRows(items);
+
     return [
-      rows.length > UNFOLDED_ROWS
-        ? `<details><summary>${title} (${String(rows.length)})</summary>\n\n${table}\n\n</details>`
-        : `**${title}**\n\n${table}`,
+      ...this.renderChangeTable(changes, label),
+      ...this.renderUpdateTable(
+        updates.map(({ update }) => update),
+        label,
+      ),
     ];
   }
 
-  /** One callable whose depth or breadth moved as a table row. */
-  private renderUpdate(update: CallStackUpdate): string {
-    const { address, breadth, depth, entryPoints } = update;
-    const depths =
-      depth === undefined
-        ? ""
-        : `${depth.before === undefined ? "new" : this.formatDepth(depth.before)} → ${depth.after === undefined ? "gone" : this.formatDepth(depth.after)}`;
-    const breadths =
-      breadth === undefined
-        ? ""
-        : `${String(breadth.before)} → ${String(breadth.after)}`;
+  /** The one line naming the declared entry points that resolved nowhere. */
+  private renderUnresolved({ unresolved }: CallidescopeComparison): string {
+    const names = unresolved.map(
+      ({ address, side }) => `${this.formatName(address)} (${side})`,
+    );
 
-    return `| ${this.formatName(address)} | ${depths} | ${breadths} | ${this.renderEntryPoints(entryPoints)} |`;
+    return names.length === 0
+      ? ""
+      : `**Declared entry points that resolve nowhere:** ${names.join(", ")}`;
+  }
+
+  /** The table of callables whose depth or breadth moved. */
+  private renderUpdateTable(
+    updates: readonly CallStackUpdate[],
+    label: (address: string) => string,
+  ): string[] {
+    return this.renderTable(
+      "Depth and breadth",
+      ["Callable", "Depth", "Breadth", "Entry points moved"],
+      updates.map(({ address, breadth, depth, entryPoints }) => {
+        const depths =
+          depth === undefined
+            ? ""
+            : `${this.formatDepth(depth.before)} → ${this.formatDepth(depth.after)}`;
+        const breadths =
+          breadth === undefined
+            ? ""
+            : `${String(breadth.before)} → ${String(breadth.after)}`;
+
+        return `| ${label(address)} | ${depths} | ${breadths} | ${this.renderEntryPoints(entryPoints)} |`;
+      }),
+    );
+  }
+
+  /** The `Type.member` of an address. */
+  private shortenAddress(address: string): string {
+    return address.slice(address.indexOf("#") + 1);
   }
 
   // 🌎 Public Methods
 
   /** A comparison as markdown, and nothing at all for an empty one. */
   public render(args: RenderComparisonArguments): string {
-    const { created, deleted, updated } = args.comparison;
-    const changes = [
-      ...created.map((change) => this.renderChange("created", change)),
-      ...deleted.map((change) => this.renderChange("deleted", change)),
-    ];
-    const updates = updated.map((update) => this.renderUpdate(update));
-    const total = changes.length + updates.length;
-
-    if (total === 0) {
-      return "";
-    }
-
-    const counts = this.countChanges(args.comparison);
-    const renderRows = (kept: number): string => {
-      const left = total - kept;
+    const items = this.listItems(args.comparison);
+    const heading = [
+      this.countChanges(args.comparison),
+      this.renderUnresolved(args.comparison),
+    ].filter(Boolean);
+    const renderItems = (kept: number): string => {
+      const shown = items.slice(0, kept);
+      const left = items.length - kept;
+      const projects = this.listProjects(
+        shown.filter((item) => item.kind !== "entry"),
+      );
 
       return [
-        counts,
-        ...this.renderTable(
-          "Created and deleted",
-          ["Change", "Entry point", "Depth", "Note"],
-          changes.slice(0, kept),
-        ),
-        ...this.renderTable(
-          "Depth and breadth",
-          ["Callable", "Depth", "Breadth", "Entry points moved"],
-          updates.slice(0, Math.max(0, kept - changes.length)),
-        ),
+        ...heading,
+        ...projects.flatMap((name) => this.renderProject(name, shown)),
+        ...this.renderEntryOnly(shown),
         ...(left === 0
           ? []
           : [
-              `_${String(left)} ${left === 1 ? "row" : "rows"} left out to fit._`,
+              `_${String(left)} ${left === 1 ? "item" : "items"} left out to fit._`,
             ]),
       ].join("\n\n");
     };
     const maximum = args.maximumCharacters ?? Number.POSITIVE_INFINITY;
-    let kept = total;
+    let kept = items.length;
 
-    while (kept > 0 && renderRows(kept).length > maximum) {
+    while (kept > 0 && renderItems(kept).length > maximum) {
       kept -= 1;
     }
 
-    return renderRows(kept);
+    return renderItems(kept);
   }
 }
