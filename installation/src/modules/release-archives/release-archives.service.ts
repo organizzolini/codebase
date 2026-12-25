@@ -33,6 +33,8 @@ export class ReleaseArchivesService {
 
   // 🔐 Private Fields
 
+  private readonly binaryDirectory = path.join(os.homedir(), ".local", "bin");
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -84,9 +86,11 @@ export class ReleaseArchivesService {
     tool: ReleaseArchiveTool,
     download: ReleaseDownload,
   ): Promise<void> {
-    const binaryDirectory = path.join(os.homedir(), ".local", "bin");
-
-    await this.execution.executeAsyncOrThrow(["mkdir", "-p", binaryDirectory]);
+    await this.execution.executeAsyncOrThrow([
+      "mkdir",
+      "-p",
+      this.binaryDirectory,
+    ]);
 
     for (const member of tool.members) {
       const file = this.resolveTemplate(member, tool, download.architecture);
@@ -97,7 +101,7 @@ export class ReleaseArchivesService {
         "0755",
         path.join(download.directory, file),
         path.join(
-          binaryDirectory,
+          this.binaryDirectory,
           tool.format === "binary" ? tool.name : path.basename(file),
         ),
       ]);
@@ -165,11 +169,17 @@ export class ReleaseArchivesService {
     download: ReleaseDownload,
   ): Promise<void> {
     const { architecture, archive, directory } = download;
-    const listing = await this.execution.executeAsyncOrThrow([
-      "curl",
-      "-fsSL",
-      ...CURL_RETRY_ARGUMENTS,
+    const checksums = path.join(directory, "checksums");
+
+    // Saved first: a retry cannot take back what curl already printed.
+    await this.download(
       this.resolveTemplate(tool.checksumUrl, tool, architecture),
+      checksums,
+    );
+
+    const listing = await this.execution.executeAsyncOrThrow([
+      "cat",
+      checksums,
     ]);
     const expected = this.findPublishedChecksum(listing.stdout, archive);
     const sum = await this.execution.executeAsyncOrThrow([
@@ -181,6 +191,17 @@ export class ReleaseArchivesService {
     if (actual !== expected) {
       throw new Error(
         `${archive} does not match its published checksum: expected ${expected}, got ${String(actual)}`,
+      );
+    }
+  }
+
+  /** Says so when another copy of the tool comes first on `PATH`. */
+  private warnIfNotFirst(tool: ReleaseArchiveTool): void {
+    const found = this.locator.locate(tool.name);
+
+    if (found !== undefined && path.dirname(found) !== this.binaryDirectory) {
+      console.info(
+        `⚠️  ${found} comes before ${this.binaryDirectory} on PATH, so it is still the ${tool.name} that runs.`,
       );
     }
   }
@@ -222,5 +243,6 @@ export class ReleaseArchivesService {
     }
 
     console.info(`✅ ${tool.name} ${tool.version} installed`);
+    this.warnIfNotFirst(tool);
   }
 }

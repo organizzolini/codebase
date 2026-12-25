@@ -61,10 +61,7 @@ async function build(
     platform: "linux",
     ...machine,
     responses: {
-      [`${CURL} https://example.test/1.2.3/checksums.txt`]: {
-        stdout: listing,
-      },
-      [`${CURL} https://example.test/demo.sha256`]: { stdout: listing },
+      [`cat ${TEMPORARY}/checksums`]: { stdout: listing },
       [`sha256sum ${TEMPORARY}/demo.zip`]: { stdout: `${HASH}  x\n` },
       [`sha256sum ${TEMPORARY}/demo_1.2.3_x86.tar.gz`]: {
         stdout: `${HASH}  ${TEMPORARY}/demo_1.2.3_x86.tar.gz\n`,
@@ -129,6 +126,21 @@ describe(ReleaseArchivesService, () => {
     );
   });
 
+  it("warns when another copy still comes first on PATH", async () => {
+    vi.spyOn(process, "arch", "get").mockReturnValue("x64");
+    const info = vi.spyOn(console, "info").mockReturnValue(undefined);
+    const { service: installer } = await build(
+      `${HASH}  demo_1.2.3_x86.tar.gz\n`,
+      { installed: ["demo"] },
+    );
+
+    await installer.install(ARCHIVE_TOOL);
+
+    expect(info).toHaveBeenLastCalledWith(
+      `⚠️  /usr/local/bin/demo comes before ${BINARY_DIRECTORY} on PATH, so it is still the demo that runs.`,
+    );
+  });
+
   it("replaces a tool that prints no version", async () => {
     vi.spyOn(process, "arch", "get").mockReturnValue("x64");
     const { commands, service: installer } = await build(
@@ -156,7 +168,8 @@ describe(ReleaseArchivesService, () => {
     expect(commands).toStrictEqual([
       "mktemp -d",
       `${CURL} -o ${TEMPORARY}/demo_1.2.3_x86.tar.gz https://example.test/1.2.3/demo_1.2.3_x86.tar.gz`,
-      `${CURL} https://example.test/1.2.3/checksums.txt`,
+      `${CURL} -o ${TEMPORARY}/checksums https://example.test/1.2.3/checksums.txt`,
+      `cat ${TEMPORARY}/checksums`,
       `sha256sum ${TEMPORARY}/demo_1.2.3_x86.tar.gz`,
       "tar -xzf demo_1.2.3_x86.tar.gz",
       `mkdir -p ${BINARY_DIRECTORY}`,
