@@ -1,3 +1,17 @@
+## 0.0.86 (2026-12-25)
+
+### 🚀 Features
+
+- **caelundas:** ✨ give sun and moon events their bodies ([#4047](https://github.com/organizzolini/codebase/pull/4047), [#3990](https://github.com/organizzolini/codebase/issues/3990))
+
+### 💅 Refactors
+
+- **caelundas,persistence:** ♻️ rename tags to attributes in the database ([#4085](https://github.com/organizzolini/codebase/pull/4085), [#3991](https://github.com/organizzolini/codebase/issues/3991))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.25
+
 ## 0.0.85 (2026-12-25)
 
 ### 🚀 Features

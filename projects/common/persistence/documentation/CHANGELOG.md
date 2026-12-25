@@ -1,3 +1,15 @@
+## 0.0.25 (2026-12-25)
+
+### 🚀 Features
+
+- **lexico-cli,lexico-db:** ✨ keep ingested pages in postgres ([#3978](https://github.com/organizzolini/codebase/pull/3978), [#3921](https://github.com/organizzolini/codebase/issues/3921))
+- **enumerrans:** ✨ describe numbers in three levels ([#4090](https://github.com/organizzolini/codebase/pull/4090), [#3994](https://github.com/organizzolini/codebase/issues/3994))
+- **persistence,enumerrans:** ✨ build every query's sql in one place ([#4088](https://github.com/organizzolini/codebase/pull/4088), [#3986](https://github.com/organizzolini/codebase/issues/3986))
+
+### 💅 Refactors
+
+- **caelundas,persistence:** ♻️ rename tags to attributes in the database ([#4085](https://github.com/organizzolini/codebase/pull/4085), [#3991](https://github.com/organizzolini/codebase/issues/3991))
+
 ## 0.0.24 (2026-12-25)
 
 ### 🚀 Features
