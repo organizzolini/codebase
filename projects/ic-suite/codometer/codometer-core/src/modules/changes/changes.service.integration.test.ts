@@ -228,43 +228,6 @@ describe("the change report of a real branch", { timeout: 30_000 }, () => {
     },
   );
 
-  it.each([new Error("no destination"), "no destination"])(
-    "keeps the other projects when preparing one throws %o",
-    async (thrown: unknown) => {
-      expect.hasAssertions();
-
-      const repository = await reportedRepository();
-      repository.measureInThisProcess();
-      const real = repository.destinations.resolveDestinations.bind(
-        repository.destinations,
-      );
-      vi.spyOn(
-        repository.destinations,
-        "resolveDestinations",
-      ).mockImplementation((args) => {
-        if (args.workingDirectory.endsWith("alpha")) {
-          throw thrown;
-        }
-
-        return real(args);
-      });
-      repository.write({
-        "alpha/src/one.ts": EDITED,
-        "beta/src/two.ts": "export const two = 22;\n",
-      });
-      const { failures, metrics } = await repository.report();
-
-      expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
-      expect(failures).toStrictEqual([
-        {
-          project: "alpha",
-          reason: "no destination",
-          subject: "alpha/codometer.config.json",
-        },
-      ]);
-    },
-  );
-
   it("says which ignore file it did not follow", async () => {
     expect.hasAssertions();
 
@@ -464,7 +427,6 @@ describe("the change report of a real branch", { timeout: 30_000 }, () => {
     repository.write({ "alpha/src/one.ts": EDITED });
     repository.git("commit", "--all", "--message", "edit");
     const { metrics } = await repository.report({ head: "HEAD" });
-    repository.measureInThisProcess();
     const checkout = path.join(repository.root, "alpha");
     const measured = repository.reports.build(
       repository.measurement.measure({

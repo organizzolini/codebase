@@ -1,17 +1,21 @@
-import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SidesFailedError, SidesService } from "@codebase/processes";
+import { SidesService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { sideRequestSchema } from "../side-measurement/side-measurement.constants";
 
 import { BranchMeasurementService } from "./branch-measurement.service";
 
 import type { PreparedProject } from "../project-metrics/project-metrics.types";
 import type { SideProject } from "../side-measurement/side-measurement.types";
-import type { Branch, RunArguments, SideResults } from "@codebase/processes";
+import type {
+  Branch,
+  ExchangeArguments,
+  ExchangeResults,
+} from "@codebase/processes";
 
 const branch: Branch = {
   after: { directory: "/scratch/after", paths: [] },
@@ -21,9 +25,11 @@ const branch: Branch = {
   root: "/repository",
 };
 
-const ENDED = { status: 0, stderr: "", stdout: "", timedOut: false };
-
 const report = { failures: [], targets: [] };
+
+type Answer = (name: "after" | "before", projects: SideProject[]) => unknown;
+
+type Results = ExchangeResults<unknown>;
 
 /** One side of a project. */
 const side = (name: string): SideProject => ({
@@ -48,41 +54,46 @@ const prepared = (
   },
 });
 
-/** Stands in for both children, each writing what `answer` says of its side. */
-function fakeChildren(
-  answer: (name: string, projects: SideProject[]) => string,
-  ended: Partial<SideResults> = {},
-): { commands: string[][]; run: (args: RunArguments) => Promise<SideResults> } {
-  const commands: string[][] = [];
+/** Stands in for both children, each answering what `answer` says of its side. */
+function fakeChildren(answer: Answer): {
+  exchange: (args: ExchangeArguments<unknown>) => Promise<Results>;
+  requests: Partial<Record<"after" | "before", unknown>>;
+} {
+  const requests: Partial<Record<"after" | "before", unknown>> = {};
 
   return {
-    commands,
-    run: async (args) => {
-      for (const name of ["before", "after"] as const) {
-        const line = args.command(args.branch[name]);
+    exchange: async ({ branch: asked, output, request }) => {
+      await Promise.resolve();
+      const ask = (name: "after" | "before"): unknown => {
+        const body = request(asked[name]);
 
-        if (line !== undefined) {
-          commands.push([...line]);
-          const [requestPath = "", outputPath = ""] = line.slice(-2);
-          const { projects } = JSON.parse(
-            await readFile(requestPath, "utf8"),
-          ) as { projects: SideProject[] };
-          await writeFile(outputPath, answer(name, projects));
+        if (body === undefined) {
+          return;
         }
-      }
 
-      return { after: ENDED, before: ENDED, ...ended };
+        requests[name] = body;
+        const schema =
+          typeof output === "function" ? output(asked[name]) : output;
+
+        return schema.parse(
+          answer(name, sideRequestSchema.parse(body).projects),
+        );
+      };
+
+      return { after: ask("after"), before: ask("before") };
     },
+    requests,
   };
 }
 
 /** Every project measured. */
-const reports = (_: string, projects: SideProject[]): string =>
-  JSON.stringify({ outcomes: projects.map(() => ({ report })) });
+const reports: Answer = (_, projects) => ({
+  outcomes: projects.map(() => ({ report })),
+});
 
 /** The service over a fake of both children. */
 async function build(
-  run: (args: RunArguments) => Promise<SideResults>,
+  exchange: (args: ExchangeArguments<unknown>) => Promise<Results>,
 ): Promise<{
   instance: BranchMeasurementService;
   sides: SidesService;
@@ -92,14 +103,10 @@ async function build(
     { mocks: [SidesService] },
   );
   const sides = module.get(SidesService);
-  vi.mocked(sides.run).mockImplementation(run);
+  vi.mocked(sides.exchange).mockImplementation(exchange);
 
   return { instance, sides };
 }
-
-/** The temporary folder a child's command named. */
-const folderOf = (commands: string[][]): string =>
-  path.dirname(commands[0]?.at(-1) ?? "");
 
 describe(BranchMeasurementService, () => {
   afterEach(() => {
@@ -116,24 +123,25 @@ describe(BranchMeasurementService, () => {
     expect(instance).toBeInstanceOf(BranchMeasurementService);
   });
 
-  it("starts the side script for each side with this process's own flags, from where it runs", async () => {
+  it("asks the side script of each side for its projects", async () => {
     expect.hasAssertions();
 
     const children = fakeChildren(reports);
-    const { instance, sides } = await build(children.run);
+    const { instance, sides } = await build(children.exchange);
 
     await instance.measure({ branch, prepared: [prepared("alpha")] });
 
-    expect(sides.run).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ directory: process.cwd() }) as RunArguments,
+    expect(sides.exchange).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        branch,
+        prefix: "codometer-sides-",
+        script: path.resolve(import.meta.dirname, "../../../../side.ts"),
+      }) as ExchangeArguments<unknown>,
     );
-    expect(children.commands).toHaveLength(2);
-    expect(children.commands[0]?.slice(0, -2)).toStrictEqual([
-      process.execPath,
-      ...process.execArgv,
-      path.resolve(import.meta.dirname, "../../../../side.ts"),
-    ]);
-    expect(existsSync(folderOf(children.commands))).toBe(false);
+    expect(children.requests).toStrictEqual({
+      after: { projects: [side("alpha")] },
+      before: { projects: [side("alpha")] },
+    });
   });
 
   it("gives each project its own outcome, one side or both failing alone", async () => {
@@ -143,16 +151,14 @@ describe(BranchMeasurementService, () => {
       after: ["/scratch/broken", "/scratch/late"],
       before: ["/scratch/broken", "/scratch/early"],
     };
-    const children = fakeChildren((name, projects) =>
-      JSON.stringify({
-        outcomes: projects.map(({ workingDirectory }) =>
-          failing[name]?.includes(workingDirectory)
-            ? { error: `no ${name}` }
-            : { report },
-        ),
-      }),
-    );
-    const { instance } = await build(children.run);
+    const children = fakeChildren((name, projects) => ({
+      outcomes: projects.map(({ workingDirectory }) =>
+        failing[name]?.includes(workingDirectory)
+          ? { error: `no ${name}` }
+          : { report },
+      ),
+    }));
+    const { instance } = await build(children.exchange);
     const unloaded = new Error("unloaded");
 
     const outcomes = await instance.measure({
@@ -182,24 +188,25 @@ describe(BranchMeasurementService, () => {
     ]);
   });
 
-  it("starts nothing for a side with no project", async () => {
+  it("asks nothing of a side with no project", async () => {
     expect.hasAssertions();
 
     const children = fakeChildren(reports);
-    const { instance } = await build(children.run);
+    const { instance } = await build(children.exchange);
 
     await instance.measure({
       branch,
       prepared: [prepared("fresh", { isNew: true })],
     });
 
-    expect(children.commands).toHaveLength(1);
+    expect(Object.keys(children.requests)).toStrictEqual(["after"]);
   });
 
-  it("starts no process at all with nothing to measure", async () => {
+  it("asks nothing of either side with nothing to measure", async () => {
     expect.hasAssertions();
 
-    const { instance, sides } = await build(fakeChildren(reports).run);
+    const children = fakeChildren(reports);
+    const { instance } = await build(children.exchange);
 
     await expect(
       instance.measure({
@@ -207,61 +214,18 @@ describe(BranchMeasurementService, () => {
         prepared: [{ ...prepared("unloaded"), sides: new Error("unloaded") }],
       }),
     ).resolves.toHaveLength(1);
-    expect(sides.run).not.toHaveBeenCalled();
+    expect(children.requests).toStrictEqual({});
   });
 
-  it("passes on what the children logged, the before side first", async () => {
+  it("refuses a side that answers for too few projects", async () => {
     expect.hasAssertions();
 
-    const written = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     const { instance } = await build(
-      fakeChildren(reports, {
-        after: { ...ENDED, stderr: "after warned\n" },
-        before: { ...ENDED, stderr: "before warned\n", stdout: "printed\n" },
-      }).run,
+      fakeChildren(() => ({ outcomes: [] })).exchange,
     );
-
-    await instance.measure({ branch, prepared: [prepared("alpha")] });
-
-    expect(written.mock.calls.map(([text]) => text)).toStrictEqual([
-      "printed\nbefore warned\n",
-      "after warned\n",
-    ]);
-  });
-
-  it.each([
-    { what: "no JSON", written: "nope" },
-    { what: "another shape", written: '{ "outcomes": [{ "report": 1 }] }' },
-    { what: "too few outcomes", written: '{ "outcomes": [] }' },
-  ])(
-    "refuses an output file holding $what, leaving no temporary file",
-    async ({ written }) => {
-      expect.hasAssertions();
-
-      const children = fakeChildren(() => written);
-      const { instance } = await build(children.run);
-
-      await expect(
-        instance.measure({ branch, prepared: [prepared("alpha")] }),
-      ).rejects.toThrow("side wrote no report that can be read");
-      expect(existsSync(folderOf(children.commands))).toBe(false);
-    },
-  );
-
-  it("removes its temporary folder when a side fails to run", async () => {
-    expect.hasAssertions();
-
-    const failure = new SidesFailedError([["before", { ...ENDED, status: 1 }]]);
-    const children = fakeChildren(reports);
-    const { instance } = await build(async (args) => {
-      await children.run(args);
-
-      throw failure;
-    });
 
     await expect(
       instance.measure({ branch, prepared: [prepared("alpha")] }),
-    ).rejects.toBe(failure);
-    expect(existsSync(folderOf(children.commands))).toBe(false);
+    ).rejects.toThrow("outcomes");
   });
 });

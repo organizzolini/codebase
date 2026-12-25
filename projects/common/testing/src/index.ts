@@ -8,6 +8,7 @@ export {
   mockProcessExit,
 } from "./modules/capture/capture.utilities";
 export { overrideEnvironment } from "./modules/capture/environment.utilities";
+export { loadTypescriptInChildren } from "./modules/capture/loader.utilities";
 export { FakeProcessRunner } from "./modules/fake-process-runner/fake-process-runner.service";
 export type {
   FakeProcessResult,

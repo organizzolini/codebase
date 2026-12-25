@@ -1,8 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { Test } from "@nestjs/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +9,7 @@ import { LoggerService } from "@codebase/observability";
 import {
   captureOutput,
   createTemporaryDirectory,
+  loadTypescriptInChildren,
   writeFileTree,
 } from "@codebase/testing";
 
@@ -102,28 +101,13 @@ async function runCompare(
 describe("compare command over a real branch", { timeout: 30_000 }, () => {
   // The side processes start from source, in test repositories that resolve no package.
   beforeEach(() => {
-    const loader = pathToFileURL(
-      path.resolve(
-        createRequire(import.meta.url).resolve("@swc-node/register"),
-        "../esm/esm.mjs",
-      ),
-    );
-    // Registered by path: `esm-register` would look it up from the working folder.
-    const registration = `import{register}from"node:module";register("${loader.href}")`;
-
-    vi.stubEnv(
-      "NODE_OPTIONS",
-      `--import=data:text/javascript;base64,${Buffer.from(registration).toString("base64")}`,
-    );
-    vi.stubEnv(
-      "SWC_NODE_PROJECT",
+    loadTypescriptInChildren(
       path.resolve(import.meta.dirname, "../../../configuration/tsconfig.json"),
     );
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
-    vi.unstubAllEnvs();
   });
 
   /** Stands the process in a new branch. */

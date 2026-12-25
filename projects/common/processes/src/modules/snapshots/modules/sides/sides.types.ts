@@ -47,10 +47,8 @@ export interface ReadArguments<Output> {
 export interface RunArguments {
   /** The two sides, and the checkout both commands run in. */
   branch: Branch;
-  /** The command that measures a side; undefined starts nothing for it. */
-  command: (side: Snapshot) => Command | undefined;
-  /** Where both commands run, instead of the checkout. */
-  directory?: string;
+  /** The command that measures a side. */
+  command: (side: Snapshot) => Command;
   /** Variables added to this process's environment for a side. */
   environment?: (side: Snapshot) => NodeJS.ProcessEnv;
 }
@@ -62,4 +60,12 @@ export type SideFailure = [side: "after" | "before", result: ExecutionResult];
 export interface SideResults {
   after: ExecutionResult;
   before: ExecutionResult;
+}
+
+/** What both `run` and `exchange` start. */
+export interface SpawnArguments extends Omit<RunArguments, "command"> {
+  /** Undefined starts nothing for that side. */
+  command: (side: Snapshot) => Command | undefined;
+  /** Where both commands run, instead of the checkout. */
+  directory?: string;
 }

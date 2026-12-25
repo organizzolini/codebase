@@ -96,45 +96,6 @@ describe(SidesService, () => {
     ).resolves.toMatchObject({ after: { status: 0 }, before: { status: 0 } });
   });
 
-  it("runs both commands in the folder asked for instead", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await build();
-    const branch = createBranch();
-    const { after, before } = await instance.run({
-      branch,
-      command: () => node("process.stdout.write(process.cwd())"),
-      directory: branch.after.directory,
-    });
-
-    expect(before.stdout).toBe(branch.after.directory);
-    expect(after.stdout).toBe(branch.after.directory);
-  });
-
-  it("starts nothing for a side with no command", async () => {
-    expect.hasAssertions();
-
-    const { execution, instance } = await build();
-    const branch = createBranch();
-    const started = vi.spyOn(execution, "executeAsync");
-    const environment = vi.fn<() => NodeJS.ProcessEnv>(() => ({}));
-    const { after, before } = await instance.run({
-      branch,
-      command: (side) => (side === branch.before ? undefined : node("")),
-      environment,
-    });
-
-    expect(before).toStrictEqual({
-      status: 0,
-      stderr: "",
-      stdout: "",
-      timedOut: false,
-    });
-    expect(after.status).toBe(0);
-    expect(started).toHaveBeenCalledTimes(1);
-    expect(environment).toHaveBeenCalledExactlyOnceWith(branch.after);
-  });
-
   it("returns each side's result, run in the checkout", async () => {
     expect.hasAssertions();
 

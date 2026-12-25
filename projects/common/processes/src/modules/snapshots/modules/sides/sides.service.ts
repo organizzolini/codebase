@@ -34,6 +34,7 @@ import type {
   RunArguments,
   SideFailure,
   SideResults,
+  SpawnArguments,
 } from "./sides.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
@@ -99,7 +100,7 @@ export class SidesService {
   /** Asks the callbacks for a side's command now, and returns what starts it. */
   private prepare(
     side: Snapshot,
-    { branch, command, directory, environment }: RunArguments,
+    { branch, command, directory, environment }: SpawnArguments,
   ): () => Promise<ExecutionResult> {
     const line = command(side);
 
@@ -133,7 +134,7 @@ export class SidesService {
 
   /** Runs both commands at once, and throws once both have ended if either failed. */
   private async spawn(
-    sides: RunArguments,
+    sides: SpawnArguments,
     scrub: (text: string) => string = (text) => text,
   ): Promise<SideResults> {
     // Both prepared before either starts, so a throwing callback leaves no child.

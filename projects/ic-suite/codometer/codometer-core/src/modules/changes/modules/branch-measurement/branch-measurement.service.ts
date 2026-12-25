@@ -1,7 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
-import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
@@ -9,22 +6,21 @@ import { SidesService } from "@codebase/processes";
 
 import { sideOutputSchema } from "../side-measurement/side-measurement.constants";
 
-import {
-  SIDE_FILES_PREFIX,
-  SIDE_SCRIPT,
-  SideOutputError,
-} from "./branch-measurement.constants";
+import { SIDE_FILES_PREFIX, SIDE_SCRIPT } from "./branch-measurement.constants";
 
 import type {
   PreparedProject,
   ProjectOutcome,
 } from "../project-metrics/project-metrics.types";
-import type { SideOutcome } from "../side-measurement/side-measurement.types";
+import type {
+  SideOutcome,
+  SideProject,
+} from "../side-measurement/side-measurement.types";
 import type {
   MeasureBranchArguments,
   SideRequests,
 } from "./branch-measurement.types";
-import type { Branch } from "@codebase/processes";
+import type { Snapshot } from "@codebase/processes";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -84,78 +80,6 @@ export class BranchMeasurementService {
     });
   }
 
-  /** Reads what a side's process wrote; nothing was asked of a side with no project. */
-  private readOutput(
-    folder: string,
-    side: "after" | "before",
-    projects: number,
-  ): SideOutcome[] {
-    if (projects === 0) {
-      return [];
-    }
-
-    try {
-      const text = readFileSync(
-        path.join(folder, `${side}.output.json`),
-        "utf8",
-      );
-
-      return sideOutputSchema(projects).parse(JSON.parse(text)).outcomes;
-    } catch (error: unknown) {
-      throw new SideOutputError(side, error);
-    }
-  }
-
-  /** Runs both sides' processes at once, and reads what they wrote. */
-  private async run(
-    branch: Branch,
-    requests: SideRequests,
-  ): Promise<{ after: SideOutcome[]; before: SideOutcome[] }> {
-    // Resolved by the package's own name, so source and build both find it.
-    const script = createRequire(import.meta.url).resolve(SIDE_SCRIPT);
-    const folder = mkdtempSync(path.join(tmpdir(), SIDE_FILES_PREFIX));
-
-    try {
-      const results = await this.sides.run({
-        branch,
-        command: (snapshot) => {
-          const side = snapshot === branch.before ? "before" : "after";
-
-          const projects = requests[side];
-          const request = path.join(folder, `${side}.request.json`);
-
-          if (projects.length > 0) {
-            writeFileSync(request, JSON.stringify({ projects }));
-          }
-
-          // This process's own flags, which may name its TypeScript loader.
-          return projects.length > 0
-            ? [
-                process.execPath,
-                ...process.execArgv,
-                script,
-                request,
-                path.join(folder, `${side}.output.json`),
-              ]
-            : undefined;
-        },
-        // Where this process runs, so relative flags and variables still resolve.
-        directory: process.cwd(),
-      });
-
-      for (const { stderr, stdout } of [results.before, results.after]) {
-        process.stderr.write(`${stdout}${stderr}`);
-      }
-
-      return {
-        after: this.readOutput(folder, "after", requests.after.length),
-        before: this.readOutput(folder, "before", requests.before.length),
-      };
-    } finally {
-      rmSync(folder, { force: true, recursive: true });
-    }
-  }
-
   // 🌎 Public Methods
 
   /** What measuring each prepared project gave, on both sides. */
@@ -170,12 +94,21 @@ export class BranchMeasurementService {
       after: loaded.map(({ after }) => after),
       before: loaded.flatMap(({ before }) => before ?? []),
     };
-    // Every project to measure has an after side.
-    const { after, before } =
-      requests.after.length > 0
-        ? await this.run(branch, requests)
-        : { after: [], before: [] };
+    const projectsOf = (snapshot: Snapshot): SideProject[] =>
+      requests[snapshot === branch.before ? "before" : "after"];
+    const { after, before } = await this.sides.exchange({
+      branch,
+      output: (snapshot) => sideOutputSchema(projectsOf(snapshot).length),
+      prefix: SIDE_FILES_PREFIX,
+      request: (snapshot) => {
+        const projects = projectsOf(snapshot);
 
-    return this.pair(prepared, after, before);
+        return projects.length > 0 ? { projects } : undefined;
+      },
+      // Resolved by the package's own name, so source and build both find it.
+      script: createRequire(import.meta.url).resolve(SIDE_SCRIPT),
+    });
+
+    return this.pair(prepared, after?.outcomes ?? [], before?.outcomes ?? []);
   }
 }
