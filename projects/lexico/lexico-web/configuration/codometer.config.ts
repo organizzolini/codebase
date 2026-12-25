@@ -1,15 +1,8 @@
 import {
+  clientInputs,
   codometerConfiguration,
   directoryLimits,
 } from "@codebase/configuration/codometer.config";
-
-// 🎯 Targets
-
-/** What every target below measures, and how. */
-const analyses = ["size"] as const;
-
-/** Compression every measured size is reported after. */
-const compression = "gzip";
 
 /**
  * What this application is measured by.
@@ -36,27 +29,10 @@ const compression = "gzip";
 export default {
   ...codometerConfiguration,
   inputs: [
+    ...clientInputs,
     {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/assets/index-*.js"],
-      name: "Client entry JavaScript",
-    },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/**/*.js", "!dist/client/assets/index-*.js"],
-      name: "Client route JavaScript",
-    },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/**/*.css"],
-      name: "Client CSS",
-    },
-    {
-      analyses: [...analyses],
-      compression,
+      analyses: ["size"],
+      compression: "gzip",
       include: ["dist/server/**/*.js"],
       name: "Server JavaScript",
     },

@@ -243,6 +243,44 @@ export const compiledJavaScriptTarget = {
   "include"
 >;
 
+/** What a web client downloads, partitioned so that the sizes add up. */
+export const clientInputs = [
+  {
+    analyses: ["size"],
+    compression: "gzip",
+    include: ["dist/client/assets/index-*.js"],
+    name: "Client entry JavaScript",
+  },
+  {
+    analyses: ["size"],
+    compression: "gzip",
+    include: ["dist/client/**/*.js", "!dist/client/assets/index-*.js"],
+    name: "Client route JavaScript",
+  },
+  {
+    analyses: ["size"],
+    compression: "gzip",
+    include: ["dist/client/**/*.css"],
+    name: "Client CSS",
+  },
+] satisfies CodometerConfiguration["inputs"];
+
+/**
+ * The bundle an application's image ships, which `bundle` builds. The glob names the pnpm store,
+ * since discovery skips `node_modules`.
+ */
+export function applicationBundleInput(
+  project: string,
+): NonNullable<CodometerConfiguration["inputs"]>[number] {
+  return {
+    analyses: ["size"],
+    compression: "none",
+    directory: `../../../dist/${project}`,
+    include: ["**/*", "node_modules/.pnpm/**/*"],
+    name: "Application Bundle",
+  };
+}
+
 // 🏛️ Workspace
 
 /** Whole-repository run settings, with no input of its own. */
