@@ -20,6 +20,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.
 - **groupable**: Whether the Group menu offers the tag or group.
 - **ingest**: The `enumerrans-cli` run that computes every number and fills the database the API reads.
+- **largest**: Said of the greatest fraction at most a decimal bound, which an included `BETWEEN` end compares with.
 - **mantissa**: The digits of a decimal bound before its `e`.
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.

@@ -10,9 +10,9 @@ import type { QueryRangeFilter } from "../../../../query-bar.types";
 /** Renders the panel and returns what Apply calls, with its boxes. */
 function renderPanel(bounds: QueryRangeFilter): {
   apply: HTMLButtonElement;
-  below: HTMLInputElement;
   from: HTMLInputElement;
   onApply: (next: QueryRangeFilter) => void;
+  to: HTMLInputElement;
 } {
   const onApply = vi.fn<(next: QueryRangeFilter) => void>();
 
@@ -25,20 +25,20 @@ function renderPanel(bounds: QueryRangeFilter): {
 
   return {
     apply: screen.getByRole<HTMLButtonElement>("button", { name: "Apply" }),
-    below: screen.getByRole<HTMLInputElement>("spinbutton", { name: "Below" }),
     from: screen.getByRole<HTMLInputElement>("spinbutton", { name: "From" }),
     onApply,
+    to: screen.getByRole<HTMLInputElement>("spinbutton", { name: "To" }),
   };
 }
 
 describe(RangePanel, () => {
   it("writes only on Apply", () => {
-    const { apply, below, from, onApply } = renderPanel({ start: 4 });
+    const { apply, from, onApply, to } = renderPanel({ start: 4 });
 
     expect(from.value).toBe("4");
-    expect(below.value).toBe("");
+    expect(to.value).toBe("");
 
-    fireEvent.change(below, { target: { value: "9" } });
+    fireEvent.change(to, { target: { value: "9" } });
 
     expect(onApply).not.toHaveBeenCalled();
 
@@ -56,23 +56,29 @@ describe(RangePanel, () => {
     expect(onApply).toHaveBeenCalledExactlyOnceWith({ end: 9 });
   });
 
-  it.each(["4", "3"])(
-    "refuses to write while From is not below Below %s",
-    (end) => {
-      const { apply, below, from, onApply } = renderPanel({ start: 4 });
+  it("refuses to write while From is above To", () => {
+    const { apply, from, onApply, to } = renderPanel({ start: 4 });
 
-      fireEvent.change(below, { target: { value: end } });
+    fireEvent.change(to, { target: { value: "3" } });
 
-      expect(apply.disabled).toBe(true);
-      expect(screen.getByRole("alert").textContent).toBe(
-        "From must be less than Below.",
-      );
+    expect(apply.disabled).toBe(true);
+    expect(screen.getByRole("alert").textContent).toBe(
+      "From must be no greater than To.",
+    );
 
-      fireEvent.submit(from);
+    fireEvent.submit(from);
 
-      expect(onApply).not.toHaveBeenCalled();
-    },
-  );
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
+  it("writes a range of one number, its To being included", () => {
+    const { apply, onApply, to } = renderPanel({ start: 4 });
+
+    fireEvent.change(to, { target: { value: "4" } });
+    fireEvent.click(apply);
+
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({ end: 4, start: 4 });
+  });
 
   it("turns the bounds inside out when Outside is ticked", () => {
     const { apply, onApply } = renderPanel({ end: 5, start: 3 });

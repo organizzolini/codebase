@@ -29,7 +29,7 @@ export interface RangePanelProperties {
 // 🧩 Component
 
 /**
- * Renders a range's From and Below boxes and Outside, written by Enter or Apply; an empty box is open.
+ * Renders a range's From and To boxes and Outside, written by Enter or Apply; an empty box is open.
  */
 export function RangePanel(
   properties: Readonly<RangePanelProperties>,
@@ -39,28 +39,27 @@ export function RangePanel(
   // 🪝 Hooks
   const outsideId = useId();
   const [from, setFrom] = useState(String(bounds.start ?? ""));
-  const [below, setBelow] = useState(String(bounds.end ?? ""));
+  const [to, setTo] = useState(String(bounds.end ?? ""));
   const [outside, setOutside] = useState(bounds.outside === true);
 
   // 🏗 Setup
   // Clearing a bounded range's boxes removes it, which no cap refuses.
   const isCleared =
-    from === "" && below === "" && (bounds.start ?? bounds.end) !== undefined;
+    from === "" && to === "" && (bounds.start ?? bounds.end) !== undefined;
   const blocked = isCleared ? undefined : toBlocked?.(outside);
-  const isEmptyRange =
-    from !== "" && below !== "" && Number(from) >= Number(below);
+  const isEmptyRange = from !== "" && to !== "" && Number(from) > Number(to);
   const boxes = [
     { label: "From", onChange: setFrom, value: from },
-    { label: "Below", onChange: setBelow, value: below },
+    { label: "To", onChange: setTo, value: to },
   ];
 
   // 💪 Handlers
   const handleApply = (): void => {
     onApply({
       ...(from === "" ? {} : { start: Number(from) }),
-      ...(below === "" ? {} : { end: Number(below) }),
+      ...(to === "" ? {} : { end: Number(to) }),
       // Outside no bounds would be no rule.
-      ...(outside && (from !== "" || below !== "") ? { outside } : {}),
+      ...(outside && (from !== "" || to !== "") ? { outside } : {}),
     });
   };
 
@@ -74,7 +73,7 @@ export function RangePanel(
       blocked={blocked}
       boxes={boxes}
       className={className}
-      error={isEmptyRange ? "From must be less than Below." : undefined}
+      error={isEmptyRange ? "From must be no greater than To." : undefined}
       limits={limits}
       onApply={handleApply}
       testId="range-panel"

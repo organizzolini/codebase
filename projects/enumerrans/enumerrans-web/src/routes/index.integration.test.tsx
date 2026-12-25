@@ -203,9 +203,7 @@ describe("index", () => {
       }),
     );
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "from 3 to below 6" }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: "from 3 to 6" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
@@ -220,7 +218,7 @@ describe("index", () => {
     cleanup();
     await renderNumbersRoute(written);
     fireEvent.click(
-      await screen.findByRole("button", { name: "outside 3 to below 6" }),
+      await screen.findByRole("button", { name: "outside 3 to 6" }),
     );
 
     const outside = await screen.findByRole("checkbox", { name: "Outside" });

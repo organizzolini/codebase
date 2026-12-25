@@ -34,7 +34,7 @@ export class EnumerransAttributeEntity extends Attribute {
   furtherParents!: string[];
 
   @Field(() => Boolean, { description: "Whether a filter may pick the tag." })
-  isFilterable!: boolean;
+  override isFilterable = false;
 
   @Field(() => Boolean, {
     description: "Whether it is a tag, not a bucket set or a field.",

@@ -270,6 +270,8 @@ function toAttribute({
   slug,
   strips,
 }: DictionaryCatalogQuery["dictionaryCatalog"]["attributes"][number]): QueryAttribute {
+  const drawn = operators.flatMap((operator) => OPERATORS[operator] ?? []);
+
   return {
     name,
     note,
@@ -286,11 +288,11 @@ function toAttribute({
           },
         }
       : {}),
-    ...(!isDiscrete && operators.length > 0
+    ...(!isDiscrete && drawn.length > 0
       ? {
           continuous: {
             kind: "text",
-            operators: operators.map((operator) => OPERATORS[operator]),
+            operators: drawn,
           },
         }
       : {}),

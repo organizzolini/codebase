@@ -303,10 +303,10 @@ export function toRangeFacet(
   const option = findOption(catalog.attributes, field);
   const limits = findNumberLimits(catalog.attributes, field);
   const [start = "", end = ""] = rule.values;
-  let label = end === "" ? "any value" : `below ${end}`;
+  let label = end === "" ? "any value" : `up to ${end}`;
 
   if (start !== "") {
-    label = end === "" ? `from ${start}` : `from ${start} to below ${end}`;
+    label = end === "" ? `from ${start}` : `from ${start} to ${end}`;
   }
 
   const wasBounded = start !== "" || end !== "";
@@ -315,7 +315,7 @@ export function toRangeFacet(
   if (bounds.outside === true && wasBounded) {
     label =
       start !== "" && end !== ""
-        ? `outside ${start} to below ${end}`
+        ? `outside ${start} to ${end}`
         : `outside ${label}`;
   }
 

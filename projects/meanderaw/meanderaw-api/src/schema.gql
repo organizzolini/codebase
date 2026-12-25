@@ -6,8 +6,17 @@ type Attribute {
   """How many items hold it; null when they are not counted."""
   count: Int
 
+  """What a required filter on it starts as."""
+  defaultFilter: AttributeDefaultFilter
+
+  """The sizes to group dates or numbers by."""
+  groupingSteps: [AttributeGroupingStep!]
+
   """Its lucide icon slug."""
   icon: String
+
+  """The values that also hold wherever this one does."""
+  implies: [String!]
 
   """Whether menus show it but let nothing pick it."""
   isDisabled: Boolean!
@@ -15,20 +24,38 @@ type Attribute {
   """Whether it has a set of options."""
   isDiscrete: Boolean!
 
+  """Whether a filter may name it."""
+  isFilterable: Boolean
+
   """Whether a filter must keep it."""
-  isFilterRequired: Boolean!
+  isFilteringRequired: Boolean!
+
+  """Whether items may group by it."""
+  isGroupable: Boolean
 
   """Whether items group by it unpicked."""
-  isGroupDefault: Boolean!
+  isGroupingDefault: Boolean!
+
+  """Whether a grouping must keep it."""
+  isGroupingRequired: Boolean
+
+  """Whether one item may hold several of its values."""
+  isMultivalued: Boolean
 
   """Whether its values are numbers."""
   isNumeric: Boolean!
 
+  """Whether it may be selected."""
+  isSelectable: Boolean
+
   """Whether it is selected unpicked."""
-  isSelectedDefault: Boolean!
+  isSelectingDefault: Boolean!
+
+  """Whether items may sort by it."""
+  isSortable: Boolean
 
   """Whether items sort by it unpicked."""
-  isSortedDefault: Boolean!
+  isSortingDefault: Boolean!
 
   """Where it is explained."""
   link: String
@@ -41,6 +68,9 @@ type Attribute {
   """The slug of the field it is a value of; null for a field."""
   parent: String
 
+  """What it is directly under; a root has none."""
+  parents: [AttributeParent!]
+
   """The heading a field is listed under."""
   section: String
   slug: String!
@@ -50,6 +80,25 @@ type Attribute {
 
   """The number it stands for, if it stands for one."""
   value: Float
+
+  """The kind of values it holds."""
+  valueType: AttributeValueType
+}
+
+type AttributeDefaultFilter {
+  """How it compares."""
+  operator: ConditionOperator!
+
+  """What it compares with."""
+  values: [String!]!
+}
+
+type AttributeGroupingStep {
+  """What it is called."""
+  name: String!
+
+  """The grouping level it is."""
+  slug: String!
 }
 
 type AttributeMetric {
@@ -64,6 +113,24 @@ type AttributeMetric {
 
   """The metric's slug."""
   slug: String!
+}
+
+type AttributeParent {
+  """Its place among that parent's children."""
+  order: Int!
+
+  """The parent's slug."""
+  slug: String!
+}
+
+"""The kind of values an attribute holds."""
+enum AttributeValueType {
+  CATEGORY
+  DATE
+  DURATION
+  NUMBER
+  PERIOD
+  TEXT
 }
 
 type Attributes {
@@ -143,9 +210,15 @@ type CharacteristicValueCountEntity {
 
 """How a filter condition compares its field with its values."""
 enum ConditionOperator {
+  ALL_OF
+  ANY
+  AT_LEAST
+  AT_MOST
   BETWEEN
   CONTAINS
+  GREATER_THAN
   IS
+  LESS_THAN
   MATCHES
   MEANS
   SIMILAR_TO
@@ -160,7 +233,7 @@ input FilterConditionInput {
   operator: ConditionOperator!
 
   """
-  Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug.
+  Each at most 256 characters. BETWEEN includes both ends, either empty when open. IS takes text or option slugs. ANY takes exceptions, possibly none.
   """
   values: [String!]!
 }

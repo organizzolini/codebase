@@ -79,10 +79,10 @@ export class AttributesService {
     return {
       ...attribute,
       ...(tag === undefined ? this.untagged(attribute.slug) : this.tagged(tag)),
-      isFilterRequired: false,
-      isGroupDefault: false,
-      isSelectedDefault: false,
-      isSortedDefault: false,
+      isFilteringRequired: false,
+      isGroupingDefault: false,
+      isSelectingDefault: false,
+      isSortingDefault: false,
     };
   }
 

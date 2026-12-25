@@ -175,7 +175,8 @@ describe(FilteringSqlService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(FilteringSqlService);
-    const atLeast = `n."abundancy_numerator" * $2::text::bigint >= $1::text::bigint * n."abundancy_denominator"`;
+    const ratio = (operator: string): string =>
+      `n."abundancy_numerator" * $2::text::bigint ${operator} $1::text::bigint * n."abundancy_denominator"`;
 
     expect(
       instance.compile(
@@ -189,7 +190,7 @@ describe(FilteringSqlService, () => {
         ["primality/prime"],
       ),
     ).toStrictEqual({
-      condition: `(((n."near_perfect" or n."almost_perfect")) or coalesce(${atLeast}, false) or coalesce(not (${atLeast}), false)) and ((n."prime"))`,
+      condition: `(((n."near_perfect" or n."almost_perfect")) or coalesce(${ratio(">=")}, false) or coalesce(${ratio("<=")}, false)) and ((n."prime"))`,
       parameters: [5, 2],
     });
   });

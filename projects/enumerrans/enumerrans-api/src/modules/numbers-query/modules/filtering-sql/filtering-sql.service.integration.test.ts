@@ -20,6 +20,8 @@ import { FilteringSqlService } from "./filtering-sql.service";
 import type { FilterTreeNode } from "../../../requests/requests.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
+const schema = queryInputSchema();
+
 /** Every ingested number. */
 const ALL = Array.from({ length: INGESTED_MAXIMUM }, (_, index) => index + 1);
 
@@ -60,7 +62,7 @@ function isPrime(value: number): boolean {
 
 /** Whether the interface accepts a filter tree. */
 function parses(root: FilterTreeNode): boolean {
-  return queryInputSchema.safeParse({
+  return schema.safeParse({
     filtering: { root },
     pagination: { page: 1, size: 1 },
   }).success;
@@ -293,17 +295,21 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
   });
 
   describe("ranges", () => {
-    it("includes the start and excludes the end, either side open", async () => {
+    it("includes both ends, either side open", async () => {
       expect.hasAssertions();
 
       await expect(
-        keep(between("divisor-count", "9", "10")),
+        keep(between("divisor-count", "2", "6")),
       ).resolves.toStrictEqual(
-        ALL.filter((value) => divisorsOf(value).length === 9),
+        ALL.filter((value) => {
+          const count = divisorsOf(value).length;
+
+          return count >= 2 && count <= 6;
+        }),
       );
       await expect(
         keep(between("divisor-sum", "", "4")),
-      ).resolves.toStrictEqual([1, 2]);
+      ).resolves.toStrictEqual([1, 2, 3]);
       await expect(
         keep(between("divisor-count", "16", "")),
       ).resolves.toStrictEqual(
@@ -345,7 +351,22 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
       ).resolves.toStrictEqual([3]);
       await expect(
         keep(between("abundancy", "1e-999999999", "1.5")),
-      ).resolves.toStrictEqual(ALL.filter((value) => !isAtLeast(value, 3, 2)));
+      ).resolves.toStrictEqual(
+        ALL.filter((value) => sigma(value) * 2 <= 3 * value),
+      );
+    });
+
+    it("includes an abundancy end exactly", async () => {
+      expect.hasAssertions();
+
+      // The perfect numbers are the only ones at 2.
+      await expect(keep(between("abundancy", "2", "2"))).resolves.toStrictEqual(
+        [6, 28],
+      );
+      // Just below 4/3, which leaves 3 out.
+      await expect(
+        keep(between("abundancy", "", "1.33333333333333333333333333")),
+      ).resolves.toStrictEqual(ALL.filter((value) => !isAtLeast(value, 4, 3)));
     });
 
     it("keeps the numbers without a value under not", async () => {

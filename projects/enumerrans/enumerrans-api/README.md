@@ -102,7 +102,7 @@ Part of the answer, ingested through 300:
 ```
 
 A query names those slugs. A condition's `values` are tags below a branch or a bucket set's
-starts for `IS` (`1-5` for 1.5, `2-0` for 2 in steps narrower than 1), and a start and an exclusive end for `BETWEEN`; `path` names
+starts for `IS` (`1-5` for 1.5, `2-0` for 2 in steps narrower than 1), and a start and an end, both included, for `BETWEEN`; `path` names
 the opened heading as `group/filter`.
 
 A tag may be named under any branch above it, not only its parent: `abundance IS [deficient,

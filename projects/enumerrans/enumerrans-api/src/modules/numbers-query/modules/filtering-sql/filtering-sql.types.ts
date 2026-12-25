@@ -20,8 +20,10 @@ export interface Fraction {
   readonly numerator: number;
 }
 
-/** A range's decimal bounds, start included, an empty side open. */
+/** A range's decimal bounds, an empty side open. */
 export interface Range {
   readonly end: string;
+  /** Whether the range keeps its end, as a BETWEEN does. */
+  readonly isEndIncluded: boolean;
   readonly start: string;
 }

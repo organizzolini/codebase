@@ -72,6 +72,21 @@ export function columnOf(bucket: BucketDefinition): string {
 }
 
 /**
+ * The largest fraction at most the decimal `text`: the mirror of
+ * `smallestFractionAtLeast`, over its negation.
+ */
+export function largestFractionAtMost(
+  text: string,
+  bounds: { limit: number; maximumDenominator: number },
+): Fraction {
+  const negated = text.startsWith("-") ? text.slice(1) : `-${text}`;
+  const { denominator, numerator } = smallestFractionAtLeast(negated, bounds);
+
+  // Subtracted from zero, so that zero stays positive.
+  return { denominator, numerator: 0 - numerator };
+}
+
+/**
  * The smallest fraction at least the decimal `text`, so a stored fraction is at
  * least `text` exactly when it is at least this one.
  */
