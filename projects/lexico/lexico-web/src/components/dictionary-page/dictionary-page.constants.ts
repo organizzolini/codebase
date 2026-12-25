@@ -32,6 +32,14 @@ export const DEFAULT_SELECTING = {
   attributes: ["principal-parts", "translations", "inflection"],
 };
 
+/** A discrete attribute's last option: lemmas with none of its values. */
+export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
+  name: "Other",
+  note: "Has none of these values.",
+  slug: "other",
+  solo: true,
+};
+
 /** The layout of a link that names none, which the link leaves out. */
 export const DEFAULT_LAYOUT = "table";
 

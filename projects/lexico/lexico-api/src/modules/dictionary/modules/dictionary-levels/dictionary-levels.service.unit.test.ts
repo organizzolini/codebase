@@ -154,7 +154,12 @@ describe(DictionaryLevelsService, () => {
       await instance.level({ pagination: { page: 1, size: 5 } });
 
       expect(vi.mocked(queryAnalytical).mock.lastCall?.[1]).toMatchObject({
-        sort: [...first, "heading_order nulls last", "heading nulls last"],
+        sort: [
+          "heading_other",
+          ...first,
+          "heading_order nulls last",
+          "heading nulls last",
+        ],
       });
     },
   );

@@ -11,6 +11,10 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
+import {
+  DICTIONARY_ATTRIBUTES,
+  OTHER_HEADING,
+} from "../catalog/catalog.constants";
 import { COMBINING_DIACRITICS_PATTERN } from "../macrons/macrons.constants";
 import {
   SCORE_ENCLITIC,
@@ -26,6 +30,7 @@ import {
 
 import { LITERAL_SCORES, NO_SCORES } from "./dictionary-filter-sql.constants";
 
+import type { DictionaryOptionDefinition } from "../catalog/catalog.types";
 import type {
   DictionaryExpression,
   FilterTables,
@@ -97,6 +102,17 @@ export function filterTables(dataSource: DataSource): FilterTables {
     wordLexemes: path(WordLexeme),
     words: path(Word),
   };
+}
+
+/** The options a heading of an attribute may name, `other` last. */
+export function headingsOf(
+  attribute: string,
+): readonly DictionaryOptionDefinition[] {
+  const options = DICTIONARY_ATTRIBUTES.find(
+    ({ slug }) => slug === attribute,
+  )?.options;
+
+  return options ? [...options, OTHER_HEADING] : [];
 }
 
 /** A column only some inflections have; empty for the rest. */

@@ -74,35 +74,52 @@ describe(CatalogService, () => {
     ["degree", [...adjectiveDegreeValues, ...adverbDegreeValues]],
     ["adverb-type", adverbFunctionTypeValues],
     ["preposition-case", prepositionCases],
-  ])("lists every value of %s, and none", (slug, values) => {
+  ])("lists every value of %s once, and no empty one", (slug, values) => {
     const options = DICTIONARY_ATTRIBUTES.find(
       (attribute) => attribute.slug === slug,
     )?.options;
 
     expect(options?.map((option) => option.value).toSorted()).toStrictEqual(
-      [...new Set([...values, ""])].toSorted(),
+      [...new Set<string>(values)].filter((value) => value !== "").toSorted(),
     );
-    expect(options?.find((option) => option.value === "")?.slug).toBe("none");
+  });
+
+  it("gives every attribute, option and root a slug of its own", () => {
+    const { attributes } = service.catalog();
+    const slugs = [
+      "word",
+      "inflections",
+      "usage",
+      "texts",
+      ...attributes.flatMap(({ options, slug }) => [
+        slug,
+        ...options.map((option) => option.slug),
+      ]),
+    ];
+
+    expect(
+      slugs.filter((slug, index) => slugs.indexOf(slug) !== index),
+    ).toStrictEqual([]);
+    expect(slugs).not.toContain("other");
   });
 
   it("lists declensions in the order a learner counts them", () => {
     expect(optionsOf("declension")).toStrictEqual([
-      "first",
-      "second",
-      "third",
-      "fourth",
-      "fifth",
-      "first-second",
-      "none",
+      "first-declension",
+      "second-declension",
+      "third-declension",
+      "fourth-declension",
+      "fifth-declension",
+      "first-and-second-declension",
     ]);
   });
 
-  it("lists every letter, and none", () => {
+  it("lists every letter", () => {
     const options = optionsOf("first-letter");
 
-    expect(options).toHaveLength(27);
+    expect(options).toHaveLength(26);
     expect(options.slice(0, 3)).toStrictEqual(["a", "b", "c"]);
-    expect(options.slice(-2)).toStrictEqual(["z", "none"]);
+    expect(options.at(-1)).toBe("z");
   });
 
   it("lists the frequency bands from the most frequent", () => {
@@ -112,7 +129,6 @@ describe(CatalogService, () => {
       "1001-to-5000",
       "5001-to-10000",
       "rarer",
-      "none",
     ]);
   });
 
@@ -129,9 +145,6 @@ describe(CatalogService, () => {
       const filters = options.map((option) => `${slug}/${option.slug}`);
 
       expect(new Set(filters).size).toBe(filters.length);
-      expect(options.find((option) => option.slug === "none")?.name).toBe(
-        "None",
-      );
       expect(() =>
         schema.parse({
           grouping: { filters, levels: [slug] },
@@ -158,7 +171,10 @@ describe(CatalogService, () => {
       ]);
     }
 
-    expect(operators["frequency"]).toStrictEqual([ConditionOperator.IS]);
+    expect(operators["frequency"]).toStrictEqual([
+      ConditionOperator.IS,
+      ConditionOperator.ANY,
+    ]);
     expect(operators["etymology"]).toStrictEqual([]);
   });
 

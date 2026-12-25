@@ -52,7 +52,7 @@ export class CatalogService {
     strips,
   }: DictionaryAttributeDefinition): ConditionOperator[] {
     if (options) {
-      return [ConditionOperator.IS];
+      return [ConditionOperator.IS, ConditionOperator.ANY];
     }
 
     if (!strips.includes(QueryStrip.FILTER)) return [];

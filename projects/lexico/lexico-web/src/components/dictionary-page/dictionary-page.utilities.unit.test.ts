@@ -98,7 +98,15 @@ describe("dictionary-page utilities", () => {
 
     expect(
       attributes.find(({ slug }) => slug === "gender")?.discrete?.options,
-    ).toStrictEqual([{ name: "Feminine", note: undefined, slug: "feminine" }]);
+    ).toStrictEqual([
+      { name: "Feminine", note: undefined, slug: "feminine" },
+      {
+        name: "Other",
+        note: "Has none of these values.",
+        slug: "other",
+        solo: true,
+      },
+    ]);
     expect(
       attributes.find(({ slug }) => slug === "text")?.continuous,
     ).toStrictEqual({

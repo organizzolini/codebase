@@ -49,7 +49,7 @@ describe(DictionaryRequestsService, () => {
           levels: ["part-of-speech", "gender"],
         },
         pagination: { page: 2, size: 5 },
-        path: ["part-of-speech/proper-noun", "gender/none"],
+        path: ["part-of-speech/proper-noun", "gender/other"],
       }),
     ).toStrictEqual({
       chosen: [{ attribute: "gender", value: "neuter" }],

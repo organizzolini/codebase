@@ -1,4 +1,5 @@
 import { ConditionOperator, QueryStrip } from "@codebase/interface";
+import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
 import type {
   DictionaryAttributeDefinition,
@@ -18,18 +19,13 @@ import type {
 
 // 🔐 Private Constants
 
-/** The option of a lemma without a value. */
-const NONE = { name: "None", slug: "none", value: "" } as const;
-
 const FIRST_LETTERS = Array.from({ length: 26 }, (_, index) => {
   const letter = String.fromCodePoint(97 + index);
 
   return { name: letter.toUpperCase(), slug: letter, value: letter };
 });
 
-const PARTS_OF_SPEECH: readonly DictionaryOptionDefinition<
-  "" | PartOfSpeech
->[] = [
+const PARTS_OF_SPEECH: readonly DictionaryOptionDefinition<PartOfSpeech>[] = [
   { name: "Noun", slug: "noun", value: "noun" },
   { name: "Verb", slug: "verb", value: "verb" },
   { name: "Adjective", slug: "adjective", value: "adjective" },
@@ -51,65 +47,66 @@ const PARTS_OF_SPEECH: readonly DictionaryOptionDefinition<
   { name: "Suffix", slug: "suffix", value: "suffix" },
   { name: "Interfix", slug: "interfix", value: "interfix" },
   { name: "Circumfix", slug: "circumfix", value: "circumfix" },
-  { name: "Inflection", slug: "inflection", value: "inflection" },
-  NONE,
+  { name: "Inflection", slug: "inflected-word", value: "inflection" },
 ];
 
 const DECLENSIONS: readonly DictionaryOptionDefinition<
   AdjectiveDeclension | NounDeclension
 >[] = [
-  { name: "First declension", slug: "first", value: "first" },
-  { name: "Second declension", slug: "second", value: "second" },
-  { name: "Third declension", slug: "third", value: "third" },
-  { name: "Fourth declension", slug: "fourth", value: "fourth" },
-  { name: "Fifth declension", slug: "fifth", value: "fifth" },
+  { name: "First declension", slug: "first-declension", value: "first" },
+  { name: "Second declension", slug: "second-declension", value: "second" },
+  { name: "Third declension", slug: "third-declension", value: "third" },
+  { name: "Fourth declension", slug: "fourth-declension", value: "fourth" },
+  { name: "Fifth declension", slug: "fifth-declension", value: "fifth" },
   {
     name: "First and second declension",
     note: "Adjectives such as bonus, bona, bonum",
-    slug: "first-second",
+    slug: "first-and-second-declension",
     value: "first/second",
   },
-  NONE,
 ];
 
 const CONJUGATIONS: readonly DictionaryOptionDefinition<VerbConjugation>[] = [
-  { name: "First conjugation", slug: "first", value: "first" },
-  { name: "Second conjugation", slug: "second", value: "second" },
-  { name: "Third conjugation", slug: "third", value: "third" },
-  { name: "Third conjugation -io", slug: "third-io", value: "third-io" },
-  { name: "Fourth conjugation", slug: "fourth", value: "fourth" },
-  NONE,
+  { name: "First conjugation", slug: "first-conjugation", value: "first" },
+  { name: "Second conjugation", slug: "second-conjugation", value: "second" },
+  { name: "Third conjugation", slug: "third-conjugation", value: "third" },
+  {
+    name: "Third conjugation -io",
+    slug: "third-io-conjugation",
+    value: "third-io",
+  },
+  { name: "Fourth conjugation", slug: "fourth-conjugation", value: "fourth" },
 ];
 
 const GENDERS: readonly DictionaryOptionDefinition<NounGender>[] = [
   { name: "Masculine", slug: "masculine", value: "masculine" },
   { name: "Feminine", slug: "feminine", value: "feminine" },
   { name: "Neuter", slug: "neuter", value: "neuter" },
-  { name: "Masculine or feminine", slug: "masc-fem", value: "masc/fem" },
-  NONE,
+  {
+    name: "Masculine or feminine",
+    slug: "masculine-or-feminine",
+    value: "masc/fem",
+  },
 ];
 
 const DEGREES: readonly DictionaryOptionDefinition<
-  "" | AdjectiveDegree | AdverbDegree
+  AdjectiveDegree | AdverbDegree
 >[] = [
   { name: "Positive", slug: "positive", value: "positive" },
   { name: "Comparative", slug: "comparative", value: "comparative" },
   { name: "Superlative", slug: "superlative", value: "superlative" },
-  NONE,
 ];
 
 const ADVERB_TYPES: readonly DictionaryOptionDefinition<AdverbFunctionType>[] =
   [
     { name: "Descriptive", slug: "descriptive", value: "descriptive" },
     { name: "Conjunctional", slug: "conjunctional", value: "conjunctional" },
-    NONE,
   ];
 
 const PREPOSITION_CASES: readonly DictionaryOptionDefinition<PrepositionCase>[] =
   [
     { name: "Accusative", slug: "accusative", value: "accusative" },
     { name: "Ablative", slug: "ablative", value: "ablative" },
-    NONE,
   ];
 
 /** Bands of frequency rank, ties sharing the better one. */
@@ -119,10 +116,16 @@ const FREQUENCY_BANDS: readonly DictionaryOptionDefinition[] = [
   { name: "1,001 to 5,000", slug: "1001-to-5000", value: "1001-to-5000" },
   { name: "5,001 to 10,000", slug: "5001-to-10000", value: "5001-to-10000" },
   { name: "Rarer", slug: "rarer", value: "rarer" },
-  { ...NONE, note: "Not found in the library" },
 ];
 
 // 🔑 Public Constants
+
+/** The heading of lemmas without a value: reserved, never an option. */
+export const OTHER_HEADING: DictionaryOptionDefinition = {
+  name: "Other",
+  slug: QUERY_SQL_OTHER,
+  value: "",
+};
 
 /** How a text filter may compare, the default first. */
 export const TEXT_OPERATORS: readonly ConditionOperator[] = [
@@ -138,7 +141,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
   {
     name: "First letter",
     note: "Ignoring macrons and case",
-    options: [...FIRST_LETTERS, NONE],
+    options: FIRST_LETTERS,
     slug: "first-letter",
     strips: [QueryStrip.FILTER, QueryStrip.GROUP],
   },

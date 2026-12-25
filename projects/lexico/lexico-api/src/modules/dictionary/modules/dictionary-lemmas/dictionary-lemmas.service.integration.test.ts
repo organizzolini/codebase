@@ -402,7 +402,7 @@ describe("dictionary lemmas integration suite", () => {
   describe("path", () => {
     const grouping = { levels: ["part-of-speech", "gender"] };
 
-    it("narrows to one heading, and to two including none", async () => {
+    it("narrows to one heading, and to two including other", async () => {
       await expect(
         lemmas(query({ grouping, path: ["part-of-speech/noun"] })),
       ).resolves.toStrictEqual([
@@ -414,7 +414,7 @@ describe("dictionary lemmas integration suite", () => {
       ]);
       await expect(
         lemmas(
-          query({ grouping, path: ["part-of-speech/noun", "gender/none"] }),
+          query({ grouping, path: ["part-of-speech/noun", "gender/other"] }),
         ),
       ).resolves.toStrictEqual(["\u0101ra", "Bellum", "rosa"]);
     });
@@ -446,7 +446,7 @@ describe("dictionary lemmas integration suite", () => {
         service.lemmas(
           filtered(where("lemma", MATCHES, "am"), {
             grouping: { levels: ["declension", "gender"] },
-            path: ["declension/third", "gender/masculine"],
+            path: ["declension/third-declension", "gender/masculine"],
           }),
         ),
       ).resolves.toMatchObject({
@@ -549,7 +549,9 @@ describe("dictionary lemmas integration suite", () => {
 
     it("runs as many statements for one row as for all", async () => {
       // `amor`, alone in the third declension, has every part; no text is asked.
-      const one = await statements(filtered(where("declension", IS, "third")));
+      const one = await statements(
+        filtered(where("declension", IS, "third-declension")),
+      );
       const all = await statements(query());
 
       expect(all).toHaveLength(one.length);

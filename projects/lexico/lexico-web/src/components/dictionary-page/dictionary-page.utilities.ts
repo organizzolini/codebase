@@ -31,6 +31,7 @@ import {
   DEFAULT_SORT,
   LAYOUTS,
   OPERATORS,
+  OTHER_OPTION,
   SEARCH_WAYS,
   STRIPS,
 } from "./dictionary-page.constants";
@@ -280,11 +281,14 @@ function toAttribute({
     ...(isDiscrete
       ? {
           discrete: {
-            options: options.map((option) => ({
-              name: option.name,
-              note: option.note ?? undefined,
-              slug: option.slug,
-            })),
+            options: [
+              ...options.map((option) => ({
+                name: option.name,
+                note: option.note ?? undefined,
+                slug: option.slug,
+              })),
+              OTHER_OPTION,
+            ],
           },
         }
       : {}),

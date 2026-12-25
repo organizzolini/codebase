@@ -17,6 +17,6 @@ export interface DictionaryOptionDefinition<Value extends string = string> {
   name: string;
   note?: string;
   slug: string;
-  /** What the database stores, or the band; empty for none. */
+  /** What the database stores, or the band. */
   value: Value;
 }

@@ -43,21 +43,42 @@ headings, and `dictionaryLemmas` the lemmas there, as many as that heading
 counted. `grouping.filters` hides headings, never lemmas. `selecting` names the
 parts `dictionaryLemmas` returns; without it, all of them.
 
+Every attribute and option has a slug of its own. A lemma without an
+attribute, such as a verb's gender, is under the heading `other`, listed last.
+`IS` takes `other` beside the options; `any` matches a lemma with any value but
+those it lists, so `not` `any` with none listed is `IS` `other`.
+
 The nouns that match _amor_, grouped by declension:
 
 ```graphql
 {
   dictionaryCatalog {
-    attributes { slug operators options { slug } }
-    sorts { slug }
+    attributes {
+      slug
+      operators
+      options {
+        slug
+      }
+    }
+    sorts {
+      slug
+    }
   }
   dictionaryLevel(
     query: {
       filtering: {
         root: {
           and: [
-            { condition: { field: "text", operator: MATCHES, values: ["amor"] } }
-            { condition: { field: "part-of-speech", operator: IS, values: ["noun"] } }
+            {
+              condition: { field: "text", operator: MATCHES, values: ["amor"] }
+            }
+            {
+              condition: {
+                field: "part-of-speech"
+                operator: IS
+                values: ["noun"]
+              }
+            }
           ]
         }
       }
@@ -65,8 +86,14 @@ The nouns that match _amor_, grouped by declension:
       pagination: { page: 1, size: 20 }
     }
   ) {
-    headings { filter name count }
-    pageInfo { total }
+    headings {
+      filter
+      name
+      count
+    }
+    pageInfo {
+      total
+    }
   }
 }
 ```
@@ -83,13 +110,27 @@ The third declension's lemmas, best match first, with only their translations:
         }
       }
       grouping: { levels: ["declension"] }
-      path: ["declension/third"]
+      path: ["declension/third-declension"]
       selecting: { attributes: ["translations"] }
       pagination: { page: 1, size: 20 }
     }
   ) {
-    lemmas { lemma match { source } translations { edges { node { data } } } }
-    pageInfo { total }
+    lemmas {
+      lemma
+      match {
+        source
+      }
+      translations {
+        edges {
+          node {
+            data
+          }
+        }
+      }
+    }
+    pageInfo {
+      total
+    }
   }
 }
 ```
@@ -112,9 +153,9 @@ every text match.
 It is offered only when both of these are set. Without them the API works as
 before, and `means` is refused as an operator that does not apply.
 
-| Variable | What it is |
-| --- | --- |
-| `OPENROUTER_API_KEY` | The OpenRouter key |
+| Variable                     | What it is                              |
+| ---------------------------- | --------------------------------------- |
+| `OPENROUTER_API_KEY`         | The OpenRouter key                      |
 | `OPENROUTER_EMBEDDING_MODEL` | The model the lemmas were embedded with |
 
 To set it up:

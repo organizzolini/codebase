@@ -70,7 +70,8 @@ function where(
   return node({ condition: { field, operator, values } });
 }
 
-const { CONTAINS, IS, MATCHES, SIMILAR_TO, STARTS_WITH } = ConditionOperator;
+const { ANY, CONTAINS, IS, MATCHES, SIMILAR_TO, STARTS_WITH } =
+  ConditionOperator;
 
 const SEEDS: Seed[] = [
   {
@@ -460,11 +461,11 @@ describe("dictionary filter SQL integration suite", () => {
   describe("options", () => {
     it.each([
       ["first-letter", "r", ["Roma"]],
-      ["first-letter", "none", []],
+      ["first-letter", "other", []],
       ["part-of-speech", "proper-noun", ["Roma"]],
-      ["declension", "first-second", ["bellus"]],
-      ["declension", "third", ["amor"]],
-      ["conjugation", "first", ["amo"]],
+      ["declension", "first-and-second-declension", ["bellus"]],
+      ["declension", "third-declension", ["amor"]],
+      ["conjugation", "first-conjugation", ["amo"]],
       ["gender", "neuter", ["bellum"]],
       ["degree", "positive", ["bellus"]],
       ["degree", "comparative", ["melius"]],
@@ -476,16 +477,55 @@ describe("dictionary filter SQL integration suite", () => {
       );
     });
 
-    it.each([
+    describe.each([
       ["declension", ["amor", "bellum", "bellus", "puella"]],
       ["conjugation", ["amo"]],
       ["gender", ["amor", "bellum", "puella"]],
       ["degree", ["bellus", "melius"]],
       ["adverb-type", ["melius"]],
       ["preposition-case", ["sine"]],
-    ])("%s none matches every lemma without one", async (field, having) => {
-      await expect(lemmas(where(field, IS, "none"))).resolves.toStrictEqual(
-        EVERY_LEMMA.filter((lemma) => !having.includes(lemma)).toSorted(),
+      ["frequency", ["puella"]],
+    ])("%s", (field, having) => {
+      const without = EVERY_LEMMA.filter(
+        (lemma) => !having.includes(lemma),
+      ).toSorted();
+
+      it("has other match every lemma without a value", async () => {
+        await expect(lemmas(where(field, IS, "other"))).resolves.toStrictEqual(
+          without,
+        );
+        await expect(
+          lemmas(node({ not: where(field, ANY) })),
+        ).resolves.toStrictEqual(without);
+      });
+
+      it("has any match every lemma with one", async () => {
+        await expect(lemmas(where(field, ANY))).resolves.toStrictEqual(
+          having.toSorted(),
+        );
+      });
+    });
+
+    it("takes any value but the exceptions, and not the rest", async () => {
+      const found = ["amor", "puella"];
+
+      await expect(
+        lemmas(where("gender", ANY, "neuter")),
+      ).resolves.toStrictEqual(found);
+      await expect(
+        lemmas(node({ not: where("gender", ANY, "neuter") })),
+      ).resolves.toStrictEqual(
+        EVERY_LEMMA.filter((lemma) => !found.includes(lemma)).toSorted(),
+      );
+    });
+
+    it("takes a value or other", async () => {
+      await expect(
+        lemmas(where("gender", IS, "neuter", "other")),
+      ).resolves.toStrictEqual(
+        EVERY_LEMMA.filter(
+          (lemma) => !["amor", "puella"].includes(lemma),
+        ).toSorted(),
       );
     });
 
@@ -620,7 +660,7 @@ describe("dictionary filter SQL integration suite", () => {
       lemmas(where("frequency", IS, "101-to-1000")),
     ).resolves.toStrictEqual(["after"]);
     await expect(
-      lemmas(node({ not: where("frequency", IS, "none") })),
+      lemmas(node({ not: where("frequency", IS, "other") })),
     ).resolves.toHaveLength(102);
   });
 

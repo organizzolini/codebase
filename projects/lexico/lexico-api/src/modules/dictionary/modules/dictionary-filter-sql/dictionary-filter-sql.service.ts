@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ConditionOperator } from "@codebase/interface";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 
-import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
+import { OTHER_HEADING } from "../catalog/catalog.constants";
 import { CatalogService } from "../catalog/catalog.service";
 import { MacronsService } from "../macrons/macrons.service";
 import { MeaningService } from "../meaning/meaning.service";
@@ -22,6 +22,7 @@ import {
   combine,
   encliticTier,
   filterTables,
+  headingsOf,
   literalTier,
   matchedRelation,
   matchesSelect,
@@ -117,7 +118,7 @@ export class DictionaryFilterSqlService {
           sources,
           values,
         })
-      : this.compileOptions(compilation, field, values);
+      : this.compileOptions(compilation, { field, operator, values });
   }
 
   /** The tree's lemmas, or nothing when only blanks are left. An `or` ranks its texts against each other. */
@@ -152,19 +153,25 @@ export class DictionaryFilterSqlService {
     throw badInput("A filter node sets none of and, or, not or condition.");
   }
 
-  /** The lemmas whose value is one of the options. */
+  /** The lemmas holding one of the options, or with `any` some other value. */
   private compileOptions(
     { analytical }: FilterCompilation,
-    field: string,
-    values: readonly string[],
+    {
+      field,
+      operator,
+      values,
+    }: Pick<TextComparison, "operator" | "values"> & { field: string },
   ): string | undefined {
-    const options = DICTIONARY_ATTRIBUTES.find(
-      ({ slug }) => slug === field,
-    )?.options;
+    const isAny = operator === ConditionOperator.ANY;
+    const headings = headingsOf(field);
+    // `any` excepts values, never `other`, the lack of one.
+    const options = isAny
+      ? headings.filter((heading) => heading !== OTHER_HEADING)
+      : headings;
     const stored = values
       .filter((value) => value.trim() !== "")
       .map((value) => {
-        const option = options?.find(({ slug }) => slug === value);
+        const option = options.find(({ slug }) => slug === value);
 
         if (!option) {
           throw notFound("group or filter", `${field}/${value}`);
@@ -173,11 +180,12 @@ export class DictionaryFilterSqlService {
         return option.value;
       });
 
-    if (stored.length === 0) return undefined;
+    if (!isAny && stored.length === 0) return undefined;
 
+    const listed = isAny ? [OTHER_HEADING.value, ...stored] : stored;
     const expression = this.expressionOf(field);
 
-    return `select lexemes.id as lexeme_id, ${NO_SCORES} from lexemes as lexemes ${expression.joins.join(" ")} where lexemes.deleted_at is null and ${expression.value} in (select unnest(${analyticalList(analytical, stored)}))`;
+    return `select lexemes.id as lexeme_id, ${NO_SCORES} from lexemes as lexemes ${expression.joins.join(" ")} where lexemes.deleted_at is null and ${expression.value} ${isAny ? "not in" : "in"} (select unnest(${analyticalList(analytical, listed)}))`;
   }
 
   /** The lemmas whose text in any source meets a value, left for Postgres to find. */

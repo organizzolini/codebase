@@ -635,7 +635,7 @@ describe("lexico api graphql end-to-end suite", () => {
           },
           expect.objectContaining({
             isDiscrete: true,
-            operators: ["IS"],
+            operators: ["IS", "ANY"],
             slug: "part-of-speech",
           }),
         ]),
@@ -667,8 +667,8 @@ describe("lexico api graphql end-to-end suite", () => {
     const declensions = await levelAt(["part-of-speech/noun"]);
 
     expect(declensions.headings).toStrictEqual([
-      { count: 2, filter: "declension/first" },
-      { count: 1, filter: "declension/second" },
+      { count: 2, filter: "declension/first-declension" },
+      { count: 1, filter: "declension/second-declension" },
     ]);
 
     for (const { count, filter } of parts.headings) {
@@ -751,7 +751,7 @@ describe("lexico api graphql end-to-end suite", () => {
     [
       "a path that does not match its level",
       "BAD_USER_INPUT",
-      { grouping: GROUPING, path: ["declension/first"] },
+      { grouping: GROUPING, path: ["declension/first-declension"] },
     ],
   ])("answers %s with %s", async (_case, code, input) => {
     expect.hasAssertions();

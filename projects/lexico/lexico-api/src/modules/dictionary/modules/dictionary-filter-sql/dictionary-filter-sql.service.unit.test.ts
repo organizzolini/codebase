@@ -109,6 +109,11 @@ describe(DictionaryFilterSqlService, () => {
   it.each([
     ["shade", ConditionOperator.IS, "red", "NOT_FOUND"],
     ["gender", ConditionOperator.IS, "purple", "NOT_FOUND"],
+    ["gender", ConditionOperator.IS, "none", "NOT_FOUND"],
+    ["declension", ConditionOperator.IS, "first", "NOT_FOUND"],
+    ["gender", ConditionOperator.ANY, "other", "NOT_FOUND"],
+    ["gender", ConditionOperator.ANY, "purple", "NOT_FOUND"],
+    ["lemma", ConditionOperator.ANY, "a", "BAD_USER_INPUT"],
     ["gender", ConditionOperator.CONTAINS, "neuter", "BAD_USER_INPUT"],
     ["lemma", ConditionOperator.MEANS, "love", "BAD_USER_INPUT"],
     ["lemma", ConditionOperator.BETWEEN, "a", "BAD_USER_INPUT"],
@@ -241,7 +246,7 @@ describe(DictionaryFilterSqlService, () => {
         condition: {
           field: "gender",
           operator: ConditionOperator.IS,
-          values: ["neuter", "none"],
+          values: ["neuter", "other"],
         },
       }),
     );

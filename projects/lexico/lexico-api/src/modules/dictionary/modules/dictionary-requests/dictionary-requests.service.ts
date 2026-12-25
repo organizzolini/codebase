@@ -4,11 +4,11 @@ import { ZodError } from "zod";
 
 import { queryInputSchema, QueryStrip } from "@codebase/interface";
 
-import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
 import { CatalogService } from "../catalog/catalog.service";
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import {
   analyticalValue,
+  headingsOf,
   notFound,
 } from "../dictionary-filter-sql/dictionary-filter-sql.utilities";
 
@@ -47,12 +47,12 @@ export class DictionaryRequestsService {
 
   // 🔏 Private Methods
 
-  /** The heading an `attribute/option` slug names. */
+  /** The heading an `attribute/option` or `attribute/other` slug names. */
   private headingOf(reference: string): DictionaryHeading {
     const [attribute = "", slug = ""] = reference.split("/");
-    const option = DICTIONARY_ATTRIBUTES.find(
-      (candidate) => candidate.slug === attribute,
-    )?.options?.find((candidate) => candidate.slug === slug);
+    const option = headingsOf(attribute).find(
+      (candidate) => candidate.slug === slug,
+    );
 
     if (!option) throw notFound("group or filter", reference);
 
