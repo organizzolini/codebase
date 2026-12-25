@@ -1,6 +1,6 @@
-import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
+  FacetValueFieldsFragment,
   PendingContents,
   TagMenuFlag,
 } from "../../../calendar-frame/events-api.types";
@@ -9,24 +9,19 @@ import type { ReactNode } from "react";
 // 🏷️ Types
 
 /**
- * A period a During group covers, the only periods a span has.
+ * An event time a derived field reads: its start or end.
  */
-export type CoveredPeriod = "day" | "month" | "week" | "year";
+export type DerivedEdge = "end" | "start";
 
 /**
- * An event time a derived field reads: start, end or covered span.
- */
-export type DerivedEdge = "during" | "end" | "start";
-
-/**
- * A derived field: a period of an event's start, end or span.
+ * A derived field: a period of an event's start or end.
  */
 export interface DerivedGroupDefinition {
   description: string;
   edge: DerivedEdge;
   icon: string;
   /**
-   * The period's id, prefixed `during-` or `end-`; bare for the start.
+   * The period's id, prefixed `end_`; bare for the start.
    */
   id: string;
   /**
@@ -44,7 +39,9 @@ export interface DerivedGroupDefinition {
  * A time period a derived field reads.
  */
 export type DerivedPeriodId =
+  | "century"
   | "day"
+  | "decade"
   | "hour"
   | "month"
   | "week"

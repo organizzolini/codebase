@@ -1,14 +1,62 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  applyExtraAnswers,
   buildExtraCalls,
   parseGroupPath,
 } from "./calendar-group-extras.utilities";
+
+import type { CalendarEventsRead } from "../../../../../../../../../calendar-frame/events-api.types";
 
 /** A wave with no level to count. */
 const NO_COUNTS = { answers: [], calls: [], slots: [] };
 
 describe("calendar group extras utilities", () => {
+  describe(applyExtraAnswers, () => {
+    it("gives each group its events on every day from the two reads", () => {
+      expect.hasAssertions();
+
+      const read = (
+        pairs: [string, null | string, number][],
+      ): CalendarEventsRead["groupPage"] => ({
+        nodes: pairs.map(([key, day, value]) => ({
+          day,
+          key,
+          label: key,
+          values: [{ metric: "events", previous: null, value }],
+        })),
+        page: { count: 1, page: 1, size: 1000, total: pairs.length },
+      });
+      const dayCounts: { count: number; day: string }[] = [];
+
+      applyExtraAnswers(
+        {
+          counted: [
+            { groupPage: read([["alpha", "2026-03-02", 2]]) },
+            { groupPage: read([["alpha", "2026-03-03", 2]]) },
+          ] as CalendarEventsRead[],
+          countSlots: [
+            {
+              days: {
+                byKey: new Map([["alpha", dayCounts]]),
+                ends: [1],
+                starts: [0],
+                window: { first: "2026-03-01", last: "2026-03-31" },
+              },
+              spans: { byKey: new Map(), reads: [] },
+            },
+          ],
+        },
+        [],
+      );
+
+      expect(dayCounts).toStrictEqual([
+        { count: 2, day: "2026-03-02" },
+        { count: 2, day: "2026-03-03" },
+      ]);
+    });
+  });
+
   describe(parseGroupPath, () => {
     it("parses empty, single, Other, and nested group ids into open-group steps", () => {
       expect(parseGroupPath("")).toStrictEqual([]);

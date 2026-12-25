@@ -1,6 +1,5 @@
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type {
-  CoveredPeriod,
   DerivedEdge,
   DerivedGroupDefinition,
   DerivedPeriodId,
@@ -15,6 +14,8 @@ import type {
  * Periods in picker order, longest first.
  */
 export const DERIVED_PERIOD_ORDER: readonly DerivedPeriodId[] = [
+  "century",
+  "decade",
   "year",
   "month",
   "week",
@@ -27,7 +28,9 @@ export const DERIVED_PERIOD_ORDER: readonly DerivedPeriodId[] = [
  * The lucide icon the picker draws beside each period.
  */
 export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
+  century: "calendar-fold",
   day: "calendar-1",
+  decade: "calendar-range",
   hour: "clock",
   month: "calendar-days",
   week: "calendar-clock",
@@ -40,7 +43,9 @@ export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
  */
 export const DERIVED_PERIOD_LABELS: Readonly<Record<DerivedPeriodId, string>> =
   {
+    century: "Century",
     day: "Day",
+    decade: "Decade",
     hour: "Hour",
     month: "Month",
     week: "Week",
@@ -54,7 +59,9 @@ export const DERIVED_PERIOD_LABELS: Readonly<Record<DerivedPeriodId, string>> =
 export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
   Record<DerivedPeriodId, string>
 > = {
+  century: "The century an event {verb} in",
   day: "The day an event {verb} on",
+  decade: "The decade an event {verb} in",
   hour: "The hour of the day an event {verb} in",
   month: "The month an event {verb} in",
   week: "The week, Sunday to Saturday, an event {verb} in",
@@ -77,18 +84,11 @@ export const DERIVED_EDGES: Readonly<
     }
   >
 > = {
-  during: {
-    description: "Periods an event covers.",
-    icon: "calendar-range",
-    label: "During",
-    prefix: "during-",
-    value: "edge:during",
-  },
   end: {
     description: "Periods of when an event ends.",
     icon: "circle-stop",
     label: "End",
-    prefix: "end-",
+    prefix: "end_",
     value: "edge:end",
   },
   start: {
@@ -109,55 +109,24 @@ export const EVENT_TIME_VERBS: Readonly<Record<"end" | "start", string>> = {
 };
 
 /**
- * The periods a During group covers, in picker order.
+ * Derived fields: Start, then End periods.
  */
-export const DURING_PERIODS: readonly CoveredPeriod[] = [
-  "year",
-  "month",
-  "week",
-  "day",
-];
-
-/**
- * What each During period covers, as the API describes it.
- */
-export const DURING_PERIOD_DESCRIPTIONS: Readonly<
-  Record<CoveredPeriod, string>
-> = {
-  day: "The days an event covers",
-  month: "The months an event covers",
-  week: "The weeks, Sunday to Saturday, an event covers",
-  year: "The years an event covers",
-};
-
-/**
- * Derived fields: During periods, then Start, then End periods.
- */
-export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = [
-  ...DURING_PERIODS.map((period) => ({
-    description: DURING_PERIOD_DESCRIPTIONS[period],
-    edge: "during" as const,
+export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = (
+  ["start", "end"] as const
+).flatMap((edge) =>
+  DERIVED_PERIOD_ORDER.map((period) => ({
+    description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
+      "{verb}",
+      EVENT_TIME_VERBS[edge],
+    ),
+    edge,
     icon: DERIVED_PERIOD_ICONS[period],
-    id: `${DERIVED_EDGES.during.prefix}${period}`,
-    label: `${DERIVED_EDGES.during.label} / ${DERIVED_PERIOD_LABELS[period]}`,
+    id: `${DERIVED_EDGES[edge].prefix}${period}`,
+    label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
     period,
     periodLabel: DERIVED_PERIOD_LABELS[period],
   })),
-  ...(["start", "end"] as const).flatMap((edge) =>
-    DERIVED_PERIOD_ORDER.map((period) => ({
-      description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
-        "{verb}",
-        EVENT_TIME_VERBS[edge],
-      ),
-      edge,
-      icon: DERIVED_PERIOD_ICONS[period],
-      id: `${DERIVED_EDGES[edge].prefix}${period}`,
-      label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
-      period,
-      periodLabel: DERIVED_PERIOD_LABELS[period],
-    })),
-  ),
-];
+);
 
 /**
  * The lucide icon of each derived field, by id.
@@ -194,25 +163,10 @@ export const EMPTY_TAG_INDEX: TagIndex = {
   nodes: new Map(),
 };
 
-/** Canonical derived time-period ids across start, end and during. */
-export const TIME_PERIOD_IDS: readonly string[] = [
-  "year",
-  "month",
-  "week",
-  "day",
-  "weekday",
-  "hour",
-  "end_year",
-  "end_month",
-  "end_week",
-  "end_day",
-  "end_weekday",
-  "end_hour",
-  "during_year",
-  "during_month",
-  "during_week",
-  "during_day",
-];
+/** Canonical derived time-period ids across start and end. */
+export const TIME_PERIOD_IDS: readonly string[] = DERIVED_GROUPS.map(
+  (group) => group.id,
+);
 
 /** Set of canonical derived time-period ids for fast membership checks. */
 export const TIME_PERIOD_SET: ReadonlySet<string> = new Set(TIME_PERIOD_IDS);
@@ -234,7 +188,9 @@ export const LOCAL_HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
 
 /** Valid value patterns for derived time keys, keyed by period name. */
 export const TIME_KEY_VALUE_PATTERNS: Readonly<Record<string, RegExp>> = {
+  century: /^\d{2}00$/u,
   day: /^\d{4}_(0[1-9]|1[0-2])_(0[1-9]|[12]\d|3[01])$/u,
+  decade: /^\d{3}0$/u,
   hour: /^([01]\d|2[0-3])$/u,
   month: /^\d{4}_(0[1-9]|1[0-2])$/u,
   week: /^\d{4}_(0[1-9]|1[0-2])_(0[1-9]|[12]\d|3[01])$/u,

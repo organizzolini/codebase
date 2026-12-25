@@ -37,13 +37,13 @@ import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
   EventFilterGroupInput,
   EventGrouping,
   EventsReadQuery,
+  FacetFieldsFragment,
   PageData,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";

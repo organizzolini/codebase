@@ -125,7 +125,7 @@ describe(useLayoutQuery, () => {
 
   it("drops the date groups a layout cannot draw as the layout changes", async () => {
     const { getSearch, result } = await setup({
-      group: [["during_day"], ["body", "end_month"]],
+      group: [["end_day"], ["body", "end_month"]],
       layout: "table",
     });
 

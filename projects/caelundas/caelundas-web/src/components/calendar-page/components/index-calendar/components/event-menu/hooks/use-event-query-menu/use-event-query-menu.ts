@@ -9,8 +9,10 @@ import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calenda
 import { TagLead } from "../../../tag-lead/tag-lead";
 import { PERIOD_FORMATTERS } from "../../event-menu.constants";
 
-import type { FacetValueFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  FacetValueFieldsFragment,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type {
   DerivedPeriodId,
   EventGroupField,

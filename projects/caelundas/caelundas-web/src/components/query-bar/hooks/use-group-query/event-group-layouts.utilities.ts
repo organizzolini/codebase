@@ -14,12 +14,12 @@ import type {
 // 🌎 Public Functions
 
 /**
- * The date group a slug names, by its facet id or the API's underscored slug.
+ * The date group a slug names.
  */
 export function findDerivedGroup(
   slug: string,
 ): DerivedGroupDefinition | undefined {
-  return DERIVED_GROUPS_BY_ID.get(slug.replace("_", "-"));
+  return DERIVED_GROUPS_BY_ID.get(slug);
 }
 
 /** The first slug of a grouping the layout cannot group by; none without one. */
@@ -93,14 +93,14 @@ export function isLinkComparing(
  * Whether the layout offers a slug as a group: every tag, and the date groups it does not divide by.
  */
 export function isOfferedGroup(slug: string, layout: LayoutName): boolean {
-  const date = DERIVED_GROUPS_BY_ID.get(slug.replace("_", "-"));
+  const date = DERIVED_GROUPS_BY_ID.get(slug);
 
   if (date === undefined) {
     return true;
   }
 
   if (layout === "timeline") {
-    return date.edge !== "during" && RECURRING_PERIODS.has(date.period);
+    return RECURRING_PERIODS.has(date.period);
   }
 
   return !DATED_LAYOUTS.has(layout);

@@ -17,8 +17,10 @@ import { useEventQuerySort } from "../use-event-query-sort/use-event-query-sort"
 
 import { useEventQueryTags } from "./use-event-query-tags";
 
-import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  FacetFieldsFragment,
+} from "../../../../../../../calendar-frame/events-api.types";
 
 const { buildTagItems } = renderHook(() => useEventQueryTags()).result.current;
 const { buildFilterSections } = renderHook(() => useEventQueryFilter()).result

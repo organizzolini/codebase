@@ -43,7 +43,11 @@ describe("event group time utilities", () => {
       expect(ownerOfTimeKey("weekday_3")).toBe("weekday");
       expect(ownerOfTimeKey("hour_09")).toBe("hour");
       expect(ownerOfTimeKey("end_month_2026_04")).toBe("end_month");
-      expect(ownerOfTimeKey("during_day_2026_03_04")).toBe("during_day");
+      expect(ownerOfTimeKey("end_decade_2020")).toBe("end_decade");
+      expect(ownerOfTimeKey("century_1900")).toBe("century");
+      expect(ownerOfTimeKey("decade_1995")).toBeUndefined();
+      expect(ownerOfTimeKey("century_1950")).toBeUndefined();
+      expect(ownerOfTimeKey("during_day_2026_03_04")).toBeUndefined();
 
       expect(ownerOfTimeKey("day_solstice")).toBeUndefined();
       expect(ownerOfTimeKey("duration_hours")).toBeUndefined();
@@ -68,9 +72,12 @@ describe("event group time utilities", () => {
       expect(matchTimeEntry(event, "end_month", "end_month")).toStrictEqual([
         "end_month_2026_04",
       ]);
-      expect(
-        matchTimeEntry(event, "during_month", "during_month"),
-      ).toStrictEqual(["during_month_2026_03", "during_month_2026_04"]);
+      expect(matchTimeEntry(event, "decade", "decade")).toStrictEqual([
+        "decade_2020",
+      ]);
+      expect(matchTimeEntry(event, "end_century", "end_century")).toStrictEqual(
+        ["end_century_2000"],
+      );
       expect(matchTimeEntry(event, "month", "month_2026_03")).toStrictEqual([
         "month_2026_03",
       ]);
@@ -85,9 +92,8 @@ describe("event group time utilities", () => {
       expect(formatTimeKey("end_month_2026_04")).toBe("April 2026");
       expect(formatTimeKey("week_2026_03_01")).toBe("Week of March 1, 2026");
       expect(formatTimeKey("day_2026_03_04")).toBe("Wednesday, March 4, 2026");
-      expect(formatTimeKey("during_day_2026_03_04")).toBe(
-        "Wednesday, March 4, 2026",
-      );
+      expect(formatTimeKey("decade_1990")).toBe("1990s");
+      expect(formatTimeKey("end_century_2000")).toBe("2000s");
       expect(formatTimeKey("weekday_3")).toBe("Wednesday");
       expect(formatTimeKey("end_weekday_0")).toBe("Sunday");
       expect(formatTimeKey("hour_00")).toBe("12 AM");
@@ -106,22 +112,26 @@ describe("event group time utilities", () => {
       start: OPEN_START,
     });
 
-    it.each(["day", "hour", "month", "week", "weekday", "year"])(
-      "is in no %s",
-      (period) => {
-        expect(matchTimeEntry(open, period, period)).toStrictEqual([]);
-        expect(
-          matchTimeEntry(open, `end_${period}`, `end_${period}`),
-        ).toStrictEqual([]);
-      },
-    );
+    it.each([
+      "century",
+      "day",
+      "decade",
+      "hour",
+      "month",
+      "week",
+      "weekday",
+      "year",
+    ])("is in no %s", (period) => {
+      expect(matchTimeEntry(open, period, period)).toStrictEqual([]);
+      expect(
+        matchTimeEntry(open, `end_${period}`, `end_${period}`),
+      ).toStrictEqual([]);
+    });
 
-    it("is in no covered period, and leaves the other edge its own", () => {
+    it("is in no period of an open edge, and leaves the other edge its own", () => {
       const ended = { ...open, end: new Date("2026-04-05T23:45:00.000Z") };
 
-      expect(matchTimeEntry(ended, "during_day", "during_day")).toStrictEqual(
-        [],
-      );
+      expect(matchTimeEntry(ended, "day", "day")).toStrictEqual([]);
       expect(matchTimeEntry(ended, "end_year", "end_year")).toStrictEqual([
         "end_year_2026",
       ]);

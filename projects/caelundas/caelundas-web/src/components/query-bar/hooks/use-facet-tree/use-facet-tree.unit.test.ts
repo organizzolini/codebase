@@ -10,7 +10,7 @@ import { findFixtureFacets } from "../../../../../testing/calendar/calendar-face
 
 import { useFacetTree } from "./use-facet-tree";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 import type { QueryCatalogOption } from "@codebase/presentation";
@@ -200,7 +200,7 @@ describe(useFacetTree, () => {
     ]);
   });
 
-  it("lists a Date folder after the fields, holding During, Start and End", () => {
+  it("lists a Date folder after the fields, holding Start and End", () => {
     const facets = [
       facet({ id: "temporality", name: "Temporality", section: "Time" }),
       ...DERIVED_FACETS,
@@ -213,7 +213,6 @@ describe(useFacetTree, () => {
     expect(dates?.name).toBe("Date");
     expect(dates?.slug).toBe("date");
     expect(dates?.children?.map((row) => row.name)).toStrictEqual([
-      "During",
       "Start",
       "End",
     ]);
@@ -221,50 +220,47 @@ describe(useFacetTree, () => {
 
   it("describes the Date folder and each of its edges apart", () => {
     const [dates] = build("group", DERIVED_FACETS);
-    const [during, start, end] = dates?.children ?? [];
+    const [start, end] = dates?.children ?? [];
 
     expect({
       date: dates?.note,
-      during: during?.note,
       end: end?.note,
       start: start?.note,
     }).toStrictEqual({
-      date: "Periods an event covers, starts in or ends in.",
-      during: "Periods an event covers.",
+      date: "Periods an event starts in or ends in.",
       end: "Periods of when an event ends.",
       start: "Periods of when an event starts.",
     });
   });
 
-  it("lists the Year, Month, Week and Day periods under During", () => {
+  it("lists the periods of an edge from Century to Hour", () => {
     const [dates] = build("group", DERIVED_FACETS);
-    const during = dates?.children?.[0];
+    const end = dates?.children?.[1];
 
-    expect(during?.slug).toBe("edge:during");
-    expect(during?.children?.map((row) => row.name)).toStrictEqual([
-      "Year",
-      "Month",
-      "Week",
-      "Day",
-    ]);
-    expect(during?.children?.map((row) => row.slug)).toStrictEqual([
-      "during-year",
-      "during-month",
-      "during-week",
-      "during-day",
+    expect(end?.slug).toBe("edge:end");
+    expect(end?.children?.map((row) => row.slug)).toStrictEqual([
+      "end_century",
+      "end_decade",
+      "end_year",
+      "end_month",
+      "end_week",
+      "end_day",
+      "end_weekday",
+      "end_hour",
     ]);
   });
 
   it("lists the edges and their periods in picker order, whatever order the facets arrive in", () => {
     const [dates] = build("group", DERIVED_FACETS.toReversed());
-    const [, start] = dates?.children ?? [];
+    const [start] = dates?.children ?? [];
 
     expect(dates?.children?.map((row) => row.name)).toStrictEqual([
-      "During",
       "Start",
       "End",
     ]);
     expect(start?.children?.map((row) => row.name)).toStrictEqual([
+      "Century",
+      "Decade",
       "Year",
       "Month",
       "Week",
@@ -293,10 +289,10 @@ describe(useFacetTree, () => {
   it("leaves a derived field the page has no period for out of the Group tree", () => {
     const rows = build("group", [
       ...DERIVED_FACETS,
-      facet({ id: "decade", isDerived: true, name: "Decade" }),
+      facet({ id: "fortnight", isDerived: true, name: "Fortnight" }),
     ]);
 
-    expect(JSON.stringify(outline(rows))).not.toContain("decade");
+    expect(JSON.stringify(outline(rows))).not.toContain("fortnight");
   });
 
   describe("for a layout", () => {
@@ -309,11 +305,11 @@ describe(useFacetTree, () => {
       const [dates] = withLayout("table");
 
       expect(dates?.children?.map((row) => row.children?.length)).toStrictEqual(
-        [4, 6, 6],
+        [8, 8],
       );
     });
 
-    it("lists only the weekday and hour of Start and End in the timeline, and no During", () => {
+    it("lists only the weekday and hour of Start and End in the timeline", () => {
       const [dates] = withLayout("timeline");
 
       expect(
@@ -323,7 +319,7 @@ describe(useFacetTree, () => {
         ]),
       ).toStrictEqual([
         ["Start", ["weekday", "hour"]],
-        ["End", ["end-weekday", "end-hour"]],
+        ["End", ["end_weekday", "end_hour"]],
       ]);
     });
 

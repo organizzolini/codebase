@@ -56,7 +56,10 @@ describe("calendar group queries utilities", () => {
         }),
       ).toStrictEqual({
         days: ["2026-02-21", "2026-04-15"],
-        extras: { days: true, spans: MARCH_SPANS },
+        extras: {
+          days: { first: "2026-02-21", last: "2026-04-15" },
+          spans: MARCH_SPANS,
+        },
         filter: null,
         grouping: GROUPING,
         page: 1,
@@ -127,7 +130,10 @@ describe("calendar group queries utilities", () => {
         layout: "calendar-month",
       });
 
-      expect(query.extras).toStrictEqual({ days: true, spans: MARCH_SPANS });
+      expect(query.extras).toStrictEqual({
+        days: { first: "2026-02-21", last: "2026-04-15" },
+        spans: MARCH_SPANS,
+      });
       // Its open groups read the events of the days, which its cells list.
       expect(query.leaf).toBeUndefined();
       expect(query.select).toBeUndefined();

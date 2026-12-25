@@ -58,12 +58,12 @@ fragment CalendarEventFields on CalendarEvent {
   startLocalHour
   name
   timezone
-  tags {
+  tags: attributes {
     ...EventTagFields
   }
 }
 
-fragment EventTagFields on CalendarEventTag {
+fragment EventTagFields on CalendarEventAttribute {
   depth
   id
   name

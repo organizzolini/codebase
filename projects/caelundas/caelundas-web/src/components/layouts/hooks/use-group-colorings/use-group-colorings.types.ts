@@ -1,7 +1,7 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
+  FacetFieldsFragment,
 } from "../../../calendar-frame/events-api.types";
 import type { ColorScheme } from "./calendar-color-schemes.types";
 

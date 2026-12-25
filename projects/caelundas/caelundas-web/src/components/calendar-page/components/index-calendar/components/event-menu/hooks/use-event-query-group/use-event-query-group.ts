@@ -64,19 +64,17 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       });
 
       for (const group of DERIVED_GROUPS) {
-        const slug = group.id.replace("-", "_");
-
-        if (!isOfferedGroup(slug, layout)) {
+        if (!isOfferedGroup(group.id, layout)) {
           continue;
         }
 
         const item: EventQueryItem = {
-          checked: ticked.includes(slug),
+          checked: ticked.includes(group.id),
           detail: detailDerivedGroup(event, group, formatPeriodValue),
           icon: createElement(TagIcon, { name: group.icon }),
-          id: slug,
+          id: group.id,
           label: `${DERIVED_EDGES[group.edge].label} · ${group.periodLabel}`,
-          onSelect: select(slug),
+          onSelect: select(group.id),
         };
 
         sections.timings.push(item);
@@ -116,23 +114,16 @@ function countTag(
 }
 
 /**
- * A period's detail: its moment's period, or a During group's first and last covered.
+ * A period's detail: its moment's period.
  */
 function detailDerivedGroup(
   event: Readonly<CalendarEventRecord>,
   group: Readonly<DerivedGroupDefinition>,
   formatPeriodValue: ReturnType<typeof useEventQueryMenu>["formatPeriodValue"],
 ): string {
-  if (group.edge !== "during") {
-    const moment = group.edge === "start" ? event.start : event.end;
+  const moment = group.edge === "start" ? event.start : event.end;
 
-    return formatPeriodValue(moment, event.timezone, group.period);
-  }
-
-  const first = formatPeriodValue(event.start, event.timezone, group.period);
-  const final = formatPeriodValue(event.end, event.timezone, group.period);
-
-  return first === final ? first : `${first} – ${final}`;
+  return formatPeriodValue(moment, event.timezone, group.period);
 }
 
 /**

@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { NATURAL_COLLATOR, PATH_SEPARATOR } from "../../tags.constants";
+import { NATURAL_COLLATOR, PATH_SEPARATOR } from "../../attributes.constants";
 
 /**
- * Orders tags: siblings by rank, digits as numbers, and a parent's path before its children's.
+ * Orders attributes: siblings by rank, digits as numbers, and a parent's path before its children's.
  */
 @Injectable()
 export class NaturalOrderService {

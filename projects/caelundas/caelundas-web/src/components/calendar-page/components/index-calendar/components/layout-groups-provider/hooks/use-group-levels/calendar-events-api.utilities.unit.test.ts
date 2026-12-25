@@ -39,7 +39,7 @@ describe("calendar events api", () => {
   });
 
   describe(toCalendarEventsInput, () => {
-    it("maps filtering from days and nested filter rules, stripping tag prefixes and normalizing period ids", () => {
+    it("maps filtering from days and nested filter rules, stripping tag prefixes and keeping text as typed", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
@@ -57,8 +57,8 @@ describe("calendar events api", () => {
                   },
                   {
                     filterOperator: "IS_ANY_OF",
-                    path: ["end-month"],
-                    values: ["end-month_2026_03"],
+                    path: ["end_month"],
+                    values: ["end_month_2026_03"],
                   },
                 ],
               },
@@ -81,8 +81,8 @@ describe("calendar events api", () => {
               },
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["during-day"],
-                values: ["during-day_2026_03_20"],
+                path: ["end_day"],
+                values: ["end_day_2026_03_20"],
               },
             ],
           },
@@ -105,9 +105,9 @@ describe("calendar events api", () => {
             values: ["ingress"],
           },
           {
-            field: "during_day",
+            field: "end_day",
             operator: "IS_ANY_OF",
-            values: ["during_day_2026_03_20"],
+            values: ["end_day_2026_03_20"],
           },
           {
             combinator: "OR",
@@ -233,7 +233,7 @@ describe("calendar events api", () => {
             ["simple-aspect"],
             ["body_mars", "body_sun"],
             ["end_month"],
-            ["during_day"],
+            ["end_day"],
           ],
         }).grouping,
       ).toStrictEqual([
@@ -241,7 +241,7 @@ describe("calendar events api", () => {
         ["simple-aspect"],
         ["body_mars", "body_sun"],
         ["end_month"],
-        ["during_day"],
+        ["end_day"],
       ]);
     });
 

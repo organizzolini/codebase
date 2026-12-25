@@ -46,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
 - **hexadecan**: A sixteenth of the ecliptic, 22.5 degrees. The `hexadecans` token draws ticks halfway between the eight Wheel of the Year divisions, in `SkyfieldWheelService`.
 - **hipparco**: Hipparcos, the star catalog whose number identifies each drawn star, as `hipparcosNumber` in `skyfield.entities.ts`.
+- **imply**:
 - **ingest**: The copy of the events and tags into those DuckLake tables, which `ingest_analytical_data` does in the database and tests run through `ingest-analytical-data`.
 - **instant**: An event whose start and end are equal, lasting zero minutes.
 - **jd**: Julian Day, the continuous day count, in Universal Time, that the Swiss Ephemeris functions take as the moment to compute. Converted from a `Date` by `toJulianDay` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
@@ -65,6 +66,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **meridian**: Here, a line across the ecliptic at one ecliptic longitude, between two latitudes, built by `SkyfieldEclipticService`.
 - **moon**: The Moon, as a body named in sample events and tag paths.
 - **moshier**: The analytic ephemeris built into Swiss Ephemeris, used when the `.se1` data files are absent. Chosen by `initializeEphemeris` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
+- **multivalued**: Whether one event can hold more than one value of an attribute.
 - **neptune**: The planet Neptune, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
 - **north**: The direction of positive declination, as in the ecliptic's northernmost point.
 - **obl**: Short for obliquity, the tilt of Earth's axis in radians, in the ecliptic-to-equatorial conversion `eclipticToEquatorial` of `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.

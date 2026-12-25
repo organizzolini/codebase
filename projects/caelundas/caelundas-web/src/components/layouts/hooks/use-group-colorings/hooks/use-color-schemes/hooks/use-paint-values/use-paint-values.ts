@@ -61,9 +61,8 @@ export function usePaintValues(): UsePaintValuesResult {
    */
   const listValues = useCallback(
     (field: EventGroupField): ColorLegendEntry[] => {
-      const normalized = field.id.replace("-", "_");
-      const prefix = normalized.startsWith("end_") ? "end_" : "";
-      const period = normalized.slice(prefix.length);
+      const prefix = field.id.startsWith("end_") ? "end_" : "";
+      const period = field.id.slice(prefix.length);
       const keys: { key: string; label: string }[] = [];
 
       if (period === "hour") {

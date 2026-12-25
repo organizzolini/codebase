@@ -172,7 +172,7 @@ describe("calendar search schemas", () => {
     });
 
     it("refuses a period its layout does not offer", () => {
-      const group = [["during_day"]];
+      const group = [["end_day"]];
 
       expect(
         calendarSearchSchema.safeParse({ group, layout: "calendar-month" })

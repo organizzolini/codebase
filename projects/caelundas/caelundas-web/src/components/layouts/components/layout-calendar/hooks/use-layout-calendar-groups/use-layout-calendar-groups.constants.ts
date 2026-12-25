@@ -14,7 +14,9 @@ const HOURS_PER_HALF_DAY = 12;
 const DERIVED_KEY_FORMATS: Readonly<
   Record<DerivedPeriodId, (key: string) => string>
 > = {
+  century: (key) => `${key}s`,
   day: formatCalendarDay,
+  decade: (key) => `${key}s`,
   hour: (key) => {
     const hour = Number(key);
     const twelveHour = hour % HOURS_PER_HALF_DAY || HOURS_PER_HALF_DAY;

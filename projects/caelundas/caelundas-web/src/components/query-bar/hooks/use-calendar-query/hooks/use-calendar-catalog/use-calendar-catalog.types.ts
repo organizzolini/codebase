@@ -1,7 +1,5 @@
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../../../graphql/generated/operations";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../calendar-frame/events-api.types";
 import type { UseEventGroupTagsResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";

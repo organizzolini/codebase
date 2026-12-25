@@ -1,24 +1,25 @@
 // 🏷️ Types
 
-/** What a tag's menu flags gate. */
-export type FacetOperation = "group" | "select" | "sort";
-
-/** Every tag read once: each field and its values. */
-export interface TagIndex {
+/** Every attribute read once: each field and its values. */
+export interface AttributeIndex {
   /** Each field's values, in rank order. */
   children: ReadonlyMap<string, readonly string[]>;
-  /** Each tag's id by its key. */
+  /** The roots, which head the fields and are indexed as neither. */
+  headings: readonly AttributeNode[];
+  /** Each attribute's id by its key. */
   idByKey: ReadonlyMap<string, string>;
-  /** Each tag's key by its id. */
+  /** Each attribute's key by its id. */
   keyById: ReadonlyMap<string, string>;
-  nodes: ReadonlyMap<string, TagNode>;
-  /** The path to each tag. */
-  paths: ReadonlyMap<string, TagPath>;
+  nodes: ReadonlyMap<string, AttributeNode>;
+  /** The path to each attribute. */
+  paths: ReadonlyMap<string, AttributePath>;
   roots: readonly string[];
 }
 
-/** One tag as the index holds it. */
-export interface TagNode {
+/** One attribute as the index holds it. */
+export interface AttributeNode {
+  /** The key of a field's root; null for a root or a value. */
+  heading: null | string;
   icon: null | string;
   id: string;
   isDefaultGroup: boolean;
@@ -35,8 +36,9 @@ export interface TagNode {
   slug: string;
 }
 
-/** The way to a tag: itself, or its field and then it. */
-export interface TagPath {
+/** The way to an attribute: itself, or its field and then it. */
+export interface AttributePath {
+  attributeKey: string;
   name: string;
   /** The field's name, then a value's own. */
   names: readonly string[];
@@ -46,5 +48,7 @@ export interface TagPath {
   path: string;
   /** Each level's rank, zero-padded, then its slug, joined by `_`. */
   rankPath: string;
-  tagKey: string;
 }
+
+/** What an attribute's menu flags gate. */
+export type FacetOperation = "group" | "select" | "sort";

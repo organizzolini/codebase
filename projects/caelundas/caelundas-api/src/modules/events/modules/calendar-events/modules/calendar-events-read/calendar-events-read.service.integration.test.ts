@@ -13,8 +13,8 @@ import {
 import { listGroupRequests } from "../../../../../../../testing/comparison/group-requests";
 import { answerAsRecorded } from "../../../../../../../testing/comparison/reads";
 import {
+  listAttributesRequests,
   listCalendarEventsRequests,
-  listTagsRequests,
 } from "../../../../../../../testing/comparison/requests";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -53,14 +53,14 @@ const CALENDAR_EVENTS = `
     calendarEvents(filtering: $filtering, grouping: $grouping, sorting: $sorting, selection: $selection, pagination: $pagination) {
       timezone
       groupPage { totalCount pageInfo { count limit: size page } nodes { levels { key label } values { field value } } }
-      eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone tags { id name path depth slug } } }
+      eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone attributes { id name path depth slug } } }
     }
   }
 `;
 
-const TAGS = `
+const ATTRIBUTES = `
   query ($filtering: [FilterItemInput!]) {
-    tags(filtering: $filtering) { id name slug values { id name slug count } }
+    attributes(filtering: $filtering) { attributes { slug count } }
   }
 `;
 
@@ -99,13 +99,13 @@ function round(_key: string, value: unknown): unknown {
 }
 
 /**
- * calendarEvents and tags over the analytical tables answer as the in-memory
+ * calendarEvents and attributes over the analytical tables answer as the in-memory
  * code did over Postgres, for windows from a month to a century.
  */
 describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   let application: EventsApplication;
   let requests: (ComparisonRequest & { document?: string })[];
-  let tags: Awaited<ReturnType<typeof seedComparison>>;
+  let attributes: Awaited<ReturnType<typeof seedComparison>>;
   let seeded: Promise<unknown> | undefined;
 
   /** March of the year only {@link seedDays} writes in. */
@@ -137,7 +137,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
   beforeAll(async () => {
     application = await startEventsApplication();
-    tags = await seedComparison(application.database);
+    attributes = await seedComparison(application.database);
     const catalog = await application.query("{ metrics { metrics { slug } } }");
     const { metrics } = (
       catalog.data as { metrics: { metrics: { slug: string }[] } }
@@ -145,7 +145,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     requests = [
       ...listCalendarEventsRequests(metrics.map(({ slug }) => slug)),
       ...listGroupRequests(),
-      ...listTagsRequests(),
+      ...listAttributesRequests(),
     ];
   }, DATABASE_TIMEOUT_MILLISECONDS * 3);
 
@@ -210,8 +210,8 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       const reads: GraphqlResponse[] = [];
       let answered: unknown;
 
-      if (name.startsWith("tags ")) {
-        const body = await application.query(TAGS, variables);
+      if (name.startsWith("attributes ")) {
+        const body = await application.query(ATTRIBUTES, variables);
         answered = body.errors ?? body.data;
       } else {
         answered = await answerAsRecorded(variables, async (read) =>
@@ -228,7 +228,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         .readUIntBE(0, 6);
 
       if (!reads.some(({ errors }) => errors !== undefined)) {
-        const expected = name.startsWith("tags ") ? 1 : reads.length;
+        const expected = name.startsWith("attributes ") ? 1 : reads.length;
         counts.push([name, statements.mock.calls.length, expected]);
       }
     }
@@ -279,13 +279,13 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     [["body"]],
     [["body", "simple-aspect"]],
     [["month"]],
-    [["during_month"]],
+    [["end_month"]],
   ])(
-    "counts the days of each %s group by grouping by during_day too, as opening it does",
+    "counts the days of each %s group by grouping by day too, as opening it does",
     async (level) => {
       expect.hasAssertions();
 
-      seeded ??= seedDays(application.database, tags);
+      seeded ??= seedDays(application.database, attributes);
       await seeded;
 
       const groups = await readGroups({
@@ -295,7 +295,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       });
       const pairs = await readGroups({
         filtering: [window],
-        grouping: [level, ["during_day"]],
+        grouping: [level, ["day"]],
         pagination: { size: 1000 },
         selection: ["events"],
       });
@@ -313,7 +313,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
               values: key === null ? level : [key],
             },
           ],
-          grouping: [["during_day"]],
+          grouping: [["day"]],
           selection: ["events"],
         });
 

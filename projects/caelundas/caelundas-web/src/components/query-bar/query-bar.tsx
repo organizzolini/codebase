@@ -26,8 +26,10 @@ import {
   SORT_MENUS,
 } from "./query-string.constants";
 
-import type { FacetFieldsFragment } from "../../graphql/generated/operations";
-import type { PageData } from "../calendar-frame/events-api.types";
+import type {
+  FacetFieldsFragment,
+  PageData,
+} from "../calendar-frame/events-api.types";
 import type { FilterDateRange } from "./components/date-facet/date-facet.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";

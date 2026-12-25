@@ -1,10 +1,10 @@
 import type {
-  FacetValueFieldsFragment,
   SortLevelInput,
   SortOrder,
 } from "../../../../../../graphql/generated/operations";
 import type {
   EventGrouping,
+  FacetValueFieldsFragment,
   FilterRule,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";

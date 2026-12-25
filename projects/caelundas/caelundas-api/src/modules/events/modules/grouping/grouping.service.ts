@@ -1,23 +1,21 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { TagsService } from "../../../tags/tags.service";
+import { AttributesService } from "../../../attributes/attributes.service";
+import { ATTRIBUTE_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 import {
-  ALL_TAGS_FIELD,
+  ALL_ATTRIBUTES_FIELD,
+  ATTRIBUTE_PREFIX,
   CALENDAR_GROUP_IDS,
-  DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
   eventGroupingSchema,
   HOURS_PER_HALF_DAY,
   NO_GROUP_RANK,
   OTHER_GROUP_LABEL,
-  TAG_PREFIX,
   WEEKDAY_NAMES,
 } from "./grouping.constants";
-import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
 
-import type { TagIndex } from "../../../tags/tags.types";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type {
   EventGroupLevel,
   EventGroupLevelInput,
@@ -32,10 +30,7 @@ import type {
 export class GroupingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly groupingPeriodsService: GroupingPeriodsService,
-    private readonly tagsService: TagsService,
-  ) {}
+  constructor(private readonly attributesService: AttributesService) {}
 
   // 🔐 Private Fields
 
@@ -43,23 +38,31 @@ export class GroupingService {
 
   // 🔏 Private Methods
 
-  /** Rejects any picked tag id kept out by isGroupable. */
-  private assertTagsAllowed(
-    tags: readonly string[],
+  /** Rejects any picked attribute id kept out by isGroupable. */
+  private assertAttributesAllowed(
+    attributes: readonly string[],
     blocked: ReadonlySet<string>,
     keyById?: ReadonlyMap<string, string>,
   ): void {
-    for (const tag of tags) {
-      if (blocked.has(tag)) {
-        this.rejectBlocked(tag, keyById);
+    for (const attribute of attributes) {
+      if (blocked.has(attribute)) {
+        this.rejectBlocked(attribute, keyById);
       }
     }
   }
 
-  /** Formats a calendar date period (`year`, `month`, `week`, or `day`), or null. */
+  /** Formats a calendar date period, from a `day` to a `century`, or null. */
   private formatDatePeriod(period: string, raw: string): null | string {
     if (period === "year" && /^\d{4}$/u.test(raw)) {
       return raw;
+    }
+
+    if (period === "decade" && /^\d{3}0$/u.test(raw)) {
+      return `${raw}s`;
+    }
+
+    if (period === "century" && /^\d{2}00$/u.test(raw)) {
+      return `${raw}s`;
     }
 
     if (period === "month" && /^\d{4}_\d{2}$/u.test(raw)) {
@@ -102,16 +105,14 @@ export class GroupingService {
     return `${String(twelveHour)} ${hour < HOURS_PER_HALF_DAY ? "AM" : "PM"}`;
   }
 
-  /** Whether a tag pick names a time period or time key rather than a stored tag. */
+  /** Whether an attribute pick names a time period or time key rather than a stored attribute. */
   private isTimeEntry(value: string): boolean {
-    const normalized = this.groupingPeriodsService.normalizeField(value);
-
     return CALENDAR_GROUP_IDS.some(
-      (id) => normalized === id || value.startsWith(`${id}_`),
+      (id) => value === id || value.startsWith(`${id}_`),
     );
   }
 
-  /** Rejects a tag id kept out by isGroupable, naming its key in the message. */
+  /** Rejects an attribute id kept out by isGroupable, naming its key in the message. */
   private rejectBlocked(
     id: string,
     keyById?: ReadonlyMap<string, string>,
@@ -119,48 +120,45 @@ export class GroupingService {
     const key = keyById?.get(id) ?? id;
 
     throw new BadRequestException(
-      `The tag ${key} cannot be grouped by: its isGroupable flag is off.`,
+      `The attribute ${key} cannot be grouped by: its isGroupable flag is off.`,
     );
   }
 
-  /** Maps the tag keys a level names to their ids; an unknown key becomes empty. */
+  /** Maps the attribute keys a level names to their ids; an unknown key becomes empty. */
   private resolveLevel(
     level: EventGroupLevelInput,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventGroupLevelInput {
     const field =
-      level.field.startsWith(TAG_FIELD_PREFIX) && level.field !== ALL_TAGS_FIELD
-        ? `${TAG_FIELD_PREFIX}${index.idByKey.get(level.field.slice(TAG_FIELD_PREFIX.length)) ?? ""}`
+      level.field.startsWith(ATTRIBUTE_FIELD_PREFIX) &&
+      level.field !== ALL_ATTRIBUTES_FIELD
+        ? `${ATTRIBUTE_FIELD_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_FIELD_PREFIX.length)) ?? ""}`
         : level.field;
     return {
       field,
-      ...(level.tags === undefined
+      ...(level.attributes === undefined
         ? {}
         : {
-            tags:
-              level.tags?.map(
-                (tag) =>
-                  index.idByKey.get(tag) ?? (this.isTimeEntry(tag) ? tag : ""),
+            attributes:
+              level.attributes?.map(
+                (attribute) =>
+                  index.idByKey.get(attribute) ??
+                  (this.isTimeEntry(attribute) ? attribute : ""),
               ) ?? null,
           }),
     };
   }
 
   /** Splits a time key into its optional edge prefix, period name and raw value. */
-  private splitKey(
-    key: string,
-  ): null | { edge: string; period: string; raw: string } {
-    const edge =
-      [DURING_FIELD_PREFIX, END_FIELD_PREFIX].find((candidate) =>
-        key.startsWith(candidate),
-      ) ?? "";
-    const rest = key.slice(edge.length);
+  private splitKey(key: string): null | { period: string; raw: string } {
+    const rest = key.startsWith(END_FIELD_PREFIX)
+      ? key.slice(END_FIELD_PREFIX.length)
+      : key;
     const separator = rest.indexOf("_");
 
     return separator === -1
       ? null
       : {
-          edge,
           period: rest.slice(0, separator),
           raw: rest.slice(separator + 1),
         };
@@ -183,13 +181,13 @@ export class GroupingService {
   public describe(
     level: EventGroupLevel | undefined,
     key: string,
-    index: TagIndex,
+    index: AttributeIndex,
   ): GroupHeading {
     if (level === undefined || key === "") {
       return { key: null, label: OTHER_GROUP_LABEL, rank: NO_GROUP_RANK };
     }
 
-    const id = level.field.startsWith(TAG_PREFIX)
+    const id = level.field.startsWith(ATTRIBUTE_PREFIX)
       ? index.idByKey.get(key)
       : undefined;
     const path = id === undefined ? undefined : index.paths.get(id);
@@ -213,22 +211,18 @@ export class GroupingService {
       return key;
     }
 
-    const { edge, period, raw } = parts;
+    const { period, raw } = parts;
     const dated = this.formatDatePeriod(period, raw);
 
     if (dated !== null) {
       return dated;
     }
 
-    if (period === "hour" && edge !== DURING_FIELD_PREFIX) {
+    if (period === "hour") {
       return this.formatHour(raw) ?? key;
     }
 
-    if (
-      period === "weekday" &&
-      edge !== DURING_FIELD_PREFIX &&
-      /^[0-6]$/u.test(raw)
-    ) {
+    if (period === "weekday" && /^[0-6]$/u.test(raw)) {
       return WEEKDAY_NAMES[Number(raw)] ?? key;
     }
 
@@ -249,11 +243,12 @@ export class GroupingService {
     }
 
     const named =
-      level.field.startsWith(TAG_FIELD_PREFIX) && level.field !== ALL_TAGS_FIELD
-        ? [level.field.slice(TAG_FIELD_PREFIX.length)]
-        : (level.tags ?? []);
+      level.field.startsWith(ATTRIBUTE_FIELD_PREFIX) &&
+      level.field !== ALL_ATTRIBUTES_FIELD
+        ? [level.field.slice(ATTRIBUTE_FIELD_PREFIX.length)]
+        : (level.attributes ?? []);
 
-    this.assertTagsAllowed(named, blocked, keyById);
+    this.assertAttributesAllowed(named, blocked, keyById);
 
     return level;
   }
@@ -265,16 +260,16 @@ export class GroupingService {
     return levels;
   }
 
-  /** Resolves tag keys to ids and rejects levels kept out by isGroupable. */
+  /** Resolves attribute keys to ids and rejects levels kept out by isGroupable. */
   public sanitize(
-    index: TagIndex,
+    index: AttributeIndex,
     levels: null | readonly EventGroupLevelInput[] | undefined,
   ): { levels: EventGroupLevelInput[] | null | undefined } {
     if (levels === null || levels === undefined) {
       return { levels };
     }
 
-    const blocked = this.tagsService.findBlocked(index, "group");
+    const blocked = this.attributesService.findBlocked(index, "group");
     const resolvedLevels = levels.map((level) =>
       this.resolveLevel(level, index),
     );
@@ -284,7 +279,7 @@ export class GroupingService {
     };
   }
 
-  /** Checks each level against isGroupable, rejecting any that name a blocked tag. */
+  /** Checks each level against isGroupable, rejecting any that name a blocked attribute. */
   public sanitizeLevels(
     levels: null | readonly EventGroupLevelInput[] | undefined,
     blocked: ReadonlySet<string>,

@@ -27,18 +27,18 @@ export interface ParsedCalendarEventsInput {
   filter: EventFilterGroup | null;
   /** Every grouping level; none for events or the whole set. */
   grouping: readonly EventGroupLevel[];
-  overlapDates: DateRange | null;
   page: Page;
   selection: ParsedSelection;
   sort: readonly SortLevel[];
+  spanDates: DateRange | null;
 }
 
 /** A validated selection, split by what each name is. */
 export interface ParsedSelection {
+  attributes: readonly string[];
   columns: readonly string[];
   eventSelection: EventSelection;
   metrics: readonly CatalogMetric[];
   /** Every name asked, once, in order. */
   names: readonly string[];
-  tags: readonly string[];
 }

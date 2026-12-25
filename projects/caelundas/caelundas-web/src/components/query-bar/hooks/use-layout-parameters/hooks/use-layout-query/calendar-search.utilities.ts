@@ -20,7 +20,7 @@ import { calendarSearchSchema } from "./calendar-search.schemas";
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   EventFilterOption,
   EventGroupField,

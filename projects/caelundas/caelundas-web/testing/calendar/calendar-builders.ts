@@ -1,8 +1,12 @@
-import type { EventGroupNode } from "../../src/components/query-bar/hooks/use-group-query/event-groups.types";
+import { toFacets } from "../../src/components/calendar-frame/events-api.utilities";
+import { DERIVED_PERIOD_ORDER } from "../../src/components/query-bar/hooks/use-group-query/event-groups.constants";
+
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
-} from "../../src/graphql/generated/operations";
+} from "../../src/components/calendar-frame/events-api.types";
+import type { EventGroupNode } from "../../src/components/query-bar/hooks/use-group-query/event-groups.types";
+import type { AttributeFieldsFragment } from "../../src/graphql/generated/operations";
 
 /**
  * A facet as the API answers it, from the fields a test cares about.
@@ -26,111 +30,25 @@ export function facet(
   };
 }
 
+/** The root every mocked attribute sits under. */
+export const ROOT_SLUG = "root_event";
+
+/** A mocked root's row. */
+export const ROOT_ROW: AttributeFieldsFragment = toTimeRow(ROOT_SLUG, "Event");
+
+/** The rows of start and end, stepped by every period. */
+export const DERIVED_ATTRIBUTE_ROWS: AttributeFieldsFragment[] = [
+  toTimeRow("start", "Start", ""),
+  toTimeRow("end", "End", "end_"),
+];
+
 /**
- * The roots the API derives from event times, always groupable.
+ * The date groups the site reads from start's and end's steps.
  */
-export const DERIVED_FACETS: readonly FacetFieldsFragment[] = [
-  ["year", "calendar", "Start / Year", "The year an event starts in", false],
-  [
-    "month",
-    "calendar-days",
-    "Start / Month",
-    "The month an event starts in",
-    false,
-  ],
-  [
-    "week",
-    "calendar-clock",
-    "Start / Week",
-    "The week, Sunday to Saturday, an event starts in",
-    false,
-  ],
-  ["day", "calendar-1", "Start / Day", "The day an event starts on", false],
-  [
-    "weekday",
-    "calendar-check",
-    "Start / Weekday",
-    "The day of the week an event starts on",
-    true,
-  ],
-  [
-    "hour",
-    "clock",
-    "Start / Hour",
-    "The hour of the day an event starts in",
-    true,
-  ],
-  ["end-year", "calendar", "End / Year", "The year an event ends in", false],
-  [
-    "end-month",
-    "calendar-days",
-    "End / Month",
-    "The month an event ends in",
-    false,
-  ],
-  [
-    "end-week",
-    "calendar-clock",
-    "End / Week",
-    "The week, Sunday to Saturday, an event ends in",
-    false,
-  ],
-  ["end-day", "calendar-1", "End / Day", "The day an event ends on", false],
-  [
-    "end-weekday",
-    "calendar-check",
-    "End / Weekday",
-    "The day of the week an event ends on",
-    false,
-  ],
-  [
-    "end-hour",
-    "clock",
-    "End / Hour",
-    "The hour of the day an event ends in",
-    false,
-  ],
-  [
-    "during-year",
-    "calendar",
-    "During / Year",
-    "The years an event covers",
-    false,
-  ],
-  [
-    "during-month",
-    "calendar-days",
-    "During / Month",
-    "The months an event covers",
-    false,
-  ],
-  [
-    "during-week",
-    "calendar-clock",
-    "During / Week",
-    "The weeks, Sunday to Saturday, an event covers",
-    false,
-  ],
-  [
-    "during-day",
-    "calendar-1",
-    "During / Day",
-    "The days an event covers",
-    false,
-  ],
-].map(([id, icon, name, note, isFilterable]) =>
-  facet({
-    icon: String(icon),
-    id: String(id),
-    isDefaultGroup: false,
-    isDerived: true,
-    isFilterable: Boolean(isFilterable),
-    isSelectable: false,
-    isSortable: false,
-    name: String(name),
-    note: String(note),
-  }),
-);
+export const DERIVED_FACETS: readonly FacetFieldsFragment[] = toFacets([
+  ROOT_ROW,
+  ...DERIVED_ATTRIBUTE_ROWS,
+]);
 
 /**
  * A facet value as the API answers it, from the fields a test cares about.
@@ -165,5 +83,33 @@ export function groupNode(
     key: fields.id,
     level: 0,
     ...fields,
+  };
+}
+
+/** A root's row, or with a step `prefix`, start's or end's under the root. */
+function toTimeRow(
+  slug: string,
+  name: string,
+  prefix?: string,
+): AttributeFieldsFragment {
+  return {
+    count: null,
+    groupingSteps:
+      prefix === undefined
+        ? null
+        : DERIVED_PERIOD_ORDER.map((period) => ({
+            slug: `${prefix}${period}`,
+          })),
+    icon: null,
+    isFilterable: false,
+    isGroupable: true,
+    isGroupingDefault: false,
+    isSelectable: true,
+    isSortable: true,
+    name,
+    note: "",
+    parents: prefix === undefined ? null : [{ slug: ROOT_SLUG }],
+    section: null,
+    slug,
   };
 }

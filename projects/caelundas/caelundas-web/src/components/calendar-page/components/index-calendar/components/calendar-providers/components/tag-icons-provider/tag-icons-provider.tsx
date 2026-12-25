@@ -2,7 +2,7 @@ import { TagIconsContext } from "../../../tag-lead/tag-lead-icons.constants";
 
 import { useTagIcons } from "./hooks/use-tag-icons/use-tag-icons";
 
-import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

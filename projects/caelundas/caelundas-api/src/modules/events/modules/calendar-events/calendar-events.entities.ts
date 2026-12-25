@@ -42,7 +42,7 @@ export class FilterItemInputEntity {
 
   @Field(() => String, {
     description:
-      "Optional rule field: a calendar field, time period, or tag key without prefix.",
+      "Optional rule field: a calendar field, time period, or attribute key without prefix.",
     nullable: true,
   })
   field?: null | string;
@@ -66,7 +66,8 @@ export class FilterItemInputEntity {
   operator?: FilterOperator | null;
 
   @Field(() => [String], {
-    description: "Rule operands such as tag keys, time keys, dates, or text.",
+    description:
+      "Rule operands such as attribute keys, time keys, dates, or text.",
     nullable: true,
   })
   values?: null | string[];
@@ -130,7 +131,7 @@ export class CalendarEventsArguments {
 export class CalendarGroupLevelEntity {
   @Field(() => String, {
     description:
-      "The level's tag or time key; null for the Other group of unmatched events.",
+      "The level's attribute or time key; null for the Other group of unmatched events.",
     nullable: true,
   })
   key!: null | string;
@@ -157,7 +158,7 @@ export class CalendarGroupEntity {
 
   @Field(() => [MetricValueEntity], {
     description:
-      "A value per selected name, in order: a metric's value, or a column's or tag's distinct count.",
+      "A value per selected name, in order: a metric's value, or a column's or attribute's distinct count.",
   })
   values!: MetricValueEntity[];
 }

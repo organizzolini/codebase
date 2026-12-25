@@ -38,10 +38,10 @@ import {
   toDays,
 } from "./hooks/use-calendar-days/calendar-days.utilities";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   DateSpan,
   EventsDataset,
+  FacetFieldsFragment,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";

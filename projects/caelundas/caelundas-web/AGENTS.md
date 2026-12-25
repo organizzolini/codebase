@@ -38,8 +38,8 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
+2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
@@ -49,7 +49,7 @@ from `@codebase/interface/testing` serves handlers on it; importing that registe
 
 The web app reads the `caelundas-api` schema through typed operations, as
 `lexico-web` does. `codegen.ts` reads the four documents in `src/graphql/operations/`
-(`calendar-events.graphql`, `tags.graphql`, `metrics.graphql`, and `skyfield.graphql`) and writes `operations.ts` (the types and typed documents) to
+(`calendar-events.graphql`, `attributes.graphql`, `metrics.graphql`, and `skyfield.graphql`) and writes `operations.ts` (the types and typed documents) to
 `src/graphql/generated/`. The generated file is
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
@@ -331,7 +331,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `during_day` too. Those count reads go out with the level's (`appendCountCalls`), every later page of one with them. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `day` and by `end_day` too: a day's events are those started by it less those ended before it (`countDays`). Those count reads go out with the level's (`appendCountCalls`), every later page of one with them. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
@@ -486,7 +486,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   keeps an open group's own bar and pulses it (`findBarClassName`, `animate-pulse`) until its subgroups replace it.
   The top level's page is the Page strip's (`findPagePlace`).
 - **One load reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
-  read through the router's query client, reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
+  read through the router's query client, reading `attributes` (folded into facets by `toFacets`), dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
   the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the month, week, day and timeline their group tree; the
   table its top-level page of groups over the table's days, or its page of events when nothing is
   grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
@@ -516,7 +516,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   out like a filter rule, a field and what to group it by. A field level groups
   by each of its values, or by the ones ticked (`tags`); picking every value
   settles into the whole field. A level may instead
-  be a date group (see Date groups below). The menu lists them as During, Start and End
+  be a date group (see Date groups below). The menu lists them as Start and End
   folders in a Date row at the top of the menu. They are computed
   by the API, never tags; how long an event lasts is the Duration field.
   `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
@@ -532,15 +532,14 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   drops the parameter. The sort follows the same rule: an empty `sort` is the
   "Tag order" sort. A `group` or `sort` that does not parse is a bad link,
   and the API refuses a name it does not know.
-- **Date groups.** The During, Start and End folders each list the periods of an
-  event's time, from `DERIVED_GROUPS` in `event-groups.constants.ts`. During lists
-  Year, Month, Week and Day, the periods it covers; Start and End list Year, Month,
-  Week, Day, Weekday and Hour, of one moment each. A start period keeps its bare id
-  (`month`, as links made before the end existed name it), an end period is
-  `end-month` and a During period is `during-month`; facets read `Start / Month`,
-  `End / Month` and `During / Month`. A field's `edge` and `period` come from
-  `DERIVED_GROUPS_BY_ID`, never from parsing its id. During puts an event in every
-  period it covers, and weeks run Sunday to Saturday, keyed by their Sunday.
+- **Date groups.** The Start and End folders each list the periods of an
+  event's time, from `DERIVED_GROUPS` in `event-groups.constants.ts`, shown where
+  the `start` and `end` rows name them as grouping steps: Century, Decade, Year,
+  Month, Week, Day, Weekday and Hour, of one moment each. A start period keeps its
+  bare id (`month`) and an end period is `end_month`; facets read `Start / Month`
+  and `End / Month`. A field's `edge` and `period` come from
+  `DERIVED_GROUPS_BY_ID`, never from parsing its id. A decade or century is named by
+  its first year, and weeks run Sunday to Saturday, keyed by their Sunday.
   `useGroupQuery(facets, { layout })` keeps only the levels the layout offers
   (`pickOfferedGroups`, `isOfferedGroup`): every field, no date group in Month,
   Week or Day, which already divide by date, only Start and End Weekday and Hour in
@@ -554,7 +553,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   and Day; Day shows Day; the timeline shows Year and Month at the year scale, Month and
   Day at the month scale, Week and Day at the week scale, and Day at the day scale. Each
   reads `Set by the <layout label> layout` as its tooltip, and none reaches the link or a query.
-  While the grouping has a Year, Month, Week or Day of During, Start or End, comparing
+  While the grouping has a Century, Decade, Year, Month, Week or Day of Start or End, comparing
   is disabled: `isComparable` is false for such a level. Weekday, Hour and tag levels
   stay comparable, as every period has the same weekdays and hours. The Display strip's
   Compare to previous period row then shows with no tick and disabled, with its note, and
@@ -667,7 +666,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link. No click may write a link the schema refuses, so every control writes through the
   strips' one `onChange`, never a writer of its own. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
-  strip, holds the picker and the arrows. `calendarEvents` and `tags` receive the visible
+  strip, holds the picker and the arrows. `calendarEvents` and `attributes` receive the visible
   window, a day wider either side, as a `date` rule first in `filtering`.
 - The `filter` search parameter is a flat list of rules in the API's shape, validated
   by `filterSchema` in `query-string.constants.ts`: a value that fails shows the error

@@ -195,7 +195,7 @@ function mapGroup({
   }
 
   return {
-    ...toDayPart(dayLevel?.key),
+    ...(dayLevel === undefined ? {} : { day: toDay(dayLevel.key) }),
     key: level?.key ?? null,
     label: level?.label ?? "",
     values: mapped,
@@ -324,13 +324,11 @@ function startFilterState(
   return { created: [], items, stack };
 }
 
-/** The day of a group counted by day, as `YYYY-MM-DD`, or nothing. */
-function toDayPart(
-  key: null | string | undefined,
-): Pick<CalendarGroupRead, "day"> {
-  return key
-    ? { day: key.slice(DAY_KEY_PREFIX.length).replaceAll("_", "-") }
-    : {};
+/** The day of a group read by its start or end day, or null for an open edge. */
+function toDay(key: null | string): null | string {
+  return key === null
+    ? null
+    : key.replace(DAY_KEY_PREFIX, "").replaceAll("_", "-");
 }
 
 /** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
@@ -344,18 +342,10 @@ function toFilterRuleItem(
     return null;
   }
 
-  const cleanedField = rawField.replace(/^(end|during)-/u, "$1_");
-  const isLiteral = /^(?:text|duration-minutes)$/u.test(cleanedField);
-  const values: string[] = [];
-
-  for (const value of rule.values ?? []) {
-    values.push(isLiteral ? value : value.replace(/^(end|during)-/u, "$1_"));
-  }
+  const values = [...(rule.values ?? [])];
 
   return {
-    ...(["", ALL_TAGS_FIELD].includes(cleanedField)
-      ? {}
-      : { field: cleanedField }),
+    ...(["", ALL_TAGS_FIELD].includes(rawField) ? {} : { field: rawField }),
     ...(rule.negated ? { negated: true } : {}),
     operator: rule.filterOperator,
     ...(values.length > 0 ? { values } : {}),

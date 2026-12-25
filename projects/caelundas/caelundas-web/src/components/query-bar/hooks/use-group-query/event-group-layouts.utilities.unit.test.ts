@@ -10,7 +10,7 @@ import {
   toOfferedGrouping,
 } from "./event-group-layouts.utilities";
 
-const day = ["during_day"];
+const day = ["end_day"];
 const hour = ["hour"];
 const planet = ["planet"];
 const sign = ["sign"];
@@ -25,15 +25,15 @@ describe("event group layouts utilities", () => {
     it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
       "offers no date group in %s",
       (layout) => {
-        expect(isOfferedGroup("during-day", layout)).toBe(false);
+        expect(isOfferedGroup("end_day", layout)).toBe(false);
         expect(isOfferedGroup("year", layout)).toBe(false);
-        expect(isOfferedGroup("end-hour", layout)).toBe(false);
+        expect(isOfferedGroup("end_hour", layout)).toBe(false);
       },
     );
 
-    it("offers the start and end weekday and hour in the timeline, and nothing of During", () => {
+    it("offers the start and end weekday and hour in the timeline, and no period a date divides by", () => {
       expect(
-        ["weekday", "hour", "end-weekday", "end-hour"].map((field) =>
+        ["weekday", "hour", "end_weekday", "end_hour"].map((field) =>
           isOfferedGroup(field, "timeline"),
         ),
       ).toStrictEqual([true, true, true, true]);
@@ -41,9 +41,9 @@ describe("event group layouts utilities", () => {
         [
           "year",
           "day",
-          "end-day",
-          "during-day",
-          "during-year",
+          "end_day",
+          "decade",
+          "end_century",
           "week",
           "month",
         ].map((field) => isOfferedGroup(field, "timeline")),
@@ -53,21 +53,22 @@ describe("event group layouts utilities", () => {
     it.each(["table", "charts", "totals"] as const)(
       "offers every date group in %s",
       (layout) => {
-        expect(isOfferedGroup("during-day", layout)).toBe(true);
-        expect(isOfferedGroup("end-month", layout)).toBe(true);
+        expect(isOfferedGroup("end_decade", layout)).toBe(true);
+        expect(isOfferedGroup("end_month", layout)).toBe(true);
         expect(isOfferedGroup("weekday", layout)).toBe(true);
       },
     );
   });
 
   describe(isComparable, () => {
-    it("is false for a year, month, week or day of During, Start or End", () => {
+    it("is false for a century, decade, year, month, week or day of Start or End", () => {
       for (const field of [
-        "during-day",
+        "day",
         "month",
-        "end-week",
+        "end_week",
         "year",
-        "during-year",
+        "decade",
+        "end_century",
       ]) {
         expect(isComparable([[field]])).toBe(false);
       }
@@ -99,7 +100,7 @@ describe("event group layouts utilities", () => {
   describe(findUnofferedPeriod, () => {
     it("names the first period the layout cannot group by", () => {
       expect(findUnofferedPeriod([planet, day, hour], "calendar-month")).toBe(
-        "during_day",
+        "end_day",
       );
       expect(findUnofferedPeriod([planet, hour], "timeline")).toBeUndefined();
     });

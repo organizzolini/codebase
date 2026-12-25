@@ -171,7 +171,7 @@ function toAttribute(row: QueryCatalogOption): QueryAttribute {
   };
 }
 
-/** A date edge and its periods, each by the API's underscored slug. */
+/** A date edge and its periods. */
 function toEdgeAttributes(row: QueryCatalogOption): QueryAttribute[] {
   const attributes = [{ ...toAttribute(row), parents: ["date"] }];
 
@@ -179,7 +179,6 @@ function toEdgeAttributes(row: QueryCatalogOption): QueryAttribute[] {
     attributes.push({
       ...toAttribute(period),
       parents: [row.slug],
-      slug: period.slug.replace("-", "_"),
       strips: ["group"],
     });
   }

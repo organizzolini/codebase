@@ -19,7 +19,7 @@ const FIELDS = createEventGroupFields([
     name: "Body",
     values: [facetValue({ count: 1, id: "body_sun", name: "Sun" })],
   }),
-  facet({ id: "during_day", isDerived: true, name: "During · Day" }),
+  facet({ id: "end_day", isDerived: true, name: "End · Day" }),
 ]);
 
 function describeLevel(): ReturnType<typeof toDescribeLevel> {
@@ -34,9 +34,9 @@ function describeLevel(): ReturnType<typeof toDescribeLevel> {
 describe("the group catalog", () => {
   describe(toDescribeLevel, () => {
     it("joins the values and the period of a mixed level", () => {
-      expect(describeLevel()(["body/body_sun", "during_day"])).toMatchObject({
-        name: "1 Body, During · Day",
-        title: "Body / Sun, During · Day",
+      expect(describeLevel()(["body/body_sun", "end_day"])).toMatchObject({
+        name: "1 Body, End · Day",
+        title: "Body / Sun, End · Day",
       });
     });
 
@@ -64,9 +64,9 @@ describe("the group catalog", () => {
       {
         children: [
           {
-            children: [{ name: "Day", slug: "during-day" }],
-            name: "During",
-            slug: "during",
+            children: [{ name: "Day", slug: "end_day" }],
+            name: "End",
+            slug: "end",
           },
         ],
         name: "Date",
@@ -85,8 +85,8 @@ describe("the group catalog", () => {
         ["sign", ["heading:Sky"], ["group"]],
         ["station", undefined, ["group"]],
         ["date", undefined, []],
-        ["during", ["date"], []],
-        ["during_day", ["during"], ["group"]],
+        ["end", ["date"], []],
+        ["end_day", ["end"], ["group"]],
       ]);
       expect(attributes[0]).toMatchObject({ defaultOpen: true });
       expect(attributes[1]?.discrete?.options).toMatchObject([
@@ -158,14 +158,14 @@ describe("the group catalog", () => {
         toGroupAttributes(
           [
             {
-              children: [{ name: "During", slug: "during" }],
+              children: [{ name: "End", slug: "end" }],
               name: "Date",
               slug: "date",
             },
           ],
           [],
         ).map(({ slug }) => slug),
-      ).toStrictEqual(["date", "during"]);
+      ).toStrictEqual(["date", "end"]);
     });
   });
 });

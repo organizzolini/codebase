@@ -1,10 +1,10 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
   EventFilterGroupInput,
   EventGrouping,
   EventsDataset,
+  FacetFieldsFragment,
   FilterRule,
   PageData,
 } from "../../../calendar-frame/events-api.types";

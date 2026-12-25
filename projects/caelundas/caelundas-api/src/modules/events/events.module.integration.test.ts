@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
-  DAY_TAGS,
+  DAY_ATTRIBUTES,
   dayCountsRequest,
   monthViewRequests,
   seedMonthView,
@@ -191,7 +191,7 @@ describe("the recorded Aspects month view", () => {
         { count: 2, page: 2 },
       ]);
 
-      for (const [index, tag] of DAY_TAGS.entries()) {
+      for (const [index, attribute] of DAY_ATTRIBUTES.entries()) {
         const expected = aliases[`c${index}`]?.groupPage.nodes.map((day) => [
           day.levels[0]?.key,
           day.values[0]?.value,
@@ -200,7 +200,7 @@ describe("the recorded Aspects month view", () => {
         expect(expected?.length).toBeGreaterThan(0);
         expect(
           pairs
-            .filter(({ levels }) => levels[0]?.key === tag)
+            .filter(({ levels }) => levels[0]?.key === attribute)
             .map(({ levels, values }) => [levels[1]?.key, values[0]?.value])
             .toSorted(([left], [right]) =>
               String(left).localeCompare(String(right)),

@@ -3,9 +3,9 @@ import { print } from "graphql";
 import { z } from "zod";
 
 import {
+  AttributesDocument,
   CalendarEventsDocument,
   MetricsDocument,
-  TagsDocument,
 } from "../../graphql/generated/operations";
 import {
   mapCalendarEventsResult,
@@ -15,6 +15,7 @@ import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
 } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import { DERIVED_GROUPS } from "../query-bar/hooks/use-group-query/event-groups.constants";
 import { DATE_FIELD } from "../query-bar/query-string.constants";
 
 import {
@@ -27,10 +28,11 @@ import {
 } from "./events-api.constants";
 
 import type {
-  FacetFieldsFragment,
+  AttributeFieldsFragment,
+  AttributesQuery,
   MetricsQuery,
-  TagsQuery,
 } from "../../graphql/generated/operations";
+import type { DerivedGroupDefinition } from "../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   CalendarEventsCall,
   CalendarEventsRead,
@@ -40,6 +42,8 @@ import type {
   EventsDataset,
   EventSelectionInput,
   EventsReadQuery,
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
   FilterRule,
   PageQuery,
   ReadOptions,
@@ -137,7 +141,7 @@ export async function findEventPage(
   return answer.eventPage;
 }
 
-/** Reads tag fields and their values through `tags`, counting events in `days` or across all events. */
+/** Reads attributes and their values through `attributes`, counting events in `days` or across all events. */
 export async function findFacets(
   client: QueryClient,
   days?: readonly [string, string],
@@ -287,16 +291,45 @@ export function toEventSelectInput(
     : { columns: chosen, tags: selected.filter((id) => !baseIds.has(id)) };
 }
 
+/** Folds the answer's flat rows into each attribute with its values, then start's and end's date groups. */
+export function toFacets(
+  rows: readonly AttributeFieldsFragment[],
+): FacetFieldsFragment[] {
+  const roots = new Set<string>();
+  const values = new Map<string, FacetValueFieldsFragment[]>();
+  const facets: FacetFieldsFragment[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow. Roots come first, then attributes, then values.
+  for (const row of rows) {
+    const [parent] = row.parents ?? [];
+
+    if (parent === undefined) {
+      roots.add(row.slug);
+    } else if (!roots.has(parent.slug)) {
+      values.get(parent.slug)?.push(toFacetValue(row));
+    } else if (row.slug !== "start" && row.slug !== "end") {
+      const list: FacetValueFieldsFragment[] = [];
+
+      values.set(row.slug, list);
+      facets.push(toFacet(row, list));
+    }
+  }
+
+  facets.push(...toDateFacets(rows));
+
+  return facets;
+}
+
 // 🔏 Private Functions
 
-/** The tags, counted over `days` or across all events. */
+/** The attributes, counted over `days` or across all events. */
 function facetsOptions(
   days?: readonly [string, string],
 ): ReadOptions<FacetFieldsFragment[]> {
   return {
     queryFn: async ({ signal }): Promise<FacetFieldsFragment[]> => {
-      const { tags }: TagsQuery = await queryApi(
-        TagsDocument,
+      const { attributes }: AttributesQuery = await queryApi(
+        AttributesDocument,
         days === undefined
           ? {}
           : {
@@ -311,9 +344,9 @@ function facetsOptions(
         { signal },
       );
 
-      return tags;
+      return toFacets(attributes.attributes);
     },
-    queryKey: ["tags", days],
+    queryKey: ["attributes", days],
   };
 }
 
@@ -324,4 +357,81 @@ function isRetried(failureCount: number, error: Error): boolean {
     (error instanceof TypeError ||
       (error.cause instanceof Response && error.cause.status >= 500))
   );
+}
+
+/** A date group: always groupable, never selected or sorted by, filtered only by the start's weekday and hour. */
+function toDateFacet({
+  description,
+  edge,
+  icon,
+  id,
+  label,
+  period,
+}: DerivedGroupDefinition): FacetFieldsFragment {
+  return {
+    icon,
+    id,
+    isDefaultGroup: false,
+    isDerived: true,
+    isFilterable:
+      edge === "start" && (period === "weekday" || period === "hour"),
+    isGroupable: true,
+    isSelectable: false,
+    isSortable: false,
+    name: label,
+    note: description,
+    section: null,
+    values: [],
+  };
+}
+
+/** The date groups among start's and end's grouping steps, in menu order. */
+function toDateFacets(
+  rows: readonly AttributeFieldsFragment[],
+): FacetFieldsFragment[] {
+  const steps = new Set<string>();
+  const facets: FacetFieldsFragment[] = [];
+
+  for (const { groupingSteps, slug } of rows) {
+    if (slug !== "start" && slug !== "end") continue;
+
+    for (const step of groupingSteps ?? []) steps.add(step.slug);
+  }
+
+  for (const group of DERIVED_GROUPS) {
+    if (steps.has(group.id)) facets.push(toDateFacet(group));
+  }
+
+  return facets;
+}
+
+/** An attribute's row, holding its values. */
+function toFacet(
+  row: AttributeFieldsFragment,
+  values: FacetValueFieldsFragment[],
+): FacetFieldsFragment {
+  return { ...toFacetFields(row), isDerived: false, values };
+}
+
+/** What a field and a value alike take from their row. */
+function toFacetFields(
+  row: AttributeFieldsFragment,
+): Omit<FacetValueFieldsFragment, "count"> {
+  return {
+    icon: row.icon,
+    id: row.slug,
+    isDefaultGroup: row.isGroupingDefault,
+    isFilterable: row.isFilterable === true,
+    isGroupable: row.isGroupable === true,
+    isSelectable: row.isSelectable === true,
+    isSortable: row.isSortable === true,
+    name: row.name,
+    note: row.note || null,
+    section: row.section,
+  };
+}
+
+/** A row in the shape menus read a value in. */
+function toFacetValue(row: AttributeFieldsFragment): FacetValueFieldsFragment {
+  return { ...toFacetFields(row), count: row.count ?? 0 };
 }

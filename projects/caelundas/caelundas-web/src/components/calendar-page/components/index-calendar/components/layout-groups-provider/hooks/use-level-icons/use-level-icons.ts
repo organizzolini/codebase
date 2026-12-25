@@ -20,7 +20,7 @@ export function useLevelIcons(): UseLevelIconsResult {
       const icons: (string | undefined)[] = [];
 
       for (const field of levelsKey === "" ? [] : levelsKey.split("|")) {
-        icons.push(derived.get(field.replace("_", "-")));
+        icons.push(derived.get(field));
       }
 
       return icons;

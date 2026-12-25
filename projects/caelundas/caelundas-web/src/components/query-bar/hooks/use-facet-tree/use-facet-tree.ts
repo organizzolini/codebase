@@ -86,7 +86,7 @@ export function useFacetTree(
 // 🔏 Private Functions
 
 /**
- * The rows, then a Date folder of the During, Start and End rows that have periods, each period in picker order.
+ * The rows, then a Date folder of the Start and End rows that have periods, each period in picker order.
  */
 function attachDateRows(
   rows: readonly QueryCatalogOption[],
@@ -95,7 +95,7 @@ function attachDateRows(
   const dates: QueryCatalogOption[] = [];
 
   // Walking the catalog, not the facets, fixes the order whatever the API sends.
-  for (const edge of ["during", "start", "end"] as const) {
+  for (const edge of ["start", "end"] as const) {
     const children: QueryCatalogOption[] = [];
 
     for (const group of DERIVED_GROUPS) {
@@ -133,7 +133,7 @@ function attachDateRows(
       icon: createElement(TagIcon, { name: "calendar" }),
       keywords: ["Date"],
       name: "Date",
-      note: "Periods an event covers, starts in or ends in.",
+      note: "Periods an event starts in or ends in.",
       slug: "date",
     },
   ];

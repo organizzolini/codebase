@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { FacetFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseTagIconsResult } from "./use-tag-icons.types";
 
 // 🧩 Hook

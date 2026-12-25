@@ -2,10 +2,10 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { SortOrder } from "@codebase/interface";
 
+import { AttributesService } from "../../../attributes/attributes.service";
 import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { METRIC_ALIASES } from "../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
-import { TagsService } from "../../../tags/tags.service";
 
 import {
   EVENT_SORT_KINDS,
@@ -13,13 +13,13 @@ import {
   RESERVED_SORT_FIELDS,
 } from "./sorting.constants";
 
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
-import type { TagIndex } from "../../../tags/tags.types";
 import type { OrderKey, SortDirection, SortLevel } from "./sorting.types";
 import type { GraphQLData, SortLevelInput } from "@codebase/interface";
 
 /**
- * Resolves what each sort level orders by, rejecting a tag whose isSortable
+ * Resolves what each sort level orders by, rejecting an attribute whose isSortable
  * flag is off, and compiles the order of events to SQL.
  */
 @Injectable()
@@ -28,7 +28,7 @@ export class SortingService {
 
   constructor(
     private readonly measuresService: MeasuresService,
-    private readonly tagsService: TagsService,
+    private readonly attributesService: AttributesService,
   ) {}
 
   // 🔐 Private Fields
@@ -42,8 +42,8 @@ export class SortingService {
     level: SortLevel,
     places: ReadonlyMap<string, string>,
   ): null | string {
-    if (level.kind === "tag") {
-      const column = places.get(level.tag);
+    if (level.kind === "attribute") {
+      const column = places.get(level.attribute);
 
       return column === undefined
         ? null
@@ -67,30 +67,30 @@ export class SortingService {
     return new BadRequestException(
       catalog.metrics.has(METRIC_ALIASES[field] ?? field)
         ? `Ungrouped, only a grouped read can sort by the metric "${field}".`
-        : `Unknown tag "${field}": a sort level orders by ${RESERVED_SORT_FIELDS.join(", ")}, a tag key, or a metric when grouped.`,
+        : `Unknown attribute "${field}": a sort level orders by ${RESERVED_SORT_FIELDS.join(", ")}, an attribute key, or a metric when grouped.`,
     );
   }
 
-  /** What one field names: a reserved field, then a tag, then a metric. */
+  /** What one field names: a reserved field, then an attribute, then a metric. */
   private resolve(
     field: string,
     direction: SortDirection,
     context: Readonly<{
       catalog: MetricCatalog;
       grouped: boolean;
-      index: TagIndex;
+      index: AttributeIndex;
     }>,
   ): SortLevel[] {
     const { catalog, grouped, index } = context;
     const reserved = RESERVED_SORT_FIELDS.find((name) => name === field);
 
-    // A group's duration is the catalog's total, clipped in a During group.
+    // A group's duration is the catalog's total.
     if (reserved !== undefined && !(grouped && reserved === "duration")) {
       return [{ direction, kind: reserved }];
     }
 
     if (reserved === undefined && index.idByKey.has(field)) {
-      return [{ direction, kind: "tag", tag: field }];
+      return [{ attribute: field, direction, kind: "attribute" }];
     }
 
     if (grouped) {
@@ -106,7 +106,7 @@ export class SortingService {
 
   /**
    * The keys that order `matched m` by the levels that order events, later
-   * keys breaking ties; `places` names each sort tag's column in `p`.
+   * keys breaking ties; `places` names each sort attribute's column in `p`.
    */
   public compileOrder(
     levels: readonly SortLevel[],
@@ -126,22 +126,25 @@ export class SortingService {
   /**
    * The place of each value of a sort's field, in rank order; none for a value.
    */
-  public listPlaces(tag: string, index: TagIndex): [string, number][] {
-    const values = index.children.get(index.idByKey.get(tag) ?? "") ?? [];
+  public listPlaces(
+    attribute: string,
+    index: AttributeIndex,
+  ): [string, number][] {
+    const values = index.children.get(index.idByKey.get(attribute) ?? "") ?? [];
 
     return values.map((id, place) => [id, place]);
   }
 
   /**
    * The levels a query was given, resolved: a field nothing answers to, or a
-   * tag the isSortable flag keeps out, is a bad request.
+   * attribute the isSortable flag keeps out, is a bad request.
    */
   public sanitize(
     levels: null | readonly GraphQLData<SortLevelInput>[] | undefined,
     context: Readonly<{
       catalog: MetricCatalog;
       grouped: boolean;
-      index: TagIndex;
+      index: AttributeIndex;
     }>,
   ): SortLevel[] {
     const { index } = context;
@@ -153,19 +156,21 @@ export class SortingService {
       ),
     );
 
-    if (!resolved.some((level) => level.kind === "tag")) {
+    if (!resolved.some((level) => level.kind === "attribute")) {
       return resolved;
     }
 
-    const blocked = this.tagsService.findBlocked(index, "sort");
+    const blocked = this.attributesService.findBlocked(index, "sort");
 
     for (const level of resolved) {
       const id =
-        level.kind === "tag" ? index.idByKey.get(level.tag) : undefined;
+        level.kind === "attribute"
+          ? index.idByKey.get(level.attribute)
+          : undefined;
 
-      if (level.kind === "tag" && id !== undefined && blocked.has(id)) {
+      if (level.kind === "attribute" && id !== undefined && blocked.has(id)) {
         throw new BadRequestException(
-          `The tag ${level.tag} cannot be sorted by: its isSortable flag is off.`,
+          `The attribute ${level.attribute} cannot be sorted by: its isSortable flag is off.`,
         );
       }
     }

@@ -40,7 +40,6 @@ type CalendarValue = CalendarGroupNode["values"][number];
  * One group bucket before sorting and pagination.
  */
 interface GroupBucket {
-  days?: readonly [string, string];
   events: FixtureEvent[];
   key: null | string;
   label: string;
@@ -64,24 +63,20 @@ const CALENDAR_FIELD_IDS = new Set([
   "weekday",
 ]);
 
-const TIME_PERIOD_IDS = new Set([
-  "day",
-  "during_day",
-  "during_month",
-  "during_week",
-  "during_year",
-  "end_day",
-  "end_hour",
-  "end_month",
-  "end_week",
-  "end_weekday",
-  "end_year",
-  "hour",
-  "month",
-  "week",
-  "weekday",
-  "year",
-]);
+const TIME_PERIOD_IDS = new Set(
+  ["", "end_"].flatMap((prefix) =>
+    [
+      "century",
+      "day",
+      "decade",
+      "hour",
+      "month",
+      "week",
+      "weekday",
+      "year",
+    ].map((period) => `${prefix}${period}`),
+  ),
+);
 
 const DISCRETE_FILTER_OPERATORS = new Set(["IS_ANY_OF", "IS_NONE_OF"]);
 
@@ -129,7 +124,6 @@ export function answerCalendarEvents(
   validateSorting(sorting, tags);
 
   const selection = parseSelection(variables.selection ?? [], tags);
-  const overlapDates = readOverlapDates(filtering);
   const filtered = events
     .filter((event) => matchesAll(event, tags, filtering))
     .toSorted(
@@ -143,7 +137,7 @@ export function answerCalendarEvents(
 
   if (grouping.length === 0 && selection.metrics.length > 0) {
     const values = selection.metrics.map((metric) =>
-      measureMetric(metric, filtered, tags, overlapDates),
+      measureMetric(metric, filtered, tags),
     );
 
     return {
@@ -160,7 +154,6 @@ export function answerCalendarEvents(
   if (grouping.length > 0) {
     const nodes = buildGroupNodes(filtered, {
       grouping,
-      overlapDates,
       selection,
       sorting,
       tags,
@@ -264,27 +257,44 @@ export function toFlags(tag: FixtureTag): {
 }
 
 /**
+ * Splits events by their start or end day, an open edge under the null key.
+ */
+function buildEdgeBuckets(
+  events: readonly FixtureEvent[],
+  field: "day" | "end_day",
+): GroupBucket[] {
+  const open = events.filter((event) =>
+    field === "day" ? event.isStartOpen : event.isEndOpen,
+  );
+  const dated = buildPeriodBuckets(
+    events.filter((event) => !open.includes(event)),
+    field,
+  );
+
+  return open.length === 0
+    ? dated
+    : [...dated, { events: open, key: null, label: "Other", rank: "" }];
+}
+
+/**
  * Builds first-level group buckets from one grouping level's entries.
  */
 function buildGroupBuckets(
   events: readonly FixtureEvent[],
   tags: CalendarApiTags,
-  rawEntries: readonly string[],
-  overlapDates: null | readonly [string, string],
+  entries: readonly string[],
 ): GroupBucket[] {
-  const entries = rawEntries.map((entry) => {
+  for (const entry of entries) {
     if (entry.startsWith("tag:")) {
       throw new Error(`Tag keys must not use the "tag:" prefix: "${entry}".`);
     }
-
-    return normalizeField(entry);
-  });
+  }
 
   if (entries.length === 1 && entries[0] !== undefined) {
     const [entry] = entries;
 
     if (TIME_PERIOD_IDS.has(entry)) {
-      return buildPeriodBuckets(events, entry, overlapDates);
+      return buildPeriodBuckets(events, entry);
     }
 
     if (isTimeKey(entry)) {
@@ -310,30 +320,29 @@ function buildGroupBuckets(
 }
 
 /**
- * The groups of one level, each split by day when `during_day` follows it; no other second level is answered.
+ * The groups of one level, each split by day when `day` or `end_day` follows it; no other second level is answered.
  */
 function buildGroupNodes(
   events: readonly FixtureEvent[],
   context: Readonly<{
     grouping: readonly (readonly string[])[];
-    overlapDates: null | readonly [string, string];
     selection: ParsedSelection;
     sorting: readonly SortLevelInput[];
     tags: CalendarApiTags;
     timezone: string;
   }>,
 ): CalendarGroupNode[] {
-  const { grouping, overlapDates, selection, sorting, tags, timezone } =
-    context;
+  const { grouping, selection, sorting, tags, timezone } = context;
   const [firstLevel = [], ...deeper] = grouping;
-  const isByDay = deeper.length === 1 && deeper[0]?.join(",") === "during_day";
+  const byDay = deeper.length === 1 ? deeper[0]?.join(",") : undefined;
+  const isByDay = byDay === "day" || byDay === "end_day";
 
   if (deeper.length > 0 && !isByDay) {
     throw new Error("The web asks for one level, or one and its days.");
   }
 
   const ordered = sortGroupBuckets(
-    buildGroupBuckets(events, tags, firstLevel, overlapDates),
+    buildGroupBuckets(events, tags, firstLevel),
     sorting,
     tags,
   );
@@ -342,12 +351,10 @@ function buildGroupNodes(
     const level = { key: bucket.key, label: bucket.label };
 
     return isByDay
-      ? buildPeriodBuckets(bucket.events, "during_day", overlapDates).map(
-          (day) => ({
-            levels: [level, { key: day.key, label: day.label }],
-            values: measureGroupBucket(day, selection, tags, timezone),
-          }),
-        )
+      ? buildEdgeBuckets(bucket.events, byDay).map((day) => ({
+          levels: [level, { key: day.key, label: day.label }],
+          values: measureGroupBucket(day, selection, tags, timezone),
+        }))
       : [
           {
             levels: [level],
@@ -358,36 +365,28 @@ function buildGroupNodes(
 }
 
 /**
- * Groups events by a derived time period (`year`, `month`, `during_day`, etc.).
+ * Groups events by a derived time period (`year`, `month`, `end_day`, etc.).
  */
 function buildPeriodBuckets(
   events: readonly FixtureEvent[],
   field: string,
-  overlapDates: null | readonly [string, string],
 ): GroupBucket[] {
   const buckets = new Map<string, GroupBucket>();
 
   for (const event of events) {
-    const keys = readDerivedKeys(event, field, overlapDates);
+    const keys = readDerivedKeys(event, field);
 
     for (const key of keys) {
       const existing = buckets.get(key);
 
       if (existing === undefined) {
-        const formatKey = field
-          .replace("end_", "end-")
-          .replace("during_", "during-");
-        const format = KEY_FORMATS_BY_FIELD.get(formatKey);
-        const days = field.startsWith("during_")
-          ? parseDuringKeyDays(key, overlapDates)
-          : undefined;
+        const format = KEY_FORMATS_BY_FIELD.get(field);
         const rawValue = key.startsWith(`${field}_`)
           ? key.slice(field.length + 1)
           : key;
         const formattedInput = rawValue.replaceAll("_", "-");
 
         buckets.set(key, {
-          ...(days === undefined ? {} : { days }),
           events: [event],
           key,
           label:
@@ -508,18 +507,8 @@ function compareGroupMetric(
   }
 
   const slug = CATALOG_SLUGS.has(metric) ? metric : "count";
-  const leftValue = measureMetric(
-    slug,
-    left.events,
-    tags,
-    left.days ?? null,
-  ).value;
-  const rightValue = measureMetric(
-    slug,
-    right.events,
-    tags,
-    right.days ?? null,
-  ).value;
+  const leftValue = measureMetric(slug, left.events, tags).value;
+  const rightValue = measureMetric(slug, right.events, tags).value;
 
   if (leftValue === null || rightValue === null) {
     return Number(leftValue === null) - Number(rightValue === null);
@@ -616,13 +605,11 @@ function firstMatchingRank(
 }
 
 /**
- * Whether a string looks like a time key (`month_2026_03`, `during_day_2026_03_04`, etc.).
+ * Whether a string looks like a time key (`month_2026_03`, `end_day_2026_03_04`, etc.).
  */
 function isTimeKey(value: string): boolean {
-  const normalized = normalizeField(value);
-
-  return /^(?:end_|during_)?(?:year|month|week|day|weekday|hour)_.+/u.test(
-    normalized,
+  return /^(?:end_)?(?:century|decade|year|month|week|day|weekday|hour)_.+/u.test(
+    value,
   );
 }
 
@@ -771,42 +758,9 @@ function matchesNumeric(
 }
 
 /**
- * Evaluates a time key (`<period>_<value>`, `end_<period>_<value>`, `during_<period>_<value>`).
+ * Evaluates a time key (`<period>_<value>`, `end_<period>_<value>`).
  */
-function matchesTimeKey(event: FixtureEvent, rawKey: string): boolean {
-  const key = normalizeField(rawKey);
-  const startDay = readLocalDay(event.start, event.timezone);
-  const endDay = readLocalDay(event.end, event.timezone);
-
-  if (key.startsWith("during_day_")) {
-    const day = key.slice("during_day_".length).replaceAll("_", "-");
-
-    return endDay >= day && startDay <= day;
-  }
-
-  if (key.startsWith("during_week_")) {
-    const weekStart = key.slice("during_week_".length).replaceAll("_", "-");
-    const weekEnd = new Date(
-      Date.parse(`${weekStart}T00:00:00Z`) + 6 * 86_400_000,
-    )
-      .toISOString()
-      .slice(0, 10);
-
-    return endDay >= weekStart && startDay <= weekEnd;
-  }
-
-  if (key.startsWith("during_month_")) {
-    const month = key.slice("during_month_".length).replaceAll("_", "-");
-
-    return endDay.slice(0, 7) >= month && startDay.slice(0, 7) <= month;
-  }
-
-  if (key.startsWith("during_year_")) {
-    const year = key.slice("during_year_".length);
-
-    return endDay.slice(0, 4) >= year && startDay.slice(0, 4) <= year;
-  }
-
+function matchesTimeKey(event: FixtureEvent, key: string): boolean {
   if (key.startsWith("end_")) {
     const rest = key.slice("end_".length);
     const separator = rest.indexOf("_");
@@ -845,9 +799,7 @@ function measureGroupBucket(
   const result: CalendarValue[] = [];
 
   for (const metric of selection.metrics) {
-    result.push(
-      measureMetric(metric, bucket.events, tags, bucket.days ?? null),
-    );
+    result.push(measureMetric(metric, bucket.events, tags));
   }
 
   for (const column of selection.columns) {
@@ -874,7 +826,6 @@ function measureMetric(
   slug: string,
   events: readonly FixtureEvent[],
   tags: CalendarApiTags,
-  days: null | readonly [string, string],
 ): CalendarValue {
   const durations = events.map((event) =>
     Math.round(
@@ -981,24 +932,11 @@ function measureMetric(
       break;
     }
     default: {
-      value = days === null ? totalDuration : events.length;
+      value = totalDuration;
     }
   }
 
   return { field: slug, value };
-}
-
-/**
- * Normalizes legacy hyphenated `end-` / `during-` prefixes to underscore form.
- */
-function normalizeField(field: string): string {
-  if (field.startsWith("end-")) {
-    return `end_${field.slice("end-".length)}`;
-  }
-
-  return field.startsWith("during-")
-    ? `during_${field.slice("during-".length)}`
-    : field;
 }
 
 /**
@@ -1047,48 +985,6 @@ function orderUngroupedEvents(
 }
 
 /**
- * Parses `during_day_YYYY_MM_DD` / `during_week_YYYY_MM_DD` / `during_month_YYYY_MM` / `during_year_YYYY` to day bounds.
- */
-function parseDuringKeyDays(
-  key: string,
-  overlapDates: null | readonly [string, string],
-): readonly [string, string] | undefined {
-  let bounds: [string, string] | undefined;
-
-  if (key.startsWith("during_day_")) {
-    const day = key.slice("during_day_".length).replaceAll("_", "-");
-
-    bounds = [day, day];
-  } else if (key.startsWith("during_week_")) {
-    const weekStart = key.slice("during_week_".length).replaceAll("_", "-");
-    const weekEnd = new Date(
-      Date.parse(`${weekStart}T00:00:00Z`) + 6 * 86_400_000,
-    )
-      .toISOString()
-      .slice(0, 10);
-
-    bounds = [weekStart, weekEnd];
-  } else if (key.startsWith("during_month_")) {
-    const month = key.slice("during_month_".length).replaceAll("_", "-");
-
-    bounds = [`${month}-01`, `${month}-31`];
-  } else if (key.startsWith("during_year_")) {
-    const year = key.slice("during_year_".length);
-
-    bounds = [`${year}-01-01`, `${year}-12-31`];
-  }
-
-  if (bounds === undefined || overlapDates === null) {
-    return bounds;
-  }
-
-  return [
-    bounds[0].localeCompare(overlapDates[0]) > 0 ? bounds[0] : overlapDates[0],
-    bounds[1].localeCompare(overlapDates[1]) < 0 ? bounds[1] : overlapDates[1],
-  ];
-}
-
-/**
  * Validates and splits selected names into columns, tags and metrics: a column first, then a tag, then a metric.
  */
 function parseSelection(
@@ -1134,89 +1030,7 @@ function parseSelection(
 /**
  * Derived group keys for one event and normalized period field.
  */
-function readDerivedKeys(
-  event: FixtureEvent,
-  field: string,
-  overlapDates: null | readonly [string, string],
-): string[] {
-  if (field.startsWith("during_")) {
-    const period = field.slice("during_".length);
-    const startDay = readLocalDay(event.start, event.timezone);
-    const endDay = readLocalDay(event.end, event.timezone);
-    const from =
-      overlapDates !== null && overlapDates[0] > startDay
-        ? overlapDates[0]
-        : startDay;
-    const to =
-      overlapDates !== null && overlapDates[1] < endDay
-        ? overlapDates[1]
-        : endDay;
-    const keys: string[] = [];
-
-    if (period === "day") {
-      for (
-        let day = from;
-        day <= to;
-        day = new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000)
-          .toISOString()
-          .slice(0, 10)
-      ) {
-        keys.push(`during_day_${day.replaceAll("-", "_")}`);
-      }
-
-      return keys;
-    }
-
-    if (period === "week") {
-      const startInstant = Date.parse(`${from}T00:00:00Z`);
-      const weekOffset = new Date(startInstant).getUTCDay() * 86_400_000;
-
-      for (
-        let weekStart = new Date(startInstant - weekOffset)
-          .toISOString()
-          .slice(0, 10);
-        from <= to && weekStart <= to;
-        weekStart = new Date(
-          Date.parse(`${weekStart}T00:00:00Z`) + 7 * 86_400_000,
-        )
-          .toISOString()
-          .slice(0, 10)
-      ) {
-        keys.push(`during_week_${weekStart.replaceAll("-", "_")}`);
-      }
-
-      return keys;
-    }
-
-    if (period === "month") {
-      for (
-        let current = `${from.slice(0, 7)}-01`;
-        current <= to;
-        current = new Date(
-          Date.UTC(Number(current.slice(0, 4)), Number(current.slice(5, 7)), 1),
-        )
-          .toISOString()
-          .slice(0, 10)
-      ) {
-        keys.push(`during_month_${current.slice(0, 7).replaceAll("-", "_")}`);
-      }
-
-      return keys;
-    }
-
-    if (period === "year") {
-      for (
-        let year = Number(from.slice(0, 4));
-        year <= Number(to.slice(0, 4));
-        year += 1
-      ) {
-        keys.push(`during_year_${String(year)}`);
-      }
-
-      return keys;
-    }
-  }
-
+function readDerivedKeys(event: FixtureEvent, field: string): string[] {
   const isEnd = field.startsWith("end_");
   const prefix = isEnd ? "end_" : "";
   const period = isEnd ? field.slice("end_".length) : field;
@@ -1225,8 +1039,14 @@ function readDerivedKeys(
   const date = new Date(`${day}T00:00:00Z`);
 
   switch (period) {
+    case "century": {
+      return [`${prefix}century_${day.slice(0, 2)}00`];
+    }
     case "day": {
       return [`${prefix}day_${day.replaceAll("-", "_")}`];
+    }
+    case "decade": {
+      return [`${prefix}decade_${day.slice(0, 3)}0`];
     }
     case "hour": {
       return [`${prefix}hour_${readLocalHour(instant, event.timezone)}`];
@@ -1262,8 +1082,14 @@ function readEdgeKey(
   const date = new Date(`${day}T00:00:00Z`);
 
   switch (period) {
+    case "century": {
+      return `${day.slice(0, 2)}00`;
+    }
     case "day": {
       return day.replaceAll("-", "_");
+    }
+    case "decade": {
+      return `${day.slice(0, 3)}0`;
     }
     case "hour": {
       return readLocalHour(instant, timezone);
@@ -1349,30 +1175,6 @@ function readLocalHour(instant: string, timezone: string): string {
   }
 
   return format.format(new Date(instant));
-}
-
-/**
- * Extracts overlap date bounds from a top-level positive `date` rule.
- */
-function readOverlapDates(
-  items: readonly FilterItemInput[],
-): null | readonly [string, string] {
-  for (const item of items) {
-    if (
-      item.field === "date" &&
-      item.operator === "BETWEEN" &&
-      item.negated !== true &&
-      item.values?.length === 2
-    ) {
-      const [first, last] = item.values;
-
-      if (first !== undefined && last !== undefined) {
-        return [first, last];
-      }
-    }
-  }
-
-  return null;
 }
 
 /**
@@ -1559,7 +1361,7 @@ function validateFilterItem(
   const operator = item.operator ?? "IS_ANY_OF";
   const values = item.values ?? [];
   const isCalendarField = CALENDAR_FIELD_IDS.has(field);
-  const isPeriodField = TIME_PERIOD_IDS.has(normalizeField(field));
+  const isPeriodField = TIME_PERIOD_IDS.has(field);
   const isTagOperator = DISCRETE_FILTER_OPERATORS.has(operator);
 
   if (!isCalendarField && isTagOperator) {
@@ -1601,7 +1403,7 @@ function validateGrouping(
         throw new Error(`Tag keys must not use the "tag:" prefix: "${entry}".`);
       }
 
-      if (TIME_PERIOD_IDS.has(normalizeField(entry)) || isTimeKey(entry)) {
+      if (TIME_PERIOD_IDS.has(entry) || isTimeKey(entry)) {
         continue;
       }
 

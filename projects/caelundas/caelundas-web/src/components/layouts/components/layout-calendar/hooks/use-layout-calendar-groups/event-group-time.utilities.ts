@@ -1,6 +1,5 @@
 import { OPEN_EDGE_TIMES } from "../../../../../calendar-frame/events-api.constants";
 import {
-  DAYS_PER_WEEK,
   HOURS_PER_HALF_DAY,
   LOCAL_DAY_FORMATS,
   LOCAL_HOUR_FORMATS,
@@ -24,10 +23,12 @@ export function formatTimeKey(key: string): string {
     return key;
   }
 
-  const period = owner.replace(/^(during|end)_/u, "");
+  const period = owner.replace(/^end_/u, "");
   const raw = key.slice(owner.length + 1);
   const formatters: Readonly<Record<string, (value: string) => string>> = {
+    century: (value) => `${value}s`,
     day: formatDayHeading,
+    decade: (value) => `${value}s`,
     hour: formatHourHeading,
     month: formatMonthHeading,
     week: formatWeekHeading,
@@ -46,28 +47,21 @@ export function matchTimeEntry(
   owner: string,
   normalized: string,
 ): string[] {
-  const edges: Readonly<Record<string, readonly Date[]>> = {
-    during: [event.start, event.end],
-    end: [event.end],
-  };
+  const edge = owner.startsWith("end_") ? event.end : event.start;
 
-  if (
-    (edges[owner.split("_")[0] ?? ""] ?? [event.start]).some((edge) =>
-      OPEN_EDGE_TIMES.has(edge.getTime()),
-    )
-  ) {
+  if (OPEN_EDGE_TIMES.has(edge.getTime())) {
     return [];
   }
 
   const readers: Readonly<
     Record<string, (record: CalendarEventRecord) => string[]>
   > = {
+    century: readStartCenturyKey,
     day: readStartDayKey,
-    during_day: readCoveredDays,
-    during_month: readCoveredMonths,
-    during_week: readCoveredWeeks,
-    during_year: readCoveredYears,
+    decade: readStartDecadeKey,
+    end_century: readEndCenturyKey,
     end_day: readEndDayKey,
+    end_decade: readEndDecadeKey,
     end_hour: readEndHourKey,
     end_month: readEndMonthKey,
     end_week: readEndWeekKey,
@@ -107,7 +101,7 @@ export function ownerOfTimeKey(key: string): string | undefined {
     return undefined;
   }
 
-  const period = best.replace(/^(during|end)_/u, "");
+  const period = best.replace(/^end_/u, "");
   const raw = key.slice(best.length + 1);
 
   return TIME_KEY_VALUE_PATTERNS[period]?.test(raw) === true ? best : undefined;
@@ -203,103 +197,12 @@ function readCachedHour(instant: Date, timezone: string): number {
 }
 
 /**
- * Lists every `during_day_*` key an event covers.
+ * Reads an event's `end_century_*` key.
  */
-function readCoveredDays(event: CalendarEventRecord): string[] {
-  const first =
-    event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-  const last = readCachedDay(event.end, event.timezone);
-  const keys: string[] = [];
-
-  for (
-    let current = first;
-    first <= last && current <= last;
-    current = new Date(
-      Date.parse(`${current}T00:00:00Z`) + MILLISECONDS_PER_DAY,
-    )
-      .toISOString()
-      .slice(0, 10)
-  ) {
-    keys.push(`during_day_${current.replaceAll("-", "_")}`);
-  }
-
-  return keys;
-}
-
-/**
- * Lists every `during_month_*` key an event covers.
- */
-function readCoveredMonths(event: CalendarEventRecord): string[] {
-  const first =
-    event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-  const last = readCachedDay(event.end, event.timezone);
-  const keys: string[] = [];
-
-  for (
-    let current = `${first.slice(0, 7)}-01`;
-    first <= last && current <= last;
-    current = new Date(
-      Date.UTC(Number(current.slice(0, 4)), Number(current.slice(5, 7)), 1),
-    )
-      .toISOString()
-      .slice(0, 10)
-  ) {
-    keys.push(`during_month_${current.slice(0, 4)}_${current.slice(5, 7)}`);
-  }
-
-  return keys;
-}
-
-/**
- * Lists every `during_week_*` key an event covers.
- */
-function readCoveredWeeks(event: CalendarEventRecord): string[] {
-  const first =
-    event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-  const last = readCachedDay(event.end, event.timezone);
-  const startInstant = Date.parse(`${first}T00:00:00Z`);
-  const firstSunday = new Date(
-    startInstant - new Date(startInstant).getUTCDay() * MILLISECONDS_PER_DAY,
-  )
-    .toISOString()
-    .slice(0, 10);
-  const keys: string[] = [];
-
-  for (
-    let current = firstSunday;
-    first <= last && current <= last;
-    current = new Date(
-      Date.parse(`${current}T00:00:00Z`) + DAYS_PER_WEEK * MILLISECONDS_PER_DAY,
-    )
-      .toISOString()
-      .slice(0, 10)
-  ) {
-    keys.push(`during_week_${current.replaceAll("-", "_")}`);
-  }
-
-  return keys;
-}
-
-/**
- * Lists every `during_year_*` key an event covers.
- */
-function readCoveredYears(event: CalendarEventRecord): string[] {
-  const first =
-    event.startLocalDay ?? readCachedDay(event.start, event.timezone);
-  const last = readCachedDay(event.end, event.timezone);
-  const keys: string[] = [];
-
-  for (
-    let current = `${first.slice(0, 4)}-01-01`;
-    first <= last && current <= last;
-    current = new Date(Date.UTC(Number(current.slice(0, 4)) + 1, 0, 1))
-      .toISOString()
-      .slice(0, 10)
-  ) {
-    keys.push(`during_year_${current.slice(0, 4)}`);
-  }
-
-  return keys;
+function readEndCenturyKey(event: CalendarEventRecord): string[] {
+  return [
+    `end_century_${readCachedDay(event.end, event.timezone).slice(0, 2)}00`,
+  ];
 }
 
 /**
@@ -308,6 +211,15 @@ function readCoveredYears(event: CalendarEventRecord): string[] {
 function readEndDayKey(event: CalendarEventRecord): string[] {
   return [
     `end_day_${readCachedDay(event.end, event.timezone).replaceAll("-", "_")}`,
+  ];
+}
+
+/**
+ * Reads an event's `end_decade_*` key.
+ */
+function readEndDecadeKey(event: CalendarEventRecord): string[] {
+  return [
+    `end_decade_${readCachedDay(event.end, event.timezone).slice(0, 3)}0`,
   ];
 }
 
@@ -361,12 +273,30 @@ function readEndYearKey(event: CalendarEventRecord): string[] {
 }
 
 /**
+ * Reads an event's `century_*` key.
+ */
+function readStartCenturyKey(event: CalendarEventRecord): string[] {
+  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
+
+  return [`century_${day.slice(0, 2)}00`];
+}
+
+/**
  * Reads an event's `day_*` key.
  */
 function readStartDayKey(event: CalendarEventRecord): string[] {
   const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
 
   return [`day_${day.replaceAll("-", "_")}`];
+}
+
+/**
+ * Reads an event's `decade_*` key.
+ */
+function readStartDecadeKey(event: CalendarEventRecord): string[] {
+  const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
+
+  return [`decade_${day.slice(0, 3)}0`];
 }
 
 /**

@@ -118,8 +118,8 @@ export interface CalendarGroupPageRead {
  * One group as a read answered it.
  */
 export interface CalendarGroupRead {
-  /** The `during_day` level's day, on a read grouped by it too. */
-  day?: string;
+  /** The second level's day, open edges null, on a day read. */
+  day?: null | string;
   key: null | string;
   label: string;
   values: MetricValue[];
@@ -129,9 +129,12 @@ export interface CalendarGroupRead {
  * A level's count reads, and where their counts go.
  */
 export interface CountSlot {
-  days: {
+  /** Where each group's start and end days were read, when counted. */
+  days: null | {
     byKey: Map<null | string, { count: number; day: string }[]>;
-    pages: number[];
+    ends: number[];
+    starts: number[];
+    window: DayWindow;
   };
   spans: { byKey: Map<null | string, number[]>; reads: number[][] };
 }
@@ -142,6 +145,20 @@ export interface CountSlot {
 export interface DateSpan {
   end: Date;
   start: Date;
+}
+
+/** A group's events beginning or ending on a day; null is open. */
+export interface DayEdge {
+  count: number;
+  day: null | string;
+}
+
+/**
+ * The first and last day counted, as `YYYY-MM-DD`.
+ */
+export interface DayWindow {
+  first: string;
+  last: string;
 }
 
 /**
@@ -216,6 +233,41 @@ export interface EventsReadQuery {
 }
 
 /**
+ * An attribute or date group with its values, as menus read it.
+ */
+export interface FacetFieldsFragment {
+  icon: null | string;
+  id: string;
+  isDefaultGroup: boolean;
+  isDerived: boolean;
+  isFilterable: boolean;
+  isGroupable: boolean;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  section: null | string;
+  values: FacetValueFieldsFragment[];
+}
+
+/**
+ * One value of an attribute, with the events that carry it.
+ */
+export interface FacetValueFieldsFragment {
+  count: number;
+  icon: null | string;
+  id: string;
+  isDefaultGroup: boolean;
+  isFilterable: boolean;
+  isGroupable: boolean;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  section: null | string;
+}
+
+/**
  * One filter rule as the link and the API spell it.
  */
 export interface FilterRule {
@@ -238,7 +290,8 @@ export interface GroupBatchRead {
 export interface GroupExtras {
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
-  days?: boolean | null | undefined;
+  /** The days each group counts its events on. */
+  days?: DayWindow | null | undefined;
   metrics?: null | string[] | undefined;
   /** Spans whose running events each group counts. */
   spans?: readonly EventSpan[] | undefined;

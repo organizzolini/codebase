@@ -278,22 +278,22 @@ describe("calendar search", () => {
           "sign-portion",
           "simple-aspect",
           "direction",
+          "century",
+          "decade",
           "year",
           "month",
           "week",
           "day",
           "weekday",
           "hour",
-          "end-year",
-          "end-month",
-          "end-week",
-          "end-day",
-          "end-weekday",
-          "end-hour",
-          "during-year",
-          "during-month",
-          "during-week",
-          "during-day",
+          "end_century",
+          "end_decade",
+          "end_year",
+          "end_month",
+          "end_week",
+          "end_day",
+          "end_weekday",
+          "end_hour",
         ]);
         expect(fieldOf("body")).toMatchObject({
           isDefault: false,
@@ -328,21 +328,12 @@ describe("calendar search", () => {
       });
 
       it("describes a derived field the page has no period for, with no edge", () => {
-        const [decade] = createEventGroupFields([
-          createFacet({ id: "decade", isDerived: true, name: "Decade" }),
+        const [field] = createEventGroupFields([
+          createFacet({ id: "fortnight", isDerived: true, name: "Fortnight" }),
         ]);
 
-        expect(decade?.label).toBe("Decade");
-        expect(decade?.edge).toBeUndefined();
-      });
-
-      it("names a period a During group covers, nested beneath During", () => {
-        expect(fieldOf("during-month")).toMatchObject({
-          description: "The months an event covers",
-          edge: "during",
-          label: "During / Month",
-          menuLabel: "Month",
-        });
+        expect(field?.label).toBe("Fortnight");
+        expect(field?.edge).toBeUndefined();
       });
 
       it("names a period of the start and of the end, nested beneath their edge", () => {
@@ -352,7 +343,7 @@ describe("calendar search", () => {
           label: "Start / Month",
           menuLabel: "Month",
         });
-        expect(fieldOf("end-month")).toMatchObject({
+        expect(fieldOf("end_month")).toMatchObject({
           description: "The month an event ends in",
           edge: "end",
           label: "End / Month",

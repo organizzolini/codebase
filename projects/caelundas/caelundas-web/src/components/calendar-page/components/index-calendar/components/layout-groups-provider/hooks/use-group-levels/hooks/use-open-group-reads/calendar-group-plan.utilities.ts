@@ -1,4 +1,8 @@
-import { COUNT_PAGE_SIZE } from "../../../../../../../../../calendar-frame/events-api.constants";
+import {
+  COUNT_PAGE_SIZE,
+  DAY_MILLISECONDS,
+  DAY_READ_LEVELS,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
 import { DATE_FIELD } from "../../../../../../../../../query-bar/query-string.constants";
 import {
   toCalendarInputQuery,
@@ -12,6 +16,8 @@ import type {
   CalendarEventsRead,
   CalendarGroupRead,
   CountSlot,
+  DayEdge,
+  DayWindow,
   GroupExtras,
   GroupNodeRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -25,12 +31,14 @@ import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree
 
 // 🌎 Public Functions
 
-/** Adds to `into` a level's count reads: through each span a bar draws, then by day when asked. */
+/** Adds to `into` a level's count reads: through each span, then by start and end day. */
 export function appendCountCalls(
   { filtering, grouping }: CalendarEventsCall,
-  { days, spans = [] }: GroupExtras = {},
+  extras: GroupExtras | undefined,
   into: CalendarEventsCall[],
 ): void {
+  const { days, spans = [] } = { ...extras };
+
   if (!Array.isArray(grouping) || grouping.length === 0) {
     return;
   }
@@ -54,28 +62,14 @@ export function appendCountCalls(
     });
   }
 
-  if (days === true) {
-    into.push({
-      filtering: rules,
-      grouping: [...grouping, ["during_day"]],
-      pagination,
-      selection,
-    });
-  }
-}
-
-/** Gives each group its events on every day, from the pages of its level's day read. */
-export function applyDayCounts(
-  slots: readonly CountSlot[],
-  groups: readonly (readonly CalendarGroupRead[])[],
-): void {
-  for (const { days } of slots) {
-    for (const at of days.pages) {
-      for (const { day, key, values } of groups[at] ?? []) {
-        const count = Number(values[0]?.value);
-
-        days.byKey.get(key)?.push({ count, day: String(day) });
-      }
+  if (days) {
+    for (const level of DAY_READ_LEVELS) {
+      into.push({
+        filtering: rules,
+        grouping: [...grouping, [level]],
+        pagination,
+        selection,
+      });
     }
   }
 }
@@ -94,6 +88,26 @@ export function applySpanCounts(
       }
     }
   }
+}
+
+/** The events running each day of the window, from how that count changes. */
+export function countDays(
+  changes: ReadonlyMap<string, number>,
+  { first, last }: DayWindow,
+): { count: number; day: string }[] {
+  const counts: { count: number; day: string }[] = [];
+  const end = Date.parse(last);
+  let running = 0;
+
+  for (let at = Date.parse(first); at <= end; at += DAY_MILLISECONDS) {
+    const day = new Date(at).toISOString().slice(0, 10);
+
+    running += changes.get(day) ?? 0;
+
+    if (running > 0) counts.push({ count: running, day });
+  }
+
+  return counts;
 }
 
 /** Appends to `calls` the later pages of a level's count reads, and says where every page sits. */
@@ -205,24 +219,77 @@ export function planGroupTree(
   };
 }
 
-/** Starts each group's day counts, when days are counted: their read is the level's last. */
+/** Each group's days at one edge, from the pages of its read. */
+export function readDayEdges(
+  groups: readonly (readonly CalendarGroupRead[])[],
+  pages: readonly number[],
+): Map<null | string, DayEdge[]> {
+  const edges = new Map<null | string, DayEdge[]>();
+
+  for (const at of pages) {
+    for (const { day = null, key, values } of groups[at] ?? []) {
+      const found = edges.get(key) ?? [];
+
+      found.push({ count: Number(values[0]?.value), day });
+      edges.set(key, found);
+    }
+  }
+
+  return edges;
+}
+
+/**
+ * How the running count changes from `first`: up on a start day, down after
+ * an end. Open edges never change.
+ */
+export function toDayChanges(
+  { ends, starts }: Readonly<Record<"ends" | "starts", readonly DayEdge[]>>,
+  first: string,
+): Map<string, number> {
+  const changes = new Map<string, number>();
+
+  for (const { count, day } of starts) {
+    const at = day === null || day < first ? first : day;
+
+    changes.set(at, (changes.get(at) ?? 0) + count);
+  }
+
+  for (const { count, day } of ends) {
+    if (day === null) continue;
+
+    const after = Math.max(
+      Date.parse(day) + DAY_MILLISECONDS,
+      Date.parse(first),
+    );
+    const at = new Date(after).toISOString().slice(0, 10);
+
+    changes.set(at, (changes.get(at) ?? 0) - count);
+  }
+
+  return changes;
+}
+
+/** Starts each group's day counts, when days are counted: their reads are the level's last. */
 export function toDayRead(
   nodes: readonly GroupNodeRead[],
   reads: readonly number[][],
   extras: GroupExtras | undefined,
 ): CountSlot["days"] {
-  const byKey: CountSlot["days"]["byKey"] = new Map();
+  const window = extras?.days;
 
-  if (extras?.days !== true) {
-    return { byKey, pages: [] };
+  if (!window) {
+    return null;
   }
+
+  const byKey = new Map<null | string, { count: number; day: string }[]>();
+  const [starts = [], ends = []] = reads.slice(-DAY_READ_LEVELS.length);
 
   for (const node of nodes) {
     node.dayCounts = [];
     byKey.set(node.key, node.dayCounts);
   }
 
-  return { byKey, pages: reads.at(-1) ?? [] };
+  return { byKey, ends, starts, window };
 }
 
 /** Starts each group's span counts at 0, one a span, in the order the spans were asked. */

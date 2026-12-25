@@ -388,7 +388,7 @@ describe(loadCalendar, () => {
       ).toStrictEqual(LEVELS);
       expect(data.events).toStrictEqual([]);
       expect(data.emptiness).toBeNull();
-      expect(data.groups?.query.extras).toMatchObject({ days: true });
+      expect(data.groups?.query.extras).toHaveProperty("days.first");
       expect(data.groups?.query.extras?.spans).not.toHaveLength(0);
     });
 
@@ -403,7 +403,7 @@ describe(loadCalendar, () => {
         api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
       ).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
-      expect(data.groups?.query.extras).toMatchObject({ days: true });
+      expect(data.groups?.query.extras).toHaveProperty("days.first");
     });
 
     it.each(["charts", "totals"] as const)(
@@ -978,7 +978,7 @@ describe(loadCalendar, () => {
   });
 
   describe("a date group the layout does not offer", () => {
-    const DORMANT = ["during_day"];
+    const DORMANT = ["end_day"];
 
     it("loads a link with no layout and no group as it does the month, on a desktop", async () => {
       const api = serveCalendarApi();
@@ -1275,7 +1275,7 @@ describe(loadCalendar, () => {
       // The days are counted by a read of the same groups, grouped by them too.
       expect(
         layoutCalendarCalls(api).map((call) => call.grouping),
-      ).toContainEqual([expect.any(Array), ["during_day"]]);
+      ).toContainEqual([expect.any(Array), ["end_day"]]);
       expect(
         readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(
@@ -1355,7 +1355,7 @@ describe(loadCalendar, () => {
         api.requests.calendarEvents
           .slice(0, afterMonth)
           .map((call) => call.grouping),
-      ).toContainEqual([expect.any(Array), ["during_day"]]);
+      ).toContainEqual([expect.any(Array), ["end_day"]]);
 
       setViewportWidth(375);
       await loadCalendar(client, { ...GROUPED });

@@ -94,9 +94,8 @@ function listNamedFields(
 ): EventGroupField[] {
   const named: EventGroupField[] = [];
 
-  // A date group is named by its underscored slug.
   for (const field of fields) {
-    const ids = new Set([field.id, field.id.replace("-", "_")]);
+    const ids = new Set([field.id]);
 
     for (const value of field.values) ids.add(value.id);
 

@@ -1,4 +1,4 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../use-group-query/event-groups.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { QueryCatalogOption } from "@codebase/presentation";

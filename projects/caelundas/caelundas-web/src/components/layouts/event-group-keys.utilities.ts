@@ -50,14 +50,11 @@ export function readGroupKeys(
     return readSingleTagKey(event, first, tags);
   }
 
-  const normalized = first.replace(/^(end|during)-/u, "$1_");
-  const owner = TIME_PERIOD_SET.has(normalized)
-    ? normalized
-    : ownerOfTimeKey(normalized);
+  const owner = TIME_PERIOD_SET.has(first) ? first : ownerOfTimeKey(first);
 
   return owner === undefined
     ? readSingleTagKey(event, first, tags)
-    : matchTimeEntry(event, owner, normalized);
+    : matchTimeEntry(event, owner, first);
 }
 
 // 🔏 Private Functions
@@ -151,13 +148,10 @@ function readNamedEntries(
       continue;
     }
 
-    const normalized = entry.replace(/^(end|during)-/u, "$1_");
-    const owner = TIME_PERIOD_SET.has(normalized)
-      ? normalized
-      : ownerOfTimeKey(normalized);
+    const owner = TIME_PERIOD_SET.has(entry) ? entry : ownerOfTimeKey(entry);
 
     if (owner !== undefined) {
-      for (const matched of matchTimeEntry(event, owner, normalized)) {
+      for (const matched of matchTimeEntry(event, owner, entry)) {
         timeKeys.add(matched);
       }
     } else if (eventTags.has(entry)) {

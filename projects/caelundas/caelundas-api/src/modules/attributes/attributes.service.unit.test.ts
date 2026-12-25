@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTags, TAGS_PROVIDERS } from "../../../testing/tags/tag-index";
+import {
+  ATTRIBUTES_PROVIDERS,
+  createAttributes,
+} from "../../../testing/attributes/attribute-index";
 
-import { TagsService } from "./tags.service";
+import { AttributesService } from "./attributes.service";
 
-import type { TagSpec } from "../../../testing/tags/tag-index";
+import type { AttributeSpec } from "../../../testing/attributes/attribute-index";
 
-const BODY: TagSpec = {
+const BODY: AttributeSpec = {
   children: [
     { id: "moon", key: "body_moon", name: "Moon", rank: 2 },
     {
@@ -24,13 +27,13 @@ const BODY: TagSpec = {
   rank: 1,
   section: "Body",
 };
-const SECRET: TagSpec = {
+const SECRET: AttributeSpec = {
   flags: { isSortable: false },
   id: "secret",
   name: "Secret",
   rank: 3,
 };
-const LUNAR: TagSpec = {
+const LUNAR: AttributeSpec = {
   children: [
     { id: "lunar-advancing", key: "lunar-apsis_advancing", name: "Advancing" },
   ],
@@ -39,7 +42,7 @@ const LUNAR: TagSpec = {
   rank: 4,
   slug: "lunar-apsis",
 };
-const SOLAR: TagSpec = {
+const SOLAR: AttributeSpec = {
   children: [
     { id: "solar-advancing", key: "solar-apsis_advancing", name: "Advancing" },
   ],
@@ -48,39 +51,39 @@ const SOLAR: TagSpec = {
   rank: 5,
   slug: "solar-apsis",
 };
-const TWILIGHT: TagSpec = {
+const TWILIGHT: AttributeSpec = {
   children: [{ id: "civil", key: "twilight_civil", name: "Twilight" }],
   id: "twilight",
   name: "Twilight",
   rank: 6,
 };
 
-describe(TagsService, () => {
+describe(AttributesService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(TagsService, {
-      providers: TAGS_PROVIDERS,
+    const { instance } = await buildTestingModule(AttributesService, {
+      providers: ATTRIBUTES_PROVIDERS,
     });
 
-    expect(instance).toBeInstanceOf(TagsService);
+    expect(instance).toBeInstanceOf(AttributesService);
   });
 
   it("reads each field, its values in rank order, and the path to each", async () => {
     expect.hasAssertions();
 
-    const { index } = await createTags([BODY, SECRET]);
+    const { index } = await createAttributes([BODY, SECRET]);
 
     expect(index.roots).toStrictEqual(["body", "secret"]);
     expect(index.children.get("body")).toStrictEqual(["mars", "moon"]);
     expect(index.children.get("secret")).toStrictEqual([]);
     expect(index.paths.get("mars")).toStrictEqual({
+      attributeKey: "body_mars",
       name: "Mars",
       names: ["Body", "Mars"],
       parentId: "body",
       path: "body_mars",
       rankPath: "00001:body_00001:mars",
-      tagKey: "body_mars",
     });
     expect(index.idByKey.get("body_moon")).toBe("moon");
     expect(index.keyById.get("moon")).toBe("body_moon");
@@ -93,7 +96,7 @@ describe(TagsService, () => {
   it("counts no root as a field or a value, but names each field's section for it", async () => {
     expect.hasAssertions();
 
-    const { index, service: instance } = await createTags([
+    const { index, service: instance } = await createAttributes([
       { ...BODY, section: "Sky" },
       { ...SECRET, section: "Sky" },
     ]);
@@ -103,61 +106,49 @@ describe(TagsService, () => {
     expect([...index.paths.keys()]).not.toContain("root:Sky");
     expect(index.idByKey.has("root_sky")).toBe(false);
     expect([...instance.findBlocked(index, "sort")]).toStrictEqual(["secret"]);
-    expect(
-      instance.toFacets(index).map(({ section }) => section),
-    ).toStrictEqual(["Sky", "Sky"]);
+    expect(index.headings.map(({ key }) => key)).toStrictEqual(["root_sky"]);
+    expect(index.nodes.get("body")).toMatchObject({
+      heading: "root_sky",
+      section: "Sky",
+    });
   });
 
-  it("finds the tags an operation's flag keeps out", async () => {
+  it("finds the attributes an operation's flag keeps out", async () => {
     expect.hasAssertions();
 
-    const { index, service: instance } = await createTags([BODY, SECRET]);
+    const { index, service: instance } = await createAttributes([BODY, SECRET]);
 
     expect(instance.findBlocked(index, "sort")).toStrictEqual(
       new Set(["secret"]),
     );
   });
 
-  it("assembles each field with its values, sections and event counts", async () => {
+  it("answers the rows of the index, counting each value", async () => {
     expect.hasAssertions();
 
-    const { index, service: instance } = await createTags([SECRET, BODY]);
-    const facets = instance.toFacets(index, new Map([["mars", 3]]));
+    const { index, service: instance } = await createAttributes([SECRET, BODY]);
+    const rows = instance.toRows({ counts: new Map([["mars", 3]]), index });
 
-    expect(facets.map((facet) => [facet.id, facet.section])).toStrictEqual([
-      ["body", "Body"],
-      ["secret", "Root"],
-    ]);
-    expect(facets[0]?.values).toMatchObject([
-      { count: 3, id: "body_mars", name: "Mars", section: "Planets" },
-      { count: 0, id: "body_moon", name: "Moon", section: null },
-    ]);
+    expect(rows.find(({ slug }) => slug === "body_mars")).toMatchObject({
+      count: 3,
+      section: "Planets",
+    });
   });
 
   it("prefixes a repeated value name with its field, never counting fields", async () => {
     expect.hasAssertions();
 
-    const { index, service: instance } = await createTags([
-      LUNAR,
-      SOLAR,
-      TWILIGHT,
-    ]);
-    const facets = instance.toFacets(index);
+    const { index } = await createAttributes([LUNAR, SOLAR, TWILIGHT]);
 
-    expect(facets.map((facet) => facet.name)).toStrictEqual([
-      "Lunar Apsis",
-      "Solar Apsis",
-      "Twilight",
-    ]);
     expect(
-      facets.flatMap((facet) => facet.values.map((value) => value.name)),
+      ["lunar-advancing", "solar-advancing", "civil", "twilight"].map(
+        (id) => index.nodes.get(id)?.label,
+      ),
     ).toStrictEqual([
       "Lunar Apsis Advancing",
       "Solar Apsis Advancing",
       "Twilight",
+      "Twilight",
     ]);
-    expect(index.nodes.get("solar-advancing")?.label).toBe(
-      "Solar Apsis Advancing",
-    );
   });
 });

@@ -1,48 +1,39 @@
-query Tags(
+query Attributes(
   $filtering: [FilterItemInput!]
   $grouping: [[String!]!]
   $sorting: [SortLevelInput!]
   $selection: [String!]
   $pagination: PaginationInput
 ) {
-  tags(
+  attributes(
     filtering: $filtering
     grouping: $grouping
     sorting: $sorting
     selection: $selection
     pagination: $pagination
   ) {
-    ...FacetFields
+    attributes {
+      ...AttributeFields
+    }
   }
 }
 
-fragment FacetFields on EventTagRoot {
-  icon
-  id
-  isDefaultGroup
-  isDerived
-  isFilterable
-  isGroupable
-  isSelectable
-  isSortable
-  name
-  note
-  section
-  values {
-    ...FacetValueFields
-  }
-}
-
-fragment FacetValueFields on EventFacetValue {
+fragment AttributeFields on Attribute {
   count
+  groupingSteps {
+    slug
+  }
   icon
-  id
-  isDefaultGroup
   isFilterable
   isGroupable
+  isGroupingDefault
   isSelectable
   isSortable
   name
   note
+  parents {
+    slug
+  }
   section
+  slug
 }

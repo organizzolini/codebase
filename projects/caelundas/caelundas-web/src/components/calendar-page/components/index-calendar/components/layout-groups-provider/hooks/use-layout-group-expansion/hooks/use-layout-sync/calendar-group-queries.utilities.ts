@@ -63,7 +63,10 @@ export function toCalendarInputQuery(
     days,
     // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span.
     extras: isMonth
-      ? { days: true, spans: toMonthSpans(getMonthGrid(anchor)) }
+      ? {
+          days: { first: days[0], last: days[1] },
+          spans: toMonthSpans(getMonthGrid(anchor)),
+        }
       : { spans: daySpans },
     filter,
     grouping,

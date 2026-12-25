@@ -24,8 +24,8 @@ import { GroupingModule } from "../src/modules/events/modules/grouping/grouping.
 import { FilteringModule } from "../src/modules/filtering/filtering.module";
 import { MetricsModule } from "../src/modules/metrics/metrics.module";
 
+import { attributeRepository } from "./attributes/attribute-repository";
 import { toMoment } from "./calendar-event-rows";
-import { attributeRepository } from "./tags/attribute-repository";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication } from "@nestjs/common";
@@ -54,8 +54,8 @@ export interface EventsApplication {
   readonly stop: () => Promise<void>;
 }
 
-/** The tags {@link seedFilterTags} adds, by name. */
-export interface FilterTags {
+/** The attributes {@link seedFilterAttributes} adds, by name. */
+export interface FilterAttributes {
   readonly aries: Attribute;
   readonly aspectRank: Attribute;
   readonly bodyType: Attribute;
@@ -78,15 +78,35 @@ export type GraphqlResponse = z.infer<typeof graphqlResponseSchema>;
 
 /** One event to insert, its instants written as text. */
 export interface InsertedEvent {
+  readonly attributes: readonly Attribute[];
   readonly end: string;
   readonly name: string;
   readonly start: string;
-  readonly tags: readonly Attribute[];
   readonly timezone?: string;
 }
 
 /** One event of the fixture, as the entities take it. */
 type SeedEvent = Required<InsertedEvent>;
+
+/** Links attributes to an event, the event given or found by its name. */
+export async function attributeCalendarEvent(
+  database: DatabaseTestingModule,
+  event: CalendarEvent | string,
+  attributes: readonly Attribute[],
+): Promise<void> {
+  const found =
+    typeof event === "string"
+      ? await database
+          .repository(CalendarEvent)
+          .findOneByOrFail({ name: event })
+      : event;
+
+  for (const attribute of attributes) {
+    await database
+      .repository(CalendarEventAttribute)
+      .insert({ attributeId: attribute.id, calendarEventId: found.id });
+  }
+}
 
 /**
  * Copies the transactional rows into the analytical tables. A pooled backend
@@ -114,8 +134,8 @@ export async function ingestAnalyticalData(
 }
 
 /**
- * Inserts an event with its tag links through the repositories. Call
- * {@link refreshTagViews} after the last one.
+ * Inserts an event with its attribute links through the repositories. Call
+ * {@link refreshAttributeViews} after the last one.
  */
 export async function insertCalendarEvent(
   database: DatabaseTestingModule,
@@ -134,16 +154,16 @@ export async function insertCalendarEvent(
     }),
   );
 
-  await tagCalendarEvent(database, event, seed.tags);
+  await attributeCalendarEvent(database, event, seed.attributes);
 
   return event;
 }
 
 /**
- * Refreshes the tag trees the reads depend on, then copies the rows into the
+ * Refreshes the attribute trees the reads depend on, then copies the rows into the
  * analytical tables the reads query.
  */
-export async function refreshTagViews(
+export async function refreshAttributeViews(
   database: DatabaseTestingModule,
 ): Promise<void> {
   await database.module
@@ -153,13 +173,13 @@ export async function refreshTagViews(
 }
 
 /**
- * Seeds the fixture tags and five events, then refreshes the tag trees.
- * Returns the tags by name.
+ * Seeds the fixture attributes and five events, then refreshes the attribute trees.
+ * Returns the attributes by name.
  */
 export async function seedEvents(
   database: DatabaseTestingModule,
 ): Promise<Record<string, Attribute>> {
-  const { field, value } = tagSaver(database);
+  const { field, value } = attributeSaver(database);
   const body = await field("Body", "body");
   const mars = await value(body, "Mars", "mars");
   const direction = await field("Direction", "direction");
@@ -170,31 +190,31 @@ export async function seedEvents(
   const forming = await value(aspectStage, "Forming", "forming");
   const events: SeedEvent[] = [
     {
+      attributes: [mars, retrograde],
       end: "2026-03-05T05:00:00.000Z",
       name: "Mars Retrograde",
       start: "2026-03-05T03:30:00.000Z",
-      tags: [mars, retrograde],
       timezone: "America/New_York",
     },
     {
+      attributes: [conjunct],
       end: "2026-03-10T12:00:00.000Z",
       name: "Moon Conjunct Mars",
       start: "2026-03-10T12:00:00.000Z",
-      tags: [conjunct],
       timezone: "America/New_York",
     },
     {
+      attributes: [],
       end: "2026-03-20T09:00:00.000Z",
       name: "Sun Enters Aries",
       start: "2026-03-20T09:00:00.000Z",
-      tags: [],
       timezone: "America/New_York",
     },
     {
+      attributes: [],
       end: "2026-03-21T00:00:00.000Z",
       name: "Equinox Watch",
       start: "2026-03-20T22:00:00.000Z",
-      tags: [],
       timezone: "Europe/London",
     },
   ];
@@ -203,7 +223,7 @@ export async function seedEvents(
     await insertCalendarEvent(database, seed);
   }
 
-  await refreshTagViews(database);
+  await refreshAttributeViews(database);
 
   return {
     aspectStage,
@@ -218,16 +238,16 @@ export async function seedEvents(
 }
 
 /**
- * Adds the filter tags to the seeded fixture's events. Run {@link seedEvents} first.
- * Returns the tags by name.
+ * Adds the filter attributes to the seeded fixture's events. Run {@link seedEvents} first.
+ * Returns the attributes by name.
  */
-export async function seedFilterTags(
+export async function seedFilterAttributes(
   database: DatabaseTestingModule,
-): Promise<FilterTags> {
-  const tags = attributeRepository(database.dataSource);
-  const { field, value } = tagSaver(database);
-  const body = await tags.findOneByOrFail({ key: "body" });
-  const mars = await tags.findOneByOrFail({ key: "body_mars" });
+): Promise<FilterAttributes> {
+  const attributes = attributeRepository(database.dataSource);
+  const { field, value } = attributeSaver(database);
+  const body = await attributes.findOneByOrFail({ key: "body" });
+  const mars = await attributes.findOneByOrFail({ key: "body_mars" });
   const moon = await value(body, "Moon", "moon");
   const bodyType = await field("Body Type", "body-type");
   const luminary = await value(bodyType, "Luminary", "luminary");
@@ -260,11 +280,11 @@ export async function seedFilterTags(
     ["Equinox Watch", [harmonic6, aries]],
   ];
 
-  for (const [name, eventTags] of given) {
-    await tagCalendarEvent(database, name, eventTags);
+  for (const [name, eventAttributes] of given) {
+    await attributeCalendarEvent(database, name, eventAttributes);
   }
 
-  await refreshTagViews(database);
+  await refreshAttributeViews(database);
 
   return {
     aries,
@@ -346,36 +366,17 @@ export async function startEventsApplication(
   }
 }
 
-/** Links tags to an event, the event given or found by its name. */
-export async function tagCalendarEvent(
-  database: DatabaseTestingModule,
-  event: CalendarEvent | string,
-  tags: readonly Attribute[],
-): Promise<void> {
-  const found =
-    typeof event === "string"
-      ? await database
-          .repository(CalendarEvent)
-          .findOneByOrFail({ name: event })
-      : event;
-
-  for (const tag of tags) {
-    await database
-      .repository(CalendarEventAttribute)
-      .insert({ attributeId: tag.id, calendarEventId: found.id });
-  }
-}
-
 /** Saves fields and their values. */
-function tagSaver(database: DatabaseTestingModule): {
+function attributeSaver(database: DatabaseTestingModule): {
   field: (name: string, slug: string) => Promise<Attribute>;
   value: (field: Attribute, name: string, slug: string) => Promise<Attribute>;
 } {
-  const tags = attributeRepository(database.dataSource);
+  const attributes = attributeRepository(database.dataSource);
 
   return {
-    field: async (name, slug) => tags.save(tags.create({ name, slug })),
+    field: async (name, slug) =>
+      attributes.save(attributes.create({ name, slug })),
     value: async (field, name, slug) =>
-      tags.save(tags.create({ name, parent: field, slug })),
+      attributes.save(attributes.create({ name, parent: field, slug })),
   };
 }

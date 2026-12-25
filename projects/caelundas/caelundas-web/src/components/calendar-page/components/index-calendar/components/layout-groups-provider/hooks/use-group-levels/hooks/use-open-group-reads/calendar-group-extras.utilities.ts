@@ -1,7 +1,9 @@
 import {
-  applyDayCounts,
   applySpanCounts,
+  countDays,
   planCountReads,
+  readDayEdges,
+  toDayChanges,
   toDayRead,
   toSpanRead,
 } from "./calendar-group-plan.utilities";
@@ -30,7 +32,23 @@ export function applyExtraAnswers(
 ): void {
   const groups = Array.from([...batch.counted, ...answers], readGroupNodes);
 
-  applyDayCounts(batch.countSlots, groups);
+  for (const { days } of batch.countSlots) {
+    if (days === null) continue;
+
+    const starts = readDayEdges(groups, days.starts);
+    const ends = readDayEdges(groups, days.ends);
+
+    for (const [key, counts] of days.byKey) {
+      const edges = {
+        ends: ends.get(key) ?? [],
+        starts: starts.get(key) ?? [],
+      };
+
+      const changes = toDayChanges(edges, days.window.first);
+
+      counts.push(...countDays(changes, days.window));
+    }
+  }
   applySpanCounts(batch.countSlots, groups);
 }
 

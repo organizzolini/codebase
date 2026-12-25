@@ -8,8 +8,8 @@ import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { FIXTURE_TAGS } from "../../../testing/calendar/calendar-fixture";
 import {
+  AttributesDocument,
   SkyfieldDocument,
-  TagsDocument,
 } from "../../graphql/generated/operations";
 
 import {
@@ -35,17 +35,17 @@ describe("events api", () => {
     expect.hasAssertions();
 
     serveGraphqlApi(
-      caelundasApi.query(TagsDocument, () =>
-        HttpResponse.json({ data: { tags: [] } }),
+      caelundasApi.query(AttributesDocument, () =>
+        HttpResponse.json({ data: { attributes: { attributes: [] } } }),
       ),
     );
 
     await expect(
-      queryApi(TagsDocument, {
+      queryApi(AttributesDocument, {
         filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
       }),
     ).resolves.toStrictEqual({
-      tags: [],
+      attributes: { attributes: [] },
     });
   });
 
@@ -198,7 +198,7 @@ describe("events api", () => {
     ]);
   });
 
-  it("reads the facets over the days through tags, or over every event without them", async () => {
+  it("reads the facets over the days through attributes, or over every event without them", async () => {
     expect.hasAssertions();
 
     const received: { query: string; variables: Record<string, unknown> }[] =
@@ -207,14 +207,16 @@ describe("events api", () => {
       caelundasApi.operation(({ query, variables }) => {
         received.push({ query, variables });
 
-        return HttpResponse.json({ data: { tags: [] } });
+        return HttpResponse.json({ data: { attributes: { attributes: [] } } });
       }),
     );
 
     await findFacets(client, DAYS);
     await findFacets(client);
 
-    expect(received.every((entry) => /\btags\b/u.test(entry.query))).toBe(true);
+    expect(received.every((entry) => /\battributes\b/u.test(entry.query))).toBe(
+      true,
+    );
     expect(received.map((entry) => entry.variables)).toStrictEqual([
       {
         filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
@@ -529,12 +531,12 @@ describe("events api", () => {
     ).rejects.toThrow('Unknown grouping entry "body_south-lunar-node"');
   });
 
-  it("groups and filters by during_week and preserves mixed METRIC + TAG sort priority", async () => {
+  it("groups and filters by week and preserves mixed METRIC + TAG sort priority", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
 
-    // Finding 3: during_week grouping emits Sunday-anchored keys and filtering matches overlapping weeks
+    // Finding 3: week grouping emits Sunday-anchored keys and filtering matches the same weeks
     const [weekGroups, weekFiltered, metricThenTag, tagThenMetric] =
       await readCalendarEvents(client, [
         {
@@ -545,15 +547,15 @@ describe("events api", () => {
               values: ["2026-03-01", "2026-03-31"],
             },
           ],
-          grouping: [["during_week"]],
+          grouping: [["week"]],
           selection: ["events"],
         },
         {
           filtering: [
             {
-              field: "during_week",
+              field: "week",
               operator: "IS_ANY_OF",
-              values: ["during_week_2026_03_01"],
+              values: ["week_2026_03_01"],
             },
           ],
         },
@@ -588,17 +590,17 @@ describe("events api", () => {
       ]);
 
     expect(weekGroups?.groupPage?.nodes.map((node) => node.key)).toStrictEqual([
-      "during_week_2026_03_01",
-      "during_week_2026_03_08",
-      "during_week_2026_03_15",
-      "during_week_2026_03_22",
+      "week_2026_02_22",
+      "week_2026_03_01",
+      "week_2026_03_15",
+      "week_2026_03_22",
     ]);
     expect(weekGroups?.groupPage?.nodes[0]?.label).toBe(
-      "Week of March 1, 2026",
+      "Week of February 22, 2026",
     );
     expect(
       weekFiltered?.eventPage?.events.map((event) => event.id),
-    ).toStrictEqual(["event-mercury-retrograde", "event-mars-conjunct-venus"]);
+    ).toStrictEqual(["event-mars-conjunct-venus"]);
     expect(
       metricThenTag?.eventPage?.events.map((event) => event.id),
     ).toStrictEqual([

@@ -133,7 +133,8 @@ describe("the month's bars draw the groups the API counted", () => {
     // The groups, then the grid and its five weeks, then their days.
     expect(reads.map((call) => call.grouping)).toStrictEqual([
       ...Array.from({ length: 7 }, () => [["body"]]),
-      [["body"], ["during_day"]],
+      [["body"], ["day"]],
+      [["body"], ["end_day"]],
     ]);
   });
 

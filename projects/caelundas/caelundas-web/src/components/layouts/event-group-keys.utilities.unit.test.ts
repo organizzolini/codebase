@@ -169,7 +169,7 @@ describe("event group keys utilities", () => {
         ]);
       });
 
-      it("emits end-edge period keys and accepts legacy hyphenated prefixes", () => {
+      it("emits end-edge period keys", () => {
         // Spans from Wed 2026-03-04 to Sun 2026-04-05 (weekday 0, week of 2026-04-05) in UTC.
         const event = makeEvent({
           end: new Date("2026-04-05T23:45:00.000Z"),
@@ -181,9 +181,6 @@ describe("event group keys utilities", () => {
           "end_year_2026",
         ]);
         expect(readGroupKeys(event, ["end_month"], TAGS)).toStrictEqual([
-          "end_month_2026_04",
-        ]);
-        expect(readGroupKeys(event, ["end-month"], TAGS)).toStrictEqual([
           "end_month_2026_04",
         ]);
         expect(readGroupKeys(event, ["end_week"], TAGS)).toStrictEqual([
@@ -200,45 +197,23 @@ describe("event group keys utilities", () => {
         ]);
       });
 
-      it("emits every covered period for during_* levels across multi-day, multi-week, multi-month, and multi-year spans", () => {
-        const acrossMonths = makeEvent({
-          end: new Date("2026-03-02T12:00:00.000Z"),
-          start: new Date("2026-02-27T12:00:00.000Z"),
+      it("emits decade and century keys on either side of their boundary", () => {
+        const turn = makeEvent({
+          end: new Date("2000-01-01T12:00:00.000Z"),
+          start: new Date("1999-12-31T12:00:00.000Z"),
           timezone: "UTC",
         });
 
         expect(
-          readGroupKeys(acrossMonths, ["during_month"], TAGS),
-        ).toStrictEqual(["during_month_2026_02", "during_month_2026_03"]);
-        expect(
-          readGroupKeys(acrossMonths, ["during_week"], TAGS),
-        ).toStrictEqual(["during_week_2026_02_22", "during_week_2026_03_01"]);
-        expect(readGroupKeys(acrossMonths, ["during_day"], TAGS)).toStrictEqual(
-          [
-            "during_day_2026_02_27",
-            "during_day_2026_02_28",
-            "during_day_2026_03_01",
-            "during_day_2026_03_02",
-          ],
-        );
-        expect(readGroupKeys(acrossMonths, ["during-day"], TAGS)).toStrictEqual(
-          [
-            "during_day_2026_02_27",
-            "during_day_2026_02_28",
-            "during_day_2026_03_01",
-            "during_day_2026_03_02",
-          ],
-        );
-
-        const acrossYears = makeEvent({
-          end: new Date("2027-01-02T00:00:00.000Z"),
-          start: new Date("2026-12-30T00:00:00.000Z"),
-          timezone: "UTC",
-        });
-
-        expect(readGroupKeys(acrossYears, ["during_year"], TAGS)).toStrictEqual(
-          ["during_year_2026", "during_year_2027"],
-        );
+          ["decade", "end_decade", "century", "end_century"].flatMap((level) =>
+            readGroupKeys(turn, [level], TAGS),
+          ),
+        ).toStrictEqual([
+          "decade_1990",
+          "end_decade_2000",
+          "century_1900",
+          "end_century_2000",
+        ]);
       });
 
       it("matches a specific single time key when the event falls in it, else empty", () => {
@@ -291,10 +266,10 @@ describe("event group keys utilities", () => {
         expect(
           readGroupKeys(
             spanning,
-            ["during_month_2026_03", "during_month_2026_04"],
+            ["end_month_2026_03", "end_month_2026_04"],
             TAGS,
           ),
-        ).toStrictEqual(["during_month_2026_03", "during_month_2026_04"]);
+        ).toStrictEqual(["end_month_2026_04"]);
       });
 
       it("orders matches of several fields by the fields' rank", () => {
@@ -379,7 +354,7 @@ describe("event group keys utilities", () => {
       ]);
     });
 
-    it("resolves derived time fields including legacy prefixes", () => {
+    it("resolves derived time fields", () => {
       const event = makeEvent({
         end: new Date("2026-04-05T23:45:00.000Z"),
         start: new Date("2026-03-04T15:20:00.000Z"),
@@ -388,22 +363,6 @@ describe("event group keys utilities", () => {
 
       expect(readGroupKeys(event, ["end_month"], TAGS)).toStrictEqual([
         "end_month_2026_04",
-      ]);
-      expect(readGroupKeys(event, ["during_month"], TAGS)).toStrictEqual([
-        "during_month_2026_03",
-        "during_month_2026_04",
-      ]);
-    });
-
-    it("reads a level naming periods by their hyphenated spelling", () => {
-      const event = makeEvent({ end: new Date("2026-04-05T23:45:00.000Z") });
-
-      expect(readGroupKeys(event, ["end-month"], TAGS)).toStrictEqual([
-        "end_month_2026_04",
-      ]);
-      expect(readGroupKeys(event, ["during-month"], TAGS)).toStrictEqual([
-        "during_month_2026_03",
-        "during_month_2026_04",
       ]);
     });
   });

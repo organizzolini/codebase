@@ -7,10 +7,10 @@ import {
 
 import { COUNT_PAGE_SIZE } from "../../../src/components/calendar-frame/events-api.constants";
 import {
+  AttributesDocument,
   CalendarEventsDocument,
   MetricsDocument,
   SkyfieldDocument,
-  TagsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
 import {
@@ -19,7 +19,11 @@ import {
   toValues,
 } from "../../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
-import { DERIVED_FACETS } from "../calendar-builders";
+import {
+  DERIVED_ATTRIBUTE_ROWS,
+  ROOT_ROW,
+  ROOT_SLUG,
+} from "../calendar-builders";
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "../calendar-fixture";
 
 import {
@@ -32,12 +36,12 @@ import {
 import { createBareSky } from "./calendar-sky";
 
 import type {
+  AttributesQuery,
+  AttributesQueryVariables,
   CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
   SkyfieldInput,
   SkyfieldQuery,
-  TagsQuery,
-  TagsQueryVariables,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
 import type { CalendarApiTags } from "./calendar-events-api";
@@ -74,7 +78,7 @@ export interface CalendarApi {
     calendarEvents: CalendarEventsQueryVariables[];
     catalog: number;
     skyfield: SkyfieldInput[];
-    tags: TagsQueryVariables[];
+    tags: AttributesQueryVariables[];
   };
   /**
    * Waits for every request in flight or starting to finish.
@@ -454,14 +458,16 @@ export function serveCalendarApi(
 
       return answer(() => ({ metrics: METRIC_CATALOG_FIXTURE }));
     }),
-    caelundasApi.query(TagsDocument, async ({ variables }) => {
+    caelundasApi.query(AttributesDocument, async ({ variables }) => {
       api.requests.tags.push(variables);
 
       return answer(() => ({
-        tags: countFacets(
-          filterCalendarFixtureEvents(events, tags, variables.filtering),
-          tags,
-        ),
+        attributes: {
+          attributes: countAttributes(
+            filterCalendarFixtureEvents(events, tags, variables.filtering),
+            tags,
+          ),
+        },
       }));
     }),
     caelundasApi.query(SkyfieldDocument, async ({ variables }) => {
@@ -594,39 +600,28 @@ function answerMetricCalendarEvents(
 }
 
 /**
- * Every field with its values, counted over already-matched events.
+ * Every field and value as the API's flat rows, counted over matched events.
  */
-function countFacets(
+function countAttributes(
   counted: readonly FixtureEvent[],
   tags: CalendarApiTags,
-): TagsQuery["tags"] {
+): AttributesQuery["attributes"]["attributes"] {
   const all = [...tags.byId.values()];
-  const found = all
-    .filter((tag) => tag.parentId === null)
-    .map((field) => ({
-      icon: null,
-      id: field.id,
-      isDerived: false,
-      ...toFlags(field),
-      name: field.name,
-      note: null,
-      section: field.section ?? null,
-      values: all
-        .filter((tag) => tag.parentId === field.id)
-        .map((value) => ({
-          count: counted.filter((event) =>
-            listEventTags(event, tags).has(value.id),
-          ).length,
-          icon: null,
-          id: value.id,
-          ...toFlags(value),
-          name: value.name,
-          note: null,
-          section: value.section ?? null,
-        })),
-    }));
+  const rows: AttributesQuery["attributes"]["attributes"] = [];
 
-  return [...found, ...DERIVED_FACETS];
+  for (const field of all.filter((tag) => tag.parentId === null)) {
+    rows.push(toAttributeRow(field, ROOT_SLUG, null));
+  }
+
+  for (const value of all.filter((tag) => tag.parentId !== null)) {
+    const count = counted.filter((event) =>
+      listEventTags(event, tags).has(value.id),
+    ).length;
+
+    rows.push(toAttributeRow(value, String(value.parentId), count));
+  }
+
+  return [ROOT_ROW, ...rows, ...DERIVED_ATTRIBUTE_ROWS];
 }
 
 /**
@@ -659,4 +654,29 @@ function toAnswerValues(
     field: metric === "duration" ? "total-duration" : metric,
     value,
   }));
+}
+
+/** One fixture tag as an attribute row under `parent`. */
+function toAttributeRow(
+  tag: FixtureTag,
+  parent: string,
+  count: null | number,
+): AttributesQuery["attributes"]["attributes"][number] {
+  const flags = toFlags(tag);
+
+  return {
+    count,
+    groupingSteps: null,
+    icon: null,
+    isFilterable: flags.isFilterable,
+    isGroupable: flags.isGroupable,
+    isGroupingDefault: flags.isDefaultGroup,
+    isSelectable: flags.isSelectable,
+    isSortable: flags.isSortable,
+    name: tag.name,
+    note: "",
+    parents: [{ slug: parent }],
+    section: tag.section ?? null,
+    slug: tag.id,
+  };
 }

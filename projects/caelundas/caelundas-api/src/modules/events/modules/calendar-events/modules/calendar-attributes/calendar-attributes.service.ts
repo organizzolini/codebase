@@ -1,27 +1,29 @@
 import { Injectable } from "@nestjs/common";
 
+import { AttributesService } from "../../../../../attributes/attributes.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { EventTagRootEntity } from "../../../../../tags/modules/facets/event-facet.entities";
-import { TagsService } from "../../../../../tags/tags.service";
-import { DERIVED_TAG_ROOTS } from "../../../../events.constants";
 import { EventsService } from "../../../../events.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 
+import { CALENDAR_LIMITS } from "./calendar-attributes.constants";
+
 import type { CalendarEventsInput } from "../../calendar-events.types";
+import type { CaelundasAttributesEntity } from "./calendar-attributes.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads tag facets filtered by calendarEvents inputs and appends derived time roots.
+ * Reads everything a calendar query can name, each value counting the events
+ * that meet the filter.
  */
 @Injectable()
-export class CalendarTagsService {
+export class CalendarAttributesService {
   // 🏗 Dependency Injection
 
   constructor(
     private readonly eventsService: EventsService,
     private readonly calendarEventsInputService: CalendarEventsInputService,
     private readonly measuresService: MeasuresService,
-    private readonly tagsService: TagsService,
+    private readonly attributesService: AttributesService,
   ) {}
 
   // 🔐 Private Fields
@@ -32,28 +34,32 @@ export class CalendarTagsService {
 
   // 🌎 Public Methods
 
-  /**
-   * Validates inputs, counts tag facets over matching events, and appends derived roots.
-   */
+  /** Validates the inputs, then answers the rows, limits and metrics. */
   public async read(
     input: CalendarEventsInput,
-  ): Promise<GraphQLData<EventTagRootEntity>[]> {
+  ): Promise<GraphQLData<CaelundasAttributesEntity>> {
     const [index, catalog] = await Promise.all([
-      this.tagsService.index(),
+      this.attributesService.index(),
       this.measuresService.getCatalog(),
     ]);
     const parsed = this.calendarEventsInputService.parse(input, index, catalog);
-    const roots = await this.eventsService.findFacets(
+    const counts = await this.eventsService.countAttributes(
       parsed.dates,
       parsed.filter,
       index,
     );
 
-    return [
-      ...roots.map((root) =>
-        Object.assign(new EventTagRootEntity(), root, { isDerived: false }),
-      ),
-      ...DERIVED_TAG_ROOTS,
-    ];
+    return {
+      attributes: this.attributesService.toRows({ counts, index }),
+      limits: CALENDAR_LIMITS,
+      metrics: this.measuresService
+        .describeCatalog(catalog)
+        .metrics.map(({ icon, name, note, slug }) => ({
+          icon,
+          name,
+          note,
+          slug,
+        })),
+    };
   }
 }

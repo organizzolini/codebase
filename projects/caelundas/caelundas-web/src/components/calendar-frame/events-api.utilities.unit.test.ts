@@ -4,7 +4,7 @@ import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { dateRule, filterRule } from "../../../testing/event-filters";
-import { TagsDocument } from "../../graphql/generated/operations";
+import { AttributesDocument } from "../../graphql/generated/operations";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
 import {
@@ -15,6 +15,7 @@ import {
   queryApi,
   toEventFilterInput,
   toEventSelectInput,
+  toFacets,
 } from "./events-api.utilities";
 
 /**
@@ -85,10 +86,10 @@ describe("events api", () => {
     it("calls the local default address when the build variable is empty", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { tags: [] } });
+      const stub = answer({ data: { attributes: { attributes: [] } } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await queryApi(TagsDocument, {});
+      await queryApi(AttributesDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
@@ -99,10 +100,10 @@ describe("events api", () => {
     it("calls the address the build variable gives", async () => {
       expect.hasAssertions();
 
-      const stub = answer({ data: { tags: [] } });
+      const stub = answer({ data: { attributes: { attributes: [] } } });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "https://api.example.test/graphql");
 
-      await queryApi(TagsDocument, {});
+      await queryApi(AttributesDocument, {});
 
       expect(stub).toHaveBeenCalledWith(
         "https://api.example.test/graphql",
@@ -113,11 +114,13 @@ describe("events api", () => {
     it("posts the printed document to the API and returns its data", async () => {
       expect.hasAssertions();
 
-      const data = { tags: [] };
+      const data = { attributes: { attributes: [] } };
       const stub = answer({ data });
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      await expect(queryApi(TagsDocument, {})).resolves.toStrictEqual(data);
+      await expect(queryApi(AttributesDocument, {})).resolves.toStrictEqual(
+        data,
+      );
       expect(stub).toHaveBeenCalledWith(
         DEFAULT_CAELUNDAS_API_URL,
         expect.objectContaining({ method: "POST" }),
@@ -129,7 +132,9 @@ describe("events api", () => {
 
       answer({ errors: [{ message: "no window" }] });
 
-      await expect(queryApi(TagsDocument, {})).rejects.toThrow("no window");
+      await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
+        "no window",
+      );
     });
 
     it.each([502, 503, 504])(
@@ -139,7 +144,7 @@ describe("events api", () => {
 
         stubFetch(new Response("<!DOCTYPE html>", { status }));
 
-        await expect(queryApi(TagsDocument, {})).rejects.toThrow(
+        await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
           `The calendar service is unavailable (${status}). It may be restarting — try again in a moment.`,
         );
       },
@@ -159,7 +164,7 @@ describe("events api", () => {
 
         stubFetch(new Response(body, { status }));
 
-        await expect(queryApi(TagsDocument, {})).rejects.toThrow(
+        await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
           `The calendar service did not answer as expected (${status}).`,
         );
       },
@@ -172,7 +177,7 @@ describe("events api", () => {
         Response.json({ errors: [{ message: "bad tag" }] }, { status: 400 }),
       );
 
-      await expect(queryApi(TagsDocument, {})).rejects.toThrow("bad tag");
+      await expect(queryApi(AttributesDocument, {})).rejects.toThrow("bad tag");
     });
 
     describe("reads through the client", () => {
@@ -258,6 +263,125 @@ describe("events api", () => {
         await expect(describeDataset(client)).resolves.toBeNull();
 
         client.clear();
+      });
+    });
+  });
+
+  describe(toFacets, () => {
+    const row = {
+      count: null,
+      groupingSteps: null,
+      icon: null,
+      isFilterable: false,
+      isGroupable: true,
+      isGroupingDefault: false,
+      isSelectable: true,
+      isSortable: true,
+      note: "",
+      parents: null,
+      section: null,
+    };
+    const under = (slug: string): { parents: { slug: string }[] } => ({
+      parents: [{ slug }],
+    });
+    const rows = [
+      { ...row, name: "Event", slug: "root_event" },
+      {
+        ...row,
+        ...under("root_event"),
+        groupingSteps: [],
+        isFilterable: true,
+        isGroupingDefault: true,
+        name: "Event Type",
+        note: "What it is.",
+        section: "Event",
+        slug: "event-type",
+      },
+      {
+        ...row,
+        ...under("root_event"),
+        groupingSteps: [{ slug: "day" }, { slug: "year" }, { slug: "decade" }],
+        name: "Start",
+        slug: "start",
+      },
+      {
+        ...row,
+        ...under("root_event"),
+        groupingSteps: [{ slug: "end_century" }, { slug: "end_weekday" }],
+        name: "End",
+        slug: "end",
+      },
+      {
+        ...row,
+        ...under("event-type"),
+        count: 3,
+        icon: "moon",
+        name: "Retrograde",
+        slug: "event-type_retrograde",
+      },
+    ];
+
+    it("lists each attribute with its values, under its own names and counts", () => {
+      expect.hasAssertions();
+
+      const [eventType] = toFacets(rows);
+
+      expect(eventType).toStrictEqual({
+        icon: null,
+        id: "event-type",
+        isDefaultGroup: true,
+        isDerived: false,
+        isFilterable: true,
+        isGroupable: true,
+        isSelectable: true,
+        isSortable: true,
+        name: "Event Type",
+        note: "What it is.",
+        section: "Event",
+        values: [
+          {
+            count: 3,
+            icon: "moon",
+            id: "event-type_retrograde",
+            isDefaultGroup: false,
+            isFilterable: false,
+            isGroupable: true,
+            isSelectable: true,
+            isSortable: true,
+            name: "Retrograde",
+            note: null,
+            section: null,
+          },
+        ],
+      });
+    });
+
+    it("lists start's and end's steps as date groups, longest first, and no root", () => {
+      expect.hasAssertions();
+
+      const facets = toFacets(rows);
+
+      expect(facets.map(({ id, name }) => [id, name])).toStrictEqual([
+        ["event-type", "Event Type"],
+        ["decade", "Start / Decade"],
+        ["year", "Start / Year"],
+        ["day", "Start / Day"],
+        ["end_century", "End / Century"],
+        ["end_weekday", "End / Weekday"],
+      ]);
+      expect(facets[1]).toStrictEqual({
+        icon: "calendar-range",
+        id: "decade",
+        isDefaultGroup: false,
+        isDerived: true,
+        isFilterable: false,
+        isGroupable: true,
+        isSelectable: false,
+        isSortable: false,
+        name: "Start / Decade",
+        note: "The decade an event starts in",
+        section: null,
+        values: [],
       });
     });
   });
@@ -369,7 +493,8 @@ describe("events api", () => {
     const lost = (): Response => {
       throw new TypeError("Failed to fetch");
     };
-    const tags = (): Response => Response.json({ data: { tags: [] } });
+    const tags = (): Response =>
+      Response.json({ data: { attributes: { attributes: [] } } });
 
     it.each([
       ["a server error", down],

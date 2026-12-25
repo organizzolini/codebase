@@ -1,7 +1,9 @@
 import { createContext } from "react";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { EventGrouping } from "../../../calendar-frame/events-api.types";
+import type {
+  EventGrouping,
+  FacetFieldsFragment,
+} from "../../../calendar-frame/events-api.types";
 import type {
   CalendarGroupsValue,
   LayoutCalendarGeometry,
