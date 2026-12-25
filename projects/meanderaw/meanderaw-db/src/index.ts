@@ -33,4 +33,3 @@ export {
   CharacteristicValueCount,
   ShapeCount,
 } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
-export { MeanderawDatabaseAggregatesService } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.service";

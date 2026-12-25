@@ -41,7 +41,7 @@ export function MeanderEntry(
   const fields = selected.map((slug) => {
     const field = attributes.find((attribute) => attribute.slug === slug);
     const values =
-      meander.attributes?.find((held) => held.slug === slug)?.values ?? [];
+      meander.attributes.find((held) => held.slug === slug)?.values ?? [];
 
     return {
       name: nameOf(attributes, slug),
