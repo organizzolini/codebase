@@ -27,6 +27,9 @@ export class Migration1798400000000 implements MigrationInterface {
     await queryRunner.query(
       `COMMENT ON TABLE "wiktionary_pages" IS 'A scraped Wiktionary page'`,
     );
+    await queryRunner.query(
+      `CREATE INDEX "wiktionary_pages_word_order" ON "wiktionary_pages" ((lower("word") COLLATE "C"), ("word" COLLATE "C"))`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

@@ -74,3 +74,5 @@ comment on column wiktionary_pages.html is 'The page''s HTML';
 comment on column wiktionary_pages.word is 'The word the page is for';
 
 comment on table wiktionary_pages is 'A scraped Wiktionary page';
+
+create index wiktionary_pages_word_order on wiktionary_pages ((lower(word) collate "C"), (word collate "C"));

@@ -1,4 +1,4 @@
-import { Column, Entity, Unique } from "typeorm";
+import { Column, Entity, Index, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
@@ -53,6 +53,9 @@ export class LibraryText extends PostgresqlUpdatableEntity {
   comment: "A scraped Wiktionary page",
   name: "wiktionary_pages",
 })
+// The order pages are read in. TypeORM cannot declare expressions, so the
+// migration creates it: `(lower(word) COLLATE "C", word COLLATE "C")`.
+@Index("wiktionary_pages_word_order", { synchronize: false })
 @Unique("wiktionary_pages_natural_key", ["word"])
 export class WiktionaryPage extends PostgresqlUpdatableEntity {
   @Column("text", { comment: "The Wiktionary category the word was listed in" })

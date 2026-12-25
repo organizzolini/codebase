@@ -67,7 +67,10 @@ export class WiktionaryPagesService {
 
     return await this.pageRepository
       .createQueryBuilder("page")
-      .where("lower(page.word) = lower(CAST(:word AS text))", { word })
+      .where(
+        'lower(page.word) COLLATE "C" = lower(CAST(:word AS text)) COLLATE "C"',
+        { word },
+      )
       .orderBy('page.word COLLATE "C"', "DESC")
       .getOne();
   }

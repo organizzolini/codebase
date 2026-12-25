@@ -117,4 +117,31 @@ describe("wiktionary pages", { timeout: 60_000 }, () => {
     await expect(pages.hasPage("amor")).resolves.toBe(true);
     await expect(pages.hasPage("roma")).resolves.toBe(false);
   });
+
+  it("reads words in order, and by any capitals, through the index", async () => {
+    const dataSource = application.get(DataSource, { strict: false });
+    await dataSource.query(
+      `INSERT INTO lexico.wiktionary_pages (category, href, html, word)
+       SELECT 'lemma', '/wiki/x' || n, 'x', 'x' || n
+       FROM generate_series(1, 5000) AS n`,
+    );
+    await dataSource.query("ANALYZE lexico.wiktionary_pages");
+    const log = vi.spyOn(dataSource.logger, "logQuery");
+    await pages.findWords({ after: "x1", limit: 1000 });
+    await pages.findPage("X4999");
+    const queries = [...log.mock.calls];
+
+    // The batch of words, and the search past the word as written.
+    for (const [query, parameters] of [queries[0], queries[2]].flatMap((call) =>
+      call ? [call] : [],
+    )) {
+      const plan = await dataSource.query<Record<string, string>[]>(
+        `EXPLAIN ${query}`,
+        parameters,
+      );
+
+      expect(JSON.stringify(plan)).toContain("wiktionary_pages_word_order");
+    }
+    expect(queries).toHaveLength(3);
+  });
 });
