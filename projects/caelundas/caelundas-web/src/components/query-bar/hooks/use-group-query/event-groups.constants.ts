@@ -100,9 +100,6 @@ export const EMPTY_ATTRIBUTE_INDEX: AttributeIndex = {
 /** Milliseconds in one UTC calendar day. */
 export const MILLISECONDS_PER_DAY = 86_400_000;
 
-/** Days in one calendar week. */
-export const DAYS_PER_WEEK = 7;
-
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
 
