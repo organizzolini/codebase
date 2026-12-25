@@ -30,6 +30,15 @@ const boundSchema = z
         Number.isFinite(Number(bound))),
   );
 
+/** A real calendar day as `YYYY-MM-DD`, or "" if open. */
+const daySchema = z.union([z.literal(""), z.iso.date()]);
+
+/** Two numbers or two days, never one of each. */
+const rangeSchema = z.union([
+  z.tuple([boundSchema, boundSchema]),
+  z.tuple([daySchema, daySchema]),
+]);
+
 /** One number, as a number comparison takes it. */
 const comparedSchema = z.tuple([boundSchema.refine((bound) => bound !== "")]);
 
@@ -56,7 +65,7 @@ const OPERATORS = {
 const VALUE_SCHEMAS: Partial<Record<keyof typeof OPERATORS, z.ZodType>> = {
   AT_LEAST: comparedSchema,
   AT_MOST: comparedSchema,
-  BETWEEN: z.tuple([boundSchema, boundSchema]),
+  BETWEEN: rangeSchema,
   GREATER_THAN: comparedSchema,
   LESS_THAN: comparedSchema,
 };

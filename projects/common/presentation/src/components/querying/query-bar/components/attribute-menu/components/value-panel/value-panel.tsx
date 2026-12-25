@@ -1,0 +1,366 @@
+import { useState } from "react";
+
+import { Button } from "../../../../../../ui/button";
+import { countFilterNodes } from "../../../../query-bar.utilities";
+import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/components/bounds-form/bounds-form";
+import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
+import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
+
+import { listChoices, toWrittenQuery } from "./value-panel.utilities";
+
+import type {
+  QueryCatalogLimits,
+  QueryFilterRule,
+  QueryState,
+} from "../../../../query-bar.types";
+import type { Attribute } from "../../attribute-menu.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** The attribute filtered, the query, and what writes it. */
+export interface ValuePanelProperties {
+  attribute: Attribute;
+  className?: string | undefined;
+  /** The filter edited; none edits those that must all match. */
+  either?: string | undefined;
+  limits?: QueryCatalogLimits | undefined;
+  onChange: (query: QueryState) => void;
+  query: QueryState;
+  /** What days are picked in; the reader's own without it. */
+  timeZone?: string | undefined;
+}
+
+/** What an input writes: one text, or a number's or day's values. */
+type Write = (
+  typed: readonly string[] | string,
+) => readonly string[] | string | undefined;
+
+// 🧩 Component
+
+/**
+ * Renders a comparison and the inputs for a number, duration, text or date.
+ */
+export function ValuePanel(
+  properties: Readonly<ValuePanelProperties>,
+): ReactNode {
+  const {
+    attribute,
+    className = "flex flex-col",
+    either,
+    limits,
+    onChange,
+    query,
+  } = properties;
+  const { name, slug } = attribute;
+  const rule = query.filtering?.rules.find(
+    (held) => held.field === slug && held.either === either,
+  );
+
+  // 🪝 Hooks
+  const [chosen, setChosen] = useState<string>();
+  const [notice, setNotice] = useState<string>();
+  const values = rule?.values ?? [];
+  const revision = useRevision(JSON.stringify(values));
+
+  // 🏗 Setup
+  const { choices, held } = listChoices(attribute, rule);
+  const picked =
+    choices.find(({ value }) => value === (chosen ?? held)) ?? choices[0];
+  const toRule = (next: readonly string[]): QueryFilterRule => ({
+    ...(either === undefined ? {} : { either }),
+    field: slug,
+    ...(picked?.comparison ?? { operator: "IS" }),
+    values: next,
+  });
+  const isRequired = either === undefined && attribute.isFilteringRequired;
+
+  // 💪 Handlers
+  // Gives back what an input should hold again, when nothing may change.
+  const write: Write = (typed) => {
+    const next = [typed].flat();
+    const rest = next.join("").trim() === "" ? undefined : toRule(next);
+    const written = toWrittenQuery(query, { isRequired, next: rest, rule });
+    const isRefused =
+      rest === undefined && rule !== undefined && written === query;
+
+    setNotice(isRefused ? `${name} is required.` : undefined);
+
+    if (!isRefused) {
+      revision.expect(JSON.stringify(rest?.values ?? []));
+
+      if (written !== query) onChange(written);
+    }
+
+    const back = typeof typed === "string" ? values[0] : values;
+
+    return isRefused ? back : undefined;
+  };
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  if (picked === undefined) {
+    return (
+      <p
+        className="text-muted-foreground p-2 text-sm"
+        data-testid="value-panel"
+      >
+        No comparison is offered for {name}.
+      </p>
+    );
+  }
+
+  // Inputs are kept while the panel writes, so that the focus stays put.
+  const inputKey = `${picked.value} ${revision.count}`;
+
+  return (
+    <div
+      className={className}
+      data-testid="value-panel"
+    >
+      <select
+        aria-label="Comparison"
+        className="border-input bg-background m-2 mb-0 min-h-9 rounded-md border px-2 text-sm"
+        onChange={(event) => {
+          setChosen(event.target.value);
+        }}
+        value={picked.value}
+      >
+        {choices.map(({ label, value }) => (
+          <option
+            key={value}
+            value={value}
+          >
+            {label}
+          </option>
+        ))}
+      </select>
+      <ValueInputs
+        key={inputKey}
+        attribute={attribute}
+        canClear={rule !== undefined && !isRequired}
+        isAddition={rule === undefined}
+        isRanged={picked.isRanged}
+        limits={limits}
+        onWrite={write}
+        probe={toRule(picked.isRanged ? ["0", "0"] : ["0"])}
+        query={query}
+        timeZone={properties.timeZone}
+        values={values}
+      />
+      {notice === undefined ? null : (
+        <p
+          className="text-destructive px-2 pb-2 text-sm"
+          role="alert"
+        >
+          {notice}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// 🔏 Private Functions
+
+/** The date picker over a rule's two days, or why there is no room. */
+function DayInput({
+  blocked,
+  canClear,
+  onWrite,
+  timeZone,
+  values,
+}: Readonly<{
+  blocked: string | undefined;
+  canClear: boolean;
+  onWrite: Write;
+  timeZone: string | undefined;
+  values: readonly string[];
+}>): ReactNode {
+  const zone = timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // A Swedish date reads as YYYY-MM-DD.
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: zone });
+  // An open end shows as the other, and a new rule as today.
+  const from = values[0] || values[1] || today;
+  const to = values[1] || from;
+
+  if (blocked !== undefined) {
+    return (
+      <BoundsForm
+        blocked={blocked}
+        boxes={[]}
+        onApply={() => {
+          onWrite([]);
+        }}
+      />
+    );
+  }
+
+  return (
+    <>
+      <DatePicker
+        onApply={(range) => {
+          onWrite([range.from, range.to]);
+        }}
+        onClose={() => {
+          // The menu closes itself.
+        }}
+        range={{ from, to }}
+        timeZone={zone}
+      />
+      {canClear ? (
+        <Button
+          className="m-2"
+          onClick={() => {
+            onWrite([]);
+          }}
+          size="sm"
+          variant="outline"
+        >
+          Clear
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+/** One number's box, or a range's two, either of which may be left open. */
+function NumberInputs({
+  blocked,
+  isRanged,
+  onApply,
+  values,
+}: Readonly<{
+  blocked: string | undefined;
+  isRanged: boolean;
+  /** Gives the values to hold again when it refuses these. */
+  onApply: Write;
+  values: readonly string[];
+}>): ReactNode {
+  const [[from, to], setTyped] = useState<readonly [string, string]>([
+    values[0] ?? "",
+    values[1] ?? "",
+  ]);
+  const setFrom = (next: string): void => {
+    setTyped([next, to]);
+  };
+  const boxes = isRanged
+    ? [
+        { label: "From", onChange: setFrom, value: from },
+        {
+          label: "To",
+          onChange: (next: string) => {
+            setTyped([from, next]);
+          },
+          value: to,
+        },
+      ]
+    : [{ label: "Value", onChange: setFrom, value: from }];
+  const isBackwards = isRanged && from && to && Number(from) > Number(to);
+
+  return (
+    <BoundsForm
+      blocked={blocked}
+      boxes={boxes}
+      error={isBackwards ? "From must be no greater than To." : undefined}
+      onApply={() => {
+        const back = onApply(boxes.map(({ value }) => value));
+
+        if (typeof back === "object") {
+          setTyped([back[0] ?? "", back[1] ?? ""]);
+        }
+      }}
+      testId="number-inputs"
+    />
+  );
+}
+
+/**
+ * Counts the changes to a rule's values made elsewhere, which its inputs start
+ * over from. `expect` names what the panel itself is writing.
+ */
+function useRevision(values: string): {
+  count: number;
+  expect: (next: string) => void;
+} {
+  const [state, setState] = useState({ count: 0, own: values, seen: values });
+
+  if (state.seen !== values) {
+    const count = state.count + (values === state.own ? 0 : 1);
+
+    setState({ count, own: values, seen: values });
+  }
+
+  return {
+    count: state.count,
+    expect: (own) => {
+      setState((last) => ({ ...last, own }));
+    },
+  };
+}
+
+/** The inputs for the attribute's kind, or why a full filter takes none. */
+function ValueInputs({
+  attribute: { name, valueType },
+  canClear,
+  isAddition,
+  isRanged,
+  limits,
+  onWrite,
+  probe,
+  query,
+  timeZone,
+  values,
+}: Readonly<{
+  attribute: Attribute;
+  /** Whether the rule can be removed. */
+  canClear: boolean;
+  /** Whether writing adds a rule, which a full filter has no room for. */
+  isAddition: boolean;
+  isRanged: boolean;
+  limits: QueryCatalogLimits | undefined;
+  onWrite: Write;
+  /** A rule like the one typed, as any values count the same. */
+  probe: QueryFilterRule;
+  query: QueryState;
+  timeZone: string | undefined;
+  values: readonly string[];
+}>): ReactNode {
+  const maximum = limits?.filterNodes;
+  const blocked =
+    isAddition &&
+    maximum !== undefined &&
+    countFilterNodes([...(query.filtering?.rules ?? []), probe]) > maximum
+      ? `Filter limit reached: ${maximum} parts.`
+      : undefined;
+
+  if (valueType === "TEXT") {
+    return (
+      <TextPanel
+        blocked={blocked}
+        label={`${name} value`}
+        onApply={onWrite}
+        value={values[0] ?? ""}
+      />
+    );
+  }
+
+  return valueType === "DATE" || valueType === "PERIOD" ? (
+    <DayInput
+      blocked={blocked}
+      canClear={canClear}
+      onWrite={onWrite}
+      timeZone={timeZone}
+      values={values}
+    />
+  ) : (
+    <NumberInputs
+      blocked={blocked}
+      isRanged={isRanged}
+      onApply={onWrite}
+      values={values}
+    />
+  );
+}

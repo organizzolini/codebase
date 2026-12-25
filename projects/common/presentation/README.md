@@ -201,6 +201,15 @@ select, group or sort facet also has an options menu (move, only, fold, remove,
 and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
 sent to the API, shows only a count of its facets.
 
+### Attribute menu
+
+`AttributeMenu`, in `querying/query-bar/components/attribute-menu/`, is not yet
+used by the bar. It draws the attributes every API returns as columns (roots,
+attributes and, for Filter, values or number, text and date inputs), with search,
+and writes the same `QueryState`. A name opens, a box picks, and a dash is partly
+picked. Arrows move within and between columns, Enter opens or picks, Space ticks
+and Escape calls `onClose`.
+
 ### Reading
 
 The results read through the TanStack Query client around them, so a page needs a

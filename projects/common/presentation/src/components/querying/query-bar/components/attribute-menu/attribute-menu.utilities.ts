@@ -12,6 +12,8 @@ import type {
 import type {
   AttributeChange,
   AttributeIndex,
+  AttributeJoin,
+  AttributeLevel,
   AttributePick,
   AttributeStrip,
 } from "./attribute-menu.types";
@@ -30,10 +32,10 @@ export function pickedSlugs(
   const picked = new Set<string>();
 
   if (strip === "filter") {
-    for (const rule of query.filtering?.rules ?? []) {
-      const ticks = rule.either === either ? toTicks(index, rule) : [];
+    const rules = query.filtering?.rules ?? [];
 
-      for (const slug of ticks) picked.add(slug);
+    for (const [rule, ticks] of readRules(index, rules).ticks) {
+      for (const slug of rule.either === either ? ticks : []) picked.add(slug);
     }
 
     return picked;
@@ -47,7 +49,7 @@ export function pickedSlugs(
 }
 
 /**
- * Ticks or unticks a box in Filter. Gives the query itself when nothing may
+ * Ticks or clears a box in Filter. Gives the query itself when nothing may
  * change.
  */
 export function toggleFilter(
@@ -55,24 +57,29 @@ export function toggleFilter(
   query: QueryState,
   { either, path }: Readonly<AttributePick>,
 ): QueryState {
-  const covered = index.covered.filter.get(path.at(-1) ?? "");
-
-  if (covered === undefined || isDisabledPath(index, path)) return query;
-
   const rules = query.filtering?.rules ?? [];
-  const picked = pickedSlugs(index, query, { either, strip: "filter" });
-  const change = { either, path, targets: new Set(covered) };
-  const changed =
-    boxState(covered, picked) === "on"
-      ? toClearedRules(index, rules, change)
-      : toTickedRules(index, rules, change);
-  const next = keepRequired(changed, rules, toRequiredRules(index, rules));
+  const { required, ticks } = readRules(index, rules);
+  const change = toChange(index, { either, path, ticks });
+
+  if (change === undefined) return query;
+
+  let changed: QueryFilterRule[];
+
+  if (change.isOn) {
+    changed = toClearedRules(index, rules, change);
+  } else {
+    const admitted = toTickedRules(index, rules, change);
+    const join = toJoin(admitted, readRules(index, admitted).ticks, change);
+    changed = join ? toJoinedRules(index, admitted, join) : admitted;
+  }
+
+  const next = keepRequired(changed, rules, required);
 
   return next === rules ? query : { ...query, filtering: { rules: next } };
 }
 
 /**
- * Ticks or unticks a box in Group or Sort. Gives the query itself when nothing
+ * Ticks or clears a box in Group or Sort. Gives the query itself when nothing
  * may change.
  */
 export function toggleLevel(
@@ -82,96 +89,164 @@ export function toggleLevel(
 ): QueryState {
   const slug = path.at(-1) ?? "";
   const covered = index.covered[strip].get(slug);
-
-  if (covered === undefined || isDisabledPath(index, path)) return query;
-
-  const picked = pickedSlugs(index, query, { strip });
-  const isOn = boxState(covered, picked) === "on";
-  const next = toRemainingLevels(index, toLevels(query, strip), {
-    added: isOn ? undefined : slug,
-    removed: toRemovable(index, covered, isOn && strip === "group"),
+  const { isDisabled, levels, picked } = toLevelMembers(index, {
+    levels: toLevels(query, strip),
+    path,
     strip,
   });
 
-  return next === undefined ? query : toLevelledQuery(query, strip, next);
+  if (covered === undefined || isDisabled) return query;
+
+  const isOn = boxState(covered, picked) === "on";
+  // In Group, an attribute with sizes is picked as its first.
+  const step = index.attributes.get(slug)?.groupingSteps?.[0];
+  const added = strip === "group" && step ? step.slug : slug;
+  const next = toRemainingLevels(levels, {
+    added: isOn ? undefined : added,
+    removed: toRemovable(index, covered, isOn && strip === "group"),
+  });
+
+  if (next === undefined) return query;
+
+  if (strip === "sort") {
+    const sorting = next.length === 0 ? undefined : { levels: next };
+
+    return { ...query, sorting };
+  }
+
+  const grouping = toGrouping({
+    filters: [...(query.grouping?.filters ?? [])],
+    levels: Array.from(next, ({ field }) => field),
+  });
+
+  return { ...query, grouping };
+}
+
+/** Where each picked attribute, and each level itself, comes in the order. */
+export function toPlaces(
+  index: AttributeIndex,
+  query: QueryState,
+  strip: AttributeStrip,
+): ReadonlyMap<string, number> {
+  const places = new Map<string, number>();
+
+  if (strip === "filter") return places;
+
+  for (const [position, { field }] of toLevels(query, strip).entries()) {
+    for (const slug of [field, ...toMembers(index, strip, field)]) {
+      places.set(slug, position + 1);
+    }
+  }
+
+  return places;
 }
 
 // 🔏 Private Functions
 
-/** Whether a disabled node is picked, or reached through one. */
-function isDisabledPath(
-  { attributes }: AttributeIndex,
-  path: readonly string[],
-): boolean {
-  return path.some((slug) => attributes.get(slug)?.isDisabled === true);
+/** What each rule ticks, and the rules that must stay. */
+function readRules(
+  { attributes, covered }: AttributeIndex,
+  rules: readonly QueryFilterRule[],
+): {
+  required: ReadonlySet<QueryFilterRule>;
+  ticks: ReadonlyMap<QueryFilterRule, readonly string[]>;
+} {
+  const required = new Set<QueryFilterRule>();
+  const ticks = new Map<QueryFilterRule, readonly string[]>();
+
+  for (const rule of rules) {
+    const { either, field, operator, values } = rule;
+    const isKept = attributes.get(field)?.isFilteringRequired === true;
+
+    if (either === undefined && isKept) required.add(rule);
+
+    if (!PICKING_OPERATORS.has(operator)) continue;
+
+    const named = new Set(values);
+    const held: string[] = [];
+
+    for (const slug of covered.filter.get(field) ?? []) {
+      if (named.has(slug) !== (operator === "ANY")) held.push(slug);
+    }
+
+    ticks.set(rule, held);
+  }
+
+  return { required, ticks };
 }
 
-/** The attributes whose own filters a ticked root takes the place of. */
-function toAbsorbed(
-  { children, covered }: AttributeIndex,
-  [root = "", ...rest]: readonly string[],
-): ReadonlySet<string> {
+/** A filter tick's targets, box and absorbed filters; undefined if fixed. */
+function toChange(
+  { attributes, children, covered }: AttributeIndex,
+  { either, path, ticks }: Pick<AttributeChange, "either" | "path" | "ticks">,
+): AttributeChange | undefined {
+  const [root = "", ...rest] = path;
+  const held = covered.filter.get(path.at(-1) ?? "");
+
+  for (const slug of path) {
+    if (attributes.get(slug)?.isDisabled === true) return undefined;
+  }
+
+  if (held === undefined) return undefined;
+
+  const open = new Set(held);
+
+  for (const [rule, slugs] of ticks) {
+    for (const slug of rule.either === either ? slugs : []) {
+      open.delete(slug);
+    }
+  }
+
   const absorbed = new Set<string>();
 
   for (const { slug } of rest.length === 0 ? (children.get(root) ?? []) : []) {
     if (covered.filter.has(slug)) absorbed.add(slug);
   }
 
-  return absorbed;
+  const isOn = open.size === 0;
+  const targets = new Set(held);
+
+  return { absorbed, either, isOn, path, targets, ticks };
 }
 
-/** A rule no longer excepting what is ticked, else itself. */
-function toAdmitting(
-  rule: QueryFilterRule,
-  targets: ReadonlySet<string>,
-  isWidened: boolean,
-): QueryFilterRule {
-  if (isWidened && rule.operator === "IS" && rule.negated !== true) {
-    return { ...rule, operator: "ANY", values: [] };
-  }
-
-  if (rule.operator !== "ANY") return rule;
-
-  const values: string[] = [];
-
-  for (const slug of rule.values) {
-    if (!targets.has(slug)) values.push(slug);
-  }
-
-  return values.length === rule.values.length ? rule : { ...rule, values };
-}
-
-/**
- * The rules with some values unticked, each dropped once it ticks nothing: any
- * value takes them as exceptions, a list loses them.
- */
+/** The rules with values cleared: exceptions to any value, else removals. */
 function toClearedRules(
-  index: AttributeIndex,
+  { covered }: AttributeIndex,
   rules: readonly QueryFilterRule[],
-  { either, targets }: AttributeChange,
+  { either, targets, ticks }: AttributeChange,
 ): QueryFilterRule[] {
   const next: QueryFilterRule[] = [];
 
   for (const rule of rules) {
-    const ticks = rule.either === either ? toTicks(index, rule) : [];
-    const hits = new Set(ticks.filter((slug) => targets.has(slug)));
+    const held = (rule.either === either && ticks.get(rule)) || [];
+    const hits = new Set<string>();
+
+    for (const slug of held) {
+      if (targets.has(slug)) hits.add(slug);
+    }
 
     if (hits.size === 0) {
       next.push(rule);
-    } else if (rule.operator !== "ANY") {
-      const values = rule.values.filter((slug) => !hits.has(slug));
+    } else {
+      const written = new Set<string>();
+      // Exceptions read in menu order, whatever order they were cleared in.
+      const ordered =
+        rule.operator === "ANY" ? (covered.filter.get(rule.field) ?? []) : [];
 
-      if (values.length > 0) next.push({ ...rule, values });
-    } else if (hits.size < ticks.length) {
-      const held = index.covered.filter.get(rule.field) ?? [];
-      const excluded = new Set([...rule.values, ...hits]);
-      // Exceptions read in menu order, whatever order they were unticked in.
-      const values = new Set([
-        ...held.filter((slug) => excluded.has(slug)),
-        ...rule.values,
-      ]);
+      for (const slug of [...ordered, ...rule.values]) {
+        const isKept =
+          rule.operator === "ANY"
+            ? hits.has(slug) || rule.values.includes(slug)
+            : !hits.has(slug);
 
-      next.push({ ...rule, values: [...values] });
+        if (isKept) written.add(slug);
+      }
+
+      if (
+        rule.operator === "ANY" ? hits.size < held.length : written.size > 0
+      ) {
+        next.push({ ...rule, values: [...written] });
+      }
     }
   }
 
@@ -179,30 +254,47 @@ function toClearedRules(
 }
 
 /**
- * The values join the first listing filter on the path, else a new one.
- * Listing every value reads as any value.
+ * Where any value not yet ticked goes: the first listing filter on the path,
+ * else the end. Undefined when nothing is left to tick.
  */
-function toJoinedRules(
-  { covered }: AttributeIndex,
+function toJoin(
   rules: readonly QueryFilterRule[],
+  ticks: ReadonlyMap<QueryFilterRule, readonly string[]>,
   { either, path, targets }: AttributeChange,
-): QueryFilterRule[] {
+): AttributeJoin | undefined {
   const [root = "", attribute = root] = path;
-  let found = -1;
+  const missing = new Set(targets);
+  let at: number | undefined;
 
-  for (const [position, { either: own, field, operator }] of rules.entries()) {
+  for (const [position, rule] of rules.entries()) {
+    const { field, operator } = rule;
+    const isOwn = rule.either === either;
+
+    for (const slug of isOwn ? (ticks.get(rule) ?? []) : []) {
+      missing.delete(slug);
+    }
+
     const isListing = operator === "IS" || operator === "ALL_OF";
-    const isOnPath = field === root || field === attribute;
 
-    if (found === -1 && own === either && isListing && isOnPath) {
-      found = position;
+    if (isOwn && isListing && (field === root || field === attribute)) {
+      at ??= position;
     }
   }
 
-  const at = found === -1 ? rules.length : found;
+  return missing.size === 0
+    ? undefined
+    : { at: at ?? rules.length, either, field: attribute, targets };
+}
+
+/** The values join a filter. Listing every value reads as any value. */
+function toJoinedRules(
+  { covered }: AttributeIndex,
+  rules: readonly QueryFilterRule[],
+  { at, either, field, targets }: AttributeJoin,
+): QueryFilterRule[] {
   const target: QueryFilterRule = rules[at] ?? {
     ...(either === undefined ? {} : { either }),
-    field: attribute,
+    field,
     operator: "IS",
     values: [],
   };
@@ -222,35 +314,46 @@ function toJoinedRules(
   return next;
 }
 
-/** The level an attribute is picked as: its first grouping step, in Group. */
-function toLevel(
-  { attributes }: AttributeIndex,
-  strip: "group" | "sort",
-  slug: string,
-): string {
-  const step = attributes.get(slug)?.groupingSteps?.[0];
+/** Each level's attributes, all that are picked, and a disabled path. */
+function toLevelMembers(
+  { attributes, covered, steps }: AttributeIndex,
+  {
+    levels,
+    path,
+    strip,
+  }: {
+    levels: readonly QuerySortLevel[];
+    path: readonly string[];
+    strip: "group" | "sort";
+  },
+): {
+  isDisabled: boolean;
+  levels: AttributeLevel[];
+  picked: ReadonlySet<string>;
+} {
+  const found: AttributeLevel[] = [];
+  const picked = new Set<string>();
+  let isDisabled = false;
 
-  return strip === "group" && step !== undefined ? step.slug : slug;
-}
-
-/** The query with new levels, a removed one taking its filters. */
-function toLevelledQuery(
-  query: QueryState,
-  strip: "group" | "sort",
-  levels: readonly QuerySortLevel[],
-): QueryState {
-  if (strip === "sort") {
-    const sorting = levels.length === 0 ? undefined : { levels };
-
-    return { ...query, sorting };
+  for (const step of path) {
+    isDisabled ||= attributes.get(step)?.isDisabled === true;
   }
 
-  const grouping = toGrouping({
-    filters: [...(query.grouping?.filters ?? [])],
-    levels: levels.map(({ field }) => field),
-  });
+  for (const level of levels) {
+    const slug = steps.get(level.field) ?? level.field;
+    const members: { field: string; slug: string }[] = [];
 
-  return { ...query, grouping };
+    for (const member of covered[strip].get(slug) ?? [slug]) {
+      const step = attributes.get(member)?.groupingSteps?.[0];
+      const field = strip === "group" && step ? step.slug : member;
+      members.push({ field, slug: member });
+      picked.add(member);
+    }
+
+    found.push({ level, members });
+  }
+
+  return { isDisabled, levels: found, picked };
 }
 
 /** A query's grouping or sorting levels, shaped alike. */
@@ -285,29 +388,20 @@ function toMembers(
  * An addition takes the first place emptied. Undefined when nothing changes.
  */
 function toRemainingLevels(
-  index: AttributeIndex,
-  levels: readonly QuerySortLevel[],
+  levels: readonly AttributeLevel[],
   {
     added,
     removed,
-    strip,
-  }: {
-    added: string | undefined;
-    removed: ReadonlySet<string>;
-    strip: "group" | "sort";
-  },
+  }: { added: string | undefined; removed: ReadonlySet<string> },
 ): QuerySortLevel[] | undefined {
   const remaining = new Map<string, QuerySortLevel>();
   let at: number | undefined;
 
-  for (const level of levels) {
-    const members = toMembers(index, strip, level.field);
+  for (const { level, members } of levels) {
     const rest: QuerySortLevel[] = [];
 
-    for (const member of members) {
-      if (!removed.has(member)) {
-        rest.push({ ...level, field: toLevel(index, strip, member) });
-      }
+    for (const { field, slug } of members) {
+      if (!removed.has(slug)) rest.push({ ...level, field });
     }
 
     const isSplit = rest.length < members.length;
@@ -323,15 +417,12 @@ function toRemainingLevels(
 
   if (added === undefined) return at === undefined ? undefined : next;
 
-  next.splice(at ?? next.length, 0, {
-    field: toLevel(index, strip, added),
-    order: "ASCENDING",
-  });
+  next.splice(at ?? next.length, 0, { field: added, order: "ASCENDING" });
 
   return next;
 }
 
-/** The attributes an untick may take: never a required grouping. */
+/** The attributes clearing may take: never a required grouping. */
 function toRemovable(
   { attributes }: AttributeIndex,
   covered: readonly string[],
@@ -348,76 +439,45 @@ function toRemovable(
   return removable;
 }
 
-/** The ordinary menu's rules on attributes that must stay filtered. */
-function toRequiredRules(
-  { attributes }: AttributeIndex,
-  rules: readonly QueryFilterRule[],
-): ReadonlySet<QueryFilterRule> {
-  const required = new Set<QueryFilterRule>();
-
-  for (const rule of rules) {
-    if (
-      rule.either === undefined &&
-      attributes.get(rule.field)?.isFilteringRequired === true
-    ) {
-      required.add(rule);
-    }
-  }
-
-  return required;
-}
-
 /**
- * The rules with some values ticked: exceptions to them go, and any still
- * unticked join a filter.
+ * The rules once some values are ticked: exceptions to them go, and a ticked
+ * root takes the place of its attributes' filters.
  */
 function toTickedRules(
-  index: AttributeIndex,
+  { attributes }: AttributeIndex,
   rules: readonly QueryFilterRule[],
-  change: AttributeChange,
+  { absorbed, either, targets }: AttributeChange,
 ): QueryFilterRule[] {
-  const { either, targets } = change;
-  const absorbed = toAbsorbed(index, change.path);
   const next: QueryFilterRule[] = [];
-  const missing = new Set(targets);
 
   for (const rule of rules) {
-    if (rule.either !== either) {
-      next.push(rule);
-      continue;
-    }
-
+    const { field, negated, operator, values } = rule;
     const isAbsorbed =
-      absorbed.has(rule.field) && PICKING_OPERATORS.has(rule.operator);
+      rule.either === either &&
+      absorbed.has(field) &&
+      (operator === "ALL_OF" || operator === "ANY" || operator === "IS");
     // A required filter cannot go, so it widens to what the root ticks.
     const isRequired =
       either === undefined &&
-      index.attributes.get(rule.field)?.isFilteringRequired === true;
+      attributes.get(field)?.isFilteringRequired === true;
 
     if (isAbsorbed && !isRequired) continue;
 
-    const kept = toAdmitting(rule, targets, isAbsorbed);
-    next.push(kept);
+    if (isAbsorbed && operator === "IS" && negated !== true) {
+      next.push({ ...rule, operator: "ANY", values: [] });
+    } else if (rule.either === either && operator === "ANY") {
+      const excluded: string[] = [];
 
-    for (const slug of toTicks(index, kept)) missing.delete(slug);
+      for (const slug of values) {
+        if (!targets.has(slug)) excluded.push(slug);
+      }
+
+      const isSame = excluded.length === values.length;
+      next.push(isSame ? rule : { ...rule, values: excluded });
+    } else {
+      next.push(rule);
+    }
   }
 
-  return missing.size === 0 ? next : toJoinedRules(index, next, change);
-}
-
-/** The values a rule ticks: those it lists, or any value's all but those. */
-function toTicks(
-  { covered }: AttributeIndex,
-  { field, operator, values }: QueryFilterRule,
-): readonly string[] {
-  if (!PICKING_OPERATORS.has(operator)) return [];
-
-  const named = new Set(values);
-  const ticks: string[] = [];
-
-  for (const slug of covered.filter.get(field) ?? []) {
-    if (named.has(slug) !== (operator === "ANY")) ticks.push(slug);
-  }
-
-  return ticks;
+  return next;
 }

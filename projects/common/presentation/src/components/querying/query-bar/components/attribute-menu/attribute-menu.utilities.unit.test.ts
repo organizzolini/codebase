@@ -51,7 +51,7 @@ const sorted = (...levels: readonly string[]): QueryState => ({
   },
 });
 
-/** Ticks or unticks each slash-joined path in turn. */
+/** Ticks or clears each slash-joined path in turn. */
 const tick = (query: QueryState, ...paths: readonly string[]): QueryState =>
   paths.reduce(
     (next, path) => toggleFilter(INDEX, next, { path: path.split("/") }),
@@ -101,7 +101,7 @@ describe("attribute menu", () => {
       expect(rulesOf(tick(EMPTY, path))).toStrictEqual([rule(field, "ANY")]);
     });
 
-    it("hides everything with a value unticked from a whole attribute", () => {
+    it("hides everything with a value cleared from a whole attribute", () => {
       const query = tick(EMPTY, "look/color", "look/color/red");
 
       expect(rulesOf(query)).toStrictEqual([rule("color", "ANY", ["red"])]);
@@ -117,7 +117,7 @@ describe("attribute menu", () => {
       ]);
     });
 
-    it("unticks an attribute implied by the whole root", () => {
+    it("clears an attribute implied by the whole root", () => {
       const query = tick(EMPTY, "look", "look/shape");
 
       expect(rulesOf(query)).toStrictEqual([
@@ -148,7 +148,7 @@ describe("attribute menu", () => {
       ]);
     });
 
-    it("ticks and unticks a value under two attributes in both", () => {
+    it("ticks and clears a value under two attributes in both", () => {
       const both = tick(EMPTY, "look/color", "look/finish");
 
       expect(stateOf(tick(EMPTY, "look/color/gold"), "finish")).toBe("partial");
@@ -197,12 +197,12 @@ describe("attribute menu", () => {
     it.each([
       [rule("color", "IS", ["red"]), "look/color/red"],
       [rule("color", "ANY", ["red", "blue"]), "look/color/gold"],
-    ])("removes a filter unticked of its last value: %o", (only, path) => {
+    ])("removes a filter cleared of its last value: %o", (only, path) => {
       expect(rulesOf(tick(filtered(only), path))).toStrictEqual([]);
     });
 
     it.each(["record/status/open", "record/status"])(
-      "keeps a required filter when %s is unticked",
+      "keeps a required filter when %s is cleared",
       (path) => {
         const query = filtered(rule("status", "IS", ["open"]));
         const whole = filtered(rule("status", "ANY"));
@@ -322,7 +322,7 @@ describe("attribute menu", () => {
       expect(tick(EMPTY, path)).toBe(EMPTY);
     });
 
-    it("returns to the start when anything is ticked then unticked", () => {
+    it("returns to the start when anything is ticked then cleared", () => {
       const changed = PATHS.map((path) => path.join("/")).filter(
         (path) =>
           JSON.stringify(tick(EMPTY, path, path)) !== JSON.stringify(EMPTY),
@@ -375,7 +375,7 @@ describe("attribute menu", () => {
       ).toStrictEqual(sorted("color", "finish", "weight"));
     });
 
-    it("groups by an attribute's first step and unticks any step", () => {
+    it("groups by an attribute's first step and clears any step", () => {
       const query = level("group", EMPTY, "look/weight");
 
       expect(query).toStrictEqual(grouped("weight-by-ten"));

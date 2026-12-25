@@ -227,6 +227,43 @@ describe("query-link utilities", () => {
       ).toStrictEqual({ rules });
     });
 
+    it.each([
+      ["two days", ["2026-01-01", "2026-02-28"]],
+      ["a day with no end", ["2028-02-29", ""]],
+      ["a day with no start", ["", "2026-12-31"]],
+      // A new filter starts so, and the link must not lose it.
+      ["both ends open", ["", ""]],
+    ])("keeps a range of %s", (_name, values) => {
+      const rules = [{ field: "weight", operator: "BETWEEN", values }];
+
+      expect(
+        readQuery({ filtering: { rules } }, OPTIONS).filtering,
+      ).toStrictEqual({ rules });
+    });
+
+    it("keeps a number's IS", () => {
+      const rules = [{ field: "weight", operator: "IS", values: ["5"] }];
+
+      expect(
+        readQuery({ filtering: { rules } }, OPTIONS).filtering,
+      ).toStrictEqual({ rules });
+    });
+
+    it.each([
+      ["no such day", ["2026-02-30", ""]],
+      ["no such leap day", ["", "2026-02-29"]],
+      ["a day and a number", ["2026-01-01", "5"]],
+      ["a number and a day", ["5", "2026-01-01"]],
+      ["a day with a time", ["2026-01-01T00:00", ""]],
+      ["a short month", ["2026-1-01", ""]],
+    ])("drops a range of %s", (_name, values) => {
+      const rules = [{ field: "weight", operator: "BETWEEN", values }];
+
+      expect(
+        readQuery({ filtering: { rules } }, OPTIONS).filtering,
+      ).toBeUndefined();
+    });
+
     it.each(["EQ", "NOT_BETWEEN"])(
       "drops a %s rule, which the API is never sent",
       (operator) => {

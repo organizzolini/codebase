@@ -26,64 +26,65 @@ export function indexAttributes(
   attributes: readonly Attribute[],
 ): AttributeIndex {
   const bySlug = new Map<string, Attribute>();
+  const inputs = new Set<string>();
+  const roots: Attribute[] = [];
   const steps = new Map<string, string>();
 
   for (const attribute of attributes) {
-    bySlug.set(attribute.slug, attribute);
+    const { parents, slug, valueType } = attribute;
+    bySlug.set(slug, attribute);
+
+    if (!parents?.length) roots.push(attribute);
+
+    if ((valueType ?? "CATEGORY") !== "CATEGORY") inputs.add(slug);
 
     for (const step of attribute.groupingSteps ?? []) {
-      steps.set(step.slug, attribute.slug);
+      steps.set(step.slug, slug);
     }
   }
 
   const children = toChildren(attributes);
+  const offered = toOffered(attributes);
+  const ordered = toDeepestFirst(attributes);
 
   return {
     attributes: bySlug,
     children,
     covered: {
-      filter: toCovered("filter", attributes, children),
-      group: toCovered("group", attributes, children),
-      sort: toCovered("sort", attributes, children),
+      filter: toCovered("filter", ordered, { children, offered }),
+      group: toCovered("group", ordered, { children, offered }),
+      sort: toCovered("sort", ordered, { children, offered }),
     },
-    roots: attributes.filter(({ parents }) => !parents?.length),
+    inputs,
+    offered,
+    roots,
     steps,
   };
 }
 
 // 🔏 Private Functions
 
-/** Whether a strip offers an attribute or value. */
-function isOffered(strip: AttributeStrip, attribute: Attribute): boolean {
-  if (strip === "sort") return attribute.isSortable === true;
-
-  return strip === "group"
-    ? attribute.isGroupable === true || attribute.isGroupingRequired === true
-    : attribute.isFilterable === true || attribute.isFilteringRequired;
-}
-
 /** Each parent's children, in the order of their link to it. */
 function toChildren(
   attributes: readonly Attribute[],
 ): Map<string, Attribute[]> {
-  const links = new Map<string, { child: Attribute; order: number }[]>();
+  const children = new Map<string, Attribute[]>();
+  const orders = new Map<string, number[]>();
 
   for (const child of attributes) {
     for (const { order, slug } of child.parents ?? []) {
-      const siblings = links.get(slug) ?? [];
-      siblings.push({ child, order });
-      links.set(slug, siblings);
+      const siblings = children.get(slug) ?? [];
+      const held = orders.get(slug) ?? [];
+      let at = held.length;
+
+      // Inserted rather than sorted: a comparer would deepen the call stack.
+      while (at > 0 && (held[at - 1] ?? 0) > order) at--;
+
+      siblings.splice(at, 0, child);
+      held.splice(at, 0, order);
+      children.set(slug, siblings);
+      orders.set(slug, held);
     }
-  }
-
-  const children = new Map<string, Attribute[]>();
-
-  for (const [slug, siblings] of links) {
-    siblings.sort((left, right) => left.order - right.order);
-    children.set(
-      slug,
-      siblings.map(({ child }) => child),
-    );
   }
 
   return children;
@@ -92,16 +93,16 @@ function toChildren(
 /** What each box of a strip stands for, leaving out any with none. */
 function toCovered(
   strip: AttributeStrip,
-  attributes: readonly Attribute[],
-  children: ReadonlyMap<string, readonly Attribute[]>,
+  ordered: readonly { attribute: Attribute; depth: number }[],
+  { children, offered }: Pick<AttributeIndex, "children" | "offered">,
 ): Map<string, readonly string[]> {
   const covered = new Map<string, readonly string[]>();
 
   // Deepest first, so each parent finds its children done.
-  for (const { attribute, depth } of toDeepestFirst(attributes)) {
+  for (const { attribute, depth } of ordered) {
     const { isDisabled, slug } = attribute;
 
-    if (isDisabled || (depth > 0 && !isOffered(strip, attribute))) continue;
+    if (isDisabled || (depth > 0 && !offered[strip].has(slug))) continue;
 
     const held = new Set<string>();
 
@@ -146,4 +147,39 @@ function toDeepestFirst(
   }
 
   return [...values, ...fields, ...tops];
+}
+
+/** The slugs each strip lists: what it offers, and a root holding any. */
+function toOffered(
+  attributes: readonly Attribute[],
+): Record<AttributeStrip, Set<string>> {
+  const filter = new Set<string>();
+  const group = new Set<string>();
+  const sort = new Set<string>();
+  const roots = new Set<string>();
+
+  for (const { parents, slug } of attributes) {
+    if (!parents?.length) roots.add(slug);
+  }
+
+  for (const attribute of attributes) {
+    const { isFilteringRequired, isGroupingRequired, parents, slug } =
+      attribute;
+    const strips = [
+      [filter, attribute.isFilterable === true || isFilteringRequired],
+      [group, attribute.isGroupable === true || isGroupingRequired === true],
+      [sort, attribute.isSortable === true],
+    ] as const;
+    const held = [slug];
+
+    for (const parent of parents ?? []) {
+      if (roots.has(parent.slug)) held.push(parent.slug);
+    }
+
+    for (const [offered, isOffered] of strips) {
+      for (const listed of isOffered ? held : []) offered.add(listed);
+    }
+  }
+
+  return { filter, group, sort };
 }

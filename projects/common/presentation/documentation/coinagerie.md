@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arm**: The part of the cascader predicate that decides whether a node may be committed, one arm of its commit rule.
 - **aspect**: The aspect ratio component, a ui wrapper that keeps a child at a fixed width-to-height proportion.
 - **band**: A horizontal strip in the data grid, such as the footer band that holds pinned or summary cells.
+- **beneath**: What is picked under a row that opens in the attribute menu, which the row counts.
 - **border**: The border styling utility that frames cards, inputs, and cells, the most used class family in the presentation package.
 - **br**: The HTML line-break element, used in code-block output to render an empty line with no tokens.
 - **brightness**: The colour-picker brightness channel, one of the axes the picker exposes alongside hue and saturation.
