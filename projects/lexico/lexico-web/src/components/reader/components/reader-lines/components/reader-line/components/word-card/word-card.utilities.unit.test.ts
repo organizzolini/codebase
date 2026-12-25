@@ -25,5 +25,13 @@ describe("word-card", () => {
       await expect(getWordCandidates("token-1")).resolves.toStrictEqual([]);
       expect(requests).toStrictEqual([{ tokenId: "token-1" }]);
     });
+
+    it("abandons the read when the reader leaves", async () => {
+      const gone = AbortSignal.abort();
+
+      await expect(getWordCandidates("token-1", gone)).rejects.toBe(
+        gone.reason,
+      );
+    });
   });
 });

@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.utilities";
 import { LibraryAuthorTexts } from "./library-author-texts";
 
 import type { LibraryAuthorRow } from "../../../../library-page.types";
@@ -103,5 +104,31 @@ describe(LibraryAuthorTexts, () => {
     );
 
     await expect(screen.findByRole("alert")).resolves.toBeDefined();
+  });
+
+  it("cancels its read when the card closes, and reads again when reopened", () => {
+    vi.mocked(getLibraryWorks)
+      .mockClear()
+      .mockReturnValue(new Promise<never>(() => {}));
+
+    for (const opening of [0, 1]) {
+      const { unmount } = render(
+        <LibraryAuthorTexts
+          id="panel"
+          query={{ search: "" }}
+          row={row(60)}
+        />,
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "Load more works (59 left)" }),
+      );
+      const signal = vi.mocked(getLibraryWorks).mock.calls[opening]?.[1];
+
+      expect(signal?.aborted).toBe(false);
+
+      unmount();
+
+      expect(signal?.aborted).toBe(true);
+    }
   });
 });

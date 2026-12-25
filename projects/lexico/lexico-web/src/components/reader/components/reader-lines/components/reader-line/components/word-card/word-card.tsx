@@ -57,6 +57,7 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
   const [chosen, setChosen] = useState<null | number>(null);
   const [isOpen, setIsOpen] = useState(false);
   const root = useReference<HTMLDivElement>(null);
+  const leaving = useReference<AbortController>(null);
 
   // 🏗 Setup
   const status = word.describeStatus(candidates, hasFailed);
@@ -75,21 +76,34 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
       }
 
       setHasFailed(false);
-      getWordCandidates(token.id).then(
+      const signal = leaving.current?.signal;
+
+      getWordCandidates(token.id, signal).then(
         (found) => {
           setCandidates(found);
           onLookup?.(word.summarizeLookup(found, false, null));
         },
         () => {
+          if (signal?.aborted === true) return;
+
           setHasFailed(true);
           onLookup?.(word.summarizeLookup(null, true, null));
         },
       );
     },
-    [candidates, chosen, isSuppressed, onLookup, token.id, word],
+    [candidates, chosen, isSuppressed, leaving, onLookup, token.id, word],
   );
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    const controller = new AbortController();
+
+    leaving.current = controller;
+
+    return (): void => {
+      controller.abort();
+    };
+  }, [leaving]);
   useEffect(() => {
     if (isFocused === true) {
       root.current?.scrollIntoView({ block: "center" });

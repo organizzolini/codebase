@@ -46,13 +46,14 @@ export function HistoryLexeme(
 
   // ♻️ Lifecycle
   useEffect(() => {
-    let isCurrent = true;
+    const leaving = new AbortController();
+    const { signal } = leaving;
     const lexemeId = entry.lexemeId ?? null;
 
     setState({ status: "loading" });
-    getHistoryLexeme({ lexemeId, word: entry.word }).then(
+    getHistoryLexeme({ lexemeId, word: entry.word }, signal).then(
       (found) => {
-        if (isCurrent) {
+        if (!signal.aborted) {
           setState(
             found === null
               ? { status: "missing" }
@@ -61,14 +62,14 @@ export function HistoryLexeme(
         }
       },
       () => {
-        if (isCurrent) {
+        if (!signal.aborted) {
           setState({ status: "failed" });
         }
       },
     );
 
     return (): void => {
-      isCurrent = false;
+      leaving.abort();
     };
   }, [entry.lexemeId, entry.word]);
 

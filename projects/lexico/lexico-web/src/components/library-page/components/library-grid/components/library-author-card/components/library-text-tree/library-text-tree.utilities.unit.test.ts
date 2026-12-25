@@ -69,4 +69,15 @@ describe("library-text-tree", () => {
       },
     ]);
   });
+
+  it("abandons either read when the reader leaves", async () => {
+    const gone = AbortSignal.abort();
+
+    await expect(
+      getLibraryChildren({ page: 1, parentTextId: "p", search: "" }, gone),
+    ).rejects.toBe(gone.reason);
+    await expect(
+      getLibraryWorks({ authorId: "a1", page: 1, search: "" }, gone),
+    ).rejects.toBe(gone.reason);
+  });
 });

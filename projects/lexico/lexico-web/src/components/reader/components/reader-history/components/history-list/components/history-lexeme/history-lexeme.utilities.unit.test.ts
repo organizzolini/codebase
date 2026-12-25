@@ -47,5 +47,16 @@ describe("history-lexeme", () => {
 
       await expect(getHistoryLexeme({ word: "xyz" })).resolves.toBeNull();
     });
+
+    it("abandons either read when the reader leaves", async () => {
+      const gone = AbortSignal.abort();
+
+      await expect(
+        getHistoryLexeme({ lexemeId: "arma", word: "Arma" }, gone),
+      ).rejects.toBe(gone.reason);
+      await expect(getHistoryLexeme({ word: "rosam" }, gone)).rejects.toBe(
+        gone.reason,
+      );
+    });
   });
 });

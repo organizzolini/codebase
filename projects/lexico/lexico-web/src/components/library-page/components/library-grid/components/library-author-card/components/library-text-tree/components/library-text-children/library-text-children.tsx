@@ -1,4 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef as useReference,
+  useState,
+} from "react";
 
 import { Button } from "@codebase/presentation";
 
@@ -42,6 +47,7 @@ export function LibraryTextChildren(
   const [page, setPage] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
+  const leaving = useReference<AbortController>(null);
 
   // 🏗 Setup
   const hasMore = rows.length < childCount && page > 0;
@@ -52,27 +58,37 @@ export function LibraryTextChildren(
       setIsLoading(true);
       setHasFailed(false);
 
+      const signal = leaving.current?.signal;
+
       try {
-        const loaded = await getLibraryChildren({
-          page: nextPage,
-          parentTextId,
-          search,
-        });
+        const loaded = await getLibraryChildren(
+          { page: nextPage, parentTextId, search },
+          signal,
+        );
         setRows((current) => mergeRows(current, loaded.texts));
         setPage(nextPage);
+        setIsLoading(false);
       } catch {
+        if (signal?.aborted === true) return;
+
         setHasFailed(true);
-      } finally {
         setIsLoading(false);
       }
     },
-    [mergeRows, parentTextId, search],
+    [leaving, mergeRows, parentTextId, search],
   );
 
   // ♻️ Lifecycle
   useEffect(() => {
+    const controller = new AbortController();
+
+    leaving.current = controller;
     void handleLoad(1);
-  }, [handleLoad]);
+
+    return (): void => {
+      controller.abort();
+    };
+  }, [handleLoad, leaving]);
 
   // 🏁 Early Returns
 

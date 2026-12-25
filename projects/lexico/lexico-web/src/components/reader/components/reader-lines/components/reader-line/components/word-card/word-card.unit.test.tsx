@@ -144,4 +144,34 @@ describe(WordCard, () => {
 
     expect(screen.queryByTestId("word-card-content")).toBeNull();
   });
+
+  it("cancels its lookup when the reader leaves, and records nothing", async () => {
+    vi.mocked(getWordCandidates).mockImplementation(
+      async (_tokenId, signal) =>
+        new Promise<WordCandidate[]>((_resolve, reject) => {
+          signal?.addEventListener("abort", () => {
+            reject(new Error("left"));
+          });
+        }),
+    );
+    const onLookup = vi.fn<(recorded: unknown) => void>();
+    const { unmount } = render(
+      <WordCard
+        onLookup={onLookup}
+        token={TOKEN}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Arma" }));
+    const signal = vi.mocked(getWordCandidates).mock.calls[0]?.[1];
+
+    expect(signal?.aborted).toBe(false);
+
+    unmount();
+    await expect(
+      vi.mocked(getWordCandidates).mock.results[0]?.value,
+    ).rejects.toThrow("left");
+
+    expect(signal?.aborted).toBe(true);
+    expect(onLookup).not.toHaveBeenCalled();
+  });
 });

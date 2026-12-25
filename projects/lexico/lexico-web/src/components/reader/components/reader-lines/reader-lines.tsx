@@ -54,9 +54,11 @@ export function ReaderLines(
   const [isLoading, setIsLoading] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const more = useReference<HTMLButtonElement>(null);
+  const leaving = useReference<AbortController>(null);
 
   // 🏗 Setup
   const { endCursor, hasNextPage } = lines.pageInfo;
+  const after = endCursor ?? undefined;
 
   // 💪 Handlers
   const handleLoadMore = useCallback(async (): Promise<void> => {
@@ -67,20 +69,33 @@ export function ReaderLines(
     setIsLoading(true);
     setHasFailed(false);
 
+    const signal = leaving.current?.signal;
+
     try {
-      const next = await getText({ after: endCursor ?? undefined, slug });
+      const next = await getText({ after, slug }, signal);
 
       if (next !== null) {
         setLines((loaded) => mergeLines(loaded, next.lines));
       }
+      setIsLoading(false);
     } catch {
+      if (signal?.aborted === true) return;
+
       setHasFailed(true);
-    } finally {
       setIsLoading(false);
     }
-  }, [endCursor, hasNextPage, isLoading, slug]);
+  }, [after, hasNextPage, isLoading, leaving, slug]);
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    const controller = new AbortController();
+
+    leaving.current = controller;
+
+    return (): void => {
+      controller.abort();
+    };
+  }, [leaving]);
   useEffect(() => {
     if (anchor !== undefined) {
       document.querySelector(`#line-${anchor}`)?.scrollIntoView();

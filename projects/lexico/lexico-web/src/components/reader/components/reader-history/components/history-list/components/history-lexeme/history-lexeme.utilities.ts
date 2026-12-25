@@ -25,6 +25,7 @@ import type { HistoryLexemeInput } from "./history-lexeme.types";
  */
 export async function getHistoryLexeme(
   input: Readonly<HistoryLexemeInput>,
+  signal?: AbortSignal,
 ): Promise<LexemeResult | null> {
   const { lexemeId, word } = input;
 
@@ -33,14 +34,14 @@ export async function getHistoryLexeme(
 
   const found = lexemeId
     ? { id: lexemeId, match: null }
-    : await findBestLemma(word);
+    : await findBestLemma(word, signal);
 
   if (found === undefined) return null;
 
   const { lexeme } = await readApi(
     LexemeCardDocument,
     { id: found.id },
-    { timeLimit: READ_TIME_LIMIT },
+    { signal, timeLimit: READ_TIME_LIMIT },
   );
 
   if (lexeme === null) return null;
@@ -63,6 +64,7 @@ export async function getHistoryLexeme(
 /** The lemma that best matches a word, and how, or none. */
 async function findBestLemma(
   word: string,
+  signal: AbortSignal | undefined,
 ): Promise<
   undefined | { id: string; match: null | Omit<ResultNode, "lexeme"> }
 > {
@@ -83,7 +85,7 @@ async function findBestLemma(
         selecting: { attributes: [] },
       },
     },
-    { timeLimit: READ_TIME_LIMIT },
+    { signal, timeLimit: READ_TIME_LIMIT },
   );
 
   return dictionaryLemmas.lemmas[0];

@@ -1,3 +1,4 @@
+import { createReadStream, existsSync } from "node:fs";
 import path from "node:path";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -31,6 +32,30 @@ export default defineConfig({
         lexicoApiUrlSchema.parse(env["VITE_LEXICO_API_URL"]);
       },
       name: "lexico-api-url",
+    },
+    // `vite preview` answers as the static site does: every path but a file gets the
+    // shell, never the server build. The build's prerender, with no shell yet, gets through.
+    {
+      configurePreviewServer:
+        ({ config, middlewares }) =>
+        () => {
+          const shell = path.resolve(
+            config.root,
+            config.environments["client"]?.build.outDir ?? "",
+            "index.html",
+          );
+
+          middlewares.use((_request, response, next) => {
+            if (!existsSync(shell)) {
+              next();
+              return;
+            }
+
+            response.setHeader("content-type", "text/html");
+            createReadStream(shell).pipe(response);
+          });
+        },
+      name: "static-preview",
     },
     tailwindcss(),
     // The generated route tree lives under `src/`. Test files sit beside the

@@ -89,21 +89,27 @@ describe(LibraryTextChildren, () => {
 
     await screen.findByText("b");
 
-    expect(getLibraryChildren).toHaveBeenCalledWith({
-      page: 1,
-      parentTextId: "p",
-      search: "x",
-    });
+    expect(getLibraryChildren).toHaveBeenCalledWith(
+      {
+        page: 1,
+        parentTextId: "p",
+        search: "x",
+      },
+      expect.any(AbortSignal),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
     await screen.findByText("c");
 
-    expect(getLibraryChildren).toHaveBeenLastCalledWith({
-      page: 2,
-      parentTextId: "p",
-      search: "x",
-    });
+    expect(getLibraryChildren).toHaveBeenLastCalledWith(
+      {
+        page: 2,
+        parentTextId: "p",
+        search: "x",
+      },
+      expect.any(AbortSignal),
+    );
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 
@@ -128,5 +134,36 @@ describe(LibraryTextChildren, () => {
     });
 
     expect(screen.getByText("a")).toBeDefined();
+  });
+
+  it("cancels the pages it is reading when the reader leaves", async () => {
+    vi.mocked(getLibraryChildren)
+      .mockResolvedValueOnce(page(["a"], 3))
+      .mockReturnValue(new Promise<LibraryTextsPage>(() => {}));
+    const { unmount } = render(
+      <LibraryTextChildren
+        childCount={3}
+        parentTextId="p"
+        renderLevel={renderLevel}
+        search=""
+      />,
+    );
+    await screen.findByText("a");
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+    const signals = vi
+      .mocked(getLibraryChildren)
+      .mock.calls.map(([, signal]) => signal);
+
+    expect(signals.map((signal) => signal?.aborted)).toStrictEqual([
+      false,
+      false,
+    ]);
+
+    unmount();
+
+    expect(signals.map((signal) => signal?.aborted)).toStrictEqual([
+      true,
+      true,
+    ]);
   });
 });

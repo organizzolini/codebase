@@ -37,9 +37,6 @@ import {
 
 import type {
   DictionaryCatalogQuery,
-  DictionaryLemmasQuery,
-  DictionaryLevelQuery,
-  LexemeCardQuery,
   QueryInput,
 } from "../../graphql/generated/operations";
 import type {
@@ -86,7 +83,11 @@ export async function loadForms(
   id: string,
   signal?: AbortSignal,
 ): Promise<LexemeFormRow[]> {
-  const { lexeme } = await getLexemeForms(id, signal);
+  const { lexeme } = await readApi(
+    LexemeCardDocument,
+    { id },
+    { signal, timeLimit: READ_TIME_LIMIT },
+  );
 
   if (lexeme === null) return [];
 
@@ -96,7 +97,7 @@ export async function loadForms(
 }
 
 /** The query bar's catalog, which the client asks for once. */
-export async function readDictionary(
+export async function readCatalog(
   queryClient: QueryClient,
 ): Promise<QueryCatalog> {
   return queryClient.query(toCatalogOptions());
@@ -108,9 +109,10 @@ export async function readLevel(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryLevelAnswer> {
-  const { dictionaryLevel } = await getDictionaryLevel(
-    toApiQuery(query, path),
-    read.signal,
+  const { dictionaryLevel } = await readApi(
+    DictionaryLevelDocument,
+    { query: toApiQuery(query, path) },
+    { signal: read.signal, timeLimit: READ_TIME_LIMIT },
   );
 
   return {
@@ -125,9 +127,10 @@ export async function readRows(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryRowsAnswer<LexemeResult>> {
-  const { dictionaryLemmas } = await getDictionaryLemmas(
-    toApiQuery(query, path),
-    read.signal,
+  const { dictionaryLemmas } = await readApi(
+    DictionaryLemmasDocument,
+    { query: toApiQuery(query, path) },
+    { signal: read.signal, timeLimit: READ_TIME_LIMIT },
   );
 
   return {
@@ -142,7 +145,11 @@ export async function readRows(
 export function toCatalogOptions(): CatalogOptions {
   return {
     queryFn: async ({ signal }) => {
-      const { dictionaryCatalog } = await getDictionaryCatalog(signal);
+      const { dictionaryCatalog } = await readApi(
+        DictionaryCatalogDocument,
+        {},
+        { signal, timeLimit: CATALOG_TIME_LIMIT },
+      );
 
       return dictionaryCatalog;
     },
@@ -234,53 +241,6 @@ export function validateDictionarySearch(
 }
 
 // 🔏 Private Functions
-
-/** Reads the dictionary's catalog. */
-async function getDictionaryCatalog(
-  signal: AbortSignal,
-): Promise<DictionaryCatalogQuery> {
-  return readApi(
-    DictionaryCatalogDocument,
-    {},
-    { signal, timeLimit: CATALOG_TIME_LIMIT },
-  );
-}
-
-/** Reads one page of lemmas. */
-async function getDictionaryLemmas(
-  query: QueryInput,
-  signal: AbortSignal | undefined,
-): Promise<DictionaryLemmasQuery> {
-  return readApi(
-    DictionaryLemmasDocument,
-    { query },
-    { signal, timeLimit: READ_TIME_LIMIT },
-  );
-}
-
-/** Reads one page of headings. */
-async function getDictionaryLevel(
-  query: QueryInput,
-  signal: AbortSignal | undefined,
-): Promise<DictionaryLevelQuery> {
-  return readApi(
-    DictionaryLevelDocument,
-    { query },
-    { signal, timeLimit: READ_TIME_LIMIT },
-  );
-}
-
-/** Reads a lexeme's forms, which pages of lemmas leave out. */
-async function getLexemeForms(
-  id: string,
-  signal: AbortSignal | undefined,
-): Promise<LexemeCardQuery> {
-  return readApi(
-    LexemeCardDocument,
-    { id },
-    { signal, timeLimit: READ_TIME_LIMIT },
-  );
-}
 
 /** The API's query for one heading's page. */
 function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {

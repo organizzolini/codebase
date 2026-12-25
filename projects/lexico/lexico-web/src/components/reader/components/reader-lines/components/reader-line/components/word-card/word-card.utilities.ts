@@ -12,11 +12,12 @@ import type { WordCandidate } from "./word-card.types";
  */
 export async function getWordCandidates(
   tokenId: string,
+  signal?: AbortSignal,
 ): Promise<WordCandidate[]> {
   const { wordCandidates } = await readApi(
     WordCandidatesDocument,
     { tokenId },
-    { timeLimit: READ_TIME_LIMIT },
+    { signal, timeLimit: READ_TIME_LIMIT },
   );
 
   return wordCandidates;

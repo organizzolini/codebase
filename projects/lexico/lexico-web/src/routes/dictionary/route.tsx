@@ -11,7 +11,7 @@ import { DictionaryPage } from "../../components/dictionary-page/dictionary-page
 import { DEFAULT_LAYOUT } from "../../components/dictionary-page/dictionary-page.constants";
 import {
   findSearch,
-  readDictionary,
+  readCatalog,
   toCatalogOptions,
   validateDictionarySearch,
 } from "../../components/dictionary-page/dictionary-page.utilities";
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/dictionary")({
     context: { queryClient },
   }: {
     context: { queryClient: QueryClient };
-  }) => readDictionary(queryClient),
+  }) => readCatalog(queryClient),
   pendingComponent: DictionaryPending,
   search: {
     middlewares: [

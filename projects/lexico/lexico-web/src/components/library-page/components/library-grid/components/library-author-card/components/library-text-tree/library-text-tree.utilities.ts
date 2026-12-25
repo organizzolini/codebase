@@ -19,6 +19,7 @@ import type { LibraryTextsPage } from "./library-text-tree.types";
 /** Reads one page of the Texts under a Text, for an expanded work. */
 export async function getLibraryChildren(
   input: Readonly<{ page: number; parentTextId: string; search: string }>,
+  signal?: AbortSignal,
 ): Promise<LibraryTextsPage> {
   const { libraryChildren } = await readApi(
     LibraryChildrenDocument,
@@ -28,7 +29,7 @@ export async function getLibraryChildren(
       parentTextId: input.parentTextId,
       search: input.search,
     },
-    { subject: "The library", timeLimit: READ_TIME_LIMIT },
+    { signal, subject: "The library", timeLimit: READ_TIME_LIMIT },
   );
 
   return libraryChildren;
@@ -37,6 +38,7 @@ export async function getLibraryChildren(
 /** Reads one page of an author's top-level works, for a card's load more. */
 export async function getLibraryWorks(
   input: Readonly<GetLibraryInput & { authorId: string }>,
+  signal?: AbortSignal,
 ): Promise<LibraryTextsPage> {
   const { libraryWorks } = await readApi(
     LibraryWorksDocument,
@@ -48,7 +50,7 @@ export async function getLibraryWorks(
       search: input.search,
       sort: toSort(input),
     },
-    { subject: "The library", timeLimit: READ_TIME_LIMIT },
+    { signal, subject: "The library", timeLimit: READ_TIME_LIMIT },
   );
 
   return libraryWorks;
