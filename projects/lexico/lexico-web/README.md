@@ -29,17 +29,17 @@ pnpm install
 nx run lexico-web:start     # http://localhost:7797
 ```
 
-| Target          | Does                                                                       |
-| --------------- | -------------------------------------------------------------------------- |
-| `start`         | Vite dev server with hot reload, once the API is ready                     |
-| `stop`          | Free port 7797; `nx stop lexico-api` stops this and then the API           |
-| `build`         | Static single-page app, in `dist/client`                                   |
-| `codegen`       | Generate typed GraphQL operations and Zod schemas                          |
-| `codegen-watch` | Regenerate GraphQL artifacts as operations or schema change                |
-| `preview`       | Build, then serve the production build locally                             |
+| Target                    | Does                                                                       |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `start`                   | Vite dev server with hot reload, once the API is ready                     |
+| `stop`                    | Free port 7797; `nx stop lexico-api` stops this and then the API           |
+| `build`                   | Static single-page app, in `dist/client`                                   |
+| `codegen`                 | Generate typed GraphQL operations and Zod schemas                          |
+| `codegen-watch`           | Regenerate GraphQL artifacts as operations or schema change                |
+| `preview`                 | Build, then serve the production build locally                             |
 | `codometer-measure-build` | Measure the entry, route, and CSS bundles and gate the limit each declares |
-| `vitest`        | Tests — `:unit`, `:integration`, `:end-to-end`                             |
-| `lint-code`     | All static analysis; `--configuration=write` to auto-fix                   |
+| `vitest`                  | Tests — `:unit`, `:integration`, `:end-to-end`                             |
+| `lint-code`               | All static analysis; `--configuration=write` to auto-fix                   |
 
 ## Structure
 
