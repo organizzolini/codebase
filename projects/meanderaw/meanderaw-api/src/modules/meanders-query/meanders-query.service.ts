@@ -3,6 +3,7 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
 import { queryInputSchema } from "@codebase/interface";
+import { AttributeValueType } from "@codebase/interface/attributes";
 import { queryAnalytical } from "@codebase/persistence";
 
 import { ANALYTICAL_QUERY_THREADS } from "../../meanderaw-api.constants";
@@ -137,7 +138,10 @@ export class MeandersQueryService {
     });
   }
 
-  /** The values each meander of a page holds of the selected attributes. */
+  /**
+   * The values each meander of a page holds of the selected attributes: a
+   * number as its text, 0 where none is stored, else slugs.
+   */
   private async selectionsOf(
     ids: readonly string[],
     selected: readonly NamedAttribute[],
@@ -155,14 +159,19 @@ export class MeandersQueryService {
     }
 
     return (meanderId) =>
-      selected.map(({ id, slug }) =>
-        Object.assign(new MeanderAttributeEntity(), {
+      selected.map(({ id, slug, valueType }) => {
+        const found = (rowsOf.get(meanderId) ?? []).filter(
+          (row) => row.id === id || row.parent_id === id,
+        );
+        const isNumber = valueType === AttributeValueType.NUMBER;
+        const numbers =
+          found.length === 0 ? ["0"] : found.map(({ value }) => String(value));
+
+        return Object.assign(new MeanderAttributeEntity(), {
           slug,
-          values: (rowsOf.get(meanderId) ?? []).flatMap((row) =>
-            row.id === id || row.parent_id === id ? [row.slug] : [],
-          ),
-        }),
-      );
+          values: isNumber ? numbers : found.map((row) => row.slug),
+        });
+      });
   }
 
   /** The statement reading the selected values of the page's meanders. */
@@ -182,7 +191,7 @@ export class MeandersQueryService {
     return {
       parameters,
       sort: [`"link".meander_id`, `"option"."value"`, `"option".slug`],
-      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${named} and ${bounds} and (${held.join(" or ")})`,
+      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id, "option"."value" from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${named} and ${bounds} and (${held.join(" or ")})`,
     };
   }
 

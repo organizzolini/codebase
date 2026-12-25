@@ -33,19 +33,18 @@ export const ATTRIBUTES_SQL = `with links as (
   group by option.parent_id
 )
 select attribute.slug, attribute."name", attribute.note, attribute.icon, attribute.link,
-  attribute.section, attribute."value", attribute.value_type,
+  attribute.section, attribute."value", attribute.value_type, attribute.default_value,
   cast(attribute.rank as integer) as rank, field.slug as parent_slug,
   attribute.is_filterable, attribute.is_filter_required, attribute.is_groupable,
   attribute.is_group_default, attribute.is_selectable, attribute.is_selected_default,
   attribute.is_sortable, attribute.is_sorted_default,
-  fields.options, fields.numbers, counts.count,
+  counts.count,
   ${ATTRIBUTE_LEVEL_SQL} as level
 from attributes as attribute
 left join (select id, slug, rank, parent_id as root_id from attributes) as field
   on field.id = attribute.parent_id
 left join (select id, slug, rank from attributes) as root on root.id = field.root_id
-left join counts on counts.id = attribute.id
-left join fields on fields.id = attribute.id`;
+left join counts on counts.id = attribute.id`;
 
 /** Menu order: roots, attributes, then values by number. */
 export const ATTRIBUTES_SORT = [

@@ -9,7 +9,8 @@ export class MeanderAttributeEntity {
   slug!: string;
 
   @Field(() => [String], {
-    description: "The slugs of the values it holds there; empty for none.",
+    description:
+      "A number attribute's number as text, 0 where none is stored; else the slugs of the values it holds, empty for none.",
   })
   values!: string[];
 }

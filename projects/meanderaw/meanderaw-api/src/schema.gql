@@ -262,7 +262,9 @@ type MeanderAttribute {
   """The selected attribute's slug."""
   slug: String!
 
-  """The slugs of the values it holds there; empty for none."""
+  """
+  A number attribute's number as text, 0 where none is stored; else the slugs of the values it holds, empty for none.
+  """
   values: [String!]!
 }
 

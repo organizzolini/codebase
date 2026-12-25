@@ -47,7 +47,7 @@ export class QueryLookupService {
       this.dataSource,
       {
         sort: ["id"],
-        sql: `select id, slug, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, ${ATTRIBUTE_LEVEL_SQL} as level
+        sql: `select id, slug, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, value_type, ${ATTRIBUTE_LEVEL_SQL} as level
 from attributes where ${terms.join(" or ")}`,
         threads: ANALYTICAL_QUERY_THREADS,
       },
@@ -63,6 +63,7 @@ from attributes where ${terms.join(" or ")}`,
       level: row.level,
       parentId: row.parent_id,
       slug: row.slug,
+      valueType: row.value_type,
     }));
 
     return {

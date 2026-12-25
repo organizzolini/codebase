@@ -26,6 +26,9 @@ const QUERY = `{ attributes {
     slug name note icon link section value parent count isDisabled isNumeric
     isDiscrete isFilteringRequired isGroupingDefault isSelectingDefault
     isSortingDefault operators strips valueType parents { order slug }
+    defaultFilter { operator values } groupingSteps { slug name } implies
+    isFilterable isGroupable isGroupingRequired isMultivalued isSelectable
+    isSortable
   }
   limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
   metrics { slug }
@@ -52,6 +55,7 @@ const FIELDS: readonly SeedField[] = [
     ],
   },
   {
+    defaultValue: 10,
     isFilterRequired: true,
     isGroupable: true,
     isSortable: true,
@@ -189,13 +193,22 @@ describe("attributes resolver end-to-end suite", () => {
     ]);
     expect(attributes.get("size")).toStrictEqual({
       count: null,
+      defaultFilter: null,
+      groupingSteps: null,
       icon: null,
+      implies: null,
       isDisabled: false,
       isDiscrete: false,
+      isFilterable: false,
       isFilteringRequired: false,
+      isGroupable: false,
       isGroupingDefault: false,
+      isGroupingRequired: false,
+      isMultivalued: null,
       isNumeric: false,
+      isSelectable: false,
       isSelectingDefault: false,
+      isSortable: false,
       isSortingDefault: false,
       link: null,
       name: "Size",
@@ -211,13 +224,22 @@ describe("attributes resolver end-to-end suite", () => {
     });
     expect(attributes.get("pattern")).toStrictEqual({
       count: 2,
+      defaultFilter: null,
+      groupingSteps: null,
       icon: null,
+      implies: null,
       isDisabled: false,
       isDiscrete: true,
+      isFilterable: true,
       isFilteringRequired: false,
+      isGroupable: true,
       isGroupingDefault: true,
+      isGroupingRequired: false,
+      isMultivalued: true,
       isNumeric: false,
+      isSelectable: true,
       isSelectingDefault: true,
+      isSortable: false,
       isSortingDefault: false,
       link: null,
       name: "Pattern",
@@ -236,14 +258,19 @@ describe("attributes resolver end-to-end suite", () => {
       link: "https://example.com/arcade",
       operators: ["IS"],
       parent: "pattern",
-      parents: [{ order: 0, slug: "pattern" }],
+      parents: [{ order: 1, slug: "pattern" }],
       section: null,
       strips: ["FILTER", "SELECT"],
       valueType: null,
     });
-    expect(attributes.get("bars")).toHaveProperty("note", "Stripes.");
+    expect(attributes.get("bars")).toMatchObject({
+      note: "Stripes.",
+      parents: [{ order: 2, slug: "pattern" }],
+    });
     expect(attributes.get("rows")).toMatchObject({
+      defaultFilter: { operator: "IS", values: ["rows-10"] },
       isFilteringRequired: true,
+      isMultivalued: false,
       isNumeric: true,
       isSortingDefault: true,
       strips: ["FILTER", "GROUP", "SELECT", "SORT"],
@@ -253,10 +280,11 @@ describe("attributes resolver end-to-end suite", () => {
       icon: "rows-2",
       isNumeric: false,
       parent: "rows",
+      parents: [{ order: 1, slug: "rows" }],
       value: 2,
     });
     expect(attributes.get("hidden")).toMatchObject({
-      isDiscrete: false,
+      isDiscrete: true,
       isNumeric: false,
       operators: [],
       strips: [],

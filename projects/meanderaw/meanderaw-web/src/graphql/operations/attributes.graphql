@@ -2,21 +2,27 @@ query Attributes {
   attributes {
     attributes {
       count
+      defaultFilter {
+        operator
+        values
+      }
       isDisabled
+      isFilterable
       isFilteringRequired
+      isGroupable
       isGroupingDefault
+      isSelectable
       isSelectingDefault
+      isSortable
       isSortingDefault
       link
       name
       note
-      parent
       parents {
         order
         slug
       }
       slug
-      strips
       value
       valueType
     }

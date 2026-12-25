@@ -6,11 +6,12 @@ import {
   withRequiredFilters,
 } from "@codebase/presentation";
 
-import { PATTERN_FIELD, REPEATS } from "../../meanders-page.constants";
+import { REPEATS } from "../../meanders-page.constants";
 import {
   readRepeats,
   toDisplay,
   toUnknownError,
+  toViewAttribute,
 } from "../../meanders-page.utilities";
 
 import type {
@@ -139,25 +140,27 @@ function toChosenQuery(
 }
 
 /**
- * The catalog with a view per pattern: the filter on it in place of any other
- * pattern filter, everything else the query holds kept.
+ * The catalog with a view per value of the default grouping: its filter
+ * replaced, everything else in the query kept.
  */
 function toViewedCatalog(
   catalog: MeandersCatalog,
   value: QueryState,
 ): MeandersCatalog {
-  const pattern = catalog.attributes.find(({ slug }) => slug === PATTERN_FIELD);
+  const viewed = toViewAttribute(catalog);
+  if (viewed === undefined) return { ...catalog, views: [] };
+
   const rules = value.filtering?.rules ?? [];
-  const at = rules.findIndex(({ field }) => field === PATTERN_FIELD);
-  const others = rules.filter(({ field }) => field !== PATTERN_FIELD);
+  const at = rules.findIndex(({ field }) => field === viewed.slug);
+  const others = rules.filter(({ field }) => field !== viewed.slug);
   const place = at === -1 ? others.length : at;
-  const views: QueryCatalogOption[] = (pattern?.discrete?.options ?? []).map(
+  const views: QueryCatalogOption[] = (viewed.discrete?.options ?? []).map(
     (option) => ({
       ...option,
       query: {
         filtering: {
           rules: others.toSpliced(place, 0, {
-            field: PATTERN_FIELD,
+            field: viewed.slug,
             operator: "IS",
             values: [option.slug],
           }),

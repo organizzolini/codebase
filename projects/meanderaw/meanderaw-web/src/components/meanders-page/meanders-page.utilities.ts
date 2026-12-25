@@ -19,12 +19,9 @@ import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   DEFAULT_LAYOUT,
   LAYOUTS,
-  PATTERN_FIELD,
   queryApi,
   REPEATS,
   REPEATS_PREFIX,
-  REQUIRED_VALUE,
-  STRIPS,
 } from "./meanders-page.constants";
 
 import type { QueryInput } from "../../graphql/generated/operations";
@@ -146,16 +143,8 @@ export function toDisplay(
 
 /** The query bar's catalog, from the API's attributes. */
 export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
-  const values = new Map<string, ApiAttributes["attributes"][number][]>();
-
-  for (const attribute of api.attributes) {
-    if (attribute.parent === null) continue;
-
-    const held = values.get(attribute.parent);
-
-    if (held) held.push(attribute);
-    else values.set(attribute.parent, [attribute]);
-  }
+  // A value has no kind of its own, and names what it is a value of.
+  const values = api.attributes.filter(({ valueType }) => valueType === null);
 
   // A root has no parents, and heads the attributes under it.
   const headings = new Map(
@@ -170,7 +159,7 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
       .map((field) =>
         toField(field, {
           category: headings.get(field.parents?.[0]?.slug ?? ""),
-          values: values.get(field.slug) ?? [],
+          values: toValues(field.slug, values),
         }),
       ),
     defaults: toDefaults(api),
@@ -187,10 +176,11 @@ export function toUnknownError(
   value: QueryState,
 ): ApiError | undefined {
   const view = value.viewing?.view;
-  const pattern = catalog.attributes.find(({ slug }) => slug === PATTERN_FIELD);
   const unknown =
     view === undefined ||
-    pattern?.discrete?.options?.some(({ slug }) => slug === view)
+    toViewAttribute(catalog)?.discrete?.options?.some(
+      ({ slug }) => slug === view,
+    )
       ? findUnknownSlug(catalog, value)
       : { kind: "view", slug: view };
 
@@ -198,6 +188,16 @@ export function toUnknownError(
     unknown &&
     new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
   );
+}
+
+/** The attribute whose values are the views: the one grouped by unpicked. */
+export function toViewAttribute({
+  attributes,
+  defaults,
+}: MeandersCatalog): QueryAttribute | undefined {
+  const [grouped] = defaults.grouping.levels ?? [];
+
+  return attributes.find(({ slug }) => slug === grouped);
 }
 
 /** Reads the query out of a link's search. */
@@ -242,9 +242,6 @@ function toField(
     values: readonly ApiAttributes["attributes"][number][];
   },
 ): QueryAttribute {
-  const required =
-    values.find(({ value }) => value === REQUIRED_VALUE) ?? values[0];
-
   return {
     ...toOption(field, field.isDisabled ? "0 meanders" : field.note),
     ...(category === undefined ? {} : { category }),
@@ -265,18 +262,8 @@ function toField(
         };
       }),
     },
-    ...(field.isFilteringRequired && required
-      ? {
-          required: {
-            rule: {
-              field: field.slug,
-              operator: "IS",
-              values: [required.slug],
-            },
-          },
-        }
-      : {}),
-    strips: field.strips.map((strip) => STRIPS[strip]),
+    ...toRequired(field),
+    strips: toStrips(field),
   };
 }
 
@@ -291,4 +278,53 @@ function toOption(
     note: note === "" ? undefined : note,
     slug,
   };
+}
+
+/** The rule a required filter starts as, which the API's default names. */
+function toRequired({
+  defaultFilter,
+  isFilteringRequired,
+  slug,
+}: ApiAttributes["attributes"][number]): Pick<QueryAttribute, "required"> {
+  // The API filters everything with IS, which alone takes values as they are.
+  return isFilteringRequired && defaultFilter?.operator === "IS"
+    ? {
+        required: {
+          rule: {
+            field: slug,
+            operator: defaultFilter.operator,
+            values: defaultFilter.values,
+          },
+        },
+      }
+    : {};
+}
+
+/** The strips the attribute's flags offer it in. */
+function toStrips(
+  field: ApiAttributes["attributes"][number],
+): QueryAttribute["strips"] {
+  const offered = [
+    ["filter", field.isFilterable],
+    ["group", field.isGroupable],
+    ["select", field.isSelectable],
+    ["sort", field.isSortable],
+  ] as const;
+
+  return offered.flatMap(([strip, isOffered]) => (isOffered ? [strip] : []));
+}
+
+/** An attribute's values, by their place among them. */
+function toValues(
+  attribute: string,
+  values: ApiAttributes["attributes"],
+): ApiAttributes["attributes"] {
+  return values
+    .flatMap((value) =>
+      (value.parents ?? [])
+        .filter(({ slug }) => slug === attribute)
+        .map(({ order }) => ({ order, value })),
+    )
+    .toSorted((left, right) => left.order - right.order)
+    .map(({ value }) => value);
 }

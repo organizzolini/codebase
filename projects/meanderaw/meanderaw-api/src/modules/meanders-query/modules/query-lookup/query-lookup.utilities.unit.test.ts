@@ -20,6 +20,7 @@ const ROWS: NamedAttribute = {
   level: "attribute",
   parentId: null,
   slug: "rows",
+  valueType: null,
 };
 const FOURS: NamedAttribute = {
   ...ROWS,

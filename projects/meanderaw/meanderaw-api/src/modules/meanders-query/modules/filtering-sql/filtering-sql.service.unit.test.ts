@@ -25,6 +25,7 @@ const attribute = (
   level: "attribute",
   parentId: null,
   slug,
+  valueType: null,
   ...overrides,
 });
 

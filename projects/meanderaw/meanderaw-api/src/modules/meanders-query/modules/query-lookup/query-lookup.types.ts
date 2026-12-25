@@ -1,5 +1,6 @@
 import type { AttributeLevel } from "../../../attributes/attributes.types";
 import type { QueryInputValue } from "@codebase/interface";
+import type { AttributeValueType } from "@codebase/interface/attributes";
 import type { AnalyticalStatement } from "@codebase/persistence";
 
 // 🏷️ Types
@@ -25,6 +26,8 @@ export interface NamedAttribute {
   /** The id of the row above it, if any. */
   readonly parentId: null | string;
   readonly slug: string;
+  /** An attribute's kind of values; null for a root or a value. */
+  readonly valueType: AttributeValueType | null;
 }
 
 /** A row of the lookup statement. */
@@ -38,6 +41,7 @@ export interface NamedAttributeRow {
   readonly level: AttributeLevel;
   readonly parent_id: null | string;
   readonly slug: string;
+  readonly value_type: AttributeValueType | null;
 }
 
 /** A value of a selected attribute that a meander holds. */
@@ -46,6 +50,7 @@ export interface SelectionRow {
   readonly meander_id: string;
   readonly parent_id: null | string;
   readonly slug: string;
+  readonly value: null | number;
 }
 
 /** One statement, the order it ends in, and what its placeholders bind. */

@@ -6,8 +6,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **border**:
 - **discrete**: Picked from a set of options, as an attribute filtered by its values is.
+- **filterable**: Said of an attribute the Filter strip offers.
 - **fire**:
 - **gallery**:
+- **groupable**: Said of an attribute the Group strip offers.
 - **ink**:
 - **meander**:
 - **radius**:

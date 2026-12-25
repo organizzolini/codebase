@@ -9,6 +9,8 @@ export type AttributeLevel = "attribute" | "root" | "value";
 export interface AttributeRow {
   /** Null when no meander holds it. */
   readonly count: null | string;
+  /** The number a required filter on it starts at. */
+  readonly default_value: null | number;
   readonly icon: null | string;
   readonly is_filter_required: boolean;
   readonly is_filterable: boolean;
@@ -22,10 +24,6 @@ export interface AttributeRow {
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;
-  /** A field's values that stand for a number; null for a value. */
-  readonly numbers: null | string;
-  /** A field's values; null for a value or a field with none. */
-  readonly options: null | string;
   /** Null for a row with no parent. */
   readonly parent_slug: null | string;
   /** Its place under its parent, or among the roots. */

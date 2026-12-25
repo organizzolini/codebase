@@ -2,30 +2,45 @@ import { toQueryCatalog } from "../src/components/meanders-page/meanders-page.ut
 
 import type { ApiAttributes } from "../src/components/meanders-page/meanders-page.types";
 
-/** One attribute as the API lists it, a field unless it names a parent. */
+/** One attribute as the API lists it, a number every strip offers. */
 export function toApiAttribute(
   attribute: Partial<ApiAttributes["attributes"][number]> & { slug: string },
 ): ApiAttributes["attributes"][number] {
   return {
     count: 1,
+    defaultFilter: null,
     isDisabled: false,
+    isFilterable: true,
     isFilteringRequired: false,
+    isGroupable: true,
     isGroupingDefault: false,
+    isSelectable: true,
     isSelectingDefault: false,
+    isSortable: true,
     isSortingDefault: false,
     link: null,
     name: attribute.slug,
     note: "",
-    parent: null,
     parents: [],
-    strips:
-      attribute.parent === undefined
-        ? ["FILTER", "GROUP", "SELECT", "SORT"]
-        : ["FILTER", "SELECT"],
     value: null,
-    valueType: attribute.parent === undefined ? "NUMBER" : null,
+    valueType: "NUMBER",
     ...attribute,
   };
+}
+
+/** A value at its place among its attribute's, which no strip groups or sorts. */
+export function toApiValue(
+  parent: string,
+  order: number,
+  value: Partial<ApiAttributes["attributes"][number]> & { slug: string },
+): ApiAttributes["attributes"][number] {
+  return toApiAttribute({
+    isGroupable: false,
+    isSortable: false,
+    parents: [{ order, slug: parent }],
+    valueType: null,
+    ...value,
+  });
 }
 
 /** A root, which heads the attributes under it and is offered nowhere. */
@@ -35,9 +50,12 @@ function toApiRoot(
 ): ApiAttributes["attributes"][number] {
   return toApiAttribute({
     count: null,
+    isFilterable: false,
+    isGroupable: false,
+    isSelectable: false,
+    isSortable: false,
     name,
     slug,
-    strips: [],
     valueType: null,
   });
 }
@@ -48,6 +66,7 @@ export const API_ATTRIBUTES: ApiAttributes = {
     toApiRoot("size", "Size"),
     toApiAttribute({
       count: 3,
+      defaultFilter: { operator: "IS", values: ["rows-4"] },
       isFilteringRequired: true,
       isSelectingDefault: true,
       isSortingDefault: true,
@@ -55,8 +74,8 @@ export const API_ATTRIBUTES: ApiAttributes = {
       parents: [{ order: 1, slug: "size" }],
       slug: "rows",
     }),
-    toApiAttribute({ name: "3", parent: "rows", slug: "rows-3", value: 3 }),
-    toApiAttribute({ name: "4", parent: "rows", slug: "rows-4", value: 4 }),
+    toApiValue("rows", 1, { name: "3", slug: "rows-3", value: 3 }),
+    toApiValue("rows", 2, { name: "4", slug: "rows-4", value: 4 }),
     toApiAttribute({
       count: 3,
       isSelectingDefault: true,
@@ -65,30 +84,24 @@ export const API_ATTRIBUTES: ApiAttributes = {
       parents: [{ order: 2, slug: "size" }],
       slug: "columns",
     }),
-    toApiAttribute({
-      name: "2",
-      parent: "columns",
-      slug: "columns-2",
-      value: 2,
-    }),
+    toApiValue("columns", 1, { name: "2", slug: "columns-2", value: 2 }),
     toApiAttribute({
       count: 2,
       isGroupingDefault: true,
       isSelectingDefault: true,
+      isSortable: false,
       name: "Pattern",
       slug: "pattern",
-      strips: ["FILTER", "GROUP", "SELECT"],
       valueType: "CATEGORY",
     }),
-    toApiAttribute({
+    toApiValue("pattern", 2, { name: "Comb", slug: "comb" }),
+    toApiValue("pattern", 1, {
       count: 1234,
       link: "https://example.org/arcade",
       name: "Arcade",
       note: "Loops and forks.",
-      parent: "pattern",
       slug: "arcade",
     }),
-    toApiAttribute({ name: "Comb", parent: "pattern", slug: "comb" }),
     toApiRoot("pieces", "Pieces"),
     toApiAttribute({
       count: 0,

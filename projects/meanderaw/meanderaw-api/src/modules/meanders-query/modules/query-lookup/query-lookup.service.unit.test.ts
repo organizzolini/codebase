@@ -18,6 +18,7 @@ const ROW = {
   level: "attribute",
   parent_id: null,
   slug: "rows",
+  value_type: "number",
 };
 
 describe(QueryLookupService, () => {
@@ -61,6 +62,7 @@ describe(QueryLookupService, () => {
       isRequired: true,
       level: "attribute",
       parentId: null,
+      valueType: "number",
     });
     expect(catalog.required.map(({ slug }) => slug)).toStrictEqual(["rows"]);
     expect(query).toHaveBeenCalledWith(
