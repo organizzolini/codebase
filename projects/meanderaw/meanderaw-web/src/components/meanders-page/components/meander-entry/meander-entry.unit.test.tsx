@@ -73,7 +73,7 @@ describe(MeanderEntry, () => {
       <MeanderEntry
         attributes={CATALOG.attributes}
         layout="list"
-        meander={{ ...MEANDER, attributes: null }}
+        meander={{ ...MEANDER, attributes: [] }}
         repeats={3}
         selected={["pattern"]}
       />,

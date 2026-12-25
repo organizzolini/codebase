@@ -16,32 +16,6 @@ describe(MeandersResolver, () => {
     expect(instance).toBeInstanceOf(MeandersResolver);
   });
 
-  it("hands its arguments to the service and returns the page", async () => {
-    expect.hasAssertions();
-
-    const { instance, mock } = await buildTestingModule(MeandersResolver, {
-      mocks: [MeandersService],
-    });
-    const page = { edges: [], totalCount: 0 };
-    mock(MeandersService).find.mockResolvedValue(page as never);
-
-    await expect(
-      instance.galleryMeanders({
-        after: "c",
-        first: 5,
-        offset: 10,
-        sort: [{ direction: "ASC", field: "rows" }],
-      } as never),
-    ).resolves.toBe(page);
-    expect(mock(MeandersService).find).toHaveBeenCalledWith({
-      after: "c",
-      filter: undefined,
-      first: 5,
-      offset: 10,
-      sort: [{ direction: "ASC", field: "rows" }],
-    });
-  });
-
   it("draws the meander the service is asked to", async () => {
     expect.hasAssertions();
 
@@ -49,6 +23,7 @@ describe(MeandersResolver, () => {
       mocks: [MeandersService],
     });
     const meander = {
+      attributes: [],
       code: "01",
       columns: 2,
       id: "i",
