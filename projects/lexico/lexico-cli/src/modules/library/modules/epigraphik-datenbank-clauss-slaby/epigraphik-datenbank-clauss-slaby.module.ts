@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { LibrarySourcesModule } from "../library-sources/library-sources.module";
+
 import { EpigraphikDatenbankClaussSlabyCommand } from "./epigraphik-datenbank-clauss-slaby.command";
 
 /**
@@ -8,7 +10,7 @@ import { EpigraphikDatenbankClaussSlabyCommand } from "./epigraphik-datenbank-cl
 @Module({
   controllers: [],
   exports: [EpigraphikDatenbankClaussSlabyCommand],
-  imports: [],
+  imports: [LibrarySourcesModule],
   providers: [EpigraphikDatenbankClaussSlabyCommand],
 })
 export class EpigraphikDatenbankClaussSlabyModule {}

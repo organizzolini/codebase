@@ -69,16 +69,6 @@ static analysis cannot see the reference. It is declared here as a real
 dependency so it resolves from wherever `pino` lives, and it is excluded from
 knip and `@nx/dependency-checks` by name.
 
-### File logging helpers
-
-Commands that stream failures to a log file share two helpers rather than
-re-deriving timestamps and output paths:
-
-| Method                                       | Returns                                                         |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| `buildErrorLogEntry(context, error)`         | `{ errorMessage, logLine }` — normalizes `unknown` errors       |
-| `createTimestampedOutputLogFilePath(prefix)` | `<cwd>/output/<prefix>-<ISO timestamp>.log`, creating `output/` |
-
 ## Testing helpers
 
 `@codebase/observability/testing` exports `expectLoggerContext`, built on

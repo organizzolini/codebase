@@ -1,17 +1,27 @@
-import * as fs from "node:fs/promises";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
-import { Command, CommandRunner } from "nest-commander";
+import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { epigraphikDatenbankChunkResponseSchema } from "./epigraphik-datenbank-clauss-slaby.constants";
+import {
+  assertAnyStored,
+  describeError,
+} from "../../../ingestion-run/ingestion-run.utilities";
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
-import type { EpigraphikDatenbankChunkResponse } from "./epigraphik-datenbank-clauss-slaby.types";
+import {
+  epigraphikDatenbankChunkResponseSchema,
+  recordNumberSchema,
+} from "./epigraphik-datenbank-clauss-slaby.constants";
+
+import type {
+  EdcsRange,
+  EpigraphikDatenbankChunkResponse,
+} from "./epigraphik-datenbank-clauss-slaby.types";
 
 /**
- * Download raw JSON chunks from the Epigraphik-Datenbank Clauss-Slaby API.
+ * Downloads raw JSON chunks from the Epigraphik-Datenbank Clauss-Slaby API.
  */
 @Command({
   description: "Run the epigraphik-datenbank-clauss-slaby command",
@@ -21,23 +31,18 @@ import type { EpigraphikDatenbankChunkResponse } from "./epigraphik-datenbank-cl
 export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly logger: LoggerService,
+  ) {
     super();
     this.logger.setContext(EpigraphikDatenbankClaussSlabyCommand.name);
-
-    this.errorLogFilePath =
-      this.logger.createTimestampedOutputLogFilePath("edcs");
   }
 
   // 🔐 Private Fields
 
   private readonly batchSize = 1000;
-  private readonly errorLogFilePath: string;
   private readonly limit = 1_000_000;
-  private readonly sourceDataDirectory = path.resolve(
-    "data",
-    "epigraphik-datenbank-clauss-slaby-source",
-  );
   private readonly sourceHost = "https://edcs.hist.uzh.ch/api/query";
 
   // 🔑 Public Fields
@@ -45,111 +50,119 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
-   * Handles an internal workflow step for EDCS chunk ingestion.
+   * Stores one chunk; failure keeps its row.
+   *
+   * @returns Whether stored, or "end" past the last record.
    */
-  private async downloadChunkData(
-    start: number,
-    chunkFile: string,
-  ): Promise<boolean> {
+  private async downloadChunk(start: number): Promise<"end" | boolean> {
     this.logger.info("📥 Fetching records", undefined, {
       end: start + this.batchSize,
       start,
     });
 
+    let data: EpigraphikDatenbankChunkResponse | null;
     try {
-      return await this.saveChunkData(start, chunkFile);
+      data = await this.fetchChunk(start);
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(
-        `chunk-${start}`,
-        error,
-      );
-      this.logger.error("🌐 Failed fetching chunk", String(error), { start });
-      await fs.appendFile(this.errorLogFilePath, logLine);
-      return true;
-    }
-  }
-
-  /**
-   * Handles an internal workflow step for EDCS chunk ingestion.
-   */
-  private async downloadChunkIfMissing(start: number): Promise<boolean> {
-    const chunkFile = path.join(
-      this.sourceDataDirectory,
-      `chunk-${start}.json`,
-    );
-
-    try {
-      await fs.access(chunkFile);
-      this.logger.info("⏭️ Skipping chunk that already exists", undefined, {
-        start,
-      });
-      return true; // continue to next chunk
-    } catch {
-      // File doesn't exist, proceed with download
-    }
-
-    return this.downloadChunkData(start, chunkFile);
-  }
-
-  /**
-   * Persists generated output for EDCS chunk ingestion.
-   */
-  private async saveChunkData(
-    start: number,
-    chunkFile: string,
-  ): Promise<boolean> {
-    const response = await fetch(
-      `${this.sourceHost}?start=${start}&length=${this.batchSize}`,
-    );
-    if (!response.ok) {
-      this.logger.warn(`🌐 Failed fetching records`);
-      return true;
-    }
-
-    const payload: unknown = await response.json();
-    const parsedChunkResponse =
-      epigraphikDatenbankChunkResponseSchema.safeParse(payload);
-    if (!parsedChunkResponse.success) {
-      this.logger.warn("🌐 Received an unexpected EDCS payload shape");
-      return true;
-    }
-
-    const data: EpigraphikDatenbankChunkResponse = parsedChunkResponse.data;
-
-    if (Array.isArray(data.data) && data.data.length === 0) {
-      this.logger.info("🛑 Stopping after the last record", undefined, {
+      this.logger.error("🌐 Failed fetching chunk", describeError(error), {
         start,
       });
       return false;
     }
+    if (!data) return false;
+    if (data.data.length === 0) {
+      this.logger.info("🛑 Stopping after the last record", undefined, {
+        start,
+      });
+      return "end";
+    }
 
-    await fs.writeFile(chunkFile, JSON.stringify(data, null, 2), "utf8");
-
+    // Outside the fetch's catch: a database that cannot save stops the run.
+    await this.librarySourcesService.save(
+      LIBRARY_SOURCES.edcs,
+      `chunk-${start}.json`,
+      JSON.stringify(data, null, 2),
+    );
     await new Promise((resolve) => {
       setTimeout(resolve, 500);
     });
     return true;
   }
 
+  /**
+   * The chunk's records, or `null` when the API does not answer with them.
+   */
+  private async fetchChunk(
+    start: number,
+  ): Promise<EpigraphikDatenbankChunkResponse | null> {
+    const response = await fetch(
+      `${this.sourceHost}?start=${start}&length=${this.batchSize}`,
+    );
+    if (!response.ok) {
+      this.logger.warn("🌐 Failed fetching records", undefined, {
+        start,
+        status: response.status,
+      });
+      return null;
+    }
+
+    const payload: unknown = await response.json();
+    const parsedChunkResponse =
+      epigraphikDatenbankChunkResponseSchema.safeParse(payload);
+    if (!parsedChunkResponse.success) {
+      this.logger.warn(
+        "🌐 Received an unexpected EDCS payload shape",
+        undefined,
+        { start },
+      );
+      return null;
+    }
+    return parsedChunkResponse.data;
+  }
+
   // 🌎 Public Methods
 
-  /** Runs the ingestion of epigraphs by downloading chunks to the filesystem */
-  async run(): Promise<void> {
-    this.logger.info("📁 Ensuring data directory exists", undefined, {
-      sourceDataDirectory: this.sourceDataDirectory,
-    });
-    await fs.mkdir(this.sourceDataDirectory, { recursive: true });
+  /** Bounds the scrape after this record, so ranges can be scraped side by side. */
+  @Option({
+    description: "The last record number to scrape, counted from 0",
+    flags: "--end <record>",
+  })
+  parseEnd(end: string): number {
+    return recordNumberSchema.parse(end);
+  }
 
+  /** Bounds the scrape before this record, so a stopped run continues from it. */
+  @Option({
+    description: "The first record number to scrape, counted from 0",
+    flags: "--start <record>",
+  })
+  parseStart(start: string): number {
+    return recordNumberSchema.parse(start);
+  }
+
+  /** Stores the chunks holding the records from `start` to `end`. */
+  async run(
+    _arguments: string[] = [],
+    { end = this.limit - 1, start = 0 }: EdcsRange = {},
+  ): Promise<void> {
     this.logger.info(
       "🕷️ Starting Epigraphik-Datenbank Clauss-Slaby JSON ingestion",
     );
 
-    for (let start = 0; start < this.limit; start += this.batchSize) {
-      const shouldContinue = await this.downloadChunkIfMissing(start);
-      if (!shouldContinue) {
-        break;
-      }
+    const outcomes: boolean[] = [];
+    for (
+      let offset = start - (start % this.batchSize);
+      offset <= end;
+      offset += this.batchSize
+    ) {
+      this.logger.info("📍 Reached position", undefined, {
+        position: offset.toString(),
+      });
+      const outcome = await this.downloadChunk(offset);
+      if (outcome === "end") break;
+      outcomes.push(outcome);
     }
+    assertAnyStored(LIBRARY_SOURCES.edcs, outcomes);
 
     this.logger.info("📥 Downloaded chunks");
   }

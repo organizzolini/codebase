@@ -9,46 +9,56 @@ scrapes, parses, and loads the sources behind
 
 ```bash
 cp configuration/.env.default configuration/.env      # Database connection
-nx run lexico-cli:start
+nx run lexico-cli:start                               # Creates the tables first
 ```
 
-The default command is the root pipeline, which prompts for any stage flags it
-was not given and then runs the selected stages in order.
+Every command applies the pending
+[migrations](../lexico-db/README.md#migrations) as it starts, `--help` included,
+so back up a database that holds data before running a newer version against it.
+
+The default command is the root pipeline, which runs the selected stages in
+order. In a terminal it asks about each stage flag it was not given. Without one,
+as in a Job or a pipe, it fails before any stage starts and names the flags left
+out, so give all five, as `false` to skip a stage.
 
 ```bash
-nx run lexico-cli:start -- --dictionary --literature
+nx run lexico-cli:start -- --wikipedia=false --dictionary --library-sources=false --library=false --literature
 ```
 
-| Stage flag | Ingests |
-| ---------- | ------- |
-| `--dictionary` | Dictionary entries, forms, and inflections |
-| `--library` | The library of works |
-| `--library-sources` | The upstream sources each work came from |
-| `--literature` | Lines and tokens of each text |
-| `--wikipedia` | Wiktionary pages |
+| Stage flag          | Ingests                                    |
+| ------------------- | ------------------------------------------ |
+| `--dictionary`      | Dictionary entries, forms, and inflections |
+| `--library`         | The library of works                       |
+| `--library-sources` | The upstream sources each work came from   |
+| `--literature`      | Lines and tokens of each text              |
+| `--wikipedia`       | Wiktionary pages                           |
+
+No command writes files, so each runs from a read-only disk. Failures go to the
+log, each naming the item, with the error's stack and causes where there are any.
 
 ## Individual stages
 
 Every stage is also its own command, addressable as a `start` configuration:
 
 ```bash
-nx run lexico-cli:start:dictionary -- --startLemma=a --endLemma=c
+nx run lexico-cli:start:dictionary -- --start=a --end=c
+nx run lexico-cli:start:wiktionary -- --start=participle/amans
 nx run lexico-cli:start:wiktionary
 nx run lexico-cli:start:clear
 ```
 
-| Command | Source |
-| ------- | ------ |
-| `dictionary` | Dictionary entries, resumable with `--startLemma` / `--endLemma` |
-| `embeddings` | Meaning vectors of each lemma's translations; [below](#meaning-vectors) |
-| `wiktionary` | Wiktionary page dumps |
-| `perseus` | The Perseus Digital Library |
-| `latin-library` | The Latin Library |
-| `corpus-scriptorum-ecclesiasticorum-latinorum` | CSEL, the ecclesiastical Latin corpus |
-| `epigraphik-datenbank-clauss-slaby` | EDCS, the Latin inscription database |
-| `library` | Library and work metadata |
-| `literature` | Lines and tokens for loaded texts |
-| `clear` | Empties ingested tables so a run can start clean |
+| Command                                        | Source                                                                  |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `dictionary`                                   | Dictionary entries, built from the stored Wiktionary pages              |
+| `embeddings`                                   | Meaning vectors of each lemma's translations; [below](#meaning-vectors) |
+| `wiktionary`                                   | Wiktionary pages, stored in `wiktionary_pages`                          |
+| `perseus`                                      | The Perseus Digital Library                                             |
+| `latin-library`                                | The Latin Library                                                       |
+| `corpus-scriptorum-ecclesiasticorum-latinorum` | CSEL, the ecclesiastical Latin corpus                                   |
+| `epigraphik-datenbank-clauss-slaby`            | EDCS, the Latin inscription database                                    |
+| `library`                                      | Each work as Markdown, stored in `library_texts`                        |
+| `literature`                                   | Lines and tokens of the texts in `library_texts`                        |
+| `clear`                                        | Empties ingested tables so a run can start clean                        |
 
 Each lemma stores how often its spellings occur in the library. `dictionary`
 and `literature` (with or without `--relink`) recount this after their last
@@ -56,15 +66,111 @@ write, as does `clear` when it empties the literature and keeps the dictionary.
 A run that skips a failing page or text still recounts; a run that fails does
 not, so run it again.
 
-The lemma range on `dictionary` is what makes a long scrape restartable: a run
-that stops partway is resumed by pointing `--startLemma` at where it left off
-rather than starting over.
+`wiktionary` fetches every page in its range and adds or replaces each row as it
+arrives; a page that fails to fetch, or has no Latin section, keeps the stored
+copy. A category listing that fails to fetch, or a page that cannot be saved,
+stops the run, so no later position is logged past the gap. A run that stores none
+of its pages also fails, once it ends. `dictionary` reads the stored pages in order of lowercase word. It saves each
+word whole or not at all. A word that fails is logged, and the translations that
+name it keep their `{*word*}` marker. Words naming each other are the exception:
+one saved while the word it names is still being ingested drops that marker and
+copies nothing until its own turn re-reads its page. A run that ends before that
+turn leaves it so until a later run covers the word.
 
-A value given to a flag is validated, and an unknown one fails the run. A
-missing value — a bare `--startLemma`, or an omitted `--provider`, `--author`,
-or `--text` on `library` and `literature` — is asked for only when standard
-input is a terminal; otherwise the command takes its default of no bound or
-"All". A cancelled prompt, like any error a command throws, exits non-zero.
+A database that is lost, refuses connections or cannot write stops `dictionary`,
+`library` and `literature` at once, and the run fails: restart at the last
+position it logged. A failure of one page's, file's or text's own data is logged,
+and the run goes on.
+
+Both take `--start` and `--end`, ends included, and log each position as they
+reach it, so a stopped run continues with `--start` at the last one logged. A
+`dictionary` position is a word. A `wiktionary` position is `<category>/<word>`,
+such as `participle/amans`, over the categories `comparative`, `lemma`,
+`participle` and `superlative` in that order; a word alone bounds all four.
+
+`perseus`, `latin-library`, `corpus-scriptorum-ecclesiasticorum-latinorum` and
+`epigraphik-datenbank-clauss-slaby` store what they scrape in `library_sources`,
+which `library` reads. Each fetches everything in its range and adds or replaces
+each row as it arrives; a file that fails to fetch keeps the stored copy, while a
+listing that fails to fetch, or a row that cannot be saved, stops the run. A run
+that stores none of what it fetches also fails, once it ends; for `latin-library`
+that counts the pages under the listing, as the listing pages are stored first. They take `--start` and
+`--end`, ends included, and log each position in that form.
+Paths are compared byte by byte, and a bound need not name one.
+
+In the full `lexico-ingestion` run, a source that fails to download or load is
+logged, and the other sources and later stages still run on what is stored. The
+run then fails, naming each source that failed.
+
+| Command                                        | Position                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| `perseus`                                      | A file's path in its repository, such as `data/phi0474/phi013/…`                |
+| `corpus-scriptorum-ecclesiasticorum-latinorum` | A file's path in its repository                                                 |
+| `latin-library`                                | An author page's path, such as `cato.html` or `addison/index.html`              |
+| `epigraphik-datenbank-clauss-slaby`            | A record number, counted from 0; records are read and stored in chunks of 1,000 |
+
+`latin-library` always reads the index and category pages, which name the author
+pages, then everything linked from the author pages in its range.
+
+```bash
+nx run lexico-cli:start:latin-library -- --start=cato.html --end=ennius.html
+```
+
+`library` turns the stored files, and the Open Greek and Latin texts committed
+under `data/library/open-greek-and-latin`, into one row a text of
+`library_texts`. `literature` reads that table.
+
+The Latin Library has two names. Its command, and `library_sources.source`, call
+it `latin-library`; `library_texts.source`, `--provider` and `library`
+positions call it `thelatinlibrary`.
+
+| Command      | Position                   |
+| ------------ | -------------------------- |
+| `library`    | `<source>/<author>/<path>` |
+| `literature` | `<author>/<path>`          |
+
+Both take `--start` and `--end`, ends included, and log positions. Positions are
+compared byte by byte, as one string. `library` logs one for every 500 texts it
+saves; `literature` logs each text, and writes it whole or not at all.
+
+```bash
+nx run lexico-cli:start:library -- --start=perseus/cicero --end=perseus/cicero0
+```
+
+A source that `library` fails to load stores and removes nothing. The other
+sources still run, and the command then fails, naming each one that failed.
+
+`library` also removes a stored text in its range that its source no longer
+produces, but none under `--text`. A work page or file that is known but unusable
+(missing, blank, or an XML file cut off) keeps its stored text, and any nested
+under it. When the lost names cannot be known (an unreadable file or record, a
+category page listing no author, an author page with no works and no text, or a
+source giving no text at all), it removes none of that source's texts. The warning
+names the inputs, and removal stays off until they are fixed.
+
+`--author` limits removal to that author. It does not remove an author the source
+no longer produces at all: only a run without `--author` does.
+
+`--provider` on `library`, and every filter on `literature`, is validated: an
+unknown value fails the run. `--author` and `--text` on `library` are taken as
+given. An omitted `--provider`, `--author` or `--text` on either command is asked
+for only when standard input is a terminal; otherwise it is "All". A cancelled
+prompt, like any error a command throws, exits non-zero. `clear` likewise needs
+`--dictionary` or `--literature` without a terminal.
+
+## Losing stored data
+
+`wiktionary_pages`, `library_sources` and `library_texts` hold what the scrapers
+fetched, so losing them means scraping again. `clear` does not touch them. These
+do:
+
+- `nx run lexico-db:sync` with `--mode replace` overwrites all three with the
+  source database's rows.
+- `nx run lexico-db:migration:revert` of the migration that created them drops
+  all three, rows included.
+- A page a site answers with status 200 but that holds only a notice, such as
+  "down for maintenance", overwrites the stored text. Once `library` and
+  `literature` run, readers see the notice.
 
 ## Meaning vectors
 
@@ -100,7 +206,8 @@ nothing between its end and the switch.
 This application does not copy tables between databases. The database
 package's command line does. Its README has the
 [export and import commands for all of Lexico's tables](../../common/persistence/README.md#moving-the-lexico-dictionary),
-which keep the dump in this project's `data/` directory, where `*.dump` is
+which leave out `wiktionary_pages`, `library_sources` and `library_texts` unless
+you add them, keep the dump in this project's `data/` directory, where `*.dump` is
 gitignored, and documents
 [every option](../../common/persistence/README.md#moving-data-between-databases).
 
@@ -135,12 +242,6 @@ nx run lexico-cli:vitest
 ```bash
 nx run lexico-cli:typecheck
 nx run lexico-cli:lint-codebase --configuration=write
-```
-
-Run migrations before a first ingestion:
-
-```bash
-nx run lexico-db:migration:run
 ```
 
 ## Related

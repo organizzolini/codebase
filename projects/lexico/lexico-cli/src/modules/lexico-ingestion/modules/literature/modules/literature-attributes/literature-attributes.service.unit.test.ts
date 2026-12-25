@@ -134,7 +134,7 @@ describe(LiteratureAttributesService, () => {
   describe("removeReplacedTexts", () => {
     const entry = (provider: string): LibraryEntry => ({
       authorSlug: "epigraphik-datenbank-clauss-slaby",
-      fullPath: "roma/edcs-1.md",
+      path: "roma/edcs-1",
       pathParts: ["roma"],
       provider,
       textSlug: "edcs-1",

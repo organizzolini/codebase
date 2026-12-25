@@ -8,13 +8,17 @@ Ingest Wiktionary Latin dictionary data into PostgreSQL, parsing HTML pages into
 src/lexico-cli.main.ts
   └─ CommandFactory.run(LexicoIngestionModule)
        └─ LexicoIngestionCommand.run()
-            ├─ Step 1: ClearService.clearDictionary()
-            ├─ Step 2: WiktionaryService.ingestWiktionary()
-            ├─ Step 3: DictionaryService.ingestAll()
-            └─ Step 4: ManualService.ingestManual()
+            ├─ --wikipedia:       WiktionaryCommand.run()
+            ├─ --dictionary:      DictionaryCommand.ingestAll(), then LexemeFrequencyService.refresh()
+            ├─ --library-sources: the perseus, latin-library, CSEL and EDCS commands
+            ├─ --library:         LibraryCommand.loadSources()
+            └─ --literature:      LiteratureCommand.run()
 ```
 
-Sub-commands: `wiktionary`, `dictionary`, `words`, `clear`
+Sub-commands: `wiktionary`, `dictionary`, `perseus`, `latin-library`,
+`corpus-scriptorum-ecclesiasticorum-latinorum`,
+`epigraphik-datenbank-clauss-slaby`, `library`, `literature`, `embeddings`,
+`clear`
 
 **Project Modules**:
 
@@ -25,12 +29,15 @@ src/modules/
       clear/                               # Truncates all dictionary tables
       dictionary/                          # Orchestrates full Wiktionary → Lexeme pipeline
       literature/                          # Ingests literature texts
-      wiktionary/                          # Downloads and stores raw Wiktionary pages
+      wiktionary/                          # Scrapes Wiktionary pages into wiktionary_pages
   library/                                 # Fetches literature library sources
     modules/
       corpus-scriptorum-ecclesiasticorum-latinorum/
       epigraphik-datenbank-clauss-slaby/
       latin-library/
+      library-sources/                     # Keeps the scraped files in library_sources
+      library-texts/                       # Keeps each work's Markdown in library_texts
+      open-greek-and-latin/                # Reads the committed texts
       perseus/
   lexemes/                                 # Creates and saves Lexeme entities
     modules/
@@ -43,6 +50,7 @@ src/modules/
       words/                               # Creates and saves Word entities
   manual/                                  # Ingests manually curated entries
   numerals/                                # Parses numerals
+  stored-text/                             # Drops what Postgres cannot store from scraped text
 ```
 
 ## Environment Variables
@@ -98,4 +106,4 @@ line, not this one: `nx run persistence:start:postgresql-export|postgresql-impor
 **Project Files**:
 
 - `lexico-ingestion.command.ts` includes pipeline orchestration
-- `lexico-ingestion.constants.ts` includes `LEXICO_INGESTION_BY_ID`
+- `modules/ingestion-run/` holds the helpers both the pipeline and `library` use

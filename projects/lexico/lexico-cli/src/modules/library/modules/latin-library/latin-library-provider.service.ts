@@ -1,4 +1,3 @@
-import * as fs from "node:fs/promises";
 import path from "node:path";
 
 import { Inject, Injectable } from "@nestjs/common";
@@ -9,10 +8,15 @@ import _ from "lodash";
 import { Author, Text } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
+import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { LibraryService } from "../../library.service";
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LatinLibraryBuilderService } from "./latin-library-builder.service";
 
+import type { LoadedLibrary } from "../../library.types";
 import type { AnyNode } from "domhandler";
 
 /**
@@ -26,7 +30,11 @@ export class LatinLibraryProviderService {
     private readonly builder: LatinLibraryBuilderService,
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
-  ) {}
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
+  ) {
+    this.logger.setContext(LatinLibraryProviderService.name);
+  }
 
   readonly name = "thelatinlibrary";
 
@@ -115,17 +123,25 @@ export class LatinLibraryProviderService {
   /**
    * Extracts normalized content for Latin Library provider ingestion.
    */
-  private collectAuthorTexts(
-    author: Author,
-    $: cheerio.CheerioAPI,
-    authorUrlObject: URL,
-  ): void {
+  private collectAuthorTexts(args: {
+    $: cheerio.CheerioAPI;
+    author: Author;
+    authorUrlObject: URL;
+    library: LoadedLibrary;
+  }): void {
+    const { $, author, authorUrlObject, library } = args;
     const booksMap = new Map<string, Text>();
     for (const anchor of $("a").get()) {
       this.processTextLink({ $, anchor, author, authorUrlObject, booksMap });
     }
-    if (author.texts.length === 0) {
-      this.addFallbackText(author, authorUrlObject);
+    if (author.texts.length > 0) return;
+    this.addFallbackText(author, authorUrlObject);
+    // The page may be a notice, so the author's other stored works stay.
+    library.kept.add(author.slug);
+    // No works and no text of its own: which works it had is unknown.
+    const paragraphs = this.builder.parseWorkParagraphs($);
+    if (!this.libraryService.hasValidTextContent(paragraphs)) {
+      library.unreadable.add(authorUrlObject.href);
     }
   }
 
@@ -135,6 +151,7 @@ export class LatinLibraryProviderService {
   private async expandCategoryAuthors(
     rootAuthors: Author[],
     host: string,
+    library: LoadedLibrary,
   ): Promise<Author[]> {
     const categoryHrefs = new Set([
       "christian.html",
@@ -147,6 +164,7 @@ export class LatinLibraryProviderService {
     for (const author of rootAuthors) {
       const href = this.getMetadataString(author.metadata, "sourceUrl");
       if (!href) {
+        library.unreadable.add(`no page for ${author.slug}`);
         continue;
       }
 
@@ -154,18 +172,9 @@ export class LatinLibraryProviderService {
         authors.push(author);
         continue;
       }
-      const catHtml = await this.readSourceCacheFile(
-        new URL(href, host).href,
-        host,
-      );
-      const $cat = cheerio.load(catHtml);
-      cheerioTableParser($cat);
-      $cat("table a").each((_index, a) => {
-        const result = this.buildCategoryAuthor(a, $cat);
-        if (result) {
-          authors.push(result);
-        }
-      });
+      const listed = await this.listCategoryAuthors(href, host);
+      if (listed.length === 0) library.unreadable.add(href);
+      authors.push(...listed);
     }
     return authors;
   }
@@ -181,31 +190,44 @@ export class LatinLibraryProviderService {
     return typeof value === "string" ? value : undefined;
   }
 
+  /** The authors a category page lists. */
+  private async listCategoryAuthors(
+    href: string,
+    host: string,
+  ): Promise<Author[]> {
+    const catHtml = await this.readStoredPage(new URL(href, host).href, host);
+    const $cat = cheerio.load(catHtml);
+    cheerioTableParser($cat);
+    return $cat("table a")
+      .get()
+      .map((anchor) => this.buildCategoryAuthor(anchor, $cat))
+      .filter((author) => author !== null);
+  }
+
   /**
    * Processes one workflow step for Latin Library provider ingestion.
    */
-  private async processAuthorPage(author: Author, host: string): Promise<void> {
+  private async processAuthorPage(
+    author: Author,
+    host: string,
+    library: LoadedLibrary,
+  ): Promise<void> {
     const nickname = this.getMetadataString(author.metadata, "nickname") ?? "";
     const authorPath = this.getMetadataString(author.metadata, "sourceUrl");
     if (!authorPath) {
-      this.logger.warn("🔗 Missing source URL for author", undefined, {
-        authorSlug: author.slug,
-      });
+      library.unreadable.add(`no page for ${author.slug}`);
       return;
     }
 
     this.logger.info("👤 Starting author metadata", undefined, { nickname });
     const authorUrlObject = new URL(authorPath, host);
-    // A page named like a folder (/addison) is cached as addison/index.html, and its relative links resolve inside that folder.
+    // A page named like a folder (/addison) is stored as addison/index.html, and its relative links resolve inside that folder.
     if (
       !authorUrlObject.pathname.endsWith("/") &&
       !path.extname(authorUrlObject.pathname)
     )
       authorUrlObject.pathname += "/";
-    const authorText = await this.readSourceCacheFile(
-      authorUrlObject.href,
-      host,
-    );
+    const authorText = await this.readStoredPage(authorUrlObject.href, host);
     const $ = cheerio.load(authorText);
     const additionalMetadata = this.builder.extractAuthorPageMetadata(
       $,
@@ -214,7 +236,7 @@ export class LatinLibraryProviderService {
     if (Object.keys(additionalMetadata).length > 0) {
       author.metadata = { ...author.metadata, ...additionalMetadata };
     }
-    this.collectAuthorTexts(author, $, authorUrlObject);
+    this.collectAuthorTexts({ $, author, authorUrlObject, library });
     this.logger.info("👤 Completed author metadata", undefined, { nickname });
   }
 
@@ -260,14 +282,14 @@ export class LatinLibraryProviderService {
    */
   private async processWork(args: {
     author: Author;
-    authorPath: string;
     host: string;
     index: number;
+    library: LoadedLibrary;
     textFilter: string | undefined;
     total: number;
     work: Text;
   }): Promise<void> {
-    const { author, authorPath, host, index, textFilter, total, work } = args;
+    const { author, host, index, library, textFilter, total, work } = args;
     const textSlug = this.builder.getTextSlug(work, author);
     if (textFilter && textSlug !== textFilter) {
       return;
@@ -276,8 +298,8 @@ export class LatinLibraryProviderService {
     try {
       const written = await this.writeWorkText({
         author,
-        authorPath,
         host,
+        library,
         work,
       });
       if (!written) {
@@ -290,63 +312,44 @@ export class LatinLibraryProviderService {
         total,
       });
     } catch (error) {
-      this.logger.error(
-        "📕 Failed fetching work",
-        error instanceof Error ? error.stack : undefined,
-        { title: work.title },
-      );
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+      library.kept.add(this.toKey(work, author));
+      this.logger.error("📕 Failed fetching work", describeError(error), {
+        textSlug,
+        title: work.title,
+      });
     }
   }
 
   /**
-   * Loads source data required by Latin Library provider ingestion.
+   * The stored page a URL names; a folder's is its `index.html`.
+   *
+   * @throws When neither is stored.
    */
-  private async readSourceCacheFile(
+  private async readStoredPage(
     urlString: string,
     host: string,
   ): Promise<string> {
-    const parsed = new URL(urlString, host);
-    let relative = parsed.pathname;
-    if (relative.startsWith("/")) relative = relative.slice(1);
-    if (!relative) relative = "index.html";
+    let relative = new URL(urlString, host).pathname;
     if (relative.endsWith("/")) relative += "index.html";
-    let targetPath = path.resolve("data", "latin-library-source", relative);
-    try {
-      const stats = await fs.stat(targetPath);
-      if (stats.isDirectory()) targetPath = path.join(targetPath, "index.html");
-    } catch {
-      // A missing path falls through, so the read reports it.
+    relative = path.posix.join(".", relative);
+
+    for (const pagePath of [relative, `${relative}/index.html`]) {
+      const content = await this.librarySourcesService.findContent(
+        LIBRARY_SOURCES.latinLibrary,
+        pagePath,
+      );
+      if (content !== null) return content;
     }
-    return fs.readFile(targetPath, "utf8");
+    throw new Error(
+      `No stored page ${relative}. Did you run the latin-library command first?`,
+    );
   }
 
-  /**
-   * Persists generated output for Latin Library provider ingestion.
-   */
-  private async saveWorkTextMarkdown(args: {
-    authorPath: string;
-    markdown: string;
-    work: Text;
-    workBook: string | undefined;
-  }): Promise<void> {
-    const { authorPath, markdown, work, workBook } = args;
-    const safeTitle = this.libraryService.toBoundedSlug(work.title);
-    if (workBook) {
-      const safeBook = this.libraryService.toBoundedSlug(workBook);
-      const bookPath = path.join(authorPath, safeBook);
-      await fs.mkdir(bookPath, { recursive: true });
-      await fs.writeFile(
-        path.join(bookPath, `${safeTitle}.md`),
-        markdown,
-        "utf8",
-      );
-    } else {
-      await fs.writeFile(
-        path.join(authorPath, `${safeTitle}.md`),
-        markdown,
-        "utf8",
-      );
-    }
+  /** A work's key, normalized as a file path would be, when a slug is empty. */
+  private toKey(work: Text, author: Author): string {
+    const file = `${this.builder.getTextSlug(work, author)}.md`;
+    return path.posix.normalize(file).slice(0, -".md".length);
   }
 
   /**
@@ -354,16 +357,14 @@ export class LatinLibraryProviderService {
    */
   private async writeAuthorTexts(args: {
     author: Author;
-    dataPath: string;
     host: string;
+    library: LoadedLibrary;
     options?: { author?: string; text?: string };
   }): Promise<void> {
-    const { author, dataPath, host, options } = args;
+    const { author, host, library, options } = args;
     if (options?.author && author.slug !== options.author) {
       return;
     }
-    const authorPath = path.join(dataPath, author.slug);
-    await fs.mkdir(authorPath, { recursive: true });
     const allTextNodes = author.texts.flatMap((text) =>
       text.type === "book" ? text.childTexts : [text],
     );
@@ -371,9 +372,9 @@ export class LatinLibraryProviderService {
     for (const [index, work] of allTextNodes.entries()) {
       await this.processWork({
         author,
-        authorPath,
         host,
         index,
+        library,
         textFilter: options?.text,
         total,
         work,
@@ -386,52 +387,60 @@ export class LatinLibraryProviderService {
    */
   private async writeWorkText(args: {
     author: Author;
-    authorPath: string;
     host: string;
+    library: LoadedLibrary;
     work: Text;
   }): Promise<boolean> {
-    const { author, authorPath, host, work } = args;
+    const { author, host, library, work } = args;
     const workBook = this.getMetadataString(work.metadata, "book");
     const workPath = this.getMetadataString(work.metadata, "sourceUrl");
     if (!workPath) {
+      library.kept.add(this.toKey(work, author));
       this.logger.warn("🔗 Missing source URL for work", undefined, {
         slug: work.slug,
       });
       return false;
     }
 
-    const workHtml = await this.readSourceCacheFile(workPath, host);
+    const workHtml = await this.readStoredPage(workPath, host);
     const $work = cheerio.load(workHtml);
     const paragraphs = this.builder.parseWorkParagraphs($work);
     if (!this.libraryService.hasValidTextContent(paragraphs)) {
+      library.kept.add(this.toKey(work, author));
       this.logger.warn("📜 Skipping empty or invalid text", undefined, {
         slug: work.slug,
       });
       return false;
     }
-    const markdown = this.builder.buildWorkMarkdownContent({
-      $work,
-      author,
-      paragraphs,
-      work,
-      workBook,
-    });
-    await this.saveWorkTextMarkdown({ authorPath, markdown, work, workBook });
+    library.texts.set(
+      this.toKey(work, author),
+      this.builder.buildWorkMarkdownContent({
+        $work,
+        author,
+        paragraphs,
+        work,
+        workBook,
+      }),
+    );
     return true;
   }
 
   /**
-   * Fetch authors, works, and output markdown files to the data directory.
+   * Fetch authors and works, and load their markdown texts.
    */
-  async ingest(options?: {
-    author?: string;
-    text?: string;
-  }): Promise<Author[]> {
+  async ingest(
+    library: LoadedLibrary,
+    options?: { author?: string; text?: string },
+  ): Promise<Author[]> {
     const host = "https://www.thelatinlibrary.com/";
-    this.logger.info("🗂️ Reading Latin Library from local cache");
-    const indexHtml = await this.readSourceCacheFile(host, host);
+    this.logger.info("🗂️ Reading the stored Latin Library pages");
+    const indexHtml = await this.readStoredPage(host, host);
     const rootAuthors = this.buildRootAuthors(indexHtml);
-    const authors = await this.expandCategoryAuthors(rootAuthors, host);
+    const authors = await this.expandCategoryAuthors(
+      rootAuthors,
+      host,
+      library,
+    );
     authors.sort((a, b) =>
       (this.getMetadataString(a.metadata, "nickname") ?? "").localeCompare(
         this.getMetadataString(b.metadata, "nickname") ?? "",
@@ -441,15 +450,13 @@ export class LatinLibraryProviderService {
       ? authors.filter((a) => a.slug === options.author)
       : authors;
     for (const author of authorsToProcess) {
-      await this.processAuthorPage(author, host);
+      await this.processAuthorPage(author, host, library);
     }
-    const dataPath = path.resolve("data", "library", this.name);
-    await fs.mkdir(dataPath, { recursive: true });
     for (const author of authors) {
       await this.writeAuthorTexts({
         author,
-        dataPath,
         host,
+        library,
         ...(options ? { options } : {}),
       });
     }

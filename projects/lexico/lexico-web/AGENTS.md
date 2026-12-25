@@ -3,7 +3,8 @@
 Latin word lookup, searching Latin and English at once, over the `lexico-api` GraphQL API.
 
 `pnpm exec nx run lexico-web:start` starts the API and waits for its health
-check; the API starts local Postgres first. Migrations and ingestion are separate.
+check; the API starts local Postgres first and applies pending migrations as it
+starts. Ingestion is separate.
 When changing the API port, export `LEXICO_API_PORT` in the shell for the health
 check and configure the web API URL and CORS origin to match.
 

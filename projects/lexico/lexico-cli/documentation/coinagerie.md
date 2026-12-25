@@ -27,6 +27,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunction**: Part-of-speech tag for conjunctions, which the part-of-speech constants also assign to idioms, particles, and phrases.
 - **coquinaria**: Title of the Apicius text De Re Coquinaria, an ingested Latin cookery book under the apicius data folder.
 - **corpus**: Ingested collection of Latin texts, such as the data/library corpus from Open Greek and Latin, and the Corpus Scriptorum provider.
+- **crawl**: The Latin Library scrape's walk from one author page through every link it
+  reaches. `crawlAuthor` in `latin-library.command.ts`; its state is
+  `LatinLibraryCrawl` in `latin-library-crawl.types.ts`.
 - **csel**: Short name for the Corpus Scriptorum Ecclesiasticorum Latinorum, the ecclesiastical corpus whose XML this command downloads and caches.
 - **curtius**: Literature constants slug for Curtius Rufus, expanded to quintus curtius rufus for literature ingestion lookups.
 - **cyprian**:
@@ -35,7 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Stray fragment of the db.edcs.eu source URL, which the EDCS library provider records as text metadata.
 - **decimus**:
 - **degree**: Comparison grade of an adjective or adverb, such as positive, comparative, or superlative, set on manual inflections.
-- **dictionary**: Main ingestion stage that parses cached Wiktionary pages into lexemes, forms, and translations, run by the dictionary command.
+- **dictionary**: Main ingestion stage that parses stored Wiktionary pages into lexemes, forms, and translations, run by the dictionary command.
 - **dimension**: One of the numbers of a meaning vector; lexico-db fixes how many the embeddings command asks for.
 - **diphthong**: Pair of vowels ae or oe, which medieval spelling writes as e, so word linking tries that reading only after stricter spellings fail.
 - **disambiguator**: Numeric index that tells apart lexemes sharing a lemma, saved on each lexeme and used to reload it by lemma.
@@ -49,6 +52,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend the whole daily request quota of the hosted model, which ends the embeddings command cleanly.
 - **floruit**:
 - **fundort**:
+- **headword**: The word a Wiktionary entry is filed under, shown in bold at the head of its
+  section. `LexemesService` in `lexemes.service.ts` finds entries by its
+  `strong.Latn.headword` element.
 - **hilary**:
 - **iacē**: Classical substitution key matching a Latin stem fragment, rewritten to the j form jacē before phonemes are mapped.
 - **imperial**:
@@ -86,6 +92,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **midpoint**:
 - **neo**:
 - **nola**:
+- **nul**: The NUL character, which a Postgres text column cannot hold, so it is dropped
+  from scraped text by `StoredTextService` in `stored-text.service.ts`.
 - **orosius**:
 - **paulinus**:
 - **paulus**:
@@ -109,6 +117,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **slaby**: Name part of Epigraphik-Datenbank Clauss-Slaby, the EDCS source whose command and chunk schema live in this project.
 - **spot**:
 - **sulpicius**:
+- **synonym**: A word of the same meaning, which a translation names with a `{*word*}` marker
+  that `DictionaryCommand` in `dictionary.command.ts` replaces with that word's
+  translations. `translationSkipRegex` in `translations.constants.ts` also
+  matches the word itself.
+- **tei**: Text Encoding Initiative, the XML format of the Perseus and CSEL files.
+  `LibraryService` in `library.service.ts` treats one without its closing `TEI`
+  tag as cut off.
 - **terence**: Literature constants slug expanded to publius terentius afer, the comic playwright whose name the constants supply.
 - **tertullian**:
 - **tibullus**: Literature constants slug expanded to albius tibullus, the elegiac poet whose name the constants supply for lookups.
@@ -129,7 +144,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **vop**: Praenomen abbreviation key vop, expanded to feminine vopisca or masculine vopiscus in the manual praenomen table.
 - **vulgate**: Literature constants slug part for the Vulgate Bible, expanded to biblia sacra vulgata testamentum novum or vetum.
 - **wikidatum**:
-- **wikipedia**: Source dump, a data/wikipedia folder kept out of git, whose extraction the dictionary command requires first.
-- **wiktionary**: Dictionary source of raw HTML lemma pages that the stage downloads and caches under data/wiktionary.
+- **wikipedia**: The name of the pipeline stage that scrapes Wiktionary, not Wikipedia: the
+  `--wikipedia` flag in `lexico-ingestion.command.ts`, which runs
+  `WiktionaryCommand`.
+- **wiktionary**: Dictionary source of raw HTML lemma pages that the stage downloads and stores in wiktionary_pages.
 
 <!-- coinagerie:end -->
