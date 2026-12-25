@@ -14,10 +14,13 @@ Keep entity classes under `src/` in `<module>.entities.ts` files, several per fi
 each entity to `DATABASE_ENTITIES` in
 `src/modules/database/data-source.constants.ts`; the shared
 `createDataSource` helper reads this list for TypeORM's migration commands.
-Keep migrations under `migrations/`, and add each to
-`LEXICO_DATABASE_MIGRATIONS` beside `DATABASE_ENTITIES`. Every Lexico
-application applies the pending ones when it starts; nothing is ever
-synchronized.
+Keep migrations under `migrations/`. They are never run or synchronized on
+application startup.
+
+**Exception:** `DatabaseModule` here does apply the pending migrations when an
+application starts, under an advisory lock, so replicas starting together
+migrate one at a time. Add each new one to `LEXICO_DATABASE_MIGRATIONS`, beside
+`DATABASE_ENTITIES`. It never synchronizes the schema.
 
 ### Seeding a local database
 
