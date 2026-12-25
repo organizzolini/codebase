@@ -489,6 +489,7 @@ jobs:
       # A comparison reads what a build left behind. It is Build that fails on a
       # broken build or a breached size, so the comparison reports the rest.
       - name: 👷 Build For Comparison
+        id: build-for-comparison
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check['comparison-build']
@@ -508,6 +509,7 @@ jobs:
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.comparison
         env:
+          COMPARISON_BUILD_OUTCOME: ${{ steps.build-for-comparison.outcome }}
           GH_TOKEN: ${{ github.token }}
           NX_VERBOSE_LOGGING: ${{ inputs.verbose || false }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}

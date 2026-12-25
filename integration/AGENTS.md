@@ -77,13 +77,20 @@ created stay out. It refuses a `HEAD` that is no merge, and does nothing without
 `PULL_REQUEST`. An empty report means nothing changed: it updates an earlier
 comment to say so, and posts none otherwise. A read-only token (a fork or
 Dependabot) is a warning, with the report in the log. It also removes the section
-codometer once wrote into the description. The stored `main` baseline gives only
-bundle sizes.
+codometer once wrote into the description.
+
+A tool with a `baseline` entry (an artifact and a folder) compares bundle sizes
+with the one stored for `main`, which gives nothing else. When sizes were not
+compared, because there is no baseline, it could not be fetched, or the leg's
+build failed, one line under the report says so and why. That line also replaces
+the claim that nothing changes in an earlier comment. It alone creates no
+comment. The build's outcome arrives as `COMPARISON_BUILD_OUTCOME`, the build
+step's `outcome`; unset means nothing was built or it succeeded.
 
 A tool's leg is one `continuous-integration` matrix entry with `comparison:
 true`, whose `target` is `<tool>-comment`. `comparison-build` names a target to
 run over the affected projects first; without it nothing is built. A failed
-build does not fail the leg. On `main` and in the merge queue the leg passes
+build does not fail the leg; the comment says so instead. On `main` and in the merge queue the leg passes
 without building or comparing, so it can be a required check.
 
 `setup-codebase` and `cleanup-codebase` run the services of the commands above

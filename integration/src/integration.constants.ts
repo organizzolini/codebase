@@ -46,6 +46,8 @@ export const environmentSchema = z.object({
   ARGUMENTS: z.string().optional(),
   /** A push's previous tip, `github.event.before`. */
   BEFORE: z.string().optional(),
+  /** How a comparison leg's build ended: its step's `outcome`. */
+  COMPARISON_BUILD_OUTCOME: z.string().optional(),
   GITHUB_ENV: z.string().optional(),
   /** The event that triggered the run, such as `push` or `merge_group`. */
   GITHUB_EVENT_NAME: z.string().optional(),

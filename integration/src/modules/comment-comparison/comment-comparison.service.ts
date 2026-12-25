@@ -14,40 +14,39 @@ import {
 import { isRefused } from "../../integration.constants";
 
 import {
-  baselineSkippedMessage,
+  BUILD_FAILED_NOTE,
+  BUILD_OUTCOMES,
+  buildFindBaselineArguments,
   buildMarker,
   COMMENT_AUTHOR,
   commentedMessage,
   compareFailedMessage,
   COMPARISON_FILE_NAME,
   COMPARISON_TOOLS,
+  composeComment,
   describeBaseline,
-  fitReport,
+  failedBaseline,
   maximumReportCharacters,
   MERGE_CHECK_COMMAND,
-  NO_BASELINE_MESSAGE,
+  missingBaseline,
   NO_PULL_REQUEST_MESSAGE,
   NOT_A_MERGE_MESSAGE,
   NOT_A_NUMBER_MESSAGE,
+  NOT_AN_OUTCOME_MESSAGE,
   nothingChangedMessage,
   refusedCommentMessage,
-  unchangedComment,
   unknownToolMessage,
 } from "./comment-comparison.constants";
-import {
-  BASELINE_ARTIFACT,
-  BASELINE_DIRECTORY,
-  buildFindBaselineArguments,
-} from "./modules/collect-codometer-baseline/collect-codometer-baseline.constants";
 import { DescriptionSectionService } from "./modules/description-section/description-section.service";
 
 import type { Environment } from "../../integration.types";
 import type {
-  CodometerBaseline,
   CommentComparisonOutcome,
   CommentWrite,
   ComparisonArguments,
+  ComparisonBaseline,
   ComparisonRequest,
+  FetchedBaseline,
 } from "./comment-comparison.types";
 import type { FindCommentArguments } from "@codebase/processes";
 
@@ -77,17 +76,20 @@ export class CommentComparisonService {
 
   /** What the compare target is run with. */
   private buildCompareArguments(
-    { baseline, pullRequest, tool }: ComparisonArguments,
+    { baseline, note, pullRequest, tool }: ComparisonArguments,
     file: string,
   ): string[] {
     const found =
       baseline?.kind === "found"
-        ? [`--baseline=${BASELINE_DIRECTORY}`, `--baselineUrl=${baseline.url}`]
+        ? [
+            `--baseline=${tool.baseline?.directory}`,
+            `--baselineUrl=${baseline.url}`,
+          ]
         : [];
     const linked = tool.hasLinkAndLimit
       ? [
           `--pullRequestUrl=${this.readRepositoryUrl()}/pull/${pullRequest}`,
-          `--maximumCharacters=${String(maximumReportCharacters(tool.name))}`,
+          `--maximumCharacters=${String(maximumReportCharacters(tool.name, note))}`,
         ]
       : [];
 
@@ -122,32 +124,75 @@ export class CommentComparisonService {
     return { file, status };
   }
 
+  /** Compares, comments, and removes the old section. */
+  private compareAndComment(
+    request: ComparisonRequest,
+  ): CommentComparisonOutcome {
+    const { isBuildFailed, pullRequest, tool } = request;
+    const baseline =
+      tool.baseline && this.fetchBaseline(tool.name, tool.baseline);
+    const lines =
+      baseline === undefined ? [] : [describeBaseline(tool.name, baseline)];
+    // Only sizes can go unmeasured, and only a tool with a baseline has them.
+    const note =
+      baseline === undefined
+        ? ""
+        : baseline.kind === "none"
+          ? baseline.note
+          : isBuildFailed
+            ? BUILD_FAILED_NOTE
+            : "";
+    const { file, status } = this.compare({ ...request, baseline, note });
+
+    if (status !== 0) {
+      return {
+        exitCode: status,
+        lines: [...lines, compareFailedMessage(tool.name)],
+      };
+    }
+
+    const posted = this.post(request, {
+      note,
+      report: fs.readFileSync(file, "utf8").trim(),
+    });
+    const removed =
+      posted.exitCode === 0 && tool.hasOldSection
+        ? this.descriptionSection.remove(pullRequest, tool.name)
+        : { exitCode: posted.exitCode, lines: [] };
+
+    return {
+      exitCode: removed.exitCode,
+      lines: [...lines, ...posted.lines, ...removed.lines],
+    };
+  }
+
   /** Downloads the newest baseline artifact `main` uploaded, if there is one. */
-  private fetchBaseline(): CodometerBaseline {
+  private fetchBaseline(
+    tool: string,
+    { artifact, directory }: ComparisonBaseline,
+  ): FetchedBaseline {
     const listed = this.execution.execute([
       "gh",
       ...buildFindBaselineArguments(
         this.configService.get("GITHUB_REPOSITORY", { infer: true }) ?? "",
+        artifact,
       ),
     ]);
 
     if (listed.status !== 0) {
-      return {
-        kind: "none",
-        line: baselineSkippedMessage(this.execution.stderrOf(listed).trim()),
-      };
+      return failedBaseline(tool, this.execution.stderrOf(listed).trim());
     }
 
     const runId = listed.stdout.trim();
 
     if (runId === "" || runId === "null") {
-      return { kind: "none", line: NO_BASELINE_MESSAGE };
+      return missingBaseline(tool);
     }
 
     const downloaded = this.github.downloadRunArtifact(
       runId,
-      BASELINE_ARTIFACT,
-      BASELINE_DIRECTORY,
+      artifact,
+      directory,
     );
 
     return downloaded.status === 0
@@ -155,12 +200,7 @@ export class CommentComparisonService {
           kind: "found",
           url: `${this.readRepositoryUrl()}/actions/runs/${runId}`,
         }
-      : {
-          kind: "none",
-          line: baselineSkippedMessage(
-            this.execution.stderrOf(downloaded).trim(),
-          ),
-        };
+      : failedBaseline(tool, this.execution.stderrOf(downloaded).trim());
   }
 
   /**
@@ -169,9 +209,9 @@ export class CommentComparisonService {
    */
   private post(
     { pullRequest, tool }: ComparisonRequest,
-    report: string,
+    { note, report }: { note: string; report: string },
   ): CommentComparisonOutcome {
-    const body = report === "" ? unchangedComment(tool.name) : report;
+    const body = composeComment(tool.name, report, note);
 
     try {
       const isWritten = this.write(
@@ -180,11 +220,11 @@ export class CommentComparisonService {
           marker: buildMarker(tool.name),
           pullRequest: Number(pullRequest),
         },
-        { body, isUpdateOnly: report === "", tool: tool.name },
+        { body, isUpdateOnly: report === "" },
       );
       const line = isWritten
         ? commentedMessage(tool.name, pullRequest)
-        : nothingChangedMessage(tool.name);
+        : nothingChangedMessage(tool.name, note);
 
       return { exitCode: 0, lines: [line] };
     } catch (error: unknown) {
@@ -226,48 +266,30 @@ export class CommentComparisonService {
       return { exitCode: 1, lines: [NOT_A_NUMBER_MESSAGE] };
     }
 
-    return this.execution.execute(MERGE_CHECK_COMMAND).status === 0
-      ? { pullRequest, tool }
-      : { exitCode: 1, lines: [NOT_A_MERGE_MESSAGE] };
-  }
+    const isBuildFailed = BUILD_OUTCOMES.get(
+      this.configService.get("COMPARISON_BUILD_OUTCOME", { infer: true }) ?? "",
+    );
 
-  /** Compares, comments, and removes the old section. */
-  private report(request: ComparisonRequest): CommentComparisonOutcome {
-    const { pullRequest, tool } = request;
-    const baseline = tool.isBaselineTaken ? this.fetchBaseline() : undefined;
-    const lines = baseline === undefined ? [] : [describeBaseline(baseline)];
-    const { file, status } = this.compare({ ...request, baseline });
-
-    if (status !== 0) {
-      return {
-        exitCode: status,
-        lines: [...lines, compareFailedMessage(tool.name)],
-      };
+    if (isBuildFailed === undefined) {
+      return { exitCode: 1, lines: [NOT_AN_OUTCOME_MESSAGE] };
     }
 
-    const posted = this.post(request, fs.readFileSync(file, "utf8").trim());
-    const removed =
-      posted.exitCode === 0 && tool.isSectionLeft
-        ? this.descriptionSection.remove(pullRequest, tool.name)
-        : { exitCode: posted.exitCode, lines: [] };
-
-    return {
-      exitCode: removed.exitCode,
-      lines: [...lines, ...posted.lines, ...removed.lines],
-    };
+    return this.execution.execute(MERGE_CHECK_COMMAND).status === 0
+      ? { isBuildFailed, pullRequest, tool }
+      : { exitCode: 1, lines: [NOT_A_MERGE_MESSAGE] };
   }
 
   /** Writes the comment, unless only an earlier one should be and none is. */
   private write(
     wanted: FindCommentArguments,
-    { body, isUpdateOnly, tool }: CommentWrite,
+    { body, isUpdateOnly }: CommentWrite,
   ): boolean {
     if (isUpdateOnly && this.github.findComment(wanted) === undefined) {
       return false;
     }
 
     this.execution.requireSuccess(
-      this.github.upsertComment({ ...wanted, body: fitReport(body, tool) }),
+      this.github.upsertComment({ ...wanted, body }),
       "gh api issues comments",
     );
 
@@ -283,6 +305,6 @@ export class CommentComparisonService {
   public comment(name: string): CommentComparisonOutcome {
     const request = this.readRequest(name);
 
-    return "exitCode" in request ? request : this.report(request);
+    return "exitCode" in request ? request : this.compareAndComment(request);
   }
 }

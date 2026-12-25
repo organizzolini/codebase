@@ -8,8 +8,8 @@ import { CommentComparisonService } from "./comment-comparison.service";
 /**
  * CLI command that comments what a tool's comparison found on a pull request.
  *
- * Reads `PULL_REQUEST`, `GITHUB_REPOSITORY`, and `RUNNER_TEMP`. Without a
- * pull request, it does nothing.
+ * Reads `PULL_REQUEST`, `GITHUB_REPOSITORY`, `RUNNER_TEMP`, and
+ * `COMPARISON_BUILD_OUTCOME`. Without a pull request, it does nothing.
  */
 @Command({
   arguments: "<tool>",

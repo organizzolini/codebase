@@ -14,6 +14,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
 
+import { COMPARISON_TOOLS } from "./comment-comparison.constants";
 import { CommentComparisonService } from "./comment-comparison.service";
 import { DescriptionSectionService } from "./modules/description-section/description-section.service";
 
@@ -36,6 +37,12 @@ const MARKER = "<!-- codometer-compare -->";
 const RUN = "https://github.test/owner/repository/actions/runs/4242";
 const UNCHANGED =
   "✅ This pull request no longer changes anything codometer measures.";
+const NO_BASELINE =
+  "⚠️ Sizes were not compared: `main` has no codometer baseline yet.";
+const NOT_FETCHED =
+  "⚠️ Sizes were not compared: `main`'s codometer baseline could not be fetched.";
+const BUILD_FAILED =
+  "⚠️ Sizes may not all have been compared: this comparison's build failed.";
 const EARLIER = succeeded(
   JSON.stringify([
     { body: `${MARKER}\nold`, id: 11, user: { login: "github-actions[bot]" } },
@@ -44,6 +51,7 @@ const EARLIER = succeeded(
 
 describe(CommentComparisonService, () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
@@ -112,7 +120,8 @@ describe(CommentComparisonService, () => {
     });
 
     for (const [line, result] of Object.entries({
-      [ARTIFACTS]: succeeded("null\n"),
+      [ARTIFACTS]: succeeded("4242\n"),
+      [DOWNLOAD]: succeeded(),
       ...script,
     })) {
       fake.script([line], result);
@@ -216,10 +225,7 @@ describe(CommentComparisonService, () => {
   it("compares with the base and the baseline, and posts a comment", async () => {
     expect.hasAssertions();
 
-    const { bodies, commands, compared, outcome, output } = await comment({
-      [ARTIFACTS]: succeeded("4242\n"),
-      [DOWNLOAD]: succeeded(),
-    });
+    const { bodies, commands, compared, outcome, output } = await comment();
 
     expect(compared).toStrictEqual([
       "pnpm",
@@ -410,6 +416,140 @@ describe(CommentComparisonService, () => {
     expect.hasAssertions();
 
     await expect(comment({}, { report: null })).rejects.toThrow("ENOENT");
+  });
+
+  it.each([
+    ["none is stored", { [ARTIFACTS]: succeeded("null\n") }, NO_BASELINE],
+    [
+      "it cannot be listed",
+      { [ARTIFACTS]: failed("no token", 1) },
+      NOT_FETCHED,
+    ],
+    ["it cannot be downloaded", { [DOWNLOAD]: failed("gone", 1) }, NOT_FETCHED],
+  ])(
+    "says under the report that sizes were not compared when %s",
+    async (_, script, note) => {
+      expect.hasAssertions();
+
+      const { bodies, compared } = await comment(script);
+
+      expect(bodies).toStrictEqual([`${MARKER}\n## Report\n\n${note}`]);
+      expect(compared).toContain(
+        `--maximumCharacters=${String(65_536 - MARKER.length - 1 - note.length - 2)}`,
+      );
+    },
+  );
+
+  it.each(["failure", "cancelled"])(
+    "says under the report that the build ended in %s",
+    async (outcome) => {
+      expect.hasAssertions();
+
+      const { bodies } = await comment(
+        {},
+        { environment: { COMPARISON_BUILD_OUTCOME: outcome } },
+      );
+
+      expect(bodies).toStrictEqual([`${MARKER}\n## Report\n\n${BUILD_FAILED}`]);
+    },
+  );
+
+  it.each(["success", "skipped", "", undefined])(
+    "says nothing of a build that ended in %j",
+    async (outcome) => {
+      expect.hasAssertions();
+
+      const { bodies } = await comment(
+        {},
+        { environment: { COMPARISON_BUILD_OUTCOME: outcome } },
+      );
+
+      expect(bodies).toStrictEqual([`${MARKER}\n## Report`]);
+    },
+  );
+
+  it("refuses a build outcome no step ends in", async () => {
+    expect.hasAssertions();
+
+    const { commands, outcome } = await comment(
+      {},
+      { environment: { COMPARISON_BUILD_OUTCOME: "$(id)" } },
+    );
+
+    expect(outcome).toStrictEqual({
+      exitCode: 1,
+      lines: [
+        "❌ COMPARISON_BUILD_OUTCOME must be a step's outcome: success, failure, cancelled or skipped",
+      ],
+    });
+    expect(commands).toStrictEqual([]);
+  });
+
+  it.each([
+    [{ [ARTIFACTS]: succeeded("null\n") }, {}, NO_BASELINE],
+    [{}, { COMPARISON_BUILD_OUTCOME: "failure" }, BUILD_FAILED],
+  ])(
+    "claims no lack of change in an earlier comment when sizes were not compared: %#",
+    async (script, environment, note) => {
+      expect.hasAssertions();
+
+      const { bodies } = await comment(
+        { [LIST]: EARLIER, ...script },
+        { environment, report: "" },
+      );
+
+      expect(bodies).toStrictEqual([`${MARKER}\n${note}`]);
+    },
+  );
+
+  it("posts no comment for an empty report when sizes were not compared", async () => {
+    expect.hasAssertions();
+
+    const { bodies, outcome } = await comment(
+      { [ARTIFACTS]: succeeded("null\n") },
+      { report: "" },
+    );
+
+    expect(bodies).toStrictEqual([]);
+    expect(outcome.lines.at(-1)).toBe(
+      `ℹ️ No comment, as the codometer report is empty. ${NO_BASELINE}`,
+    );
+  });
+
+  it("counts the line toward the limit of a shortened report", async () => {
+    expect.hasAssertions();
+
+    const { bodies } = await comment(
+      { [ARTIFACTS]: succeeded("null\n") },
+      { report: "line of report\n".repeat(5000) },
+    );
+    const [body = ""] = bodies;
+
+    expect(body.length).toBeLessThanOrEqual(65_536);
+    expect(body.length).toBeGreaterThan(65_000);
+    expect(body.endsWith(`too long._\n\n${NO_BASELINE}`)).toBe(true);
+  });
+
+  it("never speaks of sizes for a tool with no baseline", async () => {
+    expect.hasAssertions();
+
+    vi.spyOn(COMPARISON_TOOLS, "find").mockReturnValue({
+      hasLinkAndLimit: false,
+      hasOldSection: false,
+      name: "codependix",
+      target: "configuration:codependix-compare",
+    });
+    const { bodies, commands, compared } = await comment(
+      {},
+      {
+        environment: { COMPARISON_BUILD_OUTCOME: "failure" },
+        tool: "codependix",
+      },
+    );
+
+    expect(bodies).toStrictEqual(["<!-- codependix-compare -->\n## Report"]);
+    expect(commands.join("\n")).not.toContain("artifacts");
+    expect(compared.join(" ")).not.toContain("--baseline");
   });
 
   it.each([
