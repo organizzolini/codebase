@@ -52,17 +52,17 @@ export class ComparisonReportService {
    * report until the last, which also takes the note away.
    */
   private countFitting(
-    render: (kept: number) => string,
-    total: number,
+    comparison: CallidescopeComparison,
+    items: readonly ComparisonItem[],
     maximum: number,
   ): number {
     let low = 0;
-    let high = total - 1;
+    let high = items.length - 1;
 
     while (low < high) {
       const middle = Math.ceil((low + high) / 2);
 
-      if (render(middle).length <= maximum) {
+      if (this.renderKept(comparison, items, middle).length <= maximum) {
         low = middle;
       } else {
         high = middle - 1;
@@ -425,21 +425,20 @@ export class ComparisonReportService {
   public render(args: RenderComparisonArguments): string {
     const { comparison } = args;
     const items = this.comparisonItemsService.listItems(comparison);
-    const render = (kept: number): string =>
-      this.renderKept(comparison, items, kept);
     const maximum = args.maximumCharacters ?? Number.POSITIVE_INFINITY;
-    const whole = render(items.length);
+    const whole = this.renderKept(comparison, items, items.length);
 
     if (whole.length <= maximum) {
       return whole;
     }
 
+    const kept = this.countFitting(comparison, items, maximum);
     const note = this.renderNote(items.length).join("");
 
     // A limit too small for even the counts gets less, never more.
     return (
       [
-        render(this.countFitting(render, items.length, maximum)),
+        this.renderKept(comparison, items, kept),
         [this.countChanges(comparison, items), note].join("\n\n"),
         note,
       ].find((markdown) => markdown.length <= maximum) ?? ""

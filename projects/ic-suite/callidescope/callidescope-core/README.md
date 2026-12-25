@@ -51,8 +51,8 @@ followed, in declared entry-point addresses too. A stack that moved is reported
 as its cause: the last callable on its path, there on both sides, whose depth
 moved the same way. A cycle of calls names one of its members. A project that
 cannot be read fails the comparison, naming the project and the side. A declared
-entry point that resolves nowhere on a side does not, and the comparison lists
-it.
+entry point that names no single callable on a side does not, and the comparison
+lists it with why.
 
 Unnamed callbacks get no row, so a compared breadth counts what a callable and
 the callbacks inside it call, which can differ from the number a gate reports.
