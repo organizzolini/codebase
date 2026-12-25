@@ -4,16 +4,19 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import {
+  describeError,
+  isDatabaseFailure,
+} from "../../../ingestion-run/ingestion-run.utilities";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
-import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
-
-import { CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET } from "./dictionary.constants";
 import { WORD_BATCH_SIZE } from "../wiktionary-pages/wiktionary-pages.constants";
 import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
+
+import { CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET } from "./dictionary.constants";
 
 import type {
   CommandOptionChoice,
@@ -114,6 +117,7 @@ export class DictionaryCommand extends CommandRunner {
       if (this.inProgressWords.has(title)) return;
       await this.ingestLexeme(title, page ?? undefined);
     } catch (error: unknown) {
+      if (isDatabaseFailure(error)) throw error;
       this.failedWords.add(word);
       this.logFailure(word, error);
     }
@@ -160,7 +164,7 @@ export class DictionaryCommand extends CommandRunner {
     await this.translationsService.saveTranslations([translation], manager);
   }
 
-  /** Records a word that could not be ingested, and lets the run carry on. */
+  /** Records a word whose own page failed, so the run carries on. */
   private logFailure(word: string, error: unknown): void {
     this.logger.error("📄 Failed processing page", describeError(error), {
       word,
@@ -245,6 +249,7 @@ export class DictionaryCommand extends CommandRunner {
     try {
       await this.ingestLexeme(word, undefined, { current, total });
     } catch (error: unknown) {
+      if (isDatabaseFailure(error)) throw error;
       this.logFailure(word, error);
     }
   }

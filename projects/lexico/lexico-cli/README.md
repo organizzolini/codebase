@@ -71,6 +71,10 @@ one saved while the word it names is still being ingested drops that marker and
 copies nothing until its own turn re-reads its page. A run that ends before that
 turn leaves it so until a later run covers the word.
 
+A database that is lost, refuses connections or cannot write stops `dictionary`
+and `literature` at once, and the run fails: restart at the last position it
+logged. A failure of one page's or text's own data is logged, and the run goes on.
+
 Both take `--start` and `--end`, ends included, and log each position as they
 reach it, so a stopped run continues with `--start` at the last one logged. A
 `dictionary` position is a word. A `wiktionary` position is `<category>/<word>`,

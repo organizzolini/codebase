@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../../../ingestion-run/ingestion-run.utilities";
+import {
+  describeError,
+  isDatabaseFailure,
+} from "../../../../../ingestion-run/ingestion-run.utilities";
 
 import type { IngestTextArguments, LibraryEntry } from "../../literature.types";
 import type { Text } from "@codebase/lexico-db";
@@ -106,6 +109,7 @@ export class LiteratureTextIngestionService {
         title: textEntry.title,
       });
     } catch (error: unknown) {
+      if (isDatabaseFailure(error)) throw error;
       this.logger.error("📜 Failed processing text", describeError(error), {
         hierarchy,
         position,
