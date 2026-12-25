@@ -21,9 +21,10 @@ export class CorsService {
 
   /**
    * CORS options for the allowed origins: `*` allows all, an empty list
-   * none, otherwise only the listed ones.
+   * none, otherwise only the listed ones. A browser keeps a preflight's answer
+   * for ten minutes, rather than asking before nearly every read.
    */
   public getOptions(origins: string[]): CorsOptions {
-    return { origin: origins.includes("*") ? "*" : origins };
+    return { maxAge: 600, origin: origins.includes("*") ? "*" : origins };
   }
 }
