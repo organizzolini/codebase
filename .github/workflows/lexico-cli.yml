@@ -73,7 +73,8 @@ jobs:
           helm uninstall "$RELEASE" -n lexico --ignore-not-found --wait
 
       # Inputs arrive through `env:` and jq writes them as the whole argument list, so helm never parses them and an
-      # empty bound adds none. A green run means the Job was created, not finished: the summary shows how to follow it.
+      # empty bound adds none; doubling a `$` stops Kubernetes expanding it. A green run means the Job was created, not
+      # finished: the summary shows how to follow it.
       - name: 🚀 Install lexico-cli Release
         shell: bash
         env:
@@ -82,7 +83,7 @@ jobs:
           END: ${{ inputs.end }}
         run: |
           jq -n '{args: ["main.js", env.STEP, ({start: env.START, end: env.END} | to_entries[]
-            | select(.value != "") | "--\(.key)=\(.value)")]}' > "$RUNNER_TEMP/lexico-cli.args.json"
+            | select(.value != "") | "--\(.key)=\(.value | gsub("[$]"; "$$"))")]}' > "$RUNNER_TEMP/lexico-cli.args.json"
           helm install "$RELEASE" infrastructure/helm/kubernetes-job -n lexico \
             -f infrastructure/helm/kubernetes-job/values/base.yaml \
             -f projects/lexico/lexico-cli/infrastructure/helm-values.yaml \
