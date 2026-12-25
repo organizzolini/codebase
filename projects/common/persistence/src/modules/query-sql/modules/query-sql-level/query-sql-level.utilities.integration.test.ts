@@ -220,17 +220,6 @@ const LISTED: readonly Case[] = [
     12,
   ],
   [
-    "a map's own `other`",
-    { field: "shade" },
-    [
-      ["blue", 2],
-      ["green", 4],
-      ["red", 4],
-      ["other", 2],
-    ],
-    12,
-  ],
-  [
     "links, once a record however many ids link it",
     { field: "material" },
     [
@@ -357,7 +346,6 @@ const FIELDS = [
   "rank",
   "score",
   "seen",
-  "shade",
 ];
 
 // 🧪 Tests

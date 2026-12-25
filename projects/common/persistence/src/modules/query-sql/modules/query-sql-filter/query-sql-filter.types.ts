@@ -13,7 +13,8 @@ export interface ValuesContext {
   readonly storage: Extract<QuerySqlStorage, { kind: "flags" | "link" }>;
 }
 
-/** A term, or values a record holds any of, maybe negated. */
-export type ValuesPart =
-  | string
-  | { readonly isNegated: boolean; readonly slugs: readonly string[] };
+/** Values a record holds any of, maybe negated. */
+export interface ValuesPart {
+  readonly isNegated: boolean;
+  readonly slugs: readonly string[];
+}
