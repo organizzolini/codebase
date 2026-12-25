@@ -69,6 +69,20 @@ export async function compileHeading(
   );
 }
 
+/**
+ * The condition `IS slug` puts on flags or links, built in place for a level.
+ * @throws whatever the storage does for an unknown slug.
+ */
+export function compileValueHeading(
+  slug: string,
+  context: ValuesContext,
+): string {
+  const condition = { field: "", operator: "is", values: [slug] } as const;
+  const parts = valuesParts(condition, context.storage) ?? [];
+
+  return `coalesce(${valuesSql(parts, "is", context)}, false)`;
+}
+
 // 🔏 Private Functions
 
 /** The type a reader's value is bound as, once known to be one. */

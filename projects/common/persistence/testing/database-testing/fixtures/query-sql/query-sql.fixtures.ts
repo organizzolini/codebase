@@ -41,6 +41,9 @@ const TAG_IDS: Readonly<Record<string, readonly string[]>> = {
   wood: ["1", "2"],
 };
 
+/** A name's first letter, a project's own attribute. */
+const INITIAL = `lower(substr(n."name", 1, 1))`;
+
 /** The flag columns by their slugs. */
 const FLAG_COLUMNS: Readonly<Record<string, string>> = {
   blue: `n."is_blue"`,
@@ -138,8 +141,11 @@ export function querySqlFixtureMap(
         filter: async ({ values }, binder) => {
           const letter = await Promise.resolve(values[0] ?? "");
 
-          return `lower(substr(n."name", 1, 1)) = ${binder.bind(letter, "text")}`;
+          return letter === "other"
+            ? `n."name" is null`
+            : `${INITIAL} = ${binder.bind(letter, "text")}`;
         },
+        headings: () => INITIAL,
         kind: "custom",
       },
     ],

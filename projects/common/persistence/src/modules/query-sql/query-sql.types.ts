@@ -24,6 +24,30 @@ export interface QuerySqlHeading {
   readonly value: string;
 }
 
+/** One level of headings to compile. */
+export interface QuerySqlLevelQuery {
+  /** The level's attribute. */
+  readonly field: string;
+
+  /** What the records must match. */
+  readonly filter?: null | QuerySqlNode | undefined;
+
+  /** The headings listed, in this order; every one when empty. */
+  readonly headings?: readonly string[] | undefined;
+
+  /** What is measured per heading. */
+  readonly metrics?: readonly QuerySqlMetric[] | undefined;
+
+  /** Orders by count first. */
+  readonly order?: "ascending" | "descending" | undefined;
+
+  /** The headings' page. */
+  readonly page: { readonly limit: number; readonly offset: number };
+
+  /** The headings already opened. */
+  readonly path?: readonly QuerySqlHeading[] | undefined;
+}
+
 /** Where a project's records and their attributes are stored. */
 export interface QuerySqlMap {
   /** The records' `from` clause, and the term of one record's id. */
@@ -34,6 +58,30 @@ export interface QuerySqlMap {
 
   /** Terms over a record, unique together, breaking sorting's ties. */
   readonly ties: AnalyticalSort;
+}
+
+/** One aggregate of a heading's records, a metric's part. */
+export interface QuerySqlMeasure {
+  /** How records' values are combined. */
+  readonly aggregate: "max" | "min" | "sum";
+
+  /** The name the metric's formula reads. */
+  readonly name: string;
+
+  /** The term over a record. */
+  readonly sql: string;
+}
+
+/** A number computed per heading, all of it from constants. */
+export interface QuerySqlMetric {
+  /** What the formula reads. */
+  readonly measures: readonly QuerySqlMeasure[];
+
+  /** The result column. */
+  readonly slug: string;
+
+  /** A formula over the measures' quoted names and `"count"`. */
+  readonly sql: string;
 }
 
 /** One filter tree node, setting exactly one of its parts. */
@@ -70,7 +118,7 @@ export type QuerySqlOperator =
 /** How one attribute is stored. */
 export type QuerySqlStorage =
   | {
-      /** A boolean term for a value; throws for an unknown slug. */
+      /** A value's boolean term over `alias."column"`s; throws for unknown slugs. */
       readonly columnOf: (slug: string) => string;
       readonly kind: "flags";
       /** The term for `other`, when it is not holding none of `values`. */

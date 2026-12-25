@@ -683,6 +683,33 @@ const binder = new QuerySqlBinder();
 const condition = await compileFilter(filtering?.root, map, binder);
 ```
 
+`compileLevel(query, map, binder)` is a page of the headings of `query.field`
+among the records `filter` and `path` keep. Its statement's rows hold `total`
+(headings with records), `items` (records kept), `slug`, `count` and one column
+per metric; a page with no heading keeps one row, its `slug` and `count` null.
+
+- A `flags` or `link` attribute lists its `values` in menu order; a `column` or
+  `custom` one its keys in their own order, `slug` being the key as text. A
+  `custom` storage is grouped by its `headings` term.
+- A `flags` level groups the records by the columns its terms read, so write
+  each as `alias."column"`, without subqueries.
+- `headings` lists only those, in the order given. `order` sorts by count first.
+  `other`, holding no value, comes last.
+- A record under several headings counts once in each.
+- A metric is a formula over its measures' quoted names and `"count"`, each
+  measure a `sum`, `min` or `max` over a record's term. Guard divisions with
+  `nullif`. Names and SQL come from constants.
+
+```ts
+const binder = new QuerySqlBinder();
+const statement = await compileLevel(
+  { field: "color", page: { limit: 50, offset: 0 } },
+  map,
+  binder,
+);
+const rows = await queryAnalytical(dataSource, statement, binder.parameters);
+```
+
 ## Generating an entity relationship diagram
 
 `postgresql-erd` reads TypeORM entity files and writes the model as JSON,

@@ -108,6 +108,8 @@ export {
   compileFilter,
   compileHeading,
 } from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.utilities";
+export { QuerySqlLevelService } from "./modules/query-sql/modules/query-sql-level/query-sql-level.service";
+export { compileLevel } from "./modules/query-sql/modules/query-sql-level/query-sql-level.utilities";
 export { QUERY_SQL_OTHER } from "./modules/query-sql/query-sql.constants";
 export { QuerySqlBinder } from "./modules/query-sql/query-sql.entities";
 export { QuerySqlModule } from "./modules/query-sql/query-sql.module";
@@ -115,7 +117,10 @@ export { QuerySqlService } from "./modules/query-sql/query-sql.service";
 export type {
   QuerySqlCondition,
   QuerySqlHeading,
+  QuerySqlLevelQuery,
   QuerySqlMap,
+  QuerySqlMeasure,
+  QuerySqlMetric,
   QuerySqlNode,
   QuerySqlOperator,
   QuerySqlStorage,
