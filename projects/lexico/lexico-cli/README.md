@@ -28,7 +28,7 @@ nx run lexico-cli:start -- --dictionary --literature
 | `--wikipedia`       | Wiktionary pages                           |
 
 No command writes files, so each runs from a read-only disk. Failures go to the
-log, each naming the item, with the error's stack where there is one.
+log, each naming the item, with the error's stack and causes where there are any.
 
 ## Individual stages
 

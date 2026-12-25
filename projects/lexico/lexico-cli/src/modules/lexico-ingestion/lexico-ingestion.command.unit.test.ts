@@ -247,7 +247,7 @@ describe(LexicoIngestionCommand, () => {
   it("runs the other sources and stages past a failed source, then fails naming each", async () => {
     perseusCommand.run.mockRejectedValueOnce(new Error("HTTP 500"));
     epigraphikDatenbankClaussSlabyCommand.run.mockRejectedValueOnce(
-      new Error("HTTP 403"),
+      new Error("HTTP 403", { cause: new Error("socket hang up") }),
     );
 
     await expect(
@@ -270,7 +270,9 @@ describe(LexicoIngestionCommand, () => {
     expect(literatureCommand.run).toHaveBeenCalledWith([], {});
     expect(logger.error).toHaveBeenCalledWith(
       "📥 Failed downloading a library source",
-      expect.stringContaining("HTTP 403"),
+      expect.stringMatching(
+        /HTTP 403[\s\S]+Caused by: Error: socket hang up/u,
+      ) as string,
       { source: "epigraphik-datenbank-clauss-slaby" },
     );
   });

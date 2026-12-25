@@ -11,6 +11,7 @@ import { LatinLibraryCommand } from "../library/modules/latin-library/latin-libr
 import { LIBRARY_SOURCES } from "../library/modules/library-sources/library-sources.constants";
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
+import { describeError } from "./lexico-ingestion.utilities";
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
 import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
@@ -197,7 +198,7 @@ export class LexicoIngestionCommand extends CommandRunner {
       } catch (error: unknown) {
         this.logger.error(
           "📥 Failed downloading a library source",
-          error instanceof Error ? error.stack : String(error),
+          describeError(error),
           { source },
         );
         failed.push(source);
