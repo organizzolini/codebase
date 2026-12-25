@@ -200,6 +200,24 @@ describe("index", () => {
     });
   });
 
+  it("says a view no meander matches at these rows has no results", async () => {
+    const api = serveMeandersPageApi();
+    api.isEmpty = true;
+    await renderRoute(getRouter(), pathOf({ viewing: { view: "comb" } }));
+
+    await expect(screen.findByText("No results")).resolves.toBeDefined();
+    expect(api.levels.at(-1)?.filtering).toStrictEqual({
+      root: {
+        and: [
+          ROWS_4,
+          {
+            condition: { field: "pattern", operator: "IS", values: ["comb"] },
+          },
+        ],
+      },
+    });
+  });
+
   it("redraws the cards at new repeats without asking the API again", async () => {
     expect.hasAssertions();
 

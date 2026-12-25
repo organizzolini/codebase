@@ -24,6 +24,21 @@ describe(useMeanderDrawing, () => {
     );
   });
 
+  it("moves a meander of two repeats along by both", () => {
+    // Two repeats of two columns are 48 wide, the margins the other 6.
+    const { result } = renderHook(() =>
+      useMeanderDrawing(
+        { ...MEANDER, repeats: 2, svg: MEANDER.svg.replace("30", "54") },
+        2,
+      ),
+    );
+
+    expect(result.current.width).toBe(102);
+    expect(decodeURIComponent(result.current.source)).toContain(
+      '<use href="#unit" x="48"/></svg>',
+    );
+  });
+
   it("draws nothing from what is no drawing", () => {
     const { result } = renderHook(() =>
       useMeanderDrawing({ ...MEANDER, svg: "" }, 1),
