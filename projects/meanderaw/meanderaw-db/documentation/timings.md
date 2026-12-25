@@ -1,16 +1,16 @@
 # API timings at the full draw's size
 
 Measured on 2026-12-25: `meanderaw-api` requests over HTTP, one at a time, each statement
-through `queryAnalytical` at 2 DuckDB threads. Times are the median and the slowest of 5 runs, and of 3 for
-`attributes`.
+through `queryAnalytical` at 2 DuckDB threads. Times are the median and the slowest of 5 runs,
+and of 3 for `attributes`.
 
 ## Data and limits
 
-1,499,616 meanders, 45,938,832 links and 3,091 rows of attributes: a 16-edge draw
-copied 48 times.
-Postgres ran in the repository's image with production's `analytical.conf` (`shared_buffers`
-128 MB, `duckdb.max_memory` 384 MB, DuckLake 1 thread) on a shared virtual machine with 4 CPUs
-and 15 GiB. Neither it nor the API had a limit of its own. No request ran out of memory.
+1,499,616 meanders, 45,938,832 links and 3,091 rows of attributes: a 16-edge draw copied 48
+times. Postgres ran in the repository's image with production's `analytical.conf`
+(`shared_buffers` 128 MB, `duckdb.max_memory` 384 MB, DuckLake 1 thread) on a shared virtual
+machine with 4 CPUs and 15 GiB. Neither it nor the API had a limit of its own. No request ran out
+of memory.
 
 ## Requests
 
@@ -42,6 +42,8 @@ A `meanders` page is 100 rows and filters by `rows`, every value unless it says 
 | Eight sort levels and 29 ORed values, a late page | 5.19 s | 5.25 s  |
 | Eight sort levels over `rows` 8, a late page      | 2.23 s | 2.39 s  |
 | Eight sort levels over pattern `arcade`           | 2.12 s | 2.22 s  |
+| Sorted by a root of nine fields                   | 1.33 s | 3.12 s  |
+| Sorted by the largest root, of twelve fields      | 9.49 s | 9.95 s  |
 | `attributes`, the first after the copies change   | 0.99 s | 1.17 s  |
 | `attributes`, kept                                | 0.04 s | 0.04 s  |
 
