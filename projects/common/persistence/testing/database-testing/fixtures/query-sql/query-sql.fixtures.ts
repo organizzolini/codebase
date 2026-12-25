@@ -147,6 +147,7 @@ export function querySqlFixtureMap(
         },
         headings: () => INITIAL,
         kind: "custom",
+        sortKey: () => INITIAL,
       },
     ],
     [

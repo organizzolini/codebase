@@ -53,6 +53,9 @@ export interface QuerySqlMap {
   /** The records' `from` clause, and the term of one record's id. */
   readonly items: { readonly from: string; readonly id: string };
 
+  /** A project's own paging, when an offset over every record is slow. */
+  readonly paging?: (request: QuerySqlPagingRequest) => QuerySqlPaging;
+
   /** An attribute's storage, or undefined for an unknown slug. */
   readonly read: (slug: string) => QuerySqlStorage | undefined;
 
@@ -114,6 +117,64 @@ export type QuerySqlOperator =
   | "means"
   | "similar-to"
   | "starts-with";
+
+/** One page of records to compile. */
+export interface QuerySqlPageQuery {
+  /** What the records must match. */
+  readonly filter?: null | QuerySqlNode | undefined;
+
+  /** The records' page. */
+  readonly page: { readonly limit: number; readonly offset: number };
+
+  /** The headings already opened. */
+  readonly path?: readonly QuerySqlHeading[] | undefined;
+
+  /** What orders the records, the first level first. */
+  readonly sorting?: readonly QuerySqlSorting[] | undefined;
+}
+
+/** How the kept records are paged. */
+export interface QuerySqlPaging {
+  /** Common table expressions defining `"pagination"`: `id` and `position`. */
+  readonly clauses: readonly string[];
+
+  /** A term giving the kept records' number. */
+  readonly total: string;
+}
+
+/** What paging the kept records takes. */
+export interface QuerySqlPagingRequest {
+  readonly binder: QuerySqlBinder;
+
+  /** The sort keys, ties last, records with no value last in each. */
+  readonly keys: readonly QuerySqlSortKey[];
+
+  readonly limit: number;
+  readonly offset: number;
+
+  /** The expression holding each kept record's `id` and keys. */
+  readonly source: string;
+}
+
+/** One level of a sorting. */
+export interface QuerySqlSorting {
+  /** The attribute's slug. */
+  readonly field: string;
+
+  /** Which way it goes. */
+  readonly order: "ascending" | "descending";
+}
+
+/** One column the records are ordered by. */
+export interface QuerySqlSortKey {
+  readonly direction: "asc" | "desc";
+
+  /** The sorted attribute's slug, undefined for a tie. */
+  readonly field: string | undefined;
+
+  /** The column's quoted name. */
+  readonly name: string;
+}
 
 /** How one attribute is stored. */
 export type QuerySqlStorage =

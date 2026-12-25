@@ -107,7 +107,7 @@ Key exports and responsibilities:
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
-- `compileFilter`, `compileHeading`, `QuerySqlBinder`: Turn a filter tree into
+- `compileFilter`, `compileLevel`, `compilePage`: Turn a query into
   [SQL](#query-sql) over a project's attribute map
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
   at a time per process, so an API's two replicas run two at once, each statement
@@ -709,6 +709,19 @@ const statement = await compileLevel(
 );
 const rows = await queryAnalytical(dataSource, statement, binder.parameters);
 ```
+
+`compilePage(query, map, binder)` is a page of the records `filter` and `path`
+keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`
+and `id`; a page with no record keeps one row, its `id` null.
+
+- A `column` sorts by its value, text by its bytes; `flags` and `link` by the
+  first value held in menu order; `custom` by its `sortKey` term. Records with
+  no value come last both ways.
+- A map's `paging` replaces the plain offset. It gets `source`, the expression
+  of each kept record's `id` and sort keys, the `keys` (their names, directions
+  and attribute slugs, ties last), `limit`, `offset` and the `binder`. It
+  returns `clauses` defining `"pagination"` with `id` and `position`, and
+  `total`, a term giving the records' number.
 
 ## Generating an entity relationship diagram
 

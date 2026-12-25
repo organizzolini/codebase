@@ -70,6 +70,7 @@ src/
     query-sql/                      # QuerySqlBinder and the types of a project's attribute map (QuerySqlMap): the one builder of query SQL, on Postgres and DuckDB, naming no project
       modules/query-sql-filter/       # compileFilter and compileHeading: a filter tree as one never-null condition
       modules/query-sql-level/        # compileLevel: a page of one grouping level's headings, counts and metrics
+      modules/query-sql-page/         # compilePage: a sorted page of record ids and their total, by offset or the map's own paging
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
       modules/render-command/       # RenderCommandService: the run flow every drawing command shares
         modules/render-tree-data/   # The render-tree-data command: draws a @Tree entity
