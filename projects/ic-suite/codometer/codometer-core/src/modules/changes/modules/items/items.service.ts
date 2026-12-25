@@ -146,9 +146,9 @@ export class ItemsService {
     filePath: string,
     types: ResolvedCodometerChangeType[],
   ): TreeItem[] {
-    const tree = types.some((type) => this.needsTree(type))
-      ? this.readTree(state, filePath)
-      : undefined;
+    const reading = types.filter((type) => this.needsTree(type));
+    const tree =
+      reading.length > 0 ? this.readTree(state, filePath, reading) : undefined;
     const folder = path.posix.dirname(filePath);
     const stem = path.posix.join(folder, path.posix.parse(filePath).name);
     const extents = { declaration: filePath, file: filePath, folder, stem };
@@ -217,8 +217,9 @@ export class ItemsService {
 
   /** A file's tree; a link is never followed, and a failure is kept. */
   private readTree(
-    { failures, snapshot }: ItemSearchState,
+    { failures, snapshot, unreadTypes }: ItemSearchState,
     filePath: string,
+    types: ResolvedCodometerChangeType[],
   ): SyntaxTree | undefined {
     const found = this.snapshots.readEntry(snapshot.directory, filePath);
 
@@ -238,6 +239,9 @@ export class ItemsService {
         reason: error.message,
         subject: filePath,
       });
+      for (const { label } of types) {
+        unreadTypes.add(label);
+      }
 
       return undefined;
     }
@@ -265,6 +269,7 @@ export class ItemsService {
       touched: new Set(
         changedPaths.flatMap((each) => [".", ...this.ancestorsOf(each)]),
       ),
+      unreadTypes: new Set(),
     };
   }
 
@@ -281,7 +286,11 @@ export class ItemsService {
       ...this.findFileItems(state, closed),
     ];
 
-    return { failures: state.failures, items };
+    return {
+      failures: state.failures,
+      items,
+      unreadTypes: [...state.unreadTypes],
+    };
   }
 
   /** Whether finding or naming a type's items reads a file's tree. */

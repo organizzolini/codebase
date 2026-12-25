@@ -953,6 +953,7 @@ describe(RunService, () => {
         { length: 9 },
         (_, index) => `src/loose-${index}.ts`,
       ),
+      unreadTypes: [],
     };
 
     /** Emits to a fresh file, and returns what it holds. */

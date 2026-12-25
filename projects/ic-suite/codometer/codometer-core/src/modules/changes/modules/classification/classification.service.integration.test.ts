@@ -50,6 +50,7 @@ describe("classification of a real branch", () => {
         },
       ],
       unlisted: [],
+      unreadTypes: [],
     });
   });
 
@@ -273,7 +274,12 @@ describe("classification of a real branch", () => {
       },
     });
 
-    expect(result).toStrictEqual({ failures: [], items: [], unlisted: [] });
+    expect(result).toStrictEqual({
+      failures: [],
+      items: [],
+      unlisted: [],
+      unreadTypes: [],
+    });
   });
 
   it.each([
@@ -361,6 +367,7 @@ describe("classification of a real branch", () => {
       failures: [],
       items: [],
       unlisted: ["shop/values.yaml"],
+      unreadTypes: [],
     });
   });
 
@@ -618,7 +625,23 @@ describe("classification of a real branch", () => {
       "b/orders.resolver.ts",
     ]);
     expect(result.items).toStrictEqual([]);
+    expect(result.unreadTypes).toContain("query");
     expect(result.unlisted).toStrictEqual([]);
+  });
+
+  it("names the type of a file it could read only on one side", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: { "a/one.ts": `${moduleOf("One")}class {` },
+      change: ({ move, write }) => {
+        move("a/one.ts", "a/one.module.ts");
+        write({ "a/one.module.ts": moduleOf("One") });
+      },
+    });
+
+    expect(result.items).toStrictEqual([]);
+    expect(result.unreadTypes).toContain("module");
   });
 
   it("does not give an outer module the files of one that cannot be read", async () => {

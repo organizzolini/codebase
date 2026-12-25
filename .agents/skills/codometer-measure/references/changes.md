@@ -144,3 +144,10 @@ Problems, not here. So a file is listed when:
 
 When a file that matters keeps appearing there, declare a type for it. When it
 never matters to a reader, add it to `ignore`.
+
+## What lands under No changes
+
+Every type with no row, in the configured order. A type whose `changes` leaves
+some out says which it lists, since any other edit gets no row. A type that
+reads a file's tree is missing while a file it reads is under Problems: nobody
+can say it did not change.

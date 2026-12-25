@@ -12,6 +12,8 @@ export interface Classification {
   items: ChangedItem[];
   /** Changed files no listed item accounts for, sorted. */
   unlisted: string[];
+  /** Labels of types a failed file may hold items of. */
+  unreadTypes: string[];
 }
 
 /** What `classify` reads: both sides, searched over the same changed paths. */
@@ -28,4 +30,6 @@ export interface Readable {
   /** Files that failed to parse, under both their names. */
   unreadable: Set<string>;
   unreadableFolders: DecideArguments["unreadableFolders"];
+  /** Labels of the types whose items were set aside, or never found. */
+  unreadTypes: Set<string>;
 }

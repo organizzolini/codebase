@@ -1,18 +1,22 @@
 import { createHash } from "node:crypto";
 
+import { CODOMETER_CHANGE_KINDS } from "@codometer/interface";
 import { Inject, Injectable } from "@nestjs/common";
 
 import { RenderFormatService } from "../../../render-format/render-format.service";
 
 import {
   CHANGE_CELLS,
+  CHANGE_LIST_FORMAT,
   CHANGE_TABLE_HEADER,
   UNNAMED_CELL,
 } from "./change-table.constants";
 
 import type {
   ChangeTypeName,
+  RenderedTable,
   RenderTableArguments,
+  RenderUnchangedArguments,
   RenderUnlistedArguments,
 } from "./change-table.types";
 import type { ChangedItem } from "@codometer/interface";
@@ -141,6 +145,19 @@ export class ChangeTableService {
     ];
   }
 
+  /** A type by its plural, and the changes it lists when it leaves some out. */
+  private renderType({ changes, emoji, plural }: ChangeTypeName): string {
+    const listed = CODOMETER_CHANGE_KINDS.filter((kind) =>
+      changes.includes(kind),
+    );
+    const only =
+      listed.length === CODOMETER_CHANGE_KINDS.length
+        ? ""
+        : ` (${CHANGE_LIST_FORMAT.format(listed)})`;
+
+    return `- ${emoji} ${plural}${only}`;
+  }
+
   /** The projects holding a row's items, the most items first, then by name. */
   private renderWhere(items: readonly ChangedItem[]): string {
     return [...this.formatService.groupBy(items, (item) => item.project)]
@@ -196,11 +213,33 @@ export class ChangeTableService {
 
   // 🌎 Public Methods
 
-  /** The table of changes, one row for each change and type, in the order the items arrive. */
-  public renderTable(args: RenderTableArguments): string[] {
-    return this.renderRows(args, (row) =>
-      this.renderNames(row, args.pullRequestUrl),
-    );
+  /** The table of changes, one row for each change and type in the order the items arrive, and its copy naming nothing. */
+  public renderTable(args: RenderTableArguments): RenderedTable {
+    return {
+      table: this.renderRows(args, (row) =>
+        this.renderNames(row, args.pullRequestUrl),
+      ),
+      unnamedTable: this.renderRows(args, () => UNNAMED_CELL),
+    };
+  }
+
+  /** A closed fold naming every type known to have no row, when another has one. */
+  public renderUnchanged({
+    items,
+    types,
+    unreadTypes,
+  }: RenderUnchangedArguments): string[] {
+    const known = new Set([...items.map(({ type }) => type), ...unreadTypes]);
+    const unchanged = types.filter(({ label }) => !known.has(label));
+    if (items.length === 0 || unchanged.length === 0) return [];
+
+    return [
+      "<details>",
+      `<summary>No changes in ${unchanged.length} ${unchanged.length === 1 ? "type" : "types"}</summary>`,
+      "",
+      ...unchanged.map((type) => this.renderType(type)),
+      "</details>",
+    ];
   }
 
   /** One line linking every changed file no item accounts for. */
@@ -213,10 +252,5 @@ export class ChangeTableService {
     const links = unlisted.map((path) => this.link(path, path, pullRequestUrl));
 
     return [`**Also changed:** ${links.join(", ")}`];
-  }
-
-  /** The same table, line for line, naming nothing. */
-  public renderUnnamedTable(args: RenderTableArguments): string[] {
-    return this.renderRows(args, () => UNNAMED_CELL);
   }
 }
