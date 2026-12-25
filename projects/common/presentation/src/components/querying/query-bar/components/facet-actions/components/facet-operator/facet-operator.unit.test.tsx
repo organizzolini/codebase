@@ -9,6 +9,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { FacetOperator } from "./facet-operator";
 
@@ -38,8 +39,8 @@ function Harness(
   return (
     <FacetOperator
       at={properties.at ?? 0}
-      attributes={SAMPLE_ATTRIBUTES}
       className="facet-operator"
+      index={indexAttributes(SAMPLE_ATTRIBUTES)}
       limits={maximum === undefined ? undefined : { filterNodes: maximum }}
       onChange={(next) => {
         emitted.push(next);

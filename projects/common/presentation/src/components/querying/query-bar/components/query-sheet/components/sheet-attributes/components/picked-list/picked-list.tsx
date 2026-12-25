@@ -1,14 +1,16 @@
 import { cn } from "cn";
 import { Fragment, useEffect, useRef as useReference } from "react";
 
-import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
-import { toLevels } from "../../../../../facet-actions/facet-actions.utilities";
+import { toLevels } from "../../../../../attribute-menu/attribute-menu.utilities";
 
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
 import type { QueryState } from "../../../../../../query-bar.types";
-import type { AttributeStrip } from "../../../../../attribute-menu/attribute-menu.types";
+import type {
+  AttributeIndex,
+  AttributeStrip,
+} from "../../../../../attribute-menu/attribute-menu.types";
 import type {
   QuerySheetBinding,
   SheetPick,
@@ -20,20 +22,15 @@ import type { ReactNode } from "react";
 /** The strip's picks, and what their names, operators and values do. */
 export interface PickedListProperties extends Pick<
   QuerySheetBinding,
-  | "attributes"
-  | "date"
-  | "limits"
-  | "onChange"
-  | "onCollapseAll"
-  | "onExpandAll"
-  | "query"
+  "date" | "limits" | "onChange" | "onCollapseAll" | "onExpandAll" | "query"
 > {
   className?: string | undefined;
   /** The "or" edited, whose parts alone are listed. */
   either?: string | undefined;
+  index: AttributeIndex;
   onOr: (either: string, field: string) => void;
   /** Told of a filter's values pressed, and the "or" they are part of. */
-  onValues: (field: string, either: string | undefined) => void;
+  onValues: (either: string | undefined, field: string) => void;
   strip: AttributeStrip;
 }
 
@@ -45,9 +42,8 @@ export interface PickedListProperties extends Pick<
 export function PickedList(
   properties: Readonly<PickedListProperties>,
 ): ReactNode {
-  const { attributes, className = "bg-muted/30 mb-2 rounded-lg border" } =
-    properties;
-  const { date, either, limits, onChange, query, strip } = properties;
+  const { className = "bg-muted/30 mb-2 rounded-lg border", date } = properties;
+  const { either, index, limits, onChange, query, strip } = properties;
 
   // 🪝 Hooks
   const list = useReference<HTMLElement>(null);
@@ -60,7 +56,6 @@ export function PickedList(
   const scoped = useReference<readonly string[]>([]);
 
   // 🏗 Setup
-  const index = indexAttributes(attributes);
   const rules =
     strip === "filter"
       ? (query.filtering?.rules ?? [])
@@ -140,7 +135,6 @@ export function PickedList(
                 </span>
               )}
               <PickedFacet
-                attributes={attributes}
                 index={index}
                 limits={limits}
                 onChange={onChange}

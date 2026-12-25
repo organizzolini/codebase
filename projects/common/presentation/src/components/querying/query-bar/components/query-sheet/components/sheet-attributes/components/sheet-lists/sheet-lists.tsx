@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 /** The strip's picks and attributes, and how to reach one. */
 export interface SheetListsProperties
   extends
-    Pick<QuerySheetBinding, "attributes" | "date" | "limits" | "query">,
+    Pick<QuerySheetBinding, "date" | "limits" | "query">,
     Pick<
       QuerySheetBinding,
       "onChange" | "onCollapseAll" | "onExpandAll" | "onOpen"
@@ -42,7 +42,7 @@ export interface SheetListsProperties
 export function SheetLists(
   properties: Readonly<SheetListsProperties>,
 ): ReactNode {
-  const { actions, attributes, className, either, index } = properties;
+  const { actions, className, either, index } = properties;
   const { onChange, onGo, onScope, query, strip } = properties;
 
   // 🪝 Hooks
@@ -51,7 +51,7 @@ export function SheetLists(
 
   // 💪 Handlers
   // Goes to a filter's attribute, editing the "or" it is part of.
-  const reveal = (field: string, next: string | undefined): void => {
+  const reveal = (next: string | undefined, field: string): void => {
     const parent = index.attributes.get(field)?.parents?.[0]?.slug;
 
     if (next !== either) onScope(next);
@@ -70,16 +70,14 @@ export function SheetLists(
       data-testid="sheet-lists"
     >
       <PickedList
-        attributes={attributes}
         date={properties.date}
         either={either}
+        index={index}
         limits={properties.limits}
         onChange={onChange}
         onCollapseAll={properties.onCollapseAll}
         onExpandAll={properties.onExpandAll}
-        onOr={(next, field) => {
-          reveal(field, next);
-        }}
+        onOr={reveal}
         onValues={reveal}
         query={query}
         strip={strip}

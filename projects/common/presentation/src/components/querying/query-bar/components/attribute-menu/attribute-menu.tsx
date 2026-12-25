@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { QueryMenuReason } from "../../../query-menu-tree/components/query-menu-reason/query-menu-reason";
 import { QuerySearch } from "../../../query-menu-tree/components/query-search/query-search";
 import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
+import { STRIP_PLACEHOLDERS } from "../../query-bar.constants";
 
 import { AttributeColumns } from "./components/attribute-columns/attribute-columns";
 import { indexAttributes } from "./components/attribute-index/attribute-index.utilities";
@@ -18,14 +19,6 @@ import type {
   AttributeStrip,
 } from "./attribute-menu.types";
 import type { ReactNode } from "react";
-
-// 🔐 Private Constants
-
-const PLACEHOLDERS: Readonly<Record<AttributeStrip, string>> = {
-  filter: "Filter by…",
-  group: "Group by…",
-  sort: "Sort by…",
-};
 
 // 🔖 Type
 
@@ -146,7 +139,7 @@ export function AttributeMenu(
               onKeyDown={(event) => {
                 navigation.searchKeys(event, ids);
               }}
-              placeholder={PLACEHOLDERS[strip]}
+              placeholder={STRIP_PLACEHOLDERS[strip]}
               query={search}
             />
             <QueryMenuReason
@@ -156,7 +149,7 @@ export function AttributeMenu(
               <AttributeColumns
                 actions={actions}
                 id={idPrefix}
-                label={PLACEHOLDERS[strip].slice(0, -1)}
+                label={STRIP_PLACEHOLDERS[strip].slice(0, -1)}
                 onChange={(next) => {
                   // Applying redraws the inputs, dropping the focus.
                   navigation.focus({ ifLost: true, level: 2 });

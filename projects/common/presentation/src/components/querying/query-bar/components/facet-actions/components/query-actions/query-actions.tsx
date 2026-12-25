@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 
 import { SEARCH_EITHER } from "../../../../query-bar.constants";
-import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { MOVES } from "../../facet-actions.constants";
 import {
   joinWithOr,
@@ -50,13 +49,11 @@ interface Changes {
 export function QueryActions(
   properties: Readonly<QueryActionsProperties>,
 ): ReactNode {
-  const { at, attributes, className, isSheet, query, strip, trigger } =
-    properties;
+  const { at, className, index, isSheet, query, strip, trigger } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const index = indexAttributes(attributes);
   const place = { at, strip };
   const items = toItems(properties, {
     earlier: moveLevel(query, { ...place, step: -1 }),
@@ -113,12 +110,16 @@ function toItems(
     onCollapseAll && {
       icon: ChevronsDownUp,
       label: "Collapse all",
-      onSelect: onCollapseAll,
+      onSelect: () => {
+        onCollapseAll(at);
+      },
     },
     onExpandAll && {
       icon: ChevronsUpDown,
       label: "Expand all",
-      onSelect: onExpandAll,
+      onSelect: () => {
+        onExpandAll(at);
+      },
     },
     strip === "sort"
       ? {

@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { PickedList } from "./picked-list";
 
@@ -23,9 +24,9 @@ const QUERY: QueryState = {
 const show = (either?: string): string[] => {
   render(
     <PickedList
-      attributes={SAMPLE_ATTRIBUTES}
       className="picked-list"
       either={either}
+      index={indexAttributes(SAMPLE_ATTRIBUTES)}
       onChange={vi.fn<() => void>()}
       onOr={vi.fn<() => void>()}
       onValues={vi.fn<() => void>()}

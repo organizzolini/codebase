@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AttributeMenu } from "../../../attribute-menu/attribute-menu";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { tidyFilters } from "../../facet-actions.utilities";
 
 import { RowActions } from "./row-actions";
@@ -17,6 +18,7 @@ import { RowActions } from "./row-actions";
 import type { QueryState } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
+const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 const EMPTY: QueryState = { display: [], layout: "table" };
 const RED = { field: "color", operator: "IS", values: ["red"] } as const;
 const emitted: QueryState[] = [];
@@ -48,8 +50,8 @@ function Harness(
         renderRowEnd={(attribute, tabIndex) => (
           <RowActions
             attribute={attribute}
-            attributes={SAMPLE_ATTRIBUTES}
             either={or?.either}
+            index={INDEX}
             onChange={change}
             onOr={(either, field) => {
               setOr({ either, field });
@@ -114,8 +116,8 @@ describe(RowActions, () => {
           note: "",
           slug: "look",
         }}
-        attributes={SAMPLE_ATTRIBUTES}
         className="row-actions"
+        index={INDEX}
         onChange={vi.fn<(query: QueryState) => void>()}
         query={EMPTY}
         strip="group"

@@ -9,15 +9,14 @@ import {
 } from "../../../../../../ui/dropdown-menu";
 import { useStripMenu } from "../../../../../query-strip/hooks/use-strip-menu/use-strip-menu";
 import { countFilterNodes } from "../../../../query-bar.utilities";
-import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
-import { listComparisons } from "./facet-operator.utilities";
+import { listChoices } from "./facet-operator.utilities";
 
 import type {
   QueryCatalogLimits,
   QueryState,
 } from "../../../../query-bar.types";
-import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
+import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
 import type { FacetPlace } from "../../facet-actions.types";
 import type { ReactElement, ReactNode } from "react";
 
@@ -25,9 +24,9 @@ import type { ReactElement, ReactNode } from "react";
 
 /** A facet, its operator button, and what a choice tells. */
 export interface FacetOperatorProperties extends FacetPlace {
-  attributes: readonly Attribute[];
   /** Added to the menu. */
   className?: string | undefined;
+  index: AttributeIndex;
   /** In a sheet, rows are tall enough for a finger. */
   isSheet?: boolean | undefined;
   limits?: QueryCatalogLimits | undefined;
@@ -46,24 +45,22 @@ export interface FacetOperatorProperties extends FacetPlace {
 export function FacetOperator(
   properties: Readonly<FacetOperatorProperties>,
 ): ReactNode {
-  const { at, attributes, className, isSheet, onChange, query, strip } =
-    properties;
+  const { at, className, index, isSheet, onChange, query, strip } = properties;
   const { limits, trigger } = properties;
 
   // 🪝 Hooks
   const menu = useStripMenu();
 
   // 🏗 Setup
-  const index = indexAttributes(attributes);
-  const comparisons = listComparisons(index, query, { at, strip });
-  const held = comparisons.find((choice) => choice.isHeld)?.value ?? "";
+  const choices = listChoices(index, query, { at, strip });
+  const held = choices.find((choice) => choice.isHeld)?.value ?? "";
 
   const maximum = limits?.filterNodes ?? Infinity;
   const now = countFilterNodes(query.filtering?.rules ?? []);
   const over = new Set<string>();
 
   // A choice may not take the filter past the limit, unless it adds nothing.
-  for (const { next, value } of comparisons) {
+  for (const { next, value } of choices) {
     const count = countFilterNodes(next.filtering?.rules ?? []);
 
     if (count > maximum && count > now) over.add(value);
@@ -74,7 +71,7 @@ export function FacetOperator(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (comparisons.length < 2) return trigger;
+  if (choices.length < 2) return trigger;
 
   // 🎨 Markup
   return (
@@ -89,7 +86,7 @@ export function FacetOperator(
         <DropdownMenuTrigger render={trigger} />
         <DropdownMenuContent className={cn("w-auto", className)}>
           <DropdownMenuRadioGroup value={held}>
-            {comparisons.map(({ label, next, value }) => (
+            {choices.map(({ label, next, value }) => (
               <DropdownMenuRadioItem
                 key={value}
                 className={cn("pointer-coarse:min-h-11", isSheet && "min-h-11")}

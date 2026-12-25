@@ -1,12 +1,19 @@
 import { useState } from "react";
 
 import { Button } from "../../../../../../ui/button";
-import { countFilterNodes } from "../../../../query-bar.utilities";
+import {
+  countFilterNodes,
+  toFilterLimitReason,
+} from "../../../../query-bar.utilities";
 import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/components/bounds-form/bounds-form";
 import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
 
-import { listChoices, toEnds, toWrittenQuery } from "./value-panel.utilities";
+import {
+  listComparisons,
+  toEnds,
+  toWrittenQuery,
+} from "./value-panel.utilities";
 
 import type {
   QueryCatalogLimits,
@@ -65,17 +72,17 @@ export function ValuePanel(
   const revision = useRevision(JSON.stringify(values));
 
   // 🏗 Setup
-  const { choices, held } = listChoices(attribute, rule);
+  const { comparisons: offered, held } = listComparisons(attribute, rule);
   const picked =
-    choices.find(({ value }) => value === (chosen ?? held)) ?? choices[0];
+    offered.find(({ value }) => value === (chosen ?? held)) ?? offered[0];
   const toRule = (next: readonly string[]): QueryFilterRule => ({
     ...(either === undefined ? {} : { either }),
     field: slug,
-    ...(picked?.comparison ?? { operator: "IS" }),
+    ...(picked?.condition ?? { operator: "IS" }),
     values: next,
   });
   const isRequired = either === undefined && attribute.isFilteringRequired;
-  const isAny = picked?.comparison.operator === "ANY";
+  const isAny = picked?.condition.operator === "ANY";
 
   // 💪 Handlers
   // Gives back what an input should hold again, when nothing may change.
@@ -133,7 +140,7 @@ export function ValuePanel(
         }}
         value={picked.value}
       >
-        {choices.map(({ label, value }) => (
+        {offered.map(({ label, value }) => (
           <option
             key={value}
             value={value}
@@ -330,7 +337,7 @@ function ValueInputs({
   isAddition: boolean;
   /** Any value or no value, which only applies. */
   isAny: boolean;
-  /** Whether the choice shown is the rule's own. */
+  /** Whether the comparison shown is the rule's own. */
   isHeld: boolean;
   isRanged: boolean;
   limits: QueryCatalogLimits | undefined;
@@ -346,7 +353,7 @@ function ValueInputs({
     isAddition &&
     maximum !== undefined &&
     countFilterNodes([...(query.filtering?.rules ?? []), probe]) > maximum
-      ? `Filter limit reached: ${maximum} parts.`
+      ? toFilterLimitReason(maximum)
       : undefined;
 
   if (isAny) {

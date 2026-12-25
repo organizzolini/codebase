@@ -1,5 +1,6 @@
 import { useEffect, useRef as useReference } from "react";
 
+import { LOAD_FAILED_WORDS } from "../../../../query-bar.constants";
 import { toRows } from "../attribute-row/attribute-row.utilities";
 import { AttributeTree } from "../attribute-tree/attribute-tree";
 import { listPaths } from "../attribute-tree/attribute-tree.utilities";
@@ -93,7 +94,7 @@ export function AttributeColumns(
 
         if (level === 2 && loading.has(slug)) status = "Loading…";
 
-        if (isFailed) status = "Could not load. Retry";
+        if (isFailed) status = LOAD_FAILED_WORDS;
 
         return (
           <div

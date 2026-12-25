@@ -5,14 +5,10 @@ import { useId } from "react";
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
 
 import { toRowHandlers } from "./attribute-row.utilities";
+import { RowFacts } from "./components/row-facts/row-facts";
 
 import type { AttributeRowModel } from "../../attribute-menu.types";
 import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
-
-// 🔐 Private Constants
-
-const BADGE =
-  "bg-muted text-muted-foreground rounded px-1 text-xs tabular-nums";
 
 // 🔖 Type
 
@@ -118,7 +114,10 @@ export function AttributeRow(
         </span>
       )}
       {toText(row, baseId, tabIndex)}
-      {toFacts(row, `${baseId}-facts`)}
+      <RowFacts
+        id={`${baseId}-facts`}
+        row={row}
+      />
       {end ? <span data-slot="attribute-end">{end}</span> : null}
       {opens ? (
         <ChevronRight
@@ -131,32 +130,6 @@ export function AttributeRow(
 }
 
 // 🔏 Private Functions
-
-/** A row's count, what is picked beneath and its place in the order. */
-function toFacts(
-  { attribute, beneath, place }: AttributeRowModel,
-  id: string,
-): ReactNode {
-  return (
-    <span
-      className="flex shrink-0 items-center gap-1"
-      id={id}
-    >
-      {typeof attribute.count === "number" ? (
-        <span className="text-muted-foreground text-xs tabular-nums">
-          {attribute.count}
-        </span>
-      ) : null}
-      {beneath === undefined ? null : <span className={BADGE}>{beneath}</span>}
-      {place === undefined ? null : (
-        <span className={BADGE}>
-          <span className="sr-only">Place </span>
-          {place}
-        </span>
-      )}
-    </span>
-  );
-}
 
 /** A row's name, its path and note, why it is blocked and its link. */
 function toText(

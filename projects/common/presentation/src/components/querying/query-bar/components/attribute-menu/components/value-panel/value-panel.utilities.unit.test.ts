@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { listChoices, toEnds, toWrittenQuery } from "./value-panel.utilities";
+import {
+  listComparisons,
+  toEnds,
+  toWrittenQuery,
+} from "./value-panel.utilities";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
-import type { AttributeChoice } from "../../attribute-menu.types";
+import type { AttributeComparison } from "../../attribute-menu.types";
 
 // 🔐 Private Constants
 
@@ -16,7 +20,7 @@ const RULE: QueryFilterRule = {
   values: ["a"],
 };
 
-describe(listChoices, () => {
+describe(listComparisons, () => {
   it("offers only what is listed, with the negative a rule already makes", () => {
     const attribute = {
       isDisabled: false,
@@ -29,13 +33,13 @@ describe(listChoices, () => {
     };
 
     expect(
-      listChoices(attribute, RULE).choices.map(({ label }) => label),
+      listComparisons(attribute, RULE).comparisons.map(({ label }) => label),
     ).toStrictEqual(["matches", "is", "is not"]);
     expect(
-      listChoices(
+      listComparisons(
         { ...attribute, operators: ["AT_LEAST", "BETWEEN"], valueType: "DATE" },
         undefined,
-      ).choices.map(({ value }) => value),
+      ).comparisons.map(({ value }) => value),
     ).toStrictEqual(["BETWEEN", "not:BETWEEN"]);
   });
 
@@ -63,19 +67,21 @@ describe(listChoices, () => {
   });
 
   it("puts an upper bound at a range's far end, and takes it from there", () => {
-    const choice = (operator: "AT_MOST" | "BETWEEN"): AttributeChoice => ({
-      comparison: { operator },
+    const comparison = (
+      operator: "AT_MOST" | "BETWEEN",
+    ): AttributeComparison => ({
+      condition: { operator },
       isRanged: operator === "BETWEEN",
       label: operator,
       value: operator,
     });
     const rule = { field: "size", operator: "AT_MOST", values: ["5"] } as const;
 
-    expect(toEnds(["3", "9"], choice("AT_MOST"), undefined)).toStrictEqual([
+    expect(toEnds(["3", "9"], comparison("AT_MOST"), undefined)).toStrictEqual([
       "9",
     ]);
     expect(
-      toEnds(["5"], choice("BETWEEN"), { ...rule, values: ["5"] }),
+      toEnds(["5"], comparison("BETWEEN"), { ...rule, values: ["5"] }),
     ).toStrictEqual(["", "5"]);
   });
 });

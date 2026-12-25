@@ -1,3 +1,4 @@
+import { STRIP_PLACEHOLDERS } from "../../../../query-bar.constants";
 import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { AttributeResults } from "../../../attribute-menu/components/attribute-results/attribute-results";
 import { AttributeState } from "../../../attribute-menu/components/attribute-state/attribute-state";
@@ -14,14 +15,6 @@ import type {
 } from "../../../attribute-menu/attribute-menu.types";
 import type { QuerySheetBinding } from "../../query-sheet.types";
 import type { ReactNode } from "react";
-
-// 🔐 Private Constants
-
-const PLACEHOLDERS: Readonly<Record<AttributeStrip, string>> = {
-  filter: "Filter by…",
-  group: "Group by…",
-  sort: "Sort by…",
-};
 
 // 🔖 Type
 
@@ -113,7 +106,7 @@ export function SheetAttributes(
               onKeyDown={(event) => {
                 navigation.searchKeys(event, ids);
               }}
-              placeholder={PLACEHOLDERS[strip]}
+              placeholder={STRIP_PLACEHOLDERS[strip]}
               query={search}
             />
             <div
@@ -125,7 +118,6 @@ export function SheetAttributes(
               {search === "" ? (
                 <SheetLists
                   actions={actions}
-                  attributes={attributes}
                   date={properties.date}
                   either={either}
                   index={index}

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { QueryActions } from "./query-actions";
 
@@ -23,8 +24,8 @@ describe(QueryActions, () => {
     render(
       <QueryActions
         at={1}
-        attributes={SAMPLE_ATTRIBUTES}
         className="query-actions"
+        index={indexAttributes(SAMPLE_ATTRIBUTES)}
         onChange={onChange}
         query={QUERY}
         strip="group"
@@ -43,5 +44,31 @@ describe(QueryActions, () => {
       ...QUERY,
       grouping: { levels: ["shape", "color"] },
     });
+  });
+
+  it("tells which level to collapse or expand", async () => {
+    const onCollapseAll = vi.fn<(level: number) => void>();
+    const onExpandAll = vi.fn<(level: number) => void>();
+    render(
+      <QueryActions
+        at={1}
+        index={indexAttributes(SAMPLE_ATTRIBUTES)}
+        onChange={vi.fn<() => void>()}
+        onCollapseAll={onCollapseAll}
+        onExpandAll={onExpandAll}
+        query={QUERY}
+        strip="group"
+        trigger={<button type="button">shape</button>}
+      />,
+    );
+
+    for (const name of ["Collapse all", "Expand all"]) {
+      fireEvent.click(screen.getByRole("button", { name: "shape" }));
+      await screen.findByRole("menu");
+      fireEvent.click(screen.getByRole("menuitem", { name }));
+    }
+
+    expect(onCollapseAll).toHaveBeenCalledExactlyOnceWith(1);
+    expect(onExpandAll).toHaveBeenCalledExactlyOnceWith(1);
   });
 });

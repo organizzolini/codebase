@@ -1,3 +1,5 @@
+import { toFilterLimitReason } from "../../../../query-bar.utilities";
+
 import type { QueryState } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../attribute-menu.types";
 
@@ -15,7 +17,7 @@ export function toOverReason(
 ): string | undefined {
   if (strip === "filter") {
     return nodes > maximum && nodes > held
-      ? `Filter limit reached: ${maximum} parts.`
+      ? toFilterLimitReason(maximum)
       : undefined;
   }
 

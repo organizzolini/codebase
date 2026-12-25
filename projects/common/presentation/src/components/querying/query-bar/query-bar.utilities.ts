@@ -307,6 +307,11 @@ export function toDefaultPageSize(sizes?: readonly number[]): number {
     : (sizes[0] ?? DEFAULT_PAGE_SIZE);
 }
 
+/** Why a change may not grow the filter past its cap. */
+export function toFilterLimitReason(maximum: number): string {
+  return `Filter limit reached: ${maximum} parts.`;
+}
+
 /** One strip's fold, which the query keeps and no page resets. */
 export function toFold(
   properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
-import { listComparisons } from "./facet-operator.utilities";
+import { listChoices } from "./facet-operator.utilities";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
@@ -26,8 +26,8 @@ const filtered = (rule: QueryFilterRule): QueryState => ({
   ...EMPTY,
   filtering: { rules: [rule] },
 });
-const offer = (rule: QueryFilterRule): ReturnType<typeof listComparisons> =>
-  listComparisons(index, filtered(rule), { at: 0, strip: "filter" });
+const offer = (rule: QueryFilterRule): ReturnType<typeof listChoices> =>
+  listChoices(index, filtered(rule), { at: 0, strip: "filter" });
 const labels = (rule: QueryFilterRule): string[] =>
   offer(rule).map(({ label }) => label);
 const choose = (rule: QueryFilterRule, label: string): unknown =>
@@ -40,7 +40,7 @@ const RED: QueryFilterRule = {
   values: ["red"],
 };
 
-describe(listComparisons, () => {
+describe(listChoices, () => {
   it("offers what a category's operators list", () => {
     expect(labels(RED)).toStrictEqual([
       "is any of",
@@ -81,7 +81,7 @@ describe(listComparisons, () => {
 
   it("marks the one held, which changes nothing", () => {
     const query = filtered(RED);
-    const [held, other] = listComparisons(index, query, {
+    const [held, other] = listChoices(index, query, {
       at: 0,
       strip: "filter",
     });
@@ -136,8 +136,8 @@ describe(listComparisons, () => {
           : attribute,
       ),
     );
-    const list = (rule: QueryFilterRule): ReturnType<typeof listComparisons> =>
-      listComparisons(typed, filtered(rule), { at: 0, strip: "filter" });
+    const list = (rule: QueryFilterRule): ReturnType<typeof listChoices> =>
+      listChoices(typed, filtered(rule), { at: 0, strip: "filter" });
     const between: QueryFilterRule = {
       field: "weight",
       operator: "BETWEEN",
@@ -193,7 +193,7 @@ describe(listComparisons, () => {
       operator: "BETWEEN",
       values,
     };
-    const chosen = listComparisons(typed, filtered(rule), {
+    const chosen = listChoices(typed, filtered(rule), {
       at: 0,
       strip: "filter",
     }).find((choice) => choice.label === label);
@@ -221,7 +221,7 @@ describe(listComparisons, () => {
           : attribute,
       ),
     );
-    const [between] = listComparisons(
+    const [between] = listChoices(
       typed,
       filtered({ ...rule, operator: "AT_MOST" }),
       { at: 0, strip: "filter" },
@@ -263,7 +263,7 @@ describe(listComparisons, () => {
         levels: ["weight-by-ten", "color"],
       },
     };
-    const steps = listComparisons(index, query, { at: 0, strip: "group" });
+    const steps = listChoices(index, query, { at: 0, strip: "group" });
 
     expect(steps.map(({ label }) => label)).toStrictEqual([
       "By ten",
@@ -274,9 +274,9 @@ describe(listComparisons, () => {
       filters: ["color/red"],
       levels: ["weight-by-hundred", "color"],
     });
-    expect(
-      listComparisons(index, query, { at: 1, strip: "group" }),
-    ).toStrictEqual([]);
+    expect(listChoices(index, query, { at: 1, strip: "group" })).toStrictEqual(
+      [],
+    );
   });
 
   it("offers nothing for what is not loaded", () => {

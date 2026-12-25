@@ -122,6 +122,22 @@ export function toggleLevel(
   return { ...query, grouping };
 }
 
+/** A query's grouping or sorting levels, shaped alike. */
+export function toLevels(
+  { grouping, sorting }: QueryState,
+  strip: "group" | "sort",
+): readonly QuerySortLevel[] {
+  if (strip === "sort") return sorting?.levels ?? [];
+
+  const levels: QuerySortLevel[] = [];
+
+  for (const field of grouping?.levels ?? []) {
+    levels.push({ field, order: "ASCENDING" });
+  }
+
+  return levels;
+}
+
 /** Where each picked attribute, and each level itself, comes in the order. */
 export function toPlaces(
   index: AttributeIndex,
@@ -354,22 +370,6 @@ function toLevelMembers(
   }
 
   return { isDisabled, levels: found, picked };
-}
-
-/** A query's grouping or sorting levels, shaped alike. */
-function toLevels(
-  { grouping, sorting }: QueryState,
-  strip: "group" | "sort",
-): readonly QuerySortLevel[] {
-  if (strip === "sort") return sorting?.levels ?? [];
-
-  const levels: QuerySortLevel[] = [];
-
-  for (const field of grouping?.levels ?? []) {
-    levels.push({ field, order: "ASCENDING" });
-  }
-
-  return levels;
 }
 
 /** The attributes a level stands for: a root's, a step's, else itself. */

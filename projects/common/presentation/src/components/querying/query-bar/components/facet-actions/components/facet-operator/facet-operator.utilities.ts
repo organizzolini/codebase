@@ -1,14 +1,17 @@
-import { UPPER_BOUNDS } from "../../../attribute-menu/components/value-panel/value-panel.constants";
-import { listChoices } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
+import {
+  NEGATED_PREFIX,
+  UPPER_BOUNDS,
+} from "../../../attribute-menu/components/value-panel/value-panel.constants";
+import { listComparisons } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
 import { PICKING_WORDS } from "../../facet-actions.constants";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type {
   Attribute,
-  AttributeChoice,
+  AttributeComparison,
   AttributeIndex,
 } from "../../../attribute-menu/attribute-menu.types";
-import type { FacetComparison, FacetPlace } from "../../facet-actions.types";
+import type { FacetChoice, FacetPlace } from "../../facet-actions.types";
 
 // 🌎 Public Functions
 
@@ -16,36 +19,37 @@ import type { FacetComparison, FacetPlace } from "../../facet-actions.types";
  * What a filter can compare by, or a group level step by, each with the query
  * it would make.
  */
-export function listComparisons(
+export function listChoices(
   index: AttributeIndex,
   query: QueryState,
   { at, strip }: FacetPlace,
-): FacetComparison[] {
+): FacetChoice[] {
   if (strip === "group") return listSteps(index, query, at);
 
-  const comparisons: FacetComparison[] = [];
-  const rule = query.filtering?.rules[at];
+  const choices: FacetChoice[] = [];
+  const rules = query.filtering?.rules ?? [];
+  const rule = rules[at];
   const attribute = index.attributes.get(rule?.field ?? "");
 
-  if (strip !== "filter" || !rule || !attribute) return comparisons;
+  if (strip !== "filter" || !rule || !attribute) return choices;
 
-  const isPicked =
-    rule.operator === "ANY" ||
-    (attribute.valueType ?? "CATEGORY") === "CATEGORY";
-  const held = `${rule.negated === true ? "not:" : ""}${rule.operator}`;
-  const choices = isPicked
-    ? toPickingChoices(attribute, rule)
-    : listChoices(attribute, rule).choices;
+  const isPicked = rule.operator === "ANY" || !index.inputs.has(attribute.slug);
+  const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
+  const comparisons = isPicked
+    ? toPickingComparisons(attribute, rule)
+    : listComparisons(attribute, rule).comparisons;
 
-  for (const choice of choices) {
-    const { label, value } = choice;
+  for (const comparison of comparisons) {
+    const { label, value } = comparison;
     const isHeld = value === held;
-    const next = isHeld ? query : toCompared(query, at, choice);
+    const next = isHeld
+      ? query
+      : toCompared(query, { at, rule, rules }, comparison);
 
-    comparisons.push({ isHeld, label, next, value });
+    choices.push({ isHeld, label, next, value });
   }
 
-  return comparisons;
+  return choices;
 }
 
 // 🔏 Private Functions
@@ -58,7 +62,7 @@ function listSteps(
   { attributes, steps }: AttributeIndex,
   query: QueryState,
   at: number,
-): FacetComparison[] {
+): FacetChoice[] {
   const { filters = [], levels = [] } = query.grouping ?? {};
   const level = levels[at] ?? "";
   const offered =
@@ -69,7 +73,7 @@ function listSteps(
     if (!filter.startsWith(`${level}/`)) kept.push(filter);
   }
 
-  const comparisons: FacetComparison[] = [];
+  const choices: FacetChoice[] = [];
 
   for (const { name, slug } of offered.length > 1 ? offered : []) {
     const isHeld = slug === level;
@@ -81,33 +85,32 @@ function listSteps(
     };
     const next = isHeld ? query : { ...query, grouping };
 
-    comparisons.push({ isHeld, label: name, next, value: slug });
+    choices.push({ isHeld, label: name, next, value: slug });
   }
 
-  return comparisons;
+  return choices;
 }
 
 /** The query with a filter comparing another way, keeping what still means. */
 function toCompared(
   query: QueryState,
-  at: number,
   {
-    comparison,
+    at,
+    rule,
+    rules,
+  }: { at: number; rule: QueryFilterRule; rules: readonly QueryFilterRule[] },
+  {
+    condition,
     isRanged,
-  }: Omit<AttributeChoice, "isRanged"> & {
+  }: Omit<AttributeComparison, "isRanged"> & {
     isRanged?: boolean;
   },
 ): QueryState {
-  const rules = query.filtering?.rules ?? [];
-  const rule = rules[at];
-
-  if (rule === undefined) return query;
-
   const { negated: _negated, ...rest } = rule;
   const [from = "", to = ""] = rule.values;
   let { values } = rule;
 
-  if (comparison.operator === "ANY") {
+  if (condition.operator === "ANY") {
     // What is picked or typed is no exception, so any value starts with none.
     if (rule.operator !== "ANY") values = [];
   } else if (isRanged !== undefined) {
@@ -115,16 +118,14 @@ function toCompared(
     if (!from && !to) {
       values = [];
     } else if (!isRanged) {
-      values = [
-        UPPER_BOUNDS.has(comparison.operator) ? to || from : from || to,
-      ];
+      values = [UPPER_BOUNDS.has(condition.operator) ? to || from : from || to];
     } else if (values.length < 2) {
       values = UPPER_BOUNDS.has(rule.operator) ? ["", from] : [from, ""];
     }
   }
 
   const next = [...rules];
-  next[at] = { ...rest, ...comparison, values };
+  next[at] = { ...rest, ...condition, values };
 
   return { ...query, filtering: { rules: next } };
 }
@@ -133,10 +134,10 @@ function toCompared(
  * The comparisons over picked values. A whole filter offers only any value and
  * no value; all of needs records that hold several.
  */
-function toPickingChoices(
+function toPickingComparisons(
   { isMultivalued, operators }: Attribute,
   { operator: held }: QueryFilterRule,
-): Omit<AttributeChoice, "isRanged">[] {
+): Omit<AttributeComparison, "isRanged">[] {
   const listed = new Set(operators ?? ["IS"]);
   const offered =
     held === "ANY"
@@ -148,22 +149,22 @@ function toPickingChoices(
             : []),
           ...(listed.has("ANY") ? (["ANY"] as const) : []),
         ] as const);
-  const choices: Omit<AttributeChoice, "isRanged">[] = [];
+  const comparisons: Omit<AttributeComparison, "isRanged">[] = [];
 
   for (const operator of offered) {
     for (const negated of [false, true]) {
-      const value = `${negated ? "not:" : ""}${operator}`;
+      const value = `${negated ? NEGATED_PREFIX : ""}${operator}`;
 
       // "Is not all of" is a link's to hold, never offered.
       if (negated && operator === "ALL_OF") continue;
 
-      choices.push({
-        comparison: negated ? { negated, operator } : { operator },
+      comparisons.push({
+        condition: negated ? { negated, operator } : { operator },
         label: PICKING_WORDS[value] ?? value,
         value,
       });
     }
   }
 
-  return choices;
+  return comparisons;
 }

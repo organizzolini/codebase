@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { SAMPLE_ATTRIBUTES } from "../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { FacetActions } from "./facet-actions";
 
@@ -49,7 +50,7 @@ function Harness(
           actions: {
             ...extras,
             at,
-            attributes: SAMPLE_ATTRIBUTES,
+            index: indexAttributes(SAMPLE_ATTRIBUTES),
             onChange: (next: QueryState) => {
               emitted.push(next);
               setQuery(next);

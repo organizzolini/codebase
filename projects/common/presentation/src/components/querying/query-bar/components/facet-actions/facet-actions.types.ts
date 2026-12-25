@@ -1,10 +1,10 @@
 import type { QueryState } from "../../query-bar.types";
-import type { Attribute } from "../attribute-menu/attribute-menu.types";
+import type { AttributeIndex } from "../attribute-menu/attribute-menu.types";
 
 // 🏷️ Types
 
 /** One comparison, or grouping step, a facet can change to. */
-export interface FacetComparison {
+export interface FacetChoice {
   isHeld: boolean;
   label: string;
   /** The query with it chosen, itself when already held. */
@@ -30,12 +30,12 @@ export type FacetSource = QueryFacetSource | { strip: "select" };
 
 /** A facet of Group, Sort or Filter, and what its actions tell. */
 export interface QueryFacetSource extends FacetPlace {
-  attributes: readonly Attribute[];
+  index: AttributeIndex;
   onChange: (query: QueryState) => void;
-  /** Collapse all, shown only when given. */
-  onCollapseAll?: (() => void) | undefined;
-  /** Expand all, shown only when given. */
-  onExpandAll?: (() => void) | undefined;
+  /** Collapse all, shown only when given, and told the level's place. */
+  onCollapseAll?: ((at: number) => void) | undefined;
+  /** Expand all, shown only when given, and told the level's place. */
+  onExpandAll?: ((at: number) => void) | undefined;
   /** Told that Only is leaving this facet alone, to move the focus. */
   onOnly?: (() => void) | undefined;
   /** Told to open the attribute menu on a filter, to join what is ticked. */

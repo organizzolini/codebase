@@ -1,5 +1,6 @@
 import { PICKING_OPERATORS } from "../../../../query-bar.constants";
-import { listChoices } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
+import { NEGATED_PREFIX } from "../../../attribute-menu/components/value-panel/value-panel.constants";
+import { listComparisons } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
 import { DAY, PICKING_WORDS } from "../../facet-actions.constants";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
@@ -28,17 +29,17 @@ export function toFacetName(
     const isPicked =
       attribute === undefined
         ? PICKING_OPERATORS.has(rule.operator)
-        : (attribute.valueType ?? "CATEGORY") === "CATEGORY";
+        : !index.inputs.has(slug);
 
     if (rule.operator === "ANY" || isPicked) {
       ({ operator, values } = toPicked(index, rule));
     } else {
       // The rule's own comparison, listed or not, in the value panel's words.
-      const { choices, held } = listChoices(
+      const { comparisons, held } = listComparisons(
         { operators: [rule.operator], valueType: attribute?.valueType },
         rule,
       );
-      operator = choices.find(({ value }) => value === held)?.label;
+      operator = comparisons.find(({ value }) => value === held)?.label;
       values = toTyped(rule.values, attribute?.valueType);
     }
   } else if (strip === "group") {
@@ -88,7 +89,8 @@ function toPicked(
 
   const listed =
     names.length > 2 ? `${names.length} values` : names.join(", ") || undefined;
-  const words = PICKING_WORDS[`${negated === true ? "not:" : ""}${operator}`];
+  const words =
+    PICKING_WORDS[`${negated === true ? NEGATED_PREFIX : ""}${operator}`];
 
   if (operator !== "ANY") return { operator: words, values: listed ?? "value" };
 

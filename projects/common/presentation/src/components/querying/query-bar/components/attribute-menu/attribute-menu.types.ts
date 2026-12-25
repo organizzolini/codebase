@@ -51,8 +51,8 @@ export interface AttributeChange extends AttributePick {
 }
 
 /** One comparison a filter's select offers. */
-export interface AttributeChoice {
-  comparison: Pick<QueryFilterRule, "negated" | "operator">;
+export interface AttributeComparison {
+  condition: Pick<QueryFilterRule, "negated" | "operator">;
   /** Whether it takes two ends. */
   isRanged: boolean;
   label: string;

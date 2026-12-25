@@ -1,6 +1,7 @@
 import { cn } from "cn";
 
 import { Button } from "../../../../../../../../../../ui/button";
+import { LOAD_FAILED_WORDS } from "../../../../../../../../query-bar.constants";
 import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
 import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
 import { LimitedRow } from "../../../../../../../attribute-menu/components/limited-row/limited-row";
@@ -82,7 +83,7 @@ export function AttributeValues(
           }}
           variant="outline"
         >
-          Could not load. Retry
+          {LOAD_FAILED_WORDS}
         </Button>
       ) : null}
       {!isTyped && !isFailed && !isListed ? (

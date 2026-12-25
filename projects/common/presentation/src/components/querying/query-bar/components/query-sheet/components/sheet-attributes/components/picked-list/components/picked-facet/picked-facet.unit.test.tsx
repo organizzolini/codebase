@@ -13,7 +13,6 @@ const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 const show = (properties: Partial<PickedFacetProperties>): void => {
   render(
     <PickedFacet
-      attributes={SAMPLE_ATTRIBUTES}
       className="picked-facet"
       index={INDEX}
       onChange={vi.fn<() => void>()}
@@ -74,6 +73,6 @@ describe(PickedFacet, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "color: Values" }));
 
-    expect(onValues).toHaveBeenCalledWith("color", "a");
+    expect(onValues).toHaveBeenCalledWith("a", "color");
   });
 });

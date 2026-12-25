@@ -26,12 +26,7 @@ const WRAPPED =
 /** One pick, and what its name, operator and values do. */
 export interface PickedFacetProperties extends Pick<
   QuerySheetBinding,
-  | "attributes"
-  | "limits"
-  | "onChange"
-  | "onCollapseAll"
-  | "onExpandAll"
-  | "query"
+  "limits" | "onChange" | "onCollapseAll" | "onExpandAll" | "query"
 > {
   className?: string | undefined;
   index: AttributeIndex;
@@ -40,7 +35,7 @@ export interface PickedFacetProperties extends Pick<
   onOr: (either: string, field: string) => void;
   /** Told that Remove is taking it away. */
   onRemove: () => void;
-  onValues: (field: string, either: string | undefined) => void;
+  onValues: (either: string | undefined, field: string) => void;
   pick: SheetPick;
   strip: AttributeStrip;
 }
@@ -53,7 +48,7 @@ export interface PickedFacetProperties extends Pick<
 export function PickedFacet(
   properties: Readonly<PickedFacetProperties>,
 ): ReactNode {
-  const { attributes, className, index, onChange, pick, query } = properties;
+  const { className, index, onChange, pick, query } = properties;
   const { limits, onCollapseAll, onExpandAll, onOr, onValues } = properties;
   const { onRemove, strip } = properties;
   const { at, either, field } = pick;
@@ -85,22 +80,10 @@ export function PickedFacet(
       )}
       <FacetActions
         at={at}
-        attributes={attributes}
+        index={index}
         onChange={onChange}
-        onCollapseAll={
-          isGroup && onCollapseAll
-            ? () => {
-                onCollapseAll(at);
-              }
-            : undefined
-        }
-        onExpandAll={
-          isGroup && onExpandAll
-            ? () => {
-                onExpandAll(at);
-              }
-            : undefined
-        }
+        onCollapseAll={isGroup ? onCollapseAll : undefined}
+        onExpandAll={isGroup ? onExpandAll : undefined}
         onOnly={properties.onOnly}
         onOr={onOr}
         onRemove={onRemove}
@@ -130,7 +113,7 @@ export function PickedFacet(
       {operator === undefined ? null : (
         <FacetOperator
           at={at}
-          attributes={attributes}
+          index={index}
           limits={limits}
           onChange={onChange}
           query={query}
@@ -152,7 +135,7 @@ export function PickedFacet(
           aria-label={`${name}: ${values ?? "Values"}`}
           className={cn(WRAPPED, "ms-auto font-normal")}
           onClick={() => {
-            onValues(field, either);
+            onValues(either, field);
           }}
           title="Change values"
           variant="ghost"

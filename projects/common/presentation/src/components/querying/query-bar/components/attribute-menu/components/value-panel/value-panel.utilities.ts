@@ -2,7 +2,7 @@ import { keepRequired } from "../../../../../query-link/query-link.utilities";
 import { TEXT_OPERATORS } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel.constants";
 
 import {
-  ANY_CHOICES,
+  ANY_COMPARISONS,
   DEFAULT_OPERATORS,
   NEGATED_PREFIX,
   NUMBER_COMPARISONS,
@@ -11,15 +11,18 @@ import {
 } from "./value-panel.constants";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
-import type { Attribute, AttributeChoice } from "../../attribute-menu.types";
+import type {
+  Attribute,
+  AttributeComparison,
+} from "../../attribute-menu.types";
 
 // 🌎 Public Functions
 
 /** The listed comparisons, their negatives, any and no value, and the one a rule makes. */
-export function listChoices(
+export function listComparisons(
   { operators, valueType }: Pick<Attribute, "operators" | "valueType">,
   rule: QueryFilterRule | undefined,
-): { choices: AttributeChoice[]; held: string | undefined } {
+): { comparisons: AttributeComparison[]; held: string | undefined } {
   const held =
     rule === undefined
       ? undefined
@@ -29,17 +32,17 @@ export function listChoices(
   const allowed = new Set<string>(
     operators ?? DEFAULT_OPERATORS[isText ? "text" : "number"],
   );
-  const choices: AttributeChoice[] = [];
+  const comparisons: AttributeComparison[] = [];
 
-  for (const comparison of isText ? TEXT_OPERATORS : NUMBER_COMPARISONS) {
-    const { name, operator } = comparison;
-    const isRanged = "isRanged" in comparison;
+  for (const listed of isText ? TEXT_OPERATORS : NUMBER_COMPARISONS) {
+    const { name, operator } = listed;
+    const isRanged = "isRanged" in listed;
 
     // Days are picked as a span, which only two-ended comparisons take.
     if (!allowed.has(operator) || (isDay && !isRanged)) continue;
 
-    choices.push({
-      comparison: { operator },
+    comparisons.push({
+      condition: { operator },
       isRanged,
       label: name,
       value: operator,
@@ -47,8 +50,8 @@ export function listChoices(
 
     // Text comparisons name their own negatives.
     const offered = isText
-      ? "negatedName" in comparison
-        ? comparison.negatedName
+      ? "negatedName" in listed
+        ? listed.negatedName
         : undefined
       : NUMBER_NEGATIVES[operator];
     const negated = `${NEGATED_PREFIX}${operator}`;
@@ -57,8 +60,8 @@ export function listChoices(
     if (offered !== undefined || held === negated) {
       const label = offered ?? name.replace(/^is\b/u, "is not");
 
-      choices.push({
-        comparison: { negated: true, operator },
+      comparisons.push({
+        condition: { negated: true, operator },
         isRanged,
         label: label === name ? `not ${name}` : label,
         value: negated,
@@ -67,21 +70,23 @@ export function listChoices(
   }
 
   return {
-    choices: allowed.has("ANY") ? [...choices, ...ANY_CHOICES] : choices,
+    comparisons: allowed.has("ANY")
+      ? [...comparisons, ...ANY_COMPARISONS]
+      : comparisons,
     held,
   };
 }
 
-/** What each box of a choice starts with: an upper bound is a range's far end. */
+/** What each box of a comparison starts with: an upper bound is a range's far end. */
 export function toEnds(
   values: readonly string[],
-  { comparison, isRanged }: AttributeChoice,
+  { condition, isRanged }: AttributeComparison,
   rule: QueryFilterRule | undefined,
 ): readonly string[] {
   const [from = "", to = ""] = values;
 
   if (!isRanged) {
-    return [UPPER_BOUNDS.has(comparison.operator) ? to || from : from || to];
+    return [UPPER_BOUNDS.has(condition.operator) ? to || from : from || to];
   }
 
   const wasUpper = rule !== undefined && UPPER_BOUNDS.has(rule.operator);

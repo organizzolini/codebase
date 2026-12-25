@@ -33,7 +33,6 @@ describe(SheetLists, () => {
           onOpen: vi.fn<() => void>(),
           onTick: vi.fn<() => void>(),
         }}
-        attributes={SAMPLE_ATTRIBUTES}
         className="sheet-lists"
         either={undefined}
         index={index}

@@ -20,7 +20,6 @@ export interface RowActionsProperties extends Omit<
   className?: string | undefined;
   /** The filter the menu edits; none edits those that must all match. */
   either?: string | undefined;
-  isSheet?: boolean | undefined;
   /** The row's tab stop, which the button shares. */
   tabIndex: number;
 }

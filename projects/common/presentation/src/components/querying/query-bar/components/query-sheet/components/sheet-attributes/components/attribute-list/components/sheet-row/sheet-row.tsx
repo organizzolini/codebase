@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
+import { RowFacts } from "../../../../../../../attribute-menu/components/attribute-row/components/row-facts/row-facts";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
@@ -11,9 +12,6 @@ import type { ReactNode } from "react";
 
 const FOCUS_RING =
   "focus-visible:ring-ring rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-inset aria-disabled:opacity-50";
-const BADGE =
-  "bg-muted text-muted-foreground shrink-0 rounded px-1 text-xs tabular-nums";
-
 // 🔖 Type
 
 /** A root's heading, an attribute that opens, or one that is picked. */
@@ -56,7 +54,12 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
       />
     );
   const text = toText(row, baseId, kind === "heading");
-  const facts = toFacts(row, baseId);
+  const facts = (
+    <RowFacts
+      id={`${baseId}-facts`}
+      row={row}
+    />
+  );
   const described = `${baseId}-note ${baseId}-blocked ${baseId}-facts`;
 
   // 💪 Handlers
@@ -143,49 +146,28 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
           )}
         </>
       )}
-      {link ? (
-        <a
-          aria-label={`Learn more about ${name}`}
-          className={cn(
-            FOCUS_RING,
-            "text-primary flex min-h-11 shrink-0 items-center px-2 text-xs underline-offset-4 hover:underline",
-          )}
-          href={link}
-          rel="noreferrer"
-          target="_blank"
-        >
-          Learn more
-        </a>
-      ) : null}
+      {link ? toLink(link, name) : null}
     </div>
   );
 }
 
 // 🔏 Private Functions
 
-/** A row's count, what is picked beneath and its place in the order. */
-function toFacts(
-  { attribute: { count }, beneath, place }: AttributeRowModel,
-  baseId: string,
-): ReactNode {
+/** The link to learn more about the attribute. */
+function toLink(link: string, name: string): ReactNode {
   return (
-    <span
-      className="flex shrink-0 items-center gap-1"
-      id={`${baseId}-facts`}
-    >
-      {typeof count === "number" ? (
-        <span className="text-muted-foreground text-xs tabular-nums">
-          {count}
-        </span>
-      ) : null}
-      {beneath === undefined ? null : <span className={BADGE}>{beneath}</span>}
-      {place === undefined ? null : (
-        <span className={BADGE}>
-          <span className="sr-only">Place </span>
-          {place}
-        </span>
+    <a
+      aria-label={`Learn more about ${name}`}
+      className={cn(
+        FOCUS_RING,
+        "text-primary flex min-h-11 shrink-0 items-center px-2 text-xs underline-offset-4 hover:underline",
       )}
-    </span>
+      href={link}
+      rel="noreferrer"
+      target="_blank"
+    >
+      Learn more
+    </a>
   );
 }
 
