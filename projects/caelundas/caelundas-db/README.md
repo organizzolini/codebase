@@ -66,7 +66,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
-- [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the tag trees and the analytical copies
+- [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the attribute trees and the analytical copies
 - [documentation/catalog-tables.md](documentation/catalog-tables.md): The 18 measures the migrations seed
 
 ## 🔭 Caelundas Database
@@ -148,7 +148,7 @@ plural and the columns snake case, so no entity names a table or a schema.
 
 - **`location` and `color` are not columns.** Every one of the 50,113 development events had
   both null: no detector sets them, the CLI only copied `event.location ?? null` and
-  `event.color ?? null` through, the web falls back on its tag and type colors when an event
+  `event.color ?? null` through, the web falls back on its attribute and type colors when an event
   has none, and a location is already its `latitude` and `longitude`. The iCalendar writer
   emitted `LOCATION` and `COLOR` only when set.
 - **The local time is stored.** `start` and `end` stay absolute `timestamptz`, and the zone is

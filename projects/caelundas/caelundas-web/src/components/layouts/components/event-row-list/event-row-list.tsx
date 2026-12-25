@@ -26,7 +26,7 @@ export interface EventRowListProperties {
 // 🧩 Component
 
 /**
- * Renders a virtualized list of event rows sized by their tag count.
+ * Renders a virtualized list of event rows sized by their attribute count.
  */
 export function EventRowList(
   properties: Readonly<EventRowListProperties>,
@@ -43,7 +43,7 @@ export function EventRowList(
   );
   const getRowHeight = useCallback(
     (row: Readonly<{ record: CalendarEventRecord }>, width: number): number =>
-      getEventRowHeight(row.record.tags, width),
+      getEventRowHeight(row.record.attributes, width),
     [getEventRowHeight],
   );
 

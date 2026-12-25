@@ -1,33 +1,14 @@
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
-import type {
-  DerivedEdge,
-  DerivedGroupDefinition,
-  DerivedPeriodId,
-  TagIndex,
-} from "./event-groups.types";
+import type { AttributeIndex, DerivedPeriodId } from "./event-groups.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 /**
- * Periods in picker order, longest first.
- */
-export const DERIVED_PERIOD_ORDER: readonly DerivedPeriodId[] = [
-  "century",
-  "decade",
-  "year",
-  "month",
-  "week",
-  "day",
-  "weekday",
-  "hour",
-];
-
-/**
  * The lucide icon the picker draws beside each period.
  */
-export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
+export const DERIVED_PERIOD_ICONS: Readonly<Partial<Record<string, string>>> = {
   century: "calendar-fold",
   day: "calendar-1",
   decade: "calendar-range",
@@ -39,25 +20,10 @@ export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
 };
 
 /**
- * What the picker calls each period.
- */
-export const DERIVED_PERIOD_LABELS: Readonly<Record<DerivedPeriodId, string>> =
-  {
-    century: "Century",
-    day: "Day",
-    decade: "Decade",
-    hour: "Hour",
-    month: "Month",
-    week: "Week",
-    weekday: "Weekday",
-    year: "Year",
-  };
-
-/**
  * What each period groups by, with a verb placeholder.
  */
 export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
-  Record<DerivedPeriodId, string>
+  Partial<Record<string, string>>
 > = {
   century: "The century an event {verb} in",
   day: "The day an event {verb} on",
@@ -70,75 +36,43 @@ export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
 };
 
 /**
- * Event times read, and each one's folder beneath Date.
+ * How the menus draw each event date's folder of periods.
  */
-export const DERIVED_EDGES: Readonly<
-  Record<
-    DerivedEdge,
-    {
-      description: string;
-      icon: string;
-      label: string;
-      prefix: string;
-      value: string;
-    }
-  >
+export const EVENT_TIME_LOOKS: Readonly<
+  Partial<Record<string, { icon: string; note: string; verb: string }>>
 > = {
   end: {
-    description: "Periods of when an event ends.",
     icon: "circle-stop",
-    label: "End",
-    prefix: "end_",
-    value: "edge:end",
+    note: "Periods of when an event ends.",
+    verb: "ends",
   },
   start: {
-    description: "Periods of when an event starts.",
     icon: "circle-play",
-    label: "Start",
-    prefix: "",
-    value: "edge:start",
+    note: "Periods of when an event starts.",
+    verb: "starts",
   },
 };
 
 /**
- * The verb each instant edge's period descriptions read with.
+ * The period each date group's slug names, an end's under `end_`.
  */
-export const EVENT_TIME_VERBS: Readonly<Record<"end" | "start", string>> = {
-  end: "ends",
-  start: "starts",
-};
-
-/**
- * Derived fields: Start, then End periods.
- */
-export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = (
-  ["start", "end"] as const
-).flatMap((edge) =>
-  DERIVED_PERIOD_ORDER.map((period) => ({
-    description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
-      "{verb}",
-      EVENT_TIME_VERBS[edge],
-    ),
-    edge,
-    icon: DERIVED_PERIOD_ICONS[period],
-    id: `${DERIVED_EDGES[edge].prefix}${period}`,
-    label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
-    period,
-    periodLabel: DERIVED_PERIOD_LABELS[period],
-  })),
+export const PERIODS_BY_SLUG: ReadonlyMap<string, DerivedPeriodId> = new Map(
+  (
+    [
+      "century",
+      "day",
+      "decade",
+      "hour",
+      "month",
+      "week",
+      "weekday",
+      "year",
+    ] as const
+  ).flatMap((period) => [
+    [period, period],
+    [`end_${period}`, period],
+  ]),
 );
-
-/**
- * The lucide icon of each derived field, by id.
- */
-export const DERIVED_GROUP_ICONS: Readonly<Record<string, string>> =
-  Object.fromEntries(DERIVED_GROUPS.map((group) => [group.id, group.icon]));
-
-/**
- * Each derived field's definition, by id.
- */
-export const DERIVED_GROUPS_BY_ID: ReadonlyMap<string, DerivedGroupDefinition> =
-  new Map(DERIVED_GROUPS.map((group) => [group.id, group]));
 
 /**
  * Layouts that already divide events by date.
@@ -157,19 +91,11 @@ export const RECURRING_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
   "weekday",
 ]);
 
-/** An empty client tag index, used for purely derived time levels. */
-export const EMPTY_TAG_INDEX: TagIndex = {
+/** An empty client attribute index, used for purely derived time levels. */
+export const EMPTY_ATTRIBUTE_INDEX: AttributeIndex = {
   fieldByValue: new Map(),
   nodes: new Map(),
 };
-
-/** Canonical derived time-period ids across start and end. */
-export const TIME_PERIOD_IDS: readonly string[] = DERIVED_GROUPS.map(
-  (group) => group.id,
-);
-
-/** Set of canonical derived time-period ids for fast membership checks. */
-export const TIME_PERIOD_SET: ReadonlySet<string> = new Set(TIME_PERIOD_IDS);
 
 /** Milliseconds in one UTC calendar day. */
 export const MILLISECONDS_PER_DAY = 86_400_000;
@@ -199,9 +125,9 @@ export const TIME_KEY_VALUE_PATTERNS: Readonly<Record<string, RegExp>> = {
 };
 
 /**
- * The field naming the tags as a whole.
+ * The field naming the attributes as a whole.
  */
-export const ALL_TAGS_FIELD = "tags";
+export const ALL_ATTRIBUTES_FIELD = "attributes";
 
 /** The grouping of a link naming none, always the same list. */
 export const NO_LEVELS: readonly (readonly string[])[] = [];

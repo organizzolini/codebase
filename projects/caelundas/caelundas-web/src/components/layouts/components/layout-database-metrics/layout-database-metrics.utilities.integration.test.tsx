@@ -131,7 +131,7 @@ describe("metric layouts", () => {
     const error = await screen.findByTestId("layout-error");
 
     expect(error.textContent).toContain(
-      'select: No column, tag or metric is named "unknown-slug".',
+      'select: No column, attribute or metric is named "unknown-slug".',
     );
   });
 

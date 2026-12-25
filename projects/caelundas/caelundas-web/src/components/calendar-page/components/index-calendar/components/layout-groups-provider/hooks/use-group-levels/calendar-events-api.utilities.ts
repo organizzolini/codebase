@@ -1,13 +1,13 @@
 import {
   CALENDAR_EVENT_COLUMNS,
-  CALENDAR_NON_TAG_COLUMNS,
+  CALENDAR_NON_ATTRIBUTE_COLUMNS,
   DAY_KEY_PREFIX,
   DAY_MILLISECONDS,
   OPEN_END,
   OPEN_START,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { ALL_ATTRIBUTES_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import type {
@@ -121,7 +121,7 @@ export function toCalendarEventsInput(
 
   const { columns, measures } = readColumnsAndMeasures(query);
   const selection = [
-    ...new Set([...columns, ...listSelectedTags(query), ...measures]),
+    ...new Set([...columns, ...listSelectedAttributes(query), ...measures]),
   ];
 
   return {
@@ -135,24 +135,24 @@ export function toCalendarEventsInput(
 
 // 🔏 Private Functions
 
-/** The deduplicated tag keys the selection and counted columns name. */
-function listSelectedTags(query: CalendarEventsInputQuery): string[] {
-  const tags = new Set<string>();
+/** The deduplicated attribute keys the selection and counted columns name. */
+function listSelectedAttributes(query: CalendarEventsInputQuery): string[] {
+  const attributes = new Set<string>();
 
-  for (const raw of new Set(query.select?.tags)) {
-    tags.add(raw);
+  for (const raw of new Set(query.select?.attributes)) {
+    attributes.add(raw);
   }
 
   for (const raw of new Set(query.extras?.columns)) {
-    if (!CALENDAR_NON_TAG_COLUMNS.has(raw)) {
-      tags.add(raw);
+    if (!CALENDAR_NON_ATTRIBUTE_COLUMNS.has(raw)) {
+      attributes.add(raw);
     }
   }
 
-  tags.delete("");
-  tags.delete(ALL_TAGS_FIELD);
+  attributes.delete("");
+  attributes.delete(ALL_ATTRIBUTES_FIELD);
 
-  return [...tags];
+  return [...attributes];
 }
 
 /** Maps a raw `eventPage`. The one place that reads an open edge, which the API answers as null. */
@@ -165,6 +165,7 @@ function mapEventPage(
     const isOpen = event.end === null || event.start === null;
 
     events.push({
+      attributes: event.attributes,
       color: null,
       durationMinutes: isOpen ? Infinity : Number(event.durationMinutes),
       end: new Date(event.end ?? OPEN_END),
@@ -174,7 +175,6 @@ function mapEventPage(
       start: new Date(event.start ?? OPEN_START),
       startLocalDay: event.startLocalDay,
       startLocalHour: event.startLocalHour,
-      tags: event.tags,
       timezone: event.timezone,
     });
   }
@@ -345,7 +345,9 @@ function toFilterRuleItem(
   const values = [...(rule.values ?? [])];
 
   return {
-    ...(["", ALL_TAGS_FIELD].includes(rawField) ? {} : { field: rawField }),
+    ...(["", ALL_ATTRIBUTES_FIELD].includes(rawField)
+      ? {}
+      : { field: rawField }),
     ...(rule.negated ? { negated: true } : {}),
     operator: rule.filterOperator,
     ...(values.length > 0 ? { values } : {}),

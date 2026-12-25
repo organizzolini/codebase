@@ -23,7 +23,7 @@ describe(EventMenuSubmenu, () => {
         className="event-menu-submenu"
         icon={null}
         items={{
-          tags: [
+          attributes: [
             {
               checked: false,
               id: "sign",
@@ -47,7 +47,7 @@ describe(EventMenuSubmenu, () => {
     render(
       <EventMenuSubmenu
         icon={null}
-        items={{ tags: [], timings: [] }}
+        items={{ attributes: [], timings: [] }}
         label="Group by"
       />,
     );
@@ -55,7 +55,7 @@ describe(EventMenuSubmenu, () => {
     expect(screen.queryByTestId("event-menu-submenu")).toBeNull();
   });
 
-  it("shows an ineligible tag without a checkbox or action", async () => {
+  it("shows an ineligible attribute without a checkbox or action", async () => {
     const onSelect = vi.fn<() => void>();
 
     render(
@@ -64,7 +64,7 @@ describe(EventMenuSubmenu, () => {
           <EventMenuSubmenu
             icon={null}
             items={{
-              tags: [
+              attributes: [
                 {
                   checked: false,
                   disabled: true,
@@ -101,7 +101,7 @@ describe(EventMenuSubmenu, () => {
           <EventMenuSubmenu
             icon={null}
             items={{
-              tags: [
+              attributes: [
                 {
                   checked: false,
                   count: { picked: 1, total: 3 },
@@ -134,7 +134,7 @@ describe(EventMenuSubmenu, () => {
           <EventMenuSubmenu
             icon={null}
             items={{
-              tags: [],
+              attributes: [],
               timings: [
                 {
                   checked: true,
@@ -167,14 +167,14 @@ describe(EventMenuSubmenu, () => {
     );
   });
 
-  it("focuses tag search as the submenu opens", async () => {
+  it("focuses attribute search as the submenu opens", async () => {
     expect.hasAssertions();
 
-    await openTags([toTag("sign", 0)]);
+    await openAttributes([toAttribute("sign", 0)]);
 
     await waitFor(() => {
       expect(document.activeElement).toBe(
-        screen.getByPlaceholderText("Search tags..."),
+        screen.getByPlaceholderText("Search attributes..."),
       );
     });
   });
@@ -195,7 +195,7 @@ describe(EventMenuSubmenu, () => {
           <ContextMenuContent>
             <EventMenuSubmenu
               icon={null}
-              items={{ tags: [toTag("sign", 0)], timings: [] }}
+              items={{ attributes: [toAttribute("sign", 0)], timings: [] }}
               label="Filter by"
             />
           </ContextMenuContent>
@@ -203,7 +203,7 @@ describe(EventMenuSubmenu, () => {
       </div>,
     );
     fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
-    const search = await screen.findByPlaceholderText("Search tags...");
+    const search = await screen.findByPlaceholderText("Search attributes...");
 
     // A letter or a space would pick a menu item.
     fireEvent.keyDown(search, { key: "e" });
@@ -212,40 +212,40 @@ describe(EventMenuSubmenu, () => {
     expect(reached).not.toHaveBeenCalled();
   });
 
-  it("picks a tag by its row, and a parent by its own box alone", async () => {
+  it("picks an attribute by its row, and a parent by its own box alone", async () => {
     expect.hasAssertions();
 
-    const tags = [toTag("zodiac", 0), toTag("cancer", 1)];
+    const attributes = [toAttribute("zodiac", 0), toAttribute("cancer", 1)];
 
-    await openTags(tags);
+    await openAttributes(attributes);
     fireEvent.click(screen.getByText("cancer"));
 
-    expect(tags[1]?.onSelect).toHaveBeenCalledExactlyOnceWith();
+    expect(attributes[1]?.onSelect).toHaveBeenCalledExactlyOnceWith();
 
     fireEvent.click(screen.getByTestId("query-option-box"));
 
-    expect(tags[0]?.onSelect).toHaveBeenCalledExactlyOnceWith();
-    expect(tags[1]?.onSelect).toHaveBeenCalledExactlyOnceWith();
+    expect(attributes[0]?.onSelect).toHaveBeenCalledExactlyOnceWith();
+    expect(attributes[1]?.onSelect).toHaveBeenCalledExactlyOnceWith();
   });
 
   it("gives no field an ellipsis menu", async () => {
-    await openTags([toTag("zodiac", 0), toTag("cancer", 1)]);
+    await openAttributes([toAttribute("zodiac", 0), toAttribute("cancer", 1)]);
 
     expect(screen.queryByRole("button", { name: "zodiac options" })).toBeNull();
   });
 
-  it("finds a tag by its path, and Enter picks it", async () => {
+  it("finds an attribute by its path, and Enter picks it", async () => {
     expect.hasAssertions();
 
-    const tags = [
-      toTag("zodiac", 0),
-      { ...toTag("cancer", 1), keywords: ["zodiac/cancer"] },
-      toTag("leo", 1),
+    const attributes = [
+      toAttribute("zodiac", 0),
+      { ...toAttribute("cancer", 1), keywords: ["zodiac/cancer"] },
+      toAttribute("leo", 1),
     ];
 
-    await openTags(tags);
+    await openAttributes(attributes);
 
-    const search = screen.getByPlaceholderText("Search tags...");
+    const search = screen.getByPlaceholderText("Search attributes...");
 
     fireEvent.change(search, { target: { value: "zodiac/can" } });
 
@@ -253,16 +253,16 @@ describe(EventMenuSubmenu, () => {
 
     fireEvent.keyDown(search, { key: "Enter" });
 
-    expect(tags[1]?.onSelect).toHaveBeenCalledExactlyOnceWith();
+    expect(attributes[1]?.onSelect).toHaveBeenCalledExactlyOnceWith();
   });
 });
 
-/** Opens a Filter by submenu of some tags. */
-async function openTags(tags: EventQueryItem[]): Promise<void> {
+/** Opens a Filter by submenu of some attributes. */
+async function openAttributes(attributes: EventQueryItem[]): Promise<void> {
   render(
     <EventMenuSubmenu
       icon={null}
-      items={{ tags, timings: [] }}
+      items={{ attributes, timings: [] }}
       label="Filter by"
     />,
     { wrapper: OpenMenu },
@@ -272,8 +272,8 @@ async function openTags(tags: EventQueryItem[]): Promise<void> {
   await screen.findByRole("tree");
 }
 
-/** A tag row at a depth, watched for its pick. */
-function toTag(id: string, depth: number): EventQueryItem {
+/** An attribute row at a depth, watched for its pick. */
+function toAttribute(id: string, depth: number): EventQueryItem {
   return {
     checked: false,
     depth,

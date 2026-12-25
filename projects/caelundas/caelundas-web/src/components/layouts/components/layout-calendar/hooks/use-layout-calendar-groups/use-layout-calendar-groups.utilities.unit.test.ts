@@ -66,14 +66,14 @@ describe("event group tree utilities", () => {
       ]);
     });
 
-    it("nests the next level from each event's own tags", () => {
+    it("nests the next level from each event's own attributes", () => {
       const base = createRecord("fire", "2026-03-10T10:00:00Z", undefined, [
         "Direction",
       ]);
       const fire = {
         ...base,
-        tags: [
-          ...base.tags,
+        attributes: [
+          ...base.attributes,
           { depth: 1, id: "fire", name: "Fire", names: ["Fire"], path: "fire" },
         ],
       };
@@ -114,8 +114,8 @@ describe("event group tree utilities", () => {
       ]);
       const fire = {
         ...base,
-        tags: [
-          ...base.tags,
+        attributes: [
+          ...base.attributes,
           { depth: 1, id: "fire", name: "Fire", names: ["Fire"], path: "fire" },
         ],
       };
@@ -135,17 +135,17 @@ describe("event group tree utilities", () => {
       expect(toKeyedGroups([], VIEW_KEYED)).toStrictEqual([]);
     });
 
-    const tagged = (
+    const attributed = (
       id: string,
-      tagIds: readonly string[],
+      attributeIds: readonly string[],
     ): CalendarEventRecord => ({
       ...createRecord(id, "2026-03-04T15:20:00Z", undefined, []),
-      tags: tagIds.map((tagId) => ({
+      attributes: attributeIds.map((attributeId) => ({
         depth: 1,
-        id: tagId,
-        name: tagId,
-        names: [tagId],
-        path: tagId,
+        id: attributeId,
+        name: attributeId,
+        names: [attributeId],
+        path: attributeId,
       })),
     });
     const headers = (
@@ -156,9 +156,9 @@ describe("event group tree utilities", () => {
     it("heads a field's groups with their names and counts, an event of two values in both", async () => {
       const tree = toKeyedGroups(
         [
-          tagged("conjunction", ["body_mars", "body_venus"]),
-          tagged("ingress", ["body_venus"]),
-          tagged("untagged", []),
+          attributed("conjunction", ["body_mars", "body_venus"]),
+          attributed("ingress", ["body_venus"]),
+          attributed("unattributed", []),
         ],
         {
           colorOf: undefined,
@@ -179,7 +179,7 @@ describe("event group tree utilities", () => {
       const fields = createEventGroupFields(await findFixtureFacets());
       const tree = toKeyedGroups(
         [
-          tagged("square", [
+          attributed("square", [
             "event-subtype_simple-aspect",
             "body_mars",
             "body_saturn",

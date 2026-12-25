@@ -1,8 +1,9 @@
 import {
-  KEY_FORMATS_BY_FIELD,
+  DERIVED_KEY_FORMATS,
   NATURAL_COLLATOR,
 } from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 import { VIEWS } from "../../../src/components/query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
+import { PERIODS_BY_SLUG } from "../../../src/components/query-bar/hooks/use-group-query/event-groups.constants";
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type {
@@ -11,15 +12,15 @@ import type {
   FilterItemInput,
   SortLevelInput,
 } from "../../../src/graphql/generated/operations";
-import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
+import type { FixtureAttribute, FixtureEvent } from "../calendar-fixture";
 
 // 🏷️ Types
 
 /**
- * Tag lookups over the fixture's fields and values.
+ * Attribute lookups over the fixture's fields and values.
  */
-export interface CalendarApiTags {
-  byId: ReadonlyMap<string, FixtureTag>;
+export interface CalendarApiAttributes {
+  byId: ReadonlyMap<string, FixtureAttribute>;
   /** Field rank then value rank, as one sortable text. */
   rank: (id: string) => string;
 }
@@ -50,9 +51,9 @@ interface GroupBucket {
  * Parsed `calendarEvents` selection buckets.
  */
 interface ParsedSelection {
+  attributes: string[];
   columns: string[];
   metrics: string[];
-  tags: string[];
 }
 
 const CALENDAR_FIELD_IDS = new Set([
@@ -108,24 +109,24 @@ const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
 const TIMESTAMP_FORMATS = new Map<string, Intl.DateTimeFormat>();
 
 /**
- * Evaluates one `calendarEvents` call against the fixture events and tags.
+ * Evaluates one `calendarEvents` call against the fixture events and attributes.
  */
 export function answerCalendarEvents(
   events: readonly FixtureEvent[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   variables: CalendarEventsQueryVariables,
 ): CalendarEventsResultFieldsFragment {
   const filtering = toList(variables.filtering);
   const grouping = toGroupingMatrix(variables.grouping);
   const sorting = toList(variables.sorting);
 
-  validateFiltering(filtering, tags);
-  validateGrouping(grouping, tags);
-  validateSorting(sorting, tags);
+  validateFiltering(filtering, attributes);
+  validateGrouping(grouping, attributes);
+  validateSorting(sorting, attributes);
 
-  const selection = parseSelection(variables.selection ?? [], tags);
+  const selection = parseSelection(variables.selection ?? [], attributes);
   const filtered = events
-    .filter((event) => matchesAll(event, tags, filtering))
+    .filter((event) => matchesAll(event, attributes, filtering))
     .toSorted(
       (left, right) =>
         left.start.localeCompare(right.start) ||
@@ -137,7 +138,7 @@ export function answerCalendarEvents(
 
   if (grouping.length === 0 && selection.metrics.length > 0) {
     const values = selection.metrics.map((metric) =>
-      measureMetric(metric, filtered, tags),
+      measureMetric(metric, filtered, attributes),
     );
 
     return {
@@ -153,10 +154,10 @@ export function answerCalendarEvents(
 
   if (grouping.length > 0) {
     const nodes = buildGroupNodes(filtered, {
+      attributes,
       grouping,
       selection,
       sorting,
-      tags,
       timezone,
     });
     const count = Math.max(1, Math.ceil(nodes.length / size));
@@ -174,7 +175,7 @@ export function answerCalendarEvents(
     };
   }
 
-  const orderedEvents = orderUngroupedEvents(filtered, sorting, tags);
+  const orderedEvents = orderUngroupedEvents(filtered, sorting, attributes);
   const count = Math.max(1, Math.ceil(orderedEvents.length / size));
   const current = Math.min(page.page ?? 1, count);
   const from = (current - 1) * size;
@@ -183,7 +184,7 @@ export function answerCalendarEvents(
     eventPage: {
       nodes: orderedEvents
         .slice(from, from + size)
-        .map((event) => shapeEvent(event, tags, selection)),
+        .map((event) => shapeEvent(event, attributes, selection)),
       pageInfo: { count, page: current, size },
       totalCount: orderedEvents.length,
     },
@@ -199,14 +200,14 @@ export function answerCalendarEvents(
  */
 export function filterCalendarFixtureEvents(
   events: readonly FixtureEvent[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   rawFiltering: CalendarEventsQueryVariables["filtering"],
 ): FixtureEvent[] {
   const filtering = toList(rawFiltering);
 
-  validateFiltering(filtering, tags);
+  validateFiltering(filtering, attributes);
 
-  return events.filter((event) => matchesAll(event, tags, filtering));
+  return events.filter((event) => matchesAll(event, attributes, filtering));
 }
 
 /**
@@ -219,13 +220,13 @@ export function isMetricName(name: string): boolean {
 /**
  * Every key an event answers to: its values and their fields.
  */
-export function listEventTags(
+export function listEventAttributes(
   event: FixtureEvent,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): Set<string> {
   return new Set(
-    event.tagIds.flatMap((id) => {
-      const field = tags.byId.get(id)?.parentId ?? null;
+    event.attributeIds.flatMap((id) => {
+      const field = attributes.byId.get(id)?.parentId ?? null;
 
       return field === null ? [id] : [id, field];
     }),
@@ -235,20 +236,21 @@ export function listEventTags(
 // 🔏 Private Functions
 
 /**
- * What each menu offers of a tag: a field all of them, a value only Filter and Group.
+ * What each menu offers of an attribute: a field all of them, a value only Filter and Group.
  */
-export function toFlags(tag: FixtureTag): {
+export function toFlags(attribute: FixtureAttribute): {
   isDefaultGroup: boolean;
   isFilterable: boolean;
   isGroupable: boolean;
   isSelectable: boolean;
   isSortable: boolean;
 } {
-  const hidden = tag.hiddenFrom ?? [];
-  const isField = tag.parentId === null;
+  const hidden = attribute.hiddenFrom ?? [];
+  const isField = attribute.parentId === null;
 
   return {
-    isDefaultGroup: tag.id === "event-subtype" && !hidden.includes("default"),
+    isDefaultGroup:
+      attribute.id === "event-subtype" && !hidden.includes("default"),
     isFilterable: !hidden.includes("filter"),
     isGroupable: !hidden.includes("group"),
     isSelectable: isField && !hidden.includes("select"),
@@ -281,12 +283,14 @@ function buildEdgeBuckets(
  */
 function buildGroupBuckets(
   events: readonly FixtureEvent[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   entries: readonly string[],
 ): GroupBucket[] {
   for (const entry of entries) {
-    if (entry.startsWith("tag:")) {
-      throw new Error(`Tag keys must not use the "tag:" prefix: "${entry}".`);
+    if (entry.startsWith("attribute:")) {
+      throw new Error(
+        `Attribute keys must not use the "attribute:" prefix: "${entry}".`,
+      );
     }
   }
 
@@ -298,25 +302,25 @@ function buildGroupBuckets(
     }
 
     if (isTimeKey(entry)) {
-      return buildPickedBuckets(events, tags, [entry]);
+      return buildPickedBuckets(events, attributes, [entry]);
     }
 
-    const values = [...tags.byId.values()].filter(
-      (tag) => tag.parentId === entry,
+    const values = [...attributes.byId.values()].filter(
+      (attribute) => attribute.parentId === entry,
     );
 
     if (values.length > 0) {
       return buildPickedBuckets(
         events,
-        tags,
+        attributes,
         values.map((value) => value.id),
       );
     }
 
-    return buildPickedBuckets(events, tags, [entry]);
+    return buildPickedBuckets(events, attributes, [entry]);
   }
 
-  return buildPickedBuckets(events, tags, entries);
+  return buildPickedBuckets(events, attributes, entries);
 }
 
 /**
@@ -325,14 +329,14 @@ function buildGroupBuckets(
 function buildGroupNodes(
   events: readonly FixtureEvent[],
   context: Readonly<{
+    attributes: CalendarApiAttributes;
     grouping: readonly (readonly string[])[];
     selection: ParsedSelection;
     sorting: readonly SortLevelInput[];
-    tags: CalendarApiTags;
     timezone: string;
   }>,
 ): CalendarGroupNode[] {
-  const { grouping, selection, sorting, tags, timezone } = context;
+  const { attributes, grouping, selection, sorting, timezone } = context;
   const [firstLevel = [], ...deeper] = grouping;
   const byDay = deeper.length === 1 ? deeper[0]?.join(",") : undefined;
   const isByDay = byDay === "day" || byDay === "end_day";
@@ -342,9 +346,9 @@ function buildGroupNodes(
   }
 
   const ordered = sortGroupBuckets(
-    buildGroupBuckets(events, tags, firstLevel),
+    buildGroupBuckets(events, attributes, firstLevel),
     sorting,
-    tags,
+    attributes,
   );
 
   return ordered.flatMap((bucket) => {
@@ -353,12 +357,12 @@ function buildGroupNodes(
     return isByDay
       ? buildEdgeBuckets(bucket.events, byDay).map((day) => ({
           levels: [level, { key: day.key, label: day.label }],
-          values: measureGroupBucket(day, selection, tags, timezone),
+          values: measureGroupBucket(day, selection, attributes, timezone),
         }))
       : [
           {
             levels: [level],
-            values: measureGroupBucket(bucket, selection, tags, timezone),
+            values: measureGroupBucket(bucket, selection, attributes, timezone),
           },
         ];
   });
@@ -380,7 +384,9 @@ function buildPeriodBuckets(
       const existing = buckets.get(key);
 
       if (existing === undefined) {
-        const format = KEY_FORMATS_BY_FIELD.get(field);
+        const period = PERIODS_BY_SLUG.get(field);
+        const format =
+          period === undefined ? undefined : DERIVED_KEY_FORMATS[period];
         const rawValue = key.startsWith(`${field}_`)
           ? key.slice(field.length + 1)
           : key;
@@ -409,19 +415,19 @@ function buildPeriodBuckets(
 }
 
 /**
- * Groups events into explicitly picked tags or time keys, omitting empty groups
+ * Groups events into explicitly picked attributes or time keys, omitting empty groups
  * and omitting `Other` when every event matched.
  */
 function buildPickedBuckets(
   events: readonly FixtureEvent[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   entries: readonly string[],
 ): GroupBucket[] {
   const buckets = new Map<string, GroupBucket>();
   const unmatched: FixtureEvent[] = [];
 
   for (const event of events) {
-    const carried = listEventTags(event, tags);
+    const carried = listEventAttributes(event, attributes);
     let matched = false;
 
     for (const entry of entries) {
@@ -440,8 +446,8 @@ function buildPickedBuckets(
       if (existing === undefined) {
         const label = isTimeKey(entry)
           ? entry
-          : (tags.byId.get(entry)?.name ?? entry);
-        const rank = isTimeKey(entry) ? entry : tags.rank(entry);
+          : (attributes.byId.get(entry)?.name ?? entry);
+        const rank = isTimeKey(entry) ? entry : attributes.rank(entry);
 
         buckets.set(entry, { events: [event], key: entry, label, rank });
       } else if (existing.events.at(-1) !== event) {
@@ -478,7 +484,7 @@ function compareGroupMetric(
   right: GroupBucket,
   metric: string,
   sign: number,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): number {
   if (metric === "name") {
     return sign * NATURAL_COLLATOR.compare(left.label, right.label);
@@ -507,14 +513,31 @@ function compareGroupMetric(
   }
 
   const slug = CATALOG_SLUGS.has(metric) ? metric : "count";
-  const leftValue = measureMetric(slug, left.events, tags).value;
-  const rightValue = measureMetric(slug, right.events, tags).value;
+  const leftValue = measureMetric(slug, left.events, attributes).value;
+  const rightValue = measureMetric(slug, right.events, attributes).value;
 
   if (leftValue === null || rightValue === null) {
     return Number(leftValue === null) - Number(rightValue === null);
   }
 
   return sign * (leftValue - rightValue);
+}
+
+/**
+ * Counts the distinct values of a field a group's events carry.
+ */
+function countAttributeDistinct(
+  events: readonly FixtureEvent[],
+  field: string,
+  attributes: CalendarApiAttributes,
+): number {
+  return new Set(
+    events.flatMap((event) =>
+      event.attributeIds.filter(
+        (id) => attributes.byId.get(id)?.parentId === field,
+      ),
+    ),
+  ).size;
 }
 
 /**
@@ -574,32 +597,17 @@ function countColumnDistinct(
 }
 
 /**
- * Counts the distinct values of a field a group's events carry.
- */
-function countTagDistinct(
-  events: readonly FixtureEvent[],
-  field: string,
-  tags: CalendarApiTags,
-): number {
-  return new Set(
-    events.flatMap((event) =>
-      event.tagIds.filter((id) => tags.byId.get(id)?.parentId === field),
-    ),
-  ).size;
-}
-
-/**
- * The rank of an event's first value of a field, for `TAG` sorting.
+ * The rank of an event's first value of a field, for `ATTRIBUTE` sorting.
  */
 function firstMatchingRank(
   event: FixtureEvent,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   field: string,
 ): null | string {
   return (
-    event.tagIds
-      .filter((id) => tags.byId.get(id)?.parentId === field)
-      .map((id) => tags.rank(id))
+    event.attributeIds
+      .filter((id) => attributes.byId.get(id)?.parentId === field)
+      .map((id) => attributes.rank(id))
       .toSorted()[0] ?? null
   );
 }
@@ -618,11 +626,11 @@ function isTimeKey(value: string): boolean {
  */
 function matchesAll(
   event: FixtureEvent,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   items: readonly FilterItemInput[],
 ): boolean {
   for (const item of items) {
-    if (!matchesFilterItem(event, tags, item)) {
+    if (!matchesFilterItem(event, attributes, item)) {
       return false;
     }
   }
@@ -635,7 +643,7 @@ function matchesAll(
  */
 function matchesFilterItem(
   event: FixtureEvent,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   item: FilterItemInput,
 ): boolean {
   if (item.combinator !== undefined && item.combinator !== null) {
@@ -643,7 +651,7 @@ function matchesFilterItem(
     let held = item.combinator === "AND";
 
     for (const child of children) {
-      const childHeld = matchesFilterItem(event, tags, child);
+      const childHeld = matchesFilterItem(event, attributes, child);
 
       if (item.combinator === "OR" && childHeld) {
         held = true;
@@ -662,7 +670,7 @@ function matchesFilterItem(
   const field = item.field ?? "";
   const operator = item.operator ?? "IS_ANY_OF";
   const values = item.values ?? [];
-  const isTagOperator = DISCRETE_FILTER_OPERATORS.has(operator);
+  const isAttributeOperator = DISCRETE_FILTER_OPERATORS.has(operator);
 
   let held = true;
 
@@ -688,11 +696,11 @@ function matchesFilterItem(
     );
 
     held = matchesNumeric(minutes, operator, values);
-  } else if (field === "hour" && !isTagOperator) {
+  } else if (field === "hour" && !isAttributeOperator) {
     const hour = Number(readLocalHour(event.start, event.timezone));
 
     held = matchesNumeric(hour, operator, values);
-  } else if (field === "weekday" && !isTagOperator) {
+  } else if (field === "weekday" && !isAttributeOperator) {
     const weekday = String(
       new Date(
         `${readLocalDay(event.start, event.timezone)}T00:00:00Z`,
@@ -701,10 +709,12 @@ function matchesFilterItem(
     const hasMatch = values.includes(weekday);
 
     held = operator === "IS_NONE_OF" ? !hasMatch : hasMatch;
-  } else if (isTagOperator) {
-    const eventTags = listEventTags(event, tags);
+  } else if (isAttributeOperator) {
+    const eventAttributes = listEventAttributes(event, attributes);
     const matchValue = (value: string): boolean =>
-      isTimeKey(value) ? matchesTimeKey(event, value) : eventTags.has(value);
+      isTimeKey(value)
+        ? matchesTimeKey(event, value)
+        : eventAttributes.has(value);
 
     held =
       operator === "IS_NONE_OF"
@@ -788,18 +798,18 @@ function matchesTimeKey(event: FixtureEvent, key: string): boolean {
 }
 
 /**
- * Computes one group node's `values`: selected metrics, then `column:<column>`, then `tag:<key>`.
+ * Computes one group node's `values`: selected metrics, then `column:<column>`, then `attribute:<key>`.
  */
 function measureGroupBucket(
   bucket: GroupBucket,
   selection: ParsedSelection,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   timezone: string,
 ): CalendarValue[] {
   const result: CalendarValue[] = [];
 
   for (const metric of selection.metrics) {
-    result.push(measureMetric(metric, bucket.events, tags));
+    result.push(measureMetric(metric, bucket.events, attributes));
   }
 
   for (const column of selection.columns) {
@@ -809,10 +819,10 @@ function measureGroupBucket(
     });
   }
 
-  for (const tag of selection.tags) {
+  for (const attribute of selection.attributes) {
     result.push({
-      field: tag,
-      value: countTagDistinct(bucket.events, tag, tags),
+      field: attribute,
+      value: countAttributeDistinct(bucket.events, attribute, attributes),
     });
   }
 
@@ -825,7 +835,7 @@ function measureGroupBucket(
 function measureMetric(
   slug: string,
   events: readonly FixtureEvent[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): CalendarValue {
   const durations = events.map((event) =>
     Math.round(
@@ -920,9 +930,9 @@ function measureMetric(
       const unique = new Set<string>();
 
       for (const event of events) {
-        for (const tagId of event.tagIds) {
-          if (tags.byId.has(tagId)) {
-            unique.add(tagId);
+        for (const attributeId of event.attributeIds) {
+          if (attributes.byId.has(attributeId)) {
+            unique.add(attributeId);
           }
         }
       }
@@ -945,7 +955,7 @@ function measureMetric(
 function orderUngroupedEvents(
   events: readonly FixtureEvent[],
   sorting: readonly SortLevelInput[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): FixtureEvent[] {
   if (sorting.length === 0) {
     return [...events];
@@ -955,9 +965,9 @@ function orderUngroupedEvents(
     for (const { field, order } of sorting) {
       const sign = order === "DESCENDING" ? -1 : 1;
 
-      if (tags.byId.has(field)) {
-        const leftRank = firstMatchingRank(left, tags, field);
-        const rightRank = firstMatchingRank(right, tags, field);
+      if (attributes.byId.has(field)) {
+        const leftRank = firstMatchingRank(left, attributes, field);
+        const rightRank = firstMatchingRank(right, attributes, field);
 
         if (leftRank !== rightRank) {
           if (leftRank === null) {
@@ -985,11 +995,11 @@ function orderUngroupedEvents(
 }
 
 /**
- * Validates and splits selected names into columns, tags and metrics: a column first, then a tag, then a metric.
+ * Validates and splits selected names into columns, attributes and metrics: a column first, then an attribute, then a metric.
  */
 function parseSelection(
   names: readonly string[] | string,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): ParsedSelection {
   const columns: string[] = [];
   const metrics: string[] = [];
@@ -1001,22 +1011,24 @@ function parseSelection(
       continue;
     }
 
-    if (name.startsWith("tag:")) {
-      throw new Error(`Tag keys must not use the "tag:" prefix: "${name}".`);
+    if (name.startsWith("attribute:")) {
+      throw new Error(
+        `Attribute keys must not use the "attribute:" prefix: "${name}".`,
+      );
     }
 
-    const tag = tags.byId.get(name);
+    const attribute = attributes.byId.get(name);
 
-    if (tag === undefined) {
+    if (attribute === undefined) {
       if (!isMetricName(name)) {
         throw new Error(`Unknown selection "${name}".`);
       }
 
       metrics.push(name);
     } else {
-      if (!toFlags(tag).isSelectable) {
+      if (!toFlags(attribute).isSelectable) {
         throw new Error(
-          `The tag ${name} cannot be selected: its isSelectable flag is off.`,
+          `The attribute ${name} cannot be selected: its isSelectable flag is off.`,
         );
       }
 
@@ -1024,7 +1036,7 @@ function parseSelection(
     }
   }
 
-  return { columns, metrics, tags: fields };
+  return { attributes: fields, columns, metrics };
 }
 
 /**
@@ -1182,7 +1194,7 @@ function readLocalHour(instant: string, timezone: string): string {
  */
 function shapeEvent(
   event: FixtureEvent,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
   selection: ParsedSelection,
 ): NonNullable<
   CalendarEventsResultFieldsFragment["eventPage"]
@@ -1194,6 +1206,32 @@ function shapeEvent(
   const isOpen = isStartOpen || event.isEndOpen === true;
 
   return {
+    attributes: event.attributeIds
+      .flatMap((id) => {
+        const attribute = attributes.byId.get(id);
+        const field = attributes.byId.get(attribute?.parentId ?? "");
+
+        if (
+          attribute === undefined ||
+          field === undefined ||
+          (attribute.hiddenFrom ?? []).includes("select") ||
+          (selection.attributes.length > 0 &&
+            !selection.attributes.includes(field.id))
+        ) {
+          return [];
+        }
+
+        return [
+          {
+            depth: 1,
+            id,
+            name: attribute.name,
+            names: [field.name, attribute.name],
+            path: id,
+          },
+        ];
+      })
+      .toSorted((left, right) => left.path.localeCompare(right.path)),
     durationMinutes:
       !isOpen &&
       (selection.columns.length === 0 || selection.columns.includes("duration"))
@@ -1213,31 +1251,6 @@ function shapeEvent(
     startLocalHour: isStartOpen
       ? null
       : Number(readLocalHour(event.start, event.timezone)),
-    tags: event.tagIds
-      .flatMap((id) => {
-        const tag = tags.byId.get(id);
-        const field = tags.byId.get(tag?.parentId ?? "");
-
-        if (
-          tag === undefined ||
-          field === undefined ||
-          (tag.hiddenFrom ?? []).includes("select") ||
-          (selection.tags.length > 0 && !selection.tags.includes(field.id))
-        ) {
-          return [];
-        }
-
-        return [
-          {
-            depth: 1,
-            id,
-            name: tag.name,
-            names: [field.name, tag.name],
-            path: id,
-          },
-        ];
-      })
-      .toSorted((left, right) => left.path.localeCompare(right.path)),
     timezone: event.timezone,
   };
 }
@@ -1248,7 +1261,7 @@ function shapeEvent(
 function sortGroupBuckets(
   buckets: readonly GroupBucket[],
   sorting: readonly SortLevelInput[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): GroupBucket[] {
   if (sorting.length === 0) {
     return [...buckets];
@@ -1258,7 +1271,7 @@ function sortGroupBuckets(
     for (const { field, order } of sorting) {
       const sign = order === "DESCENDING" ? -1 : 1;
 
-      if (field === "group" || tags.byId.has(field)) {
+      if (field === "group" || attributes.byId.has(field)) {
         if (left.key === null || right.key === null) {
           const nullOrder =
             Number(left.key === null) - Number(right.key === null);
@@ -1274,7 +1287,7 @@ function sortGroupBuckets(
           return sign * result;
         }
       } else {
-        const result = compareGroupMetric(left, right, field, sign, tags);
+        const result = compareGroupMetric(left, right, field, sign, attributes);
 
         if (result !== 0) {
           return result;
@@ -1328,46 +1341,50 @@ function toList<TItem extends object>(
 }
 
 /**
- * Validates every item in a `filtering` tags up front before iterating events.
+ * Validates every item in a `filtering` attributes up front before iterating events.
  */
 function validateFiltering(
   items: readonly FilterItemInput[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): void {
   for (const item of items) {
-    validateFilterItem(item, tags);
+    validateFilterItem(item, attributes);
   }
 }
 
 /**
- * Validates one `FilterItemInput` rule or nested group against tag flags and prefixes.
+ * Validates one `FilterItemInput` rule or nested group against attribute flags and prefixes.
  */
 function validateFilterItem(
   item: FilterItemInput,
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): void {
   if (item.combinator !== undefined && item.combinator !== null) {
-    validateFiltering(item.items ?? [], tags);
+    validateFiltering(item.items ?? [], attributes);
 
     return;
   }
 
   const field = item.field ?? "";
 
-  if (field.startsWith("tag:")) {
-    throw new Error(`Tag keys must not use the "tag:" prefix: "${field}".`);
+  if (field.startsWith("attribute:")) {
+    throw new Error(
+      `Attribute keys must not use the "attribute:" prefix: "${field}".`,
+    );
   }
 
   const operator = item.operator ?? "IS_ANY_OF";
   const values = item.values ?? [];
   const isCalendarField = CALENDAR_FIELD_IDS.has(field);
   const isPeriodField = TIME_PERIOD_IDS.has(field);
-  const isTagOperator = DISCRETE_FILTER_OPERATORS.has(operator);
+  const isAttributeOperator = DISCRETE_FILTER_OPERATORS.has(operator);
 
-  if (!isCalendarField && isTagOperator) {
+  if (!isCalendarField && isAttributeOperator) {
     for (const value of values) {
-      if (value.startsWith("tag:")) {
-        throw new Error(`Tag keys must not use the "tag:" prefix: "${value}".`);
+      if (value.startsWith("attribute:")) {
+        throw new Error(
+          `Attribute keys must not use the "attribute:" prefix: "${value}".`,
+        );
       }
     }
   }
@@ -1378,9 +1395,9 @@ function validateFilterItem(
     !isPeriodField &&
     // The data always holds this field, which the Signs view names and the fixtures draw nothing of.
     field !== "temporality" &&
-    !tags.byId.has(field)
+    !attributes.byId.has(field)
   ) {
-    throw new Error(`Unknown tag "${field}".`);
+    throw new Error(`Unknown attribute "${field}".`);
   }
 }
 
@@ -1389,36 +1406,38 @@ function validateFilterItem(
  */
 function validateGrouping(
   grouping: readonly (readonly string[])[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): void {
   for (const level of grouping) {
     if (level.length === 0) {
       throw new Error(
-        "A grouping level must contain at least one tag or time key.",
+        "A grouping level must contain at least one attribute or time key.",
       );
     }
 
     for (const entry of level) {
-      if (entry.startsWith("tag:")) {
-        throw new Error(`Tag keys must not use the "tag:" prefix: "${entry}".`);
+      if (entry.startsWith("attribute:")) {
+        throw new Error(
+          `Attribute keys must not use the "attribute:" prefix: "${entry}".`,
+        );
       }
 
       if (TIME_PERIOD_IDS.has(entry) || isTimeKey(entry)) {
         continue;
       }
 
-      const tag = tags.byId.get(entry);
+      const attribute = attributes.byId.get(entry);
 
-      // The stored taxonomy holds every tag a preset view names.
-      if (tag === undefined && VIEW_GROUP_KEYS.has(entry)) continue;
+      // The stored taxonomy holds every attribute a preset view names.
+      if (attribute === undefined && VIEW_GROUP_KEYS.has(entry)) continue;
 
-      if (tag === undefined) {
+      if (attribute === undefined) {
         throw new Error(`Unknown grouping entry "${entry}".`);
       }
 
-      if (!toFlags(tag).isGroupable) {
+      if (!toFlags(attribute).isGroupable) {
         throw new Error(
-          `The tag ${entry} cannot be grouped by: its isGroupable flag is off.`,
+          `The attribute ${entry} cannot be grouped by: its isGroupable flag is off.`,
         );
       }
     }
@@ -1430,26 +1449,28 @@ function validateGrouping(
  */
 function validateSorting(
   sorting: readonly SortLevelInput[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): void {
   for (const { field } of sorting) {
     if (RESERVED_SORT_FIELDS.has(field)) {
       continue;
     }
 
-    if (field.startsWith("tag:")) {
-      throw new Error(`Tag keys must not use the "tag:" prefix: "${field}".`);
+    if (field.startsWith("attribute:")) {
+      throw new Error(
+        `Attribute keys must not use the "attribute:" prefix: "${field}".`,
+      );
     }
 
-    const tag = tags.byId.get(field);
+    const attribute = attributes.byId.get(field);
 
-    if (tag === undefined) {
+    if (attribute === undefined) {
       if (!isMetricName(field)) {
-        throw new Error(`Unknown tag "${field}".`);
+        throw new Error(`Unknown attribute "${field}".`);
       }
-    } else if (!toFlags(tag).isSortable) {
+    } else if (!toFlags(attribute).isSortable) {
       throw new Error(
-        `The tag ${field} cannot be sorted by: its isSortable flag is off.`,
+        `The attribute ${field} cannot be sorted by: its isSortable flag is off.`,
       );
     }
   }

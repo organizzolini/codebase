@@ -2,12 +2,9 @@ import { createElement, useMemo } from "react";
 
 import { NAME_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import { getSelectedColumnIds } from "../../../calendar-frame/events-api.utilities";
-import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
+import { AttributeIcon } from "../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { isOfferedGroup } from "../use-group-query/event-group-layouts.utilities";
-import {
-  DERIVED_EDGES,
-  DERIVED_GROUPS,
-} from "../use-group-query/event-groups.constants";
+import { EVENT_TIME_LOOKS } from "../use-group-query/event-groups.constants";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import {
@@ -18,6 +15,8 @@ import {
 
 import type { EventGroupField } from "../use-group-query/event-groups.types";
 import type {
+  DateEdge,
+  PeriodRow,
   SectionedRow,
   UseFacetTreeProperties,
   UseFacetTreeResult,
@@ -43,8 +42,8 @@ export function useFacetTree(
   // 🪝 Hooks
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const items = useMemo(() => {
-    const tagged: SectionedRow[] = [];
-    const periods = new Map<string, QueryCatalogOption>();
+    const sectioned: SectionedRow[] = [];
+    const periods: PeriodRow[] = [];
     const listed = listFields(
       keepOfferedFields(fields, layout),
       capability,
@@ -63,14 +62,14 @@ export function useFacetTree(
 
       if (row === undefined) continue;
 
-      if (field.edge === undefined) {
-        tagged.push({ row, section: field.section });
+      if (field.isDerived && field.eventField !== undefined) {
+        periods.push({ eventField: field.eventField, row });
       } else {
-        periods.set(field.id, row);
+        sectioned.push({ row, section: field.section });
       }
     }
 
-    return attachDateRows(nestBySection(tagged, HEADING_PREFIX), periods);
+    return attachDateRows(nestBySection(sectioned, HEADING_PREFIX), periods);
   }, [capability, fields, isLimited, layout, selected]);
 
   // 🏗 Setup
@@ -86,39 +85,25 @@ export function useFacetTree(
 // 🔏 Private Functions
 
 /**
- * The rows, then a Date folder of the Start and End rows that have periods, each period in picker order.
+ * The rows, then a Date folder holding each date's periods, in the fields' order.
  */
 function attachDateRows(
   rows: readonly QueryCatalogOption[],
-  periods: ReadonlyMap<string, QueryCatalogOption>,
+  periods: readonly PeriodRow[],
 ): QueryCatalogOption[] {
+  const edges = new Map<string, DateEdge>();
+
+  for (const { eventField, row } of periods) {
+    const edge = edges.get(eventField.slug) ?? { children: [], eventField };
+
+    edges.set(eventField.slug, edge);
+    edge.children.push(row);
+  }
+
   const dates: QueryCatalogOption[] = [];
 
-  // Walking the catalog, not the facets, fixes the order whatever the API sends.
-  for (const edge of ["start", "end"] as const) {
-    const children: QueryCatalogOption[] = [];
-
-    for (const group of DERIVED_GROUPS) {
-      const row = periods.get(group.id);
-
-      if (group.edge === edge && row !== undefined) {
-        children.push(row);
-      }
-    }
-
-    if (children.length > 0) {
-      const { description, icon, label, value } = DERIVED_EDGES[edge];
-
-      dates.push({
-        children,
-        folder: true,
-        icon: createElement(TagIcon, { name: icon }),
-        keywords: [label],
-        name: label,
-        note: description,
-        slug: value,
-      });
-    }
+  for (const edge of edges.values()) {
+    dates.push(toDateFolder(edge));
   }
 
   if (dates.length === 0) {
@@ -130,7 +115,7 @@ function attachDateRows(
     {
       children: dates,
       folder: true,
-      icon: createElement(TagIcon, { name: "calendar" }),
+      icon: createElement(AttributeIcon, { name: "calendar" }),
       keywords: ["Date"],
       name: "Date",
       note: "Periods an event starts in or ends in.",
@@ -163,7 +148,7 @@ function keepOfferedFields(
 }
 
 /**
- * The fields the capability lists: tag fields, among the selected ones when limited, and the Group menu's periods.
+ * The fields the capability lists: attribute fields, among the selected ones when limited, and the Group menu's periods.
  */
 function listFields(
   fields: readonly EventGroupField[],
@@ -181,7 +166,7 @@ function listFields(
       }
     } else if (
       capability === "group" &&
-      field.edge !== undefined &&
+      field.eventField !== undefined &&
       field.menus[flag]
     ) {
       listed.push(field);
@@ -226,6 +211,27 @@ function nestBySection(
   }
 
   return rows;
+}
+
+/** A date's folder of periods, as the answer says it unless the site draws its own. */
+function toDateFolder({
+  children,
+  eventField,
+}: Readonly<DateEdge>): QueryCatalogOption {
+  const { icon, name, note, slug } = {
+    ...eventField,
+    ...EVENT_TIME_LOOKS[eventField.slug],
+  };
+
+  return {
+    children,
+    folder: true,
+    icon: createElement(AttributeIcon, { name: icon ?? "calendar" }),
+    keywords: [name],
+    name,
+    ...(note !== null && { note }),
+    slug: `edge:${slug}`,
+  };
 }
 
 /**

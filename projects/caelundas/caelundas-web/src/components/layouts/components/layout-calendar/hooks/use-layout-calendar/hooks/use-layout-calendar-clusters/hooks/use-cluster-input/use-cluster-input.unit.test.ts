@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { createTagIndex } from "../../../../../../../../event-group-keys.utilities";
+import { createAttributeIndex } from "../../../../../../../../event-group-keys.utilities";
 import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 
 import { useClusterInput } from "./use-cluster-input";
@@ -139,8 +139,8 @@ describe(useClusterInput, () => {
     expect(result.current.edges.blocks).toStrictEqual([]);
   });
 
-  it("names a value of the grouped field from the tag tree", async () => {
-    const tags = createTagIndex(
+  it("names a value of the grouped field from the attribute tree", async () => {
+    const attributes = createAttributeIndex(
       createEventGroupFields(await findFixtureFacets()),
     );
     const square = createRecord("square", "2026-03-04T10:00:00Z", undefined, [
@@ -149,9 +149,9 @@ describe(useClusterInput, () => {
     const { result } = renderHook(() =>
       useClusterInput({
         ...OPTIONS,
+        attributes,
         events: [square],
         grouping: [["event-subtype"]],
-        tags,
       }),
     );
 

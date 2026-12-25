@@ -20,7 +20,7 @@ const READ = {
   end: new Date("2026-04-01T00:00:00.000Z"),
   start: new Date("2026-03-01T00:00:00.000Z"),
 };
-const GROUPING = [["tags"]];
+const GROUPING = [["attributes"]];
 const CONTEXT = { grouping: GROUPING, visible: READ };
 
 const client = createTestQueryClient();
@@ -138,8 +138,8 @@ describe("calendar reads", () => {
       });
       expect(queries.selected.sort).toStrictEqual(search.sort);
       expect(queries.selected.select).toStrictEqual({
+        attributes: ["sign", "hidden_select", "unknown", "event-subtype"],
         columns: ["name"],
-        tags: ["sign", "hidden_select", "unknown", "event-subtype"],
       });
       expect(inputs.sort).toStrictEqual(search.sort);
       expect(inputs.table.columnIds).toStrictEqual(search.select);
@@ -149,7 +149,7 @@ describe("calendar reads", () => {
     it("leaves a metric sort out of the events and groups read, which the client orders by", () => {
       const sort: CalendarSearch["sort"] = [
         { field: "events", order: "DESCENDING" },
-        { field: "unknown_tag", order: "ASCENDING" },
+        { field: "unknown_attribute", order: "ASCENDING" },
       ];
 
       const queries = resolveQueries(
@@ -272,7 +272,7 @@ describe("calendar reads", () => {
       expect(api.requests.calendarEvents).toHaveLength(1);
     });
 
-    it("drops non-selected tags on an ungrouped table when body is selected and colors are off", async () => {
+    it("drops non-selected attributes on an ungrouped table when body is selected and colors are off", async () => {
       const api = serveCalendarApi();
       const tableQueries = resolveQueries(
         {
@@ -301,8 +301,10 @@ describe("calendar reads", () => {
       expect(
         read.events.every(
           (event) =>
-            event.tags.length > 0 &&
-            event.tags.every((tag) => tag.path.startsWith("body_")),
+            event.attributes.length > 0 &&
+            event.attributes.every((attribute) =>
+              attribute.path.startsWith("body_"),
+            ),
         ),
       ).toBe(true);
     });

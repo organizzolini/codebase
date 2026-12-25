@@ -174,15 +174,7 @@ describe(Layouts, () => {
 
   describe("colors", () => {
     const INGRESS = {
-      color: null,
-      durationMinutes: 0,
-      end: new Date("2026-03-20T14:46:00.000Z"),
-      groups: [],
-      id: "event-ingress",
-      name: "Sun Ingress Aries",
-      note: "The Sun enters Aries",
-      start: new Date("2026-03-20T14:46:00.000Z"),
-      tags: [
+      attributes: [
         {
           depth: 1,
           id: "event-subtype_sign-transit",
@@ -191,6 +183,14 @@ describe(Layouts, () => {
           path: "event-subtype_sign-transit",
         },
       ],
+      color: null,
+      durationMinutes: 0,
+      end: new Date("2026-03-20T14:46:00.000Z"),
+      groups: [],
+      id: "event-ingress",
+      name: "Sun Ingress Aries",
+      note: "The Sun enters Aries",
+      start: new Date("2026-03-20T14:46:00.000Z"),
       timezone: "America/New_York",
     };
 

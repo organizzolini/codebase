@@ -5,7 +5,7 @@ import { useGroupLevels } from "../../../calendar-page/components/index-calendar
 import { useLayoutOpen } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
-import { createTagIndex } from "../../event-group-keys.utilities";
+import { createAttributeIndex } from "../../event-group-keys.utilities";
 
 import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
@@ -63,7 +63,7 @@ export function LayoutCalendar(
     spans: tree?.query.extras?.spans,
   });
   const { fields } = shared;
-  const tags = useMemo(() => createTagIndex(fields), [fields]);
+  const attributes = useMemo(() => createAttributeIndex(fields), [fields]);
   useLayoutSync({ levels, open, query: tree?.query });
 
   // 🏗 Setup
@@ -87,10 +87,10 @@ export function LayoutCalendar(
       <CalendarGroupsContext value={shared}>
         <LayoutCalendarFrame
           {...properties}
+          attributes={attributes}
           className="contents"
           fields={fields}
           opening={shared}
-          tags={tags}
         />
       </CalendarGroupsContext>
     </div>

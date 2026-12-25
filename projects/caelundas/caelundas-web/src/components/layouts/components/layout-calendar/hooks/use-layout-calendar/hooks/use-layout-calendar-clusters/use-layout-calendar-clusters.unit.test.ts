@@ -20,6 +20,7 @@ function event(
   end: Date = start,
 ): CalendarEventRecord {
   return {
+    attributes: [],
     color: null,
     durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
     end,
@@ -27,7 +28,6 @@ function event(
     name: id,
     note: id,
     start,
-    tags: [],
     timezone: "UTC",
   };
 }

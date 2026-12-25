@@ -9,6 +9,7 @@ import { createElement } from "react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
@@ -18,6 +19,7 @@ import { QueryBar } from "../../query-bar";
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
 
 const FACETS = [
+  ...DERIVED_FACETS,
   facet({
     id: "type",
     name: "Type",
@@ -51,7 +53,7 @@ async function choose(facetName: string, action: string): Promise<void> {
 
 async function open(): Promise<void> {
   fireEvent.click(within(strip()).getByRole("button", { name: "Sort" }));
-  await screen.findByRole("treeitem", { name: /Tag order/u });
+  await screen.findByRole("treeitem", { name: /Attribute order/u });
 }
 
 async function renderStrip(
@@ -93,13 +95,13 @@ describe("query strips", () => {
       const root = within(strip()).getByRole("button", {
         name: /^Sorted by Type,/u,
       });
-      const tag = within(strip()).getByRole("button", {
+      const attribute = within(strip()).getByRole("button", {
         name: /^Sorted by Aspect,/u,
       });
 
       expect(root.querySelector("svg")).not.toBeNull();
-      expect(tag.getAttribute("title")).toBe("Type / Aspect");
-      expect(tag.querySelector("svg")).not.toBeNull();
+      expect(attribute.getAttribute("title")).toBe("Type / Aspect");
+      expect(attribute.querySelector("svg")).not.toBeNull();
     });
 
     it("picks the first match on Enter in the search box", async () => {
@@ -115,11 +117,13 @@ describe("query strips", () => {
       });
     });
 
-    it("draws the default Tag order, which can be turned but not removed", async () => {
+    it("draws the default Attribute order, which can be turned but not removed", async () => {
       const { getSearch } = await renderStrip();
 
       fireEvent.click(
-        within(strip()).getByRole("button", { name: "Tag order options" }),
+        within(strip()).getByRole("button", {
+          name: "Attribute order options",
+        }),
       );
       const remove = screen.queryByRole("menuitem", { name: "Remove" });
 
@@ -154,11 +158,11 @@ describe("query strips", () => {
     });
 
     it.each(["charts", "table"] as const)(
-      "stands on the default Tag order in the %s",
+      "stands on the default Attribute order in the %s",
       async (layout) => {
         await renderStrip(undefined, {}, layout);
 
-        expect(within(strip()).getByText("Tag order")).toBeDefined();
+        expect(within(strip()).getByText("Attribute order")).toBeDefined();
       },
     );
 
@@ -188,7 +192,7 @@ describe("query strips", () => {
       expect(expect.getState().assertionCalls).toBeGreaterThan(5);
     });
 
-    it("names a tag sort after its field, and adds a ticked sort after it", async () => {
+    it("names an attribute sort after its field, and adds a ticked sort after it", async () => {
       const type: SortLevelInput = { field: "type", order: "ASCENDING" };
       const { getSearch } = await renderStrip([type]);
 
@@ -205,7 +209,7 @@ describe("query strips", () => {
       });
     });
 
-    it("replaces the standing Tag order with a ticked sort", async () => {
+    it("replaces the standing Attribute order with a ticked sort", async () => {
       const { getSearch } = await renderStrip();
 
       await open();
@@ -231,9 +235,12 @@ describe("query strips", () => {
       ).resolves.toBeDefined();
       expect(screen.queryByRole("treeitem", { name: /Count/u })).toBeNull();
 
-      fireEvent.keyDown(screen.getByRole("treeitem", { name: /Tag order/u }), {
-        key: "Escape",
-      });
+      fireEvent.keyDown(
+        screen.getByRole("treeitem", { name: /Attribute order/u }),
+        {
+          key: "Escape",
+        },
+      );
       await choose("Events", "Descending");
 
       await waitFor(() => {
@@ -551,7 +558,7 @@ describe("query strips", () => {
       expect(getRow(/^Type/u).getAttribute("aria-level")).toBe("2");
     });
 
-    it("shows columns and tags mixed in the link's order, and moves across them", async () => {
+    it("shows columns and attributes mixed in the link's order, and moves across them", async () => {
       const { getSearch } = await renderSelect(["name", "body", "end"]);
 
       expect(facetNames()).toStrictEqual(["Name", "Body", "End"]);

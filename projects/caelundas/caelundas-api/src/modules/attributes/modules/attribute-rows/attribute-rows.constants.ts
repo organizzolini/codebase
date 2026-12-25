@@ -8,12 +8,12 @@ import type { EventTimeRow } from "./attribute-rows.types";
 
 /** The sizes a date groups by, in menu order, each by the id of its level. */
 const PERIODS = [
-  ["day", "Day"],
-  ["week", "Week"],
-  ["month", "Month"],
-  ["year", "Year"],
-  ["decade", "Decade"],
   ["century", "Century"],
+  ["decade", "Decade"],
+  ["year", "Year"],
+  ["month", "Month"],
+  ["week", "Week"],
+  ["day", "Day"],
   ["weekday", "Weekday"],
   ["hour", "Hour"],
 ] as const;
@@ -78,6 +78,12 @@ export const EVENT_TIME_ROWS: readonly EventTimeRow[] = [
 
 /** The attribute whose units are both its values and its grouping steps. */
 export const DURATION_KEY = "duration";
+
+/** What a query does with each event's duration, whatever its units are stored as. */
+export const DURATION_FLAGS = {
+  isSelectable: true,
+  isSortable: true,
+} as const;
 
 /** The attributes each event holds at most one value of. */
 export const SINGLE_VALUED_KEYS: ReadonlySet<string> = new Set([

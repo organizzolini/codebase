@@ -24,13 +24,13 @@ import {
   ROOT_ROW,
   ROOT_SLUG,
 } from "../calendar-builders";
-import { FIXTURE_EVENTS, FIXTURE_TAGS } from "../calendar-fixture";
+import { FIXTURE_ATTRIBUTES, FIXTURE_EVENTS } from "../calendar-fixture";
 
 import {
   answerCalendarEvents,
   filterCalendarFixtureEvents,
   isMetricName,
-  listEventTags,
+  listEventAttributes,
   toFlags,
 } from "./calendar-events-api";
 import { createBareSky } from "./calendar-sky";
@@ -43,8 +43,8 @@ import type {
   SkyfieldInput,
   SkyfieldQuery,
 } from "../../../src/graphql/generated/operations";
-import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
-import type { CalendarApiTags } from "./calendar-events-api";
+import type { FixtureAttribute, FixtureEvent } from "../calendar-fixture";
+import type { CalendarApiAttributes } from "./calendar-events-api";
 
 /**
  * A test's mock API, its requests, and a failure switch.
@@ -75,10 +75,10 @@ export interface CalendarApi {
   };
   recover: () => void;
   requests: {
+    attributes: AttributesQueryVariables[];
     calendarEvents: CalendarEventsQueryVariables[];
     catalog: number;
     skyfield: SkyfieldInput[];
-    tags: AttributesQueryVariables[];
   };
   /**
    * Waits for every request in flight or starting to finish.
@@ -90,6 +90,7 @@ export interface CalendarApi {
  * What a test may change about the API it serves.
  */
 export interface CalendarApiOptions {
+  attributes?: readonly FixtureAttribute[];
   /**
    * Fails only the metric catalog's read with this message, the calendar's
    * reads answering as usual.
@@ -146,7 +147,6 @@ export interface CalendarApiOptions {
    * answering as usual.
    */
   skyfieldError?: string;
-  tags?: readonly FixtureTag[];
 }
 
 let served: CalendarApi | undefined;
@@ -291,7 +291,7 @@ export function serveCalendarApi(
   options: CalendarApiOptions = {},
 ): CalendarApi {
   const events = options.events ?? FIXTURE_EVENTS;
-  const tags = createTags(options.tags ?? FIXTURE_TAGS);
+  const attributes = createAttributes(options.attributes ?? FIXTURE_ATTRIBUTES);
   const held: Record<
     "eventPages" | "groupPages" | "totals",
     { arrive: () => void; wait: Promise<void> }[]
@@ -328,10 +328,10 @@ export function serveCalendarApi(
       failure = undefined;
     },
     requests: {
+      attributes: [],
       calendarEvents: [],
       catalog: 0,
       skyfield: [],
-      tags: [],
     },
     settle: settleGraphqlMockServer,
   };
@@ -433,7 +433,7 @@ export function serveCalendarApi(
             (isCalendarEventsGroupCall(variables) ||
               isCalendarEventsTotalsCall(variables))
               ? answerMetricCalendarEvents(variables, options)
-              : answerCalendarEvents(events, tags, variables),
+              : answerCalendarEvents(events, attributes, variables),
         },
       });
     } catch (error) {
@@ -459,13 +459,17 @@ export function serveCalendarApi(
       return answer(() => ({ metrics: METRIC_CATALOG_FIXTURE }));
     }),
     caelundasApi.query(AttributesDocument, async ({ variables }) => {
-      api.requests.tags.push(variables);
+      api.requests.attributes.push(variables);
 
       return answer(() => ({
         attributes: {
           attributes: countAttributes(
-            filterCalendarFixtureEvents(events, tags, variables.filtering),
-            tags,
+            filterCalendarFixtureEvents(
+              events,
+              attributes,
+              variables.filtering,
+            ),
+            attributes,
           ),
         },
       }));
@@ -604,18 +608,18 @@ function answerMetricCalendarEvents(
  */
 function countAttributes(
   counted: readonly FixtureEvent[],
-  tags: CalendarApiTags,
+  attributes: CalendarApiAttributes,
 ): AttributesQuery["attributes"]["attributes"] {
-  const all = [...tags.byId.values()];
+  const all = [...attributes.byId.values()];
   const rows: AttributesQuery["attributes"]["attributes"] = [];
 
-  for (const field of all.filter((tag) => tag.parentId === null)) {
+  for (const field of all.filter((attribute) => attribute.parentId === null)) {
     rows.push(toAttributeRow(field, ROOT_SLUG, null));
   }
 
-  for (const value of all.filter((tag) => tag.parentId !== null)) {
+  for (const value of all.filter((attribute) => attribute.parentId !== null)) {
     const count = counted.filter((event) =>
-      listEventTags(event, tags).has(value.id),
+      listEventAttributes(event, attributes).has(value.id),
     ).length;
 
     rows.push(toAttributeRow(value, String(value.parentId), count));
@@ -625,10 +629,12 @@ function countAttributes(
 }
 
 /**
- * The tag lookups, ranking each tag by the order the fixture lists it in.
+ * The attribute lookups, ranking each attribute by the order the fixture lists it in.
  */
-function createTags(list: readonly FixtureTag[]): CalendarApiTags {
-  const byId = new Map(list.map((tag) => [tag.id, tag]));
+function createAttributes(
+  list: readonly FixtureAttribute[],
+): CalendarApiAttributes {
+  const byId = new Map(list.map((attribute) => [attribute.id, attribute]));
   const ids = [...byId.keys()];
   const place = (id: string): string =>
     String(ids.indexOf(id)).padStart(4, "0");
@@ -656,27 +662,28 @@ function toAnswerValues(
   }));
 }
 
-/** One fixture tag as an attribute row under `parent`. */
+/** One fixture attribute as an attribute row under `parent`. */
 function toAttributeRow(
-  tag: FixtureTag,
+  attribute: FixtureAttribute,
   parent: string,
   count: null | number,
 ): AttributesQuery["attributes"]["attributes"][number] {
-  const flags = toFlags(tag);
+  const flags = toFlags(attribute);
 
   return {
     count,
     groupingSteps: null,
-    icon: null,
+    icon: attribute.icon ?? null,
     isFilterable: flags.isFilterable,
     isGroupable: flags.isGroupable,
     isGroupingDefault: flags.isDefaultGroup,
     isSelectable: flags.isSelectable,
     isSortable: flags.isSortable,
-    name: tag.name,
+    name: attribute.name,
     note: "",
     parents: [{ slug: parent }],
-    section: tag.section ?? null,
-    slug: tag.id,
+    section: attribute.section ?? null,
+    slug: attribute.id,
+    valueType: "CATEGORY",
   };
 }

@@ -28,15 +28,16 @@ const SETTLE = {
 const PAGE = { count: 1, page: 1, size: 500 };
 // Starts before the shown days and ends after them, so no edge of a day holds it.
 const RUNS_THROUGH = {
+  attributeIds: [],
   end: "2026-03-31T12:00:00.000Z",
   id: "event-runs-through",
   name: "Runs through",
   note: "",
   start: "2026-03-01T12:00:00.000Z",
-  tagIds: [],
   timezone: "America/New_York",
 };
 const INSIDE: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-12T14:00:00.000Z"),
@@ -44,7 +45,6 @@ const INSIDE: CalendarEventRecord = {
   name: "Inside",
   note: "",
   start: new Date("2026-03-12T14:00:00.000Z"),
-  tags: [],
   timezone: "UTC",
 };
 

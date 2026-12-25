@@ -11,9 +11,9 @@ const { colorEvents, getEventColor } = renderHook(() => useEventColors()).result
   .current;
 
 /**
- * A tag the CLI gives events, by its color rule's label.
+ * An attribute the CLI gives events, by its color rule's label.
  */
-const TAG_BY_LABEL: Readonly<Record<string, string>> = {
+const ATTRIBUTE_BY_LABEL: Readonly<Record<string, string>> = {
   "Annual solar cycle": "event-subtype_solar-year",
   "Aspect patterns": "event-subtype_compound-aspect",
   "Daily lunar cycle": "event-subtype_lunar-day",
@@ -42,6 +42,13 @@ function eventWith(
   color: null | string = null,
 ): CalendarEventRecord {
   return {
+    attributes: keys.map((key) => ({
+      depth: 1,
+      id: key,
+      name: key,
+      names: [key],
+      path: key,
+    })),
     color,
     durationMinutes: 0,
     end: new Date("2026-03-01T00:00:00Z"),
@@ -49,13 +56,6 @@ function eventWith(
     name: "An event",
     note: "",
     start: new Date("2026-03-01T00:00:00Z"),
-    tags: keys.map((key) => ({
-      depth: 1,
-      id: key,
-      name: key,
-      names: [key],
-      path: key,
-    })),
     timezone: "America/New_York",
   };
 }
@@ -108,11 +108,11 @@ describe(useEventColors, () => {
     });
 
     it.each(EVENT_COLOR_RULES)(
-      "colors the $label the CLI tags",
+      "colors the $label the CLI attributes",
       ({ color, label }) => {
-        expect(getEventColor(eventWith([TAG_BY_LABEL[label] ?? ""]))).toBe(
-          color,
-        );
+        expect(
+          getEventColor(eventWith([ATTRIBUTE_BY_LABEL[label] ?? ""])),
+        ).toBe(color);
       },
     );
 

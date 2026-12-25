@@ -12,12 +12,12 @@ import type {
 } from "../use-layout-calendar-clusters/calendar-clusters.types";
 
 const ZONE = "UTC";
-// Events group by the first name of their tag's path.
+// Events group by the first name of their attribute's path.
 // A limit of one, so any two events side by side are a crowd.
 const OPTIONS = {
   firstDay: "2026-03-02",
   groupOf: (candidate: CalendarEventRecord) => {
-    const root = candidate.tags[0]?.path.split("_")[0] ?? "none";
+    const root = candidate.attributes[0]?.path.split("_")[0] ?? "none";
 
     return { id: root, key: root, label: root };
   },
@@ -56,6 +56,15 @@ function event(
   const to = new Date(end);
 
   return {
+    attributes: [
+      {
+        depth: 4,
+        id: `attribute-${id}`,
+        name: "Square",
+        names: ["Square"],
+        path,
+      },
+    ],
     color: "#f43f5e",
     durationMinutes: Math.round((to.getTime() - from.getTime()) / 60_000),
     end: to,
@@ -63,9 +72,6 @@ function event(
     name: id,
     note: id,
     start: from,
-    tags: [
-      { depth: 4, id: `tag-${id}`, name: "Square", names: ["Square"], path },
-    ],
     timezone: ZONE,
   };
 }

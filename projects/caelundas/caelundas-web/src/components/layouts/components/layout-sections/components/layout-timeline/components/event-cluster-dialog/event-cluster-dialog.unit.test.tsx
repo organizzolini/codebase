@@ -6,6 +6,7 @@ import { EventClusterDialog } from "./event-cluster-dialog";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const MEMBER: CalendarEventRecord = {
+  attributes: [],
   color: "#f43f5e",
   durationMinutes: 0,
   end: new Date("2026-03-03T10:00:00.000Z"),
@@ -13,7 +14,6 @@ const MEMBER: CalendarEventRecord = {
   name: "Mars Square Saturn",
   note: "Mars and Saturn stand ninety degrees apart",
   start: new Date("2026-03-03T10:00:00.000Z"),
-  tags: [],
   timezone: "America/New_York",
 };
 

@@ -1,7 +1,7 @@
 import { LayoutGroupsProvider } from "../layout-groups-provider/layout-groups-provider";
 
+import { AttributeIconsProvider } from "./components/attribute-icons-provider/attribute-icons-provider";
 import { EventQueryProvider } from "./components/event-query-provider/event-query-provider";
-import { TagIconsProvider } from "./components/tag-icons-provider/tag-icons-provider";
 import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
@@ -70,7 +70,7 @@ export function CalendarProviders(
       className={className}
       data-testid="calendar-providers"
     >
-      <TagIconsProvider
+      <AttributeIconsProvider
         className="contents"
         facets={facets}
       >
@@ -92,7 +92,7 @@ export function CalendarProviders(
             {children}
           </EventQueryProvider>
         </LayoutGroupsProvider>
-      </TagIconsProvider>
+      </AttributeIconsProvider>
     </div>
   );
 }

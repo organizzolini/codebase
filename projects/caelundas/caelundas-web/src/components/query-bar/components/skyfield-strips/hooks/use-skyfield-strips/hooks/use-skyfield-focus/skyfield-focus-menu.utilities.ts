@@ -1,7 +1,7 @@
 import { Compass, Sparkles, Sun, Waypoints } from "lucide-react";
 import { createElement } from "react";
 
-import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { normalizeSlug } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import { listTargetBodySlugs } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-framing.utilities";
 import {
@@ -173,7 +173,7 @@ function buildBodiesBranch(
     const detail = bySlug.get(body.slug);
 
     children.push({
-      icon: createElement(TagLead, { label: body.name }),
+      icon: createElement(AttributeLead, { label: body.name }),
       label: body.name,
       note:
         detail === undefined
@@ -367,7 +367,7 @@ function buildSignsBranch(): QueryMenuNode {
 
   for (const sign of ZODIAC_SIGNS) {
     children.push({
-      icon: createElement(TagLead, { label: sign.name }),
+      icon: createElement(AttributeLead, { label: sign.name }),
       label: sign.name,
       note: `${String(sign.midpointLongitude - 15)}°–${String(sign.midpointLongitude + 15)}° ecliptic · center in view`,
       value: formatSkyfieldTarget({ kind: "sign", slug: sign.slug }),

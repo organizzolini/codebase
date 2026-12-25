@@ -5,13 +5,13 @@ import type { TableColumn } from "./layout-database-table.types";
 // 🔑 Public Constants
 
 /**
- * The columns every event has.
+ * How the columns every event has are drawn, without labels.
  */
-export const BASE_COLUMNS: readonly TableColumn[] = [
-  { icon: "text", id: "name", kind: "name", label: "Name" },
-  { icon: "calendar-arrow-down", id: "start", kind: "start", label: "Start" },
-  { icon: "calendar-arrow-up", id: "end", kind: "end", label: "End" },
-  { icon: "timer", id: "duration", kind: "duration", label: "Duration" },
+export const BASE_COLUMNS: readonly Omit<TableColumn, "label">[] = [
+  { icon: "text", id: "name", kind: "name" },
+  { icon: "calendar-arrow-down", id: "start", kind: "start" },
+  { icon: "calendar-arrow-up", id: "end", kind: "end" },
+  { icon: "timer", id: "duration", kind: "duration" },
 ];
 
 /**
@@ -61,13 +61,13 @@ export const PILL_CLASS_NAME =
  * Each kind of column's width in rem.
  */
 export const COLUMN_WIDTH_REM: Readonly<Record<TableColumn["kind"], number>> = {
+  attribute: 14,
   duration: 10,
   end: 13,
   group: 18,
   name: 20,
   number: 4,
   start: 13,
-  tag: 14,
 };
 
 /**

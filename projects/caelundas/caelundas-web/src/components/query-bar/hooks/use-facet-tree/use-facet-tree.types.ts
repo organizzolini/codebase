@@ -1,9 +1,24 @@
-import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
+import type {
+  EventFieldFragment,
+  FacetFieldsFragment,
+} from "../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../use-group-query/event-groups.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🏷️ Types
+
+/** A date of an event, and the rows of its periods. */
+export interface DateEdge {
+  children: QueryCatalogOption[];
+  eventField: EventFieldFragment;
+}
+
+/** A period's row, and the date it divides. */
+export interface PeriodRow {
+  eventField: EventFieldFragment;
+  row: QueryCatalogOption;
+}
 
 /**
  * A row, and the heading it sits beneath.
@@ -23,7 +38,7 @@ export interface UseFacetTreeProperties {
   capability: "filter" | "group" | "select" | "sort";
   facets: readonly FacetFieldsFragment[];
   /**
-   * Whether the selected columns limit the tag fields listed.
+   * Whether the selected columns limit the attribute fields listed.
    */
   isLimited?: boolean;
   /**
@@ -45,7 +60,7 @@ export interface UseFacetTreeResult {
    */
   fields: EventGroupField[];
   /**
-   * The headings over the tag fields, then the Date folder.
+   * The headings over the attribute fields, then the Date folder.
    */
   items: QueryCatalogOption[];
 }

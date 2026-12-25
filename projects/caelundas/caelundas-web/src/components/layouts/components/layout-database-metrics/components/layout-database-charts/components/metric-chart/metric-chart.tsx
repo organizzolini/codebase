@@ -1,4 +1,4 @@
-import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
+import { AttributeIcon } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { ChartPlot } from "../../../chart-plot/chart-plot";
 
 import { ChartBarRow } from "./components/chart-bar-row/chart-bar-row";
@@ -65,7 +65,7 @@ export function MetricChart(
             className="flex min-w-0 items-center gap-2 font-medium"
             title={description}
           >
-            <TagIcon name={icon} />
+            <AttributeIcon name={icon} />
             <span className="truncate">{label}</span>
           </h3>
           {onSort === undefined ? null : (

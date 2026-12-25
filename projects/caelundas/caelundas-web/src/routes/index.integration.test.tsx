@@ -8,7 +8,7 @@ import {
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api/calendar-api";
 import { getRenderedRouter } from "../../testing/calendar/calendar-api/index-route/calendar-route-helpers";
-import { FIXTURE_TAGS } from "../../testing/calendar/calendar-fixture";
+import { FIXTURE_ATTRIBUTES } from "../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
   findMonthEvent,
@@ -214,7 +214,7 @@ describe("index", () => {
 
   it("says when the API holds no events at all", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
-      api: { events: [], tags: [] },
+      api: { attributes: [], events: [] },
     });
 
     await screen.findByRole("grid", { name: "March 2026" });
@@ -233,12 +233,12 @@ describe("index", () => {
     const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
     expect(error.textContent).toContain(
-      'select: No column, tag or metric is named "shade".',
+      'select: No column, attribute or metric is named "shade".',
     );
   });
 
-  it("opens a database without tags on every event, naming none", async () => {
-    const api = serveCalendarApi({ events: [], tags: [] });
+  it("opens a database without attributes on every event, naming none", async () => {
+    const api = serveCalendarApi({ attributes: [], events: [] });
 
     await renderCalendarRoute("/", { api });
     await findToolbar();
@@ -252,10 +252,10 @@ describe("index", () => {
     ).not.toContain("sign");
   });
 
-  it("opens a partly filled database on the Signs view of its own tags", async () => {
+  it("opens a partly filled database on the Signs view of its own attributes", async () => {
     await renderCalendarRoute("/", {
       api: {
-        tags: FIXTURE_TAGS.filter(
+        attributes: FIXTURE_ATTRIBUTES.filter(
           ({ id }) => id !== "body_mars" && id !== "simple-aspect",
         ),
       },
@@ -265,7 +265,7 @@ describe("index", () => {
     expect(readLinkSearch()["group"]).toStrictEqual([["sign"], ["body"]]);
   });
 
-  it("explains a first load whose tags cannot be read, and retries by reloading", async () => {
+  it("explains a first load whose attributes cannot be read, and retries by reloading", async () => {
     const api = serveCalendarApi();
 
     api.fail("The events are unavailable.");

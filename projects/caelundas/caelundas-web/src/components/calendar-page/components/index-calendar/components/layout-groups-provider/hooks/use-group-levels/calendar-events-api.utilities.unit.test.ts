@@ -39,7 +39,7 @@ describe("calendar events api", () => {
   });
 
   describe(toCalendarEventsInput, () => {
-    it("maps filtering from days and nested filter rules, stripping tag prefixes and keeping text as typed", () => {
+    it("maps filtering from days and nested filter rules, stripping attribute prefixes and keeping text as typed", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
@@ -245,7 +245,7 @@ describe("calendar events api", () => {
       ]);
     });
 
-    it("maps sorting levels, stripping tag prefixes and mapping reserved metric slugs without leaking stale fields", () => {
+    it("maps sorting levels, stripping attribute prefixes and mapping reserved metric slugs without leaking stale fields", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
@@ -272,7 +272,7 @@ describe("calendar events api", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tags"],
+                path: ["attributes"],
                 values: null,
               },
             ],
@@ -285,14 +285,14 @@ describe("calendar events api", () => {
       });
     });
 
-    it("maps selection columns, stripped tags, and metric slugs", () => {
+    it("maps selection columns, stripped attributes, and metric slugs", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
           metrics: ["events", "duration"],
           select: {
+            attributes: ["body", "simple-aspect"],
             columns: ["name", "start", "group", "duration"],
-            tags: ["body", "simple-aspect"],
           },
         }).selection,
       ).toStrictEqual([
@@ -312,7 +312,7 @@ describe("calendar events api", () => {
             metrics: ["events"],
           },
           select: {
-            tags: ["body", "simple-aspect"],
+            attributes: ["body", "simple-aspect"],
           },
         }).selection,
       ).toStrictEqual(["name", "body", "simple-aspect", "sign", "events"]);
@@ -324,8 +324,8 @@ describe("calendar events api", () => {
             metrics: ["events"],
           },
           select: {
+            attributes: ["simple-aspect"],
             columns: [],
-            tags: ["simple-aspect"],
           },
         }).selection,
       ).toStrictEqual(["name", "start", "simple-aspect", "body", "events"]);
@@ -389,6 +389,7 @@ describe("calendar events api", () => {
           eventPage: {
             nodes: [
               {
+                attributes: [],
                 durationMinutes: 60,
                 end: "2026-03-04T16:20:00.000Z",
                 groups: [],
@@ -398,7 +399,6 @@ describe("calendar events api", () => {
                 start: "2026-03-04T15:20:00.000Z",
                 startLocalDay: "2026-03-04",
                 startLocalHour: 10,
-                tags: [],
                 timezone: "America/New_York",
               },
             ],
@@ -532,6 +532,7 @@ describe("calendar events api", () => {
           eventPage: {
             nodes: [
               {
+                attributes: [],
                 durationMinutes: null,
                 end: "2026-03-04T16:20:00.000Z",
                 groups: [],
@@ -541,10 +542,10 @@ describe("calendar events api", () => {
                 start: "2026-03-04T15:20:00.000Z",
                 startLocalDay: "2026-03-04",
                 startLocalHour: 10,
-                tags: [],
                 timezone: "UTC",
               },
               {
+                attributes: [],
                 durationMinutes: null,
                 end: null,
                 groups: [],
@@ -554,7 +555,6 @@ describe("calendar events api", () => {
                 start: null,
                 startLocalDay: null,
                 startLocalHour: null,
-                tags: [],
                 timezone: "UTC",
               },
             ],
@@ -575,6 +575,7 @@ describe("calendar events api", () => {
         name: "",
       });
       expect(bare?.eventPage?.events[1]).toStrictEqual({
+        attributes: [],
         color: null,
         durationMinutes: Infinity,
         end: OPEN_END,
@@ -584,7 +585,6 @@ describe("calendar events api", () => {
         start: OPEN_START,
         startLocalDay: null,
         startLocalHour: null,
-        tags: [],
         timezone: "UTC",
       });
 

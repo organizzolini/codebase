@@ -10,7 +10,7 @@ const WITHOUT_BOUNDARIES: FilterRule = {
   values: ["temporality_boundary"],
 };
 
-// Negative on purpose: an aspect carries a tag for each of its bodies, so an
+// Negative on purpose: an aspect carries an attribute for each of its bodies, so an
 // any-of rule naming Mars would keep Moon Conjunct Mars.
 /** Aspects between the Sun and the planets only. */
 const ONLY_SUN_AND_PLANETS: readonly FilterRule[] = [

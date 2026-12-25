@@ -27,7 +27,7 @@ export interface ClusteredEvents {
  */
 export interface ClusterOptions {
   /**
-   * Each group's color by its tag, which a cluster is drawn in; the first event's when absent.
+   * Each group's color by its attribute, which a cluster is drawn in; the first event's when absent.
    */
   colors?: ReadonlyMap<string, string> | undefined;
   /**

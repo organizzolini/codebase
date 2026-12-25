@@ -6,7 +6,7 @@ import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated
 
 // 🔑 Public Constants
 
-/** Joins a tag key's field and value slugs. */
+/** Joins an attribute key's field and value slugs. */
 export const PATH_SEPARATOR = "_";
 
 /** Separates a field's name from its value's where a person reads them. */
@@ -87,9 +87,9 @@ export const CALENDAR_EVENT_COLUMNS = new Set([
 ]);
 
 /**
- * Columns excluded when mapping `extras.columns` entries to tag selection.
+ * Columns excluded when mapping `extras.columns` entries to attribute selection.
  */
-export const CALENDAR_NON_TAG_COLUMNS = new Set([
+export const CALENDAR_NON_ATTRIBUTE_COLUMNS = new Set([
   ...CALENDAR_EVENT_COLUMNS,
   "group",
   "number",

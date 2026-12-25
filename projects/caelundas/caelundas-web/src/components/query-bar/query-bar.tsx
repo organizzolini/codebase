@@ -62,7 +62,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     sorting: query.value.sorting?.levels,
   });
   const sky = useSkyRows({ layout });
-  const grouping = useGroupCapabilities(layout);
+  const grouping = useGroupCapabilities(layout, facets);
 
   // 🏗 Setup
   const dates = date === undefined ? [] : [toDateFacet(date)];

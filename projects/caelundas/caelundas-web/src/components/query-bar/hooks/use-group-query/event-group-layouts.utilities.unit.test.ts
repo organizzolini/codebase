@@ -17,9 +17,9 @@ const sign = ["sign"];
 
 describe("event group layouts utilities", () => {
   describe(isOfferedGroup, () => {
-    it.each(LAYOUT_NAMES)("offers every tag field in %s", (layout) => {
+    it.each(LAYOUT_NAMES)("offers every attribute field in %s", (layout) => {
       expect(isOfferedGroup("planet", layout)).toBe(true);
-      expect(isOfferedGroup("tags", layout)).toBe(true);
+      expect(isOfferedGroup("attributes", layout)).toBe(true);
     });
 
     it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
@@ -74,7 +74,7 @@ describe("event group layouts utilities", () => {
       }
     });
 
-    it("is true for weekday, hour, a tag level, and no level", () => {
+    it("is true for weekday, hour, an attribute level, and no level", () => {
       expect(isComparable([])).toBe(true);
       expect(isComparable([hour, ["end_hour"]])).toBe(true);
       expect(isComparable([["weekday"], planet, sign])).toBe(true);

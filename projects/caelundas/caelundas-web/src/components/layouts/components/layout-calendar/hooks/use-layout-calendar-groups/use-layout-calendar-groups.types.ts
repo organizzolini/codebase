@@ -38,11 +38,11 @@ export interface KeyedGroupsView {
    */
   colorOf: ((event: CalendarEventRecord) => null | string) | undefined;
   /**
-   * The groups' colors by tag id; none when colors are off.
+   * The groups' colors by attribute id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
   /**
-   * The tag fields and derived fields the grouping names.
+   * The attribute fields and derived fields the grouping names.
    */
   fields: readonly EventGroupField[];
   /**

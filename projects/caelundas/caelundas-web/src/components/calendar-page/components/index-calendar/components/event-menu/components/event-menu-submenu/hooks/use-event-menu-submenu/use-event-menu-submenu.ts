@@ -3,7 +3,7 @@ import { createElement, useCallback } from "react";
 import { ContextMenuCheckboxItem } from "@codebase/presentation";
 
 import { DIRECTION_MARKS } from "../../event-menu-submenu.constants";
-import { useEventTagChanges } from "../use-event-tag-changes/use-event-tag-changes";
+import { useEventAttributeChanges } from "../use-event-attribute-changes/use-event-attribute-changes";
 
 import type { EventQueryItem } from "../../../../event-menu.types";
 import type { UseEventMenuSubmenuResult } from "./use-event-menu-submenu.types";
@@ -13,11 +13,11 @@ import type { ReactElement } from "react";
 // 🧩 Hook
 
 /**
- * Gives the event submenu's fields and values, tag change diffing, and timing item renderer.
+ * Gives the event submenu's fields and values, attribute change diffing, and timing item renderer.
  */
 export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   // 🪝 Hooks
-  const { toEventTagChanges } = useEventTagChanges();
+  const { toEventAttributeChanges } = useEventAttributeChanges();
 
   // 🏗 Setup
 
@@ -51,7 +51,7 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
       ),
     [],
   );
-  const toEventTagTree = useCallback(
+  const toEventAttributeTree = useCallback(
     (items: readonly EventQueryItem[]): QueryMenuNode[] => {
       const fields: QueryMenuNode[] = [];
       let values: QueryMenuNode[] = [];
@@ -59,13 +59,16 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
       // A field's row comes first, then the values it holds.
       for (const [index, item] of items.entries()) {
         if (item.depth) {
-          values.push(toEventTagNode(item));
+          values.push(toEventAttributeNode(item));
           continue;
         }
 
         values = [];
         fields.push(
-          toEventTagNode(item, items[index + 1]?.depth ? values : undefined),
+          toEventAttributeNode(
+            item,
+            items[index + 1]?.depth ? values : undefined,
+          ),
         );
       }
 
@@ -79,8 +82,8 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
   // 🎁 Result
   return {
     renderTimingItem,
-    toEventTagChanges,
-    toEventTagTree,
+    toEventAttributeChanges,
+    toEventAttributeTree,
   };
 }
 
@@ -89,7 +92,7 @@ export function useEventMenuSubmenu(): UseEventMenuSubmenuResult {
 /**
  * One row as the shared menu draws it: a branch takes only its own box, so what lies beneath stays open to a pick.
  */
-function toEventTagNode(
+function toEventAttributeNode(
   item: Readonly<EventQueryItem>,
   children?: QueryMenuNode[],
 ): QueryMenuNode {

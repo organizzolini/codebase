@@ -1,7 +1,7 @@
 import { Crosshair, EyeOff, X } from "lucide-react";
 import { createElement, useEffect, useRef as useReference } from "react";
 
-import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import {
   formatSkyfieldTarget,
   nameSkyfieldTarget,
@@ -54,7 +54,7 @@ export function useSkyfieldFocus(
     }
 
     return target.kind === "body" || target.kind === "sign"
-      ? createElement(TagLead, { label: name })
+      ? createElement(AttributeLead, { label: name })
       : createElement(SKYFIELD_TARGET_ICONS[target.kind], {
           "aria-hidden": "true",
         });

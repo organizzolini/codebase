@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 import { useEventColors } from "../use-event-colors/use-event-colors";
 
-import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
+import { usePaintAttributes } from "./hooks/use-paint-attributes/use-paint-attributes";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
 
 import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
@@ -25,7 +25,7 @@ import type {
 export function useColorSchemes(): UseColorSchemesResult {
   // 🪝 Hooks
   const { paintValues } = usePaintValues();
-  const { paintTags } = usePaintTags();
+  const { paintAttributes } = usePaintAttributes();
   const { getEventColor } = useEventColors();
 
   // 🏗 Setup
@@ -44,7 +44,7 @@ export function useColorSchemes(): UseColorSchemesResult {
         const painter =
           field?.isDerived === true
             ? paintValues(field)
-            : paintTags(level, painted, used);
+            : paintAttributes(level, painted, used);
 
         used += painter.tops;
         painters.push(painter);
@@ -76,7 +76,7 @@ export function useColorSchemes(): UseColorSchemesResult {
         legend: painters[0].legend,
       };
     },
-    [getEventColor, paintTags, paintValues],
+    [getEventColor, paintAttributes, paintValues],
   );
 
   // ♻️ Lifecycle

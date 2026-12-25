@@ -29,7 +29,7 @@ import { installRecordingContext } from "../../browser/recording-context";
 import { dateParameter } from "../../event-filters";
 import { readLinkSearch, renderCalendarRoute } from "../../render-route";
 
-import { drawTargetSky, SKY_EVENTS, SKY_TAGS } from "./calendar-sky";
+import { drawTargetSky, SKY_ATTRIBUTES, SKY_EVENTS } from "./calendar-sky";
 
 import type { SkyfieldHitItem } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index.types";
 import type { SkyfieldCameraPose } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.types";
@@ -152,7 +152,11 @@ export async function renderSky(link: string): Promise<void> {
   installRecordingContext();
 
   await renderCalendarRoute(link, {
-    api: { events: SKY_EVENTS, skyfield: drawTargetSky, tags: SKY_TAGS },
+    api: {
+      attributes: SKY_ATTRIBUTES,
+      events: SKY_EVENTS,
+      skyfield: drawTargetSky,
+    },
   });
   // The bodies arrive once the events have been scanned.
   await waitFor(() => {

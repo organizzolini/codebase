@@ -156,7 +156,7 @@ describe("events api", () => {
       ["JSON with neither data nor errors", 200, "{}"],
       ["a page", 404, "<!DOCTYPE html>"],
       ["JSON with no GraphQL error", 404, '{"message":"Not Found"}'],
-      ["data with a failed status", 500, '{"data":{"tags":[]}}'],
+      ["data with a failed status", 500, '{"data":{"attributes":[]}}'],
     ])(
       "names the status when the answer is %s (%i)",
       async (_answer, status, body) => {
@@ -174,10 +174,15 @@ describe("events api", () => {
       expect.hasAssertions();
 
       stubFetch(
-        Response.json({ errors: [{ message: "bad tag" }] }, { status: 400 }),
+        Response.json(
+          { errors: [{ message: "bad attribute" }] },
+          { status: 400 },
+        ),
       );
 
-      await expect(queryApi(AttributesDocument, {})).rejects.toThrow("bad tag");
+      await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
+        "bad attribute",
+      );
     });
 
     describe("reads through the client", () => {
@@ -280,7 +285,10 @@ describe("events api", () => {
       note: "",
       parents: null,
       section: null,
+      valueType: null,
     };
+    const step = (slug: string, name: string): { name: string; slug: string } =>
+      ({ name, slug }) as const;
     const under = (slug: string): { parents: { slug: string }[] } => ({
       parents: [{ slug }],
     });
@@ -300,16 +308,25 @@ describe("events api", () => {
       {
         ...row,
         ...under("root_event"),
-        groupingSteps: [{ slug: "day" }, { slug: "year" }, { slug: "decade" }],
+        groupingSteps: [
+          step("decade", "Decade"),
+          step("year", "Year"),
+          step("day", "Day"),
+        ],
         name: "Start",
         slug: "start",
+        valueType: "DATE" as const,
       },
       {
         ...row,
         ...under("root_event"),
-        groupingSteps: [{ slug: "end_century" }, { slug: "end_weekday" }],
+        groupingSteps: [
+          step("end_century", "Century"),
+          step("end_weekday", "Weekday"),
+        ],
         name: "End",
         slug: "end",
+        valueType: "DATE" as const,
       },
       {
         ...row,
@@ -356,7 +373,7 @@ describe("events api", () => {
       });
     });
 
-    it("lists start's and end's steps as date groups, longest first, and no root", () => {
+    it("lists start's and end's steps as date groups, in the answer's order, and no root", () => {
       expect.hasAssertions();
 
       const facets = toFacets(rows);
@@ -370,6 +387,14 @@ describe("events api", () => {
         ["end_weekday", "End / Weekday"],
       ]);
       expect(facets[1]).toStrictEqual({
+        eventField: {
+          icon: null,
+          isSelectable: true,
+          isSortable: true,
+          name: "Start",
+          note: null,
+          slug: "start",
+        },
         icon: "calendar-range",
         id: "decade",
         isDefaultGroup: false,
@@ -380,8 +405,75 @@ describe("events api", () => {
         isSortable: false,
         name: "Start / Decade",
         note: "The decade an event starts in",
+        period: "decade",
+        periodName: "Decade",
         section: null,
         values: [],
+      });
+    });
+
+    it("names a date group as the answer does, a period it has never heard of among them", () => {
+      expect.hasAssertions();
+
+      const facets = toFacets([
+        { ...row, name: "Event", slug: "root_event" },
+        {
+          ...row,
+          ...under("root_event"),
+          groupingSteps: [
+            step("weekday", "Day of Week"),
+            step("quarter", "Quarter"),
+          ],
+          name: "Beginning",
+          note: "When it begins.",
+          slug: "start",
+          valueType: "DATE" as const,
+        },
+      ]);
+
+      expect(
+        facets.map(({ icon, isFilterable, name, note }) => [
+          name,
+          icon,
+          note,
+          isFilterable,
+        ]),
+      ).toStrictEqual([
+        [
+          "Beginning / Day of Week",
+          "calendar-check",
+          "The day of the week an event starts on",
+          true,
+        ],
+        ["Beginning / Quarter", "calendar", "When it begins.", false],
+      ]);
+    });
+
+    it("keeps a stepped attribute out of the menus its column is in", () => {
+      expect.hasAssertions();
+
+      const [duration] = toFacets([
+        { ...row, name: "Event", slug: "root_event" },
+        {
+          ...row,
+          ...under("root_event"),
+          groupingSteps: [step("duration_day", "Day")],
+          name: "Length",
+          slug: "duration",
+          valueType: "CATEGORY" as const,
+        },
+      ]);
+
+      expect(duration).toMatchObject({
+        eventField: {
+          isSelectable: true,
+          isSortable: true,
+          name: "Length",
+          slug: "duration",
+        },
+        isDerived: false,
+        isSelectable: false,
+        isSortable: false,
       });
     });
   });
@@ -460,23 +552,23 @@ describe("events api", () => {
     });
 
     describe(toEventSelectInput, () => {
-      it("splits the columns shown into event columns and tags", () => {
+      it("splits the columns shown into event columns and attributes", () => {
         expect(
           toEventSelectInput(["name", "body", "venus", "duration"], false),
         ).toStrictEqual({
+          attributes: ["body", "venus"],
           columns: ["name", "duration"],
-          tags: ["body", "venus"],
         });
       });
 
-      it("selects the default columns and no tag when the link names none", () => {
+      it("selects the default columns and no attribute when the link names none", () => {
         expect(toEventSelectInput(undefined, false)).toStrictEqual({
+          attributes: [],
           columns: ["name", "start", "end"],
-          tags: [],
         });
       });
 
-      it("leaves the tags whole when colors are on, which read them", () => {
+      it("leaves the attributes whole when colors are on, which read them", () => {
         expect(toEventSelectInput(["name", "body"], true)).toStrictEqual({
           columns: ["name"],
         });
@@ -493,21 +585,21 @@ describe("events api", () => {
     const lost = (): Response => {
       throw new TypeError("Failed to fetch");
     };
-    const tags = (): Response =>
+    const attributes = (): Response =>
       Response.json({ data: { attributes: { attributes: [] } } });
 
     it.each([
       ["a server error", down],
       ["a network failure", lost],
     ])("reads again twice after %s", async (_, failure) => {
-      const stub = stubAnswers(failure, failure, tags);
+      const stub = stubAnswers(failure, failure, attributes);
 
       await expect(findFacets(client)).resolves.toStrictEqual([]);
       expect(stub).toHaveBeenCalledTimes(3);
     });
 
     it("gives up after the third server error", async () => {
-      const stub = stubAnswers(down, down, down, tags);
+      const stub = stubAnswers(down, down, down, attributes);
 
       await expect(findFacets(client)).rejects.toThrow(
         "The calendar service is unavailable (503).",
@@ -518,7 +610,7 @@ describe("events api", () => {
     it("never reads again after an error the API reports", async () => {
       const stub = stubAnswers(
         () => Response.json({ errors: [{ message: "no window" }] }),
-        tags,
+        attributes,
       );
 
       await expect(findFacets(client)).rejects.toThrow("no window");

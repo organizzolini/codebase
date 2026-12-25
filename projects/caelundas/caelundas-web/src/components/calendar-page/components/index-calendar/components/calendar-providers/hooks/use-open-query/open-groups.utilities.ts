@@ -46,7 +46,7 @@ export function keepOpenGroups(ids: readonly string[]): string[] {
   );
 }
 
-// Assumes no key holds "/<n>:": derived period keys never do, and tag ids were not checked for it.
+// Assumes no key holds "/<n>:": derived period keys never do, and attribute ids were not checked for it.
 /**
  * The id of a group's parent, without its last level; the empty id at the top level.
  */

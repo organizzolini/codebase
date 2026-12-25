@@ -21,6 +21,7 @@ query Attributes(
 fragment AttributeFields on Attribute {
   count
   groupingSteps {
+    name
     slug
   }
   icon
@@ -36,4 +37,5 @@ fragment AttributeFields on Attribute {
   }
   section
   slug
+  valueType
 }

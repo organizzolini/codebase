@@ -113,7 +113,7 @@ describe("group pages api", () => {
   });
 
   describe(toOpenGroupCall, () => {
-    it("removes one level per opened tag step, adds IS_ANY_OF filters, and ensures events metric", () => {
+    it("removes one level per opened attribute step, adds IS_ANY_OF filters, and ensures events metric", () => {
       const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],

@@ -6,7 +6,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
-import { FIXTURE_TAGS } from "../../../testing/calendar/calendar-fixture";
+import { FIXTURE_ATTRIBUTES } from "../../../testing/calendar/calendar-fixture";
 import {
   AttributesDocument,
   SkyfieldDocument,
@@ -31,7 +31,7 @@ describe("events api", () => {
     client.clear();
   });
 
-  it("reads the tags", async () => {
+  it("reads the attributes", async () => {
     expect.hasAssertions();
 
     serveGraphqlApi(
@@ -70,21 +70,21 @@ describe("events api", () => {
     const api = serveCalendarApi({
       events: [
         {
+          attributeIds: [],
           end: "2026-01-10T00:00:00.000Z",
           id: "e1",
           name: "First",
           note: "",
           start: period.start,
-          tagIds: [],
           timezone: "America/Chicago",
         },
         {
+          attributeIds: [],
           end: "2026-02-15T00:00:00.000Z",
           id: "e2",
           name: "Last",
           note: "",
           start: period.end,
-          tagIds: [],
           timezone: "America/Chicago",
         },
       ],
@@ -115,12 +115,12 @@ describe("events api", () => {
     const api = serveCalendarApi({
       events: [
         {
+          attributeIds: ["body_sun"],
           end: period.start,
           id: "e1",
           name: "s",
           note: "d",
           start: period.start,
-          tagIds: ["body_sun"],
           timezone: "UTC",
         },
       ],
@@ -152,12 +152,12 @@ describe("events api", () => {
     const api = serveCalendarApi({
       events: [
         {
+          attributeIds: [],
           end: period.start,
           id: "e1",
           name: "s",
           note: "d",
           start: period.start,
-          tagIds: [],
           timezone: "UTC",
         },
       ],
@@ -168,7 +168,7 @@ describe("events api", () => {
     } = await findEventPage(client, {
       days: DAYS,
       page: PAGE,
-      select: { columns: ["start"], tags: [] },
+      select: { attributes: [], columns: ["start"] },
     });
 
     expect(api.requests.calendarEvents[0]).toMatchObject({
@@ -229,17 +229,17 @@ describe("events api", () => {
     expect.hasAssertions();
 
     const api = serveCalendarApi({
-      tags: [
-        ...FIXTURE_TAGS,
+      attributes: [
+        ...FIXTURE_ATTRIBUTES,
         {
           hiddenFrom: ["filter", "group"],
-          id: "hidden_tag",
+          id: "hidden_attribute",
           name: "Hidden",
           parentId: null,
         },
         {
           hiddenFrom: ["filter"],
-          id: "group_only_tag",
+          id: "group_only_attribute",
           name: "Group Only",
           parentId: null,
         },
@@ -277,9 +277,9 @@ describe("events api", () => {
             values: ["2026-03-01", "2026-03-31"],
           },
           {
-            field: "group_only_tag",
+            field: "group_only_attribute",
             operator: "IS_NONE_OF",
-            values: ["group_only_tag"],
+            values: ["group_only_attribute"],
           },
         ],
         pagination: { page: 1, size: 2 },
@@ -309,9 +309,9 @@ describe("events api", () => {
         {
           filtering: [
             {
-              field: "hidden_tag",
+              field: "hidden_attribute",
               operator: "IS_ANY_OF",
-              values: ["hidden_tag"],
+              values: ["hidden_attribute"],
             },
           ],
         },
@@ -328,9 +328,9 @@ describe("events api", () => {
               values: ["2020-01-01", "2020-01-02"],
             },
             {
-              field: "hidden_tag",
+              field: "hidden_attribute",
               operator: "IS_ANY_OF",
-              values: ["hidden_tag"],
+              values: ["hidden_attribute"],
             },
           ],
         },
@@ -342,31 +342,31 @@ describe("events api", () => {
     expect.hasAssertions();
 
     serveCalendarApi({
-      events: [],
-      tags: [
-        ...FIXTURE_TAGS,
+      attributes: [
+        ...FIXTURE_ATTRIBUTES,
         {
           hiddenFrom: ["filter", "group"],
-          id: "hidden_filter_tag",
+          id: "hidden_filter_attribute",
           name: "Hidden Filter",
           parentId: null,
         },
         {
           hiddenFrom: ["group"],
-          id: "no_group_tag",
+          id: "no_group_attribute",
           name: "No Group",
           parentId: null,
         },
         {
           hiddenFrom: ["select"],
-          id: "no_select_tag",
+          id: "no_select_attribute",
           name: "No Select",
           parentId: null,
         },
       ],
+      events: [],
     });
 
-    // Finding 1: non-filterable field and value are accepted; tag: prefix and unknown tag still fail on empty events
+    // Finding 1: non-filterable field and value are accepted; attribute: prefix and unknown attribute still fail on empty events
     await expect(
       readCalendarEvents(client, [
         {
@@ -377,9 +377,9 @@ describe("events api", () => {
               values: ["2020-01-01", "2020-01-02"],
             },
             {
-              field: "hidden_filter_tag",
+              field: "hidden_filter_attribute",
               operator: "IS_ANY_OF",
-              values: ["hidden_filter_tag"],
+              values: ["hidden_filter_attribute"],
             },
           ],
         },
@@ -392,7 +392,7 @@ describe("events api", () => {
           filtering: [
             {
               operator: "IS_ANY_OF",
-              values: ["hidden_filter_tag"],
+              values: ["hidden_filter_attribute"],
             },
           ],
         },
@@ -404,14 +404,14 @@ describe("events api", () => {
         {
           filtering: [
             {
-              field: "tag:body",
+              field: "attribute:body",
               operator: "IS_ANY_OF",
               values: ["body_mars"],
             },
           ],
         },
       ]),
-    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+    ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
@@ -420,12 +420,12 @@ describe("events api", () => {
             {
               field: "body",
               operator: "IS_ANY_OF",
-              values: ["tag:body_mars"],
+              values: ["attribute:body_mars"],
             },
           ],
         },
       ]),
-    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+    ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
@@ -435,9 +435,9 @@ describe("events api", () => {
               combinator: "OR",
               items: [
                 {
-                  field: "hidden_filter_tag",
+                  field: "hidden_filter_attribute",
                   operator: "IS_ANY_OF",
-                  values: ["hidden_filter_tag"],
+                  values: ["hidden_filter_attribute"],
                 },
               ],
             },
@@ -453,7 +453,7 @@ describe("events api", () => {
             {
               field: "text",
               operator: "CONTAINS",
-              values: ["tag:mars"],
+              values: ["attribute:mars"],
             },
           ],
         },
@@ -465,79 +465,83 @@ describe("events api", () => {
         {
           filtering: [
             {
-              field: "unknown_tag",
+              field: "unknown_attribute",
               operator: "IS_ANY_OF",
-              values: ["unknown_tag"],
+              values: ["unknown_attribute"],
             },
           ],
         },
       ]),
-    ).rejects.toThrow('Unknown tag "unknown_tag"');
+    ).rejects.toThrow('Unknown attribute "unknown_attribute"');
 
-    // Finding 2: grouping validates every level (empty level, tag: prefix, unknown tag, isGroupable)
+    // Finding 2: grouping validates every level (empty level, attribute: prefix, unknown attribute, isGroupable)
     await expect(
       readCalendarEvents(client, [{ grouping: [["body"], []] }]),
     ).rejects.toThrow("at least one");
 
     await expect(
-      readCalendarEvents(client, [{ grouping: [["body"], ["tag:sign"]] }]),
-    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+      readCalendarEvents(client, [
+        { grouping: [["body"], ["attribute:sign"]] },
+      ]),
+    ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
-        { grouping: [["body"], ["unknown_group_tag"]] },
+        { grouping: [["body"], ["unknown_group_attribute"]] },
       ]),
-    ).rejects.toThrow('Unknown grouping entry "unknown_group_tag"');
+    ).rejects.toThrow('Unknown grouping entry "unknown_group_attribute"');
 
     await expect(
-      readCalendarEvents(client, [{ grouping: [["body"], ["no_group_tag"]] }]),
+      readCalendarEvents(client, [
+        { grouping: [["body"], ["no_group_attribute"]] },
+      ]),
     ).rejects.toThrow(
-      "The tag no_group_tag cannot be grouped by: its isGroupable flag is off.",
+      "The attribute no_group_attribute cannot be grouped by: its isGroupable flag is off.",
     );
 
-    // Finding 2: selection validates tag: prefix, unknown tag, and isSelectable
+    // Finding 2: selection validates attribute: prefix, unknown attribute, and isSelectable
     await expect(
-      readCalendarEvents(client, [{ selection: ["tag:body"] }]),
-    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+      readCalendarEvents(client, [{ selection: ["attribute:body"] }]),
+    ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
-      readCalendarEvents(client, [{ selection: ["unknown_select_tag"] }]),
-    ).rejects.toThrow('Unknown selection "unknown_select_tag"');
+      readCalendarEvents(client, [{ selection: ["unknown_select_attribute"] }]),
+    ).rejects.toThrow('Unknown selection "unknown_select_attribute"');
 
     await expect(
-      readCalendarEvents(client, [{ selection: ["no_select_tag"] }]),
+      readCalendarEvents(client, [{ selection: ["no_select_attribute"] }]),
     ).rejects.toThrow(
-      "The tag no_select_tag cannot be selected: its isSelectable flag is off.",
+      "The attribute no_select_attribute cannot be selected: its isSelectable flag is off.",
     );
 
     await expect(
       readCalendarEvents(client, [
         {
-          sorting: [{ field: "tag:body", order: "ASCENDING" }],
+          sorting: [{ field: "attribute:body", order: "ASCENDING" }],
         },
       ]),
-    ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
+    ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
         {
-          sorting: [{ field: "unknown_sort_tag", order: "ASCENDING" }],
+          sorting: [{ field: "unknown_sort_attribute", order: "ASCENDING" }],
         },
       ]),
-    ).rejects.toThrow('Unknown tag "unknown_sort_tag"');
+    ).rejects.toThrow('Unknown attribute "unknown_sort_attribute"');
 
     await expect(
       readCalendarEvents(client, [{ grouping: [["body_south-lunar-node"]] }]),
     ).rejects.toThrow('Unknown grouping entry "body_south-lunar-node"');
   });
 
-  it("groups and filters by week and preserves mixed METRIC + TAG sort priority", async () => {
+  it("groups and filters by week and preserves mixed METRIC + ATTRIBUTE sort priority", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
 
     // Finding 3: week grouping emits Sunday-anchored keys and filtering matches the same weeks
-    const [weekGroups, weekFiltered, metricThenTag, tagThenMetric] =
+    const [weekGroups, weekFiltered, metricThenAttribute, attributeThenMetric] =
       await readCalendarEvents(client, [
         {
           filtering: [
@@ -559,7 +563,7 @@ describe("events api", () => {
             },
           ],
         },
-        // Finding 7: METRIC precedes TAG -> Mercury Retrograde (long duration) sorts before instant events
+        // Finding 7: METRIC precedes ATTRIBUTE -> Mercury Retrograde (long duration) sorts before instant events
         {
           filtering: [
             {
@@ -573,7 +577,7 @@ describe("events api", () => {
             { field: "body", order: "ASCENDING" },
           ],
         },
-        // TAG precedes METRIC -> body ASC sorts by rank: Sun, Mercury, Venus
+        // ATTRIBUTE precedes METRIC -> body ASC sorts by rank: Sun, Mercury, Venus
         {
           filtering: [
             {
@@ -602,7 +606,7 @@ describe("events api", () => {
       weekFiltered?.eventPage?.events.map((event) => event.id),
     ).toStrictEqual(["event-mars-conjunct-venus"]);
     expect(
-      metricThenTag?.eventPage?.events.map((event) => event.id),
+      metricThenAttribute?.eventPage?.events.map((event) => event.id),
     ).toStrictEqual([
       "event-mercury-retrograde",
       "event-sun-ingress-aries",
@@ -610,7 +614,7 @@ describe("events api", () => {
       "event-venus-ingress-aries",
     ]);
     expect(
-      tagThenMetric?.eventPage?.events.map((event) => event.id),
+      attributeThenMetric?.eventPage?.events.map((event) => event.id),
     ).toStrictEqual([
       "event-sun-ingress-aries",
       "event-mercury-retrograde",

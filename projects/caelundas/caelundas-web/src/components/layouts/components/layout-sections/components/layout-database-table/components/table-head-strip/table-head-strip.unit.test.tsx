@@ -9,7 +9,7 @@ import type { TableColumn } from "../../layout-database-table.types";
 const COLUMNS: TableColumn[] = [
   { icon: "hash", id: "number", kind: "number", label: "#" },
   { icon: "text", id: "name", kind: "name", label: "Name" },
-  { id: "tag", kind: "tag", label: "Venus", prefix: "venus" },
+  { id: "attribute", kind: "attribute", label: "Venus", prefix: "venus" },
 ];
 
 describe(TableHeadStrip, () => {
@@ -46,7 +46,9 @@ describe(TableHeadStrip, () => {
       "Venus",
     ]);
     expect(
-      heads.every((head) => head.querySelector("[data-testid='tag-lead']")),
+      heads.every((head) =>
+        head.querySelector("[data-testid='attribute-lead']"),
+      ),
     ).toBe(true);
   });
 

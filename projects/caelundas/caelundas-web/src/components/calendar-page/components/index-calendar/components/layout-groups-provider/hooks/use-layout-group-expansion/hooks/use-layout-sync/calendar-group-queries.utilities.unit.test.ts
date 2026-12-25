@@ -3,10 +3,7 @@ import { describe, expect, it } from "vitest";
 import { filterRule } from "../../../../../../../../../../../testing/event-filters";
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
-import {
-  BASE_COLUMNS,
-  GROUP_COLUMN,
-} from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import { GROUP_COLUMN } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
 import {
   toCalendarInputQuery,
@@ -27,12 +24,17 @@ const METRIC_OPTIONS = {
   readMetrics: ["events", "duration"],
   sort: undefined,
 } as const;
-const NAME_COLUMN = BASE_COLUMNS[0];
+const NAME_COLUMN = {
+  icon: "text",
+  id: "name",
+  kind: "name",
+  label: "Name",
+} as const;
 const TABLE_OPTIONS: ToTableQueryOptions = {
   anchor: new Date("2026-03-15T12:00:00.000Z"),
   grouping: [["year"]],
   hasColors: true,
-  shown: [GROUP_COLUMN, ...BASE_COLUMNS.slice(0, 1)],
+  shown: [GROUP_COLUMN, NAME_COLUMN],
 };
 
 // The grid of March, its first cell to its last, and its weeks.
@@ -181,7 +183,7 @@ describe("calendar group queries utilities", () => {
     it("reads the days of the range, the grouping, and the ids of the columns the table counts", () => {
       expect(toTableQuery(TABLE_OPTIONS)).toStrictEqual({
         days: ["2026-03-01", "2026-03-31"],
-        extras: { columns: ["group", NAME_COLUMN?.id] },
+        extras: { columns: ["group", NAME_COLUMN.id] },
         filter: toEventFilterInput(undefined),
         grouping: [["year"]],
         page: 1,
@@ -206,7 +208,7 @@ describe("calendar group queries utilities", () => {
       });
     });
 
-    it("selects the columns the link names, and every tag when the events are colored", () => {
+    it("selects the columns the link names, and every attribute when the events are colored", () => {
       expect(
         toTableQuery({ ...TABLE_OPTIONS, columnIds: ["name", "duration"] })
           .select,
@@ -217,11 +219,13 @@ describe("calendar group queries utilities", () => {
           columnIds: ["name", "duration"],
           hasColors: false,
         }).select,
-      ).toStrictEqual({ columns: ["name", "duration"], tags: [] });
+      ).toStrictEqual({ attributes: [], columns: ["name", "duration"] });
     });
 
     it("reads by the filter as the API's input, and the sort it is given", () => {
-      const filter = [filterRule("tag-body", "IS_ANY_OF", ["tag-venus"])];
+      const filter = [
+        filterRule("attribute-body", "IS_ANY_OF", ["attribute-venus"]),
+      ];
       const query = toTableQuery({
         ...TABLE_OPTIONS,
         filter: toEventFilterInput(filter),

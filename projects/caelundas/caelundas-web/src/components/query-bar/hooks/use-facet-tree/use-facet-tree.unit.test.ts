@@ -250,8 +250,8 @@ describe(useFacetTree, () => {
     ]);
   });
 
-  it("lists the edges and their periods in picker order, whatever order the facets arrive in", () => {
-    const [dates] = build("group", DERIVED_FACETS.toReversed());
+  it("lists the edges and their periods in the answer's order", () => {
+    const [dates] = build("group", DERIVED_FACETS);
     const [start] = dates?.children ?? [];
 
     expect(dates?.children?.map((row) => row.name)).toStrictEqual([
@@ -280,7 +280,7 @@ describe(useFacetTree, () => {
     expect(build("group", [])).toStrictEqual([]);
   });
 
-  it("lists the Date folder alone without tag fields", () => {
+  it("lists the Date folder alone without attribute fields", () => {
     const rows = build("group", DERIVED_FACETS);
 
     expect(rows.map((row) => row.name)).toStrictEqual(["Date"]);

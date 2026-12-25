@@ -23,7 +23,7 @@ describe("use-metric-catalog utilities", () => {
       expect(isMetricName(CATALOG, "total-duration")).toBe(true);
     });
 
-    it("takes no tag for a metric, whatever its name looks like", () => {
+    it("takes no attribute for a metric, whatever its name looks like", () => {
       for (const name of [
         "event-subtype",
         "year-division",
@@ -36,7 +36,7 @@ describe("use-metric-catalog utilities", () => {
   });
 
   describe(dropMetricSorts, () => {
-    it("keeps the tag sorts and the column ones, in order", () => {
+    it("keeps the attribute sorts and the column ones, in order", () => {
       const sort = ["event-subtype", "unique-names", "duration", "events"].map(
         (field) => ({ field, order: "ASCENDING" as const }),
       );

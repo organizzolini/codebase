@@ -302,7 +302,7 @@ function toQueries(
     days: toDays(context.read),
     filter: context.filter,
     grouping: toQueriedGrouping(context),
-    // The table selects its columns and their values, and every tag when colors read them; other layouts select nothing.
+    // The table selects its columns and their values, and every attribute when colors read them; other layouts select nothing.
     select:
       search.layout === "table"
         ? toEventSelectInput(

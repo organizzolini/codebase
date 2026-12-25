@@ -59,7 +59,7 @@ describe("calendar query rules", () => {
       ]);
     });
 
-    it("names only the tags there are", () => {
+    it("names only the attributes there are", () => {
       expect(
         view(
           [
@@ -73,7 +73,7 @@ describe("calendar query rules", () => {
           "signs",
         ),
       ).toStrictEqual({
-        // No boundary moment is tagged, so none needs omitting.
+        // No moment carries Boundary, so none needs omitting.
         filter: [
           filterRule("event-subtype", "IS_ANY_OF", [
             "event-subtype_sign-transit",
@@ -93,7 +93,7 @@ describe("calendar query rules", () => {
       expect(view(["eclipse_solar"], "eclipses")).toBeUndefined();
     });
 
-    it("changes nothing when the database has every tag", () => {
+    it("changes nothing when the database has every attribute", () => {
       const known = new Set(
         VIEWS.flatMap(({ search }) => [
           ...(search.filter ?? []).flatMap(({ field, values }) => [

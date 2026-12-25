@@ -10,7 +10,7 @@ import {
   monthParameter,
 } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
-import { FIXTURE_TAGS } from "../../calendar-fixture";
+import { FIXTURE_ATTRIBUTES } from "../../calendar-fixture";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
@@ -355,7 +355,7 @@ describe("index", () => {
     // While the loader runs, its grouping is still the default's, which the strip would name by its internal id.
     let sawInternalId = false;
     const observer = new MutationObserver(() => {
-      sawInternalId ||= document.body.textContent.includes("tags");
+      sawInternalId ||= document.body.textContent.includes("attributes");
     });
 
     observer.observe(document.body, {
@@ -483,7 +483,7 @@ describe("index", () => {
     });
   });
 
-  it("filters and sorts by an event's tags from its right-click menu in the month, which lists no timing to group by", async () => {
+  it("filters and sorts by an event's attributes from its right-click menu in the month, which lists no timing to group by", async () => {
     await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
     const router = getRenderedRouter();
 
@@ -537,17 +537,17 @@ describe("index", () => {
     expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
 
-  it("shows the API's refusal of a tag sort, keeping the link", async () => {
+  it("shows the API's refusal of an attribute sort, keeping the link", async () => {
     const sort = [{ field: "simple-aspect_square", order: "ASCENDING" }];
 
     await renderCalendarRoute(
       `/?${dateParameter("2026-03-01")}&sort=${encodeURIComponent(JSON.stringify(sort))}`,
       {
         api: {
-          tags: FIXTURE_TAGS.map((tag) =>
-            tag.id === "simple-aspect_square"
-              ? { ...tag, hiddenFrom: ["sort"] }
-              : tag,
+          attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
+            attribute.id === "simple-aspect_square"
+              ? { ...attribute, hiddenFrom: ["sort"] }
+              : attribute,
           ),
         },
       },
@@ -559,15 +559,17 @@ describe("index", () => {
     expect(router.state.location.search).toHaveProperty("sort", sort);
   });
 
-  it("shows the API's refusal of a tag column, keeping the link", async () => {
+  it("shows the API's refusal of an attribute column, keeping the link", async () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "body"]));
 
     await renderCalendarRoute(
       `/?layout=table&display=%5B%5D&${monthParameter("2026-03-01")}&select=${columns}`,
       {
         api: {
-          tags: FIXTURE_TAGS.map((tag) =>
-            tag.id === "body" ? { ...tag, hiddenFrom: ["select"] } : tag,
+          attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
+            attribute.id === "body"
+              ? { ...attribute, hiddenFrom: ["select"] }
+              : attribute,
           ),
         },
       },
@@ -579,7 +581,7 @@ describe("index", () => {
     expect(router.state.location.search.select).toStrictEqual(["name", "body"]);
   });
 
-  it("shows the refusal of an absent tag in group, sort or select", async () => {
+  it("shows the refusal of an absent attribute in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([
         ["sign_aries", "sign_taurus"],
@@ -608,19 +610,21 @@ describe("index", () => {
     const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
     expect(error.textContent).toContain(
-      'select: No column, tag or metric is named "removed_root".',
+      'select: No column, attribute or metric is named "removed_root".',
     );
   });
 
-  it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
+  it("renders LayoutError when a link names a flag-blocked attribute in group", async () => {
     const blockedGroup = encodeURIComponent(JSON.stringify([["body_mars"]]));
 
     await renderCalendarRoute(
       `/?layout=table&${monthParameter("2026-03-01")}&group=${blockedGroup}`,
       {
         api: {
-          tags: FIXTURE_TAGS.map((tag) =>
-            tag.id === "body_mars" ? { ...tag, hiddenFrom: ["group"] } : tag,
+          attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
+            attribute.id === "body_mars"
+              ? { ...attribute, hiddenFrom: ["group"] }
+              : attribute,
           ),
         },
       },
@@ -636,7 +640,7 @@ describe("index", () => {
     expect(groupError.textContent).toContain("isGroupable");
   });
 
-  it("keeps a link filtering by a tag the Filter menu leaves out", async () => {
+  it("keeps a link filtering by an attribute the Filter menu leaves out", async () => {
     const hiddenFilter = filterLink([
       filterRule("body", "IS_ANY_OF", ["body_venus"]),
       dateRule("2026-03-01"),
@@ -644,10 +648,10 @@ describe("index", () => {
 
     await renderCalendarRoute(hiddenFilter, {
       api: {
-        tags: FIXTURE_TAGS.map((tag) =>
-          tag.id === "body_venus"
-            ? { ...tag, hiddenFrom: ["filter", "group"] }
-            : tag,
+        attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
+          attribute.id === "body_venus"
+            ? { ...attribute, hiddenFrom: ["filter", "group"] }
+            : attribute,
         ),
       },
     });

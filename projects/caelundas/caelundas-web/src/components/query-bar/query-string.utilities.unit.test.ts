@@ -77,7 +77,7 @@ describe("query string", () => {
       [[{ direction: "asc", key: "name" }]],
       [[{ field: "name", order: "asc" }]],
       [[{ field: "", order: "ASCENDING" }]],
-      [[{ field: "name", order: "ASCENDING", tag: "sign" }]],
+      [[{ attribute: "sign", field: "name", order: "ASCENDING" }]],
       [{ field: "name", order: "ASCENDING" }],
     ])("refuses %j", (value) => {
       expect(sortSchema.safeParse(value).success).toBe(false);
@@ -368,7 +368,7 @@ describe("query string", () => {
       ).toBeUndefined();
     });
 
-    it("reads a hyphenated tag as a column, not a metric", () => {
+    it("reads a hyphenated attribute as a column, not a metric", () => {
       const names = ["event-subtype", "first-start"];
 
       expect(readSelectedColumns(names, CATALOG)).toStrictEqual([
@@ -449,7 +449,7 @@ describe("query string", () => {
       ]);
     });
 
-    it("writes the columns and tags in the strip's one order", () => {
+    it("writes the columns and attributes in the strip's one order", () => {
       const previous = { select: ["name", "planet", "end"] };
 
       expect(

@@ -57,7 +57,7 @@ describe("a link that cannot be read", () => {
     expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   });
 
-  it("opens the table sorted by a hyphenated tag", async () => {
+  it("opens the table sorted by a hyphenated attribute", async () => {
     await renderCalendarRoute(
       `/?layout=table&${monthParameter("2026-03-04")}&sort=${encodeURIComponent('[{"field":"event-subtype","order":"ASCENDING"}]')}`,
     );

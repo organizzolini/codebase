@@ -50,7 +50,7 @@ describe(TableHeaderCell, () => {
 
     expect(pill.textContent).toBe("Name");
     expect(pill.className).toContain("bg-background");
-    expect(pill.querySelector("[data-testid='tag-lead']")).not.toBeNull();
+    expect(pill.querySelector("[data-testid='attribute-lead']")).not.toBeNull();
   });
 
   it("opens the menu on a right-click and runs its actions", async () => {

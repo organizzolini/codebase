@@ -13,6 +13,21 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
+/** A field or value the event carries, as offered. */
+export interface EventQueryAttribute {
+  field: EventGroupField;
+  icon: ReactNode;
+  /**
+   * The field's id, or the value's own.
+   */
+  id: string;
+  name: string;
+  /**
+   * The value itself; none for a field's row.
+   */
+  value?: FacetValueFieldsFragment | undefined;
+}
+
 /**
  * One choice of the event menu, with what it does when picked.
  */
@@ -37,7 +52,7 @@ export interface EventQueryItem {
   disabled?: boolean | undefined;
   icon?: ReactNode;
   id: string;
-  /** What a search finds a tag by besides its name. */
+  /** What a search finds an attribute by besides its name. */
   keywords?: readonly string[] | undefined;
   label: string;
   onSelect: () => void;
@@ -57,26 +72,11 @@ export interface EventQueryPick {
 }
 
 /**
- * The choices of one menu action: the tags, then the timings.
+ * The choices of one menu action: the attributes, then the timings.
  */
 export interface EventQuerySections {
-  tags: EventQueryItem[];
+  attributes: EventQueryItem[];
   timings: EventQueryItem[];
-}
-
-/** A field or value the event carries, as offered. */
-export interface EventQueryTag {
-  field: EventGroupField;
-  icon: ReactNode;
-  /**
-   * The field's id, or the value's own.
-   */
-  id: string;
-  name: string;
-  /**
-   * The value itself; none for a field's row.
-   */
-  value?: FacetValueFieldsFragment | undefined;
 }
 
 /** The link's query as the menu reads it, and where it writes. */

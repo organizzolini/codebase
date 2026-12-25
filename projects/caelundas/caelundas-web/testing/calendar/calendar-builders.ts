@@ -1,5 +1,4 @@
 import { toFacets } from "../../src/components/calendar-frame/events-api.utilities";
-import { DERIVED_PERIOD_ORDER } from "../../src/components/query-bar/hooks/use-group-query/event-groups.constants";
 
 import type {
   FacetFieldsFragment,
@@ -36,10 +35,30 @@ export const ROOT_SLUG = "root_event";
 /** A mocked root's row. */
 export const ROOT_ROW: AttributeFieldsFragment = toTimeRow(ROOT_SLUG, "Event");
 
-/** The rows of start and end, stepped by every period. */
+/** The periods a date steps by, in the API's order. */
+const PERIODS = [
+  ["century", "Century"],
+  ["decade", "Decade"],
+  ["year", "Year"],
+  ["month", "Month"],
+  ["week", "Week"],
+  ["day", "Day"],
+  ["weekday", "Weekday"],
+  ["hour", "Hour"],
+] as const;
+
+/** The rows of start, end and duration: each event's own fields. */
 export const DERIVED_ATTRIBUTE_ROWS: AttributeFieldsFragment[] = [
   toTimeRow("start", "Start", ""),
   toTimeRow("end", "End", "end_"),
+  {
+    ...toTimeRow("duration", "Duration"),
+    groupingSteps: [{ name: "Day", slug: "duration_day" }],
+    isFilterable: false,
+    isGroupable: false,
+    parents: [{ slug: ROOT_SLUG }],
+    valueType: "CATEGORY",
+  },
 ];
 
 /**
@@ -97,7 +116,8 @@ function toTimeRow(
     groupingSteps:
       prefix === undefined
         ? null
-        : DERIVED_PERIOD_ORDER.map((period) => ({
+        : PERIODS.map(([period, stepName]) => ({
+            name: stepName,
             slug: `${prefix}${period}`,
           })),
     icon: null,
@@ -111,5 +131,6 @@ function toTimeRow(
     parents: prefix === undefined ? null : [{ slug: ROOT_SLUG }],
     section: null,
     slug,
+    valueType: prefix === undefined ? null : "DATE",
   };
 }

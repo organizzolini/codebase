@@ -10,15 +10,15 @@ import { TIME_FORMATS } from "../../../../layout-database-table.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
+  AttributeCellEntry,
   TableColumn,
-  TagCellEntry,
 } from "../../../../layout-database-table.types";
 import type { UseTableCellsResult } from "./use-table-cells.types";
 
 // 🧩 Hook
 
 /**
- * Gives what the table writes in a cell: its times and tags, and which columns lead or show a time.
+ * Gives what the table writes in a cell: its times and attributes, and which columns lead or show a time.
  */
 export function useTableCells(): UseTableCellsResult {
   // 🪝 Hooks
@@ -45,21 +45,21 @@ export function useTableCells(): UseTableCellsResult {
   }, []);
 
   // The values an event has of a field, each once, with their ids and names.
-  const getTagCellEntries = useCallback(
-    (record: CalendarEventRecord, prefix: string): TagCellEntry[] => {
-      const entries: TagCellEntry[] = [];
+  const getAttributeCellEntries = useCallback(
+    (record: CalendarEventRecord, prefix: string): AttributeCellEntry[] => {
+      const entries: AttributeCellEntry[] = [];
       const seen = new Set<string>();
       const depth = prefix.split(PATH_SEPARATOR).length;
 
-      for (const tag of record.tags) {
-        const label = tag.names.slice(depth).join(NAME_SEPARATOR);
+      for (const attribute of record.attributes) {
+        const label = attribute.names.slice(depth).join(NAME_SEPARATOR);
 
         if (
-          tag.path.startsWith(`${prefix}${PATH_SEPARATOR}`) &&
+          attribute.path.startsWith(`${prefix}${PATH_SEPARATOR}`) &&
           !seen.has(label)
         ) {
           seen.add(label);
-          entries.push({ id: tag.id, label });
+          entries.push({ id: attribute.id, label });
         }
       }
 
@@ -69,18 +69,18 @@ export function useTableCells(): UseTableCellsResult {
   );
 
   // The names of the values an event has of a field.
-  const getTagCellText = useCallback(
+  const getAttributeCellText = useCallback(
     (record: CalendarEventRecord, prefix: string): string => {
       const names = new Set<string>();
 
       // A loop rather than a mapping callback keeps the call stacks shallow.
-      for (const entry of getTagCellEntries(record, prefix)) {
+      for (const entry of getAttributeCellEntries(record, prefix)) {
         names.add(entry.label);
       }
 
       return [...names].join(", ");
     },
-    [getTagCellEntries],
+    [getAttributeCellEntries],
   );
 
   // Whether a column leads the table and says an event's place in its list, rather than a value of it.
@@ -106,8 +106,8 @@ export function useTableCells(): UseTableCellsResult {
   // 🎁 Result
   return {
     formatCellTime,
-    getTagCellEntries,
-    getTagCellText,
+    getAttributeCellEntries,
+    getAttributeCellText,
     isPositionColumn,
     isTimeColumn,
   };

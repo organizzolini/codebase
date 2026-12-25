@@ -13,14 +13,7 @@ export function createRecord(
   const to = new Date(end);
 
   return {
-    color: null,
-    durationMinutes: Math.round((to.getTime() - from.getTime()) / 60_000),
-    end: to,
-    id,
-    name: id,
-    note: id,
-    start: from,
-    tags: types.map((name) => {
+    attributes: types.map((name) => {
       const key = `event-subtype_${name.toLowerCase().replaceAll(" ", "-")}`;
 
       return {
@@ -31,6 +24,13 @@ export function createRecord(
         path: key,
       };
     }),
+    color: null,
+    durationMinutes: Math.round((to.getTime() - from.getTime()) / 60_000),
+    end: to,
+    id,
+    name: id,
+    note: id,
+    start: from,
     timezone: "UTC",
   };
 }

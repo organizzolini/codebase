@@ -43,8 +43,8 @@ describe("calendar events", () => {
   describe(readEveryEvent, () => {
     it("reads each page of the query in turn, flat, and resolves with the events of every page", async () => {
       const api = serveCalendarApi({
+        attributes: [],
         events: createBusyEvents("2026-03-12T14:00:00.000Z", 1001),
-        tags: [],
       });
 
       const events = await readEveryEvent(
@@ -100,14 +100,14 @@ describe("calendar events", () => {
       },
     ].map((event) => ({
       ...event,
+      attributeIds: [],
       name: event.id,
       note: "",
-      tagIds: [],
       timezone: "America/New_York",
     }));
 
     it("asks the API for the starts and ends of each shown day, and of the day after the last", async () => {
-      const api = serveCalendarApi({ events: EVENTS, tags: [] });
+      const api = serveCalendarApi({ attributes: [], events: EVENTS });
 
       await readEveryEvent(client, EDGES, { size: 500 });
 
@@ -123,7 +123,7 @@ describe("calendar events", () => {
     });
 
     it("keeps the events starting on a shown day or ending on one, and drops those ending a day after it", async () => {
-      serveCalendarApi({ events: EVENTS, tags: [] });
+      serveCalendarApi({ attributes: [], events: EVENTS });
 
       const events = keepEdgeEvents(
         await readEveryEvent(client, EDGES, { size: 500 }),
@@ -140,9 +140,9 @@ describe("calendar events", () => {
   describe("an aborted read of every event", () => {
     it("sends no further request once aborted, and rejects", async () => {
       const api = serveCalendarApi({
+        attributes: [],
         eventPagesDelay: 50,
         events: createBusyEvents("2026-03-12T14:00:00.000Z", 1001),
-        tags: [],
       });
       const controller = new AbortController();
       const reading = readEveryEvent(
@@ -162,7 +162,7 @@ describe("calendar events", () => {
     });
 
     it("sends nothing when it is aborted before it begins", async () => {
-      const api = serveCalendarApi({ events: [], tags: [] });
+      const api = serveCalendarApi({ attributes: [], events: [] });
 
       await expect(
         readEveryEvent(

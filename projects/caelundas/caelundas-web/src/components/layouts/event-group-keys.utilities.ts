@@ -1,4 +1,4 @@
-import { TIME_PERIOD_SET } from "../query-bar/hooks/use-group-query/event-groups.constants";
+import { PERIODS_BY_SLUG } from "../query-bar/hooks/use-group-query/event-groups.constants";
 
 import {
   matchTimeEntry,
@@ -7,23 +7,25 @@ import {
 
 import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
+  AttributeIndex,
+  AttributeIndexNode,
   EventGroupField,
-  TagIndex,
-  TagIndexNode,
 } from "../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🌎 Public Functions
 
-/** Indexes the event group fields: each tag field, over its values, in rank order. */
-export function createTagIndex(fields: readonly EventGroupField[]): TagIndex {
+/** Indexes the event group fields: each attribute field, over its values, in rank order. */
+export function createAttributeIndex(
+  fields: readonly EventGroupField[],
+): AttributeIndex {
   const state = {
     fieldByValue: new Map<string, string>(),
-    nodes: new Map<string, TagIndexNode>(),
+    nodes: new Map<string, AttributeIndexNode>(),
   };
 
   for (const field of fields) {
     if (!field.isDerived) {
-      indexFieldTags(field, state);
+      indexFieldAttributes(field, state);
     }
   }
 
@@ -34,7 +36,7 @@ export function createTagIndex(fields: readonly EventGroupField[]): TagIndex {
 export function readGroupKeys(
   event: CalendarEventRecord,
   level: readonly string[],
-  tags: TagIndex,
+  attributes: AttributeIndex,
 ): string[] {
   const [first] = level;
 
@@ -43,33 +45,34 @@ export function readGroupKeys(
   }
 
   if (level.length > 1) {
-    return readNamedEntries(event, level, tags);
+    return readNamedEntries(event, level, attributes);
   }
 
-  if (tags.nodes.has(first)) {
-    return readSingleTagKey(event, first, tags);
+  if (attributes.nodes.has(first)) {
+    return readSingleAttributeKey(event, first, attributes);
   }
 
-  const owner = TIME_PERIOD_SET.has(first) ? first : ownerOfTimeKey(first);
+  const owner =
+    PERIODS_BY_SLUG.get(first) === undefined ? ownerOfTimeKey(first) : first;
 
   return owner === undefined
-    ? readSingleTagKey(event, first, tags)
+    ? readSingleAttributeKey(event, first, attributes)
     : matchTimeEntry(event, owner, first);
 }
 
 // 🔏 Private Functions
 
-/** Every tag key an event carries, and the field of each value. */
-function closeEventTags(
+/** Every attribute key an event carries, and the field of each value. */
+function closeEventAttributes(
   event: CalendarEventRecord,
-  tags: TagIndex,
+  attributes: AttributeIndex,
 ): Set<string> {
   const closed = new Set<string>();
 
-  for (const tag of event.tags) {
-    closed.add(tag.id);
+  for (const attribute of event.attributes) {
+    closed.add(attribute.id);
 
-    const field = tags.fieldByValue.get(tag.id);
+    const field = attributes.fieldByValue.get(attribute.id);
 
     if (field !== undefined) {
       closed.add(field);
@@ -79,12 +82,12 @@ function closeEventTags(
   return closed;
 }
 
-/** Records one tag field and its values, which arrive in rank order. */
-function indexFieldTags(
+/** Records one attribute field and its values, which arrive in rank order. */
+function indexFieldAttributes(
   field: EventGroupField,
   state: {
     fieldByValue: Map<string, string>;
-    nodes: Map<string, TagIndexNode>;
+    nodes: Map<string, AttributeIndexNode>;
   },
 ): void {
   const fieldKey = field.id;
@@ -109,19 +112,19 @@ function indexFieldTags(
 function readChildrenKeys(
   event: CalendarEventRecord,
   parentKey: string,
-  tags: TagIndex,
+  attributes: AttributeIndex,
 ): string[] {
-  const node = tags.nodes.get(parentKey);
+  const node = attributes.nodes.get(parentKey);
 
   if (node === undefined || node.children.length === 0) {
     return [];
   }
 
-  const eventTags = closeEventTags(event, tags);
+  const eventAttributes = closeEventAttributes(event, attributes);
   const matched: string[] = [];
 
   for (const child of node.children) {
-    if (eventTags.has(child)) {
+    if (eventAttributes.has(child)) {
       matched.push(child);
     }
   }
@@ -129,61 +132,65 @@ function readChildrenKeys(
   return matched;
 }
 
-/** Resolves explicit tag and time picks for one event without expanding a field. */
+/** Resolves explicit attribute and time picks for one event without expanding a field. */
 function readNamedEntries(
   event: CalendarEventRecord,
   entries: readonly string[],
-  tags: TagIndex,
+  attributes: AttributeIndex,
 ): string[] {
-  const eventTags = closeEventTags(event, tags);
-  const tagKeys = new Set<string>();
+  const eventAttributes = closeEventAttributes(event, attributes);
+  const attributeKeys = new Set<string>();
   const timeKeys = new Set<string>();
 
   for (const entry of entries) {
-    if (tags.nodes.has(entry)) {
-      if (eventTags.has(entry)) {
-        tagKeys.add(entry);
+    if (attributes.nodes.has(entry)) {
+      if (eventAttributes.has(entry)) {
+        attributeKeys.add(entry);
       }
 
       continue;
     }
 
-    const owner = TIME_PERIOD_SET.has(entry) ? entry : ownerOfTimeKey(entry);
+    const owner =
+      PERIODS_BY_SLUG.get(entry) === undefined ? ownerOfTimeKey(entry) : entry;
 
     if (owner !== undefined) {
       for (const matched of matchTimeEntry(event, owner, entry)) {
         timeKeys.add(matched);
       }
-    } else if (eventTags.has(entry)) {
-      tagKeys.add(entry);
+    } else if (eventAttributes.has(entry)) {
+      attributeKeys.add(entry);
     }
   }
 
-  return [...sortTagKeys([...tagKeys], tags), ...timeKeys];
+  return [...sortAttributeKeys([...attributeKeys], attributes), ...timeKeys];
 }
 
-/** Resolves a single tag entry: a field's values, else the value itself. */
-function readSingleTagKey(
+/** Resolves a single attribute entry: a field's values, else the value itself. */
+function readSingleAttributeKey(
   event: CalendarEventRecord,
   entry: string,
-  tags: TagIndex,
+  attributes: AttributeIndex,
 ): string[] {
-  const node = tags.nodes.get(entry);
+  const node = attributes.nodes.get(entry);
 
   if (node !== undefined && node.children.length > 0) {
-    return readChildrenKeys(event, entry, tags);
+    return readChildrenKeys(event, entry, attributes);
   }
 
-  return closeEventTags(event, tags).has(entry) ? [entry] : [];
+  return closeEventAttributes(event, attributes).has(entry) ? [entry] : [];
 }
 
-/** Orders matched tag keys by their rank in `tags`, without callback frames. */
-function sortTagKeys(keys: readonly string[], tags: TagIndex): string[] {
+/** Orders matched attribute keys by their rank in `attributes`, without callback frames. */
+function sortAttributeKeys(
+  keys: readonly string[],
+  attributes: AttributeIndex,
+): string[] {
   const sorted: string[] = [];
   const ranks: string[] = [];
 
   for (const key of keys) {
-    const rank = tags.nodes.get(key)?.rank ?? key;
+    const rank = attributes.nodes.get(key)?.rank ?? key;
     let position = sorted.length;
 
     while (position > 0 && String(ranks[position - 1]) > rank) {

@@ -348,7 +348,7 @@ describe("calendar search schemas", () => {
       },
       {
         filter: Array.from({ length: 257 }, (_, index) =>
-          filterRule(`tag${String(index)}`, "IS_ANY_OF", ["a"]),
+          filterRule(`attribute${String(index)}`, "IS_ANY_OF", ["a"]),
         ),
         name: "257 rules",
       },
@@ -362,7 +362,7 @@ describe("calendar search schemas", () => {
       },
       {
         filter: [filterRule("body", "GT", ["1"])],
-        name: "a comparison on a tag",
+        name: "a comparison on an attribute",
       },
       {
         filter: [filterRule("hour", "BETWEEN", ["1"])],

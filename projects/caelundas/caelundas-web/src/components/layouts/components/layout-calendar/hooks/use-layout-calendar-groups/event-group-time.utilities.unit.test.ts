@@ -20,6 +20,7 @@ function makeTimeEvent(
   const end = overrides.end ?? start;
 
   return {
+    attributes: [],
     color: null,
     durationMinutes: Math.floor((end.getTime() - start.getTime()) / 60_000),
     end,
@@ -27,7 +28,6 @@ function makeTimeEvent(
     name: "Event",
     note: "",
     start,
-    tags: [],
     timezone: "UTC",
     ...overrides,
   };

@@ -15,8 +15,16 @@ import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
 } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import { DERIVED_GROUPS } from "../query-bar/hooks/use-group-query/event-groups.constants";
-import { DATE_FIELD } from "../query-bar/query-string.constants";
+import {
+  DERIVED_PERIOD_DESCRIPTIONS,
+  DERIVED_PERIOD_ICONS,
+  EVENT_TIME_LOOKS,
+  PERIODS_BY_SLUG,
+} from "../query-bar/hooks/use-group-query/event-groups.constants";
+import {
+  DATE_FIELD,
+  PERIOD_FILTERS,
+} from "../query-bar/query-string.constants";
 
 import {
   calendarEventsSchema,
@@ -32,10 +40,10 @@ import type {
   AttributesQuery,
   MetricsQuery,
 } from "../../graphql/generated/operations";
-import type { DerivedGroupDefinition } from "../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   CalendarEventsCall,
   CalendarEventsRead,
+  EventFieldFragment,
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventPageRead,
@@ -277,7 +285,7 @@ export function toEventFilterInput(
   return rules.length === 0 ? null : { combinator: "AND", rules };
 }
 
-/** The table's selection: the columns shown and, unless colors read every tag, the values of the tag columns shown. */
+/** The table's selection: the columns shown and, unless colors read every attribute, the values of the attribute columns shown. */
 export function toEventSelectInput(
   columns: readonly string[] | undefined,
   isColored: boolean,
@@ -288,10 +296,13 @@ export function toEventSelectInput(
 
   return isColored
     ? { columns: chosen }
-    : { columns: chosen, tags: selected.filter((id) => !baseIds.has(id)) };
+    : {
+        attributes: selected.filter((id) => !baseIds.has(id)),
+        columns: chosen,
+      };
 }
 
-/** Folds the answer's flat rows into each attribute with its values, then start's and end's date groups. */
+/** Folds the answer's flat rows into each attribute with its values, then each date's groups. */
 export function toFacets(
   rows: readonly AttributeFieldsFragment[],
 ): FacetFieldsFragment[] {
@@ -307,7 +318,7 @@ export function toFacets(
       roots.add(row.slug);
     } else if (!roots.has(parent.slug)) {
       values.get(parent.slug)?.push(toFacetValue(row));
-    } else if (row.slug !== "start" && row.slug !== "end") {
+    } else if (row.valueType !== "DATE") {
       const list: FacetValueFieldsFragment[] = [];
 
       values.set(row.slug, list);
@@ -359,58 +370,90 @@ function isRetried(failureCount: number, error: Error): boolean {
   );
 }
 
-/** A date group: always groupable, never selected or sorted by, filtered only by the start's weekday and hour. */
-function toDateFacet({
-  description,
-  edge,
-  icon,
-  id,
-  label,
-  period,
-}: DerivedGroupDefinition): FacetFieldsFragment {
+/**
+ * A date group: always groupable, never selected or sorted by, filtered only where the site has a control.
+ */
+function toDateFacet(
+  eventField: EventFieldFragment,
+  id: string,
+  periodName: string,
+): FacetFieldsFragment {
+  const period = PERIODS_BY_SLUG.get(id) ?? id;
+  const verb = EVENT_TIME_LOOKS[eventField.slug]?.verb;
+  const description = DERIVED_PERIOD_DESCRIPTIONS[period];
+
   return {
-    icon,
+    eventField,
+    icon: DERIVED_PERIOD_ICONS[period] ?? "calendar",
     id,
     isDefaultGroup: false,
     isDerived: true,
+    // The API filters the start's periods alone.
     isFilterable:
-      edge === "start" && (period === "weekday" || period === "hour"),
+      eventField.slug === "start" && Object.hasOwn(PERIOD_FILTERS, period),
     isGroupable: true,
     isSelectable: false,
     isSortable: false,
-    name: label,
-    note: description,
+    name: `${eventField.name} / ${periodName}`,
+    note:
+      verb === undefined || description === undefined
+        ? eventField.note
+        : description.replace("{verb}", verb),
+    period,
+    periodName,
     section: null,
     values: [],
   };
 }
 
-/** The date groups among start's and end's grouping steps, in menu order. */
+/** The date groups of the rows that are dates: each one's steps, in the answer's order. */
 function toDateFacets(
   rows: readonly AttributeFieldsFragment[],
 ): FacetFieldsFragment[] {
-  const steps = new Set<string>();
   const facets: FacetFieldsFragment[] = [];
 
-  for (const { groupingSteps, slug } of rows) {
-    if (slug !== "start" && slug !== "end") continue;
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const row of rows) {
+    if (row.valueType !== "DATE") continue;
 
-    for (const step of groupingSteps ?? []) steps.add(step.slug);
-  }
+    const eventField = toEventField(row);
 
-  for (const group of DERIVED_GROUPS) {
-    if (steps.has(group.id)) facets.push(toDateFacet(group));
+    for (const { name, slug } of row.groupingSteps ?? []) {
+      facets.push(toDateFacet(eventField, slug, name));
+    }
   }
 
   return facets;
 }
 
-/** An attribute's row, holding its values. */
+/** What a row says of a field of the event itself. */
+function toEventField(row: AttributeFieldsFragment): EventFieldFragment {
+  return {
+    icon: row.icon,
+    isSelectable: row.isSelectable === true,
+    isSortable: row.isSortable === true,
+    name: row.name,
+    note: row.note || null,
+    slug: row.slug,
+  };
+}
+
+/** An attribute's row, holding its values; a stepped one is also a field of the event. */
 function toFacet(
   row: AttributeFieldsFragment,
   values: FacetValueFieldsFragment[],
 ): FacetFieldsFragment {
-  return { ...toFacetFields(row), isDerived: false, values };
+  const facet = { ...toFacetFields(row), isDerived: false, values };
+
+  // The event's own column and sort stand for it in Select and Sort.
+  return row.groupingSteps?.length
+    ? {
+        ...facet,
+        eventField: toEventField(row),
+        isSelectable: false,
+        isSortable: false,
+      }
+    : facet;
 }
 
 /** What a field and a value alike take from their row. */

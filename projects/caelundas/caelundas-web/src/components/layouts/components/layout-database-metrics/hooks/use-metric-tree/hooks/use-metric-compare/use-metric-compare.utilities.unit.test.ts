@@ -29,7 +29,7 @@ describe(getSortMetric, () => {
     ).toBe("duration");
   });
 
-  it("names none for a sort by name, tag order or a tag", () => {
+  it("names none for a sort by name, attribute order or an attribute", () => {
     for (const field of [
       "name",
       "group",

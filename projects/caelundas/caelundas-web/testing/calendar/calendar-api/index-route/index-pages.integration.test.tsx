@@ -197,7 +197,7 @@ describe("index", () => {
         ).toHaveLength(3);
       }, BUILDER_WAIT);
 
-      // The week draws what the pages brought in, the busy events with no tag as a group of their own, not only asks for them.
+      // The week draws what the pages brought in, the busy events with no attribute as a group of their own, not only asks for them.
       await waitFor(() => {
         expect(
           [
@@ -260,8 +260,8 @@ describe("index", () => {
   describe("groups the loader read", () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "duration"]));
 
-    // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
-    const tags = encodeURIComponent(
+    // The month and the timeline group by attributes, as the calendar does, so their link names two levels of attributes.
+    const attributes = encodeURIComponent(
       JSON.stringify([["event-subtype"], ["body"]]),
     );
     const SIMPLE = "/0:event-subtype_simple-aspect";
@@ -270,13 +270,13 @@ describe("index", () => {
     it.each([
       [
         "month",
-        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${tags}${openSimple}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${attributes}${openSimple}`,
         SIMPLE,
         /^Mars/u,
       ],
       [
         "timeline",
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${tags}${openSimple}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${attributes}${openSimple}`,
         SIMPLE,
         /^Mars/u,
       ],
@@ -334,7 +334,7 @@ describe("index", () => {
       async (layout) => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
-            // A date grouping rules the comparison out, so the levels are tags.
+            // A date grouping rules the comparison out, so the levels are attributes.
             group: [["event-subtype"], ["body"]],
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
@@ -398,7 +398,7 @@ describe("index", () => {
       await renderCalendarRoute(createLevelsLink("table"));
       await settle();
 
-      const { tags } = readServedApi().requests;
+      const { attributes } = readServedApi().requests;
       const reads = readServedApi().requests.calendarEvents.length;
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
@@ -422,7 +422,7 @@ describe("index", () => {
 
       expect(readGroupOpenKeys()).toStrictEqual([[], ["year_2026"]]);
       expect(readServedApi().requests.calendarEvents).toHaveLength(reads + 1);
-      expect(readServedApi().requests.tags).toStrictEqual(tags);
+      expect(readServedApi().requests.attributes).toStrictEqual(attributes);
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
       expect(readOpenLink()).toStrictEqual([YEAR]);
     });
@@ -537,7 +537,7 @@ describe("index", () => {
     });
   });
 
-  describe("views as plain links of tag keys", () => {
+  describe("views as plain links of attribute keys", () => {
     it("renders the same page when picking Signs as when pasting its URL", async () => {
       await renderCalendarRoute(
         `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}`,
@@ -613,7 +613,7 @@ describe("index", () => {
       vi.useRealTimers();
     });
 
-    it("loads a link written with tag keys against the mocked API serving keys", async () => {
+    it("loads a link written with attribute keys against the mocked API serving keys", async () => {
       const filter = encodeURIComponent(
         JSON.stringify([
           filterRule("simple-aspect", "IS_ANY_OF", ["simple-aspect_conjunct"]),

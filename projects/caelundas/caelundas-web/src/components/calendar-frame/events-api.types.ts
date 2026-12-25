@@ -1,7 +1,7 @@
 import type {
   CalendarEventsQueryVariables,
+  EventAttributeFieldsFragment,
   EventFilterCombinator,
-  EventTagFieldsFragment,
   FilterItemInput,
   FilterOperator,
   PaginationInput,
@@ -10,6 +10,15 @@ import type {
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
+
+/**
+ * A menu flag: Filter, Group, Select or Sort.
+ */
+export type AttributeMenuFlag =
+  | "isFilterable"
+  | "isGroupable"
+  | "isSelectable"
+  | "isSortable";
 
 /**
  * One level or event page target among the reads made together.
@@ -23,6 +32,7 @@ export interface BatchTarget {
  * An astronomical event; equal start and end mark an instant.
  */
 export interface CalendarEventRecord {
+  attributes: EventAttributeFieldsFragment[];
   /**
    * The color views paint it in, set by `colorEvents`; none for a view's default.
    */
@@ -44,7 +54,6 @@ export interface CalendarEventRecord {
    * Local hour `0..23` the event starts in within its own zone.
    */
   startLocalHour?: null | number;
-  tags: EventTagFieldsFragment[];
   timezone: string;
 }
 
@@ -162,6 +171,18 @@ export interface DayWindow {
 }
 
 /**
+ * A field of each event itself, such as its start.
+ */
+export interface EventFieldFragment {
+  icon: null | string;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  slug: string;
+}
+
+/**
  * Nested AND/OR filter group carried through client state before translation to `FilterItemInput`.
  */
 export interface EventFilterGroupInput {
@@ -204,11 +225,11 @@ export interface EventsDataset {
 }
 
 /**
- * Selected columns and tags carried through client state.
+ * Selected columns and attributes carried through client state.
  */
 export interface EventSelectionInput {
+  attributes?: null | string[] | undefined;
   columns?: null | string[] | undefined;
-  tags?: null | string[] | undefined;
 }
 
 /**
@@ -236,6 +257,10 @@ export interface EventsReadQuery {
  * An attribute or date group with its values, as menus read it.
  */
 export interface FacetFieldsFragment {
+  /**
+   * The event field it is, or whose date group it is.
+   */
+  eventField?: EventFieldFragment;
   icon: null | string;
   id: string;
   isDefaultGroup: boolean;
@@ -246,6 +271,11 @@ export interface FacetFieldsFragment {
   isSortable: boolean;
   name: string;
   note: null | string;
+  /**
+   * A date group's period, such as `decade`, and the answer's name for it.
+   */
+  period?: string;
+  periodName?: string;
   section: null | string;
   values: FacetValueFieldsFragment[];
 }
@@ -288,6 +318,7 @@ export interface GroupBatchRead {
  * Extra counts and metrics for a group read.
  */
 export interface GroupExtras {
+  attributeRoot?: null | string | undefined;
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
   /** The days each group counts its events on. */
@@ -295,7 +326,6 @@ export interface GroupExtras {
   metrics?: null | string[] | undefined;
   /** Spans whose running events each group counts. */
   spans?: readonly EventSpan[] | undefined;
-  tagRoot?: null | string | undefined;
   /** Metric slugs reading 0 over an empty compare side. */
   zeroIfEmpty?: readonly string[] | undefined;
 }
@@ -479,12 +509,3 @@ export interface ReadOptions<TData> {
   queryFn: QueryFunction<TData>;
   queryKey: QueryKey;
 }
-
-/**
- * A menu flag: Filter, Group, Select or Sort.
- */
-export type TagMenuFlag =
-  | "isFilterable"
-  | "isGroupable"
-  | "isSelectable"
-  | "isSortable";

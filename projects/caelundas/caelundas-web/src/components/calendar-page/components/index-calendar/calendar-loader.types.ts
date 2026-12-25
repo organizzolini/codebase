@@ -21,7 +21,7 @@ import type { GroupTree } from "./components/layout-groups-provider/hooks/use-gr
 export interface CalendarData {
   anchor: Date;
   /**
-   * Every metric there is, which tells a link's metrics from its tags.
+   * Every metric there is, which tells a link's metrics from its attributes.
    */
   catalog: MetricCatalog;
   dataset: EventsDataset | null;
@@ -31,7 +31,7 @@ export interface CalendarData {
   emptiness: CalendarEmptiness | null;
   events: CalendarEventRecord[];
   /**
-   * Every tag field and its values, which the filters offer.
+   * Every attribute field and its values, which the filters offer.
    */
   facets: FacetFieldsFragment[];
   /**

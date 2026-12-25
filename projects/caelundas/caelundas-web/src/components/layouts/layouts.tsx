@@ -71,7 +71,7 @@ export interface LayoutsProperties {
   eventFilter?: readonly FilterRule[] | undefined;
   events: readonly CalendarEventRecord[];
   /**
-   * The tag fields the data has, which name the groups.
+   * The attribute fields the data has, which name the groups.
    */
   facets: readonly FacetFieldsFragment[];
   /**

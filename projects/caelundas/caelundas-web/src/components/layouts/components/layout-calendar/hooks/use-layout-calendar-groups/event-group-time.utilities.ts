@@ -5,7 +5,6 @@ import {
   LOCAL_HOUR_FORMATS,
   MILLISECONDS_PER_DAY,
   TIME_KEY_VALUE_PATTERNS,
-  TIME_PERIOD_IDS,
 } from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
@@ -83,28 +82,15 @@ export function matchTimeEntry(
 }
 
 /**
- * The canonical time-period id that owns a specific time key with a valid value format, or undefined.
+ * The date group that owns a specific time key with a valid value format, or undefined.
  */
 export function ownerOfTimeKey(key: string): string | undefined {
-  let best: string | undefined;
+  const [, owner, period = "", value = ""] =
+    /^((?:end_)?([a-z]+))_(\d\w*)$/u.exec(key) ?? [];
 
-  for (const id of TIME_PERIOD_IDS) {
-    if (
-      key.startsWith(`${id}_`) &&
-      (best === undefined || id.length > best.length)
-    ) {
-      best = id;
-    }
-  }
-
-  if (best === undefined) {
-    return undefined;
-  }
-
-  const period = best.replace(/^end_/u, "");
-  const raw = key.slice(best.length + 1);
-
-  return TIME_KEY_VALUE_PATTERNS[period]?.test(raw) === true ? best : undefined;
+  return TIME_KEY_VALUE_PATTERNS[period]?.test(value) === true
+    ? owner
+    : undefined;
 }
 
 // 🔏 Private Functions

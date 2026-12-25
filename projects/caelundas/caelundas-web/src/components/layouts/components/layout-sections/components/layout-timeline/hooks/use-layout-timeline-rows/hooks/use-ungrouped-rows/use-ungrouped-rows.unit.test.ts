@@ -46,6 +46,7 @@ function record(): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, 4, 0, 0));
 
   return {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: at,
@@ -53,7 +54,6 @@ function record(): CalendarEventRecord {
     name: "Event 0",
     note: "",
     start: at,
-    tags: [],
     timezone: "UTC",
   };
 }

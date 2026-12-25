@@ -35,7 +35,7 @@ export interface RowLayout {
 }
 
 /**
- * What a group row knows: its color, tag, and level.
+ * What a group row knows: its color, attribute, and level.
  */
 export interface TimelineGroup {
   color?: string | undefined;
@@ -44,7 +44,7 @@ export interface TimelineGroup {
    */
   fallback: boolean;
   /**
-   * The group's tag id; null for a fallback.
+   * The group's attribute id; null for a fallback.
    */
   key: null | string;
   level: number;

@@ -184,16 +184,16 @@ describe(AttributeRowsService, () => {
     expect(
       bySlug.get("start")?.groupingSteps?.map(({ slug }) => slug),
     ).toStrictEqual([
-      "day",
-      "week",
-      "month",
-      "year",
-      "decade",
       "century",
+      "decade",
+      "year",
+      "month",
+      "week",
+      "day",
       "weekday",
       "hour",
     ]);
-    expect(bySlug.get("end")?.groupingSteps?.at(4)).toStrictEqual({
+    expect(bySlug.get("end")?.groupingSteps?.at(1)).toStrictEqual({
       name: "Decade",
       slug: "end_decade",
     });
@@ -211,6 +211,20 @@ describe(AttributeRowsService, () => {
       ],
       isMultivalued: false,
       valueType: AttributeValueType.CATEGORY,
+    });
+  });
+
+  it("offers the duration as a column to select and sort by", async () => {
+    expect.hasAssertions();
+
+    const { bySlug } = await readRows();
+
+    // The stored flags keep its units out of the attribute menus; a query
+    // selects and sorts by the duration of each event.
+    expect(bySlug.get("duration")).toMatchObject({
+      isSelectable: true,
+      isSortable: true,
+      strips: ["filter", "group", "select", "sort"],
     });
   });
 

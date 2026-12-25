@@ -1,26 +1,14 @@
 import {
   DATED_LAYOUTS,
-  DERIVED_GROUPS_BY_ID,
+  PERIODS_BY_SLUG,
   RECURRING_PERIODS,
 } from "./event-groups.constants";
 
 import type { EventGrouping } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
-import type {
-  DerivedGroupDefinition,
-  EventGroupField,
-} from "./event-groups.types";
+import type { EventGroupField } from "./event-groups.types";
 
 // 🌎 Public Functions
-
-/**
- * The date group a slug names.
- */
-export function findDerivedGroup(
-  slug: string,
-): DerivedGroupDefinition | undefined {
-  return DERIVED_GROUPS_BY_ID.get(slug);
-}
 
 /** The first slug of a grouping the layout cannot group by; none without one. */
 export function findUnofferedPeriod(
@@ -48,9 +36,9 @@ export function isComparable(group: EventGrouping): boolean {
   // Loops rather than callbacks keep the call stacks shallow.
   for (const level of group) {
     for (const slug of level) {
-      const date = findDerivedGroup(slug);
+      const period = PERIODS_BY_SLUG.get(slug);
 
-      if (date !== undefined && !RECURRING_PERIODS.has(date.period)) {
+      if (period !== undefined && !RECURRING_PERIODS.has(period)) {
         return false;
       }
     }
@@ -69,16 +57,12 @@ export function isComparing(
   return compare === true && isComparable(group);
 }
 
-/** Whether a slug names a field, its date group, or one of its tags. */
+/** Whether a slug names a field or one of its attributes. */
 export function isFieldSlug(
   field: Readonly<EventGroupField>,
   slug: string,
 ): boolean {
-  return (
-    field.id === slug ||
-    field.id === findDerivedGroup(slug)?.id ||
-    field.values.some((value) => value.id === slug)
-  );
+  return field.id === slug || field.values.some((value) => value.id === slug);
 }
 
 /** Whether a link's `display` compares, as `isComparing` allows. */
@@ -90,17 +74,17 @@ export function isLinkComparing(
 }
 
 /**
- * Whether the layout offers a slug as a group: every tag, and the date groups it does not divide by.
+ * Whether the layout offers a slug as a group: every attribute, and the date groups it does not divide by.
  */
 export function isOfferedGroup(slug: string, layout: LayoutName): boolean {
-  const date = DERIVED_GROUPS_BY_ID.get(slug);
+  const period = PERIODS_BY_SLUG.get(slug);
 
-  if (date === undefined) {
+  if (period === undefined) {
     return true;
   }
 
   if (layout === "timeline") {
-    return RECURRING_PERIODS.has(date.period);
+    return RECURRING_PERIODS.has(period);
   }
 
   return !DATED_LAYOUTS.has(layout);

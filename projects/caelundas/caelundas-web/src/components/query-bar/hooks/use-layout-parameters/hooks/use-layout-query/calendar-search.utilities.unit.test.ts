@@ -14,12 +14,12 @@ import {
   DATE_FIELD,
   DERIVED_FILTERS,
 } from "../../../../query-string.constants";
-import { ALL_TAGS_FIELD } from "../../../use-group-query/event-groups.constants";
+import { ALL_ATTRIBUTES_FIELD } from "../../../use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 
 import {
+  createAttributeOptions,
   createEventGroupFields,
-  createTagOptions,
   describeField,
   getCalendarReloadKey,
   readCalendarSearch,
@@ -173,7 +173,7 @@ describe("calendar search", () => {
     });
   });
 
-  describe("tag options", () => {
+  describe("attribute options", () => {
     const bodies = createFacet({
       icon: "globe",
       id: "body",
@@ -204,7 +204,7 @@ describe("calendar search", () => {
     });
 
     it("gives each option its icon, note, section and event count", () => {
-      const [moon, mars] = createTagOptions(bodies, bodies.values);
+      const [moon, mars] = createAttributeOptions(bodies, bodies.values);
 
       expect(moon?.icon).toBeDefined();
       expect(moon?.value).toBe("body_moon");
@@ -220,7 +220,7 @@ describe("calendar search", () => {
     });
 
     it("finds an option by its name, field, heading and section", () => {
-      const [moon] = createTagOptions(bodies, bodies.values);
+      const [moon] = createAttributeOptions(bodies, bodies.values);
 
       expect(moon?.keywords).toStrictEqual([
         "Moon",
@@ -254,20 +254,23 @@ describe("calendar search", () => {
     });
 
     describe(createEventGroupFields, () => {
-      it("gives no tag root the key of a column or a derived field", () => {
+      it("gives no attribute root the key of a column or a derived field", () => {
         const taken = new Set<string>([
-          ALL_TAGS_FIELD,
+          ALL_ATTRIBUTES_FIELD,
           ...BASE_COLUMNS.map(({ id }) => id),
           DATE_FIELD,
           ...DERIVED_FILTERS.map(({ slug }) => slug),
           ...fields.filter((field) => field.isDerived).map(({ id }) => id),
         ]);
-        const roots = fields.filter((field) => !field.isDerived);
+        // A field of the event itself, such as the duration, is its own column.
+        const roots = fields.filter(
+          (field) => !field.isDerived && field.eventField === undefined,
+        );
 
         expect(roots.filter(({ id }) => taken.has(id))).toStrictEqual([]);
       });
 
-      it("offers each tag field with its heading and values, then the derived fields", () => {
+      it("offers each attribute field with its heading and values, then the derived fields", () => {
         expect(fields.map(({ id }) => id)).toStrictEqual([
           "event-subtype",
           "body",
@@ -278,6 +281,7 @@ describe("calendar search", () => {
           "sign-portion",
           "simple-aspect",
           "direction",
+          "duration",
           "century",
           "decade",
           "year",
@@ -314,38 +318,31 @@ describe("calendar search", () => {
     });
 
     describe("derived fields", () => {
-      it("gives a derived field its own icon when the data names none", () => {
-        const [month] = createEventGroupFields([
-          createFacet({
-            icon: null,
-            id: "month",
-            isDerived: true,
-            name: "Month",
-          }),
-        ]);
-
-        expect(month?.icon).toMatchObject({ props: { name: "calendar-days" } });
+      it("gives a date group its period's icon, as the answer names none", () => {
+        expect(fieldOf("month").icon).toMatchObject({
+          props: { name: "calendar-days" },
+        });
       });
 
-      it("describes a derived field the page has no period for, with no edge", () => {
+      it("describes a derived field the page has no period for, with no event field", () => {
         const [field] = createEventGroupFields([
           createFacet({ id: "fortnight", isDerived: true, name: "Fortnight" }),
         ]);
 
         expect(field?.label).toBe("Fortnight");
-        expect(field?.edge).toBeUndefined();
+        expect(field?.eventField).toBeUndefined();
       });
 
       it("names a period of the start and of the end, nested beneath their edge", () => {
         expect(fieldOf("month")).toMatchObject({
           description: "The month an event starts in",
-          edge: "start",
+          eventField: { name: "Start", slug: "start" },
           label: "Start / Month",
           menuLabel: "Month",
         });
         expect(fieldOf("end_month")).toMatchObject({
           description: "The month an event ends in",
-          edge: "end",
+          eventField: { name: "End", slug: "end" },
           label: "End / Month",
           menuLabel: "Month",
         });

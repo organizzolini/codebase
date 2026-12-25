@@ -137,7 +137,7 @@ describe(useLayoutQuery, () => {
     expect(getSearch().group).toStrictEqual([["body"]]);
   });
 
-  it("drops a metric's sort where metrics are not drawn, and keeps a tag's", async () => {
+  it("drops a metric's sort where metrics are not drawn, and keeps an attribute's", async () => {
     const { getSearch, result } = await setup({
       layout: "charts",
       sort: [

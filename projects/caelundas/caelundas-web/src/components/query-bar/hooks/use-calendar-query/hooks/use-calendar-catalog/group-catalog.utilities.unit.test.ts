@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
@@ -25,8 +26,8 @@ const FIELDS = createEventGroupFields([
 function describeLevel(): ReturnType<typeof toDescribeLevel> {
   return toDescribeLevel({
     fields: FIELDS,
-    summarizeTags: vi.fn<
-      Parameters<typeof toDescribeLevel>[0]["summarizeTags"]
+    summarizeAttributes: vi.fn<
+      Parameters<typeof toDescribeLevel>[0]["summarizeAttributes"]
     >(() => ({ label: "1 Body", names: ["Sun"] })),
   });
 }
@@ -107,22 +108,53 @@ describe("the group catalog", () => {
 
   describe(toFilterAttributes, () => {
     const sun = { name: "Sun", note: "1 event", slug: "body_sun" };
-    const attributes = toFilterAttributes([
-      {
-        children: [
-          {
-            children: [sun],
-            keywords: ["Planet"],
-            name: "Body",
-            note: "What moves",
-            slug: "body",
-          },
-          { children: [sun], folder: true, name: "Sign", slug: "sign" },
-        ],
-        name: "Sky",
-        slug: `${HEADING_PREFIX}Sky`,
-      },
-    ]);
+    const attributes = toFilterAttributes(
+      [
+        {
+          children: [
+            {
+              children: [sun],
+              keywords: ["Planet"],
+              name: "Body",
+              note: "What moves",
+              slug: "body",
+            },
+            { children: [sun], folder: true, name: "Sign", slug: "sign" },
+          ],
+          name: "Sky",
+          slug: `${HEADING_PREFIX}Sky`,
+        },
+      ],
+      createEventGroupFields(DERIVED_FACETS),
+    );
+
+    it("offers the periods it can filter under the answer's names", () => {
+      const fields = createEventGroupFields(
+        [
+          ["weekday", "Day of Week"],
+          ["hour", "O'Clock"],
+          ["decade", "Decade"],
+        ].map(([period = "", periodName = ""]) =>
+          facet({
+            id: period,
+            isDerived: true,
+            isFilterable: period !== "decade",
+            name: `Beginning / ${periodName}`,
+            period,
+            periodName,
+          }),
+        ),
+      );
+
+      expect(
+        toFilterAttributes([], fields).map(({ name, slug }) => [slug, name]),
+      ).toStrictEqual([
+        ["weekday", "Day of Week"],
+        ["hour", "O'Clock"],
+        ["duration-minutes", "Duration (minutes)"],
+        ["text", "Text"],
+      ]);
+    });
 
     it("lists each field under its heading, itself first among its picks unless it is a folder", () => {
       expect(attributes[0]).toMatchObject({
@@ -149,8 +181,10 @@ describe("the group catalog", () => {
   });
 
   describe("a catalog with nothing to list", () => {
-    it("offers only the fields every calendar has without a tag field", () => {
-      expect(toFilterAttributes([]).map(({ slug }) => slug)).toContain("hour");
+    it("offers only the fields every calendar has without an attribute field", () => {
+      expect(toFilterAttributes([], []).map(({ slug }) => slug)).toContain(
+        "text",
+      );
     });
 
     it("lists a Date folder with no periods as the folder alone", () => {

@@ -5,6 +5,7 @@ import { AttributeValueType } from "@codebase/interface/attributes";
 import {
   CATEGORY_OPERATORS,
   DISCRETE_VALUE_TYPE,
+  DURATION_FLAGS,
   DURATION_KEY,
   EVENT_TIME_ROWS,
   EVENT_TIMES_AFTER_KEY,
@@ -69,7 +70,9 @@ export class AttributeRowsService {
       orders.set(heading, order);
       const isTime = EVENT_TIME_ROWS.some(({ node: time }) => time === node);
 
-      return this.toRow(node, {
+      const isDuration = node.key === DURATION_KEY;
+
+      return this.toRow(isDuration ? { ...node, ...DURATION_FLAGS } : node, {
         groupingSteps: groupingSteps.length === 0 ? null : groupingSteps,
         isMultivalued: !isTime && !SINGLE_VALUED_KEYS.has(node.key),
         isSelectingDefault: isTime,

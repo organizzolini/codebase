@@ -1,23 +1,19 @@
-import { createElement, useCallback } from "react";
+import { useCallback } from "react";
 
 import { isOfferedGroup } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
-import {
-  DERIVED_EDGES,
-  DERIVED_GROUPS,
-} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { PERIODS_BY_SLUG } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { defaultGroup } from "../../../../../../../query-bar/query-string.utilities";
-import { TagIcon } from "../../../tag-icon/tag-icon";
+import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
-import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
 import { moveToEnd } from "./use-event-query-group.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { DerivedGroupDefinition } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { DerivedPeriodId } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
+  EventQueryAttribute,
   EventQueryItem,
   EventQuerySections,
-  EventQueryTag,
   EventQueryValue,
 } from "../../event-menu.types";
 import type { UseEventQueryGroupResult } from "./use-event-query-group.types";
@@ -25,12 +21,12 @@ import type { UseEventQueryGroupResult } from "./use-event-query-group.types";
 // 🧩 Hook
 
 /**
- * Gives the Group by choices of an event: its tags and periods, each appending or moving a level.
+ * Gives the Group by choices of an event: its attributes and periods, each appending or moving a level.
  */
 export function useEventQueryGroup(): UseEventQueryGroupResult {
   // 🪝 Hooks
-  const { buildTagItems } = useEventQueryTags();
-  const { formatPeriodValue, listEventTags } = useEventQueryMenu();
+  const { buildAttributeItems } = useEventQueryAttributes();
+  const { formatPeriodValue, listEventAttributes } = useEventQueryMenu();
 
   // 🏗 Setup
 
@@ -47,34 +43,47 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
         : query.grouping;
       const ticked = grouping.flat();
       const sections: EventQuerySections = {
-        tags: [],
+        attributes: [],
         timings: [],
       };
       const select = (id: string) => (): void => {
         onGroupingChange(moveToEnd(grouping, id, fields));
       };
-      sections.tags = buildTagItems(listEventTags(event, fields), {
-        describe: (tag) => ({
-          checked: ticked.includes(tag.id),
-          count: countTag(tag, ticked),
-          id: tag.id,
-          onSelect: select(tag.id),
-        }),
-        isEnabled: isTagGroupable,
-      });
+      sections.attributes = buildAttributeItems(
+        listEventAttributes(event, fields),
+        {
+          describe: (attribute) => ({
+            checked: ticked.includes(attribute.id),
+            count: countAttribute(attribute, ticked),
+            id: attribute.id,
+            onSelect: select(attribute.id),
+          }),
+          isEnabled: isAttributeGroupable,
+        },
+      );
 
-      for (const group of DERIVED_GROUPS) {
-        if (!isOfferedGroup(group.id, layout)) {
+      for (const field of fields) {
+        const { eventField, id, menuLabel } = field;
+
+        if (!field.isDerived || !eventField || !isOfferedGroup(id, layout)) {
           continue;
         }
 
+        const period = PERIODS_BY_SLUG.get(id);
         const item: EventQueryItem = {
-          checked: ticked.includes(group.id),
-          detail: detailDerivedGroup(event, group, formatPeriodValue),
-          icon: createElement(TagIcon, { name: group.icon }),
-          id: group.id,
-          label: `${DERIVED_EDGES[group.edge].label} · ${group.periodLabel}`,
-          onSelect: select(group.id),
+          checked: ticked.includes(id),
+          detail:
+            period === undefined
+              ? ""
+              : detailDerivedGroup(
+                  event,
+                  { edge: eventField.slug, period },
+                  formatPeriodValue,
+                ),
+          icon: field.icon,
+          id,
+          label: `${eventField.name} · ${menuLabel ?? field.label}`,
+          onSelect: select(id),
         };
 
         sections.timings.push(item);
@@ -96,21 +105,21 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
 /**
  * A field's count: how many of its values are ticked over all of them; none for a value.
  */
-function countTag(
-  tag: Readonly<EventQueryTag>,
+function countAttribute(
+  attribute: Readonly<EventQueryAttribute>,
   ticked: readonly string[],
 ): EventQueryItem["count"] {
-  if (tag.value !== undefined) {
+  if (attribute.value !== undefined) {
     return undefined;
   }
 
   let picked = 0;
 
-  for (const value of tag.field.values) {
+  for (const value of attribute.field.values) {
     picked += ticked.includes(value.id) ? 1 : 0;
   }
 
-  return { picked, total: tag.field.values.length };
+  return { picked, total: attribute.field.values.length };
 }
 
 /**
@@ -118,19 +127,21 @@ function countTag(
  */
 function detailDerivedGroup(
   event: Readonly<CalendarEventRecord>,
-  group: Readonly<DerivedGroupDefinition>,
+  group: Readonly<{ edge: string; period: DerivedPeriodId }>,
   formatPeriodValue: ReturnType<typeof useEventQueryMenu>["formatPeriodValue"],
 ): string {
-  const moment = group.edge === "start" ? event.start : event.end;
+  const moment = group.edge === "end" ? event.end : event.start;
 
   return formatPeriodValue(moment, event.timezone, group.period);
 }
 
 /**
- * Whether a grouping takes the tag: its field or value is not kept out of the Group menu.
+ * Whether a grouping takes the attribute: its field or value is not kept out of the Group menu.
  */
-function isTagGroupable(tag: Readonly<EventQueryTag>): boolean {
-  return tag.value === undefined
-    ? tag.field.menus.isGroupable
-    : tag.value.isGroupable;
+function isAttributeGroupable(
+  attribute: Readonly<EventQueryAttribute>,
+): boolean {
+  return attribute.value === undefined
+    ? attribute.field.menus.isGroupable
+    : attribute.value.isGroupable;
 }

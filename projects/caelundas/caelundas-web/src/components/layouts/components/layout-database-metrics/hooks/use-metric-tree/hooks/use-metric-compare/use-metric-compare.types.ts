@@ -8,7 +8,7 @@ import type { MetricGroup } from "../../../../../../../calendar-frame/events-api
  */
 export interface UseMetricCompareResult {
   /**
-   * How two groups order under one sort: by tag rank, name, or a metric's value.
+   * How two groups order under one sort: by attribute rank, name, or a metric's value.
    */
   compareMetricGroups: (
     sort: SortLevelInput,

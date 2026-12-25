@@ -209,9 +209,9 @@ describe("the link's grouping", () => {
   }
 
   /**
-   * The tags the link's grouping picks, in order.
+   * The attributes the link's grouping picks, in order.
    */
-  function readGroupedTags(): string[] {
+  function readGroupedAttributes(): string[] {
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
 
     if (router === undefined) {
@@ -251,14 +251,17 @@ describe("the link's grouping", () => {
       fireEvent.click(await waitFor(() => findRow("Aries")));
 
       await waitFor(() => {
-        expect(readGroupedTags()).toStrictEqual(["sign_aries"]);
+        expect(readGroupedAttributes()).toStrictEqual(["sign_aries"]);
       });
       await expectMenuOpen();
 
       fireEvent.click(findRow("Cancer"));
 
       await waitFor(() => {
-        expect(readGroupedTags()).toStrictEqual(["sign_aries", "sign_cancer"]);
+        expect(readGroupedAttributes()).toStrictEqual([
+          "sign_aries",
+          "sign_cancer",
+        ]);
       });
       await expectMenuOpen();
 
@@ -266,12 +269,12 @@ describe("the link's grouping", () => {
 
       fireEvent.click(findRow("Aries"));
       await waitFor(() => {
-        expect(readGroupedTags()).toStrictEqual(["sign_cancer"]);
+        expect(readGroupedAttributes()).toStrictEqual(["sign_cancer"]);
       });
       fireEvent.click(findRow("Cancer"));
 
       await waitFor(() => {
-        expect(readGroupedTags()).toStrictEqual([]);
+        expect(readGroupedAttributes()).toStrictEqual([]);
       });
       await expectMenuOpen();
     });

@@ -69,7 +69,7 @@ export function eclipticToEquatorial(longitudeDegrees: number): {
   };
 }
 
-/** Normalizes a name or tag to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`). */
+/** Normalizes a name or attribute to a lowercase ASCII underscore slug (`"Boötes"` → `"bootes"`). */
 export function normalizeSlug(name: string): string {
   return name
     .normalize("NFD")

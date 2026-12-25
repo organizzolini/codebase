@@ -144,7 +144,7 @@ describe(planGroupTree, () => {
     expect(planned?.options.isEveryPage).toBe(false);
   });
 
-  it("selects every tag for the table's colors only while they are on, and counts the default columns when the link names none", () => {
+  it("selects every attribute for the table's colors only while they are on, and counts the default columns when the link names none", () => {
     const planned = plan({
       ...MARCH,
       display: [],
@@ -152,8 +152,8 @@ describe(planGroupTree, () => {
     });
 
     expect(planned?.query.select).toStrictEqual({
+      attributes: [],
       columns: ["name", "start", "end"],
-      tags: [],
     });
     expect(planned?.query.extras).toStrictEqual({
       columns: ["group", "name", "start", "end"],

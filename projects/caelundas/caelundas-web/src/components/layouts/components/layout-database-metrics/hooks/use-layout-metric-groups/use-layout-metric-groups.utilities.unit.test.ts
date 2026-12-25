@@ -121,7 +121,7 @@ describe("use-layout-metric-groups utilities", () => {
       ).toStrictEqual([]);
     });
 
-    it("takes a hyphenated tag for no metric", () => {
+    it("takes a hyphenated attribute for no metric", () => {
       expect(
         toMetricSort(CATALOG, [{ field: "event-subtype", order: "ASCENDING" }]),
       ).toStrictEqual([]);
