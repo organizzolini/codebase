@@ -22,11 +22,11 @@ database: lexico_staging
 resources:
   requests:
     cpu: 250m
-    # Peaks in MiB: wiktionary 215, dictionary 335, latin-library 186, scrapers 370; over this request, library 910 and
-    # literature 1490 (a full dictionary's word cache). The node has little unreserved, so those two borrow.
+    # Peaks in MiB: wiktionary 215, latin-library 186; with stand-in data, dictionary 335 and the other scrapers 370.
+    # Over this request, so borrowing: library 910 and literature at least 1490, whose run was partial.
     memory: 512Mi
   limits:
-    # Node sizes its heap from this: about 1.6 GiB, where literature needs 1 GiB.
+    # Node sizes its heap from this: about 1.6 GiB, where literature used 1.2 GiB.
     memory: 3Gi
 
 env:

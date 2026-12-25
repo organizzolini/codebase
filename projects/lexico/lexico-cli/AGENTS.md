@@ -56,8 +56,9 @@ src/modules/
 texts at `/app/data/library/open-greek-and-latin`. The Job runs `main.js`, then
 one step, then its `--start` and `--end`, with the values in
 `infrastructure/helm-values.yaml`. It never retries: restart a failed one at the
-last position it logged. It migrates nothing, so the database needs
-`lexico-db`'s migrations first.
+last position it logged. It applies `lexico-db`'s pending migrations when it
+starts. It is not for `embeddings`, whose OpenRouter key it is not given, nor
+`clear`.
 
 Size it from measured peaks, recorded beside the request. The request covers
 every step but `library` and `literature`, which borrow free node memory and are
