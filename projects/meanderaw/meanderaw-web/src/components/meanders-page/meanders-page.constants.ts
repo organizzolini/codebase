@@ -29,6 +29,12 @@ export const LAYOUTS: readonly QueryCatalogOption[] = [
 /** The field whose values are the views. */
 export const PATTERN_FIELD = "pattern";
 
+/** How often a drawing repeats its unit, and by default. */
+export const REPEATS = { maximum: 24, minimum: 1, value: 12 } as const;
+
+/** What a display entry holding the repeats starts with. */
+export const REPEATS_PREFIX = "repeats-";
+
 /** The value a required filter starts at. */
 export const REQUIRED_VALUE = 4;
 

@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { z } from "zod";
 
 import {
   ApiError,
@@ -20,6 +21,8 @@ import {
   LAYOUTS,
   PATTERN_FIELD,
   queryApi,
+  REPEATS,
+  REPEATS_PREFIX,
   REQUIRED_VALUE,
   STRIPS,
 } from "./meanders-page.constants";
@@ -83,6 +86,19 @@ export async function readLevel(
   };
 }
 
+/** The repeats a link's display names, or the default. */
+export function readRepeats(display: readonly string[]): number {
+  const written = display.find((entry) => entry.startsWith(REPEATS_PREFIX));
+
+  return z.coerce
+    .number()
+    .int()
+    .min(REPEATS.minimum)
+    .max(REPEATS.maximum)
+    .catch(REPEATS.value)
+    .parse(written?.slice(REPEATS_PREFIX.length));
+}
+
 /** One page of the meanders at a path. */
 export async function readRows(
   query: QueryState,
@@ -114,6 +130,18 @@ export function toApiQuery(
   });
 
   return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
+}
+
+/** A link's display at some repeats, the default left out. */
+export function toDisplay(
+  display: readonly string[],
+  repeats: number,
+): string[] {
+  const others = display.filter((entry) => !entry.startsWith(REPEATS_PREFIX));
+
+  return repeats === REPEATS.value
+    ? others
+    : [...others, `${REPEATS_PREFIX}${String(repeats)}`];
 }
 
 /** The query bar's catalog, from the API's attributes. */
@@ -214,6 +242,8 @@ function toField(
             value.note === "" ? counted : `${counted}. ${value.note}`,
           ),
           ...(value.isDisabled ? { disabled: true } : {}),
+          // The Filter menu searches values, so a field's name finds them.
+          keywords: [field.name],
         };
       }),
     },

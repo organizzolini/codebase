@@ -31,7 +31,9 @@ export const MEANDER: MeanderRow = {
   code: "04x02y6a6a6a6a",
   columns: 2,
   id: "1",
+  repeats: 1,
   rows: 4,
+  svg: '<svg width="30" height="67.5" viewBox="0 0 30 67.5" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path d="M3 15H27" stroke="black"/>\n</svg>\n',
 };
 
 /** Serves the fixture attributes, one Arcade heading and one meander. */

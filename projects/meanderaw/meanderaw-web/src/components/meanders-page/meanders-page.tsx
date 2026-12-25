@@ -1,5 +1,11 @@
-import { QueryFailure, QueryResults } from "@codebase/presentation";
+import {
+  OpenNoticeRegion,
+  QueryBar,
+  QueryFailure,
+  QueryResults,
+} from "@codebase/presentation";
 
+import { MeanderEntry } from "./components/meander-entry/meander-entry";
 import { useMeandersQuery } from "./hooks/use-meanders-query/use-meanders-query";
 import {
   describeFailure,
@@ -54,14 +60,28 @@ export function MeandersPage(
       className={className}
       data-testid="meanders-page"
     >
+      <QueryBar
+        catalog={query.catalog}
+        // Values are numbers, so a search result has to say whose.
+        menus={{ noteBranches: true }}
+        onChange={query.handleChange}
+        onCollapseAll={query.collapseAll}
+        onExpandAll={query.expandAll}
+        total={query.total}
+        value={query.shown}
+      />
+      <OpenNoticeRegion notice={query.notice} />
       {unknownError ? (
         <QueryFailure
+          className="mt-4"
           error={unknownError}
           {...describeFailure(unknownError)}
         />
       ) : (
         <QueryResults
+          cardMinimumWidth="24rem"
           catalog={query.catalog}
+          className="mt-4"
           columns={query.headers}
           depth={query.depth}
           describeFailure={describeFailure}
@@ -70,10 +90,26 @@ export function MeandersPage(
           onTotal={query.onTotal}
           readLevel={readLevel}
           readRows={readRows}
-          renderCard={(row) => <code>{row.code}</code>}
-          renderCells={(row) => <th scope="row">{row.code}</th>}
+          renderCard={(meander) => (
+            <MeanderEntry
+              attributes={query.catalog.attributes}
+              layout="list"
+              meander={meander}
+              repeats={query.repeats}
+              selected={query.shown.selecting?.attributes ?? []}
+            />
+          )}
+          renderCells={(meander) => (
+            <MeanderEntry
+              attributes={query.catalog.attributes}
+              layout="table"
+              meander={meander}
+              repeats={query.repeats}
+              selected={query.shown.selecting?.attributes ?? []}
+            />
+          )}
           results={query.results}
-          rowKey={(row) => row.id}
+          rowKey={(meander) => meander.id}
           value={query.shown}
         />
       )}

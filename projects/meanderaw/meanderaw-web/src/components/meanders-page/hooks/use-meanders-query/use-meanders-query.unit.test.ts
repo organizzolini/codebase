@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CATALOG } from "../../../../../testing/meanders-catalog";
+import { CATALOG } from "../../../../../testing/meanderaw-attributes";
 import { RouterWrapper } from "../../../../../testing/router-wrapper";
 
 import { useMeandersQuery } from "./use-meanders-query";
@@ -33,20 +33,26 @@ function renderQuery(value: QueryState): {
 }
 
 describe(useMeandersQuery, () => {
-  it("draws the defaults where the link names nothing", () => {
-    const { result } = renderQuery(VALUE);
-
-    expect(result.current.shown).toStrictEqual({
-      display: [],
-      filtering: { rules: [ROWS] },
-      grouping: CATALOG.defaults.grouping,
-      layout: "list",
-      selecting: CATALOG.defaults.selecting,
-      sorting: CATALOG.defaults.sorting,
+  it("returns its result", () => {
+    const { result } = renderHook(
+      () => useMeandersQuery(CATALOG, VALUE, () => {}),
+      { wrapper: RouterWrapper },
+    );
+    expect(result.current).toStrictEqual({
+      ...result.current,
+      depth: 1,
+      shown: {
+        display: [],
+        filtering: { rules: [ROWS] },
+        grouping: CATALOG.defaults.grouping,
+        layout: "list",
+        selecting: CATALOG.defaults.selecting,
+        sorting: CATALOG.defaults.sorting,
+      },
     });
-    expect(result.current.depth).toBe(1);
     expect(result.current.headers.map(({ name }) => name)).toStrictEqual([
       "Code",
+      "Drawing",
       "Rows",
       "Columns",
       "Pattern",
