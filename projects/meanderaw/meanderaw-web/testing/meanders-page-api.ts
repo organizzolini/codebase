@@ -1,0 +1,78 @@
+import { HttpResponse } from "msw";
+
+import { serveGraphqlApi } from "@codebase/interface/testing";
+
+import {
+  AttributesDocument,
+  LevelDocument,
+  MeanderRowsDocument,
+} from "../src/graphql/generated/operations";
+
+import { meanderawApi } from "./meanderaw-api";
+import { API_ATTRIBUTES } from "./meanderaw-attributes";
+
+import type { MeanderRow } from "../src/components/meanders-page/meanders-page.types";
+import type { QueryInput } from "../src/graphql/generated/operations";
+
+/** What the site asked the API. */
+export interface MeandersPageApi {
+  attributeReads: number;
+  levels: QueryInput[];
+  rows: QueryInput[];
+}
+
+/** One meander as the API lists it. */
+export const MEANDER: MeanderRow = {
+  attributes: [
+    { slug: "rows", values: ["rows-4"] },
+    { slug: "columns", values: ["columns-2"] },
+    { slug: "pattern", values: ["arcade", "comb"] },
+  ],
+  code: "04x02y6a6a6a6a",
+  columns: 2,
+  id: "1",
+  rows: 4,
+};
+
+/** Serves the fixture attributes, one Arcade heading and one meander. */
+export function serveMeandersPageApi(): MeandersPageApi {
+  const api: MeandersPageApi = { attributeReads: 0, levels: [], rows: [] };
+
+  serveGraphqlApi(
+    meanderawApi.query(AttributesDocument, () => {
+      api.attributeReads += 1;
+
+      return HttpResponse.json({ data: { attributes: API_ATTRIBUTES } });
+    }),
+    meanderawApi.query(LevelDocument, ({ variables }) => {
+      api.levels.push(variables.query);
+
+      return HttpResponse.json({
+        data: {
+          meanders: {
+            groups: {
+              headings: [
+                {
+                  count: 1,
+                  filter: "pattern/arcade",
+                  metrics: [],
+                  name: "Arcade",
+                },
+              ],
+              pageInfo: { total: 1 },
+            },
+          },
+        },
+      });
+    }),
+    meanderawApi.query(MeanderRowsDocument, ({ variables }) => {
+      api.rows.push(variables.query);
+
+      return HttpResponse.json({
+        data: { meanders: { meanders: [MEANDER], pageInfo: { total: 1 } } },
+      });
+    }),
+  );
+
+  return api;
+}
