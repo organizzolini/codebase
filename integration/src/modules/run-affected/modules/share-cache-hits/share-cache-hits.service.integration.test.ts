@@ -98,7 +98,8 @@ const age = (data: string): void => {
 };
 
 // Sharing cache hits relies on Nx moving `accessed_at` when it reads an entry.
-describe(ShareCacheHitsService, () => {
+// Starting two processes that load Nx took 7 s on a loaded CI runner.
+describe(ShareCacheHitsService, { timeout: 30_000 }, () => {
   it("uploads the entries Nx's own cache read, and no other", async () => {
     expect.hasAssertions();
 

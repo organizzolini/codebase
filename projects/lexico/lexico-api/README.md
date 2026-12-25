@@ -10,6 +10,20 @@ nx run lexico-api:start
 nx run lexico-api:vitest
 ```
 
+## Deploy
+
+`nx run lexico-api:bundle` writes the application, `lexico-db`'s migrations and
+their production packages to `dist/lexico-api`, and
+`nx run lexico-api:docker` builds the image from
+[infrastructure/docker-compose.yml](infrastructure/docker-compose.yml). A release
+pushes the image and writes its tag into
+[infrastructure/helm-values.yaml](infrastructure/helm-values.yaml); until then
+the tag is empty and nothing is deployed. The deployed API allows only
+`https://lexico.organizzolini.net`, and sets no OpenRouter variable, so it does
+not offer `means`.
+
+The API applies `lexico-db`'s pending migrations when it starts.
+
 ## Dictionary queries
 
 Three queries list every Latin lemma, grouped, filtered, sorted and paged:

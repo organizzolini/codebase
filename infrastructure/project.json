@@ -6,6 +6,7 @@
     "enumerrans-db",
     "enumerrans-web",
     "lexico-db",
+    "lexico-web",
     "meanderaw-db",
     "persistence"
   ],

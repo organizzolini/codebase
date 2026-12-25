@@ -124,7 +124,7 @@ module "cloudflare" {
 
   account_id = var.cloudflare_account_id
   # The tunnel matches the first rule that fits, and each project's rules name only its own host.
-  ingress_rules = concat(module.caelundas_address.ingress_rules, module.enumerrans_address.ingress_rules)
+  ingress_rules = concat(module.caelundas_address.ingress_rules, module.enumerrans_address.ingress_rules, module.lexico_address.ingress_rules)
 }
 
 module "caelundas_address" {
@@ -141,6 +141,18 @@ module "caelundas_address" {
 
 module "enumerrans_address" {
   source = "../../projects/enumerrans/enumerrans-web/infrastructure/terraform/address"
+
+  # The folder names its provider, so the root has to pass it.
+  providers = {
+    cloudflare = cloudflare
+  }
+
+  zone_id   = var.cloudflare_zone_id
+  tunnel_id = module.cloudflare.tunnel_id
+}
+
+module "lexico_address" {
+  source = "../../projects/lexico/lexico-web/infrastructure/terraform/address"
 
   # The folder names its provider, so the root has to pass it.
   providers = {
