@@ -8,10 +8,12 @@ import type { Branch, Snapshot } from "../../snapshots.types";
 
 /** What `run` starts. */
 export interface RunArguments {
-  /** Whose checkout both commands run in. */
+  /** The two sides, and the checkout both commands run in. */
   branch: Branch;
-  /** The command that measures a side. */
-  command: (side: Snapshot) => Command;
+  /** The command that measures a side; undefined starts nothing for it. */
+  command: (side: Snapshot) => Command | undefined;
+  /** Where both commands run, instead of the checkout. */
+  directory?: string;
   /** Variables added to this process's environment for a side. */
   environment?: (side: Snapshot) => NodeJS.ProcessEnv;
 }

@@ -287,9 +287,6 @@ describe("every example configuration this package ships", () => {
         await expect(compare("--base", "main")).resolves.toContain(
           "--config is required",
         );
-        await expect(compare(...config)).resolves.toContain(
-          "--base is required",
-        );
         await expect(
           compare(...config, "--base", "main", "--maximum-characters", "many"),
         ).resolves.toContain(

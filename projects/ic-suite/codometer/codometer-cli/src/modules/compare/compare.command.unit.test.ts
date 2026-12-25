@@ -138,6 +138,15 @@ describe(CompareCommand, () => {
     );
   });
 
+  it("leaves the base to the comparison without --base", async () => {
+    await command.run([], { config: "codometer.config.ts" });
+
+    expect(changesService.report).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ base: undefined }) as object,
+    );
+    expect(process.exitCode).toBe(0);
+  });
+
   it("passes --head, --baseline and --directory on to the comparison", async () => {
     await command.run([], {
       base: "main",
@@ -159,10 +168,6 @@ describe(CompareCommand, () => {
   });
 
   it.each([
-    {
-      options: { base: undefined },
-      reason: "--base is required, naming the ref the branch left.",
-    },
     { options: { base: "" }, reason: "--base needs a ref." },
     { options: { base: "main", head: "" }, reason: "--head needs a ref." },
     ...[undefined, ""].map((config) => ({

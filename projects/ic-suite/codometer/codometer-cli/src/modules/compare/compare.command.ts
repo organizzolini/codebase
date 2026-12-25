@@ -15,7 +15,7 @@ import type {
 /**
  * CLI entry point for the pull request change report.
  *
- * Lists what a branch changed since `--base`. Posting the section is the
+ * Lists what a branch changed since its base. Posting the section is the
  * caller's job, keeping this command forge-independent.
  */
 @Command({
@@ -49,11 +49,7 @@ export class CompareCommand extends CommandRunner {
       options.config,
     );
 
-    if (base === undefined) {
-      throw new Error("--base is required, naming the ref the branch left.");
-    }
-
-    if (typeof base !== "string" || base === "") {
+    if (base !== undefined && (typeof base !== "string" || base === "")) {
       throw new Error("--base needs a ref.");
     }
 
@@ -103,7 +99,7 @@ export class CompareCommand extends CommandRunner {
   /** Parse the ref the branch left; kept when empty, to be refused. */
   @Option({
     description:
-      "Compare with the point where the branch left this ref, required",
+      "Compare with the point where the branch left this ref: main, else origin/main, by default",
     flags: "--base <ref>",
   })
   public parseBase(value: string): string {
@@ -192,7 +188,7 @@ export class CompareCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
-  /** Lists what changed since `--base`. `report` is called here to limit call depth. */
+  /** Lists what changed since the base. `report` is called here to limit call depth. */
   async run(
     _passedParameters: string[],
     options: CompareRunOptions,

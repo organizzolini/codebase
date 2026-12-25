@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../../../execution/execution.service";
 
-import { SidesFailedError } from "./sides.constants";
+import { NOTHING_RAN, SidesFailedError } from "./sides.constants";
 
 import type { ExecutionResult } from "../../../execution/execution.types";
 import type { Snapshot } from "../../snapshots.types";
@@ -28,17 +28,20 @@ export class SidesService {
   /** Asks the callbacks for a side's command now, and returns what starts it. */
   private prepare(
     side: Snapshot,
-    { branch, command, environment }: RunArguments,
+    { branch, command, directory, environment }: RunArguments,
   ): () => Promise<ExecutionResult> {
     const line = command(side);
-    const variables = { ...environment?.(side) };
+
+    const variables = line === undefined ? {} : { ...environment?.(side) };
 
     // The checkout, as a snapshot cannot resolve what `NODE_OPTIONS` names.
     return async () =>
-      this.executionService.executeAsync(line, {
-        cwd: branch.root,
-        env: variables,
-      });
+      line === undefined
+        ? { ...NOTHING_RAN }
+        : this.executionService.executeAsync(line, {
+            cwd: directory ?? branch.root,
+            env: variables,
+          });
   }
 
   // 🌎 Public Methods

@@ -4,10 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MeasureService } from "../measure/measure.service";
-
 import { MissingChangesError } from "./changes.constants";
 import { ChangesService } from "./changes.service";
+import { BranchMeasurementService } from "./modules/branch-measurement/branch-measurement.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
@@ -29,11 +28,11 @@ const configuration: ResolvedCodometerConfiguration = {
 };
 
 const MOCKS = [
+  BranchMeasurementService,
   BundleSizesService,
   ClassificationService,
   ConfigurationService,
   ItemsService,
-  MeasureService,
   ProjectMetricsService,
   ProjectsService,
   SnapshotsService,

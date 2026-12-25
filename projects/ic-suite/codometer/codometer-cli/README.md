@@ -646,7 +646,7 @@ what to list under
 
 | Flag                       | Purpose                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
-| `--base <ref>`             | **Required.** Compare with the point where the branch left this ref                          |
+| `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted                              |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit, instead of the working tree        |
 | `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
 | `-d, --directory <path>`   | A folder of the repository to compare. The whole repository is compared                      |

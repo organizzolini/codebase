@@ -45,7 +45,8 @@ const built = async (): ReturnType<typeof reportedRepository> => {
   return repository;
 };
 
-describe("the bundle sizes of a change report", () => {
+// Each report starts a process for each side, which loads its TypeScript from source.
+describe("the bundle sizes of a change report", { timeout: 30_000 }, () => {
   it("sets each built report's bytes beside the baseline's", async () => {
     expect.hasAssertions();
 

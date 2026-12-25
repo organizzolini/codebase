@@ -5,9 +5,8 @@ import { Injectable } from "@nestjs/common";
 
 import { SnapshotsService } from "@codebase/processes";
 
-import { MeasureService } from "../measure/measure.service";
-
 import { MissingChangesError, SNAPSHOT_PREFIX } from "./changes.constants";
+import { BranchMeasurementService } from "./modules/branch-measurement/branch-measurement.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
@@ -15,13 +14,11 @@ import { ProjectMetricsService } from "./modules/project-metrics/project-metrics
 import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
 import { ProjectsService } from "./modules/projects/projects.service";
 
-import type { MeasurementResult } from "../measure/measure.types";
 import type {
   AssembleReportArguments,
   BranchReport,
   ReportChangesArguments,
 } from "./changes.types";
-import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
 import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type {
@@ -40,11 +37,11 @@ export class ChangesService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly branchMeasurement: BranchMeasurementService,
     private readonly bundleSizes: BundleSizesService,
     private readonly classification: ClassificationService,
     private readonly configurations: ConfigurationService,
     private readonly items: ItemsService,
-    private readonly measurement: MeasureService,
     private readonly metrics: ProjectMetricsService,
     private readonly projects: ProjectsService,
     private readonly snapshots: SnapshotsService,
@@ -177,29 +174,14 @@ export class ChangesService {
         branch,
         settings,
       });
-      const outcomes: ProjectOutcome[] = [];
-
-      for (const { sides, skipped, target } of await this.metrics.prepare({
+      const outcomes = await this.branchMeasurement.measure({
         branch,
-        configurationPath,
-        settings,
-      })) {
-        // Set once the after side is measured, so it outlives a later failure.
-        let after: MeasurementResult | undefined;
-
-        try {
-          if (sides instanceof Error) {
-            throw sides;
-          }
-
-          after = this.measurement.measure(sides.after);
-          const before = sides.before && this.measurement.measure(sides.before);
-
-          outcomes.push({ measured: { after, before }, skipped, target });
-        } catch (error: unknown) {
-          outcomes.push({ measured: { after, error }, skipped, target });
-        }
-      }
+        prepared: await this.metrics.prepare({
+          branch,
+          configurationPath,
+          settings,
+        }),
+      });
 
       return {
         report: this.assemble({

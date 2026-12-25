@@ -5,17 +5,12 @@ import { ConfigurationService } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
 import { SourceScopeService } from "../../../measure/modules/source-scope/source-scope.service";
-import { DestinationsService } from "../../../run/modules/destinations/destinations.service";
-import { ReportService } from "../../../run/modules/report/report.service";
 import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
 import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 import { ProjectsService } from "../projects/projects.service";
 
-import type {
-  MeasureArguments,
-  MeasurementResult,
-} from "../../../measure/measure.types";
 import type { Project } from "../projects/projects.types";
+import type { SideProject } from "../side-measurement/side-measurement.types";
 import type {
   MeasuredProjects,
   MeasureProjectsArguments,
@@ -23,9 +18,8 @@ import type {
   ProjectOutcome,
   ProjectPair,
   ProjectTarget,
-  SideArguments,
 } from "./project-metrics.types";
-import type { Branch, ChangedFile } from "@codebase/processes";
+import type { Branch, ChangedFile, Snapshot } from "@codebase/processes";
 import type { ResolvedCodometerConfiguration } from "@codometer/input";
 import type {
   ChangeFailure,
@@ -45,9 +39,7 @@ export class ProjectMetricsService {
 
   constructor(
     private readonly configurations: ConfigurationService,
-    private readonly destinations: DestinationsService,
     private readonly projects: ProjectsService,
-    private readonly reports: ReportService,
     private readonly sourceScope: SourceScopeService,
   ) {}
 
@@ -190,9 +182,8 @@ export class ProjectMetricsService {
   private reportOf(
     branch: Branch,
     target: ProjectTarget,
-    measurement: MeasurementResult,
+    report: CodometerReport,
   ): CodometerReport {
-    const report = this.reports.build(measurement);
     const failures: ReportFailure[] = [];
 
     for (const failure of report.failures) {
@@ -280,28 +271,7 @@ export class ProjectMetricsService {
     );
   }
 
-  /** How to measure one side of a project as `codometer measure` would, leaving out what it writes itself. */
-  private sideArguments(args: SideArguments): MeasureArguments {
-    const { branch, configuration, target } = args;
-    const directory = path.join(args.side.directory, args.root);
-    const { destinations } = this.destinations.resolveDestinations({
-      configuration,
-      options: {},
-      workingDirectory: directory,
-    });
-
-    return {
-      commandDirectory: path.join(branch.root, target.root),
-      configuration,
-      outputPaths: this.destinations.listOutputPaths({
-        destinations,
-        workingDirectory: directory,
-      }),
-      workingDirectory: directory,
-    };
-  }
-
-  /** How to measure both sides of a project, or why it cannot be, and what is left unread. */
+  /** What each side of a project is to measure, or why it cannot be, and what is left unread. */
   private sidesOf(
     branch: Branch,
     target: ProjectTarget,
@@ -311,36 +281,29 @@ export class ProjectMetricsService {
       return { sides: outcome, skipped: [] };
     }
 
-    let skipped: PreparedProject["skipped"] = [];
-
     try {
       const ignored = this.ignoreFilesOf(branch, target, outcome.configuration);
-      const configuration = {
-        ...outcome.configuration,
+      const sideOf = (snapshot: Snapshot, root: string): SideProject => ({
+        commandDirectory: path.join(branch.root, target.root),
+        configurationPath: target.configurationPath,
         excludeFrom: ignored.followed,
-      };
-      const shared = { branch, configuration, target };
-      skipped = ignored.skipped;
-
-      const after = this.sideArguments({
-        ...shared,
-        root: target.root,
-        side: branch.after,
+        workingDirectory: path.join(snapshot.directory, root),
       });
-      const before =
-        target.before === undefined
-          ? undefined
-          : this.sideArguments({
-              ...shared,
-              root: target.before,
-              side: branch.before,
-            });
 
-      return { sides: { after, before }, skipped };
+      return {
+        sides: {
+          after: sideOf(branch.after, target.root),
+          before:
+            target.before === undefined
+              ? undefined
+              : sideOf(branch.before, target.before),
+        },
+        skipped: ignored.skipped,
+      };
     } catch (error: unknown) {
       return {
         sides: error instanceof Error ? error : new Error(String(error)),
-        skipped,
+        skipped: [],
       };
     }
   }

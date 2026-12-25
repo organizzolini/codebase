@@ -19,7 +19,8 @@ const NOT_CHECKED_OUT =
 
 const EDITED = "// one two three four five\nexport const one = 11;\n";
 
-describe("the change report of a real branch", () => {
+// Each report starts a process for each side, which loads its TypeScript from source.
+describe("the change report of a real branch", { timeout: 30_000 }, () => {
   it("measures only the touched project, on both sides", async () => {
     expect.hasAssertions();
 
@@ -191,6 +192,7 @@ describe("the change report of a real branch", () => {
       expect.hasAssertions();
 
       const repository = await reportedRepository();
+      repository.measureInThisProcess();
       const real = repository.measurement.measure.bind(repository.measurement);
       const measured: string[] = [];
       vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
@@ -232,6 +234,7 @@ describe("the change report of a real branch", () => {
       expect.hasAssertions();
 
       const repository = await reportedRepository();
+      repository.measureInThisProcess();
       const real = repository.destinations.resolveDestinations.bind(
         repository.destinations,
       );
@@ -309,6 +312,7 @@ describe("the change report of a real branch", () => {
     expect.hasAssertions();
 
     const repository = await reportedRepository();
+    repository.measureInThisProcess();
     const real = repository.measurement.measure.bind(repository.measurement);
     vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
       const measurement = real(args);
@@ -371,6 +375,7 @@ describe("the change report of a real branch", () => {
     expect.hasAssertions();
 
     const repository = await reportedRepository();
+    repository.measureInThisProcess();
     const real = repository.measurement.measure.bind(repository.measurement);
     vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
       if (args.workingDirectory.includes(`${path.sep}before${path.sep}`)) {
@@ -433,6 +438,99 @@ describe("the change report of a real branch", () => {
     expect(failures).toMatchObject([
       { project: "beta", subject: "beta/src/bad.entities.ts" },
     ]);
+  });
+
+  it("reports nothing for a commit compared with itself", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+
+    await expect(
+      repository.report({ base: "HEAD", head: "HEAD" }),
+    ).resolves.toStrictEqual({
+      failures: [],
+      items: [],
+      metrics: [],
+      sizes: [],
+      unlisted: [],
+      unreadTypes: [],
+    });
+  });
+
+  it("measures a snapshot as it measures a checkout of its commit", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({ "alpha/src/one.ts": EDITED });
+    repository.git("commit", "--all", "--message", "edit");
+    const { metrics } = await repository.report({ head: "HEAD" });
+    repository.measureInThisProcess();
+    const checkout = path.join(repository.root, "alpha");
+    const measured = repository.reports.build(
+      repository.measurement.measure({
+        commandDirectory: checkout,
+        configuration: await repository.configurations.loadConfiguration({
+          configurationPath: path.join(checkout, "codometer.config.json"),
+        }),
+        outputPaths: ["codometer-report.json"],
+        workingDirectory: checkout,
+      }),
+    );
+
+    expect(metrics[0]?.after).toStrictEqual(measured);
+  });
+
+  it("measures the same with a configuration that holds a function, which each side loads itself", async () => {
+    expect.hasAssertions();
+
+    const statistics = `custom: [{ label: "Sources", patterns: ["src/*.ts"] }, { label: "Exports", symbols: { kinds: ["variable"], modifiers: ["export"] } }]`;
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "alpha/codometer.config.mjs": `export default { format: "markdown", ${statistics}, outputs: [{ type: "markdown", write: () => {} }] };\n`,
+      "codometer.config.json": topConfiguration({
+        changes: {
+          projects: {
+            configuration: "codometer.config.mjs",
+            marker: "**/project.json",
+          },
+          types: [],
+        },
+      }),
+    });
+    repository.write({ "alpha/src/one.ts": EDITED });
+    const { failures, metrics } = await repository.report();
+    const [alpha] = metrics;
+
+    expect(failures).toStrictEqual([]);
+    expect(valueOf(alpha?.after, "custom.Sources")).toBe(1);
+    expect(valueOf(alpha?.after, "custom.Exports")).toBe(1);
+    expect(valueOf(alpha?.before, "custom.Exports")).toBe(1);
+  });
+
+  it("reports the failure alone when only the after side cannot be measured", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.measureInThisProcess();
+    const real = repository.measurement.measure.bind(repository.measurement);
+    vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
+      if (args.workingDirectory.includes(`${path.sep}after${path.sep}`)) {
+        throw new Error("cannot read it");
+      }
+
+      return real(args);
+    });
+    repository.write({ "beta/src/two.ts": "export const two = 22;\n" });
+    const { failures, metrics } = await repository.report();
+
+    expect(failures).toStrictEqual([
+      {
+        project: "beta",
+        reason: "cannot read it",
+        subject: "beta/codometer.config.json",
+      },
+    ]);
+    expect(metrics).toStrictEqual([]);
   });
 
   it("refuses a configuration that declares no changes", async () => {

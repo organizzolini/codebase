@@ -4,6 +4,14 @@ import type { ExecutionResult } from "../../../execution/execution.types";
 
 // 🔑 Public Constants
 
+/** What a side with no command reports. */
+export const NOTHING_RAN: ExecutionResult = {
+  status: 0,
+  stderr: "",
+  stdout: "",
+  timedOut: false,
+};
+
 // 🚨 Errors
 
 /** Raised when the command of one side, or of both, did not exit 0. */

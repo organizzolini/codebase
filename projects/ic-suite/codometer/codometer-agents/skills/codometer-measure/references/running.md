@@ -136,7 +136,7 @@ needs no build. What counts as an item is declared in [changes.md](changes.md).
 
 | Flag                       | Purpose                                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
-| `--base <ref>`             | **Required.** Compare with the point where the branch left this ref       |
+| `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted           |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit                  |
 | `--config <path>`          | **Required.** Declares `changes`; read from where the command runs        |
 | `-d, --directory <path>`   | Where the comparison runs                                                 |

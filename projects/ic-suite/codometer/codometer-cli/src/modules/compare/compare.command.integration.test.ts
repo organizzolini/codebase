@@ -1,9 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { Test } from "@nestjs/testing";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import {
@@ -96,9 +98,32 @@ async function runCompare(
   return { errors, exitCode, stdout: output.stdout() };
 }
 
-describe("compare command over a real branch", () => {
+// Each run starts a process for each side, which loads its TypeScript from source.
+describe("compare command over a real branch", { timeout: 30_000 }, () => {
+  // The side processes start from source, in test repositories that resolve no package.
+  beforeEach(() => {
+    const loader = pathToFileURL(
+      path.resolve(
+        createRequire(import.meta.url).resolve("@swc-node/register"),
+        "../esm/esm.mjs",
+      ),
+    );
+    // Registered by path: `esm-register` would look it up from the working folder.
+    const registration = `import{register}from"node:module";register("${loader.href}")`;
+
+    vi.stubEnv(
+      "NODE_OPTIONS",
+      `--import=data:text/javascript;base64,${Buffer.from(registration).toString("base64")}`,
+    );
+    vi.stubEnv(
+      "SWC_NODE_PROJECT",
+      path.resolve(import.meta.dirname, "../../../configuration/tsconfig.json"),
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   /** Stands the process in a new branch. */
@@ -123,6 +148,20 @@ describe("compare command over a real branch", () => {
     expect(stdout).toContain("`first`");
     expect(stdout).toContain("`second`");
     expect(stdout).not.toContain("Bundle size");
+  });
+
+  it("compares with main without --base, measuring both sides", async () => {
+    const root = enterBranch();
+
+    const { errors, exitCode, stdout } = await runCompare({
+      config: path.join(root, "codometer.config.json"),
+    });
+
+    expect(errors).toStrictEqual([]);
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("`first`");
+    expect(stdout).toContain("All metrics");
+    expect(stdout).not.toContain("Problems");
   });
 
   it("leaves the working tree out when given --head", async () => {
@@ -233,10 +272,6 @@ describe("compare command over a real branch", () => {
   });
 
   it.each([
-    {
-      options: { config: "codometer.config.json" },
-      reason: "--base is required, naming the ref the branch left.",
-    },
     {
       options: { base: "main" },
       reason:

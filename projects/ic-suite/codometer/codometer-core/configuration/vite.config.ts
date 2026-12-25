@@ -3,7 +3,16 @@ import { fileURLToPath } from "node:url";
 
 import { createViteLibraryConfig } from "../../../../../configuration/typescript/vite.library.config.ts";
 
+const packageDirectory = path.dirname(
+  path.dirname(fileURLToPath(import.meta.url)),
+);
+
 export default createViteLibraryConfig({
   bundledPackages: ["@codebase/processes"],
-  packageDirectory: path.dirname(path.dirname(fileURLToPath(import.meta.url))),
+  entry: {
+    "src/index": path.resolve(packageDirectory, "src/index.ts"),
+    // The script `compare` starts for each side, found through `./side`.
+    "src/side": path.resolve(packageDirectory, "src/side.ts"),
+  },
+  packageDirectory,
 });

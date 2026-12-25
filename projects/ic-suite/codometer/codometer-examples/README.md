@@ -164,8 +164,9 @@ needs the numbers. That is the last row of the
 exactly what this repository's own `codometer` Nx target runs per project.
 
 The second is the report a reviewer reads: `codometer compare` lists what the
-branch created, updated, deleted and moved since it left `--base`. It requires
-`--base` and `--config`, and that configuration must declare `changes`: see
+branch created, updated, deleted and moved since it left `--base`, which is
+`main`, else `origin/main`, when left off. It requires `--config`, and that
+configuration must declare `changes`: see
 [changes](examples/changes/README.md). Add `--baseline <base-reports>` to compare
 each project's bundle sizes with a saved `codometer-report.json`. The join key
 is the metric's `name` — its target's name then its path — which is why a
