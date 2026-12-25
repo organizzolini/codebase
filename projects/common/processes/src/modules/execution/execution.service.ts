@@ -28,7 +28,7 @@ import type {
  * Runs child processes: blocking, non-blocking, or throwing on failure.
  *
  * The only place a project touches `node:child_process`, so a test replaces
- * one class and never a module. No method throws except `executeOrThrow`.
+ * one class and never a module. Only the `OrThrow` and `require` methods throw.
  */
 @Injectable()
 export class ExecutionService {
