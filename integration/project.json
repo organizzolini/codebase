@@ -374,33 +374,7 @@
     "typecheck-code": {},
     "vitest": {
       "inputs": [
-        "^production",
-        "default",
-        {
-          "fields": ["compilerOptions"],
-          "json": "{workspaceRoot}/configuration/tsconfig.json"
-        },
-        {
-          "fields": ["compilerOptions"],
-          "json": "{workspaceRoot}/configuration/typescript/tsconfig.workspace.json"
-        },
-        {
-          "fields": ["compilerOptions"],
-          "json": "{workspaceRoot}/projects/common/testing/configuration/tsconfig.json"
-        },
-        "{workspaceRoot}/configuration/typescript/vitest.config.ts",
-        "{workspaceRoot}/configuration/typescript/vitest-react.config.ts",
-        "{workspaceRoot}/projects/common/testing/src/setup.ts",
-        {
-          "env": "CI"
-        },
-        {
-          "dependentTasksOutputFiles": "**/*.js",
-          "transitive": true
-        },
-        {
-          "externalDependencies": ["vitest"]
-        },
+        "...",
         "{workspaceRoot}/**/project.json",
         "{workspaceRoot}/nx.json"
       ]
