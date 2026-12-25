@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { toDateFacet } from "./date-range.utilities";
+import { toDateFacet } from "./date-facet.utilities";
 
-import type { FilterDateRange } from "./date-range.types";
+import type { FilterDateRange } from "./date-facet.types";
 
 const RANGE: FilterDateRange = {
   navigation: {

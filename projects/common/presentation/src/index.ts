@@ -2,22 +2,22 @@
 export * from "./components/querying/query-bar/components/arrangement-strips/components/filter-strip/filter-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/group-strip/group-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/sort-strip/sort-strip";
-export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-range/components/date-picker/date-picker.constants";
+export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.constants";
 export type {
   DatePickerBinding,
   DatePickerMode,
   DateRangeValue,
   RelativePeriod,
-} from "./components/querying/query-bar/components/date-range/components/date-picker/date-picker.types";
+} from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.types";
 export {
   isRelativePeriod,
   toRelativeRange,
-} from "./components/querying/query-bar/components/date-range/components/date-picker/date-picker.utilities";
+} from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.utilities";
 export type {
   DateRangeNavigation,
   FilterDateRange,
-} from "./components/querying/query-bar/components/date-range/date-range.types";
-export { toDateFacet } from "./components/querying/query-bar/components/date-range/date-range.utilities";
+} from "./components/querying/query-bar/components/date-facet/date-facet.types";
+export { toDateFacet } from "./components/querying/query-bar/components/date-facet/date-facet.utilities";
 export * from "./components/querying/query-bar/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";

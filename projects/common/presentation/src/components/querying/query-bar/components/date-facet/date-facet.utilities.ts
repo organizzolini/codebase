@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { DateFacet } from "./date-facet";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { FilterDateRange } from "./date-range.types";
+import type { FilterDateRange } from "./date-facet.types";
 
 // 🌎 Public Functions
 

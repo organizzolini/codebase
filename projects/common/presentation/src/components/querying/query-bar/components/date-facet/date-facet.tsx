@@ -1,6 +1,6 @@
 import { DatePicker } from "./components/date-picker/date-picker";
 
-import type { FilterDateRange } from "./date-range.types";
+import type { FilterDateRange } from "./date-facet.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
