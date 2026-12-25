@@ -39,7 +39,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **harmonic**: A number whose divisors have an integer harmonic mean, so sigma(n) divides n times d(n) (OEIS A001599).
 - **hemi**: Only in hemi-perfect: a number whose abundancy is an integer and a half (OEIS A159907).
 - **highly**: Only in highly composite: a number with more divisors than any smaller number (OEIS A002182).
-- **implication**: A pair of values where every number under the first also counts under the second, such as Mersenne prime and Prime; `IMPLIED_VALUES` in `attributes.constants.ts`.
 - **imply**: A value implies another when every number under it counts under that wider one too, so the wider value's count already includes it.
 - **infinitary**: Of the divisors whose prime exponents have binary digits that are subsets of those in the number's own exponents.
 - **largest**: The greatest of a set: a measure's maximum, or the last value a table or record covers.
@@ -71,7 +70,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tri**: Only in tri-perfect: a number whose abundancy is exactly 3.
 - **unexplained**: In the catalog test, a tag with no known member whose note fails to say none are known.
 - **unitary**: Of the divisors d of n with gcd(d, n / d) = 1.
-- **unproven**: Only in the catalog integration test: an implying value that no number up to 10,000 carries, so the data cannot show its implication; each is named there.
+- **unproven**: Only in the catalog integration test: an implying value that no number up to 10,000 carries, so the data cannot show what it implies; each is named there.
 - **untouchability**: Whether a number is never the aliquot sum of any number, or never the quasi-aliquot sum.
 - **untouchable**: A number that is never the aliquot sum of any number (OEIS A005114).
 - **violator**: Only in Robin violator: a number n >= 3 with sigma(n) >= e^gamma n ln ln n (OEIS A067698).

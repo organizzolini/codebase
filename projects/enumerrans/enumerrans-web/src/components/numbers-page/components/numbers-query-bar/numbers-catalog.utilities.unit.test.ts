@@ -102,8 +102,6 @@ describe("numbers-catalog utilities", () => {
         attributes: [
           toRow("number", "Number"),
           toRow("ds", "Digit sum", {
-            isFilterable: true,
-            isSelectable: true,
             isSortable: true,
             oeis: ["A007953"],
             parents: [{ order: 1, slug: "number" }],

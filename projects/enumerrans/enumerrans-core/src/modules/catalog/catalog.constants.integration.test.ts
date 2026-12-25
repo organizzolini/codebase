@@ -122,11 +122,11 @@ describe("producers", () => {
     CARRIED_BRANCHES.includes(value)
       ? tags.has(value)
       : withParents(tags).has(value);
-  const implications = Object.entries(IMPLIED_VALUES).flatMap(
+  const impliedPairs = Object.entries(IMPLIED_VALUES).flatMap(
     ([narrow, implied]) => implied.map((wide) => [narrow, wide] as const),
   );
 
-  it.each(implications)("counts every %s number under %s", (narrow, wide) => {
+  it.each(impliedPairs)("counts every %s number under %s", (narrow, wide) => {
     const missed = tagged.flatMap((tags, index) =>
       tags.has(narrow) && !counts(tags, wide) ? [index + 1] : [],
     );
@@ -135,7 +135,7 @@ describe("producers", () => {
   });
 
   it("names every implying value with no number up to 10000 to prove it", () => {
-    const unproven = implications
+    const unproven = impliedPairs
       .map(([narrow]) => narrow)
       .filter((narrow) => !produced.has(narrow));
 
@@ -148,27 +148,82 @@ describe("producers", () => {
     ]);
   });
 
-  it("leaves the count of every value unchanged by the implications", () => {
+  it("counts each value's numbers up to 10000 as recorded", () => {
     const values = new Set<string>(
       ATTRIBUTES.flatMap((attribute) =>
         "values" in attribute ? attribute.values : [],
       ),
     );
+    const found = Object.fromEntries(
+      [...values].map((value) => [
+        value,
+        tagged.filter((tags) => counts(tags, value)).length,
+      ]),
+    );
 
-    const changed = [...values].filter((value) => {
-      const implying = implications.flatMap(([narrow, wide]) =>
-        wide === value ? [narrow] : [],
-      );
-      const own = tagged.filter((tags) => counts(tags, value)).length;
-      const implied = tagged.filter(
-        (tags) =>
-          counts(tags, value) || implying.some((narrow) => tags.has(narrow)),
-      ).length;
-
-      return own !== implied;
+    expect(found).toStrictEqual({
+      abundant: 2488,
+      "almost-perfect": 14,
+      amicable: 10,
+      aspiring: 89,
+      betrothed: 14,
+      "bi-unitary-perfect": 3,
+      "chosen-divisors": 2485,
+      "colossally-abundant": 8,
+      composite: 8770,
+      deficient: 7508,
+      "divisor-averages": 13,
+      "exact-ratio": 10,
+      "friendliness-unknown": 6018,
+      friendly: 358,
+      harmonic: 12,
+      "hemi-perfect": 4,
+      "highly-composite": 20,
+      "in-a-loop": 14,
+      "in-a-quasi-loop": 14,
+      "infinitary-perfect": 3,
+      "joins-a-loop": 213,
+      "joins-a-quasi-loop": 259,
+      "magnitude-1-10": 10,
+      "magnitude-11-100": 90,
+      "magnitude-101-1000": 900,
+      "magnitude-1001-10000": 9000,
+      "magnitude-10001-100000": 0,
+      "magnitude-100001-1000000": 0,
+      "mersenne-prime": 5,
+      "multi-perfect": 6,
+      "near-misses": 35,
+      "near-perfect": 21,
+      perfect: 4,
+      prime: 1229,
+      "primitive-abundant": 98,
+      "quad-perfect": 0,
+      "quasi-abundant": 2488,
+      "quasi-aspiring": 0,
+      "quasi-deficient": 7512,
+      "quasi-perfect": 0,
+      "quasi-sociable": 0,
+      "quasi-socially-aspiring": 259,
+      "quasi-terminates": 9727,
+      "quasi-touchable": 8788,
+      "quasi-unresolved": 0,
+      "quasi-untouchable": 1212,
+      "robin-violator": 26,
+      "semi-perfect": 2485,
+      sociable: 0,
+      "socially-aspiring": 124,
+      solitary: 3624,
+      sublime: 1,
+      superabundant: 19,
+      terminates: 9055,
+      touchable: 8788,
+      "tri-perfect": 2,
+      unit: 1,
+      "unitary-perfect": 3,
+      unresolved: 718,
+      untouchable: 1212,
+      weird: 7,
     });
-
-    expect(changed).toStrictEqual([]);
   });
 
   it.each(

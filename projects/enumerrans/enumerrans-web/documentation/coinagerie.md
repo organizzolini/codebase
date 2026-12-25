@@ -11,7 +11,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **divisor**: A number that divides another with no remainder.
 - **fate**: Where a number's aliquot sequence ends up, the `aliquot-fate` group the Aliquot fates view reads.
-- **filterable**: In `isFilterable` on the API's `Attribute`, one a query's filter may name.
 - **fire**: In Testing Library's `fireEvent`, to dispatch a DOM event in a test.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **groupable**: In `isGroupable` on the API's `Attribute`, one a query's grouping may use as a level.
@@ -30,6 +29,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **screenshot**: A picture of the running app, kept in `documentation/screenshots/` for pull requests and readers to look at; no test compares against it.
 - **solo**: Presentation's [solo](../../../common/presentation/documentation/coinagerie.md), as `OTHER_OPTION` is.
 - **touchability**: Whether a number is the aliquot sum of some number.
-- **under**: Placed beneath, as a test reaches the row under a root's heading.
 
 <!-- coinagerie:end -->

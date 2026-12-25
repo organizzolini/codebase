@@ -55,9 +55,7 @@ function field(
 ): FixtureAttribute {
   return toRow(slug, name, {
     groupingSteps: [],
-    isFilterable: true,
     isNumeric: true,
-    isSelectable: true,
     isSortable: true,
     parents: [{ order: 1, slug: "number" }],
     valueType: "NUMBER",

@@ -12,9 +12,7 @@ query Attributes {
         slug
       }
       isDisabled
-      isFilterable
       isGroupable
-      isSelectable
       isSelectingDefault
       isSortable
       name

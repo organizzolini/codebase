@@ -20,7 +20,7 @@
   `TAGS` is a graph: `rank` orders siblings as the menus draw them, the flags
   come from `tag-flags.constants.ts`, and a branch such as `in-a-loop` is
   never returned by `classify`, so its numbers come through the graph.
-  `TAG_ANCESTORS`, `childrenOf`, `isBelow` and `CARRIED_BRANCHES` answer what
+  `TAG_ANCESTORS`, `childrenOf` and `CARRIED_BRANCHES` answer what
   the graph holds.
   `ROOTS` and `ATTRIBUTES` are the three levels readers see: each attribute
   lists tag slugs as its values, or a field and its bucket sets, and one value

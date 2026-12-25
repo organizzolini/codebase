@@ -69,10 +69,8 @@ export function toRow(
     count: null,
     groupingSteps: null,
     isDisabled: false,
-    isFilterable: false,
     isGroupable: false,
     isNumeric: false,
-    isSelectable: false,
     isSelectingDefault: false,
     isSortable: false,
     name,
@@ -90,7 +88,6 @@ export const TAG_ATTRIBUTES: readonly FixtureAttribute[] = [
   ...ROOTS.map(([slug, name]) => toRow(slug, name)),
   ...ATTRIBUTES.map(([slug, name, root, flags], order) =>
     toRow(slug, name, {
-      isFilterable: true,
       isGroupable: true,
       isSortable: flags.includes("O"),
       parents: [{ order, slug: root }],
@@ -103,8 +100,6 @@ export const TAG_ATTRIBUTES: readonly FixtureAttribute[] = [
     return toRow(slug, name, {
       count: isDisabled ? 0 : 1234,
       isDisabled,
-      isFilterable: true,
-      isSelectable: true,
       note: isDisabled ? "No number is known to be one." : "",
       oeis: slug === "weird" ? ["A006037"] : [],
       parents: ATTRIBUTES.flatMap((row) => {

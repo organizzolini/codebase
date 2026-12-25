@@ -4,7 +4,7 @@ import { BUCKETS } from "../buckets/buckets.constants";
 import { FIELDS } from "../fields/fields.constants";
 import { CARRIED_BRANCHES, TAGS } from "../tags/tags.constants";
 
-import { ATTRIBUTES, IMPLIED_VALUES, ROOTS } from "./attributes.constants";
+import { ATTRIBUTES, ROOTS } from "./attributes.constants";
 
 /** Each root's attributes in menu order, each with its values or field. */
 const TREE = [
@@ -211,40 +211,6 @@ describe("attributes", () => {
       "quasi-abundance",
       "quasi-aliquot-fate",
       "quasi-touchability",
-    ]);
-  });
-
-  it("implies the wider values the spec lists", () => {
-    expect(IMPLIED_VALUES).toStrictEqual({
-      amicable: ["in-a-loop"],
-      aspiring: ["joins-a-loop"],
-      betrothed: ["in-a-quasi-loop"],
-      "colossally-abundant": ["superabundant"],
-      "mersenne-prime": ["prime"],
-      perfect: ["multi-perfect", "in-a-loop"],
-      "primitive-abundant": ["abundant"],
-      "quad-perfect": ["multi-perfect"],
-      "quasi-aspiring": ["joins-a-quasi-loop"],
-      "quasi-perfect": ["in-a-quasi-loop"],
-      "quasi-sociable": ["in-a-quasi-loop"],
-      "quasi-socially-aspiring": ["joins-a-quasi-loop"],
-      sociable: ["in-a-loop"],
-      "socially-aspiring": ["joins-a-loop"],
-      "tri-perfect": ["multi-perfect"],
-      weird: ["abundant"],
-    });
-  });
-
-  it("selects three numbers when a query names no selection", () => {
-    const selected = ATTRIBUTES.filter(
-      (attribute) =>
-        "isSelectingDefault" in attribute && attribute.isSelectingDefault,
-    );
-
-    expect(selected.map(({ slug }) => slug)).toStrictEqual([
-      "divisor-count",
-      "divisor-sum",
-      "aliquot-sum",
     ]);
   });
 

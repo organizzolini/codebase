@@ -90,7 +90,9 @@ const ATTRIBUTE_ROWS = ATTRIBUTES.map((attribute) => {
       valueType: AttributeValueType.CATEGORY,
     });
   }
-  const steps = BUCKETS.filter(({ field }) => field === attribute.field);
+  const steps = attribute.groupingSteps.flatMap((step) =>
+    BUCKETS.filter(({ slug }) => slug === step),
+  );
 
   return rowOf(attribute, {
     ...shared,

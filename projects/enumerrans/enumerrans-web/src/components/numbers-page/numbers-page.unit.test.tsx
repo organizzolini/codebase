@@ -78,14 +78,14 @@ function renderPage(state: Partial<QueryState> = {}): void {
   });
 }
 
+/** A root's heading in a menu, open from the start. */
+function rootRow(tree: HTMLElement, root: string): HTMLElement {
+  return within(tree).getByRole("treeitem", { name: root });
+}
+
 /** The text of each row's cells, in order. */
 function rowTexts(): string[] {
   return screen.getAllByRole("row").map((row) => row.textContent.trim());
-}
-
-/** A root's heading in a menu, open from the start. */
-function under(tree: HTMLElement, root: string): HTMLElement {
-  return within(tree).getByRole("treeitem", { name: root });
 }
 
 /** Presses each row in turn, each within the last, and returns the last. */
@@ -119,7 +119,7 @@ describe(NumbersPage, () => {
       { wrapper: RouterWrapper },
     );
 
-    walk(under(await openMenu("Filter"), root), attribute, "Perfect");
+    walk(rootRow(await openMenu("Filter"), root), attribute, "Perfect");
 
     expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
       { field, operator: "IS", values: ["perfect"] },
@@ -138,7 +138,11 @@ describe(NumbersPage, () => {
       { wrapper: RouterWrapper },
     );
 
-    walk(under(await openMenu("Filter"), "Aliquot"), "Abundant type", "Weird");
+    walk(
+      rootRow(await openMenu("Filter"), "Aliquot"),
+      "Abundant type",
+      "Weird",
+    );
 
     expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
       { field: "abundant-type", operator: "IS", values: ["weird"] },
@@ -158,7 +162,7 @@ describe(NumbersPage, () => {
     );
 
     walk(
-      under(await openMenu("Filter"), "Perfection"),
+      rootRow(await openMenu("Filter"), "Perfection"),
       "Perfection type",
       "Other",
     );
@@ -182,7 +186,7 @@ describe(NumbersPage, () => {
     expect(within(strip).getByRole("button", { name: "Other" })).toBeDefined();
 
     const other = walk(
-      under(await openMenu("Filter"), "Perfection"),
+      rootRow(await openMenu("Filter"), "Perfection"),
       "Perfection type",
     ).parentElement;
     const row = within(other ?? document.body).getByRole("treeitem", {
@@ -211,7 +215,7 @@ describe(NumbersPage, () => {
     );
 
     const row = walk(
-      under(await openMenu("Filter"), "Quasi aliquot"),
+      rootRow(await openMenu("Filter"), "Quasi aliquot"),
       "Quasi abundance",
       "Quasi perfect",
     );
@@ -233,7 +237,7 @@ describe(NumbersPage, () => {
       within(aliquot).getByRole("treeitem", { name: "Abundance" }),
     ).toBeDefined();
     expect(
-      within(under(tree, "Number")).getByRole("treeitem", { name: "Parity" }),
+      within(rootRow(tree, "Number")).getByRole("treeitem", { name: "Parity" }),
     ).toBeDefined();
   });
 
@@ -242,7 +246,7 @@ describe(NumbersPage, () => {
     renderPage();
 
     const row = walk(
-      under(await openMenu("Group"), "Aliquot"),
+      rootRow(await openMenu("Group"), "Aliquot"),
       "Abundant type",
     );
     fireEvent.click(box(row) ?? row);
@@ -264,7 +268,7 @@ describe(NumbersPage, () => {
       );
 
       const tree = await openMenu("Select");
-      const attribute = walk(under(tree, root?.name ?? ""), row.name);
+      const attribute = walk(rootRow(tree, root?.name ?? ""), row.name);
 
       expect(
         within(attribute)
@@ -290,7 +294,7 @@ describe(NumbersPage, () => {
       const tree = await openMenu(strip);
 
       for (const root of ["Number", "Perfection", "Aliquot"]) {
-        expect(under(tree, root)).toBeDefined();
+        expect(rootRow(tree, root)).toBeDefined();
       }
       for (const heading of ["Tags", "Fields", "Values in ranges"]) {
         expect(
@@ -305,7 +309,7 @@ describe(NumbersPage, () => {
     renderPage();
 
     const tree = await openMenu("Select");
-    const abundance = walk(under(tree, "Aliquot"), "Abundance");
+    const abundance = walk(rootRow(tree, "Aliquot"), "Abundance");
     const [own] = within(abundance).getAllByTestId("query-option-box");
     fireEvent.click(own ?? abundance);
 
@@ -322,9 +326,9 @@ describe(NumbersPage, () => {
     renderPage();
     const tree = await openMenu("Filter");
 
-    walk(under(tree, "Aliquot"), "Abundant type");
+    walk(rootRow(tree, "Aliquot"), "Abundant type");
     // A category starts open, so it is not pressed.
-    const parity = walk(under(tree, "Number"), "Parity");
+    const parity = walk(rootRow(tree, "Number"), "Parity");
     await settleGraphqlMockServer();
 
     expect(
@@ -338,7 +342,7 @@ describe(NumbersPage, () => {
     renderPage();
 
     const row = walk(
-      under(await openMenu("Filter"), "Aliquot"),
+      rootRow(await openMenu("Filter"), "Aliquot"),
       "Abundance",
       "Deficient",
     );
