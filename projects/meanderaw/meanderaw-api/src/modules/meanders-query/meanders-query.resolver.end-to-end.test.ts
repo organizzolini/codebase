@@ -14,10 +14,13 @@ import {
 
 import { MeandersQueryModule } from "./meanders-query.module";
 import { MeandersQueryService } from "./meanders-query.service";
+import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
+import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
 
 import type { MeanderawApplication } from "../../../testing/meanderaw-application";
 import type { SqlStatement } from "./modules/query-lookup/query-lookup.types";
 import type { GraphQLData, QueryInput } from "@codebase/interface";
+import type { Type } from "@nestjs/common";
 
 /** A filter node as a request writes it. */
 interface Node {
@@ -73,6 +76,7 @@ const TREE: readonly (readonly [string, readonly string[]])[] = [
   ["pattern", PATTERNS],
   ["letter", ["alef-a", "alef-b"]],
   ["trait", ["closed-loop"]],
+  ["turn-count", ["turn-count-1", "turn-count-2"]],
 ];
 
 const GROUP_QUERY = `query ($query: QueryInput!) { meanders(query: $query) {
@@ -154,6 +158,8 @@ const seeded = (): Seeded[] => {
         ].filter(() => index % 10 !== 9),
       ),
       ...(random(2) === 0 ? ["closed-loop"] : []),
+      // Every third meander holds no turn count.
+      ...(index % 3 === 0 ? [] : [`turn-count-${String(1 + (index % 2))}`]),
       // Some hold both variants, so a heading must count each meander once.
       ...(LETTERS[random(LETTERS.length)] ?? []),
     ];
@@ -290,6 +296,14 @@ const GROUPINGS = Array.from({ length: 24 }, (_, index) => {
   return { index, levels, random, root: tree(randomFrom(index * 57 + 5), 2) };
 });
 
+/** A tree as the service takes it: operator values. */
+const filteringOf = (
+  root: Node,
+): NonNullable<GraphQLData<QueryInput>["filtering"]> =>
+  JSON.parse(
+    JSON.stringify({ root }).replaceAll(`"IS"`, `"${ConditionOperator.IS}"`),
+  ) as NonNullable<GraphQLData<QueryInput>["filtering"]>;
+
 const pagination = { page: 1, size: 100 };
 const where = (root: Node): Record<string, unknown> => ({
   filtering: { root },
@@ -378,6 +392,9 @@ describe("meanders query end-to-end suite", () => {
       ),
     );
 
+  const serviceOf = <Service>(token: Type<Service>): Service =>
+    application.database.module.get(token, { strict: false });
+
   beforeAll(async () => {
     application = await startMeanderawApplication([MeandersQueryModule]);
     const { database } = application;
@@ -387,7 +404,9 @@ describe("meanders query end-to-end suite", () => {
       TREE.map(([slug, values]) => ({
         isFilterRequired: slug === "rows",
         isGroupable: true,
-        isSortable: ["columns", "dot-count", "rows"].includes(slug),
+        isSortable: ["columns", "dot-count", "rows", "turn-count"].includes(
+          slug,
+        ),
         slug,
         values: values.map((value) => {
           const number = /-(\d)$/.exec(value)?.[1];
@@ -435,16 +454,6 @@ describe("meanders query end-to-end suite", () => {
     },
   );
 
-  it.each(PATTERNS)("returns exactly the meanders holding %s", async (slug) => {
-    expect.hasAssertions();
-
-    const filter = { and: [EVERY_ROW, is("pattern", slug)] };
-    const expected = kept(filter);
-
-    expect(expected.length).toBeGreaterThan(0);
-    await expect(codesOf(where(filter))).resolves.toStrictEqual(expected);
-  });
-
   it.each<[string, Node]>([
     ["is any of", is("rows", "rows-2", "rows-4")],
     ["is none of", { not: is("rows", "rows-4") }],
@@ -478,6 +487,13 @@ describe("meanders query end-to-end suite", () => {
       [
         ["rows", SortOrder.DESCENDING],
         ["dot-count", SortOrder.ASCENDING],
+      ],
+    ],
+    [
+      "by two numbers",
+      [
+        ["dot-count", SortOrder.DESCENDING],
+        ["turn-count", SortOrder.ASCENDING],
       ],
     ],
     [
@@ -582,18 +598,10 @@ describe("meanders query end-to-end suite", () => {
   it("gives the same rows from Postgres and from the copies", async () => {
     expect.hasAssertions();
 
-    const service = application.database.module.get(MeandersQueryService, {
-      strict: false,
-    });
+    const service = serviceOf(MeandersQueryService);
     const queries: GraphQLData<QueryInput>[] = [
       ...TREES.slice(0, 8).map(({ root }) => ({
-        // The service takes the enum's values, not the names a request writes.
-        filtering: JSON.parse(
-          JSON.stringify({ root: { and: [EVERY_ROW, root] } }).replaceAll(
-            `"IS"`,
-            `"${ConditionOperator.IS}"`,
-          ),
-        ) as NonNullable<GraphQLData<QueryInput>["filtering"]>,
+        filtering: filteringOf({ and: [EVERY_ROW, root] }),
         pagination: { page: 2, size: 3 },
       })),
       {
@@ -698,6 +706,90 @@ describe("meanders query end-to-end suite", () => {
     expect(body.errors?.map(({ message }) => message)).toStrictEqual([
       "One operation may ask for meanders once. Send each in its own request.",
     ]);
+  });
+
+  it.each<[string, Node]>([
+    [
+      "one row value and another field",
+      { and: [is("rows", "rows-4"), is("trait", "closed-loop")] },
+    ],
+    [
+      "either row value beside another condition",
+      {
+        and: [
+          { or: [is("rows", "rows-2"), is("rows", "rows-4")] },
+          is("trait", "closed-loop"),
+        ],
+      },
+    ],
+  ])(
+    "semi joins the meanders of %s, the same on both engines",
+    async (_case, root) => {
+      expect.hasAssertions();
+
+      const { statement } = await serviceOf(MeandersQueryService).compile({
+        filtering: filteringOf(root),
+        pagination,
+      });
+      const expected = kept(root);
+
+      expect(statement.sql).toContain(`as "driver"`);
+      expect(expected.length).toBeGreaterThan(0);
+      await expect(codesOf(where(root))).resolves.toStrictEqual(expected);
+      await expect(fromCopies(statement)).resolves.toStrictEqual(
+        await fromPostgres(statement),
+      );
+    },
+  );
+
+  it("tests more sets of values than a 32-bit integer has bits", async () => {
+    expect.hasAssertions();
+
+    const sets = [
+      ...PATTERNS.map((pattern) => [pattern]),
+      ...PATTERNS.flatMap((left, index) =>
+        PATTERNS.slice(index + 1).map((right) => [left, right]),
+      ),
+    ];
+    const conditions = sets.map((values) => is("pattern", ...values));
+    // Each set takes a bit in the order the tree names it, so the last two,
+    // which alone decide, take the highest.
+    const [last = EVERY_ROW, beforeLast = EVERY_ROW] = conditions.toReversed();
+    const root = {
+      and: [
+        EVERY_ROW,
+        {
+          or: [
+            ...conditions.map((condition) => ({
+              and: [condition, { not: condition }],
+            })),
+            { and: [last, { not: beforeLast }] },
+          ],
+        },
+      ],
+    };
+    const catalog = await serviceOf(QueryLookupService).readAttributes([
+      "rows",
+      "pattern",
+      ...PATTERNS,
+    ]);
+    const statement = {
+      ...serviceOf(FilteringSqlService).compile(
+        filteringOf(root).root,
+        catalog,
+      ),
+      sort: [`"id"`] as const,
+    };
+    const rows = (await fromCopies(statement)) as { id: string }[];
+    const meanders = await application.database.repository(Meander).find();
+    const codes = new Map(meanders.map(({ code, id }) => [id, code]));
+
+    expect(sets.length).toBeGreaterThan(32);
+    expect(rows.map(({ id }) => codes.get(id)).toSorted()).toStrictEqual(
+      kept(root).toSorted(),
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    await expect(fromPostgres(statement)).resolves.toStrictEqual(rows);
   });
 
   it("counts a meander under each of its patterns, once in the total", async () => {

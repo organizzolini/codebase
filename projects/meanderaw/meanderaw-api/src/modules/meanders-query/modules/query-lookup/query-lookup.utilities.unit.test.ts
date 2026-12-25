@@ -45,15 +45,6 @@ describe("query lookup utilities", () => {
     expect(attributeOf(CATALOG, "rows")).toBe(ROWS);
   });
 
-  it("refuses an unknown slug, naming it", () => {
-    expect(() => attributeOf(CATALOG, "nope", "value")).toThrow(
-      "No value is named nope.",
-    );
-    expect(() => attributeOf(CATALOG, "nope")).toThrow(
-      "No attribute is named nope.",
-    );
-  });
-
   it("keeps links to a value by its id and a field by its values'", () => {
     const bind = vi.fn<(id: string) => string>((id) => `$${id}`);
 

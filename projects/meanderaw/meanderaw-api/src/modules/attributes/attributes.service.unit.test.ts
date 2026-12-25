@@ -94,7 +94,13 @@ describe(AttributesService, () => {
     expect.hasAssertions();
 
     const service = await build([
-      { ...ROW, is_filterable: true, is_groupable: true, numbers: "2" },
+      {
+        ...ROW,
+        is_filterable: true,
+        is_groupable: true,
+        numbers: "2",
+        options: "2",
+      },
       {
         ...ROW,
         count: "3",
@@ -120,6 +126,23 @@ describe(AttributesService, () => {
         parent: "lone",
         strips: ["select", "sort"],
       },
+    ]);
+  });
+
+  it("calls only a field with options discrete", async () => {
+    expect.hasAssertions();
+
+    const service = await build([
+      ROW,
+      { ...ROW, options: "3" },
+      { ...ROW, parent_slug: "lone" },
+    ]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes.map(({ isDiscrete }) => isDiscrete)).toStrictEqual([
+      false,
+      true,
+      false,
     ]);
   });
 

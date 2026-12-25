@@ -6,6 +6,7 @@ import {
   attributeOf,
   badInput,
   linksToSql,
+  namesSql,
 } from "../query-lookup/query-lookup.utilities";
 
 import type {
@@ -151,19 +152,6 @@ export class FilteringSqlService {
     return { field: named, kind: "links", picks };
   }
 
-  /** Matches an attribute that is a picked value, or a picked field's value. */
-  private namedSql(
-    bindings: Bindings,
-    picks: readonly NamedAttribute[],
-  ): string {
-    const terms = picks.map(
-      ({ id, parentId }) =>
-        `${parentId === null ? "parent_id" : "id"} = ${this.bind(bindings, id)}`,
-    );
-
-    return `(${terms.join(" or ")})`;
-  }
-
   /** The node over a meander's bits; the driver already holds. */
   private nodeSql(
     plan: FilterPlan,
@@ -228,15 +216,16 @@ export class FilteringSqlService {
 
   /** Each wanted attribute with a bit set for each set holding it. */
   private wantedSql(bindings: Bindings, { driver, sets }: FilterPass): string {
+    const bind = (id: string): string => this.bind(bindings, id);
     const bits = [...sets.values()].map(
       ({ picks }, index) =>
-        `case when ${this.namedSql(bindings, picks)} then ${String(2 ** index)} else 0 end`,
+        `case when ${namesSql(bind, picks)} then ${String(2 ** index)} else 0 end`,
     );
     const picks = [...sets.values(), ...(driver ? [driver] : [])].flatMap(
       (links) => links.picks,
     );
 
-    return `select id, ${bits.join(" + ")} as "bits" from attributes where ${this.namedSql(bindings, [...new Set(picks)])}`;
+    return `select id, ${bits.join(" + ")} as "bits" from attributes where ${namesSql(bind, [...new Set(picks)])}`;
   }
 
   // 🌎 Public Methods

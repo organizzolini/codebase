@@ -45,11 +45,27 @@ export function linksToSql(
   return `(${terms.join(" or ") || "false"})`;
 }
 
+/**
+ * Matches an attribute row that is a picked value, or a picked field's value.
+ */
+export function namesSql(
+  bind: (id: string) => string,
+  picks: readonly NamedAttribute[],
+  table = "",
+): string {
+  const terms = picks.map(
+    ({ id, parentId }) =>
+      `${table}${parentId === null ? "parent_id" : "id"} = ${bind(id)}`,
+  );
+
+  return `(${terms.join(" or ")})`;
+}
+
+// 🔏 Private Functions
+
 /** A `NOT_FOUND` error that names the slug. */
 export function notFound(slug: string, kind: string): GraphQLError {
   return new GraphQLError(`No ${kind} is named ${slug}.`, {
     extensions: { code: "NOT_FOUND" },
   });
 }
-
-// 🔏 Private Functions

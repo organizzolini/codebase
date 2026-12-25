@@ -37,6 +37,14 @@ export interface NamedAttributeRow {
   readonly slug: string;
 }
 
+/** A value of a selected attribute that a meander holds. */
+export interface SelectionRow {
+  readonly id: string;
+  readonly meander_id: string;
+  readonly parent_id: null | string;
+  readonly slug: string;
+}
+
 /** One statement, the order it ends in, and what its placeholders bind. */
 export interface SqlStatement extends Pick<
   AnalyticalStatement,

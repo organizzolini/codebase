@@ -86,7 +86,7 @@ describe(GroupingSqlService, () => {
 
   it("lists a field's values, then Other, ordered to a unique slug", async () => {
     const service = await build();
-    const { parameters, sort, sql } = service.statement({
+    const { parameters, sort, sql } = service.compile({
       filtered: { parameters: [], sql: "select 1" },
       level: { chosen: undefined, field: LETTER, hasOther: true },
       ...pagination,
@@ -100,7 +100,7 @@ describe(GroupingSqlService, () => {
 
   it("lists only Other when nothing else is chosen", async () => {
     const service = await build();
-    const { sql } = service.statement({
+    const { sql } = service.compile({
       filtered: { parameters: [], sql: "select 1" },
       level: { chosen: [], field: LETTER, hasOther: true },
       ...pagination,
@@ -108,32 +108,6 @@ describe(GroupingSqlService, () => {
 
     expect(sql).toContain("from attributes where false");
     expect(sql).toContain("union all");
-  });
-
-  it("leaves the totals of an empty page", async () => {
-    const service = await build();
-    const level = { chosen: undefined, field: LETTER, hasOther: true };
-
-    expect(
-      service.answer(
-        [
-          {
-            count: null,
-            items: 7,
-            name: null,
-            note: null,
-            slug: null,
-            total: 3,
-          },
-        ],
-        { level, pagination },
-      ),
-    ).toStrictEqual({
-      groups: { headings: [], pageInfo: { ...pagination, total: 3 } },
-      meanders: null,
-      pageInfo: { ...pagination, total: 7 },
-    });
-    expect(service.answer([], { level, pagination }).pageInfo.total).toBe(0);
   });
 
   it.each<[string, readonly string[], string]>([

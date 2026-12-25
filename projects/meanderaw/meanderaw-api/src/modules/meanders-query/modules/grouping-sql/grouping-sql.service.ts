@@ -9,7 +9,6 @@ import {
 
 import { OTHER_SLUG } from "./grouping-sql.constants";
 
-import type { MeandersPageEntity } from "../../meanders-query.entities";
 import type { FilterPlan } from "../filtering-sql/filtering-sql.types";
 import type {
   AttributeCatalog,
@@ -20,9 +19,8 @@ import type {
   GroupingPlan,
   GroupLevel,
   GroupPageInput,
-  HeadingRow,
 } from "./grouping-sql.types";
-import type { GraphQLData, QueryInputValue } from "@codebase/interface";
+import type { QueryInputValue } from "@codebase/interface";
 
 /**
  * Compiles a grouping by fields: a level's headings are the field's values,
@@ -120,36 +118,38 @@ export class GroupingSqlService {
 
   // 🌎 Public Methods
 
-  /** A page of headings, with the meanders and headings there are in all. */
-  public answer(
-    rows: readonly HeadingRow[],
-    {
-      level,
-      pagination,
-    }: {
-      level: GroupLevel;
-      pagination: QueryInputValue["pagination"];
-    },
-  ): GraphQLData<MeandersPageEntity> {
+  /**
+   * A page of a level's headings holding any meander, by rank, value, slug,
+   * then `other`, each row with both totals.
+   */
+  public compile({
+    filtered,
+    level,
+    page,
+    size,
+  }: GroupPageInput): SqlStatement {
+    const parameters = [...filtered.parameters];
+    const bind = (value: number | string): string =>
+      `$${String(parameters.push(value))}`;
+    const listed = this.listedSql(level, bind);
+    const other = level.hasOther ? this.otherSql(level, bind) : "";
+    const order = `"last", "rank", "value", slug`;
+    const clauses = [
+      `"picked" as materialized (${filtered.sql})`,
+      `"listed" as (select id, slug, "name", note, rank, "value" from attributes where ${listed})`,
+      `"counted" as (select "link".attribute_id as id, count(*)::integer as count from meander_attributes as "link" inner join "listed" on "listed".id = "link".attribute_id where "link".meander_id in (select "id" from "picked") group by "link".attribute_id)`,
+      `"headings" as (select "listed".slug, "listed"."name", "listed".note, "counted".count, "listed".rank, "listed"."value", 0 as "last" from "counted" inner join "listed" on "listed".id = "counted".id${other})`,
+      `"page" as (select * from "headings" order by ${order} limit ${bind(size)}::text::bigint offset ${bind((page - 1) * size)}::text::bigint)`,
+    ];
+
     return {
-      groups: {
-        headings: rows.flatMap(({ count, name, note, slug }) =>
-          slug === null || name === null || count === null
-            ? []
-            : [
-                {
-                  count,
-                  filter: `${level.field.slug}/${slug}`,
-                  metrics: [],
-                  name,
-                  note,
-                },
-              ],
-        ),
-        pageInfo: { ...pagination, total: rows[0]?.total ?? 0 },
-      },
-      meanders: null,
-      pageInfo: { ...pagination, total: rows[0]?.items ?? 0 },
+      parameters,
+      sort: [`"page"."last"`, `"page"."rank"`, `"page"."value"`, `"page".slug`],
+      sql: `with ${clauses.join(",\n")}
+select "kept"."items", "totals"."total", "page".slug, "page"."name", "page".note, "page".count
+from (select count(*)::integer as "items" from "picked") as "kept"
+cross join (select count(*)::integer as "total" from "headings") as "totals"
+left join "page" on true`,
     };
   }
 
@@ -200,40 +200,5 @@ export class GroupingSqlService {
         .flatMap((heading) => heading.split("/"))
         .filter((slug) => slug !== OTHER_SLUG),
     ];
-  }
-
-  /**
-   * A page of a level's headings holding any meander, by rank, value, slug,
-   * then `other`, each row with both totals.
-   */
-  public statement({
-    filtered,
-    level,
-    page,
-    size,
-  }: GroupPageInput): SqlStatement {
-    const parameters = [...filtered.parameters];
-    const bind = (value: number | string): string =>
-      `$${String(parameters.push(value))}`;
-    const listed = this.listedSql(level, bind);
-    const other = level.hasOther ? this.otherSql(level, bind) : "";
-    const order = `"last", "rank", "value", slug`;
-    const clauses = [
-      `"picked" as materialized (${filtered.sql})`,
-      `"listed" as (select id, slug, "name", note, rank, "value" from attributes where ${listed})`,
-      `"counted" as (select "link".attribute_id as id, count(*)::integer as count from meander_attributes as "link" inner join "listed" on "listed".id = "link".attribute_id where "link".meander_id in (select "id" from "picked") group by "link".attribute_id)`,
-      `"headings" as (select "listed".slug, "listed"."name", "listed".note, "counted".count, "listed".rank, "listed"."value", 0 as "last" from "counted" inner join "listed" on "listed".id = "counted".id${other})`,
-      `"page" as (select * from "headings" order by ${order} limit ${bind(size)}::text::bigint offset ${bind((page - 1) * size)}::text::bigint)`,
-    ];
-
-    return {
-      parameters,
-      sort: [`"page"."last"`, `"page"."rank"`, `"page"."value"`, `"page".slug`],
-      sql: `with ${clauses.join(",\n")}
-select "kept"."items", "totals"."total", "page".slug, "page"."name", "page".note, "page".count
-from (select count(*)::integer as "items" from "picked") as "kept"
-cross join (select count(*)::integer as "total" from "headings") as "totals"
-left join "page" on true`,
-    };
   }
 }

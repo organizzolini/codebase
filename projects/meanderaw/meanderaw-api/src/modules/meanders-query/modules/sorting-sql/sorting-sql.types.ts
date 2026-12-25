@@ -42,11 +42,11 @@ export interface SortKey {
 
 /** What the sort keys add to a page's statement. */
 export interface SortPlan {
-  /** The statements reading each key's numbers. */
+  /** The statement reading the keys' numbers, if any. */
   readonly clauses: string[];
   /** The columns of the sorted meanders. */
   readonly columns: string[];
-  readonly joins: string[];
+  readonly join: string;
   /** Each column to order by, and which way. */
   readonly terms: Map<string, string>;
 }

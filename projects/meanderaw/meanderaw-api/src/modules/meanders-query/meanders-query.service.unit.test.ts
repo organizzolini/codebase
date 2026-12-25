@@ -149,6 +149,27 @@ describe(MeandersQueryService, () => {
     }
   });
 
+  it("keeps selected values by the joined attribute, with no subquery", async () => {
+    expect.hasAssertions();
+
+    const service = await build();
+    await service.meanders({
+      filtering: ROWS,
+      pagination,
+      selecting: { attributes: ["rows", "dot-count"] },
+    });
+    const [sql = "", parameters] =
+      query.mock.calls.find(([text]) =>
+        text.includes('"option".parent_id from'),
+      ) ?? [];
+
+    expect(sql).toContain(
+      `("option".parent_id = $1 or "option".parent_id = $2)`,
+    );
+    expect(sql).not.toContain("select id from attributes");
+    expect(parameters?.slice(0, 2)).toStrictEqual(["rows", "dot-count"]);
+  });
+
   it("keeps the order the page statement answered, with the selection", async () => {
     const service = await build();
     const page = await service.meanders({
@@ -163,6 +184,35 @@ describe(MeandersQueryService, () => {
       [{ slug: "rows", values: ["rows-2"] }],
     ]);
     expect(page.pageInfo).toStrictEqual({ ...pagination, total: 2 });
+  });
+
+  it("answers an empty page of headings with both totals", async () => {
+    expect.hasAssertions();
+
+    const service = await build();
+    const none = {
+      count: null,
+      items: 7,
+      name: null,
+      note: null,
+      slug: null,
+      total: 3,
+    };
+    query.mockImplementation((sql) =>
+      sql.includes('"headings" as') ? [none] : answerTo(sql),
+    );
+    const grouped = {
+      filtering: ROWS,
+      grouping: { levels: ["dot-count"] },
+      pagination,
+    };
+
+    await expect(service.meanders(grouped)).resolves.toStrictEqual({
+      groups: { headings: [], pageInfo: { ...pagination, total: 3 } },
+      meanders: null,
+      pageInfo: { ...pagination, total: 7 },
+    });
+    query.mockImplementation(answerTo);
   });
 
   it("pages headings until the path is as deep as the grouping", async () => {

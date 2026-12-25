@@ -48,7 +48,7 @@ export class AttributesService {
       count,
       icon: row.icon,
       isDisabled: count === 0,
-      isDiscrete: row.parent_slug === null,
+      isDiscrete: row.options !== null,
       isFilterRequired: row.is_filter_required,
       isGroupDefault: row.is_group_default,
       isNumeric: Number(row.numbers ?? 0) > 0,

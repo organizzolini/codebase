@@ -14,7 +14,7 @@ import { QueryLookupService } from "./modules/query-lookup/query-lookup.service"
 import {
   attributeOf,
   badInput,
-  linksToSql,
+  namesSql,
 } from "./modules/query-lookup/query-lookup.utilities";
 import { SortingSqlService } from "./modules/sorting-sql/sorting-sql.service";
 
@@ -27,6 +27,7 @@ import type {
 import type {
   AttributeCatalog,
   NamedAttribute,
+  SelectionRow,
   SqlStatement,
 } from "./modules/query-lookup/query-lookup.types";
 import type {
@@ -76,6 +77,36 @@ export class MeandersQueryService {
     ]);
   }
 
+  /** A page of headings, with the meanders and headings there are in all. */
+  private headingsPage(
+    rows: readonly HeadingRow[],
+    {
+      level,
+      pagination,
+    }: { level: GroupLevel; pagination: QueryInputValue["pagination"] },
+  ): GraphQLData<MeandersPageEntity> {
+    return {
+      groups: {
+        headings: rows.flatMap(({ count, name, note, slug }) =>
+          slug === null || name === null || count === null
+            ? []
+            : [
+                {
+                  count,
+                  filter: `${level.field.slug}/${slug}`,
+                  metrics: [],
+                  name,
+                  note,
+                },
+              ],
+        ),
+        pageInfo: { ...pagination, total: rows[0]?.total ?? 0 },
+      },
+      meanders: null,
+      pageInfo: { ...pagination, total: rows[0]?.items ?? 0 },
+    };
+  }
+
   /** Runs one statement on the copies. */
   private async read<Row extends object>({
     parameters,
@@ -112,22 +143,21 @@ export class MeandersQueryService {
     const rows =
       ids.length === 0 || selected.length === 0
         ? []
-        : await this.read<{
-            id: string;
-            meander_id: string;
-            parent_id: null | string;
-            slug: string;
-          }>(this.selectionStatement(ids, selected));
+        : await this.read<SelectionRow>(this.selectionStatement(ids, selected));
+    const rowsOf = new Map<string, SelectionRow[]>();
+
+    for (const row of rows) {
+      const held = rowsOf.get(row.meander_id);
+      if (held) held.push(row);
+      else rowsOf.set(row.meander_id, [row]);
+    }
 
     return (meanderId) =>
       selected.map(({ id, slug }) =>
         Object.assign(new MeanderAttributeEntity(), {
           slug,
-          values: rows.flatMap((row) =>
-            row.meander_id === meanderId &&
-            (row.id === id || row.parent_id === id)
-              ? [row.slug]
-              : [],
+          values: (rowsOf.get(meanderId) ?? []).flatMap((row) =>
+            row.id === id || row.parent_id === id ? [row.slug] : [],
           ),
         }),
       );
@@ -140,7 +170,8 @@ export class MeandersQueryService {
   ): SqlStatement {
     const parameters: unknown[] = [];
     const bind = (id: string): string => `$${String(parameters.push(id))}`;
-    const linked = linksToSql(bind, `"link".attribute_id`, selected);
+    // On the joined row: a subquery per field reads the attributes again.
+    const named = namesSql(bind, selected, `"option".`);
     const sorted = ids.toSorted();
     // Bounds as well as each id, so row groups are skipped.
     const bounds = `"link".meander_id between ${bind(sorted[0] ?? "")} and ${bind(sorted.at(-1) ?? "")}`;
@@ -149,7 +180,7 @@ export class MeandersQueryService {
     return {
       parameters,
       sort: [`"link".meander_id`, `"option"."value"`, `"option".slug`],
-      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${linked} and ${bounds} and (${held.join(" or ")})`,
+      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${named} and ${bounds} and (${held.join(" or ")})`,
     };
   }
 
@@ -175,7 +206,7 @@ export class MeandersQueryService {
     keys: readonly SortKey[],
   ): SqlStatement {
     return level
-      ? this.groupingSqlService.statement({ ...page, level })
+      ? this.groupingSqlService.compile({ ...page, level })
       : this.sortingSqlService.compile({ ...page, keys });
   }
 
@@ -238,7 +269,7 @@ export class MeandersQueryService {
     if (level) {
       const headings = await this.read<HeadingRow>(statement);
 
-      return this.groupingSqlService.answer(headings, { level, pagination });
+      return this.headingsPage(headings, { level, pagination });
     }
 
     const rows = await this.read<MeanderPageRow>(statement);

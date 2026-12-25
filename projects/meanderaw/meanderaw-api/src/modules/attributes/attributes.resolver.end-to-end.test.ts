@@ -214,6 +214,7 @@ describe("attributes resolver end-to-end suite", () => {
       value: 2,
     });
     expect(attributes.get("hidden")).toMatchObject({
+      isDiscrete: false,
       isNumeric: false,
       operators: [],
       strips: [],

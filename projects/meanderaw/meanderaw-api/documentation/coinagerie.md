@@ -10,7 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **characteristic**:
 - **contradict**: What the marker row does when its meander count differs from the shape totals, which sends a request to the computed path.
 - **db**:
-- **discrete**: Said of an attribute that is a field, whose values a filter picks among.
+- **discrete**: Said of an attribute that has a set of options: a field with values.
 - **eight**:
 - **filterable**: Said of an attribute a filter may name.
 - **forget**: Drops a kept answer that failed to build, so the next request builds again.

@@ -23,14 +23,29 @@ export class SortingSqlService {
 
   // 🔏 Private Methods
 
-  /** What each key reads, and the direction of every column to order by. */
+  // Not joined to "picked": a broad filter ran out of DuckDB memory that way.
+  /** The numbers each meander holds of the keys, in one scan. */
+  private numbersSql(
+    parameters: unknown[],
+    keys: ReadonlyMap<string, SortKey>,
+  ): string {
+    const columns: string[] = [];
+    const fields: string[] = [];
+
+    for (const [name, { field }] of keys) {
+      const own = `"option".parent_id = $${String(parameters.push(field.id))}`;
+      fields.push(own);
+      columns.push(`max("option"."value") filter (where ${own}) as ${name}`);
+    }
+
+    return `select "link".meander_id as "id", ${columns.join(", ")} from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${fields.join(" or ")} group by "link".meander_id`;
+  }
+
+  /** What the keys read, and the direction of every column to order by. */
   private plan(parameters: unknown[], keys: readonly SortKey[]): SortPlan {
-    const plan: SortPlan = {
-      clauses: [],
-      columns: [`"meander".id`, `"rows"`, `"columns"`, "code"],
-      joins: [],
-      terms: new Map(),
-    };
+    const columns = [`"meander".id`, `"rows"`, `"columns"`, "code"];
+    const terms = new Map<string, string>();
+    const read = new Map<string, SortKey>();
 
     // A field sorted again cannot reorder what its first level left tied.
     const first = keys.filter(
@@ -42,24 +57,24 @@ export class SortingSqlService {
       const column = MEANDER_COLUMNS.get(key.field.slug);
       const name = column ?? `"key${String(index)}"`;
 
-      plan.terms.set(name, key.order === SortOrder.DESCENDING ? "desc" : "asc");
+      terms.set(name, key.order === SortOrder.DESCENDING ? "desc" : "asc");
       if (column !== undefined) continue;
 
-      const source = `"values${String(index)}"`;
-      plan.clauses.push(`${source} as (${this.valuesSql(parameters, key)})`);
-      plan.columns.push(`coalesce(${source}."value", 0) as ${name}`);
-      plan.joins.push(` left join ${source} on ${source}."id" = "meander".id`);
+      read.set(name, key);
+      columns.push(`coalesce("numbers".${name}, 0) as ${name}`);
     }
     for (const column of TIE_COLUMNS) {
-      if (!plan.terms.has(column)) plan.terms.set(column, "asc");
+      if (!terms.has(column)) terms.set(column, "asc");
     }
 
-    return plan;
-  }
+    if (read.size === 0) return { clauses: [], columns, join: "", terms };
 
-  /** The number each kept meander holds of a key's field. */
-  private valuesSql(parameters: unknown[], { field }: SortKey): string {
-    return `select "link".meander_id as "id", max("option"."value") as "value" from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id inner join "picked" on "picked"."id" = "link".meander_id where "option".parent_id = $${String(parameters.push(field.id))} group by "link".meander_id`;
+    return {
+      clauses: [`"numbers" as (${this.numbersSql(parameters, read)})`],
+      columns,
+      join: ` left join "numbers" on "numbers"."id" = "meander".id`,
+      terms,
+    };
   }
 
   // 🌎 Public Methods
@@ -72,12 +87,12 @@ export class SortingSqlService {
     const parameters = [...filtered.parameters];
     const bind = (value: number): string =>
       `$${String(parameters.push(value))}::text::bigint`;
-    const { clauses, columns, joins, terms } = this.plan(parameters, keys);
+    const { clauses, columns, join, terms } = this.plan(parameters, keys);
     const order = [...terms].map(([name, way]) => `${name} ${way}`);
     const statements = [
       `"picked" as materialized (${filtered.sql})`,
       ...clauses,
-      `"sorted" as (select ${columns.join(", ")} from "picked" inner join meanders as "meander" on "meander".id = "picked"."id"${joins.join("")})`,
+      `"sorted" as (select ${columns.join(", ")} from "picked" inner join meanders as "meander" on "meander".id = "picked"."id"${join})`,
       `"page" as (select * from "sorted" order by ${[...order, "code"].join(", ")} limit ${bind(size)} offset ${bind((page - 1) * size)})`,
     ];
 
