@@ -20,6 +20,8 @@ import {
 import { LoggerModule } from "@codebase/observability";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
+import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
+
 import { LibrarySourcesModule } from "./library-sources.module";
 import { LibrarySourcesService } from "./library-sources.service";
 
@@ -81,7 +83,7 @@ describe(LibrarySourcesService, { timeout: 60_000 }, () => {
       "a/b.xml",
       "ä.xml",
     ]);
-    expect(service.selectRange(PATHS, {})).toStrictEqual(listed);
+    expect(selectRange(PATHS, (path) => path, {})).toStrictEqual(listed);
   });
 
   it("finds a stored file, or nothing", async () => {

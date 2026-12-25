@@ -11,7 +11,7 @@ import { LatinLibraryCommand } from "../library/modules/latin-library/latin-libr
 import { LIBRARY_SOURCES } from "../library/modules/library-sources/library-sources.constants";
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
-import { describeError } from "./lexico-ingestion.utilities";
+import { describeError } from "../ingestion-run/ingestion-run.utilities";
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
 import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
@@ -58,7 +58,7 @@ export class LexicoIngestionCommand extends CommandRunner {
    *
    * @throws Naming the library sources that failed to download.
    */
-  private assertSources(downloads: string[], loads: string[]): void {
+  private assertNoFailedSources(downloads: string[], loads: string[]): void {
     const failures = [
       { names: downloads, step: "downloading" },
       { names: loads, step: "loading" },
@@ -113,7 +113,7 @@ export class LexicoIngestionCommand extends CommandRunner {
       await this.literatureCommand.run([], {});
     }
 
-    this.assertSources(failedSources, failedLoads);
+    this.assertNoFailedSources(failedSources, failedLoads);
   }
 
   /**

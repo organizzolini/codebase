@@ -3,7 +3,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
+import {
+  assertAnyStored,
+  describeError,
+} from "../../../ingestion-run/ingestion-run.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -159,7 +162,7 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
       if (outcome === "end") break;
       outcomes.push(outcome);
     }
-    this.librarySourcesService.assertAnyStored(LIBRARY_SOURCES.edcs, outcomes);
+    assertAnyStored(LIBRARY_SOURCES.edcs, outcomes);
 
     this.logger.info("📥 Downloaded chunks");
   }

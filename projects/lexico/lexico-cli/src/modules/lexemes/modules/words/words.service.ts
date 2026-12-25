@@ -5,7 +5,7 @@ import { In, Repository } from "typeorm";
 import { Form, Lexeme, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { LEXICO_INGESTION_BY_ID } from "../../../lexico-ingestion/lexico-ingestion.constants";
+import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
 
 import type { EntityManager } from "typeorm";
 

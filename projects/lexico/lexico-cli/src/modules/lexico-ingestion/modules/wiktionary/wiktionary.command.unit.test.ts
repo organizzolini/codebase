@@ -9,7 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
-import { LEXICO_INGESTION_BY_ID } from "../../lexico-ingestion.constants";
+import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
 
 import { WiktionaryCommand } from "./wiktionary.command";
 

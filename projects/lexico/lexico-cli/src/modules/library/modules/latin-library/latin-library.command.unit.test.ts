@@ -33,7 +33,6 @@ describe(LatinLibraryCommand, () => {
   beforeEach(() => {
     resetCommandTestHarness();
     librarySources.save.mockResolvedValue(undefined);
-    librarySources.selectRange.mockImplementation((paths) => paths);
   });
 
   it("resolves with its dependencies", async () => {

@@ -3,11 +3,10 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { In } from "typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LibrarySource, LibraryText } from "@codebase/lexico-db";
+import { LibraryText } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { StoredTextService } from "../../../stored-text/stored-text.service";
-import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LibraryTextsService } from "./library-texts.service";
 
@@ -22,9 +21,7 @@ describe(LibraryTextsService, () => {
   let service: LibraryTextsService;
 
   const providers = [
-    LibrarySourcesService,
     StoredTextService,
-    { provide: getRepositoryToken(LibrarySource), useValue: {} },
     { provide: getRepositoryToken(LibraryText), useValue: repository },
   ];
 

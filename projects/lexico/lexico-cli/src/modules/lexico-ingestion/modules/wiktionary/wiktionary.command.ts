@@ -8,8 +8,8 @@ import { WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { StoredTextService } from "../../../stored-text/stored-text.service";
-import { LEXICO_INGESTION_BY_ID } from "../../lexico-ingestion.constants";
-import { describeError } from "../../lexico-ingestion.utilities";
+import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
+import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 
 import { categories } from "./wiktionary.constants";
 

@@ -6,12 +6,12 @@ import { In, Repository } from "typeorm";
 import { LibraryText } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { LEXICO_INGESTION_BY_ID } from "../../../lexico-ingestion/lexico-ingestion.constants";
+import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
-import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LIBRARY_TEXTS_BATCH_SIZE } from "./library-texts.constants";
 
+import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
 import type { LibrarySourceRange } from "../library-sources/library-sources.types";
 import type {
   LibraryTextKey,
@@ -29,7 +29,6 @@ export class LibraryTextsService {
   constructor(
     @InjectRepository(LibraryText)
     private readonly textRepository: Repository<LibraryText>,
-    private readonly librarySourcesService: LibrarySourcesService,
     private readonly storedTextService: StoredTextService,
     private readonly logger: LoggerService,
   ) {
@@ -89,12 +88,7 @@ export class LibraryTextsService {
     texts: string[],
     range: LibrarySourceRange,
   ): string[] {
-    return this.librarySourcesService
-      .selectRange(
-        texts.map((text) => `${source}/${text}`),
-        range,
-      )
-      .map((position) => position.slice(source.length + 1));
+    return selectRange(texts, (text) => `${source}/${text}`, range);
   }
 
   /** Deletes one batch of `<author>/<path>`s of a source. */
@@ -235,23 +229,5 @@ export class LibraryTextsService {
         batch.filter((text) => !produced.has(text)),
       );
     }
-  }
-
-  /** The items whose position is in the range, in byte order of position. */
-  public selectRange<T>(
-    items: T[],
-    toPosition: (item: T) => string,
-    range: LibrarySourceRange,
-  ): T[] {
-    const byPosition = new Map<string, T[]>();
-    for (const item of items) {
-      const position = toPosition(item);
-      const same = byPosition.get(position);
-      if (same) same.push(item);
-      else byPosition.set(position, [item]);
-    }
-    return this.librarySourcesService
-      .selectRange([...byPosition.keys()], range)
-      .flatMap((position) => byPosition.get(position) ?? []);
   }
 }

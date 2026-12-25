@@ -3,7 +3,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
+import {
+  assertAnyStored,
+  describeError,
+  selectRange,
+} from "../../../ingestion-run/ingestion-run.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -140,7 +144,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
     const tree = await this.fetchTree(
       "https://api.github.com/repos/OpenGreekAndLatin/csel-dev/git/trees/master?recursive=1",
     );
-    const xmlPaths = this.librarySourcesService.selectRange(
+    const xmlPaths = selectRange(
       tree
         .filter(
           (node) =>
@@ -150,6 +154,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
             !node.path.endsWith("__cts__.xml"),
         )
         .map((node) => node.path),
+      (path) => path,
       options,
     );
 
@@ -164,7 +169,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
       });
       outcomes.push(await this.downloadSourceXmlFile(xmlPath));
     }
-    this.librarySourcesService.assertAnyStored(LIBRARY_SOURCES.csel, outcomes);
+    assertAnyStored(LIBRARY_SOURCES.csel, outcomes);
 
     this.logger.info("📥 Downloaded CSEL source files");
   }

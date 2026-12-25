@@ -3,7 +3,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
+import {
+  assertAnyStored,
+  describeError,
+  selectRange,
+} from "../../../ingestion-run/ingestion-run.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -140,8 +144,9 @@ export class PerseusCommand extends CommandRunner {
     _arguments: string[] = [],
     options: LibrarySourceRange = {},
   ): Promise<void> {
-    const xmlPaths = this.librarySourcesService.selectRange(
+    const xmlPaths = selectRange(
       await this.fetchSourceXmlPaths(),
+      (path) => path,
       options,
     );
 
@@ -156,10 +161,7 @@ export class PerseusCommand extends CommandRunner {
       });
       outcomes.push(await this.downloadSourceXmlFile(xmlPath));
     }
-    this.librarySourcesService.assertAnyStored(
-      LIBRARY_SOURCES.perseus,
-      outcomes,
-    );
+    assertAnyStored(LIBRARY_SOURCES.perseus, outcomes);
 
     this.logger.info("📥 Downloaded Perseus source files");
   }

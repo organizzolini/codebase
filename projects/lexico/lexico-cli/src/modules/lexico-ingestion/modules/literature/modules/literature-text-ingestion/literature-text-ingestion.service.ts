@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../../lexico-ingestion.utilities";
+import { describeError } from "../../../../../ingestion-run/ingestion-run.utilities";
 
 import type { IngestTextArguments, LibraryEntry } from "../../literature.types";
 import type { Text } from "@codebase/lexico-db";

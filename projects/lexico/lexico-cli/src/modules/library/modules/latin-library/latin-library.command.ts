@@ -7,7 +7,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
+import {
+  assertAnyStored,
+  describeError,
+  selectRange,
+} from "../../../ingestion-run/ingestion-run.utilities";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -385,8 +389,9 @@ export class LatinLibraryCommand extends CommandRunner {
 
     const fetched = new Set<string>();
     const authorPages = await this.listAuthorPages(fetched);
-    const positions = this.librarySourcesService.selectRange(
+    const positions = selectRange(
       [...authorPages.keys()],
+      (path) => path,
       options,
     );
     this.logger.info(
@@ -411,10 +416,7 @@ export class LatinLibraryCommand extends CommandRunner {
         crawl,
       );
     }
-    this.librarySourcesService.assertAnyStored(
-      LIBRARY_SOURCES.latinLibrary,
-      crawl.outcomes,
-    );
+    assertAnyStored(LIBRARY_SOURCES.latinLibrary, crawl.outcomes);
 
     this.logger.info("🕷️ Scraped The Latin Library");
   }

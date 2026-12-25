@@ -36,7 +36,6 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumCommand, () => {
   beforeEach(() => {
     resetCommandTestHarness();
     librarySources.save.mockResolvedValue(undefined);
-    librarySources.selectRange.mockImplementation((paths) => paths);
   });
 
   it("resolves with its dependencies", async () => {
@@ -94,7 +93,7 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumCommand, () => {
       () => new Response("", { status: 403 }),
     );
 
-    await command.run();
+    await expect(command.run()).rejects.toThrow("Every fetch failed (2)");
 
     expect(librarySources.save).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalledWith("📥 Failed fetching", undefined, {
@@ -112,7 +111,7 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumCommand, () => {
       throw new Error("reset");
     });
 
-    await command.run();
+    await expect(command.run()).rejects.toThrow("Every fetch failed (2)");
 
     expect(librarySources.save).not.toHaveBeenCalled();
     expect(vi.mocked(logger.error).mock.calls).toStrictEqual(

@@ -7,7 +7,7 @@ import { LoggerService } from "@codebase/observability";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
-import { describeError } from "../../lexico-ingestion.utilities";
+import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 

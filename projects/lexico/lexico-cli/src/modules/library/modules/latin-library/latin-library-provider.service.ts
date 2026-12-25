@@ -8,7 +8,7 @@ import _ from "lodash";
 import { Author, Text } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../lexico-ingestion/lexico-ingestion.utilities";
+import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { LibraryService } from "../../library.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";

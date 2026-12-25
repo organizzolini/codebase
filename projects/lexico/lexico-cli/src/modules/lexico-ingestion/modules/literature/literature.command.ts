@@ -3,7 +3,6 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { LibraryTextsService } from "../../../library/modules/library-texts/library-texts.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
@@ -11,6 +10,7 @@ import { LiteratureService } from "./literature.service";
 import { LiteratureAuthorEraService } from "./modules/literature-author-era/literature-author-era.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 
+import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
 import type { LibrarySourceRange } from "../../../library/modules/library-sources/library-sources.types";
 import type { CommandOptionChoice } from "../../lexico-ingestion.types";
 import type {
@@ -39,7 +39,6 @@ export class LiteratureCommand extends CommandRunner {
     private readonly lexemeFrequencyService: LexemeFrequencyService,
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
-    private readonly libraryTextsService: LibraryTextsService,
   ) {
     super();
     this.logger.setContext(LiteratureCommand.name);
@@ -246,7 +245,7 @@ export class LiteratureCommand extends CommandRunner {
       );
     }
     // By `<author>/<path>`, so a stopped run resumes at the last position.
-    return this.libraryTextsService.selectRange(
+    return selectRange(
       this.deduplicateByProvider(filtered),
       (entry) => `${entry.authorSlug}/${entry.path}`,
       range,

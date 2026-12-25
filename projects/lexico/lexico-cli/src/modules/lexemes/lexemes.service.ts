@@ -6,7 +6,7 @@ import { Repository } from "typeorm";
 import { Lexeme } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { LEXICO_INGESTION_BY_ID } from "../lexico-ingestion/lexico-ingestion.constants";
+import { LEXICO_INGESTION_BY_ID } from "../ingestion-run/ingestion-run.constants";
 
 import { skipPOS, validPOS } from "./lexemes.constants";
 import { EtymologyService } from "./modules/etymology/etymology.service";

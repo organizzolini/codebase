@@ -34,7 +34,6 @@ describe(EpigraphikDatenbankClaussSlabyCommand, () => {
   beforeEach(() => {
     resetCommandTestHarness();
     librarySources.save.mockResolvedValue(undefined);
-    librarySources.selectRange.mockImplementation((paths) => paths);
   });
 
   it("resolves with its dependencies", async () => {
@@ -114,7 +113,8 @@ describe(EpigraphikDatenbankClaussSlabyCommand, () => {
     async ({ answer, level, logged }) => {
       serve(answer);
 
-      await command.run();
+      // Its one chunk is all there is to fetch.
+      await expect(command.run()).rejects.toThrow("Every fetch failed (1)");
 
       expect(librarySources.save).not.toHaveBeenCalled();
       expect(logger[level]).toHaveBeenCalledWith(...logged);

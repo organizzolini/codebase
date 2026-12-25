@@ -11,7 +11,6 @@ import {
   runCommandLine,
 } from "../../../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../../../testing/mocks";
-import { LibraryTextsService } from "../../../library/modules/library-texts/library-texts.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
@@ -60,16 +59,6 @@ describe(LiteratureCommand, () => {
     scanLibrary: vi.fn<() => Promise<LibraryEntry[]>>(),
   };
 
-  const libraryTexts = {
-    selectRange:
-      vi.fn<
-        (
-          texts: LibraryEntry[],
-          toPosition: (entry: LibraryEntry) => string,
-        ) => LibraryEntry[]
-      >(),
-  };
-
   const authorEraService = {
     dateAuthors: vi.fn<() => Promise<void>>(),
   };
@@ -83,7 +72,6 @@ describe(LiteratureCommand, () => {
   };
 
   const createProviders = (): Provider[] => [
-    { provide: LibraryTextsService, useValue: libraryTexts },
     { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
     { provide: LiteratureAuthorEraService, useValue: authorEraService },
     { provide: LiteratureWordLinkingService, useValue: wordLinkingService },
@@ -105,7 +93,6 @@ describe(LiteratureCommand, () => {
   beforeEach(() => {
     resetCommandTestHarness({ unstubGlobals: false });
     promptsMock.mockResolvedValue({ provider: "ALL" });
-    libraryTexts.selectRange.mockImplementation((texts) => texts);
   });
 
   it("resolves with its dependencies", async () => {
@@ -258,7 +245,6 @@ describe(LiteratureCommand, () => {
           LiteratureCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LiteratureService, useValue: literatureService },
-          { provide: LibraryTextsService, useValue: libraryTexts },
           { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
           { provide: LiteratureAuthorEraService, useValue: authorEraService },
           {

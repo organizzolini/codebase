@@ -102,4 +102,4 @@ line, not this one: `nx run persistence:start:postgresql-export|postgresql-impor
 **Project Files**:
 
 - `lexico-ingestion.command.ts` includes pipeline orchestration
-- `lexico-ingestion.constants.ts` includes `LEXICO_INGESTION_BY_ID`
+- `modules/ingestion-run/` holds the helpers both the pipeline and `library` use
