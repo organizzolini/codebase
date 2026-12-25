@@ -1,14 +1,8 @@
-import { Input } from "../../../../../../../../ui/input";
-import {
-  SEARCH_EITHER,
-  VALUE_MAXIMUM_LENGTH,
-} from "../../../../../../query-bar.constants";
-import {
-  countFilterNodes,
-  setSlice,
-} from "../../../../../../query-bar.utilities";
-import { toFilterLimit } from "../../filter-strip.utilities";
-import { toEditedValues } from "../text-panel/text-panel.utilities";
+import { Input } from "../../../../ui/input";
+import { SEARCH_EITHER, VALUE_MAXIMUM_LENGTH } from "../../query-bar.constants";
+import { countFilterNodes, setSlice } from "../../query-bar.utilities";
+import { toEditedValues } from "../arrangement-strips/components/filter-strip/components/text-panel/text-panel.utilities";
+import { toFilterLimit } from "../arrangement-strips/components/filter-strip/filter-strip.utilities";
 
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
 
@@ -16,7 +10,7 @@ import type {
   QueryBarStripProperties,
   QueryFilterRule,
   QuerySearchWay,
-} from "../../../../../../query-bar.types";
+} from "../../query-bar.types";
 import type { ReactNode, SubmitEvent } from "react";
 
 // 🔖 Type
