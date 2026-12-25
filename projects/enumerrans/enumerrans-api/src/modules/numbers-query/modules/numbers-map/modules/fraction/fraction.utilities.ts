@@ -27,12 +27,15 @@ export function largestFractionAtMost(
 /** A column within exact bounds, null for no value: coalesce it. */
 export function rangeSql(
   column: string,
-  { end, isEndIncluded, start }: Range,
+  { end, isEndIncluded, isStartIncluded, start }: Range,
   binder: QuerySqlBinder,
 ): string {
   const bounds: string[] = [];
-  if (start !== "") {
+  if (start !== "" && isStartIncluded) {
     bounds.push(compareSql(column, { operator: ">=", text: start }, binder));
+  } else if (start !== "") {
+    const reached = compareSql(column, { operator: "<=", text: start }, binder);
+    bounds.push(`not (${reached})`);
   }
   if (end !== "" && isEndIncluded) {
     bounds.push(compareSql(column, { operator: "<=", text: end }, binder));

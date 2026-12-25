@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { BUCKETS, TAGS } from "@codebase/enumerrans-core";
+import { BUCKETS } from "@codebase/enumerrans-core";
 
 import { VALUE_SORT } from "../../../requests/requests.constants";
-import { fieldOf } from "../../../requests/requests.utilities";
+import { fieldOf, isScale } from "../../../requests/requests.utilities";
 
 import {
   ABUNDANCY_BUCKETS_PER_WHOLE,
@@ -44,8 +44,8 @@ export class NumbersPagingService {
     const ranged = `case when ${low} then k."key" - ${String(LOW_KEY_LIMIT)} else k."key" - k."key" % ${String(KEY_BUCKET_WIDTH)} end`;
 
     if (field === VALUE_SORT) return { bucket: ranged, tied: low };
-    // A sortable branch's key is a child's place.
-    if (TAGS.some((tag) => tag.slug === field && tag.isSortable)) {
+    // A scale's key is a value's place.
+    if (isScale(field)) {
       return { bucket: `k."key"`, tied: "true" };
     }
     // A fraction steps too, but has many values, each of few numbers.

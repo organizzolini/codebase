@@ -1,6 +1,8 @@
 import { childrenOf, FIELDS, TAGS } from "@codebase/enumerrans-core";
+import { AttributeValueType } from "@codebase/interface/attributes";
 
-import { notFound } from "../requests/requests.utilities";
+import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
+import { isKnown, notFound } from "../requests/requests.utilities";
 
 import type {
   FieldDefinition,
@@ -43,7 +45,7 @@ export function fieldValuesOf(
 
 /**
  * The selected attributes as field and tag slugs, each joining its kind.
- * @throws a NOT_FOUND error for an attribute that is neither.
+ * @throws NOT_FOUND for an unknown slug, or RangeError for one not selectable.
  */
 export function selectionOf(selecting: QueryRequest["selecting"]): {
   fields?: string[];
@@ -57,13 +59,15 @@ export function selectionOf(selecting: QueryRequest["selecting"]): {
   const tags: string[] = [];
 
   for (const attribute of selecting.attributes) {
-    if (FIELDS.some(({ slug }) => slug === attribute)) {
-      fields.push(attribute);
-    } else if (TAGS.some(({ slug }) => slug === attribute)) {
-      tags.push(attribute);
-    } else {
-      throw notFound(attribute, "selectable attribute");
+    const row = ATTRIBUTE_DEFINITIONS.find(({ slug }) => slug === attribute);
+
+    if (row?.isSelectable !== true) {
+      throw isKnown(attribute)
+        ? new RangeError(`${attribute} cannot be selected.`)
+        : notFound(attribute, "selectable attribute");
     }
+    const kind = row.valueType === AttributeValueType.NUMBER ? fields : tags;
+    kind.push(attribute);
   }
 
   return { fields, tags };

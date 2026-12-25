@@ -110,8 +110,8 @@ describe(NumbersQueryService, () => {
     ["lists only direct children", [], ["deficient", "perfect", "abundant"]],
     [
       "ranks chosen headings of any depth in catalog order",
-      ["abundance/weird", "abundance/deficient"],
-      ["deficient", "weird"],
+      ["abundance/abundant", "abundance/deficient"],
+      ["deficient", "abundant"],
     ],
   ])("%s", async (_, chosenHeadings, slugs) => {
     expect.hasAssertions();
@@ -143,7 +143,7 @@ describe(NumbersQueryService, () => {
     expect.hasAssertions();
 
     const { parameters, sql } = await service.compileLevel({
-      chosenHeadings: ["near-misses/quasi-perfect"],
+      chosenHeadings: ["near-miss-type/quasi-perfect"],
       filter: {
         condition: {
           field: "divisor-count",
@@ -151,7 +151,7 @@ describe(NumbersQueryService, () => {
           values: ["2", ""],
         },
       },
-      levels: ["near-misses"],
+      levels: ["near-miss-type"],
       page,
     });
 

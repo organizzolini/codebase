@@ -170,22 +170,14 @@ enum ConditionOperator {
 }
 
 type EnumerransAttribute {
-  """
-  A bucket set's values that hold numbers, in order; null for a tag or a field.
-  """
-  buckets: [EnumerransBucket!]
-
   """How many items hold it; null when they are not counted."""
   count: Int
 
   """What a required filter on it starts as."""
   defaultFilter: AttributeDefaultFilter
 
-  """The slugs of the other tags it is under, beside `parent`."""
-  furtherParents: [String!]!
-
-  """The sizes to group dates or numbers by."""
-  groupingSteps: [AttributeGroupingStep!]
+  """The bucket sets a number attribute groups by."""
+  groupingSteps: [EnumerransGroupingStep!]
 
   """Its lucide icon slug."""
   icon: String
@@ -199,8 +191,8 @@ type EnumerransAttribute {
   """Whether it has a set of options."""
   isDiscrete: Boolean!
 
-  """Whether a filter may pick the tag."""
-  isFilterable: Boolean!
+  """Whether a filter may name it."""
+  isFilterable: Boolean
 
   """Whether a filter must keep it."""
   isFilteringRequired: Boolean!
@@ -231,9 +223,6 @@ type EnumerransAttribute {
 
   """Whether items sort by it unpicked."""
   isSortingDefault: Boolean!
-
-  """Whether it is a tag, not a bucket set or a field."""
-  isTag: Boolean!
 
   """Where it is explained."""
   link: String
@@ -267,7 +256,7 @@ type EnumerransAttribute {
 }
 
 type EnumerransAttributes {
-  """Every tag by rank, then the bucket sets and the fields."""
+  """Every root, then every attribute, then every value."""
   attributes: [EnumerransAttribute!]!
 
   """The most of each part a query may hold."""
@@ -283,6 +272,20 @@ type EnumerransBucket {
   name: String!
 
   """The slug a filter picks it by."""
+  slug: String!
+}
+
+type EnumerransGroupingStep {
+  """Its values that hold numbers, in order."""
+  buckets: [EnumerransBucket!]!
+
+  """What it is called."""
+  name: String!
+
+  """What it means."""
+  note: String!
+
+  """The grouping level it is."""
   slug: String!
 }
 
@@ -463,7 +466,7 @@ input PaginationInput {
 
 type Query {
   """
-  Every tag, bucket set and field a query can name, each tag with its count of numbers and each bucket set with its buckets, the query's limits, and the measures, metrics and OEIS sequences.
+  Every root, attribute and value a query can name, each value with its count of numbers and each grouping step with its buckets, the query's limits, and the measures, metrics and OEIS sequences.
   """
   attributes: EnumerransAttributes!
 

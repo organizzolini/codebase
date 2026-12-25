@@ -7,10 +7,10 @@ describe("numbers query utilities", () => {
     it.each<[string, string, string[], string[] | undefined]>([
       ["none of its own", "primality", ["abundance/weird"], []],
       [
-        "tags of any depth in catalog rank",
+        "values in the attribute's order, other last",
         "abundance",
-        ["abundance/other", "abundance/weird", "abundance/deficient"],
-        ["deficient", "weird", "other"],
+        ["abundance/other", "abundance/abundant", "abundance/deficient"],
+        ["deficient", "abundant", "other"],
       ],
       [
         "buckets in their order",
@@ -23,9 +23,9 @@ describe("numbers query utilities", () => {
         ["10", "20", "other"],
       ],
       [
-        "only a disabled tag",
-        "near-misses",
-        ["near-misses/quasi-perfect"],
+        "only a disabled value",
+        "near-miss-type",
+        ["near-miss-type/quasi-perfect"],
         undefined,
       ],
     ])("lists %s", (_what, level, chosen, slugs) => {

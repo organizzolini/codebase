@@ -20,9 +20,9 @@ describe(NumbersMapService, () => {
     service = built.instance;
   });
 
-  /** An attribute's storage, grouping by `level`. */
-  function read(slug: string, level?: string): QuerySqlStorage | undefined {
-    return service.mapOf(RELATION, level).read(slug);
+  /** An attribute's storage. */
+  function read(slug: string): QuerySqlStorage | undefined {
+    return service.mapOf(RELATION).read(slug);
   }
 
   it("resolves with its dependencies", async () => {
@@ -39,22 +39,10 @@ describe(NumbersMapService, () => {
     ["value", "custom"],
     ["primality", "flags"],
     ["weird", undefined],
+    ["perfection", undefined],
     ["nothing", undefined],
   ])("stores %s as %s", (slug, kind) => {
     expect(read(slug)?.kind).toBe(kind);
-  });
-
-  it("reads the carried columns of the level grouped by alone", () => {
-    const columnOf = (level?: string): string | undefined => {
-      const storage = read("perfection", level);
-
-      return storage?.kind === "flags"
-        ? storage.columnOf("divisor-averages")
-        : undefined;
-    };
-
-    expect(columnOf()).toBe(`(n."divisor_averages")`);
-    expect(columnOf("perfection")).toBe(`(n."harmonic" or n."sublime")`);
   });
 
   it("names the numbers, their ties and their paging", () => {

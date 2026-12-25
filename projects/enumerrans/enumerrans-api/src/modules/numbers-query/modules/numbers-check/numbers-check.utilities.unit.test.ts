@@ -25,18 +25,18 @@ describe("numbers check utilities", () => {
         checkFilter({
           and: [
             picking("abundance", "deficient"),
-            { not: picking("abundant", "even") },
+            { not: picking("abundant-type", "even") },
             picking("weight", "light"),
           ],
         });
-      }).toThrow("No filter is named abundant/even.");
+      }).toThrow("No filter is named abundant-type/even.");
     });
   });
 
   describe(checkHeading, () => {
     it("reads a heading's group and slug", () => {
       expect(() => {
-        checkHeading("abundance/weird");
+        checkHeading("abundant-type/weird");
       }).not.toThrow();
       expect(() => {
         checkHeading("number-tens/1-9");

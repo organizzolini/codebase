@@ -3,7 +3,7 @@ import { Parent, Query, ResolveField, Resolver } from "@nestjs/graphql";
 import {
   EnumerransAttributeEntity,
   EnumerransAttributesEntity,
-  EnumerransBucketEntity,
+  EnumerransGroupingStepEntity,
 } from "./attributes.entities";
 import { AttributesService } from "./attributes.service";
 
@@ -11,6 +11,7 @@ import type {
   AttributeDefinition,
   AttributeDefinitions,
 } from "./attributes.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves the attributes query, reading counts and buckets only when asked.
@@ -26,7 +27,7 @@ export class AttributesResolver {
   /** Everything a query can name. */
   @Query(() => EnumerransAttributesEntity, {
     description:
-      "Every tag, bucket set and field a query can name, each tag with its count of numbers and each bucket set with its buckets, the query's limits, and the measures, metrics and OEIS sequences.",
+      "Every root, attribute and value a query can name, each value with its count of numbers and each grouping step with its buckets, the query's limits, and the measures, metrics and OEIS sequences.",
     name: "attributes",
   })
   public attributes(): AttributeDefinitions {
@@ -37,20 +38,20 @@ export class AttributesResolver {
 
   // 🔗 Relations
 
-  /** A bucket set's values. */
-  @ResolveField("buckets")
-  public async buckets(
-    @Parent() { slug }: AttributeDefinition,
-  ): Promise<EnumerransBucketEntity[] | null> {
-    return this.attributesService.bucketsOf(slug);
-  }
-
-  /** How many numbers hold a tag. */
+  /** How many numbers hold a value. */
   @ResolveField("count")
   public async count(
     @Parent() { slug }: AttributeDefinition,
   ): Promise<null | number> {
     return this.attributesService.countOf(slug);
+  }
+
+  /** A number attribute's steps, their buckets read. */
+  @ResolveField("groupingSteps")
+  public async groupingSteps(
+    @Parent() { groupingSteps }: AttributeDefinition,
+  ): Promise<GraphQLData<EnumerransGroupingStepEntity>[] | null> {
+    return this.attributesService.bucketed(groupingSteps);
   }
 
   /** Whether menus grey it out. */

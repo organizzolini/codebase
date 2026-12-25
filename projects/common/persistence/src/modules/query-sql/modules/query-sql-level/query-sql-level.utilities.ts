@@ -88,12 +88,10 @@ function flagsHeaded(
 
       return key;
     });
-  const other = listed.includes(QUERY_SQL_OTHER) ? storage.other : undefined;
   // The same condition as opening a heading, read from the grouped columns.
   const grouped = {
     ...storage,
     columnOf: (slug: string) => overKeys(storage.columnOf(slug)),
-    ...(other === undefined ? {} : { other: overKeys(other) }),
   };
   const ranked: string[] = [];
   const cases: string[] = [];

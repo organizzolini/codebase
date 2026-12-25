@@ -182,8 +182,6 @@ export type QuerySqlStorage =
       /** A boolean over `alias."column"`s, no such literal; throws unknown. */
       readonly columnOf: (slug: string) => string;
       readonly kind: "flags";
-      /** The term for `other`, when it is not holding none of `values`. */
-      readonly other?: string;
       /** The values' slugs, in menu order. */
       readonly values: readonly string[];
     }
