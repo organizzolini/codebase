@@ -5,6 +5,7 @@ import type {
   DiscoveredCallable,
 } from "../callables/callables.types";
 import type { CallGraph } from "../graph/graph.types";
+import type { MeasuredCallStacks } from "./modules/call-stacks/call-stacks.types";
 import type { UnresolvedEntryPointAddress } from "./modules/entries/entries.types";
 import type {
   CallidescopeLimitOverrides,
@@ -28,6 +29,24 @@ export interface AnalyzeOutcome {
   readonly unresolvedAddresses: readonly UnresolvedEntryPointAddress[];
 }
 
+/** What one run measured, which the gate, the reports and a comparison read. */
+export interface CallidescopeMeasurement extends AnalyzeOutcome {
+  /** Each callable's depth, breadth and deepest path, as a comparison reads them. */
+  readonly callStacks: MeasuredCallStacks;
+  /** Every project the run measured, its dependency closure included. */
+  readonly projectNames: readonly string[];
+  /**
+   * Workspace-relative root of each project the run was scoped to, keyed by
+   * name — the starting projects, not the closure they reached.
+   */
+  readonly startingProjectRoots: ReadonlyMap<string, string>;
+  /** The destinations each project declared, read once during the trace, so publishing and measuring share one answer. */
+  readonly writeByProject: ReadonlyMap<
+    string,
+    ResolvedCallidescopeWriteConfiguration
+  >;
+}
+
 /** Everything one walk of the workspace produced, before any analysis. */
 export interface DiscoveredWorkspace extends ProjectDeclarations {
   readonly collection: CallableCollection;
@@ -38,6 +57,8 @@ export interface DiscoveredWorkspace extends ProjectDeclarations {
    * name — the starting projects, not the closure they reached.
    */
   readonly startingProjectRoots: ReadonlyMap<string, string>;
+  /** Workspace projects the walk left alone, none of them reached. */
+  readonly unreachedProjectNames: readonly string[];
 }
 
 /** The collected callables and their graph, without any analysis run over them. */
@@ -46,6 +67,22 @@ export interface LocateOutcome {
   readonly graph: CallGraph;
   /** Workspace-relative root of each project the run was scoped to, keyed by name. */
   readonly startingProjectRoots: ReadonlyMap<string, string>;
+}
+
+/** Arguments for one measurement of a workspace. */
+export interface MeasureArguments {
+  /** The limits the workspace file wrote, as authored. Resolution defaults `maximumCallableDepth`, so only this names the file for the row. */
+  readonly authoredLimits?: CallidescopeLimits | undefined;
+  readonly configuration: ResolvedCallidescopeConfiguration;
+  /** The file `configuration` was read from. The trace skips it, since one file holds one role per run. */
+  readonly configurationPath: string;
+  /** Project directories to trace. Every project in the workspace when empty. */
+  readonly directories: readonly string[];
+  /** Limits this run's command line overrode. Carried into the trace because each project's gate reads its own declared number. */
+  readonly limitOverrides?: CallidescopeLimitOverrides | undefined;
+  /** Where a project's configuration file is read first, its own standing in. */
+  readonly projectConfigurationRoot?: string | undefined;
+  readonly workspaceRoot: string;
 }
 
 /** What every traced project declared about itself in its own configuration. */
@@ -75,34 +112,4 @@ export type RenderResult =
 export interface RunRejection {
   readonly kind: "command-line" | "configuration";
   readonly reasons: readonly string[];
-}
-
-/** Arguments for one full trace of a workspace. */
-export interface TraceArguments {
-  /** The limits the workspace file wrote, as authored. Resolution defaults `maximumCallableDepth`, so only this names the file for the row. */
-  readonly authoredLimits?: CallidescopeLimits | undefined;
-  readonly configuration: ResolvedCallidescopeConfiguration;
-  /** The file `configuration` was read from. The trace skips it, since one file holds one role per run. */
-  readonly configurationPath: string;
-  /** Project directories to trace. Every project in the workspace when empty. */
-  readonly directories: readonly string[];
-  /** Limits this run's command line overrode. Carried into the trace because each project's gate reads its own declared number. */
-  readonly limitOverrides?: CallidescopeLimitOverrides | undefined;
-  readonly workspaceRoot: string;
-}
-
-/** What one trace produced, alongside the projects it covered. */
-export interface TraceOutcome extends AnalyzeOutcome {
-  /** Every project the run measured, its dependency closure included. */
-  readonly projectNames: readonly string[];
-  /**
-   * Workspace-relative root of each project the run was scoped to, keyed by
-   * name — the starting projects, not the closure they reached.
-   */
-  readonly startingProjectRoots: ReadonlyMap<string, string>;
-  /** The destinations each project declared, read once during the trace, so publishing and measuring share one answer. */
-  readonly writeByProject: ReadonlyMap<
-    string,
-    ResolvedCallidescopeWriteConfiguration
-  >;
 }

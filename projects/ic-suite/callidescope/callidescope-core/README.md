@@ -9,7 +9,7 @@ This package is the analysis layer of the
 on [`@callidescope/interface`](../callidescope-interface/README.md), the graph's
 leaf, [`@callidescope/input`](../callidescope-input/README.md) and
 [`@callidescope/output`](../callidescope-output/README.md), and
-`@codebase/observability`. It owns the whole run; the `cli` and `nx` hosts only
+`@codebase/observability` and `@codebase/processes`, both bundled into it. It owns the whole run; the `cli` and `nx` hosts only
 wrap it.
 
 ```bash
@@ -28,7 +28,31 @@ npm install --save-dev @callidescope/core
 - **`edges`** — resolves call sites to callee declarations
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
 - **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
-- **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) and `limits` (lists every project's resolved limits) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
+- **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) `limits` (lists every project's resolved limits), `call-stacks` (reads a run into named callables and their deepest paths) and `comparison` (compares two measurements, and two refs) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
+
+## Comparing the call stacks of two refs
+
+`BranchComparisonService.compareReferences` writes out both refs, measures each in a
+process of its own (the `./side` export) and compares the two measurements:
+
+```ts
+const comparison = await branchComparisonService.compareReferences({
+  base: "main",
+  configurationPath: "callidescope.config.ts",
+  directories: [],
+  workingDirectory: process.cwd(),
+});
+```
+
+Without a `head`, the after side is the working tree. Both sides are measured
+with the after side's configuration and ignore files, so only the code differs.
+A stack is named by its entry point's `<file>#<name>`, and a renamed file is
+followed. Stacks that moved because of one callable are reported once, as that
+callable. A project that cannot be read fails the comparison, naming the project
+and the side.
+
+Unnamed callbacks get no row, so a compared breadth counts what a callable and
+the callbacks inside it call, which can differ from the number a gate reports.
 
 ## React tree measurements
 

@@ -28,6 +28,9 @@ export { ReportFindingsModule } from "./modules/report-findings/report-findings.
 export { ReportFindingsService } from "./modules/report-findings/report-findings.service";
 export type { ReportFindingsArguments } from "./modules/report-findings/report-findings.types";
 export { MarkdownReportService } from "./modules/report/markdown-report.service";
+export { ComparisonReportModule } from "./modules/report/modules/comparison-report/comparison-report.module";
+export { ComparisonReportService } from "./modules/report/modules/comparison-report/comparison-report.service";
+export type { RenderComparisonArguments } from "./modules/report/modules/comparison-report/comparison-report.types";
 export { MermaidReportService } from "./modules/report/modules/mermaid-report/mermaid-report.service";
 export type { MermaidDiagram } from "./modules/report/modules/mermaid-report/mermaid-report.types";
 export { WorkspaceReportService } from "./modules/report/modules/workspace-report/workspace-report.service";

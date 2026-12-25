@@ -16,11 +16,11 @@ export type {
 export { CallidescopeModule } from "./modules/callidescope/callidescope.module";
 export { CallidescopeService } from "./modules/callidescope/callidescope.service";
 export type {
+  CallidescopeMeasurement,
   LocateOutcome,
+  MeasureArguments,
   RenderResult,
   RunRejection,
-  TraceArguments,
-  TraceOutcome,
 } from "./modules/callidescope/callidescope.types";
 export { AddressLookupModule } from "./modules/callidescope/modules/address-lookup/address-lookup.module";
 export { AddressLookupService } from "./modules/callidescope/modules/address-lookup/address-lookup.service";
@@ -28,6 +28,9 @@ export type {
   LocatedWorkspace,
   LocateResult,
 } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
+export { BranchComparisonModule } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.module";
+export { BranchComparisonService } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.service";
+export type { CompareReferencesArguments } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.types";
 export type { UnresolvedEntryPointAddress } from "./modules/callidescope/modules/entries/entries.types";
 export { LimitsModule } from "./modules/callidescope/modules/limits/limits.module";
 export { LimitsService } from "./modules/callidescope/modules/limits/limits.service";

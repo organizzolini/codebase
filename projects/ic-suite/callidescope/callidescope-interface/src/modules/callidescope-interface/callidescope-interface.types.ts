@@ -89,6 +89,13 @@ export interface CallGraphSummary {
   readonly unresolvedCallCount: number;
 }
 
+/** What changed between the call stacks of two measurements. */
+export interface CallidescopeComparison {
+  readonly created: readonly CallStackChange[];
+  readonly deleted: readonly CallStackChange[];
+  readonly updated: readonly CallStackUpdate[];
+}
+
 /** The shape of a `callidescope.config.ts` default export. */
 export interface CallidescopeConfiguration {
   /** Project directories to trace, defaulting to every directory holding a file at `projectTsconfigPath`. Narrowing it speeds a run. */
@@ -202,6 +209,37 @@ export interface CallStack {
    * floor rather than a measurement.
    */
   readonly isLowerBound: boolean;
+}
+
+/** A stack one side has and the other lacks. */
+export interface CallStackChange {
+  /** The entry point, as `<file>#<qualified-name>`. */
+  readonly address: string;
+  readonly depth: ComparedDepth;
+  readonly projectName: string;
+  /** Set when the other side has the callable: it rooted nothing, or called nothing. */
+  readonly remains?: "calls-nothing" | "not-an-entry-point" | undefined;
+}
+
+/** A callable whose depth or breadth differs between the two sides. */
+export interface CallStackUpdate {
+  readonly address: string;
+  /** Present when the breadth differs. */
+  readonly breadth?: { readonly after: number; readonly before: number };
+  /** Present when this callable moved stacks. A missing side means no callable. */
+  readonly depth?: {
+    readonly after: ComparedDepth | undefined;
+    readonly before: ComparedDepth | undefined;
+  };
+  /** Other entry points whose depth this callable's change moved. */
+  readonly entryPoints: readonly string[];
+  readonly projectName: string;
+}
+
+/** A depth, and whether unfollowed calls make it only a floor. */
+export interface ComparedDepth {
+  readonly isLowerBound: boolean;
+  readonly value: number;
 }
 
 /** A call stack deeper than the configured limit. */

@@ -1,0 +1,269 @@
+import path from "node:path";
+
+import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
+import { describe, expect, it, vi } from "vitest";
+
+import { SidesService } from "@codebase/processes";
+import { loadTypescriptInChildren } from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import {
+  comparedRepository,
+  projectFiles,
+  WORKSPACE_CONFIGURATION,
+} from "../../../../../../../testing/branch-repository";
+import { RUN_MODULES } from "../../../../../../../testing/modules";
+import { CallidescopeService } from "../../../../callidescope.service";
+
+/** A command reaching a library two calls deep. */
+const APP = {
+  "src/index.ts": `
+    import { read } from "../../lib/src/index";
+
+    export function start(): void { read(); }
+    export function other(): void { read(); }
+  `,
+};
+
+/** The library's one stack. */
+const LIBRARY = {
+  "src/index.ts": `
+    export function read(): void { parse(); }
+    function parse(): void {}
+  `,
+};
+
+/** The library alone. */
+const LIBRARY_PROJECT = projectFiles("lib", LIBRARY);
+
+/** Two projects, the first calling the second. */
+const FILES = { ...projectFiles("app", APP), ...LIBRARY_PROJECT };
+
+/** For a test that starts a process for each side, which loads its TypeScript from source. */
+const PROCESSES = { timeout: 30_000 };
+
+describe("branchComparisonService (integration)", () => {
+  it("finds nothing comparing a commit with itself", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(FILES);
+
+    await expect(
+      repository.compare({ base: "HEAD", head: "HEAD" }),
+    ).resolves.toStrictEqual({ created: [], deleted: [], updated: [] });
+    expect(repository.sides).toHaveLength(2);
+  });
+
+  it("reports a deeper library as the one cause of every stack it moved", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(FILES);
+    repository.write({
+      "packages/lib/src/index.ts": `
+        export function read(): void { parse(); }
+        function parse(): void { check(); }
+        function check(): void {}
+      `,
+    });
+
+    const { created, updated } = await repository.compare();
+
+    expect(created).toStrictEqual([]);
+    expect(updated).toContainEqual(
+      expect.objectContaining({
+        address: "packages/lib/src/index.ts#check",
+        entryPoints: [
+          "packages/app/src/index.ts#other",
+          "packages/app/src/index.ts#start",
+          "packages/lib/src/index.ts#read",
+        ],
+      }),
+    );
+  });
+
+  it("follows a renamed file, and reports the project only the branch has", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(FILES);
+    repository.git("mv", "packages/lib/src/index.ts", "packages/lib/src/a.ts");
+    repository.write({
+      ...projectFiles("extra", {
+        "src/index.ts":
+          "export function go(): void { on(); }\nfunction on(): void {}\n",
+      }),
+      "packages/app/src/index.ts": APP["src/index.ts"].replace("index", "a"),
+    });
+
+    const { created, deleted, updated } = await repository.compare({
+      directories: ["packages/app", "packages/lib", "packages/extra"],
+    });
+
+    expect(created.map(({ address }) => address)).toStrictEqual([
+      "packages/extra/src/index.ts#go",
+    ]);
+    expect([deleted, updated]).toStrictEqual([[], []]);
+  });
+
+  it("compares the working tree with a base written in an older format", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository({
+      ...FILES,
+      "callidescope.config.js": "export default { tsconfig: 'old' };\n",
+      "packages/lib/callidescope.config.js": "export default { depth: 3 };\n",
+    });
+    repository.write({
+      "callidescope.config.js": WORKSPACE_CONFIGURATION,
+      "packages/lib/callidescope.config.js":
+        projectFiles("lib", {})["packages/lib/callidescope.config.js"] ?? "",
+    });
+
+    await expect(repository.compare()).resolves.toStrictEqual({
+      created: [],
+      deleted: [],
+      updated: [],
+    });
+  });
+
+  it.each([
+    { directories: ["packages/app", "packages/lib"], what: "asked for" },
+    { directories: [], what: "of the whole workspace" },
+  ])(
+    "names the project and side that cannot be read, $what",
+    async ({ directories }) => {
+      expect.hasAssertions();
+
+      const broken = JSON.stringify({ compilerOptions: { target: "nope" } });
+      const repository = await comparedRepository({
+        ...FILES,
+        "packages/lib/tsconfig.json": broken,
+      });
+      repository.write({
+        "packages/lib/tsconfig.json":
+          projectFiles("lib", {})["packages/lib/tsconfig.json"] ?? "",
+      });
+
+      await expect(repository.compare({ directories })).rejects.toThrow(
+        /❌ the side before the branch could not measure packages\/lib: /,
+      );
+    },
+  );
+
+  it("refuses a directory that holds a project on neither side", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(FILES);
+
+    await expect(
+      repository.compare({ directories: ["packages/gone"] }),
+    ).rejects.toThrow("neither side holds a project at packages/gone");
+  });
+
+  it("measures a side as the checkout is measured", async () => {
+    expect.hasAssertions();
+
+    const files = {
+      ...FILES,
+      ...projectFiles("app", {
+        ...APP,
+        "src/ignored.ts": "export function ignored(): void {}\n",
+      }),
+    };
+    const repository = await comparedRepository({
+      ...files,
+      ".callidescopeignore": "packages/app/src/ignored.ts\n",
+    });
+
+    await repository.compare({ base: "HEAD", head: "HEAD" });
+
+    const { module } = await buildTestingModule(CallidescopeService, {
+      imports: [...RUN_MODULES, ConfigurationModule],
+    });
+    const service: CallidescopeService = module.get(CallidescopeService);
+    const configurationService = await module.resolve(ConfigurationService);
+    const configurationPath = path.join(
+      repository.root,
+      "callidescope.config.js",
+    );
+    const { configuration } = await configurationService.loadConfigurationFile({
+      configurationPath,
+    });
+    // The checkout, measured where it stands, with its own ignore file.
+    const { callStacks } = await service.measure({
+      configuration,
+      configurationPath,
+      directories: [],
+      workspaceRoot: repository.root,
+    });
+
+    expect(repository.sides).toStrictEqual([
+      { absent: [], callStacks },
+      { absent: [], callStacks },
+    ]);
+    expect(callStacks.callables.map(({ address }) => address)).not.toContain(
+      "packages/app/src/ignored.ts#ignored",
+    );
+  });
+
+  it("compares a workspace that sits inside its repository", async () => {
+    expect.hasAssertions();
+
+    const workspace = Object.fromEntries(
+      Object.entries({
+        "callidescope.config.js": WORKSPACE_CONFIGURATION,
+        ...LIBRARY_PROJECT,
+      }).map(([file, content]) => [`nested/${file}`, content]),
+    );
+    const repository = await comparedRepository(workspace);
+    repository.git(
+      "mv",
+      "nested/packages/lib/src/index.ts",
+      "nested/packages/lib/src/a.ts",
+    );
+
+    await expect(
+      repository.compare({
+        workingDirectory: path.join(repository.root, "nested"),
+      }),
+    ).resolves.toStrictEqual({ created: [], deleted: [], updated: [] });
+  });
+
+  it("fails when a side writes nothing to compare", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository(FILES);
+    vi.spyOn(SidesService.prototype, "exchange").mockResolvedValueOnce({
+      after: undefined,
+      before: undefined,
+    });
+
+    await expect(repository.compare()).rejects.toThrow(
+      expect.objectContaining({ name: "UnmeasuredSideError" }),
+    );
+  });
+
+  it(
+    "compares two sides measured in processes of their own",
+    PROCESSES,
+    async () => {
+      expect.hasAssertions();
+
+      loadTypescriptInChildren(
+        path.resolve(
+          import.meta.dirname,
+          "../../../../../../../configuration/tsconfig.json",
+        ),
+      );
+      const repository = await comparedRepository(FILES, { processes: true });
+      repository.write({
+        "packages/lib/src/index.ts": "export function read(): void {}\n",
+      });
+
+      const { deleted } = await repository.compare();
+
+      expect(deleted.map(({ address }) => address)).toStrictEqual([
+        "packages/lib/src/index.ts#read",
+      ]);
+    },
+  );
+});

@@ -27,7 +27,7 @@ import { EMPTY_TRACE_REPORT } from "./plugin.constants";
 import { PluginService } from "./plugin.service";
 
 import type { ResolvedTraceScope } from "./plugin.types";
-import type { TraceOutcome } from "@callidescope/core";
+import type { CallidescopeMeasurement } from "@callidescope/core";
 import type {
   ProjectLimits,
   ProjectLimitsLookup,
@@ -177,8 +177,8 @@ describe(PluginService, () => {
     wideCallables: WideCallableFinding[];
   }): void {
     projectReportsService.findUnreadProjects.mockReturnValue([]);
-    callidescopeService.trace.mockResolvedValue(
-      createMock<TraceOutcome>({
+    callidescopeService.measure.mockResolvedValue(
+      createMock<CallidescopeMeasurement>({
         projectLimits: LIMITS,
         result: createMock<CallGraphResult>({
           deepStacks: args.deepStacks,
@@ -796,7 +796,7 @@ describe(PluginService, () => {
           workspaceRoot: "/workspace",
         }),
       ).resolves.toStrictEqual({ ok: false, report: error.message });
-      expect(callidescopeService.trace).not.toHaveBeenCalled();
+      expect(callidescopeService.measure).not.toHaveBeenCalled();
     });
 
     it("traces the directories it was given and renders the report", async () => {
@@ -814,13 +814,13 @@ describe(PluginService, () => {
       ).resolves.toStrictEqual({ ok: true, report: "# Report" });
       // `judgedProjectNames` is deliberately absent: it decides the verdict
       // and never narrows what gets traced.
-      expect(callidescopeService.trace).toHaveBeenCalledWith(
+      expect(callidescopeService.measure).toHaveBeenCalledWith(
         expect.objectContaining({
           directories: ["packages/alpha"],
           workspaceRoot: "/workspace",
         }),
       );
-      expect(callidescopeService.trace).not.toHaveBeenCalledWith(
+      expect(callidescopeService.measure).not.toHaveBeenCalledWith(
         expect.objectContaining({ judgedProjectNames: ["packages/alpha"] }),
       );
     });
@@ -993,7 +993,7 @@ describe(PluginService, () => {
           workspaceRoot: "/workspace",
         }),
       ).resolves.toStrictEqual({ ok: false, report: error.message });
-      expect(callidescopeService.trace).not.toHaveBeenCalled();
+      expect(callidescopeService.measure).not.toHaveBeenCalled();
     });
 
     it("passes a workspace with nothing over a limit", async () => {
@@ -1284,7 +1284,7 @@ describe(PluginService, () => {
     beforeEach(() => {
       stubOutcome({ callableCount: 143, deepStacks: [], wideCallables: [] });
       markdownReportService.renderFindings.mockReturnValue("## Findings");
-      callidescopeService.trace.mockClear();
+      callidescopeService.measure.mockClear();
     });
 
     it("traces the union of every task's directories once", async () => {
@@ -1298,8 +1298,8 @@ describe(PluginService, () => {
 
       // One trace for the batch is the whole point: each task used to trace
       // the same workspace on its own.
-      expect(callidescopeService.trace).toHaveBeenCalledTimes(1);
-      expect(callidescopeService.trace).toHaveBeenCalledWith(
+      expect(callidescopeService.measure).toHaveBeenCalledTimes(1);
+      expect(callidescopeService.measure).toHaveBeenCalledWith(
         expect.objectContaining({
           directories: ["packages/alpha", "packages/beta"],
         }),
@@ -1404,7 +1404,7 @@ describe(PluginService, () => {
         "alpha:gate": refused,
         "beta:gate": refused,
       });
-      expect(callidescopeService.trace).not.toHaveBeenCalled();
+      expect(callidescopeService.measure).not.toHaveBeenCalled();
     });
 
     it("answers a batch of no tasks without tracing", async () => {
@@ -1418,7 +1418,7 @@ describe(PluginService, () => {
         }),
       ).resolves.toStrictEqual({});
 
-      expect(callidescopeService.trace).not.toHaveBeenCalled();
+      expect(callidescopeService.measure).not.toHaveBeenCalled();
     });
   });
 });

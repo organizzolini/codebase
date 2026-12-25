@@ -86,6 +86,7 @@
         "configurationPath": "configuration/ic-suite/callidescope.config.ts",
         "inputs": [
           "{workspaceRoot}/configuration/ic-suite/.callidescopeignore",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/callidescope/*/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/callidescope/callidescope-nx/executors.json"
         ],

@@ -9,6 +9,8 @@ describe("callidescope-core index", () => {
         "AddressLookupModule",
         "AddressLookupService",
         "AddressService",
+        "BranchComparisonModule",
+        "BranchComparisonService",
         "CallidescopeModule",
         "CallidescopeService",
         "FileFilterService",

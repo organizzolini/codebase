@@ -41,9 +41,9 @@ import type {
   RunTraceResult,
 } from "./plugin.types";
 import type {
+  CallidescopeMeasurement,
   FileFilter,
-  TraceArguments,
-  TraceOutcome,
+  MeasureArguments,
 } from "@callidescope/core";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
@@ -236,7 +236,7 @@ export class PluginService {
    */
   private renderGateVerdict(args: {
     judgedProjectNames: readonly string[];
-    outcome: TraceOutcome;
+    outcome: CallidescopeMeasurement;
   }): RunTraceResult {
     const verdict = this.verdictService.judge({
       judgedProjectNames: args.judgedProjectNames,
@@ -266,12 +266,14 @@ export class PluginService {
    * Traces a workspace, writing the same two log lines `callidescope` does, so a gate and a
    * command line read alike.
    */
-  private async traceWorkspace(args: TraceArguments): Promise<TraceOutcome> {
+  private async traceWorkspace(
+    args: MeasureArguments,
+  ): Promise<CallidescopeMeasurement> {
     this.logger.info("🔬 Tracing a workspace", undefined, {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const outcome = await this.callidescopeService.trace(args);
+    const outcome = await this.callidescopeService.measure(args);
     const { summary } = outcome.result;
 
     // `maximumDepthTraced`, never `maximumDepth`: a scoped run traces its dependency

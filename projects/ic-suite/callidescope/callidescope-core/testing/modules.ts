@@ -7,6 +7,7 @@ import {
 } from "@callidescope/output";
 
 import { CallablesModule } from "../src/modules/callables/callables.module";
+import { CallStacksModule } from "../src/modules/callidescope/modules/call-stacks/call-stacks.module";
 import { EntriesModule } from "../src/modules/callidescope/modules/entries/entries.module";
 import { PackageExportsModule } from "../src/modules/callidescope/modules/entries/modules/package-exports/package-exports.module";
 import { ReportBuilderModule } from "../src/modules/callidescope/modules/report-builder/report-builder.module";
@@ -18,6 +19,7 @@ import { WorkspaceModule } from "../src/modules/workspace/workspace.module";
 
 /** Every published analysis module, so tests need not restate dependencies. */
 export const ANALYSIS_MODULES = [
+  CallStacksModule,
   CallablesModule,
   ClassesModule,
   EntriesModule,

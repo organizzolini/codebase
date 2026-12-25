@@ -1,9 +1,9 @@
 // 🏷️ Types
 
 import type {
+  CallidescopeMeasurement,
+  MeasureArguments,
   RunRejection,
-  TraceArguments,
-  TraceOutcome,
 } from "../../callidescope.types";
 import type {
   CallidescopeCommandOptions,
@@ -18,7 +18,7 @@ import type {
 
 /** A configuration file read into one trace's arguments, or refused. */
 export type PlanResult =
-  | { readonly failed: false; readonly trace: TraceArguments }
+  | { readonly failed: false; readonly trace: MeasureArguments }
   | { readonly failed: true; readonly rejection: RunRejection };
 
 /** Arguments for reading a configuration file into one trace. */
@@ -44,7 +44,7 @@ export interface PreparedRun {
   readonly mode: RunMode;
   /** The format as it was typed rather than as it resolved: an absent flag is part of what the run was asked for. */
   readonly requestedFormat: string | undefined;
-  readonly trace: TraceArguments;
+  readonly trace: MeasureArguments;
 }
 
 /** A command line read into one run, or why it was refused. */
@@ -61,6 +61,6 @@ export interface RenderMarkdownArguments {
 
 /** A traced run, ready to render and to sync. */
 export interface TracedRunArguments {
-  readonly outcome: TraceOutcome;
+  readonly outcome: CallidescopeMeasurement;
   readonly prepared: PreparedRun;
 }

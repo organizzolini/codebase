@@ -328,7 +328,13 @@ describe(CallidescopeCommand, () => {
       ResolvedCallidescopeWriteConfiguration
     > = new Map(),
   ): void {
-    callidescopeService.trace.mockResolvedValue({
+    callidescopeService.measure.mockResolvedValue({
+      callStacks: {
+        callables: [],
+        entryPoints: [],
+        projectNames: [],
+        unreachedProjectNames: [],
+      },
       projectLimits,
       projectNames: ["example"],
       result,
@@ -342,7 +348,13 @@ describe(CallidescopeCommand, () => {
   function stubUnresolvedEntryPointAddresses(
     unresolvedAddresses: readonly UnresolvedEntryPointAddress[],
   ): void {
-    callidescopeService.trace.mockResolvedValue({
+    callidescopeService.measure.mockResolvedValue({
+      callStacks: {
+        callables: [],
+        entryPoints: [],
+        projectNames: [],
+        unreachedProjectNames: [],
+      },
       projectLimits: buildProjectLimitsLookup(),
       projectNames: ["example"],
       result: buildCallGraphResult(),
@@ -465,7 +477,7 @@ describe(CallidescopeCommand, () => {
   it("traces the workspace and prints a report", async () => {
     await command.run([], { config: CONFIGURATION_PATH });
 
-    expect(callidescopeService.trace).toHaveBeenCalledTimes(1);
+    expect(callidescopeService.measure).toHaveBeenCalledTimes(1);
     // One write: the report is a single rendered document now.
     expect(process.stdout.write).toHaveBeenCalledTimes(1);
   });
@@ -480,7 +492,7 @@ describe(CallidescopeCommand, () => {
       maximumCallableDepth: "3",
     });
 
-    expect(callidescopeService.trace).toHaveBeenCalledWith(
+    expect(callidescopeService.measure).toHaveBeenCalledWith(
       expect.objectContaining({ limitOverrides: { maximumCallableDepth: 3 } }),
     );
   });
@@ -488,7 +500,7 @@ describe(CallidescopeCommand, () => {
   it("hands the trace no overrides when no limit flag was written", async () => {
     await command.run([], { config: CONFIGURATION_PATH });
 
-    expect(callidescopeService.trace).toHaveBeenCalledWith(
+    expect(callidescopeService.measure).toHaveBeenCalledWith(
       expect.objectContaining({ limitOverrides: {} }),
     );
   });
@@ -515,7 +527,7 @@ describe(CallidescopeCommand, () => {
       maximumDomDepth: "1",
     });
 
-    expect(callidescopeService.trace).toHaveBeenCalledWith(
+    expect(callidescopeService.measure).toHaveBeenCalledWith(
       expect.objectContaining({
         limitOverrides: {
           maximumComponentBreadth: 4,
@@ -534,7 +546,7 @@ describe(CallidescopeCommand, () => {
     // `unknown command` it replaced.
     await command.run(["deep"], { config: CONFIGURATION_PATH });
 
-    expect(callidescopeService.trace).not.toHaveBeenCalled();
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
     expect(exitCode()).toBe(1);
     expect(logger.error).toHaveBeenCalledWith(
       "🔬 Rejected the command line",
@@ -929,7 +941,7 @@ describe(CallidescopeCommand, () => {
 
     await command.run([], { config: CONFIGURATION_PATH });
 
-    expect(callidescopeService.trace).toHaveBeenCalledTimes(1);
+    expect(callidescopeService.measure).toHaveBeenCalledTimes(1);
     expect(exitCode()).toBeUndefined();
   });
 
@@ -1019,7 +1031,7 @@ describe(CallidescopeCommand, () => {
 
   /** Points the trace at a project whose configuration will not parse. */
   function stubUnreadableProject(): void {
-    callidescopeService.trace.mockImplementation(() => {
+    callidescopeService.measure.mockImplementation(() => {
       throw new ProgramConfigurationError({
         configurationPath: "packages/broken/tsconfig.json",
         messages: ["Argument for '--target' option must be: 'es6'"],
@@ -1067,7 +1079,7 @@ describe(CallidescopeCommand, () => {
 
   /** Points the trace at a project configuration reading raised. */
   function stubUnreadableProjectConfiguration(): void {
-    callidescopeService.trace.mockImplementation(() => {
+    callidescopeService.measure.mockImplementation(() => {
       throw new ProjectConfigurationError({
         cause: new Error("Unexpected token"),
         configurationPath: "packages/broken/callidescope.config.ts",
@@ -1078,7 +1090,7 @@ describe(CallidescopeCommand, () => {
 
   /** Points the trace at a project configuration setting a workspace-only field. */
   function stubDisallowedProjectConfigurationField(): void {
-    callidescopeService.trace.mockImplementation(() => {
+    callidescopeService.measure.mockImplementation(() => {
       throw new ProjectConfigurationFieldNotPermittedError({
         field: "write.json",
         permittedFields:
@@ -1399,14 +1411,14 @@ describe(CallidescopeCommand, () => {
     await command.run([], { check: true, config: CONFIGURATION_PATH });
 
     expect(exitCode()).toBe(1);
-    expect(callidescopeService.trace).not.toHaveBeenCalled();
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   it("refuses an empty check set", async () => {
     await command.run([], { check: "", config: CONFIGURATION_PATH });
 
     expect(exitCode()).toBe(1);
-    expect(callidescopeService.trace).not.toHaveBeenCalled();
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   it("refuses a check name it does not accept, and says what it takes", async () => {
@@ -1432,7 +1444,7 @@ describe(CallidescopeCommand, () => {
     });
 
     expect(exitCode()).toBe(1);
-    expect(callidescopeService.trace).not.toHaveBeenCalled();
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   it("writes a JSON report when a path is configured", async () => {
@@ -1625,7 +1637,7 @@ describe(CallidescopeCommand, () => {
     });
 
     expect(
-      callidescopeService.trace.mock.calls[0]?.[0].directories,
+      callidescopeService.measure.mock.calls[0]?.[0].directories,
     ).toStrictEqual(["alpha"]);
   });
 
@@ -1675,7 +1687,7 @@ describe(CallidescopeCommand, () => {
     await command.run([], { config: CONFIGURATION_PATH });
 
     expect(configurationService.promptForSelect).not.toHaveBeenCalled();
-    expect(callidescopeService.trace).toHaveBeenCalledTimes(1);
+    expect(callidescopeService.measure).toHaveBeenCalledTimes(1);
     expect(exitCode()).toBeUndefined();
   });
 
@@ -1695,7 +1707,7 @@ describe(CallidescopeCommand, () => {
       undefined,
       { reasons: ["An output format (--format) was not answered."] },
     );
-    expect(callidescopeService.trace).not.toHaveBeenCalled();
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   // A file that is not there is the reader's to fix, not a crash with a stack.
@@ -1716,7 +1728,7 @@ describe(CallidescopeCommand, () => {
     );
     expect(logger.debug).not.toHaveBeenCalled();
     expect(output.stdout()).toBe("");
-    expect(callidescopeService.trace).not.toHaveBeenCalled();
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   it("reports a missing configuration path as a refused command line", async () => {
@@ -1727,13 +1739,13 @@ describe(CallidescopeCommand, () => {
     await command.run([], { config: CONFIGURATION_PATH });
 
     expect(exitCode()).toBe(1);
-    expect(callidescopeService.trace).not.toHaveBeenCalled();
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   // A genuine failure keeps its stack rather than being reported to the
   // reader as a command line they mistyped.
   it("lets a failure that is not a refused command line propagate", async () => {
-    callidescopeService.trace.mockImplementation(() => {
+    callidescopeService.measure.mockImplementation(() => {
       throw new Error("Trace failed.");
     });
 

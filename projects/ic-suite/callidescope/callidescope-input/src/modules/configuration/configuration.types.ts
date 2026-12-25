@@ -43,6 +43,8 @@ export interface LoadedProjectConfiguration {
 export interface LoadProjectConfigurationsArguments {
   /** Where each project keeps its file, relative to its root, as the workspace configuration wrote it. Refused when `undefined`. */
   projectConfigurationPath: string | undefined;
+  /** A root read first: a project's file there stands for its own, where it has one. */
+  projectConfigurationRoot?: string | undefined;
   /** Workspace-relative project roots to look beside. */
   projects: readonly string[];
   /** The run's own configuration file, resolved against `workspaceRoot`. A file read as the run's own is never also read as a project's. */

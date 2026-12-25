@@ -69,6 +69,9 @@ export class GraphService {
   public measureReactCollection(
     args: MeasureReactCollectionArguments,
   ): ReactResult[] {
+    // No group to measure, so no template is worth collecting.
+    if (args.rootGroups.length === 0) return [];
+
     const templates = new Map<CallableId, ReactTemplate>();
 
     for (const callable of args.collection.byId.values()) {

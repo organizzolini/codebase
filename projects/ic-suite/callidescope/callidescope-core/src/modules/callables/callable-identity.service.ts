@@ -92,6 +92,15 @@ export class CallableIdentityService {
     return body.statements.length;
   }
 
+  /** Whether a declaration has a name of its own, or one it is bound to. */
+  public isNamed(declaration: CallableDeclaration): boolean {
+    return (
+      ts.isConstructorDeclaration(declaration) ||
+      (declaration.name !== undefined && ts.isIdentifier(declaration.name)) ||
+      this.readBindingName(declaration.parent) !== undefined
+    );
+  }
+
   /** Builds the qualified name a report prints for a callable. */
   public readDisplayName(declaration: CallableDeclaration): string {
     const memberName = this.readMemberName(declaration);

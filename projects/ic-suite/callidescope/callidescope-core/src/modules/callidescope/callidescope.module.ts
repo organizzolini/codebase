@@ -9,6 +9,7 @@ import { ProgramModule } from "../program/program.module";
 import { WorkspaceModule } from "../workspace/workspace.module";
 
 import { CallidescopeService } from "./callidescope.service";
+import { CallStacksModule } from "./modules/call-stacks/call-stacks.module";
 import { EntriesModule } from "./modules/entries/entries.module";
 import { ReportBuilderModule } from "./modules/report-builder/report-builder.module";
 
@@ -19,6 +20,7 @@ import { ReportBuilderModule } from "./modules/report-builder/report-builder.mod
   controllers: [],
   exports: [CallidescopeService],
   imports: [
+    CallStacksModule,
     CallablesModule,
     ClassesModule,
     ConfigurationModule,

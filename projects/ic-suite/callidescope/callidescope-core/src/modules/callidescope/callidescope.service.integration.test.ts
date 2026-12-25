@@ -492,7 +492,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     service = built.instance;
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -571,7 +571,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       }),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -644,7 +644,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -667,7 +667,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -695,7 +695,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -716,7 +716,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   it("names a project that publishes nothing rather than leaving it out", async () => {
     // A complete configuration always names both destinations, so publishing
     // nothing is `markdown: undefined` written in the file — not an absence.
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -742,7 +742,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -766,7 +766,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -793,7 +793,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       projectRoot: path.join(workspaceRoot, "packages", "example"),
     });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -810,7 +810,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     writeTestFile(workspaceRoot);
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: [],
@@ -831,7 +831,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     addUnreadableProject(workspaceRoot);
 
     await expect(
-      service.trace({
+      service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -854,7 +854,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     });
     writeProjectConfiguration({ projectRoot: root });
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: {
         ...buildConfiguration(),
         projectTsconfigPath: "configuration/tsconfig.json",
@@ -871,7 +871,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
   it("refuses a configuration that names no project tsconfig path", async () => {
     await expect(
-      service.trace({
+      service.measure({
         configuration: {
           ...buildConfiguration(),
           projectTsconfigPath: undefined,
@@ -889,7 +889,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     addUnreadableProject(workspaceRoot);
 
     await expect(
-      service.trace({
+      service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -906,7 +906,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     addUnreadableProject(workspaceRoot);
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: {
         ...buildConfiguration(),
         exclude: ["packages/broken/**"],
@@ -935,7 +935,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
     addUnreadableProject(workspaceRoot);
 
-    const outcome = await service.trace({
+    const outcome = await service.measure({
       configuration: {
         ...buildConfiguration(),
         exclude: ["packages/broken/**"],
@@ -954,20 +954,20 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
   describe("scoped to one project", () => {
     let layeredWorkspaceRoot: string;
-    let scoped: Awaited<ReturnType<CallidescopeService["trace"]>>;
-    let unscoped: Awaited<ReturnType<CallidescopeService["trace"]>>;
+    let scoped: Awaited<ReturnType<CallidescopeService["measure"]>>;
+    let unscoped: Awaited<ReturnType<CallidescopeService["measure"]>>;
 
     const getLayeredRoot = useTemporaryDirectory("callidescope-closure");
 
     beforeAll(async () => {
       layeredWorkspaceRoot = buildLayeredWorkspace(getLayeredRoot());
-      scoped = await service.trace({
+      scoped = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [path.join("packages", "application")],
         workspaceRoot: layeredWorkspaceRoot,
       });
-      unscoped = await service.trace({
+      unscoped = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -1079,7 +1079,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       // rather than warned past — a run that quietly traced one project fewer
       // than it was told to is a gate that passed for having looked at less.
       await expect(
-        service.trace({
+        service.measure({
           configuration: buildConfiguration(),
           configurationPath: WORKSPACE_CONFIGURATION_PATH,
           directories: [path.join("packages", "missing")],
@@ -1094,7 +1094,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   describe("a project with a configuration of its own", () => {
     /** Reads the kind every stack in one project was rooted under. */
     function readEntryPointKinds(args: {
-      outcome: Awaited<ReturnType<CallidescopeService["trace"]>>;
+      outcome: Awaited<ReturnType<CallidescopeService["measure"]>>;
       projectName: string;
     }): Record<string, string> {
       const report = args.outcome.result.projects.find(
@@ -1120,7 +1120,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
         },
       });
 
-      const outcome = await service.trace({
+      const outcome = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [],
@@ -1145,7 +1145,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
         },
       });
 
-      const outcome = await service.trace({
+      const outcome = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: WORKSPACE_CONFIGURATION_PATH,
         directories: [path.join("packages", "application")],
@@ -1166,7 +1166,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       });
 
       await expect(
-        service.trace({
+        service.measure({
           configuration: buildConfiguration(),
           configurationPath: WORKSPACE_CONFIGURATION_PATH,
           directories: [],
@@ -1184,7 +1184,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
         write: { json: { path: "report.json" } },
       });
 
-      const outcome = await service.trace({
+      const outcome = await service.measure({
         configuration: buildConfiguration(),
         configurationPath: LIBRARY_CONFIGURATION_PATH,
         directories: [],
@@ -1226,7 +1226,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     const { instance } = await buildTestingModule(CallidescopeService, {
       imports: [...RUN_MODULES],
     });
-    const outcome = await instance.trace({
+    const outcome = await instance.measure({
       configuration: buildConfiguration(),
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: names.map((name) => path.join("packages", name)),

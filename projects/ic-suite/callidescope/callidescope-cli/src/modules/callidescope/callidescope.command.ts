@@ -417,7 +417,7 @@ export class CallidescopeCommand extends CommandRunner {
         workspaceRoot: prepared.trace.workspaceRoot,
       });
 
-      const outcome = await this.callidescopeService.trace(prepared.trace);
+      const outcome = await this.callidescopeService.measure(prepared.trace);
 
       this.logAnalysis(outcome.result.summary);
       this.deliver({ outcome, prepared });
