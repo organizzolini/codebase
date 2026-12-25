@@ -7,7 +7,6 @@
   },
   "devDependencies": {
     "@codebase/testing": "workspace:*",
-    "@nx/eslint-plugin": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",
