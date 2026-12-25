@@ -107,6 +107,7 @@ export function useMeandersQuery(
     onTotal,
     repeats,
     results,
+    selected: shown.selecting.attributes,
     shown,
     total,
     unknownError: toUnknownError(catalog, value),

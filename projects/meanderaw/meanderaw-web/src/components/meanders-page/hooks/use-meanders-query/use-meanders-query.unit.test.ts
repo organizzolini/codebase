@@ -128,4 +128,23 @@ describe(useMeandersQuery, () => {
       levels: ["columns"],
     });
   });
+
+  it("nests by nothing where the grouping is lists, not levels", () => {
+    const { result } = renderQuery({
+      ...VALUE,
+      grouping: { lists: [["pattern"]] },
+    });
+
+    expect(result.current.depth).toBe(0);
+  });
+
+  it("offers no view where no field holds patterns", () => {
+    const catalog = { ...CATALOG, attributes: [] };
+    const { result } = renderHook(
+      () => useMeandersQuery(catalog, VALUE, () => {}),
+      { wrapper: RouterWrapper },
+    );
+
+    expect(result.current.catalog.views).toStrictEqual([]);
+  });
 });

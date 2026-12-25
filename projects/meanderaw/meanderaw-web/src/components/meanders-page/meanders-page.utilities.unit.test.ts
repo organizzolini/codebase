@@ -1,12 +1,24 @@
+import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
+import { serveGraphqlApi } from "@codebase/interface/testing";
 import { ApiError } from "@codebase/presentation";
 
-import { API_ATTRIBUTES } from "../../../testing/meanderaw-attributes";
+import { meanderawApi } from "../../../testing/meanderaw-api";
+import {
+  API_ATTRIBUTES,
+  toApiAttribute,
+} from "../../../testing/meanderaw-attributes";
+import {
+  LevelDocument,
+  MeanderRowsDocument,
+} from "../../graphql/generated/operations";
 
 import {
   describeFailure,
+  readLevel,
   readRepeats,
+  readRows,
   toApiQuery,
   toDisplay,
   toQueryCatalog,
@@ -165,6 +177,58 @@ describe("the meanders page's utilities", () => {
 
     it("leaves any other failure as it is", () => {
       expect(describeFailure(new Error("No."))).toBeUndefined();
+    });
+  });
+
+  describe("answers holding nothing", () => {
+    const query = { display: [], layout: "list" } as const;
+
+    it("reads no groups as no headings", async () => {
+      serveGraphqlApi(
+        meanderawApi.query(LevelDocument, () =>
+          HttpResponse.json({ data: { meanders: { groups: null } } }),
+        ),
+      );
+
+      await expect(readLevel(query, [])).resolves.toStrictEqual({
+        headings: [],
+        total: 0,
+      });
+    });
+
+    it("reads no meanders as no rows", async () => {
+      serveGraphqlApi(
+        meanderawApi.query(MeanderRowsDocument, () =>
+          HttpResponse.json({
+            data: { meanders: { meanders: null, pageInfo: { total: 0 } } },
+          }),
+        ),
+      );
+
+      await expect(readRows(query, [])).resolves.toStrictEqual({
+        rows: [],
+        total: 0,
+      });
+    });
+  });
+
+  it("counts a value the API gives no count as 0, greyed if disabled", () => {
+    const catalog = toQueryCatalog({
+      ...API_ATTRIBUTES,
+      attributes: [
+        toApiAttribute({ slug: "pattern" }),
+        toApiAttribute({
+          count: null,
+          isDisabled: true,
+          parent: "pattern",
+          slug: "none",
+        }),
+      ],
+    });
+
+    expect(catalog.attributes[0]?.discrete?.options?.[0]).toMatchObject({
+      disabled: true,
+      note: "0 meanders",
     });
   });
 

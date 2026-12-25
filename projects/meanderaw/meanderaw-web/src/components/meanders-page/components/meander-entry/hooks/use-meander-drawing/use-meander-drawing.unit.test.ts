@@ -23,4 +23,12 @@ describe(useMeanderDrawing, () => {
       '<use href="#unit" x="24"/><use href="#unit" x="48"/></svg>',
     );
   });
+
+  it("draws nothing from what is no drawing", () => {
+    const { result } = renderHook(() =>
+      useMeanderDrawing({ ...MEANDER, svg: "" }, 1),
+    );
+
+    expect([result.current.width, result.current.height]).toStrictEqual([0, 0]);
+  });
 });

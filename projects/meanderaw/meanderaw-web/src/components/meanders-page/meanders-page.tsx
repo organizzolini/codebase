@@ -96,7 +96,7 @@ export function MeandersPage(
               layout="list"
               meander={meander}
               repeats={query.repeats}
-              selected={query.shown.selecting?.attributes ?? []}
+              selected={query.selected}
             />
           )}
           renderCells={(meander) => (
@@ -105,7 +105,7 @@ export function MeandersPage(
               layout="table"
               meander={meander}
               repeats={query.repeats}
-              selected={query.shown.selecting?.attributes ?? []}
+              selected={query.selected}
             />
           )}
           results={query.results}
