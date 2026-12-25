@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.9.1](https://github.com/organizzolini/codebase/compare/v8.9.0...v8.9.1) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **installation,scripts,persistence:** 🐛 pull the postgres image or fail instead of building it ([#4099](https://github.com/organizzolini/codebase/issues/4099)) ([1dbaf42](https://github.com/organizzolini/codebase/commit/1dbaf4200a5d930444437ff8fbad3f8bc4466afe)), closes [#4098](https://github.com/organizzolini/codebase/issues/4098)
+
 ## [8.9.0](https://github.com/organizzolini/codebase/compare/v8.8.0...v8.9.0) (2026-12-25)
 
 ### ✨ Features

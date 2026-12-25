@@ -1,3 +1,9 @@
+## 0.0.26 (2026-12-25)
+
+### 🩹 Fixes
+
+- **installation,scripts,persistence:** 🐛 pull the postgres image or fail instead of building it ([#4099](https://github.com/organizzolini/codebase/pull/4099), [#4098](https://github.com/organizzolini/codebase/issues/4098))
+
 ## 0.0.25 (2026-12-25)
 
 ### 🚀 Features
