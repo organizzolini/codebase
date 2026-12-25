@@ -21,8 +21,8 @@ export class Migration1798222631561 implements MigrationInterface {
             THEN uuidv7() ELSE turning.id
         END AS field_id
       FROM "meanderaw"."attributes" AS turning
-      INNER JOIN "meanderaw"."attributes" AS field ON field.id = turning.parent_id
-      INNER JOIN "meanderaw"."attributes" AS root ON root.id = field.parent_id
+      INNER JOIN "meanderaw"."attributes" AS field ON turning.parent_id = field.id
+      INNER JOIN "meanderaw"."attributes" AS root ON field.parent_id = root.id
       WHERE root.slug = 'letters' AND field.value_type = 'category'`);
     await queryRunner.query(`INSERT INTO "meanderaw"."attributes"
       (id, slug, "name", note, rank, parent_id, section, value_type, is_groupable, is_sortable)
@@ -269,7 +269,7 @@ export class Migration1798222631561 implements MigrationInterface {
         ('yu-katakana', 'Also reads as the Hebrew ב (bet).', 'northwest-half southeast'),
         ('z-latin', 'Also reads as the Greek Ζ (zeta) and the hangul ㄹ (rieul).', 'northwest-half northwest southeast-half southeast')
       ) AS reading (form, sentence, turnings)
-        ON reading.form = form.slug AND turning.slug = ANY (string_to_array(reading.turnings, ' '))`);
+        ON form.slug = reading.form AND turning.slug = ANY (string_to_array(reading.turnings, ' '))`);
     // A form is added only where a count of it is stored: an empty database gets none.
     await queryRunner.query(`INSERT INTO "meanderaw"."attributes"
       (slug, "name", note, rank, parent_id, section, value_type, is_groupable)
@@ -278,7 +278,7 @@ export class Migration1798222631561 implements MigrationInterface {
       INNER JOIN "meanderaw"."attributes" AS root ON root.slug = 'letters'
       WHERE EXISTS (
         SELECT FROM letter_turnings AS turning
-        INNER JOIN "meanderaw"."attributes" AS held ON held.slug = turning.old_slug
+        INNER JOIN "meanderaw"."attributes" AS held ON turning.old_slug = held.slug
         WHERE turning.form_slug = form.slug
       )`);
     // Each turning's row to keep: its lowest count, most often 1, so most links stay untouched.
@@ -286,15 +286,15 @@ export class Migration1798222631561 implements MigrationInterface {
       SELECT DISTINCT ON (field.id) turning.slug, turning."name", turning.note, turning.rank,
         form.id AS form_id, field.id AS field_id, coalesce(counted.id, field.id) AS id
       FROM letter_turnings AS turning
-      INNER JOIN "meanderaw"."attributes" AS field ON field.slug = turning.old_slug
-      INNER JOIN "meanderaw"."attributes" AS form ON form.slug = turning.form_slug
-      LEFT JOIN "meanderaw"."attributes" AS counted ON counted.parent_id = field.id
+      INNER JOIN "meanderaw"."attributes" AS field ON turning.old_slug = field.slug
+      INNER JOIN "meanderaw"."attributes" AS form ON turning.form_slug = form.slug
+      LEFT JOIN "meanderaw"."attributes" AS counted ON field.id = counted.parent_id
       ORDER BY field.id, counted."value"`);
     // Every other count, and the row its links move to. Analyzed, so links are joined, never looped over.
     await queryRunner.query(`CREATE TEMPORARY TABLE counted_values ON COMMIT DROP AS
       SELECT counted.id, kept.id AS turning_id
       FROM kept_turnings AS kept
-      INNER JOIN "meanderaw"."attributes" AS counted ON counted.parent_id = kept.field_id
+      INNER JOIN "meanderaw"."attributes" AS counted ON kept.field_id = counted.parent_id
       WHERE counted.id <> kept.id`);
     await queryRunner.query(`ANALYZE counted_values`);
     // A meander holds one count of a turning, and links to the turning once.
@@ -302,7 +302,7 @@ export class Migration1798222631561 implements MigrationInterface {
     await queryRunner.query(`INSERT INTO "meanderaw"."meander_attributes" (meander_id, attribute_id)
       SELECT link.meander_id, counted.turning_id
       FROM "meanderaw"."meander_attributes" AS link
-      INNER JOIN counted_values AS counted ON counted.id = link.attribute_id
+      INNER JOIN counted_values AS counted ON link.attribute_id = counted.id
       ORDER BY link.meander_id, counted.turning_id
       ON CONFLICT DO NOTHING`);
     await queryRunner.query(`DELETE FROM "meanderaw"."meander_attributes" AS link
