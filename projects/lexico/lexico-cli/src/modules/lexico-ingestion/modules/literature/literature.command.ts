@@ -143,20 +143,20 @@ export class LiteratureCommand extends CommandRunner {
       return;
     }
     const provider = await this.resolveFilter({
-      choices: this.getProviderChoices(library),
       label: "Provider",
+      listChoices: () => this.getProviderChoices(library),
       message: "Select the provider",
       value: options.provider,
     });
     const author = await this.resolveFilter({
-      choices: this.getAuthorChoices(library, provider),
       label: "Author",
+      listChoices: () => this.getAuthorChoices(library, provider),
       message: "Select the author",
       value: options.author,
     });
     const text = await this.resolveFilter({
-      choices: this.getTextChoices(library, provider, author),
       label: "Text",
+      listChoices: () => this.getTextChoices(library, provider, author),
       message: "Select the text",
       value: options.text,
     });
@@ -200,12 +200,15 @@ export class LiteratureCommand extends CommandRunner {
    * Resolves an optional filter: a given value must be one of `choices`; a missing one is asked for, else means "All".
    */
   private async resolveFilter({
-    choices,
     label,
+    listChoices,
     message,
     value,
   }: LiteratureFilterArguments): Promise<string | undefined> {
     const text = this.optionsService.getOptionText(value);
+    // With no value and nothing to ask on, the choices are never read.
+    if (!text && !this.optionsService.isInteractiveTerminal()) return undefined;
+    const choices = listChoices();
     if (text) {
       return this.optionsService.requireChoice(
         text,

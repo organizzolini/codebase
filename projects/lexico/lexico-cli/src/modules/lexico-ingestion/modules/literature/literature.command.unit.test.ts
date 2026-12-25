@@ -338,6 +338,19 @@ describe(LiteratureCommand, () => {
       expect(authorEraService.dateAuthors).toHaveBeenCalledExactlyOnceWith();
     });
 
+    it("builds no choices without a terminal and without a filter", async () => {
+      const listTexts = vi.spyOn(
+        LiteratureCommand.prototype as unknown as {
+          getTextChoices: () => unknown;
+        },
+        "getTextChoices",
+      );
+
+      await runLiterature();
+
+      expect(listTexts).not.toHaveBeenCalled();
+    });
+
     it("ingests every text without prompting when standard input is not a terminal", async () => {
       await runLiterature();
 

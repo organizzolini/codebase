@@ -58,8 +58,8 @@ export interface LiteratureCommandOptions extends LibrarySourceRange {
  * Inputs for resolving one literature filter from its flag or a prompt.
  */
 export interface LiteratureFilterArguments {
-  choices: CommandOptionChoice[];
   label: string;
+  listChoices: () => CommandOptionChoice[];
   message: string;
   value: CommandOptionValue;
 }
