@@ -55,7 +55,9 @@ export class DictionaryLevelsService {
       heading_count: count,
     }: { heading: string; heading_count: string },
   ): GraphQLData<Heading> {
-    const option = headingOptionsOf(level).find(({ value }) => value === heading);
+    const option = headingOptionsOf(level).find(
+      ({ value }) => value === heading,
+    );
 
     // A value without an option would leave the counts short of the total.
     if (!option) throw new Error(`No ${level} option stores ${heading}.`);
