@@ -204,14 +204,14 @@ export function validateMeandersSearch(
 function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
   const fields = attributes.filter(({ parent }) => parent === null);
   const slugsOf = (
-    flag: "isGroupDefault" | "isSelectedDefault" | "isSortedDefault",
+    flag: "isGroupingDefault" | "isSelectingDefault" | "isSortingDefault",
   ): string[] => fields.filter((field) => field[flag]).map(({ slug }) => slug);
 
   return {
-    grouping: { levels: slugsOf("isGroupDefault") },
-    selecting: { attributes: slugsOf("isSelectedDefault") },
+    grouping: { levels: slugsOf("isGroupingDefault") },
+    selecting: { attributes: slugsOf("isSelectingDefault") },
     sorting: {
-      levels: slugsOf("isSortedDefault").map((field) => ({
+      levels: slugsOf("isSortingDefault").map((field) => ({
         field,
         order: "ASCENDING" as const,
       })),
@@ -247,7 +247,7 @@ function toField(
         };
       }),
     },
-    ...(field.isFilterRequired && required
+    ...(field.isFilteringRequired && required
       ? {
           required: {
             rule: {
