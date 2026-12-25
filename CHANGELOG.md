@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.10.0](https://github.com/organizzolini/codebase/compare/v8.9.1...v8.10.0) (2026-12-25)
+
+### ✨ Features
+
+* **infrastructure,meanderaw:** ✨ serve meanderaw at its own address ([#3979](https://github.com/organizzolini/codebase/issues/3979)) ([54a7ba5](https://github.com/organizzolini/codebase/commit/54a7ba5be599ccd022a885d8d1876f6302045890)), closes [#3859](https://github.com/organizzolini/codebase/issues/3859) [#3861](https://github.com/organizzolini/codebase/issues/3861), references [#3977](https://github.com/organizzolini/codebase/issues/3977) [#3859](https://github.com/organizzolini/codebase/issues/3859) [#3861](https://github.com/organizzolini/codebase/issues/3861) [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3977](https://github.com/organizzolini/codebase/issues/3977)
+
+### 🐛 Bug Fixes
+
+* **infrastructure,documentation,deployments:** 🐛 restore the failing documentation refresh ([#4108](https://github.com/organizzolini/codebase/issues/4108)) ([f005012](https://github.com/organizzolini/codebase/commit/f00501208e36e42c0adedcd243ee5f7973132f05)), closes [#4107](https://github.com/organizzolini/codebase/issues/4107)
+* **scripts,installation:** 🐛 stop grep -q from missing matches under pipefail ([#4103](https://github.com/organizzolini/codebase/issues/4103)) ([a981040](https://github.com/organizzolini/codebase/commit/a981040f560182a0890400fe4afd406657d3d704)), closes [#4101](https://github.com/organizzolini/codebase/issues/4101), references [#3968](https://github.com/organizzolini/codebase/issues/3968)
+
 ## [8.9.1](https://github.com/organizzolini/codebase/compare/v8.9.0...v8.9.1) (2026-12-25)
 
 ### 🐛 Bug Fixes
