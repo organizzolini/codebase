@@ -69,8 +69,7 @@ export class LiteratureRelationsPagingService {
           this.graphqlServerService.toCursor({ id: node.id }),
         ),
       ),
-      hasNextPage:
-        page.before !== null || counts.windowCount > firstCut,
+      hasNextPage: page.before !== null || counts.windowCount > firstCut,
       hasPreviousPage:
         (limits.last !== null && firstCut > limits.last) || startsAfterFirstRow,
       totalCount: counts.totalCount,

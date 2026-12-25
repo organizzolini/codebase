@@ -27,6 +27,10 @@ export async function getHistoryLexeme(
   input: Readonly<HistoryLexemeInput>,
 ): Promise<LexemeResult | null> {
   const { lexemeId, word } = input;
+
+  // A blank word matches any lemma, so there is nothing to search for.
+  if (!lexemeId && word.trim() === "") return null;
+
   const found = lexemeId
     ? { id: lexemeId, match: null }
     : await findBestLemma(word);

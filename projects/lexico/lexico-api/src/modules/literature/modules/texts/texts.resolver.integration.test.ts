@@ -455,6 +455,16 @@ describe("texts resolver integration suite", () => {
       expect(next).toMatchObject({ hasNextPage: false, indexes: [2] });
     });
 
+    it("runs a page after a cursor on through a later line", async () => {
+      expect.hasAssertions();
+
+      const first = await proemLines({ first: 1 });
+
+      await expect(
+        proemLines({ after: first.endCursor, first: 1, throughIndex: 2 }),
+      ).resolves.toMatchObject({ hasNextPage: false, indexes: [1, 2] });
+    });
+
     it("returns the whole text for a line past its end", async () => {
       expect.hasAssertions();
 

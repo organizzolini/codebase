@@ -34,6 +34,13 @@ describe("history-lexeme", () => {
       });
     });
 
+    it("shows nothing for a blank word with no lexeme, without a search", async () => {
+      const api = serveDictionaryApi();
+
+      await expect(getHistoryLexeme({ word: "  " })).resolves.toBeNull();
+      expect(api.lemmaRequests).toHaveLength(0);
+    });
+
     it("finds nothing for a word the dictionary lacks", async () => {
       const api = serveDictionaryApi();
       api.lemmas = [];

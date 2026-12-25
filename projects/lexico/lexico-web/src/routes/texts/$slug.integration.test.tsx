@@ -254,7 +254,7 @@ function runOn(
     edges.push(...candidate.page.edges);
     ({ pageInfo } = candidate.page);
 
-    if (!edges.every((edge) => edge.node.index < (throughIndex ?? -1))) {
+    if (edges.some((edge) => edge.node.index >= (throughIndex ?? -1))) {
       break;
     }
   }

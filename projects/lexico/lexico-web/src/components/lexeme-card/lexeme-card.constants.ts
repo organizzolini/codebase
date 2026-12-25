@@ -8,7 +8,7 @@ import type { LexemeMatchKind, LexemePart } from "./lexeme-card.types";
 
 // 🔑 Public Constants
 
-/** Milliseconds any other read is waited for: the API's longest wait. */
+/** The API's longest wait, in milliseconds, used by most reads. */
 export const READ_TIME_LIMIT = 30_000;
 
 /** Posts a typed document to the lexico API. */
