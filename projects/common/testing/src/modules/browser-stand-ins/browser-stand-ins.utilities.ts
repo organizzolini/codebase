@@ -1,21 +1,4 @@
-import type { ServerFunctionBuilder } from "./browser-stand-ins.types";
-
 // 🌎 Public Functions
-
-/**
- * Stands in for TanStack Start's `createServerFn`, which only runs in the Start
- * server, so a route test swaps it in via `vi.mock`.
- */
-export function createServerFunctionStandIn(
-  _options?: unknown,
-): ServerFunctionBuilder {
-  const builder: ServerFunctionBuilder = {
-    handler: passThrough,
-    validator: () => builder,
-  };
-
-  return builder;
-}
 
 /**
  * A jsdom stand-in for `window.matchMedia`, which components read on render:
@@ -41,8 +24,3 @@ export function matchMediaStandIn(query: string): MediaQueryList {
 
 /** Does nothing, as a listener registration the stand-in never acts on. */
 function ignore(): void {}
-
-/** Hands its argument back unchanged. */
-function passThrough<Value>(value: Value): Value {
-  return value;
-}
