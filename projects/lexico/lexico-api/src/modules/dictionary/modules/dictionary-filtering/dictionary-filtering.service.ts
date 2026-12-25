@@ -18,7 +18,7 @@ import {
   headingOptionsOf,
   notFound,
   refusalOf,
-} from "./dictionary-filter-sql.utilities";
+} from "./dictionary-filtering.utilities";
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { TEXT_SOURCES } from "./modules/dictionary-text/dictionary-text.constants";
 import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
@@ -27,19 +27,16 @@ import type {
   DictionaryCondition,
   DictionaryFilter,
   DictionaryReading,
-} from "./dictionary-filter-sql.types";
+} from "./dictionary-filtering.types";
 import type { DictionaryRelation } from "./modules/dictionary-map/dictionary-map.types";
-import type {
-  PostgresStatement,
-  TextMatches,
-} from "./modules/dictionary-text/dictionary-text.types";
+import type { TextMatches } from "./modules/dictionary-text/dictionary-text.types";
 import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
 
 /**
  * Readies a dictionary filter for the shared query builder: checks it, drops its blanks, and matches its text in Postgres.
  */
 @Injectable()
-export class DictionaryFilterSqlService {
+export class DictionaryFilteringService {
   // 🏗 Dependency Injection
 
   public constructor(
@@ -280,33 +277,29 @@ export class DictionaryFilterSqlService {
     this.readTree(filtering);
   }
 
-  /** Postgres SQL for `lexeme_id, enclitic` of those lemmas that are a split host, if any. */
-  public compileHosts(
-    filtering: FilteringInput | undefined,
-    lexemeIds: string[],
-  ): PostgresStatement | undefined {
-    return this.textService.compileHosts(filtering, lexemeIds);
-  }
-
-  /** A category's value and joins in DuckDB, over a `lexemes` alias. */
-  public expressionOf(slug: string): { joins: string[]; value: string } {
-    return this.mapService.expressionOf(slug);
-  }
-
   /**
-   * Checks the tree, then adds its text's matches to the binder's statement.
+   * Checks the tree, adding its text's matches to the statement. The map also joins `fields`.
    * @throws NOT_FOUND for an unknown slug, or BAD_USER_INPUT.
    */
   public async prepare(
     filtering: FilteringInput | undefined,
     binder: QuerySqlBinder,
+    fields: readonly string[] = [],
   ): Promise<DictionaryFilter> {
     const reading = this.readTree(filtering);
-    const { fields, filter } = reading;
+    const { filter } = reading;
     const relations = await this.relationsOf(reading, binder);
-    const map = this.mapService.mapOf([...fields], relations);
-    const context = { binder, isAlternative: false, map, relations };
     const noScore = "cast(null as double precision)";
+    // The map sorts by the score, which is compiled over the map.
+    let score = noScore;
+    const map = this.mapService.mapOf(
+      [...reading.fields, ...fields],
+      relations,
+      () => score,
+    );
+    const context = { binder, isAlternative: false, map, relations };
+    score =
+      (filter && (await this.scoreOf(filter, "score", context))) ?? noScore;
 
     return {
       filter,
@@ -314,16 +307,7 @@ export class DictionaryFilterSqlService {
         (filter && (await this.scoreOf(filter, "latin_score", context))) ??
         noScore,
       map,
-      score:
-        (filter && (await this.scoreOf(filter, "score", context))) ?? noScore,
+      score,
     };
-  }
-
-  /**
-   * Runs a Postgres text statement under its time limit.
-   * @throws a BAD_USER_INPUT error past it.
-   */
-  public async queryText<Rows>(statement: PostgresStatement): Promise<Rows> {
-    return this.textService.queryText<Rows>(statement);
   }
 }

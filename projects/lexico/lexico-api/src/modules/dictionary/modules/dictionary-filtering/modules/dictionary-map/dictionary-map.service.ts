@@ -1,10 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
-import { notFound } from "../../dictionary-filter-sql.utilities";
+import { notFound } from "../../dictionary-filtering.utilities";
 import { TEXT_SOURCES } from "../dictionary-text/dictionary-text.constants";
 
 import {
+  ALPHABETICAL_EXPRESSION,
   DICTIONARY_COLUMNS,
   DICTIONARY_JOINS,
   LIVE_LEXEMES,
@@ -89,27 +90,13 @@ export class DictionaryMapService {
   // 🌎 Public Methods
 
   /**
-   * A category's stored value as text, empty for none, and what it joins.
-   * @throws NOT_FOUND for any other attribute.
-   */
-  public expressionOf(slug: string): { joins: string[]; value: string } {
-    const column = DICTIONARY_COLUMNS.get(slug);
-
-    if (!column) throw notFound("attribute", slug);
-
-    return {
-      joins: this.joinsOf([slug]),
-      value: `coalesce(${this.termOf(column)}, '')`,
-    };
-  }
-
-  /**
-   * One query's map: live lemmas, the joins its fields read, and each scored
-   * relation of text matches, one row a lemma.
+   * One query's map: live lemmas, the joins `fields` and scored text matches
+   * take, and `score` to sort by.
    */
   public mapOf(
     fields: readonly string[],
     relations: ReadonlyMap<QuerySqlCondition, DictionaryRelation>,
+    score: () => string,
   ): QuerySqlMap {
     const scored = [...relations.values()].flatMap(({ isScored, name }) =>
       isScored ? [name] : [],
@@ -117,6 +104,16 @@ export class DictionaryMapService {
     const matches = [...new Set(scored)].map(
       (name) => `left join ${name} on ${name}.lexeme_id = lexemes.id`,
     );
+
+    const filter = async (condition: QuerySqlCondition): Promise<string> =>
+      await Promise.resolve(this.matchedBy(relations.get(condition)));
+    // Sorts no one attribute stores, their names no slug.
+    const sortKeys = new Map<string, () => string>([
+      ["sort:alphabetical", () => ALPHABETICAL_EXPRESSION],
+      ["sort:lemma", () => "lexemes.lemma"],
+      ["sort:score", score],
+      ["sort:uses", () => "lexemes.frequency"],
+    ]);
 
     return {
       items: {
@@ -128,15 +125,13 @@ export class DictionaryMapService {
 
         if (column) return this.flagsOf(slug, column);
 
-        return TEXT_SOURCES.has(slug)
-          ? {
-              filter: async (condition) =>
-                await Promise.resolve(this.matchedBy(relations.get(condition))),
-              kind: "custom",
-            }
-          : undefined;
+        const sortKey = sortKeys.get(slug);
+
+        if (sortKey) return { filter, kind: "custom", sortKey };
+
+        return TEXT_SOURCES.has(slug) ? { filter, kind: "custom" } : undefined;
       },
-      ties: ["lexemes.id"],
+      ties: [ALPHABETICAL_EXPRESSION, "lexemes.lemma", "lexemes.id"],
     };
   }
 }

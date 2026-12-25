@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { AttributesModule } from "../attributes/attributes.module";
 import { MeaningModule } from "../meaning/meaning.module";
 
-import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
+import { DictionaryFilteringService } from "./dictionary-filtering.service";
 import { DictionaryMapModule } from "./modules/dictionary-map/dictionary-map.module";
 import { DictionaryTextModule } from "./modules/dictionary-text/dictionary-text.module";
 
@@ -12,13 +12,13 @@ import { DictionaryTextModule } from "./modules/dictionary-text/dictionary-text.
  */
 @Module({
   controllers: [],
-  exports: [DictionaryFilterSqlService],
+  exports: [DictionaryFilteringService],
   imports: [
     AttributesModule,
     DictionaryMapModule,
     DictionaryTextModule,
     MeaningModule,
   ],
-  providers: [DictionaryFilterSqlService],
+  providers: [DictionaryFilteringService],
 })
-export class DictionaryFilterSqlModule {}
+export class DictionaryFilteringModule {}

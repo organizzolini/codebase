@@ -5,7 +5,7 @@ import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 
 import { MacronsService } from "../../../macrons/macrons.service";
 import { SearchMatchingService } from "../../../search-matching/search-matching.service";
-import { badInput } from "../../dictionary-filter-sql.utilities";
+import { badInput } from "../../dictionary-filtering.utilities";
 
 import {
   SIMILAR_MAXIMUM_LENGTH,

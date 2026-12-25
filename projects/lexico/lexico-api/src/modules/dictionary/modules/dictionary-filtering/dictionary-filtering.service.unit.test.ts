@@ -14,13 +14,13 @@ import { MacronsService } from "../macrons/macrons.service";
 import { MeaningService } from "../meaning/meaning.service";
 import { SearchMatchingService } from "../search-matching/search-matching.service";
 
-import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
+import { DictionaryFilteringService } from "./dictionary-filtering.service";
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
 
 /** A filter prepared on a new binder, as a statement would read it. */
 async function compiled(
-  service: DictionaryFilterSqlService,
+  service: DictionaryFilteringService,
   root: object,
 ): Promise<{ parameters: readonly unknown[]; sql: string }> {
   const binder = new QuerySqlBinder();
@@ -40,7 +40,7 @@ function filtering(root: object): FilteringInput {
 
 /** The error a filter is refused with. */
 async function refusal(
-  service: DictionaryFilterSqlService,
+  service: DictionaryFilteringService,
   root: object,
 ): Promise<unknown> {
   try {
@@ -57,8 +57,8 @@ async function refusal(
 /** The service over a repository whose statements `query` answers. */
 async function serviceWith(
   query: (sql: string, values?: unknown[]) => Promise<unknown[]>,
-): Promise<DictionaryFilterSqlService> {
-  const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
+): Promise<DictionaryFilteringService> {
+  const { instance } = await buildTestingModule(DictionaryFilteringService, {
     providers: [
       ...PROVIDERS.slice(0, -1),
       {
@@ -99,22 +99,24 @@ const PROVIDERS = [
   },
 ];
 
-describe(DictionaryFilterSqlService, () => {
-  let service: DictionaryFilterSqlService;
+describe(DictionaryFilteringService, () => {
+  let service: DictionaryFilteringService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
-      DictionaryFilterSqlService,
-      { providers: PROVIDERS },
+      DictionaryFilteringService,
+      {
+        providers: PROVIDERS,
+      },
     ));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
+    const { instance } = await buildTestingModule(DictionaryFilteringService, {
       providers: PROVIDERS,
     });
 
-    expect(instance).toBeInstanceOf(DictionaryFilterSqlService);
+    expect(instance).toBeInstanceOf(DictionaryFilteringService);
   });
 
   it.each([
@@ -259,6 +261,14 @@ describe(DictionaryFilterSqlService, () => {
       instance.check(filtering(condition("shade")));
     }).toThrow("shade");
     expect(query).not.toHaveBeenCalled();
+  });
+
+  it("joins what a path or level reads beside the filter", async () => {
+    const { map } = await service.prepare(undefined, new QuerySqlBinder(), [
+      "gender",
+    ]);
+
+    expect(map.items.from).toContain("left join inflections");
   });
 
   it("asks Postgres nothing for a filter without text", async () => {

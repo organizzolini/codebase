@@ -1,8 +1,14 @@
+/* cspell:words ltrim āēīōūȳăĕĭŏŭäëïöüÿ aeiouyaeiouaeiouy */
+
 import type { DictionaryColumn, DictionaryTable } from "./dictionary-map.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** A lemma without case, macrons, ligatures or leading hyphen. */
+export const ALPHABETICAL_EXPRESSION =
+  "ltrim(replace(replace(translate(lower(lexemes.lemma), 'āēīōūȳăĕĭŏŭäëïöüÿ', 'aeiouyaeiouaeiouy'), 'æ', 'ae'), 'œ', 'oe'), '-')";
 
 /** Each category's column, shared so heading counts match filters. */
 export const DICTIONARY_COLUMNS: ReadonlyMap<string, DictionaryColumn> =

@@ -1,12 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  compilePage,
+  queryAnalytical,
+  QuerySqlBinder,
+} from "@codebase/persistence";
 
-import { DictionaryRequestsService } from "../../../dictionary-requests/dictionary-requests.service";
+import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
 
-import { ALPHABETICAL_EXPRESSION } from "./dictionary-ranking.constants";
-import { orderOf } from "./dictionary-ranking.utilities";
+import { sortingOf } from "./dictionary-ranking.utilities";
 
 import type { DictionaryRequest } from "../../../dictionary-requests/dictionary-requests.types";
 import type { DictionaryPageRow } from "./dictionary-ranking.types";
@@ -22,8 +25,8 @@ export class DictionaryRankingService {
   public constructor(
     @InjectRepository(Lexeme)
     private readonly lexemeRepository: Repository<Lexeme>,
-    @Inject(DictionaryRequestsService)
-    private readonly requestsService: DictionaryRequestsService,
+    @Inject(DictionaryFilteringService)
+    private readonly filteringService: DictionaryFilteringService,
   ) {}
 
   // 🔐 Private Fields
@@ -39,27 +42,31 @@ export class DictionaryRankingService {
     filtering: FilteringInput | undefined,
     { pagination, path, sorts }: DictionaryRequest,
   ): Promise<DictionaryPageRow[]> {
-    const { binder, sql } = await this.requestsService.matched(
-      filtering,
-      path,
+    const binder = new QuerySqlBinder();
+    const { filter, latinScore, map, score } =
+      await this.filteringService.prepare(
+        filtering,
+        binder,
+        path.map(({ field }) => field),
+      );
+    const statement = await compilePage(
       {
-        columns: `lexemes.id, lexemes.lemma, lexemes.frequency, filtered.score, filtered.latin_score, ${ALPHABETICAL_EXPRESSION} as sort_lemma`,
+        columns: { latin_score: () => latinScore, score: () => score },
+        filter,
+        page: {
+          limit: pagination.size,
+          offset: (pagination.page - 1) * pagination.size,
+        },
+        path,
+        sorting: sortingOf(sorts),
       },
+      map,
+      binder,
     );
-    // A far page's offset is past 32 bits.
-    const limit = binder.bind(pagination.size, "bigint");
-    const offset = binder.bind(
-      (pagination.page - 1) * pagination.size,
-      "bigint",
-    );
-    const sort = orderOf(sorts);
 
     return queryAnalytical<DictionaryPageRow>(
       this.lexemeRepository.manager.dataSource,
-      {
-        sort,
-        sql: `${sql} select totals.total, page.id, page.score, page.latin_score from (select count(*) as total from matched) as totals left join (select * from matched order by ${sort.join(", ")} limit ${limit} offset ${offset}) as page on true`,
-      },
+      statement,
       [...binder.parameters],
     );
   }

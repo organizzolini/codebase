@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
 import { AttributesModule } from "../attributes/attributes.module";
-import { DictionaryFilterSqlModule } from "../dictionary-filter-sql/dictionary-filter-sql.module";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
 
@@ -11,7 +10,7 @@ import { DictionaryRequestsService } from "./dictionary-requests.service";
 @Module({
   controllers: [],
   exports: [DictionaryRequestsService],
-  imports: [AttributesModule, DictionaryFilterSqlModule],
+  imports: [AttributesModule],
   providers: [DictionaryRequestsService],
 })
 export class DictionaryRequestsModule {}

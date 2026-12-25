@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
+import { DictionaryTextService } from "../dictionary-filtering/modules/dictionary-text/dictionary-text.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 import {
   SCORE_FUZZY,
@@ -28,8 +28,8 @@ export class DictionaryLemmasService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(DictionaryFilterSqlService)
-    private readonly filterSqlService: DictionaryFilterSqlService,
+    @Inject(DictionaryTextService)
+    private readonly textService: DictionaryTextService,
     @Inject(DictionaryRequestsService)
     private readonly requestsService: DictionaryRequestsService,
     @Inject(DictionaryRankingService)
@@ -51,7 +51,7 @@ export class DictionaryLemmasService {
     input: GraphQLData<QueryInput>,
     ids: string[],
   ): Promise<Map<string, string>> {
-    const statement = this.filterSqlService.compileHosts(
+    const statement = this.textService.compileHosts(
       input.filtering ?? undefined,
       ids,
     );
@@ -59,7 +59,7 @@ export class DictionaryLemmasService {
     if (!statement) return new Map();
 
     const rows =
-      await this.filterSqlService.queryText<
+      await this.textService.queryText<
         { enclitic: string; lexeme_id: string }[]
       >(statement);
 
@@ -147,7 +147,7 @@ export class DictionaryLemmasService {
       lemmas: await this.rankedLemmasOf(input, rows, selection),
       pageInfo: {
         ...request.pagination,
-        total: Number(rows[0]?.total ?? 0),
+        total: rows[0]?.total ?? 0,
       },
     };
   }

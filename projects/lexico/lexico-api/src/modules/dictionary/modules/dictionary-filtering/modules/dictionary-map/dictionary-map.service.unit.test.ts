@@ -1,3 +1,5 @@
+/* cspell:words ltrim */
+
 import { describe, expect, it } from "vitest";
 
 import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
@@ -40,7 +42,7 @@ describe(DictionaryMapService, () => {
   ): Promise<QuerySqlMap> {
     const { instance } = await buildTestingModule(DictionaryMapService);
 
-    return instance.mapOf(fields, relations);
+    return instance.mapOf(fields, relations, () => "scored");
   }
 
   it("stores every discrete attribute as flags, in menu order", async () => {
@@ -111,14 +113,35 @@ describe(DictionaryMapService, () => {
     expect(map.read("etymology")).toBeUndefined();
   });
 
-  it("gives an attribute's value as text, empty for none", async () => {
-    const { instance } = await buildTestingModule(DictionaryMapService);
+  it("breaks ties by the alphabetical lemma, the lemma, then the id", async () => {
+    const { items, ties } = await mapOf();
 
-    expect(instance.expressionOf("first-letter")).toStrictEqual({
-      joins: [],
-      value: `coalesce(lexemes."first_letter", '')`,
-    });
-    expect(instance.expressionOf("frequency").joins).toHaveLength(1);
-    expect(() => instance.expressionOf("lemma")).toThrow("lemma");
+    expect(ties).toStrictEqual([
+      expect.stringMatching(/^ltrim\(.*lower\(lexemes\.lemma\)/u),
+      "lexemes.lemma",
+      items.id,
+    ]);
+  });
+
+  it.each([
+    ["sort:lemma", "lexemes.lemma"],
+    ["sort:score", "scored"],
+    ["sort:uses", "lexemes.frequency"],
+  ])("sorts by %s without a join", async (slug, term) => {
+    const map = await mapOf([slug]);
+    const storage = map.read(slug);
+    const binder = new QuerySqlBinder();
+
+    expect(storage?.kind === "custom" && storage.sortKey?.(binder)).toBe(term);
+    expect(map.items.from).not.toContain("join");
+  });
+
+  it("sorts alphabetically as it breaks ties", async () => {
+    const map = await mapOf();
+    const storage = map.read("sort:alphabetical");
+
+    expect(
+      storage?.kind === "custom" && storage.sortKey?.(new QuerySqlBinder()),
+    ).toBe(map.ties[0]);
   });
 });

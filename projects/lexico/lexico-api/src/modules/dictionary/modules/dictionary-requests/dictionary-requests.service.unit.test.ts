@@ -1,39 +1,15 @@
-import { createMock } from "@golevelup/ts-vitest";
 import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
-
-import type { QuerySqlBinder } from "@codebase/persistence";
 
 const PROVIDERS = [
   AttributesService,
   { provide: ConfigService, useValue: new ConfigService({}) },
-  {
-    provide: DictionaryFilterSqlService,
-    useValue: createMock<DictionaryFilterSqlService>({
-      expressionOf: (slug: string) => ({ joins: ["joined"], value: slug }),
-      prepare: async (_: unknown, binder: QuerySqlBinder) => {
-        binder.bind("first", "text");
-
-        return await Promise.resolve({
-          filter: undefined,
-          latinScore: "latin",
-          map: {
-            items: { from: "items", id: "lexemes.id" },
-            read: () => undefined,
-            ties: ["lexemes.id"] as const,
-          },
-          score: "scored",
-        });
-      },
-    }),
-  },
 ];
 
 describe(DictionaryRequestsService, () => {
@@ -42,7 +18,9 @@ describe(DictionaryRequestsService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       DictionaryRequestsService,
-      { providers: PROVIDERS },
+      {
+        providers: PROVIDERS,
+      },
     ));
   });
 
@@ -54,7 +32,7 @@ describe(DictionaryRequestsService, () => {
     expect(instance).toBeInstanceOf(DictionaryRequestsService);
   });
 
-  it("reads a path's options as their stored values", () => {
+  it("reads a path's options as headings of their slugs", () => {
     expect(
       service.read({
         grouping: {
@@ -65,12 +43,12 @@ describe(DictionaryRequestsService, () => {
         path: ["part-of-speech/proper-noun", "gender/other"],
       }),
     ).toStrictEqual({
-      chosen: [{ attribute: "gender", value: "neuter" }],
+      chosen: [{ field: "gender", value: "neuter" }],
       levels: ["part-of-speech", "gender"],
       pagination: { page: 2, size: 5 },
       path: [
-        { attribute: "part-of-speech", value: "properNoun" },
-        { attribute: "gender", value: "" },
+        { field: "part-of-speech", value: "proper-noun" },
+        { field: "gender", value: "other" },
       ],
       sorts: [],
     });
@@ -102,20 +80,4 @@ describe(DictionaryRequestsService, () => {
       ).toStrictEqual(levels);
     },
   );
-
-  it("selects the lemmas under a path, each join once, binding after the filter's values", async () => {
-    const { binder, sql } = await service.matched(
-      undefined,
-      [
-        { attribute: "gender", value: "neuter" },
-        { attribute: "declension", value: "" },
-      ],
-      { columns: "lexemes.id", joins: ["joined"] },
-    );
-
-    expect(binder.parameters).toStrictEqual(["first", "neuter", ""]);
-    expect(sql).toBe(
-      "with filtered as (select lexemes.id as lexeme_id, scored as score, latin as latin_score from items where true), matched as (select lexemes.id from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id joined where gender = $2::text and declension = $3::text)",
-    );
-  });
 });

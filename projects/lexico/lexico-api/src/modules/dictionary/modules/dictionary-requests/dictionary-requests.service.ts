@@ -2,35 +2,30 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
 import { expandRoots, queryInputSchema } from "@codebase/interface";
-import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
 
 import { AttributesService } from "../attributes/attributes.service";
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import {
   badInput,
   headingOptionsOf,
   notFound,
   refusalOf,
-} from "../dictionary-filter-sql/dictionary-filter-sql.utilities";
+} from "../dictionary-filtering/dictionary-filtering.utilities";
 
 import { ADDED_SORTS, ROOT_ROWS } from "./dictionary-requests.constants";
 
 import type {
-  DictionaryHeading,
-  DictionaryMatched,
   DictionaryRequest,
-  DictionarySelect,
   DictionarySort,
 } from "./dictionary-requests.types";
 import type {
-  FilteringInput,
   GraphQLData,
   QueryInput,
   QueryInputValue,
 } from "@codebase/interface";
+import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
- * Checks a dictionary query against its attributes, and selects the lemmas at its opened headings.
+ * Checks a dictionary query against its attributes.
  */
 @Injectable()
 export class DictionaryRequestsService {
@@ -39,8 +34,6 @@ export class DictionaryRequestsService {
   public constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
-    @Inject(DictionaryFilterSqlService)
-    private readonly filterSqlService: DictionaryFilterSqlService,
   ) {}
 
   // 🔐 Private Fields
@@ -67,12 +60,11 @@ export class DictionaryRequestsService {
   }
 
   /** The heading an `attribute/option` or `attribute/other` slug names. */
-  private headingOf(reference: string): DictionaryHeading {
+  private headingOf(reference: string): QuerySqlHeading {
     const [attribute = "", slug = ""] = reference.split("/");
     const options = headingOptionsOf(attribute);
-    const option = options.find((candidate) => candidate.slug === slug);
 
-    if (!option) {
+    if (!options.some((candidate) => candidate.slug === slug)) {
       const missing = notFound("group or filter", reference);
 
       // Only an attribute that groups has headings.
@@ -81,7 +73,7 @@ export class DictionaryRequestsService {
         : refusalOf(attribute, `${attribute} cannot be grouped by.`, missing);
     }
 
-    return { attribute, value: option.value };
+    return { field: attribute, value: slug };
   }
 
   /** The levels grouped by, each a groupable attribute. */
@@ -118,10 +110,10 @@ export class DictionaryRequestsService {
   private pathOf(
     references: readonly string[],
     levels: readonly string[],
-  ): DictionaryHeading[] {
+  ): QuerySqlHeading[] {
     const path = references.map((reference) => this.headingOf(reference));
 
-    if (path.some(({ attribute }, depth) => attribute !== levels[depth])) {
+    if (path.some(({ field }, depth) => field !== levels[depth])) {
       throw badInput(
         "A path's headings must belong to the grouping levels, in order.",
       );
@@ -156,35 +148,6 @@ export class DictionaryRequestsService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * The lemmas a query matches under a path, as the CTE `matched` over `lexemes`, for one DuckDB statement.
-   */
-  public async matched(
-    filtering: FilteringInput | undefined,
-    path: readonly DictionaryHeading[],
-    { columns, joins = [] }: DictionarySelect,
-  ): Promise<DictionaryMatched> {
-    const binder = new QuerySqlBinder();
-    const { filter, latinScore, map, score } =
-      await this.filterSqlService.prepare(filtering, binder);
-    const condition = await compileFilter(filter, map, binder);
-    const joined = new Set(joins);
-    const conditions = path.map(({ attribute, value }) => {
-      const expression = this.filterSqlService.expressionOf(attribute);
-      for (const join of expression.joins) joined.add(join);
-
-      return `${expression.value} = ${binder.bind(value, "text")}`;
-    });
-    const where = conditions.length > 0 ? conditions.join(" and ") : "true";
-    const clauses = [
-      ...binder.expressions,
-      `filtered as (select lexemes.id as lexeme_id, ${score} as score, ${latinScore} as latin_score from ${map.items.from} where ${condition})`,
-      `matched as (select ${columns} from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id ${[...joined].join(" ")} where ${where})`,
-    ];
-
-    return { binder, sql: `with ${clauses.join(", ")}` };
-  }
 
   /**
    * The query's page, grouping, path and sorts.

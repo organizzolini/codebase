@@ -4,9 +4,9 @@ import {
   headingOptionsOf,
   notFound,
   refusalOf,
-} from "./dictionary-filter-sql.utilities";
+} from "./dictionary-filtering.utilities";
 
-describe("dictionary filter SQL utilities", () => {
+describe("dictionary filtering utilities", () => {
   describe(headingOptionsOf, () => {
     it("lists an attribute's options with other last", () => {
       expect(headingOptionsOf("degree").map(({ slug }) => slug)).toStrictEqual([

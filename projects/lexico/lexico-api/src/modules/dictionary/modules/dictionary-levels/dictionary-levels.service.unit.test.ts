@@ -3,10 +3,11 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { queryAnalytical, QuerySqlBinder } from "@codebase/persistence";
+import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
+import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
+import { DictionaryMapService } from "../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
@@ -16,32 +17,32 @@ vi.mock("@codebase/persistence", async (importOriginal) => ({
   queryAnalytical: vi.fn<typeof queryAnalytical>(),
 }));
 
-const PROVIDERS = [
-  {
-    provide: DictionaryFilterSqlService,
-    useValue: createMock<DictionaryFilterSqlService>(),
-  },
-  {
-    provide: DictionaryRequestsService,
-    useValue: createMock<DictionaryRequestsService>(),
-  },
-  {
-    provide: getRepositoryToken(Lexeme),
-    useValue: createMock<Repository<Lexeme>>(),
-  },
-];
+const REPOSITORY = {
+  provide: getRepositoryToken(Lexeme),
+  useValue: createMock<Repository<Lexeme>>(),
+};
 
 describe(DictionaryLevelsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DictionaryLevelsService, {
-      providers: PROVIDERS,
+      providers: [
+        {
+          provide: DictionaryFilteringService,
+          useValue: createMock<DictionaryFilteringService>(),
+        },
+        {
+          provide: DictionaryRequestsService,
+          useValue: createMock<DictionaryRequestsService>(),
+        },
+        REPOSITORY,
+      ],
     });
 
     expect(instance).toBeInstanceOf(DictionaryLevelsService);
   });
 
   it("validates the filter, and reads nothing, when no level is left", async () => {
-    const filterSqlService = createMock<DictionaryFilterSqlService>();
+    const filteringService = createMock<DictionaryFilteringService>();
     const requestsService = createMock<DictionaryRequestsService>({
       read: () => ({
         chosen: [],
@@ -53,12 +54,9 @@ describe(DictionaryLevelsService, () => {
     });
     const { instance } = await buildTestingModule(DictionaryLevelsService, {
       providers: [
-        { provide: DictionaryFilterSqlService, useValue: filterSqlService },
+        { provide: DictionaryFilteringService, useValue: filteringService },
         { provide: DictionaryRequestsService, useValue: requestsService },
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: createMock<Repository<Lexeme>>(),
-        },
+        REPOSITORY,
       ],
     });
 
@@ -68,33 +66,37 @@ describe(DictionaryLevelsService, () => {
       headings: [],
       pageInfo: { page: 3, size: 5, total: 0 },
     });
-    expect(filterSqlService.check).toHaveBeenCalledWith(undefined);
-    expect(filterSqlService.prepare).not.toHaveBeenCalled();
-    expect(requestsService.matched).not.toHaveBeenCalled();
+    expect(filteringService.check).toHaveBeenCalledWith(undefined);
+    expect(filteringService.prepare).not.toHaveBeenCalled();
   });
 
-  it("refuses a stored value no attribute names, rather than count too few", async () => {
+  it("names the shared builder's rows, the chosen headings in menu order", async () => {
+    const { instance: mapService } =
+      await buildTestingModule(DictionaryMapService);
+    const prepare = vi.fn<DictionaryFilteringService["prepare"]>(
+      async () =>
+        await Promise.resolve({
+          filter: undefined,
+          latinScore: "latin",
+          map: mapService.mapOf(["gender"], new Map(), () => "scored"),
+          score: "scored",
+        }),
+    );
     vi.mocked(queryAnalytical).mockResolvedValue([
-      { heading: "unheard-of", heading_count: "2", total: "1" },
+      { count: 2, items: 2, slug: "neuter", total: 1 },
     ]);
+    const chosen = ["neuter", "masculine"].map((value) => ({
+      field: "gender",
+      value,
+    }));
     const { instance } = await buildTestingModule(DictionaryLevelsService, {
       providers: [
-        {
-          provide: DictionaryFilterSqlService,
-          useValue: createMock<DictionaryFilterSqlService>({
-            expressionOf: () => ({ joins: [], value: "gender" }),
-          }),
-        },
+        { provide: DictionaryFilteringService, useValue: { prepare } },
         {
           provide: DictionaryRequestsService,
           useValue: createMock<DictionaryRequestsService>({
-            matched: async () =>
-              await Promise.resolve({
-                binder: new QuerySqlBinder(),
-                sql: "with matched",
-              }),
             read: () => ({
-              chosen: [],
+              chosen,
               levels: ["gender"],
               pagination: { page: 1, size: 5 },
               path: [],
@@ -102,71 +104,30 @@ describe(DictionaryLevelsService, () => {
             }),
           }),
         },
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: createMock<Repository<Lexeme>>(),
-        },
+        REPOSITORY,
       ],
     });
 
     await expect(
       instance.level({ pagination: { page: 1, size: 5 } }),
-    ).rejects.toThrow("No gender option stores unheard-of.");
+    ).resolves.toStrictEqual({
+      headings: [
+        {
+          count: 2,
+          filter: "gender/neuter",
+          metrics: [],
+          name: "Neuter",
+          note: null,
+        },
+      ],
+      pageInfo: { page: 1, size: 5, total: 1 },
+    });
+    expect(prepare.mock.lastCall?.[2]).toStrictEqual(["gender"]);
+    expect(vi.mocked(queryAnalytical).mock.lastCall?.[2]).toStrictEqual([
+      "masculine",
+      "neuter",
+      5,
+      0,
+    ]);
   });
-
-  it.each<[string, { field: string; order: "ascending" }[], string[]]>([
-    ["the attributes' order", [], []],
-    [
-      "their count",
-      [{ field: "count", order: "ascending" }],
-      ["heading_count asc"],
-    ],
-  ])(
-    "gives headings by %s a final sort ending in the heading",
-    async (_, sorts, first) => {
-      vi.mocked(queryAnalytical).mockResolvedValue([]);
-      const { instance } = await buildTestingModule(DictionaryLevelsService, {
-        providers: [
-          {
-            provide: DictionaryFilterSqlService,
-            useValue: createMock<DictionaryFilterSqlService>({
-              expressionOf: () => ({ joins: [], value: "gender" }),
-            }),
-          },
-          {
-            provide: DictionaryRequestsService,
-            useValue: createMock<DictionaryRequestsService>({
-              matched: async () =>
-                await Promise.resolve({
-                  binder: new QuerySqlBinder(),
-                  sql: "with matched",
-                }),
-              read: () => ({
-                chosen: [],
-                levels: ["gender"],
-                pagination: { page: 1, size: 5 },
-                path: [],
-                sorts,
-              }),
-            }),
-          },
-          {
-            provide: getRepositoryToken(Lexeme),
-            useValue: createMock<Repository<Lexeme>>(),
-          },
-        ],
-      });
-
-      await instance.level({ pagination: { page: 1, size: 5 } });
-
-      expect(vi.mocked(queryAnalytical).mock.lastCall?.[1]).toMatchObject({
-        sort: [
-          "heading_other",
-          ...first,
-          "heading_order nulls last",
-          "heading nulls last",
-        ],
-      });
-    },
-  );
 });
