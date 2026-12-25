@@ -21,7 +21,11 @@ import {
   Word,
   WordLexeme,
 } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  compileFilter,
+  queryAnalytical,
+  QuerySqlBinder,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -32,19 +36,23 @@ import {
 import { DICTIONARY_PROVIDERS } from "../../../../../testing/fixtures/dictionary-queries";
 
 import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
+import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type * as Testing from "@codebase/testing";
 
-vi.mock("./dictionary-filter-sql.constants", async (importOriginal) => {
-  const { mockPartially } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
+vi.mock(
+  "./modules/dictionary-text/dictionary-text.constants",
+  async (importOriginal) => {
+    const { mockPartially } =
+      await vi.importActual<typeof Testing>("@codebase/testing");
 
-  // Short, so a locked table passes it soon.
-  return mockPartially(await importOriginal<Record<string, unknown>>(), {
-    TEXT_STATEMENT_TIMEOUT: "1s",
-  });
-});
+    // Short, so a locked table passes it soon.
+    return mockPartially(await importOriginal<Record<string, unknown>>(), {
+      TEXT_STATEMENT_TIMEOUT: "1s",
+    });
+  },
+);
 
 /** One lemma to seed, with its words and English senses. */
 interface Seed {
@@ -166,6 +174,7 @@ const EVERY_LEMMA = SEEDS.map(({ lemma }) => lemma).filter(
 describe("dictionary filter SQL integration suite", () => {
   let database: DatabaseTestingModule;
   let service: DictionaryFilterSqlService;
+  let textService: DictionaryTextService;
 
   /** Saves a lexeme with its inflection, translations and words. */
   async function seed({
@@ -204,9 +213,13 @@ describe("dictionary filter SQL integration suite", () => {
   async function matches(
     root?: FilterNodeInput,
   ): Promise<Record<string, null | number>> {
-    const { parameters, sql } = await service.compile(
+    const binder = new QuerySqlBinder();
+    const { filter, map, score } = await service.prepare(
       root && Object.assign(new FilteringInput(), { root }),
+      binder,
     );
+    const condition = await compileFilter(filter, map, binder);
+    const filtered = `filtered as (select lexemes.id as lexeme_id, ${score} as score from ${map.items.from} where ${condition})`;
     const rows = await queryAnalytical<{
       lemma: string;
       score: null | number;
@@ -214,9 +227,9 @@ describe("dictionary filter SQL integration suite", () => {
       database.dataSource,
       {
         sort: ["lexemes.lemma", "lexemes.id"],
-        sql: `with filtered as (${sql}) select lexemes.lemma, filtered.score from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id`,
+        sql: `with ${[...binder.expressions, filtered].join(", ")} select lexemes.lemma, filtered.score from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id`,
       },
-      parameters,
+      [...binder.parameters],
     );
     const scores = Object.fromEntries(
       rows.map(({ lemma, score }) => [lemma, score]),
@@ -245,18 +258,17 @@ describe("dictionary filter SQL integration suite", () => {
       }
     }
     await ingestAnalytical(database);
-    ({ instance: service } = await buildTestingModule(
-      DictionaryFilterSqlService,
-      {
-        providers: [
-          ...DICTIONARY_PROVIDERS,
-          {
-            provide: getRepositoryToken(Lexeme),
-            useValue: database.repository(Lexeme),
-          },
-        ],
-      },
-    ));
+    const built = await buildTestingModule(DictionaryFilterSqlService, {
+      providers: [
+        ...DICTIONARY_PROVIDERS,
+        {
+          provide: getRepositoryToken(Lexeme),
+          useValue: database.repository(Lexeme),
+        },
+      ],
+    });
+    service = built.instance;
+    textService = built.module.get(DictionaryTextService);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -564,6 +576,24 @@ describe("dictionary filter SQL integration suite", () => {
       ).resolves.toStrictEqual({ amo: 1, amor: 1, bellum: null });
     });
 
+    it("scores an and among alternatives only where all of it matches", async () => {
+      await expect(
+        matches(
+          node({
+            or: [
+              {
+                and: [
+                  where("lemma", MATCHES, "amo"),
+                  where("part-of-speech", IS, "noun"),
+                ],
+              },
+              where("lemma", CONTAINS, "mo"),
+            ],
+          }),
+        ),
+      ).resolves.toStrictEqual({ amo: 0.5, amor: 0.7 });
+    });
+
     it("negates without a score", async () => {
       const rest = await matches(node({ not: where("text", MATCHES, "love") }));
 
@@ -778,7 +808,7 @@ describe("dictionary filter SQL integration suite", () => {
 
   it("leaves any other database error as it is", async () => {
     await expect(
-      service.queryText({ parameters: [], sql: "select 1 / 0" }),
+      textService.queryText({ parameters: [], sql: "select 1 / 0" }),
     ).rejects.toThrow("division by zero");
   });
 });

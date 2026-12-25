@@ -3,7 +3,6 @@ import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import { queryAnalytical } from "@codebase/persistence";
 
-import { analyticalValue } from "../../../dictionary-filter-sql/dictionary-filter-sql.utilities";
 import { DictionaryRequestsService } from "../../../dictionary-requests/dictionary-requests.service";
 
 import { ALPHABETICAL_EXPRESSION } from "./dictionary-ranking.constants";
@@ -40,7 +39,7 @@ export class DictionaryRankingService {
     filtering: FilteringInput | undefined,
     { pagination, path, sorts }: DictionaryRequest,
   ): Promise<DictionaryPageRow[]> {
-    const { parameters, sql } = await this.requestsService.matched(
+    const { binder, sql } = await this.requestsService.matched(
       filtering,
       path,
       {
@@ -48,10 +47,11 @@ export class DictionaryRankingService {
       },
     );
     // A far page's offset is past 32 bits.
-    const bigint = (value: number): string =>
-      `cast(${analyticalValue(parameters, String(value))} as bigint)`;
-    const limit = bigint(pagination.size);
-    const offset = bigint((pagination.page - 1) * pagination.size);
+    const limit = binder.bind(pagination.size, "bigint");
+    const offset = binder.bind(
+      (pagination.page - 1) * pagination.size,
+      "bigint",
+    );
     const sort = orderOf(sorts);
 
     return queryAnalytical<DictionaryPageRow>(
@@ -60,7 +60,7 @@ export class DictionaryRankingService {
         sort,
         sql: `${sql} select totals.total, page.id, page.score, page.latin_score from (select count(*) as total from matched) as totals left join (select * from matched order by ${sort.join(", ")} limit ${limit} offset ${offset}) as page on true`,
       },
-      parameters,
+      [...binder.parameters],
     );
   }
 }

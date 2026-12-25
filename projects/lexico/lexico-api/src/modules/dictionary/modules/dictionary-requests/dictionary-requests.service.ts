@@ -2,11 +2,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
 import { expandRoots, queryInputSchema } from "@codebase/interface";
+import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
 
 import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import {
-  analyticalValue,
   badInput,
   headingOptionsOf,
   notFound,
@@ -15,9 +15,9 @@ import {
 
 import { ADDED_SORTS, ROOT_ROWS } from "./dictionary-requests.constants";
 
-import type { CompiledFilter } from "../dictionary-filter-sql/dictionary-filter-sql.types";
 import type {
   DictionaryHeading,
+  DictionaryMatched,
   DictionaryRequest,
   DictionarySelect,
   DictionarySort,
@@ -164,22 +164,26 @@ export class DictionaryRequestsService {
     filtering: FilteringInput | undefined,
     path: readonly DictionaryHeading[],
     { columns, joins = [] }: DictionarySelect,
-  ): Promise<CompiledFilter> {
-    const compiled = await this.filterSqlService.compile(filtering);
-    const parameters = [...compiled.parameters];
+  ): Promise<DictionaryMatched> {
+    const binder = new QuerySqlBinder();
+    const { filter, latinScore, map, score } =
+      await this.filterSqlService.prepare(filtering, binder);
+    const condition = await compileFilter(filter, map, binder);
     const joined = new Set(joins);
     const conditions = path.map(({ attribute, value }) => {
       const expression = this.filterSqlService.expressionOf(attribute);
       for (const join of expression.joins) joined.add(join);
 
-      return `${expression.value} = ${analyticalValue(parameters, value)}`;
+      return `${expression.value} = ${binder.bind(value, "text")}`;
     });
     const where = conditions.length > 0 ? conditions.join(" and ") : "true";
+    const clauses = [
+      ...binder.expressions,
+      `filtered as (select lexemes.id as lexeme_id, ${score} as score, ${latinScore} as latin_score from ${map.items.from} where ${condition})`,
+      `matched as (select ${columns} from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id ${[...joined].join(" ")} where ${where})`,
+    ];
 
-    return {
-      parameters,
-      sql: `with filtered as (${compiled.sql}), matched as (select ${columns} from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id ${[...joined].join(" ")} where ${where})`,
-    };
+    return { binder, sql: `with ${clauses.join(", ")}` };
   }
 
   /**

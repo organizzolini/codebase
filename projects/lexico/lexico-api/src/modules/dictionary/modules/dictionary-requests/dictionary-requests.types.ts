@@ -1,9 +1,17 @@
+import type { QuerySqlBinder } from "@codebase/persistence";
+
 // 🏷️ Types
 
 /** One heading of a path: an attribute and its option's stored value. */
 export interface DictionaryHeading {
   attribute: string;
   value: string;
+}
+
+/** The CTEs of the matched lemmas, to finish on their binder. */
+export interface DictionaryMatched {
+  binder: QuerySqlBinder;
+  sql: string;
 }
 
 /** A validated query, its headings resolved to stored values. */

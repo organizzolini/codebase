@@ -1,6 +1,6 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { ConfigService } from "@nestjs/config";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -9,16 +9,29 @@ import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
 
+import type { QuerySqlBinder } from "@codebase/persistence";
+
 const PROVIDERS = [
   AttributesService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: DictionaryFilterSqlService,
     useValue: createMock<DictionaryFilterSqlService>({
-      compile: vi
-        .fn<DictionaryFilterSqlService["compile"]>()
-        .mockResolvedValue({ parameters: ["first"], sql: "compiled" }),
       expressionOf: (slug: string) => ({ joins: ["joined"], value: slug }),
+      prepare: async (_: unknown, binder: QuerySqlBinder) => {
+        binder.bind("first", "text");
+
+        return await Promise.resolve({
+          filter: undefined,
+          latinScore: "latin",
+          map: {
+            items: { from: "items", id: "lexemes.id" },
+            read: () => undefined,
+            ties: ["lexemes.id"] as const,
+          },
+          score: "scored",
+        });
+      },
     }),
   },
 ];
@@ -91,7 +104,7 @@ describe(DictionaryRequestsService, () => {
   );
 
   it("selects the lemmas under a path, each join once, binding after the filter's values", async () => {
-    const found = await service.matched(
+    const { binder, sql } = await service.matched(
       undefined,
       [
         { attribute: "gender", value: "neuter" },
@@ -100,9 +113,9 @@ describe(DictionaryRequestsService, () => {
       { columns: "lexemes.id", joins: ["joined"] },
     );
 
-    expect(found).toStrictEqual({
-      parameters: ["first", "neuter", ""],
-      sql: "with filtered as (compiled), matched as (select lexemes.id from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id joined where gender = $2::text and declension = $3::text)",
-    });
+    expect(binder.parameters).toStrictEqual(["first", "neuter", ""]);
+    expect(sql).toBe(
+      "with filtered as (select lexemes.id as lexeme_id, scored as score, latin as latin_score from items where true), matched as (select lexemes.id from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id joined where gender = $2::text and declension = $3::text)",
+    );
   });
 });

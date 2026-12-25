@@ -1,0 +1,288 @@
+import { Inject, Injectable } from "@nestjs/common";
+
+import { ConditionOperator } from "@codebase/interface";
+import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
+
+import { MacronsService } from "../../../macrons/macrons.service";
+import { SearchMatchingService } from "../../../search-matching/search-matching.service";
+import { badInput } from "../../dictionary-filter-sql.utilities";
+
+import {
+  SIMILAR_MAXIMUM_LENGTH,
+  TEXT_SOURCES,
+  TEXT_STATEMENT_TIMEOUT,
+} from "./dictionary-text.constants";
+import {
+  encliticTier,
+  filterTables,
+  literalTier,
+  matchesSelect,
+  matchTier,
+  similarTier,
+  stemTier,
+  translationTier,
+} from "./dictionary-text.utilities";
+
+import type {
+  FilterWriter,
+  PostgresStatement,
+  TextComparison,
+  TextMatches,
+  TextSearch,
+  TextSelect,
+  TextSource,
+} from "./dictionary-text.types";
+import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
+
+/**
+ * Matches dictionary text in Postgres: a filter's searches in one statement, and enclitic hosts.
+ */
+@Injectable()
+export class DictionaryTextService {
+  // 🏗 Dependency Injection
+
+  public constructor(
+    @InjectRepository(Lexeme)
+    private readonly lexemeRepository: Repository<Lexeme>,
+    @Inject(MacronsService) private readonly macronsService: MacronsService,
+    @Inject(SearchMatchingService)
+    private readonly matchingService: SearchMatchingService,
+  ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** The enclitics of the values that `matches` or `is similar to` compare with Latin. */
+  private encliticsOf({
+    and,
+    condition,
+    or,
+  }: FilterNodeInput): { enclitic: string; host: string }[] {
+    if (!condition) {
+      return (and ?? or ?? []).flatMap((child) => this.encliticsOf(child));
+    }
+
+    const isLatin = TEXT_SOURCES.get(condition.field)?.some(
+      (source) => source !== "translation",
+    );
+    if (!isLatin || !this.isScoring(condition.operator)) return [];
+
+    return condition.values.flatMap((value) => {
+      const { enclitic, host } = this.matchingService.decomposeEnclitic(
+        this.toLatin(value),
+      );
+
+      return enclitic ? [{ enclitic, host }] : [];
+    });
+  }
+
+  /** The similar tier of a term long enough for an edit. */
+  private similarTiers(
+    writer: FilterWriter,
+    source: TextSource,
+    term: string,
+  ): string[] {
+    const edits = this.matchingService.maximumFuzzyDistance(term);
+
+    return edits > 0 && term.length <= SIMILAR_MAXIMUM_LENGTH
+      ? [similarTier(writer, source, { edits, term })]
+      : [];
+  }
+
+  /** Every select one source needs for an operator and its values. */
+  private tiersOf(
+    writer: FilterWriter,
+    source: TextSource,
+    { isScored, operator, values: queries }: TextComparison,
+  ): string[] {
+    const terms = [...new Set(queries.map((query) => this.toLatin(query)))];
+
+    const isSimilar = operator === ConditionOperator.SIMILAR_TO;
+
+    if (!isSimilar && operator !== ConditionOperator.MATCHES) {
+      return [
+        literalTier(writer, source, { isScored, operator, values: terms }),
+      ];
+    }
+    if (source === "translation") {
+      return queries.flatMap((query) => {
+        const term = this.toLatin(query);
+
+        return isSimilar
+          ? [
+              ...this.similarTiers(writer, source, term),
+              stemTier(writer, query),
+            ]
+          : [translationTier(writer, { query, term })];
+      });
+    }
+
+    const splits = terms.flatMap((term) => {
+      const { enclitic, host } = this.matchingService.decomposeEnclitic(term);
+
+      return enclitic ? [{ enclitic, host }] : [];
+    });
+    const hosts = splits.map(({ host }) => host);
+    const words = [...new Set([...terms, ...hosts])];
+
+    return [
+      ...words.flatMap((term) => this.similarTiers(writer, source, term)),
+      // A word under an enclitic is the word itself, not a near spelling.
+      ...(isSimilar ? hosts : words).map((term) =>
+        matchTier(writer, source, { isWhole: isSimilar, term }),
+      ),
+      ...(source === "lemma"
+        ? splits.map(({ enclitic, host }) =>
+            encliticTier(writer, enclitic, host),
+          )
+        : []),
+    ];
+  }
+
+  /** Text without macrons, as Latin is stored. */
+  private toLatin(value: string): string {
+    return this.macronsService.removeMacrons(value).trim();
+  }
+
+  /** A Postgres writer that binds values into a new list. */
+  private writer(): { parameters: unknown[]; writer: FilterWriter } {
+    const parameters: unknown[] = [];
+
+    return {
+      parameters,
+      writer: {
+        bind: (value) => {
+          parameters.push(value);
+
+          return `$${String(parameters.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
+        },
+        tables: filterTables(this.lexemeRepository.manager.dataSource),
+      },
+    };
+  }
+
+  // 🌎 Public Methods
+
+  /** Postgres SQL for `lexeme_id, enclitic` of those lemmas that are a split host, if any. */
+  public compileHosts(
+    filtering: FilteringInput | undefined,
+    lexemeIds: string[],
+  ): PostgresStatement | undefined {
+    const enclitics = filtering ? this.encliticsOf(filtering.root) : [];
+
+    if (enclitics.length === 0) return undefined;
+
+    const { parameters, writer } = this.writer();
+    const selects = enclitics.map(({ enclitic, host }) => {
+      const tiers = (["lemma", "forms"] as const).map((source) =>
+        literalTier(writer, source, {
+          isScored: false,
+          operator: ConditionOperator.IS,
+          values: [host],
+        }),
+      );
+
+      return `select lexeme_id, ${writer.bind(enclitic)} as enclitic from (${tiers.join(" union all ")}) as hosts`;
+    });
+    const sql = `select lexeme_id, enclitic from (${selects.join(" union all ")}) as split where lexeme_id = any (${writer.bind(lexemeIds)}::uuid[])`;
+
+    return { parameters, sql };
+  }
+
+  /** Whether an operator ranks what it matches. */
+  public isScoring(operator: ConditionOperator): boolean {
+    return (
+      operator === ConditionOperator.MATCHES ||
+      operator === ConditionOperator.SIMILAR_TO
+    );
+  }
+
+  /** What Postgres finds for each search, equal ones asked once, in one statement. */
+  public async matchesOf(
+    searches: readonly TextSearch[],
+  ): Promise<(TextMatches | undefined)[]> {
+    const { parameters, writer } = this.writer();
+    const texts: TextSelect[] = [];
+    const places = new Map<string, number | undefined>();
+    const found = searches.map((search) => {
+      const { isScored, operator, sources, values } = search;
+      const key = JSON.stringify([sources, operator, values, isScored]);
+
+      if (!places.has(key)) {
+        const tiers = sources.flatMap((source) =>
+          this.tiersOf(writer, source, search),
+        );
+        const union = tiers.map((tier) => `(${tier})`).join(" union all ");
+        // Without a ranking every score is null, so only ids are needed.
+        const sql = isScored
+          ? `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as tiers group by lexeme_id`
+          : `select lexeme_id from (${union}) as tiers`;
+        places.set(
+          key,
+          tiers.length === 0 ? undefined : texts.push({ isScored, sql }) - 1,
+        );
+      }
+
+      return places.get(key);
+    });
+
+    const selects = texts.map((text, index) =>
+      matchesSelect(text, index, writer.tables.lexemes),
+    );
+    const rows =
+      texts.length === 0
+        ? []
+        : await this.queryText<TextMatches[]>({
+            parameters,
+            sql: selects.join(" union all "),
+          });
+    const matched = new Map(rows.map((row) => [row.condition, row]));
+
+    return found.map((place) =>
+      place === undefined ? undefined : matched.get(place),
+    );
+  }
+
+  /** A text condition's values as searched, each once, blanks dropped. */
+  public queriesOf(values: readonly string[]): string[] {
+    if (values.some((value) => value.includes("\0"))) {
+      throw badInput("A filter value holds a null character.");
+    }
+
+    return [
+      ...new Set(values.map((value) => value.trim().toLowerCase())),
+    ].filter((value) => this.toLatin(value) !== "");
+  }
+
+  /**
+   * Runs a Postgres text statement under `TEXT_STATEMENT_TIMEOUT`.
+   * @throws a BAD_USER_INPUT error past it.
+   */
+  public async queryText<Rows>({
+    parameters,
+    sql,
+  }: PostgresStatement): Promise<Rows> {
+    try {
+      return await this.lexemeRepository.manager.transaction(
+        async (manager) => {
+          await manager.query(
+            `SET LOCAL statement_timeout = '${TEXT_STATEMENT_TIMEOUT}'`,
+          );
+
+          return manager.query<Rows>(sql, parameters);
+        },
+      );
+    } catch (error) {
+      // Postgres's code for a cancelled statement.
+      if (error instanceof Error && "code" in error && error.code === "57014") {
+        throw badInput(
+          "This search takes too long. Try longer or fewer texts.",
+        );
+      }
+      throw error;
+    }
+  }
+}

@@ -1,26 +1,23 @@
 import { Module } from "@nestjs/common";
 
-import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
-
 import { AttributesModule } from "../attributes/attributes.module";
-import { MacronsModule } from "../macrons/macrons.module";
 import { MeaningModule } from "../meaning/meaning.module";
-import { SearchMatchingModule } from "../search-matching/search-matching.module";
 
 import { DictionaryFilterSqlService } from "./dictionary-filter-sql.service";
+import { DictionaryMapModule } from "./modules/dictionary-map/dictionary-map.module";
+import { DictionaryTextModule } from "./modules/dictionary-text/dictionary-text.module";
 
 /**
- * Turns dictionary filters into SQL over the lemmas.
+ * Readies dictionary filters for the shared query builder.
  */
 @Module({
   controllers: [],
   exports: [DictionaryFilterSqlService],
   imports: [
     AttributesModule,
-    MacronsModule,
+    DictionaryMapModule,
+    DictionaryTextModule,
     MeaningModule,
-    SearchMatchingModule,
-    TypeOrmModule.forFeature([Lexeme]),
   ],
   providers: [DictionaryFilterSqlService],
 })

@@ -3,7 +3,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import { queryAnalytical, QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DictionaryRequestsService } from "../../../dictionary-requests/dictionary-requests.service";
@@ -40,7 +40,10 @@ describe(DictionaryRankingService, () => {
           provide: DictionaryRequestsService,
           useValue: createMock<DictionaryRequestsService>({
             matched: async () =>
-              await Promise.resolve({ parameters: [], sql: "with matched" }),
+              await Promise.resolve({
+                binder: new QuerySqlBinder(),
+                sql: "with matched",
+              }),
           }),
         },
         {

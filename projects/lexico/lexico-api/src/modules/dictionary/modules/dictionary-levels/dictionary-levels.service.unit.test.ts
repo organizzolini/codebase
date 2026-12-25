@@ -3,7 +3,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import { queryAnalytical, QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
@@ -69,7 +69,7 @@ describe(DictionaryLevelsService, () => {
       pageInfo: { page: 3, size: 5, total: 0 },
     });
     expect(filterSqlService.check).toHaveBeenCalledWith(undefined);
-    expect(filterSqlService.compile).not.toHaveBeenCalled();
+    expect(filterSqlService.prepare).not.toHaveBeenCalled();
     expect(requestsService.matched).not.toHaveBeenCalled();
   });
 
@@ -89,7 +89,10 @@ describe(DictionaryLevelsService, () => {
           provide: DictionaryRequestsService,
           useValue: createMock<DictionaryRequestsService>({
             matched: async () =>
-              await Promise.resolve({ parameters: [], sql: "with matched" }),
+              await Promise.resolve({
+                binder: new QuerySqlBinder(),
+                sql: "with matched",
+              }),
             read: () => ({
               chosen: [],
               levels: ["gender"],
@@ -134,7 +137,10 @@ describe(DictionaryLevelsService, () => {
             provide: DictionaryRequestsService,
             useValue: createMock<DictionaryRequestsService>({
               matched: async () =>
-                await Promise.resolve({ parameters: [], sql: "with matched" }),
+                await Promise.resolve({
+                  binder: new QuerySqlBinder(),
+                  sql: "with matched",
+                }),
               read: () => ({
                 chosen: [],
                 levels: ["gender"],

@@ -14,6 +14,8 @@ import { LoggerService } from "@codebase/observability";
 
 import { AttributesService } from "../../src/modules/dictionary/modules/attributes/attributes.service";
 import { DictionaryFilterSqlService } from "../../src/modules/dictionary/modules/dictionary-filter-sql/dictionary-filter-sql.service";
+import { DictionaryMapService } from "../../src/modules/dictionary/modules/dictionary-filter-sql/modules/dictionary-map/dictionary-map.service";
+import { DictionaryTextService } from "../../src/modules/dictionary/modules/dictionary-filter-sql/modules/dictionary-text/dictionary-text.service";
 import { DictionaryRankingService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
 import { DictionaryRequestsService } from "../../src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service";
@@ -32,9 +34,11 @@ import type { Provider } from "@nestjs/common";
 export const DICTIONARY_PROVIDERS: Provider[] = [
   AttributesService,
   DictionaryFilterSqlService,
+  DictionaryMapService,
   DictionaryRankingService,
   DictionaryRequestsService,
   DictionarySelectionService,
+  DictionaryTextService,
   FormsService,
   GraphqlServerService,
   InflectionsService,
