@@ -359,7 +359,7 @@ async function traceFixtures(
   });
 
   // Standard error carries the logs, the fixtures' own breaches included.
-  expect(exitCode, stderr).toBe(0);
+  expect({ exitCode, stderr }).toMatchObject({ exitCode: 0 });
 
   return JSON.parse(readFileSync(reportPath, "utf8")) as CallGraphResult;
 }
