@@ -1,9 +1,9 @@
+import { toRows } from "../attribute-row/attribute-row.utilities";
 import { AttributeTree } from "../attribute-tree/attribute-tree";
 
 import type {
   Attribute,
   AttributeRowActions,
-  AttributeRowModel,
   AttributeView,
 } from "../../attribute-menu.types";
 import type { ReactNode } from "react";
@@ -17,10 +17,10 @@ export interface AttributeResultsProperties {
   highlighted?: number | undefined;
   /** Starts each row's id. */
   id: string;
+  paths: readonly { path: readonly string[]; trail: string }[];
   renderRowEnd?:
     | ((attribute: Attribute, tabIndex: number) => ReactNode)
     | undefined;
-  rows: readonly AttributeRowModel[];
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
   view: AttributeView;
 }
@@ -35,12 +35,14 @@ export function AttributeResults(
 ): ReactNode {
   const {
     className = "relative max-h-96 w-80 max-w-full overflow-y-auto",
-    rows,
+    paths,
+    view,
   } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
+  const rows = toRows(view, paths, []);
 
   // 💪 Handlers
 
@@ -62,7 +64,7 @@ export function AttributeResults(
         renderRowEnd={properties.renderRowEnd}
         rows={rows}
         toIcon={properties.toIcon}
-        view={properties.view}
+        view={view}
       />
       {rows.length === 0 ? (
         <p className="text-muted-foreground px-3 py-1.5 text-sm">

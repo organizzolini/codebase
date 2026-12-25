@@ -4,17 +4,10 @@ import { QueryMenuReason } from "../../../query-menu-tree/components/query-menu-
 import { QuerySearch } from "../../../query-menu-tree/components/query-search/query-search";
 import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
 
-import {
-  pickedSlugs,
-  toggleFilter,
-  toggleLevel,
-  toPlaces,
-} from "./attribute-menu.utilities";
 import { AttributeColumns } from "./components/attribute-columns/attribute-columns";
 import { indexAttributes } from "./components/attribute-index/attribute-index.utilities";
 import { AttributeResults } from "./components/attribute-results/attribute-results";
-import { listMatches } from "./components/attribute-results/attribute-results.utilities";
-import { toRows } from "./components/attribute-row/attribute-row.utilities";
+import { AttributeState } from "./components/attribute-state/attribute-state";
 import { useMenuNavigation } from "./hooks/use-menu-navigation/use-menu-navigation";
 import { focusColumn } from "./hooks/use-menu-navigation/use-menu-navigation.utilities";
 
@@ -23,7 +16,6 @@ import type {
   Attribute,
   AttributeRowActions,
   AttributeStrip,
-  AttributeView,
 } from "./attribute-menu.types";
 import type { ReactNode } from "react";
 
@@ -103,38 +95,8 @@ export function AttributeMenu(
 
   // 🏗 Setup
   const { highlighted, idPrefix, open, search } = navigation;
-  const view: AttributeView = {
-    either,
-    failed: new Set(failedAttributes),
-    index,
-    limits,
-    loading: new Set(loadingAttributes),
-    picked: pickedSlugs(index, query, { either, strip }),
-    places: toPlaces(index, query, strip),
-    query,
-    strip,
-  };
-  const found = listMatches(view, search);
-  const matches = toRows(view, found.paths, []);
-  const ids: string[] = [];
-
-  for (const { path } of found.paths) {
-    ids.push(`${idPrefix}-${path.join("-")}`);
-  }
 
   // 💪 Handlers
-  const actions: AttributeRowActions = {
-    ...navigation.actions,
-    onOpen: navigation.show,
-    onTick: ({ path }) => {
-      const next =
-        strip === "filter"
-          ? toggleFilter(index, query, { either, path })
-          : toggleLevel(index, query, { path, strip });
-
-      if (next !== query) onChange(next);
-    },
-  };
 
   // ♻️ Lifecycle
   // Here rather than in the hook, which would pass the depth limit.
@@ -151,51 +113,76 @@ export function AttributeMenu(
 
   // 🎨 Markup
   return (
-    <div
-      ref={navigation.rootReference}
-      className={className}
-      data-testid="attribute-menu"
+    <AttributeState
+      either={either}
+      failedAttributes={failedAttributes}
+      idPrefix={idPrefix}
+      index={index}
+      limits={limits}
+      loadingAttributes={loadingAttributes}
+      onChange={onChange}
+      query={query}
+      search={search}
+      strip={strip}
     >
-      <QuerySearch
-        activeId={ids[highlighted]}
-        label="Search"
-        listId={idPrefix}
-        onChange={navigation.setSearch}
-        onKeyDown={(event) => {
-          navigation.searchKeys(event, ids);
-        }}
-        placeholder={PLACEHOLDERS[strip]}
-        query={search}
-      />
-      <QueryMenuReason reason={found.isCut ? QUERY_MENU_CUT_REASON : ""} />
-      {search === "" ? (
-        <AttributeColumns
-          actions={actions}
-          id={idPrefix}
-          label={PLACEHOLDERS[strip].slice(0, -1)}
-          onChange={(next) => {
-            // Applying redraws the inputs, dropping the focus.
-            navigation.focus({ ifLost: true, level: 2 });
-            onChange(next);
-          }}
-          onOpen={onOpen}
-          open={open}
-          renderRowEnd={renderRowEnd}
-          timeZone={properties.timeZone}
-          toIcon={toIcon}
-          view={view}
-        />
-      ) : (
-        <AttributeResults
-          actions={actions}
-          highlighted={highlighted}
-          id={idPrefix}
-          renderRowEnd={renderRowEnd}
-          rows={matches}
-          toIcon={toIcon}
-          view={view}
-        />
-      )}
-    </div>
+      {({ found, ids, onTick, view }) => {
+        const actions: AttributeRowActions = {
+          ...navigation.actions,
+          onOpen: navigation.show,
+          onTick,
+        };
+
+        return (
+          <div
+            ref={navigation.rootReference}
+            className={className}
+            data-testid="attribute-menu"
+          >
+            <QuerySearch
+              activeId={ids[highlighted]}
+              label="Search"
+              listId={idPrefix}
+              onChange={navigation.setSearch}
+              onKeyDown={(event) => {
+                navigation.searchKeys(event, ids);
+              }}
+              placeholder={PLACEHOLDERS[strip]}
+              query={search}
+            />
+            <QueryMenuReason
+              reason={found.isCut ? QUERY_MENU_CUT_REASON : ""}
+            />
+            {search === "" ? (
+              <AttributeColumns
+                actions={actions}
+                id={idPrefix}
+                label={PLACEHOLDERS[strip].slice(0, -1)}
+                onChange={(next) => {
+                  // Applying redraws the inputs, dropping the focus.
+                  navigation.focus({ ifLost: true, level: 2 });
+                  onChange(next);
+                }}
+                onOpen={onOpen}
+                open={open}
+                renderRowEnd={renderRowEnd}
+                timeZone={properties.timeZone}
+                toIcon={toIcon}
+                view={view}
+              />
+            ) : (
+              <AttributeResults
+                actions={actions}
+                highlighted={highlighted}
+                id={idPrefix}
+                paths={found.paths}
+                renderRowEnd={renderRowEnd}
+                toIcon={toIcon}
+                view={view}
+              />
+            )}
+          </div>
+        );
+      }}
+    </AttributeState>
   );
 }

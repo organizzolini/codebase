@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { listChoices, toWrittenQuery } from "./value-panel.utilities";
+import { listChoices, toEnds, toWrittenQuery } from "./value-panel.utilities";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
+import type { AttributeChoice } from "../../attribute-menu.types";
 
 // 🔐 Private Constants
 
@@ -59,5 +60,22 @@ describe(listChoices, () => {
         rule: undefined,
       }),
     ).toBe(EMPTY);
+  });
+
+  it("puts an upper bound at a range's far end, and takes it from there", () => {
+    const choice = (operator: "AT_MOST" | "BETWEEN"): AttributeChoice => ({
+      comparison: { operator },
+      isRanged: operator === "BETWEEN",
+      label: operator,
+      value: operator,
+    });
+    const rule = { field: "size", operator: "AT_MOST", values: ["5"] } as const;
+
+    expect(toEnds(["3", "9"], choice("AT_MOST"), undefined)).toStrictEqual([
+      "9",
+    ]);
+    expect(
+      toEnds(["5"], choice("BETWEEN"), { ...rule, values: ["5"] }),
+    ).toStrictEqual(["", "5"]);
   });
 });

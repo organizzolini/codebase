@@ -1,0 +1,44 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+
+import { ScopeNotice } from "./scope-notice";
+
+describe(ScopeNotice, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
+  it("names the parts of its or, applies its class name and ends it", () => {
+    const onEnd = vi.fn<() => void>();
+    const rule = { either: "a", operator: "IS", values: ["red"] } as const;
+    render(
+      <ScopeNotice
+        className="scope-notice"
+        either="a"
+        index={indexAttributes(SAMPLE_ATTRIBUTES)}
+        onEnd={onEnd}
+        query={{
+          display: [],
+          filtering: {
+            rules: [
+              { ...rule, field: "color" },
+              { ...rule, either: "b", field: "place" },
+              { ...rule, field: "shape" },
+            ],
+          },
+          layout: "table",
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId("scope-notice").className).toBe("scope-notice");
+    expect(screen.getByText("color or shape")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "All filters" }));
+
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+});

@@ -90,7 +90,7 @@ function toItems(
   { earlier, later, only, removed }: Changes,
 ): (FacetMenuItem | undefined)[] {
   const { at, isSheet, onChange, onCollapseAll, onExpandAll } = properties;
-  const { onOr, onRemove, query, strip } = properties;
+  const { onOnly, onOr, onRemove, query, strip } = properties;
   // An action that would change nothing has no handler.
   const to = (next: QueryState): (() => void) | undefined =>
     next === query
@@ -146,7 +146,17 @@ function toItems(
           },
         }
       : undefined,
-    { icon: Crosshair, label: "Only", onSelect: to(only) },
+    {
+      icon: Crosshair,
+      label: "Only",
+      onSelect:
+        only === query
+          ? undefined
+          : () => {
+              onOnly?.();
+              onChange(only);
+            },
+    },
     isRequired
       ? undefined
       : {

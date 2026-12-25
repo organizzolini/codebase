@@ -171,6 +171,22 @@ export function tidyFilters(query: QueryState): QueryState {
   return isSame ? query : { ...query, filtering: { rules: next } };
 }
 
+/** A query's grouping or sorting levels, shaped alike. */
+export function toLevels(
+  { grouping, sorting }: QueryState,
+  strip: "group" | "sort",
+): readonly QuerySortLevel[] {
+  if (strip === "sort") return sorting?.levels ?? [];
+
+  const levels: QuerySortLevel[] = [];
+
+  for (const field of grouping?.levels ?? []) {
+    levels.push({ field, order: "ASCENDING" });
+  }
+
+  return levels;
+}
+
 // 🔏 Private Functions
 
 /** Whether a level stands for an attribute always grouped by. */
@@ -216,22 +232,6 @@ function keepFilter(
   return isSame || rules[at] === undefined
     ? query
     : { ...query, filtering: { rules: kept } };
-}
-
-/** A query's grouping or sorting levels, shaped alike. */
-function toLevels(
-  { grouping, sorting }: QueryState,
-  strip: "group" | "sort",
-): readonly QuerySortLevel[] {
-  if (strip === "sort") return sorting?.levels ?? [];
-
-  const levels: QuerySortLevel[] = [];
-
-  for (const field of grouping?.levels ?? []) {
-    levels.push({ field, order: "ASCENDING" });
-  }
-
-  return levels;
 }
 
 /** The query with these levels, a grouping keeping only their filters. */

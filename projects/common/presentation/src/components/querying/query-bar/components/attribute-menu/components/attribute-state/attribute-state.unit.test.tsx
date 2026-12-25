@@ -1,0 +1,67 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
+import { indexAttributes } from "../attribute-index/attribute-index.utilities";
+
+import { AttributeState } from "./attribute-state";
+
+import type { QueryState } from "../../../../query-bar.types";
+
+const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
+
+describe(AttributeState, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
+  it.each([
+    ["filter", ["look", "color", "red"], "filtering"],
+    ["group", ["look", "shape"], "grouping"],
+  ] as const)("writes a tick in %s", (strip, path, key) => {
+    const onChange = vi.fn<(query: QueryState) => void>();
+    render(
+      <AttributeState
+        idPrefix="found"
+        index={INDEX}
+        onChange={onChange}
+        query={{ display: [], layout: "table" }}
+        search={path.at(-1) ?? ""}
+        strip={strip}
+      >
+        {({ ids, onTick, view }) => (
+          <button
+            onClick={() => {
+              onTick({
+                attribute: INDEX.attributes.get("look") ?? {
+                  isDisabled: false,
+                  isFilteringRequired: false,
+                  name: "look",
+                  note: "",
+                  slug: "look",
+                },
+                beneath: undefined,
+                blocked: undefined,
+                box: "off",
+                isDisabled: false,
+                isExpanded: undefined,
+                path,
+                place: undefined,
+                trail: undefined,
+              });
+            }}
+            type="button"
+          >
+            {view.strip} {ids.join(",")}
+          </button>
+        )}
+      </AttributeState>,
+    );
+    const button = screen.getByRole("button");
+
+    fireEvent.click(button);
+
+    expect(button.textContent).toBe(`${strip} found-${path.join("-")}`);
+    expect(onChange.mock.lastCall?.[0][key]).toBeDefined();
+  });
+});

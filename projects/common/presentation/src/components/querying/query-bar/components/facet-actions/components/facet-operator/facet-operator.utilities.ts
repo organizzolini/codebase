@@ -1,5 +1,6 @@
+import { UPPER_BOUNDS } from "../../../attribute-menu/components/value-panel/value-panel.constants";
 import { listChoices } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
-import { PICKING_WORDS, UPPER_BOUNDS } from "../../facet-actions.constants";
+import { PICKING_WORDS } from "../../facet-actions.constants";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type {

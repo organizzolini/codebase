@@ -6,7 +6,7 @@ import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/
 import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
 
-import { listChoices, toWrittenQuery } from "./value-panel.utilities";
+import { listChoices, toEnds, toWrittenQuery } from "./value-panel.utilities";
 
 import type {
   QueryCatalogLimits,
@@ -156,7 +156,7 @@ export function ValuePanel(
         probe={toRule(isAny ? [] : picked.isRanged ? ["0", "0"] : ["0"])}
         query={query}
         timeZone={properties.timeZone}
-        values={values}
+        values={toEnds(values, picked, rule)}
       />
       {notice === undefined ? null : (
         <p

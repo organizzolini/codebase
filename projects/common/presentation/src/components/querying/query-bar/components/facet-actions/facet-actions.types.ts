@@ -36,6 +36,8 @@ export interface QueryFacetSource extends FacetPlace {
   onCollapseAll?: (() => void) | undefined;
   /** Expand all, shown only when given. */
   onExpandAll?: (() => void) | undefined;
+  /** Told that Only is leaving this facet alone, to move the focus. */
+  onOnly?: (() => void) | undefined;
   /** Told to open the attribute menu on a filter, to join what is ticked. */
   onOr?: ((either: string, field: string) => void) | undefined;
   /** Told that Remove is taking the facet away, to move the focus. */

@@ -215,6 +215,15 @@ and Escape calls `onClose`.
 Sort, Filter or Select, and `RowActions` puts it at the end of a menu's picked
 rows. It is not yet used by the bar's Group, Sort or Filter strips.
 
+### Query sheet
+
+`QuerySheet`, in `querying/query-bar/components/query-sheet/`, is not yet used by
+the bar. It draws Group, Filter, Sort and the rest as buttons that open a sheet:
+what is picked, then every attribute under its root's heading, with values as
+chips. `variant="bottom"` is a phone's floating bar and sheet; `"side"` is
+buttons and a drawer the page stays usable beside. The `date` range is the first
+row of Filter, and `entries` draw the rest.
+
 ### Reading
 
 The results read through the TanStack Query client around them, so a page needs a

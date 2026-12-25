@@ -4,16 +4,24 @@ import { AttributeRow } from "../attribute-row/attribute-row";
 
 import { toOverReason } from "./limited-row.utilities";
 
-import type { AttributeView } from "../../attribute-menu.types";
+import type {
+  AttributeRowModel,
+  AttributeView,
+} from "../../attribute-menu.types";
 import type { AttributeRowProperties } from "../attribute-row/attribute-row";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A row, and what a tick of it is tried on. */
-export interface LimitedRowProperties extends AttributeRowProperties {
-  view: AttributeView;
-}
+/** A row, its trial tick, and perhaps another drawing. */
+export type LimitedRowProperties = (
+  | AttributeRowProperties
+  | {
+      /** Draws the row, with why it is blocked, in place of a tree item. */
+      children: (row: AttributeRowModel) => ReactNode;
+      row: AttributeRowModel;
+    }
+) & { view: AttributeView };
 
 // 🧩 Component
 
@@ -63,7 +71,9 @@ export function LimitedRow(
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return (
+  return "children" in rest ? (
+    rest.children({ ...row, blocked })
+  ) : (
     <AttributeRow
       {...rest}
       row={{ ...row, blocked }}

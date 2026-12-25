@@ -2,20 +2,12 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 
 import { ANY_WORDS } from "../attribute-menu/components/value-panel/value-panel.constants";
 
-import type { QueryOperator } from "../../query-bar.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 /** A calendar day, as a rule holds it. */
 export const DAY = /^\d{4}-\d{2}-\d{2}$/u;
-
-/** The comparisons whose one value is the most that matches. */
-export const UPPER_BOUNDS: ReadonlySet<QueryOperator> = new Set([
-  "AT_MOST",
-  "LESS_THAN",
-]);
 
 /** The moves, which in a sheet are up and down. */
 export const MOVES = {

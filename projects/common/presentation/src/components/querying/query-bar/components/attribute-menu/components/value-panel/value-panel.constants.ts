@@ -5,6 +5,12 @@ import type { AttributeChoice } from "../../attribute-menu.types";
 
 // 🔑 Public Constants
 
+/** The comparisons whose one value is the most that matches. */
+export const UPPER_BOUNDS: ReadonlySet<QueryOperator> = new Set([
+  "AT_MOST",
+  "LESS_THAN",
+]);
+
 /** The number comparisons a link holds and the API takes. */
 export const NUMBER_COMPARISONS: readonly {
   isRanged?: boolean;

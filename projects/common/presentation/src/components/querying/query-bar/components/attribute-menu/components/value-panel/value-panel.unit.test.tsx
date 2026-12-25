@@ -496,4 +496,46 @@ describe(ValuePanel, () => {
       expect(offered().slice(-2)).toStrictEqual(["any value", "no value"]);
     },
   );
+
+  it.each([
+    ["AT_MOST", "9"],
+    ["LESS_THAN", "9"],
+    ["AT_LEAST", "5"],
+    ["GREATER_THAN", "5"],
+  ])("switches a between to %s with that end in the box", (operator, end) => {
+    open(
+      { operators: ["BETWEEN", operator] },
+      {
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [{ field: "size", operator: "BETWEEN", values: ["5", "9"] }],
+          },
+        },
+      },
+    );
+
+    choose(operator);
+
+    expect(screen.getByLabelText<HTMLInputElement>("Value").value).toBe(end);
+  });
+
+  it("switches an upper bound to a between with it as the far end", () => {
+    open(
+      { operators: ["BETWEEN", "AT_MOST"] },
+      {
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [{ field: "size", operator: "AT_MOST", values: ["5"] }],
+          },
+        },
+      },
+    );
+
+    choose("BETWEEN");
+
+    expect(screen.getByLabelText<HTMLInputElement>("From").value).toBe("");
+    expect(screen.getByLabelText<HTMLInputElement>("To").value).toBe("5");
+  });
 });

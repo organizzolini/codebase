@@ -6,15 +6,20 @@ import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
 import { AttributeResults } from "./attribute-results";
 
-import type {
-  AttributeRowModel,
-  AttributeView,
-} from "../../attribute-menu.types";
+import type { AttributeView } from "../../attribute-menu.types";
 
 const VIEW: AttributeView = {
   either: undefined,
   failed: new Set(),
-  index: indexAttributes([]),
+  index: indexAttributes([
+    {
+      isDisabled: false,
+      isFilteringRequired: false,
+      name: "Round",
+      note: "",
+      slug: "round",
+    },
+  ]),
   limits: undefined,
   loading: new Set(),
   picked: new Set(),
@@ -25,23 +30,6 @@ const VIEW: AttributeView = {
 
 describe(AttributeResults, () => {
   it("points to the highlighted match", () => {
-    const row: AttributeRowModel = {
-      attribute: {
-        isDisabled: false,
-        isFilteringRequired: false,
-        name: "Round",
-        note: "",
-        slug: "round",
-      },
-      beneath: undefined,
-      blocked: undefined,
-      box: "off",
-      isDisabled: false,
-      isExpanded: undefined,
-      path: ["look", "shape", "round"],
-      place: undefined,
-      trail: "Look › Shape",
-    };
     render(
       createElement(AttributeResults, {
         actions: {
@@ -52,7 +40,7 @@ describe(AttributeResults, () => {
         },
         highlighted: 0,
         id: "found",
-        rows: [row],
+        paths: [{ path: ["look", "shape", "round"], trail: "Look › Shape" }],
         view: VIEW,
       }),
     );

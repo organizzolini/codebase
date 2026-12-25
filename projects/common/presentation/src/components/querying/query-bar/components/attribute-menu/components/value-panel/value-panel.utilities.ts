@@ -7,6 +7,7 @@ import {
   NEGATED_PREFIX,
   NUMBER_COMPARISONS,
   NUMBER_NEGATIVES,
+  UPPER_BOUNDS,
 } from "./value-panel.constants";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
@@ -69,6 +70,23 @@ export function listChoices(
     choices: allowed.has("ANY") ? [...choices, ...ANY_CHOICES] : choices,
     held,
   };
+}
+
+/** What each box of a choice starts with: an upper bound is a range's far end. */
+export function toEnds(
+  values: readonly string[],
+  { comparison, isRanged }: AttributeChoice,
+  rule: QueryFilterRule | undefined,
+): readonly string[] {
+  const [from = "", to = ""] = values;
+
+  if (!isRanged) {
+    return [UPPER_BOUNDS.has(comparison.operator) ? to || from : from || to];
+  }
+
+  const wasUpper = rule !== undefined && UPPER_BOUNDS.has(rule.operator);
+
+  return values.length === 1 && wasUpper ? ["", from] : values;
 }
 
 /**

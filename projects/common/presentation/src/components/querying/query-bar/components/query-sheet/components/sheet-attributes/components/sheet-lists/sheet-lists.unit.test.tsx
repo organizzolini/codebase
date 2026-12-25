@@ -1,0 +1,67 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+
+import { SheetLists } from "./sheet-lists";
+
+import type { QueryState } from "../../../../../../query-bar.types";
+
+const QUERY: QueryState = {
+  display: [],
+  filtering: {
+    rules: [{ either: "a", field: "color", operator: "IS", values: ["red"] }],
+  },
+  layout: "table",
+};
+
+describe(SheetLists, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
+  it("goes to a value's attribute, editing the or it is part of", () => {
+    const onGo = vi.fn<(path: readonly string[]) => void>();
+    const onScope = vi.fn<(either?: string) => void>();
+    const index = indexAttributes(SAMPLE_ATTRIBUTES);
+    render(
+      <SheetLists
+        actions={{
+          onBack: vi.fn<() => void>(),
+          onLost: vi.fn<() => void>(),
+          onOpen: vi.fn<() => void>(),
+          onTick: vi.fn<() => void>(),
+        }}
+        attributes={SAMPLE_ATTRIBUTES}
+        className="sheet-lists"
+        either={undefined}
+        index={index}
+        onChange={vi.fn<() => void>()}
+        onGo={onGo}
+        onScope={onScope}
+        onToggle={vi.fn<() => void>()}
+        opened={new Set()}
+        query={QUERY}
+        strip="filter"
+        view={{
+          either: undefined,
+          failed: new Set(),
+          index,
+          limits: undefined,
+          loading: new Set(),
+          picked: new Set(),
+          places: new Map(),
+          query: QUERY,
+          strip: "filter",
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "color: red" }));
+
+    expect(onScope).toHaveBeenCalledExactlyOnceWith("a");
+    expect(onGo).toHaveBeenCalledExactlyOnceWith(["look", "color"]);
+    expect(screen.getByTestId("sheet-lists").className).toBe("sheet-lists");
+  });
+});

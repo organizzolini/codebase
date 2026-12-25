@@ -267,6 +267,15 @@ menus and sheets. `onOr(either, field)` asks the caller to open `AttributeMenu`
 with that `either`, on that attribute; as it closes, run `tidyFilters`, which
 makes an `either` of one part plain.
 
+**Query sheet.** `QuerySheet` takes what `AttributeMenu` does less `strip`, and
+`variant` (`bottom` for a phone, `side` for Compact; the caller measures the
+screen), `date`, `entries` (`{ label, value, render }`), `closeLabel`,
+`onCollapseAll` and `onExpandAll`. The bottom bar floats and leaves room where
+it is mounted, so mount it after the page's content. Escape closes the innermost
+thing first, and leaving an "or" runs `tidyFilters`. Editing an "or" ends once
+no rule carries it, and a drawer keeps the Escapes of its page. `AttributeState`
+works out what `AttributeMenu` and the sheet draw from, and writes their ticks.
+
 ### Query Client
 
 `querying/query-client/` is how a web application reads a GraphQL API:
