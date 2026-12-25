@@ -128,7 +128,15 @@ export class CompareCommand extends CommandRunner {
       if (typeof options.output === "string") {
         await writeFile(options.output, report, "utf8");
       } else {
-        process.stdout.write(report || NOTHING_CHANGED);
+        // An empty report may only be one too long for its limit.
+        const unchanged = [
+          comparison.created,
+          comparison.deleted,
+          comparison.unresolved,
+          comparison.updated,
+        ].every((rows) => rows.length === 0);
+
+        process.stdout.write(unchanged ? NOTHING_CHANGED : report);
       }
     } catch (error: unknown) {
       this.logger.error("🔬 Failed to compare the call stacks", undefined, {

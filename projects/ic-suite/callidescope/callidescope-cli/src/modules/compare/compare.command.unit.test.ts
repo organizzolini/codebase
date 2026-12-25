@@ -131,6 +131,17 @@ describe(CompareCommand, () => {
     expect(output.stdout()).toBe("No call stacks changed.\n");
   });
 
+  it("does not say nothing changed when the report did not fit", async () => {
+    stubComparison(CHANGED, "");
+
+    await command.run([], {
+      config: CONFIGURATION_PATH,
+      maximumCharacters: "1",
+    });
+
+    expect(output.stdout()).toBe("");
+  });
+
   it.each([
     ["the report", CHANGED, "report", "report\n"],
     ["nothing when nothing changed", UNCHANGED, "", ""],
