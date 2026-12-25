@@ -511,4 +511,15 @@ describe(ExecutionService, () => {
       expect(service.stderrOf(printed)).toBe(said);
     });
   });
+
+  it("hands this process's environment on without the variables named", () => {
+    vi.stubEnv("KEPT", "1");
+    vi.stubEnv("DROPPED", "1");
+
+    const environment = service.readEnvironmentWithout(new Set(["DROPPED"]));
+    vi.unstubAllEnvs();
+
+    expect(environment).toMatchObject({ KEPT: "1" });
+    expect(environment).not.toHaveProperty("DROPPED");
+  });
 });

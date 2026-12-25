@@ -222,10 +222,8 @@ export class SnapshotsService {
 
   /** Runs git with an argument list, never a shell. Never throws. */
   private run({ args, directory, index }: GitArguments): ExecutionResult {
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter(
-        ([name]) => !GIT_LOCATION_VARIABLES.has(name),
-      ),
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
     );
 
     return this.execution.execute(
