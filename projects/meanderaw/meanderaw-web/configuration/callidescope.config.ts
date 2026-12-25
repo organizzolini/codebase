@@ -1,8 +1,11 @@
 import { projectDefaults } from "@codebase/configuration/callidescope.config";
 
 /**
- * TODO: Measure this application's stacks, and set limits here at what they
- * measure where the workspace defaults do not fit.
+ * What meanderaw-web is held to beside the workspace defaults.
+ *
+ * `maximumComponentDepth` is set **at** what the application measures: eleven
+ * components, from the index page through the page strip's menu to a row's
+ * input.
  */
 export default {
   ...projectDefaults,
@@ -24,7 +27,7 @@ export default {
     maximumCallableDepth: 6,
 
     maximumComponentBreadth: 5,
-    maximumComponentDepth: 8,
+    maximumComponentDepth: 11,
     maximumDomBreadth: 8,
     maximumDomDepth: 11,
   },
