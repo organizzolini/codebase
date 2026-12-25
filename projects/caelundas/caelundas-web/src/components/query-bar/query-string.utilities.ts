@@ -7,11 +7,6 @@ import {
 import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
-import {
-  readDates,
-  readRules,
-  toDateRule,
-} from "./components/date-facet/date-facet.utilities";
 import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
 import {
   findViewSlug,
@@ -25,6 +20,11 @@ import {
   findDerivedGroup,
   isComparable,
 } from "./hooks/use-group-query/event-group-layouts.utilities";
+import {
+  readDates,
+  readRules,
+  toDateRule,
+} from "./hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import {
   ALL_DAY_SLUGS,

@@ -667,7 +667,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link. No click may write a link the schema refuses, so every control writes through the
   strips' one `onChange`, never a writer of its own. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
-  strip, holds the picker and the arrows. `calendarEvents` and `tags` receive the visible
+  strip, holds the picker and the arrows: presentation's `toDateFacet`. `calendarEvents` and `tags` receive the visible
   window, a day wider either side, as a `date` rule first in `filtering`.
 - The `filter` search parameter is a flat list of rules in the API's shape, validated
   by `filterSchema` in `query-string.constants.ts`: a value that fails shows the error

@@ -2,6 +2,16 @@
 export * from "./components/querying/query-bar/components/arrangement-strips/components/filter-strip/filter-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/group-strip/group-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/sort-strip/sort-strip";
+export type {
+  DatePickerBinding,
+  DatePickerMode,
+  DateRangeValue,
+} from "./components/querying/query-bar/components/date-range/components/date-picker/date-picker.types";
+export type {
+  DateRangeNavigation,
+  FilterDateRange,
+} from "./components/querying/query-bar/components/date-range/date-range.types";
+export { toDateFacet } from "./components/querying/query-bar/components/date-range/date-range.utilities";
 export * from "./components/querying/query-bar/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";

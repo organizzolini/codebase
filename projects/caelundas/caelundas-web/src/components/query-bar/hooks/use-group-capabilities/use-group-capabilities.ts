@@ -2,12 +2,12 @@ import { createElement, use, useCallback, useMemo } from "react";
 
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
-import { readDateView } from "../../components/date-facet/date-facet.utilities";
 import {
   DERIVED_PERIOD_ICONS,
   DERIVED_PERIOD_LABELS,
 } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
+import { readDateView } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
   DEFAULT_TIMELINE_SCALE,
   LAYOUT_LABELS,

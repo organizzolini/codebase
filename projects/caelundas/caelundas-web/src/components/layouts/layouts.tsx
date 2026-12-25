@@ -27,8 +27,6 @@ import type {
   FilterRule,
 } from "../calendar-frame/events-api.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DateRangeValue } from "../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../query-bar/components/date-facet/date-facet.types";
 import type {
   LayoutName,
   TimelineScale,
@@ -36,6 +34,7 @@ import type {
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
+import type { DateRangeValue, FilterDateRange } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type

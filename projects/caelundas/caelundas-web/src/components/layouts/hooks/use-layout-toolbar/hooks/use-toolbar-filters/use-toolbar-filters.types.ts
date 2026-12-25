@@ -1,13 +1,13 @@
 import type {
-  CalendarDatePickerBinding,
-  DateRangeValue,
-} from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../../../../../query-bar/components/date-facet/date-facet.types";
-import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { ToolbarNavigation } from "../use-toolbar-navigation/use-toolbar-navigation.types";
+import type {
+  DatePickerBinding,
+  DateRangeNavigation,
+  DateRangeValue,
+  FilterDateRange,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -24,7 +24,7 @@ export type CreateDatePicker = (
     scale: TimelineScale;
     timeZone: string;
   }>,
-) => CalendarDatePickerBinding | undefined;
+) => DatePickerBinding | undefined;
 
 /**
  * The period on screen and the filters to draw.
@@ -35,7 +35,7 @@ export interface UseToolbarFiltersProperties {
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   lastDay?: string | undefined;
   layout: LayoutName;
-  navigation: ToolbarNavigation;
+  navigation: DateRangeNavigation;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   scale: TimelineScale;
   timeZone: string;

@@ -8,16 +8,13 @@ import {
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { dropMetricSorts } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { toLayoutViewSearch } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
-import {
-  readDates,
-  toDatesSearch,
-} from "../../../../components/date-facet/date-facet.utilities";
 import { toAllDayDisplay } from "../../../../query-string.utilities";
 import { toOfferedGrouping } from "../../../use-group-query/event-group-layouts.utilities";
 import {
   isMetricLayout,
   readOpeningLayout,
 } from "../../layout-names.utilities";
+import { readDates, toDatesSearch } from "../use-layout/date-rules.utilities";
 
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../layout-names.types";

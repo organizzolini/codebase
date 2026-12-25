@@ -21,8 +21,8 @@ import {
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
 import { listTagKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
+import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
   isMetricLayout,
   readOpeningLayout,

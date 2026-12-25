@@ -7,11 +7,11 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { filterSchema } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import {
   readDates,
   readRules,
-} from "../../../query-bar/components/date-facet/date-facet.utilities";
-import { filterSchema } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
   getEmptySkyfieldPlayback,

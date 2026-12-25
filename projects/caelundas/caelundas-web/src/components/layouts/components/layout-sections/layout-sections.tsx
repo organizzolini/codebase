@@ -10,9 +10,11 @@ import type {
   EventGrouping,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
 import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type {
+  DateRangeNavigation,
+  DateRangeValue,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -36,7 +38,7 @@ export interface LayoutSectionsProperties {
   layoutClassName?: string | undefined;
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
   scale?: TimelineScale | undefined;

@@ -4,7 +4,6 @@ import { MAXIMUM_OPEN_GROUPS } from "../../../../../calendar-page/components/ind
 import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
-import { readDates } from "../../../../components/date-facet/date-facet.utilities";
 import {
   COMPARISONS,
   displaySchema,
@@ -21,6 +20,7 @@ import {
 } from "../../../use-group-query/event-group-layouts.utilities";
 import { layoutNameSchema } from "../../layout-names.constants";
 import { isYearBounded } from "../../layout-names.utilities";
+import { readDates } from "../use-layout/date-rules.utilities";
 
 import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";

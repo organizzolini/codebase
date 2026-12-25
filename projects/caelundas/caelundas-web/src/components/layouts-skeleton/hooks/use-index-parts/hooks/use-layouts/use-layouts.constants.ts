@@ -1,5 +1,5 @@
-import type { DatePickerMode } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { DatePickerMode } from "@codebase/presentation";
 
 // 🔐 Private Constants
 

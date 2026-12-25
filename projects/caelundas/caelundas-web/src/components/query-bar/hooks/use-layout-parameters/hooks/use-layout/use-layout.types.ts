@@ -1,6 +1,6 @@
 import type { DayOpener } from "../../../../../layouts/components/layout-calendar/components/time-label/time-label.types";
-import type { DateRangeValue } from "../../../../components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
 import type { LayoutName } from "../../layout-names.types";
+import type { DateRangeValue } from "@codebase/presentation";
 
 // 🏷️ Types
 
