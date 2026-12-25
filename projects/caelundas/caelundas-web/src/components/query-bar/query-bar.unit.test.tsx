@@ -153,9 +153,7 @@ describe(QueryBar, () => {
       { select: ["events", "progressive-events"] },
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Progressive events options" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Progressive events" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {

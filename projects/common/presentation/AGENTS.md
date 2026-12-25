@@ -236,6 +236,10 @@ about every value a change would add at once.
 
 **Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, `pinned`
 (drawn while the strip is folded), icon-only, or a plain button with `onPress`.
+With `actions`, the name opens the facet's `FacetActions` and there is no
+ellipsis: `{ strip: "select" }` takes them from `options`, with `menu` behind
+Replace; a Group, Sort or Filter facet gives its `attributes`, `query`, place
+`at` and `onChange`.
 
 **Attribute menu.** `AttributeMenu` takes `attributes`, the `query` (a view's own
 filters filled in), `onChange` and a `strip`; optionally `either`, `opensOn`,
@@ -243,15 +247,25 @@ filters filled in), `onChange` and a `strip`; optionally `either`, `opensOn`,
 opened, and of a retry), `toIcon`, `renderRowEnd` and `onClose`. Its value inputs
 write only comparisons the attribute's `operators` list (absent: between for
 numbers and days, is for text), negatives by `negated`, either end of a between
-open. A date filter is `BETWEEN` two `YYYY-MM-DD` days, which the link keeps as it
-does two numbers, never one of each. Its columns are
-`tree`s with one tab stop each. `ValuePanel` and `AttributeResults` assume no
-columns, for a sheet to draw.
+open. A number, text or date that lists `ANY` also offers any value and no value,
+which take no input. `renderRowEnd` is given the row's tab stop; give it
+`RowActions` for the "⋮" of a picked row, which Tab reaches from the active row. A
+date filter is `BETWEEN` two `YYYY-MM-DD` days, which the link keeps as it does
+two numbers, never one of each. Its columns are `tree`s with one tab stop each.
+`ValuePanel` and `AttributeResults` assume no columns, for a sheet to draw.
 
 A component may call `toggleFilter` or `toggleLevel` only directly, and only they
 may call a helper: callable depth is 3. So their helpers, `indexAttributes`' and
 a row's are leaves that loop rather than take callbacks, and `LimitedRow` tries
 each tick itself to say why a limit refuses it.
+
+**Facet actions.** What an action does is a plain function (`moveLevel`,
+`keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query
+itself where it can do nothing; `listComparisons` lists the operators or grouping
+steps, drawn by `FacetOperator`, and `toFacetName` words a facet for strips,
+menus and sheets. `onOr(either, field)` asks the caller to open `AttributeMenu`
+with that `either`, on that attribute; as it closes, run `tidyFilters`, which
+makes an `either` of one part plain.
 
 ### Query Client
 

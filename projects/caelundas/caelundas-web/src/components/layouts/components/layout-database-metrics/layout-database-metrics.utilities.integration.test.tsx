@@ -206,7 +206,7 @@ describe("metric layouts", () => {
     );
     await screen.findAllByTestId("metric-chart");
 
-    fireEvent.click(screen.getByRole("button", { name: "Events options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Events" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {

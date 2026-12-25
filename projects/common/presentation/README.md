@@ -197,8 +197,9 @@ The catalog's `limits` cap what the API takes: the nodes of a filter tree and th
 filters narrowing a grouping. A pick that would pass one is disabled, saying why.
 
 Each strip is one joined shape: its opener, then a button per facet. A display,
-select, group or sort facet also has an options menu (move, only, fold, remove,
-and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
+group or sort facet also has an options menu (move, only, fold, remove, and for a
+sort, reverse). A select facet's name opens its actions (replace, move, only,
+fold, remove). A folded strip, kept in `QueryState.folded` and never
 sent to the API, shows only a count of its facets.
 
 ### Attribute menu
@@ -209,6 +210,10 @@ attributes and, for Filter, values or number, text and date inputs), with search
 and writes the same `QueryState`. A name opens, a box picks, and a dash is partly
 picked. Arrows move within and between columns, Enter opens or picks, Space ticks
 and Escape calls `onClose`.
+
+`FacetActions`, beside it in `facet-actions/`, is the menu of one facet of Group,
+Sort, Filter or Select, and `RowActions` puts it at the end of a menu's picked
+rows. It is not yet used by the bar's Group, Sort or Filter strips.
 
 ### Reading
 

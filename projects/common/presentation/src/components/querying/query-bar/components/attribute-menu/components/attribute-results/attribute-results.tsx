@@ -17,7 +17,9 @@ export interface AttributeResultsProperties {
   highlighted?: number | undefined;
   /** Starts each row's id. */
   id: string;
-  renderRowEnd?: ((attribute: Attribute) => ReactNode) | undefined;
+  renderRowEnd?:
+    | ((attribute: Attribute, tabIndex: number) => ReactNode)
+    | undefined;
   rows: readonly AttributeRowModel[];
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
   view: AttributeView;

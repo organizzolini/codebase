@@ -363,9 +363,7 @@ describe("index", () => {
           ["event-type_simple-aspect"],
         ]);
 
-        fireEvent.click(
-          screen.getByRole("button", { name: "Unique names options" }),
-        );
+        fireEvent.click(screen.getByRole("button", { name: "Unique names" }));
         fireEvent.click(
           await screen.findByRole("menuitem", { name: "Remove" }),
         );

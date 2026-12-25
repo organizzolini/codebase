@@ -60,7 +60,8 @@ export function ValuePanel(
   // 🪝 Hooks
   const [chosen, setChosen] = useState<string>();
   const [notice, setNotice] = useState<string>();
-  const values = rule?.values ?? [];
+  // Any value's are exceptions, which no input holds.
+  const values = rule?.operator === "ANY" ? [] : (rule?.values ?? []);
   const revision = useRevision(JSON.stringify(values));
 
   // 🏗 Setup
@@ -74,15 +75,21 @@ export function ValuePanel(
     values: next,
   });
   const isRequired = either === undefined && attribute.isFilteringRequired;
+  const isAny = picked?.comparison.operator === "ANY";
 
   // 💪 Handlers
   // Gives back what an input should hold again, when nothing may change.
   const write: Write = (typed) => {
     const next = [typed].flat();
-    const rest = next.join("").trim() === "" ? undefined : toRule(next);
+    const isEmpty = !isAny && next.join("").trim() === "";
+
+    const rest = isEmpty ? undefined : toRule(next);
     const written = toWrittenQuery(query, { isRequired, next: rest, rule });
     const isRefused =
-      rest === undefined && rule !== undefined && written === query;
+      isRequired &&
+      rest === undefined &&
+      rule !== undefined &&
+      written === query;
 
     setNotice(isRefused ? `${name} is required.` : undefined);
 
@@ -113,9 +120,6 @@ export function ValuePanel(
     );
   }
 
-  // Inputs are kept while the panel writes, so that the focus stays put.
-  const inputKey = `${picked.value} ${revision.count}`;
-
   return (
     <div
       className={className}
@@ -138,15 +142,18 @@ export function ValuePanel(
           </option>
         ))}
       </select>
+      {/* Kept while the panel writes, so that the focus stays put. */}
       <ValueInputs
-        key={inputKey}
+        key={`${picked.value} ${revision.count}`}
         attribute={attribute}
-        canClear={rule !== undefined && !isRequired}
+        canClear={rule !== undefined && rule.operator !== "ANY" && !isRequired}
         isAddition={rule === undefined}
+        isAny={isAny}
+        isHeld={picked.value === held}
         isRanged={picked.isRanged}
         limits={limits}
         onWrite={write}
-        probe={toRule(picked.isRanged ? ["0", "0"] : ["0"])}
+        probe={toRule(isAny ? [] : picked.isRanged ? ["0", "0"] : ["0"])}
         query={query}
         timeZone={properties.timeZone}
         values={values}
@@ -306,6 +313,8 @@ function ValueInputs({
   attribute: { name, valueType },
   canClear,
   isAddition,
+  isAny,
+  isHeld,
   isRanged,
   limits,
   onWrite,
@@ -319,6 +328,10 @@ function ValueInputs({
   canClear: boolean;
   /** Whether writing adds a rule, which a full filter has no room for. */
   isAddition: boolean;
+  /** Any value or no value, which only applies. */
+  isAny: boolean;
+  /** Whether the choice shown is the rule's own. */
+  isHeld: boolean;
   isRanged: boolean;
   limits: QueryCatalogLimits | undefined;
   onWrite: Write;
@@ -335,6 +348,18 @@ function ValueInputs({
     countFilterNodes([...(query.filtering?.rules ?? []), probe]) > maximum
       ? `Filter limit reached: ${maximum} parts.`
       : undefined;
+
+  if (isAny) {
+    return isHeld ? null : (
+      <BoundsForm
+        blocked={blocked}
+        boxes={[]}
+        onApply={() => {
+          onWrite([]);
+        }}
+      />
+    );
+  }
 
   if (valueType === "TEXT") {
     return (

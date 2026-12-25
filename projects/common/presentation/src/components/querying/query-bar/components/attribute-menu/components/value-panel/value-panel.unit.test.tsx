@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readQuery } from "../../../../../query-link/query-link.utilities";
 
@@ -66,10 +66,23 @@ const apply = (): void => {
   fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 };
 
+/** The rules a link holding these gives back. */
+const linked = (rules: unknown): unknown =>
+  readQuery(
+    { filtering: { rules: structuredClone(rules) } },
+    { layout: "table", layouts: ["table"] },
+  ).filtering?.rules;
+
+const LISTED = { operators: ["BETWEEN", "ANY"] };
+
 const offered = (): string[] =>
   screen.getAllByRole("option").map((option) => option.textContent);
 
 describe(ValuePanel, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
   it("offers the comparisons its operators allow, both ends of a between", () => {
     const rules = open({ operators: ["BETWEEN", "AT_LEAST"] });
 
@@ -410,4 +423,77 @@ describe(ValuePanel, () => {
       screen.getByRole("button", { name: "Apply" }).hasAttribute("disabled"),
     ).toBe(true);
   });
+
+  it.each([
+    ["ANY", false],
+    ["not:ANY", true],
+  ])("applies %s with no input, and a link keeps it", (value, negated) => {
+    const rules = open(LISTED);
+
+    expect(offered()).toStrictEqual([
+      "is between",
+      "is not between",
+      "any value",
+      "no value",
+    ]);
+
+    choose(value);
+
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("spinbutton")).toBeNull();
+
+    apply();
+
+    const written = [
+      {
+        field: "size",
+        ...(negated ? { negated } : {}),
+        operator: "ANY",
+        values: [],
+      },
+    ];
+
+    expect(rules()).toStrictEqual(written);
+    expect(linked(rules())).toStrictEqual(written);
+  });
+
+  it("offers every comparison while any value, and typing replaces it", () => {
+    const rules = open(LISTED, {
+      query: {
+        ...EMPTY,
+        filtering: {
+          rules: [{ field: "size", operator: "ANY", values: [] }],
+        },
+      },
+    });
+
+    expect(offered()).toStrictEqual([
+      "is between",
+      "is not between",
+      "any value",
+      "no value",
+    ]);
+
+    choose("BETWEEN");
+    apply();
+
+    // Nothing typed yet, so any value stands.
+    expect(rules()).toBeUndefined();
+
+    type("From", "3");
+    apply();
+
+    expect(rules()).toStrictEqual([
+      { field: "size", operator: "BETWEEN", values: ["3", ""] },
+    ]);
+  });
+
+  it.each(["TEXT" as const, "DATE" as const])(
+    "offers both for a %s attribute that lists ANY",
+    (valueType) => {
+      open({ operators: ["IS", "BETWEEN", "ANY"], valueType });
+
+      expect(offered().slice(-2)).toStrictEqual(["any value", "no value"]);
+    },
+  );
 });

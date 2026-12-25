@@ -28,7 +28,9 @@ export interface AttributeColumnsProperties {
   onOpen?: ((slug: string) => void) | undefined;
   /** The open root, then the open attribute. */
   open: readonly string[];
-  renderRowEnd?: ((attribute: Attribute) => ReactNode) | undefined;
+  renderRowEnd?:
+    | ((attribute: Attribute, tabIndex: number) => ReactNode)
+    | undefined;
   timeZone?: string | undefined;
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
   view: AttributeView;

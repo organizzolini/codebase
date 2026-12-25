@@ -38,6 +38,19 @@ describe(listChoices, () => {
     ).toStrictEqual(["BETWEEN", "not:BETWEEN"]);
   });
 
+  it("leaves any value in place when nothing replaces it", () => {
+    const rule: QueryFilterRule = {
+      field: "size",
+      operator: "ANY",
+      values: [],
+    };
+    const query = { ...EMPTY, filtering: { rules: [rule] } };
+
+    expect(
+      toWrittenQuery(query, { isRequired: false, next: undefined, rule }),
+    ).toBe(query);
+  });
+
   it("writes no rule when there is no rule to write or remove", () => {
     expect(
       toWrittenQuery(EMPTY, {

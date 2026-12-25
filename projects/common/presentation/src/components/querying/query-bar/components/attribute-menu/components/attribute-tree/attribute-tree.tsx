@@ -27,7 +27,9 @@ export interface AttributeTreeProperties {
   label: string;
   /** Which column this is, when it is one. */
   level?: number | undefined;
-  renderRowEnd?: ((attribute: Attribute) => ReactNode) | undefined;
+  renderRowEnd?:
+    | ((attribute: Attribute, tabIndex: number) => ReactNode)
+    | undefined;
   rows: readonly AttributeRowModel[];
   /** A row in place of them, as while values load; it can offer a retry. */
   status?: undefined | { onRetry?: (() => void) | undefined; text: string };
@@ -136,7 +138,7 @@ export function AttributeTree(
       {rows.map((row, position) => (
         <LimitedRow
           key={keys[position]}
-          end={renderRowEnd?.(row.attribute)}
+          end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
           highlighted={highlighted === position}
           icon={toIcon?.(row.attribute)}
           id={id === undefined ? undefined : `${id}-${keys[position] ?? ""}`}

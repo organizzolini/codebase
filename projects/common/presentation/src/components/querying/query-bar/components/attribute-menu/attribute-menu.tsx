@@ -56,8 +56,10 @@ export interface AttributeMenuProperties {
   opensOn?: string | undefined;
   /** With its view's own filters filled in. */
   query: QueryState;
-  /** Draws what ends an attribute's row, such as its menu. */
-  renderRowEnd?: ((attribute: Attribute) => ReactNode) | undefined;
+  /** Draws what ends a row, such as `RowActions`, given the row's tab stop. */
+  renderRowEnd?:
+    | ((attribute: Attribute, tabIndex: number) => ReactNode)
+    | undefined;
   strip: AttributeStrip;
   /** What days are picked in; the reader's own without it. */
   timeZone?: string | undefined;

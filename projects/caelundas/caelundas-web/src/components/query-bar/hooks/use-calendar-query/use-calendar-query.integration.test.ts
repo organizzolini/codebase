@@ -378,7 +378,7 @@ describe("query strips", () => {
     async function act(facetName: string, action: string): Promise<void> {
       fireEvent.click(
         within(selectStrip()).getByRole("button", {
-          name: `${facetName} options`,
+          name: facetName,
         }),
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: action }));
@@ -533,7 +533,7 @@ describe("query strips", () => {
       await expectSelect(["events"]);
 
       fireEvent.click(
-        within(selectStrip()).getByRole("button", { name: "Events options" }),
+        within(selectStrip()).getByRole("button", { name: "Events" }),
       );
       const remove = await screen.findByRole("menuitem", { name: "Remove" });
 
@@ -570,6 +570,9 @@ describe("query strips", () => {
 
       fireEvent.click(
         within(selectStrip()).getByRole("button", { name: "Name" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Replace…" }),
       );
       fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
 

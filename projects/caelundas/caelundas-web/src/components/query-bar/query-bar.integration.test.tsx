@@ -79,8 +79,8 @@ describe("folding the query strips", () => {
 
     const strip = await findStrip("select-strip");
 
-    await within(strip).findByRole("button", { name: "Start options" });
-    await foldFrom(strip, "Start options");
+    await within(strip).findByRole("button", { name: "Start" });
+    await foldFrom(strip, "Start");
 
     const count = await within(strip).findByRole("button", {
       name: /3 facets,/u,
@@ -89,14 +89,12 @@ describe("folding the query strips", () => {
     expect(count.getAttribute("aria-expanded")).toBe("false");
     expect(count.title).toBe("Name, Start, End");
     expect(within(strip).getAllByRole("button")).toHaveLength(2);
-    expect(
-      within(strip).queryByRole("button", { name: "Start options" }),
-    ).toBeNull();
+    expect(within(strip).queryByRole("button", { name: "Start" })).toBeNull();
     expect(readLink()["fold"]).toStrictEqual(["select"]);
 
     fireEvent.click(count);
 
-    await within(strip).findByRole("button", { name: "Start options" });
+    await within(strip).findByRole("button", { name: "Start" });
 
     expect(readLink()["fold"]).toBeUndefined();
     expect(within(strip).queryByTestId("strip-fold-button")).toBeNull();
@@ -193,8 +191,8 @@ describe("folding the query strips", () => {
 
     const select = await findStrip("select-strip");
 
-    await within(select).findByRole("button", { name: /Events options/u });
-    await foldFrom(select, "Events options");
+    await within(select).findByRole("button", { name: "Events" });
+    await foldFrom(select, "Events");
     await within(select).findByRole("button", { name: /2 facets,/u });
 
     expect(readLink()["fold"]).toStrictEqual(["select"]);

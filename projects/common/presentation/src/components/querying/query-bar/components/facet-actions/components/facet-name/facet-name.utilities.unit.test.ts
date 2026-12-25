@@ -1,0 +1,148 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+
+import { toFacetName } from "./facet-name.utilities";
+
+import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
+import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
+
+const EMPTY: QueryState = { display: [], layout: "table" };
+const DAY: Attribute = {
+  isDisabled: false,
+  isFilterable: true,
+  isFilteringRequired: false,
+  name: "made",
+  note: "",
+  parents: [{ order: 5, slug: "record" }],
+  slug: "made",
+  valueType: "DATE",
+};
+const index = indexAttributes([...SAMPLE_ATTRIBUTES, DAY]);
+
+const nameRule = (rule: QueryFilterRule): ReturnType<typeof toFacetName> =>
+  toFacetName(
+    index,
+    { ...EMPTY, filtering: { rules: [rule] } },
+    { at: 0, strip: "filter" },
+  );
+
+describe(toFacetName, () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    [["2025-12-01", "2025-12-31"], "Dec 1, 2025 to Dec 31, 2025"],
+    [["2025-12-01", "2026-01-31"], "Dec 1, 2025 to Jan 31, 2026"],
+    [["2026-12-01", "2027-01-31"], "Dec 1, 2026 to Jan 31, 2027"],
+    [["2027-03-01", ""], "from Mar 1, 2027"],
+    [["", "2026-03-01"], "to Mar 1"],
+    [["", ""], "value"],
+    [[], "value"],
+  ])("names the days %j with the years they need", (values, shown) => {
+    expect(
+      nameRule({ field: "made", operator: "BETWEEN", values }).values,
+    ).toBe(shown);
+  });
+
+  it("counts what a root stands for", () => {
+    const query = { ...EMPTY, grouping: { levels: ["look"] } };
+
+    expect(toFacetName(index, query, { at: 0, strip: "group" })).toStrictEqual({
+      name: "look (4)",
+      operator: undefined,
+      values: undefined,
+    });
+    // Only the attributes whose values a box can tick.
+    expect(nameRule({ field: "look", operator: "ANY", values: [] }).name).toBe(
+      "look (3)",
+    );
+  });
+
+  it("names a group level's step, and a sort level by its attribute", () => {
+    const query: QueryState = {
+      ...EMPTY,
+      grouping: { levels: ["weight-by-hundred"] },
+      sorting: { levels: [{ field: "color", order: "DESCENDING" }] },
+    };
+
+    expect(toFacetName(index, query, { at: 0, strip: "group" })).toStrictEqual({
+      name: "weight",
+      operator: "By hundred",
+      values: undefined,
+    });
+    expect(toFacetName(index, query, { at: 0, strip: "sort" }).name).toBe(
+      "color",
+    );
+  });
+
+  it.each([
+    ["IS", false, ["red"], "is any of", "red"],
+    ["IS", true, ["red", "blue"], "is none of", "red, blue"],
+    ["ALL_OF", false, ["red", "blue", "gold"], "is all of", "3 values"],
+    ["ALL_OF", true, ["red"], "is not all of", "red"],
+    ["IS", false, [], "is any of", "value"],
+    ["ANY", false, [], "any value", undefined],
+    ["ANY", true, [], "no value", undefined],
+    ["ANY", false, ["red"], "any value except", "red"],
+    ["ANY", true, ["red", "blue", "gold"], "no value except", "3 values"],
+  ] as const)(
+    "names %s negated %s over %j",
+    (operator, negated, values, words, shown) => {
+      expect(
+        nameRule({ field: "color", negated, operator, values }),
+      ).toStrictEqual({ name: "color", operator: words, values: shown });
+    },
+  );
+
+  it.each([
+    ["weight", "BETWEEN", false, ["5", "10"], "is between", "5 to 10"],
+    ["weight", "BETWEEN", false, ["5", ""], "is between", "from 5"],
+    ["weight", "BETWEEN", true, ["", "10"], "is not between", "to 10"],
+    ["weight", "AT_LEAST", false, ["5"], "is at least", "5"],
+    ["weight", "IS", true, ["5"], "is not", "5"],
+    ["label", "CONTAINS", false, ["ab"], "contains", "“ab”"],
+    ["label", "CONTAINS", true, ["ab"], "does not contain", "“ab”"],
+    [
+      "made",
+      "BETWEEN",
+      false,
+      ["2026-12-01", "2026-12-31"],
+      "is between",
+      "Dec 1 to Dec 31",
+    ],
+    ["made", "BETWEEN", false, ["2026-12-01", ""], "is between", "from Dec 1"],
+  ] as const)(
+    "names %s %s negated %s over %j",
+    (field, operator, negated, values, words, shown) => {
+      expect(nameRule({ field, negated, operator, values })).toStrictEqual({
+        name: field,
+        operator: words,
+        values: shown,
+      });
+    },
+  );
+
+  it("names what is not loaded by its slug", () => {
+    expect(
+      nameRule({ field: "tone", operator: "IS", values: ["warm"] }),
+    ).toStrictEqual({ name: "tone", operator: "is any of", values: "warm" });
+    expect(
+      nameRule({ field: "size", operator: "BETWEEN", values: ["1", ""] }),
+    ).toStrictEqual({ name: "size", operator: "is between", values: "from 1" });
+    expect(
+      toFacetName(
+        index,
+        { ...EMPTY, grouping: { levels: ["tone"] } },
+        { at: 0, strip: "group" },
+      ).name,
+    ).toBe("tone");
+  });
+});

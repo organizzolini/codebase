@@ -2,6 +2,7 @@ import { keepRequired } from "../../../../../query-link/query-link.utilities";
 import { TEXT_OPERATORS } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel.constants";
 
 import {
+  ANY_CHOICES,
   DEFAULT_OPERATORS,
   NEGATED_PREFIX,
   NUMBER_COMPARISONS,
@@ -13,12 +14,15 @@ import type { Attribute, AttributeChoice } from "../../attribute-menu.types";
 
 // 🌎 Public Functions
 
-/** The listed comparisons, their negatives, and the one a rule makes. */
+/** The listed comparisons, their negatives, any and no value, and the one a rule makes. */
 export function listChoices(
-  { operators, valueType }: Attribute,
+  { operators, valueType }: Pick<Attribute, "operators" | "valueType">,
   rule: QueryFilterRule | undefined,
 ): { choices: AttributeChoice[]; held: string | undefined } {
-  const held = rule === undefined ? undefined : toChoice(rule);
+  const held =
+    rule === undefined
+      ? undefined
+      : `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
   const isText = valueType === "TEXT";
   const isDay = valueType === "DATE" || valueType === "PERIOD";
   const allowed = new Set<string>(
@@ -61,7 +65,10 @@ export function listChoices(
     }
   }
 
-  return { choices, held };
+  return {
+    choices: allowed.has("ANY") ? [...choices, ...ANY_CHOICES] : choices,
+    held,
+  };
 }
 
 /**
@@ -80,8 +87,8 @@ export function toWrittenQuery(
     rule: QueryFilterRule | undefined;
   },
 ): QueryState {
-  // Nothing to write and nothing to remove.
-  if (next === undefined && rule === undefined) return query;
+  // Nothing to write, and nothing to remove: any value stands until replaced.
+  if (next === undefined && (!rule || rule.operator === "ANY")) return query;
 
   const rules = query.filtering?.rules ?? [];
   const written = [...rules];
@@ -103,8 +110,3 @@ export function toWrittenQuery(
 }
 
 // 🔏 Private Functions
-
-/** The choice naming a rule's comparison. */
-function toChoice({ negated, operator }: QueryFilterRule): string {
-  return negated === true ? `${NEGATED_PREFIX}${operator}` : operator;
-}

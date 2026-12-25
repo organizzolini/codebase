@@ -1,4 +1,5 @@
 import type { QueryOperator } from "../../../../query-bar.types";
+import type { AttributeChoice } from "../../attribute-menu.types";
 
 // 🔐 Private Constants
 
@@ -31,3 +32,22 @@ export const DEFAULT_OPERATORS: Readonly<
 
 /** Starts a negated comparison's choice. */
 export const NEGATED_PREFIX = "not:";
+
+/** What any value and no value read as, by their choice. */
+export const ANY_WORDS = { ANY: "any value", "not:ANY": "no value" } as const;
+
+/** Offered beside every kind of input, taking no value. */
+export const ANY_CHOICES: readonly AttributeChoice[] = [
+  {
+    comparison: { operator: "ANY" },
+    isRanged: false,
+    label: ANY_WORDS.ANY,
+    value: "ANY",
+  },
+  {
+    comparison: { negated: true, operator: "ANY" },
+    isRanged: false,
+    label: ANY_WORDS["not:ANY"],
+    value: "not:ANY",
+  },
+];

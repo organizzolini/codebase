@@ -1,0 +1,142 @@
+import { PICKING_OPERATORS } from "../../../../query-bar.constants";
+import { listChoices } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
+import { DAY, PICKING_WORDS } from "../../facet-actions.constants";
+
+import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
+import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
+import type { FacetName, FacetPlace } from "../../facet-actions.types";
+
+// 🌎 Public Functions
+
+/** A facet in words for strips, menus and sheets; what is not loaded keeps its slug. */
+export function toFacetName(
+  index: AttributeIndex,
+  query: QueryState,
+  { at, strip }: FacetPlace,
+): FacetName {
+  const rule = strip === "filter" ? query.filtering?.rules[at] : undefined;
+  const level =
+    strip === "sort"
+      ? query.sorting?.levels[at]?.field
+      : query.grouping?.levels?.[at];
+  const field = rule?.field ?? level ?? "";
+  const slug = index.steps.get(field) ?? field;
+  const attribute = index.attributes.get(slug);
+  let operator: string | undefined, values: string | undefined;
+
+  if (rule !== undefined) {
+    const isPicked =
+      attribute === undefined
+        ? PICKING_OPERATORS.has(rule.operator)
+        : (attribute.valueType ?? "CATEGORY") === "CATEGORY";
+
+    if (rule.operator === "ANY" || isPicked) {
+      ({ operator, values } = toPicked(index, rule));
+    } else {
+      // The rule's own comparison, listed or not, in the value panel's words.
+      const { choices, held } = listChoices(
+        { operators: [rule.operator], valueType: attribute?.valueType },
+        rule,
+      );
+      operator = choices.find(({ value }) => value === held)?.label;
+      values = toTyped(rule.values, attribute?.valueType);
+    }
+  } else if (strip === "group") {
+    const steps = attribute?.groupingSteps ?? [];
+
+    operator =
+      steps.length > 1
+        ? steps.find((step) => step.slug === field)?.name
+        : undefined;
+  }
+
+  return { name: toName(index, slug, strip), operator, values };
+}
+
+// 🔏 Private Functions
+
+/** An attribute's name; a root's says how many attributes it stands for. */
+function toName(
+  { attributes, children, covered }: AttributeIndex,
+  slug: string,
+  strip: FacetPlace["strip"],
+): string {
+  const attribute = attributes.get(slug);
+  const name = attribute?.name ?? slug;
+
+  if (!attribute || attribute.parents?.length) return name;
+
+  let count = 0;
+
+  for (const child of children.get(slug) ?? []) {
+    count += covered[strip].has(child.slug) ? 1 : 0;
+  }
+
+  return `${name} (${count})`;
+}
+
+/** A filter over picked values in words; any value's are its exceptions. */
+function toPicked(
+  { attributes }: AttributeIndex,
+  { negated, operator, values }: QueryFilterRule,
+): Pick<FacetName, "operator" | "values"> {
+  const names: string[] = [];
+
+  for (const value of values) {
+    names.push(attributes.get(value)?.name ?? value);
+  }
+
+  const listed =
+    names.length > 2 ? `${names.length} values` : names.join(", ") || undefined;
+  const words = PICKING_WORDS[`${negated === true ? "not:" : ""}${operator}`];
+
+  if (operator !== "ANY") return { operator: words, values: listed ?? "value" };
+
+  return {
+    operator: listed === undefined ? words : `${words} except`,
+    values: listed,
+  };
+}
+
+/** Typed or dated values in words. A day has its year unless both ends are of this one. */
+function toTyped(
+  values: readonly string[],
+  valueType: null | string | undefined,
+): string {
+  const years = new Set<string>();
+
+  for (const value of values) {
+    if (DAY.test(value)) years.add(value.slice(0, 4));
+  }
+
+  const isYearNeeded =
+    years.size > 1 || !years.has(String(new Date().getFullYear()));
+  const shown: string[] = [];
+
+  for (const value of values) {
+    let text = value;
+
+    if (DAY.test(value)) {
+      text = new Date(`${value}T00:00:00Z`).toLocaleDateString("en", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+        year: isYearNeeded ? "numeric" : undefined,
+      });
+    } else if (value !== "" && valueType === "TEXT") {
+      text = `“${value}”`;
+    }
+
+    shown.push(text);
+  }
+
+  const [from = "", to = ""] = shown;
+
+  if (!from && !to) return "value";
+
+  if (shown.length !== 2) return from;
+
+  if (from && to) return `${from} to ${to}`;
+
+  return from ? `from ${from}` : `to ${to}`;
+}
