@@ -1,22 +1,11 @@
-import { createServerFn as createServerFunction } from "@tanstack/react-start";
 import * as z from "zod/mini";
 
 import {
   AuthorEra,
-  LibraryDocument,
-  LibraryFacetsDocument,
   LibraryGroupField,
   LibrarySortDirection,
   LibrarySortField,
 } from "../../graphql/generated/operations";
-import { queryApi } from "../lexeme-card/lexeme-card.utilities";
-
-import { toFilters, toSort } from "./library-page.utilities";
-
-import type {
-  LibraryFacetsResult,
-  LibraryPageResult,
-} from "./library-page.types";
 
 // 🔐 Private Constants
 
@@ -103,43 +92,4 @@ export const librarySearchSchema = z.object({
     z.optional(z.array(librarySortEntrySchema).check(z.minLength(1))),
     (): undefined => undefined,
   ),
-});
-
-/** Validates what getLibrary is called with. */
-export const getLibraryInputSchema = z.object({
-  ...libraryFilterShape,
-  group: librarySearchSchema.shape.group,
-  limit: librarySearchSchema.shape.limit,
-  page: z.int().check(z.positive()),
-  search: z.string(),
-  sort: librarySearchSchema.shape.sort,
-});
-
-/**
- * Reads one page of the library, narrowed by a search when one is given.
- */
-export const getLibrary = createServerFunction({ method: "GET" })
-  .validator(getLibraryInputSchema)
-  .handler(async ({ data }): Promise<LibraryPageResult> => {
-    const { library } = await queryApi(LibraryDocument, {
-      filters: toFilters(data),
-      group: data.group ?? null,
-      page: data.page,
-      pageSize: data.limit ?? LIBRARY_PAGE_SIZE,
-      search: data.search,
-      sort: toSort(data),
-    });
-
-    return library;
-  });
-
-/**
- * Reads the provinces, inscription types, and materials the library offers.
- */
-export const getLibraryFacets = createServerFunction({
-  method: "GET",
-}).handler(async (): Promise<LibraryFacetsResult> => {
-  const { libraryFacets } = await queryApi(LibraryFacetsDocument, {});
-
-  return libraryFacets;
 });

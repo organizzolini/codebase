@@ -1,12 +1,18 @@
 // cspell:ignore Eclogues Maro Metamorphoses Mynors Hirtel Fasti Carmina Praefatio Prae
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { HttpResponse } from "msw";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { delay, HttpResponse } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import { lexicoApi } from "../../../testing/lexico-api";
+import { lexicoApi, toGate } from "../../../testing/lexico-api";
 import {
   AuthorEra,
   LibraryChildrenDocument,
@@ -265,6 +271,37 @@ describe("route", () => {
       screen.findByRole("heading", { level: 1 }),
     ).resolves.toBeDefined();
     expect(Route.fullPath).toBe("/library");
+  });
+
+  it("ends both reads when the page is left before they answer", async () => {
+    const signals: AbortSignal[] = [];
+    const hang = async ({
+      request,
+    }: {
+      request: Request;
+    }): Promise<undefined> => {
+      signals.push(request.signal);
+      await delay("infinite");
+    };
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, hang),
+      lexicoApi.query(LibraryFacetsDocument, hang),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    void router.navigate({ to: "/library" });
+    await waitFor(() => {
+      expect(signals).toHaveLength(2);
+    });
+    await router.navigate({ to: "/history" });
+
+    await waitFor(() => {
+      expect(signals.map((signal) => signal.aborted)).toStrictEqual([
+        true,
+        true,
+      ]);
+    });
   });
 
   it("shows Author cards with era, years, work count, but not collections", async () => {
@@ -788,5 +825,73 @@ describe("route", () => {
     expect({ ...router.state.location.search }).toStrictEqual({
       search: "Vergil",
     });
+  });
+
+  it("shows a spinner on the way in while the first read is slow", async () => {
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, async () => gate.opened),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    act(() => {
+      void router.navigate({ to: "/library" });
+    });
+
+    await expect(
+      screen.findByRole("status", { name: "Loading" }, { timeout: 3000 }),
+    ).resolves.toBeDefined();
+
+    gate.open();
+
+    await expect(screen.findByText("Vergil")).resolves.toBeDefined();
+  });
+
+  it("keeps the page and its search box while a new search is slow", async () => {
+    const router = getRouter();
+    await renderRoute(router, "/library");
+    const box = await screen.findByRole("searchbox");
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, async () => gate.opened),
+    );
+
+    act(() => {
+      void router.navigate({ search: { search: "ecl" }, to: "/library" });
+    });
+    // Past the second the router waits before it shows a spinner.
+    await act(async () => delay(1500));
+
+    expect(screen.queryByRole("status", { name: "Loading" })).toBeNull();
+    expect(screen.getByRole("searchbox")).toBe(box);
+
+    gate.open();
+
+    await waitFor(() => {
+      expect(screen.queryByText("Ovid")).toBeNull();
+    });
+  });
+
+  it("says the library did not answer, and reads again on request", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, () => HttpResponse.error(), {
+        once: true,
+      }),
+    );
+    await renderRoute(getRouter(), "/library");
+
+    await expect(
+      screen.findByText("The library could not answer. Try again in a moment."),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await expect(
+      screen.findByRole("heading", { level: 1, name: "Library" }),
+    ).resolves.toBeDefined();
+
+    log.mockRestore();
   });
 });

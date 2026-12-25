@@ -1,3 +1,13 @@
+## 0.0.22 (2026-12-25)
+
+### 🚀 Features
+
+- **configuration:** ✨ measure every website and api bundle ([#3949](https://github.com/organizzolini/codebase/pull/3949), [#3917](https://github.com/organizzolini/codebase/issues/3917))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.24
+
 ## 0.0.21 (2026-12-25)
 
 ### 🧱 Updated Dependencies

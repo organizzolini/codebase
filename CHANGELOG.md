@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.8.0](https://github.com/organizzolini/codebase/compare/v8.7.0...v8.8.0) (2026-12-25)
+
+### ✨ Features
+
+* **configuration:** ✨ measure every website and api bundle ([#3949](https://github.com/organizzolini/codebase/issues/3949)) ([344d1f0](https://github.com/organizzolini/codebase/commit/344d1f0edf272fb7d349006b42f3fff4a0eec4dd)), closes [#3917](https://github.com/organizzolini/codebase/issues/3917)
+* **enumerrans:** ✨ answer numbers and their groups from one query ([#3974](https://github.com/organizzolini/codebase/issues/3974)) ([bf8aca4](https://github.com/organizzolini/codebase/commit/bf8aca467da7f4fcf889b2e8312e7f0a122b648f)), closes [#3863](https://github.com/organizzolini/codebase/issues/3863), references [#3826](https://github.com/organizzolini/codebase/issues/3826)
+* **lexico,testing:** ✨ build the site as static files that read the API from the browser ([#3963](https://github.com/organizzolini/codebase/issues/3963)) ([342a071](https://github.com/organizzolini/codebase/commit/342a071a224642e429fc38af33fdcc99ece4bf31)), closes [#3918](https://github.com/organizzolini/codebase/issues/3918), references [#3915](https://github.com/organizzolini/codebase/issues/3915)
+* **persistence,infrastructure:** ✨ provision the lexico databases ([#3953](https://github.com/organizzolini/codebase/issues/3953)) ([d856137](https://github.com/organizzolini/codebase/commit/d856137976631aa75c11a7ae6d1e1d12fe14fbf9)), closes [#3920](https://github.com/organizzolini/codebase/issues/3920), references [#3952](https://github.com/organizzolini/codebase/issues/3952) [#3952](https://github.com/organizzolini/codebase/issues/3952) [#3920](https://github.com/organizzolini/codebase/issues/3920) [#3915](https://github.com/organizzolini/codebase/issues/3915) [#3952](https://github.com/organizzolini/codebase/issues/3952)
+
+### 🐛 Bug Fixes
+
+* **lexico:** 🐛 stop the dictionary's strips at the api's limits ([#3976](https://github.com/organizzolini/codebase/issues/3976)) ([31b7658](https://github.com/organizzolini/codebase/commit/31b7658b30d466bf11fcdeb025285cd179522b7f)), closes [#3975](https://github.com/organizzolini/codebase/issues/3975), references [#3967](https://github.com/organizzolini/codebase/issues/3967) [#3967](https://github.com/organizzolini/codebase/issues/3967) [#3967](https://github.com/organizzolini/codebase/issues/3967) [#3826](https://github.com/organizzolini/codebase/issues/3826)
+* **presentation,interface,enumerrans:** 🐛 stop the strips at the api's limits ([#3967](https://github.com/organizzolini/codebase/issues/3967)) ([483840f](https://github.com/organizzolini/codebase/commit/483840f8c5d4c4230033a94e0c75e443ce58abdb)), closes [#3966](https://github.com/organizzolini/codebase/issues/3966), references [#3826](https://github.com/organizzolini/codebase/issues/3826)
+* **presentation:** 🐛 bring a resized heading back into view on a slow page ([#3965](https://github.com/organizzolini/codebase/issues/3965)) ([1e952dc](https://github.com/organizzolini/codebase/commit/1e952dcb21cf73c978344513f9eec15c7b02ec44)), closes [#3964](https://github.com/organizzolini/codebase/issues/3964), references [#3949](https://github.com/organizzolini/codebase/issues/3949) [#3952](https://github.com/organizzolini/codebase/issues/3952)
+
+### ♻️ Code Refactoring
+
+* **infrastructure:** ♻️ give each project its own terraform ([#3952](https://github.com/organizzolini/codebase/issues/3952)) ([002491b](https://github.com/organizzolini/codebase/commit/002491b701a5d861881c0a4e442dacef6e893da3)), closes [#3919](https://github.com/organizzolini/codebase/issues/3919), references [#3915](https://github.com/organizzolini/codebase/issues/3915)
+
 ## [8.7.0](https://github.com/organizzolini/codebase/compare/v8.6.0...v8.7.0) (2026-12-25)
 
 ### ✨ Features

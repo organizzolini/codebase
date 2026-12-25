@@ -230,7 +230,7 @@ signal? })`, which throws an `ApiError` with `message`, `code` and `status`.
 `createQueryClient` makes a TanStack Query client that keeps each read and sends a
 network failure, a status of 500 or above, or an `INTERNAL_SERVER_ERROR` twice
 more, never what the API refuses. `isPassingFailure(error)` is that rule, for code
-that reads the API behind a server function. Make one per router, so that no two server
+that reads the API outside the query client. Make one per router, so that no two server
 requests share a client.
 
 ### Theming Strategy

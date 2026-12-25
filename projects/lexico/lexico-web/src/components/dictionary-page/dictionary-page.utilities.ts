@@ -6,13 +6,18 @@ import {
   findUnknownSlug,
   readQuery,
   SEARCH_EITHER,
-  toLevelOptions,
-  toPathKey,
   toQueryInput,
-  toRowsOptions,
 } from "@codebase/presentation";
 
 import {
+  DictionaryCatalogDocument,
+  DictionaryLemmasDocument,
+  DictionaryLevelDocument,
+  LexemeCardDocument,
+} from "../../graphql/generated/operations";
+import { READ_TIME_LIMIT } from "../lexeme-card/lexeme-card.constants";
+import {
+  readApi,
   toLexemeForms,
   toLexemeResult,
 } from "../lexeme-card/lexeme-card.utilities";
@@ -20,17 +25,11 @@ import {
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   ADDED_SORTS,
-  AHEAD_MAXIMUM_READS,
-  AHEAD_TIME_LIMIT,
+  CATALOG_TIME_LIMIT,
   DEFAULT_LAYOUT,
   DEFAULT_SELECTING,
   DEFAULT_SORT,
-  getDictionaryCatalog,
-  getDictionaryLemmas,
-  getDictionaryLevel,
-  getLexemeForms,
   LAYOUTS,
-  NOUN,
   OPERATORS,
   SEARCH_WAYS,
   STRIPS,
@@ -41,7 +40,6 @@ import type {
   QueryInput,
 } from "../../graphql/generated/operations";
 import type {
-  ApiAnswer,
   LexemeFormRow,
   LexemeResult,
   ResultNode,
@@ -52,7 +50,6 @@ import type {
   QueryCatalog,
   QueryFailureDescription,
   QueryLevelAnswer,
-  QueryReadSettings,
   QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
@@ -82,8 +79,15 @@ export function findSearch({
 }
 
 /** A lemma's inflected forms, read when its table is first opened. */
-export async function loadForms(id: string): Promise<LexemeFormRow[]> {
-  const { lexeme } = unwrap(await getLexemeForms({ data: { id } }));
+export async function loadForms(
+  id: string,
+  signal?: AbortSignal,
+): Promise<LexemeFormRow[]> {
+  const { lexeme } = await readApi(
+    LexemeCardDocument,
+    { id },
+    { signal, timeLimit: READ_TIME_LIMIT },
+  );
 
   if (lexeme === null) return [];
 
@@ -99,35 +103,16 @@ export async function readCatalog(
   return queryClient.query(toCatalogOptions());
 }
 
-/** The catalog, and on a server what the link opens, read into the client. */
-export async function readDictionary(
-  queryClient: QueryClient,
-  search: Record<string, unknown>,
-): Promise<void> {
-  const catalog = await readCatalog(queryClient);
-  const value = validateDictionarySearch(search);
-
-  // In the browser the strips show at once, and the page reads for itself.
-  if (!import.meta.env.SSR || toUnknownError(catalog, value)) return;
-
-  await prefetchResults(queryClient, {
-    noun: NOUN,
-    pageSizes: catalog.pageSizes,
-    value: toShownQuery(value),
-  });
-}
-
 /** One page of the headings at a path. */
 export async function readLevel(
   query: QueryState,
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryLevelAnswer> {
-  const { dictionaryLevel } = unwrap(
-    await getDictionaryLevel({
-      ...read,
-      data: { query: toApiQuery(query, path) },
-    }),
+  const { dictionaryLevel } = await readApi(
+    DictionaryLevelDocument,
+    { query: toApiQuery(query, path) },
+    { signal: read.signal, timeLimit: READ_TIME_LIMIT },
   );
 
   return {
@@ -142,12 +127,12 @@ export async function readRows(
   path: readonly string[],
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryRowsAnswer<LexemeResult>> {
-  const { dictionaryLemmas } = unwrap(
-    await getDictionaryLemmas({
-      ...read,
-      data: { query: toApiQuery(query, path) },
-    }),
+  const { dictionaryLemmas } = await readApi(
+    DictionaryLemmasDocument,
+    { query: toApiQuery(query, path) },
+    { signal: read.signal, timeLimit: READ_TIME_LIMIT },
   );
+
   return {
     rows: dictionaryLemmas.lemmas.map((lemma) =>
       toLemmaResult(lemma, findSearch(query).toLowerCase()),
@@ -159,7 +144,15 @@ export async function readRows(
 /** The query options of the query bar's catalog. */
 export function toCatalogOptions(): CatalogOptions {
   return {
-    queryFn: async () => unwrap(await getDictionaryCatalog()).dictionaryCatalog,
+    queryFn: async ({ signal }) => {
+      const { dictionaryCatalog } = await readApi(
+        DictionaryCatalogDocument,
+        {},
+        { signal, timeLimit: CATALOG_TIME_LIMIT },
+      );
+
+      return dictionaryCatalog;
+    },
     queryKey: ["dictionary-catalog"],
     select: toQueryCatalog,
   };
@@ -249,72 +242,6 @@ export function validateDictionarySearch(
 
 // 🔏 Private Functions
 
-/**
- * Reads into a server's client what a query shows first: a level of headings at
- * a time down the open ones, then their rows. Failed, late and excess reads are
- * left to the page.
- */
-async function prefetchResults(
-  queryClient: QueryClient,
-  settings: QueryReadSettings,
-): Promise<void> {
-  const depth = settings.value.grouping?.levels?.length ?? 0;
-  let readsLeft = AHEAD_MAXIMUM_READS;
-  const late = new AbortController();
-  const timer = setTimeout(() => {
-    late.abort();
-    void queryClient.cancelQueries({ queryKey: [NOUN] });
-  }, AHEAD_TIME_LIMIT);
-  let paths: (readonly string[])[] = [[]];
-
-  // A level at a time, in loops, keeps the call stacks shallow.
-  for (
-    let reached = 0;
-    reached <= depth && !late.signal.aborted;
-    reached += 1
-  ) {
-    const asked = paths.slice(0, readsLeft);
-    readsLeft -= asked.length;
-    const opened: (readonly string[])[] = [];
-    const reads: Promise<unknown>[] = [];
-
-    for (const path of asked) {
-      // Asked once: a retry is the page's.
-      reads.push(
-        reached < depth
-          ? queryClient
-              .query({
-                ...toLevelOptions({ ...settings, readLevel }, path),
-                retry: false,
-              })
-              .then(({ headings }) => {
-                for (const { filter } of headings) {
-                  const child = [...path, filter];
-
-                  if (settings.value.open?.[toPathKey(child)] !== undefined) {
-                    opened.push(child);
-                  }
-                }
-              })
-          : queryClient.query({
-              ...toRowsOptions({ ...settings, readRows }, path),
-              retry: false,
-            }),
-      );
-    }
-
-    await Promise.allSettled(reads);
-    paths = opened;
-  }
-
-  clearTimeout(timer);
-  // What has no answer is not drawn, nor its error sent to the browser.
-  queryClient.removeQueries({
-    predicate: ({ state }) => state.status !== "success",
-    queryKey: [NOUN],
-  });
-}
-
 /** The API's query for one heading's page. */
 function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
   const { selecting, ...query } = toQueryInput(state);
@@ -387,11 +314,4 @@ function toResultNode(lemma: ApiLemma): ResultNode {
     }),
     source: match?.source ?? "",
   };
-}
-
-/** A server function's data, its refusal thrown here, with its code. */
-function unwrap<Result>(answer: ApiAnswer<Result>): Result {
-  if ("data" in answer) return answer.data;
-
-  throw new ApiError(answer.message, answer.code);
 }

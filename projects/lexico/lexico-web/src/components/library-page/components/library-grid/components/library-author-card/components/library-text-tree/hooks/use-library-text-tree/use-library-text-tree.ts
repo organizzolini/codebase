@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { LIBRARY_RANGE_SIZE } from "../../library-text-tree-api.constants";
+import { LIBRARY_RANGE_SIZE } from "../../library-text-tree.constants";
 import { useTitleNumerals } from "../use-title-numerals/use-title-numerals";
 
 import type { LibraryTextRow } from "../../../../../../../../library-page.types";

@@ -1,15 +1,20 @@
 /* cspell:words operaque */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LibraryFacetsDocument } from "../../graphql/generated/operations";
+import { ApiError } from "@codebase/presentation";
 
-import { DEFAULT_LEXICO_API_URL } from "./lexeme-card.constants";
+import { LibraryFacetsDocument } from "../../graphql/generated/operations";
 import {
-  answerApi,
+  DEFAULT_LEXICO_API_URL,
+  lexicoApiUrlSchema,
+} from "../../lexico-web.constants";
+
+import { queryApi } from "./lexeme-card.constants";
+import {
   chooseHeading,
   describeFrequency,
   matchForms,
-  queryApi,
+  readApi,
   toLexemeForms,
 } from "./lexeme-card.utilities";
 
@@ -45,10 +50,28 @@ const amo: LexemeFormRow = {
 
 /** Stands in for `fetch`, answering with the body a GraphQL API would. */
 function answerWith(body: unknown): ReturnType<typeof vi.fn> {
-  const fetchStandIn = vi.fn(() => ({ json: () => body }));
+  const fetchStandIn = vi.fn<() => unknown>(() => ({
+    json: () => body,
+    status: 200,
+  }));
   vi.stubGlobal("fetch", fetchStandIn);
 
   return fetchStandIn;
+}
+
+/** Stands in for a `fetch` that answers nothing until its signal aborts. */
+function neverAnswer(): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async (_url: string, { signal }: { signal: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener("abort", () => {
+            reject(signal.reason as Error);
+          });
+        }),
+    ),
+  );
 }
 
 describe("lexeme card utilities", () => {
@@ -119,12 +142,15 @@ describe("lexeme card utilities", () => {
     });
   });
 
-  describe(answerApi, () => {
+  describe(readApi, () => {
     const words = "The dictionary could not answer. Try again in a moment.";
 
     /** Reads under a time limit, as the dictionary does. */
-    async function answer(timeLimit = 1000): Promise<unknown> {
-      return answerApi(LibraryFacetsDocument, {}, timeLimit);
+    async function answer(
+      timeLimit = 1000,
+      signal?: AbortSignal,
+    ): Promise<unknown> {
+      return readApi(LibraryFacetsDocument, {}, { signal, timeLimit });
     }
 
     it("passes on the API's refusal, with its code", async () => {
@@ -132,10 +158,9 @@ describe("lexeme card utilities", () => {
         errors: [{ extensions: { code: "NOT_FOUND" }, message: "No mood." }],
       });
 
-      await expect(answer()).resolves.toStrictEqual({
-        code: "NOT_FOUND",
-        message: "No mood.",
-      });
+      await expect(answer()).rejects.toStrictEqual(
+        new ApiError("No mood.", "NOT_FOUND", 200),
+      );
     });
 
     it.each<[string, string | undefined, () => unknown]>([
@@ -208,49 +233,56 @@ describe("lexeme card utilities", () => {
           status: 200,
         }),
       ],
-    ])("hides %s, logging it on the server", async (_, code, respond) => {
+    ])("hides %s, logging it", async (_, code, respond) => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
       vi.stubGlobal("fetch", vi.fn(respond));
 
-      await expect(answer()).resolves.toStrictEqual({ code, message: words });
+      await expect(answer()).rejects.toStrictEqual(new ApiError(words, code));
       expect(log).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
 
       log.mockRestore();
     });
 
-    it("asks nothing of an address that is not one, naming it only in the log", async () => {
+    it("names the subject a page gives it", async () => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.stubEnv("LEXICO_API_URL", "file:///etc/passwd");
-      const fetchStandIn = answerWith({ data: {} });
+      answerWith({});
 
-      await expect(answer()).resolves.toStrictEqual({
-        code: undefined,
-        message: words,
-      });
-      expect(fetchStandIn).not.toHaveBeenCalled();
+      await expect(
+        readApi(
+          LibraryFacetsDocument,
+          {},
+          { subject: "The library", timeLimit: 1000 },
+        ),
+      ).rejects.toThrow("The library could not answer. Try again in a moment.");
 
       log.mockRestore();
     });
 
     it("ends a read at its time limit, and says so", async () => {
       const log = vi.spyOn(console, "error").mockImplementation(() => {});
-      vi.stubGlobal(
-        "fetch",
-        vi.fn(
-          async (_url: string, { signal }: { signal: AbortSignal }) =>
-            new Promise((_resolve, reject) => {
-              signal.addEventListener("abort", () => {
-                reject(signal.reason as Error);
-              });
-            }),
+      neverAnswer();
+
+      await expect(
+        answer(5, new AbortController().signal),
+      ).rejects.toStrictEqual(
+        new ApiError(
+          "The dictionary took too long to answer. Try again in a moment.",
+          undefined,
         ),
       );
 
-      await expect(answer(5)).resolves.toStrictEqual({
-        code: undefined,
-        message:
-          "The dictionary took too long to answer. Try again in a moment.",
-      });
+      log.mockRestore();
+    });
+
+    it("ends a read its caller leaves, with no error of its own", async () => {
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      neverAnswer();
+      const caller = new AbortController();
+      const read = answer(1000, caller.signal);
+      caller.abort();
+
+      await expect(read).rejects.toBe(caller.signal.reason);
+      expect(log).not.toHaveBeenCalled();
 
       log.mockRestore();
     });
@@ -279,8 +311,7 @@ describe("lexeme card utilities", () => {
   });
 
   describe(queryApi, () => {
-    it("posts the query to the lexico API and returns its data", async () => {
-      vi.stubEnv("LEXICO_API_URL", undefined);
+    it("posts to the default address and returns the data", async () => {
       const fetchStandIn = answerWith({ data: { libraryFacets: {} } });
 
       await expect(queryApi(LibraryFacetsDocument, {})).resolves.toStrictEqual({
@@ -292,37 +323,29 @@ describe("lexeme card utilities", () => {
       );
     });
 
-    it("posts to the address it is given", async () => {
-      vi.stubEnv("LEXICO_API_URL", "https://api.example.test/graphql");
+    it("reads its address from VITE_LEXICO_API_URL", async () => {
+      vi.stubEnv("VITE_LEXICO_API_URL", "https://api.example.test/graphql");
+      vi.resetModules();
       const fetchStandIn = answerWith({ data: {} });
+      const configured = await import("./lexeme-card.constants");
 
-      await queryApi(LibraryFacetsDocument, {});
+      await configured.queryApi(LibraryFacetsDocument, {});
 
       expect(fetchStandIn).toHaveBeenCalledWith(
         "https://api.example.test/graphql",
         expect.anything(),
       );
     });
+  });
 
-    it.each(["", "api.example.test", "file:///etc/passwd"])(
-      "refuses %j as the address, asking nothing",
-      async (address) => {
-        vi.stubEnv("LEXICO_API_URL", address);
-        const fetchStandIn = answerWith({ data: {} });
-
-        await expect(queryApi(LibraryFacetsDocument, {})).rejects.toThrow(
-          "LEXICO_API_URL",
+  describe("the API's address", () => {
+    it.each(["", "api.example.test", "file:///etc/passwd", "ftp://a.test"])(
+      "refuses %j",
+      (address) => {
+        expect(() => lexicoApiUrlSchema.parse(address)).toThrow(
+          "VITE_LEXICO_API_URL",
         );
-        expect(fetchStandIn).not.toHaveBeenCalled();
       },
     );
-
-    it("throws the first error the API reports", async () => {
-      answerWith({ errors: [{ message: "no such field" }] });
-
-      await expect(queryApi(LibraryFacetsDocument, {})).rejects.toThrow(
-        "no such field",
-      );
-    });
   });
 });

@@ -12,7 +12,9 @@ export type ApiLemma =
 
 /** The query options of the query bar's catalog. */
 export interface CatalogOptions {
-  queryFn: () => Promise<DictionaryCatalogQuery["dictionaryCatalog"]>;
+  queryFn: (
+    context: Readonly<{ signal: AbortSignal }>,
+  ) => Promise<DictionaryCatalogQuery["dictionaryCatalog"]>;
   queryKey: readonly string[];
   select: (
     catalog: DictionaryCatalogQuery["dictionaryCatalog"],

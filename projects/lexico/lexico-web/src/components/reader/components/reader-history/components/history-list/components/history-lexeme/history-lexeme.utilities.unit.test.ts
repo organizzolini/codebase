@@ -8,15 +8,15 @@ import {
   toLemma,
 } from "../../../../../../../../../testing/dictionary-api";
 
-import { findHistoryLexeme } from "./history-lexeme.utilities";
+import { getHistoryLexeme } from "./history-lexeme.utilities";
 
 describe("history-lexeme", () => {
-  describe(findHistoryLexeme, () => {
+  describe(getHistoryLexeme, () => {
     it("reads the lexeme an entry recorded, without a search", async () => {
       const api = serveDictionaryApi();
 
       await expect(
-        findHistoryLexeme({ lexemeId: "arma", word: "Arma" }),
+        getHistoryLexeme({ lexemeId: "arma", word: "Arma" }),
       ).resolves.toMatchObject({ id: "arma", match: { kind: "exact-form" } });
       expect(api.lemmaRequests).toHaveLength(0);
     });
@@ -25,22 +25,38 @@ describe("history-lexeme", () => {
       const api = serveDictionaryApi();
       api.lemmas = [toLemma("rosa", { match: FUZZY_MATCH })];
 
-      await expect(findHistoryLexeme({ word: "rosam" })).resolves.toMatchObject(
-        {
-          id: "rosa",
-          match: { distance: 1, kind: "fuzzy" },
-        },
-      );
+      await expect(getHistoryLexeme({ word: "rosam" })).resolves.toMatchObject({
+        id: "rosa",
+        match: { distance: 1, kind: "fuzzy" },
+      });
       expect(api.lemmaRequests[0]?.query.filtering?.root).toStrictEqual({
         condition: { field: "text", operator: "MATCHES", values: ["rosam"] },
       });
+    });
+
+    it("shows nothing for a blank word with no lexeme, without a search", async () => {
+      const api = serveDictionaryApi();
+
+      await expect(getHistoryLexeme({ word: "  " })).resolves.toBeNull();
+      expect(api.lemmaRequests).toHaveLength(0);
     });
 
     it("finds nothing for a word the dictionary lacks", async () => {
       const api = serveDictionaryApi();
       api.lemmas = [];
 
-      await expect(findHistoryLexeme({ word: "xyz" })).resolves.toBeNull();
+      await expect(getHistoryLexeme({ word: "xyz" })).resolves.toBeNull();
+    });
+
+    it("abandons either read when the reader leaves", async () => {
+      const gone = AbortSignal.abort();
+
+      await expect(
+        getHistoryLexeme({ lexemeId: "arma", word: "Arma" }, gone),
+      ).rejects.toBe(gone.reason);
+      await expect(getHistoryLexeme({ word: "rosam" }, gone)).rejects.toBe(
+        gone.reason,
+      );
     });
   });
 });

@@ -23,7 +23,7 @@ export type AuthorResolvedField = "texts";
 
 /** One parent's page of batched children, such as `tokens(first: 20)`. */
 export interface ConnectionRequest {
-  readonly pagination: PaginationParameters;
+  readonly pagination: RelationPagination;
   readonly parentId: string;
 }
 
@@ -42,6 +42,7 @@ export interface PartitionBounds {
 /** One parent's counts: all children, those between cursors, and before. */
 export interface PartitionCounts {
   readonly beforeCount: number;
+  readonly throughCount: number;
   readonly totalCount: number;
   readonly windowCount: number;
 }
@@ -68,6 +69,12 @@ export interface PartitionedConnectionQuery<Entity extends IdentifiedEntity> {
 /** The row a cursor names in a partitioned connection, and its parent. */
 export interface PartitionedCursorPosition extends CursorPosition {
   readonly parentId: string;
+}
+
+/** One parent's page, which `first` may run on past its count. */
+export interface RelationPagination extends PaginationParameters {
+  /** The sort key, such as a line index, a `first` page reaches. */
+  readonly throughIndex?: null | number;
 }
 
 /** A text's previous and next sibling ids, null at either end. */

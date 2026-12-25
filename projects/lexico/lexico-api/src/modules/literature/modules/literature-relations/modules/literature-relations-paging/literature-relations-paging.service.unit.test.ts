@@ -136,6 +136,7 @@ describe(LiteratureRelationsPagingService, () => {
         {
           beforeCount: "0",
           parentId: "parent",
+          throughCount: "0",
           totalCount: "1",
           windowCount: "1",
         },

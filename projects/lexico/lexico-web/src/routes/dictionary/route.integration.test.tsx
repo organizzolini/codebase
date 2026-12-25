@@ -1,21 +1,13 @@
 /* cspell:words rosae */
 
-import { QueryClient } from "@tanstack/react-query";
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { createElement } from "react";
-import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
 import { serveDictionaryApi, toLemma } from "../../../testing/dictionary-api";
-import {
-  readCatalog,
-  toSearchQuery,
-} from "../../components/dictionary-page/dictionary-page.utilities";
 import { getRouter } from "../../router";
 
 import { Route } from "./route";
@@ -66,21 +58,6 @@ async function pickLayout(name: string): Promise<void> {
   fireEvent.click(await screen.findByRole("treeitem", { name }));
 }
 
-/** The router of one server request, its link read. */
-async function readOnServer(
-  href: string,
-): Promise<ReturnType<typeof getRouter>> {
-  vi.stubEnv("SSR", true);
-  const router = getRouter();
-  router.update({
-    ...router.options,
-    history: createMemoryHistory({ initialEntries: [href] }),
-  });
-  await router.load();
-
-  return router;
-}
-
 /** The path and page of each read of rows. */
 function rowReads(api: ReturnType<typeof serveDictionaryApi>): string[] {
   return api.lemmaRequests.map(
@@ -94,10 +71,6 @@ function strip(name: string): HTMLElement {
 }
 
 describe("route", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("renders its page", async () => {
     serveDictionaryApi();
     await renderRoute(getRouter(), "/dictionary");
@@ -106,14 +79,6 @@ describe("route", () => {
       screen.findByRole("heading", { level: 1 }),
     ).resolves.toBeDefined();
     expect(Route.fullPath).toBe("/dictionary");
-  });
-
-  it("gives each server request a query client of its own", () => {
-    // The server calls `getRouter` once per request.
-    const { queryClient } = getRouter().options.context;
-
-    expect(queryClient).toBeInstanceOf(QueryClient);
-    expect(getRouter().options.context.queryClient).not.toBe(queryClient);
   });
 
   it("shows the lemmas, under a title and a description", async () => {
@@ -182,89 +147,6 @@ describe("route", () => {
     );
     expect(api.levelRequests).toHaveLength(1);
     expect(screen.getByRole("searchbox")).toHaveProperty("value", "rosa");
-  });
-
-  it("draws a shared link's open groups in the server's HTML", async () => {
-    const api = serveDictionaryApi();
-    vi.stubEnv("SSR", true);
-    const router = getRouter();
-    await renderRoute(router, "/history");
-    await act(async () => {
-      await router.navigate({ href: link(SHARED) });
-    });
-    const reads = api.lemmaRequests.length;
-
-    const html = renderToString(createElement(RouterProvider, { router }));
-
-    expect(html).toContain("rosa, rosae");
-    expect(html).toContain("Verb");
-    expect(html.match(/scope="row"/gu)).toHaveLength(2);
-    // The total, on the first drawing.
-    expect(html).toContain("1 to 2 of 2");
-    expect(api.lemmaRequests).toHaveLength(reads);
-    await settleGraphqlMockServer();
-  });
-
-  it("asks in the browser for nothing the server read", async () => {
-    serveDictionaryApi();
-    const server = await readOnServer(link(SHARED));
-    const sent = await server.options.dehydrate?.();
-    const request = vi.spyOn(globalThis, "fetch");
-    vi.stubEnv("SSR", false);
-    const browser = getRouter();
-
-    await browser.options.hydrate?.(structuredClone(sent ?? {}));
-    await renderRoute(browser, link(SHARED));
-
-    await waitFor(() => {
-      expect(screen.getAllByRole("rowheader")).toHaveLength(2);
-    });
-    expect(request).not.toHaveBeenCalled();
-  });
-
-  it("keeps two requests' reads apart", async () => {
-    serveDictionaryApi();
-    const [first, second] = await Promise.all(
-      ["amo", "rex"].map(async (text) =>
-        readOnServer(link({ filtering: toSearchQuery(text).filtering })),
-      ),
-    );
-    const sent = JSON.stringify(await first?.options.dehydrate?.());
-    const other = JSON.stringify(await second?.options.dehydrate?.());
-
-    expect(sent).toContain("amo");
-    expect(sent).not.toContain("rex");
-    expect(other).toContain("rex");
-    expect(other).not.toContain("amo");
-  });
-
-  it("asks in the browser for what the server could not read, and says why", async () => {
-    const api = serveDictionaryApi();
-    const server = getRouter();
-    await readCatalog(server.options.context.queryClient);
-    api.fail("password is hunter2", "NOT_FOUND");
-    vi.stubEnv("SSR", true);
-    server.update({
-      ...server.options,
-      history: createMemoryHistory({ initialEntries: ["/dictionary"] }),
-    });
-    await server.load();
-
-    const html = renderToString(
-      createElement(RouterProvider, { router: server }),
-    );
-    const sent = await server.options.dehydrate?.();
-
-    expect(html).not.toContain("hunter2");
-    expect(JSON.stringify(sent)).not.toContain("hunter2");
-
-    vi.stubEnv("SSR", false);
-    const browser = getRouter();
-    await browser.options.hydrate?.(structuredClone(sent ?? {}));
-    await renderRoute(browser, "/dictionary");
-
-    await expect(screen.findByText(/hunter2/u)).resolves.toBeDefined();
-    await settleGraphqlMockServer();
   });
 
   it("keeps each search in the history, a repeat moved to the top", async () => {
@@ -358,9 +240,8 @@ describe("route", () => {
     ).resolves.toBeDefined();
   });
 
-  it("shows the strips while the rows are slow, in the browser", async () => {
+  it("shows the strips while the rows are slow", async () => {
     const api = serveDictionaryApi();
-    vi.stubEnv("SSR", false);
     const router = getRouter();
     await renderRoute(router, "/history");
     const release = api.hold();

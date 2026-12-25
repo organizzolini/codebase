@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef as useReference, useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
 import { LibraryTextTree } from "./components/library-text-tree/library-text-tree";
-import { LIBRARY_WORKS_PAGE_SIZE } from "./components/library-text-tree/library-text-tree-api.constants";
-import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.constants";
+import { LIBRARY_WORKS_PAGE_SIZE } from "./components/library-text-tree/library-text-tree.constants";
+import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.utilities";
 
 import type {
   LibraryAuthorRow,
@@ -43,6 +43,7 @@ export function LibraryAuthorTexts(
   );
   const [isLoading, setIsLoading] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
+  const leaving = useReference<AbortController>(null);
 
   // 🏗 Setup
   const works = [...row.works, ...more];
@@ -53,20 +54,34 @@ export function LibraryAuthorTexts(
     setIsLoading(true);
     setHasFailed(false);
 
+    const signal = leaving.current?.signal;
+
     try {
-      const loaded = await getLibraryWorks({
-        data: { ...query, authorId: row.author.id, page: page + 1 },
-      });
+      const loaded = await getLibraryWorks(
+        { ...query, authorId: row.author.id, page: page + 1 },
+        signal,
+      );
       setMore((current) => [...current, ...loaded.texts]);
       setPage(page + 1);
+      setIsLoading(false);
     } catch {
+      if (signal?.aborted === true) return;
+
       setHasFailed(true);
-    } finally {
       setIsLoading(false);
     }
   };
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    const controller = new AbortController();
+
+    leaving.current = controller;
+
+    return (): void => {
+      controller.abort();
+    };
+  }, [leaving]);
 
   // 🏁 Early Returns
 

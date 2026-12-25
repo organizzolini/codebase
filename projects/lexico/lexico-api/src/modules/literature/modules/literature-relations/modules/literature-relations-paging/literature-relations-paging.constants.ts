@@ -7,6 +7,7 @@ import type { PartitionCounts } from "../../../../literature.types";
 /** A parent with no children counts nothing. */
 export const EMPTY_PARTITION_COUNTS: PartitionCounts = {
   beforeCount: 0,
+  throughCount: 0,
   totalCount: 0,
   windowCount: 0,
 };
