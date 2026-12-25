@@ -138,10 +138,9 @@ export class LibraryCommand extends CommandRunner {
   }
 
   /**
-   * Loads one source, then stores what it loaded. A source that fails to load
-   * stores and removes nothing; a failed save stops the run.
+   * Loads and stores one source, keeping its texts if loading fails.
    *
-   * @returns Whether it failed to load.
+   * @returns Whether loading failed.
    */
   private async processProvider(args: {
     current: number;

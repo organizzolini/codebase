@@ -50,9 +50,9 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
-   * Stores one chunk. A failed one keeps its row, and the run goes on.
+   * Stores one chunk; failure keeps its row.
    *
-   * @returns Whether it was stored, or "end" past the last record.
+   * @returns Whether stored, or "end" past the last record.
    */
   private async downloadChunk(start: number): Promise<"end" | boolean> {
     this.logger.info("📥 Fetching records", undefined, {

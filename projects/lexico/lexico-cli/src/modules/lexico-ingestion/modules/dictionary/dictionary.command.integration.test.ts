@@ -130,7 +130,7 @@ describe("dictionary command", { timeout: 60_000 }, () => {
     await dataSource.query("DELETE FROM lexico.words");
   };
 
-  /** How many rows each table holds, and how many belong to no lexeme. */
+  /** Each table's row count, and its rows without a lexeme. */
   const rowCounts = async (): Promise<Record<string, string>> => {
     const [counts] = await dataSource.query<Record<string, string>[]>(
       `SELECT ${[
@@ -353,7 +353,7 @@ describe("dictionary command", { timeout: 60_000 }, () => {
     ]);
   });
 
-  /** A page with a meaning of its own that also names another word. */
+  /** A page with its own meaning, also naming another word. */
   const naming = (
     word: string,
     otherMeaning: string,

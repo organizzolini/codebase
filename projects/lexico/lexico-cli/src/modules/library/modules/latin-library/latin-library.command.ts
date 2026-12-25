@@ -106,9 +106,8 @@ export class LatinLibraryCommand extends CommandRunner {
   }
 
   /**
-   * The page at a URL, stored as it is fetched; one that cannot be fetched
-   * keeps its row, whose links are still followed. A page this run already
-   * holds reads as empty.
+   * Fetches and stores a page. A failed fetch keeps its row, still followed;
+   * one already held reads empty.
    */
   private async fetchAndStorePage(
     url: URL,
@@ -132,9 +131,9 @@ export class LatinLibraryCommand extends CommandRunner {
   }
 
   /**
-   * Fetches a page every author is listed by, and stores it.
+   * Fetches and stores a page listing authors.
    *
-   * @throws When it cannot be fetched, as the authors it names would be missed.
+   * @throws When the fetch fails, as its authors would be missed.
    */
   private async fetchListingPage(
     urlString: string,

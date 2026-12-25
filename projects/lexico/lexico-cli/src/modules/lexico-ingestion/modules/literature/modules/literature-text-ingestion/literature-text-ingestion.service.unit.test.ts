@@ -4,6 +4,8 @@ import { Author, Text } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { IngestionRunService } from "../../../../../ingestion-run/ingestion-run.service";
+
 import { LiteratureTextIngestionService } from "./literature-text-ingestion.service";
 
 import type { IngestTextArguments, LibraryEntry } from "../../literature.types";
@@ -14,7 +16,9 @@ describe(LiteratureTextIngestionService, () => {
   let logger: DeepMocked<LoggerService>;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(LiteratureTextIngestionService);
+    const built = await buildTestingModule(LiteratureTextIngestionService, {
+      providers: [IngestionRunService],
+    });
 
     service = built.instance;
     logger = built.mock(LoggerService);
@@ -23,13 +27,19 @@ describe(LiteratureTextIngestionService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       LiteratureTextIngestionService,
+      {
+        providers: [IngestionRunService],
+      },
     );
 
     expect(instance).toBeInstanceOf(LiteratureTextIngestionService);
   });
 
   it("sets logger context during construction", () => {
-    const initializedService = new LiteratureTextIngestionService(logger);
+    const initializedService = new LiteratureTextIngestionService(
+      logger,
+      new IngestionRunService(),
+    );
 
     expect(initializedService).toBeDefined();
     expect(logger.setContext).toHaveBeenCalledWith(

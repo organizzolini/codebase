@@ -58,7 +58,7 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
   let dataSource: DataSource;
   let command: WiktionaryCommand;
   let info: MockInstance<LoggerService["info"]>;
-  /** How each word's article answers; a word not named has a plain one. */
+  /** Each word's article answer; unnamed words get a plain one. */
   let answers: Record<string, () => Response>;
   /** The category whose listing cannot be fetched. */
   let failing: string;

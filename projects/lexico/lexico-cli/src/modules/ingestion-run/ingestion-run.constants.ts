@@ -12,5 +12,5 @@ export const LOST_CONNECTION_MESSAGE =
 /** A socket's error code, as `ECONNREFUSED`, but not Node's own `ERR_`. */
 export const SOCKET_ERROR_CODE = /^E(?!RR_)[A-Z_]+$/;
 
-/** SQLSTATE classes that reject the data sent: cardinality, data, integrity, limits. */
+/** Error code classes that reject the data sent: cardinality, data, integrity, limits. */
 export const REJECTED_DATA_CODE_CLASSES = new Set(["21", "22", "23", "54"]);

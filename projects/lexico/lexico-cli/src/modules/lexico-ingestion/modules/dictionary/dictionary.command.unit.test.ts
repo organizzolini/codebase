@@ -12,6 +12,7 @@ import {
   runCommandLine,
 } from "../../../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../../../testing/mocks";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
@@ -63,6 +64,7 @@ describe(DictionaryCommand, () => {
   let logger: BuiltTestingModule<DictionaryCommand>["logger"];
 
   const createProviders = (): Provider[] => [
+    IngestionRunService,
     {
       provide: LexemesService,
       useValue: lexemesService,
@@ -462,6 +464,7 @@ describe(DictionaryCommand, () => {
         argv: ["dictionary", ...flags],
         providers: [
           IngestionOptionsService,
+          IngestionRunService,
           DictionaryCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LexemesService, useValue: lexemesService },
