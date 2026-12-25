@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@codometer/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/nx)
 
-An Nx plugin that infers two measurement targets and a change report target for every project that holds a codometer configuration at a configured path.
+An Nx plugin that infers two measurement targets for every project that holds a codometer configuration at a configured path, and a change report target once a workspace configuration is named.
 
 ```bash
 npm install --save-dev @codometer/nx
@@ -10,8 +10,9 @@ npm install --save-dev @codometer/nx
 
 ## Usage
 
-It gives every project holding a codometer configuration three targets, so
-`nx affected` measures only where something it reads has changed. The
+It gives every project holding a codometer configuration two measure targets, and
+with `configurationPath` set a compare target, so `nx affected` measures only
+where something it reads has changed. The
 `codometer` command works without it, and the plugin does not need it: the
 measurement runs in-process.
 
@@ -59,9 +60,17 @@ drop them. `codometer-measure-build:write` alone writes it.
 does, and is never cached, since it reads git history. It takes the command
 line's `--base`, `--head`, `--output`, `--markdown`, `--baseline`,
 `--baselineUrl`, `--pullRequestUrl` and `--maximumCharacters`. On a project it
-reports only that project. The project holding `configurationPath`, the deepest
-if several do, reports the whole repository, deleted projects included, and
-needs no configuration of its own.
+reports only that project, with the files and declarations that moved into or out
+of it. The project holding `configurationPath`, the deepest if several do,
+reports the whole repository, deleted projects included, and needs no
+configuration of its own. Without `configurationPath`, there is no compare
+target.
+
+`--base` defaults to `main`, else `origin/main`; without `--head` the working
+tree is compared. The two sides are measured at once, each in its own process,
+and both use the packages installed in the checkout now, so a branch that changes
+dependencies has its base measured against the new versions. When nothing
+changed, `--output` writes an empty file.
 
 | Option                     | Default                   | Meaning                                                                       |
 | -------------------------- | ------------------------- | ----------------------------------------------------------------------------- |

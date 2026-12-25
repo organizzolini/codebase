@@ -644,6 +644,10 @@ It needs no build, and leaves your index and working tree alone. You declare
 what to list under
 [`changes`](../codometer-input/README.md#changes).
 
+The two sides are measured at once, each in its own process. Both use the
+packages installed in the checkout now, so a branch that changes dependencies
+has its base measured against the new versions.
+
 | Flag                       | Purpose                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
 | `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted                              |

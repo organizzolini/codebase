@@ -134,6 +134,10 @@ On a stacked branch, give the parent branch as `--base`. `codometer compare
 history back to that point, and leaves the index and working tree alone. It
 needs no build. What counts as an item is declared in [changes.md](changes.md).
 
+The two sides are measured at once, each in its own process. Both use the
+packages installed in the checkout now, so a branch that changes dependencies
+has its base measured against the new versions.
+
 | Flag                       | Purpose                                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
 | `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted           |
@@ -153,4 +157,5 @@ so a project configured only in the `--head` commit is reported as a problem.
 
 It exits `0` whenever it writes the section, breaches and problems included,
 and `1`, saying why, when it cannot compare: a bad flag, an unknown ref, or a
-configuration without `changes`.
+configuration without `changes`. When nothing changed, `--output` writes an
+empty file.

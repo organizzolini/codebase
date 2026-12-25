@@ -1,6 +1,6 @@
 # codometer-nx
 
-Nx plugin that infers codometer-measure, codometer-measure-build and codometer-compare targets for every project with a codometer configuration. It runs `@codometer/core` in-process, never through `@codometer/cli`.
+Nx plugin that infers codometer-measure and codometer-measure-build targets for every project with a codometer configuration. With `configurationPath` set it also infers codometer-compare, and the project holding that file gets the whole-repository one. It runs `@codometer/core` in-process, never through `@codometer/cli`.
 
 ## Modules
 
