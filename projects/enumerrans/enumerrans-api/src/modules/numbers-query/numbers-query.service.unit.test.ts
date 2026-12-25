@@ -69,6 +69,12 @@ describe(NumbersQueryService, () => {
     ]);
   });
 
+  it("leaves out the metrics' CTE when no metric is asked", async () => {
+    const { sql } = await service.compileLevel({ levels: ["primality"], page });
+
+    expect(sql).not.toContain(`"metrics"`);
+  });
+
   it("joins a branch's children and other once, to rows summed by tag", async () => {
     expect.hasAssertions();
 
