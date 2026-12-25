@@ -157,10 +157,22 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
     else values.set(attribute.parent, [attribute]);
   }
 
+  // A root has no parents, and heads the attributes under it.
+  const headings = new Map(
+    api.attributes
+      .filter(({ parents }) => !parents?.length)
+      .map(({ name, slug }) => [slug, name]),
+  );
+
   return {
     attributes: api.attributes
       .filter(({ valueType }) => valueType !== null)
-      .map((field) => toField(field, values.get(field.slug) ?? [])),
+      .map((field) =>
+        toField(field, {
+          category: headings.get(field.parents?.[0]?.slug ?? ""),
+          values: values.get(field.slug) ?? [],
+        }),
+      ),
     defaults: toDefaults(api),
     displays: [],
     layouts: LAYOUTS,
@@ -222,14 +234,20 @@ function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
 /** A field and its values as the strips read them. */
 function toField(
   field: ApiAttributes["attributes"][number],
-  values: readonly ApiAttributes["attributes"][number][],
+  {
+    category,
+    values,
+  }: {
+    category: string | undefined;
+    values: readonly ApiAttributes["attributes"][number][];
+  },
 ): QueryAttribute {
   const required =
     values.find(({ value }) => value === REQUIRED_VALUE) ?? values[0];
 
   return {
     ...toOption(field, field.isDisabled ? "0 meanders" : field.note),
-    ...(field.section === null ? {} : { category: field.section }),
+    ...(category === undefined ? {} : { category }),
     ...(field.isDisabled ? { disabled: true } : {}),
     discrete: {
       options: values.map((value) => {

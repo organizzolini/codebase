@@ -11,7 +11,10 @@ query Attributes {
       name
       note
       parent
-      section
+      parents {
+        order
+        slug
+      }
       slug
       strips
       value

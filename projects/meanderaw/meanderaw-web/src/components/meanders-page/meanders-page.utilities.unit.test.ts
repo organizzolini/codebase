@@ -63,7 +63,7 @@ describe("the meanders page's utilities", () => {
 
     it("greys out an attribute no meander has, with a count of 0", () => {
       expect(CATALOG.attributes[3]).toMatchObject({
-        category: "Measures",
+        category: "Pieces",
         disabled: true,
         note: "0 meanders",
       });
@@ -230,6 +230,15 @@ describe("the meanders page's utilities", () => {
       disabled: true,
       note: "0 meanders",
     });
+  });
+
+  it("heads each attribute by its root's name, or nothing", () => {
+    expect(CATALOG.attributes.map(({ category }) => category)).toStrictEqual([
+      "Size",
+      "Size",
+      undefined,
+      "Pieces",
+    ]);
   });
 
   it("reads an attribute by its value type, so no root is offered", () => {

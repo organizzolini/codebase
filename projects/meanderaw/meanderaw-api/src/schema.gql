@@ -325,7 +325,7 @@ input PaginationInput {
 
 type Query {
   """
-  Every attribute a meander can be queried by, each field and its values, and a query's limits, all from the database.
+  Every root, the attributes a meander can be queried by under it and their values, and a query's limits, all from the database.
   """
   attributes: Attributes!
 

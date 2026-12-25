@@ -25,11 +25,15 @@ const QUERY = `{ attributes {
   attributes {
     slug name note icon link section value parent count isDisabled isNumeric
     isDiscrete isFilteringRequired isGroupingDefault isSelectingDefault
-    isSortingDefault operators strips valueType
+    isSortingDefault operators strips valueType parents { order slug }
   }
   limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
   metrics { slug }
 } }`;
+
+/** The roots, the one written second ranked first. */
+const PATTERNS = { name: "Patterns", rank: 1, slug: "patterns" };
+const SIZE = { name: "Size", rank: 2, slug: "size" };
 
 /** A flag field, a number with values, and a field nothing holds. */
 const FIELDS: readonly SeedField[] = [
@@ -39,6 +43,7 @@ const FIELDS: readonly SeedField[] = [
     isSelectedDefault: true,
     name: "Pattern",
     rank: 1,
+    root: PATTERNS,
     section: "Patterns",
     slug: "pattern",
     values: [
@@ -51,7 +56,8 @@ const FIELDS: readonly SeedField[] = [
     isGroupable: true,
     isSortable: true,
     isSortedDefault: true,
-    rank: 2,
+    rank: 1,
+    root: SIZE,
     slug: "rows",
     values: [
       { name: "10", slug: "rows-10", value: 10 },
@@ -61,7 +67,8 @@ const FIELDS: readonly SeedField[] = [
   {
     isFilterable: false,
     isSelectable: false,
-    rank: 3,
+    rank: 2,
+    root: SIZE,
     slug: "hidden",
     values: [],
   },
@@ -147,7 +154,7 @@ describe("attributes resolver end-to-end suite", () => {
     });
   });
 
-  it("lists each field then its values, with what each strip may do", async () => {
+  it("lists each root, its fields and their values, with what each strip may do", async () => {
     expect.hasAssertions();
 
     ids = await saveAttributes(application.database, FIELDS);
@@ -168,16 +175,40 @@ describe("attributes resolver end-to-end suite", () => {
 
     const attributes = await attributesBySlug();
 
-    // Fields by rank, their values by number then slug.
+    // Roots and fields by rank, values by number then slug.
     expect([...attributes.keys()]).toStrictEqual([
+      "patterns",
       "pattern",
       "arcade",
       "bars",
+      "size",
       "rows",
       "rows-2",
       "rows-10",
       "hidden",
     ]);
+    expect(attributes.get("size")).toStrictEqual({
+      count: null,
+      icon: null,
+      isDisabled: false,
+      isDiscrete: false,
+      isFilteringRequired: false,
+      isGroupingDefault: false,
+      isNumeric: false,
+      isSelectingDefault: false,
+      isSortingDefault: false,
+      link: null,
+      name: "Size",
+      note: "",
+      operators: [],
+      parent: null,
+      parents: [],
+      section: null,
+      slug: "size",
+      strips: [],
+      value: null,
+      valueType: null,
+    });
     expect(attributes.get("pattern")).toStrictEqual({
       count: 2,
       icon: null,
@@ -193,6 +224,7 @@ describe("attributes resolver end-to-end suite", () => {
       note: "",
       operators: ["IS"],
       parent: null,
+      parents: [{ order: 1, slug: "patterns" }],
       section: "Patterns",
       slug: "pattern",
       strips: ["FILTER", "GROUP", "SELECT"],
@@ -204,6 +236,7 @@ describe("attributes resolver end-to-end suite", () => {
       link: "https://example.com/arcade",
       operators: ["IS"],
       parent: "pattern",
+      parents: [{ order: 0, slug: "pattern" }],
       section: null,
       strips: ["FILTER", "SELECT"],
       valueType: null,
@@ -242,10 +275,12 @@ describe("attributes resolver end-to-end suite", () => {
        LEFT JOIN attributes AS held
          ON held.id = attribute.id OR held.parent_id = attribute.id
        LEFT JOIN meander_attributes AS link ON link.attribute_id = held.id
+       WHERE attribute.parent_id IS NOT NULL
        GROUP BY attribute.slug`,
     );
 
-    expect(plain).toHaveLength(attributes.size);
+    // Every row but the two roots, which count nothing.
+    expect(plain).toHaveLength(attributes.size - 2);
     for (const { count, slug } of plain) {
       expect(attributes.get(slug)).toHaveProperty("count", Number(count));
       expect(attributes.get(slug)).toHaveProperty(
@@ -286,7 +321,8 @@ describe("attributes resolver end-to-end suite", () => {
     const added = await saveAttributes(application.database, [
       {
         name: "Spirals",
-        rank: 4,
+        rank: 3,
+        root: SIZE,
         slug: "spiral-count",
         values: [{ slug: "spiral-count-1", value: 1 }],
       },

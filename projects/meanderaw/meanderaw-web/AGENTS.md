@@ -10,7 +10,7 @@ check and configure the web API URL and CORS origin to match.
 ## The Page
 
 - **One query**: the strips, the link, the loader and the reads are `presentation`'s. This project holds no strip, pager or filter builder of its own.
-- **Catalog**: `toQueryCatalog` builds it once from the API's `attributes`, which the query client asks for once. A field is a row with a `valueType`; its values are its options.
+- **Catalog**: `toQueryCatalog` builds it once from the API's `attributes`, which the query client asks for once. A field is a row with a `valueType`, headed by its root's name; its values are its options, and roots are offered nowhere.
 - **Defaults**: `rows` is 4 and required, so no link, view or strip removes it. The default grouping, columns and sort come from the API's flags, are drawn and read, and are never written to the link.
 - **Views**: one per value of `pattern`. Picking one replaces the pattern filter and keeps every other filter, the grouping and the sort.
 - **Repeats**: 1 to 24, 12 by default, kept in the link's `display` as `repeats-<n>`. The API draws one repeat (`svg(repeats: 1)`) and `use-meander-drawing` tiles it, so changing repeats asks nothing.

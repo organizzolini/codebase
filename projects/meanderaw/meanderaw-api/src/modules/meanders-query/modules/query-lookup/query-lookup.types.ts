@@ -43,7 +43,6 @@ export interface NamedAttributeRow {
 /** A value of a selected attribute that a meander holds. */
 export interface SelectionRow {
   readonly id: string;
-  readonly level: AttributeLevel;
   readonly meander_id: string;
   readonly parent_id: null | string;
   readonly slug: string;

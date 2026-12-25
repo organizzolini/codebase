@@ -85,7 +85,7 @@ fewer than the default 24 edges.
 ### What a row holds
 
 A `meanders` row has one column per fact about the row itself. What was measured off it
-is its attributes: `attributes` lists every field and value, and `meander_attributes` links
+is its attributes: `attributes` lists every root, field and value, and `meander_attributes` links
 each meander to the ones it holds.
 
 | Column         | Type    | Holds                                                                                        |

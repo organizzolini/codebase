@@ -17,7 +17,7 @@ export function toApiAttribute(
     name: attribute.slug,
     note: "",
     parent: null,
-    section: null,
+    parents: [],
     strips:
       attribute.parent === undefined
         ? ["FILTER", "GROUP", "SELECT", "SORT"]
@@ -28,16 +28,31 @@ export function toApiAttribute(
   };
 }
 
+/** A root, which heads the attributes under it and is offered nowhere. */
+function toApiRoot(
+  slug: string,
+  name: string,
+): ApiAttributes["attributes"][number] {
+  return toApiAttribute({
+    count: null,
+    name,
+    slug,
+    strips: [],
+    valueType: null,
+  });
+}
+
 /** A few attributes of every kind the site treats differently. */
 export const API_ATTRIBUTES: ApiAttributes = {
   attributes: [
+    toApiRoot("size", "Size"),
     toApiAttribute({
       count: 3,
       isFilteringRequired: true,
       isSelectingDefault: true,
       isSortingDefault: true,
       name: "Rows",
-      section: "Size",
+      parents: [{ order: 1, slug: "size" }],
       slug: "rows",
     }),
     toApiAttribute({ name: "3", parent: "rows", slug: "rows-3", value: 3 }),
@@ -47,7 +62,7 @@ export const API_ATTRIBUTES: ApiAttributes = {
       isSelectingDefault: true,
       isSortingDefault: true,
       name: "Columns",
-      section: "Size",
+      parents: [{ order: 2, slug: "size" }],
       slug: "columns",
     }),
     toApiAttribute({
@@ -74,11 +89,12 @@ export const API_ATTRIBUTES: ApiAttributes = {
       slug: "arcade",
     }),
     toApiAttribute({ name: "Comb", parent: "pattern", slug: "comb" }),
+    toApiRoot("pieces", "Pieces"),
     toApiAttribute({
       count: 0,
       isDisabled: true,
       name: "Unseen",
-      section: "Measures",
+      parents: [{ order: 1, slug: "pieces" }],
       slug: "unseen",
     }),
   ],

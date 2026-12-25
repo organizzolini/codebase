@@ -72,7 +72,7 @@ export interface AttributeMetadataFields<
   /** A page that documents it. */
   readonly link?: string;
   readonly name: string;
-  /** The heading a number, itself a field, is listed under. */
+  /** The script a letter count is listed under. */
   readonly section?: AttributeSection;
   readonly valueType: AttributeValueType<T>;
 }
@@ -81,8 +81,8 @@ export interface AttributeMetadataFields<
 export type Attributes = NumericAttributeRecord &
   Readonly<Record<BooleanAttributeKey, boolean>>;
 
-/** A heading fields are listed under: letters by their script. */
-export type AttributeSection = "Measures" | "Size" | LetterScript;
+/** A heading letters are listed under: their script. */
+export type AttributeSection = LetterScript;
 
 /** Every value an attribute may yield. */
 export type AttributeValue = boolean | number;

@@ -11,7 +11,6 @@ import {
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
-import { AttributeValueType } from "@codebase/interface/attributes";
 import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
 
 import { ANALYTICAL_QUERY_THREADS } from "../../meanderaw-api.constants";
@@ -45,7 +44,8 @@ export class AttributesService {
 
   /** One attribute as the strips offer it. */
   private attribute(row: AttributeRow): GraphQLData<Attribute> {
-    const count = Number(row.count ?? 0);
+    // A root counts nothing: no meander links to it or to a value under it.
+    const count = row.level === "root" ? null : Number(row.count ?? 0);
     const strips = this.strips(row);
 
     return {
@@ -63,11 +63,15 @@ export class AttributesService {
       note: row.note ?? "",
       operators: row.is_filterable ? [ConditionOperator.IS] : [],
       parent: row.level === "value" ? row.parent_slug : null,
+      parents:
+        row.parent_slug === null
+          ? []
+          : [{ order: row.rank, slug: row.parent_slug }],
       section: row.section,
       slug: row.slug,
       strips,
       value: row.value,
-      valueType: this.valueType(row),
+      valueType: row.value_type,
     };
   }
 
@@ -107,15 +111,6 @@ export class AttributesService {
     ];
 
     return offered.flatMap(([isOffered, strip]) => (isOffered ? [strip] : []));
-  }
-
-  /** The kind of values an attribute holds; null for any other row. */
-  private valueType(row: AttributeRow): AttributeValueType | null {
-    if (row.level !== "attribute") return null;
-
-    return Number(row.numbers ?? 0) > 0
-      ? AttributeValueType.NUMBER
-      : AttributeValueType.CATEGORY;
   }
 
   // 🌎 Public Methods

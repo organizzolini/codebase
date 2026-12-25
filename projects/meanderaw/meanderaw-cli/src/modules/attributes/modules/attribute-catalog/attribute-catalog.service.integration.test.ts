@@ -1,3 +1,4 @@
+import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
@@ -288,6 +289,58 @@ describe(AttributeCatalogService, () => {
     await expect(manager.countBy(Attribute, { slug: "stale" })).resolves.toBe(
       0,
     );
+  });
+
+  it("changes nothing in rows the migration moved under their roots", async () => {
+    expect.hasAssertions();
+
+    const migrations = await new DataSource({
+      ...database.dataSource.options,
+      migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
+    }).initialize();
+    const definitions = database.module
+      .get(AttributeDefinitionsService, { strict: false })
+      .definitions()
+      .filter(({ level }) => level === "attribute");
+    /** Every attribute and tree node, less its timestamps. */
+    const rows = async (): Promise<unknown[]> =>
+      Object.values(
+        (await snapshot()) as Record<string, Record<string, unknown>[]>,
+      )
+        .flat()
+        .map(({ createdAt: _created, updatedAt: _updated, ...row }) => row);
+    const headings: Record<string, string> = {
+      comparison: "Comparisons",
+      pattern: "Patterns",
+      trait: "Traits",
+    };
+
+    try {
+      await migrations.undoLastMigration();
+      // The previous shape: no root, one rank over every field, and a heading.
+      for (const [
+        index,
+        { parentSlug, section, slug },
+      ] of definitions.entries()) {
+        const heading = parentSlug === "size" ? "Size" : headings[slug];
+
+        await database.dataSource.query(
+          "UPDATE attributes SET rank = $1, section = $2 WHERE slug = $3 AND parent_id IS NULL",
+          [index + 1, section ?? heading ?? "Measures", slug],
+        );
+      }
+      await migrations.runMigrations();
+    } finally {
+      await migrations.destroy();
+    }
+    const migrated = await rows();
+    const attributes = await database.dataSource.manager
+      .getRepository(Attribute)
+      .find({ order: { slug: "ASC" } });
+    const stored = new Map(attributes.map(({ id, slug }) => [slug, id]));
+
+    await expect(sync()).resolves.toStrictEqual(stored);
+    await expect(rows()).resolves.toStrictEqual(migrated);
   });
 
   it("rolls back with the caller's transaction", async () => {

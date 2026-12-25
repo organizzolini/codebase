@@ -5,10 +5,7 @@ import { DataSource } from "typeorm";
 import { queryInputSchema } from "@codebase/interface";
 import { queryAnalytical } from "@codebase/persistence";
 
-import {
-  ANALYTICAL_QUERY_THREADS,
-  ATTRIBUTE_LEVEL_SQL,
-} from "../../meanderaw-api.constants";
+import { ANALYTICAL_QUERY_THREADS } from "../../meanderaw-api.constants";
 import { MeanderAttributeEntity } from "../meanders/meanders.entities";
 
 import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
@@ -185,7 +182,7 @@ export class MeandersQueryService {
     return {
       parameters,
       sort: [`"link".meander_id`, `"option"."value"`, `"option".slug`],
-      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id, ${ATTRIBUTE_LEVEL_SQL} as level from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${named} and ${bounds} and (${held.join(" or ")})`,
+      sql: `select "link".meander_id, "option".id, "option".slug, "option".parent_id from meander_attributes as "link" inner join attributes as "option" on "option".id = "link".attribute_id where ${named} and ${bounds} and (${held.join(" or ")})`,
     };
   }
 

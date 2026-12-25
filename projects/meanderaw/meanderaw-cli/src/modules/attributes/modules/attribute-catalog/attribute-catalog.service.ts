@@ -80,7 +80,6 @@ export class AttributeCatalogService {
   ): AttributeFields {
     const {
       expression: _expression,
-      isNumber: _isNumber,
       key: _key,
       level: _level,
       parentSlug,

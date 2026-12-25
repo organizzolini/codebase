@@ -1,3 +1,5 @@
+import type { AttributeValueType } from "@codebase/interface/attributes";
+
 // 🏷️ Types
 
 /** Where a row sits: above the attributes, among them, or below. */
@@ -26,7 +28,11 @@ export interface AttributeRow {
   readonly options: null | string;
   /** Null for a row with no parent. */
   readonly parent_slug: null | string;
+  /** Its place under its parent, or among the roots. */
+  readonly rank: number;
   readonly section: null | string;
   readonly slug: string;
   readonly value: null | number;
+  /** An attribute's kind of values; null for a root or a value. */
+  readonly value_type: AttributeValueType | null;
 }

@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { ConditionOperator, SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ATTRIBUTE_LEVEL_SQL } from "../../meanderaw-api.constants";
 import { AttributesService } from "../attributes/attributes.service";
 
 import { MeandersQueryService } from "./meanders-query.service";
@@ -52,11 +51,10 @@ const PAGE = ["9", "4"].map((id) => ({
 const answerTo = (sql: string): object[] => {
   if (sql.includes("is_filter_required or")) return LOOKUP;
   if (sql.includes('"picked" as') && sql.includes('"sorted" as')) return PAGE;
-  if (sql.includes('"option".parent_id,')) {
+  if (sql.includes('"option".parent_id from')) {
     return [
       {
         id: "r2",
-        level: "value",
         meander_id: "4",
         parent_id: "rows",
         slug: "rows-2",
@@ -171,14 +169,14 @@ describe(MeandersQueryService, () => {
       selecting: { attributes: ["rows", "dot-count"] },
     });
     const [sql = "", parameters] =
-      query.mock.calls.find(([text]) => text.includes('"option".parent_id,')) ??
-      [];
+      query.mock.calls.find(([text]) =>
+        text.includes('"option".parent_id from'),
+      ) ?? [];
 
     expect(sql).toContain(
       `("option".parent_id = $1 or "option".parent_id = $2)`,
     );
     expect(sql).not.toContain("select id from attributes");
-    expect(sql).toContain(`${ATTRIBUTE_LEVEL_SQL} as level`);
     expect(parameters?.slice(0, 2)).toStrictEqual(["rows", "dot-count"]);
   });
 

@@ -48,7 +48,6 @@ function numberEntry(key: "density" | "dotCount"): AttributeMetadata {
     description: `About ${key}.`,
     key,
     name: key,
-    section: "Measures",
     valueType: "number",
   };
 }
@@ -67,8 +66,9 @@ describe(AttributeDefinitionsService, () => {
   it("refuses a key that has no place", async () => {
     expect.hasAssertions();
 
-    const { section: _section, ...unplaced } = numberEntry("dotCount");
-    const service = await definitionsOver([unplaced]);
+    const service = await definitionsOver([
+      { ...numberEntry("dotCount"), key: "isArcade" },
+    ]);
 
     expect(() => service.definitions()).toThrow(UnplacedAttributeError);
   });
@@ -116,7 +116,7 @@ describe(AttributeDefinitionsService, () => {
     ]);
   });
 
-  it("tells an attribute from a value by its level", async () => {
+  it("tells a root, an attribute and a value apart by their level", async () => {
     expect.hasAssertions();
 
     const service = await definitionsOver([
@@ -127,6 +127,7 @@ describe(AttributeDefinitionsService, () => {
       service.definitions().map(({ level, slug }) => [slug, level]),
     );
 
+    expect(levels.get("size")).toBe("root");
     expect(levels.get("rows")).toBe("attribute");
     expect(levels.get("pattern")).toBe("attribute");
     expect(levels.get("dot-count")).toBe("attribute");
@@ -169,6 +170,7 @@ describe(AttributeDefinitionsService, () => {
         section: null,
         slug: "dot-count-4",
         value: 4,
+        valueType: null,
       }),
     );
   });
@@ -179,6 +181,7 @@ describe(AttributeDefinitionsService, () => {
     "dot-count-04",
     "nothing-4",
     "pattern-4",
+    "size-4",
   ])("reads no value from %s", async (slug) => {
     expect.hasAssertions();
 

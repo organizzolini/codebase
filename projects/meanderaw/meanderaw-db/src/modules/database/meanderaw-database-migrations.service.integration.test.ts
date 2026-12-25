@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   type DatabaseTestingModule,
+  pauseCronJob,
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
 
@@ -15,6 +16,36 @@ import {
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
 import { Meander } from "./modules/meander/meander.entities";
+
+/** The migration that adds the roots and the value kinds. */
+const ROOTS_MIGRATION = "Migration1798219404736";
+
+/** The analytical ingest's job: its database, then its schema. */
+const INGEST_JOB = "ingest_analytical_data/meanderaw_testing/meanderaw";
+
+/** The previous shape: slug, rank, section, parent, value. */
+type OldRow = [string, number, null | string, null | string, null | number];
+
+/** A row of each kind: shapes, fields, measure, letters, and values. */
+const OLD_ROWS: readonly OldRow[] = [
+  ["rows", 1, "Size", null, null],
+  ["columns", 2, "Size", null, null],
+  ["pattern", 3, "Patterns", null, null],
+  ["comparison", 4, "Comparisons", null, null],
+  ["trait", 5, "Traits", null, null],
+  ["beta-count", 6, "Greek", null, null],
+  ["dot-count", 7, "Measures", null, null],
+  ["ink-point-count", 8, "Measures", null, null],
+  ["alef-count", 9, "Arabic", null, null],
+  ["unit-columns", 10, "Size", null, null],
+  ["rows-3", 0, null, "rows", 3],
+  ["arcade", 0, null, "pattern", null],
+];
+
+/** Each attribute row's place, as the migration leaves it. */
+const PLACES_QUERY = `SELECT attribute.slug, parent.slug AS parent, attribute.rank::int AS rank, attribute.section, attribute.value_type, attribute.default_value
+  FROM attributes AS attribute LEFT JOIN attributes AS parent ON parent.id = attribute.parent_id
+  WHERE attribute.parent_id IS NOT NULL ORDER BY attribute.slug`;
 
 // 🧪 Tests
 
@@ -100,11 +131,12 @@ describe(DatabaseService, () => {
         { name: "Migration1796600000000" },
         { name: "Migration1798093295626" },
         { name: "Migration1798163924360" },
+        { name: ROOTS_MIGRATION },
       ]);
     });
   });
 
-  /** The tables the latest migration drops. */
+  /** The tables the characteristic-dropping migration drops. */
   const DROPPED_TABLES = [
     "aggregate_markers",
     "characteristic_pair_counts",
@@ -175,7 +207,7 @@ describe(DatabaseService, () => {
       await dataSource.destroy();
     });
 
-    it("recreates the dropped tables empty when the latest migration reverts", async () => {
+    it("recreates the dropped tables empty when their migration reverts", async () => {
       expect.hasAssertions();
 
       const dataSource = await new DataSource({
@@ -183,6 +215,8 @@ describe(DatabaseService, () => {
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
       }).initialize();
 
+      // The roots migration, then the dropping one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 
       for (const table of DROPPED_TABLES) {
@@ -221,7 +255,8 @@ describe(DatabaseService, () => {
 
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-      // The dropping migration, the attributes one, then the renaming one.
+      // The roots, dropping and attributes migrations, then the renaming one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
@@ -233,6 +268,190 @@ describe(DatabaseService, () => {
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
       await dataSource.destroy();
+    });
+  });
+
+  describe("the roots migration", () => {
+    let database: DatabaseTestingModule;
+    let migrations: DataSource;
+
+    const query = async <Row extends object>(
+      sql: string,
+      parameters: unknown[] = [],
+    ): Promise<Row[]> => database.dataSource.query<Row[]>(sql, parameters);
+
+    /** Every row's identity, and every link. */
+    const identities = async (): Promise<unknown> => ({
+      attributes: await query(
+        "SELECT id, slug FROM attributes WHERE slug = ANY($1) ORDER BY slug",
+        [OLD_ROWS.map(([slug]) => slug)],
+      ),
+      links: await query(
+        "SELECT meander_id, attribute_id FROM meander_attributes ORDER BY attribute_id",
+      ),
+    });
+
+    beforeAll(async () => {
+      database = await startDatabaseTestingModule({
+        database: DatabaseModule,
+        entities: [...DATABASE_ENTITIES],
+        migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
+        project: "meanderaw",
+      });
+      await pauseCronJob(database.container.admin, INGEST_JOB);
+      migrations = await new DataSource({
+        ...database.dataSource.options,
+        migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
+      }).initialize();
+    });
+
+    afterAll(async () => {
+      await migrations.destroy();
+      await database.close();
+    });
+
+    it("inserts no root into a database holding no attribute", async () => {
+      expect.hasAssertions();
+
+      await expect(query("SELECT slug FROM attributes")).resolves.toStrictEqual(
+        [],
+      );
+    });
+
+    it("moves old rows under their roots, keeping every id and link", async () => {
+      expect.hasAssertions();
+
+      await migrations.undoLastMigration();
+      for (const [slug, rank, section, parent, value] of OLD_ROWS) {
+        await query(
+          `INSERT INTO attributes (slug, name, rank, section, "value", parent_id)
+           VALUES ($1, $6, $2, $3, $4, (SELECT id FROM attributes WHERE slug = $5))`,
+          [slug, rank, section, value, parent, slug],
+        );
+      }
+      await database.module
+        .get(DatabaseService)
+        .save(meanderRecord({ code: "01x02y0" }));
+      await query(
+        `INSERT INTO meander_attributes (meander_id, attribute_id)
+         SELECT meanders.id, attributes.id FROM meanders, attributes WHERE attributes.slug IN ('rows-3', 'arcade')`,
+      );
+      const before = await identities();
+
+      await migrations.runMigrations();
+
+      await expect(identities()).resolves.toStrictEqual(before);
+      await expect(query(PLACES_QUERY)).resolves.toStrictEqual(
+        [
+          ["rows", "size", 1, null, "number", 4],
+          ["columns", "size", 2, null, "number", null],
+          ["unit-columns", "size", 3, null, "number", null],
+          ["ink-point-count", "drawn-lines", 1, null, "number", null],
+          ["dot-count", "drawn-lines", 2, null, "number", null],
+          ["pattern", "patterns", 1, null, "category", null],
+          ["comparison", "patterns", 2, null, "category", null],
+          ["trait", "patterns", 3, null, "category", null],
+          ["beta-count", "letters", 1, "Greek", "number", null],
+          ["alef-count", "letters", 2, "Arabic", "number", null],
+          ["arcade", "pattern", 0, null, null, null],
+          ["rows-3", "rows", 0, null, null, null],
+        ]
+          .map(([slug, parent, rank, section, valueType, defaultValue]) => ({
+            default_value: defaultValue,
+            parent,
+            rank,
+            section,
+            slug: String(slug),
+            value_type: valueType,
+          }))
+          .toSorted((left, right) => left.slug.localeCompare(right.slug)),
+      );
+    });
+
+    it("writes the roots with no flag set and no section, in order", async () => {
+      expect.hasAssertions();
+
+      const roots = await query<{ note: string; slug: string }>(
+        `SELECT slug, name, rank::int AS rank, note FROM attributes
+         WHERE parent_id IS NULL AND section IS NULL AND value_type IS NULL
+           AND NOT (is_filterable OR is_filter_required OR is_groupable OR is_group_default
+             OR is_selectable OR is_selected_default OR is_sortable OR is_sorted_default)
+         ORDER BY rank`,
+      );
+
+      expect(roots.map(({ slug }) => slug)).toStrictEqual([
+        "size",
+        "drawn-lines",
+        "corners-and-turns",
+        "junctions-and-ends",
+        "pieces",
+        "repeating",
+        "patterns",
+        "letters",
+      ]);
+      expect(roots.map(({ note }) => note.endsWith("."))).not.toContain(false);
+    });
+
+    it.each([
+      [
+        "another kind",
+        "UPDATE attributes SET value_type = 'text' WHERE slug = 'rows'",
+      ],
+      [
+        "a root",
+        "UPDATE attributes SET value_type = 'number' WHERE slug = 'size'",
+      ],
+    ])("refuses a value type of %s", async (_case, sql) => {
+      expect.hasAssertions();
+
+      await expect(query(sql)).rejects.toThrow(/attributes_value_type/u);
+    });
+
+    it("fills the copy's new columns at the next ingest", async () => {
+      expect.hasAssertions();
+
+      await query(
+        `CALL meanderaw_analytical.ingest_analytical_data('meanderaw', ARRAY['attributes'])`,
+      );
+      const columns = "slug, value_type, default_value";
+
+      await expect(
+        query(
+          `SELECT ${columns} FROM meanderaw_analytical.attributes ORDER BY slug`,
+        ),
+      ).resolves.toStrictEqual(
+        await query(`SELECT ${columns} FROM attributes ORDER BY slug`),
+      );
+    });
+
+    it("puts the rows back at the top as it reverts, losing none", async () => {
+      expect.hasAssertions();
+
+      const before = await identities();
+
+      await migrations.undoLastMigration();
+
+      await expect(identities()).resolves.toStrictEqual(before);
+      await expect(
+        query(
+          `SELECT slug, rank::int AS rank, section FROM attributes WHERE parent_id IS NULL ORDER BY rank`,
+        ),
+      ).resolves.toStrictEqual(
+        [
+          ["rows", "Size"],
+          ["columns", "Size"],
+          ["unit-columns", "Size"],
+          ["ink-point-count", "Measures"],
+          ["dot-count", "Measures"],
+          ["pattern", "Patterns"],
+          ["comparison", "Comparisons"],
+          ["trait", "Traits"],
+          ["beta-count", "Greek"],
+          ["alef-count", "Arabic"],
+        ].map(([slug, section], index) => ({ rank: index + 1, section, slug })),
+      );
+
+      await migrations.runMigrations();
     });
   });
 

@@ -7,6 +7,7 @@ import { IS_REDUCIBLE_METADATA } from "../../../../attributes.constants";
 import { AttributesModule } from "../../../../attributes.module";
 import { AttributesService } from "../../../../attributes.service";
 
+import { ROOTS } from "./attribute-definitions.constants";
 import { AttributeDefinitionsModule } from "./attribute-definitions.module";
 import { AttributeDefinitionsService } from "./attribute-definitions.service";
 
@@ -30,10 +31,15 @@ describe(AttributeDefinitionsService, () => {
   ): string[] =>
     definitions
       .filter((definition) => definition[flag])
-      .toSorted((left, right) => left.rank - right.rank)
+      .toSorted(
+        (left, right) =>
+          (bySlug.get(left.parentSlug ?? "")?.rank ?? 0) -
+            (bySlug.get(right.parentSlug ?? "")?.rank ?? 0) ||
+          left.rank - right.rank,
+      )
       .map(({ slug }) => slug);
 
-  /** The fields' slugs beneath which a definition sits. */
+  /** The attributes' definitions. */
   const fields = (): AttributeDefinition[] =>
     definitions.filter(({ level }) => level === "attribute");
 
@@ -87,26 +93,99 @@ describe(AttributeDefinitionsService, () => {
     ).toStrictEqual([]);
   });
 
-  it("nests every value one level beneath a field, which has no value", () => {
-    for (const { parentSlug } of definitions) {
-      expect(
-        parentSlug === null ? null : bySlug.get(parentSlug)?.parentSlug,
-      ).toBeNull();
+  it("nests an attribute under a root, and a value under an attribute", () => {
+    const parents = { attribute: "root", root: undefined, value: "attribute" };
+
+    for (const { level, parentSlug } of definitions) {
+      expect(bySlug.get(parentSlug ?? "")?.level).toBe(parents[level]);
     }
   });
 
-  it("lists fields under at most twelve sections, letters by script", () => {
-    const sections = new Set(fields().map(({ section }) => section));
+  it("names the eight roots in order, none offered anywhere", () => {
+    const roots = definitions.filter(({ level }) => level === "root");
 
-    expect(sections).not.toContain(null);
-    expect(sections.size).toBeLessThanOrEqual(12);
+    expect(
+      roots.map(({ name, rank, slug }) => [rank, slug, name]),
+    ).toStrictEqual([
+      [1, "size", "Size"],
+      [2, "drawn-lines", "Lines"],
+      [3, "corners-and-turns", "Corners and turns"],
+      [4, "junctions-and-ends", "Junctions and ends"],
+      [5, "pieces", "Pieces"],
+      [6, "repeating", "Repeating"],
+      [7, "patterns", "Patterns"],
+      [8, "letters", "Letters"],
+    ]);
+    for (const root of roots) {
+      expect(root).toMatchObject({
+        isFilterable: false,
+        isFilterRequired: false,
+        isGroupable: false,
+        isGroupDefault: false,
+        isSelectable: false,
+        isSelectedDefault: false,
+        isSortable: false,
+        isSortedDefault: false,
+        key: null,
+        parentSlug: null,
+        section: null,
+        valueType: null,
+      });
+      expect(root.note).toMatch(/^[A-Z][^.]+\.$/u);
+    }
+  });
+
+  it("places every attribute under exactly one root, ranked from 1", () => {
+    const listed = ROOTS.flatMap(({ attributes }) => attributes);
+
+    expect(listed.toSorted()).toStrictEqual(
+      fields()
+        .map(({ slug }) => slug)
+        .toSorted(),
+    );
+    expect(new Set(listed).size).toBe(listed.length);
+    for (const { attributes, slug } of ROOTS) {
+      expect(
+        fields()
+          .filter(({ parentSlug }) => parentSlug === slug)
+          .toSorted((left, right) => left.rank - right.rank)
+          .map((field) => [field.rank, field.slug]),
+      ).toStrictEqual(attributes.map((name, index) => [index + 1, name]));
+    }
+  });
+
+  it("gives only a letter a section, its script", () => {
+    expect(
+      definitions.filter(
+        ({ parentSlug, section }) =>
+          (parentSlug === "letters") !== (section !== null),
+      ),
+    ).toStrictEqual([]);
     expect(bySlug.get("ain-final-southeast-arabic-count")?.section).toBe(
       "Arabic",
     );
     expect(bySlug.get("yu-southeast-hangul-count")?.section).toBe("Hangul");
     expect(bySlug.get("yu-southeast-katakana-count")?.section).toBe("Katakana");
-    expect(bySlug.get("rows")?.section).toBe("Size");
     expect(bySlug.get("unit-columns")?.name).toBe("Repeating Unit Columns");
+  });
+
+  it("kinds each attribute, and starts a required filter on rows at 4", () => {
+    const ofKind = (kind: string): string[] =>
+      definitions
+        .filter(({ valueType }) => valueType === kind)
+        .map(({ slug }) => slug);
+
+    expect(ofKind("category")).toStrictEqual([
+      "pattern",
+      "comparison",
+      "trait",
+    ]);
+    expect(ofKind("number")).toHaveLength(fields().length - 3);
+    expect(
+      definitions.flatMap(({ defaultValue, slug }) =>
+        defaultValue === null ? [] : [[slug, defaultValue]],
+      ),
+    ).toStrictEqual([["rows", 4]]);
   });
 
   it("puts every comparison, pattern and other trait beneath its field", () => {

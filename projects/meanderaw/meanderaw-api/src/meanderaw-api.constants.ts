@@ -39,7 +39,7 @@ const collectRootFields = (
 // 🔑 Public Constants
 
 /** An `attributes` row's level, from its own columns alone. */
-export const ATTRIBUTE_LEVEL_SQL = `case when parent_id is null then 'attribute' else 'value' end`;
+export const ATTRIBUTE_LEVEL_SQL = `case when parent_id is null then 'root' when value_type is not null then 'attribute' else 'value' end`;
 
 /** The DuckLake threads of every statement on the copies. */
 export const ANALYTICAL_QUERY_THREADS = 2;
@@ -72,9 +72,7 @@ export const singleScanRule: ValidationRule = (context) => ({
       context.reportError(
         new GraphQLError(
           `One operation may ask for ${field} once. Send each in its own request.`,
-          {
-            nodes: operation,
-          },
+          { nodes: operation },
         ),
       );
     }
