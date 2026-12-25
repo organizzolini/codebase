@@ -756,7 +756,7 @@ describe(DatabaseModule, () => {
         name: "Moved peak",
       },
       {
-        keys: "event-type_solar-year season_spring year-division_quarters year-event_spring-season",
+        keys: "body-type_luminary body_sun event-type_solar-year season_spring year-division_quarters year-event_spring-season",
         name: "Moved season",
       },
       {

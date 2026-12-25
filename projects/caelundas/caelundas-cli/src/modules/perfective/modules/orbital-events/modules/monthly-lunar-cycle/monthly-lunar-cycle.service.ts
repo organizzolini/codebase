@@ -77,10 +77,7 @@ export class MonthlyLunarCycleService {
       this.logger.warn(
         "🌙 Skipping progressive event without a lunar phase",
         undefined,
-        {
-          enteringSummary,
-          tags,
-        },
+        { enteringSummary, tags },
       );
       return null;
     }

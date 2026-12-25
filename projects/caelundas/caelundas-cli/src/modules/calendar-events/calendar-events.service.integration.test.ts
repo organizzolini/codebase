@@ -787,7 +787,8 @@ describe(
 
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from tags`);
-        // The section column, then the event move.
+        // The body links, the section column, then the event move.
+        await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.query(
