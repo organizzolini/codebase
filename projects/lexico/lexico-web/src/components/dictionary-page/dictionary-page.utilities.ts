@@ -27,12 +27,9 @@ import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   CATALOG_TIME_LIMIT,
   DEFAULT_LAYOUT,
-  DEFAULT_SELECTING,
-  DEFAULT_SORT,
   LAYOUTS,
   OPERATORS,
   OTHER_OPTION,
-  SEARCH_WAYS,
   SORTS,
   STRIPS,
 } from "./dictionary-page.constants";
@@ -48,6 +45,7 @@ import type {
   ApiAttributes,
   ApiLemma,
   CatalogOptions,
+  DictionaryCatalog,
 } from "./dictionary-page.types";
 import type {
   QueryAttribute,
@@ -56,6 +54,7 @@ import type {
   QueryFailureDescription,
   QueryLevelAnswer,
   QueryRowsAnswer,
+  QuerySearchWay,
   QueryState,
 } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
@@ -104,7 +103,7 @@ export async function loadForms(
 /** The query bar's catalog, which the client asks for once. */
 export async function readCatalog(
   queryClient: QueryClient,
-): Promise<QueryCatalog> {
+): Promise<DictionaryCatalog> {
   return queryClient.query(toCatalogOptions());
 }
 
@@ -179,21 +178,39 @@ export function toLemmaResult(lemma: ApiLemma, search: string): LexemeResult {
 }
 
 /** The query bar's catalog from the API's, whose options need no loading. */
-export function toQueryCatalog(api: ApiAttributes): QueryCatalog {
+export function toQueryCatalog(api: ApiAttributes): DictionaryCatalog {
+  const search: QuerySearchWay[] = [];
+  const selected: string[] = [];
+  let defaultSort: QueryCatalog["defaultSort"];
+
+  for (const row of api.attributes) {
+    const operator = row.searchOperator && OPERATORS[row.searchOperator];
+
+    if (operator) search.push({ field: row.slug, operator });
+    if (row.isSelectingDefault) selected.push(row.slug);
+    if (row.isSortingDefault) {
+      defaultSort = { field: row.slug, order: "ASCENDING" };
+    }
+  }
+
   return {
     attributes: toAttributes(api.attributes),
-    defaultSort: DEFAULT_SORT,
+    defaultSelecting: { attributes: selected },
+    defaultSort,
     displays: [],
     layouts: LAYOUTS,
     limits: api.limits,
-    search: SEARCH_WAYS,
+    search,
     sorts: SORTS,
     views: [],
   };
 }
 
 /** The query of a search, as the search box writes it. */
-export function toSearchQuery(text: string): QueryState {
+export function toSearchQuery(
+  { search = [] }: QueryCatalog,
+  text: string,
+): QueryState {
   const values = [text.trim()];
 
   return validateDictionarySearch(
@@ -201,7 +218,7 @@ export function toSearchQuery(text: string): QueryState {
       ? {}
       : {
           filtering: {
-            rules: SEARCH_WAYS.map((way) => ({
+            rules: search.map((way) => ({
               ...way,
               either: SEARCH_EITHER,
               values,
@@ -213,9 +230,10 @@ export function toSearchQuery(text: string): QueryState {
 
 /** The query the page shows and reads, its defaults filled in. */
 export function toShownQuery(
+  { defaultSelecting }: DictionaryCatalog,
   value: QueryState,
 ): QueryState & { selecting: NonNullable<QueryState["selecting"]> } {
-  return { ...value, selecting: value.selecting ?? DEFAULT_SELECTING };
+  return { ...value, selecting: value.selecting ?? defaultSelecting };
 }
 
 /** A slug the query names that the catalog lacks, as the API's error. */

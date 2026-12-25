@@ -18,7 +18,6 @@ import {
 } from "../../../testing/dictionary-api";
 import { ConditionOperator } from "../../graphql/generated/operations";
 
-import { SEARCH_WAYS } from "./dictionary-page.constants";
 import {
   describeFailure,
   findSearch,
@@ -29,6 +28,7 @@ import {
   toLemmaResult,
   toQueryCatalog,
   toSearchQuery,
+  toShownQuery,
 } from "./dictionary-page.utilities";
 
 import type { ApiLemma } from "./dictionary-page.types";
@@ -68,7 +68,10 @@ describe("dictionary-page utilities", () => {
   });
 
   it("reads the search box's text over a filter that matches any text", () => {
-    const { filtering } = toSearchQuery("rosa");
+    const { filtering } = toSearchQuery(
+      toQueryCatalog(DICTIONARY_ATTRIBUTES),
+      "rosa",
+    );
     const rules = [
       { field: "text", operator: "MATCHES" as const, values: [" amo "] },
     ];
@@ -89,12 +92,55 @@ describe("dictionary-page utilities", () => {
     expect(
       catalog.attributes.find(({ slug }) => slug === "lemma")?.strips,
     ).toStrictEqual(["filter", "sort"]);
+    expect(catalog.limits).toStrictEqual(DICTIONARY_ATTRIBUTES.limits);
+  });
+
+  it("takes the default columns, sort and search ways from the attributes", () => {
+    const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
+
+    expect(catalog.defaultSelecting).toStrictEqual({
+      attributes: ["principal-parts", "translations", "inflection"],
+    });
     expect(catalog.defaultSort).toStrictEqual({
       field: "lemma",
       order: "ASCENDING",
     });
-    expect(catalog.limits).toStrictEqual(DICTIONARY_ATTRIBUTES.limits);
-    expect(catalog.search).toStrictEqual(SEARCH_WAYS);
+    expect(catalog.search).toStrictEqual([
+      { field: "lemma", operator: "STARTS_WITH" },
+      { field: "translation", operator: "CONTAINS" },
+      { field: "forms", operator: "IS" },
+      { field: "text", operator: "SIMILAR_TO" },
+    ]);
+  });
+
+  it("names no default sort or search way the attributes do not", () => {
+    const catalog = toQueryCatalog({
+      ...DICTIONARY_ATTRIBUTES,
+      attributes: DICTIONARY_ATTRIBUTES.attributes.map((attribute) => ({
+        ...attribute,
+        isSortingDefault: false,
+        searchOperator: null,
+      })),
+    });
+
+    expect(catalog.defaultSort).toBeUndefined();
+    expect(catalog.search).toStrictEqual([]);
+    expect(toSearchQuery(catalog, "rosa").filtering?.rules ?? []).toStrictEqual(
+      [],
+    );
+  });
+
+  it("selects the default columns only when the query names none", () => {
+    const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
+    const query = { display: [], layout: "table" };
+
+    expect(toShownQuery(catalog, query).selecting).toBe(
+      catalog.defaultSelecting,
+    );
+    expect(
+      toShownQuery(catalog, { ...query, selecting: { attributes: [] } })
+        .selecting,
+    ).toStrictEqual({ attributes: [] });
   });
 
   it("lists each attribute under its root, and no root or value alone", () => {

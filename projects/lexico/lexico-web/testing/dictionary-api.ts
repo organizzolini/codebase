@@ -39,36 +39,45 @@ const TEXT_OPERATORS = [
   ConditionOperator.SimilarTo,
 ];
 
-/** An attribute under a root: a category when the fixture lists values. */
+/** What makes an attribute one with values. */
+const CATEGORY: Partial<Attribute> = {
+  operators: [ConditionOperator.Is, ConditionOperator.Any],
+  valueType: AttributeValueType.Category,
+};
+
+/** An attribute under a root: text unless its facts say otherwise. */
 function attribute(
   [parent, order]: [string, number],
   slug: string,
   name: string,
   strips: QueryStrip[],
-  isCategory = false,
+  facts: Partial<Attribute> = {},
 ): Attribute {
-  const textOperators = strips.includes(Filter) ? TEXT_OPERATORS : [];
-
   return {
+    isSelectingDefault: false,
+    isSortingDefault: false,
     name,
     note: "",
-    operators: isCategory ? [ConditionOperator.Is] : textOperators,
+    operators: strips.includes(Filter) ? TEXT_OPERATORS : [],
     parents: [{ order, slug: parent }],
+    searchOperator: null,
     slug,
     strips,
-    valueType: isCategory
-      ? AttributeValueType.Category
-      : AttributeValueType.Text,
+    valueType: AttributeValueType.Text,
+    ...facts,
   };
 }
 
 /** A root, which only names a group. */
 function root(slug: string, name: string): Attribute {
   return {
+    isSelectingDefault: false,
+    isSortingDefault: false,
     name,
     note: "",
     operators: [],
     parents: [],
+    searchOperator: null,
     slug,
     strips: [],
     valueType: null,
@@ -83,10 +92,13 @@ function toName(slug: string): string {
 /** An attribute's values, in order. */
 function values(parent: string, ...slugs: string[]): Attribute[] {
   return slugs.map((slug, index) => ({
+    isSelectingDefault: false,
+    isSortingDefault: false,
     name: toName(slug),
     note: "",
     operators: [],
     parents: [{ order: index + 1, slug: parent }],
+    searchOperator: null,
     slug,
     strips: [Filter],
     valueType: null,
@@ -100,39 +112,64 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
     root("inflections", "Inflection"),
     root("texts", "Text"),
     attribute(
-      ["word", 2],
-      "part-of-speech",
-      "Part of speech",
-      [Filter, Group],
-      true,
-    ),
-    attribute(["inflections", 3], "gender", "Gender", [Filter, Group], true),
-    attribute(
       ["word", 1],
       "first-letter",
       "First letter",
       [Filter, Group],
-      true,
+      CATEGORY,
+    ),
+    attribute(
+      ["word", 2],
+      "part-of-speech",
+      "Part of speech",
+      [Filter, Group],
+      CATEGORY,
     ),
     attribute(
       ["word", 3],
       "frequency",
       "Frequency",
       [Filter, Group, Select, Sort],
-      true,
+      CATEGORY,
     ),
-    attribute(["texts", 1], "lemma", "Lemma", [Filter, Sort]),
-    attribute(["texts", 3], "forms", "Forms", [Filter]),
-    attribute(["texts", 2], "translation", "Translation", [Filter]),
-    attribute(["texts", 4], "text", "Any text", [Filter]),
-    attribute(["inflections", 5], "principal-parts", "Principal parts", [
-      Select,
-    ]),
-    attribute(["texts", 5], "translations", "Translations", [Select]),
+    attribute(
+      ["inflections", 3],
+      "gender",
+      "Gender",
+      [Filter, Group],
+      CATEGORY,
+    ),
+    attribute(["texts", 1], "lemma", "Lemma", [Filter, Sort], {
+      isSortingDefault: true,
+      searchOperator: ConditionOperator.StartsWith,
+    }),
+    attribute(["texts", 2], "translation", "Translation", [Filter], {
+      searchOperator: ConditionOperator.Contains,
+    }),
+    attribute(["texts", 3], "forms", "Forms", [Filter], {
+      searchOperator: ConditionOperator.Is,
+    }),
+    attribute(["texts", 4], "text", "Any text", [Filter], {
+      searchOperator: ConditionOperator.SimilarTo,
+    }),
+    attribute(
+      ["inflections", 5],
+      "principal-parts",
+      "Principal parts",
+      [Select],
+      {
+        isSelectingDefault: true,
+      },
+    ),
+    attribute(["texts", 5], "translations", "Translations", [Select], {
+      isSelectingDefault: true,
+    }),
     attribute(["texts", 6], "etymology", "Etymology", [Select]),
     attribute(["texts", 7], "pronunciation", "Pronunciation", [Select]),
+    attribute(["inflections", 6], "inflection", "Inflection", [Select], {
+      isSelectingDefault: true,
+    }),
     attribute(["inflections", 7], "inflected-forms", "Forms", [Select]),
-    attribute(["inflections", 6], "inflection", "Inflection", [Select]),
     ...values("part-of-speech", "noun", "verb"),
     ...values("gender", "feminine"),
     ...values("first-letter", "a", "r"),
@@ -149,6 +186,8 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
 
 /** A mock dictionary API: what it was asked, and its controls. */
 export interface DictionaryApi {
+  /** The attribute rows the API lists. */
+  attributes: Attribute[];
   /** Answers every read with the error. */
   fail: (message: string, code: string) => void;
   /** The headings of each level, by its attribute. */
@@ -197,6 +236,7 @@ export function serveDictionaryApi(): DictionaryApi {
   let held: Promise<void> | undefined;
 
   const api: DictionaryApi = {
+    attributes: DICTIONARY_ATTRIBUTES.attributes,
     fail: (message, code) => {
       failure = { code, message };
     },
@@ -231,7 +271,12 @@ export function serveDictionaryApi(): DictionaryApi {
       failure
         ? toError()
         : HttpResponse.json({
-            data: { attributes: DICTIONARY_ATTRIBUTES },
+            data: {
+              attributes: {
+                ...DICTIONARY_ATTRIBUTES,
+                attributes: api.attributes,
+              },
+            },
           }),
     ),
     lexicoApi.query(DictionaryLemmasDocument, async ({ variables }) => {

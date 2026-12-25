@@ -2,7 +2,7 @@ import type {
   AttributesQuery,
   DictionaryLemmasQuery,
 } from "../../graphql/generated/operations";
-import type { QueryCatalog } from "@codebase/presentation";
+import type { QueryCatalog, QueryState } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -22,5 +22,11 @@ export interface CatalogOptions {
     context: Readonly<{ signal: AbortSignal }>,
   ) => Promise<ApiAttributes>;
   queryKey: readonly string[];
-  select: (api: ApiAttributes) => QueryCatalog;
+  select: (api: ApiAttributes) => DictionaryCatalog;
+}
+
+/** The query bar's catalog, knowing the dictionary's default columns. */
+export interface DictionaryCatalog extends QueryCatalog {
+  /** What a query that names no selection selects. */
+  defaultSelecting: NonNullable<QueryState["selecting"]>;
 }

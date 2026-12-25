@@ -1,6 +1,8 @@
 query Attributes {
   attributes {
     attributes {
+      isSelectingDefault
+      isSortingDefault
       name
       note
       operators
@@ -8,6 +10,7 @@ query Attributes {
         order
         slug
       }
+      searchOperator
       slug
       strips
       valueType

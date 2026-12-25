@@ -1,8 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { toSearchQuery } from "../../../dictionary-page/dictionary-page.utilities";
-
 import { useReaderHistory } from "./use-reader-history";
 
 import type { ReaderText } from "../../reader.types";
@@ -135,7 +133,7 @@ describe(useReaderHistory, () => {
     result.current.handleOpenEntry({ ...HERE, slug: "other" });
 
     expect(navigate.mock.calls).toStrictEqual([
-      [{ search: toSearchQuery("arma"), to: "/dictionary" }],
+      [{ search: { query: "arma" }, to: "/search" }],
       [{ params: { slug: "other" }, search: { line: 4 }, to: "/texts/$slug" }],
     ]);
   });

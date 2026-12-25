@@ -253,8 +253,8 @@ describe(DictionaryPage, () => {
             {
               or: [
                 ["lemma", "STARTS_WITH"],
-                ["forms", "IS"],
                 ["translation", "CONTAINS"],
+                ["forms", "IS"],
                 ["text", "SIMILAR_TO"],
               ].map(([field, operator]) => ({
                 condition: { field, operator, values: ["rosa"] },
