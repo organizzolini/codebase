@@ -1,11 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { compileFilter } from "./query-sql-filter.utilities";
-
-import type { QuerySqlBinder } from "../../query-sql.entities";
-import type { QuerySqlMap, QuerySqlNode } from "../../query-sql.types";
-
-/** Turns a filter tree into SQL, for Nest callers. */
+/**
+ * Holds no state: the module hosts the pure functions in `query-sql-filter.utilities`,
+ * which conformetry gives a module folder.
+ */
 @Injectable()
 export class QuerySqlFilterService {
   // 🏗 Dependency Injection
@@ -19,13 +17,4 @@ export class QuerySqlFilterService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /** The condition a filter tree puts on a record. */
-  async compileFilter(
-    root: null | QuerySqlNode | undefined,
-    map: QuerySqlMap,
-    binder: QuerySqlBinder,
-  ): Promise<string> {
-    return compileFilter(root, map, binder);
-  }
 }

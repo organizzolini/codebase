@@ -10,13 +10,4 @@ describe(QuerySqlService, () => {
 
     expect(instance).toBeInstanceOf(QuerySqlService);
   });
-
-  it("gives each statement its own binder", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await buildTestingModule(QuerySqlService);
-    instance.createBinder().bind("a", "text");
-
-    expect(instance.createBinder().parameters).toStrictEqual([]);
-  });
 });

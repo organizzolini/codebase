@@ -1,12 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { compileLevel } from "./query-sql-level.utilities";
-
-import type { AnalyticalStatement } from "../../../postgresql/postgresql.types";
-import type { QuerySqlBinder } from "../../query-sql.entities";
-import type { QuerySqlLevelQuery, QuerySqlMap } from "../../query-sql.types";
-
-/** Turns one level of a grouping into SQL, for Nest callers. */
+/**
+ * Holds no state: the module hosts the pure functions in `query-sql-level.utilities`,
+ * which conformetry gives a module folder.
+ */
 @Injectable()
 export class QuerySqlLevelService {
   // 🏗 Dependency Injection
@@ -20,13 +17,4 @@ export class QuerySqlLevelService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /** The statement of a page of one level's headings. */
-  async compileLevel(
-    query: QuerySqlLevelQuery,
-    map: QuerySqlMap,
-    binder: QuerySqlBinder,
-  ): Promise<AnalyticalStatement> {
-    return compileLevel(query, map, binder);
-  }
 }

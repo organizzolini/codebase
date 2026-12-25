@@ -1,8 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { QuerySqlBinder } from "./query-sql.entities";
-
-/** Builds query SQL over a project's attribute map, for Nest callers. */
+/**
+ * Holds no state: the module hosts the types and binder,
+ * which conformetry gives a module folder.
+ */
 @Injectable()
 export class QuerySqlService {
   // 🏗 Dependency Injection
@@ -16,9 +17,4 @@ export class QuerySqlService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /** A binder for one statement. */
-  createBinder(): QuerySqlBinder {
-    return new QuerySqlBinder();
-  }
 }
