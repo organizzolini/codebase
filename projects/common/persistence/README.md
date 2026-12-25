@@ -107,6 +107,8 @@ Key exports and responsibilities:
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
+- `compileFilter`, `compileLevel`, `compilePage`: Turn a query into
+  [SQL](#query-sql) over a project's attribute map
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
   at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
@@ -652,6 +654,77 @@ Docker must be running.
 
 A project name must be lowercase letters, digits, and underscores, starting
 with a letter, so it can prefix a variable and name a database unquoted.
+
+## Query SQL
+
+`compileFilter(root, map, binder)` turns a filter tree into one condition that
+is true or false, never null, so a record with no value never matches a plain
+comparison and always matches its `not`. The `map` says where the records are
+(`items`), what breaks sorting's ties (`ties`), and how each attribute is
+stored (`read`):
+
+| `kind`   | Stored as                               | Operators                                                   |
+| -------- | --------------------------------------- | ----------------------------------------------------------- |
+| `column` | One column of a `type`                  | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
+| `link`   | A link table of each record's value ids | `is`, `all-of`, `any`                                       |
+| `flags`  | A boolean column per value              | `is`, `all-of`, `any`                                       |
+| `custom` | The project's own `filter`              | Whatever `filter` takes                                     |
+
+The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
+`other`: holding none of the values. An unknown field, an operator the storage
+does not take, or a value not of its type throws a `RangeError`.
+
+`binder` binds every value, so none reaches the SQL text. Pass its
+`parameters` to `queryAnalytical` with the statement. `compileHeading` gives the
+condition of one opened heading.
+
+```ts
+const binder = new QuerySqlBinder();
+const condition = await compileFilter(filtering?.root, map, binder);
+```
+
+`compileLevel(query, map, binder)` is a page of the headings of `query.field`
+among the records `filter` and `path` keep. Its statement's rows hold `total`
+(headings with records), `items` (records kept), `slug`, `count` and one column
+per metric; a page with no heading keeps one row, its `slug` and `count` null.
+
+- A `flags` or `link` attribute lists its `values` in menu order; a `column` or
+  `custom` one its keys in their own order, `slug` being the key as text (a
+  whole double without `.0`). A `custom` storage is grouped by its `headings`
+  term, its `slug` writing a key otherwise; a text key collates itself `"C"`.
+- A `flags` level groups the records by the columns its terms read, so write
+  each as `alias."column"`, without subqueries or string literals of that shape.
+- `headings` lists only those, in the order given. `order` sorts by count first.
+  `other`, holding no value, comes last.
+- A record under several headings counts once in each.
+- A metric is a formula over its measures' quoted names and `"count"`, each
+  measure a `sum`, `min` or `max` over a record's term. Guard divisions with
+  `nullif` and divide doubles. One measure name means one SQL and aggregate.
+  Names and SQL come from constants.
+
+```ts
+const binder = new QuerySqlBinder();
+const statement = await compileLevel(
+  { field: "color", page: { limit: 50, offset: 0 } },
+  map,
+  binder,
+);
+const rows = await queryAnalytical(dataSource, statement, binder.parameters);
+```
+
+`compilePage(query, map, binder)` is a page of the records `filter` and `path`
+keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`
+and `id`; a page with no record keeps one row, its `id` null.
+
+- A `column` sorts by its value, text by its bytes; `flags` and `link` by the
+  first value held in menu order; `custom` by its `sortKey` term. Records with
+  no value come last both ways.
+- A map's `paging` replaces the plain offset. It gets `source`, the expression
+  of each kept record's `id` and sort keys, the `keys` (their names, directions
+  and attribute slugs, ties last, a key that is the id named `"id"`), `limit`,
+  `offset` and the `binder`. It
+  returns `clauses` defining `"pagination"` with `id` and `position`, and
+  `total`, a term giving the records' number.
 
 ## Generating an entity relationship diagram
 

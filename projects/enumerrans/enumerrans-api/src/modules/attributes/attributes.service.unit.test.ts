@@ -20,9 +20,9 @@ import {
 } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { FilteringSqlService } from "../numbers-query/modules/filtering-sql/filtering-sql.service";
-import { GroupingSqlService } from "../numbers-query/modules/grouping-sql/grouping-sql.service";
-import { NumberPageSqlService } from "../numbers-query/modules/number-page-sql/number-page-sql.service";
+import { NumbersCheckService } from "../numbers-query/modules/numbers-check/numbers-check.service";
+import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
+import { NumbersPagingService } from "../numbers-query/modules/numbers-paging/numbers-paging.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { selectionOf } from "../numbers/numbers.utilities";
 
@@ -73,18 +73,17 @@ const counts = {
   total: 300,
 };
 
-const filtering = new FilteringSqlService();
-const grouping = new GroupingSqlService(filtering);
+const check = new NumbersCheckService();
 const numbersQuery = new NumbersQueryService(
-  filtering,
-  grouping,
-  new NumberPageSqlService(),
+  check,
+  new NumbersMapService(new NumbersPagingService()),
 );
+const PAGE = { limit: 1, offset: 0 };
 
 /** Whether the query runs rather than refuses. */
-const isAccepted = (work: () => unknown): boolean => {
+const isAccepted = async (work: () => unknown): Promise<boolean> => {
   try {
-    work();
+    await work();
 
     return true;
   } catch {
@@ -107,37 +106,43 @@ const answered = async (
 const PICKS = [...TAGS.map(({ slug }) => slug), "other", "1"];
 
 /** The operators some condition on the attribute is answered for. */
-const operatorsOf = (field: string): ConditionOperator[] =>
-  Object.values(ConditionOperator).filter((operator) =>
-    (operator === ConditionOperator.BETWEEN ? [["1", "2"]] : PICKS)
-      .map((pick) => [pick].flat())
-      .some((values) =>
-        isAccepted(() =>
-          filtering.compile({ condition: { field, operator, values } }, []),
-        ),
-      ),
-  );
+const operatorsOf = async (field: string): Promise<ConditionOperator[]> => {
+  const answered: ConditionOperator[] = [];
+  for (const operator of Object.values(ConditionOperator)) {
+    const picks = operator === ConditionOperator.BETWEEN ? [["1", "2"]] : PICKS;
+    for (const values of picks.map((pick) => [pick].flat())) {
+      const filter = { condition: { field, operator, values } };
+      if (await isAccepted(() => check.check({ filter, page: PAGE }))) {
+        answered.push(operator);
+        break;
+      }
+    }
+  }
+
+  return answered;
+};
 
 /** The strips the statements answer, SELECT aside. */
-const stripsOf = (
+const stripsOf = async (
   slug: string,
   operators: readonly ConditionOperator[],
-): QueryStrip[] => [
-  ...(operators.length > 0 ? [QueryStrip.FILTER] : []),
-  ...(isAccepted(() => {
-    grouping.check([slug], []);
-  })
-    ? [QueryStrip.GROUP]
-    : []),
-  ...(isAccepted(() =>
+): Promise<QueryStrip[]> => {
+  const isGroupable = await isAccepted(() =>
+    check.check({ levels: [slug], page: PAGE }),
+  );
+  const isSortable = await isAccepted(async () =>
     numbersQuery.compileNumbers({
-      page: { limit: 1, offset: 0 },
+      page: PAGE,
       sorting: [{ field: slug, order: "ascending" }],
     }),
-  )
-    ? [QueryStrip.SORT]
-    : []),
-];
+  );
+
+  return [
+    ...(operators.length > 0 ? [QueryStrip.FILTER] : []),
+    ...(isGroupable ? [QueryStrip.GROUP] : []),
+    ...(isSortable ? [QueryStrip.SORT] : []),
+  ];
+};
 
 describe(AttributesService, () => {
   beforeEach(() => {
@@ -415,12 +420,12 @@ describe(AttributesService, () => {
       const service = await build();
       const { attributes } = service.findAll();
       const attribute = attributes.find((candidate) => candidate.slug === slug);
-      const operators = operatorsOf(slug);
+      const operators = await operatorsOf(slug);
 
       expect(attribute?.operators).toStrictEqual(operators);
       expect(
         attribute?.strips.filter((strip) => strip !== QueryStrip.SELECT),
-      ).toStrictEqual(stripsOf(slug, operators));
+      ).toStrictEqual(await stripsOf(slug, operators));
     },
   );
 
@@ -432,7 +437,9 @@ describe(AttributesService, () => {
     for (const { slug, strips } of attributes) {
       if (!strips.includes(QueryStrip.SELECT)) continue;
 
-      expect(isAccepted(() => selectionOf({ attributes: [slug] }))).toBe(true);
+      await expect(
+        isAccepted(() => selectionOf({ attributes: [slug] })),
+      ).resolves.toBe(true);
     }
   });
 

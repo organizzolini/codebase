@@ -104,6 +104,32 @@ export type {
   PostgresqlOptions,
 } from "./modules/postgresql/postgresql.types";
 export {
+  compileFilter,
+  compileHeading,
+} from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.utilities";
+export { compileLevel } from "./modules/query-sql/modules/query-sql-level/query-sql-level.utilities";
+export { compilePage } from "./modules/query-sql/modules/query-sql-page/query-sql-page.utilities";
+export { QUERY_SQL_OTHER } from "./modules/query-sql/query-sql.constants";
+export { QuerySqlBinder } from "./modules/query-sql/query-sql.entities";
+export { QuerySqlModule } from "./modules/query-sql/query-sql.module";
+export type {
+  QuerySqlCondition,
+  QuerySqlHeading,
+  QuerySqlLevelQuery,
+  QuerySqlMap,
+  QuerySqlMeasure,
+  QuerySqlMetric,
+  QuerySqlNode,
+  QuerySqlOperator,
+  QuerySqlPageQuery,
+  QuerySqlPaging,
+  QuerySqlPagingRequest,
+  QuerySqlSorting,
+  QuerySqlSortKey,
+  QuerySqlStorage,
+  QuerySqlType,
+} from "./modules/query-sql/query-sql.types";
+export {
   GraphIncomingEdges,
   GraphOutgoingEdges,
   withGeneratedEdges,
