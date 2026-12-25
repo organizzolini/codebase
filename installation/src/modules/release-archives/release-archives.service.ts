@@ -108,6 +108,18 @@ export class ReleaseArchivesService {
     }
   }
 
+  /** Settles what to download for this machine, and makes the folder it goes in. */
+  private async prepare(tool: ReleaseArchiveTool): Promise<ReleaseDownload> {
+    const architecture = this.resolveArchitecture(tool);
+    const scratch = await this.execution.executeAsyncOrThrow(["mktemp", "-d"]);
+
+    return {
+      architecture,
+      archive: this.resolveTemplate(tool.archiveName, tool, architecture),
+      directory: scratch.stdout.trim(),
+    };
+  }
+
   /** Reads an installed tool's version, or nothing when it prints none. */
   private async readVersion(
     tool: ReleaseArchiveTool,
@@ -221,13 +233,7 @@ export class ReleaseArchivesService {
       return;
     }
 
-    const architecture = this.resolveArchitecture(tool);
-    const scratch = await this.execution.executeAsyncOrThrow(["mktemp", "-d"]);
-    const download: ReleaseDownload = {
-      architecture,
-      archive: this.resolveTemplate(tool.archiveName, tool, architecture),
-      directory: scratch.stdout.trim(),
-    };
+    const download = await this.prepare(tool);
 
     console.info(
       installed
