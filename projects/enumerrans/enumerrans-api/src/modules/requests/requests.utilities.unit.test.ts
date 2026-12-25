@@ -88,44 +88,14 @@ describe("enumerrans-api query mapping", () => {
       });
     });
 
-    it("applies a view and lets each explicit strip override it, strip by strip", () => {
-      const viewed = requestOf({ viewing: { view: "aliquot-fates" } });
-      const overridden = requestOf({
-        grouping: { levels: ["primality"] },
-        viewing: { view: "aliquot-fates" },
-      });
-
-      expect(viewed.request.levels).toStrictEqual([
-        "aliquot-fate",
-        "aliquot-length-by-10",
-      ]);
-      expect(overridden.request.levels).toStrictEqual(["primality"]);
-    });
-
-    it("lets a path reach into the view's grouping", () => {
-      const { request } = requestOf({
-        path: ["aliquot-fate/terminates"],
-        viewing: { view: "aliquot-fates" },
-      });
-
-      expect(request.path).toStrictEqual(["aliquot-fate/terminates"]);
-    });
-
-    it("keeps the view's sorting when only the grouping is overridden", () => {
-      const { request } = requestOf({
-        grouping: { levels: ["primality"] },
-        viewing: { view: "perfect-family" },
-      });
-
-      expect(request.sorting).toStrictEqual([
-        { field: "count", order: "descending" },
-      ]);
-    });
-
-    it("names an unknown view NOT_FOUND", () => {
-      expect(() => requestOf({ viewing: { view: "no-such-view" } })).toThrow(
-        /no-such-view/,
-      );
+    it("refuses a view as BAD_USER_INPUT, since only the site keeps views", async () => {
+      await expect(
+        codeOf(async () =>
+          guarded(async () =>
+            settled(requestOf({ viewing: { view: "aliquot-fates" } })),
+          ),
+        ),
+      ).resolves.toBe("BAD_USER_INPUT");
     });
 
     it("hands the selection through, or none when it is absent", () => {

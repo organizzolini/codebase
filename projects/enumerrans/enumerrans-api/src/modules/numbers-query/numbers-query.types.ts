@@ -10,6 +10,8 @@ import type { AnalyticalSort } from "@codebase/persistence";
 export interface LevelRow {
   /** Null, with `count`, when the page holds no heading. */
   readonly count: null | number;
+  /** How many numbers the path holds, whatever headings are chosen. */
+  readonly items: number;
   readonly [metric: string]: null | number | string;
   readonly slug: null | string;
   /** How many headings have numbers. */

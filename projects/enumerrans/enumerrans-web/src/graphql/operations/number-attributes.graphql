@@ -1,0 +1,10 @@
+query NumberAttributes {
+  attributes {
+    attributes {
+      isNumeric
+      name
+      note
+      slug
+    }
+  }
+}

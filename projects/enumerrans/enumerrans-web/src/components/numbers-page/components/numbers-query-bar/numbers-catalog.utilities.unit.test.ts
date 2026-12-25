@@ -60,51 +60,53 @@ describe("numbers-catalog utilities", () => {
   });
 
   describe(toQueryCatalog, () => {
-    const empty = {
+    const api = {
       attributes: [],
-      fields: [],
-      groups: [],
+      limits: {
+        filterNodes: 64,
+        groupingFilters: 8,
+        groupingLevels: 8,
+        selectingAttributes: 128,
+        sortingLevels: 8,
+      },
       metrics: [],
-      tags: [],
-      views: [],
     };
     const attribute = {
+      buckets: null,
+      count: null,
+      furtherParents: [],
+      isDisabled: false,
       isDiscrete: false,
+      isFilterable: false,
       isNumeric: false,
+      isTag: false,
       note: "",
+      oeis: [],
+      parent: null,
     };
 
-    it("carries what a view selects, and nothing for one that selects none", () => {
-      const selecting = { attributes: ["ds", "prime"] };
-      const view = { grouping: ["p"], name: "V", note: "", slug: "v" };
-      const catalog = toQueryCatalog({
-        ...empty,
-        views: [
-          { ...view, selecting, sorting: null },
-          { ...view, selecting: null, slug: "w", sorting: null },
-        ],
-      });
+    it("carries the API's limits and the site's own views", () => {
+      const catalog = toQueryCatalog(api);
 
-      expect(catalog.views.map((found) => found.selecting)).toStrictEqual([
-        selecting,
-        undefined,
+      expect(catalog.limits).toStrictEqual(api.limits);
+      expect(toSlugs(catalog.views)).toStrictEqual([
+        "perfect-family",
+        "aliquot-fates",
       ]);
     });
 
     it("links the OEIS sequences and leaves out an empty note", () => {
       const catalog = toQueryCatalog({
-        ...empty,
+        ...api,
         attributes: [
           {
             ...attribute,
             isNumeric: true,
             name: "Digit sum",
+            oeis: ["A007953"],
             slug: "ds",
             strips: ["FILTER", "SELECT", "SORT"],
           },
-        ],
-        fields: [
-          { name: "Digit sum", note: "", oeis: ["A007953"], slug: "ds" },
         ],
         metrics: [{ name: "Mean", note: "", slug: "mean" }],
       });
@@ -135,6 +137,33 @@ describe("numbers-catalog utilities", () => {
       ]);
     });
 
+    it("counts each tag's numbers, greying a tag with none", () => {
+      const tag = { ...attribute, isTag: true, strips: [] };
+      const catalog = toQueryCatalog({
+        ...api,
+        attributes: [
+          { ...tag, count: 1, name: "One", slug: "one" },
+          {
+            ...tag,
+            count: 0,
+            isDisabled: true,
+            name: "None",
+            note: "Unknown.",
+            slug: "none",
+          },
+          { ...tag, count: 1_234_567, name: "Many", slug: "many" },
+        ],
+      });
+
+      expect(
+        catalog.attributes.map(({ disabled, note }) => [note, disabled]),
+      ).toStrictEqual([
+        ["1 number", undefined],
+        ["0 numbers. Unknown.", true],
+        ["1,234,567 numbers", undefined],
+      ]);
+    });
+
     it("keeps the API's order, and nests each tag beneath its branches", () => {
       expect(toSlugs(CATALOG.attributes.slice(-5))).toStrictEqual([
         "parity",
@@ -157,7 +186,12 @@ describe("numbers-catalog utilities", () => {
       expect(find("quasi-abundance").category).toBe("Quasi aliquot");
       expect(find("parity")).toMatchObject({
         category: "Values in ranges",
-        discrete: {},
+        discrete: {
+          options: [
+            { name: "even", slug: "even" },
+            { name: "odd", slug: "odd" },
+          ],
+        },
       });
     });
 
@@ -196,7 +230,7 @@ describe("numbers-catalog utilities", () => {
       expect(find("quasi-abundance").discrete?.options).toContainEqual(
         expect.objectContaining({
           disabled: true,
-          note: "No number is known to be one.",
+          note: "0 numbers. No number is known to be one.",
           slug: "quasi-perfect",
         }),
       );
@@ -316,6 +350,20 @@ describe("numbers-catalog utilities", () => {
       expect(
         toUnknownError(CATALOG, { display: [], layout: "list", ...state }),
       ).toBeUndefined();
+    });
+
+    it("names a view the site has no link for, and knows its own", () => {
+      const toError = (view: string): ApiError | undefined =>
+        toUnknownError(CATALOG, {
+          display: [],
+          layout: "list",
+          viewing: { view },
+        });
+
+      expect(toError("gone")).toStrictEqual(
+        new ApiError("No view is named gone.", "NOT_FOUND"),
+      );
+      expect(toError("by-parity")).toBeUndefined();
     });
 
     it("does not know a removed group", () => {

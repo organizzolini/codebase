@@ -39,7 +39,7 @@ export interface NumbersSorting {
   readonly order: "ascending" | "descending";
 }
 
-/** A validated query, its view applied. */
+/** A validated query. */
 export interface QueryRequest {
   /** The page, as the client numbers it. */
   readonly pagination: { readonly page: number; readonly size: number };

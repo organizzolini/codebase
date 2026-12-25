@@ -1,19 +1,21 @@
 query Level($metrics: [String!], $query: QueryInput!) {
-  level(metrics: $metrics, query: $query) {
-    headings {
-      count
-      filter
-      metrics {
-        slug
-        value
+  numbers(metrics: $metrics, query: $query) {
+    groups {
+      headings {
+        count
+        filter
+        metrics {
+          slug
+          value
+        }
+        name
+        note
       }
-      name
-      note
-    }
-    pageInfo {
-      page
-      size
-      total
+      pageInfo {
+        page
+        size
+        total
+      }
     }
   }
 }

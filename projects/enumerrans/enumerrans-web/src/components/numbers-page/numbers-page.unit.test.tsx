@@ -272,24 +272,32 @@ describe(NumbersPage, () => {
     });
   });
 
-  it("reads nothing as a tag branch opens, and once for a bucket set", async () => {
+  it("reads nothing as a tag branch or a bucket set opens", async () => {
     const api = serveNumbersApi();
     renderPage();
     const tree = await openMenu("Filter");
 
     walk(tree, "Abundance", "Abundant");
-    await settleGraphqlMockServer();
-
-    expect(api.levelRequests).toHaveLength(0);
-
     // A category starts open, so it is not pressed.
-    walk(
+    const parity = walk(
       within(tree).getByRole("treeitem", { name: "Values in ranges" }),
       "Parity",
     );
     await settleGraphqlMockServer();
 
-    expect(api.levelRequests).toHaveLength(1);
+    expect(
+      within(parity).getByRole("treeitem", { name: "even" }),
+    ).toBeDefined();
+    expect(api.levelRequests).toHaveLength(0);
+  });
+
+  it("shows each tag's count of numbers in the menus", async () => {
+    serveNumbersApi();
+    renderPage();
+
+    const row = walk(await openMenu("Filter"), "Abundance", "Deficient");
+
+    expect(row.textContent).toContain("1,234 numbers");
   });
 
   it("names a filter on a branch the menu does not list", async () => {
@@ -404,10 +412,10 @@ describe(NumbersPage, () => {
 
     await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
+      grouping: { levels: ["parity", "size"] },
       path: ["parity/even", "size/large"],
-      viewing: { view: "by-parity" },
     });
-    expect(api.numbersRequests.at(-1)?.query).not.toHaveProperty("grouping");
+    expect(api.numbersRequests.at(-1)?.query).not.toHaveProperty("viewing");
   });
 
   it("draws one table with a column for each selected field", async () => {

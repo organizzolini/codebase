@@ -49,33 +49,41 @@ A heading or page with no answer yet draws skeletons of what it will hold, and o
 read is drawn at once. Turning a page keeps only the total, and so the pager, which stays
 where it was. A failed page offers to try again.
 
-A query that names no selection shows what its preset view selects, and without one,
-divisor count, divisor sum and aliquot sum. No view sets a selection today.
+A query that names no selection shows divisor count, divisor sum and aliquot sum.
 
 The link keeps the whole query, including which headings are open and their pages (`open`,
 keyed by the headings' filters joined by `>`) and which strips are folded (`folded`).
 `open` takes at most 6,000 characters of the link: further headings are not opened, which
 the page says, and a longer link keeps its first. An empty level says "No results".
 
-The most filters a query holds is the API's to say (`catalog.limits`); picks past it are
+The most filters a query holds is the API's to say (`attributes.limits`); picks past it are
 disabled.
 Defaults are left out of it.
 
+## Views
+
+A view is a link with a query already built: Perfect family and Aliquot fates, kept in
+`numbers-page.constants.ts`. The link names the view (`viewing`), and the app asks the API for
+the grouping and sort the view sets, never for the view, under anything the link names itself.
+A link naming an unknown view shows "Not found" and reads nothing.
+
 ## Menus
 
-The menus draw the API's tag graph, built from `catalog` alone. Every menu lists tags
-in catalog order, then bucket sets, then fields.
+The menus draw the API's tag graph, built from one `attributes` request that also carries the
+limits, the metrics and every option, so no menu asks for more. Every menu lists tags in the
+API's order, then bucket sets, then fields.
 
 A branch is listed with the branches under it, and each branch's filters and chosen
 headings are every tag below it, so a tag with several parents appears under each:
-Perfect is under Multi-perfect, Abundance and In a loop. A disabled tag is dimmed with
-its note. Aliquot and Quasi aliquot are folders, which only open.
+Perfect is under Multi-perfect, Abundance and In a loop. Each tag shows its count of numbers.
+A tag no number holds is greyed and cannot be picked. Aliquot and Quasi aliquot are folders,
+which only open.
 
 ## Select menu
 
 The select menu offers the tags as a tree under "Tags", then the fields under "Fields",
 and the metrics, which each heading shows for the numbers under it. Metrics show
-nothing in a query without groups, and are sent as the `level` query's own argument. A
+nothing in a query without groups, and are sent as the `numbers` query's `metrics` argument. A
 tag the menu does not list, such as Weird, is listed while a link selects it. The query
 bar draws no display strip while the catalog of displays is empty, as it is today.
 
@@ -85,21 +93,21 @@ The filter menu lists each top branch, and each branch directly under Aliquot an
 aliquot. Deeper branches are reached inside their top branch, so picking there filters
 by the top one: Weird is `abundance` IS `weird`. A link filtering by any branch is named
 and read all the same. Bucket sets sit under "Values in ranges", and their filters are
-the headings the API's `level` query returns, read as the menu opens.
+the buckets that hold numbers, from `attributes`.
 
 A branch that can be filtered by also ends its own options in Other, the numbers in none
 of its tags, which no ellipsis menu's bulk pick takes.
 
 ## Sort menu
 
-The sort menu offers the branches and fields the catalog says can sort, and two sorts
+The sort menu offers the branches and fields the API says can sort, and two sorts
 that are not attributes: `count`, which orders headings, and `value`, which orders
 numbers. Numbers are ordered by one of them, so picking another replaces it. The menu
 names `value` "Number", and the strip shows it ascending, the API's own order, until
 another sort of the numbers replaces it. A view's own sort is shown too, and removing it
 is kept in the link as no levels.
 
-A link naming a group, field or tag the catalog lacks shows "Not found", with the way
+A link naming a group, field or tag the API lacks shows "Not found", with the way
 back to the defaults.
 
 ## Routes
@@ -108,6 +116,9 @@ back to the defaults.
 | ----------------- | ------------------------------------------------------------------------------------------------ |
 | `/`               | The query bar over the results: headings by its grouping (else its view's) with numbers beneath. |
 | `/numbers/$value` | One number's page. A value outside 1 to 1,000,000 is not found.                                  |
+
+The number page reads its own, smaller `attributes` request: each attribute's name and note,
+with no count and no bucket, so it never waits on one.
 
 ## Generate the API client
 

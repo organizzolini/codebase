@@ -8,6 +8,7 @@ import type { LevelRow } from "../numbers-query/numbers-query.types";
 
 const row = (slug: null | string, extra: Partial<LevelRow> = {}): LevelRow => ({
   count: 4,
+  items: 9,
   slug,
   total: 9,
   ...extra,
