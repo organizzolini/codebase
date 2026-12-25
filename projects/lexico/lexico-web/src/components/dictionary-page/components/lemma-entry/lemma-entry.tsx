@@ -3,7 +3,6 @@ import { TableCell } from "@codebase/presentation";
 import { LexemeMatch } from "../../../lexeme-card/components/lexeme-header/components/lexeme-match/lexeme-match";
 import { LexemeCard } from "../../../lexeme-card/lexeme-card";
 import { describePartOfSpeech } from "../../../lexeme-card/lexeme-card.utilities";
-import { LEXEME_PARTS } from "../../dictionary-page.constants";
 import { loadForms } from "../../dictionary-page.utilities";
 
 import { LemmaCell } from "./components/lemma-cell/lemma-cell";
@@ -38,13 +37,8 @@ export function LemmaEntry(
 
   // 🏗 Setup
   // A card draws no translations section for a lemma that has none.
-  const parts = new Set(
-    LEXEME_PARTS.filter(
-      (part) =>
-        columns.includes(part) &&
-        (part !== "translations" || result.translations.length > 0),
-    ),
-  );
+  const parts = new Set(columns);
+  if (result.translations.length === 0) parts.delete("translations");
 
   // 💪 Handlers
 

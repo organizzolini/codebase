@@ -1,5 +1,3 @@
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-
 import * as cheerio from "cheerio";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,32 +6,25 @@ import { stubFetch } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
+import { StoredTextService } from "../../../stored-text/stored-text.service";
+import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
 import { WiktionaryCommand } from "./wiktionary.command";
 
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { AnyNode, Element } from "domhandler";
 
-const appendFileSyncMock = vi.mocked(appendFileSync);
-const existsSyncMock = vi.mocked(existsSync);
-const mkdirSyncMock = vi.mocked(mkdirSync);
-const writeFileSyncMock = vi.mocked(writeFileSync);
-
-vi.mock("node:fs", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
-
 describe(WiktionaryCommand, () => {
   let command: WiktionaryCommand;
+  const pagesService = { save: vi.fn<() => Promise<void>>() };
+  const providers = [
+    StoredTextService,
+    { provide: WiktionaryPagesService, useValue: pagesService },
+  ];
   let logger: BuiltTestingModule<WiktionaryCommand>["logger"];
 
   beforeAll(async () => {
-    const built = await buildTestingModule(WiktionaryCommand);
+    const built = await buildTestingModule(WiktionaryCommand, { providers });
 
     command = built.instance;
     logger = built.logger;
@@ -41,7 +32,6 @@ describe(WiktionaryCommand, () => {
 
   beforeEach(() => {
     resetCommandTestHarness();
-    existsSyncMock.mockReturnValue(true);
   });
 
   const getRequiredElement = (element: Element | undefined): Element => {
@@ -53,53 +43,40 @@ describe(WiktionaryCommand, () => {
   };
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(WiktionaryCommand);
+    const { instance } = await buildTestingModule(WiktionaryCommand, {
+      providers,
+    });
 
     expect(instance).toBeInstanceOf(WiktionaryCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(WiktionaryCommand);
+    await expectLoggerContext(WiktionaryCommand, { providers });
   });
 
-  it("should create output directory when missing", async () => {
-    existsSyncMock.mockReturnValueOnce(false);
-
-    await buildTestingModule(WiktionaryCommand);
-
-    expect(mkdirSyncMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("should escape capitals with underscore", () => {
-    const escaped = (
-      command as unknown as {
-        escapeCapitals: (word: string) => string;
-      }
-    ).escapeCapitals("AbCd");
-
-    expect(escaped).toBe("_ab_cd");
-  });
-
-  it("should write wiktionary entry json with html payload", () => {
-    const entry = {
-      category: "lemma",
-      href: "https://en.wiktionary.org/wiki/amo#Latin",
-      word: "Amo",
-    };
+  it("should save the word's page with its html", async () => {
     const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
-    const section = $("#Latin");
 
-    (
+    await (
       command as unknown as {
-        saveWiktionaryEntry: (
-          entryToSave: { category: string; href: string; word: string },
-          sectionToSave: cheerio.Cheerio<AnyNode>,
+        saveWiktionaryPage: (
+          page: { category: string; href: string; word: string },
+          section: cheerio.Cheerio<AnyNode>,
           cheerioApi: cheerio.CheerioAPI,
-        ) => void;
+        ) => Promise<void>;
       }
-    ).saveWiktionaryEntry(entry, section, $);
+    ).saveWiktionaryPage(
+      { category: "lemma", href: "/wiki/amo#Latin", word: "Amo" },
+      $("#Latin"),
+      $,
+    );
 
-    expect(writeFileSyncMock).toHaveBeenCalledTimes(1);
+    expect(pagesService.save).toHaveBeenCalledExactlyOnceWith({
+      category: "lemma",
+      href: "/wiki/amo#Latin",
+      html: '<div class="Amo"><div id="Latin"><p>latin content</p></div></div>',
+      word: "Amo",
+    });
     expect(logger.info).toHaveBeenCalledWith("💬 Ingested word", undefined, {
       word: "Amo",
     });
@@ -164,7 +141,6 @@ describe(WiktionaryCommand, () => {
   });
 
   it("should warn when href points to index page", async () => {
-    existsSyncMock.mockReturnValue(false);
     await (
       command as unknown as {
         ingestWord: (
@@ -178,12 +154,13 @@ describe(WiktionaryCommand, () => {
     expect(logger.warn).toHaveBeenCalledWith(
       "🌐 Missing wiktionary page for word",
       undefined,
-      { word: "amo" },
+      {
+        word: "amo",
+      },
     );
   });
 
   it("should warn when latin section is missing", async () => {
-    existsSyncMock.mockReturnValue(false);
     vi.spyOn(
       command as unknown as {
         parseLatinSection: (href: string) => Promise<null | {
@@ -207,22 +184,23 @@ describe(WiktionaryCommand, () => {
     expect(logger.warn).toHaveBeenCalledWith(
       "🌐 Missing latin entry for word",
       undefined,
-      { word: "amo" },
+      {
+        word: "amo",
+      },
     );
   });
 
   it("should save entry when latin section exists", async () => {
-    existsSyncMock.mockReturnValue(false);
     const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
-    const saveWiktionaryEntrySpy = vi.spyOn(
+    const saveWiktionaryPageSpy = vi.spyOn(
       command as unknown as {
-        saveWiktionaryEntry: (
+        saveWiktionaryPage: (
           entry: { category: string; href: string; word: string },
           section: cheerio.Cheerio<AnyNode>,
           cheerioApi: cheerio.CheerioAPI,
         ) => void;
       },
-      "saveWiktionaryEntry",
+      "saveWiktionaryPage",
     );
 
     vi.spyOn(
@@ -245,29 +223,7 @@ describe(WiktionaryCommand, () => {
       }
     ).ingestWord("amo", "/wiki/amo", "lemma");
 
-    expect(saveWiktionaryEntrySpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("should skip a word whose page is already cached", async () => {
-    existsSyncMock.mockReturnValue(true);
-    const parseLatinSectionSpy = vi.spyOn(
-      command as unknown as {
-        parseLatinSection: (href: string) => Promise<null>;
-      },
-      "parseLatinSection",
-    );
-
-    await (
-      command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
-      }
-    ).ingestWord("amo", "/wiki/amo", "lemma");
-
-    expect(parseLatinSectionSpy).not.toHaveBeenCalled();
+    expect(saveWiktionaryPageSpy).toHaveBeenCalledTimes(1);
   });
 
   it("should identify itself with a user agent when fetching", async () => {
@@ -400,7 +356,10 @@ describe(WiktionaryCommand, () => {
     expect(logger.warn).toHaveBeenCalledWith(
       "🚫 Exhausted retries after a rate limit",
       undefined,
-      { retries: 1, url: "https://example.com" },
+      {
+        retries: 1,
+        url: "https://example.com",
+      },
     );
 
     vi.useRealTimers();
@@ -429,7 +388,11 @@ describe(WiktionaryCommand, () => {
     expect(logger.warn).toHaveBeenCalledWith(
       "⏳ Waiting after a rate limit",
       undefined,
-      { attempt: 0, backoffMilliseconds: 60_000, retries: 1 },
+      {
+        attempt: 0,
+        backoffMilliseconds: 60_000,
+        retries: 1,
+      },
     );
 
     vi.useRealTimers();
@@ -519,16 +482,12 @@ describe(WiktionaryCommand, () => {
     expect(parsed).toBeNull();
   });
 
-  it("should append error log when word ingestion fails", async () => {
+  it("should log a word that fails once, with its stack", async () => {
     vi.spyOn(
       command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
+        parseLatinSection: (href: string) => Promise<null>;
       },
-      "ingestWord",
+      "parseLatinSection",
     ).mockRejectedValue(new Error("word failure"));
 
     const $ = cheerio.load('<a href="/wiki/amo">amo</a>');
@@ -547,24 +506,19 @@ describe(WiktionaryCommand, () => {
       }
     ).processWiktionaryCategoryLink(anchor, $, "lemma");
 
-    expect(logger.error).toHaveBeenCalledWith(
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
       "🔤 Failed ingesting word",
-      expect.any(String),
+      expect.stringContaining("word failure\n    at ") as string,
       { word: "amo" },
     );
-    expect(appendFileSyncMock).toHaveBeenCalledTimes(1);
   });
 
-  it("should append error log when word ingestion fails with non-Error value", async () => {
+  it("should log a word that fails with a non-Error value", async () => {
     vi.spyOn(
       command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
+        parseLatinSection: (href: string) => Promise<null>;
       },
-      "ingestWord",
+      "parseLatinSection",
     ).mockRejectedValue("word failure string");
 
     const cheerioApi = cheerio.load('<a href="/wiki/amo">amo</a>');
@@ -583,12 +537,11 @@ describe(WiktionaryCommand, () => {
       }
     ).processWiktionaryCategoryLink(anchor, cheerioApi, "lemma");
 
-    expect(logger.error).toHaveBeenCalledWith(
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
       "🔤 Failed ingesting word",
-      expect.any(String),
+      expect.stringContaining("word failure string") as string,
       { word: "amo" },
     );
-    expect(appendFileSyncMock).toHaveBeenCalledTimes(1);
   });
 
   it("should process wiktionary category link and wait for request delay", async () => {
@@ -601,11 +554,11 @@ describe(WiktionaryCommand, () => {
             word: string,
             urlPath: string,
             category: string,
-          ) => Promise<void>;
+          ) => Promise<boolean>;
         },
         "ingestWord",
       )
-      .mockResolvedValue(undefined);
+      .mockResolvedValue(true);
 
     const $ = cheerio.load('<a href="/wiki/amo">amo</a>');
     const anchor = $("a").get(0);
@@ -631,7 +584,34 @@ describe(WiktionaryCommand, () => {
     vi.useRealTimers();
   });
 
-  it("should append error log when category ingestion fails", async () => {
+  it("should stop when a fetched page cannot be saved", async () => {
+    const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
+    vi.spyOn(
+      command as unknown as {
+        parseLatinSection: (href: string) => Promise<{
+          $: cheerio.CheerioAPI;
+          section: cheerio.Cheerio<AnyNode>;
+        }>;
+      },
+      "parseLatinSection",
+    ).mockResolvedValue({ $, section: $("#Latin") });
+    pagesService.save.mockRejectedValueOnce(new Error("no database"));
+
+    await expect(
+      (
+        command as unknown as {
+          ingestWord: (
+            word: string,
+            urlPath: string,
+            category: string,
+          ) => Promise<boolean>;
+        }
+      ).ingestWord("amo", "/wiki/amo", "lemma"),
+    ).rejects.toThrow("no database");
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it("should log a category that fails once, with its stack, and stop", async () => {
     vi.spyOn(
       command as unknown as {
         fetchCategoryPage: (urlPath: string) => Promise<cheerio.CheerioAPI>;
@@ -639,21 +619,25 @@ describe(WiktionaryCommand, () => {
       "fetchCategoryPage",
     ).mockRejectedValue(new Error("category failure"));
 
-    await (
-      command as unknown as {
-        ingestCategory: (
-          category: "lemma",
-          startPath?: string,
-        ) => Promise<void>;
-      }
-    ).ingestCategory("lemma", "/wiki/start");
+    await expect(
+      (
+        command as unknown as {
+          ingestCategory: (
+            category: "lemma",
+            startPath?: string,
+          ) => Promise<void>;
+        }
+      ).ingestCategory("lemma", "/wiki/start"),
+    ).rejects.toThrow("category failure");
 
-    expect(logger.error).toHaveBeenCalledWith(
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
       "🌐 Failed ingesting category",
-      expect.any(String),
-      expect.objectContaining({ category: "lemma" }),
+      expect.stringContaining("Error: category failure\n    at ") as string,
+      {
+        category: "lemma",
+        url: "https://en.wiktionary.org/wiki/start",
+      },
     );
-    expect(appendFileSyncMock).toHaveBeenCalledTimes(1);
   });
 
   it("should use category error message when error stack is empty", () => {
@@ -670,9 +654,10 @@ describe(WiktionaryCommand, () => {
       }
     ).handleCategoryError("lemma", "/wiki/start", categoryError);
 
-    expect(appendFileSyncMock).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.stringContaining("category message fallback"),
+    expect(logger.error).toHaveBeenCalledWith(
+      "🌐 Failed ingesting category",
+      "category message fallback",
+      expect.objectContaining({ category: "lemma" }),
     );
   });
 
@@ -895,14 +880,14 @@ describe(WiktionaryCommand, () => {
     expect(processLinkSpy).toHaveBeenCalledTimes(4);
   });
 
-  it("should start every category at the start lemma", async () => {
+  it("should start every category at a start word given alone", async () => {
     const ingestCategorySpy = vi
       .spyOn(
         command as unknown as {
           ingestCategory: (
             category: string,
             startPath?: string,
-            endLemma?: string,
+            end?: string,
           ) => Promise<void>;
         },
         "ingestCategory",
@@ -919,24 +904,48 @@ describe(WiktionaryCommand, () => {
     );
   });
 
-  it("should pass the lemma options of run to the scrape", async () => {
+  it("should bound only the categories a position names", async () => {
+    const ingestCategorySpy = vi
+      .spyOn(
+        command as unknown as {
+          ingestCategory: (
+            category: string,
+            startPath?: string,
+            end?: string,
+          ) => Promise<void>;
+        },
+        "ingestCategory",
+      )
+      .mockResolvedValue(undefined);
+
+    await command.ingestWiktionary("lemma/major", "participle/Mz");
+
+    expect(ingestCategorySpy.mock.calls).toStrictEqual([
+      [
+        "lemma",
+        "/w/index.php?title=Category:Latin_lemmas&pagefrom=major",
+        undefined,
+      ],
+      ["participle", undefined, "mz"],
+    ]);
+  });
+
+  it("should pass the bounds of run to the scrape", async () => {
     const ingestWiktionarySpy = vi
       .spyOn(command, "ingestWiktionary")
       .mockResolvedValue(undefined);
 
-    await command.run([], { endLemma: "n", startLemma: "m" });
+    await command.run([], { end: "n", start: "m" });
 
     expect(ingestWiktionarySpy).toHaveBeenCalledWith("m", "n");
   });
 
   it("should return option values unchanged", () => {
-    expect(command.parseStartLemma("m")).toBe("m");
-    expect(command.parseEndLemma("n")).toBe("n");
+    expect(command.parseStart("m")).toBe("m");
+    expect(command.parseEnd("n")).toBe("n");
   });
 
   it("should ingest all configured categories", async () => {
-    existsSyncMock.mockReturnValue(false);
-
     const ingestCategorySpy = vi
       .spyOn(
         command as unknown as {
@@ -951,28 +960,6 @@ describe(WiktionaryCommand, () => {
 
     await command.ingestWiktionary();
 
-    expect(mkdirSyncMock).toHaveBeenCalledTimes(1);
-    expect(ingestCategorySpy).toHaveBeenCalledTimes(4);
-  });
-
-  it("should not create data directory when it already exists", async () => {
-    existsSyncMock.mockReturnValue(true);
-
-    const ingestCategorySpy = vi
-      .spyOn(
-        command as unknown as {
-          ingestCategory: (
-            category: string,
-            startPath?: string,
-          ) => Promise<void>;
-        },
-        "ingestCategory",
-      )
-      .mockResolvedValue(undefined);
-
-    await command.ingestWiktionary();
-
-    expect(mkdirSyncMock).not.toHaveBeenCalled();
     expect(ingestCategorySpy).toHaveBeenCalledTimes(4);
   });
 
@@ -987,7 +974,6 @@ describe(WiktionaryCommand, () => {
   });
 
   it("should not append #Latin when href already includes it", async () => {
-    existsSyncMock.mockReturnValue(false);
     const parseLatinSectionSpy = vi
       .spyOn(
         command as unknown as {
@@ -1025,11 +1011,11 @@ describe(WiktionaryCommand, () => {
             word: string,
             urlPath: string,
             category: string,
-          ) => Promise<void>;
+          ) => Promise<boolean>;
         },
         "ingestWord",
       )
-      .mockResolvedValue(undefined);
+      .mockResolvedValue(true);
 
     const cheerioApi = cheerio.load("<a>amo</a>");
     const anchor = cheerioApi("a").get(0);
@@ -1061,13 +1047,9 @@ describe(WiktionaryCommand, () => {
 
     vi.spyOn(
       command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
+        parseLatinSection: (href: string) => Promise<null>;
       },
-      "ingestWord",
+      "parseLatinSection",
     ).mockRejectedValue(wordError);
 
     const cheerioApi = cheerio.load('<a href="/wiki/amo">amo</a>');
@@ -1086,9 +1068,10 @@ describe(WiktionaryCommand, () => {
       }
     ).processWiktionaryCategoryLink(anchor, cheerioApi, "lemma");
 
-    expect(appendFileSyncMock).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.stringContaining("word message fallback"),
+    expect(logger.error).toHaveBeenCalledWith(
+      "🔤 Failed ingesting word",
+      "word message fallback",
+      { word: "amo" },
     );
   });
 });

@@ -12,6 +12,7 @@ import {
   Word,
 } from "@codebase/lexico-db";
 
+import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.module";
 import { LexemeFrequencyModule } from "../lexeme-frequency/lexeme-frequency.module";
 
 import { ClearCommand } from "./clear.command";
@@ -23,6 +24,7 @@ import { ClearCommand } from "./clear.command";
   controllers: [],
   exports: [ClearCommand],
   imports: [
+    IngestionOptionsModule,
     LexemeFrequencyModule,
     LexicoDatabaseModule,
     TypeOrmModule.forFeature([

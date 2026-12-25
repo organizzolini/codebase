@@ -17,7 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **letter**: A field of a test whose meanders may hold two values at once.
 - **meander**:
 - **pause**: Test step that stops the scheduled ingest, so a test decides when the copies change.
-- **provenance**:
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **under**: Said of the meanders a path keeps: those holding each heading it names.
 - **way**: One choice of branches by which a meander can meet a filter's `or`s.
 

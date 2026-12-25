@@ -10,7 +10,6 @@
   },
   "devDependencies": {
     "@nestjs/testing": "catalog:",
-    "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",

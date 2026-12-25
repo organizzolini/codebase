@@ -3,13 +3,14 @@
 Latin word lookup, searching Latin and English at once, over the `lexico-api` GraphQL API.
 
 `pnpm exec nx run lexico-web:start` starts the API and waits for its health
-check; the API starts local Postgres first. Migrations and ingestion are separate.
+check; the API starts local Postgres first and applies pending migrations as it
+starts. Ingestion is separate.
 When changing the API port, export `LEXICO_API_PORT` in the shell for the health
 check and configure the web API URL and CORS origin to match.
 
 ## Data
 
-`/dictionary` reads the API with the functions in `src/components/dictionary-page/dictionary-page.utilities.ts`, which its route loader in `src/routes/dictionary/route.tsx` calls through the query client. `/` and old `/search?query=…` links redirect to it; link to a search with `toSearchQuery`. Named routes sit in folder routes (`src/routes/<name>/route.tsx`, or `src/routes/texts/$slug.tsx`) beside their integration tests. There is no `src/modules/` here: code lives in the route, in `src/components/` (a page component, such as `dictionary-page`, `library-page` and `reader`, nests its children under `components/` and its hooks under `hooks/`, and a hook several components share sits under the heaviest user), or in a generated module.
+`/dictionary` reads the API with the functions in `src/components/dictionary-page/dictionary-page.utilities.ts`, which its route loader in `src/routes/dictionary/route.tsx` calls through the query client. `/` redirects to it. Link to a search as `/search` with `query`: that route reads the catalog, builds the search from the attributes that name a `searchOperator`, and redirects to `/dictionary`. The default columns and sort come from the same attributes (`isSelectingDefault`, `isSortingDefault`), so never list an attribute's slug for them in `src/`. Named routes sit in folder routes (`src/routes/<name>/route.tsx`, or `src/routes/texts/$slug.tsx`) beside their integration tests. There is no `src/modules/` here: code lives in the route, in `src/components/` (a page component, such as `dictionary-page`, `library-page` and `reader`, nests its children under `components/` and its hooks under `hooks/`, and a hook several components share sits under the heaviest user), or in a generated module.
 
 The site builds as a static single-page app: no server functions, no server rendering of pages, and no code that runs on a server. Only the shell, `dist/client/index.html`, is rendered ahead of time, by the build, and the browser hydrates that one page at every path: `__root.tsx` therefore draws everything inside `ClientOnly`, so nothing in the shell depends on the address. `lexico-web:preview` answers as the deployed site does, a file as itself and every other path with the shell, through the `static-preview` plugin in `configuration/vite.config.mts`; on its own, TanStack Start's preview renders each page on a server.
 

@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "projects/lexico/lexico-cli",
   "tags": [
+    "container:image",
     "domain:lexico",
     "framework:nest-commander",
     "framework:nestjs",
@@ -12,25 +13,27 @@
     "type:application"
   ],
   "targets": {
-    "build": {
-      "executor": "@nx/js:tsc",
+    "bundle": {
+      "description": "Bundle the CLI and its workspace packages to dist/lexico-cli with a production-only node_modules, ready to run with node",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "{workspaceRoot}/configuration/typescript/rolldown.application.config.ts",
+        "dependency-versions",
+        "production"
+      ],
       "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/lexico/lexico-cli",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/lexico/lexico-cli/src/lexico-cli.main.ts",
-        "outputPath": "projects/lexico/lexico-cli/dist",
-        "tsConfig": "projects/lexico/lexico-cli/configuration/tsconfig.build.json"
+        "command": "rolldown --config configuration/rolldown.config.ts",
+        "cwd": "{projectRoot}"
       },
-      "outputs": ["{options.outputPath}"]
+      "outputs": ["{workspaceRoot}/dist/lexico-cli"]
+    },
+    "codometer-weigh": {
+      "dependsOn": ["...", "bundle"]
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "form-codebase": {},
     "format-code": {},

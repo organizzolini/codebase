@@ -14,6 +14,7 @@ import type {
   PronunciationPhoneme,
 } from "./pronunciation.types";
 import type { AnyNode } from "domhandler";
+import type { EntityManager } from "typeorm";
 
 /**
  * Parses Classical and Ecclesiastical Latin pronunciation from
@@ -159,6 +160,7 @@ export class PronunciationService {
   async ingestLexemePronunciations(
     savedLexeme: Lexeme,
     pronunciations: Pronunciation[],
+    manager?: EntityManager,
   ): Promise<void> {
     // Preserve existing IDs to prevent insert/delete churn and unique constraint violations
     if (savedLexeme.pronunciations) {
@@ -170,7 +172,9 @@ export class PronunciationService {
       }
     }
     savedLexeme.pronunciations = pronunciations;
-    await this.lexemeRepository.save(savedLexeme);
+    await (manager?.getRepository(Lexeme) ?? this.lexemeRepository).save(
+      savedLexeme,
+    );
   }
 
   /**

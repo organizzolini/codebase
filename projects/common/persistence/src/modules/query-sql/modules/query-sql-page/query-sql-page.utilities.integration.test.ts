@@ -116,6 +116,18 @@ const PAGED: readonly (readonly [
   ],
 ];
 
+/** Columns: a sort key, the id, a subquery and a binding. */
+const EXTRA: NonNullable<QuerySqlPageQuery["columns"]> = {
+  place: () => `n."rank"`,
+  record: () => `n."id"`,
+  tags: (binder) => {
+    const tagged = binder.with(`select 1 as "one"`);
+
+    return `(select count(*) + max(${tagged}."one") from ${tagged})`;
+  },
+  twice: (binder) => `n."rank" * ${binder.bind("2", "bigint")}`,
+};
+
 /** A project's paging by position, counting the records in its own step. */
 function standInPaging({
   binder,
@@ -262,6 +274,70 @@ describe(compilePage, () => {
       await expect(
         pageOf(paged, { page, sorting: sortingOf(...fields) }),
       ).resolves.toStrictEqual({ ids, totals: [12] });
+    });
+
+    it.each([
+      ["offset", map],
+      ["a project's own", { ...map, paging: standInPaging }],
+    ])("returns columns beside each id by %s paging", async (_name, paged) => {
+      expect.hasAssertions();
+
+      const binder = new QuerySqlBinder();
+      const { sort, sql } = await compilePage(
+        {
+          columns: EXTRA,
+          page: { limit: 3, offset: 0 },
+          sorting: sortingOf("-rank"),
+        },
+        paged,
+        binder,
+      );
+      const rows = await fixture.select<Record<string, unknown>>(
+        sql,
+        sort,
+        binder.parameters,
+      );
+
+      expect(
+        rows.map((row) =>
+          Object.fromEntries(
+            Object.entries(row).map(([key, value]) => [key, Number(value)]),
+          ),
+        ),
+      ).toStrictEqual(
+        [12, 10, 7].map((id) => ({
+          id,
+          place: id,
+          record: id,
+          tags: 2,
+          total: 12,
+          twice: id * 2,
+        })),
+      );
+    });
+
+    it("returns null columns on the row past the end", async () => {
+      expect.hasAssertions();
+
+      const binder = new QuerySqlBinder();
+      const { sort, sql } = await compilePage(
+        { columns: EXTRA, page: { limit: 3, offset: 20 } },
+        map,
+        binder,
+      );
+
+      await expect(
+        fixture.select(sql, sort, binder.parameters),
+      ).resolves.toStrictEqual([
+        {
+          id: null,
+          place: null,
+          record: null,
+          tags: null,
+          total: 12,
+          twice: null,
+        },
+      ]);
     });
   });
 });

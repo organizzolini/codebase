@@ -480,11 +480,13 @@ describe("index", () => {
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
       await renderCalendarRoute(
         createLevelsLink("calendar-month", { group: [["body"]] }),
-        { api: { groupPagesDelay: 300 } },
       );
       await settle();
 
+      const held = readServedApi().hold("groupPages");
+
       await pickCalendarLayout("Table");
+      await held.requested;
 
       const table = await screen.findByTestId("layout-database-table");
 
@@ -493,6 +495,7 @@ describe("index", () => {
         within(table).queryByRole("button", { name: /Mercury/u }),
       ).toBeNull();
 
+      held.release();
       await within(table).findByRole(
         "button",
         { name: /Mercury/u },

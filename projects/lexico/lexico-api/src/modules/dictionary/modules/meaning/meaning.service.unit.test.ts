@@ -13,6 +13,7 @@ import {
   type Repository,
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
+import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MacronsService } from "../macrons/macrons.service";
@@ -38,7 +39,9 @@ describe(MeaningService, () => {
       await Promise.resolve({
         output: {
           model,
-          vectors: texts.map(() => Array.from({ length: width }, () => 1)),
+          vectors: texts.map((text) =>
+            Array.from({ length: width }, () => text.length),
+          ),
         },
         usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
       });
@@ -89,29 +92,50 @@ describe(MeaningService, () => {
     expect(instance).toBeInstanceOf(MeaningService);
   });
 
-  it("names one relation for each distinct wording", () => {
-    const meanings: string[] = [];
+  it("reads a condition's wordings, each once, counting the query's", () => {
+    const asked = new Set<string>();
 
-    const sql = service.condition(meanings, ["a  b", "a b", "c"]);
-    service.condition(meanings, ["c"]);
+    expect(service.wordsOf(asked, ["a  b", "a b", "c"])).toStrictEqual([
+      "a b",
+      "c",
+    ]);
 
-    expect(meanings).toStrictEqual(["a b", "c"]);
-    expect(sql).toContain("meaning_0");
-    expect(sql).toContain("meaning_1");
+    service.wordsOf(asked, ["c"]);
+
+    expect([...asked]).toStrictEqual(["a b", "c"]);
   });
 
   it("refuses more wordings than a query may hold", () => {
-    const meanings = ["1", "2", "3", "4", "5", "6", "7", "8"];
+    const asked = new Set(["1", "2", "3", "4", "5", "6", "7", "8"]);
 
-    expect(() => service.condition(meanings, ["9"])).toThrow(
+    expect(() => service.wordsOf(asked, ["9"])).toThrow(
       "A query searches by at most 8 meanings.",
     );
+  });
+
+  it("adds one relation a condition, asking for each word once", async () => {
+    expect.hasAssertions();
+
+    const binder = new QuerySqlBinder();
+    const names = await service.relationsOf(
+      [["love", "hatred"], ["love"]],
+      binder,
+    );
+
+    expect(names).toHaveLength(2);
+    expect(names[0]).not.toBe(names[1]);
+    expect(binder.expressions).toHaveLength(3);
+    expect(
+      inference.embedOnce.mock.calls.map(([, words]) => words),
+    ).toStrictEqual([["love", "hatred"]]);
   });
 
   it("asks nothing without a meaning to search", async () => {
     expect.hasAssertions();
 
-    await expect(service.relationsOf([], [])).resolves.toStrictEqual([]);
+    await expect(
+      service.relationsOf([], new QuerySqlBinder()),
+    ).resolves.toStrictEqual([]);
     expect(repository.find).not.toHaveBeenCalled();
     expect(inference.embedOnce).not.toHaveBeenCalled();
   });
@@ -121,7 +145,7 @@ describe(MeaningService, () => {
 
     const timeout = vi.spyOn(AbortSignal, "timeout");
 
-    await service.relationsOf(["love"], []);
+    await service.relationsOf([["love"]], new QuerySqlBinder());
 
     expect(timeout).toHaveBeenCalledWith(10_000);
     expect(inference.embedOnce.mock.calls[0]?.[2]).toStrictEqual({
@@ -139,9 +163,9 @@ describe(MeaningService, () => {
 
     inference.embedOnce.mockRejectedValue(error);
 
-    await expect(service.relationsOf(["love"], [])).rejects.toMatchObject(
-      UNAVAILABLE,
-    );
+    await expect(
+      service.relationsOf([["love"]], new QuerySqlBinder()),
+    ).rejects.toMatchObject(UNAVAILABLE);
     expect(logger.error).toHaveBeenCalledWith(expect.any(String), error.stack, {
       model: "model",
       reason: error.message,
@@ -153,9 +177,9 @@ describe(MeaningService, () => {
 
     inference.embedOnce.mockRejectedValue("socket closed");
 
-    await expect(service.relationsOf(["love"], [])).rejects.toMatchObject(
-      UNAVAILABLE,
-    );
+    await expect(
+      service.relationsOf([["love"]], new QuerySqlBinder()),
+    ).rejects.toMatchObject(UNAVAILABLE);
     expect(logger.error).toHaveBeenCalledWith(
       expect.any(String),
       expect.any(String),
@@ -168,9 +192,9 @@ describe(MeaningService, () => {
 
     answering(3);
 
-    await expect(service.relationsOf(["love"], [])).rejects.toMatchObject(
-      UNAVAILABLE,
-    );
+    await expect(
+      service.relationsOf([["love"]], new QuerySqlBinder()),
+    ).rejects.toMatchObject(UNAVAILABLE);
     expect(repository.createQueryBuilder).not.toHaveBeenCalled();
   });
 });

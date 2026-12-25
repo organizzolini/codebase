@@ -142,8 +142,8 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 Compiling the bundled query engine takes a long time on a cold layer cache.
 
 Behind a gateway that re-signs TLS, as in a Claude Code cloud session, the build
-must trust its certificates. When `SSL_CERT_FILE` is set, the `build` and `ci`
-configurations pass that file as the optional build secret `ca-bundle`, which
+must trust its certificates. When `SSL_CERT_FILE` is set, the `build`
+configuration passes that file as the optional build secret `ca-bundle`, which
 each downloading step trusts through `infrastructure/docker/trust-ca-bundle.sh`,
 leaving no copy or setting in the image. Both compose files pass the same
 secret, from `SSL_CERT_FILE`, and an empty one when it is unset, so
@@ -713,9 +713,13 @@ const rows = await queryAnalytical(dataSource, statement, binder.parameters);
 ```
 
 `compilePage(query, map, binder)` is a page of the records `filter` and `path`
-keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`
-and `id`; a page with no record keeps one row, its `id` null.
+keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`,
+`id` and one column per entry of `columns`; a page with no record keeps one row,
+its `id` and `columns` null.
 
+- `columns` maps each name to a term over a record, built from the `binder` after
+  the filter. Name and SQL come from constants. A term that is also a sort key is
+  computed once. Terms are computed for every kept record, not only the page's.
 - A `column` sorts by its value, text by its bytes; `flags` and `link` by the
   first value held in menu order; `custom` by its `sortKey` term. Records with
   no value come last both ways.
@@ -844,6 +848,10 @@ sequences behind them.
 ### Moving the Lexico dictionary
 
 To move the whole Lexico dictionary through a dump file, name every table.
+The list below leaves out `wiktionary_pages`, `library_sources` and
+`library_texts`, which hold what `lexico-cli` scraped and which the dictionary
+is built from. To move them too, add the three names to `tables` in both
+commands.
 `--clean --data` truncates only the listed tables, without `CASCADE`, so it
 refuses a list that leaves out a table referencing one of them. Export first,
 then migrate and import into the database that takes the rows.

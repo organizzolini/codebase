@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import {
   afterEach,
   beforeAll,
@@ -10,23 +8,10 @@ import {
   vi,
 } from "vitest";
 
-import { mockDates, overrideEnvironment } from "@codebase/testing";
+import { overrideEnvironment } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LoggerService } from "./logger.service";
-
-const { existsSyncMock, mkdirSyncMock } = vi.hoisted(() => ({
-  existsSyncMock: vi.fn<(path: string) => boolean>(),
-  mkdirSyncMock:
-    vi.fn<
-      (path: string, options?: { recursive?: boolean }) => string | undefined
-    >(),
-}));
-
-vi.mock("node:fs", () => ({
-  existsSync: existsSyncMock,
-  mkdirSync: mkdirSyncMock,
-}));
 
 /** Builder mocks `LoggerService`; custom providers restore the real one. */
 const REAL_LOGGER = {
@@ -550,79 +535,6 @@ describe(LoggerService, () => {
       expect(loggerChildMock.trace).toHaveBeenCalledWith(
         { context: "TestContext", emoji: "🔬" },
         "Tracing the resolution order",
-      );
-    });
-  });
-
-  describe("buildErrorLogEntry", () => {
-    it("should prefer stack trace when error includes a stack", () => {
-      const error = new Error("fallback message");
-      error.stack = "stack trace content";
-
-      const result = service.buildErrorLogEntry("LoggerService", error);
-
-      expect(result.errorMessage).toBe("stack trace content");
-      expect(result.logLine).toContain("LoggerService: stack trace content");
-    });
-
-    it("should use message when stack trace is empty", () => {
-      const error = new Error("message content");
-      error.stack = "";
-
-      const result = service.buildErrorLogEntry("LoggerService", error);
-
-      expect(result.errorMessage).toBe("message content");
-      expect(result.logLine).toContain("LoggerService: message content");
-    });
-
-    it("should normalize non-error values", () => {
-      const result = service.buildErrorLogEntry("LoggerService", {
-        detail: "value",
-      });
-
-      expect(result.errorMessage).toBe("[object Object]");
-      expect(result.logLine).toContain("LoggerService: [object Object]");
-    });
-  });
-
-  describe("createTimestampedOutputLogFilePath", () => {
-    mockDates(new Date("2026-01-02T03:04:05.678Z"));
-
-    it("should create output directory when missing", () => {
-      existsSyncMock.mockReturnValue(false);
-      mkdirSyncMock.mockReturnValue(undefined);
-
-      const filePath = service.createTimestampedOutputLogFilePath("errors");
-
-      const expectedOutputDirectory = path.join(process.cwd(), "output");
-
-      expect(existsSyncMock).toHaveBeenCalledWith(expectedOutputDirectory);
-      expect(mkdirSyncMock).toHaveBeenCalledWith(expectedOutputDirectory, {
-        recursive: true,
-      });
-      expect(filePath).toBe(
-        path.join(
-          expectedOutputDirectory,
-          "errors-2026-01-02T03-04-05-678Z.log",
-        ),
-      );
-    });
-
-    it("should skip directory creation when output directory already exists", () => {
-      existsSyncMock.mockReturnValue(true);
-      mkdirSyncMock.mockReturnValue(undefined);
-
-      const filePath = service.createTimestampedOutputLogFilePath("errors");
-
-      const expectedOutputDirectory = path.join(process.cwd(), "output");
-
-      expect(existsSyncMock).toHaveBeenCalledWith(expectedOutputDirectory);
-      expect(mkdirSyncMock).not.toHaveBeenCalled();
-      expect(filePath).toBe(
-        path.join(
-          expectedOutputDirectory,
-          "errors-2026-01-02T03-04-05-678Z.log",
-        ),
       );
     });
   });

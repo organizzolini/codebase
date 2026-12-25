@@ -179,6 +179,105 @@ tests:
           path: spec.activeDeadlineSeconds
           value: 43200
 
+  - it: lexico-cli values run the library step into staging
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/organizzolini/lexico-cli:1.0.0
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, library]
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: LEXICO_POSTGRES_HOST
+              value: postgres-rw.organizzolini.svc.cluster.local
+            - name: LEXICO_POSTGRES_PORT
+              value: "5432"
+            - name: LEXICO_POSTGRES_DATABASE
+              value: lexico_staging
+            - name: LEXICO_POSTGRES_SCHEMA
+              value: lexico
+            - name: LEXICO_POSTGRES_USERNAME
+              value: lexico_username
+            - name: LEXICO_POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: lexico-postgres
+                  key: password
+
+  - it: lexico-cli values never retry, yield to the sites and limit no CPU
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.backoffLimit
+          value: 0
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: batch-low
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 3Gi
+
+  - it: lexico-cli values fail to render until a release sets the tag
+    set:
+      image.tag: ""
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: image.tag is required (no release of ghcr.io/organizzolini/lexico-cli yet)
+
+  - it: lexico-cli values take a step alone from the workflow
+    set:
+      args: [main.js, wiktionary]
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, wiktionary]
+
+  - it: lexico-cli values take a range from the workflow
+    set:
+      args: [main.js, dictionary, --start=a, --end=c]
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, dictionary, --start=a, --end=c]
+
+  - it: lexico-cli values take a start alone from the workflow
+    set:
+      args: [main.js, latin-library, --start=cato.html]
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, latin-library, --start=cato.html]
+
   - it: sets no deadline unless the values give one
     template: templates/job.yaml
     asserts:
