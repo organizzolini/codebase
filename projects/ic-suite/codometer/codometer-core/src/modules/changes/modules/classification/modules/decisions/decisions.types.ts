@@ -1,6 +1,6 @@
 import type { TreeItem } from "../../../items/items.types";
-import type { Branch, ChangedFile } from "../../../snapshots/snapshots.types";
 import type { ItemPair } from "../pairing/pairing.types";
+import type { Branch, ChangedFile } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type { CodometerChangeKind } from "@codometer/interface";
 

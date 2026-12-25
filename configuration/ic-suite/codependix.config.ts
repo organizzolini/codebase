@@ -255,7 +255,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:core"] },
         kind: "allow",
         message:
-          "The core layer holds all analysis and the run itself: it reaches the interface leaf, the input and output layers beneath it, and itself, never a cli or nx wrapper above it.",
+          "The core layer holds all analysis and the run itself: it reaches the interface leaf, the input and output layers beneath it, the shared processes package, and itself, never a cli or nx wrapper above it.",
         name: "core-layer-reaches-spine",
         to: {
           tags: [
@@ -265,6 +265,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "layer:output",
             "name:configuration",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -291,7 +292,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:nx"] },
         kind: "allow",
         message:
-          "The nx layer is a thin wrapper that composes the interface, input, output, and core layers and implements none of them. It never reaches the cli layer beside it: the two wrap the same four packages and neither delegates to the other.",
+          "The nx layer is a thin wrapper that composes the interface, input, output, and core layers over the shared processes package, and implements none of them. It never reaches the cli layer beside it: the two wrap the same four packages and neither delegates to the other.",
         name: "nx-layer-reaches-spine",
         to: {
           tags: [
@@ -301,6 +302,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "layer:output",
             "name:configuration",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
@@ -515,7 +517,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-core"] },
         kind: "allow",
         message:
-          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The core package holds every analysis and the whole run: it reads the interface, the input, and the output it renders and writes through, and never reaches the hosts above it.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The core package holds every analysis and the whole run: it reads the interface, the input, the output it renders and writes through, and the shared processes package, and never reaches the hosts above it.",
         name: "codometer-core-layer",
         to: {
           tags: [
@@ -525,6 +527,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codometer-interface",
             "name:codometer-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },

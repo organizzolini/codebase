@@ -7,10 +7,10 @@ import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
 import type { TreeItem } from "../../../items/items.types";
-import type { ChangedFile } from "../../../snapshots/snapshots.types";
 import type { CodeArguments } from "../contents/contents.types";
 import type { ItemPair } from "../pairing/pairing.types";
 import type { DecideArguments, Decision, Ownership } from "./decisions.types";
+import type { ChangedFile } from "@codebase/processes";
 import type { CodometerChangeKind } from "@codometer/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */

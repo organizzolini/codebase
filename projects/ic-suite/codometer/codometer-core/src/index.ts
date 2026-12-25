@@ -7,11 +7,6 @@ export type {
   BranchReport,
   ReportChangesArguments,
 } from "./modules/changes/changes.types";
-export {
-  NoSharedCommitError,
-  NotARepositoryError,
-  UnknownRevisionError,
-} from "./modules/changes/modules/snapshots/snapshots.constants";
 export { CommentsModule } from "./modules/comments/comments.module";
 export { CommentsService } from "./modules/comments/comments.service";
 export type {
@@ -193,3 +188,8 @@ export type {
   RunPlan,
   RunRejection,
 } from "./modules/run/run.types";
+export {
+  NoSharedCommitError,
+  NotARepositoryError,
+  UnknownRevisionError,
+} from "@codebase/processes";

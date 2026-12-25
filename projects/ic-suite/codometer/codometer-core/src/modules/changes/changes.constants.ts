@@ -5,6 +5,9 @@
 /** Opens the reason of a failure only the before side has. */
 export const BEFORE_BRANCH_PREFIX = "Before the branch: ";
 
+/** Names the snapshot folders, so a later run clears only its own. */
+export const SNAPSHOT_PREFIX = "codometer-changes-";
+
 // 🚨 Errors
 
 /** Raised when a change report is asked for and the configuration declares no `changes`. */

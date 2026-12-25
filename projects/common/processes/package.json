@@ -2,6 +2,7 @@
   "dependencies": {
     "@codebase/testing": "workspace:*",
     "@nestjs/common": "catalog:",
+    "tslib": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -41,6 +42,7 @@
     "main": "./dist/src/index.js",
     "types": "./dist/src/index.d.ts"
   },
+  "sideEffects": false,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,

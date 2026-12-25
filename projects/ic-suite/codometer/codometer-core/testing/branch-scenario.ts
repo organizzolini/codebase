@@ -2,6 +2,11 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import {
+  ExecutionService,
+  GIT_LOCATION_VARIABLES,
+  SnapshotsService,
+} from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -15,8 +20,6 @@ import { UnlistedService } from "../src/modules/changes/modules/classification/m
 import { ItemsService } from "../src/modules/changes/modules/items/items.service";
 import { NamesService } from "../src/modules/changes/modules/items/modules/names/names.service";
 import { ProjectsService } from "../src/modules/changes/modules/projects/projects.service";
-import { GIT_LOCATION_VARIABLES } from "../src/modules/changes/modules/snapshots/snapshots.constants";
-import { SnapshotsService } from "../src/modules/changes/modules/snapshots/snapshots.service";
 import { HclSyntaxService } from "../src/modules/syntax/modules/hcl-syntax/hcl-syntax.service";
 import { ScriptSyntaxService } from "../src/modules/syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../src/modules/syntax/syntax.service";
@@ -145,13 +148,16 @@ export async function classify({
   const repository = createRepository(before);
   change(repository);
 
-  const { instance: snapshots } = await buildTestingModule(SnapshotsService);
+  const { instance: snapshots } = await buildTestingModule(SnapshotsService, {
+    providers: [ExecutionService],
+  });
   const { instance: items } = await buildTestingModule(ItemsService, {
     providers: [
       HclSyntaxService,
       NamesService,
       ProjectsService,
       ScriptSyntaxService,
+      ExecutionService,
       SnapshotsService,
       SyntaxService,
     ],
@@ -171,6 +177,7 @@ export async function classify({
         PairingService,
         ProjectsService,
         ScriptSyntaxService,
+        ExecutionService,
         SnapshotsService,
         SyntaxService,
       ],
@@ -188,6 +195,7 @@ export async function classify({
   const branch = snapshots.open({
     base: "main",
     head: undefined,
+    prefix: "codometer-changes-",
     workingDirectory: repository.root,
   });
 

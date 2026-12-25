@@ -1,6 +1,7 @@
 import { ConfigurationService } from "@codometer/input";
 import { describe, expect, it, vi } from "vitest";
 
+import { SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MeasureService } from "../measure/measure.service";
@@ -12,7 +13,6 @@ import { ClassificationService } from "./modules/classification/classification.s
 import { ItemsService } from "./modules/items/items.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
 import { ProjectsService } from "./modules/projects/projects.service";
-import { SnapshotsService } from "./modules/snapshots/snapshots.service";
 
 import type { ResolvedCodometerConfiguration } from "@codometer/input";
 
@@ -69,5 +69,46 @@ describe(ChangesService, () => {
       }),
     ).rejects.toThrow(MissingChangesError);
     expect(snapshots.open).not.toHaveBeenCalled();
+  });
+
+  it("names the snapshots so its own leftovers are cleared", async () => {
+    expect.hasAssertions();
+
+    const { instance, module } = await buildTestingModule(ChangesService, {
+      mocks: MOCKS,
+    });
+    const snapshots = module.get(SnapshotsService);
+    vi.mocked(
+      module.get(ConfigurationService).loadConfiguration,
+    ).mockResolvedValue({
+      ...configuration,
+      changes: {
+        ignore: [],
+        projects: {
+          configuration: "codometer.config.json",
+          marker: "**/project.json",
+        },
+        types: [],
+      },
+    });
+    vi.mocked(snapshots.open).mockImplementation(() => {
+      throw new Error("opened");
+    });
+
+    await expect(
+      instance.report({
+        base: "main",
+        baselineDirectory: undefined,
+        configurationPath: "codometer.config.json",
+        head: undefined,
+        workingDirectory: "/repository",
+      }),
+    ).rejects.toThrow("opened");
+    expect(snapshots.open).toHaveBeenCalledWith({
+      base: "main",
+      head: undefined,
+      prefix: "codometer-changes-",
+      workingDirectory: "/repository",
+    });
   });
 });

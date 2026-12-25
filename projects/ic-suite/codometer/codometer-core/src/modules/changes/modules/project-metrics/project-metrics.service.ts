@@ -16,7 +16,6 @@ import type {
   MeasurementResult,
 } from "../../../measure/measure.types";
 import type { Project } from "../projects/projects.types";
-import type { Branch, ChangedFile } from "../snapshots/snapshots.types";
 import type {
   MeasuredProjects,
   MeasureProjectsArguments,
@@ -26,6 +25,7 @@ import type {
   ProjectTarget,
   SideArguments,
 } from "./project-metrics.types";
+import type { Branch, ChangedFile } from "@codebase/processes";
 import type { ResolvedCodometerConfiguration } from "@codometer/input";
 import type {
   ChangeFailure,

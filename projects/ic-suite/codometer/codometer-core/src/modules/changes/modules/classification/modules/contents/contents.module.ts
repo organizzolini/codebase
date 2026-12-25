@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { SnapshotsModule } from "@codebase/processes";
+
 import { SyntaxModule } from "../../../../../syntax/syntax.module";
-import { SnapshotsModule } from "../../../snapshots/snapshots.module";
 
 import { ContentsService } from "./contents.service";
 
