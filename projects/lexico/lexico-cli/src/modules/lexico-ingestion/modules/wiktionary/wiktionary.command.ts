@@ -1,14 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
 import * as cheerio from "cheerio";
 import { Command, CommandRunner, Option } from "nest-commander";
-import { Repository } from "typeorm";
 
-import { WiktionaryPage } from "@codebase/lexico-db";
+import type { WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { StoredTextService } from "../../../stored-text/stored-text.service";
-import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
+import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 
 import { categories } from "./wiktionary.constants";
@@ -35,8 +33,7 @@ export class WiktionaryCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectRepository(WiktionaryPage)
-    private readonly pageRepository: Repository<WiktionaryPage>,
+    private readonly pagesService: WiktionaryPagesService,
     private readonly storedTextService: StoredTextService,
     private readonly logger: LoggerService,
   ) {
@@ -330,15 +327,10 @@ export class WiktionaryCommand extends CommandRunner {
     section: cheerio.Cheerio<AnyNode>,
     $: cheerio.CheerioAPI,
   ): Promise<void> {
-    await this.pageRepository.upsert(
-      {
-        ...page,
-        createdBy: LEXICO_INGESTION_BY_ID,
-        html: `<div class="${page.word}">${$.html(section)}</div>`,
-        updatedBy: LEXICO_INGESTION_BY_ID,
-      },
-      { conflictPaths: ["word"], skipUpdateIfNoValuesChanged: true },
-    );
+    await this.pagesService.save({
+      ...page,
+      html: `<div class="${page.word}">${$.html(section)}</div>`,
+    });
     this.logger.info("💬 Ingested word", undefined, { word: page.word });
   }
 

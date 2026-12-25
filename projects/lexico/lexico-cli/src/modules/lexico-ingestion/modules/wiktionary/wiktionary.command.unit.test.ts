@@ -1,15 +1,13 @@
-import { getRepositoryToken } from "@nestjs/typeorm";
 import * as cheerio from "cheerio";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { WiktionaryPage } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { stubFetch } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
-import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
+import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
 import { WiktionaryCommand } from "./wiktionary.command";
 
@@ -18,13 +16,10 @@ import type { AnyNode, Element } from "domhandler";
 
 describe(WiktionaryCommand, () => {
   let command: WiktionaryCommand;
-  const pageRepository = { upsert: vi.fn<() => Promise<void>>() };
+  const pagesService = { save: vi.fn<() => Promise<void>>() };
   const providers = [
     StoredTextService,
-    {
-      provide: getRepositoryToken(WiktionaryPage),
-      useValue: pageRepository,
-    },
+    { provide: WiktionaryPagesService, useValue: pagesService },
   ];
   let logger: BuiltTestingModule<WiktionaryCommand>["logger"];
 
@@ -59,7 +54,7 @@ describe(WiktionaryCommand, () => {
     await expectLoggerContext(WiktionaryCommand, { providers });
   });
 
-  it("should upsert the word's page with its html", async () => {
+  it("should save the word's page with its html", async () => {
     const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
 
     await (
@@ -76,17 +71,12 @@ describe(WiktionaryCommand, () => {
       $,
     );
 
-    expect(pageRepository.upsert).toHaveBeenCalledExactlyOnceWith(
-      {
-        category: "lemma",
-        createdBy: LEXICO_INGESTION_BY_ID,
-        href: "/wiki/amo#Latin",
-        html: '<div class="Amo"><div id="Latin"><p>latin content</p></div></div>',
-        updatedBy: LEXICO_INGESTION_BY_ID,
-        word: "Amo",
-      },
-      { conflictPaths: ["word"], skipUpdateIfNoValuesChanged: true },
-    );
+    expect(pagesService.save).toHaveBeenCalledExactlyOnceWith({
+      category: "lemma",
+      href: "/wiki/amo#Latin",
+      html: '<div class="Amo"><div id="Latin"><p>latin content</p></div></div>',
+      word: "Amo",
+    });
     expect(logger.info).toHaveBeenCalledWith("💬 Ingested word", undefined, {
       word: "Amo",
     });

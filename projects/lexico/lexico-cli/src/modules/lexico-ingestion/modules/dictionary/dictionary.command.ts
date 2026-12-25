@@ -12,8 +12,8 @@ import { IngestionOptionsService } from "../ingestion-options/ingestion-options.
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET } from "./dictionary.constants";
-import { WORD_BATCH_SIZE } from "./modules/wiktionary-pages/wiktionary-pages.constants";
-import { WiktionaryPagesService } from "./modules/wiktionary-pages/wiktionary-pages.service";
+import { WORD_BATCH_SIZE } from "../wiktionary-pages/wiktionary-pages.constants";
+import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
 import type {
   CommandOptionChoice,

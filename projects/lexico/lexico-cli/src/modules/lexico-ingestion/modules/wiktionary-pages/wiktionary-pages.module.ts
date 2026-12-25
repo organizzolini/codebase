@@ -6,7 +6,7 @@ import { WiktionaryPage } from "@codebase/lexico-db";
 import { WiktionaryPagesService } from "./wiktionary-pages.service";
 
 /**
- * Reads the stored Wiktionary pages.
+ * Reads and saves the stored Wiktionary pages.
  */
 @Module({
   controllers: [],

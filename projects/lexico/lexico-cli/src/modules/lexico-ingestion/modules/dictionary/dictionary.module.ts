@@ -11,7 +11,7 @@ import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.m
 import { LexemeFrequencyModule } from "../lexeme-frequency/lexeme-frequency.module";
 
 import { DictionaryCommand } from "./dictionary.command";
-import { WiktionaryPagesModule } from "./modules/wiktionary-pages/wiktionary-pages.module";
+import { WiktionaryPagesModule } from "../wiktionary-pages/wiktionary-pages.module";
 
 /**
  * Builds the dictionary from the stored Wiktionary pages.

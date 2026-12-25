@@ -4,13 +4,15 @@ import { Repository, type SelectQueryBuilder } from "typeorm";
 
 import { WiktionaryPage } from "@codebase/lexico-db";
 
+import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
+
 import type {
   WiktionaryWordQuery,
   WiktionaryWordRange,
 } from "./wiktionary-pages.types";
 
 /**
- * Reads the stored Wiktionary pages, ordered by lowercase word and then word.
+ * Reads and saves the Wiktionary pages, ordered by lowercase word and then word.
  */
 @Injectable()
 export class WiktionaryPagesService {
@@ -90,5 +92,19 @@ export class WiktionaryPagesService {
   /** Whether a page is stored for the word as written. */
   public async hasPage(word: string): Promise<boolean> {
     return await this.pageRepository.existsBy({ word });
+  }
+
+  /** Adds the word's page, or replaces the one stored if it changed. */
+  public async save(
+    page: Pick<WiktionaryPage, "category" | "href" | "html" | "word">,
+  ): Promise<void> {
+    await this.pageRepository.upsert(
+      {
+        ...page,
+        createdBy: LEXICO_INGESTION_BY_ID,
+        updatedBy: LEXICO_INGESTION_BY_ID,
+      },
+      { conflictPaths: ["word"], skipUpdateIfNoValuesChanged: true },
+    );
   }
 }
