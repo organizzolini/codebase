@@ -1,21 +1,14 @@
 import {
+  clientInputs,
   codometerConfiguration,
   directoryLimits,
 } from "@codebase/configuration/codometer.config";
-
-// 🎯 Targets
-
-/** What every target below measures, and how. */
-const analyses = ["size"] as const;
-
-/** Compression every measured size is reported after. */
-const compression = "gzip";
 
 /**
  * What this application is measured by.
  *
  * It overrides `inputs` because its build does not compile to one tree: the
- * three below partition what the browser downloads rather than overlapping, so
+ * shared inputs partition what the browser downloads rather than overlapping, so
  * the totals in the pull request report add up. The entry chunk is what every
  * visitor downloads, and the route chunks are what they download on navigation.
  * The build's `dist/server` only draws the shell and is never shipped, so it is
@@ -35,26 +28,7 @@ const compression = "gzip";
  */
 export default {
   ...codometerConfiguration,
-  inputs: [
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/assets/index-*.js"],
-      name: "Client entry JavaScript",
-    },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/**/*.js", "!dist/client/assets/index-*.js"],
-      name: "Client route JavaScript",
-    },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/**/*.css"],
-      name: "Client CSS",
-    },
-  ],
+  inputs: clientInputs,
   limits: [
     ...directoryLimits,
     { metric: "Client entry JavaScript.size", value: "384 KB" },
