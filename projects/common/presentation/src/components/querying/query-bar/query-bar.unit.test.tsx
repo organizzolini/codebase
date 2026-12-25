@@ -1840,4 +1840,40 @@ describe(QueryBar, () => {
       expect(onChange).not.toHaveBeenCalled();
     });
   });
+
+  describe("how its menus search", () => {
+    // Two sizes share each name, so a match says nothing without its branch.
+    it("hands every strip's menu the options it is given", async () => {
+      const values = [
+        { name: "1", slug: "one" },
+        { name: "1", slug: "other-one" },
+      ];
+      const attributes = values.map((option, index) => ({
+        discrete: { options: [option] },
+        name: `Width ${String(index)}`,
+        slug: `width-${String(index)}`,
+        strips: ["filter" as const],
+      }));
+
+      render(
+        <QueryBar
+          catalog={{ ...CATALOG, attributes }}
+          menus={{ noteBranches: true }}
+          onChange={vi.fn<(next: QueryState) => void>()}
+          value={EMPTY_QUERY}
+        />,
+      );
+      await openMenu("Filter");
+      fireEvent.change(screen.getByRole("combobox"), {
+        target: { value: "1" },
+      });
+
+      const rows = await screen.findAllByRole("treeitem");
+
+      expect(rows.map((row) => row.textContent)).toStrictEqual([
+        "1Width 0",
+        "1Width 1",
+      ]);
+    });
+  });
 });
