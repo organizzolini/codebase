@@ -19,6 +19,9 @@ query Attributes {
     limits {
       filterNodes
       groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
     }
   }
 }

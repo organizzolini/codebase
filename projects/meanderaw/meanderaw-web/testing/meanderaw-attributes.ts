@@ -80,7 +80,13 @@ export const API_ATTRIBUTES: ApiAttributes = {
       slug: "unseen",
     }),
   ],
-  limits: { filterNodes: 64, groupingFilters: 64 },
+  limits: {
+    filterNodes: 64,
+    groupingFilters: 64,
+    groupingLevels: 8,
+    selectingAttributes: 128,
+    sortingLevels: 8,
+  },
 };
 
 /** The catalog of the fixture attributes. */
