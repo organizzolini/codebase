@@ -289,7 +289,12 @@ export class EntriesService {
     );
 
     if (resolution.kind === "not-found" && renamed !== undefined) {
-      resolution = this.resolveAddress({ ...args, address: renamed });
+      // The file may have moved from another project's folder.
+      resolution = this.resolveAddress({
+        ...args,
+        address: renamed,
+        projectName: undefined,
+      });
     }
 
     if (resolution.kind !== "resolved") {

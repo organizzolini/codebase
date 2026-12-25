@@ -138,6 +138,30 @@ describe("branchComparisonService (integration)", () => {
     });
   });
 
+  it("finds a declared address whose file moved in from another project", async () => {
+    expect.hasAssertions();
+
+    const declaring =
+      projectFiles("app", {})["packages/app/callidescope.config.js"]?.replace(
+        "addresses: []",
+        'addresses: ["packages/app/src/moved.ts#moved"]',
+      ) ?? "";
+    const repository = await comparedRepository({
+      ...FILES,
+      "packages/lib/src/moved.ts": "export function moved(): void {}\n",
+    });
+    repository.git(
+      "mv",
+      "packages/lib/src/moved.ts",
+      "packages/app/src/moved.ts",
+    );
+    repository.write({ "packages/app/callidescope.config.js": declaring });
+
+    await expect(repository.compare()).resolves.toMatchObject({
+      unresolved: [],
+    });
+  });
+
   it("compares the working tree with a base written in an older format", async () => {
     expect.hasAssertions();
 
