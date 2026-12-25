@@ -107,21 +107,21 @@ describe("dictionary-page utilities", () => {
     });
   });
 
-  it("leaves out an operator the query bar cannot draw", () => {
-    const attribute = DICTIONARY_CATALOG.attributes.find(
-      ({ slug }) => slug === "text",
-    );
+  it.each([
+    [[ConditionOperator.Any, ConditionOperator.Is], ["IS"]],
+    [[ConditionOperator.Any], undefined],
+  ])("draws only the operators the query bar has of %j", (operators, drawn) => {
     const { attributes } = toQueryCatalog({
       ...DICTIONARY_CATALOG,
-      attributes: z.custom<typeof DICTIONARY_CATALOG.attributes>().parse([
-        {
-          ...attribute,
-          operators: [ConditionOperator.Any, ConditionOperator.Is],
-        },
-      ]),
+      attributes: DICTIONARY_CATALOG.attributes.map((attribute) => ({
+        ...attribute,
+        operators,
+      })),
     });
 
-    expect(attributes[0]?.continuous?.operators).toStrictEqual(["IS"]);
+    expect(
+      attributes.find(({ slug }) => slug === "text")?.continuous?.operators,
+    ).toStrictEqual(drawn);
   });
 
   it("maps a lemma's match as a search result's", () => {
