@@ -10,6 +10,7 @@ Run every child process through `ExecutionService`, so a test replaces one class
 - `git`, `github`, `helm`: `GitService` (`getConfig`, `setGlobalConfig`), `GithubService` (`downloadRunArtifact`) and `HelmService` (`lint`, `template`), the commands more than one caller shares. A command only one caller runs goes through `ExecutionService`.
 - `snapshots`: `SnapshotsService`, which `open`s both sides of a branch as temporary folders named from the caller's `prefix`, `readEntry`s one and `remove`s them.
 - `snapshots/modules/links`: `LinksService`, which `link`s a snapshot's `node_modules` folders: workspace packages to its own copies, others to the installed ones. `SnapshotsService.open` never calls it.
+- `snapshots/modules/sides`: `SidesService`, which `run`s a command for each side of a branch at once, in the checkout, and waits for both before throwing `SidesFailedError`.
 - `locator`: `LocatorService`, which `locate`s a command on `PATH` and reports the `platform`.
 
 `ProcessesModule` imports every module and exports them, so an importer gets each service.
