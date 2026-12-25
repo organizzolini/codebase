@@ -20,7 +20,7 @@ npm install --save-dev @callidescope/cli
 ```
 
 ```bash
-callidescope --config configuration/ic-suite/callidescope.config.ts
+callidescope measure --config configuration/ic-suite/callidescope.config.ts
 ```
 
 ```text
@@ -54,18 +54,23 @@ Two questions this answers that reading code does not:
 
 ## Usage
 
-Tracing the workspace is the **default command**, so the flags below sit
-directly on `callidescope`:
+| Command   | What it does                                                         |
+| --------- | -------------------------------------------------------------------- |
+| `measure` | Traces the workspace, prints it, and fails on `--check` or `--write` |
+| `compare` | Reports how the call stacks changed between two git refs             |
+| `depth`   | Every stack above and below a named callable                         |
+| `breadth` | The direct callers and callees of a named callable                   |
+| `limits`  | Each project's resolved limits                                       |
+
+There is no default command: `callidescope` alone, or a word naming none of
+these, prints the help and fails. Logs go to standard error, so standard output
+holds only what a command reports.
 
 ```bash
-npx callidescope --config configuration/ic-suite/callidescope.config.ts --check depth
+npx callidescope measure --config configuration/ic-suite/callidescope.config.ts --check depth
 ```
 
-`callidescope callidescope --config configuration/ic-suite/callidescope.config.ts --check depth` is the same run written out, which is
-what a task runner that always names a command spells. `depth`, `breadth`,
-`limits`, and `reports` are matched by name before anything falls through to
-the default, so they are unaffected — and a word that names none of them is
-refused rather than quietly traced.
+The flags of `measure`:
 
 | Flag                          | Meaning                                                                                                                                                                                                                            |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -303,6 +308,27 @@ Narrowing with `--directories` is the difference between a whole-workspace
 analysis and a check that finishes in seconds, because each project needs its
 own TypeScript program. What such a run measures — and what it deliberately
 leaves out — is [its own section below](#what-a-scoped-run-measures).
+
+## Compare two refs
+
+```bash
+npx callidescope compare --config configuration/ic-suite/callidescope.config.ts --base main
+```
+
+Both refs are written out and measured, each with the same project
+configuration, and only what changed is printed as markdown: stacks created and
+deleted, and each callable whose depth or breadth moved. Nothing changed prints
+one sentence. It exits `0` whatever changed, and fails only when it cannot
+compare. The workspace must be in a git repository with its packages installed.
+
+| Flag                   | Meaning                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `--config <path>`      | Required, as for `measure`. The checked-out file configures both refs             |
+| `--base <ref>`         | Compares with where the branch left this ref: `main`, else `origin/main`          |
+| `--head <ref>`         | Compared instead of the working tree                                              |
+| `-d, --directories`    | Comma-separated project directories to compare. Every project when omitted        |
+| `--maximum-characters` | The most the markdown may hold, reached by leaving rows out                       |
+| `--output [file]`      | Writes the markdown to a file, empty when nothing changed, instead of printing it |
 
 ## Depth and breadth for named callables
 

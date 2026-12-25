@@ -140,4 +140,17 @@ describe(SideMeasurementService, () => {
       });
     },
   );
+
+  it("sends back why the configuration could not be read, not a stack trace", async () => {
+    expect.hasAssertions();
+
+    configurationService.loadConfigurationFile.mockRejectedValue(
+      new Error(`Configuration file not found: ${root}/gone.config.ts`),
+    );
+
+    await expect(measure([])).resolves.toStrictEqual({
+      failure: "Configuration file not found: gone.config.ts",
+    });
+    expect(callidescopeService.measure).not.toHaveBeenCalled();
+  });
 });

@@ -91,7 +91,7 @@
       "cache": true,
       "configurations": {
         "write": {
-          "command": "node --import @swc-node/register/esm-register projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts callidescope --config configuration/ic-suite/callidescope.config.ts --write"
+          "command": "node --import @swc-node/register/esm-register projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts measure --config configuration/ic-suite/callidescope.config.ts --write"
         }
       },
       "defaultConfiguration": "write",

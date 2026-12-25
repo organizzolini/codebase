@@ -33,8 +33,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { buildCallGraphResult, buildStackFrame } from "../../../testing/mocks";
 
-import { CallidescopeCommand } from "./callidescope.command";
-import { buildUnknownCommandMessage } from "./callidescope.constants";
+import { MeasureCommand } from "./measure.command";
+import { buildArgumentMessage } from "./measure.constants";
 
 import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
@@ -211,8 +211,8 @@ function buildRealProviders(): Provider[] {
   ];
 }
 
-describe(CallidescopeCommand, () => {
-  let command: CallidescopeCommand;
+describe(MeasureCommand, () => {
+  let command: MeasureCommand;
   let exitCode: ReturnType<typeof captureExitCode>;
   let output: CapturedOutput;
   let callidescopeService: ReturnType<typeof createMock<CallidescopeService>>;
@@ -372,7 +372,7 @@ describe(CallidescopeCommand, () => {
     // exercises what a scripted run gets.
     process.stdin.isTTY = false;
 
-    const built = await buildTestingModule(CallidescopeCommand, {
+    const built = await buildTestingModule(MeasureCommand, {
       imports: [ConfigurationModule],
       providers: [
         { provide: CallidescopeService, useValue: callidescopeService },
@@ -397,15 +397,15 @@ describe(CallidescopeCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
-      CallidescopeCommand,
+      MeasureCommand,
       buildModuleOptions(),
     );
 
-    expect(instance).toBeInstanceOf(CallidescopeCommand);
+    expect(instance).toBeInstanceOf(MeasureCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(CallidescopeCommand, buildModuleOptions());
+    await expectLoggerContext(MeasureCommand, buildModuleOptions());
   });
 
   // 🎛️ Option parsing
@@ -537,11 +537,7 @@ describe(CallidescopeCommand, () => {
     );
   });
 
-  it("refuses a positional argument rather than tracing anyway", async () => {
-    // This is the default command, so a word commander could not match as a
-    // subcommand arrives here as an operand. Tracing the whole workspace and
-    // reporting success would be a worse answer to a typo than the
-    // `unknown command` it replaced.
+  it("refuses an argument rather than ignoring it", async () => {
     await command.run(["deep"], { config: CONFIGURATION_PATH });
 
     expect(callidescopeService.measure).not.toHaveBeenCalled();
@@ -549,7 +545,7 @@ describe(CallidescopeCommand, () => {
     expect(logger.error).toHaveBeenCalledWith(
       "🔬 Rejected the command line",
       undefined,
-      { reason: buildUnknownCommandMessage("deep") },
+      { reason: buildArgumentMessage("deep") },
     );
   });
 
@@ -1403,6 +1399,29 @@ describe(CallidescopeCommand, () => {
     await command.run([], { config: CONFIGURATION_PATH });
 
     expect(outputJsonService.sync).not.toHaveBeenCalled();
+  });
+
+  it("judges no limit on a bare run", async () => {
+    stubDeepStack();
+    stubWideCallable();
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(exitCode()).toBeUndefined();
+  });
+
+  it("writes and judges the limits when both --check and --write are given", async () => {
+    configureJsonDestination();
+    stubDeepStack();
+
+    await command.run([], {
+      check: "depth",
+      config: CONFIGURATION_PATH,
+      write: true,
+    });
+
+    expect(outputJsonService.sync).toHaveBeenCalledTimes(1);
+    expect(exitCode()).toBe(1);
   });
 
   it("refuses a check flag carrying no value", async () => {

@@ -40,7 +40,7 @@ export type PluginContextGlobal = typeof globalThis & {
 
 /** What a selection of Nx projects resolved to before a trace runs. */
 export interface ResolvedTraceScope {
-  /** Workspace-relative directories to hand `callidescope --directories`. */
+  /** Workspace-relative directories to hand `callidescope measure --directories`. */
   readonly directories: string[];
   /** Every project name the workspace has, for naming an unknown one back. */
   readonly knownNames: string[];

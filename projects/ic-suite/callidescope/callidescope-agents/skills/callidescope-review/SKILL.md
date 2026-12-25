@@ -18,7 +18,7 @@ touched, top to bottom, and decide whether they read.
    diff touched, and print it rather than writing it:
 
    ```bash
-   callidescope --config callidescope.config.ts --directories packages/foo,packages/bar --format markdown
+   callidescope measure --config callidescope.config.ts --directories packages/foo,packages/bar --format markdown
    ```
 
    The run also traces each project's dependency closure. Judge only the

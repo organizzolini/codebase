@@ -9,7 +9,7 @@ import {
   readRefusalHeadline,
   readRejectionHeadline,
   REJECTED_ADDRESS,
-} from "../callidescope/callidescope.constants";
+} from "../measure/measure.constants";
 
 import type { LocatedWorkspace } from "@callidescope/core";
 import type { AddressCommandOptions } from "@callidescope/input";

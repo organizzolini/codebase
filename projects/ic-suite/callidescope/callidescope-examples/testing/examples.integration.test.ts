@@ -12,7 +12,6 @@ import {
 import {
   listExampleNames,
   runSourceCommand,
-  withoutNodeWarnings,
 } from "@codebase/testing/end-to-end";
 
 import callidescopeConfiguration from "../callidescope.workspace.config.js";
@@ -347,7 +346,7 @@ async function traceFixtures(
 
   const { exitCode, stderr } = await runSourceCommand({
     args: [
-      "callidescope",
+      "measure",
       "--directories",
       STARTING_DIRECTORIES,
       "--config",
@@ -359,10 +358,8 @@ async function traceFixtures(
       "projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts",
   });
 
-  expect({ exitCode, stderr: withoutNodeWarnings(stderr) }).toStrictEqual({
-    exitCode: 0,
-    stderr: "",
-  });
+  // Standard error carries the logs, the fixtures' own breaches included.
+  expect(exitCode, stderr).toBe(0);
 
   return JSON.parse(readFileSync(reportPath, "utf8")) as CallGraphResult;
 }

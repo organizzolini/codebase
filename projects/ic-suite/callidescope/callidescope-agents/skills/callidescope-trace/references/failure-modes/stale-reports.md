@@ -6,7 +6,7 @@ names every drifted file.
 **Re-run `--write`. That is the entire fix.**
 
 ```bash
-npx callidescope --config callidescope.config.ts --write
+npx callidescope measure --config callidescope.config.ts --write
 ```
 
 - It is not a defect: the graph moves with the code.

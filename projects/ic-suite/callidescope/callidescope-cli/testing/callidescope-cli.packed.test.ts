@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -59,6 +60,53 @@ describe("the packed callidescope command", () => {
     );
   }
 
+  /** A two-commit repository of its own, whose second commit deepens a stack. */
+  function writeRepository(): string {
+    const directory = writeWorkspace();
+    // Git's own variables, set under a hook, would point at this checkout.
+    const environment = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+    );
+    const commit = (message: string): void => {
+      for (const args of [
+        ["add", "--all"],
+        ["commit", "--quiet", "--message", message],
+      ]) {
+        execFileSync("git", ["-C", directory, ...args], {
+          env: environment,
+          stdio: "pipe",
+        });
+      }
+    };
+
+    execFileSync("git", ["-C", directory, "init", "--initial-branch", "main"], {
+      env: environment,
+      stdio: "pipe",
+    });
+
+    for (const [name, value] of [
+      ["user.name", "Test"],
+      ["user.email", "test@example.com"],
+      ["commit.gpgsign", "false"],
+    ] as const) {
+      execFileSync("git", ["-C", directory, "config", name, value], {
+        env: environment,
+        stdio: "pipe",
+      });
+    }
+
+    commit("first");
+    fs.writeFileSync(
+      path.join(directory, "packages/readable/src/index.ts"),
+      "export function entry(): void {\n  helper();\n}\n\nfunction helper(): void {\n  leaf();\n}\n\nfunction leaf(): void {}\n",
+    );
+    commit("second");
+    // A comparison needs installed packages, which both sides link to.
+    fs.mkdirSync(path.join(directory, "node_modules"));
+
+    return directory;
+  }
+
   /** Runs the installed binary from `directory`, which is outside the sandbox. */
   async function callidescope(
     directory: string,
@@ -77,21 +125,64 @@ describe("the packed callidescope command", () => {
     const result = await packed.command("callidescope", ["--help"]).run();
 
     expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("measure");
+    expect(result.stdout).toContain("compare");
     expect(result.stdout).toContain("depth");
     expect(result.stdout).toContain("limits");
   });
 
-  it("traces the call stacks of a project", async () => {
+  it("prints the help and fails when no command is named", async () => {
     expect.hasAssertions();
 
-    const result = await callidescope(writeWorkspace(), [
+    const result = await packed.command("callidescope", []).run();
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("compare [options]");
+  });
+
+  it("measures, compares and traces a repository outside the workspace", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository();
+    const measured = await callidescope(directory, ["measure"]);
+
+    expect(measured.exitCode).toBe(0);
+    expect(measured.stdout).toContain("# 🔬 Callidescope");
+
+    const compared = await callidescope(directory, [
+      "compare",
+      "--base",
+      "HEAD~1",
+    ]);
+
+    expect(compared.exitCode).toBe(0);
+    expect(compared.stdout).toMatch(/^\*\*Call stacks:\*\* 1 deeper/);
+
+    const traced = await callidescope(directory, [
       "depth",
       "--addresses",
       "packages/readable/src/index.ts#entry",
     ]);
 
-    expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("helper");
+    expect(traced.exitCode).toBe(0);
+    expect(traced.stdout).toContain("leaf");
+  });
+
+  it("bundles the workspace's private packages", () => {
+    const installed = path.join(packed.directory, "node_modules/@callidescope");
+    const imported = fs
+      .globSync("*/dist/**/*.js", { cwd: installed })
+      .filter((file) =>
+        /(from|import\()\s*"@codebase\//.test(
+          fs.readFileSync(path.join(installed, file), "utf8"),
+        ),
+      );
+
+    expect(
+      fs.existsSync(path.join(packed.directory, "node_modules/@codebase")),
+    ).toBe(false);
+    expect(imported).toStrictEqual([]);
   });
 
   it("lists the limits each project resolved", async () => {

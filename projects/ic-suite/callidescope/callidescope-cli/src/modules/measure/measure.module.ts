@@ -8,14 +8,14 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { CallidescopeCommand } from "./callidescope.command";
+import { MeasureCommand } from "./measure.command";
 
 /**
- * NestJS module that wires the callidescope command over the run.
+ * NestJS module that wires the `measure` command over the run.
  */
 @Module({
   controllers: [],
-  exports: [CallidescopeCommand],
+  exports: [MeasureCommand],
   imports: [
     ConfigurationModule,
     LoggerModule,
@@ -23,6 +23,6 @@ import { CallidescopeCommand } from "./callidescope.command";
     RunModule,
     TraceModule,
   ],
-  providers: [CallidescopeCommand],
+  providers: [MeasureCommand],
 })
-export class CallidescopeModule {}
+export class MeasureModule {}

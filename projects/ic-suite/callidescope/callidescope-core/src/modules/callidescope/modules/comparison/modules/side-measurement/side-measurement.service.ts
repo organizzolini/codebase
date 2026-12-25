@@ -33,7 +33,7 @@ export class SideMeasurementService {
 
   // 🔏 Private Methods
 
-  /** Why a project could not be read, its paths told from the side's root. */
+  /** Why a side could not be read, its paths told from the side's root. */
   private describeFailure(error: unknown, request: SideRequest): string {
     const message = error instanceof Error ? error.message : String(error);
 
@@ -99,19 +99,17 @@ export class SideMeasurementService {
   /** Measures what the first file asks for, and writes the outcome into the second. */
   public async measure(args: string[]): Promise<void> {
     const { outputPath, request } = this.readRequest(args);
-    const { absent, measureArguments } = await this.prepare(request);
-    let outcome: SideOutcome = {
-      absent,
-      callStacks: NO_CALL_STACKS,
-      unresolved: [],
-    };
+    let outcome: SideOutcome;
 
-    // No directory asked for means every project, so none left means nothing.
-    if (
-      request.directories.length === 0 ||
-      measureArguments.directories.length > 0
-    ) {
-      try {
+    try {
+      const { absent, measureArguments } = await this.prepare(request);
+      outcome = { absent, callStacks: NO_CALL_STACKS, unresolved: [] };
+
+      // No directory asked for means every project, so none left means nothing.
+      if (
+        request.directories.length === 0 ||
+        measureArguments.directories.length > 0
+      ) {
         const { callStacks, unresolvedAddresses } =
           await this.callidescopeService.measure(measureArguments);
         outcome = {
@@ -125,9 +123,9 @@ export class SideMeasurementService {
             }),
           ),
         };
-      } catch (error: unknown) {
-        outcome = { failure: this.describeFailure(error, request) };
       }
+    } catch (error: unknown) {
+      outcome = { failure: this.describeFailure(error, request) };
     }
 
     writeFileSync(outputPath, JSON.stringify(outcome));

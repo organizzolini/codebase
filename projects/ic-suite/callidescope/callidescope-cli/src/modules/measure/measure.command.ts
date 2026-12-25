@@ -8,11 +8,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import {
-  buildUnknownCommandMessage,
+  buildArgumentMessage,
   readRefusalHeadline,
   readRejectionHeadline,
   REJECTED_COMMAND_LINE,
-} from "./callidescope.constants";
+} from "./measure.constants";
 
 import type { RunRejection, TracedRunArguments } from "@callidescope/core";
 import type { CallidescopeCommandOptions } from "@callidescope/input";
@@ -24,17 +24,14 @@ import type { LogData } from "@codebase/observability";
 
 /**
  * CLI entry point for the call-stack tracing workflow.
- *
- * `isDefault` lets `callidescope --check depth` run without a subcommand name.
- * The named command stays so the Nx targets that spell it out keep working.
  */
 @Command({
-  description: "Run the callidescope command",
-  name: "callidescope",
-  options: { isDefault: true },
+  description:
+    "Trace and print the call stacks, failing on --check or writing on --write",
+  name: "measure",
 })
 @Injectable()
-export class CallidescopeCommand extends CommandRunner {
+export class MeasureCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
@@ -45,7 +42,7 @@ export class CallidescopeCommand extends CommandRunner {
     private readonly logger: LoggerService,
   ) {
     super();
-    this.logger.setContext(CallidescopeCommand.name);
+    this.logger.setContext(MeasureCommand.name);
   }
 
   // 🔐 Private Fields
@@ -130,10 +127,10 @@ export class CallidescopeCommand extends CommandRunner {
     process.exitCode = 1;
   }
 
-  /** Refuses a word the command line has no command for. */
-  private rejectUnknownCommand(unexpected: string): void {
+  /** Refuses an argument, which `measure` has none of. */
+  private rejectArgument(unexpected: string): void {
     this.reject(REJECTED_COMMAND_LINE, {
-      reason: buildUnknownCommandMessage(unexpected),
+      reason: buildArgumentMessage(unexpected),
     });
   }
 
@@ -382,8 +379,8 @@ export class CallidescopeCommand extends CommandRunner {
   }
 
   /**
-   * Traces the workspace, reports, and sets the exit code. A positional argument is
-   * refused, since a mistyped subcommand would otherwise trace everything.
+   * Traces the workspace, reports, and sets the exit code. An argument is
+   * refused rather than ignored.
    *
    * The run is four calls around the host's own logging, so the lines read in the
    * order the run happened. A refusal anywhere in it is logged under its headline.
@@ -395,7 +392,7 @@ export class CallidescopeCommand extends CommandRunner {
     const [unexpected] = passedParameters;
 
     if (unexpected !== undefined) {
-      this.rejectUnknownCommand(unexpected);
+      this.rejectArgument(unexpected);
       return;
     }
 

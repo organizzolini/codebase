@@ -115,7 +115,7 @@ function readableProjectFiles(
 async function runCallidescope(
   workspaceRoot: string,
   commandArguments: readonly string[] = [
-    "callidescope",
+    "measure",
     "--config",
     path.join(workspaceRoot, "callidescope.config.json"),
     "--check",
@@ -212,7 +212,7 @@ describe("main end-to-end suite", () => {
           readableProjectFiles("readable"),
         ]);
         const { output, status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",
@@ -233,7 +233,7 @@ describe("main end-to-end suite", () => {
           6,
         );
         const { output, status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",
@@ -246,10 +246,32 @@ describe("main end-to-end suite", () => {
         expect(output).toContain("Found callables calling too much directly");
       });
 
+      it.each([
+        ["no command", [], "Usage: callidescope"],
+        ["an unknown command", ["trace"], "unknown command 'trace'"],
+        ["the old command name", ["callidescope"], "unknown command"],
+        ["the old flags", ["--check", "depth"], "unknown option '--check'"],
+      ])(
+        "prints the help and fails on %s",
+        async (_name, commandArguments, reason) => {
+          expect.hasAssertions();
+
+          const { output, status } = await runCallidescope(
+            writeWorkspace(),
+            commandArguments,
+          );
+
+          expect(status).toBe(1);
+          expect(output).toContain(reason);
+          expect(output).toContain("measure [options]");
+          expect(output).toContain("compare [options]");
+        },
+      );
+
       // The configuration is never searched for: a workspace holding a
       // perfectly good `callidescope.config.json` beside the cwd is still
       // refused when the command line does not name it.
-      it.each([["callidescope"], ["depth"], ["breadth"], ["limits"]])(
+      it.each([["measure"], ["compare"], ["depth"], ["breadth"], ["limits"]])(
         "refuses `%s` with no --config, even beside a configuration file",
         async (command) => {
           expect.hasAssertions();
@@ -302,7 +324,7 @@ describe("main end-to-end suite", () => {
 
         const workspaceRoot = writeWorkspace([reactProjectFiles("react", 1)]);
         const { output, status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",
@@ -319,7 +341,7 @@ describe("main end-to-end suite", () => {
 
         const workspaceRoot = writeWorkspace([reactProjectFiles("react", 5)]);
         const { status } = await runCallidescope(workspaceRoot, [
-          "callidescope",
+          "measure",
           "--config",
           path.join(workspaceRoot, "callidescope.config.json"),
           "--check",

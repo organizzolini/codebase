@@ -27,9 +27,9 @@ export const REJECTED_PROJECT = "🔬 Rejected a project it could not read";
 export const REJECTED_PROJECT_CONFIGURATION =
   "🔬 Rejected a project configuration";
 
-/** Refuses a bare argument, which would otherwise trace the workspace. */
-export const buildUnknownCommandMessage = (name: string): string =>
-  `${name} is not a callidescope command, and the trace takes no positional arguments. Run one of depth, breadth, or limits, or drop the argument to trace the workspace.`;
+/** Refuses a bare argument, which would otherwise be silently ignored. */
+export const buildArgumentMessage = (argument: string): string =>
+  `measure takes no arguments, so ${argument} is refused. Name projects with --directories.`;
 
 /** Whether an error is a project's refused configuration, not a bug. */
 export const isRefusedProjectConfiguration = (

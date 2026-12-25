@@ -12,15 +12,19 @@ shape. It follows calls through **injected dependencies** (the hop from
 tool can see. When configured, it also measures static React trees below
 explicitly addressed components.
 
-Three commands answer three questions:
+Four commands answer four questions:
 
 ```bash
-npx callidescope --config callidescope.config.ts                                         # the whole workspace
+npx callidescope measure --config callidescope.config.ts                                         # the whole workspace
+npx callidescope compare --config callidescope.config.ts --base main                                     # what a branch changed
 npx callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar     # one callable, vertically
 npx callidescope breadth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar   # one callable, horizontally
 ```
 
-`--config` is required on all three and is never searched for or defaulted.
+`compare` reads the working tree unless `--head` names a ref, needs installed
+packages, and passes whatever changed: it fails only when it cannot compare.
+
+`--config` is required on all four and is never searched for or defaulted.
 Each traced project must also have its own complete configuration, or the run
 is refused before tracing.
 
@@ -56,7 +60,7 @@ skill.
 - **Take a verdict's number, never a summary line.** A scoped run's summary
   covers the whole dependency closure, not only the judged project.
 
-## `callidescope`: the whole workspace
+## `measure`: the whole workspace
 
 Reports call-stack depth and callable breadth findings per project, and React
 results for addressed component roots when React limits are configured.
