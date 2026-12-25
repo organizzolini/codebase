@@ -68,7 +68,10 @@ column. Links are written only by a draw, so a changed definition needs a redraw
 writes the roots, fields and values into `attributes`, and each combined one's tree into
 `attribute_expressions`, from `modules/attributes/modules/attribute-catalog/`; `addValues` adds
 a value per number found. Each number is a field, placed by `ROOTS` in
-`attribute-definitions.constants.ts`; only a letter has a `section`, its script. A yes-or-no
+`attribute-definitions.constants.ts`. Each letter form (`a-latin`) is a category under `letters`,
+from its evaluators' `letter` metadata, its sixteen turnings its values: a meander links to a turning
+it counts any number of times, so no query reads how many, and no expression tree reads a letter.
+Only a letter form has a `section`, its script. A yes-or-no
 attribute is a value of its metadata's `field`: `pattern`, `comparison` or `trait`. A new number
 no root lists, or a flag without a field, is refused. A migration moves stored rows to the same
 places, so `sync` changes nothing on them. A value's slug spells its point as `-`

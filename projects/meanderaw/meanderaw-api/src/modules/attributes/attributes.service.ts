@@ -101,7 +101,7 @@ export class AttributesService {
       sql: ATTRIBUTES_SQL,
       threads: ANALYTICAL_QUERY_THREADS,
     });
-    // Stored ranks of values are all 0, so their places are the answer's.
+    // A value's stored rank only orders it: its place is its own in the answer.
     const places = new Map<string, number>();
     const valuesOf = new Map<null | string, AttributeRow[]>();
 

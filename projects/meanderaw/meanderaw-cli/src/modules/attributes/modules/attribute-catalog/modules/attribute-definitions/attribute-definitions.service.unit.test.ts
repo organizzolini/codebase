@@ -116,6 +116,45 @@ describe(AttributeDefinitionsService, () => {
     ]);
   });
 
+  it("files a letter's counts as turnings of its form, linked once", async () => {
+    expect.hasAssertions();
+
+    const service = await definitionsOver([
+      {
+        ...numberEntry("dotCount"),
+        description: "Turned a quarter clockwise.",
+        key: "aSoutheastQuarterLatinCount",
+        letter: {
+          name: "A Latin",
+          note: "A: two legs.",
+          script: "Latin",
+          slug: "a-latin",
+          turning: "SoutheastQuarter",
+        },
+        name: "Southeast Quarter",
+      },
+    ]);
+
+    expect(
+      service
+        .definitions()
+        .filter(({ slug }) => slug.startsWith("a-"))
+        .map(({ level, parentSlug, rank, slug }) => [
+          level,
+          parentSlug,
+          rank,
+          slug,
+        ]),
+    ).toStrictEqual([
+      ["value", "a-latin", 2, "a-southeast-quarter-latin"],
+      ["attribute", "letters", 1, "a-latin"],
+    ]);
+    expect(service.linkSlug("aSoutheastQuarterLatinCount", 3)).toBe(
+      "a-southeast-quarter-latin",
+    );
+    expect(service.linkSlug("aSoutheastQuarterLatinCount", 0)).toBeUndefined();
+  });
+
   it("tells a root, an attribute and a value apart by their level", async () => {
     expect.hasAssertions();
 

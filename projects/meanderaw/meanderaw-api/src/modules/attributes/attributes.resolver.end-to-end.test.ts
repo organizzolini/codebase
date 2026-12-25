@@ -372,4 +372,54 @@ describe("attributes resolver end-to-end suite", () => {
       "spiral-count",
     );
   });
+
+  it("counts a category's meanders once, even where its values hold numbers", async () => {
+    expect.hasAssertions();
+
+    const added = await saveAttributes(application.database, [
+      {
+        slug: "marks",
+        values: [
+          { slug: "marks-1", value: 1 },
+          { slug: "marks-2", value: 2 },
+        ],
+        valueType: "category",
+      },
+    ]);
+    await linkMeander(application.database, added, {
+      code: "a",
+      slugs: ["marks-1", "marks-2"],
+    });
+
+    const attributes = await attributesBySlug();
+
+    expect(attributes.get("marks")?.["count"]).toBe(1);
+  });
+
+  it("orders a category's values by rank before their slugs", async () => {
+    expect.hasAssertions();
+
+    await saveAttributes(application.database, [
+      {
+        slug: "turned",
+        values: [
+          { rank: 2, slug: "turned-a" },
+          { rank: 1, slug: "turned-b" },
+        ],
+        valueType: "category",
+      },
+    ]);
+
+    const attributes = await attributesBySlug();
+
+    expect(
+      [...attributes.keys()].filter((slug) => slug.startsWith("turned-")),
+    ).toStrictEqual(["turned-b", "turned-a"]);
+    expect(
+      ["turned-b", "turned-a"].map((slug) => attributes.get(slug)?.["parents"]),
+    ).toStrictEqual([
+      [{ order: 1, slug: "turned" }],
+      [{ order: 2, slug: "turned" }],
+    ]);
+  });
 });

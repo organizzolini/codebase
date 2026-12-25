@@ -55,9 +55,9 @@ Scaffold with the `nestjs-service-module` template, then add the resolver and en
 A root heads fields, and a field has values, whose `parent` it is: three levels and no more. A value is linked to meanders in `meander_attributes`; a field and a root are not. The answer lists each root before its fields and each field before its values, in rank order, and `parents` names what each row is under.
 
 - **Levels**: a row is a `root`, an `attribute` or a `value`, worked out in `ATTRIBUTE_LEVEL_SQL` alone; code reads the level, never a missing parent. A root has no parent, and a query naming one is refused; an attribute has a `value_type`, the answer's `valueType`, `NUMBER` or `CATEGORY`, null otherwise. A root has no `count` and is never disabled.
-- **Shape**: every field of the shared `Attribute` is answered. A value's `parents.order` is its place among its field's values, from 1, in the answer's order; its stored rank is 0. `defaultFilter` is `IS` the value of the column `default_value`, else the field's first value. A category is discrete and multivalued, a number numeric and single.
+- **Shape**: every field of the shared `Attribute` is answered. A value's `parents.order` is its place among its field's values, from 1, in the answer's order: by stored rank (a letter's turnings; 0 otherwise), number, then slug. `defaultFilter` is `IS` the value of the column `default_value`, else the field's first value. A category is discrete and multivalued, a number numeric and single.
 
-- **Counts**: a number (every value of it has a `value`) is the sum of its values' links, since a meander holds one value of it (`meanderaw-cli` tests this). Only other fields count distinct meanders.
+- **Counts**: a number (`value_type`) is the sum of its values' links, since a meander holds one value of it (`meanderaw-cli` tests this). A category counts distinct meanders.
 - **Kept answer**: in memory until the copies' latest DuckLake snapshot changes.
 
 ## Meanders

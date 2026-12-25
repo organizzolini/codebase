@@ -86,7 +86,9 @@ fewer than the default 24 edges.
 
 A `meanders` row has one column per fact about the row itself. What was measured off it
 is its attributes: `attributes` lists every root, field and value, and `meander_attributes` links
-each meander to the ones it holds.
+each meander to the ones it holds. A letter is a field, such as `a-latin`, and each way it is turned
+a value, such as `a-southeast-quarter-latin`: a meander links to each way it draws the letter, not
+how many times.
 
 | Column         | Type    | Holds                                                                                        |
 | -------------- | ------- | -------------------------------------------------------------------------------------------- |

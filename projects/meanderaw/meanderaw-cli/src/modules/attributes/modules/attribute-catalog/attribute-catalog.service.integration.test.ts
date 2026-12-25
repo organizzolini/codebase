@@ -291,7 +291,7 @@ describe(AttributeCatalogService, () => {
     );
   });
 
-  it("changes nothing in rows the migration moved under their roots", async () => {
+  it("changes nothing in rows the migrations moved and gathered", async () => {
     expect.hasAssertions();
 
     const migrations = await new DataSource({
@@ -316,6 +316,8 @@ describe(AttributeCatalogService, () => {
     };
 
     try {
+      // The letters' migration, then the roots'.
+      await migrations.undoLastMigration();
       await migrations.undoLastMigration();
       // The previous shape: no root, one rank over every field, and a heading.
       for (const [
@@ -329,6 +331,16 @@ describe(AttributeCatalogService, () => {
           [index + 1, section ?? heading ?? "Measures", slug],
         );
       }
+      // A third of the turnings counted once, a third twice, a third never.
+      await database.dataSource.query(
+        `INSERT INTO attributes (slug, name, rank, "value", parent_id)
+         SELECT slug || '-' || rank::int % 3, rank::int % 3, 0, rank::int % 3, id FROM attributes
+         WHERE section IN ('Arabic', 'Greek', 'Hangul', 'Hanzi', 'Hebrew', 'Katakana', 'Latin') AND rank::int % 3 > 0`,
+      );
+      // Whatever the letters' migration writes, it writes over these.
+      await database.dataSource.query(
+        "UPDATE attributes SET name = 'x', note = 'x', rank = 0 WHERE section IN ('Arabic', 'Greek', 'Hangul', 'Hanzi', 'Hebrew', 'Katakana', 'Latin')",
+      );
       await migrations.runMigrations();
     } finally {
       await migrations.destroy();

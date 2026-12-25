@@ -20,6 +20,9 @@ import { Meander } from "./modules/meander/meander.entities";
 /** The migration that adds the roots and the value kinds. */
 const ROOTS_MIGRATION = "Migration1798219404736";
 
+/** The migration that gathers each letter's turnings under it. */
+const LETTERS_MIGRATION = "Migration1798222631561";
+
 /** The analytical ingest's job: its database, then its schema. */
 const INGEST_JOB = "ingest_analytical_data/meanderaw_testing/meanderaw";
 
@@ -40,6 +43,15 @@ const OLD_ROWS: readonly OldRow[] = [
   ["unit-columns", 10, "Size", null, null],
   ["rows-3", 0, null, "rows", 3],
   ["arcade", 0, null, "pattern", null],
+];
+
+/** Old turning attributes: slug, script, and the counts stored of each. */
+const OLD_TURNINGS: readonly [string, string, readonly number[]][] = [
+  ["a-southeast-latin-count", "Latin", [1, 2]],
+  ["a-southwest-latin-count", "Latin", [1]],
+  ["a-northeast-latin-count", "Latin", []],
+  ["ain-final-southwest-arabic-count", "Arabic", [3, 2]],
+  ["tu-soil-northwest-half-hanzi-count", "Hanzi", [1]],
 ];
 
 /** Each attribute row's place, as the migration leaves it. */
@@ -132,6 +144,7 @@ describe(DatabaseService, () => {
         { name: "Migration1798093295626" },
         { name: "Migration1798163924360" },
         { name: ROOTS_MIGRATION },
+        { name: LETTERS_MIGRATION },
       ]);
     });
   });
@@ -215,7 +228,8 @@ describe(DatabaseService, () => {
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
       }).initialize();
 
-      // The roots migration, then the dropping one.
+      // The letters and roots migrations, then the dropping one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 
@@ -229,7 +243,9 @@ describe(DatabaseService, () => {
 
       await expect(
         dataSource.query<unknown[]>(TABLES_QUERY),
-      ).resolves.not.toContainEqual({ table_name: "characteristics" });
+      ).resolves.not.toContainEqual({
+        table_name: "characteristics",
+      });
 
       await dataSource.destroy();
     });
@@ -255,7 +271,8 @@ describe(DatabaseService, () => {
 
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-      // The roots, dropping and attributes migrations, then the renaming one.
+      // The letters, roots, dropping and attributes migrations, then the renaming one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
@@ -321,6 +338,7 @@ describe(DatabaseService, () => {
     it("moves old rows under their roots, keeping every id and link", async () => {
       expect.hasAssertions();
 
+      await migrations.undoLastMigration();
       await migrations.undoLastMigration();
       for (const [slug, rank, section, parent, value] of OLD_ROWS) {
         await query(
@@ -430,6 +448,7 @@ describe(DatabaseService, () => {
       const before = await identities();
 
       await migrations.undoLastMigration();
+      await migrations.undoLastMigration();
 
       await expect(identities()).resolves.toStrictEqual(before);
       await expect(
@@ -452,6 +471,268 @@ describe(DatabaseService, () => {
       );
 
       await migrations.runMigrations();
+    });
+  });
+
+  describe("the letters migration", () => {
+    let database: DatabaseTestingModule;
+    let migrations: DataSource;
+
+    const query = async <Row extends object>(
+      sql: string,
+      parameters: unknown[] = [],
+    ): Promise<Row[]> => database.dataSource.query<Row[]>(sql, parameters);
+
+    /** Each meander's links, a count read as its turning. */
+    const held = async (): Promise<string[]> => {
+      const rows = await query<{ held: string }>(
+        `SELECT meander.code || ' ' || regexp_replace(attribute.slug, '-count(-[0-9]+)?$', '') AS held
+         FROM meander_attributes AS link
+         INNER JOIN meanders AS meander ON meander.id = link.meander_id
+         INNER JOIN attributes AS attribute ON attribute.id = link.attribute_id
+         ORDER BY 1`,
+      );
+
+      return rows.map((row) => row.held);
+    };
+
+    /** Each attribute under `letters`, with its parent. */
+    const letters = async (): Promise<unknown[]> =>
+      query(
+        `SELECT attribute.slug, parent.slug AS parent, attribute.name, attribute.note,
+           attribute.rank::int AS rank, attribute.section, attribute.value_type,
+           attribute.is_filterable, attribute.is_groupable, attribute.is_selectable, attribute.is_sortable
+         FROM attributes AS attribute INNER JOIN attributes AS parent ON parent.id = attribute.parent_id
+         WHERE attribute.section IS NOT NULL OR parent.section IS NOT NULL
+         ORDER BY attribute.slug`,
+      );
+
+    /** The ids of the named attributes, in the names' order. */
+    const idsOf = async (slugs: readonly string[]): Promise<string[]> => {
+      const rows = await query<{ id: string; slug: string }>(
+        "SELECT id, slug FROM attributes WHERE slug = ANY($1)",
+        [slugs],
+      );
+
+      return slugs.map(
+        (slug) => rows.find((row) => row.slug === slug)?.id ?? "",
+      );
+    };
+
+    /** Links to these attributes, with each row's version. */
+    const versions = async (ids: readonly string[]): Promise<unknown[]> =>
+      query(
+        `SELECT meander_id, attribute_id, xmin::text AS version FROM meander_attributes
+         WHERE attribute_id = ANY($1) ORDER BY meander_id, attribute_id`,
+        [ids],
+      );
+
+    beforeAll(async () => {
+      database = await startDatabaseTestingModule({
+        database: DatabaseModule,
+        entities: [...DATABASE_ENTITIES],
+        migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
+        project: "meanderaw",
+      });
+      await pauseCronJob(database.container.admin, INGEST_JOB);
+      migrations = await new DataSource({
+        ...database.dataSource.options,
+        migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
+      }).initialize();
+      // The previous shape: a number for each turning, and a value for each count.
+      await migrations.undoLastMigration();
+      await query(
+        "INSERT INTO attributes (slug, name, note, rank) VALUES ('letters', 'Letters', 'How many.', 8)",
+      );
+      for (const [slug, section, counts] of OLD_TURNINGS) {
+        await query(
+          `INSERT INTO attributes (slug, name, rank, section, value_type, is_groupable, is_sortable, parent_id)
+           VALUES ($1, $3, 9, $2, 'number', true, true, (SELECT id FROM attributes WHERE slug = 'letters'))`,
+          [slug, section, slug],
+        );
+        for (const count of counts) {
+          await query(
+            `INSERT INTO attributes (slug, name, rank, "value", parent_id)
+             VALUES ($1, $2, 0, $3, (SELECT id FROM attributes WHERE slug = $4))`,
+            [`${slug}-${String(count)}`, String(count), count, slug],
+          );
+        }
+      }
+      const links: Record<string, readonly string[]> = {
+        // One letter turned one way twice, and another once.
+        "01x02y0": [
+          "a-southeast-latin-count-2",
+          "tu-soil-northwest-half-hanzi-count-1",
+        ],
+        "01x02y1": [
+          "a-southeast-latin-count-1",
+          "ain-final-southwest-arabic-count-3",
+        ],
+        "01x02y2": ["a-southwest-latin-count-1"],
+        "01x02y3": [],
+      };
+      for (const [code, slugs] of Object.entries(links)) {
+        await database.module
+          .get(DatabaseService)
+          .save(meanderRecord({ code }));
+        await query(
+          `INSERT INTO meander_attributes (meander_id, attribute_id)
+           SELECT meanders.id, attributes.id FROM meanders, attributes
+           WHERE meanders.code = $1 AND attributes.slug = ANY($2)`,
+          [code, slugs],
+        );
+      }
+    });
+
+    afterAll(async () => {
+      await migrations.destroy();
+      await database.close();
+    });
+
+    it("keeps every turning a meander holds, linked once, as its lowest count's row", async () => {
+      expect.hasAssertions();
+
+      const before = await held();
+      // Each turning's lowest count, or its number where nothing counts it.
+      const lowest = await idsOf([
+        "a-southeast-latin-count-1",
+        "a-southwest-latin-count-1",
+        "tu-soil-northwest-half-hanzi-count-1",
+        "ain-final-southwest-arabic-count-2",
+        "a-northeast-latin-count",
+      ]);
+      const untouched = await versions(lowest);
+
+      await migrations.runMigrations();
+
+      await expect(held()).resolves.toStrictEqual(before);
+      await expect(
+        idsOf([
+          "a-southeast-latin",
+          "a-southwest-latin",
+          "tu-soil-northwest-half-hanzi",
+          "ain-final-southwest-arabic",
+          "a-northeast-latin",
+        ]),
+      ).resolves.toStrictEqual(lowest);
+      // The links to a kept row are never written.
+      expect(untouched).toHaveLength(3);
+      const after = await versions(lowest);
+      for (const link of untouched) expect(after).toContainEqual(link);
+      await expect(
+        query("SELECT slug FROM attributes WHERE slug LIKE '%-count%'"),
+      ).resolves.toStrictEqual([]);
+    });
+
+    it("files each turning under its letter form, a category", async () => {
+      expect.hasAssertions();
+
+      const rows = await letters();
+      const form = {
+        is_filterable: true,
+        is_groupable: true,
+        is_selectable: true,
+        is_sortable: false,
+        parent: "letters",
+        value_type: "category",
+      };
+      const turning = {
+        is_filterable: true,
+        is_groupable: false,
+        is_selectable: true,
+        is_sortable: false,
+        section: null,
+        value_type: null,
+      };
+
+      expect(rows).toHaveLength(8);
+      for (const expected of [
+        {
+          ...form,
+          name: "Tu Soil Hanzi",
+          note: "土 (hanzi tu, soil or earth): two two-unit bars threaded on a vertical stroke that runs a unit above the upper bar and stops at the lower.",
+          rank: 87,
+          section: "Hanzi",
+          slug: "tu-soil-hanzi",
+        },
+        {
+          ...turning,
+          name: "Southwest",
+          note: "Drawn upright. Also reads as the final Arabic غ (ghain).",
+          parent: "ain-final-arabic",
+          rank: 5,
+          slug: "ain-final-southwest-arabic",
+        },
+        {
+          ...turning,
+          name: "Northwest Half",
+          note: "Mirrored east to west and north to south, then turned a half turn. Also reads as the hanzi 士 (shi).",
+          parent: "tu-soil-hanzi",
+          rank: 15,
+          slug: "tu-soil-northwest-half-hanzi",
+        },
+      ]) {
+        expect(rows).toContainEqual(expected);
+      }
+      await expect(
+        query("SELECT note FROM attributes WHERE slug = 'letters'"),
+      ).resolves.toStrictEqual([
+        {
+          note: "The letters of several scripts drawn in a meander, and which way each is turned.",
+        },
+      ]);
+    });
+
+    it("returns each turning as a number, each link a count of 1, as it reverts", async () => {
+      expect.hasAssertions();
+
+      const before = await held();
+      const turnings = [
+        "a-southeast-latin",
+        "a-southwest-latin",
+        "a-northeast-latin",
+      ];
+      const ids = await idsOf(turnings);
+      const untouched = await versions(ids);
+
+      await migrations.undoLastMigration();
+
+      // A held turning is its count of 1 again; one nothing holds, its field.
+      await expect(
+        idsOf([
+          "a-southeast-latin-count-1",
+          "a-southwest-latin-count-1",
+          "a-northeast-latin-count",
+        ]),
+      ).resolves.toStrictEqual(ids);
+      await expect(versions(ids)).resolves.toStrictEqual(untouched);
+      await expect(idsOf(["a-northeast-latin-count-1"])).resolves.toStrictEqual(
+        [""],
+      );
+
+      await expect(held()).resolves.toStrictEqual(before);
+      await expect(
+        query(
+          "SELECT slug, name, section, value_type FROM attributes WHERE slug IN ('a-latin', 'a-southeast-latin-count', 'a-southeast-latin-count-1') ORDER BY slug",
+        ),
+      ).resolves.toStrictEqual([
+        {
+          name: "A Southeast Latin Count",
+          section: "Latin",
+          slug: "a-southeast-latin-count",
+          value_type: "number",
+        },
+        {
+          name: "1",
+          section: null,
+          slug: "a-southeast-latin-count-1",
+          value_type: null,
+        },
+      ]);
+
+      await migrations.runMigrations();
+
+      await expect(held()).resolves.toStrictEqual(before);
     });
   });
 

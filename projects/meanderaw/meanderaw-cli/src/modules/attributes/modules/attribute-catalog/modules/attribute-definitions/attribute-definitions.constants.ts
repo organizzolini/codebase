@@ -1,7 +1,3 @@
-import _ from "lodash";
-
-import { LETTER_ATTRIBUTE_KEYS } from "../../../../attributes.constants";
-
 import type { AttributeField } from "../../../../attributes.types";
 import type {
   AttributeFlags,
@@ -132,9 +128,10 @@ export const ROOTS: readonly AttributeRoot[] = [
     slug: "patterns",
   },
   {
-    attributes: LETTER_ATTRIBUTE_KEYS.toSorted().map((key) => _.kebabCase(key)),
+    // Filled from the metadata: a field for each letter form.
+    attributes: [],
     name: "Letters",
-    note: "How many times each letter of several scripts is drawn in a meander.",
+    note: "The letters of several scripts drawn in a meander, and which way each is turned.",
     slug: "letters",
   },
 ];
