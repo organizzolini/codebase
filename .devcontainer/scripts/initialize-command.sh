@@ -23,7 +23,7 @@ brew upgrade ollama 2>/dev/null && echo "✅ Ollama upgraded" || echo "✅ Ollam
 # Start ollama if not already running
 if ! curl -sf http://localhost:11434/api/version &>/dev/null; then
   echo "🚀 Starting Ollama..."
-  if command -v brew &>/dev/null && brew services list | grep -q ollama; then
+  if command -v brew &>/dev/null && grep -q ollama < <(brew services list); then
     brew services start ollama
   else
     # Fallback: start in background
