@@ -1,9 +1,6 @@
-import { existsSync, mkdirSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { InsertResult, type Repository } from "typeorm";
+import { type EntityManager, InsertResult, type Repository } from "typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
@@ -11,17 +8,18 @@ import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRepositoryMock } from "../../../../../testing/mocks";
+import { LibraryTextsService } from "../../../library/modules/library-texts/library-texts.service";
 import { NumeralsService } from "../../../numerals/numerals.service";
 
 import { LiteratureService } from "./literature.service";
 import { LiteratureAttributesService } from "./modules/literature-attributes/literature-attributes.service";
+import { LiteratureLineParsingService } from "./modules/literature-line-parsing/literature-line-parsing.service";
 import { LiteratureLibraryScanService } from "./modules/literature-text-ingestion/literature-library-scan.service";
 import { LiteratureTextIngestionService } from "./modules/literature-text-ingestion/literature-text-ingestion.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 import { LiteratureWordNormalizationService } from "./modules/literature-word-linking/modules/literature-word-normalization/literature-word-normalization.service";
 
 import type { IngestTextArguments, LibraryEntry } from "./literature.types";
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 
 const fixedDate = new Date("2026-01-01T00:00:00.000Z");
 
@@ -54,26 +52,6 @@ function createTextFixture(overrides: Partial<Text> = {}): Text {
   return text;
 }
 
-const existsSyncMock = vi.mocked(existsSync);
-const mkdirSyncMock = vi.mocked(mkdirSync);
-const readFileMock = vi.mocked(readFile);
-
-vi.mock("node:fs", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
-
-vi.mock("node:fs/promises", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
-
 describe(LiteratureService, () => {
   let service: LiteratureService;
 
@@ -85,6 +63,10 @@ describe(LiteratureService, () => {
   let logger: DeepMocked<LoggerService>;
 
   const numeralsService = createMock<NumeralsService>();
+
+  const libraryTexts = createMock<LibraryTextsService>();
+  const lineParsing = new LiteratureLineParsingService(numeralsService);
+  const manager = createMock<EntityManager>();
 
   const literatureLibraryScanService =
     createMock<LiteratureLibraryScanService>();
@@ -107,10 +89,6 @@ describe(LiteratureService, () => {
           useValue: createRepositoryMock<Author>(),
         },
         {
-          provide: getRepositoryToken(Line),
-          useValue: createRepositoryMock<Line>(),
-        },
-        {
           provide: NumeralsService,
           useValue: numeralsService,
         },
@@ -119,13 +97,11 @@ describe(LiteratureService, () => {
           useValue: createRepositoryMock<Text>(),
         },
         {
-          provide: getRepositoryToken(Token),
-          useValue: createRepositoryMock<Token>(),
-        },
-        {
           provide: getRepositoryToken(Word),
           useValue: createRepositoryMock<Word>(),
         },
+        { provide: LibraryTextsService, useValue: libraryTexts },
+        { provide: LiteratureLineParsingService, useValue: lineParsing },
         {
           provide: LiteratureLibraryScanService,
           useValue: literatureLibraryScanService,
@@ -144,9 +120,9 @@ describe(LiteratureService, () => {
     service = built.instance;
     logger = built.mock(LoggerService);
     authorRepository = built.module.get(getRepositoryToken(Author));
-    lineRepository = built.module.get(getRepositoryToken(Line));
+    lineRepository = createMock<Repository<Line>>();
     textRepository = built.module.get(getRepositoryToken(Text));
-    tokenRepository = built.module.get(getRepositoryToken(Token));
+    tokenRepository = createMock<Repository<Token>>();
     wordRepository = built.module.get(getRepositoryToken(Word));
 
     authorRepository.findOneOrFail.mockResolvedValue(createAuthorFixture());
@@ -162,7 +138,6 @@ describe(LiteratureService, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    existsSyncMock.mockReturnValue(true);
 
     authorRepository.findOneOrFail.mockResolvedValue(createAuthorFixture());
     authorRepository.save.mockResolvedValue(createAuthorFixture());
@@ -178,6 +153,20 @@ describe(LiteratureService, () => {
     wordRepository.find.mockResolvedValue([]);
 
     numeralsService.toDecimal.mockReturnValue(4);
+    manager.getRepository.mockImplementation((entity) => {
+      if (entity === Line) return lineRepository;
+      if (entity === Token) return tokenRepository;
+      return textRepository;
+    });
+    Object.assign(textRepository, {
+      manager: {
+        transaction: async (
+          run: (entityManager: EntityManager) => Promise<void>,
+        ) => {
+          await run(manager);
+        },
+      },
+    });
     literatureLibraryScanService.scanLibrary.mockResolvedValue([]);
     literatureTextIngestionService.ingestTextWithLogging.mockResolvedValue(
       undefined,
@@ -196,7 +185,7 @@ describe(LiteratureService, () => {
       }
     ).wordsCache = null;
 
-    readFileMock.mockResolvedValue("# heading");
+    libraryTexts.readContent.mockResolvedValue("# heading");
   });
 
   it("resolves with its dependencies", async () => {
@@ -208,10 +197,6 @@ describe(LiteratureService, () => {
           useValue: createRepositoryMock<Author>(),
         },
         {
-          provide: getRepositoryToken(Line),
-          useValue: createRepositoryMock<Line>(),
-        },
-        {
           provide: NumeralsService,
           useValue: numeralsService,
         },
@@ -220,13 +205,11 @@ describe(LiteratureService, () => {
           useValue: createRepositoryMock<Text>(),
         },
         {
-          provide: getRepositoryToken(Token),
-          useValue: createRepositoryMock<Token>(),
-        },
-        {
           provide: getRepositoryToken(Word),
           useValue: createRepositoryMock<Word>(),
         },
+        { provide: LibraryTextsService, useValue: libraryTexts },
+        { provide: LiteratureLineParsingService, useValue: lineParsing },
         {
           provide: LiteratureLibraryScanService,
           useValue: literatureLibraryScanService,
@@ -248,11 +231,10 @@ describe(LiteratureService, () => {
   it("should set logger context on construction", () => {
     const initializedService = new LiteratureService(
       authorRepository,
-      lineRepository,
-      numeralsService,
+      libraryTexts,
       textRepository,
-      tokenRepository,
       wordRepository,
+      lineParsing,
       literatureLibraryScanService,
       literatureTextIngestionService,
       literatureWordLinkingService,
@@ -262,38 +244,6 @@ describe(LiteratureService, () => {
 
     expect(initializedService).toBeDefined();
     expect(logger.setContext).toHaveBeenCalledWith("LiteratureService");
-  });
-
-  it("should create output directory when it does not exist", async () => {
-    existsSyncMock.mockReturnValue(false);
-
-    await buildTestingModule(LiteratureService, {
-      providers: [
-        LiteratureAttributesService,
-        { provide: getRepositoryToken(Author), useValue: authorRepository },
-        { provide: getRepositoryToken(Line), useValue: lineRepository },
-        { provide: NumeralsService, useValue: numeralsService },
-        { provide: getRepositoryToken(Text), useValue: textRepository },
-        { provide: getRepositoryToken(Token), useValue: tokenRepository },
-        { provide: getRepositoryToken(Word), useValue: wordRepository },
-        {
-          provide: LiteratureLibraryScanService,
-          useValue: literatureLibraryScanService,
-        },
-        {
-          provide: LiteratureTextIngestionService,
-          useValue: literatureTextIngestionService,
-        },
-        {
-          provide: LiteratureWordLinkingService,
-          useValue: literatureWordLinkingService,
-        },
-      ],
-    });
-
-    expect(mkdirSyncMock).toHaveBeenCalledWith(expect.any(String), {
-      recursive: true,
-    });
   });
 
   it("should parse frontmatter and tolerate invalid yaml", () => {
@@ -357,297 +307,6 @@ describe(LiteratureService, () => {
     });
 
     expect(parsed).toStrictEqual({});
-  });
-
-  it("should parse labels from strong nodes", () => {
-    const parseLabelFromStrongNode = (
-      service as unknown as {
-        parseLabelFromStrongNode: (
-          strongNode: {
-            children: { type: string; value: string }[];
-            type: string;
-          },
-          lineNodes: { children?: unknown[]; type: string; value?: string }[],
-        ) => {
-          label: string;
-          lineNodes: { children?: unknown[]; type: string; value?: string }[];
-        };
-      }
-    ).parseLabelFromStrongNode.bind(service);
-
-    const standard = parseLabelFromStrongNode(
-      {
-        children: [{ type: "text", value: "IV. arma" }],
-        type: "strong",
-      },
-      [
-        {
-          children: [{ type: "text", value: "IV. arma" }],
-          type: "strong",
-        },
-        { type: "text", value: " virumque" },
-      ],
-    );
-
-    const nonStandard = parseLabelFromStrongNode(
-      {
-        children: [{ type: "text", value: "proemium" }],
-        type: "strong",
-      },
-      [
-        {
-          children: [{ type: "text", value: "proemium" }],
-          type: "strong",
-        },
-        { type: "text", value: "  cano" },
-      ],
-    );
-
-    expect(standard.label).toBe("4");
-    expect(nonStandard.label).toBe("proemium");
-    expect(nonStandard.lineNodes[0]).toStrictEqual({
-      type: "text",
-      value: "cano",
-    });
-  });
-
-  it("should keep oversized non-standard label as line content", () => {
-    const parseLabelFromStrongNode = (
-      service as unknown as {
-        parseLabelFromStrongNode: (
-          strongNode: {
-            children: { type: string; value: string }[];
-            type: string;
-          },
-          lineNodes: { children?: unknown[]; type: string; value?: string }[],
-        ) => {
-          label: string;
-          lineNodes: { children?: unknown[]; type: string; value?: string }[];
-        };
-      }
-    ).parseLabelFromStrongNode.bind(service);
-
-    const longLabel = "a".repeat(40);
-    const parsed = parseLabelFromStrongNode(
-      {
-        children: [{ type: "text", value: longLabel }],
-        type: "strong",
-      },
-      [
-        {
-          children: [{ type: "text", value: longLabel }],
-          type: "strong",
-        },
-        { type: "text", value: " tail" },
-      ],
-    );
-
-    expect(parsed.label).toBe("3");
-    expect(parsed.lineNodes[0]).toStrictEqual({
-      type: "text",
-      value: `${longLabel} `,
-    });
-  });
-
-  it("should preserve standard label remainder as text", () => {
-    const parseLabelFromStrongNode = (
-      service as unknown as {
-        parseLabelFromStrongNode: (
-          strongNode: {
-            children: { type: string; value: string }[];
-            type: string;
-          },
-          lineNodes: { children?: unknown[]; type: string; value?: string }[],
-        ) => {
-          label: string;
-          lineNodes: { children?: unknown[]; type: string; value?: string }[];
-        };
-      }
-    ).parseLabelFromStrongNode.bind(service);
-
-    const parsed = parseLabelFromStrongNode(
-      {
-        children: [{ type: "text", value: "12) remainder" }],
-        type: "strong",
-      },
-      [
-        {
-          children: [{ type: "text", value: "12) remainder" }],
-          type: "strong",
-        },
-        { type: "text", value: " content" },
-      ],
-    );
-
-    expect(parsed.label).toBe("12");
-    expect(parsed.lineNodes[0]).toStrictEqual({
-      type: "text",
-      value: ") remainder ",
-    });
-  });
-
-  it("should parse non-standard roman numeral label", () => {
-    const parseLabelFromStrongNode = (
-      service as unknown as {
-        parseLabelFromStrongNode: (
-          strongNode: {
-            children: { type: string; value: string }[];
-            type: string;
-          },
-          lineNodes: { children?: unknown[]; type: string; value?: string }[],
-        ) => {
-          label: string;
-          lineNodes: { children?: unknown[]; type: string; value?: string }[];
-        };
-      }
-    ).parseLabelFromStrongNode.bind(service);
-
-    const parsed = parseLabelFromStrongNode(
-      {
-        children: [{ type: "text", value: "IV" }],
-        type: "strong",
-      },
-      [
-        {
-          children: [{ type: "text", value: "IV" }],
-          type: "strong",
-        },
-        { type: "text", value: " next" },
-      ],
-    );
-
-    expect(parsed.label).toBe("4");
-    expect(parsed.lineNodes[0]).toStrictEqual({ type: "text", value: " next" });
-  });
-
-  it("should parse roman numeral through parseNonStandardLabel", () => {
-    const parseNonStandardLabel = (
-      service as unknown as {
-        parseNonStandardLabel: (
-          rawLabel: string,
-          lineNodes: { type: string; value?: string }[],
-        ) => {
-          label: string;
-          lineNodes: { type: string; value?: string }[];
-        };
-      }
-    ).parseNonStandardLabel.bind(service);
-
-    const parsed = parseNonStandardLabel("X", [
-      { type: "text", value: "X" },
-      { type: "text", value: " next" },
-    ]);
-
-    expect(parsed.label).toBe("4");
-  });
-
-  it("should fallback to empty label when parseStandardLabel receives missing capture", () => {
-    const parseStandardLabel = (
-      service as unknown as {
-        parseStandardLabel: (
-          labelMatch: RegExpExecArray,
-          lineNodes: { type: string; value?: string }[],
-        ) => {
-          label: string;
-          lineNodes: { type: string; value?: string }[];
-        };
-      }
-    ).parseStandardLabel.bind(service);
-
-    const missingCaptureMatch = [
-      "",
-      undefined,
-      "tail",
-    ] as unknown as RegExpExecArray;
-    const parsed = parseStandardLabel(missingCaptureMatch, [
-      { type: "text", value: "head" },
-      { type: "text", value: "content" },
-    ]);
-
-    expect(parsed.label).toBe("");
-    expect(parsed.lineNodes[0]).toStrictEqual({ type: "text", value: "tail " });
-  });
-
-  it("should preserve nodes when next parsed node is not text", () => {
-    const parseLabelFromStrongNode = (
-      service as unknown as {
-        parseLabelFromStrongNode: (
-          strongNode: {
-            children: { type: string; value: string }[];
-            type: string;
-          },
-          lineNodes: { children?: unknown[]; type: string; value?: string }[],
-        ) => {
-          label: string;
-          lineNodes: { children?: unknown[]; type: string; value?: string }[];
-        };
-      }
-    ).parseLabelFromStrongNode.bind(service);
-
-    const parsed = parseLabelFromStrongNode(
-      {
-        children: [{ type: "text", value: "proemium" }],
-        type: "strong",
-      },
-      [
-        {
-          children: [{ type: "text", value: "proemium" }],
-          type: "strong",
-        },
-        {
-          children: [{ type: "text", value: "not-text-node" }],
-          type: "strong",
-        },
-      ],
-    );
-
-    expect(parsed.label).toBe("proemium");
-    expect(parsed.lineNodes[0]).toStrictEqual({
-      children: [{ type: "text", value: "not-text-node" }],
-      type: "strong",
-    });
-  });
-
-  it("should build line entity from paragraph nodes", () => {
-    const buildLineEntityFromParagraph = (
-      service as unknown as {
-        buildLineEntityFromParagraph: (
-          paragraph: {
-            children: { children?: unknown[]; type: string; value?: string }[];
-            type: string;
-          },
-          index: number,
-          text: Text,
-        ) => { data: string; index: number; label: string; text: Text };
-      }
-    ).buildLineEntityFromParagraph.bind(service);
-
-    const text = createTextFixture({
-      author: createAuthorFixture({ slug: "vergil" }),
-      id: "text-id",
-      slug: "vergil/aeneid",
-      title: "Aeneid",
-    });
-
-    const line = buildLineEntityFromParagraph(
-      {
-        children: [
-          {
-            children: [{ type: "text", value: "I. arma" }],
-            type: "strong",
-          },
-          { type: "text", value: " virumque cano" },
-        ],
-        type: "paragraph",
-      },
-      0,
-      text,
-    );
-
-    expect(line.label).toBe("4");
-    expect(line.data).toContain("arma");
-    expect(line.data).toContain("virumque cano");
-    expect(line.index).toBe(0);
   });
 
   it("should cache dictionary words only once", async () => {
@@ -883,6 +542,7 @@ describe(LiteratureService, () => {
             text: Text;
           }[],
           text: Text,
+          entityManager: EntityManager,
         ) => Promise<Line[]>;
       }
     ).upsertAndFetchLines.bind(service);
@@ -893,6 +553,7 @@ describe(LiteratureService, () => {
         { data: "cano", index: 1, label: "2", text },
       ],
       text,
+      manager,
     );
 
     expect(savedLines).toHaveLength(2);
@@ -902,6 +563,7 @@ describe(LiteratureService, () => {
         upsertTokens: (
           tokenEntities: { data: string; index: number }[],
           text: Text,
+          entityManager: EntityManager,
         ) => Promise<void>;
       }
     ).upsertTokens(
@@ -910,6 +572,7 @@ describe(LiteratureService, () => {
         { data: ",", index: 1 },
       ],
       text,
+      manager,
     );
 
     expect(tokenRepository.upsert).toHaveBeenCalledTimes(1);
@@ -945,9 +608,10 @@ describe(LiteratureService, () => {
         ingestLines: (
           textToIngest: Text,
           ast: { children: unknown[]; type: string },
+          entityManager: EntityManager,
         ) => Promise<void>;
       }
-    ).ingestLines(text, { children: [], type: "root" });
+    ).ingestLines(text, { children: [], type: "root" }, manager);
 
     expect(getWordsCacheSpy).toHaveBeenCalledTimes(1);
     expect(logger.warn).toHaveBeenCalledWith(
@@ -1012,15 +676,20 @@ describe(LiteratureService, () => {
         ingestLines: (
           textToIngest: Text,
           ast: { children: unknown[]; type: string },
+          entityManager: EntityManager,
         ) => Promise<void>;
       }
-    ).ingestLines(text, {
-      children: [
-        { children: [{ type: "text", value: "amo" }], type: "paragraph" },
-        { children: [{ type: "text", value: "amo" }], type: "paragraph" },
-      ],
-      type: "root",
-    });
+    ).ingestLines(
+      text,
+      {
+        children: [
+          { children: [{ type: "text", value: "amo" }], type: "paragraph" },
+          { children: [{ type: "text", value: "amo" }], type: "paragraph" },
+        ],
+        type: "root",
+      },
+      manager,
+    );
 
     expect(textRepository.update).toHaveBeenCalledWith(
       { id: "text-id" },
@@ -1040,6 +709,7 @@ describe(LiteratureService, () => {
         print_year: 1901,
         work_identifier: "urn:cts:latinLit:phi0959",
       },
+      manager,
       parentText: undefined,
       textSlug: "vergil/aeneid",
       title: "Aeneid",
@@ -1085,7 +755,7 @@ describe(LiteratureService, () => {
     ).ingestAuthorGroup("edcs", [
       {
         authorSlug: "edcs",
-        fullPath: "roma/edcs-1.md",
+        path: "roma/edcs-1",
         pathParts: ["roma"],
         provider: "epigraphik-datenbank-clauss-slaby",
         textSlug: "edcs-1",
@@ -1107,6 +777,7 @@ describe(LiteratureService, () => {
     ).saveTextToDatabase({
       author: createAuthorFixture({ id: "author-id", slug: "vergil" }),
       frontmatterData: { collection: "Perseus", print_year: "unknown" },
+      manager,
       parentText: undefined,
       textSlug: "vergil/aeneid",
       title: "Aeneid",
@@ -1188,17 +859,22 @@ describe(LiteratureService, () => {
         ingestLines: (
           textToIngest: Text,
           ast: { children: unknown[]; type: string },
+          entityManager: EntityManager,
         ) => Promise<void>;
       }
-    ).ingestLines(text, {
-      children: [
-        {
-          children: [{ type: "text", value: "amo" }],
-          type: "paragraph",
-        },
-      ],
-      type: "root",
-    });
+    ).ingestLines(
+      text,
+      {
+        children: [
+          {
+            children: [{ type: "text", value: "amo" }],
+            type: "paragraph",
+          },
+        ],
+        type: "root",
+      },
+      manager,
+    );
 
     expect(getWordsCacheSpy).toHaveBeenCalledTimes(1);
     expect(upsertAndFetchLinesSpy).toHaveBeenCalledTimes(1);
@@ -1206,6 +882,7 @@ describe(LiteratureService, () => {
     expect(upsertTokensSpy).toHaveBeenCalledWith(
       [{ data: "amo", index: 0 }],
       text,
+      manager,
     );
     expect(logger.info).toHaveBeenCalledWith(
       "📜 Parsing lines for text",
@@ -1246,7 +923,7 @@ describe(LiteratureService, () => {
     ).ensureParentTexts(createAuthorFixture({ slug: "vergil" }), "vergil", [
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/book-1/section-a.md",
+        path: "vergil/book-1/section-a",
         pathParts: ["book-1", "section-a"],
         provider: "perseus",
         textSlug: "aeneid",
@@ -1288,7 +965,7 @@ describe(LiteratureService, () => {
     ).ensureParentTexts(createAuthorFixture({ slug: "vergil" }), "vergil", [
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/book-1/section-a.md",
+        path: "vergil/book-1/section-a",
         pathParts: ["book-1", "section-a"],
         provider: "perseus",
         textSlug: "aeneid",
@@ -1296,7 +973,7 @@ describe(LiteratureService, () => {
       },
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/book-1/section-a-duplicate.md",
+        path: "vergil/book-1/section-a-duplicate",
         pathParts: ["book-1", "section-a"],
         provider: "perseus",
         textSlug: "aeneid-duplicate",
@@ -1304,7 +981,7 @@ describe(LiteratureService, () => {
       },
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/root.md",
+        path: "vergil/root",
         pathParts: [],
         provider: "perseus",
         textSlug: "root",
@@ -1390,6 +1067,7 @@ describe(LiteratureService, () => {
         saveTextToDatabase: (args: {
           author: Author;
           frontmatterData: Record<string, unknown>;
+          manager: EntityManager;
           parentText: Text | undefined;
           textSlug: string;
           title: string;
@@ -1398,6 +1076,7 @@ describe(LiteratureService, () => {
     ).saveTextToDatabase({
       author: createAuthorFixture({ slug: "vergil" }),
       frontmatterData: { text_metadata: { meter: "dactylic hexameter" } },
+      manager,
       parentText: createTextFixture({
         id: "parent-id",
         slug: "vergil/book-1",
@@ -1452,7 +1131,7 @@ describe(LiteratureService, () => {
       }),
     );
 
-    readFileMock.mockResolvedValueOnce(
+    libraryTexts.readContent.mockResolvedValueOnce(
       `---\ntext_metadata:\n  genre: epic\n---\n\nI. arma virumque cano`,
     );
 
@@ -1460,15 +1139,15 @@ describe(LiteratureService, () => {
       service as unknown as {
         ingestText: (args: {
           author: Author;
+          key: { author: string; path: string; source: string };
           parentText?: Text;
-          textPath: string;
           textSlugName: string;
           title: string;
         }) => Promise<void>;
       }
     ).ingestText({
       author: createAuthorFixture({ slug: "vergil" }),
-      textPath: "/tmp/aeneid.md",
+      key: { author: "vergil", path: "aeneid", source: "perseus" },
       textSlugName: "aeneid",
       title: "Aeneid",
     });
@@ -1490,7 +1169,7 @@ describe(LiteratureService, () => {
       )
       .mockResolvedValue(undefined);
 
-    readFileMock.mockResolvedValueOnce(
+    libraryTexts.readContent.mockResolvedValueOnce(
       `---\nauthor_metadata:\n  era: classical\n---\n\nI. amo`,
     );
 
@@ -1503,15 +1182,15 @@ describe(LiteratureService, () => {
       service as unknown as {
         ingestText: (args: {
           author: Author;
+          key: { author: string; path: string; source: string };
           parentText?: Text;
-          textPath: string;
           textSlugName: string;
           title: string;
         }) => Promise<void>;
       }
     ).ingestText({
       author,
-      textPath: "/tmp/vergil/amo.md",
+      key: { author: "vergil", path: "amo", source: "perseus" },
       textSlugName: "amo",
       title: "Amo",
     });
@@ -1530,8 +1209,8 @@ describe(LiteratureService, () => {
         service as unknown as {
           ingestText: (args: {
             author: Author;
+            key: { author: string; path: string; source: string };
             parentText?: Text;
-            textPath: string;
             textSlugName: string;
             title: string;
           }) => Promise<void>;
@@ -1549,7 +1228,6 @@ describe(LiteratureService, () => {
           authorEntity: Author;
           authorSlug: string;
           currentText: number;
-          logFilePath: string;
           parentTexts: Map<string, Text>;
           textEntry: LibraryEntry;
           totalTexts: number;
@@ -1558,8 +1236,12 @@ describe(LiteratureService, () => {
         const parentText = payload.parentTexts.get("vergil");
         await ingestTextDelegate.ingestText({
           author: payload.authorEntity,
+          key: {
+            author: payload.textEntry.authorSlug,
+            path: payload.textEntry.path,
+            source: payload.textEntry.provider,
+          },
           parentText,
-          textPath: payload.textEntry.fullPath,
           textSlugName: payload.textEntry.textSlug,
           title: payload.textEntry.title,
         });
@@ -1587,7 +1269,7 @@ describe(LiteratureService, () => {
       texts: [
         {
           authorSlug: "vergil",
-          fullPath: "/tmp/vergil/aeneid.md",
+          path: "vergil/aeneid",
           pathParts: [],
           provider: "perseus",
           textSlug: "aeneid",
@@ -1606,7 +1288,7 @@ describe(LiteratureService, () => {
     const entries: LibraryEntry[] = [
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/aeneid.md",
+        path: "vergil/aeneid",
         pathParts: ["book-1"],
         provider: "perseus",
         textSlug: "aeneid",
@@ -1614,7 +1296,7 @@ describe(LiteratureService, () => {
       },
       {
         authorSlug: "ovid",
-        fullPath: "/tmp/ovid/metamorphoses.md",
+        path: "ovid/metamorphoses",
         pathParts: [],
         provider: "perseus",
         textSlug: "metamorphoses",

@@ -22,6 +22,7 @@ export class TwilightsBuilderService {
     "Astronomy",
     "Astrology",
     "Twilight",
+    "Sun",
   ];
 
   // 🔑 Public Fields

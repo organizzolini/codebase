@@ -1,7 +1,5 @@
 import { LETTER_ORIENTATION_NAMES } from "./modules/submatrix-utilities/modules/letter-utilities/letter.constants";
 
-import type { CharacteristicRecord } from "@codebase/meanderaw-db";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -337,18 +335,6 @@ export const IS_REDUCIBLE_METADATA = {
   name: "Is Reducible",
   valueType: "boolean",
 } as const;
-
-/** {@link IS_REDUCIBLE_METADATA} as the catalog registers it. */
-export const IS_REDUCIBLE_CATALOG_ENTRY: CharacteristicRecord = {
-  category: "compound",
-  description: IS_REDUCIBLE_METADATA.description,
-  documentationUrl: null,
-  formula: null,
-  isPattern: false,
-  key: IS_REDUCIBLE_METADATA.key,
-  name: IS_REDUCIBLE_METADATA.name,
-  valueType: IS_REDUCIBLE_METADATA.valueType,
-};
 
 /** {@link BOOLEAN_ATTRIBUTE_KEYS} as plain strings, for lookups without narrowing. */
 export const BOOLEAN_ATTRIBUTE_KEY_SET: ReadonlySet<string> = new Set(

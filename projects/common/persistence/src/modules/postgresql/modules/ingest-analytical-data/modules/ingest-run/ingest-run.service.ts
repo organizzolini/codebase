@@ -109,14 +109,15 @@ export class IngestRunService {
     }
   }
 
-  /** The tables, views and materialized views in `schema`, in name order. */
+  /** The relations in `schema` of the given `pg_class` kinds, in name order. */
   private async tablesIn(
     dataSource: DataSource,
     schema: string,
+    kinds: readonly string[],
   ): Promise<string[]> {
     const rows = await dataSource.query<{ table_name: string }[]>(
-      "SELECT relname AS table_name FROM pg_class WHERE relnamespace = to_regnamespace($1) AND relkind IN ('r', 'p', 'v', 'm') ORDER BY relname",
-      [schema],
+      "SELECT relname AS table_name FROM pg_class WHERE relnamespace = to_regnamespace($1) AND relkind::text = ANY($2) ORDER BY relname",
+      [schema, kinds],
     );
     return rows.map(({ table_name: name }) => name);
   }
@@ -131,8 +132,9 @@ export class IngestRunService {
   ): Promise<string[]> {
     const analytical = `${plan.schema}_analytical`;
     const [source, twins] = await Promise.all([
-      this.tablesIn(dataSource, plan.schema),
-      this.tablesIn(dataSource, analytical),
+      this.tablesIn(dataSource, plan.schema, ["r", "p", "v", "m"]),
+      // Nothing can be copied into a view, so one is never a twin.
+      this.tablesIn(dataSource, analytical, ["r", "p"]),
     ]);
 
     if (plan.tables === undefined) {

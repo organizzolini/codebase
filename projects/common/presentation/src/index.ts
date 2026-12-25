@@ -1,12 +1,12 @@
 // Querying
-export * from "./components/querying/query-bar/components/display-strip/display-strip";
-export * from "./components/querying/query-bar/components/filter-strip/filter-strip";
-export * from "./components/querying/query-bar/components/group-strip/group-strip";
-export * from "./components/querying/query-bar/components/layout-strip/layout-strip";
+export * from "./components/querying/query-bar/components/arrangement-strips/components/filter-strip/filter-strip";
+export * from "./components/querying/query-bar/components/arrangement-strips/components/group-strip/group-strip";
+export * from "./components/querying/query-bar/components/arrangement-strips/components/sort-strip/sort-strip";
 export * from "./components/querying/query-bar/components/page-strip/page-strip";
-export * from "./components/querying/query-bar/components/select-strip/select-strip";
-export * from "./components/querying/query-bar/components/sort-strip/sort-strip";
-export * from "./components/querying/query-bar/components/view-strip/view-strip";
+export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
+export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";
+export * from "./components/querying/query-bar/components/presentation-strips/components/select-strip/select-strip";
+export * from "./components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip";
 export * from "./components/querying/query-bar/query-bar";
 export {
   DEFAULT_PAGE_SIZE,
@@ -65,17 +65,17 @@ export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.cons
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/option-failures/option-failures";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
+export * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options";
+export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
 export type {
   QueryPageRead,
   QueryReadKey,
   QueryReadSettings,
-} from "./components/querying/query-results/components/query-read/query-read.types";
+} from "./components/querying/query-results/hooks/use-query-read/use-query-read.types";
 export {
   toLevelOptions,
   toRowsOptions,
-} from "./components/querying/query-results/components/query-read/query-read.utilities";
-export * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options";
-export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
+} from "./components/querying/query-results/hooks/use-query-read/use-query-read.utilities";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
 export * from "./components/querying/query-results/query-results";

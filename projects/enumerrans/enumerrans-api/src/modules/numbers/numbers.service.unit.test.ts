@@ -61,7 +61,7 @@ describe(NumbersService, () => {
     setting.mockReset();
     compileNumbers.mockReset();
     levelPage.mockReset();
-    compileNumbers.mockReturnValue({
+    compileNumbers.mockResolvedValue({
       parameters: [],
       sort: ["position"],
       sql: "statement",
@@ -147,8 +147,8 @@ describe(NumbersService, () => {
     it("pages the numbers of its one analytical statement", async () => {
       const service = await build();
       statement.mockReturnValue([
-        { total: 25, value: 3 },
-        { total: 25, value: 5 },
+        { id: "3", total: 25 },
+        { id: "5", total: 25 },
       ]);
       answer([{ value: "3" }, { value: "5" }], []);
 
@@ -176,7 +176,7 @@ describe(NumbersService, () => {
 
     it("holds no number for the one row of an empty page", async () => {
       const service = await build();
-      statement.mockReturnValue([{ total: 25, value: null }]);
+      statement.mockReturnValue([{ id: null, total: 25 }]);
       answer([], []);
 
       await expect(

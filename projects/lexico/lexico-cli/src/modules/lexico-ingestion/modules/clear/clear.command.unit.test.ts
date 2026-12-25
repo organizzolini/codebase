@@ -15,7 +15,11 @@ import { promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
-import { createRepositoryMock } from "../../../../../testing/mocks";
+import {
+  createRepositoryMock,
+  mockStandardInputTerminal,
+} from "../../../../../testing/mocks";
+import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { ClearCommand } from "./clear.command";
@@ -37,7 +41,10 @@ describe(ClearCommand, () => {
     refresh: vi.fn<() => Promise<void>>(),
   };
 
+  const setStandardInputTerminal = mockStandardInputTerminal();
+
   const createProviders = (): Provider[] => [
+    IngestionOptionsService,
     { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
     {
       provide: getRepositoryToken(Lexeme),
@@ -90,6 +97,7 @@ describe(ClearCommand, () => {
       dictionary: true,
       literature: true,
     });
+    setStandardInputTerminal(true);
   });
 
   it("resolves with its dependencies", async () => {
@@ -251,6 +259,18 @@ describe(ClearCommand, () => {
       command.run([], { dictionary: false, literature: true }),
     ).rejects.toThrow("boom");
 
+    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
+  });
+
+  it("fails without a terminal and without a flag, clearing nothing", async () => {
+    setStandardInputTerminal(false);
+    promptsMock.mockClear();
+
+    await expect(command.run([], {})).rejects.toThrow(
+      "No terminal to ask on: pass --dictionary, --literature",
+    );
+
+    expect(promptsMock).not.toHaveBeenCalled();
     expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
   });
 

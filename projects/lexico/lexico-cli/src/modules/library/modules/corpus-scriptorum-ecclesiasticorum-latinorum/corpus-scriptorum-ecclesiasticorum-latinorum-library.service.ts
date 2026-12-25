@@ -1,6 +1,3 @@
-import * as fs from "node:fs/promises";
-import path from "node:path";
-
 import { Inject, Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import _ from "lodash";
@@ -9,7 +6,12 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibraryService } from "../../library.service";
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
+
+import type { LoadedLibrary } from "../../library.types";
 
 /**
  * Service for ingesting CSEL (Corpus Scriptorum Ecclesiasticorum Latinorum) texts.
@@ -21,9 +23,56 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   constructor(
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
-  ) {}
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
+  ) {
+    this.logger.setContext(
+      CorpusScriptorumEcclesiasticorumLatinorumLibraryService.name,
+    );
+  }
 
   readonly name = "corpus-scriptorum-ecclesiasticorum-latinorum";
+
+  /**
+   * Persists generated output for CSEL library text generation.
+   */
+  private addSourceTextForAuthor(args: {
+    $: cheerio.CheerioAPI;
+    author: Author;
+    library: LoadedLibrary;
+    resolved: {
+      authorSlug: string;
+      metadata: Record<string, string>;
+      rawTitle: string;
+      relativeSourcePath: string;
+      titleSlug: string;
+    };
+  }): boolean {
+    const { $, author, library, resolved } = args;
+    const { authorSlug, metadata, rawTitle, relativeSourcePath, titleSlug } =
+      resolved;
+    const textEntity = this.createCselTextEntity({
+      metadata,
+      rawTitle,
+      relativeSourcePath,
+      titleSlug,
+    });
+    author.texts.push(textEntity);
+    const paragraphs = this.extractParagraphs($);
+    const markdown = this.buildCselTextContent({
+      authorSlug,
+      metadata,
+      paragraphs,
+      rawTitle,
+      relativeSourcePath,
+    });
+    if (!markdown) {
+      library.kept.add(`${authorSlug}/${titleSlug}`);
+      return false;
+    }
+    library.texts.set(`${authorSlug}/${titleSlug}`, markdown);
+    return true;
+  }
 
   /**
    * Builds structured data used during CSEL library text generation.
@@ -75,25 +124,19 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   }
 
   /**
-   * Extracts normalized content for CSEL library text generation.
+   * The stored XML files, in path order.
    */
-  private async collectSourceXmlPaths(
-    sourceDataDirectory: string,
-  ): Promise<null | string[]> {
-    try {
-      const allFiles = await fs.readdir(sourceDataDirectory, {
-        recursive: true,
-        withFileTypes: true,
-      });
-      return allFiles
-        .filter((file) => file.isFile() && file.name.endsWith(".xml"))
-        .map((file) => path.join(file.parentPath, file.name));
-    } catch {
+  private async collectSourceXmlPaths(): Promise<string[]> {
+    const paths = await this.librarySourcesService.listPaths(
+      LIBRARY_SOURCES.csel,
+    );
+    const xmlPaths = paths.filter((xmlPath) => xmlPath.endsWith(".xml"));
+    if (xmlPaths.length === 0) {
       this.logger.error(
-        `📁 Failed reading the source directory. Did you run the corpus-scriptorum-ecclesiasticorum-latinorum command first?`,
+        `📁 Found no stored XML files. Did you run the corpus-scriptorum-ecclesiasticorum-latinorum command first?`,
       );
-      return null;
     }
+    return xmlPaths;
   }
 
   /**
@@ -210,12 +253,27 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     });
   }
 
+  /** Skips a file that cannot be read, unless the database failed. */
+  private markUnreadable(args: {
+    error: unknown;
+    library: LoadedLibrary;
+    xmlPath: string;
+  }): void {
+    const { error, library, xmlPath } = args;
+    if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+    library.unreadable.add(xmlPath);
+    this.logger.warn("📜 Failed processing", undefined, {
+      reason: String(error),
+      xmlPath,
+    });
+  }
+
   /**
    * Parses and normalizes inputs for CSEL library text generation.
    */
   private async parseSourceXmlFile(args: {
+    library: LoadedLibrary;
     options: undefined | { author?: string; text?: string };
-    sourceDataDirectory: string;
     xmlPath: string;
   }): Promise<null | {
     $: cheerio.CheerioAPI;
@@ -229,13 +287,25 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
       titleSlug: string;
     };
   }> {
-    const { options, sourceDataDirectory, xmlPath } = args;
-    const xmlContent = await fs.readFile(xmlPath, "utf8");
+    const { library, options, xmlPath } = args;
+    const xmlContent = await this.librarySourcesService.readContent(
+      LIBRARY_SOURCES.csel,
+      xmlPath,
+    );
     const $ = cheerio.load(xmlContent, { xml: true });
+    const isTruncated = this.libraryService.isTruncated(xmlContent);
+    // Not TEI, or truncated before its names: its key cannot be known.
+    if (
+      $("titleStmt").length === 0 ||
+      (isTruncated && !xmlContent.includes("</titleStmt>"))
+    ) {
+      library.unreadable.add(xmlPath);
+    }
+    // A truncated body is not text to store.
+    if (isTruncated) $("body").remove();
     const resolved = this.resolveSourceXmlMetadata({
       $,
       options,
-      sourceDataDirectory,
       xmlPath,
     });
     if (!resolved) {
@@ -249,27 +319,18 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
    */
   private async processSourceXmlFile(args: {
     authorsMap: Map<string, Author>;
-    dataPath: string;
     index: number;
+    library: LoadedLibrary;
     options: undefined | { author?: string; text?: string };
-    sourceDataDirectory: string;
     totalFiles: number;
     xmlPath: string;
   }): Promise<void> {
-    const {
-      authorsMap,
-      dataPath,
-      index,
-      options,
-      sourceDataDirectory,
-      totalFiles,
-      xmlPath,
-    } = args;
+    const { authorsMap, index, library, options, totalFiles, xmlPath } = args;
     this.logger.info("📜 Starting processing", undefined, { xmlPath });
     try {
       const parsedFile = await this.parseSourceXmlFile({
+        library,
         options,
-        sourceDataDirectory,
         xmlPath,
       });
       if (!parsedFile) {
@@ -283,10 +344,10 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
         rawAuthor,
         relativeSourcePath,
       });
-      const appended = await this.writeSourceTextForAuthor({
+      const appended = this.addSourceTextForAuthor({
         $,
         author,
-        dataPath,
+        library,
         resolved,
       });
       if (!appended) {
@@ -295,15 +356,9 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
         });
         return;
       }
-      await new Promise((resolve) => {
-        setTimeout(resolve, 100);
-      });
       this.logSourceProgress({ index, totalFiles, xmlPath });
     } catch (error) {
-      this.logger.warn("📜 Failed processing", undefined, {
-        reason: String(error),
-        xmlPath,
-      });
+      this.markUnreadable({ error, library, xmlPath });
     }
   }
 
@@ -313,7 +368,6 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   private resolveSourceXmlMetadata(args: {
     $: cheerio.CheerioAPI;
     options: undefined | { author?: string; text?: string };
-    sourceDataDirectory: string;
     xmlPath: string;
   }): null | {
     authorSlug: string;
@@ -324,7 +378,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     textSlug: string;
     titleSlug: string;
   } {
-    const { $, options, sourceDataDirectory, xmlPath } = args;
+    const { $, options, xmlPath } = args;
     const rawAuthor =
       $("titleStmt author").first().text().trim() || "Unknown Author";
     const rawTitle =
@@ -335,7 +389,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     const titleSlug = _.kebabCase(rawTitle);
     const textSlug = `${authorSlug}/${titleSlug}`;
     if (this.checkTextFilter(options, authorSlug, textSlug)) return null;
-    const relativeSourcePath = path.relative(sourceDataDirectory, xmlPath);
+    const relativeSourcePath = xmlPath;
     return {
       authorSlug,
       metadata,
@@ -348,76 +402,23 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
   }
 
   /**
-   * Persists generated output for CSEL library text generation.
+   * Fetch authors and works, and load their markdown texts.
    */
-  private async writeSourceTextForAuthor(args: {
-    $: cheerio.CheerioAPI;
-    author: Author;
-    dataPath: string;
-    resolved: {
-      authorSlug: string;
-      metadata: Record<string, string>;
-      rawTitle: string;
-      relativeSourcePath: string;
-      titleSlug: string;
-    };
-  }): Promise<boolean> {
-    const { $, author, dataPath, resolved } = args;
-    const { authorSlug, metadata, rawTitle, relativeSourcePath, titleSlug } =
-      resolved;
-    const textEntity = this.createCselTextEntity({
-      metadata,
-      rawTitle,
-      relativeSourcePath,
-      titleSlug,
+  async ingest(
+    library: LoadedLibrary,
+    options?: { author?: string; text?: string },
+  ): Promise<Author[]> {
+    this.logger.info("🗂️ Ingesting CSEL from the stored files");
+
+    const xmlPaths = await this.collectSourceXmlPaths();
+    if (xmlPaths.length === 0) {
+      library.unreadable.add("no stored XML file");
+      return [];
+    }
+
+    this.logger.info("🗂️ Found stored Latin XML files", undefined, {
+      count: xmlPaths.length,
     });
-    author.texts.push(textEntity);
-    const paragraphs = this.extractParagraphs($);
-    const markdown = this.buildCselTextContent({
-      authorSlug,
-      metadata,
-      paragraphs,
-      rawTitle,
-      relativeSourcePath,
-    });
-    if (!markdown) return false;
-    const authorDirectory = path.join(dataPath, authorSlug);
-    await fs.mkdir(authorDirectory, { recursive: true });
-    await fs.writeFile(
-      path.join(authorDirectory, `${titleSlug}.md`),
-      markdown,
-      "utf8",
-    );
-    return true;
-  }
-
-  /**
-   * Fetch authors, works, and output markdown files to the data directory.
-   */
-  async ingest(options?: {
-    author?: string;
-    text?: string;
-  }): Promise<Author[]> {
-    this.logger.info("🗂️ Ingesting CSEL from local data");
-
-    const sourceDataDirectory = path.resolve(
-      "data",
-      "corpus-scriptorum-ecclesiasticorum-latinorum-source",
-    );
-
-    const xmlPaths = await this.collectSourceXmlPaths(sourceDataDirectory);
-    if (!xmlPaths) return [];
-
-    this.logger.info(
-      "🗂️ Found Latin XML files in local CSEL cache",
-      undefined,
-      {
-        count: xmlPaths.length,
-      },
-    );
-
-    const dataPath = path.resolve("data", "library", this.name);
-    await fs.mkdir(dataPath, { recursive: true });
 
     const authorsMap = new Map<string, Author>();
 
@@ -427,10 +428,9 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
 
       await this.processSourceXmlFile({
         authorsMap,
-        dataPath,
         index,
+        library,
         options,
-        sourceDataDirectory,
         totalFiles: xmlPaths.length,
         xmlPath,
       });

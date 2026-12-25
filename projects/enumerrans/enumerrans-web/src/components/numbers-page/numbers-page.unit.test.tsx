@@ -11,6 +11,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
 import { serveNumbersApi } from "../../../testing/api/numbers-api";
+import { TAG_ATTRIBUTES } from "../../../testing/api/tag-graph";
 import { CATALOG } from "../../../testing/numbers-catalog";
 import { RouterWrapper } from "../../../testing/router-wrapper";
 
@@ -77,6 +78,11 @@ function renderPage(state: Partial<QueryState> = {}): void {
   });
 }
 
+/** A root's heading in a menu, open from the start. */
+function rootRow(tree: HTMLElement, root: string): HTMLElement {
+  return within(tree).getByRole("treeitem", { name: root });
+}
+
 /** The text of each row's cells, in order. */
 function rowTexts(): string[] {
   return screen.getAllByRole("row").map((row) => row.textContent.trim());
@@ -98,10 +104,10 @@ const NESTED = { grouping: { levels: ["parity", "size"] } };
 
 describe(NumbersPage, () => {
   it.each([
-    ["perfection", ["Perfection", "Exact ratio", "Multi-perfect"]],
-    ["abundance", ["Abundance"]],
-    ["aliquot-fate", ["Fate", "In a loop"]],
-  ])("filters %s by Perfect as it is picked under %j", async (field, path) => {
+    ["exact-ratio-type", "Perfection", "Exact ratio kind"],
+    ["abundance", "Aliquot", "Abundance"],
+    ["loop-type", "Aliquot", "Loop type"],
+  ])("filters %s by Perfect under %s", async (field, root, attribute) => {
     serveNumbersApi();
     const onChange = vi.fn<(next: QueryState) => void>();
     render(
@@ -113,14 +119,14 @@ describe(NumbersPage, () => {
       { wrapper: RouterWrapper },
     );
 
-    walk(await openMenu("Filter"), ...path, "Perfect");
+    walk(rootRow(await openMenu("Filter"), root), attribute, "Perfect");
 
     expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
       { field, operator: "IS", values: ["perfect"] },
     ]);
   });
 
-  it("filters Weird as abundance IS weird", async () => {
+  it("filters Weird as abundant-type IS weird", async () => {
     serveNumbersApi();
     const onChange = vi.fn<(next: QueryState) => void>();
     render(
@@ -132,14 +138,18 @@ describe(NumbersPage, () => {
       { wrapper: RouterWrapper },
     );
 
-    walk(await openMenu("Filter"), "Abundance", "Abundant", "Weird");
+    walk(
+      rootRow(await openMenu("Filter"), "Aliquot"),
+      "Abundant type",
+      "Weird",
+    );
 
     expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
-      { field: "abundance", operator: "IS", values: ["weird"] },
+      { field: "abundant-type", operator: "IS", values: ["weird"] },
     ]);
   });
 
-  it("picks a branch's Other from the Filter menu", async () => {
+  it("picks an attribute's Other from the Filter menu", async () => {
     serveNumbersApi();
     const onChange = vi.fn<(next: QueryState) => void>();
     render(
@@ -151,44 +161,14 @@ describe(NumbersPage, () => {
       { wrapper: RouterWrapper },
     );
 
-    walk(await openMenu("Filter"), "Perfection", "Other");
-
-    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
-      { field: "perfection", operator: "IS", values: ["other"] },
-    ]);
-  });
-
-  it("leaves Other out of a branch's children", async () => {
-    serveNumbersApi();
-    const onChange = vi.fn<(next: QueryState) => void>();
-    render(
-      <NumbersPage
-        catalog={CATALOG}
-        onChange={onChange}
-        value={{ display: [], layout: "list" }}
-      />,
-      { wrapper: RouterWrapper },
-    );
-
-    const row = within(await openMenu("Filter")).getByRole("treeitem", {
-      name: "Perfection",
-    });
-    const ellipsis = within(row).getByRole("button", {
-      name: "Perfection options",
-    });
-    // The menu opens on mouse-down, so a click alone needs the pointer's press.
-    fireEvent.pointerDown(ellipsis);
-    fireEvent.click(ellipsis);
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", { name: /by children/u }),
+    walk(
+      rootRow(await openMenu("Filter"), "Perfection"),
+      "Perfection type",
+      "Other",
     );
 
     expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
-      {
-        field: "perfection",
-        operator: "IS",
-        values: ["exact-ratio", "near-misses"],
-      },
+      { field: "perfection-type", operator: "IS", values: ["other"] },
     ]);
   });
 
@@ -196,14 +176,19 @@ describe(NumbersPage, () => {
     serveNumbersApi();
     renderPage({
       filtering: {
-        rules: [{ field: "perfection", operator: "IS", values: ["other"] }],
+        rules: [
+          { field: "perfection-type", operator: "IS", values: ["other"] },
+        ],
       },
     });
     const strip = screen.getByRole("group", { name: "Filter" });
 
     expect(within(strip).getByRole("button", { name: "Other" })).toBeDefined();
 
-    const other = walk(await openMenu("Filter"), "Perfection").parentElement;
+    const other = walk(
+      rootRow(await openMenu("Filter"), "Perfection"),
+      "Perfection type",
+    ).parentElement;
     const row = within(other ?? document.body).getByRole("treeitem", {
       name: "Other",
     });
@@ -230,7 +215,7 @@ describe(NumbersPage, () => {
     );
 
     const row = walk(
-      await openMenu("Filter"),
+      rootRow(await openMenu("Filter"), "Quasi aliquot"),
       "Quasi abundance",
       "Quasi perfect",
     );
@@ -252,37 +237,98 @@ describe(NumbersPage, () => {
       within(aliquot).getByRole("treeitem", { name: "Abundance" }),
     ).toBeDefined();
     expect(
-      within(tree).getByRole("treeitem", { name: "Values in ranges" }),
+      within(rootRow(tree, "Number")).getByRole("treeitem", { name: "Parity" }),
     ).toBeDefined();
   });
 
-  it("groups by Abundant from under Abundance", async () => {
+  it("groups by an attribute from under its root", async () => {
     const api = serveNumbersApi();
     renderPage();
 
-    const abundant = walk(await openMenu("Group"), "Abundance", "Abundant");
-    const own = box(abundant);
-    expect(own).toBeDefined();
-    fireEvent.click(own ?? abundant);
+    const row = walk(
+      rootRow(await openMenu("Group"), "Aliquot"),
+      "Abundant type",
+    );
+    fireEvent.click(box(row) ?? row);
 
     await waitFor(() => {
       expect(api.levelRequests.at(-1)?.query.grouping).toStrictEqual({
-        levels: ["abundant"],
+        levels: ["abundant-type"],
       });
     });
   });
 
-  it("reads nothing as a tag branch or a bucket set opens", async () => {
+  it.each(TAG_ATTRIBUTES.filter(({ valueType }) => valueType === "CATEGORY"))(
+    "lists the values of $slug under Select in its own order",
+    async (row) => {
+      serveNumbersApi();
+      renderPage();
+      const root = TAG_ATTRIBUTES.find(
+        ({ slug }) => slug === row.parents?.[0]?.slug,
+      );
+
+      const tree = await openMenu("Select");
+      const attribute = walk(rootRow(tree, root?.name ?? ""), row.name);
+
+      expect(
+        within(attribute)
+          .getAllByRole("treeitem")
+          .map((item) => item.textContent),
+      ).toStrictEqual(
+        TAG_ATTRIBUTES.flatMap(({ name, parents }) =>
+          (parents ?? [])
+            .filter(({ slug }) => slug === row.slug)
+            .map(({ order }) => ({ name, order })),
+        )
+          .toSorted((a, b) => a.order - b.order)
+          .map(({ name }) => expect.stringContaining(name) as string),
+      );
+    },
+  );
+
+  it.each(["Filter", "Select"])(
+    "heads the %s menu with the roots' names alone",
+    async (strip) => {
+      serveNumbersApi();
+      renderPage();
+      const tree = await openMenu(strip);
+
+      for (const root of ["Number", "Perfection", "Aliquot"]) {
+        expect(rootRow(tree, root)).toBeDefined();
+      }
+      for (const heading of ["Tags", "Fields", "Values in ranges"]) {
+        expect(
+          within(tree).queryByRole("treeitem", { name: heading }),
+        ).toBeNull();
+      }
+    },
+  );
+
+  it("selects every value of an attribute by its box", async () => {
+    serveNumbersApi();
+    renderPage();
+
+    const tree = await openMenu("Select");
+    const abundance = walk(rootRow(tree, "Aliquot"), "Abundance");
+    const [own] = within(abundance).getAllByTestId("query-option-box");
+    fireEvent.click(own ?? abundance);
+
+    const strip = screen.getByRole("group", { hidden: true, name: "Select" });
+    for (const name of ["Deficient", "Perfect", "Abundant"]) {
+      expect(
+        within(strip).getByRole("button", { hidden: true, name }),
+      ).toBeDefined();
+    }
+  });
+
+  it("reads nothing as an attribute or a bucket set opens", async () => {
     const api = serveNumbersApi();
     renderPage();
     const tree = await openMenu("Filter");
 
-    walk(tree, "Abundance", "Abundant");
+    walk(rootRow(tree, "Aliquot"), "Abundant type");
     // A category starts open, so it is not pressed.
-    const parity = walk(
-      within(tree).getByRole("treeitem", { name: "Values in ranges" }),
-      "Parity",
-    );
+    const parity = walk(rootRow(tree, "Number"), "Parity");
     await settleGraphqlMockServer();
 
     expect(
@@ -291,26 +337,32 @@ describe(NumbersPage, () => {
     expect(api.levelRequests).toHaveLength(0);
   });
 
-  it("shows each tag's count of numbers in the menus", async () => {
+  it("shows each value's count of numbers in the menus", async () => {
     serveNumbersApi();
     renderPage();
 
-    const row = walk(await openMenu("Filter"), "Abundance", "Deficient");
+    const row = walk(
+      rootRow(await openMenu("Filter"), "Aliquot"),
+      "Abundance",
+      "Deficient",
+    );
 
     expect(row.textContent).toContain("1,234 numbers");
   });
 
-  it("names a filter on a branch the menu does not list", async () => {
+  it("names a filter on an attribute", async () => {
     const api = serveNumbersApi();
     renderPage({
       filtering: {
-        rules: [{ field: "exact-ratio", operator: "IS", values: ["perfect"] }],
+        rules: [
+          { field: "exact-ratio-type", operator: "IS", values: ["perfect"] },
+        ],
       },
     });
     const strip = screen.getByRole("group", { name: "Filter" });
 
     expect(
-      within(strip).getByRole("button", { name: "Exact ratio" }),
+      within(strip).getByRole("button", { name: "Exact ratio kind" }),
     ).toBeDefined();
     expect(
       within(strip).getByRole("button", { name: "Perfect" }),

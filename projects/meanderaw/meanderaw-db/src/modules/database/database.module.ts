@@ -9,7 +9,6 @@ import {
 } from "./data-source.constants";
 import { DATABASE_PROJECT } from "./database.constants";
 import { DatabaseService } from "./database.service";
-import { MeanderawDatabaseAggregatesModule } from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.module";
 
 /**
  * Connects an application to the Postgres database `MEANDERAW_POSTGRES_*` names, through the shared `DatabaseModule.forRoot` and its naming strategy, with every meanderaw entity registered. Never synchronizes; applies pending migrations at start under an advisory lock.
@@ -18,9 +17,8 @@ import { MeanderawDatabaseAggregatesModule } from "./modules/meanderaw-database-
  */
 @Module({
   controllers: [],
-  exports: [MeanderawDatabaseAggregatesModule, DatabaseService, TypeOrmModule],
+  exports: [DatabaseService, TypeOrmModule],
   imports: [
-    MeanderawDatabaseAggregatesModule,
     PersistenceDatabaseModule.forRoot({
       entities: [...DATABASE_ENTITIES],
       migrations: [...MEANDERAW_DATABASE_MIGRATIONS],

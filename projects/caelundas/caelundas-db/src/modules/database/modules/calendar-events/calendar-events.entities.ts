@@ -10,7 +10,7 @@ import {
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { Tag } from "../facets/facets.entities";
+import { Attribute } from "../facets/facets.entities";
 
 import {
   COORDINATE_PRECISION,
@@ -111,29 +111,34 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
 }
 
 /**
- * One row of the `calendar_event_tags` join table: an event carrying a tag.
- *
- * The key is the pair, so an event carries a tag once; both sides cascade on delete. The primary key leads with the event; a second index leads with the tag.
+ * The event side of a link from a calendar event, apart so its column leads the subclass's primary key.
  */
-@Entity()
-@Index("calendar_event_tags_tag_id_calendar_event_id", [
-  "tagId",
-  "calendarEventId",
-])
-export class CalendarEventTag {
+abstract class CalendarEventLink {
   @JoinColumn({ name: "calendar_event_id" })
   @ManyToOne(() => CalendarEvent, { onDelete: "CASCADE" })
   calendarEvent?: Relation<CalendarEvent>;
 
-  /** The event that carries the tag. */
+  /** The event that carries the attribute. */
   @PrimaryColumn("uuid")
   calendarEventId!: string;
+}
 
-  @JoinColumn({ name: "tag_id" })
-  @ManyToOne(() => Tag, { onDelete: "CASCADE" })
-  tag?: Relation<Tag>;
+/**
+ * One row of the `calendar_event_attributes` join table: an event carrying an attribute.
+ *
+ * The key is the pair, so an event carries an attribute once; both sides cascade on delete. The primary key leads with the event; a second index leads with the attribute.
+ */
+@Entity()
+@Index("calendar_event_attributes_attribute_id_calendar_event_id", [
+  "attributeId",
+  "calendarEventId",
+])
+export class CalendarEventAttribute extends CalendarEventLink {
+  @JoinColumn({ name: "attribute_id" })
+  @ManyToOne(() => Attribute, { onDelete: "CASCADE" })
+  attribute?: Relation<Attribute>;
 
-  /** The tag the event carries. */
+  /** The attribute the event carries. */
   @PrimaryColumn("uuid")
-  tagId!: string;
+  attributeId!: string;
 }

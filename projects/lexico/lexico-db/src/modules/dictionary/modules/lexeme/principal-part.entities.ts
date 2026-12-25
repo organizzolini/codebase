@@ -18,6 +18,7 @@ export class PrincipalPart extends PostgresqlDeletableEntity {
   @ManyToOne("Lexeme", "principalParts", {
     onDelete: "CASCADE",
     onUpdate: "CASCADE",
+    orphanedRowAction: "delete",
   })
   lexeme!: Lexeme;
 

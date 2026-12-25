@@ -10,10 +10,10 @@ import type {
 
 // 🏷️ Types
 
-/** One attribute as the API sends it. */
+/** One root, attribute or value as the API sends it. */
 export type ApiAttribute = ApiAttributes["attributes"][number];
 
-/** Every attribute, limit and metric, as the API sends them. */
+/** Every row, limit and metric, as the API sends them. */
 export type ApiAttributes = AttributesQuery["attributes"];
 
 /** A table's columns: each field, and one for any tags. */
@@ -27,9 +27,9 @@ export type NumberRow = NonNullable<NumbersQuery["numbers"]["numbers"]>[number];
 
 /** The query bar's catalog, its views knowing their levels. */
 export interface NumbersCatalog extends QueryCatalog {
-  /** Every attribute the API filters by, listed in the Filter menu or not. */
-  filterable: readonly string[];
-  /** Every tag's slug, which is what a number's tags are. */
+  /** What a query that names no selection selects. */
+  defaultSelecting: NonNullable<QueryState["selecting"]>;
+  /** Every slug a number's tags can be, or hold. */
   tags: readonly string[];
   views: readonly NumbersCatalogView[];
 }

@@ -123,6 +123,8 @@ describe(CatalogService, () => {
 
     expect(discrete).toHaveLength(9);
 
+    const schema = queryInputSchema();
+
     for (const { options, slug } of discrete) {
       const filters = options.map((option) => `${slug}/${option.slug}`);
 
@@ -131,7 +133,7 @@ describe(CatalogService, () => {
         "None",
       );
       expect(() =>
-        queryInputSchema.parse({
+        schema.parse({
           grouping: { filters, levels: [slug] },
           pagination: { page: 1, size: 1 },
         }),

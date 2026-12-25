@@ -107,6 +107,8 @@ Key exports and responsibilities:
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
+- `compileFilter`, `compileLevel`, `compilePage`: Turn a query into
+  [SQL](#query-sql) over a project's attribute map
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
   at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
@@ -653,6 +655,77 @@ Docker must be running.
 A project name must be lowercase letters, digits, and underscores, starting
 with a letter, so it can prefix a variable and name a database unquoted.
 
+## Query SQL
+
+`compileFilter(root, map, binder)` turns a filter tree into one condition that
+is true or false, never null, so a record with no value never matches a plain
+comparison and always matches its `not`. The `map` says where the records are
+(`items`), what breaks sorting's ties (`ties`), and how each attribute is
+stored (`read`):
+
+| `kind`   | Stored as                               | Operators                                                   |
+| -------- | --------------------------------------- | ----------------------------------------------------------- |
+| `column` | One column of a `type`                  | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
+| `link`   | A link table of each record's value ids | `is`, `all-of`, `any`                                       |
+| `flags`  | A boolean column per value              | `is`, `all-of`, `any`                                       |
+| `custom` | The project's own `filter`              | Whatever `filter` takes                                     |
+
+The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
+`other`: holding none of the values. An unknown field, an operator the storage
+does not take, or a value not of its type throws a `RangeError`.
+
+`binder` binds every value, so none reaches the SQL text. Pass its
+`parameters` to `queryAnalytical` with the statement. `compileHeading` gives the
+condition of one opened heading.
+
+```ts
+const binder = new QuerySqlBinder();
+const condition = await compileFilter(filtering?.root, map, binder);
+```
+
+`compileLevel(query, map, binder)` is a page of the headings of `query.field`
+among the records `filter` and `path` keep. Its statement's rows hold `total`
+(headings with records), `items` (records kept), `slug`, `count` and one column
+per metric; a page with no heading keeps one row, its `slug` and `count` null.
+
+- A `flags` or `link` attribute lists its `values` in menu order; a `column` or
+  `custom` one its keys in their own order, `slug` being the key as text (a
+  whole double without `.0`). A `custom` storage is grouped by its `headings`
+  term, its `slug` writing a key otherwise; a text key collates itself `"C"`.
+- A `flags` level groups the records by the columns its terms read, so write
+  each as `alias."column"`, without subqueries or string literals of that shape.
+- `headings` lists only those, in the order given. `order` sorts by count first.
+  `other`, holding no value, comes last.
+- A record under several headings counts once in each.
+- A metric is a formula over its measures' quoted names and `"count"`, each
+  measure a `sum`, `min` or `max` over a record's term. Guard divisions with
+  `nullif` and divide doubles. One measure name means one SQL and aggregate.
+  Names and SQL come from constants.
+
+```ts
+const binder = new QuerySqlBinder();
+const statement = await compileLevel(
+  { field: "color", page: { limit: 50, offset: 0 } },
+  map,
+  binder,
+);
+const rows = await queryAnalytical(dataSource, statement, binder.parameters);
+```
+
+`compilePage(query, map, binder)` is a page of the records `filter` and `path`
+keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`
+and `id`; a page with no record keeps one row, its `id` null.
+
+- A `column` sorts by its value, text by its bytes; `flags` and `link` by the
+  first value held in menu order; `custom` by its `sortKey` term. Records with
+  no value come last both ways.
+- A map's `paging` replaces the plain offset. It gets `source`, the expression
+  of each kept record's `id` and sort keys, the `keys` (their names, directions
+  and attribute slugs, ties last, a key that is the id named `"id"`), `limit`,
+  `offset` and the `binder`. It
+  returns `clauses` defining `"pagination"` with `id` and `position`, and
+  `total`, a term giving the records' number.
+
 ## Generating an entity relationship diagram
 
 `postgresql-erd` reads TypeORM entity files and writes the model as JSON,
@@ -771,6 +844,10 @@ sequences behind them.
 ### Moving the Lexico dictionary
 
 To move the whole Lexico dictionary through a dump file, name every table.
+The list below leaves out `wiktionary_pages`, `library_sources` and
+`library_texts`, which hold what `lexico-cli` scraped and which the dictionary
+is built from. To move them too, add the three names to `tables` in both
+commands.
 `--clean --data` truncates only the listed tables, without `CASCADE`, so it
 refuses a list that leaves out a table referencing one of them. Export first,
 then migrate and import into the database that takes the rows.
@@ -845,10 +922,10 @@ default the workspace's `.kube/config`, and fails before step 1 when there is
 none. A cloud session writes it from `CLUSTER_READER_KUBECONFIG` with
 `pnpm exec nx run installation:start:kubeconfig`.
 
-| Project         | Limits                                       | Loads                                                    | Default                                              |
-| --------------- | -------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------- |
-| `caelundas-db`  | `--limit start=<date>`, `--limit end=<date>` | `calendar_events` overlapping those days, and their tags | This UTC month; with only `start`, one month from it |
-| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges | `maximum` 10,000                                     |
+| Project         | Limits                                       | Loads                                                          | Default                                              |
+| --------------- | -------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| `caelundas-db`  | `--limit start=<date>`, `--limit end=<date>` | `calendar_events` overlapping those days, and their attributes | This UTC month; with only `start`, one month from it |
+| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges       | `maximum` 10,000                                     |
 
 A period's dates are `YYYY-MM-DD`, in order, and `end` needs `start`. A period in
 which no event starts fails and names it. Otherwise an event still open at one
@@ -1046,17 +1123,17 @@ or `staging` is reached over a port forward that closes afterwards.
 
 ```bash
 pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment staging --schema calendar --dry-run"
-pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_tags --replace"
+pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_attributes --replace"
 ```
 
-| Option                | Does                                                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                    |
-| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                        |
-| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                      |
-| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has |
-| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                    |
-| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                      |
+| Option                | Does                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                  |
+| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                      |
+| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                    |
+| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has, never a view |
+| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                  |
+| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                    |
 
 A bad option, or a `--table` with no analytical twin, fails before anything is
 written. There is no confirmation, so run `--dry-run` first.
@@ -1080,7 +1157,7 @@ pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgr
 ```
 
 For a real `@Graph`, `nx run caelundas-db:render-constellation-graph` draws the
-constellations' lines, and `nx run caelundas-db:render-tag-tree` draws a `@Tree`.
+constellations' lines, and `nx run caelundas-db:render-attribute-tree` draws a `@Graph` as a tree.
 
 `start` runs with the working directory at `projects/common/persistence`, so
 relative `--entities` globs and output paths resolve from there.
@@ -1444,18 +1521,18 @@ the whole drawing in one piece.
 - **Log lines share stdout** with the diagram, as described under output and
   the streams above.
 
-### Example: the Caelundas tag tree
+### Example: the Caelundas attribute tree
 
-The `render-tag-tree` target in `caelundas-db` runs `render-tree-data` over the
-`tags` table of `tag.entities.ts`, a closure-table tree, with the connection built
+The `render-attribute-tree` target in `caelundas-db` runs `render-tree-data` over the
+`attributes` table of `facets.entities.ts`, a `@Graph` entity, with the connection built
 from `CAELUNDAS_POSTGRES_*` in the shell:
 
 ```bash
-nx run caelundas-db:render-tag-tree --args="--truncate-depth 2 --limit 3"
+nx run caelundas-db:render-attribute-tree --args="--truncate-depth 2 --limit 3"
 ```
 
 The target and its connection variables are described in the
-[caelundas-db README](../../caelundas/caelundas-db/README.md#drawing-the-tag-tree).
+[caelundas-db README](../../caelundas/caelundas-db/README.md#drawing-the-attribute-tree).
 The output below is a real run against the local container, with
 `--truncate-depth 2 --truncate-breadth 3 --limit 1 --page 2`:
 
@@ -1463,12 +1540,9 @@ The output below is a real run against the local container, with
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
     classDef truncation fill:#f5f5f5,stroke:#9e9e9e,stroke-dasharray:5 5
-    n1["Body<br/><i>globe · The bodies an event involves, grouped by class.</i>"] --> n0["Luminary<br/><i>sun-moon · The Sun and the Moon.</i>"] & n2["Planet<br/><i>earth · The planets, by how far they reach and by tradition's fortune.</i>"] & n3["Asteroid<br/><i>mountain · Asteroids and Chiron.</i>"] & n4["… 1 more"]
-    n0 --> n5["… 2 more"]
-    n2 --> n6["… 5 more"]
-    n3 --> n7["… 5 more"]
+    n1["Body<br/><i>globe · The bodies an event involves.</i>"] --> n0["Sun<br/><i>sun · The star at the center, ruling identity and vitality.</i>"] & n2["Moon<br/><i>moon · The Earth's satellite, ruling mood and rhythm.</i>"] & n3["Mercury<br/><i>user · The planet of mind and messages.</i>"] & n4["… 86 more"]
     class n1 root
-    class n4,n5,n6,n7 truncation
+    class n4 truncation
 ```
 
 The page is the second root in primary-key order, and `--truncate-depth 2`

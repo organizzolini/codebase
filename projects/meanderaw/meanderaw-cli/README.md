@@ -71,7 +71,7 @@ and what was measured off it.
 
 A full draw is one transaction on one connection:
 
-1. Delete every meander, attribute link and characteristic row, and the count tables' marker.
+1. Delete every meander and attribute link.
 2. Bring `attributes` and their trees up to date, then write the meanders and their links a
    batch at a time.
 3. Drop the number values nothing holds.
@@ -85,8 +85,8 @@ fewer than the default 24 edges.
 ### What a row holds
 
 A `meanders` row has one column per fact about the row itself. What was measured off it
-lives in two further tables, a catalog of attributes and a bridge to the meanders that
-hold them.
+is its attributes: `attributes` lists every field and value, and `meander_attributes` links
+each meander to the ones it holds.
 
 | Column         | Type    | Holds                                                                                        |
 | -------------- | ------- | -------------------------------------------------------------------------------------------- |
@@ -100,35 +100,23 @@ hold them.
 
 Columns are snake case, so raw SQL never quotes one.
 
-**A full draw no longer fills the two characteristic tables**; only `--code` does, until
-they are dropped. What a drawn meander holds is its attributes, in `attributes` and
-`meander_attributes`.
-
-**`characteristics` is the catalog.** One row per attribute: its `key`, `name`,
-`description`, `category`, `value_type`, whether it `is_pattern`, and an optional `formula`
-and `documentation_url`. Each `--code` drawing registers one row per evaluator, and `isReducible`,
-which is stored beside them, and deletes any row whose evaluator is gone.
-
-**`meander_characteristics` is the bridge, and it leaves out every zero and every
-`false`.** A row holds a meander, an attribute and a `value`: a number above 0, or 1 for
-a boolean that holds. Two dots in a two-row band, `01x02y00`, store `bettiNumber0Count` 2,
-`dotCount` 2 and `isDots` 1, and nothing else. A check constraint refuses a value of 0 or less.
-
-So **a missing row means zero or `false`**. A filter on zero or less-than has to count a
-meander with no row, which an anti-join does:
+**`meander_attributes` leaves out every zero and every `false`**, so a missing link means
+zero or `false`, and a filter on zero or less-than needs an anti-join:
 
 ```sql
 SELECT meander.code FROM meanderaw.meanders meander -- the default MEANDERAW_POSTGRES_SCHEMA
 WHERE NOT EXISTS (
   SELECT 1
-  FROM meanderaw.meander_characteristics bridge
-  JOIN meanderaw.characteristics catalog ON catalog.id = bridge.characteristic_id
-  WHERE bridge.meander_id = meander.id AND catalog.key = 'crossCount'
-);
+  FROM meanderaw.meander_attributes link
+  JOIN meanderaw.attributes value ON value.id = link.attribute_id
+  JOIN meanderaw.attributes field ON field.id = value.parent_id
+  WHERE link.meander_id = meander.id AND field.slug = 'cross-count'
+)
+ORDER BY meander.code;
 ```
 
-An Attribute added, renamed, or removed needs no schema change: the next `--code`
-drawing rewrites the catalog, and a removed one takes its bridge rows with it.
+An Attribute added, renamed, or removed needs no schema change: the next draw rewrites
+`attributes`, and a removed one takes its links with it.
 
 **Nothing checks the database against a fresh draw run.** A drift check used to
 run on every commit, and a `drawingHash` column fed it; both are gone, for now. The one

@@ -41,6 +41,8 @@ export class DictionaryRequestsService {
 
   // 🔐 Private Fields
 
+  private readonly querySchema = queryInputSchema();
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -60,14 +62,16 @@ export class DictionaryRequestsService {
   /** The query as its schema reads it. */
   private parse(input: GraphQLData<QueryInput>): QueryInputValue {
     try {
-      return queryInputSchema.parse(input);
+      return this.querySchema.parse(input);
     } catch (error) {
       if (!(error instanceof ZodError)) throw error;
 
       // A ZodError's own message is its issues as JSON.
       throw new GraphQLError(
         error.issues.map((issue) => issue.message).join(" "),
-        { extensions: { code: "BAD_USER_INPUT" } },
+        {
+          extensions: { code: "BAD_USER_INPUT" },
+        },
       );
     }
   }
@@ -82,7 +86,9 @@ export class DictionaryRequestsService {
     if (path.some(({ attribute }, depth) => attribute !== levels[depth])) {
       throw new GraphQLError(
         "A path's headings must belong to the grouping levels, in order.",
-        { extensions: { code: "BAD_USER_INPUT" } },
+        {
+          extensions: { code: "BAD_USER_INPUT" },
+        },
       );
     }
 

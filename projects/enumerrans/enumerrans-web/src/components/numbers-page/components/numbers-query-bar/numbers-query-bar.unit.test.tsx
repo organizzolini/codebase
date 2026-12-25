@@ -29,7 +29,7 @@ describe(NumbersQueryBar, () => {
     );
   });
 
-  it("names a selected tag the Select menu does not list", () => {
+  it("names a selected value in the Select strip", () => {
     render(
       <NumbersQueryBar
         catalog={CATALOG}

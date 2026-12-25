@@ -7,6 +7,7 @@ import { Lexeme, PrincipalPart } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import type { AnyNode } from "domhandler";
+import type { EntityManager } from "typeorm";
 
 /**
  * Parses Wiktionary HTML to extract a lexeme's principal parts and persists
@@ -65,6 +66,7 @@ export class PrincipalPartsService {
   async ingestLexemePrincipalParts(
     savedLexeme: Lexeme,
     principalParts: PrincipalPart[],
+    manager?: EntityManager,
   ): Promise<void> {
     // Preserve existing IDs to prevent insert/delete churn and unique constraint violations
     for (const newPp of principalParts) {
@@ -75,7 +77,9 @@ export class PrincipalPartsService {
     }
     savedLexeme.principalParts = principalParts;
 
-    await this.lexemeRepository.save(savedLexeme);
+    await (manager?.getRepository(Lexeme) ?? this.lexemeRepository).save(
+      savedLexeme,
+    );
   }
 
   /**

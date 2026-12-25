@@ -51,16 +51,13 @@ src/
   index.ts                               # Public exports
   modules/database/                      # The database module
     database.module.ts                   # MeanderawDatabaseModule
-    database.service.ts                  # Save, read, and count meander rows
-    database.constants.ts                # Project, insert chunk size, bigint transformer
+    database.service.ts                  # Save and clear meander rows
+    database.constants.ts                # Project, writers' lock, bigint transformer
     data-source.constants.ts             # Entities, migrations, databaseDataSource
     modules/
-      characteristic/                    # Characteristic catalog, bridge, and record types
       meander/                           # Meander entity and record/shape types
       attribute/                         # Attributes and their expression trees
-      meanderaw-database-aggregates/     # Aggregate count entities and rebuild service
 testing/
-  characteristics.ts                     # characteristicRecord fixtures for the tests
   meanders.ts                            # meanderRecord fixture for the tests
 ```
 
@@ -68,14 +65,14 @@ testing/
 
 - **Migrations build the schema, never synchronization.** Change `Meander`, then run
   `nx run meanderaw-db:migration:generate` and `nx run meanderaw-db:migration:run`.
-- **Natural keys are named `<table>_natural_key`** (the sync merges on them): `meanders` on `code`, `characteristics` on `key`, both NOT NULL. `attributes` on `slug`, and `attribute_expressions` on `id`, as no column identifies a node. Every other table has a natural primary key.
+- **Natural keys are named `<table>_natural_key`** (the sync merges on them): `meanders` on `code`, NOT NULL. `attributes` on `slug`, and `attribute_expressions` on `id`, as no column identifies a node. Every other table has a natural primary key.
 - **Migration timestamps never change.** A migration that has run is history.
 - **Meanders link to values only**, through the `Meander.attributes` relation, never a field.
 - **Write meanders or attributes inside `MeanderawDatabaseService.inWriteTransaction`**, so two writers take turns.
 - **Every query is sorted**: a statement that can return several rows ends in an `ORDER BY` that decides the order completely.
 - **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest the newest migration installs. A new column needs its copy's column too.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;
-  the record's attributes are typed loosely here until #2277 replaces it.
+  the record's measurements are typed loosely here.
 
 ## Commands
 

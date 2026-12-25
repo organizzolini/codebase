@@ -27,7 +27,7 @@ import type { GroupingSource } from "./grouping-sql.types";
 const SOURCE: GroupingSource = {
   days: "span_days",
   events: "calendar_events",
-  links: "calendar_event_tags",
+  links: "calendar_event_attributes",
 };
 
 describe(GroupingSqlService, { timeout: 60_000 }, () => {

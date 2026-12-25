@@ -24,7 +24,6 @@
     "remark-gfm": "catalog:",
     "tslib": "catalog:",
     "typeorm": "catalog:",
-    "vitest": "catalog:",
     "yaml": "catalog:",
     "zod": "catalog:"
   },
@@ -47,6 +46,7 @@
     "vitest": "catalog:"
   },
   "name": "lexico-cli",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,

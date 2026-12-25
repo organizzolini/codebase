@@ -119,7 +119,8 @@ before, and `means` is refused as an operator that does not apply.
 
 To set it up:
 
-1. Run the lexico migrations.
+1. Run `nx run lexico-db:migration:run`, or let either application apply the
+   migrations as it starts.
 2. Set both variables for `lexico-cli`, and run its `embeddings` command.
 3. Set both for the API, with the same model. Where the command has not run,
    `means` finds nothing. Vectors of another model never match; to

@@ -37,6 +37,12 @@ export const epigraphikDatenbankRecordSchema = z.object({
     }),
 });
 
+/** A `--start` or `--end`: a record number. */
+export const recordNumberSchema = z
+  .string()
+  .regex(/^\d+$/, "Expected a record number")
+  .transform(Number);
+
 /** Missing share of records that warns of a wrong field name. */
 export const MISSING_SHARE_WARNING = 0.95;
 

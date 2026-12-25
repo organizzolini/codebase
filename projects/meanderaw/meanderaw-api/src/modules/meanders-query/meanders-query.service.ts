@@ -60,6 +60,8 @@ export class MeandersQueryService {
 
   // 🔐 Private Fields
 
+  private readonly querySchema = queryInputSchema();
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -217,7 +219,7 @@ export class MeandersQueryService {
         "Meanderaw keeps no views: send the filtering, grouping, selecting and sorting of the query itself.",
       );
     }
-    const parsed = queryInputSchema.safeParse(input);
+    const parsed = this.querySchema.safeParse(input);
 
     if (parsed.success) return parsed.data;
 

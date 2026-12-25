@@ -7,9 +7,11 @@ import {
 export default {
   ...codometerConfiguration,
   inputs: [
+    // The bundle the image ships, without its installed packages.
     {
       ...compiledJavaScriptTarget,
-      include: ["dist/**/*.js"],
+      directory: "../../../dist/lexico-cli",
+      include: ["**/*.js"],
     },
   ],
   limits: [

@@ -274,7 +274,7 @@ describe("main end-to-end suite", () => {
 
       const before = await calendarEvents.find({ order: { name: "ASC" } });
       const links = await database.dataSource.query<{ count: string }[]>(
-        "select count(*) as count from calendar_event_tags",
+        "select count(*) as count from calendar_event_attributes",
       );
       await run(philadelphia, marchFirstHalf);
       const after = await calendarEvents.find({ order: { name: "ASC" } });
@@ -284,7 +284,7 @@ describe("main end-to-end suite", () => {
       );
       await expect(
         database.dataSource.query(
-          "select count(*) as count from calendar_event_tags",
+          "select count(*) as count from calendar_event_attributes",
         ),
       ).resolves.toStrictEqual(links);
     });
@@ -370,7 +370,7 @@ describe("main end-to-end suite", () => {
       ).resolves.toBe(1);
     });
 
-    it("leaves the tag trees current after a run", async () => {
+    it("leaves the attribute trees current after a run", async () => {
       expect.hasAssertions();
 
       await run(
@@ -380,23 +380,23 @@ describe("main end-to-end suite", () => {
       );
       const { dataSource } = database;
       const fresh = await dataSource.query<
-        { is_direct: boolean; tag_name: string }[]
+        { attribute_name: string; is_direct: boolean }[]
       >(
-        `select t.name as tag_name, t.id = l.tag_id as is_direct
+        `select t.name as attribute_name, t.id = l.attribute_id as is_direct
           from calendar_events as e
-          inner join calendar_event_tags as l on l.calendar_event_id = e.id
-          inner join tag_trees as tt on tt.descendant_id = l.tag_id
-          inner join tags as t on t.id = tt.ancestor_id
+          inner join calendar_event_attributes as l on l.calendar_event_id = e.id
+          inner join attribute_trees as tt on tt.descendant_id = l.attribute_id
+          inner join attributes as t on t.id = tt.ancestor_id
           where e.name = 'Fresh'
           order by t.name`,
       );
 
-      // The tag the event was given, and the node above it, are in the tag
-      // trees refreshed after the run wrote the event.
+      // The attribute the event was given, and the node above it, are in the
+      // attribute trees refreshed after the run wrote the event.
       expect(fresh).toStrictEqual(
         expect.arrayContaining([
-          { is_direct: true, tag_name: "Perfective" },
-          { is_direct: false, tag_name: "Temporality" },
+          { attribute_name: "Perfective", is_direct: true },
+          { attribute_name: "Temporality", is_direct: false },
         ]),
       );
     });

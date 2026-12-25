@@ -11,7 +11,7 @@ import {
 } from "../../src/graphql/generated/operations";
 
 import { enumerransApi } from "./enumerrans-api";
-import { TAG_ATTRIBUTES } from "./tag-graph";
+import { TAG_ATTRIBUTES, toRow } from "./tag-graph";
 
 import type {
   AttributesQuery,
@@ -20,6 +20,7 @@ import type {
   NumberQueryVariables,
   NumbersQueryVariables,
 } from "../../src/graphql/generated/operations";
+import type { FixtureAttribute } from "./tag-graph";
 
 /** A mock API: its reads, and a way to fail them. */
 export interface NumbersApi {
@@ -46,64 +47,57 @@ export interface NumbersApi {
   totals: { level: number; numbers: number };
 }
 
-/** One attribute of the fixture API. */
-type FixtureAttribute = AttributesQuery["attributes"]["attributes"][number];
-
-/** A bucket set holding two buckets. */
-function bucketSet(
-  slug: string,
-  name: string,
-  buckets: readonly string[],
-): FixtureAttribute {
-  return {
-    buckets: buckets.map((bucket) => ({ name: bucket, slug: bucket })),
-    count: null,
-    furtherParents: [],
-    isDisabled: false,
-    isDiscrete: true,
-    isFilterable: false,
-    isNumeric: false,
-    isTag: false,
-    name,
-    note: "",
-    oeis: [],
-    parent: null,
-    slug,
-    strips: ["FILTER", "GROUP"],
-  };
-}
-
-/** A field, citing the sequences named. */
+/** A number attribute, citing the sequences named. */
 function field(
   slug: string,
   name: string,
-  { note, oeis = [] }: { note: string; oeis?: string[] },
+  facts: Partial<FixtureAttribute>,
 ): FixtureAttribute {
-  return {
-    ...bucketSet(slug, name, []),
-    buckets: null,
-    isDiscrete: false,
+  return toRow(slug, name, {
+    groupingSteps: [],
     isNumeric: true,
-    note,
-    oeis,
-    strips: ["FILTER", "SELECT", "SORT"],
+    isSortable: true,
+    parents: [{ order: 1, slug: "number" }],
+    valueType: "NUMBER",
+    ...facts,
+  });
+}
+
+/** A grouping step holding two buckets. */
+function step(
+  slug: string,
+  name: string,
+  buckets: readonly string[],
+): NonNullable<FixtureAttribute["groupingSteps"]>[number] {
+  return {
+    buckets: buckets.map((bucket) => ({ name: bucket, slug: bucket })),
+    name,
+    note: "",
+    slug,
   };
 }
 
-/** Tags, two bucket sets, three fields and one metric. */
-export const FIXTURE_ATTRIBUTES: AttributesQuery["attributes"] = {
-  // As the API orders them: tags, bucket sets, then fields.
+/** Roots, attributes, values, three numbers, two steps and one metric. */
+export const FIXTURE_ATTRIBUTES: Omit<
+  AttributesQuery["attributes"],
+  "attributes"
+> & { attributes: FixtureAttribute[] } = {
   attributes: [
     ...TAG_ATTRIBUTES,
-    bucketSet("parity", "Parity", ["even", "odd"]),
-    bucketSet("size", "Size", ["large", "small"]),
     field("digit-sum", "Digit sum", {
+      groupingSteps: [
+        step("parity", "Parity", ["even", "odd"]),
+        step("size", "Size", ["large", "small"]),
+      ],
       note: "The sum of its digits.",
       oeis: ["A007953"],
     }),
     field("divisor-count", "Divisor count", {
+      isSelectingDefault: true,
       note: "How many divisors it has.",
     }),
+    field("divisor-sum", "Divisor sum", { isSelectingDefault: true }),
+    field("aliquot-sum", "Aliquot sum", { isSelectingDefault: true }),
     field("repetend-length", "Repetend length", {
       note: "The digits that repeat in 1/n, when it has a repetend.",
     }),
@@ -127,6 +121,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 3 },
         { slug: "divisor-count", value: 6 },
+        { slug: "divisor-sum", value: 28 },
+        { slug: "aliquot-sum", value: 16 },
         { slug: "repetend-length", value: null },
       ],
       partners: [],
@@ -145,6 +141,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 12 },
         { slug: "divisor-count", value: 8 },
+        { slug: "divisor-sum", value: 288 },
+        { slug: "aliquot-sum", value: 150 },
         { slug: "repetend-length", value: null },
       ],
       partners: [],
@@ -165,6 +163,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 4 },
         { slug: "divisor-count", value: 12 },
+        { slug: "divisor-sum", value: 504 },
+        { slug: "aliquot-sum", value: 284 },
         { slug: "repetend-length", value: null },
       ],
       partners: [284],
@@ -179,6 +179,8 @@ export const FIXTURE_NUMBERS: Readonly<Record<number, NumberQuery["number"]>> =
       fields: [
         { slug: "digit-sum", value: 14 },
         { slug: "divisor-count", value: 6 },
+        { slug: "divisor-sum", value: 504 },
+        { slug: "aliquot-sum", value: 220 },
         { slug: "repetend-length", value: null },
       ],
       partners: [220],
@@ -195,7 +197,7 @@ const HEADINGS: Readonly<Record<string, readonly string[]>> = {
   "aliquot-fate": ["terminates", "in-a-loop"],
   "aliquot-length-by-10": ["0"],
   parity: ["even", "odd"],
-  perfection: ["near-misses"],
+  "perfection-type": ["near-misses"],
   size: ["large", "small"],
 };
 

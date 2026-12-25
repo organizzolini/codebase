@@ -1,6 +1,6 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 
-import { Tag } from "@codebase/caelundas-db";
+import { Attribute } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { FacetsService } from "../../src/modules/tags/modules/facets/facets.service";
@@ -27,7 +27,7 @@ export const TAGS_PROVIDERS = [
   FacetsService,
   NaturalOrderService,
   TagsService,
-  { provide: getRepositoryToken(Tag), useValue: {} },
+  { provide: getRepositoryToken(Attribute), useValue: {} },
 ];
 
 /** A tag to put in a test's graph, with the tags beneath it. */
@@ -63,7 +63,7 @@ export async function createTags(
       FacetsService,
       NaturalOrderService,
       {
-        provide: getRepositoryToken(Tag),
+        provide: getRepositoryToken(Attribute),
         useValue: {
           findConnectedComponents: async () => {
             await Promise.resolve();
@@ -79,9 +79,9 @@ export async function createTags(
 }
 
 /** Specs as the nodes and edges a graph repository returns, each once. */
-function toGraph(roots: readonly TagSpec[]): GraphSubgraph<Tag> {
+function toGraph(roots: readonly TagSpec[]): GraphSubgraph<Attribute> {
   const edges = new Map<string, GraphRepositoryEdge>();
-  const nodes = new Map<string, Tag>();
+  const nodes = new Map<string, Attribute>();
   const pending = [...roots];
 
   for (const spec of pending) {
@@ -102,8 +102,8 @@ function toGraph(roots: readonly TagSpec[]): GraphSubgraph<Tag> {
 }
 
 /** A spec as the stored tag. */
-function toTag(spec: TagSpec): Tag {
-  return Object.assign(new Tag(), {
+function toTag(spec: TagSpec): Attribute {
+  return Object.assign(new Attribute(), {
     icon: null,
     id: spec.id,
     isDefaultGroup: spec.flags?.isDefaultGroup ?? true,

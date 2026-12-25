@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arm**: One arm of a letter's ink, a stroke end the letter utilities count and sum through LetterUtilitiesService.reduce.
 - **border**: An edge of the unit's grid, which the top and bottom border touch-count attributes check for ink touching it.
 - **br**: Bottom-right corner digit of the 2x2 window that EmbeddedUCountAttributeService reads when counting embedded U shapes.
-- **characteristic**: The older name of an attribute, kept by the catalog and bridge tables that `--code` still writes.
 - **comb**: A pattern attribute named for a comb-shaped ink layout, defined by an expression tree.
 - **corpus**: The historical set of meander Codes ingested from the retired file tree, split by CorpusService into preserved and enumerated halves.
 - **db**:

@@ -57,18 +57,25 @@ function tablesOf(folder: string): string[] {
     const sql = fs
       .readFileSync(path.join(directory, file), "utf8")
       .replaceAll(/--.*$/gmu, "");
-    for (const [, verb = "", name = ""] of sql.matchAll(
-      /\b(create|drop) table (?:if (?:not )?exists )?([\w".]+)/giu,
+    for (const [, verb = "", name = "", renamed] of sql.matchAll(
+      /\b(create|drop|alter) table (?:if (?:not )?exists )?([\w".]+)(?:\s+rename to ([\w"]+))?/giu,
     )) {
       const [table = "", schema = ""] = name
         .replaceAll('"', "")
         .split(".")
         .toReversed();
-      if (schema.endsWith("_analytical") || table === "typeorm_metadata") {
+      const isAlter = verb.toLowerCase() === "alter";
+      if (
+        schema.endsWith("_analytical") ||
+        table === "typeorm_metadata" ||
+        (isAlter && renamed === undefined)
+      ) {
         continue;
       }
-      if (verb.toLowerCase() === "drop") tables.delete(table);
-      else tables.add(table);
+      if (verb.toLowerCase() !== "create") tables.delete(table);
+      if (verb.toLowerCase() !== "drop") {
+        tables.add(renamed?.replaceAll('"', "") ?? table);
+      }
     }
   }
   return [...tables].toSorted();

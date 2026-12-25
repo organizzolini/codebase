@@ -1,3 +1,5 @@
+import type { LibrarySourceRange } from "../../../library/modules/library-sources/library-sources.types";
+import type { LibraryTextKey } from "../../../library/modules/library-texts/library-texts.types";
 import type {
   CommandOptionChoice,
   CommandOptionValue,
@@ -21,30 +23,31 @@ export interface AuthorYears {
 }
 
 /**
- * Inputs required to ingest one markdown text into the literature entity graph.
+ * Inputs required to ingest one stored text into the literature entity graph.
  */
 export interface IngestTextArguments {
   author: Author;
+  key: LibraryTextKey;
   parentText: Text | undefined;
-  textPath: string;
   textSlugName: string;
   title: string;
 }
 
 /**
- * Discovered markdown file metadata collected from `data/library`.
+ * One stored library text, without its content.
  */
 export interface LibraryEntry {
   authorSlug: string;
-  fullPath: string;
+  /** Where the text is stored under its author. */
+  path: string;
   pathParts: string[];
   provider: string;
   textSlug: string;
   title: string;
 }
 
-/** Optional literature filters; `true` for a bare flag, or absent. */
-export interface LiteratureCommandOptions {
+/** Optional literature filters and position bounds; `true` for a bare filter. */
+export interface LiteratureCommandOptions extends LibrarySourceRange {
   author?: CommandOptionValue;
   provider?: CommandOptionValue;
   relink?: boolean;
@@ -55,8 +58,8 @@ export interface LiteratureCommandOptions {
  * Inputs for resolving one literature filter from its flag or a prompt.
  */
 export interface LiteratureFilterArguments {
-  choices: CommandOptionChoice[];
   label: string;
+  listChoices: () => CommandOptionChoice[];
   message: string;
   value: CommandOptionValue;
 }

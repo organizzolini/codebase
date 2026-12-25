@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { QueryMenuTree } from "./query-menu-tree";
 
 import type { QueryMenuNode } from "./query-menu-tree.types";
+import type { ReactElement } from "react";
 
 const ITEMS: readonly QueryMenuNode[] = [
   {
@@ -1046,5 +1047,52 @@ describe(QueryMenuTree, () => {
       expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("true");
       expect(press("ArrowLeft")).toBe(true);
     });
+  });
+
+  it("says No results, or the status in its place, in an empty tree", () => {
+    const { rerender } = render(
+      <QueryMenuTree
+        items={[]}
+        onValueChange={() => {}}
+        value={[]}
+        multiple
+      />,
+    );
+
+    expect(screen.getByRole("tree").textContent).toBe("No results");
+
+    rerender(
+      <QueryMenuTree
+        items={[]}
+        onValueChange={() => {}}
+        status="Loading…"
+        value={[]}
+        multiple
+      />,
+    );
+
+    expect(screen.getByRole("tree").textContent).toBe("Loading…");
+  });
+
+  it("keeps its live region mounted, and says why outside the tree", () => {
+    const draw = (isFull: boolean): ReactElement => (
+      <QueryMenuTree
+        items={[{ label: "Prime", value: "prime" }]}
+        limit={{ blocks: () => isFull, reason: "Full." }}
+        onValueChange={() => {}}
+        value={[]}
+        multiple
+      />
+    );
+    const { rerender } = render(draw(false));
+    const region = screen.getByRole("status");
+
+    expect(region.textContent).toBe("");
+
+    rerender(draw(true));
+
+    expect(screen.getByRole("status")).toBe(region);
+    expect(region.textContent).toBe("Full.");
+    expect(screen.getByRole("tree").textContent).toBe("Prime");
   });
 });

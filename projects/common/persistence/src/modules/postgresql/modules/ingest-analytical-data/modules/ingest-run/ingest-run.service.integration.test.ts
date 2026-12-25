@@ -19,7 +19,7 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 
 // 🧩 Helpers
 
-/** A table and a materialized view over it, each with a DuckLake twin. */
+/** A table and a materialized view over it, each with a DuckLake twin, and a view under a former name in both schemas. */
 class FixtureMigration1700000000002 implements MigrationInterface {
   public async down(): Promise<void> {}
 
@@ -27,7 +27,8 @@ class FixtureMigration1700000000002 implements MigrationInterface {
     await queryRunner.query(
       `CREATE TABLE fixture.event (id integer);
        INSERT INTO fixture.event SELECT generate_series(1, 5);
-       CREATE MATERIALIZED VIEW fixture.event_head AS SELECT id FROM fixture.event WHERE id <= 2`,
+       CREATE MATERIALIZED VIEW fixture.event_head AS SELECT id FROM fixture.event WHERE id <= 2;
+       CREATE VIEW fixture.former_event AS SELECT id FROM fixture.event`,
     );
     await installAnalyticalIngest(queryRunner, "fixture", [
       "event",
@@ -35,7 +36,8 @@ class FixtureMigration1700000000002 implements MigrationInterface {
     ]);
     await queryRunner.query(
       `CREATE TABLE fixture_analytical.event (id integer) USING ducklake;
-       CREATE TABLE fixture_analytical.event_head (id integer) USING ducklake`,
+       CREATE TABLE fixture_analytical.event_head (id integer) USING ducklake;
+       CREATE VIEW fixture_analytical.former_event AS SELECT id FROM fixture_analytical.event`,
     );
   }
 }
@@ -61,7 +63,7 @@ describe(IngestRunService, () => {
     await container.stop();
   });
 
-  it("copies every analytical table by default, a materialized view's included", async () => {
+  it("copies every analytical table by default, a materialized view's included and a view left out", async () => {
     const { connection } = container;
     const { instance } = await buildTestingModule(IngestRunService, {
       mocks: [LoggerService, PostgresqlPortForwardService],

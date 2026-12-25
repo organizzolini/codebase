@@ -14,6 +14,8 @@ import {
 
 const pagination = { page: 1, size: 10 };
 
+const schema = queryInputSchema();
+
 const filter = "size-by-10/0-9";
 
 const leaf = {
@@ -40,7 +42,7 @@ function parseFiltering(root: unknown): boolean {
 
 /** Whether a query with only the given strip set parses. */
 function parses(query: unknown): boolean {
-  return queryInputSchema.safeParse(query).success;
+  return schema.safeParse(query).success;
 }
 
 /** Kebab slugs named by their position, one for each of the given count. */
@@ -132,12 +134,10 @@ describe("query input schema", () => {
       expect.hasAssertions();
 
       expect(
-        queryInputSchema.safeParse({ pagination: { page: 1, size: 1 } })
-          .success,
+        schema.safeParse({ pagination: { page: 1, size: 1 } }).success,
       ).toBe(true);
       expect(
-        queryInputSchema.safeParse({ pagination: { page: 1, size: 100 } })
-          .success,
+        schema.safeParse({ pagination: { page: 1, size: 100 } }).success,
       ).toBe(true);
     });
 
@@ -145,12 +145,10 @@ describe("query input schema", () => {
       expect.hasAssertions();
 
       expect(
-        queryInputSchema.safeParse({ pagination: { page: 1, size: 0 } })
-          .success,
+        schema.safeParse({ pagination: { page: 1, size: 0 } }).success,
       ).toBe(false);
       expect(
-        queryInputSchema.safeParse({ pagination: { page: 1, size: 101 } })
-          .success,
+        schema.safeParse({ pagination: { page: 1, size: 101 } }).success,
       ).toBe(false);
     });
 
@@ -158,8 +156,7 @@ describe("query input schema", () => {
       expect.hasAssertions();
 
       expect(
-        queryInputSchema.safeParse({ pagination: { page: 0, size: 10 } })
-          .success,
+        schema.safeParse({ pagination: { page: 0, size: 10 } }).success,
       ).toBe(false);
     });
   });
@@ -278,7 +275,7 @@ describe("query input schema", () => {
     it("rejects a filter whose group is not one of the levels", () => {
       expect.hasAssertions();
 
-      const { error } = queryInputSchema.safeParse({
+      const { error } = schema.safeParse({
         grouping: { filters: ["parity/even"], levels: ["abundance"] },
         pagination,
       });
@@ -438,6 +435,69 @@ describe("query input schema", () => {
       expect.hasAssertions();
 
       expect(parses({ pagination, path: [] })).toBe(true);
+    });
+  });
+
+  describe("limits of its own", () => {
+    const grouped = (levels: number, path = 0): unknown => ({
+      grouping: { levels: slugs(levels) },
+      pagination,
+      path: slugs(path).map((slug) => `size-by-10/${slug}`),
+    });
+    const paged = (size: number): unknown => ({
+      pagination: { page: 1, size },
+    });
+
+    it("refuses 9 levels and 101 rows by default", () => {
+      expect.hasAssertions();
+
+      expect(parses(grouped(9))).toBe(false);
+      expect(parses(paged(101))).toBe(false);
+    });
+
+    it("accepts 16 levels, a path as deep and pages of 1,000 when given", () => {
+      expect.hasAssertions();
+
+      const raised = queryInputSchema({ groupingLevels: 16, pageSize: 1000 });
+
+      expect(raised.safeParse(grouped(16, 16)).success).toBe(true);
+      expect(raised.safeParse(grouped(17)).success).toBe(false);
+      expect(raised.safeParse(paged(1000)).success).toBe(true);
+      expect(raised.safeParse(paged(1001)).success).toBe(false);
+    });
+
+    it("keeps a given path limit below the grouping levels", () => {
+      expect.hasAssertions();
+
+      const raised = queryInputSchema({ groupingLevels: 16, pathLength: 2 });
+
+      expect(raised.safeParse(grouped(16, 2)).success).toBe(true);
+      expect(raised.safeParse(grouped(16, 3)).success).toBe(false);
+    });
+
+    it("takes its own counts of headings, sort levels and attributes", () => {
+      expect.hasAssertions();
+
+      const narrow = queryInputSchema({
+        groupingFilters: 1,
+        selectingAttributes: 1,
+        sortingLevels: 1,
+      });
+      const levels = ["weight", "color"].map((field) => ({
+        field,
+        order: "ascending",
+      }));
+
+      expect(
+        [
+          {
+            grouping: { filters: ["a/b", "a/c"], levels: ["a"] },
+            pagination,
+          },
+          { pagination, selecting: { attributes: ["weight", "color"] } },
+          { pagination, sorting: { levels } },
+        ].map((query) => narrow.safeParse(query).success),
+      ).toStrictEqual([false, false, false]);
     });
   });
 });
