@@ -7,6 +7,7 @@ import { LoggerService } from "@codebase/observability";
  * What `callidescope` does when no command is named: there is no default one, so
  * it prints the help and fails.
  */
+// Written by hand: conformetry's command template wants `@Command`, and a root needs `@RootCommand`.
 @Injectable()
 @RootCommand({
   description: "Measure and compare the call stacks of a workspace",

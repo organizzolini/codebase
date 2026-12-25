@@ -917,7 +917,7 @@ describe(MeasureCommand, () => {
     expect(exitCode()).toBeUndefined();
   });
 
-  it("does not let a project's own breadth limit gate a run that never asked for it", async () => {
+  it("does not let a project's own breadth limit gate a run that only writes", async () => {
     stubTrace(
       buildCallGraphResult(),
       buildProjectLimitsLookup(
@@ -933,7 +933,7 @@ describe(MeasureCommand, () => {
       ),
     );
 
-    await command.run([], { config: CONFIGURATION_PATH });
+    await command.run([], { config: CONFIGURATION_PATH, write: true });
 
     expect(callidescopeService.measure).toHaveBeenCalledTimes(1);
     expect(exitCode()).toBeUndefined();
@@ -1401,11 +1401,40 @@ describe(MeasureCommand, () => {
     expect(outputJsonService.sync).not.toHaveBeenCalled();
   });
 
-  it("judges no limit on a bare run", async () => {
+  it.each([
+    { options: {}, spelling: "a bare run" },
+    { options: { check: true as const }, spelling: "--check with no value" },
+  ])("fails $spelling on a stack that is too deep", async ({ options }) => {
     stubDeepStack();
+
+    await command.run([], { ...options, config: CONFIGURATION_PATH });
+
+    expect(exitCode()).toBe(1);
+  });
+
+  it("fails a bare run on a callable past its breadth limit", async () => {
     stubWideCallable();
 
     await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(exitCode()).toBe(1);
+  });
+
+  it("does not look for stale reports on a bare run", async () => {
+    configureJsonDestination();
+    outputJsonService.sync.mockReturnValue(false);
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(outputJsonService.sync).not.toHaveBeenCalled();
+    expect(exitCode()).toBeUndefined();
+  });
+
+  it("judges no limit on --write alone", async () => {
+    stubDeepStack();
+    stubWideCallable();
+
+    await command.run([], { config: CONFIGURATION_PATH, write: true });
 
     expect(exitCode()).toBeUndefined();
   });
@@ -1422,13 +1451,6 @@ describe(MeasureCommand, () => {
 
     expect(outputJsonService.sync).toHaveBeenCalledTimes(1);
     expect(exitCode()).toBe(1);
-  });
-
-  it("refuses a check flag carrying no value", async () => {
-    await command.run([], { check: true, config: CONFIGURATION_PATH });
-
-    expect(exitCode()).toBe(1);
-    expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
 
   it("refuses an empty check set", async () => {

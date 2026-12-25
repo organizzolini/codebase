@@ -21,6 +21,8 @@ touched, top to bottom, and decide whether they read.
    callidescope measure --config callidescope.config.ts --directories packages/foo,packages/bar --format markdown
    ```
 
+   It exits non-zero on a breach, with the report printed all the same.
+
    The run also traces each project's dependency closure. Judge only the
    stacks whose root lives in a touched project, as the gate does.
 

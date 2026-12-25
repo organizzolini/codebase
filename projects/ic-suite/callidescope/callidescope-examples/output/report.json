@@ -12111,24 +12111,24 @@
           "breadth": 4,
           "callees": [
             {
+              "displayName": "RunPlanService.filter(…)",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2149"
+            },
+            {
+              "displayName": "RunPlanService.map(…)",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2112"
+            },
+            {
               "displayName": "RunPlanService.describeAcceptedCheckNames",
               "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#1315"
             },
             {
-              "displayName": "RunPlanService.filter(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2090"
-            },
-            {
-              "displayName": "RunPlanService.map(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2053"
-            },
-            {
               "displayName": "RunPlanService.validateCheckNames",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2514"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2529"
             }
           ],
           "displayName": "RunPlanService.readCheckNames",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#1689",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#1696",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts",
@@ -12139,8 +12139,8 @@
               {
                 "isOptional": false,
                 "isRest": false,
-                "name": "value",
-                "type": "string | true | undefined"
+                "name": "options",
+                "type": "Partial<CallidescopeCommandOptions>"
               },
               {
                 "isOptional": false,
@@ -12150,7 +12150,7 @@
               }
             ],
             "returnType": "Set<string>",
-            "text": "(value: string | true | undefined, errors: string[]): Set<string>"
+            "text": "(options: Partial<CallidescopeCommandOptions>, errors: string[]): Set<string>"
           }
         },
         {
@@ -12206,7 +12206,7 @@
             }
           ],
           "displayName": "RunPlanService.prepareLookup",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#3040",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#3055",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts",
@@ -12242,7 +12242,7 @@
           "callees": [
             {
               "displayName": "RunPlanService.selectMode",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#7525"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#7540"
             },
             {
               "displayName": "ConfigurationService.loadConfigurationFile",
@@ -12254,7 +12254,7 @@
             }
           ],
           "displayName": "RunPlanService.prepareRun",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#4735",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#4750",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts",
@@ -12290,19 +12290,19 @@
           "callees": [
             {
               "displayName": "RunPlanService.readCheckNames",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#1689"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#1696"
             },
             {
               "displayName": "RunPlanService.filter(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#8248"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#8257"
             },
             {
               "displayName": "RunPlanService.map(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#8481"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#8490"
             }
           ],
           "displayName": "RunPlanService.selectMode",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#7525",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#7540",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts",
@@ -13413,7 +13413,7 @@
             }
           ],
           "displayName": "RunPlanService.validateCheckNames",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2514",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2529",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts",
@@ -13583,7 +13583,7 @@
           "callees": [
             {
               "displayName": "RunPlanService.prepareLookup",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#3040"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#3055"
             }
           ],
           "displayName": "ConfigurationService.prepareLookup",
@@ -13617,7 +13617,7 @@
           "callees": [
             {
               "displayName": "RunPlanService.prepareRun",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#4735"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#4750"
             }
           ],
           "displayName": "ConfigurationService.prepareRun",
@@ -13865,7 +13865,7 @@
           "callees": [
             {
               "displayName": "RunPlanService.touchesFiles",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#9394"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#9403"
             }
           ],
           "displayName": "ConfigurationService.touchesFiles",
@@ -14132,7 +14132,7 @@
                 "summary": "Reads the command line and configuration into what the run will do. Refusals are returned rather than reported.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#4735",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#4750",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14171,7 +14171,7 @@
                 "summary": "Reads the flags into what the run writes and fails on. `--write` with `--check reports` is refused.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#7525",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#7540",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14195,10 +14195,10 @@
               "displayName": "RunPlanService.readCheckNames",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "Reads `--check` into the checks the run fails on. A valueless or empty flag is refused, not read as no gate.",
+                "summary": "Reads `--check` into the checks a run fails on: depth and breadth unless it names others, none for `--write` alone.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#1689",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#1696",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14210,8 +14210,8 @@
                   {
                     "isOptional": false,
                     "isRest": false,
-                    "name": "value",
-                    "type": "string | true | undefined"
+                    "name": "options",
+                    "type": "Partial<CallidescopeCommandOptions>"
                   },
                   {
                     "isOptional": false,
@@ -14221,7 +14221,7 @@
                   }
                 ],
                 "returnType": "Set<string>",
-                "text": "(value: string | true | undefined, errors: string[]): Set<string>"
+                "text": "(options: Partial<CallidescopeCommandOptions>, errors: string[]): Set<string>"
               }
             },
             {
@@ -14231,7 +14231,7 @@
                 "summary": "Keeps the names `--check` knows and complains about the rest.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2514",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#2529",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14353,7 +14353,7 @@
                 "summary": "Reads a lookup's scoping flags into a workspace root and configuration. A bad command line throws.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#3040",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#3055",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -16156,7 +16156,7 @@
                 "summary": "Whether a run reads or rewrites its report files. A bare run leaves every destination alone, which makes it safe to type anywhere.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#9394",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/run-plan/run-plan.service.ts#9403",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -16232,7 +16232,7 @@
       "summary": {
         "callableCount": 111,
         "cyclicComponentCount": 0,
-        "edgeCount": 133,
+        "edgeCount": 132,
         "entryPointCount": 21,
         "fileCount": 29,
         "maximumDepth": 7,
@@ -16304,7 +16304,7 @@
   "summary": {
     "callableCount": 379,
     "cyclicComponentCount": 3,
-    "edgeCount": 355,
+    "edgeCount": 354,
     "entryPointCount": 153,
     "fileCount": 182,
     "maximumDepth": 8,

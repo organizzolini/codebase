@@ -8,9 +8,9 @@ refused project configuration, an unreadable project, or nothing traced.
 Nothing was traced. The message lists every reason; the usual ones:
 
 - **`--config` is missing.** Every command that loads a configuration needs it.
-- **`--check` has no value, or an unrecognized one.** An empty set is refused
-  because `--check "$GATES"` with the variable unset would otherwise pass
-  forever. Accepted values are listed in the message.
+- **`--check` is empty, or holds an unrecognized value.** `--check "$GATES"`
+  with the variable unset is a mistake, not the default. Accepted values are
+  listed in the message.
 - **`--write` combined with `--check reports`.** A report cannot be stale in
   the run that wrote it. Run them separately.
 - **A destination flag with no verb.** `--json`, `--markdown`, and `--mermaid`

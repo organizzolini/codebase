@@ -10,8 +10,12 @@ list.
 
 `--check` (a comma-separated set) decides what the run fails on; `--write`
 plus the configured destinations decides what it rewrites. A run with neither
-`--write` nor `--check reports` reads and rewrites no destination: it traces,
-prints, and exits, so a bare `measure` is safe in anyone's checkout.
+`--write` nor `--check reports` reads and rewrites no destination, so a bare
+`measure` is safe in anyone's checkout.
+
+**Checking is the default.** A bare `measure`, like `--check` with no value,
+judges `depth`, and `breadth` wherever a limit for it is configured, and exits
+non-zero on a breach. `--write` alone judges nothing.
 
 ## The flags
 
@@ -35,7 +39,8 @@ collected, so two mistakes arrive in one run.
 on a callable over `limits.maximumCallableBreadth` direct callees; `reports`
 on a destination no longer matching a fresh run; and `component-depth`,
 `component-breadth`, `dom-depth`, `dom-breadth` on a rendered tree past the
-matching optional limit. An empty or unrecognized value is refused.
+matching optional limit. An empty or unrecognized value is refused; no value at
+all means `depth,breadth`.
 
 ### Why `depth` and `reports` belong on opposite sides of a pull request
 

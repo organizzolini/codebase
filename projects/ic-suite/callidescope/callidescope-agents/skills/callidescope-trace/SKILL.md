@@ -21,6 +21,9 @@ npx callidescope depth --config callidescope.config.ts --addresses src/foo.servi
 npx callidescope breadth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar   # one callable, horizontally
 ```
 
+`measure` exits non-zero past a depth or breadth limit, unless `--write` stands
+alone.
+
 `compare` reads the working tree unless `--head` names a ref, needs installed
 packages, and passes whatever changed: it fails only when it cannot compare.
 

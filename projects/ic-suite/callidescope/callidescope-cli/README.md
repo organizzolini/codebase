@@ -54,13 +54,13 @@ Two questions this answers that reading code does not:
 
 ## Usage
 
-| Command   | What it does                                                         |
-| --------- | -------------------------------------------------------------------- |
-| `measure` | Traces the workspace, prints it, and fails on `--check` or `--write` |
-| `compare` | Reports how the call stacks changed between two git refs             |
-| `depth`   | Every stack above and below a named callable                         |
-| `breadth` | The direct callers and callees of a named callable                   |
-| `limits`  | Each project's resolved limits                                       |
+| Command   | What it does                                                                             |
+| --------- | ---------------------------------------------------------------------------------------- |
+| `measure` | Traces the workspace and prints it, checking depth and breadth; `--write` writes instead |
+| `compare` | Reports how the call stacks changed between two git refs                                 |
+| `depth`   | Every stack above and below a named callable                                             |
+| `breadth` | The direct callers and callees of a named callable                                       |
+| `limits`  | Each project's resolved limits                                                           |
 
 There is no default command: `callidescope` alone, or a word naming none of
 these, prints the help and fails. Logs go to standard error, so standard output
@@ -132,13 +132,17 @@ messages unreadable.
 | `dom-breadth`       | A component rendering more DOM nodes directly than `limits.maximumDomBreadth`        |
 | `reports`           | A configured destination no longer holding what a fresh run would write              |
 
-`--check` refuses a value it does not recognize, and refuses a flag carrying no
-value at all. A set with nothing in it looks exactly like the flag having been
-left off, so it is a mistake rather than a shorthand: read as "gate nothing" it
-would be a gate that cannot fail. Every traced project's own configuration is
-complete, so `limits.maximumCallableBreadth` is always there to judge `--check
-breadth` against — there is no project left to leave it undeclared, and so
-nothing left for `--check breadth` to be refused over.
+Checking is the default. A bare `measure`, like `--check` with no value, judges
+`depth`, and `breadth` wherever a limit for it is configured: it prints the
+report and exits non-zero on a breach. It does not look for stale reports.
+`--write` alone writes and judges nothing; add `--check` to judge as well.
+
+`--check` refuses a value it does not recognize, and an empty one:
+`--check "$GATES"` with the variable unset is a mistake, not the default. Every
+traced project's own configuration is complete, so
+`limits.maximumCallableBreadth` is always there to judge `--check breadth`
+against — there is no project left to leave it undeclared, and so nothing left
+for `--check breadth` to be refused over.
 
 `depth` and `reports` are separate because they belong on opposite sides of a
 pull request. Depth is always gated; breadth and each React metric are gated

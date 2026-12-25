@@ -72,20 +72,40 @@ describe(RunPlanService, () => {
 
   // 🎛️ Reading the check set
 
-  it("gates nothing when the flag is absent", () => {
-    const { errors, mode } = service.selectMode({});
+  it.each([
+    { options: {}, spelling: "no flag" },
+    { options: { check: true as const }, spelling: "--check with no value" },
+  ])("judges depth and breadth on $spelling", ({ options }) => {
+    const { errors, mode } = service.selectMode(options);
 
     expect(errors).toStrictEqual([]);
     expect(mode).toStrictEqual({
-      checksBreadth: false,
+      checksBreadth: true,
       checksComponentBreadth: false,
       checksComponentDepth: false,
-      checksDepth: false,
+      checksDepth: true,
       checksDomBreadth: false,
       checksDomDepth: false,
       checksReports: false,
       writes: false,
     });
+  });
+
+  it("judges nothing when --write was given alone", () => {
+    const { errors, mode } = service.selectMode({ write: true });
+
+    expect(errors).toStrictEqual([]);
+    expect(mode.checksBreadth).toBe(false);
+    expect(mode.checksDepth).toBe(false);
+    expect(mode.writes).toBe(true);
+  });
+
+  it("judges and writes when --check with no value joins --write", () => {
+    const { errors, mode } = service.selectMode({ check: true, write: true });
+
+    expect(errors).toStrictEqual([]);
+    expect(mode.checksDepth).toBe(true);
+    expect(mode.writes).toBe(true);
   });
 
   it("gates breadth alone when breadth alone was named", () => {
@@ -150,16 +170,6 @@ describe(RunPlanService, () => {
     expect(errors).toStrictEqual([]);
     expect(mode.checksDepth).toBe(true);
     expect(mode.checksReports).toBe(true);
-  });
-
-  it("refuses a flag carrying no value", () => {
-    // Read as "gate everything" this used to be one flag over two findings,
-    // which is the conflation the set exists to undo.
-    const { errors, mode } = service.selectMode({ check: true });
-
-    expect(errors).toStrictEqual([`--check needs a value. ${ACCEPTED}`]);
-    expect(mode.checksDepth).toBe(false);
-    expect(mode.checksReports).toBe(false);
   });
 
   it("refuses an empty value", () => {

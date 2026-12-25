@@ -10,12 +10,12 @@
     "callidescope-review": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
       "sourceType": "local",
-      "computedHash": "c8284433b85baf60f00372ea84754fdf2b06e8b579a062dbaa88345cf55c4b83"
+      "computedHash": "4a00255301ba21674dda953c672cb3120130a9ed9ec768a0dcbc7356137cc09b"
     },
     "callidescope-trace": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
       "sourceType": "local",
-      "computedHash": "089ea33f5ee5bdaa0b8e93bd129f9c185c40b67ef379d1d00b05ab020cf332aa"
+      "computedHash": "8d6482e699c787c73afa4d6480840437d290629bbd07e00ca7665c2b7f8a2a4b"
     },
     "codependix-map": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",

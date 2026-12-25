@@ -49,18 +49,19 @@ export class RunPlanService {
   }
 
   /**
-   * Reads `--check` into the checks the run fails on. A valueless or empty flag is refused, not read as no gate.
+   * Reads `--check` into the checks a run fails on: depth and breadth unless it names others, none for `--write` alone.
    */
   private readCheckNames(
-    value: string | true | undefined,
+    options: Partial<CallidescopeCommandOptions>,
     errors: string[],
   ): Set<string> {
-    if (value === undefined) {
-      return new Set();
+    const { check: value, write } = options;
+
+    if (value === true || (value === undefined && write !== true)) {
+      return new Set([CHECK_BREADTH, CHECK_DEPTH]);
     }
 
-    if (value === true) {
-      errors.push(this.describeAcceptedCheckNames("--check needs a value"));
+    if (value === undefined) {
       return new Set();
     }
 
@@ -69,8 +70,7 @@ export class RunPlanService {
       .map((name) => name.trim())
       .filter((name) => name !== "");
 
-    // An empty or comma-only value is refused like a valueless flag. Read as no gate,
-    // it would pass forever over any stack.
+    // Read as no gate, an empty or comma-only value would pass forever over any stack.
     if (names.length === 0) {
       errors.push(this.describeAcceptedCheckNames("--check needs a value"));
       return new Set();
@@ -230,7 +230,7 @@ export class RunPlanService {
     options: Partial<CallidescopeCommandOptions>,
   ): RunModeSelection {
     const errors: string[] = [];
-    const names = this.readCheckNames(options.check, errors);
+    const names = this.readCheckNames(options, errors);
     const writes = options.write === true;
 
     if (writes && names.has(CHECK_REPORTS)) {
