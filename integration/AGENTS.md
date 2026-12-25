@@ -82,9 +82,9 @@ codometer once wrote into the description.
 A tool with a `baseline` entry (an artifact and a folder) compares bundle sizes
 with the one stored for `main`, which gives nothing else. When sizes were not
 compared, because there is no baseline, it could not be fetched, or the leg's
-build failed, one line under the report says so and why. That line also replaces
-the claim that nothing changes in an earlier comment. It alone creates no
-comment. The build's outcome arrives as `COMPARISON_BUILD_OUTCOME`, the build
+build failed, one line under the report says so and why. With an empty report, an
+earlier comment then says that nothing else the tool measures changed, above that
+line, in place of the claim that nothing changes. It alone creates no comment. The build's outcome arrives as `COMPARISON_BUILD_OUTCOME`, the build
 step's `outcome`; unset means nothing was built or it succeeded.
 
 A tool's leg is one `continuous-integration` matrix entry with `comparison:

@@ -147,12 +147,14 @@ export const composeComment = (
   tool: string,
   report: string,
   note: string,
-): string =>
-  fitReport(
-    report === "" && note === "" ? unchangedComment(tool) : report,
-    tool,
-    note,
-  );
+): string => {
+  // A note alone would not say which tool, or what became of the list.
+  const empty = note
+    ? `✅ Nothing else ${tool} measures changed.`
+    : unchangedComment(tool);
+
+  return fitReport(report || empty, tool, note);
+};
 
 /** Says why nothing was commented. */
 export const nothingChangedMessage = (tool: string, note: string): string =>

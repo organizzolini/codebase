@@ -43,6 +43,7 @@ const NOT_FETCHED =
   "⚠️ Sizes were not compared: `main`'s codometer baseline could not be fetched.";
 const BUILD_FAILED =
   "⚠️ Sizes may not all have been compared: this comparison's build failed.";
+const NOTHING_ELSE = "✅ Nothing else codometer measures changed.";
 const EARLIER = succeeded(
   JSON.stringify([
     { body: `${MARKER}\nold`, id: 11, user: { login: "github-actions[bot]" } },
@@ -468,6 +469,17 @@ describe(CommentComparisonService, () => {
     },
   );
 
+  it("gives the missing baseline as the reason when the build failed too", async () => {
+    expect.hasAssertions();
+
+    const { bodies } = await comment(
+      { [ARTIFACTS]: succeeded("null\n") },
+      { environment: { COMPARISON_BUILD_OUTCOME: "failure" } },
+    );
+
+    expect(bodies).toStrictEqual([`${MARKER}\n## Report\n\n${NO_BASELINE}`]);
+  });
+
   it("refuses a build outcome no step ends in", async () => {
     expect.hasAssertions();
 
@@ -498,7 +510,7 @@ describe(CommentComparisonService, () => {
         { environment, report: "" },
       );
 
-      expect(bodies).toStrictEqual([`${MARKER}\n${note}`]);
+      expect(bodies).toStrictEqual([`${MARKER}\n${NOTHING_ELSE}\n\n${note}`]);
     },
   );
 
