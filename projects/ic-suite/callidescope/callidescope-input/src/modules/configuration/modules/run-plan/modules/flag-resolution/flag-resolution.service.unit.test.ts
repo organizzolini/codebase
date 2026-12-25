@@ -24,9 +24,7 @@ describe(FlagResolutionService, () => {
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
       FlagResolutionService,
-      {
-        providers: [ConfigurationFileService],
-      },
+      { providers: [ConfigurationFileService] },
     );
 
     configurationService = await module.resolve(ConfigurationFileService);

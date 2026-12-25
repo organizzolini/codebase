@@ -150,9 +150,7 @@ describe(ProjectConfigurationService, () => {
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
       ProjectConfigurationService,
-      {
-        providers: [ConfigurationFileService],
-      },
+      { providers: [ConfigurationFileService] },
     );
 
     configurationService = await module.resolve(ConfigurationFileService);

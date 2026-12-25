@@ -692,8 +692,8 @@ describe("callidescope examples (integration)", () => {
       ).toStrictEqual([
         ["MutualRecursionService.traverse", false],
         ["MutualRecursionService.branch", true],
-        ["MutualRecursionService.leaf", true],
         ["MutualRecursionService.descend", true],
+        ["MutualRecursionService.leaf", true],
       ]);
     });
   });

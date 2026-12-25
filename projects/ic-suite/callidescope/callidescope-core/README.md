@@ -22,7 +22,7 @@ npm install --save-dev @callidescope/core
 - **`workspace`** — resolves which projects and files are in scope
 - **`callables`** — discovers the callable declarations
 - **`entry-points`** — resolves configured entry points
-- **`class-hierarchy`** — resolves interface members to concrete implementations, capped by `MAXIMUM_IMPLEMENTATION_CANDIDATES`
+- **`class-hierarchy`** — resolves interface members to implementations among the calling program's files, capped by `MAXIMUM_IMPLEMENTATION_CANDIDATES`
 - **`signatures`** — reads callable signatures
 - **`documentation`** — reads a callable's documentation comment
 - **`edges`** — resolves call sites to callee declarations

@@ -154,10 +154,7 @@ describe(AddressLookupService, () => {
     });
     expect(
       service.resolve({ address: "a.ts#Foo.bar", workspace }),
-    ).toStrictEqual({
-      id: "a#0",
-      kind: "resolved",
-    });
+    ).toStrictEqual({ id: "a#0", kind: "resolved" });
     expect(addressService.resolve).toHaveBeenCalledWith({
       address: "a.ts#Foo.bar",
       callablesById: located.callablesById,
@@ -337,10 +334,7 @@ describe(AddressLookupService, () => {
 
     expect(
       service.renderDepth({ addresses: ["a.ts#Foo.bar"], workspace }),
-    ).toStrictEqual({
-      failed: false,
-      report: "depth report",
-    });
+    ).toStrictEqual({ failed: false, report: "depth report" });
     expect(addressReportService.renderDepthReports).toHaveBeenCalledWith({
       format: "json",
       reports: [

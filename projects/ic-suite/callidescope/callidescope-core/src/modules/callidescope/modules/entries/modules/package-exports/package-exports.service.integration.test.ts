@@ -1,7 +1,8 @@
 import path from "node:path";
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { LoggerService } from "@codebase/observability";
 import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -16,6 +17,9 @@ import { PackageExportsService } from "./package-exports.service";
 const EXPORTS = {
   ".": { default: "./src/index.ts", types: "./src/index.ts" },
   "./features/*": "./src/features/*.ts",
+  "./features/internal/*": null,
+  "./features/switched-off": null,
+  "./loose": "./loose.ts",
   "./missing": "./src/missing.ts",
   "./nothing": null,
   "./package.json": "./package.json",
@@ -50,6 +54,7 @@ const SOURCES = {
     export { other };
   `,
   // Shapes that hold nothing callable, beside the few that do.
+  "loose.ts": "export function loose(): void {}",
   "src/edges.ts": `
     import { Root } from "./root";
     export { helper as again } from "./values";
@@ -62,7 +67,9 @@ const SOURCES = {
     export namespace grouped { export function inside(): void {} }
     export const spread = { ...{}, missing, unresolved: nothing };
   `,
+  "src/features/internal/secret.ts": "export function secret(): void {}",
   "src/features/nested/deep.ts": "export function deep(): void {}",
+  "src/features/switched-off.ts": "export function switchedOff(): void {}",
   "src/hidden.ts": "export function hidden(): void {}",
   "src/index.ts": `
     import { helper, shorthand } from "./values";
@@ -118,6 +125,7 @@ function writeProject(args: {
 describe(`${PackageExportsService.name} (integration)`, () => {
   const getRoot = useTemporaryDirectory("callidescope-exports");
   let exported: string[];
+  const warnings: unknown[] = [];
 
   beforeAll(async () => {
     const workspaceRoot = getRoot();
@@ -165,6 +173,12 @@ describe(`${PackageExportsService.name} (integration)`, () => {
       ownerByFilePath: programSet.ownerByFilePath,
       workspaceRoot,
     });
+    vi.spyOn(LoggerService.prototype, "warn").mockImplementation(
+      (_message, _context, metadata) => {
+        warnings.push(metadata);
+      },
+    );
+
     const ids = instance.collect({
       callablesById: collection.byId,
       workspaceRoot,
@@ -202,5 +216,11 @@ describe(`${PackageExportsService.name} (integration)`, () => {
         "anonymous",
       ].toSorted((first, second) => first.localeCompare(second)),
     );
+  });
+
+  it("warns about a file it names that the tsconfig leaves out", () => {
+    expect(warnings).toStrictEqual([
+      { file: "loose.ts", projectName: path.join("packages", "example") },
+    ]);
   });
 });

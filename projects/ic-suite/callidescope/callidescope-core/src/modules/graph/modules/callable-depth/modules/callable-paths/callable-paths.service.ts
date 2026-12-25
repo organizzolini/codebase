@@ -36,22 +36,22 @@ export class CallablePathsService {
   // 🔏 Private Methods
 
   /**
-   * Orders one component's members so the entered one comes first, matching how
-   * execution actually reached it.
+   * Orders one component's members by id, then rotates the entered one first.
+   * The order a walk met them depends on what else was measured.
    */
   private orderMembers(args: {
     enteredId: CallableId | undefined;
     memberIds: readonly CallableId[];
   }): readonly CallableId[] {
-    if (args.enteredId === undefined || args.memberIds.length <= 1) {
-      return args.memberIds;
-    }
-
-    const index = args.memberIds.indexOf(args.enteredId);
+    const sorted = args.memberIds.toSorted((first, second) =>
+      first.localeCompare(second),
+    );
+    const index =
+      args.enteredId === undefined ? 0 : sorted.indexOf(args.enteredId);
 
     return index <= 0
-      ? args.memberIds
-      : [...args.memberIds.slice(index), ...args.memberIds.slice(0, index)];
+      ? sorted
+      : [...sorted.slice(index), ...sorted.slice(0, index)];
   }
 
   /** Reads a callable's documentation and signature once, then remembers them. */

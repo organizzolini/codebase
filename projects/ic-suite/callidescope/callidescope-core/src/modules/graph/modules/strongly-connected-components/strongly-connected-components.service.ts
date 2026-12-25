@@ -152,8 +152,13 @@ export class StronglyConnectedComponentsService {
   }): ReadonlySet<number>[] {
     return args.memberIdsByComponent.map((members, componentId) => {
       const successors = new Set<number>();
+      // Depth ties go to the first successor, so the order must not depend on
+      // where the walk entered a cycle.
+      const ordered = members.toSorted((first, second) =>
+        String(first).localeCompare(String(second)),
+      );
 
-      for (const member of members) {
+      for (const member of ordered) {
         for (const successorId of args.graph.successorsByNode.get(member) ??
           []) {
           const target = args.componentIdByNode.get(successorId);

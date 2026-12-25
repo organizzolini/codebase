@@ -81,6 +81,13 @@ export class EdgesService {
         }),
       )
       .filter((calleeId): calleeId is CallableId => calleeId !== undefined)
+      .filter((calleeId) =>
+        this.canTrace({
+          callablesById: args.callablesById,
+          calleeId,
+          caller: args.caller,
+        }),
+      )
       .filter(
         (calleeId) =>
           !this.isExcludedCallee({
@@ -117,6 +124,25 @@ export class EdgesService {
     }
 
     return { edges, unresolved };
+  }
+
+  /**
+   * Whether a call may be followed into its callee's project. One no run can
+   * reach is refused in every run, or a wider run would measure deeper.
+   */
+  private canTrace(args: {
+    callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;
+    calleeId: CallableId;
+    caller: DiscoveredCallable;
+  }): boolean {
+    const project = args.callablesById.get(args.calleeId)?.projectProgram
+      .project;
+
+    return (
+      project !== undefined &&
+      (project.name === args.caller.node.projectName ||
+        this.workspaceService.isClosureDestination(project))
+    );
   }
 
   /** Records the function literals one call site passes as arguments. */
@@ -217,20 +243,18 @@ export class EdgesService {
     includeConstructorEdges: boolean;
     site: CallSite;
   }): ResolvedCallSite | undefined {
-    const { checker } = args.caller.projectProgram;
-
     if (ts.isNewExpression(args.site.expression)) {
       return args.includeConstructorEdges
         ? this.symbolResolutionService.resolveConstructor({
-            checker,
+            checker: args.caller.projectProgram.checker,
             expression: args.site.expression,
           })
         : undefined;
     }
 
     return this.symbolResolutionService.resolve({
-      checker,
       expression: args.site.expression,
+      projectProgram: args.caller.projectProgram,
     });
   }
 

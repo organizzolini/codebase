@@ -75,8 +75,8 @@ export { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./modules/classes/classes.con
 export { ClassesModule } from "./modules/classes/classes.module";
 export { ClassesService } from "./modules/classes/classes.service";
 export type {
-  BuildHierarchyArguments,
   ImplementationLookup,
+  ResolveImplementationsArguments,
 } from "./modules/classes/classes.types";
 export { ExternalService } from "./modules/classes/modules/external/external.service";
 export { GraphModule } from "./modules/graph/graph.module";

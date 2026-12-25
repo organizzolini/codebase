@@ -34,6 +34,150 @@ const LIBRARY_CONFIGURATION_PATH = path.join(
   PROJECT_CONFIGURATION,
 );
 
+/** A manifest handing out a project's barrel. */
+const EXPORTING_MANIFEST = JSON.stringify({ exports: "./src/index.ts" });
+
+/** A library whose interface only its own classes need to implement. */
+const PORT_LIBRARY = {
+  "package.json": EXPORTING_MANIFEST,
+  "src/index.ts": `
+    export interface Port { send(): void; }
+    export class Console implements Port { public send(): void {} }
+    export function publish(port: Port): void { port.send(); }
+  `,
+};
+
+/** A project whose one file imports the port library. */
+const PORT_CONSUMER = {
+  "src/index.ts": `
+    import { publish, Console } from "../../library/src/index";
+
+    export function start(): void { publish(new Console()); }
+  `,
+};
+
+/** Workspaces in which a neighbor once changed what a project measured. */
+const BESIDE_SHAPES: [string, Record<string, Record<string, string>>][] = [
+  [
+    "a caller of its constructor",
+    {
+      application: {
+        "src/index.ts": `
+          import { Client } from "../../library/src/index";
+
+          export function start(): Client { return new Client(); }
+        `,
+      },
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          export class Client { constructor() { connect(); } }
+          function connect(): void { dial(); }
+          function dial(): void {}
+        `,
+      },
+    },
+  ],
+  [
+    "a caller of its exported instance",
+    {
+      application: {
+        "src/index.ts": `
+          import { cache } from "../../library/src/index";
+
+          export function start(): void { cache.read(); }
+        `,
+      },
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          class Cache {
+            public read(): void { this.load(); }
+            private load(): void {}
+          }
+          export const cache = new Cache();
+        `,
+      },
+    },
+  ],
+  [
+    "an implementer it never imports",
+    {
+      adapter: {
+        "src/index.ts": `
+          import type { Port } from "../../library/src/index";
+
+          export class Http implements Port {
+            public send(): void { this.open(); }
+            private open(): void {}
+          }
+        `,
+      },
+      library: PORT_LIBRARY,
+    },
+  ],
+  [
+    "a type sharing a name with its own",
+    {
+      library: PORT_LIBRARY,
+      other: {
+        "src/index.ts": `
+          export interface Port { send(): void; }
+          export class Socket implements Port { public send(): void {} }
+        `,
+      },
+    },
+  ],
+  [
+    "programs that include its files again",
+    {
+      application: PORT_CONSUMER,
+      consumer: PORT_CONSUMER,
+      library: PORT_LIBRARY,
+    },
+  ],
+  [
+    "a caller entering its cycle elsewhere",
+    {
+      application: {
+        "src/index.ts": `
+          import { pang } from "../../library/src/index";
+
+          export function start(): void { pang(); }
+        `,
+      },
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          export function begin(): void { ping(); }
+          function ping(): void { pong(); }
+          function pong(): void { pang(); }
+          export function pang(): void { ping(); }
+        `,
+      },
+    },
+  ],
+  [
+    "a project nested inside it",
+    {
+      library: {
+        "package.json": EXPORTING_MANIFEST,
+        "src/index.ts": `
+          import { helper } from "./nested/src/helper";
+
+          export function run(): void { helper(); }
+        `,
+      },
+      "library/src/nested": {
+        "src/helper.ts": `
+          export function helper(): void { deeper(); }
+          function deeper(): void {}
+        `,
+      },
+    },
+  ],
+];
+
 /**
  * Adds a project whose tsconfig names a target TypeScript rejects, mirroring the unreadable
  * fixture in `codependix-examples`, beside the projects a run must trace.
@@ -1071,67 +1215,100 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     ).toStrictEqual([serviceId]);
   });
 
-  // 📦 A package's exports
+  // 📦 What is measured beside a project
 
-  it("measures a project the same, whatever is measured beside it", async () => {
-    const workspaceRoot = makeWorkspaceRoot("callidescope-beside");
-
-    writeProject({
-      name: "library",
-      sources: {
-        // Only `application` calls `open`, so without its export it would be
-        // a root alone and a frame under another's stack in a batch.
-        "src/index.ts": `
-          export class Repository {
-            public open(): void { this.connect(); }
-            private connect(): void {}
-          }
-          export function close(): void { drain(); }
-          function drain(): void {}
-        `,
-      },
+  /** Each project's report from a run measuring the named ones. */
+  async function readReports(
+    workspaceRoot: string,
+    names: readonly string[],
+  ): Promise<Map<string, ProjectReport>> {
+    // A service of its own, as a run of its own would have.
+    const { instance } = await buildTestingModule(CallidescopeService, {
+      imports: [...RUN_MODULES],
+    });
+    const outcome = await instance.trace({
+      configuration: buildConfiguration(),
+      configurationPath: WORKSPACE_CONFIGURATION_PATH,
+      directories: names.map((name) => path.join("packages", name)),
       workspaceRoot,
     });
-    writeFileTree(path.join(workspaceRoot, "packages", "library"), {
-      "package.json": JSON.stringify({ exports: "./src/index.ts" }),
+
+    return new Map(
+      outcome.result.projects.map((report) => [report.projectName, report]),
+    );
+  }
+
+  it.each(BESIDE_SHAPES)(
+    "measures a project the same beside %s",
+    async (_shape, projects) => {
+      const workspaceRoot = makeWorkspaceRoot("callidescope-beside");
+
+      for (const [name, sources] of Object.entries(projects)) {
+        const omitManifest = name.includes("/");
+        writeProject({ name, omitManifest, sources, workspaceRoot });
+      }
+
+      const names = Object.keys(projects).filter((name) => !name.includes("/"));
+      const reports: Map<string, ProjectReport>[] = [];
+
+      // Alone first, so no earlier run can have answered for a later one.
+      for (const name of names) {
+        reports.push(await readReports(workspaceRoot, [name]));
+      }
+
+      const whole = await readReports(workspaceRoot, []);
+      const reversed = await readReports(workspaceRoot, names.toReversed());
+
+      for (const [index, name] of names.entries()) {
+        const projectName = path.join("packages", name);
+        const beside = names.filter((other) => other !== name).slice(0, 1);
+        const batch = await readReports(workspaceRoot, [name, ...beside]);
+        const expected = reports[index]?.get(projectName);
+
+        expect(expected).toBeDefined();
+        expect(batch.get(projectName)).toStrictEqual(expected);
+        expect(whole.get(projectName)).toStrictEqual(expected);
+        expect(reversed.get(projectName)).toStrictEqual(expected);
+      }
+    },
+  );
+
+  it("follows no call into the root's own files or a project with no package.json", async () => {
+    const workspaceRoot = makeWorkspaceRoot("callidescope-unfollowed");
+    writeFileTree(workspaceRoot, {
+      "tools/tool.ts": "export function tool(): void {}\n",
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { noLib: true, target: "es2022" },
+        include: ["tools/**/*.ts"],
+      }),
     });
+    writeProjectConfiguration({ projectRoot: workspaceRoot });
     writeProject({
       name: "application",
       sources: {
-        "src/application.main.ts": `
-          import { close, Repository } from "../../library/src/index";
+        "src/index.ts": `
+          import { helper } from "../../settings/src/helper";
+          import { tool } from "../../../tools/tool";
 
-          export function bootstrap(repository: Repository): void {
-            repository.open();
-            close();
-          }
+          export function start(): void { helper(); tool(); own(); }
+          function own(): void {}
         `,
       },
       workspaceRoot,
     });
+    writeProject({
+      name: "settings",
+      omitManifest: true,
+      sources: { "src/helper.ts": "export function helper(): void {}\n" },
+      workspaceRoot,
+    });
 
-    const library = path.join("packages", "library");
-    const application = path.join("packages", "application");
-    const measured: (ProjectReport | undefined)[] = [];
+    for (const names of [["application"], []]) {
+      const reports = await readReports(workspaceRoot, names);
 
-    for (const directories of [[library], [library, application], []]) {
-      const outcome = await service.trace({
-        configuration: buildConfiguration(),
-        configurationPath: WORKSPACE_CONFIGURATION_PATH,
-        directories,
-        workspaceRoot,
-      });
-      measured.push(
-        outcome.result.projects.find(
-          (project) => project.projectName === library,
-        ),
-      );
+      expect(
+        reports.get(path.join("packages", "application"))?.summary,
+      ).toMatchObject({ edgeCount: 1, maximumDepth: 2 });
     }
-
-    expect(
-      measured[0]?.stacks.map((stack) => stack.entryPointKind),
-    ).toStrictEqual(["exported", "exported"]);
-    expect(measured[1]).toStrictEqual(measured[0]);
-    expect(measured[2]).toStrictEqual(measured[0]);
   });
 });

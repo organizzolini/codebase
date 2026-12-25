@@ -49,7 +49,7 @@ prints only the two findings it weighed:
 - **The summary's `Deepest stack` is not the number the verdict used.** A
   scoped run's counts cover the whole trace, dependency closure included. Take
   the number a verdict gives, never a summary line or a `🔬 Finished an
-  analysis` log line.
+analysis` log line.
 - **`## Read nothing of its own (0 files)` is a failure about the run**, not
   the code. See [gate-failures.md](../failure-modes/gate-failures.md).
 

@@ -113,10 +113,7 @@ describe(ConfigurationService, () => {
 
     await expect(
       service.resolveFormatOption(optionsWithoutFormat),
-    ).resolves.toStrictEqual({
-      config: "a.ts",
-      format: "mermaid",
-    });
+    ).resolves.toStrictEqual({ config: "a.ts", format: "mermaid" });
   });
 
   // The configuration already declares a format, so this one value is offered
@@ -126,9 +123,7 @@ describe(ConfigurationService, () => {
 
     await expect(
       service.resolveFormatOption(optionsWithoutFormat),
-    ).resolves.toStrictEqual({
-      config: "a.ts",
-    });
+    ).resolves.toStrictEqual({ config: "a.ts" });
     expect(promptRunner).not.toHaveBeenCalled();
   });
 

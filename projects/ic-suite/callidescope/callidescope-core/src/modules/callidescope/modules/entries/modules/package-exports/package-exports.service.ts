@@ -1,8 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 import ts from "typescript";
+
+import { LoggerService } from "@codebase/observability";
 
 import { ProgramService } from "../../../../../program/program.service";
 import { PACKAGE_MANIFEST_NAME } from "../../../../../workspace/workspace.constants";
@@ -18,6 +20,7 @@ import type {
   CollectExportsArguments,
   ExportWalk,
   ListExportedFilesArguments,
+  SubpathTarget,
 } from "./package-exports.types";
 import type { CallableId } from "@callidescope/interface";
 
@@ -33,7 +36,10 @@ export class PackageExportsService {
   constructor(
     private readonly programService: ProgramService,
     private readonly workspaceService: WorkspaceService,
-  ) {}
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.setContext(PackageExportsService.name);
+  }
 
   // 🔐 Private Fields
 
@@ -162,7 +168,7 @@ export class PackageExportsService {
 
   /** The source files a project's `exports` names, patterns expanded. */
   private listExportedFiles(args: ListExportedFilesArguments): string[] {
-    const { hasPackageManifest, root } = args.projectProgram.project;
+    const { hasPackageManifest, name, root } = args.projectProgram.project;
 
     if (!hasPackageManifest) {
       return [];
@@ -173,37 +179,37 @@ export class PackageExportsService {
       readFileSync(path.join(projectRoot, PACKAGE_MANIFEST_NAME), "utf8"),
     );
     const realRoot = this.programService.toRealPath(projectRoot);
-    const ownedPaths = [...args.projectProgram.ownedFilePaths].map((filePath) =>
-      path.relative(realRoot, filePath).split(path.sep).join("/"),
+    const owned = new Set(
+      [...args.projectProgram.ownedFilePaths].map((filePath) =>
+        path.relative(realRoot, filePath).split(path.sep).join("/"),
+      ),
     );
-
-    const files = this.listTargets(
+    const targets = this.listSubpaths(
       typeof manifest === "object" && manifest !== null && "exports" in manifest
         ? manifest.exports
         : undefined,
-    ).flatMap((target) => {
-      const relative = path.posix.normalize(target);
+    );
+    const files = new Set(
+      targets.flatMap((target) =>
+        this.matchTarget({ ...target, owned, targets }),
+      ),
+    );
 
-      if (!relative.includes("*")) {
-        return [relative];
-      }
-
-      // Node lets `*` span folders, which a glob would not.
-      const pattern = new RegExp(
-        `^${relative
-          .split("*")
-          .map((part) =>
-            part.replaceAll(REGULAR_EXPRESSION_SYNTAX, String.raw`\$&`),
-          )
-          .join(".*")}$`,
-      );
-
-      return ownedPaths.filter((ownedPath) => pattern.test(ownedPath));
-    });
-
-    return [...new Set(files)]
+    return [...files]
       .filter((file) => TYPESCRIPT_SOURCE_PATTERN.test(file))
-      .map((file) => path.join(projectRoot, file));
+      .flatMap((file) => {
+        const filePath = path.join(projectRoot, file);
+
+        if (!owned.has(file) && existsSync(filePath)) {
+          this.logger.warn(
+            "🔬 Skipped an exported file the tsconfig leaves out",
+            undefined,
+            { file, projectName: name },
+          );
+        }
+
+        return owned.has(file) ? [filePath] : [];
+      });
   }
 
   /** What one node of an export walk hands on to the next. */
@@ -263,6 +269,18 @@ export class PackageExportsService {
     });
   }
 
+  /** Each subpath an `exports` value offers, with every file path it names. */
+  private listSubpaths(exports: unknown): SubpathTarget[] {
+    const isSubpathMap =
+      typeof exports === "object" &&
+      exports !== null &&
+      Object.keys(exports).some((key) => key.startsWith("."));
+
+    return Object.entries(isSubpathMap ? { ...exports } : { ".": exports }).map(
+      ([subpath, value]) => ({ files: this.listTargets(value), subpath }),
+    );
+  }
+
   /** Every path an `exports` value names, under any subpath or condition. */
   private listTargets(value: unknown): string[] {
     if (typeof value === "string") {
@@ -291,6 +309,55 @@ export class PackageExportsService {
       : [];
   }
 
+  /**
+   * The files one subpath hands out. A pattern's match counts only where Node
+   * would resolve it through this subpath, not a narrower one.
+   */
+  private matchTarget(
+    args: SubpathTarget & {
+      owned: ReadonlySet<string>;
+      targets: readonly SubpathTarget[];
+    },
+  ): string[] {
+    const keys = args.targets.map((target) => target.subpath);
+    const matched: string[] = [];
+
+    for (const target of args.files) {
+      const relative = path.posix.normalize(target);
+
+      if (!relative.includes("*")) {
+        matched.push(relative);
+        continue;
+      }
+
+      // Node lets `*` span folders, which a glob would not.
+      const [first, ...rest] = relative
+        .split("*")
+        .map((part) =>
+          part.replaceAll(REGULAR_EXPRESSION_SYNTAX, String.raw`\$&`),
+        );
+      const pattern = new RegExp(
+        `^${String(first)}(.*)${rest.join(String.raw`\1`)}$`,
+      );
+
+      for (const file of args.owned) {
+        const captured = pattern.exec(file)?.[1];
+
+        if (
+          captured !== undefined &&
+          this.resolveSubpath(
+            args.subpath.replace("*", () => captured),
+            keys,
+          ) === args.subpath
+        ) {
+          matched.push(file);
+        }
+      }
+    }
+
+    return matched;
+  }
+
   /** The class another extends, when its source can be read. */
   private readBaseClass(
     walk: ExportWalk,
@@ -314,6 +381,31 @@ export class PackageExportsService {
       ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static;
 
     return member.name && `${String(isStatic)} ${member.name.getText()}`;
+  }
+
+  /** The `exports` key Node answers a subpath with: exact, else narrowest. */
+  private resolveSubpath(
+    subpath: string,
+    keys: readonly string[],
+  ): string | undefined {
+    return keys.includes(subpath)
+      ? subpath
+      : keys
+          .filter((key) => {
+            const [prefix = "", suffix] = key.split("*");
+
+            return (
+              suffix !== undefined &&
+              subpath.length >= key.length &&
+              subpath.startsWith(prefix) &&
+              subpath.endsWith(suffix)
+            );
+          })
+          .toSorted(
+            (first, second) =>
+              second.indexOf("*") - first.indexOf("*") ||
+              second.length - first.length,
+          )[0];
   }
 
   // 🌎 Public Methods

@@ -69,6 +69,28 @@ describe(StronglyConnectedComponentsService, () => {
     );
   });
 
+  it("breaks a depth tie the same way, wherever a walk entered a cycle", () => {
+    const pairs: [string, string][] = [
+      ["a", "b"],
+      ["b", "a"],
+      ["a", "x"],
+      ["b", "y"],
+    ];
+    const chosen = ["a", "b"].map((entered) => {
+      const condensed = condense({ ids: [entered, "a", "b", "x", "y"], pairs });
+      const cycle = condensed.componentIdByNode.get("a") ?? 0;
+      const { byComponent } = new GraphDepthService().measure({
+        condensed,
+        graph: { successorsByNode: new Map<string, string[]>() },
+      });
+      const deepest = byComponent[cycle]?.deepestSuccessor ?? 0;
+
+      return condensed.memberIdsByComponent[deepest];
+    });
+
+    expect(chosen).toStrictEqual([["x"], ["x"]]);
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       StronglyConnectedComponentsService,

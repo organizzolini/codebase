@@ -586,6 +586,11 @@ Structural matching is not optional: classes here routinely satisfy an interface
 without writing `implements`, and its members are usually arrow-typed properties
 rather than method signatures. A nominal-only index finds none of them.
 
+Only classes in the files the calling project compiles are candidates, so a port
+call does not reach an adapter that project never imports.
+A call into the workspace root's own files, or into a project with no
+`package.json`, is not followed from another project.
+
 ## Recursion
 
 Cycles are collapsed before depth is measured, so a mutually recursive cluster

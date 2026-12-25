@@ -14,6 +14,7 @@ import {
 import { PackageExportsService } from "./modules/package-exports/package-exports.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
+import type { CallableAddressResolution } from "../../../callables/modules/address/address.types";
 import type {
   ClassificationPassArguments,
   EntryPoint,
@@ -155,23 +156,25 @@ export class EntriesService {
     return [[undefined, args.entryPoints], ...args.entryPointsByProject];
   }
 
-  /** Roots whatever neither a rule nor a declaration claimed, and nothing calls. */
+  /** Roots whatever nothing claimed, and nothing in its own project calls. */
   private promoteOrphans(args: ClassificationPassArguments): void {
-    for (const callable of args.resolveArguments.callablesById.values()) {
-      const callers =
-        args.resolveArguments.graph.callerIdsByCallee.get(callable.node.id) ??
-        [];
+    const { callablesById, graph } = args.resolveArguments;
+
+    for (const callable of callablesById.values()) {
+      const { id, projectName } = callable.node;
+      // Another project's call would make this depend on what is measured.
+      const isCalled = (graph.callerIdsByCallee.get(id) ?? []).some(
+        (callerId) =>
+          callablesById.get(callerId)?.node.projectName === projectName,
+      );
 
       if (
-        !args.claimed.has(callable.node.id) &&
-        callers.length === 0 &&
+        !args.claimed.has(id) &&
+        !isCalled &&
         this.readRules(args, callable).includeOrphans
       ) {
-        args.entryPoints.push({
-          callableId: callable.node.id,
-          kind: "orphan-root",
-        });
-        args.claimed.add(callable.node.id);
+        args.entryPoints.push({ callableId: id, kind: "orphan-root" });
+        args.claimed.add(id);
       }
     }
   }
@@ -206,6 +209,53 @@ export class EntriesService {
   }
 
   /**
+   * Resolves an address among its declaring project's callables, refusing one
+   * that names another project's.
+   */
+  private resolveAddress(
+    args: EntryPointPassArguments & {
+      address: string;
+      projectName: string | undefined;
+    },
+  ): CallableAddressResolution {
+    const { callablesById, workspaceRoot } = args.resolveArguments;
+    const { address, projectName } = args;
+    const resolveIn = (
+      candidates: typeof callablesById,
+    ): CallableAddressResolution =>
+      this.addressService.resolve({
+        address,
+        callablesById: candidates,
+        workspaceRoot,
+      });
+
+    if (projectName === undefined) {
+      return resolveIn(callablesById);
+    }
+
+    const own = resolveIn(
+      new Map(
+        [...callablesById].filter(
+          ([, callable]) => callable.node.projectName === projectName,
+        ),
+      ),
+    );
+
+    if (own.kind !== "not-found") {
+      return own;
+    }
+
+    const elsewhere = resolveIn(callablesById);
+
+    return elsewhere.kind === "resolved"
+      ? {
+          kind: "invalid",
+          reason: `"${address}" names a callable of ${String(callablesById.get(elsewhere.id)?.node.projectName)}. A project's addresses may only name its own callables, so declare it in that project's configuration.`,
+        }
+      : own;
+  }
+
+  /**
    * Roots one declared address, or reports why it named no single callable.
    * Roots are deduplicated by callable, never by the address text.
    */
@@ -215,11 +265,7 @@ export class EntriesService {
       projectName: string | undefined;
     },
   ): undefined | UnresolvedEntryPointAddress {
-    const resolution = this.addressService.resolve({
-      address: args.address,
-      callablesById: args.resolveArguments.callablesById,
-      workspaceRoot: args.resolveArguments.workspaceRoot,
-    });
+    const resolution = this.resolveAddress(args);
 
     if (resolution.kind !== "resolved") {
       return {

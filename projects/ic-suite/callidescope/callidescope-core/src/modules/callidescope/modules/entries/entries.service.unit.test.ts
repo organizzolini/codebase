@@ -681,6 +681,36 @@ describe(EntriesService, () => {
     expect(collection.unresolvedAddresses[0]?.resolution.kind).toBe("invalid");
   });
 
+  it("refuses an address naming another project's callable", () => {
+    const address = "packages/example/src/foo.service.ts#FooService.bar";
+    const collection = resolveDescribedEntries({
+      callables: [
+        buildDiscoveredCallable({
+          displayName: "FooService.bar",
+          id: "packages/example/src/foo.service.ts#0",
+          location: buildSourceLocation({
+            filePath: "packages/example/src/foo.service.ts",
+          }),
+        }),
+      ],
+      entryPointsByProject: new Map([
+        ["other", buildRules({ addresses: [address] })],
+      ]),
+    });
+
+    expect(collection.entryPoints).toStrictEqual([]);
+    expect(collection.unresolvedAddresses).toStrictEqual([
+      {
+        address,
+        projectName: "other",
+        resolution: {
+          kind: "invalid",
+          reason: `"${address}" names a callable of example. A project's addresses may only name its own callables, so declare it in that project's configuration.`,
+        },
+      },
+    ]);
+  });
+
   it("names the project whose own configuration declared the address", () => {
     const collection = resolveDescribedEntries({
       callables: [buildDiscoveredCallable()],

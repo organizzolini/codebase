@@ -25,3 +25,9 @@ export interface ListExportedFilesArguments {
   readonly projectProgram: ProjectProgram;
   readonly workspaceRoot: string;
 }
+
+/** One `exports` subpath and the file paths it names, none when closed. */
+export interface SubpathTarget {
+  readonly files: readonly string[];
+  readonly subpath: string;
+}

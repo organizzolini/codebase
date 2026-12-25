@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
-import { buildFixtureProgram } from "../../../../../../../testing/programs";
-import { ClassesService } from "../../../../../classes/classes.service";
+import {
+  buildFixtureHierarchy,
+  buildFixtureProgram,
+} from "../../../../../../../testing/programs";
 import { ExternalService } from "../../../../../classes/modules/external/external.service";
 import { EXTERNAL_CALL } from "../../edges.constants";
 
@@ -49,9 +51,7 @@ function resolveFirstCall(source: string): ResolvedCallSite {
     workspaceRoot: "/workspace",
   });
 
-  const hierarchy = new ClassesService(external);
-
-  hierarchy.build({ programs: [projectProgram] });
+  const hierarchy = buildFixtureHierarchy(external);
 
   const subject = new SymbolResolutionService(hierarchy, external);
   const call = findNode(
@@ -63,7 +63,7 @@ function resolveFirstCall(source: string): ResolvedCallSite {
     throw new Error("No call expression in the fixture");
   }
 
-  return subject.resolve({ checker: projectProgram.checker, expression: call });
+  return subject.resolve({ expression: call, projectProgram });
 }
 
 /** Resolves the first `new` expression in an in-memory source file. */
@@ -79,7 +79,7 @@ function resolveFirstConstruction(source: string): ResolvedCallSite {
   });
 
   const subject = new SymbolResolutionService(
-    new ClassesService(external),
+    buildFixtureHierarchy(external),
     external,
   );
   const construction = findNode(
@@ -132,9 +132,7 @@ describe(SymbolResolutionService, () => {
       workspaceRoot: "/workspace",
     });
 
-    const hierarchy = new ClassesService(external);
-
-    hierarchy.build({ programs: [projectProgram] });
+    const hierarchy = buildFixtureHierarchy(external);
 
     const subject = new SymbolResolutionService(hierarchy, external);
     const call = findNode(
@@ -146,9 +144,9 @@ describe(SymbolResolutionService, () => {
       throw new Error("No call expression in the fixture");
     }
 
-    expect(
-      subject.resolve({ checker: projectProgram.checker, expression: call }),
-    ).toStrictEqual(EXTERNAL_CALL);
+    expect(subject.resolve({ expression: call, projectProgram })).toStrictEqual(
+      EXTERNAL_CALL,
+    );
   });
 
   it("follows a call through an arrow-typed class property", () => {

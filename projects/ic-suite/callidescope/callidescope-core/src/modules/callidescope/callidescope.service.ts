@@ -3,7 +3,6 @@ import { ProjectReportsService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import { CallablesService } from "../callables/callables.service";
-import { ClassesService } from "../classes/classes.service";
 import { ExternalService } from "../classes/modules/external/external.service";
 import { GraphService } from "../graph/graph.service";
 import { ProgramService } from "../program/program.service";
@@ -55,7 +54,6 @@ export class CallidescopeService {
 
   constructor(
     private readonly callablesService: CallablesService,
-    private readonly classHierarchyService: ClassesService,
     private readonly entryPointsService: EntriesService,
     private readonly externalService: ExternalService,
     private readonly fileFilterService: FileFilterService,
@@ -116,6 +114,17 @@ export class CallidescopeService {
     return rootGroups;
   }
 
+  /** Teaches the external service what the programs own. */
+  private configureExternal(args: {
+    programSet: ProgramSet;
+    workspaceRoot: string;
+  }): void {
+    this.externalService.configure({
+      ownedFilePaths: new Set(args.programSet.ownerByFilePath.keys()),
+      workspaceRoot: args.workspaceRoot,
+    });
+  }
+
   /**
    * Collects every callable, before analysis. Both `trace` and `locate` read the same
    * declarations, so an address resolves against the files a gated run measures.
@@ -138,7 +147,7 @@ export class CallidescopeService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    this.indexClasses({ programSet, workspaceRoot: args.workspaceRoot });
+    this.configureExternal({ programSet, workspaceRoot: args.workspaceRoot });
 
     const collection = this.callablesService.collect({
       fileFilter: this.fileFilterService.buildProjectFileFilter({
@@ -240,18 +249,6 @@ export class CallidescopeService {
       deepStacks: this.projectReportsService.findDeepStacks(args),
       wideCallables: this.projectReportsService.findWideCallables(args),
     };
-  }
-
-  /** Teaches the external and class-hierarchy services what the programs own. */
-  private indexClasses(args: {
-    programSet: ProgramSet;
-    workspaceRoot: string;
-  }): void {
-    this.externalService.configure({
-      ownedFilePaths: new Set(args.programSet.ownerByFilePath.keys()),
-      workspaceRoot: args.workspaceRoot,
-    });
-    this.classHierarchyService.build({ programs: args.programSet.programs });
   }
 
   /**

@@ -33,6 +33,10 @@ was never pointed at. That is the closure, not a leak.
 | `list.map(callback)`  | The callback as its own frame; `map` itself is external    |
 | `target[key]()`       | Nothing; recorded as unfollowable                          |
 
+- **Only the caller's own program supplies implementations**: a port call does
+  not reach an adapter the calling project never imports.
+- **The workspace root and projects without a `package.json`** are not traced
+  into from other projects.
 - **Structural matching is not optional**: classes satisfy interfaces without
   `implements`. A caller list may therefore include a class that never calls
   the callable at runtime. The cap is a fixed constant; an implausibly wide

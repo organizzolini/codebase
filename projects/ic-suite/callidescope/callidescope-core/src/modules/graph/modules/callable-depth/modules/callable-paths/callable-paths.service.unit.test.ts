@@ -312,6 +312,35 @@ describe(CallablePathsService, () => {
     ]);
   });
 
+  it("orders a cycle it merely reaches by id, however a walk met it", () => {
+    const frames = new CallablePathsService(
+      new DocumentationService(),
+      new SignaturesService(),
+    ).buildDeepestPath({
+      callablesById: buildCallables(["first", "second"]),
+      condensed: {
+        componentIdByNode: new Map([["outside", 0]]),
+        memberIdsByComponent: [["second", "first"]],
+        successorsByComponent: [new Set()],
+      },
+      entryPointId: "outside",
+      measurement: {
+        byComponent: [
+          {
+            deepestSuccessor: undefined,
+            depth: 2,
+            reachesUnresolved: false,
+          },
+        ],
+      },
+    });
+
+    expect(frames.map((frame) => frame.displayName)).toStrictEqual([
+      "first",
+      "second",
+    ]);
+  });
+
   it("returns nothing for a callable the graph never saw", () => {
     expect(
       buildPath({ entryPointId: "missing", ids: ["a"], pairs: [] }),

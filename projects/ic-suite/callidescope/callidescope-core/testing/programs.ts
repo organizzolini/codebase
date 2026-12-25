@@ -39,6 +39,20 @@ export interface FixtureServices {
   readonly workspace: WorkspaceService;
 }
 
+/** A class-hierarchy service wired to a real program service. */
+export function buildFixtureHierarchy(
+  external: ExternalService,
+): ClassesService {
+  return new ClassesService(
+    external,
+    new ProgramService(
+      new CompilerHostService(),
+      createMock<LoggerService>(),
+      new WorkspaceService(createMock<LoggerService>()),
+    ),
+  );
+}
+
 /**
  * Builds a real program over in-memory files. `noLib` keeps tests fast and focused,
  * since each graph would otherwise fill with standard-library frames.
@@ -113,13 +127,12 @@ export function buildFixtureServices(args: {
     workspace,
   );
   const external = new ExternalService();
-  const hierarchy = new ClassesService(external);
+  const hierarchy = buildFixtureHierarchy(external);
 
   external.configure({
     ownedFilePaths: args.projectProgram.ownedFilePaths,
     workspaceRoot: FIXTURE_ROOT,
   });
-  hierarchy.build({ programs: [args.projectProgram] });
 
   return {
     callables: new CallablesService(identity, programService, workspace),

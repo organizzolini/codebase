@@ -135,7 +135,6 @@ function buildSubject(args: {
 
   return new CallidescopeService(
     args.fixture.callables,
-    args.fixture.hierarchy,
     args.entryPointsService ??
       new EntriesService(
         new AddressService(),

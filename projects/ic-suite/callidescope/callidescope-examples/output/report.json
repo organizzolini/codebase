@@ -10733,18 +10733,18 @@
               }
             },
             {
-              "displayName": "MutualRecursionService.leaf",
+              "displayName": "MutualRecursionService.descend",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "Third of the three, which calls back to the first.",
+                "summary": "First of the three, and the way into the cycle.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts#766",
+              "id": "projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts#619",
               "isCycle": true,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts",
-                "line": 25
+                "line": 20
               },
               "signature": {
                 "parameters": [
@@ -10760,18 +10760,18 @@
               }
             },
             {
-              "displayName": "MutualRecursionService.descend",
+              "displayName": "MutualRecursionService.leaf",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "First of the three, and the way into the cycle.",
+                "summary": "Third of the three, which calls back to the first.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts#619",
+              "id": "projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts#766",
               "isCycle": true,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-examples/examples/stacks/mutual-recursion/mutual-recursion.ts",
-                "line": 20
+                "line": 25
               },
               "signature": {
                 "parameters": [
@@ -16233,7 +16233,7 @@
       "summary": {
         "callableCount": 111,
         "cyclicComponentCount": 0,
-        "edgeCount": 136,
+        "edgeCount": 132,
         "entryPointCount": 23,
         "fileCount": 29,
         "maximumDepth": 7,
@@ -16305,8 +16305,8 @@
   "summary": {
     "callableCount": 378,
     "cyclicComponentCount": 3,
-    "edgeCount": 357,
-    "entryPointCount": 143,
+    "edgeCount": 353,
+    "entryPointCount": 154,
     "fileCount": 182,
     "maximumDepth": 8,
     "projectCount": 9,

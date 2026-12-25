@@ -539,9 +539,7 @@ describe(CallidescopeCommand, () => {
     expect(logger.error).toHaveBeenCalledWith(
       "🔬 Rejected the command line",
       undefined,
-      {
-        reason: buildUnknownCommandMessage("deep"),
-      },
+      { reason: buildUnknownCommandMessage("deep") },
     );
   });
 
@@ -551,10 +549,7 @@ describe(CallidescopeCommand, () => {
     expect(logger.debug).toHaveBeenCalledWith(
       "🔬 Starting a call-stack trace",
       undefined,
-      {
-        format: undefined,
-        workspaceRoot: process.cwd(),
-      },
+      { format: undefined, workspaceRoot: process.cwd() },
     );
   });
 
@@ -564,9 +559,7 @@ describe(CallidescopeCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Tracing a workspace",
       undefined,
-      {
-        workspaceRoot: process.cwd(),
-      },
+      { workspaceRoot: process.cwd() },
     );
   });
 
@@ -595,11 +588,7 @@ describe(CallidescopeCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Finished a call-stack trace",
       undefined,
-      {
-        deepStackCount: 1,
-        staleReportCount: 0,
-        wideCallableCount: 0,
-      },
+      { deepStackCount: 1, staleReportCount: 0, wideCallableCount: 0 },
     );
   });
 
@@ -1356,9 +1345,7 @@ describe(CallidescopeCommand, () => {
       1,
       "🔬 Tracing a workspace",
       undefined,
-      {
-        workspaceRoot: process.cwd(),
-      },
+      { workspaceRoot: process.cwd() },
     );
     expect(logger.info).toHaveBeenNthCalledWith(
       2,

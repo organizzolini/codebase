@@ -12,6 +12,7 @@ import {
   TOO_MANY_IMPLEMENTATIONS_CALL,
 } from "../../edges.constants";
 
+import type { ProjectProgram } from "../../../../../program/program.types";
 import type { ResolvedCallSite } from "../../edges.types";
 
 /**
@@ -153,6 +154,7 @@ export class SymbolResolutionService {
   private resolveSymbol(args: {
     callee: ts.Expression;
     checker: ts.TypeChecker;
+    projectProgram: ProjectProgram;
     symbol: ts.Symbol;
   }): ResolvedCallSite {
     const resolved = this.unwrapAlias({
@@ -195,6 +197,7 @@ export class SymbolResolutionService {
           checker: args.checker,
           declaration: abstract,
           memberName: resolved.getName(),
+          projectProgram: args.projectProgram,
         });
   }
 
@@ -203,6 +206,7 @@ export class SymbolResolutionService {
     checker: ts.TypeChecker;
     declaration: ts.Declaration;
     memberName: string;
+    projectProgram: ProjectProgram;
   }): ResolvedCallSite {
     const owner = this.readOwner(args.declaration);
     const ownerSymbol =
@@ -217,8 +221,8 @@ export class SymbolResolutionService {
     const lookup = this.classHierarchyService.resolveImplementations({
       checker: args.checker,
       memberName: args.memberName,
-      ownerName: owner.name.text,
       ownerSymbol,
+      projectProgram: args.projectProgram,
     });
 
     if (lookup.exceededCandidateLimit) {
@@ -250,9 +254,10 @@ export class SymbolResolutionService {
 
   /** Resolves a call expression to every declaration it can reach. */
   public resolve(args: {
-    checker: ts.TypeChecker;
     expression: ts.CallExpression;
+    projectProgram: ProjectProgram;
   }): ResolvedCallSite {
+    const { checker } = args.projectProgram;
     const callee = args.expression.expression;
 
     if (
@@ -268,7 +273,7 @@ export class SymbolResolutionService {
       return DYNAMIC_CALL;
     }
 
-    const symbol = args.checker.getSymbolAtLocation(nameNode);
+    const symbol = checker.getSymbolAtLocation(nameNode);
 
     if (symbol === undefined) {
       return NO_SYMBOL_CALL;
@@ -276,7 +281,8 @@ export class SymbolResolutionService {
 
     return this.resolveSymbol({
       callee,
-      checker: args.checker,
+      checker,
+      projectProgram: args.projectProgram,
       symbol,
     });
   }
