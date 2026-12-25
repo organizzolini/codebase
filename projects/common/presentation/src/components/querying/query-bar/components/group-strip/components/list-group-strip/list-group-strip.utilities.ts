@@ -88,14 +88,10 @@ export function toLevelLimit(
             ))
       );
     },
-    reason: [
-      ...(groupingLevels === undefined
-        ? []
-        : [`Level limit for this grouping: ${groupingLevels}.`]),
-      ...(groupingFilters === undefined
-        ? []
-        : [`Filter limit reached for this grouping: ${groupingFilters}.`]),
-    ].join(" "),
+    reason: `Most this grouping takes: ${[
+      ...(groupingLevels === undefined ? [] : [`levels ${groupingLevels}`]),
+      ...(groupingFilters === undefined ? [] : [`filters ${groupingFilters}`]),
+    ].join(", ")}.`,
   };
 }
 

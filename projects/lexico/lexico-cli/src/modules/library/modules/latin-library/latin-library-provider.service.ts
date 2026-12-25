@@ -8,6 +8,7 @@ import _ from "lodash";
 import { Author, Text } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { LibraryService } from "../../library.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
@@ -30,6 +31,7 @@ export class LatinLibraryProviderService {
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
     private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
   ) {
     this.logger.setContext(LatinLibraryProviderService.name);
   }
@@ -310,6 +312,7 @@ export class LatinLibraryProviderService {
         total,
       });
     } catch (error) {
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
       library.kept.add(this.toKey(work, author));
       this.logger.error("📕 Failed fetching work", describeError(error), {
         textSlug,

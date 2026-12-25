@@ -14,7 +14,10 @@ describe(CorsService, () => {
   it("allows every origin when the wildcard is listed", () => {
     expect.hasAssertions();
 
-    expect(new CorsService().getOptions(["*"])).toStrictEqual({ origin: "*" });
+    expect(new CorsService().getOptions(["*"])).toStrictEqual({
+      maxAge: 600,
+      origin: "*",
+    });
   });
 
   it("allows only the listed origins otherwise", () => {
@@ -22,12 +25,18 @@ describe(CorsService, () => {
 
     expect(
       new CorsService().getOptions(["https://app.example.com"]),
-    ).toStrictEqual({ origin: ["https://app.example.com"] });
+    ).toStrictEqual({
+      maxAge: 600,
+      origin: ["https://app.example.com"],
+    });
   });
 
   it("allows no origin when none are listed", () => {
     expect.hasAssertions();
 
-    expect(new CorsService().getOptions([])).toStrictEqual({ origin: [] });
+    expect(new CorsService().getOptions([])).toStrictEqual({
+      maxAge: 600,
+      origin: [],
+    });
   });
 });

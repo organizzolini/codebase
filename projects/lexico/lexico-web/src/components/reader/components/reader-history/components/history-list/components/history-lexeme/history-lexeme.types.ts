@@ -1,11 +1,12 @@
 import type { LexemeResult } from "../../../../../../../lexeme-card/lexeme-card.types";
-import type { getHistoryLexemeInputSchema } from "./history-lexeme-api.constants";
-import type * as z from "zod/mini";
 
 // 🏷️ Types
 
 /** What getHistoryLexeme is called with. */
-export type HistoryLexemeInput = z.infer<typeof getHistoryLexemeInputSchema>;
+export interface HistoryLexemeInput {
+  lexemeId?: null | string | undefined;
+  word: string;
+}
 
 /** Where loading the entry's lexeme stands. */
 export type HistoryLexemeState =

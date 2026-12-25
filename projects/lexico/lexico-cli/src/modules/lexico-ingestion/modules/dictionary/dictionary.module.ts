@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { IngestionRunModule } from "../../../ingestion-run/ingestion-run.module";
 import { LexemesModule } from "../../../lexemes/lexemes.module";
 import { FormsModule } from "../../../lexemes/modules/forms/forms.module";
 import { PrincipalPartsModule } from "../../../lexemes/modules/principal-parts/principal-parts.module";
@@ -21,6 +22,7 @@ import { DictionaryCommand } from "./dictionary.command";
   exports: [DictionaryCommand],
   imports: [
     IngestionOptionsModule,
+    IngestionRunModule,
     FormsModule,
     LexemeFrequencyModule,
     LexemesModule,

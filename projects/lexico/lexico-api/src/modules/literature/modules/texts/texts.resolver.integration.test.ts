@@ -24,6 +24,10 @@ import {
 } from "../../../../../testing/literature/relay-connection-walk";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
+import {
+  type LineType,
+  TextLinesArguments,
+} from "../lines/modules/line-queries/line-queries.entities";
 
 import {
   TextArguments,
@@ -33,7 +37,6 @@ import {
 } from "./modules/text-queries/text-queries.entities";
 import { TextsResolver } from "./texts.resolver";
 
-import type { LineType } from "../lines/modules/line-queries/line-queries.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -72,7 +75,7 @@ describe("texts resolver integration suite", () => {
   async function linesOf(text: Text): Promise<Connection<LineType>> {
     return resolver.linesForText(
       toTextType(text),
-      Object.assign(new PaginationArguments(), {}),
+      Object.assign(new TextLinesArguments(), {}),
     );
   }
 
@@ -417,6 +420,108 @@ describe("texts resolver integration suite", () => {
         edges: [],
         totalCount: 0,
       });
+    });
+  });
+
+  describe("lines through a given line", () => {
+    /** Pages the proem's lines and reports their indexes and the page flags. */
+    async function proemLines(page: {
+      after?: null | string | undefined;
+      first?: number;
+      throughIndex?: number;
+    }): Promise<{
+      endCursor: null | string | undefined;
+      hasNextPage: boolean;
+      indexes: number[];
+    }> {
+      const lines = await resolver.linesForText(
+        toTextType(catalog.proem),
+        Object.assign(new TextLinesArguments(), page),
+      );
+      return {
+        endCursor: lines.pageInfo.endCursor,
+        hasNextPage: lines.pageInfo.hasNextPage,
+        indexes: nodesIn(lines).map((line) => line.index),
+      };
+    }
+
+    it("runs a page on until it includes the line, and continues from there", async () => {
+      expect.hasAssertions();
+
+      const through = await proemLines({ first: 1, throughIndex: 1 });
+      const next = await proemLines({ after: through.endCursor, first: 1 });
+
+      expect(through).toMatchObject({ hasNextPage: true, indexes: [0, 1] });
+      expect(next).toMatchObject({ hasNextPage: false, indexes: [2] });
+    });
+
+    it("runs a page after a cursor on through a later line", async () => {
+      expect.hasAssertions();
+
+      const first = await proemLines({ first: 1 });
+
+      await expect(
+        proemLines({ after: first.endCursor, first: 1, throughIndex: 2 }),
+      ).resolves.toMatchObject({ hasNextPage: false, indexes: [1, 2] });
+    });
+
+    it("returns the whole text for a line past its end", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        proemLines({ first: 1, throughIndex: 99 }),
+      ).resolves.toMatchObject({
+        hasNextPage: false,
+        indexes: [0, 1, 2],
+      });
+    });
+
+    it("keeps the page for no line, an earlier line, or a negative one", async () => {
+      expect.hasAssertions();
+
+      const pages = await Promise.all([
+        proemLines({ first: 2 }),
+        proemLines({ first: 2, throughIndex: 0 }),
+        proemLines({ first: 2, throughIndex: -1 }),
+      ]);
+
+      expect(pages.map((page) => page.indexes)).toStrictEqual([
+        [0, 1],
+        [0, 1],
+        [0, 1],
+      ]);
+    });
+
+    it("takes the last lines of a page run on through a line", async () => {
+      expect.hasAssertions();
+
+      const page = await resolver.linesForText(
+        toTextType(catalog.proem),
+        Object.assign(new TextLinesArguments(), {
+          first: 1,
+          last: 1,
+          throughIndex: 2,
+        }),
+      );
+
+      expect(nodesIn(page).map((line) => line.index)).toStrictEqual([2]);
+      expect(page.pageInfo.hasPreviousPage).toBe(true);
+    });
+
+    it("answers each line asked for in one batch with its own page", async () => {
+      expect.hasAssertions();
+
+      const pages = await Promise.all([
+        proemLines({ first: 1, throughIndex: 1 }),
+        proemLines({ first: 1, throughIndex: 2 }),
+        proemLines({ first: 1 }),
+      ]);
+
+      expect(pages.map((page) => page.indexes)).toStrictEqual([
+        [0, 1],
+        [0, 1, 2],
+        [0],
+      ]);
     });
   });
 });

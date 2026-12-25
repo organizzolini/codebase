@@ -1,27 +1,20 @@
 import {
+  clientInputs,
   codometerConfiguration,
   directoryLimits,
 } from "@codebase/configuration/codometer.config";
-
-// 🎯 Targets
-
-/** What every target below measures, and how. */
-const analyses = ["size"] as const;
-
-/** Compression every measured size is reported after. */
-const compression = "gzip";
 
 /**
  * What this application is measured by.
  *
  * It overrides `inputs` because its build does not compile to one tree: the
- * four below partition it rather than overlapping, so the totals in the pull
- * request report add up. The entry chunk is what every visitor downloads, the
- * route chunks are what they download on navigation, and the server output
- * never reaches the browser at all but still shows cold-start cost. Measuring
- * only the entry chunk — as this configuration once did — reported 120 KB of a
- * 372 KB build. A single derived `**\/*.js` target would also miss the CSS
- * entirely.
+ * shared inputs partition what the browser downloads rather than overlapping, so
+ * the totals in the pull request report add up. The entry chunk is what every
+ * visitor downloads, and the route chunks are what they download on navigation.
+ * The build's `dist/server` only draws the shell and is never shipped, so it is
+ * not measured. Measuring only the entry chunk — as this configuration once did
+ * — reported 120 KB of a 372 KB build. A single derived `**\/*.js` target would
+ * also miss the CSS entirely.
  *
  * Everything else — the convention counters, the Python command — is spread in
  * from the shared configuration rather than restated. Before this file did so it
@@ -35,37 +28,11 @@ const compression = "gzip";
  */
 export default {
   ...codometerConfiguration,
-  inputs: [
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/assets/index-*.js"],
-      name: "Client entry JavaScript",
-    },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/**/*.js", "!dist/client/assets/index-*.js"],
-      name: "Client route JavaScript",
-    },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/client/**/*.css"],
-      name: "Client CSS",
-    },
-    {
-      analyses: [...analyses],
-      compression,
-      include: ["dist/server/**/*.js"],
-      name: "Server JavaScript",
-    },
-  ],
+  inputs: clientInputs,
   limits: [
     ...directoryLimits,
     { metric: "Client entry JavaScript.size", value: "384 KB" },
     { metric: "Client route JavaScript.size", value: "260 KB" },
     { metric: "Client CSS.size", value: "48 KB" },
-    { metric: "Server JavaScript.size", value: "384 KB" },
   ],
 };

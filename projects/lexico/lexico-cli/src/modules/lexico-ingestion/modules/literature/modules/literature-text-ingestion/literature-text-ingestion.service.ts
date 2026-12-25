@@ -2,10 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  describeError,
-  isDatabaseFailure,
-} from "../../../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../../../ingestion-run/ingestion-run.service";
+import { describeError } from "../../../../../ingestion-run/ingestion-run.utilities";
 
 import type { IngestTextArguments, LibraryEntry } from "../../literature.types";
 import type { Text } from "@codebase/lexico-db";
@@ -15,7 +13,10 @@ import type { Text } from "@codebase/lexico-db";
 export class LiteratureTextIngestionService {
   // 🏗 Dependency Injection
 
-  public constructor(private readonly logger: LoggerService) {
+  public constructor(
+    private readonly logger: LoggerService,
+    private readonly ingestionRunService: IngestionRunService,
+  ) {
     this.logger.setContext(LiteratureTextIngestionService.name);
   }
 
@@ -109,7 +110,7 @@ export class LiteratureTextIngestionService {
         title: textEntry.title,
       });
     } catch (error: unknown) {
-      if (isDatabaseFailure(error)) throw error;
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
       this.logger.error("📜 Failed processing text", describeError(error), {
         hierarchy,
         position,

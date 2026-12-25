@@ -88,7 +88,7 @@ export const DATABASE_ENTITIES = [
   LibraryText,
 ] as const;
 
-/** Every migration, for the test harness; the runtime runs none. */
+/** Every migration, applied at start and by the test harness. */
 export const LEXICO_DATABASE_MIGRATIONS = [
   Migration1791164926316,
   Migration1792000000000,

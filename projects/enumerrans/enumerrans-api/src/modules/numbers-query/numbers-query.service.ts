@@ -40,17 +40,23 @@ export class NumbersQueryService {
 
   // 🔏 Private Methods
 
-  /** A level statement with no heading to group, and so no rows to read. */
-  private emptyLevel(metrics: readonly string[]): NumbersStatement {
+  /** A level statement with no heading to group, counting `items` from `filtering`. */
+  private emptyLevel(
+    metrics: readonly string[],
+    { filtering, parameters }: { filtering?: string; parameters: unknown[] },
+  ): NumbersStatement {
     const columns = [...new Set(metrics)].map(
       (slug) => `, null::double precision as "${slug}"`,
     );
+    const items = filtering
+      ? `(select count(*)::integer from "filtering") as "items"`
+      : `0 as "items"`;
 
     return {
-      parameters: [],
+      parameters: filtering ? parameters : [],
       // One row.
       sort: [`"total"`],
-      sql: `select 0 as "total", null::text as "slug", null::integer as "count"${columns.join("")}`,
+      sql: `${filtering ? `with ${filtering}\n` : ""}select 0 as "total", ${items}, null::text as "slug", null::integer as "count"${columns.join("")}`,
     };
   }
 
@@ -109,8 +115,9 @@ export class NumbersQueryService {
       // A heading's slug is its own.
       sort: [...order.map((term) => `p.${term}`), `p."slug"`],
       sql: `with ${clauses.join(",\n")}
-select t."total", ${columns.join(", ")}
+select t."total", k."items", ${columns.join(", ")}
 from (select count(*)::integer as "total" from "measures") as t
+cross join (select ${headings.items} as "items" from "grouping") as k
 left join "pagination" as p on true`,
     };
   }
@@ -212,7 +219,7 @@ left join "pagination" as p on true`,
   // 🌎 Public Methods
 
   /**
-   * A page of the reached level's headings: `total`, `slug`, `count`, metrics.
+   * A page of the reached level's headings: `total`, `items`, `slug`, `count`, metrics.
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad query.
    */
   public compileLevel(
@@ -222,7 +229,18 @@ left join "pagination" as p on true`,
     const { metrics = [] } = request;
     const { condition, count, parameters } = this.readRequest(request, metrics);
     const headings = this.reachedLevelSql(request, metrics, parameters);
-    if (headings === undefined) return this.emptyLevel(metrics);
+    if (headings === undefined) {
+      const { levels = [], path = [] } = request;
+      // Past the last level there are no headings, and nothing to count.
+      const isReached = levels[path.length] !== undefined;
+
+      return this.emptyLevel(metrics, {
+        parameters,
+        ...(isReached
+          ? { filtering: this.filteringSql(relation, ["value"], condition) }
+          : {}),
+      });
+    }
 
     return this.levelStatement(headings, {
       condition,
@@ -241,7 +259,11 @@ left join "pagination" as p on true`,
     request: NumbersQueryRequest,
     relation: NumbersRelation = "enumerrans_analytical.numbers",
   ): NumbersStatement {
-    const { condition, number, parameters } = this.readRequest(request, []);
+    const { metrics = [] } = request;
+    const { condition, number, parameters } = this.readRequest(
+      request,
+      metrics,
+    );
     const sort = number ?? this.numberPageSqlService.sortKey(VALUE_SORT);
     const clauses = [
       this.filteringSql(

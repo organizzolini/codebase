@@ -64,6 +64,41 @@ describe(NumbersQueryService, () => {
     expect(sql).not.toContain(`"sorting"`);
   });
 
+  it.each([
+    [
+      "a branch's headings, from its summed rows",
+      "primality",
+      `coalesce(sum("count"), 0)::integer`,
+    ],
+    [
+      "a bucket set's headings, from its rows",
+      "divisor-count-by-10",
+      "count(*)::integer",
+    ],
+  ])("counts the numbers of the path beside %s", (_, level, items) => {
+    const { sql } = service.compileLevel({ levels: [level], page });
+
+    expect(sql).toContain(`(select ${items} as "items" from "grouping") as k`);
+  });
+
+  it("counts the path's numbers for a level with no heading to group", () => {
+    const { parameters, sql } = service.compileLevel({
+      chosenHeadings: ["near-misses/quasi-perfect"],
+      filter: {
+        condition: {
+          field: "divisor-count",
+          operator: ConditionOperator.BETWEEN,
+          values: ["2", ""],
+        },
+      },
+      levels: ["near-misses"],
+      page,
+    });
+
+    expect(sql).toContain(`from "filtering") as "items"`);
+    expect(parameters).toStrictEqual([2]);
+  });
+
   it("orders only the buckets a page of numbers falls in", () => {
     const { sql } = service.compileNumbers({ page });
 

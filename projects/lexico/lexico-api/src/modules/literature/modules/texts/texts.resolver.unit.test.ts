@@ -8,6 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 import { PaginationService } from "../../../pagination/pagination.service";
+import { TextLinesArguments } from "../lines/modules/line-queries/line-queries.entities";
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
 
@@ -309,7 +310,7 @@ describe(TextsResolver, () => {
 
     const lines = await textsResolver.linesForText(
       toTextType(text),
-      Object.assign(new PaginationArguments(), {
+      Object.assign(new TextLinesArguments(), {
         first: 4,
       }),
     );

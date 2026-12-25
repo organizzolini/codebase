@@ -191,8 +191,8 @@ also exports every layer to the registry cache `buildcache-<the same tree>`, whi
 Compose build reads, so it does not compile DuckDB cold and runs with different images never
 overwrite each other's. Only runs on `main` also write the shared `buildcache` tag, which every
 build falls back to. The `ghcr-pull` Secret in
-the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
-writes, lets the cluster pull that image.
+the `organizzolini` namespace, which the root project's
+`infrastructure/terraform/modules/database/modules/image-pull-secret` writes, lets the cluster pull that image.
 
 `infrastructure/helm/postgres/files/analytical.conf` holds the settings the
 image needs, in `postgresql.conf` syntax: the preload list, DuckDB's memory and
@@ -771,6 +771,10 @@ sequences behind them.
 ### Moving the Lexico dictionary
 
 To move the whole Lexico dictionary through a dump file, name every table.
+The list below leaves out `wiktionary_pages`, `library_sources` and
+`library_texts`, which hold what `lexico-cli` scraped and which the dictionary
+is built from. To move them too, add the three names to `tables` in both
+commands.
 `--clean --data` truncates only the listed tables, without `CASCADE`, so it
 refuses a list that leaves out a table referencing one of them. Export first,
 then migrate and import into the database that takes the rows.

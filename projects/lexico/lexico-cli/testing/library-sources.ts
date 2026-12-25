@@ -6,7 +6,7 @@
  * site answers, for tests that scrape into `library_sources` and read it back.
  */
 
-/** What a site serves: the body of each URL, or a status to answer with. */
+/** Each URL's body, or a status to answer with. */
 export type Site = Record<string, number | string>;
 
 const GITHUB = "https://api.github.com/repos";
@@ -19,7 +19,7 @@ export const CSEL_HOST = `${RAW}/OpenGreekAndLatin/csel-dev/master/`;
 export const EDCS_HOST = "https://edcs.hist.uzh.ch/api/query";
 export const LATIN_HOST = "https://www.thelatinlibrary.com/";
 
-/** XML paths as each tree lists them; byte order puts `Z` before `a`. */
+/** XML paths as trees list them; bytes sort `Z` first. */
 export const XML_PATHS = [
   "data/phi2/a-lat1.xml",
   "data/phi1/b-lat1.xml",

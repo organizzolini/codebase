@@ -36,7 +36,14 @@ function findDrawnFiles(): Set<string> {
   const roots = globSync("src/**/*.{ts,tsx}", { cwd: project })
     .filter((file) => !/\.(fixtures|test)\./.test(file))
     .map((file) => path.join(project, file));
-  const program = ts.createProgram(roots, options);
+  const host = ts.createCompilerHost(options);
+  const readSourceFile = host.getSourceFile.bind(host);
+  // Reading every package's types is most of the work, and none is ever drawn.
+  host.getSourceFile = (file, ...settings) =>
+    file.includes("/node_modules/")
+      ? undefined
+      : readSourceFile(file, ...settings);
+  const program = ts.createProgram(roots, options, host);
   const checker = program.getTypeChecker();
 
   /** The file declaring what a name or module path stands for. */

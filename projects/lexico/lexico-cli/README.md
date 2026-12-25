@@ -9,8 +9,12 @@ scrapes, parses, and loads the sources behind
 
 ```bash
 cp configuration/.env.default configuration/.env      # Database connection
-nx run lexico-cli:start
+nx run lexico-cli:start                               # Creates the tables first
 ```
+
+Every command applies the pending
+[migrations](../lexico-db/README.md#migrations) as it starts, `--help` included,
+so back up a database that holds data before running a newer version against it.
 
 The default command is the root pipeline, which runs the selected stages in
 order. In a terminal it asks about each stage flag it was not given. Without one,
@@ -65,17 +69,18 @@ not, so run it again.
 `wiktionary` fetches every page in its range and adds or replaces each row as it
 arrives; a page that fails to fetch, or has no Latin section, keeps the stored
 copy. A category listing that fails to fetch, or a page that cannot be saved,
-stops the run, so no later position is logged past the gap. A run whose every
-page failed also fails, once it ends. `dictionary` reads the stored pages in order of lowercase word. It saves each
+stops the run, so no later position is logged past the gap. A run that stores none
+of its pages also fails, once it ends. `dictionary` reads the stored pages in order of lowercase word. It saves each
 word whole or not at all. A word that fails is logged, and the translations that
 name it keep their `{*word*}` marker. Words naming each other are the exception:
 one saved while the word it names is still being ingested drops that marker and
 copies nothing until its own turn re-reads its page. A run that ends before that
 turn leaves it so until a later run covers the word.
 
-A database that is lost, refuses connections or cannot write stops `dictionary`
-and `literature` at once, and the run fails: restart at the last position it
-logged. A failure of one page's or text's own data is logged, and the run goes on.
+A database that is lost, refuses connections or cannot write stops `dictionary`,
+`library` and `literature` at once, and the run fails: restart at the last
+position it logged. A failure of one page's, file's or text's own data is logged,
+and the run goes on.
 
 Both take `--start` and `--end`, ends included, and log each position as they
 reach it, so a stopped run continues with `--start` at the last one logged. A
@@ -88,8 +93,8 @@ such as `participle/amans`, over the categories `comparative`, `lemma`,
 which `library` reads. Each fetches everything in its range and adds or replaces
 each row as it arrives; a file that fails to fetch keeps the stored copy, while a
 listing that fails to fetch, or a row that cannot be saved, stops the run. A run
-whose every fetch failed also fails, once it ends; for `latin-library` that means
-every page under the listing, as the listing pages are stored first. They take `--start` and
+that stores none of what it fetches also fails, once it ends; for `latin-library`
+that counts the pages under the listing, as the listing pages are stored first. They take `--start` and
 `--end`, ends included, and log each position in that form.
 Paths are compared byte by byte, and a bound need not name one.
 
@@ -114,6 +119,10 @@ nx run lexico-cli:start:latin-library -- --start=cato.html --end=ennius.html
 `library` turns the stored files, and the Open Greek and Latin texts committed
 under `data/library/open-greek-and-latin`, into one row a text of
 `library_texts`. `literature` reads that table.
+
+The Latin Library has two names. Its command, and `library_sources.source`, call
+it `latin-library`; `library_texts.source`, `--provider` and `library`
+positions call it `thelatinlibrary`.
 
 | Command      | Position                   |
 | ------------ | -------------------------- |
@@ -148,6 +157,20 @@ given. An omitted `--provider`, `--author` or `--text` on either command is aske
 for only when standard input is a terminal; otherwise it is "All". A cancelled
 prompt, like any error a command throws, exits non-zero. `clear` likewise needs
 `--dictionary` or `--literature` without a terminal.
+
+## Losing stored data
+
+`wiktionary_pages`, `library_sources` and `library_texts` hold what the scrapers
+fetched, so losing them means scraping again. `clear` does not touch them. These
+do:
+
+- `nx run lexico-db:sync` with `--mode replace` overwrites all three with the
+  source database's rows.
+- `nx run lexico-db:migration:revert` of the migration that created them drops
+  all three, rows included.
+- A page a site answers with status 200 but that holds only a notice, such as
+  "down for maintenance", overwrites the stored text. Once `library` and
+  `literature` run, readers see the notice.
 
 ## Meaning vectors
 
@@ -217,7 +240,8 @@ and its logs, which the cluster also deletes after a day.
 This application does not copy tables between databases. The database
 package's command line does. Its README has the
 [export and import commands for all of Lexico's tables](../../common/persistence/README.md#moving-the-lexico-dictionary),
-which keep the dump in this project's `data/` directory, where `*.dump` is
+which leave out `wiktionary_pages`, `library_sources` and `library_texts` unless
+you add them, keep the dump in this project's `data/` directory, where `*.dump` is
 gitignored, and documents
 [every option](../../common/persistence/README.md#moving-data-between-databases).
 
@@ -252,12 +276,6 @@ nx run lexico-cli:vitest
 ```bash
 nx run lexico-cli:typecheck
 nx run lexico-cli:lint-codebase --configuration=write
-```
-
-Run migrations before a first ingestion:
-
-```bash
-nx run lexico-db:migration:run
 ```
 
 ## Related

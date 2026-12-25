@@ -1,20 +1,25 @@
 import {
+  ClientOnly,
   createRootRoute,
   HeadContent,
   Link,
   Outlet,
   Scripts,
+  useRouter,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import { useEffect } from "react";
 
 import {
   Button,
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
+  Spinner,
 } from "@codebase/presentation";
 
 import { ApplicationSidebar } from "../components/application-sidebar/application-sidebar";
+import { PENDING_DELAY } from "../lexico-web.constants";
 import applicationCss from "../styles/application.css?url";
 
 import type { QueryClient } from "@tanstack/react-query";
@@ -86,18 +91,51 @@ function NotFound(): ReactNode {
  * inside the main region beside it.
  */
 function RootComponent(): ReactNode {
+  // 🪝 Hooks
+  // Typed by what is used: inside the root route the registered router is `any`.
+  const router: {
+    options: { defaultPendingMs?: number | undefined };
+    subscribe: (
+      event: "onBeforeNavigate",
+      listener: (change: { pathChanged: boolean }) => void,
+    ) => () => void;
+  } = useRouter();
+
+  // A change within a page, such as a search, leaves it on screen while it is
+  // read. Only the way to another page waits under that page's spinner.
+  useEffect(
+    () =>
+      router.subscribe("onBeforeNavigate", ({ pathChanged }) => {
+        router.options.defaultPendingMs = pathChanged
+          ? PENDING_DELAY
+          : Number.POSITIVE_INFINITY;
+      }),
+    [router],
+  );
+
+  // 🎨 Markup
+  // The browser hydrates one shell, drawn by the build, at every path, so it shows
+  // nothing that depends on one: not the sidebar's marks, nor the page.
   return (
-    <SidebarProvider>
-      <ApplicationSidebar />
-      <SidebarInset>
-        {/* On a phone the sidebar is a sheet with no rail, so this is the only control that opens it */}
-        <SidebarTrigger className="fixed top-3 left-3 z-20 md:hidden" />
-        {/* 16px matches the gap between result cards; the floating sidebar already leaves 8px on its side */}
-        <div className="flex-1 p-4 md:pl-2">
-          <Outlet />
+    <ClientOnly
+      fallback={
+        <div className="flex min-h-svh items-center justify-center">
+          <Spinner />
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+      }
+    >
+      <SidebarProvider>
+        <ApplicationSidebar />
+        <SidebarInset>
+          {/* On a phone the sidebar is a sheet with no rail, so this is the only control that opens it */}
+          <SidebarTrigger className="fixed top-3 left-3 z-20 md:hidden" />
+          {/* 16px matches the gap between result cards; the floating sidebar already leaves 8px on its side */}
+          <div className="flex-1 p-4 md:pl-2">
+            <Outlet />
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
+    </ClientOnly>
   );
 }
 

@@ -69,7 +69,7 @@ export function GroupStrip(
       toGroupRows(catalog.attributes, true, failedAttributes),
       "group",
     ).nodes,
-    catalog.limits?.groupingFilters,
+    catalog.limits,
   );
 
   // 💪 Handlers

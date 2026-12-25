@@ -64,7 +64,29 @@ describe(LexemeForms, () => {
     fireEvent.click(screen.getByText("declension"));
     fireEvent.click(screen.getByText("declension"));
 
-    expect(loadForms).toHaveBeenCalledExactlyOnceWith("1");
+    expect(loadForms).toHaveBeenCalledExactlyOnceWith(
+      "1",
+      expect.any(AbortSignal),
+    );
+  });
+
+  it("cancels the load when it leaves the page", () => {
+    const loadForms = loader(nominal);
+    const { unmount } = render(
+      <LexemeForms
+        lexemeId="1"
+        loadForms={loadForms}
+        partOfSpeech="noun"
+      />,
+    );
+    fireEvent.click(screen.getByText("declension"));
+    const signal = loadForms.mock.calls[0]?.[1];
+
+    expect(signal?.aborted).toBe(false);
+
+    unmount();
+
+    expect(signal?.aborted).toBe(true);
   });
 
   it("calls a verb's table a conjugation", () => {

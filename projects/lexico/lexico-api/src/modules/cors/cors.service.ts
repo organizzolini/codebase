@@ -24,6 +24,7 @@ export class CorsService {
    * none, otherwise only the listed ones.
    */
   public getOptions(origins: string[]): CorsOptions {
-    return { origin: origins.includes("*") ? "*" : origins };
+    // Browsers keep a preflight for ten minutes, not asking before every read.
+    return { maxAge: 600, origin: origins.includes("*") ? "*" : origins };
   }
 }

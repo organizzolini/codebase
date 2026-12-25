@@ -4,9 +4,6 @@ import { ZodError } from "zod";
 import { FIELDS, METRICS } from "@codebase/enumerrans-core";
 import { queryInputSchema } from "@codebase/interface";
 
-import { VIEWS } from "./modules/views/views.constants";
-
-import type { View } from "./modules/views/views.types";
 import type {
   FieldDefinition,
   MetricDefinition,
@@ -76,19 +73,20 @@ export function notFound(slug: string, kind = "slug"): GraphQLError {
 }
 
 /**
- * Validates a query, applies its view, and maps it to the statements' request.
- * @throws ZodError, or NOT_FOUND for an unknown view.
+ * Validates a query and maps it to the statements' request.
+ * @throws ZodError, or RangeError for a view.
  */
 export function toQueryRequest(
   input: GraphQLData<QueryInput>,
   metrics: readonly string[] = [],
 ): QueryRequest {
-  const query = viewed(
-    queryInputSchema.parse({
-      ...input,
-      grouping: input.grouping ?? viewOf(input)?.query.grouping,
-    }),
-  );
+  if (input.viewing) {
+    throw new RangeError(
+      "Enumerrans keeps no views: send the filtering, grouping, selecting and sorting of the query itself.",
+    );
+  }
+
+  const query = queryInputSchema.parse(input);
 
   return {
     pagination: query.pagination,
@@ -121,36 +119,4 @@ function statementRequestOf(
     path: path ?? [],
     sorting: sorting?.levels ?? [],
   };
-}
-
-/** The query with the view's filtering, selecting and sorting beneath its own; the grouping is already merged. */
-function viewed(query: QueryInputValue): QueryInputValue {
-  const view = viewOf(query);
-
-  return view === undefined
-    ? query
-    : {
-        ...query,
-        filtering: query.filtering ?? view.query.filtering,
-        selecting: query.selecting ?? view.query.selecting,
-        sorting: query.sorting ?? view.query.sorting,
-      };
-}
-
-/** The view a query names, or `undefined` for none. @throws NOT_FOUND for an unknown view. */
-function viewOf(query: {
-  viewing?: null | undefined | { view: string };
-}): undefined | View {
-  if (!present(query.viewing)) {
-    return undefined;
-  }
-
-  const { view: slug } = query.viewing;
-  const view = VIEWS.find((candidate) => candidate.slug === slug);
-
-  if (view === undefined) {
-    throw notFound(slug, "view");
-  }
-
-  return view;
 }

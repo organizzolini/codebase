@@ -11,7 +11,7 @@ import { DictionaryPage } from "../../components/dictionary-page/dictionary-page
 import { DEFAULT_LAYOUT } from "../../components/dictionary-page/dictionary-page.constants";
 import {
   findSearch,
-  readDictionary,
+  readCatalog,
   toCatalogOptions,
   validateDictionarySearch,
 } from "../../components/dictionary-page/dictionary-page.utilities";
@@ -21,7 +21,6 @@ import type {
   QueryState,
 } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
-import type { ParsedLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -49,14 +48,11 @@ export const Route = createFileRoute("/dictionary")({
       ],
     };
   },
-  // Read into the client, which a server's page is drawn and sent from.
   loader: async ({
     context: { queryClient },
-    location,
   }: {
     context: { queryClient: QueryClient };
-    location: ParsedLocation;
-  }) => readDictionary(queryClient, location.search),
+  }) => readCatalog(queryClient),
   pendingComponent: DictionaryPending,
   search: {
     middlewares: [

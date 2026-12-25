@@ -89,7 +89,10 @@ describe("lexico api bootstrap suite", () => {
       expect.any(ExpressAdapter),
       expect.objectContaining({ bufferLogs: true }),
     );
-    expect(enableCorsMock).toHaveBeenCalledWith({ origin: [] });
+    expect(enableCorsMock).toHaveBeenCalledWith({
+      maxAge: 600,
+      origin: [],
+    });
     expect(createLightshipMock).toHaveBeenCalledWith({ port: 9000 });
     expect(loggerConstructorMock).toHaveBeenCalledTimes(1);
     expect(setContextMock).toHaveBeenCalledWith("NestApplication");

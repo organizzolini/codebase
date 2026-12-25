@@ -7,6 +7,11 @@
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
   synchronizes them.
+- **Exception:** `DatabaseModule` applies the pending
+  `LEXICO_DATABASE_MIGRATIONS` at start, under an advisory lock, so every new
+  migration joins that list, must be a file an image can build, must run inside
+  one transaction, and must be safe while old pods run beside the first new pod:
+  add only, and drop something in a later release, once no running pod reads it.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
@@ -26,8 +31,13 @@ natural-key migrations delete nothing: it removes every repeat of a
 `(lexeme, translation text)` pair, keeping the oldest by `created_at`, then
 `id`. Nothing references `translations`, so no foreign key needs to change. Reversing
 drops the new index and restores an id index; it cannot bring the rows back.
-Back up a database before deploying it. The ingestion collapses repeated texts
+It runs at the next start of any Lexico application against a database that
+lacks it, so back that database up first. The ingestion collapses repeated texts
 before saving, so it no longer writes duplicates.
+
+## Infrastructure
+
+The `lexico` namespace, its `ghcr-pull` image-pull Secret, and the `lexico_username` role's password come from [infrastructure/terraform/database](infrastructure/terraform/database/main.tf), which calls the `database` Terraform module every deployed project shares, described in [persistence](../../common/persistence/AGENTS.md#infrastructure). The one Terraform root, in [infrastructure](../../../infrastructure/README.md), calls the folder; it is never applied alone.
 
 ## Entity relationship diagram
 

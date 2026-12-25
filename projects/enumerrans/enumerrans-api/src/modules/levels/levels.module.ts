@@ -2,7 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { NumbersQueryModule } from "../numbers-query/numbers-query.module";
 
-import { LevelsResolver } from "./levels.resolver";
 import { LevelsService } from "./levels.service";
 
 /**
@@ -13,6 +12,6 @@ import { LevelsService } from "./levels.service";
   controllers: [],
   exports: [LevelsService],
   imports: [NumbersQueryModule],
-  providers: [LevelsResolver, LevelsService],
+  providers: [LevelsService],
 })
 export class LevelsModule {}

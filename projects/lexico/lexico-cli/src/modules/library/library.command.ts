@@ -3,6 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
 import { describeError } from "../ingestion-run/ingestion-run.utilities";
 import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
@@ -36,6 +37,7 @@ export class LibraryCommand extends CommandRunner {
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
     private readonly libraryTextsService: LibraryTextsService,
+    private readonly ingestionRunService: IngestionRunService,
   ) {
     super();
     this.logger.setContext(LibraryCommand.name);
@@ -138,10 +140,9 @@ export class LibraryCommand extends CommandRunner {
   }
 
   /**
-   * Loads one source, then stores what it loaded. A source that fails to load
-   * stores and removes nothing; a failed save stops the run.
+   * Loads and stores one source, keeping its texts if loading fails.
    *
-   * @returns Whether it failed to load.
+   * @returns Whether loading failed.
    */
   private async processProvider(args: {
     current: number;
@@ -163,6 +164,7 @@ export class LibraryCommand extends CommandRunner {
     try {
       await provider.ingest(library, ingestOptions);
     } catch (error: unknown) {
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
       this.logger.error("🔌 Failed running provider", describeError(error), {
         providerName,
       });

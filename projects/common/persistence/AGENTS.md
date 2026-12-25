@@ -104,19 +104,19 @@ the Argo CD application tree, stays in the root `infrastructure` project.
 `infrastructure/docker/docker-compose.yml` is the local Postgres service
 (`nx run persistence:postgres:up`, `down`, `recreate`), with its init script
 inline; `infrastructure/terraform/postgres-backups-bucket` and
-`postgres-backups-secret` are the Terraform modules the `linode` and
-`organizzolini` roots instantiate for the backups bucket, its key, and the
-`postgres-backups` Secret. The bucket, key, and Secret are new, created through
-the modules, so the roots carry no `moved` blocks.
-`infrastructure/terraform/database` sets up one deployed project from its name:
-its namespace, the `ghcr-pull` Secret on the namespace's default service account,
-and the `<project>_username` role's password, written as the `<project>-postgres`
-Secret in the platform namespace, where the chart reads it, and in the project's,
-where the apps do. It also writes the read-only `<project>_reader` role's
-password as the `<project>-postgres-reader` Secret, in the platform namespace
-alone. The Terraform root calls it once per project, so a change reaches every
-database. `infrastructure/terraform/image-pull-secret` writes the
-`ghcr-pull` Secret, there and for the Postgres cluster itself.
+`postgres-backups-secret` are the Terraform modules the root project's
+`modules/linode` and `modules/kubernetes` call for the backups bucket, its key,
+and the `postgres-backups` Secret.
+The root project's `infrastructure/terraform/modules/database` sets up one
+deployed project from its name: its namespace, the `ghcr-pull` Secret on the
+namespace's default service account, and the `<project>_username` role's
+password, written as the `<project>-postgres` Secret in the platform namespace,
+where the chart reads it, and in the project's, where the apps do. It also
+writes the read-only `<project>_reader` role's password as the
+`<project>-postgres-reader` Secret, in the platform namespace alone. The
+Terraform root calls it once per project, so a change reaches every database.
+Its nested `modules/image-pull-secret` writes the `ghcr-pull` Secret, there and
+for the Postgres cluster itself.
 
 A project's read-only login covers its production and staging databases. It may
 read only that project's schema and has no write grant on any table; it gets its

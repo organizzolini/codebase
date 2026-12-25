@@ -613,7 +613,7 @@ describe("lexico api graphql end-to-end suite", () => {
       dictionaryCatalog {
         attributes { slug isDiscrete operators options { slug } }
         sorts { slug }
-        limits { filterNodes groupingFilters }
+        limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
       }
     }`);
 
@@ -642,6 +642,9 @@ describe("lexico api graphql end-to-end suite", () => {
         limits: {
           filterNodes: expect.any(Number),
           groupingFilters: expect.any(Number),
+          groupingLevels: expect.any(Number),
+          selectingAttributes: expect.any(Number),
+          sortingLevels: expect.any(Number),
         },
         sorts: expect.arrayContaining([{ slug: "alphabetical" }]),
       },

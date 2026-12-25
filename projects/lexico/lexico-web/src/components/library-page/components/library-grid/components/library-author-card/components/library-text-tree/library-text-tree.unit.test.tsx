@@ -10,10 +10,10 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("./library-text-tree.constants", () => ({
-  getLibraryChildren: async ({
-    data,
-  }: Readonly<{ data: { parentTextId: string } }>): Promise<unknown> => {
+vi.mock("./library-text-tree.utilities", () => ({
+  getLibraryChildren: async (
+    data: Readonly<{ parentTextId: string }>,
+  ): Promise<unknown> => {
     // Epistulae holds Ad Atticum, which holds one letter; the rest never answer.
     if (data.parentTextId === "Epistulae") {
       return { texts: [row("Ad Atticum", 1)] };

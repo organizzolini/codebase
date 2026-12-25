@@ -1,4 +1,5 @@
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
+import { QueryFailedError } from "typeorm";
 // `obj` is the field name the EDCS API returns, not an abbreviation this code chose.
 // cspell:ignore obj fundort inschrifttyp datierung
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +8,7 @@ import { type Author, textCollection } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -80,6 +82,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     librarySources,
     new StoredTextService(),
     logger,
+    new IngestionRunService(),
   );
   let library: LoadedLibrary;
 
@@ -106,7 +109,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     const { instance } = await buildTestingModule(
       EpigraphikDatenbankClaussSlabyLibraryService,
       {
-        mocks: [LibrarySourcesService, StoredTextService],
+        mocks: [IngestionRunService, LibrarySourcesService, StoredTextService],
       },
     );
 
@@ -117,7 +120,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
 
   it("names itself in what it logs", async () => {
     await expectLoggerContext(EpigraphikDatenbankClaussSlabyLibraryService, {
-      mocks: [LibrarySourcesService, StoredTextService],
+      mocks: [IngestionRunService, LibrarySourcesService, StoredTextService],
     });
   });
 
@@ -364,5 +367,17 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     });
 
     expect(authors).toStrictEqual([]);
+  });
+
+  it("stops the load when the database fails to give a chunk", async () => {
+    librarySources.listPaths.mockResolvedValueOnce(["chunk-0.json"]);
+    const failure = new QueryFailedError(
+      "SELECT 1",
+      [],
+      new Error("Connection terminated"),
+    );
+    librarySources.readContent.mockRejectedValueOnce(failure);
+
+    await expect(provider.ingest(library)).rejects.toBe(failure);
   });
 });

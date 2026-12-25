@@ -34,7 +34,7 @@ module "postgres_backups_secret" {
 # For the Postgres cluster's extension image. CloudNativePG runs the cluster's pods under their
 # own service account, so the Cluster names this Secret in its imagePullSecrets.
 module "postgres_pull_secret" {
-  source = "../../../../projects/common/persistence/infrastructure/terraform/image-pull-secret"
+  source = "../database/modules/image-pull-secret"
 
   namespace         = kubernetes_namespace_v1.organizzolini.metadata[0].name
   registry_username = var.registry_username

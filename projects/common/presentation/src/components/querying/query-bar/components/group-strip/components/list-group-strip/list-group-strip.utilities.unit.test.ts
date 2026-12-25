@@ -24,7 +24,7 @@ describe("list group strip utilities", () => {
 
       expect(limit?.blocks(["primes"])).toBe(true);
       expect(limit?.blocks(["parity/even"])).toBe(false);
-      expect(limit?.reason).toBe("Level limit for this grouping: 1.");
+      expect(limit?.reason).toBe("Most this grouping takes: levels 1.");
     });
 
     it("lets a grouping already past the most change without growing", () => {

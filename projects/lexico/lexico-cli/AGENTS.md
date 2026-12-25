@@ -8,13 +8,17 @@ Ingest Wiktionary Latin dictionary data into PostgreSQL, parsing HTML pages into
 src/lexico-cli.main.ts
   └─ CommandFactory.run(LexicoIngestionModule)
        └─ LexicoIngestionCommand.run()
-            ├─ Step 1: ClearService.clearDictionary()
-            ├─ Step 2: WiktionaryService.ingestWiktionary()
-            ├─ Step 3: DictionaryService.ingestAll()
-            └─ Step 4: ManualService.ingestManual()
+            ├─ --wikipedia:       WiktionaryCommand.run()
+            ├─ --dictionary:      DictionaryCommand.ingestAll(), then LexemeFrequencyService.refresh()
+            ├─ --library-sources: the perseus, latin-library, CSEL and EDCS commands
+            ├─ --library:         LibraryCommand.loadSources()
+            └─ --literature:      LiteratureCommand.run()
 ```
 
-Sub-commands: `wiktionary`, `dictionary`, `words`, `clear`
+Sub-commands: `wiktionary`, `dictionary`, `perseus`, `latin-library`,
+`corpus-scriptorum-ecclesiasticorum-latinorum`,
+`epigraphik-datenbank-clauss-slaby`, `library`, `literature`, `embeddings`,
+`clear`
 
 **Project Modules**:
 

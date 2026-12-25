@@ -13,7 +13,11 @@ import type {
   QueryFacetModel,
   QueryFacetOptions,
 } from "../../../query-strip/query-strip.types";
-import type { QueryPickChanges, QueryState } from "../../query-bar.types";
+import type {
+  QueryCatalogLimits,
+  QueryPickChanges,
+  QueryState,
+} from "../../query-bar.types";
 import type {
   LevelCapabilities,
   LevelFacetContext,
@@ -75,12 +79,12 @@ export function toGrouping({
 
 /**
  * The opener's branches, what it ticks, each unrestricted level and each
- * narrowed one's filters, and what a cap on filters disables.
+ * narrowed one's filters, and what a cap on levels or filters disables.
  */
 export function toGroupOpener(
   picks: LevelPicks,
   branches: readonly QueryMenuNode[],
-  maximum: number | undefined,
+  limits: Readonly<QueryCatalogLimits> = {},
 ): {
   items: QueryMenuNode[];
   limit: QueryMenuLimit | undefined;
@@ -97,17 +101,7 @@ export function toGroupOpener(
 
   return {
     items: toPartialNodes(toPlacedNodes(branches), [...levels, ...filters]),
-    // A group's own box adds no filter, so only a `group/filter` is capped.
-    limit:
-      maximum === undefined
-        ? undefined
-        : {
-            blocks: (added) =>
-              added.some((entry) => entry.includes("/")) &&
-              toChangedPicks(picks, { added, removed: [] }).filters.length >
-                maximum,
-            reason: `Filter limit reached for this grouping: ${maximum}.`,
-          },
+    limit: toOpenerLimit(picks, limits),
     picked,
   };
 }
@@ -321,3 +315,31 @@ export function toToggleOrder({
 }
 
 // 🔏 Private Functions
+
+/** The most levels and filters the opener adds. */
+function toOpenerLimit(
+  picks: LevelPicks,
+  { groupingFilters, groupingLevels }: Readonly<QueryCatalogLimits>,
+): QueryMenuLimit | undefined {
+  if (groupingFilters === undefined && groupingLevels === undefined) {
+    return undefined;
+  }
+
+  return {
+    blocks: (added) => {
+      const next = toChangedPicks(picks, { added, removed: [] });
+
+      return (
+        next.levels.length >
+          Math.max(groupingLevels ?? Infinity, picks.levels.length) ||
+        // A group's own box adds no filter, so only a `group/filter` is capped.
+        (added.some((entry) => entry.includes("/")) &&
+          next.filters.length > (groupingFilters ?? Infinity))
+      );
+    },
+    reason: `Most this grouping takes: ${[
+      ...(groupingLevels === undefined ? [] : [`levels ${groupingLevels}`]),
+      ...(groupingFilters === undefined ? [] : [`filters ${groupingFilters}`]),
+    ].join(", ")}.`,
+  };
+}

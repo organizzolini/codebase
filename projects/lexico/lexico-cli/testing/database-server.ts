@@ -5,7 +5,7 @@ import { connect, createServer } from "node:net";
 import { LEXICO_DATABASE_MIGRATIONS } from "@codebase/lexico-db";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
-import type { AddressInfo, Socket } from "node:net";
+import type { Socket } from "node:net";
 
 /** A test database that can be killed and started again. */
 export interface DatabaseServer {
@@ -50,7 +50,11 @@ export async function startDatabaseServer(): Promise<DatabaseServer> {
   const listen = async (address: number): Promise<number> => {
     proxy.listen(address, "127.0.0.1");
     await once(proxy, "listening");
-    return (proxy.address() as AddressInfo).port;
+    const bound = proxy.address();
+    if (bound === null || typeof bound === "string") {
+      throw new Error("The proxy is not listening on a port");
+    }
+    return bound.port;
   };
   const listening = await listen(0);
 

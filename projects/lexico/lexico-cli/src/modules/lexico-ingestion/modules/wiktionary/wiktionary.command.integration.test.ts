@@ -58,7 +58,7 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
   let dataSource: DataSource;
   let command: WiktionaryCommand;
   let info: MockInstance<LoggerService["info"]>;
-  /** How each word's article answers; a word not named has a plain one. */
+  /** Each word's article answer; unnamed words get a plain one. */
   let answers: Record<string, () => Response>;
   /** The category whose listing cannot be fetched. */
   let failing: string;
@@ -274,7 +274,7 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
     }
 
     await expect(command.run([])).rejects.toThrow(
-      "Every fetch failed (7), so nothing of wiktionary was stored",
+      "Nothing of wiktionary was stored, of 7 tried",
     );
   });
 

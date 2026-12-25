@@ -3,17 +3,11 @@ variable "account_id" {
   type        = string
 }
 
-variable "zone_id" {
-  description = "ID of the existing organizzolini.net zone."
-  type        = string
-}
-
-variable "hostname" {
-  description = "Public host the tunnel serves."
-  type        = string
-}
-
-variable "enumerrans_hostname" {
-  description = "Public host the tunnel serves Enumerrans on."
-  type        = string
+variable "ingress_rules" {
+  description = "Tunnel routes in matching order. The 404 rule for everything else follows them."
+  type = list(object({
+    hostname = string
+    path     = optional(string)
+    service  = string
+  }))
 }

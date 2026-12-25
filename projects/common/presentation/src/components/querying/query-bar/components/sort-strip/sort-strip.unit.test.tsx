@@ -165,4 +165,56 @@ describe("sort strip", () => {
       expect(within(menu).queryByRole("button", { name: /Order/u })).toBeNull();
     });
   });
+
+  it("stops at the most levels a sorting takes, saying why", async () => {
+    const change = vi.fn<(next: QueryState) => void>();
+
+    render(
+      <SortStrip
+        catalog={{ ...TREE_CATALOG, limits: { sortingLevels: 1 } }}
+        onChange={change}
+        value={{
+          ...EMPTY_QUERY,
+          sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Sort" }));
+
+    const tree = await screen.findByRole("tree");
+    const size = row(tree, /^Size/);
+
+    fireEvent.click(size);
+    fireEvent.click(row(size, /^Square/));
+
+    expect(row(size, /^Square/).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("status").textContent).toBe(
+      "Most this sorting takes: levels 1.",
+    );
+    expect(change).not.toHaveBeenCalled();
+  });
+
+  it("cannot write the standing default past the most levels", async () => {
+    render(
+      <SortStrip
+        catalog={{
+          ...MENU_CATALOG,
+          defaultSort: { field: "order", order: "ASCENDING" },
+          exclusiveSorts: [["order"]],
+          limits: { sortingLevels: 1 },
+        }}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        value={{
+          ...EMPTY_QUERY,
+          sorting: { levels: [{ field: "count", order: "ASCENDING" }] },
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Order options" }));
+
+    const items = await screen.findAllByRole("menuitem");
+
+    expect(items.length).toBeGreaterThan(0);
+    expect(screen.queryByRole("menuitem", { name: /descending/iu })).toBeNull();
+  });
 });

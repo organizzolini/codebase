@@ -4,10 +4,8 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import {
-  describeError,
-  isDatabaseFailure,
-} from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
+import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
@@ -46,6 +44,7 @@ export class DictionaryCommand extends CommandRunner {
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
     private readonly pagesService: WiktionaryPagesService,
+    private readonly ingestionRunService: IngestionRunService,
   ) {
     super();
     this.logger.setContext(DictionaryCommand.name);
@@ -104,10 +103,7 @@ export class DictionaryCommand extends CommandRunner {
     return words.map((word) => ({ title: word, value: word }));
   }
 
-  /**
-   * Ingests a named word that is not stored yet. Words are saved whole, so a stored one
-   * is finished. A failure is logged here and does not fail the word naming it.
-   */
+  /** Ingests a new word another names; its failure spares that one. */
   private async ingestReferencedWord(word: string): Promise<void> {
     if (this.failedWords.has(word)) return;
     if (await this.lexemesService.existsByLemma(word)) return;
@@ -117,15 +113,15 @@ export class DictionaryCommand extends CommandRunner {
       if (this.inProgressWords.has(title)) return;
       await this.ingestLexeme(title, page ?? undefined);
     } catch (error: unknown) {
-      if (isDatabaseFailure(error)) throw error;
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
       this.failedWords.add(word);
       this.logFailure(word, error);
     }
   }
 
   /**
-   * Replaces each `{*word*}` marker with that word's translations. A lexeme holds each
-   * text once; `held` are the texts it has. A failed word keeps its marker.
+   * Replaces `{*word*}` markers with translations not already `held`;
+   * a failed word keeps its marker.
    */
   private async ingestTranslationReference(
     translation: Translation,
@@ -249,7 +245,7 @@ export class DictionaryCommand extends CommandRunner {
     try {
       await this.ingestLexeme(word, undefined, { current, total });
     } catch (error: unknown) {
-      if (isDatabaseFailure(error)) throw error;
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
       this.logFailure(word, error);
     }
   }

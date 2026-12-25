@@ -338,7 +338,7 @@ export class WiktionaryCommand extends CommandRunner {
     this.logger.info("💬 Ingested word", undefined, { word: page.word });
   }
 
-  /** The page's Latin section, `null` without one, `undefined` when unfetched. */
+  /** The page's Latin section, `null` without one, `undefined` on failure. */
   private async tryParseLatinSection(
     word: string,
     href: string,

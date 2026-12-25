@@ -10,7 +10,7 @@ import type { GraphQLData, Heading } from "@codebase/interface";
 
 /** A level's rows as headings, named from its bucket set or branch. */
 export function headingsOf(
-  rows: readonly LevelRow[],
+  rows: readonly (Partial<LevelRow> & Pick<LevelRow, "count" | "slug">)[],
   level: string,
   metrics: readonly MetricDefinition[],
 ): GraphQLData<Heading>[] {

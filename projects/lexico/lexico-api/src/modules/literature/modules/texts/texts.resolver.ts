@@ -13,6 +13,7 @@ import { PaginationArguments } from "../../../pagination/pagination-arguments.en
 import {
   LineConnectionType,
   type LineType,
+  TextLinesArguments,
 } from "../lines/modules/line-queries/line-queries.entities";
 import { LiteratureMappingService } from "../literature-mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../literature-relations/literature-relations.loader";
@@ -73,7 +74,7 @@ export class TextsResolver {
   @ResolveField(() => LineConnectionType, { name: "lines" })
   public async linesForText(
     @Parent() text: TextType,
-    @Arguments() arguments_: PaginationArguments,
+    @Arguments() arguments_: TextLinesArguments,
   ): Promise<Connection<LineType>> {
     const lines = await this.literatureRelationsLoader.linesByText.load({
       pagination: arguments_,

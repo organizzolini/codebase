@@ -1,11 +1,13 @@
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import * as cheerio from "cheerio";
+import { QueryFailedError } from "typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author, Text } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibraryService } from "../../library.service";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -45,6 +47,7 @@ describe(LatinLibraryProviderService, () => {
     logger,
     new LibraryService(),
     librarySources,
+    new IngestionRunService(),
   );
 
   beforeEach(() => {
@@ -55,6 +58,7 @@ describe(LatinLibraryProviderService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LatinLibraryProviderService, {
       mocks: [
+        IngestionRunService,
         LatinLibraryBuilderService,
         LibrarySourcesService,
         LibraryService,
@@ -67,6 +71,7 @@ describe(LatinLibraryProviderService, () => {
   it("names itself in what it logs", async () => {
     await expectLoggerContext(LatinLibraryProviderService, {
       mocks: [
+        IngestionRunService,
         LatinLibraryBuilderService,
         LibrarySourcesService,
         LibraryService,
@@ -1663,4 +1668,69 @@ describe(LatinLibraryProviderService, () => {
       expect(library.unreadable).toStrictEqual(new Set(["no page for vergil"]));
     },
   );
+
+  describe("a work that cannot be read", () => {
+    /** Processes one work whose stored page is at `aeneid.html`. */
+    async function processWork(library: LoadedLibrary): Promise<void> {
+      latinLibraryBuilder.getTextSlug = vi
+        .fn<LatinLibraryBuilderService["getTextSlug"]>()
+        .mockReturnValue("vergil/aeneid");
+      const work = new Text();
+      work.metadata = { sourceUrl: "aeneid.html" };
+      work.slug = "vergil/aeneid";
+
+      await (
+        latinLibraryProvider as unknown as {
+          processWork: (args: object) => Promise<void>;
+        }
+      ).processWork({
+        author: Object.assign(new Author(), { slug: "vergil" }),
+        host: "https://www.thelatinlibrary.com/",
+        index: 0,
+        library,
+        total: 1,
+        work,
+      });
+    }
+
+    it("stops the load when the database fails", async () => {
+      const failure = new QueryFailedError(
+        "SELECT 1",
+        [],
+        new Error("Connection terminated"),
+      );
+      librarySources.findContent.mockRejectedValueOnce(failure);
+
+      await expect(
+        processWork({
+          kept: new Set(),
+          texts: new Map(),
+          unreadable: new Set(),
+        }),
+      ).rejects.toBe(failure);
+    });
+
+    it("skips a work whose page cannot be parsed, keeping its text", async () => {
+      librarySources.findContent.mockResolvedValueOnce("<p>arma</p>");
+      latinLibraryBuilder.parseWorkParagraphs = vi
+        .fn<LatinLibraryBuilderService["parseWorkParagraphs"]>()
+        .mockImplementation(() => {
+          throw new Error("no paragraphs");
+        });
+      const library: LoadedLibrary = {
+        kept: new Set(),
+        texts: new Map(),
+        unreadable: new Set(),
+      };
+
+      await processWork(library);
+
+      expect(library.kept.size).toBe(1);
+      expect(logger.error).toHaveBeenCalledWith(
+        "📕 Failed fetching work",
+        expect.stringContaining("no paragraphs"),
+        expect.objectContaining({ textSlug: "vergil/aeneid" }),
+      );
+    });
+  });
 });

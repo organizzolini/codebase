@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 
 import { createMock } from "@golevelup/ts-vitest";
+import { QueryFailedError } from "typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
@@ -13,6 +14,7 @@ import {
   runCommandLine,
 } from "../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../testing/mocks";
+import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
 import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
 import { LibraryCommand } from "./library.command";
@@ -53,6 +55,7 @@ describe(LibraryCommand, () => {
       useValue: providers,
     },
     { provide: LibraryTextsService, useValue: libraryTexts },
+    IngestionRunService,
   ];
 
   beforeAll(async () => {
@@ -356,6 +359,7 @@ describe(LibraryCommand, () => {
         [],
         new IngestionOptionsService(),
         libraryTexts,
+        new IngestionRunService(),
       );
 
       expect(command).toBeDefined();
@@ -381,6 +385,7 @@ describe(LibraryCommand, () => {
         argv: ["library", ...flags],
         providers: [
           IngestionOptionsService,
+          IngestionRunService,
           LibraryCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LIBRARY_PROVIDERS_TOKEN, useValue: providers },
@@ -442,6 +447,20 @@ describe(LibraryCommand, () => {
       await expect(runLibrary()).rejects.toThrow(
         "Failed loading the library sources: perseus, thelatinlibrary",
       );
+    });
+
+    it("stops before the next provider when the database fails", async () => {
+      const failure = new QueryFailedError(
+        "SELECT 1",
+        [],
+        new Error("Connection terminated"),
+      );
+      vi.mocked(providerPerseus.ingest).mockRejectedValueOnce(failure);
+
+      await expect(runLibrary()).rejects.toBe(failure);
+
+      expect(providers.at(-1)?.ingest).not.toHaveBeenCalled();
+      expect(libraryTexts.replace).not.toHaveBeenCalled();
     });
 
     it("prompts for the provider, author and text a terminal run leaves out", async () => {

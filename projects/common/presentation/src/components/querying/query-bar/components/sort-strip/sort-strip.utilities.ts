@@ -1,7 +1,8 @@
 import { RELEVANCE_DEFAULT, RELEVANCE_SORT } from "../../query-bar.constants";
 
+import type { QueryMenuLimit } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QuerySortLevel } from "../../query-bar.types";
-import type { SortPickContext } from "./sort-strip.types";
+import type { SortLimitContext, SortPickContext } from "./sort-strip.types";
 
 // 🌎 Public Functions
 
@@ -82,6 +83,22 @@ export function toReplaced(
   }
 
   return toApplied(next, field, sets);
+}
+
+/** The most levels a sorting menu adds to those written. */
+export function toSortLimit(
+  levels: readonly QuerySortLevel[],
+  { fields, maximum, sets }: Readonly<SortLimitContext>,
+): QueryMenuLimit | undefined {
+  if (maximum === undefined) return undefined;
+
+  const context = { exclusiveSorts: sets, levels, standing: undefined };
+
+  return {
+    blocks: (added) =>
+      (toPickedLevels([...fields, ...added], context)?.length ?? 0) > maximum,
+    reason: `Most this sorting takes: levels ${maximum}.`,
+  };
 }
 
 /** The levels of a bulk pick: the default, asked for, keeps its order. */

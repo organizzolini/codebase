@@ -2,7 +2,7 @@
 
 **The GraphQL API over the numbers `enumerrans-cli` ingested.**
 
-It reads the Enumerrans Postgres and its DuckLake copy, and answers four queries. `enumerrans-web` is its
+It reads the Enumerrans Postgres and its DuckLake copy, and answers three queries. `enumerrans-web` is its
 client. It never writes the numbers.
 
 ## Start
@@ -21,12 +21,13 @@ nx run enumerrans-api:start
 
 | Query | Answers |
 | --- | --- |
-| `catalog` | The attributes (one per tag, bucket set and field), the groups (branches that group, and bucket sets), every tag with its parents and flags, fields, measures, metrics, OEIS sequences and views a query can name. |
-| `level(query, metrics)` | One page of headings: the children of the branch the path opens (chosen headings may lie deeper), or its buckets, counted within the query, with the metrics asked for. Headings order by catalog rank or bucket start, or by count when a count sort is asked; `other` is last. |
-| `numbers(query)` | One page of the numbers at the query's path, in value order or ordered by a field or a sortable branch, with the fields and tags selected. |
+| `attributes` | Every tag with its count of numbers, bucket set with the buckets that hold numbers, and field a query can name, with the query's limits, measures, metrics and OEIS sequences. |
+| `numbers(query, metrics)` | Until the path is as deep as the grouping, one page of headings in `groups`: the children of the branch the path opens (chosen headings may lie deeper), or its buckets, counted within the query, with the metrics asked for, ordered by catalog rank or bucket start, or by count when a count sort is asked, `other` last. Then one page of the numbers at the path in `numbers`, in value order or ordered by a field or a sortable branch, with the fields and tags selected. |
 | `number(value)` | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners. |
 
-`level` and `numbers` read the DuckLake copy, which follows a change within about a minute.
+`numbers`, and an attribute's `count`, `isDisabled` and `buckets`, read the DuckLake copy,
+which follows a change within about a minute. The rest of `attributes` comes from the
+constants, with no database call, so ask only for the fields a page draws.
 Selecting a tag returns it when a number carries it; selecting a branch also returns which of
 its children the number is under.
 
@@ -38,15 +39,17 @@ are `Other`.
 selected attributes, path and filter tree at their documented maximums, metrics at eight, and a
 sorting at one count level and one field level. A bad query fails with `BAD_USER_INPUT`
 and an unknown slug with `NOT_FOUND`.
+The API keeps no views: a query carrying `viewing` is a `BAD_USER_INPUT`, so a client sends
+the grouping, selecting and sorting themselves, as `enumerrans-web` does for its views.
 
 ## Example
 
-The catalog says what a query can name. Each attribute lists the strips that offer it and
+`attributes` says what a query can name. Each attribute lists the strips that offer it and
 the operators a filter on it takes:
 
 ```graphql
 {
-  catalog {
+  attributes {
     attributes {
       slug
       name
@@ -58,6 +61,9 @@ the operators a filter on it takes:
     limits {
       filterNodes
       groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
     }
   }
 }
@@ -85,7 +91,13 @@ Part of the answer, ingested through 300:
       "strips": ["FILTER", "SELECT", "SORT"]
     }
   ],
-  "limits": { "filterNodes": 64, "groupingFilters": 64 }
+  "limits": {
+    "filterNodes": 64,
+    "groupingFilters": 64,
+    "groupingLevels": 8,
+    "selectingAttributes": 128,
+    "sortingLevels": 8
+  }
 }
 ```
 
