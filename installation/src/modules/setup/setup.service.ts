@@ -7,6 +7,7 @@ import { LocatorService } from "@codebase/processes";
 
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
+import { StepTimerService } from "../software/modules/step-timer/step-timer.service";
 import { SoftwareService } from "../software/software.service";
 
 import { EnvironmentFilesService } from "./modules/environment-files/environment-files.service";
@@ -33,6 +34,7 @@ export class SetupService {
     private readonly localServicesService: LocalServicesService,
     private readonly kubeconfigService: KubeconfigService,
     private readonly remoteCacheService: RemoteCacheService,
+    private readonly stepTimerService: StepTimerService,
     private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
@@ -72,8 +74,12 @@ export class SetupService {
   /** Sets up a Linux machine: the files, the software it can have, and the services. */
   private async setUpLinux(): Promise<void> {
     this.environmentFilesService.createEnvironmentFiles();
-    await this.softwareService.installSoftware();
-    await this.localServicesService.startLocalServices();
+    await this.stepTimerService.time("Software", async () => {
+      await this.softwareService.installSoftware();
+    });
+    await this.stepTimerService.time("Local services", async () => {
+      await this.localServicesService.startLocalServices();
+    });
     console.info("");
     console.info("✅ Linux setup complete.");
   }
@@ -103,7 +109,9 @@ export class SetupService {
     if (platform === "darwin") {
       await this.setUpMac();
     } else if (platform === "linux") {
-      await this.setUpLinux();
+      await this.stepTimerService.time("Linux setup", async () => {
+        await this.setUpLinux();
+      });
     } else {
       throw new Error(
         `Unsupported operating system: ${platform}. Use macOS or Linux.`,

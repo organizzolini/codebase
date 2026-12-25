@@ -8,6 +8,9 @@ import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archive
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 import { SoftwareDatabaseService } from "../software-database/software-database.service";
 import { SoftwarePythonService } from "../software-python/software-python.service";
+import { StepTimerService } from "../step-timer/step-timer.service";
+
+import type { ReleaseArchiveTool } from "../../../release-archives/release-archives.types";
 
 /**
  * Installs the Linux developer tools a commit and the security gate need.
@@ -23,6 +26,7 @@ export class SoftwareLinuxService {
     private readonly releaseArchivesService: ReleaseArchivesService,
     private readonly softwarePythonService: SoftwarePythonService,
     private readonly softwareDatabaseService: SoftwareDatabaseService,
+    private readonly stepTimerService: StepTimerService,
     private readonly execution: ExecutionService,
     private readonly logger: LoggerService,
   ) {
@@ -35,46 +39,78 @@ export class SoftwareLinuxService {
 
   // 🔏 Private Methods
 
-  /** Runs one step, and says what failed and how to retry rather than throwing. */
-  private attempt(step: string, install: () => void): void {
-    try {
-      install();
-    } catch (error) {
-      console.info(
-        `⚠️  ${step} was not installed (${String(error)}). Retry with: pnpm exec nx run installation:start:software`,
-      );
+  /** Runs and times one step, and says what failed and how to retry rather than throwing. */
+  private async attempt(
+    step: string,
+    install: () => Promise<unknown>,
+  ): Promise<void> {
+    await this.stepTimerService.time(step, async () => {
+      try {
+        await install();
+      } catch (error) {
+        console.info(
+          `⚠️  ${step} was not installed (${String(error)}). Retry with: pnpm exec nx run installation:start:software`,
+        );
+      }
+    });
+  }
+
+  /** Installs one release archive tool. */
+  private async installRelease(tool: ReleaseArchiveTool): Promise<void> {
+    await this.attempt(tool.name, async () => {
+      await this.releaseArchivesService.install(tool);
+    });
+  }
+
+  /** Installs uv, then Python through it, then what needs both. */
+  private async installUvTools(): Promise<void> {
+    for (const tool of RELEASE_ARCHIVE_TOOLS.filter(
+      ({ name }) => name === "uv",
+    )) {
+      await this.installRelease(tool);
     }
+
+    await this.attempt("Python", async () => {
+      await this.softwarePythonService.installPythonThroughUv();
+    });
+    await Promise.all([
+      this.attempt("The Python environment", async () =>
+        this.execution.executeAsyncOrThrow([
+          "uv",
+          "sync",
+          "--project",
+          UV_WORKSPACE_PROJECT_PATH,
+        ]),
+      ),
+      this.attempt("linode-cli", async () =>
+        this.execution.executeAsyncOrThrow([
+          "uv",
+          "tool",
+          "install",
+          "linode-cli",
+        ]),
+      ),
+    ]);
   }
 
   // 🌎 Public Methods
 
-  /** Installs every tool Linux gets, in the order each needs the one before. */
-  public installLinuxTools(): void {
-    for (const tool of RELEASE_ARCHIVE_TOOLS) {
-      this.attempt(tool.name, () => {
-        this.releaseArchivesService.install(tool);
-      });
-    }
-
-    this.attempt("Python", () => {
-      this.softwarePythonService.installPythonThroughUv();
-    });
-    this.attempt("The Python environment", () => {
-      this.execution.executeOrThrow(
-        ["uv", "sync", "--project", UV_WORKSPACE_PROJECT_PATH],
-        { output: "inherit" },
-      );
-    });
-    this.attempt("linode-cli", () => {
-      this.execution.executeOrThrow(["uv", "tool", "install", "linode-cli"], {
-        output: "inherit",
-      });
-    });
-    this.attempt("squawk", () => {
-      this.softwareDatabaseService.installSquawk();
-    });
-    this.attempt("PostgreSQL 18", () => {
-      this.softwareDatabaseService.installPostgres();
-    });
+  /**
+   * Installs every tool Linux gets, all at once except what needs uv.
+   * Only PostgreSQL uses apt, which one process at a time can lock.
+   */
+  public async installLinuxTools(): Promise<void> {
+    await Promise.all([
+      ...RELEASE_ARCHIVE_TOOLS.filter(({ name }) => name !== "uv").map(
+        async (tool) => this.installRelease(tool),
+      ),
+      this.installUvTools(),
+      this.attempt("squawk", async () => {
+        await this.softwareDatabaseService.installSquawk();
+      }),
+      this.attempt("PostgreSQL 18", async () => {
+        await this.softwareDatabaseService.installPostgres();
+      }),
+    ]);
   }
 }

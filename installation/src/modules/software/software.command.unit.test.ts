@@ -11,6 +11,7 @@ import { enterWorkspace } from "../../../testing/environment";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
+import { RELEASE_ARCHIVE_TOOLS } from "../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
@@ -26,6 +27,7 @@ import { SoftwareGoToolsService } from "./modules/software-named/modules/softwar
 import { SoftwareHelmPluginsService } from "./modules/software-named/modules/software-helm-plugins/software-helm-plugins.service";
 import { SoftwareNamedService } from "./modules/software-named/software-named.service";
 import { SoftwarePythonService } from "./modules/software-python/software-python.service";
+import { StepTimerService } from "./modules/step-timer/step-timer.service";
 import { SoftwareCommand } from "./software.command";
 import { SoftwareService } from "./software.service";
 
@@ -103,6 +105,7 @@ describe(SoftwareCommand, () => {
         SoftwareNamedService,
         SoftwareOllamaService,
         SoftwarePythonService,
+        StepTimerService,
         SoftwareService,
         SshSigningService,
         { provide: ConfigService, useValue: new ConfigService() },
@@ -525,14 +528,20 @@ describe(SoftwareCommand, () => {
     it("installs only what is named, leaving everything else alone", async () => {
       expect.hasAssertions();
 
+      const version = RELEASE_ARCHIVE_TOOLS.find(
+        ({ name }) => name === "gitleaks",
+      )?.version;
       const { command: subject, commands } = await createCommand({
         installed: ["gitleaks"],
         platform: "linux",
+        responses: { "gitleaks version": { stdout: `${String(version)}\n` } },
       });
 
       await subject.run(["gitleaks"]);
 
-      expect(report).toContain("👍 gitleaks is already installed");
+      expect(report).toContain(
+        `👍 gitleaks ${String(version)} is already installed`,
+      );
       expect(
         commands.filter((line) => /^(brew|pnpm add|uv )/u.test(line)),
       ).toStrictEqual([]);

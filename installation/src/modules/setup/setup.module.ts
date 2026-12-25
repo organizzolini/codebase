@@ -5,6 +5,7 @@ import { ProcessesModule } from "@codebase/processes";
 
 import { DependenciesModule } from "../dependencies/dependencies.module";
 import { ShellConfigurationModule } from "../shell-configuration/shell-configuration.module";
+import { StepTimerModule } from "../software/modules/step-timer/step-timer.module";
 import { SoftwareModule } from "../software/software.module";
 
 import { EnvironmentFilesModule } from "./modules/environment-files/environment-files.module";
@@ -28,6 +29,7 @@ import { SetupService } from "./setup.service";
     RemoteCacheModule,
     ShellConfigurationModule,
     SoftwareModule,
+    StepTimerModule,
   ],
   providers: [SetupCommand, SetupService],
 })

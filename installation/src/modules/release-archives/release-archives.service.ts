@@ -6,6 +6,8 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService, LocatorService } from "@codebase/processes";
 
+import { CURL_RETRY_ARGUMENTS } from "./release-archives.constants";
+
 import type {
   ReleaseArchiveTool,
   ReleaseDownload,
@@ -36,20 +38,28 @@ export class ReleaseArchivesService {
   // 🔏 Private Methods
 
   /** Downloads a URL into a file. */
-  private download(url: string, file: string): void {
-    this.execution.executeOrThrow(["curl", "-fsSL", "-o", file, url], {
-      output: "inherit",
-    });
+  private async download(url: string, file: string): Promise<void> {
+    await this.execution.executeAsyncOrThrow([
+      "curl",
+      "-fsSL",
+      ...CURL_RETRY_ARGUMENTS,
+      "-o",
+      file,
+      url,
+    ]);
   }
 
   /** Downloads a release, checks it against its published checksum, and unpacks it. */
-  private fetch(tool: ReleaseArchiveTool, download: ReleaseDownload): void {
-    this.download(
+  private async fetch(
+    tool: ReleaseArchiveTool,
+    download: ReleaseDownload,
+  ): Promise<void> {
+    await this.download(
       this.resolveTemplate(tool.downloadUrl, tool, download.architecture),
       path.join(download.directory, download.archive),
     );
-    this.verify(tool, download);
-    this.unpack(tool, download);
+    await this.verify(tool, download);
+    await this.unpack(tool, download);
   }
 
   /** Finds the checksum the publisher lists for an archive, whichever way the list is laid out. */
@@ -70,30 +80,41 @@ export class ReleaseArchivesService {
   }
 
   /** Installs each of the release's executables into `~/.local/bin`; a bare binary takes the tool's name. */
-  private place(tool: ReleaseArchiveTool, download: ReleaseDownload): void {
+  private async place(
+    tool: ReleaseArchiveTool,
+    download: ReleaseDownload,
+  ): Promise<void> {
     const binaryDirectory = path.join(os.homedir(), ".local", "bin");
 
-    this.execution.executeOrThrow(["mkdir", "-p", binaryDirectory], {
-      output: "inherit",
-    });
+    await this.execution.executeAsyncOrThrow(["mkdir", "-p", binaryDirectory]);
 
     for (const member of tool.members) {
       const file = this.resolveTemplate(member, tool, download.architecture);
 
-      this.execution.executeOrThrow(
-        [
-          "install",
-          "-m",
-          "0755",
-          path.join(download.directory, file),
-          path.join(
-            binaryDirectory,
-            tool.format === "binary" ? tool.name : path.basename(file),
-          ),
-        ],
-        { output: "inherit" },
-      );
+      await this.execution.executeAsyncOrThrow([
+        "install",
+        "-m",
+        "0755",
+        path.join(download.directory, file),
+        path.join(
+          binaryDirectory,
+          tool.format === "binary" ? tool.name : path.basename(file),
+        ),
+      ]);
     }
+  }
+
+  /** Reads an installed tool's version, or nothing when it prints none. */
+  private async readVersion(
+    tool: ReleaseArchiveTool,
+  ): Promise<string | undefined> {
+    const { stdout } = await this.execution.executeAsync([
+      tool.name,
+      ...tool.versionArguments,
+    ]);
+
+    // The first version is the tool's own; Terraform names the latest one after it.
+    return /\d+\.\d+\.\d+/u.exec(stdout)?.[0];
   }
 
   /** The name this tool uses for this machine's processor, or a thrown error when it publishes none. */
@@ -121,36 +142,41 @@ export class ReleaseArchivesService {
   }
 
   /** Unpacks what was downloaded, when it is packed at all. */
-  private unpack(tool: ReleaseArchiveTool, download: ReleaseDownload): void {
+  private async unpack(
+    tool: ReleaseArchiveTool,
+    download: ReleaseDownload,
+  ): Promise<void> {
     const { archive, directory } = download;
 
     if (tool.format === "tar.gz") {
-      this.execution.executeOrThrow(["tar", "-xzf", archive], {
+      await this.execution.executeAsyncOrThrow(["tar", "-xzf", archive], {
         cwd: directory,
-        output: "inherit",
       });
     } else if (tool.format === "zip") {
-      this.execution.executeOrThrow(["unzip", "-q", "-o", archive], {
+      await this.execution.executeAsyncOrThrow(["unzip", "-q", "-o", archive], {
         cwd: directory,
-        output: "inherit",
       });
     }
   }
 
   /** Fails unless the downloaded file hashes to what the publisher lists. */
-  private verify(tool: ReleaseArchiveTool, download: ReleaseDownload): void {
+  private async verify(
+    tool: ReleaseArchiveTool,
+    download: ReleaseDownload,
+  ): Promise<void> {
     const { architecture, archive, directory } = download;
-    const listing = this.execution.executeOrThrow([
+    const listing = await this.execution.executeAsyncOrThrow([
       "curl",
       "-fsSL",
+      ...CURL_RETRY_ARGUMENTS,
       this.resolveTemplate(tool.checksumUrl, tool, architecture),
-    ]).stdout;
-    const expected = this.findPublishedChecksum(listing, archive);
-    const actual = this.execution
-      .executeOrThrow(["sha256sum", path.join(directory, archive)])
-      .stdout.trim()
-      .split(/\s+/u)[0]
-      ?.toLowerCase();
+    ]);
+    const expected = this.findPublishedChecksum(listing.stdout, archive);
+    const sum = await this.execution.executeAsyncOrThrow([
+      "sha256sum",
+      path.join(directory, archive),
+    ]);
+    const actual = sum.stdout.trim().split(/\s+/u)[0]?.toLowerCase();
 
     if (actual !== expected) {
       throw new Error(
@@ -161,32 +187,38 @@ export class ReleaseArchivesService {
 
   // 🌎 Public Methods
 
-  /** Installs the tool into `~/.local/bin` unless it is already a command. */
-  public install(tool: ReleaseArchiveTool): void {
+  /** Installs the tool into `~/.local/bin` unless its pinned version is already a command. */
+  public async install(tool: ReleaseArchiveTool): Promise<void> {
     console.info(`🔍 Checking for ${tool.name} installation...`);
 
-    if (this.locator.locate(tool.name) !== undefined) {
-      console.info(`👍 ${tool.name} is already installed`);
+    const installed = this.locator.locate(tool.name) !== undefined;
+    const version = installed ? await this.readVersion(tool) : undefined;
+
+    if (version === tool.version) {
+      console.info(`👍 ${tool.name} ${version} is already installed`);
 
       return;
     }
 
     const architecture = this.resolveArchitecture(tool);
+    const scratch = await this.execution.executeAsyncOrThrow(["mktemp", "-d"]);
     const download: ReleaseDownload = {
       architecture,
       archive: this.resolveTemplate(tool.archiveName, tool, architecture),
-      directory: this.execution.executeOrThrow(["mktemp", "-d"]).stdout.trim(),
+      directory: scratch.stdout.trim(),
     };
 
-    console.info(`📦 ${tool.name} not found. Installing ${tool.version}...`);
+    console.info(
+      installed
+        ? `🔄 ${tool.name} is at ${version ?? "an unknown version"}. Installing ${tool.version}...`
+        : `📦 ${tool.name} not found. Installing ${tool.version}...`,
+    );
 
     try {
-      this.fetch(tool, download);
-      this.place(tool, download);
+      await this.fetch(tool, download);
+      await this.place(tool, download);
     } finally {
-      this.execution.execute(["rm", "-rf", download.directory], {
-        output: "inherit",
-      });
+      await this.execution.executeAsync(["rm", "-rf", download.directory]);
     }
 
     console.info(`✅ ${tool.name} ${tool.version} installed`);

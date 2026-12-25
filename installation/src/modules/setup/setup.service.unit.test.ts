@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -7,6 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
+import { StepTimerService } from "../software/modules/step-timer/step-timer.service";
 import { SoftwareService } from "../software/software.service";
 
 import { EnvironmentFilesService } from "./modules/environment-files/environment-files.service";
@@ -48,6 +49,7 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
       { provide: RemoteCacheService, useValue: remoteCache },
       { provide: ShellConfigurationService, useValue: shell },
       { provide: SoftwareService, useValue: software },
+      StepTimerService,
     ],
   });
 
@@ -75,6 +77,7 @@ describe(SetupService, () => {
         RemoteCacheService,
         ShellConfigurationService,
         SoftwareService,
+        StepTimerService,
       ],
     });
 
@@ -115,6 +118,25 @@ describe(SetupService, () => {
     expect(steps.remoteCache.setUpRemoteCache).not.toHaveBeenCalled();
     expect(steps.kubeconfig.writeKubeconfig).not.toHaveBeenCalled();
     expect(steps.dependencies.installDependencies).not.toHaveBeenCalled();
+  });
+
+  it("prints how long each Linux step and the whole setup took", async () => {
+    expect.hasAssertions();
+
+    const info = vi.spyOn(console, "info").mockReturnValue(undefined);
+    const steps = await createSteps("linux");
+
+    await steps.service.setUp();
+
+    for (const step of ["Software", "Local services", "Linux setup"]) {
+      expect(info).toHaveBeenCalledWith(
+        expect.stringMatching(
+          new RegExp(String.raw`^⏱️ {2}${step}: \d+\.\ds$`, "u"),
+        ),
+      );
+    }
+
+    info.mockRestore();
   });
 
   it("refuses an operating system it has no steps for", async () => {

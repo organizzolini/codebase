@@ -16,6 +16,7 @@ import type { ReleaseArchiveTool } from "./release-archives.types";
 const TEMPORARY = "/tmp/archive-fixture";
 const BINARY_DIRECTORY = path.join(os.homedir(), ".local", "bin");
 const HASH = "a".repeat(64);
+const CURL = "curl -fsSL --retry 5 --retry-all-errors --retry-delay 2";
 
 const ARCHIVE_TOOL: ReleaseArchiveTool = {
   architectures: { arm64: "arm", x64: "x86" },
@@ -27,6 +28,7 @@ const ARCHIVE_TOOL: ReleaseArchiveTool = {
   members: ["demo-{architecture}/demo", "demo-{architecture}/demo-extra"],
   name: "demo",
   version: "1.2.3",
+  versionArguments: ["version"],
 };
 
 const ZIP_TOOL: ReleaseArchiveTool = {
@@ -59,15 +61,15 @@ async function build(
     platform: "linux",
     ...machine,
     responses: {
+      [`${CURL} https://example.test/1.2.3/checksums.txt`]: {
+        stdout: listing,
+      },
+      [`${CURL} https://example.test/demo.sha256`]: { stdout: listing },
       [`sha256sum ${TEMPORARY}/demo.zip`]: { stdout: `${HASH}  x\n` },
       [`sha256sum ${TEMPORARY}/demo_1.2.3_x86.tar.gz`]: {
         stdout: `${HASH}  ${TEMPORARY}/demo_1.2.3_x86.tar.gz\n`,
       },
       [`sha256sum ${TEMPORARY}/demo`]: { stdout: `${HASH}  x\n` },
-      "curl -fsSL https://example.test/1.2.3/checksums.txt": {
-        stdout: listing,
-      },
-      "curl -fsSL https://example.test/demo.sha256": { stdout: listing },
       "mktemp -d": { stdout: `${TEMPORARY}\n` },
       ...machine.responses,
     },
@@ -96,14 +98,49 @@ describe(ReleaseArchivesService, () => {
     expect(instance).toBeInstanceOf(ReleaseArchivesService);
   });
 
-  it("leaves an installed tool alone", async () => {
+  it("leaves a tool that is already at the pinned version alone", async () => {
     const { commands, service: installer } = await build("", {
       installed: ["demo"],
+      responses: { "demo version": { stdout: "demo v1.2.3+g4567\n" } },
     });
 
-    installer.install(ARCHIVE_TOOL);
+    await installer.install(ARCHIVE_TOOL);
 
-    expect(commands).toStrictEqual([]);
+    expect(commands).toStrictEqual(["demo version"]);
+  });
+
+  // Terraform names the newest release after its own when it is out of date.
+  it("replaces a tool at another version, reading the first version it prints", async () => {
+    vi.spyOn(process, "arch", "get").mockReturnValue("x64");
+    const { commands, service: installer } = await build(
+      `${HASH}  demo_1.2.3_x86.tar.gz\n`,
+      {
+        installed: ["demo"],
+        responses: {
+          "demo version": { stdout: "demo v1.2.2\nThe latest is 1.2.3.\n" },
+        },
+      },
+    );
+
+    await installer.install(ARCHIVE_TOOL);
+
+    expect(commands).toContain(
+      `install -m 0755 ${TEMPORARY}/demo-x86/demo ${BINARY_DIRECTORY}/demo`,
+    );
+  });
+
+  it("replaces a tool that prints no version", async () => {
+    vi.spyOn(process, "arch", "get").mockReturnValue("x64");
+    const { commands, service: installer } = await build(
+      `${HASH}  demo_1.2.3_x86.tar.gz\n`,
+      { installed: ["demo"], responses: { "demo version": { status: 1 } } },
+    );
+
+    await installer.install(ARCHIVE_TOOL);
+
+    expect(commands).toContain(
+      `install -m 0755 ${TEMPORARY}/demo-x86/demo ${BINARY_DIRECTORY}/demo`,
+    );
   });
 
   it("downloads, verifies, unpacks, and installs every executable", async () => {
@@ -114,12 +151,12 @@ describe(ReleaseArchivesService, () => {
       service: installer,
     } = await build(`0000  other.tar.gz\n${HASH}  demo_1.2.3_x86.tar.gz\n`);
 
-    installer.install(ARCHIVE_TOOL);
+    await installer.install(ARCHIVE_TOOL);
 
     expect(commands).toStrictEqual([
       "mktemp -d",
-      `curl -fsSL -o ${TEMPORARY}/demo_1.2.3_x86.tar.gz https://example.test/1.2.3/demo_1.2.3_x86.tar.gz`,
-      "curl -fsSL https://example.test/1.2.3/checksums.txt",
+      `${CURL} -o ${TEMPORARY}/demo_1.2.3_x86.tar.gz https://example.test/1.2.3/demo_1.2.3_x86.tar.gz`,
+      `${CURL} https://example.test/1.2.3/checksums.txt`,
       `sha256sum ${TEMPORARY}/demo_1.2.3_x86.tar.gz`,
       "tar -xzf demo_1.2.3_x86.tar.gz",
       `mkdir -p ${BINARY_DIRECTORY}`,
@@ -136,7 +173,7 @@ describe(ReleaseArchivesService, () => {
       `${HASH} *demo_1.2.3_x86.tar.gz\n`,
     );
 
-    installer.install(ARCHIVE_TOOL);
+    await installer.install(ARCHIVE_TOOL);
 
     expect(commands).toContain(`rm -rf ${TEMPORARY}`);
   });
@@ -149,7 +186,7 @@ describe(ReleaseArchivesService, () => {
       service: installer,
     } = await build(`${HASH}  demo.zip\n`);
 
-    installer.install(ZIP_TOOL);
+    await installer.install(ZIP_TOOL);
 
     expect(commands).toContain("unzip -q -o demo.zip");
     expect(options.get("unzip -q -o demo.zip")?.cwd).toBe(TEMPORARY);
@@ -159,7 +196,7 @@ describe(ReleaseArchivesService, () => {
     vi.spyOn(process, "arch", "get").mockReturnValue("x64");
     const { commands, service: installer } = await build(HASH);
 
-    installer.install(BINARY_TOOL);
+    await installer.install(BINARY_TOOL);
 
     expect(commands.join("\n")).not.toMatch(/tar |unzip /u);
     expect(commands).toContain(
@@ -173,9 +210,9 @@ describe(ReleaseArchivesService, () => {
       `${"b".repeat(64)}  demo_1.2.3_x86.tar.gz\n`,
     );
 
-    expect(() => {
-      installer.install(ARCHIVE_TOOL);
-    }).toThrow("does not match its published checksum");
+    await expect(installer.install(ARCHIVE_TOOL)).rejects.toThrow(
+      "does not match its published checksum",
+    );
     expect(commands).toContain(`rm -rf ${TEMPORARY}`);
     expect(commands.join("\n")).not.toContain("install -m");
   });
@@ -184,9 +221,9 @@ describe(ReleaseArchivesService, () => {
     vi.spyOn(process, "arch", "get").mockReturnValue("x64");
     const { service: installer } = await build("0000  other.tar.gz\n\n");
 
-    expect(() => {
-      installer.install(ARCHIVE_TOOL);
-    }).toThrow("No checksum is published");
+    await expect(installer.install(ARCHIVE_TOOL)).rejects.toThrow(
+      "No checksum is published",
+    );
   });
 
   it("refuses a platform the archives are not for", async () => {
@@ -194,9 +231,7 @@ describe(ReleaseArchivesService, () => {
       platform: "darwin",
     });
 
-    expect(() => {
-      installer.install(ARCHIVE_TOOL);
-    }).toThrow("Linux only");
+    await expect(installer.install(ARCHIVE_TOOL)).rejects.toThrow("Linux only");
     expect(commands).toStrictEqual([]);
   });
 
@@ -204,8 +239,6 @@ describe(ReleaseArchivesService, () => {
     vi.spyOn(process, "arch", "get").mockReturnValue("ia32");
     const { service: installer } = await build("");
 
-    expect(() => {
-      installer.install(ARCHIVE_TOOL);
-    }).toThrow("Linux only");
+    await expect(installer.install(ARCHIVE_TOOL)).rejects.toThrow("Linux only");
   });
 });
