@@ -1049,14 +1049,14 @@ pnpm exec nx run persistence:start --args="ingest-analytical-data --project cael
 pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_attributes --replace"
 ```
 
-| Option                | Does                                                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                    |
-| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                        |
-| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                      |
-| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has |
-| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                    |
-| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                      |
+| Option                | Does                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                  |
+| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                      |
+| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                    |
+| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has, never a view |
+| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                  |
+| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                    |
 
 A bad option, or a `--table` with no analytical twin, fails before anything is
 written. There is no confirmation, so run `--dry-run` first.
