@@ -373,7 +373,7 @@ const structureTypes: ChangeType[] = [
 
 // 🔀 Changes
 
-/** What a pull request's Codometer section lists. */
+/** What a pull request's Codometer comment lists. */
 export const codometerChanges = {
   ignore: IGNORED,
   projects: {

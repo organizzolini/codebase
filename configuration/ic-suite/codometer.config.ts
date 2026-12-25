@@ -209,7 +209,7 @@ export const codometerConfiguration = {
   format: "markdown",
   // A comment budget declared and never limited is a counter, not a cap.
   limits: [...commentBudgetLimits, ...directoryLimits],
-  // Where each project leaves the report the pull request's Codometer section reads.
+  // Where each project leaves the report the pull request's Codometer comment reads.
   //
   // The `markdown` entry is what `codometer-measure-build:write` splices into each project's README.
   // Every output selects every `custom` label, so without this entry README badges would drop
