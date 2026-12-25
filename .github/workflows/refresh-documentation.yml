@@ -28,10 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
-      # The OpenRouter preset Terraform keeps (infrastructure/terraform) starts with a free model.
-      # Free models allow 20 requests a minute. A 429 is retried only when it says how long to
-      # wait, so one from a model's shared free pool ends that page at once.
-      # A free endpoint can go down or be gated, so check the model's health when a run fails.
+      # The OpenRouter preset Terraform keeps (infrastructure/terraform) holds free models, which
+      # can be rate-limited, gated or down, so check their health when a run fails. A 429 is
+      # retried only when it carries a wait; any other ends that page at once.
       OPENWIKI_PROVIDER: openrouter
       OPENWIKI_MODEL_ID: ${{ vars.OPENWIKI_MODEL_ID }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
