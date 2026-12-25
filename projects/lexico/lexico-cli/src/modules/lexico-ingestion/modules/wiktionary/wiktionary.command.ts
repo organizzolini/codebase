@@ -7,7 +7,10 @@ import { LoggerService } from "@codebase/observability";
 
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
-import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
+import {
+  assertAnyStored,
+  describeError,
+} from "../../../ingestion-run/ingestion-run.utilities";
 
 import { categories } from "./wiktionary.constants";
 
@@ -46,6 +49,8 @@ export class WiktionaryCommand extends CommandRunner {
   private readonly host = "https://en.wiktionary.org";
   private readonly maximumRetries = 5;
   private readonly maximumRetryDelayMilliseconds = 60_000;
+  /** Whether each word this run fetched was stored. */
+  private readonly outcomes: boolean[] = [];
   private readonly requestDelayMilliseconds = 500;
   private readonly requestHeaders = {
     "User-Agent":
@@ -175,13 +180,15 @@ export class WiktionaryCommand extends CommandRunner {
   }
 
   /**
-   * Ingests word in the Wiktionary ingestion pipeline.
+   * Fetches one word's page and stores it. A failed fetch keeps the stored row.
+   *
+   * @returns Whether it was stored.
    */
   private async ingestWord(
     word: string,
     urlPath: string,
     category: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     let resolvedUrlPath = urlPath;
     if (!resolvedUrlPath.includes("#Latin")) resolvedUrlPath += "#Latin";
     const href = `${this.host}${resolvedUrlPath}`;
@@ -192,20 +199,30 @@ export class WiktionaryCommand extends CommandRunner {
       this.logger.warn("🌐 Missing wiktionary page for word", undefined, {
         word,
       });
-      return;
+      return false;
     }
 
-    const parsed = await this.parseLatinSection(href);
+    let parsed: Awaited<ReturnType<WiktionaryCommand["parseLatinSection"]>>;
+    try {
+      parsed = await this.parseLatinSection(href);
+    } catch (error: unknown) {
+      this.logger.error("🔤 Failed ingesting word", describeError(error), {
+        word,
+      });
+      return false;
+    }
     if (!parsed) {
       this.logger.warn("🌐 Missing latin entry for word", undefined, { word });
-      return;
+      return false;
     }
 
+    // Outside the fetch's catch: a database that cannot save stops the run.
     await this.saveWiktionaryPage(
       { category, href, word },
       parsed.section,
       parsed.$,
     );
+    return true;
   }
 
   /** Whether text is a category key. */
@@ -307,16 +324,10 @@ export class WiktionaryCommand extends CommandRunner {
     this.logger.info("📍 Reached position", undefined, {
       position: `${category}/${word}`,
     });
-    try {
-      await this.ingestWord(word, href, category);
-      await new Promise((resolve) => {
-        setTimeout(resolve, this.requestDelayMilliseconds);
-      });
-    } catch (error: unknown) {
-      this.logger.error("🔤 Failed ingesting word", describeError(error), {
-        word,
-      });
-    }
+    this.outcomes.push(await this.ingestWord(word, href, category));
+    await new Promise((resolve) => {
+      setTimeout(resolve, this.requestDelayMilliseconds);
+    });
   }
 
   /**
@@ -344,6 +355,7 @@ export class WiktionaryCommand extends CommandRunner {
     const from = start ? this.parsePosition(start) : undefined;
     const to = end ? this.parsePosition(end) : undefined;
     this.logger.info("🌐 Ingesting wiktionary");
+    this.outcomes.length = 0;
 
     for (const { category, endWord, startWord } of this.planRanges(from, to)) {
       await this.ingestCategory(
@@ -354,6 +366,7 @@ export class WiktionaryCommand extends CommandRunner {
         endWord?.toLowerCase(),
       );
     }
+    assertAnyStored("wiktionary", this.outcomes);
     this.logger.info("🌐 Ingested wiktionary");
   }
 

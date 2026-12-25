@@ -485,13 +485,9 @@ describe(WiktionaryCommand, () => {
   it("should log a word that fails once, with its stack", async () => {
     vi.spyOn(
       command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
+        parseLatinSection: (href: string) => Promise<null>;
       },
-      "ingestWord",
+      "parseLatinSection",
     ).mockRejectedValue(new Error("word failure"));
 
     const $ = cheerio.load('<a href="/wiki/amo">amo</a>');
@@ -520,13 +516,9 @@ describe(WiktionaryCommand, () => {
   it("should log a word that fails with a non-Error value", async () => {
     vi.spyOn(
       command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
+        parseLatinSection: (href: string) => Promise<null>;
       },
-      "ingestWord",
+      "parseLatinSection",
     ).mockRejectedValue("word failure string");
 
     const cheerioApi = cheerio.load('<a href="/wiki/amo">amo</a>');
@@ -562,11 +554,11 @@ describe(WiktionaryCommand, () => {
             word: string,
             urlPath: string,
             category: string,
-          ) => Promise<void>;
+          ) => Promise<boolean>;
         },
         "ingestWord",
       )
-      .mockResolvedValue(undefined);
+      .mockResolvedValue(true);
 
     const $ = cheerio.load('<a href="/wiki/amo">amo</a>');
     const anchor = $("a").get(0);
@@ -590,6 +582,33 @@ describe(WiktionaryCommand, () => {
     expect(ingestWordSpy).toHaveBeenCalledWith("amo", "/wiki/amo", "lemma");
 
     vi.useRealTimers();
+  });
+
+  it("should stop when a fetched page cannot be saved", async () => {
+    const $ = cheerio.load('<div id="Latin"><p>latin content</p></div>');
+    vi.spyOn(
+      command as unknown as {
+        parseLatinSection: (href: string) => Promise<{
+          $: cheerio.CheerioAPI;
+          section: cheerio.Cheerio<AnyNode>;
+        }>;
+      },
+      "parseLatinSection",
+    ).mockResolvedValue({ $, section: $("#Latin") });
+    pagesService.save.mockRejectedValueOnce(new Error("no database"));
+
+    await expect(
+      (
+        command as unknown as {
+          ingestWord: (
+            word: string,
+            urlPath: string,
+            category: string,
+          ) => Promise<boolean>;
+        }
+      ).ingestWord("amo", "/wiki/amo", "lemma"),
+    ).rejects.toThrow("no database");
+    expect(logger.error).not.toHaveBeenCalled();
   });
 
   it("should log a category that fails once, with its stack, and stop", async () => {
@@ -992,11 +1011,11 @@ describe(WiktionaryCommand, () => {
             word: string,
             urlPath: string,
             category: string,
-          ) => Promise<void>;
+          ) => Promise<boolean>;
         },
         "ingestWord",
       )
-      .mockResolvedValue(undefined);
+      .mockResolvedValue(true);
 
     const cheerioApi = cheerio.load("<a>amo</a>");
     const anchor = cheerioApi("a").get(0);
@@ -1028,13 +1047,9 @@ describe(WiktionaryCommand, () => {
 
     vi.spyOn(
       command as unknown as {
-        ingestWord: (
-          word: string,
-          urlPath: string,
-          category: string,
-        ) => Promise<void>;
+        parseLatinSection: (href: string) => Promise<null>;
       },
-      "ingestWord",
+      "parseLatinSection",
     ).mockRejectedValue(wordError);
 
     const cheerioApi = cheerio.load('<a href="/wiki/amo">amo</a>');

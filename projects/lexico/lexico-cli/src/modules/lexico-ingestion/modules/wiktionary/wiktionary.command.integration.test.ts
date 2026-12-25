@@ -169,7 +169,8 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
     const first = await storedWord("amo");
     answers["amo"] = answer;
 
-    await command.run([], { end: "lemma/amo", start: "lemma/amo" });
+    // With a second word: a run that stored nothing would fail.
+    await command.run([], { end: "lemma/aqua", start: "lemma/amo" });
 
     await expect(storedWord("amo")).resolves.toStrictEqual(first);
   });
@@ -245,6 +246,36 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
     await expect(command.run([])).rejects.toThrow("HTTP 503");
 
     expect(positions()).toStrictEqual(["comparative/altior"]);
+  });
+
+  it("stops at a page it cannot save, where a restart covers the rest", async () => {
+    await dataSource.query(
+      "ALTER TABLE lexico.wiktionary_pages ADD CONSTRAINT refused CHECK (word <> 'amans') NOT VALID",
+    );
+    try {
+      await expect(command.run([])).rejects.toThrow("refused");
+    } finally {
+      await dataSource.query(
+        "ALTER TABLE lexico.wiktionary_pages DROP CONSTRAINT refused",
+      );
+    }
+    const last = String(positions().at(-1));
+
+    expect(last).toBe("participle/amans");
+
+    await command.run([], { start: last });
+
+    await expect(stored()).resolves.toHaveLength(7);
+  });
+
+  it("fails a run that stored nothing, as when the site refuses it", async () => {
+    for (const word of Object.values(LISTINGS).flat()) {
+      answers[word] = () => new Response("", { status: 403 });
+    }
+
+    await expect(command.run([])).rejects.toThrow(
+      "Every fetch failed (7), so nothing of wiktionary was stored",
+    );
   });
 
   it("refuses a category it does not know", async () => {
