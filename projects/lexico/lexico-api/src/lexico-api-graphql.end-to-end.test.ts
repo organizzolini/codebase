@@ -606,23 +606,31 @@ describe("lexico api graphql end-to-end suite", () => {
     });
   });
 
-  it("returns the dictionary's catalog", async () => {
+  it("returns the attributes a query names", async () => {
     expect.hasAssertions();
 
     const response = await application.query(`{
-      dictionaryCatalog {
-        attributes { slug isDiscrete operators options { slug } }
-        sorts { slug }
+      attributes {
+        attributes {
+          slug valueType operators searchOperator parents { slug order }
+        }
+        metrics { slug }
         limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
       }
     }`);
 
     expect(response.errors).toBeUndefined();
     expect(response.data).toMatchObject({
-      dictionaryCatalog: {
+      attributes: {
         attributes: expect.arrayContaining([
           {
-            isDiscrete: false,
+            operators: [],
+            parents: [],
+            searchOperator: null,
+            slug: "word",
+            valueType: null,
+          },
+          {
             operators: [
               "MATCHES",
               "IS",
@@ -630,14 +638,25 @@ describe("lexico api graphql end-to-end suite", () => {
               "CONTAINS",
               "SIMILAR_TO",
             ],
-            options: [],
+            parents: [{ order: 1, slug: "texts" }],
+            searchOperator: "STARTS_WITH",
             slug: "lemma",
+            valueType: "TEXT",
           },
-          expect.objectContaining({
-            isDiscrete: true,
+          {
             operators: ["IS", "ANY"],
+            parents: [{ order: 2, slug: "word" }],
+            searchOperator: null,
             slug: "part-of-speech",
-          }),
+            valueType: "CATEGORY",
+          },
+          {
+            operators: [],
+            parents: [{ order: 1, slug: "part-of-speech" }],
+            searchOperator: null,
+            slug: "noun",
+            valueType: null,
+          },
         ]),
         limits: {
           filterNodes: expect.any(Number),
@@ -646,7 +665,7 @@ describe("lexico api graphql end-to-end suite", () => {
           selectingAttributes: expect.any(Number),
           sortingLevels: expect.any(Number),
         },
-        sorts: expect.arrayContaining([{ slug: "alphabetical" }]),
+        metrics: [],
       },
     });
   });
@@ -712,7 +731,7 @@ describe("lexico api graphql end-to-end suite", () => {
           pagination: { page: 2, size: 2 },
           selecting: { attributes: ["translations"] },
           sorting: {
-            levels: [{ field: "alphabetical", order: "ASCENDING" }],
+            levels: [{ field: "lemma", order: "ASCENDING" }],
           },
         },
       },

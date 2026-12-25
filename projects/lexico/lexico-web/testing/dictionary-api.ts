@@ -3,8 +3,9 @@ import { HttpResponse } from "msw";
 import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import {
+  AttributesDocument,
+  AttributeValueType,
   ConditionOperator,
-  DictionaryCatalogDocument,
   DictionaryLemmasDocument,
   DictionaryLevelDocument,
   LexemeCardDocument,
@@ -15,81 +16,127 @@ import {
 import { lexicoApi } from "./lexico-api";
 
 import type {
-  DictionaryCatalogQuery,
+  AttributesQuery,
   DictionaryLemmasQuery,
   DictionaryLemmasQueryVariables,
   DictionaryLevelQueryVariables,
 } from "../src/graphql/generated/operations";
 
-/** An attribute as the catalog lists it. */
-type Attribute =
-  DictionaryCatalogQuery["dictionaryCatalog"]["attributes"][number];
+/** A root, attribute or value as the API lists it. */
+type Attribute = AttributesQuery["attributes"]["attributes"][number];
 
 /** A lemma as a page lists it. */
 type Lemma = DictionaryLemmasQuery["dictionaryLemmas"]["lemmas"][number];
 
 const { Filter, Group, Select, Sort } = QueryStrip;
 
-/** An attribute of the fixture's catalog. */
+/** The operators of a text filter. */
+const TEXT_OPERATORS = [
+  ConditionOperator.Matches,
+  ConditionOperator.Is,
+  ConditionOperator.StartsWith,
+  ConditionOperator.Contains,
+  ConditionOperator.SimilarTo,
+];
+
+/** An attribute under a root: a category when the fixture lists values. */
 function attribute(
+  [parent, order]: [string, number],
   slug: string,
   name: string,
   strips: QueryStrip[],
-  options: string[] = [],
+  isCategory = false,
 ): Attribute {
+  const textOperators = strips.includes(Filter) ? TEXT_OPERATORS : [];
+
   return {
-    isDiscrete: options.length > 0,
     name,
     note: "",
-    operators:
-      options.length > 0
-        ? [ConditionOperator.Is]
-        : strips.includes(Filter)
-          ? [
-              ConditionOperator.Matches,
-              ConditionOperator.Is,
-              ConditionOperator.StartsWith,
-              ConditionOperator.Contains,
-              ConditionOperator.SimilarTo,
-            ]
-          : [],
-    options: options.map((option) => ({
-      name: `${option.charAt(0).toUpperCase()}${option.slice(1)}`,
-      note: null,
-      slug: option,
-    })),
+    operators: isCategory ? [ConditionOperator.Is] : textOperators,
+    parents: [{ order, slug: parent }],
     slug,
     strips,
+    valueType: isCategory
+      ? AttributeValueType.Category
+      : AttributeValueType.Text,
   };
 }
 
-/** The catalog the fixture serves. */
-export const DICTIONARY_CATALOG: DictionaryCatalogQuery["dictionaryCatalog"] = {
+/** A root, which only names a group. */
+function root(slug: string, name: string): Attribute {
+  return {
+    name,
+    note: "",
+    operators: [],
+    parents: [],
+    slug,
+    strips: [],
+    valueType: null,
+  };
+}
+
+/** A name that is the slug with a capital. */
+function toName(slug: string): string {
+  return `${slug.charAt(0).toUpperCase()}${slug.slice(1)}`;
+}
+
+/** An attribute's values, in order. */
+function values(parent: string, ...slugs: string[]): Attribute[] {
+  return slugs.map((slug, index) => ({
+    name: toName(slug),
+    note: "",
+    operators: [],
+    parents: [{ order: index + 1, slug: parent }],
+    slug,
+    strips: [Filter],
+    valueType: null,
+  }));
+}
+
+/** The attributes the fixture serves. */
+export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
   attributes: [
+    root("word", "Word"),
+    root("inflections", "Inflection"),
+    root("texts", "Text"),
     attribute(
+      ["word", 2],
       "part-of-speech",
       "Part of speech",
       [Filter, Group],
-      ["noun", "verb"],
+      true,
     ),
-    attribute("gender", "Gender", [Filter, Group], ["feminine"]),
-    attribute("first-letter", "First letter", [Filter, Group], ["a", "r"]),
+    attribute(["inflections", 3], "gender", "Gender", [Filter, Group], true),
     attribute(
+      ["word", 1],
+      "first-letter",
+      "First letter",
+      [Filter, Group],
+      true,
+    ),
+    attribute(
+      ["word", 3],
       "frequency",
       "Frequency",
       [Filter, Group, Select, Sort],
-      ["rarer"],
+      true,
     ),
-    attribute("lemma", "Lemma", [Filter]),
-    attribute("forms", "Forms", [Filter]),
-    attribute("translation", "Translation", [Filter]),
-    attribute("text", "Any text", [Filter]),
-    attribute("principal-parts", "Principal parts", [Select]),
-    attribute("translations", "Translations", [Select]),
-    attribute("etymology", "Etymology", [Select]),
-    attribute("pronunciation", "Pronunciation", [Select]),
-    attribute("inflected-forms", "Forms", [Select]),
-    attribute("inflection", "Inflection", [Select]),
+    attribute(["texts", 1], "lemma", "Lemma", [Filter, Sort]),
+    attribute(["texts", 3], "forms", "Forms", [Filter]),
+    attribute(["texts", 2], "translation", "Translation", [Filter]),
+    attribute(["texts", 4], "text", "Any text", [Filter]),
+    attribute(["inflections", 5], "principal-parts", "Principal parts", [
+      Select,
+    ]),
+    attribute(["texts", 5], "translations", "Translations", [Select]),
+    attribute(["texts", 6], "etymology", "Etymology", [Select]),
+    attribute(["texts", 7], "pronunciation", "Pronunciation", [Select]),
+    attribute(["inflections", 7], "inflected-forms", "Forms", [Select]),
+    attribute(["inflections", 6], "inflection", "Inflection", [Select]),
+    ...values("part-of-speech", "noun", "verb"),
+    ...values("gender", "feminine"),
+    ...values("first-letter", "a", "r"),
+    ...values("frequency", "rarer"),
   ],
   limits: {
     filterNodes: 64,
@@ -98,11 +145,6 @@ export const DICTIONARY_CATALOG: DictionaryCatalogQuery["dictionaryCatalog"] = {
     selectingAttributes: 128,
     sortingLevels: 8,
   },
-  sorts: ["Alphabetical", "Frequency", "Relevance", "Count"].map((name) => ({
-    name,
-    note: null,
-    slug: name.toLowerCase(),
-  })),
 };
 
 /** A mock dictionary API: what it was asked, and its controls. */
@@ -185,11 +227,11 @@ export function serveDictionaryApi(): DictionaryApi {
     });
 
   serveGraphqlApi(
-    lexicoApi.query(DictionaryCatalogDocument, () =>
+    lexicoApi.query(AttributesDocument, () =>
       failure
         ? toError()
         : HttpResponse.json({
-            data: { dictionaryCatalog: DICTIONARY_CATALOG },
+            data: { attributes: DICTIONARY_ATTRIBUTES },
           }),
     ),
     lexicoApi.query(DictionaryLemmasDocument, async ({ variables }) => {

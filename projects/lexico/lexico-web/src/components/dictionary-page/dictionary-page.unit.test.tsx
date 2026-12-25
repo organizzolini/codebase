@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
 import {
-  DICTIONARY_CATALOG,
+  DICTIONARY_ATTRIBUTES,
   FUZZY_MATCH,
   serveDictionaryApi,
   toLemma,
@@ -26,7 +26,7 @@ import { toQueryCatalog } from "./dictionary-page.utilities";
 import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
-const CATALOG = toQueryCatalog(DICTIONARY_CATALOG);
+const CATALOG = toQueryCatalog(DICTIONARY_ATTRIBUTES);
 
 /** The table's column headers. */
 function headers(): string[] {
@@ -290,7 +290,7 @@ describe(DictionaryPage, () => {
     const items = await screen.findAllByRole("treeitem");
     const names = items.map((item) => item.textContent);
 
-    for (const name of ["Alphabetical", "Frequency", "Relevance", "Count"]) {
+    for (const name of ["Lemma", "Frequency", "Relevance", "Count"]) {
       expect(names.filter((item) => item.startsWith(name))).toHaveLength(1);
     }
 

@@ -21,12 +21,6 @@ export const CATALOG_TIME_LIMIT = 10_000;
 /** What the page lists, which its reads' keys start with. */
 export const NOUN = "lemmas";
 
-/** Sorts the strips add themselves, from the attributes and a search. */
-export const ADDED_SORTS: ReadonlySet<string> = new Set([
-  "frequency",
-  "relevance",
-]);
-
 /** What a query that names no selection selects. */
 export const DEFAULT_SELECTING = {
   attributes: ["principal-parts", "translations", "inflection"],
@@ -45,7 +39,7 @@ export const DEFAULT_LAYOUT = "table";
 
 /** How the API orders lemmas when a query names no sort. */
 export const DEFAULT_SORT = {
-  field: "alphabetical",
+  field: "lemma",
   order: "ASCENDING",
 } as const;
 
@@ -85,6 +79,11 @@ export const SEARCH_WAYS: readonly QuerySearchWay[] = [
   { field: "forms", operator: "IS" },
   { field: "translation", operator: "CONTAINS" },
   { field: "text", operator: "SIMILAR_TO" },
+];
+
+/** The sorts no strip adds from the attributes or a search. */
+export const SORTS: readonly QueryCatalogOption[] = [
+  { name: "Count", note: "Headings by how many lemmas", slug: "count" },
 ];
 
 /** The API's strips, as the query bar names them. */

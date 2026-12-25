@@ -1,10 +1,16 @@
 import type {
-  DictionaryCatalogQuery,
+  AttributesQuery,
   DictionaryLemmasQuery,
 } from "../../graphql/generated/operations";
 import type { QueryCatalog } from "@codebase/presentation";
 
 // 🏷️ Types
+
+/** One root, attribute or value, as the API lists it. */
+export type ApiAttribute = ApiAttributes["attributes"][number];
+
+/** Everything a query can name, as the API lists it. */
+export type ApiAttributes = AttributesQuery["attributes"];
 
 /** One lemma as the API lists it. */
 export type ApiLemma =
@@ -14,9 +20,7 @@ export type ApiLemma =
 export interface CatalogOptions {
   queryFn: (
     context: Readonly<{ signal: AbortSignal }>,
-  ) => Promise<DictionaryCatalogQuery["dictionaryCatalog"]>;
+  ) => Promise<ApiAttributes>;
   queryKey: readonly string[];
-  select: (
-    catalog: DictionaryCatalogQuery["dictionaryCatalog"],
-  ) => QueryCatalog;
+  select: (api: ApiAttributes) => QueryCatalog;
 }

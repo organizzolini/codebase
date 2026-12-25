@@ -15,12 +15,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **edition**:
 - **either**: The name filter rules share when a result needs to match only one of them, as every way of one search does.
 - **fasti**: Ovid's poem on the Roman calendar, used in tests as a work with numbered books.
+- **filterable**: Whether a filter may name an attribute, the API fact `isFilterable` in the generated GraphQL types.
 - **fire**: Test verb: fireEvent dispatches a DOM event, such as click or focus, on an element rendered under test.
 - **gem**: Lucide icon marking the material filter and sort attributes.
 - **grammar**: Word in code comments naming grammar-book conventions, such as the short labels and case order in form tables.
+- **groupable**: Whether headings can group by an attribute, the API fact `isGroupable` in the generated GraphQL types.
 - **hourglass**: Lucide icon marking the era filter and sort attributes.
 - **htmlu**:
 - **imperial**:
+- **imply**: The API fact `implies`: values that hold wherever another does, declared in the generated GraphQL types.
 - **inert**: HTML attribute set on the closed history sidebar so its links cannot be focused or clicked while it is hidden.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes, shown in a card's forms table.
 - **ingress**: A tunnel route into the cluster: `ingress_rules` sends the public host's paths to the API or the web.
@@ -32,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **masonry**: Layout dealing cards round-robin into side-by-side columns so none leaves a gap, shared by the search results and the library grid.
 - **material**:
 - **medieval**:
+- **multivalued**: Whether one item may hold several values of an attribute, the API fact `isMultivalued` in the generated types.
 - **neo**:
 - **observer**: Browser IntersectionObserver the reader watches its load-more button with, so the next page loads as it scrolls into view.
 - **opus**: Latin noun, "work", whose nominative, vocative and accusative singular share one spelling, the sample for a matched form with several readings.

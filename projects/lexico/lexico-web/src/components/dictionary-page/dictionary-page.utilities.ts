@@ -10,7 +10,8 @@ import {
 } from "@codebase/presentation";
 
 import {
-  DictionaryCatalogDocument,
+  AttributesDocument,
+  AttributeValueType,
   DictionaryLemmasDocument,
   DictionaryLevelDocument,
   LexemeCardDocument,
@@ -24,7 +25,6 @@ import {
 
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
-  ADDED_SORTS,
   CATALOG_TIME_LIMIT,
   DEFAULT_LAYOUT,
   DEFAULT_SELECTING,
@@ -33,22 +33,26 @@ import {
   OPERATORS,
   OTHER_OPTION,
   SEARCH_WAYS,
+  SORTS,
   STRIPS,
 } from "./dictionary-page.constants";
 
-import type {
-  DictionaryCatalogQuery,
-  QueryInput,
-} from "../../graphql/generated/operations";
+import type { QueryInput } from "../../graphql/generated/operations";
 import type {
   LexemeFormRow,
   LexemeResult,
   ResultNode,
 } from "../lexeme-card/lexeme-card.types";
-import type { ApiLemma, CatalogOptions } from "./dictionary-page.types";
+import type {
+  ApiAttribute,
+  ApiAttributes,
+  ApiLemma,
+  CatalogOptions,
+} from "./dictionary-page.types";
 import type {
   QueryAttribute,
   QueryCatalog,
+  QueryCatalogOption,
   QueryFailureDescription,
   QueryLevelAnswer,
   QueryRowsAnswer,
@@ -146,15 +150,15 @@ export async function readRows(
 export function toCatalogOptions(): CatalogOptions {
   return {
     queryFn: async ({ signal }) => {
-      const { dictionaryCatalog } = await readApi(
-        DictionaryCatalogDocument,
+      const { attributes } = await readApi(
+        AttributesDocument,
         {},
         { signal, timeLimit: CATALOG_TIME_LIMIT },
       );
 
-      return dictionaryCatalog;
+      return attributes;
     },
-    queryKey: ["dictionary-catalog"],
+    queryKey: ["dictionary-attributes"],
     select: toQueryCatalog,
   };
 }
@@ -175,19 +179,15 @@ export function toLemmaResult(lemma: ApiLemma, search: string): LexemeResult {
 }
 
 /** The query bar's catalog from the API's, whose options need no loading. */
-export function toQueryCatalog(
-  catalog: DictionaryCatalogQuery["dictionaryCatalog"],
-): QueryCatalog {
+export function toQueryCatalog(api: ApiAttributes): QueryCatalog {
   return {
-    attributes: catalog.attributes.map((attribute) => toAttribute(attribute)),
+    attributes: toAttributes(api.attributes),
     defaultSort: DEFAULT_SORT,
     displays: [],
     layouts: LAYOUTS,
-    limits: catalog.limits,
+    limits: api.limits,
     search: SEARCH_WAYS,
-    sorts: catalog.sorts.flatMap(({ name, note, slug }) =>
-      ADDED_SORTS.has(slug) ? [] : [{ name, note: note ?? undefined, slug }],
-    ),
+    sorts: SORTS,
     views: [],
   };
 }
@@ -261,49 +261,74 @@ function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
   });
 }
 
-/** One of the API's attributes, as the strips read it. */
-function toAttribute({
-  isDiscrete,
-  name,
-  note,
-  operators,
-  options,
-  slug,
-  strips,
-}: DictionaryCatalogQuery["dictionaryCatalog"]["attributes"][number]): QueryAttribute {
+/** An attribute as the strips read it, listed under its root. */
+function toAttribute(
+  { name, note, operators, slug, strips, valueType }: ApiAttribute,
+  category: string | undefined,
+  options: readonly QueryCatalogOption[],
+): QueryAttribute {
   const drawn = operators.flatMap((operator) => OPERATORS[operator] ?? []);
+  const offered = strips.map((strip) => STRIPS[strip]);
+  const isDiscrete = valueType === AttributeValueType.Category;
 
   return {
+    category,
     name,
     note,
     slug,
-    strips: strips.map((strip) => STRIPS[strip]),
+    strips: offered,
     ...(isDiscrete
-      ? {
-          discrete: {
-            options: [
-              ...options.map((option) => ({
-                name: option.name,
-                note: option.note ?? undefined,
-                slug: option.slug,
-              })),
-              OTHER_OPTION,
-            ],
-          },
-        }
+      ? { discrete: { options: [...options, OTHER_OPTION] } }
       : {}),
     ...(!isDiscrete && drawn.length > 0
-      ? {
-          continuous: {
-            kind: "text",
-            operators: drawn,
-          },
-        }
+      ? { continuous: { kind: "text", operators: drawn } }
       : {}),
-    ...(strips.map((strip) => STRIPS[strip]).includes("select")
-      ? { select: {} }
-      : {}),
+    ...(offered.includes("select") ? { select: {} } : {}),
   };
+}
+
+/**
+ * The API's attributes, in its order, each with its values as options. A root
+ * only names a category.
+ */
+function toAttributes(rows: readonly ApiAttribute[]): QueryAttribute[] {
+  const names = new Map(rows.map(({ name, slug }) => [slug, name]));
+
+  // Only an attribute holds a kind of value: a root and a value hold none.
+  return rows.flatMap((row) =>
+    row.valueType === null
+      ? []
+      : [
+          toAttribute(
+            row,
+            names.get(row.parents?.[0]?.slug ?? ""),
+            toOptions(row.slug, rows),
+          ),
+        ],
+  );
+}
+
+/** An attribute's values, in its own order. */
+function toOptions(
+  attribute: string,
+  rows: readonly ApiAttribute[],
+): QueryCatalogOption[] {
+  const listed: [number, QueryCatalogOption][] = [];
+
+  for (const { name, note, parents, slug } of rows) {
+    for (const parent of parents ?? []) {
+      if (parent.slug !== attribute) continue;
+
+      listed.push([
+        parent.order,
+        { name, note: note === "" ? undefined : note, slug },
+      ]);
+    }
+  }
+
+  listed.sort(([a], [b]) => a - b);
+
+  return listed.map(([, option]) => option);
 }
 
 /** A lemma as the search's mapping takes a result. */

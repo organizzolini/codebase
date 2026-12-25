@@ -13,7 +13,7 @@ export function orderOf(sorts: readonly DictionarySort[]): AnalyticalSort {
     ({ field, order }) => {
       const direction = order === "ascending" ? "asc" : "desc";
       const column = String(SORT_COLUMNS.get(field));
-      const tie = field === "alphabetical" ? [`lemma ${direction}`] : [];
+      const tie = field === "lemma" ? [`lemma ${direction}`] : [];
 
       return [`${column} ${direction} nulls last`, ...tie];
     },

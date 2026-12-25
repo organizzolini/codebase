@@ -69,7 +69,7 @@ export class DictionaryLevelsService {
     };
   }
 
-  /** The `headings` CTE: the chosen ones of a level, counted and numbered in the catalog's order. */
+  /** The `headings` CTE: the chosen ones of a level, counted and numbered in the values' order. */
   private headingsSql(
     level: string,
     chosen: readonly DictionaryHeading[],

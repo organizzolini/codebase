@@ -1,10 +1,13 @@
 import { ConditionOperator, QueryStrip } from "@codebase/interface";
+import { AttributeValueType } from "@codebase/interface/attributes";
 import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
+import type { DictionaryAttributeEntity } from "./attributes.entities";
 import type {
   DictionaryAttributeDefinition,
   DictionaryOptionDefinition,
-} from "./catalog.types";
+} from "./attributes.types";
+import type { GraphQLData } from "@codebase/interface";
 import type {
   AdjectiveDeclension,
   AdjectiveDegree,
@@ -118,6 +121,53 @@ const FREQUENCY_BANDS: readonly DictionaryOptionDefinition[] = [
   { name: "Rarer", slug: "rarer", value: "rarer" },
 ];
 
+/** How a text filter may compare, the default first. */
+const TEXT_OPERATORS: readonly ConditionOperator[] = [
+  ConditionOperator.MATCHES,
+  ConditionOperator.IS,
+  ConditionOperator.STARTS_WITH,
+  ConditionOperator.CONTAINS,
+  ConditionOperator.SIMILAR_TO,
+];
+
+/** The groups the attributes are listed under. */
+const ROOTS = [
+  { name: "Word", note: "What kind of word it is", slug: "word" },
+  { name: "Inflection", note: "How it changes", slug: "inflections" },
+  { name: "Usage", note: "How it is used", slug: "usage" },
+  { name: "Text", note: "What is written of it", slug: "texts" },
+];
+
+/** A row, allowing what its strips offer. */
+const rowOf = (
+  { name, note = "", slug }: { name: string; note?: string; slug: string },
+  strips: QueryStrip[],
+  facts: Partial<GraphQLData<DictionaryAttributeEntity>> = {},
+): GraphQLData<DictionaryAttributeEntity> => ({
+  isDisabled: false,
+  isFilterable: strips.includes(QueryStrip.FILTER),
+  isFilteringRequired: false,
+  isGroupable: strips.includes(QueryStrip.GROUP),
+  isGroupingDefault: false,
+  isMultivalued: null,
+  isNumeric: false,
+  isSelectable: strips.includes(QueryStrip.SELECT),
+  isSelectingDefault: false,
+  isSortable: strips.includes(QueryStrip.SORT),
+  isSortingDefault: false,
+  operators: [],
+  parent: null,
+  parents: [],
+  searchOperator: null,
+  valueType: null,
+  ...facts,
+  isDiscrete: facts.valueType === AttributeValueType.CATEGORY,
+  name,
+  note,
+  slug,
+  strips,
+});
+
 // 🔑 Public Constants
 
 /** The heading of lemmas without a value: reserved, never an option. */
@@ -127,21 +177,13 @@ export const OTHER_HEADING: DictionaryOptionDefinition = {
   value: "",
 };
 
-/** How a text filter may compare, the default first. */
-export const TEXT_OPERATORS: readonly ConditionOperator[] = [
-  ConditionOperator.MATCHES,
-  ConditionOperator.IS,
-  ConditionOperator.STARTS_WITH,
-  ConditionOperator.CONTAINS,
-  ConditionOperator.SIMILAR_TO,
-];
-
-/** Everything the dictionary query can name. */
+/** Every attribute, in menu order, under its root. */
 export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
   {
     name: "First letter",
     note: "Ignoring macrons and case",
     options: FIRST_LETTERS,
+    root: "word",
     slug: "first-letter",
     strips: [QueryStrip.FILTER, QueryStrip.GROUP],
   },
@@ -149,55 +191,15 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     name: "Part of speech",
     note: "The kind of word",
     options: PARTS_OF_SPEECH,
+    root: "word",
     slug: "part-of-speech",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
-  },
-  {
-    name: "Declension",
-    note: "How a noun or adjective changes",
-    options: DECLENSIONS,
-    slug: "declension",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
-  },
-  {
-    name: "Conjugation",
-    note: "How a verb changes",
-    options: CONJUGATIONS,
-    slug: "conjugation",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
-  },
-  {
-    name: "Gender",
-    note: "Of a noun",
-    options: GENDERS,
-    slug: "gender",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
-  },
-  {
-    name: "Degree",
-    note: "Of comparison, for adjectives and adverbs",
-    options: DEGREES,
-    slug: "degree",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
-  },
-  {
-    name: "Adverb type",
-    note: "What an adverb does",
-    options: ADVERB_TYPES,
-    slug: "adverb-type",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
-  },
-  {
-    name: "Preposition case",
-    note: "The case a preposition takes",
-    options: PREPOSITION_CASES,
-    slug: "preposition-case",
     strips: [QueryStrip.FILTER, QueryStrip.GROUP],
   },
   {
     name: "Frequency",
     note: "How often the library uses it",
     options: FREQUENCY_BANDS,
+    root: "word",
     slug: "frequency",
     strips: [
       QueryStrip.FILTER,
@@ -207,75 +209,166 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     ],
   },
   {
+    name: "Declension",
+    note: "How a noun or adjective changes",
+    options: DECLENSIONS,
+    root: "inflections",
+    slug: "declension",
+    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+  },
+  {
+    name: "Conjugation",
+    note: "How a verb changes",
+    options: CONJUGATIONS,
+    root: "inflections",
+    slug: "conjugation",
+    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+  },
+  {
+    name: "Gender",
+    note: "Of a noun",
+    options: GENDERS,
+    root: "inflections",
+    slug: "gender",
+    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+  },
+  {
+    name: "Degree",
+    note: "Of comparison, for adjectives and adverbs",
+    options: DEGREES,
+    root: "inflections",
+    slug: "degree",
+    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+  },
+  {
+    name: "Adverb type",
+    note: "What an adverb does",
+    options: ADVERB_TYPES,
+    root: "usage",
+    slug: "adverb-type",
+    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+  },
+  {
+    name: "Preposition case",
+    note: "The case a preposition takes",
+    options: PREPOSITION_CASES,
+    root: "usage",
+    slug: "preposition-case",
+    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+  },
+  {
+    isSortingDefault: true,
     name: "Lemma",
     note: "The dictionary headword",
+    root: "texts",
+    searchOperator: ConditionOperator.STARTS_WITH,
     slug: "lemma",
+    strips: [QueryStrip.FILTER, QueryStrip.SORT],
+  },
+  {
+    name: "Translation",
+    note: "The English meaning",
+    root: "texts",
+    searchOperator: ConditionOperator.CONTAINS,
+    slug: "translation",
     strips: [QueryStrip.FILTER],
   },
   {
     name: "Forms",
     note: "Any inflected form",
+    root: "texts",
+    searchOperator: ConditionOperator.IS,
     slug: "forms",
-    strips: [QueryStrip.FILTER],
-  },
-  {
-    name: "Translation",
-    note: "The English meaning",
-    slug: "translation",
     strips: [QueryStrip.FILTER],
   },
   {
     name: "Any text",
     note: "Lemma, forms and translation",
+    root: "texts",
+    searchOperator: ConditionOperator.SIMILAR_TO,
     slug: "text",
     strips: [QueryStrip.FILTER],
   },
   {
+    isSelectingDefault: true,
     name: "Principal parts",
     note: "The forms to learn it by",
+    root: "inflections",
     slug: "principal-parts",
     strips: [QueryStrip.SELECT],
   },
   {
+    isSelectingDefault: true,
     name: "Translations",
     note: "What it means in English",
+    root: "texts",
     slug: "translations",
     strips: [QueryStrip.SELECT],
   },
   {
     name: "Etymology",
     note: "Where the word comes from",
+    root: "texts",
     slug: "etymology",
     strips: [QueryStrip.SELECT],
   },
   {
     name: "Pronunciation",
     note: "How to say it",
+    root: "texts",
     slug: "pronunciation",
+    strips: [QueryStrip.SELECT],
+  },
+  {
+    isSelectingDefault: true,
+    name: "Inflection",
+    note: "Declension, conjugation and the like",
+    root: "inflections",
+    slug: "inflection",
     strips: [QueryStrip.SELECT],
   },
   {
     name: "Forms",
     note: "Its table of inflected forms",
+    root: "inflections",
     slug: "inflected-forms",
-    strips: [QueryStrip.SELECT],
-  },
-  {
-    name: "Inflection",
-    note: "Declension, conjugation and the like",
-    slug: "inflection",
     strips: [QueryStrip.SELECT],
   },
 ];
 
-/** How a dictionary query may sort, the default first. */
-export const DICTIONARY_SORTS = [
-  { name: "Alphabetical", note: "By lemma, from A", slug: "alphabetical" },
-  { name: "Frequency", note: "By use in the library", slug: "frequency" },
-  {
-    name: "Relevance",
-    note: "By how well a search matches",
-    slug: "relevance",
-  },
-  { name: "Count", note: "Headings by how many lemmas", slug: "count" },
-] as const;
+/** Every root, then every attribute, then every value. */
+export const ATTRIBUTE_ROWS: readonly GraphQLData<DictionaryAttributeEntity>[] =
+  [
+    ...ROOTS.map((root) => rowOf(root, [])),
+    ...DICTIONARY_ATTRIBUTES.map((attribute) => {
+      const { options, root, strips } = attribute;
+      const siblings = DICTIONARY_ATTRIBUTES.filter(
+        (candidate) => candidate.root === root,
+      );
+      const textOperators = strips.includes(QueryStrip.FILTER)
+        ? [...TEXT_OPERATORS]
+        : [];
+
+      return rowOf(attribute, strips, {
+        isMultivalued: options ? false : null,
+        isSelectingDefault: attribute.isSelectingDefault === true,
+        isSortingDefault: attribute.isSortingDefault === true,
+        operators: options
+          ? [ConditionOperator.IS, ConditionOperator.ANY]
+          : textOperators,
+        parents: [{ order: siblings.indexOf(attribute) + 1, slug: root }],
+        searchOperator: attribute.searchOperator ?? null,
+        valueType: options
+          ? AttributeValueType.CATEGORY
+          : AttributeValueType.TEXT,
+      });
+    }),
+    ...DICTIONARY_ATTRIBUTES.flatMap(({ options = [], slug }) =>
+      options.map((option, index) =>
+        rowOf(option, [QueryStrip.FILTER], {
+          parent: slug,
+          parents: [{ order: index + 1, slug }],
+        }),
+      ),
+    ),
+  ];

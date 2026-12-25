@@ -95,8 +95,9 @@ history keeps the text. The link
 holds the whole query (the grouping, the filter rules with the search among
 them, the sorts, the selected parts, the layout, the page, and which headings
 are open and on what page), so it can be shared, and Back undoes a change. The
-default layout is left out. The route's loader reads only the catalog; the
-page reads what the link opens.
+default layout is left out. The route's loader reads only the API's
+`attributes`, from which the query bar lists each attribute under its root with
+its values as options; the page reads what the link opens.
 
 ## Technology
 

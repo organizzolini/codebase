@@ -1,0 +1,23 @@
+query Attributes {
+  attributes {
+    attributes {
+      name
+      note
+      operators
+      parents {
+        order
+        slug
+      }
+      slug
+      strips
+      valueType
+    }
+    limits {
+      filterNodes
+      groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
+    }
+  }
+}

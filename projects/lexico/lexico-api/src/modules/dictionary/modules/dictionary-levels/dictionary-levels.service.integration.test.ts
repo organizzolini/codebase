@@ -4,7 +4,7 @@ import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ConditionOperator, QueryStrip } from "@codebase/interface";
+import { ConditionOperator } from "@codebase/interface";
 import {
   AdjectiveInflection,
   AdverbInflection,
@@ -30,7 +30,7 @@ import {
   query,
   where,
 } from "../../../../../testing/fixtures/dictionary-queries";
-import { CatalogService } from "../catalog/catalog.service";
+import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
@@ -135,10 +135,20 @@ function counts({ headings }: GraphQLData<LevelPage>): string[] {
   return headings.map(({ count, filter }) => `${filter} ${String(count)}`);
 }
 
-const GROUP_ATTRIBUTES = new CatalogService(new ConfigService({}))
-  .catalog()
-  .attributes.filter(({ strips }) => strips.includes(QueryStrip.GROUP))
-  .map(({ slug }) => slug);
+const { attributes: ATTRIBUTES } = new AttributesService(
+  new ConfigService({}),
+).findAll();
+
+const GROUP_ATTRIBUTES = ATTRIBUTES.filter(
+  ({ isGroupable }) => isGroupable,
+).map(({ slug }) => slug);
+
+/** Each root with attributes that group, and those, in order. */
+const GROUP_ROOTS: [string, string[]][] = [
+  ["word", ["first-letter", "part-of-speech", "frequency"]],
+  ["inflections", ["declension", "conjugation", "gender", "degree"]],
+  ["usage", ["adverb-type", "preposition-case"]],
+];
 
 const SEARCHES: [string, object | undefined][] = [
   ["no search", undefined],
@@ -281,7 +291,50 @@ describe("dictionary levels integration suite", () => {
     });
   });
 
-  it("names the headings in the catalog's order, Other last", async () => {
+  it.each(GROUP_ROOTS)(
+    "groups by the %s root as by its attributes",
+    async (rootSlug, levels) => {
+      const path: string[] = [];
+
+      for (const depth of levels.keys()) {
+        const level = await service.level(
+          query({ grouping: { levels: [rootSlug] }, path }),
+        );
+
+        await expect(
+          service.level(query({ grouping: { levels }, path })),
+        ).resolves.toStrictEqual(level);
+
+        const filter = level.headings[0]?.filter ?? "";
+
+        expect(filter.startsWith(`${String(levels[depth])}/`)).toBe(true);
+        path.push(filter);
+      }
+      await expect(
+        lemmas.lemmas(query({ grouping: { levels: [rootSlug] }, path })),
+      ).resolves.toStrictEqual(
+        await lemmas.lemmas(query({ grouping: { levels }, path })),
+      );
+    },
+  );
+
+  it("keeps the chosen headings of a root's attributes", async () => {
+    await expect(
+      service
+        .level(
+          query({
+            grouping: {
+              filters: ["part-of-speech/noun"],
+              levels: ["word"],
+            },
+            path: ["first-letter/a"],
+          }),
+        )
+        .then(counts),
+    ).resolves.toStrictEqual(["part-of-speech/noun 1"]);
+  });
+
+  it("names the headings in the attributes' order, Other last", async () => {
     await expect(
       service.level(query({ grouping: { levels: ["gender"] } })),
     ).resolves.toStrictEqual({
@@ -386,7 +439,7 @@ describe("dictionary levels integration suite", () => {
     ).resolves.toStrictEqual(["gender/masculine 1"]);
   });
 
-  it("joins inflections and ranks once however often they group", async () => {
+  it("joins inflections once however often they group", async () => {
     await expect(
       service
         .level(
@@ -397,16 +450,14 @@ describe("dictionary levels integration suite", () => {
         )
         .then(counts),
     ).resolves.toStrictEqual(["declension/first-declension 2"]);
+  });
+
+  it("groups once by a level named twice", async () => {
     await expect(
       service
-        .level(
-          query({
-            grouping: { levels: ["frequency", "frequency"] },
-            path: ["frequency/top-100"],
-          }),
-        )
+        .level(query({ grouping: { levels: ["frequency", "frequency"] } }))
         .then(counts),
-    ).resolves.toStrictEqual(["frequency/top-100 4"]);
+    ).resolves.toStrictEqual(["frequency/top-100 4", "frequency/other 5"]);
   });
 
   it("keeps only the chosen headings of a level", async () => {
@@ -496,11 +547,54 @@ describe("dictionary levels integration suite", () => {
     });
   });
 
-  it.each([
+  it.each<[string, object, string, string]>([
     [
       "an unknown level",
       { grouping: { levels: ["color"] } },
       "No group or filter is named color.",
+      "NOT_FOUND",
+    ],
+    ...["lemma", "translations", "texts", "feminine"].map(
+      (level): [string, object, string, string] => [
+        `grouping by ${level}`,
+        { grouping: { levels: [level] } },
+        `${level} cannot be grouped by.`,
+        "BAD_USER_INPUT",
+      ],
+    ),
+    ...["gender", "word", "noun"].map(
+      (field): [string, object, string, string] => [
+        `sorting by ${field}`,
+        { sorting: { levels: [{ field, order: "ascending" }] } },
+        `${field} cannot be sorted by.`,
+        "BAD_USER_INPUT",
+      ],
+    ),
+    ...[
+      { filters: ["gender/noun"], levels: ["gender"] },
+      { levels: ["gender"], path: ["gender/noun"] },
+    ].map(({ path, ...grouping }): [string, object, string, string] => [
+      `another attribute's value, as ${path ? "a path" : "a chosen heading"}`,
+      { grouping, ...(path && { path }) },
+      "noun is not a value of gender.",
+      "BAD_USER_INPUT",
+    ]),
+    [
+      "a heading of an attribute that does not group",
+      { grouping: { levels: ["gender"] }, path: ["lemma/amor"] },
+      "lemma cannot be grouped by.",
+      "BAD_USER_INPUT",
+    ],
+    [
+      "a heading of an unknown attribute",
+      { grouping: { levels: ["gender"] }, path: ["shade/noun"] },
+      "No group or filter is named shade/noun.",
+      "NOT_FOUND",
+    ],
+    [
+      "an unknown sort",
+      { sorting: { levels: [{ field: "alphabetical", order: "ascending" }] } },
+      "No sort is named alphabetical.",
       "NOT_FOUND",
     ],
     [

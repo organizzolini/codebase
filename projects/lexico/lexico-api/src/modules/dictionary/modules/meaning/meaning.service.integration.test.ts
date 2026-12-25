@@ -344,7 +344,7 @@ describe("search by meaning integration suite", () => {
     ).resolves.toMatchObject({ total: 200 });
   });
 
-  it("asks the service nothing to check a query or name the catalog", async () => {
+  it("asks the service nothing to check a query or name the attributes", async () => {
     expect.hasAssertions();
 
     await levels.level(

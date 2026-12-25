@@ -1,33 +1,3 @@
-query DictionaryCatalog {
-  dictionaryCatalog {
-    attributes {
-      isDiscrete
-      name
-      note
-      operators
-      options {
-        name
-        note
-        slug
-      }
-      slug
-      strips
-    }
-    limits {
-      filterNodes
-      groupingFilters
-      groupingLevels
-      selectingAttributes
-      sortingLevels
-    }
-    sorts {
-      name
-      note
-      slug
-    }
-  }
-}
-
 query DictionaryLemmas($query: QueryInput!) {
   dictionaryLemmas(query: $query) {
     lemmas {

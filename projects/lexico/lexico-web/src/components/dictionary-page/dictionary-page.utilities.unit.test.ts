@@ -11,7 +11,7 @@ import {
 } from "@codebase/presentation";
 
 import {
-  DICTIONARY_CATALOG,
+  DICTIONARY_ATTRIBUTES,
   FUZZY_MATCH,
   serveDictionaryApi,
   toLemma,
@@ -82,19 +82,64 @@ describe("dictionary-page utilities", () => {
     expect(findSearch({})).toBe("");
   });
 
-  it("leaves to the strips the sorts they add themselves", () => {
-    const catalog = toQueryCatalog(DICTIONARY_CATALOG);
+  it("leaves to the strips every sort but the count of headings", () => {
+    const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
 
-    expect(catalog.sorts?.map(({ slug }) => slug)).toStrictEqual([
-      "alphabetical",
-      "count",
-    ]);
-    expect(catalog.limits).toStrictEqual(DICTIONARY_CATALOG.limits);
+    expect(catalog.sorts?.map(({ slug }) => slug)).toStrictEqual(["count"]);
+    expect(
+      catalog.attributes.find(({ slug }) => slug === "lemma")?.strips,
+    ).toStrictEqual(["filter", "sort"]);
+    expect(catalog.defaultSort).toStrictEqual({
+      field: "lemma",
+      order: "ASCENDING",
+    });
+    expect(catalog.limits).toStrictEqual(DICTIONARY_ATTRIBUTES.limits);
     expect(catalog.search).toStrictEqual(SEARCH_WAYS);
   });
 
+  it("lists each attribute under its root, and no root or value alone", () => {
+    const { attributes } = toQueryCatalog(DICTIONARY_ATTRIBUTES);
+
+    expect(
+      Object.fromEntries(
+        attributes.map(({ category, slug }) => [slug, category]),
+      ),
+    ).toStrictEqual({
+      etymology: "Text",
+      "first-letter": "Word",
+      forms: "Text",
+      frequency: "Word",
+      gender: "Inflection",
+      "inflected-forms": "Inflection",
+      inflection: "Inflection",
+      lemma: "Text",
+      "part-of-speech": "Word",
+      "principal-parts": "Inflection",
+      pronunciation: "Text",
+      text: "Text",
+      translation: "Text",
+      translations: "Text",
+    });
+  });
+
+  it("orders an attribute's options as its values say", () => {
+    const rows = [...DICTIONARY_ATTRIBUTES.attributes];
+    // Values first and backwards, so only their parents' order can sort them.
+    rows.reverse();
+    const { attributes } = toQueryCatalog({
+      ...DICTIONARY_ATTRIBUTES,
+      attributes: rows,
+    });
+
+    expect(
+      attributes
+        .find(({ slug }) => slug === "part-of-speech")
+        ?.discrete?.options?.map(({ slug }) => slug),
+    ).toStrictEqual(["noun", "verb", "other"]);
+  });
+
   it("lists each attribute's options inside it, or its operators", () => {
-    const { attributes } = toQueryCatalog(DICTIONARY_CATALOG);
+    const { attributes } = toQueryCatalog(DICTIONARY_ATTRIBUTES);
 
     expect(
       attributes.find(({ slug }) => slug === "gender")?.discrete?.options,
@@ -120,8 +165,8 @@ describe("dictionary-page utilities", () => {
     [[ConditionOperator.Any], undefined],
   ])("draws only the operators the query bar has of %j", (operators, drawn) => {
     const { attributes } = toQueryCatalog({
-      ...DICTIONARY_CATALOG,
-      attributes: DICTIONARY_CATALOG.attributes.map((attribute) => ({
+      ...DICTIONARY_ATTRIBUTES,
+      attributes: DICTIONARY_ATTRIBUTES.attributes.map((attribute) => ({
         ...attribute,
         operators,
       })),
@@ -197,7 +242,7 @@ describe("dictionary-page utilities", () => {
 
     await expect(
       readCatalog(toRetryingClient(api.recover)),
-    ).resolves.toStrictEqual(toQueryCatalog(DICTIONARY_CATALOG));
+    ).resolves.toStrictEqual(toQueryCatalog(DICTIONARY_ATTRIBUTES));
     expect(request).toHaveBeenCalledTimes(2);
   });
 
@@ -249,7 +294,7 @@ describe("dictionary-page utilities", () => {
         .getQueryCache()
         .getAll()
         .map(({ queryKey }) => queryKey),
-    ).toStrictEqual([["dictionary-catalog"]]);
+    ).toStrictEqual([["dictionary-attributes"]]);
     expect(api.levelRequests).toStrictEqual([]);
     expect(api.lemmaRequests).toStrictEqual([]);
   });

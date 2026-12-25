@@ -325,10 +325,10 @@ describe("dictionary lemmas integration suite", () => {
   describe("sorts", () => {
     it("orders alphabetically both ways", async () => {
       await expect(
-        lemmas(query(sorted(["alphabetical", "ascending"]))),
+        lemmas(query(sorted(["lemma", "ascending"]))),
       ).resolves.toStrictEqual(ALPHABETICAL);
       await expect(
-        lemmas(query(sorted(["alphabetical", "descending"]))),
+        lemmas(query(sorted(["lemma", "descending"]))),
       ).resolves.toStrictEqual(ALPHABETICAL.toReversed());
     });
 
@@ -353,7 +353,7 @@ describe("dictionary lemmas integration suite", () => {
         lemmas(
           filtered(
             where("part-of-speech", IS, "noun"),
-            sorted(["frequency", "descending"], ["alphabetical", "descending"]),
+            sorted(["frequency", "descending"], ["lemma", "descending"]),
           ),
         ),
       ).resolves.toStrictEqual([
@@ -458,7 +458,7 @@ describe("dictionary lemmas integration suite", () => {
     it.each([
       [{ grouping, path: ["part-of-speech/nope"] }, "NOT_FOUND"],
       [{ grouping, path: ["shade/red"] }, "NOT_FOUND"],
-      [{ grouping: { levels: ["lemma"] } }, "NOT_FOUND"],
+      [{ grouping: { levels: ["lemma"] } }, "BAD_USER_INPUT"],
       [
         { grouping: { filters: ["gender/nope"], levels: ["gender"] } },
         "NOT_FOUND",
@@ -467,7 +467,11 @@ describe("dictionary lemmas integration suite", () => {
       [{ pagination: { page: 1, size: 101 } }, "BAD_USER_INPUT"],
       [{ viewing: { view: "all" } }, "NOT_FOUND"],
       [sorted(["shade", "ascending"]), "NOT_FOUND"],
-      [{ selecting: { attributes: ["lemma"] } }, "NOT_FOUND"],
+      [{ selecting: { attributes: ["lemma"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["gender"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["word"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["noun"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["shade"] } }, "NOT_FOUND"],
     ])("refuses %j as %s", async (input, code) => {
       await expect(service.lemmas(query(input))).rejects.toMatchObject({
         extensions: { code },

@@ -4,13 +4,13 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CatalogService } from "../catalog/catalog.service";
+import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
 
 const PROVIDERS = [
-  CatalogService,
+  AttributesService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: DictionaryFilterSqlService,
@@ -62,6 +62,33 @@ describe(DictionaryRequestsService, () => {
       sorts: [],
     });
   });
+
+  it("reads a root as the attributes it groups by", () => {
+    expect(
+      service.read({
+        grouping: {
+          filters: ["preposition-case/ablative"],
+          levels: ["usage", "gender"],
+        },
+        pagination: { page: 1, size: 5 },
+        path: ["adverb-type/other"],
+      }).levels,
+    ).toStrictEqual(["adverb-type", "preposition-case", "gender"]);
+  });
+
+  it.each(["lemma", "frequency", "relevance", "count"])(
+    "takes a sort by %s",
+    (field) => {
+      const levels = [{ field, order: "ascending" as const }];
+
+      expect(
+        service.read({
+          pagination: { page: 1, size: 5 },
+          sorting: { levels },
+        }).sorts,
+      ).toStrictEqual(levels);
+    },
+  );
 
   it("selects the lemmas under a path, each join once, binding after the filter's values", async () => {
     const found = await service.matched(

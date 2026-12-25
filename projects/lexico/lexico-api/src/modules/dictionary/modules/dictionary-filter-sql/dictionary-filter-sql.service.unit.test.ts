@@ -8,8 +8,8 @@ import { ConditionOperator, FilteringInput } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
-import { CatalogService } from "../catalog/catalog.service";
+import { DICTIONARY_ATTRIBUTES } from "../attributes/attributes.constants";
+import { AttributesService } from "../attributes/attributes.service";
 import { MacronsService } from "../macrons/macrons.service";
 import { MeaningService } from "../meaning/meaning.service";
 import { SearchMatchingService } from "../search-matching/search-matching.service";
@@ -61,7 +61,7 @@ async function serviceWith(
 }
 
 const PROVIDERS = [
-  CatalogService,
+  AttributesService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: MeaningService,
@@ -108,10 +108,14 @@ describe(DictionaryFilterSqlService, () => {
 
   it.each([
     ["shade", ConditionOperator.IS, "red", "NOT_FOUND"],
+    ["word", ConditionOperator.IS, "noun", "BAD_USER_INPUT"],
+    ["feminine", ConditionOperator.IS, "a", "BAD_USER_INPUT"],
     ["gender", ConditionOperator.IS, "purple", "NOT_FOUND"],
     ["gender", ConditionOperator.IS, "none", "NOT_FOUND"],
     ["declension", ConditionOperator.IS, "first", "NOT_FOUND"],
-    ["gender", ConditionOperator.ANY, "other", "NOT_FOUND"],
+    ["gender", ConditionOperator.ANY, "other", "BAD_USER_INPUT"],
+    ["gender", ConditionOperator.IS, "noun", "BAD_USER_INPUT"],
+    ["gender", ConditionOperator.ANY, "lemma", "BAD_USER_INPUT"],
     ["gender", ConditionOperator.ANY, "purple", "NOT_FOUND"],
     ["lemma", ConditionOperator.ANY, "a", "BAD_USER_INPUT"],
     ["gender", ConditionOperator.CONTAINS, "neuter", "BAD_USER_INPUT"],
@@ -125,6 +129,20 @@ describe(DictionaryFilterSqlService, () => {
         condition: { field, operator, values: [value] },
       }),
     ).resolves.toStrictEqual([code, expect.any(String)]);
+  });
+
+  it.each([
+    [ConditionOperator.IS, "noun"],
+    [ConditionOperator.ANY, "other"],
+  ])("says %s %s is not a value of the attribute", async (operator, value) => {
+    await expect(
+      refusal(service, {
+        condition: { field: "gender", operator, values: [value] },
+      }),
+    ).resolves.toStrictEqual([
+      "BAD_USER_INPUT",
+      `${value} is not a value of gender.`,
+    ]);
   });
 
   it("refuses a node that sets nothing", async () => {

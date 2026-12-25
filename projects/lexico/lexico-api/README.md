@@ -28,40 +28,58 @@ The API applies `lexico-db`'s pending migrations when it starts.
 
 Three queries list every Latin lemma, grouped, filtered, sorted and paged:
 
-- `dictionaryCatalog`: what a query may name. Attributes with their operators
-  and options, sorts and limits.
+- `attributes`: what a query may name, and its limits. It has no metrics.
 - `dictionaryLevel`: one page of headings, such as each part of speech, with
   how many lemmas each holds.
 - `dictionaryLemmas`: one page of lemmas, with the selected parts of each and,
   under a ranked filter, how it matched. `matches`, `is similar to` and `means`
   rank; the other text operators do only inside an `or`, against each other.
 
-The last two take the same `QueryInput`. `grouping.levels` names the attributes
-to group by, outermost first. `path` names the opened headings from the top, one
-`attribute/option` per level: `dictionaryLevel` returns the next level's
+`attributes.attributes` lists every root, then every attribute, then every
+value, each with a slug of its own. A root only groups attributes. Each
+attribute has one parent, a root, and each value has its attribute as parent;
+`order` places it there. A row's `is…` facts, `operators` and `valueType` say
+what a query may do with it, and `searchOperator` how the search box looks in a
+text.
+
+| Root          | Attributes                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| `word`        | `first-letter`, `part-of-speech`, `frequency`                                                       |
+| `inflections` | `declension`, `conjugation`, `gender`, `degree`, `principal-parts`, `inflection`, `inflected-forms` |
+| `usage`       | `adverb-type`, `preposition-case`                                                                   |
+| `texts`       | `lemma`, `translation`, `forms`, `text`, `translations`, `etymology`, `pronunciation`               |
+
+The last two queries take the same `QueryInput`. `grouping.levels` names the
+attributes to group by, outermost first; a root there stands for its attributes
+that group, in order. `path` names the opened headings from the top, one
+`attribute/value` per level: `dictionaryLevel` returns the next level's
 headings, and `dictionaryLemmas` the lemmas there, as many as that heading
 counted. `grouping.filters` hides headings, never lemmas. `selecting` names the
 parts `dictionaryLemmas` returns; without it, all of them.
 
-Every attribute and option has a slug of its own. A lemma without an
-attribute, such as a verb's gender, is under the heading `other`, listed last.
-`IS` takes `other` beside the options; `any` matches a lemma with any value but
-those it lists, so `not` `any` with none listed is `IS` `other`.
+`sorting` takes `lemma`, the default without a ranked filter and alphabetical,
+`frequency`, `relevance` and, for headings, `count`. Sorting or grouping by a
+slug that cannot be, selecting one that cannot be selected, comparing one with
+an operator it does not take, or naming it as a value of an attribute that does
+not list it, is `BAD_USER_INPUT`; only an unknown slug is `NOT_FOUND`.
+
+A lemma without an attribute, such as a verb's gender, is under the heading
+`other`, listed last. `IS` takes `other` beside the values; `any` matches a
+lemma with any value but those it lists, so `not` `any` with none listed is
+`IS` `other`.
 
 The nouns that match _amor_, grouped by declension:
 
 ```graphql
 {
-  dictionaryCatalog {
+  attributes {
     attributes {
       slug
       operators
-      options {
+      parents {
         slug
+        order
       }
-    }
-    sorts {
-      slug
     }
   }
   dictionaryLevel(

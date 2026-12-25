@@ -3,8 +3,8 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ConditionOperator } from "@codebase/interface";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 
-import { OTHER_HEADING } from "../catalog/catalog.constants";
-import { CatalogService } from "../catalog/catalog.service";
+import { OTHER_HEADING } from "../attributes/attributes.constants";
+import { AttributesService } from "../attributes/attributes.service";
 import { MacronsService } from "../macrons/macrons.service";
 import { MeaningService } from "../meaning/meaning.service";
 import { SearchMatchingService } from "../search-matching/search-matching.service";
@@ -28,6 +28,7 @@ import {
   matchesSelect,
   matchTier,
   notFound,
+  refusalOf,
   similarTier,
   stemTier,
   textRelation,
@@ -56,7 +57,8 @@ export class DictionaryFilterSqlService {
   public constructor(
     @InjectRepository(Lexeme)
     private readonly lexemeRepository: Repository<Lexeme>,
-    @Inject(CatalogService) private readonly catalogService: CatalogService,
+    @Inject(AttributesService)
+    private readonly attributesService: AttributesService,
     @Inject(MacronsService) private readonly macronsService: MacronsService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
@@ -93,8 +95,8 @@ export class DictionaryFilterSqlService {
     { field, operator, values }: NonNullable<FilterNodeInput["condition"]>,
     isAlternative: boolean,
   ): string | undefined {
-    const attribute = this.catalogService
-      .catalog()
+    const attribute = this.attributesService
+      .findAll()
       .attributes.find(({ slug }) => slug === field);
 
     if (!attribute) throw notFound("attribute", field);
@@ -174,7 +176,11 @@ export class DictionaryFilterSqlService {
         const option = options.find(({ slug }) => slug === value);
 
         if (!option) {
-          throw notFound("group or filter", `${field}/${value}`);
+          throw refusalOf(
+            value,
+            `${value} is not a value of ${field}.`,
+            notFound("group or filter", `${field}/${value}`),
+          );
         }
 
         return option.value;

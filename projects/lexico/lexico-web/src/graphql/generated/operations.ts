@@ -42,6 +42,111 @@ export type AdverbInflection = Inflection & {
   id: Scalars['ID']['output'];
 };
 
+export type Attribute = {
+  __typename?: 'Attribute';
+  /** How many items hold it; null when they are not counted. */
+  count?: Maybe<Scalars['Int']['output']>;
+  /** What a required filter on it starts as. */
+  defaultFilter?: Maybe<AttributeDefaultFilter>;
+  /** The sizes to group dates or numbers by. */
+  groupingSteps?: Maybe<Array<AttributeGroupingStep>>;
+  /** Its lucide icon slug. */
+  icon?: Maybe<Scalars['String']['output']>;
+  /** The values that also hold wherever this one does. */
+  implies?: Maybe<Array<Scalars['String']['output']>>;
+  /** Whether menus show it but let nothing pick it. */
+  isDisabled: Scalars['Boolean']['output'];
+  /** Whether it has a set of options. */
+  isDiscrete: Scalars['Boolean']['output'];
+  /** Whether a filter may name it. */
+  isFilterable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether a filter must keep it. */
+  isFilteringRequired: Scalars['Boolean']['output'];
+  /** Whether items may group by it. */
+  isGroupable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether items group by it unpicked. */
+  isGroupingDefault: Scalars['Boolean']['output'];
+  /** Whether a grouping must keep it. */
+  isGroupingRequired?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether one item may hold several of its values. */
+  isMultivalued?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether its values are numbers. */
+  isNumeric: Scalars['Boolean']['output'];
+  /** Whether it may be selected. */
+  isSelectable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether it is selected unpicked. */
+  isSelectingDefault: Scalars['Boolean']['output'];
+  /** Whether items may sort by it. */
+  isSortable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether items sort by it unpicked. */
+  isSortingDefault: Scalars['Boolean']['output'];
+  /** Where it is explained. */
+  link?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  note: Scalars['String']['output'];
+  /** The operators a filter on it may use. */
+  operators: Array<ConditionOperator>;
+  /** The slug of the field it is a value of; null for a field. */
+  parent?: Maybe<Scalars['String']['output']>;
+  /** What it is directly under; a root has none. */
+  parents?: Maybe<Array<AttributeParent>>;
+  /** The heading a field is listed under. */
+  section?: Maybe<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+  /** The strips that offer it. */
+  strips: Array<QueryStrip>;
+  /** The number it stands for, if it stands for one. */
+  value?: Maybe<Scalars['Float']['output']>;
+  /** The kind of values it holds. */
+  valueType?: Maybe<AttributeValueType>;
+};
+
+export type AttributeDefaultFilter = {
+  __typename?: 'AttributeDefaultFilter';
+  /** How it compares. */
+  operator: ConditionOperator;
+  /** What it compares with. */
+  values: Array<Scalars['String']['output']>;
+};
+
+export type AttributeGroupingStep = {
+  __typename?: 'AttributeGroupingStep';
+  /** What it is called. */
+  name: Scalars['String']['output'];
+  /** The grouping level it is. */
+  slug: Scalars['String']['output'];
+};
+
+export type AttributeMetric = {
+  __typename?: 'AttributeMetric';
+  /** Its lucide icon slug. */
+  icon?: Maybe<Scalars['String']['output']>;
+  /** What it is called. */
+  name: Scalars['String']['output'];
+  /** What it means. */
+  note: Scalars['String']['output'];
+  /** The metric's slug. */
+  slug: Scalars['String']['output'];
+};
+
+export type AttributeParent = {
+  __typename?: 'AttributeParent';
+  /** Its place among that parent's children. */
+  order: Scalars['Int']['output'];
+  /** The parent's slug. */
+  slug: Scalars['String']['output'];
+};
+
+/** The kind of values an attribute holds. */
+export enum AttributeValueType {
+  Category = 'CATEGORY',
+  Date = 'DATE',
+  Duration = 'DURATION',
+  Number = 'NUMBER',
+  Period = 'PERIOD',
+  Text = 'TEXT'
+}
+
 export type Author = {
   __typename?: 'Author';
   createdAt: Scalars['DateTime']['output'];
@@ -137,27 +242,73 @@ export enum ConditionOperator {
 
 export type DictionaryAttribute = {
   __typename?: 'DictionaryAttribute';
+  /** How many items hold it; null when they are not counted. */
+  count?: Maybe<Scalars['Int']['output']>;
+  /** What a required filter on it starts as. */
+  defaultFilter?: Maybe<AttributeDefaultFilter>;
+  /** The sizes to group dates or numbers by. */
+  groupingSteps?: Maybe<Array<AttributeGroupingStep>>;
+  /** Its lucide icon slug. */
+  icon?: Maybe<Scalars['String']['output']>;
+  /** The values that also hold wherever this one does. */
+  implies?: Maybe<Array<Scalars['String']['output']>>;
+  /** Whether menus show it but let nothing pick it. */
+  isDisabled: Scalars['Boolean']['output'];
   /** Whether it has a set of options. */
   isDiscrete: Scalars['Boolean']['output'];
+  /** Whether a filter may name it. */
+  isFilterable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether a filter must keep it. */
+  isFilteringRequired: Scalars['Boolean']['output'];
+  /** Whether items may group by it. */
+  isGroupable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether items group by it unpicked. */
+  isGroupingDefault: Scalars['Boolean']['output'];
+  /** Whether a grouping must keep it. */
+  isGroupingRequired?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether one item may hold several of its values. */
+  isMultivalued?: Maybe<Scalars['Boolean']['output']>;
   /** Whether its values are numbers. */
   isNumeric: Scalars['Boolean']['output'];
+  /** Whether it may be selected. */
+  isSelectable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether it is selected unpicked. */
+  isSelectingDefault: Scalars['Boolean']['output'];
+  /** Whether items may sort by it. */
+  isSortable?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether items sort by it unpicked. */
+  isSortingDefault: Scalars['Boolean']['output'];
+  /** Where it is explained. */
+  link?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   note: Scalars['String']['output'];
   /** The operators a filter on it may use. */
   operators: Array<ConditionOperator>;
-  /** Its options; empty when it has no fixed set. */
-  options: Array<DictionaryOption>;
+  /** The slug of the field it is a value of; null for a field. */
+  parent?: Maybe<Scalars['String']['output']>;
+  /** What it is directly under; a root has none. */
+  parents?: Maybe<Array<AttributeParent>>;
+  /** How the search box looks in it; null when it does not. */
+  searchOperator?: Maybe<ConditionOperator>;
+  /** The heading a field is listed under. */
+  section?: Maybe<Scalars['String']['output']>;
   slug: Scalars['String']['output'];
   /** The strips that offer it. */
   strips: Array<QueryStrip>;
+  /** The number it stands for, if it stands for one. */
+  value?: Maybe<Scalars['Float']['output']>;
+  /** The kind of values it holds. */
+  valueType?: Maybe<AttributeValueType>;
 };
 
-export type DictionaryCatalog = {
-  __typename?: 'DictionaryCatalog';
+export type DictionaryAttributes = {
+  __typename?: 'DictionaryAttributes';
+  /** Every root, then every attribute, then every value. */
   attributes: Array<DictionaryAttribute>;
+  /** The most of each part a query may hold. */
   limits: CatalogLimits;
-  /** The sorts, the default first. */
-  sorts: Array<DictionaryOption>;
+  /** The metrics a query may ask for, in menu order. */
+  metrics: Array<AttributeMetric>;
 };
 
 export type DictionaryLemma = {
@@ -190,13 +341,6 @@ export type DictionaryMatch = {
   /** The enclitic split from the text to match. */
   enclitic?: Maybe<Scalars['String']['output']>;
   source: SearchMatchSource;
-};
-
-export type DictionaryOption = {
-  __typename?: 'DictionaryOption';
-  name: Scalars['String']['output'];
-  note?: Maybe<Scalars['String']['output']>;
-  slug: Scalars['String']['output'];
 };
 
 export type FilterConditionInput = {
@@ -655,10 +799,10 @@ export type PronunciationEdge = {
 
 export type Query = {
   __typename?: 'Query';
+  /** Every root, attribute and value a dictionary query can name, its limits, and no metrics. */
+  attributes: DictionaryAttributes;
   author?: Maybe<Author>;
   authors: AuthorConnection;
-  /** The attributes, their options, and the sorts and limits of a dictionary query. */
-  dictionaryCatalog: DictionaryCatalog;
   /** One page of the lemmas at the query's path, in the order of its sorts, with the parts selected. */
   dictionaryLemmas: DictionaryLemmaPage;
   /** One page of headings: the options of the level the path opens, with how many lemmas each holds. */
@@ -1166,10 +1310,10 @@ export type WordLexemeEdge = {
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
-export type DictionaryCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+export type AttributesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type DictionaryCatalogQuery = { dictionaryCatalog: { attributes: Array<{ isDiscrete: boolean, name: string, note: string, operators: Array<Schema.ConditionOperator>, slug: string, strips: Array<Schema.QueryStrip>, options: Array<{ name: string, note: string | null, slug: string }> }>, limits: { filterNodes: number, groupingFilters: number, groupingLevels: number, selectingAttributes: number, sortingLevels: number }, sorts: Array<{ name: string, note: string | null, slug: string }> } };
+export type AttributesQuery = { attributes: { attributes: Array<{ name: string, note: string, operators: Array<Schema.ConditionOperator>, slug: string, strips: Array<Schema.QueryStrip>, valueType: Schema.AttributeValueType | null, parents: Array<{ order: number, slug: string }> | null }>, limits: { filterNodes: number, groupingFilters: number, groupingLevels: number, selectingAttributes: number, sortingLevels: number } } };
 
 export type DictionaryLemmasQueryVariables = Exact<{
   query: Schema.QueryInput;
@@ -1274,7 +1418,7 @@ export type WordCandidatesQueryVariables = Exact<{
 export type WordCandidatesQuery = { wordCandidates: Array<{ definition: string | null, description: string, lemma: string, lexemeId: string, partOfSpeech: string, translations: Array<string> }> };
 
 export const LibraryTextRowFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LibraryTextRow"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"LibraryText"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"childCount"}},{"kind":"Field","name":{"kind":"Name","value":"matches"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"field"}},{"kind":"Field","name":{"kind":"Name","value":"start"}},{"kind":"Field","name":{"kind":"Name","value":"end"}}]}},{"kind":"Field","name":{"kind":"Name","value":"text"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"title"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"collection"}},{"kind":"Field","name":{"kind":"Name","value":"edition"}},{"kind":"Field","name":{"kind":"Name","value":"editors"}},{"kind":"Field","name":{"kind":"Name","value":"findSpot"}},{"kind":"Field","name":{"kind":"Name","value":"inscriptionType"}},{"kind":"Field","name":{"kind":"Name","value":"material"}},{"kind":"Field","name":{"kind":"Name","value":"province"}},{"kind":"Field","name":{"kind":"Name","value":"lineCount"}},{"kind":"Field","name":{"kind":"Name","value":"wordCount"}}]}}]}}]} as unknown as DocumentNode<LibraryTextRowFragment, unknown>;
-export const DictionaryCatalogDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DictionaryCatalog"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dictionaryCatalog"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"isDiscrete"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"operators"}},{"kind":"Field","name":{"kind":"Name","value":"options"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"strips"}}]}},{"kind":"Field","name":{"kind":"Name","value":"limits"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filterNodes"}},{"kind":"Field","name":{"kind":"Name","value":"groupingFilters"}},{"kind":"Field","name":{"kind":"Name","value":"groupingLevels"}},{"kind":"Field","name":{"kind":"Name","value":"selectingAttributes"}},{"kind":"Field","name":{"kind":"Name","value":"sortingLevels"}}]}},{"kind":"Field","name":{"kind":"Name","value":"sorts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}}]}}]}}]} as unknown as DocumentNode<DictionaryCatalogQuery, DictionaryCatalogQueryVariables>;
+export const AttributesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"Attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"attributes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"note"}},{"kind":"Field","name":{"kind":"Name","value":"operators"}},{"kind":"Field","name":{"kind":"Name","value":"parents"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"order"}},{"kind":"Field","name":{"kind":"Name","value":"slug"}}]}},{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"strips"}},{"kind":"Field","name":{"kind":"Name","value":"valueType"}}]}},{"kind":"Field","name":{"kind":"Name","value":"limits"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"filterNodes"}},{"kind":"Field","name":{"kind":"Name","value":"groupingFilters"}},{"kind":"Field","name":{"kind":"Name","value":"groupingLevels"}},{"kind":"Field","name":{"kind":"Name","value":"selectingAttributes"}},{"kind":"Field","name":{"kind":"Name","value":"sortingLevels"}}]}}]}}]}}]} as unknown as DocumentNode<AttributesQuery, AttributesQueryVariables>;
 export const DictionaryLemmasDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DictionaryLemmas"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"query"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QueryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dictionaryLemmas"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"query"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"lemmas"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"etymology"}},{"kind":"Field","name":{"kind":"Name","value":"frequency"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"match"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"distance"}},{"kind":"Field","name":{"kind":"Name","value":"enclitic"}},{"kind":"Field","name":{"kind":"Name","value":"source"}}]}},{"kind":"Field","name":{"kind":"Name","value":"inflection"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AdjectiveInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"declension"}},{"kind":"Field","name":{"kind":"Name","value":"degree"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AdverbInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"adverbType"}},{"kind":"Field","name":{"kind":"Name","value":"degree"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"NounInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"declension"}},{"kind":"Field","name":{"kind":"Name","value":"gender"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PrepositionInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"case"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"VerbInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"conjugation"}},{"kind":"Field","name":{"kind":"Name","value":"other"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"principalParts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"text"}}]}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"pronunciation"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phonetic"}},{"kind":"Field","name":{"kind":"Name","value":"variant"}}]}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"translations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"data"}}]}}]}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]} as unknown as DocumentNode<DictionaryLemmasQuery, DictionaryLemmasQueryVariables>;
 export const DictionaryLevelDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"DictionaryLevel"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"query"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"QueryInput"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dictionaryLevel"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"query"},"value":{"kind":"Variable","name":{"kind":"Name","value":"query"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"headings"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"count"}},{"kind":"Field","name":{"kind":"Name","value":"filter"}},{"kind":"Field","name":{"kind":"Name","value":"metrics"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"slug"}},{"kind":"Field","name":{"kind":"Name","value":"value"}}]}},{"kind":"Field","name":{"kind":"Name","value":"name"}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}}]}}]}}]}}]} as unknown as DocumentNode<DictionaryLevelQuery, DictionaryLevelQueryVariables>;
 export const LexemeCardDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"LexemeCard"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"id"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"ID"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"lexeme"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"id"},"value":{"kind":"Variable","name":{"kind":"Name","value":"id"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"etymology"}},{"kind":"Field","name":{"kind":"Name","value":"lemma"}},{"kind":"Field","name":{"kind":"Name","value":"partOfSpeech"}},{"kind":"Field","name":{"kind":"Name","value":"inflection"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AdjectiveInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"declension"}},{"kind":"Field","name":{"kind":"Name","value":"degree"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AdverbInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"adverbType"}},{"kind":"Field","name":{"kind":"Name","value":"degree"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"NounInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"declension"}},{"kind":"Field","name":{"kind":"Name","value":"gender"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"PrepositionInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"case"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"VerbInflection"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"conjugation"}},{"kind":"Field","name":{"kind":"Name","value":"other"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"principalParts"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"text"}}]}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"pronunciations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"phonetic"}},{"kind":"Field","name":{"kind":"Name","value":"variant"}}]}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"translations"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"data"}}]}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"wordForms"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"word"}},{"kind":"Field","name":{"kind":"Name","value":"form"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"__typename"}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AdjectivalForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"case"}},{"kind":"Field","name":{"kind":"Name","value":"gender"}},{"kind":"Field","name":{"kind":"Name","value":"number"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"AdverbForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"degree"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"FiniteVerbForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"mood"}},{"kind":"Field","name":{"kind":"Name","value":"number"}},{"kind":"Field","name":{"kind":"Name","value":"person"}},{"kind":"Field","name":{"kind":"Name","value":"tense"}},{"kind":"Field","name":{"kind":"Name","value":"voice"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"GerundForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"case"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"InfinitiveForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tense"}},{"kind":"Field","name":{"kind":"Name","value":"voice"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"NominalForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"case"}},{"kind":"Field","name":{"kind":"Name","value":"number"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"ParticipleForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"tense"}},{"kind":"Field","name":{"kind":"Name","value":"voice"}}]}},{"kind":"InlineFragment","typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"SupineForm"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"case"}}]}}]}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<LexemeCardQuery, LexemeCardQueryVariables>;

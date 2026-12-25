@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { DICTIONARY_CATALOG } from "../../../../../testing/dictionary-api";
+import { DICTIONARY_ATTRIBUTES } from "../../../../../testing/dictionary-api";
 import { RouterWrapper } from "../../../../../testing/router-wrapper";
 import { toQueryCatalog } from "../../dictionary-page.utilities";
 
@@ -9,7 +9,7 @@ import { useDictionaryQuery } from "./use-dictionary-query";
 
 import type { QueryState } from "@codebase/presentation";
 
-const CATALOG = toQueryCatalog(DICTIONARY_CATALOG);
+const CATALOG = toQueryCatalog(DICTIONARY_ATTRIBUTES);
 const VALUE: QueryState = { display: [], layout: "table" };
 
 describe(useDictionaryQuery, () => {

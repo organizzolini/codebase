@@ -73,7 +73,7 @@ describe(DictionaryLevelsService, () => {
     expect(requestsService.matched).not.toHaveBeenCalled();
   });
 
-  it("refuses a stored value the catalog does not name, rather than count too few", async () => {
+  it("refuses a stored value no attribute names, rather than count too few", async () => {
     vi.mocked(queryAnalytical).mockResolvedValue([
       { heading: "unheard-of", heading_count: "2", total: "1" },
     ]);
@@ -112,7 +112,7 @@ describe(DictionaryLevelsService, () => {
   });
 
   it.each<[string, { field: string; order: "ascending" }[], string[]]>([
-    ["the catalog's order", [], []],
+    ["the attributes' order", [], []],
     [
       "their count",
       [{ field: "count", order: "ascending" }],
