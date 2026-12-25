@@ -308,7 +308,7 @@ export class ComparisonReportService {
       `### ${this.formatName(projectName)}`,
       ...this.renderTables(own),
       ...this.renderDetails(
-        "Stacks, entry point first",
+        "Stacks, entry point first, unnamed callbacks left out",
         stacks.length,
         stacks.map((stack) => this.renderStack(stack)).join("\n"),
       ),

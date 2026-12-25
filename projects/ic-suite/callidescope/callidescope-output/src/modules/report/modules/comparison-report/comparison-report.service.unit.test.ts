@@ -123,7 +123,7 @@ describe(ComparisonReportService, () => {
       | --- | --- | --- | --- |
       | <code>Part.cut</code> | at least 3 → 4 | 1 → 3 | <code>Maker.make</code> |
 
-      <details><summary>Stacks, entry point first (1)</summary>
+      <details><summary>Stacks, entry point first, unnamed callbacks left out (1)</summary>
 
       - <code>Maker.make</code> → <b><code>Part.cut</code></b>
 
@@ -188,7 +188,9 @@ describe(ComparisonReportService, () => {
     expect(markdown).toContain(
       "- <code>one</code> → <b><code>two</code></b> → <b><code>three</code></b>",
     );
-    expect(markdown).toContain("Stacks, entry point first (1)");
+    expect(markdown).toContain(
+      "Stacks, entry point first, unnamed callbacks left out (1)",
+    );
   });
 
   it("shows no stack that is the tail of another", () => {
@@ -205,7 +207,9 @@ describe(ComparisonReportService, () => {
       },
     });
 
-    expect(markdown).toContain("Stacks, entry point first (1)");
+    expect(markdown).toContain(
+      "Stacks, entry point first, unnamed callbacks left out (1)",
+    );
     expect(markdown).toContain(
       "- <code>one</code> → <code>two</code> → <b><code>three</code></b>",
     );
