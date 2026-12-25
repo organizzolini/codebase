@@ -125,9 +125,9 @@ describe("stored Sun and Moon event bodies", () => {
     );
 
     await expect(database.dataSource.runMigrations()).resolves.toHaveLength(1);
-    await expect(database.dataSource.query(stored)).resolves.toStrictEqual(
-      before,
-    );
+    await expect(
+      database.dataSource.query<unknown[]>(stored),
+    ).resolves.toStrictEqual(before);
   });
 
   it("takes exactly those links back when reverted", async () => {
