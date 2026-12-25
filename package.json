@@ -22,7 +22,6 @@
     "@conformetry/nx": "workspace:*",
     "@microsoft/api-extractor": "catalog:",
     "@nx/eslint": "catalog:",
-    "@nx/eslint-plugin": "catalog:",
     "@nx/js": "catalog:",
     "@nx/react": "catalog:",
     "@nx/vite": "catalog:",
@@ -112,5 +111,5 @@
     ]
   },
   "type": "module",
-  "version": "8.8.0"
+  "version": "8.9.1"
 }

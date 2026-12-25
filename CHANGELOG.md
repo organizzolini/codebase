@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.9.1](https://github.com/organizzolini/codebase/compare/v8.9.0...v8.9.1) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **installation,scripts,persistence:** 🐛 pull the postgres image or fail instead of building it ([#4099](https://github.com/organizzolini/codebase/issues/4099)) ([1dbaf42](https://github.com/organizzolini/codebase/commit/1dbaf4200a5d930444437ff8fbad3f8bc4466afe)), closes [#4098](https://github.com/organizzolini/codebase/issues/4098)
+
+## [8.9.0](https://github.com/organizzolini/codebase/compare/v8.8.0...v8.9.0) (2026-12-25)
+
+### ✨ Features
+
+* **caelundas:** ✨ give sun and moon events their bodies ([#4047](https://github.com/organizzolini/codebase/issues/4047)) ([dd9b3a0](https://github.com/organizzolini/codebase/commit/dd9b3a05118b4dc991cf923defc852bfdb5d9705)), closes [#3990](https://github.com/organizzolini/codebase/issues/3990), references [#3982](https://github.com/organizzolini/codebase/issues/3982)
+* **enumerrans:** ✨ describe numbers in three levels ([#4090](https://github.com/organizzolini/codebase/issues/4090)) ([8e95225](https://github.com/organizzolini/codebase/commit/8e95225bd81f1bdce64c61f5020d0ea60917f9b5)), closes [#3994](https://github.com/organizzolini/codebase/issues/3994), references [#3983](https://github.com/organizzolini/codebase/issues/3983)
+* **infrastructure,lexico:** ✨ serve lexico at its own address ([#4095](https://github.com/organizzolini/codebase/issues/4095)) ([a92b54f](https://github.com/organizzolini/codebase/commit/a92b54f3cf37af801b62cd99474d3687689807b8)), closes [#3923](https://github.com/organizzolini/codebase/issues/3923), references [#3978](https://github.com/organizzolini/codebase/issues/3978) [#3978](https://github.com/organizzolini/codebase/issues/3978) [#3923](https://github.com/organizzolini/codebase/issues/3923) [#3915](https://github.com/organizzolini/codebase/issues/3915)
+* **interface:** ✨ describe every attribute and comparison in one shape ([#4084](https://github.com/organizzolini/codebase/issues/4084)) ([9ce06d2](https://github.com/organizzolini/codebase/commit/9ce06d20493d394b6ebf9543cf3db6a80b15a1c9)), closes [#3985](https://github.com/organizzolini/codebase/issues/3985), references [#3981](https://github.com/organizzolini/codebase/issues/3981) [#3981](https://github.com/organizzolini/codebase/issues/3981)
+* **lexico-cli,deployments:** ✨ run lexico ingestion in the cluster ([#4093](https://github.com/organizzolini/codebase/issues/4093)) ([5603170](https://github.com/organizzolini/codebase/commit/5603170c5d8167c50eab6c5c94612a7fe23bbf32)), closes [#3922](https://github.com/organizzolini/codebase/issues/3922), references [#3915](https://github.com/organizzolini/codebase/issues/3915)
+* **lexico-cli,lexico-db:** ✨ keep ingested pages in postgres ([#3978](https://github.com/organizzolini/codebase/issues/3978)) ([4f608cc](https://github.com/organizzolini/codebase/commit/4f608ccdc927d3535997a200f36e97150a29f93e)), closes [#3921](https://github.com/organizzolini/codebase/issues/3921), references [#3915](https://github.com/organizzolini/codebase/issues/3915)
+* **meanderaw,presentation:** ✨ browse meanders with the shared query strips ([#3977](https://github.com/organizzolini/codebase/issues/3977)) ([1bfc57e](https://github.com/organizzolini/codebase/commit/1bfc57ef2c6c1201eb14968c62bb0c8a777d5d7d)), closes [#3853](https://github.com/organizzolini/codebase/issues/3853), references [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3859](https://github.com/organizzolini/codebase/issues/3859)
+* **persistence,enumerrans:** ✨ build every query's sql in one place ([#4088](https://github.com/organizzolini/codebase/issues/4088)) ([7c81795](https://github.com/organizzolini/codebase/commit/7c817950969973e042499eecad3ae8a33dc76fc3)), closes [#3986](https://github.com/organizzolini/codebase/issues/3986), references [#3981](https://github.com/organizzolini/codebase/issues/3981)
+
+### ♻️ Code Refactoring
+
+* **caelundas,persistence:** ♻️ rename tags to attributes in the database ([#4085](https://github.com/organizzolini/codebase/issues/4085)) ([da3748f](https://github.com/organizzolini/codebase/commit/da3748f168fa8c308eb414957dbb20852071a828)), closes [#3991](https://github.com/organizzolini/codebase/issues/3991), references [#3992](https://github.com/organizzolini/codebase/issues/3992) [#4018](https://github.com/organizzolini/codebase/issues/4018) [#4047](https://github.com/organizzolini/codebase/issues/4047) [#3982](https://github.com/organizzolini/codebase/issues/3982)
+
 ## [8.8.0](https://github.com/organizzolini/codebase/compare/v8.7.0...v8.8.0) (2026-12-25)
 
 ### ✨ Features
