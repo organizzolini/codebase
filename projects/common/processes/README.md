@@ -17,6 +17,8 @@ const branch = snapshotsService.open({ prefix: "my-tool-", workingDirectory: cwd
 snapshotsService.remove(branch);
 ```
 
+`NxService.listAffected({ base, head, target })` names the projects, with their folders, whose `target` task `nx affected` would run. Without `head`, uncommitted work counts.
+
 ## Test
 
 ```bash

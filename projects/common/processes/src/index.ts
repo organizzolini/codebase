@@ -18,6 +18,7 @@ export { LocatorModule } from "./modules/locator/locator.module";
 export { LocatorService } from "./modules/locator/locator.service";
 export { NxModule } from "./modules/nx/nx.module";
 export { NxService } from "./modules/nx/nx.service";
+export type { AffectedArguments, AffectedProject } from "./modules/nx/nx.types";
 export { NotInstalledError } from "./modules/snapshots/modules/links/links.constants";
 export { LinksModule } from "./modules/snapshots/modules/links/links.module";
 export { LinksService } from "./modules/snapshots/modules/links/links.service";

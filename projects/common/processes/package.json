@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "@codebase/testing": "workspace:*",
-    "@nestjs/common": "catalog:"
+    "@nestjs/common": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@golevelup/ts-vitest": "catalog:",
