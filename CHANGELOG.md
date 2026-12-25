@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.7.0](https://github.com/organizzolini/codebase/compare/v8.6.0...v8.7.0) (2026-12-25)
+
+### ✨ Features
+
+* **codometer:** ✨ list the types a pull request leaves unchanged ([#3948](https://github.com/organizzolini/codebase/issues/3948)) ([f7faafb](https://github.com/organizzolini/codebase/commit/f7faafb896a6d9403edd7c8371e745be83f5d688)), closes [#3916](https://github.com/organizzolini/codebase/issues/3916)
+* **meanderaw,interface,persistence:** ✨ answer meanders and attributes from duckdb ([#3960](https://github.com/organizzolini/codebase/issues/3960)) ([e27f0fd](https://github.com/organizzolini/codebase/commit/e27f0fd20bdcff978867bf9933e30505225375cd)), closes [#3848](https://github.com/organizzolini/codebase/issues/3848), references [#3853](https://github.com/organizzolini/codebase/issues/3853) [#3851](https://github.com/organizzolini/codebase/issues/3851) [#3852](https://github.com/organizzolini/codebase/issues/3852) [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3853](https://github.com/organizzolini/codebase/issues/3853) [#3863](https://github.com/organizzolini/codebase/issues/3863)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 tell metrics from tags by the metrics table ([#3959](https://github.com/organizzolini/codebase/issues/3959)) ([6744970](https://github.com/organizzolini/codebase/commit/67449703e53e98f7e3a45718dfc69e0697f4e992)), closes [#3957](https://github.com/organizzolini/codebase/issues/3957)
+
+### 📝 Documentation
+
+* **documentation:** 📝 say where a name's kind comes from and how to seed offline ([#3962](https://github.com/organizzolini/codebase/issues/3962)) ([e95ef66](https://github.com/organizzolini/codebase/commit/e95ef664ee8cd54d83caab71532545528b403d03)), closes [#3961](https://github.com/organizzolini/codebase/issues/3961)
+
 ## [8.6.0](https://github.com/organizzolini/codebase/compare/v8.5.0...v8.6.0) (2026-12-24)
 
 ### ✨ Features
