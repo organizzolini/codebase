@@ -9,7 +9,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **admin**: The test container's login that may pause a pg_cron job another role scheduled.
 - **aliquot**: Relating to s(n), the sum of the proper divisors of n, as in the aliquot sum and the aliquot sequence n, s(n), s(s(n)).
 - **analytical**: Of the DuckLake copies: a test database asks for it so the migrations that create them can run.
-- **cite**: To name an OEIS sequence: a tag, bucket set or field cites the A-numbers in its `oeis`, which `attributes` keeps on each one.
 - **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.

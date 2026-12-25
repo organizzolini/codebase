@@ -66,51 +66,6 @@ type AttributeMetric {
   slug: String!
 }
 
-type Catalog {
-  """Every tag, bucket set and field, one per slug."""
-  attributes: [CatalogAttribute!]!
-  fields: [CatalogField!]!
-  groups: [CatalogGroup!]!
-  limits: CatalogLimits!
-  measures: [CatalogMeasure!]!
-  metrics: [CatalogMetric!]!
-  oeis: [CatalogOeis!]!
-  tags: [CatalogTag!]!
-  views: [View!]!
-}
-
-type CatalogAttribute {
-  """Whether it has a set of options."""
-  isDiscrete: Boolean!
-
-  """Whether its values are numbers."""
-  isNumeric: Boolean!
-  name: String!
-  note: String!
-
-  """The operators a filter on it may use."""
-  operators: [ConditionOperator!]!
-  slug: String!
-
-  """The strips that offer it."""
-  strips: [QueryStrip!]!
-}
-
-type CatalogField {
-  name: String!
-  note: String!
-
-  """The OEIS sequences it cites."""
-  oeis: [String!]!
-  slug: String!
-}
-
-type CatalogGroup {
-  """The OEIS sequences it cites."""
-  oeis: [String!]!
-  slug: String!
-}
-
 type CatalogLimits {
   """
   Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
@@ -139,45 +94,12 @@ type CatalogMeasure {
   unit: String!
 }
 
-type CatalogMetric {
-  icon: String!
-  name: String!
-  note: String!
-  rank: Int!
-  slug: String!
-  unit: String!
-}
-
 type CatalogOeis {
   """Its A-number."""
   id: String!
   name: String!
   note: String!
   rank: Int!
-}
-
-type CatalogTag {
-  """Whether menus show it but let nothing pick it."""
-  isDisabled: Boolean!
-  isFilterable: Boolean!
-
-  """Whether it groups by its children."""
-  isGroupable: Boolean!
-
-  """Whether it is a column."""
-  isSelectable: Boolean!
-
-  """Whether its children are ordered."""
-  isSortable: Boolean!
-  name: String!
-  note: String!
-
-  """The OEIS sequences it cites."""
-  oeis: [String!]!
-
-  """The slugs of the tags it is under."""
-  parents: [String!]!
-  slug: String!
 }
 
 """How a filter condition compares its field with its values."""
@@ -269,7 +191,6 @@ type EnumerransAttributes {
   """The metrics a query may ask for, in menu order."""
   metrics: [EnumerransMetric!]!
   oeis: [CatalogOeis!]!
-  views: [View!]!
 }
 
 type EnumerransBucket {
@@ -439,19 +360,9 @@ input PaginationInput {
 
 type Query {
   """
-  Every tag, bucket set and field a query can name, each tag with its count of numbers and each bucket set with its buckets, the query's limits, and the measures, metrics, OEIS sequences and views.
+  Every tag, bucket set and field a query can name, each tag with its count of numbers and each bucket set with its buckets, the query's limits, and the measures, metrics and OEIS sequences.
   """
   attributes: EnumerransAttributes!
-
-  """
-  The attributes, groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
-  """
-  catalog: Catalog!
-
-  """
-  One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for.
-  """
-  level(metrics: [String!], query: QueryInput!): LevelPage!
 
   """
   One number's page: its fields and tags, its divisors, its aliquot and quasi-aliquot sequences, and its partners. Values are Ints, since the ingest caps them at 2^31 - 1.
@@ -508,35 +419,6 @@ enum SortOrder {
 input SortingInput {
   """Sort levels, most significant first; at most 8."""
   levels: [SortLevelInput!]!
-}
-
-type View {
-  """The group slugs it nests by."""
-  grouping: [String!]!
-  name: String!
-  note: String!
-
-  """What it selects, when it selects anything of its own."""
-  selecting: ViewSelecting
-
-  """The view's slug."""
-  slug: String!
-
-  """What it sorts by, when it sorts by anything of its own."""
-  sorting: [ViewSortLevel!]
-}
-
-type ViewSelecting {
-  """The attribute slugs it selects."""
-  attributes: [String!]!
-}
-
-type ViewSortLevel {
-  """The slug it orders by."""
-  field: String!
-
-  """Which way it orders."""
-  order: SortOrder!
 }
 
 input ViewingInput {

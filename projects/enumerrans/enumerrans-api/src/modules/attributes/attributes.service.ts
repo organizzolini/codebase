@@ -24,7 +24,6 @@ import {
 import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
 
 import { headingsOf } from "../levels/levels.utilities";
-import { ViewsService } from "../requests/modules/views/views.service";
 import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
 import { fieldOf } from "../requests/requests.utilities";
 
@@ -36,8 +35,6 @@ import {
 } from "./attributes.constants";
 
 import type {
-  CatalogEntity,
-  CatalogTagEntity,
   EnumerransAttributeEntity,
   EnumerransAttributesEntity,
   EnumerransBucketEntity,
@@ -60,10 +57,7 @@ import type { CatalogAttribute, GraphQLData } from "@codebase/interface";
 export class AttributesService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly viewsService: ViewsService,
-    @InjectDataSource() private readonly dataSource: DataSource,
-  ) {}
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
   // 🔐 Private Fields
 
@@ -79,13 +73,12 @@ export class AttributesService {
 
   // 🔏 Private Methods
 
-  /** One catalog attribute, with what its tag, field or bucket set adds. */
+  /** One attribute, with what its tag, field or bucket set adds. */
   private attribute(
     attribute: GraphQLData<CatalogAttribute>,
-    catalog: GraphQLData<CatalogEntity>,
     { buckets, counts }: CountedRows,
   ): GraphQLData<EnumerransAttributeEntity> {
-    const tag = catalog.tags.find(({ slug }) => slug === attribute.slug);
+    const tag = TAGS.find(({ slug }) => slug === attribute.slug);
     const shared = {
       ...attribute,
       isFilterRequired: false,
@@ -97,7 +90,7 @@ export class AttributesService {
     return tag === undefined
       ? {
           ...shared,
-          ...this.untagged(attribute.slug, catalog),
+          ...this.untagged(attribute.slug),
           buckets: buckets.get(attribute.slug) ?? null,
         }
       : { ...shared, ...this.tagged(tag, counts[tag.slug] ?? 0) };
@@ -136,18 +129,40 @@ export class AttributesService {
       sql: TAG_COUNTS_SQL,
     });
     const buckets = await this.bucketValues();
-    const catalog = this.catalog();
-    const { limits, measures, metrics, oeis, views } = catalog;
 
     return {
-      attributes: catalog.attributes.map((attribute) =>
-        this.attribute(attribute, catalog, { buckets, counts }),
+      attributes: this.definitions().map((attribute) =>
+        this.attribute(attribute, { buckets, counts }),
       ),
-      limits,
-      measures,
-      metrics,
-      oeis,
-      views,
+      limits: {
+        filterNodes: FILTER_MAXIMUM_NODES,
+        groupingFilters: GROUPING_MAXIMUM_FILTERS,
+        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingLevels: SORTING_MAXIMUM_LEVELS,
+      },
+      measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
+        icon,
+        name,
+        note,
+        rank,
+        slug,
+        unit,
+      })),
+      metrics: METRICS.map(({ icon, name, note, rank, slug, unit }) => ({
+        icon,
+        name,
+        note,
+        rank,
+        slug,
+        unit,
+      })),
+      oeis: OEIS_SEQUENCES.map(({ id, name, note, rank }) => ({
+        id,
+        name,
+        note,
+        rank,
+      })),
     };
   }
 
@@ -155,7 +170,7 @@ export class AttributesService {
    * One attribute per tag, bucket set and field, each offering only the strips
    * the statements answer.
    */
-  private catalogAttributes(): GraphQLData<CatalogAttribute>[] {
+  private definitions(): GraphQLData<CatalogAttribute>[] {
     return [
       ...this.tagAttributes(),
       ...BUCKETS.map(({ name, note, slug }) => ({
@@ -184,22 +199,6 @@ export class AttributesService {
     answer: Promise<GraphQLData<EnumerransAttributesEntity>>,
   ): void {
     if (this.latest?.answer === answer) this.latest = undefined;
-  }
-
-  /** The branches that group and the bucket sets, with the sequences they cite. */
-  private groups(): GraphQLData<CatalogEntity>["groups"] {
-    return [
-      ...TAGS.filter(({ isGroupable }) => isGroupable).map(
-        ({ oeis, slug }) => ({
-          oeis: [...oeis],
-          slug,
-        }),
-      ),
-      ...BUCKETS.map(({ field, slug }) => ({
-        oeis: [...fieldOf(field).oeis],
-        slug,
-      })),
-    ];
   }
 
   /**
@@ -234,10 +233,7 @@ export class AttributesService {
   }
 
   /** A tag's place in the graph, its count, and what it cites. */
-  private tagged(
-    tag: GraphQLData<CatalogTagEntity>,
-    count: number,
-  ): TagAttribute {
+  private tagged(tag: (typeof TAGS)[number], count: number): TagAttribute {
     const [parent = null, ...furtherParents] = tag.parents;
 
     return {
@@ -247,17 +243,14 @@ export class AttributesService {
       isDisabled: tag.isDisabled || count === 0,
       isFilterable: tag.isFilterable,
       isTag: true,
-      oeis: tag.oeis,
+      oeis: [...tag.oeis],
       parent,
     };
   }
 
-  /** A field or bucket set: uncounted, under nothing. */
-  private untagged(
-    slug: string,
-    { fields, groups }: GraphQLData<CatalogEntity>,
-  ): TagAttribute {
-    const cited = [...fields, ...groups].find((found) => found.slug === slug);
+  /** A field or bucket set, citing its field's sequences: uncounted, under nothing. */
+  private untagged(slug: string): TagAttribute {
+    const bucket = BUCKETS.find((candidate) => candidate.slug === slug);
 
     return {
       buckets: null,
@@ -266,68 +259,12 @@ export class AttributesService {
       isDisabled: false,
       isFilterable: false,
       isTag: false,
-      oeis: cited?.oeis ?? [],
+      oeis: [...fieldOf(bucket?.field ?? slug).oeis],
       parent: null,
     };
   }
 
   // 🌎 Public Methods
-
-  /** Every attribute, group, tag, field, measure, metric, OEIS sequence and view. */
-  public catalog(): GraphQLData<CatalogEntity> {
-    return {
-      attributes: this.catalogAttributes(),
-      fields: FIELDS.map(({ name, note, oeis, slug }) => ({
-        name,
-        note,
-        oeis: [...oeis],
-        slug,
-      })),
-      groups: this.groups(),
-      limits: {
-        filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
-        groupingLevels: GROUPING_MAXIMUM_LEVELS,
-        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
-        sortingLevels: SORTING_MAXIMUM_LEVELS,
-      },
-      measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
-        icon,
-        name,
-        note,
-        rank,
-        slug,
-        unit,
-      })),
-      metrics: METRICS.map(({ icon, name, note, rank, slug, unit }) => ({
-        icon,
-        name,
-        note,
-        rank,
-        slug,
-        unit,
-      })),
-      oeis: OEIS_SEQUENCES.map(({ id, name, note, rank }) => ({
-        id,
-        name,
-        note,
-        rank,
-      })),
-      tags: TAGS.map(({ oeis, parents, ...tag }) => ({
-        isDisabled: tag.isDisabled,
-        isFilterable: tag.isFilterable,
-        isGroupable: tag.isGroupable,
-        isSelectable: tag.isSelectable,
-        isSortable: tag.isSortable,
-        name: tag.name,
-        note: tag.note,
-        oeis: [...oeis],
-        parents: [...parents],
-        slug: tag.slug,
-      })),
-      views: this.viewsService.list(),
-    };
-  }
 
   /** Every attribute and limit, rebuilt once the copies change. */
   public async findAll(): Promise<GraphQLData<EnumerransAttributesEntity>> {

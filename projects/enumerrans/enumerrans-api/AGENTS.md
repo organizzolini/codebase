@@ -9,14 +9,14 @@
 ## Stack
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run enumerrans-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
-- **Queries**: `attributes`, `catalog`, `level`, `numbers` and `number`. `level` and `numbers` each run one analytical statement from `numbers-query` through `queryAnalytical`. Until the path is as deep as the grouping, `numbers` answers `groups` through `LevelsService`, the statement `level` runs, whose `items` column counts the path's numbers; then it lists numbers, reading fields and tags from Postgres, and `number` reads only Postgres. `attributes` counts each tag's numbers with one analytical statement and reads every bucket set's buckets with a second, both kept until the DuckLake snapshot changes.
+- **Queries**: `attributes`, `numbers` and `number`. `numbers` runs one analytical statement from `numbers-query` through `queryAnalytical`. Until the path is as deep as the grouping, it answers `groups` through `LevelsService`, whose statement's `items` column counts the path's numbers; then it lists numbers, reading fields and tags from Postgres, and `number` reads only Postgres. `attributes` counts each tag's numbers with one analytical statement and reads every bucket set's buckets with a second, both kept until the DuckLake snapshot changes.
 - **Errors**: `guarded` in `requests.utilities.ts` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
 
 ## Modules
 
-- `attributes`, `levels`, `numbers` and `number`: one per query. `attributes` also serves `catalog`, which the live page still reads, and offers everything it does as `@codebase/interface/attributes` types extended there. The catalog lists every tag, and its strips must match what `numbers-query` accepts; a unit test calls both.
+- `attributes`, `numbers` and `number`: one per query. `levels` reads the headings `numbers` answers. `attributes` offers `@codebase/interface/attributes` types extended there, and lists every tag; its strips must match what `numbers-query` accepts, which a unit test calls both to check.
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
-- `requests/modules/views`: the named views a query may apply. `cors`: the allowed browser origins.
+- `requests`: the query's validation. Views are the web's alone, so `viewing` is refused. `cors`: the allowed browser origins.
 - `numbers-query`: SQL over the tags. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each, over `FilteringSqlService` (a filter and a path as a condition on a number `n`), `GroupingSqlService` (one level's headings, measures and metrics) and `NumberPageSqlService` (a page of numbers in order).
 
 ## Analytical SQL
@@ -28,7 +28,7 @@ Each statement and condition runs on the DuckLake table `enumerrans_analytical.n
 - A tag is a never-null boolean column of `n`, its slug with `-` as `_`, true for the tag and anything beneath it: never join the tag tables.
 - Abundancy bounds compare `abundancy_numerator` and `abundancy_denominator`, never the stored double.
 - A tag may be named under any ancestor (`isBelow`, from core): a filter may pick the filterable or disabled ones; a chosen heading or path, any, or `other` (none of the direct children). A level with nothing chosen lists direct children. `other` of a branch numbers carry (`CARRIED_BRANCHES`) keeps only that branch's numbers.
-- A statement's CTEs are `filtering`, `grouping`, `measures`, `metrics`, `sorting`, `histogram` and `pagination`, one left out when its input is absent. No `union`: the total comes from a `left join`, so a page past the end keeps it.
+- A statement's CTEs are `filtering`, `grouping`, `measures`, `metrics`, `sorting`, `histogram` and `pagination`, one left out when its input is absent. A page's statement has no `union` (only `attributes` unions, one scan per bucket set): the total comes from a `left join`, so a page past the end keeps it.
 - A page of numbers never takes an `offset`, which orders every number before it (170 ms at 1,000,000): `histogram` counts buckets of the sort key, which the total reads too, and `pagination` orders only the page's buckets. A bucket holds a run of keys, or one key and a range of numbers; a sort's `bucket` must never put a higher key in a lower bucket.
 - A branch's `grouping` sums the numbers by the tag columns read, so headings join a few rows. A heading of a branch outside `CARRIED_BRANCHES` reads its children's columns instead of its own: each tag column costs about 4 ms at 1,000,000.
 - Chosen buckets are joined, never tested with `where`, which runs for every number.

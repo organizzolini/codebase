@@ -69,29 +69,40 @@ describe(LevelsService, () => {
 
   it("runs the level's one statement and names its headings", async () => {
     statement.mockReturnValue([
-      { count: 4, "mean-divisor-sum": 2.5, slug: "composite", total: 9 },
+      {
+        count: 4,
+        items: 7,
+        "mean-divisor-sum": 2.5,
+        slug: "composite",
+        total: 9,
+      },
     ]);
     const service = await build();
 
     await expect(
-      service.level(
-        {
-          ...PAGE,
-          grouping: { levels: ["abundance", "primality"] },
-          path: ["abundance/abundant"],
-        },
-        ["mean-divisor-sum"],
+      service.page(
+        toQueryRequest(
+          {
+            ...PAGE,
+            grouping: { levels: ["abundance", "primality"] },
+            path: ["abundance/abundant"],
+          },
+          ["mean-divisor-sum"],
+        ),
       ),
     ).resolves.toMatchObject({
-      headings: [
-        {
-          count: 4,
-          filter: "primality/composite",
-          metrics: [{ slug: "mean-divisor-sum", value: 2.5 }],
-          name: "Composite",
-        },
-      ],
-      pageInfo: { page: 2, size: 5, total: 9 },
+      groups: {
+        headings: [
+          {
+            count: 4,
+            filter: "primality/composite",
+            metrics: [{ slug: "mean-divisor-sum", value: 2.5 }],
+            name: "Composite",
+          },
+        ],
+        pageInfo: { page: 2, size: 5, total: 9 },
+      },
+      items: 7,
     });
     expect(statement).toHaveBeenCalledExactlyOnceWith(
       "statement\norder by position",
@@ -109,52 +120,13 @@ describe(LevelsService, () => {
     );
   });
 
-  it("pages a parsed query's headings with the numbers its path holds", async () => {
-    statement.mockReturnValue([
-      { count: 4, items: 7, slug: "composite", total: 9 },
-    ]);
-    const service = await build();
-
-    await expect(
-      service.page(
-        toQueryRequest({ ...PAGE, grouping: { levels: ["primality"] } }),
-      ),
-    ).resolves.toMatchObject({
-      groups: { pageInfo: { page: 2, size: 5, total: 9 } },
-      items: 7,
-    });
-  });
-
-  it("answers no headings and a total of zero for no rows", async () => {
+  it("answers no headings, no numbers and a total of zero for no rows", async () => {
     statement.mockReturnValue([]);
     const service = await build();
 
-    await expect(service.level(PAGE)).resolves.toStrictEqual({
-      headings: [],
-      pageInfo: { page: 2, size: 5, total: 0 },
-    });
-  });
-
-  it("rejects more metrics than a level query may ask for as BAD_USER_INPUT", async () => {
-    const service = await build();
-
-    await expect(
-      service.level(
-        PAGE,
-        Array.from({ length: 9 }, () => "mean-divisor-sum"),
-      ),
-    ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
-    expect(statement).not.toHaveBeenCalled();
-  });
-
-  it("turns a refused statement into BAD_USER_INPUT", async () => {
-    compileLevel.mockImplementation(() => {
-      throw new RangeError("prime cannot be grouped by.");
-    });
-    const service = await build();
-
-    await expect(service.level(PAGE)).rejects.toMatchObject({
-      extensions: { code: "BAD_USER_INPUT" },
+    await expect(service.page(toQueryRequest(PAGE))).resolves.toStrictEqual({
+      groups: { headings: [], pageInfo: { page: 2, size: 5, total: 0 } },
+      items: 0,
     });
   });
 });

@@ -223,21 +223,6 @@ describe(NumbersService, () => {
       expect(compileNumbers).not.toHaveBeenCalled();
     });
 
-    it("reads a view's grouping as its own", async () => {
-      levelPage.mockResolvedValue({
-        groups: { headings: [], pageInfo: { page: 1, size: 5, total: 0 } },
-        items: 0,
-      });
-      const service = await build();
-
-      await service.numbers({
-        pagination: { page: 1, size: 5 },
-        viewing: { view: "perfect-family" },
-      });
-
-      expect(levelPage).toHaveBeenCalledTimes(1);
-    });
-
     it("refuses an unknown selected attribute at a level of headings", async () => {
       const service = await build();
 

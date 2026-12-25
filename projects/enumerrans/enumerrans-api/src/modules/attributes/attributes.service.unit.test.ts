@@ -25,7 +25,6 @@ import { GroupingSqlService } from "../numbers-query/modules/grouping-sql/groupi
 import { NumberPageSqlService } from "../numbers-query/modules/number-page-sql/number-page-sql.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { selectionOf } from "../numbers/numbers.utilities";
-import { ViewsService } from "../requests/modules/views/views.service";
 
 import { AttributesService } from "./attributes.service";
 
@@ -53,7 +52,6 @@ const buckets = vi.fn<(sql: string) => unknown>();
 const build = async (): Promise<AttributesService> => {
   const { instance } = await buildTestingModule(AttributesService, {
     providers: [
-      ViewsService,
       {
         provide: getDataSourceToken(),
         useValue: {
@@ -163,10 +161,7 @@ describe(AttributesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributesService, {
-      providers: [
-        ViewsService,
-        { provide: getDataSourceToken(), useValue: {} },
-      ],
+      providers: [{ provide: getDataSourceToken(), useValue: {} }],
     });
 
     expect(instance).toBeInstanceOf(AttributesService);
@@ -221,23 +216,6 @@ describe(AttributesService, () => {
     });
   });
 
-  it("offers what the catalog does beside its attributes", async () => {
-    const service = await build();
-    const found = await service.findAll();
-    const catalog = service.catalog();
-
-    expect(found).toMatchObject({
-      limits: catalog.limits,
-      measures: catalog.measures,
-      metrics: catalog.metrics,
-      oeis: catalog.oeis,
-      views: catalog.views,
-    });
-    expect(found.attributes.map(({ slug }) => slug)).toStrictEqual(
-      catalog.attributes.map(({ slug }) => slug),
-    );
-  });
-
   it("builds once per snapshot, and again after a failed build", async () => {
     const service = await build();
 
@@ -255,49 +233,34 @@ describe(AttributesService, () => {
     await expect(service.findAll()).resolves.toHaveProperty("limits");
   });
 
-  it("lists every catalog entry by slug, from the core constants", async () => {
+  it("lists every entry by slug, from the core constants", async () => {
     const service = await build();
-    const catalog = service.catalog();
+    const { attributes, measures, metrics, oeis } = await service.findAll();
+    const slugs = attributes.map(({ slug }) => slug);
 
-    expect(catalog.fields.map(({ slug }) => slug)).toStrictEqual(
-      FIELDS.map(({ slug }) => slug),
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(slugs).toStrictEqual(
+      [...TAGS, ...BUCKETS, ...FIELDS].map(({ slug }) => slug),
     );
-    expect(catalog.tags.map(({ slug }) => slug)).toStrictEqual(
-      TAGS.map(({ slug }) => slug),
-    );
-    expect(catalog.measures).toHaveLength(MEASURES.length);
-    expect(catalog.metrics).toHaveLength(METRICS.length);
-    expect(catalog.oeis.map(({ id }) => id)).toStrictEqual(
+    expect(measures).toHaveLength(MEASURES.length);
+    expect(metrics).toHaveLength(METRICS.length);
+    expect(oeis.map(({ id }) => id)).toStrictEqual(
       OEIS_SEQUENCES.map(({ id }) => id),
     );
-    expect(catalog.views.map(({ slug }) => slug)).toStrictEqual([
-      "perfect-family",
-      "aliquot-fates",
-    ]);
   });
 
   it("carries each entry's note and OEIS ids, a bucket set's from its field", async () => {
     const service = await build();
-    const catalog = service.catalog();
+    const { attributes } = await service.findAll();
     const oeisOf = (slug: string): string[] | undefined =>
-      catalog.groups.find((group) => group.slug === slug)?.oeis;
+      attributes.find((attribute) => attribute.slug === slug)?.oeis;
 
-    expect(catalog.attributes.every(({ note }) => note.length > 0)).toBe(true);
+    expect(attributes.every(({ note }) => note.length > 0)).toBe(true);
     expect(oeisOf("divisor-sum-by-magnitude")).toStrictEqual(
       FIELDS.find(({ slug }) => slug === "divisor-sum")?.oeis,
     );
     expect(oeisOf("aliquot-fate")).toStrictEqual(
       TAGS.find(({ slug }) => slug === "aliquot-fate")?.oeis,
-    );
-  });
-
-  it("lists one attribute per tag, bucket set and field, sharing no slug", async () => {
-    const service = await build();
-    const slugs = service.catalog().attributes.map(({ slug }) => slug);
-
-    expect(new Set(slugs).size).toBe(slugs.length);
-    expect(slugs).toStrictEqual(
-      [...TAGS, ...BUCKETS, ...FIELDS].map(({ slug }) => slug),
     );
   });
 
@@ -330,9 +293,8 @@ describe(AttributesService, () => {
     "says what %s may do",
     async (_what, slug, isDiscrete, operators, strips) => {
       const service = await build();
-      const attribute = service
-        .catalog()
-        .attributes.find((candidate) => candidate.slug === slug);
+      const { attributes } = await service.findAll();
+      const attribute = attributes.find((candidate) => candidate.slug === slug);
 
       expect(attribute).toMatchObject({
         isDiscrete,
@@ -346,14 +308,16 @@ describe(AttributesService, () => {
   it("offers a field BETWEEN, to filter, select and sort", async () => {
     const service = await build();
 
-    expect(
-      service.catalog().attributes.find(({ slug }) => slug === "divisor-sum"),
-    ).toMatchObject({
-      isDiscrete: false,
-      isNumeric: true,
-      operators: ["between"],
-      strips: ["filter", "select", "sort"],
-    });
+    const { attributes } = await service.findAll();
+
+    expect(attributes.find(({ slug }) => slug === "divisor-sum")).toMatchObject(
+      {
+        isDiscrete: false,
+        isNumeric: true,
+        operators: ["between"],
+        strips: ["filter", "select", "sort"],
+      },
+    );
   });
 
   // One test each, since trying every pick on every attribute is slow.
@@ -361,9 +325,8 @@ describe(AttributesService, () => {
     "lists exactly the operators and strips the statements answer for %s",
     async (slug) => {
       const service = await build();
-      const attribute = service
-        .catalog()
-        .attributes.find((candidate) => candidate.slug === slug);
+      const { attributes } = await service.findAll();
+      const attribute = attributes.find((candidate) => candidate.slug === slug);
       const operators = operatorsOf(slug);
 
       expect(attribute?.operators).toStrictEqual(operators);
@@ -376,7 +339,9 @@ describe(AttributesService, () => {
   it("offers SELECT only for an attribute a query can select", async () => {
     const service = await build();
 
-    for (const { slug, strips } of service.catalog().attributes) {
+    const { attributes } = await service.findAll();
+
+    for (const { slug, strips } of attributes) {
       if (!strips.includes(QueryStrip.SELECT)) continue;
 
       expect(isAccepted(() => selectionOf({ attributes: [slug] }))).toBe(true);
@@ -385,24 +350,24 @@ describe(AttributesService, () => {
 
   it("tells each tag's parents and flags", async () => {
     const service = await build();
-    const tag = service
-      .catalog()
-      .tags.find(({ slug }) => slug === "quasi-perfect");
+    const { attributes } = await service.findAll();
 
-    expect(tag).toMatchObject({
+    expect(
+      attributes.find(({ slug }) => slug === "quasi-perfect"),
+    ).toMatchObject({
+      furtherParents: ["near-misses", "quasi-abundance"],
       isDisabled: true,
       isFilterable: true,
-      isGroupable: false,
-      isSelectable: false,
-      isSortable: false,
-      parents: ["in-a-quasi-loop", "near-misses", "quasi-abundance"],
+      parent: "in-a-quasi-loop",
+      strips: [],
     });
   });
 
   it("tells the caps a query is held to, from the shared schema", async () => {
     const service = await build();
+    const { limits } = await service.findAll();
 
-    expect(service.catalog().limits).toStrictEqual({
+    expect(limits).toStrictEqual({
       filterNodes: FILTER_MAXIMUM_NODES,
       groupingFilters: GROUPING_MAXIMUM_FILTERS,
       groupingLevels: GROUPING_MAXIMUM_LEVELS,
