@@ -50,10 +50,12 @@ pull request or commit hook:
 npx callidescope measure --config callidescope.config.ts --check depth
 ```
 
-**In an Nx workspace, prefer the per-project `gate` target** from the
-`@callidescope/nx` plugin (it also infers `trace`, `depth`, `breadth`). A gate
-traces its project with its Nx dependencies and fails only on findings that
-project owns, so `nx affected --target=gate` judges what a change touched.
+**In an Nx workspace, prefer the per-project `callidescope-measure` target**
+from the `@callidescope/nx` plugin (it also infers `callidescope-compare`,
+`callidescope-depth`, and `callidescope-breadth`). Its `check` traces its
+project with its Nx dependencies and fails only on findings that project owns,
+so `nx affected --target=callidescope-measure --configuration=check` judges what
+a change touched.
 
 **Staleness is not a gate.** A report goes stale whenever the graph moves, so
 gating on it fails pull requests for drift they did not cause. Publish on the
@@ -64,8 +66,9 @@ npx callidescope measure --config callidescope.config.ts --write
 ```
 
 `--write --check reports` is refused: a report cannot be stale in the run that
-wrote it. Name the gate directly, not through an aggregate that might forward
-`--configuration=write` from a branch.
+wrote it. In Nx, name `callidescope-measure` directly: never make it a
+dependency of an aggregate, which would forward `--configuration=write` to it
+and publish reports from a branch.
 
 ### `--directories`, and why a run is slow without it
 

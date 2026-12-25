@@ -653,7 +653,7 @@ Every rule, finding, and output on this page has a worked example in
 [`@callidescope/examples`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-examples) — a small
 codebase written to be traced, with its rendered reports committed. Its
 [`AGENTS.md`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-examples/AGENTS.md) is a "callidescope reported X
-→ open this example" table, so a failing `gate` has somewhere to go.
+→ open this example" table, so a failing check has somewhere to go.
 
 ## Non-goals
 
@@ -668,14 +668,14 @@ every resolver ends the same way. `jscpd` already covers real duplication.
 
 ## Packages
 
-| Package                                                        | Role                                                                                             |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [`@callidescope/cli`](.)                                       | The command line over the run: parses arguments, prints, and sets the exit code                  |
-| [`@callidescope/input`](../callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                                           |
-| [`@callidescope/core`](../callidescope-core/README.md)         | Builds the call graph, measures it, and runs the whole trace the commands wrap                   |
-| [`@callidescope/nx`](../callidescope-nx/README.md)             | Nx plugin: per-project `trace`/`depth`/`breadth` targets, scoped through the Nx dependency graph |
-| [`@callidescope/output`](../callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                                                |
-| [`@callidescope/examples`](../callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above                        |
+| Package                                                        | Role                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`@callidescope/cli`](.)                                       | The command line over the run: parses arguments, prints, and sets the exit code |
+| [`@callidescope/input`](../callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                          |
+| [`@callidescope/core`](../callidescope-core/README.md)         | Builds the call graph, measures it, and runs the whole trace the commands wrap  |
+| [`@callidescope/nx`](../callidescope-nx/README.md)             | Nx plugin: per-project `measure`, `compare`, `depth`, and `breadth` targets     |
+| [`@callidescope/output`](../callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                               |
+| [`@callidescope/examples`](../callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above       |
 
 ## Start
 

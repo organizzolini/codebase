@@ -89,9 +89,9 @@ This run judged a project whose own code it never read:
 - `packages/thing`
 ```
 
-The dependencies were read, so this is narrower than `Traced nothing`. A gate
-fails on it because a green verdict would only mean it never looked; a `trace`
-prints it and passes. Check, in order:
+The dependencies were read, so this is narrower than `Traced nothing`. A check
+fails on it because a green verdict would only mean it never looked; the Nx
+target's `write` configuration prints it and passes. Check, in order:
 
 1. **An `exclude` that over-matched.** A project's own `exclude` globs are
    anchored to its root, so a workspace-relative glob matches nothing and a
@@ -101,4 +101,5 @@ prints it and passes. Check, in order:
    moved or emptied source root.
 
 Do not silence it by dropping the gate. A project the workspace configuration
-excludes is denied a gate deliberately and never reaches this message.
+excludes has no `callidescope-measure` target, deliberately, and never reaches
+this message.

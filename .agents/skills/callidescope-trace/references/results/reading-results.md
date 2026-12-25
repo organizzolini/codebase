@@ -30,8 +30,8 @@ Stack #1 | 🚨 [DEPTH ≥ 10 > 6] (decorated-method)
 
 ## Reading a per-project verdict
 
-In a workspace using the `@callidescope/nx` plugin, a project's `gate` target
-prints only the two findings it weighed:
+In a workspace using the `@callidescope/nx` plugin, a project's
+`callidescope-measure` check prints only the findings it weighed:
 
 ```text
 ## Call stacks over the depth limit (1)
@@ -41,11 +41,11 @@ prints only the two findings it weighed:
 - `GatedLeafService.read` — 3 direct callees, limit 2 (…/gated-leaf.ts)
 ```
 
-- **The findings are the judged project's own.** A gate traces its project with
+- **The findings are the judged project's own.** A check traces its project with
   its Nx dependencies but judges only what that project owns. A dependency's
-  breach is that dependency's own gate's business.
-- **The exit code is the verdict and nothing else.** A gate reads and writes
-  no destination.
+  breach is that dependency's own check's business.
+- **The exit code is the verdict and nothing else.** A check writes no
+  destination.
 - **The summary's `Deepest stack` is not the number the verdict used.** A
   scoped run's counts cover the whole trace, dependency closure included. Take
   the number a verdict gives, never a summary line or a `🔬 Finished an
@@ -53,8 +53,10 @@ analysis` log line.
 - **`## Read nothing of its own (0 files)` is a failure about the run**, not
   the code. See [gate-failures.md](../failure-modes/gate-failures.md).
 
-The sibling `trace` target prints the whole report (summary, per-project
-`Projects` index, `Depth headroom`): use it to understand a project.
+To understand a project, read its whole report (summary, per-project `Projects`
+index, `Depth headroom`). `--configuration=write` prints it and also rewrites
+the committed reports; `callidescope measure -d <project directory>` without
+`--write` prints it and changes nothing.
 
 ## Reading a React result
 

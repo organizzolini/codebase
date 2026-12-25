@@ -78,9 +78,12 @@ results for addressed component roots when React limits are configured.
   to the project owning the stack's root, so one report can hold several
   numbers, and identical stacks in two projects can differ in verdict.
 
-In a workspace using the `@callidescope/nx` plugin, a project's `gate` target
-prints only the findings that project owns and exits non-zero on a breach; its
-`trace` target prints the whole report.
+In a workspace using the `@callidescope/nx` plugin, a project's
+`callidescope-measure` target does this. Its `check` configuration, the default,
+prints only the findings that project owns and exits non-zero on a breach. Its
+`write` prints the project's whole report, rewrites the reports the project
+declares, and fails over the same limits. `callidescope-compare` reports how the
+call stacks changed since a base ref.
 
 ## Addressing one callable
 
