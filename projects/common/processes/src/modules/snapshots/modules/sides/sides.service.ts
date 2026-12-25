@@ -16,6 +16,7 @@ import { InvalidPrefixError, PATH_SEPARATOR } from "../../snapshots.constants";
 import {
   NOTHING_RAN,
   SideOutputError,
+  SideRequestError,
   SidesFailedError,
   UNSAFE_FLAG,
   VALUED_FLAGS,
@@ -30,7 +31,9 @@ import type {
   CommandArguments,
   ExchangeArguments,
   ExchangeResults,
+  OutputsArguments,
   ReadArguments,
+  RequestArguments,
   RunArguments,
   SideFailure,
   SideResults,
@@ -78,21 +81,13 @@ export class SidesService {
     return kept;
   }
 
-  /** How a side's script is started, its request file now written. */
-  private commandFor({
-    body,
-    folder,
-    script,
-    side,
-  }: CommandArguments): Command {
-    const file = path.join(folder, `${side}.request.json`);
-    writeFileSync(file, JSON.stringify(body));
-
+  /** How a side's script is started. */
+  private commandFor({ folder, script, side }: CommandArguments): Command {
     return [
       process.execPath,
       ...this.childFlags(),
       script,
-      file,
+      path.join(folder, `${side}.request.json`),
       path.join(folder, `${side}.output.json`),
     ];
   }
@@ -120,54 +115,130 @@ export class SidesService {
   private readOutput<Output>({
     folder,
     schema,
-    scrub,
     side,
   }: ReadArguments<Output>): Output {
-    try {
-      const file = path.join(folder, `${side}.output.json`);
+    const file = path.join(folder, `${side}.output.json`);
 
-      return schema.parse(JSON.parse(readFileSync(file, "utf8")));
-    } catch (error: unknown) {
-      throw new SideOutputError(side, scrub(String(error)));
-    }
+    return schema.parse(JSON.parse(readFileSync(file, "utf8")));
   }
 
-  /** Runs both commands at once, and throws once both have ended if either failed. */
-  private async spawn(
-    sides: SpawnArguments,
-    scrub: (text: string) => string = (text) => text,
-  ): Promise<SideResults> {
+  /** Each started side's output, or one error naming every side without. */
+  private readOutputs<Output>({
+    bodies,
+    branch,
+    folder,
+    output,
+    scrub,
+  }: OutputsArguments<Output>): ExchangeResults<Output> {
+    const unread: [side: "after" | "before", reason: string][] = [];
+    const read = (side: "after" | "before"): Output | undefined => {
+      let value: Output | undefined;
+
+      try {
+        if (bodies[side] !== undefined) {
+          const schema =
+            typeof output === "function" ? output(branch[side]) : output;
+          value = this.readOutput({ folder, schema, side });
+        }
+      } catch (error: unknown) {
+        unread.push([side, scrub(String(error))]);
+      }
+
+      return value;
+    };
+    const before = read("before");
+    const after = read("after");
+
+    if (unread.length > 0) {
+      throw new SideOutputError(unread);
+    }
+
+    return { after, before };
+  }
+
+  /** Throws once both have ended, if either did not exit 0. */
+  private requireSuccess(results: SideResults): SideResults {
+    const sides: SideFailure[] = [
+      ["before", results.before],
+      ["after", results.after],
+    ];
+    const failures = sides.filter(([, { status }]) => status !== 0);
+
+    if (failures.length > 0) {
+      throw new SidesFailedError(failures);
+    }
+
+    return results;
+  }
+
+  /** Passes both sides' logs on, then throws if either failed. */
+  private settle(
+    results: SideResults,
+    scrub: (text: string) => string,
+  ): SideResults {
+    const clean = (result: ExecutionResult): ExecutionResult => ({
+      ...result,
+      stderr: scrub(result.stderr),
+      stdout: scrub(result.stdout),
+    });
+    const scrubbed = {
+      after: clean(results.after),
+      before: clean(results.before),
+    };
+
+    for (const result of [scrubbed.before, scrubbed.after]) {
+      // A failed side's line of the error holds the rest.
+      process.stderr.write(
+        result.status === 0
+          ? `${result.stdout}${result.stderr}`
+          : SidesFailedError.leftOut(result),
+      );
+    }
+
+    return this.requireSuccess(scrubbed);
+  }
+
+  /** Runs both commands at once, and waits for both. */
+  private async spawn(sides: SpawnArguments): Promise<SideResults> {
     // Both prepared before either starts, so a throwing callback leaves no child.
     const startBefore = this.prepare(sides.branch.before, sides);
     const startAfter = this.prepare(sides.branch.after, sides);
     const [before, after] = await Promise.all([startBefore(), startAfter()]);
-    const results: SideFailure[] = [
-      ["before", before],
-      ["after", after],
-    ];
-    const failures = results.filter(([, { status }]) => status !== 0);
-
-    if (failures.length > 0) {
-      throw new SidesFailedError(
-        failures.map(([side, result]) => [
-          side,
-          {
-            ...result,
-            stderr: scrub(result.stderr),
-            stdout: scrub(result.stdout),
-          },
-        ]),
-      );
-    }
 
     return { after, before };
+  }
+
+  /** Takes a folder's path out of a message. */
+  private withoutFolder(folder: string): (text: string) => string {
+    // The real path first, as a link's holds the other within it.
+    const roots = [realpathSync(folder), folder];
+
+    return (text) =>
+      roots.reduce(
+        (scrubbed, root) => scrubbed.replaceAll(`${root}${path.sep}`, ""),
+        text,
+      );
+  }
+
+  /** Writes each side's request file. */
+  private writeRequests({ bodies, folder, scrub }: RequestArguments): void {
+    for (const side of ["before", "after"] as const) {
+      try {
+        if (bodies[side] !== undefined) {
+          const file = path.join(folder, `${side}.request.json`);
+          writeFileSync(file, JSON.stringify(bodies[side]));
+        }
+      } catch (error: unknown) {
+        throw new SideRequestError(side, scrub(String(error)));
+      }
+    }
   }
 
   // 🌎 Public Methods
 
   /**
    * Runs a script for each side at once, exchanging JSON files with it.
-   * @throws SidesFailedError or SideOutputError.
+   * @throws SidesFailedError, SideRequestError or SideOutputError.
    */
   async exchange<Output>({
     branch,
@@ -190,48 +261,25 @@ export class SidesService {
     }
 
     const folder = mkdtempSync(path.join(tmpdir(), prefix));
-    // The real path first, as a link's holds the other within it.
-    const roots = [realpathSync(folder), folder];
-    const scrub = (text: string): string =>
-      roots.reduce(
-        (scrubbed, root) => scrubbed.replaceAll(`${root}${path.sep}`, ""),
-        text,
-      );
+    const scrub = this.withoutFolder(folder);
 
     try {
-      const results = await this.spawn(
-        {
-          branch,
-          command: (snapshot) => {
-            const side = snapshot === branch.before ? "before" : "after";
-            const body = bodies[side];
+      this.writeRequests({ bodies, folder, scrub });
+      const results = await this.spawn({
+        branch,
+        command: (snapshot) => {
+          const side = snapshot === branch.before ? "before" : "after";
 
-            return body === undefined
-              ? undefined
-              : this.commandFor({ body, folder, script, side });
-          },
-          // Where this process runs, so relative flags and variables still resolve.
-          directory: process.cwd(),
+          return bodies[side] === undefined
+            ? undefined
+            : this.commandFor({ folder, script, side });
         },
-        scrub,
-      );
+        // Where this process runs, so relative flags and variables still resolve.
+        directory: process.cwd(),
+      });
+      this.settle(results, scrub);
 
-      for (const { stderr, stdout } of [results.before, results.after]) {
-        process.stderr.write(`${stdout}${stderr}`);
-      }
-
-      const read = (side: "after" | "before"): Output | undefined =>
-        bodies[side] === undefined
-          ? undefined
-          : this.readOutput({
-              folder,
-              schema:
-                typeof output === "function" ? output(branch[side]) : output,
-              scrub,
-              side,
-            });
-
-      return { after: read("after"), before: read("before") };
+      return this.readOutputs({ bodies, branch, folder, output, scrub });
     } finally {
       rmSync(folder, { force: true, recursive: true });
     }
@@ -242,6 +290,6 @@ export class SidesService {
    * @throws SidesFailedError when either does not exit 0.
    */
   async run(sides: RunArguments): Promise<SideResults> {
-    return this.spawn(sides);
+    return this.requireSuccess(await this.spawn(sides));
   }
 }

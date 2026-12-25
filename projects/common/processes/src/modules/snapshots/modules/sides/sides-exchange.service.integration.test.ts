@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -242,6 +242,85 @@ describe(`${SidesService.name}.exchange`, () => {
     },
   );
 
+  it("names both sides when both write bad output", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    const error = await failureOf(
+      service.exchange(exchange(() => ({ written: "nope" }))),
+    );
+
+    expect(error).toBeInstanceOf(SideOutputError);
+    expect(error.message).toMatch(
+      /^❌ the side before the branch wrote no output .*\n❌ the side after wrote no output /,
+    );
+    expect(error.stack).not.toContain(PREFIX);
+  });
+
+  it("names no temporary folder when a request cannot be written", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    // Serialized once the folder exists, so this takes it away before the write.
+    const toJSON = (): object => {
+      for (const name of leftovers()) {
+        rmSync(path.join(tmpdir(), name), { force: true, recursive: true });
+      }
+
+      return {};
+    };
+    const error = await failureOf(
+      service.exchange({ ...exchange(), request: () => ({ toJSON }) }),
+    );
+
+    expect(error.message).toContain(
+      "❌ the side before the branch could not be asked",
+    );
+    expect(error.stack).not.toContain(PREFIX);
+  });
+
+  it("relays what a failed exchange's error does not hold", async () => {
+    expect.hasAssertions();
+
+    const written = vi.mocked(process.stderr.write);
+    const { service } = await build();
+    const error = await failureOf(
+      service.exchange(
+        exchange((side) => (side === "before" ? { status: 3 } : {})),
+      ),
+    );
+    const relayed = written.mock.calls.map(([text]) => String(text));
+
+    expect(error.message).toContain("before warned");
+    expect(relayed).toStrictEqual([
+      "before printed\n",
+      "after printed\nafter warned after.request.json\n",
+    ]);
+  });
+
+  it("relays what a killed side logged ahead of the tail its error holds", async () => {
+    expect.hasAssertions();
+
+    const written = vi.mocked(process.stderr.write);
+    const { service } = await build();
+    const marker = `${"x".repeat(5000)}\nFATAL ERROR: heap\n----- Native stack trace -----\n 1: 0xdead\n`;
+    const error = await failureOf(
+      service.exchange({
+        ...exchange((side) =>
+          side === "before" ? { marker, signal: "SIGABRT" } : {},
+        ),
+      }),
+    );
+    const relayed = String(written.mock.calls[0]?.[0]);
+
+    expect(relayed).toContain("before printed\nbefore warned");
+    expect(relayed).not.toContain("FATAL ERROR");
+    expect(relayed).not.toContain("0xdead");
+    expect(relayed.split("x").length + error.message.split("x").length).toBe(
+      5002,
+    );
+  });
+
   it("reports a side that exits with a status, naming no temporary folder", async () => {
     expect.hasAssertions();
 
@@ -253,7 +332,7 @@ describe(`${SidesService.name}.exchange`, () => {
     );
 
     expect(error.message).toBe(
-      "❌ after exited 3\nafter warned after.request.json",
+      "❌ the side after exited 3\nafter warned after.request.json",
     );
     expect(error.stack).not.toContain(PREFIX);
     expect(leftovers()).toStrictEqual([]);
@@ -307,6 +386,14 @@ describe(`${SidesService.name}.exchange`, () => {
     ["-p", "-e", "code()"],
     ["--input-type", "module"],
     ["--input-type=module"],
+    ["--watch"],
+    ["--watch-path", "src"],
+    ["--watch-path=src"],
+    ["--watch-preserve-output"],
+    ["--watch-kill-signal", "SIGINT"],
+    ["--check"],
+    ["-c"],
+    ["--test"],
   ])("starts a child without %s %s %s", async (...flags) => {
     expect.hasAssertions();
 

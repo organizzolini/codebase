@@ -9,7 +9,6 @@ import type { z } from "zod";
 
 /** What starting one side's script takes. */
 export interface CommandArguments {
-  body: unknown;
   folder: string;
   script: string;
   side: "after" | "before";
@@ -34,13 +33,31 @@ export interface ExchangeResults<Output> {
   before: Output | undefined;
 }
 
+/** What reading both sides' outputs takes. */
+export interface OutputsArguments<Output> {
+  /** A side with no body was not started. */
+  bodies: { after: unknown; before: unknown };
+  branch: Branch;
+  folder: string;
+  output: ExchangeArguments<Output>["output"];
+  /** Takes the temporary folder out of a message. */
+  scrub: (text: string) => string;
+}
+
 /** What reading one side's output takes. */
 export interface ReadArguments<Output> {
   folder: string;
   schema: z.ZodType<Output>;
+  side: "after" | "before";
+}
+
+/** What writing the request files takes. */
+export interface RequestArguments {
+  /** An undefined body writes nothing. */
+  bodies: { after: unknown; before: unknown };
+  folder: string;
   /** Takes the temporary folder out of a message. */
   scrub: (text: string) => string;
-  side: "after" | "before";
 }
 
 /** What `run` starts. */

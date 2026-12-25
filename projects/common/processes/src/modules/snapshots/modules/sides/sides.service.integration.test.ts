@@ -12,6 +12,7 @@ import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
 import { SidesFailedError } from "../../../../index";
 import { ExecutionService } from "../../../execution/execution.service";
 
+import { SIDE_NAMES } from "./sides.constants";
 import { SidesService } from "./sides.service";
 
 import type {
@@ -154,7 +155,7 @@ describe(SidesService, () => {
 
       await expect(run).rejects.toThrow(SidesFailedError);
       await expect(run).rejects.toMatchObject({
-        message: `❌ ${failing} exited 3\nbroken`,
+        message: `❌ ${SIDE_NAMES[failing]} exited 3\nbroken`,
         name: "SidesFailedError",
       });
     },
@@ -174,7 +175,9 @@ describe(SidesService, () => {
             ? node("process.stdout.write('logged'); process.exit(4)")
             : node(""),
       }),
-    ).rejects.toMatchObject({ message: "❌ before exited 4\nlogged" });
+    ).rejects.toMatchObject({
+      message: "❌ the side before the branch exited 4\nlogged",
+    });
   });
 
   it("reports both sides when both fail", async () => {
@@ -192,7 +195,9 @@ describe(SidesService, () => {
             side === branch.before ? "first" : "second",
           ),
       }),
-    ).rejects.toThrow("❌ before exited 2\nfirst\n❌ after exited 2\nsecond");
+    ).rejects.toThrow(
+      "❌ the side before the branch exited 2\nfirst\n❌ the side after exited 2\nsecond",
+    );
   });
 
   it("reports a command that does not exist", async () => {
@@ -207,7 +212,9 @@ describe(SidesService, () => {
         command: (side) =>
           side === branch.before ? ["no-such-command"] : node(""),
       }),
-    ).rejects.toThrow("❌ before exited 1: spawn no-such-command ENOENT");
+    ).rejects.toThrow(
+      "❌ the side before the branch exited 1: spawn no-such-command ENOENT",
+    );
   });
 
   it("reports a side that is killed", async () => {
@@ -268,7 +275,7 @@ describe(SidesService, () => {
 
     writeFileSync(release, "");
 
-    await expect(run).rejects.toThrow("❌ before exited 1");
+    await expect(run).rejects.toThrow("❌ the side before the branch exited 1");
     expect(existsSync(finished)).toBe(true);
   });
 

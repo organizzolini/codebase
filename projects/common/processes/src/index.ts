@@ -29,6 +29,7 @@ export { LinksService } from "./modules/snapshots/modules/links/links.service";
 export type { LinkArguments } from "./modules/snapshots/modules/links/links.types";
 export {
   SideOutputError,
+  SideRequestError,
   SidesFailedError,
 } from "./modules/snapshots/modules/sides/sides.constants";
 export { SidesModule } from "./modules/snapshots/modules/sides/sides.module";

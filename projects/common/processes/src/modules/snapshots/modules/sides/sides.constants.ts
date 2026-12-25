@@ -22,7 +22,7 @@ export const SIDE_NAMES = {
 
 /** Node flags that would make a child wait, rerun or refuse. */
 export const UNSAFE_FLAG =
-  /^(--inspect|--eval$|--print$|--input-type$|-e$|-p$|-pe$)/;
+  /^(--inspect|--watch|--(eval|print|input-type|check|test)$|-(c|e|p|pe)$)/;
 
 /** Flags whose value may be the next argument. */
 export const VALUED_FLAGS = new Set([
@@ -31,6 +31,8 @@ export const VALUED_FLAGS = new Set([
   "--inspect-port",
   "--inspect-publish-uid",
   "--print",
+  "--watch-kill-signal",
+  "--watch-path",
   "-e",
   "-p",
   "-pe",
@@ -46,11 +48,26 @@ export const NOTHING_RAN: ExecutionResult = {
 
 // 🚨 Errors
 
-/** Raised when a side ended well and left no output that can be read. */
+/** Raised when a side, or both, ended well with no output to read. */
 export class SideOutputError extends Error {
-  constructor(side: keyof typeof SIDE_NAMES, reason: string) {
-    super(`❌ ${SIDE_NAMES[side]} wrote no output that can be read: ${reason}`);
+  constructor(failures: [side: keyof typeof SIDE_NAMES, reason: string][]) {
+    super(
+      failures
+        .map(
+          ([side, reason]) =>
+            `❌ ${SIDE_NAMES[side]} wrote no output that can be read: ${reason}`,
+        )
+        .join("\n"),
+    );
     this.name = "SideOutputError";
+  }
+}
+
+/** Raised when a side's request file cannot be written. */
+export class SideRequestError extends Error {
+  constructor(side: keyof typeof SIDE_NAMES, reason: string) {
+    super(`❌ ${SIDE_NAMES[side]} could not be asked: ${reason}`);
+    this.name = "SideRequestError";
   }
 }
 
@@ -75,7 +92,7 @@ export class SidesFailedError extends Error {
     // Some tools log their errors to standard output.
     const printed = stderr.trim() || stdout.trim();
 
-    return `❌ ${side} exited ${String(status)}${reason}${printed && `\n${printed}`}`;
+    return `❌ ${SIDE_NAMES[side]} exited ${String(status)}${reason}${printed && `\n${printed}`}`;
   }
 
   /** A killed side's line, with the end of what it logged. */
@@ -89,5 +106,18 @@ export class SidesFailedError extends Error {
     const tail = logged.trim().slice(-STDERR_TAIL_CHARACTERS);
 
     return `❌ ${SIDE_NAMES[side]} was killed by ${signal}${memory}${tail && `\n${tail}`}`;
+  }
+
+  /** What a failed side printed that its line leaves out. */
+  static leftOut({ failure, stderr, stdout }: ExecutionResult): string {
+    if (failure?.signal === undefined) {
+      // Standard output is the line's own when nothing else was printed.
+      return stderr.trim() === "" ? "" : stdout;
+    }
+
+    const [logged = ""] = stderr.split(NATIVE_STACK_MARKER);
+    const head = logged.trim().slice(0, -STDERR_TAIL_CHARACTERS);
+
+    return `${stdout}${head && `${head}\n`}`;
   }
 }
