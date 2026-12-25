@@ -207,6 +207,7 @@ export class MonthlyLunarCycleService {
         "Astrology",
         "Monthly Lunar Cycle",
         "Lunar",
+        "Moon",
         lunarPhaseCapitalized,
       ],
     };
@@ -258,6 +259,7 @@ export class MonthlyLunarCycleService {
         "Astrology",
         "Monthly Lunar Cycle",
         "Lunar",
+        "Moon",
         lunarPhaseCapitalized,
       ],
       timezone: "America/New_York",

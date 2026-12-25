@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { bodiesOf } from "../../../../../../../testing/support/tag-paths";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByLunarPhase } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
@@ -11,6 +12,7 @@ import { MathService } from "../../../../../ephemeris/modules/math/math.service"
 import { CalendarService } from "../../../calendar/calendar.service";
 
 import { LunarApsidesService } from "./modules/lunar-apsides/lunar-apsides.service";
+import { LUNAR_ADVANCING_SUMMARY } from "./monthly-lunar-cycle.constants";
 import { MonthlyLunarCycleService } from "./monthly-lunar-cycle.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
@@ -378,7 +380,14 @@ describe(MonthlyLunarCycleService, () => {
         end: moment.utc("2024-03-10T09:00:00.000Z"),
         start: moment.utc("2024-03-10T09:00:00.000Z"),
         summary: "🌙🌑 New Moon",
-        tags: ["Astronomy", "Astrology", "Monthly Lunar Cycle", "Lunar", "New"],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Monthly Lunar Cycle",
+          "Lunar",
+          "Moon",
+          "New",
+        ],
       };
       const waxingCrescent: DetectedCalendarEvent = {
         description: "Waxing Crescent Moon",
@@ -390,6 +399,7 @@ describe(MonthlyLunarCycleService, () => {
           "Astrology",
           "Monthly Lunar Cycle",
           "Lunar",
+          "Moon",
           "Waxing Crescent",
         ],
       };
@@ -403,6 +413,7 @@ describe(MonthlyLunarCycleService, () => {
           "Astrology",
           "Monthly Lunar Cycle",
           "Lunar",
+          "Moon",
           "First Quarter",
         ],
       };
@@ -493,6 +504,7 @@ describe(MonthlyLunarCycleService, () => {
           "Astrology",
           "Monthly Lunar Cycle",
           "Lunar",
+          "Moon",
           "Waxing Crescent",
         ],
       };
@@ -535,6 +547,7 @@ describe(MonthlyLunarCycleService, () => {
             "Astrology",
             "Monthly Lunar Cycle",
             "Lunar",
+            "Moon",
             "Unknown",
           ],
         },
@@ -548,6 +561,7 @@ describe(MonthlyLunarCycleService, () => {
             "Astrology",
             "Monthly Lunar Cycle",
             "Lunar",
+            "Moon",
             "New",
           ],
         },
@@ -577,6 +591,7 @@ describe(MonthlyLunarCycleService, () => {
             "Astrology",
             "Monthly Lunar Cycle",
             "Lunar",
+            "Moon",
             "New",
           ],
         },
@@ -594,6 +609,7 @@ describe(MonthlyLunarCycleService, () => {
             "Astrology",
             "Monthly Lunar Cycle",
             "Lunar",
+            "Moon",
             "New",
           ],
         },
@@ -627,7 +643,14 @@ describe(MonthlyLunarCycleService, () => {
         const warnSpy = logger.warn.mockReturnValue(undefined);
 
         const result = s.extractLunarPhaseFromTags(
-          ["Astronomy", "Astrology", "Monthly Lunar Cycle", "Lunar", "Fake"],
+          [
+            "Astronomy",
+            "Astrology",
+            "Monthly Lunar Cycle",
+            "Lunar",
+            "Moon",
+            "Fake",
+          ],
           "Invalid event",
         );
 
@@ -643,7 +666,14 @@ describe(MonthlyLunarCycleService, () => {
 
       it("extracts a valid lunar phase tag", () => {
         const result = s.extractLunarPhaseFromTags(
-          ["Astronomy", "Astrology", "Monthly Lunar Cycle", "Lunar", "New"],
+          [
+            "Astronomy",
+            "Astrology",
+            "Monthly Lunar Cycle",
+            "Lunar",
+            "Moon",
+            "New",
+          ],
           "Valid event",
         );
 
@@ -657,7 +687,14 @@ describe(MonthlyLunarCycleService, () => {
           .mockReturnValue(false);
 
         const result = s.extractLunarPhaseFromTags(
-          ["Astronomy", "Astrology", "Monthly Lunar Cycle", "Lunar", "Full"],
+          [
+            "Astronomy",
+            "Astrology",
+            "Monthly Lunar Cycle",
+            "Lunar",
+            "Moon",
+            "Full",
+          ],
           "Invalid typed event",
         );
 
@@ -665,7 +702,9 @@ describe(MonthlyLunarCycleService, () => {
         expect(warnSpy).toHaveBeenCalledWith(
           "🌙 Skipping unknown lunar phase",
           undefined,
-          { lunarPhaseLower: "full" },
+          {
+            lunarPhaseLower: "full",
+          },
         );
 
         lunarPhaseSpy.mockRestore();
@@ -685,6 +724,7 @@ describe(MonthlyLunarCycleService, () => {
             "Astrology",
             "Monthly Lunar Cycle",
             "Lunar",
+            "Moon",
             "New",
           ],
         };
@@ -751,6 +791,7 @@ describe(MonthlyLunarCycleService, () => {
             "Astrology",
             "Monthly Lunar Cycle",
             "Lunar",
+            "Moon",
             "New",
           ],
         };
@@ -766,7 +807,7 @@ describe(MonthlyLunarCycleService, () => {
       end: moment.utc(iso),
       start: moment.utc(iso),
       summary: tag,
-      tags: ["Astronomy", "Astrology", "Lunar Apsides", "Lunar", tag],
+      tags: ["Astronomy", "Astrology", "Lunar Apsides", "Lunar", "Moon", tag],
     });
 
     it("advances from apogee to perigee and retreats from perigee to apogee", () => {
@@ -813,6 +854,7 @@ describe(MonthlyLunarCycleService, () => {
         "Astrology",
         "Lunar Apsides",
         "Lunar",
+        "Moon",
         "Advancing",
       ]);
     });
@@ -824,6 +866,71 @@ describe(MonthlyLunarCycleService, () => {
           apsis("2026-03-10T00:00:00.000Z", "Apogee"),
         ]),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("bodies", () => {
+    it("puts the Moon, and only the Moon, on the phases and the spans between them", () => {
+      const instants = [
+        service.buildMonthlyLunarCycleEvent({
+          date: moment.utc("2026-03-03"),
+          lunarPhase: "full",
+        }),
+        service.buildMonthlyLunarCycleEvent({
+          date: moment.utc("2026-03-07"),
+          lunarPhase: "waning gibbous",
+        }),
+      ];
+      const spans = service.detectProgressive(instants);
+
+      expect(spans.map((span) => span.description)).toStrictEqual([
+        "Full Moon",
+      ]);
+
+      const events = [...instants, ...spans];
+
+      expect(events.map((event) => bodiesOf(event))).toStrictEqual(
+        events.map(() => ["Moon"]),
+      );
+    });
+
+    it("puts the Moon, and only the Moon, on the apsides and the spans between them", async () => {
+      const { instance: apsides } = await buildTestingModule(
+        LunarApsidesService,
+        testingModuleOptions,
+      );
+      const start = moment.utc("2026-03-03T00:00:00.000Z");
+      const detectApsis = (
+        minute: Moment,
+        speeds: number[],
+      ): DetectedCalendarEvent[] =>
+        apsides.detect({
+          minute,
+          moonDistanceEphemeris: Object.fromEntries(
+            speeds.map((distanceSpeed, index) => [
+              minute
+                .clone()
+                .add(index - 1, "minutes")
+                .toISOString(),
+              { distance: 1, distanceSpeed },
+            ]),
+          ),
+        });
+      const instants = [
+        ...detectApsis(start, [2, 0.1, -2]),
+        ...detectApsis(start.clone().add(14, "days"), [-2, -0.1, 2]),
+      ];
+      const spans = service.detectProgressive(instants);
+
+      expect(spans.map((span) => span.summary)).toStrictEqual([
+        LUNAR_ADVANCING_SUMMARY,
+      ]);
+
+      const events = [...instants, ...spans];
+
+      expect(events.map((event) => bodiesOf(event))).toStrictEqual(
+        events.map(() => ["Moon"]),
+      );
     });
   });
 });

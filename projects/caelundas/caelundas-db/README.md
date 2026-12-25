@@ -223,9 +223,12 @@ meaning its old tags and their ancestors had. Readers carry on and writers wait,
 once an event has a flat tag.
 `1798500000000` adds the nullable `tags.section`, the menu heading of a field or the section of a value,
 to `tags` and its analytical copy, and fills it for the known fields and values; the next ingest copies
-them. It runs last, so tag reads wait only moments: it first waits for a running ingest, then up to 45
-seconds for a read to finish. All pending migrations share one transaction, so a later one must not
+them. Only about a second of inserts follows it, so tag reads wait only moments: it first waits for a
+running ingest, then up to 45 seconds for a read to finish. All pending migrations share one transaction, so a later one must not
 take a lock that stops a reader before slow work.
+`1798600000000` links stored solar, twilight, lunar and eclipse events to their Sun or Moon and Luminary
+from their event type, inserting only, in about 1 second on 500,000 events. A missing body tag such an event
+needs fails it, running it again adds nothing, and its `down` removes those events' body links.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
