@@ -6,9 +6,7 @@ import {
   MEANDERAW_DATABASE_ENTITIES,
   MEANDERAW_DATABASE_MIGRATIONS,
   MEANDERAW_PROJECT,
-  MeanderawDatabaseAggregatesService,
   MeanderawDatabaseModule,
-  MeanderawDatabaseService,
 } from "@codebase/meanderaw-db";
 import {
   pauseCronJob,
@@ -21,10 +19,6 @@ import {
 } from "../src/meanderaw-api.constants";
 import { CorsService } from "../src/modules/cors/cors.service";
 
-import type {
-  CharacteristicRecord,
-  MeanderRecord,
-} from "@codebase/meanderaw-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication, Type } from "@nestjs/common";
 import type { Server } from "node:http";
@@ -60,22 +54,6 @@ export interface MeanderawApplication {
     variables?: Record<string, unknown>,
   ) => Promise<GraphqlResponse>;
   readonly stop: () => Promise<void>;
-}
-
-/**
- * Seeds the catalog and meanders, then rebuilds the aggregate tables, so the
- * database reads as it does after a draw run.
- */
-export async function seedMeanderaw(
-  database: DatabaseTestingModule,
-  catalog: readonly CharacteristicRecord[],
-  meanders: readonly MeanderRecord[],
-): Promise<void> {
-  const service = database.module.get(MeanderawDatabaseService);
-
-  await service.syncCharacteristics(catalog);
-  await service.saveAll(meanders);
-  await database.module.get(MeanderawDatabaseAggregatesService).rebuild();
 }
 
 /**

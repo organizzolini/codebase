@@ -1,12 +1,14 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
+import { readKey } from "../../query-menu-tree.utilities";
+
 import type { QueryMenuRow } from "../../query-menu-tree.types";
 import type { UseQueryMenuFocusResult } from "./use-query-menu-focus.types";
 
 // 🧩 Hook
 
 /**
- * Keeps a tree's one tab stop on a row it shows, and focuses the row moved to.
+ * Keeps a tree's one tab stop on a row it shows, focuses the row moved to and follows its keys.
  */
 export function useQueryMenuFocus(
   rows: readonly QueryMenuRow[],
@@ -27,6 +29,26 @@ export function useQueryMenuFocus(
     setFocusRequest({ key });
   };
 
+  const followKey: UseQueryMenuFocusResult["followKey"] = (
+    event,
+    row,
+    press,
+  ) => {
+    const action = readKey(event.key, rows, rows.indexOf(row));
+
+    if (action === undefined) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (action.kind === "move") {
+      moveTo(action.key);
+    } else {
+      press(row, action.kind === "check");
+    }
+  };
+
   // ♻️ Lifecycle
   useEffect(() => {
     const found =
@@ -39,5 +61,5 @@ export function useQueryMenuFocus(
   }, [focusRequest, treeReference]);
 
   // 🎁 Result
-  return { activeKey, moveTo, setActive, treeReference };
+  return { activeKey, followKey, moveTo, setActive, treeReference };
 }

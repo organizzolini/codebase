@@ -10,14 +10,14 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { DisplayStrip } from "./components/display-strip/display-strip";
-import { FilterStrip } from "./components/filter-strip/filter-strip";
-import { GroupStrip } from "./components/group-strip/group-strip";
-import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { FilterStrip } from "./components/arrangement-strips/components/filter-strip/filter-strip";
+import { GroupStrip } from "./components/arrangement-strips/components/group-strip/group-strip";
+import { SortStrip } from "./components/arrangement-strips/components/sort-strip/sort-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
-import { SelectStrip } from "./components/select-strip/select-strip";
-import { SortStrip } from "./components/sort-strip/sort-strip";
-import { ViewStrip } from "./components/view-strip/view-strip";
+import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
+import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
+import { SelectStrip } from "./components/presentation-strips/components/select-strip/select-strip";
+import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import {
   CATALOG,
