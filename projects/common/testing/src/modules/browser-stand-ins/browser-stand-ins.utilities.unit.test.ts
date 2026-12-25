@@ -1,31 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  createServerFunctionStandIn,
-  matchMediaStandIn,
-} from "./browser-stand-ins.utilities";
+import { matchMediaStandIn } from "./browser-stand-ins.utilities";
 
 // 🧪 Tests
 
 describe("browser stand-ins", () => {
-  describe(createServerFunctionStandIn, () => {
-    it("builds the createServerFn chain, handing back the handler to call directly", () => {
-      const getGreeting = createServerFunctionStandIn({ method: "GET" })
-        .validator({ parse: () => undefined })
-        .handler(
-          ({ data }: { data: { name: string } }) => `salve, ${data.name}`,
-        );
-
-      expect(getGreeting({ data: { name: "Ovid" } })).toBe("salve, Ovid");
-    });
-
-    it("hands back a handler declared without a validator", () => {
-      const ping = createServerFunctionStandIn().handler(() => "pong");
-
-      expect(ping()).toBe("pong");
-    });
-  });
-
   describe(matchMediaStandIn, () => {
     it("answers every media query as not matching", () => {
       const query = matchMediaStandIn("(prefers-color-scheme: dark)");

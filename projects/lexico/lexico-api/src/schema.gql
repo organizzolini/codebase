@@ -1013,6 +1013,11 @@ type Text {
 
     """Number of edges to return from the end."""
     last: Int
+
+    """
+    Runs a page of `first` edges on until it includes the line at this index, or the text ends.
+    """
+    throughIndex: Int
   ): LineConnection!
 
   """The material of an inscription."""

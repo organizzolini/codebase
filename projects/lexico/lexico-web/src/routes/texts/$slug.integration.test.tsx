@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { HttpResponse } from "msw";
+import { delay, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -16,7 +16,7 @@ import {
 import { renderRoute } from "@codebase/testing/react";
 
 import { serveDictionaryApi } from "../../../testing/dictionary-api";
-import { lexicoApi } from "../../../testing/lexico-api";
+import { lexicoApi, toGate } from "../../../testing/lexico-api";
 import {
   AuthorEra,
   LexemeCardDocument,
@@ -30,6 +30,7 @@ import { Route } from "./$slug";
 
 import type {
   TextReaderQuery,
+  TextReaderQueryVariables,
   WordCandidatesQuery,
 } from "../../graphql/generated/operations";
 
@@ -152,9 +153,12 @@ const SECOND_PAGE = page(
 
 type WordCandidate = WordCandidatesQuery["wordCandidates"][number];
 
+/** What the reader query was last asked with, in request order. */
+const readerRequests: TextReaderQueryVariables[] = [];
+
 /**
- * Answers the reader query with the page its cursor selects, or with no text
- * when no page matches.
+ * Answers the reader query with the page its cursor selects, run on through
+ * the line asked for, or with no text when no page matches.
  */
 function stubReader(
   pages: { after: null | string; page: ReaderPage }[],
@@ -162,11 +166,17 @@ function stubReader(
 ): void {
   graphqlMockServer.use(
     lexicoApi.query(TextReaderDocument, ({ variables }) => {
-      const found = pages.find(
+      readerRequests.push(variables);
+      const found = pages.findIndex(
         (candidate) => candidate.after === (variables.after ?? null),
       );
       return HttpResponse.json({
-        data: { text: found === undefined ? null : text(found.page, links) },
+        data: {
+          text:
+            found === -1
+              ? null
+              : text(runOn(pages.slice(found), variables.throughIndex), links),
+        },
       });
     }),
   );
@@ -232,6 +242,26 @@ async function openHistory(): Promise<HTMLElement> {
   return screen.findByRole("complementary", { name: "History" });
 }
 
+/** Joins pages from the first until one holds the line, as the API does. */
+function runOn(
+  pages: { page: ReaderPage }[],
+  throughIndex: null | number | undefined,
+): ReaderPage {
+  const edges: ReaderPage["edges"] = [];
+  let { pageInfo } = page([], false, null);
+
+  for (const candidate of pages) {
+    edges.push(...candidate.page.edges);
+    ({ pageInfo } = candidate.page);
+
+    if (edges.some((edge) => edge.node.index >= (throughIndex ?? -1))) {
+      break;
+    }
+  }
+
+  return { edges, pageInfo };
+}
+
 /** Answers word-card lookups with the given candidates. */
 function stubWordCandidates(candidates: WordCandidate[]): void {
   graphqlMockServer.use(
@@ -246,6 +276,7 @@ describe("$slug", () => {
     globalThis.localStorage.clear();
     Element.prototype.scrollIntoView = scrollIntoView;
     scrollIntoView.mockClear();
+    readerRequests.length = 0;
     stubReader([{ after: null, page: FIRST_PAGE }]);
     graphqlMockServer.use(
       lexicoApi.query(LexemeCardDocument, () =>
@@ -337,7 +368,7 @@ describe("$slug", () => {
     ).toBeNull();
   });
 
-  it("opens the text at a line anchor, loading pages until it is in view", async () => {
+  it("opens the text at a line anchor past the first page in one read", async () => {
     stubReader([
       { after: null, page: FIRST_PAGE },
       { after: "cursor-1", page: SECOND_PAGE },
@@ -347,6 +378,24 @@ describe("$slug", () => {
 
     await expect(screen.findByText("1.4")).resolves.toBeDefined();
     expect(scrollIntoView).toHaveBeenCalledWith();
+
+    expect(readerRequests).toStrictEqual([
+      { after: null, first: 50, slug: "vergil-aeneid-1", throughIndex: 3 },
+    ]);
+  });
+
+  it("asks for the whole text when a line number is past any the API takes", async () => {
+    stubReader([
+      { after: null, page: FIRST_PAGE },
+      { after: "cursor-1", page: SECOND_PAGE },
+    ]);
+
+    await renderRoute(getRouter(), "/texts/vergil-aeneid-1?line=3000000000");
+
+    await expect(screen.findByText("1.4")).resolves.toBeDefined();
+    expect(readerRequests.map((request) => request.throughIndex)).toStrictEqual(
+      [2_147_483_647],
+    );
   });
 
   it("links to the previous and next texts only where they exist", async () => {
@@ -419,6 +468,61 @@ describe("$slug", () => {
         to: "/texts/$slug",
       });
     });
+
+    await expect(screen.findByText("1.4")).resolves.toBeDefined();
+  });
+
+  it("shows a spinner on the way in while the first read is slow", async () => {
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(TextReaderDocument, async () => gate.opened),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    act(() => {
+      void router.navigate({
+        params: { slug: "vergil-aeneid-1" },
+        to: "/texts/$slug",
+      });
+    });
+
+    await expect(
+      screen.findByRole("status", { name: "Loading" }, { timeout: 3000 }),
+    ).resolves.toBeDefined();
+
+    gate.open();
+
+    await expect(screen.findByText("1.1")).resolves.toBeDefined();
+  });
+
+  it("keeps the lines on screen while a new line anchor is slow", async () => {
+    stubReader([
+      { after: null, page: FIRST_PAGE },
+      { after: "cursor-1", page: SECOND_PAGE },
+    ]);
+    const router = getRouter();
+    await renderRoute(router, "/texts/vergil-aeneid-1");
+    await screen.findByText("1.1");
+    const gate = toGate();
+    graphqlMockServer.use(
+      lexicoApi.query(TextReaderDocument, async () => gate.opened),
+    );
+
+    act(() => {
+      void router.navigate({
+        params: { slug: "vergil-aeneid-1" },
+        search: { line: 3 },
+        to: "/texts/$slug",
+      });
+    });
+    // Past the second the router waits before it shows a spinner.
+    await act(async () => delay(1500));
+
+    expect(screen.queryByRole("status", { name: "Loading" })).toBeNull();
+    expect(screen.getByText("1.1")).toBeDefined();
+
+    gate.open();
 
     await expect(screen.findByText("1.4")).resolves.toBeDefined();
   });
@@ -511,6 +615,49 @@ describe("$slug", () => {
     await renderRoute(getRouter(), "/texts/no-such-text");
 
     await expect(screen.findByText("404")).resolves.toBeDefined();
+  });
+
+  it("shows no error for a read left unfinished, and reads again on return", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const signals: AbortSignal[] = [];
+    graphqlMockServer.use(
+      lexicoApi.query(
+        TextReaderDocument,
+        async ({ request }) => {
+          signals.push(request.signal);
+          await delay("infinite");
+        },
+        { once: true },
+      ),
+    );
+    const router = getRouter();
+    await renderRoute(router, "/history");
+
+    void router.navigate({
+      params: { slug: "vergil-aeneid-1" },
+      to: "/texts/$slug",
+    });
+    await waitFor(() => {
+      expect(signals).toHaveLength(1);
+    });
+    await router.navigate({ to: "/history" });
+
+    await waitFor(() => {
+      expect(signals[0]?.aborted).toBe(true);
+    });
+    expect(screen.queryByText(/went wrong/u)).toBeNull();
+    expect(log).not.toHaveBeenCalled();
+
+    await router.navigate({
+      params: { slug: "vergil-aeneid-1" },
+      to: "/texts/$slug",
+    });
+
+    await expect(
+      screen.findByRole("button", { name: "Arma" }),
+    ).resolves.toBeDefined();
+
+    log.mockRestore();
   });
 
   describe("word card", () => {
@@ -1075,5 +1222,25 @@ describe("$slug", () => {
       expect(within(panel).queryByText("amo")).toBeNull();
       expect(globalThis.localStorage.getItem(HISTORY_KEY)).toBe("[]");
     });
+  });
+
+  it("says the library did not answer, and reads the text again on request", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    graphqlMockServer.use(
+      lexicoApi.query(TextReaderDocument, () => HttpResponse.error(), {
+        once: true,
+      }),
+    );
+    await renderRoute(getRouter(), "/texts/vergil-aeneid-1");
+
+    await expect(
+      screen.findByText("The library could not answer. Try again in a moment."),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await expect(screen.findByText("1.1")).resolves.toBeDefined();
+
+    log.mockRestore();
   });
 });

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HistoryLexeme } from "./history-lexeme";
-import { getHistoryLexeme } from "./history-lexeme.constants";
+import { getHistoryLexeme } from "./history-lexeme.utilities";
 
 import type { LexemeResult } from "../../../../../../../lexeme-card/lexeme-card.types";
 import type { LookupEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
@@ -11,13 +11,8 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("./history-lexeme.constants", () => ({
+vi.mock("./history-lexeme.utilities", () => ({
   getHistoryLexeme: vi.fn<() => Promise<LexemeResult | null>>(),
-  HISTORY_LEXEME_STATUS: {
-    failed: "Could not load this entry.",
-    loading: "Loading the entry…",
-    missing: "This word is not in the dictionary.",
-  },
 }));
 
 const ENTRY: LookupEntry = {
@@ -65,18 +60,18 @@ describe(HistoryLexeme, () => {
     );
   });
 
-  it("asks for the recorded lexeme and form, then shows the dictionary's lexeme card", async () => {
+  it("asks for the recorded lexeme, then shows the dictionary's lexeme card", async () => {
     vi.mocked(getHistoryLexeme).mockResolvedValue(RESULT);
     render(<HistoryLexeme entry={ENTRY} />);
 
     await expect(screen.findByTestId("lexeme-card")).resolves.toBeDefined();
-    expect(getHistoryLexeme).toHaveBeenCalledWith({
-      data: {
-        form: "nominative plural",
+    expect(getHistoryLexeme).toHaveBeenCalledWith(
+      {
         lexemeId: "lexeme-arma",
         word: "Arma",
       },
-    });
+      expect.any(AbortSignal),
+    );
     expect(screen.getByText("arms")).toBeDefined();
   });
 
@@ -85,9 +80,13 @@ describe(HistoryLexeme, () => {
     render(<HistoryLexeme entry={{ ...ENTRY, lexemeId: undefined }} />);
 
     await waitFor(() => {
-      expect(getHistoryLexeme).toHaveBeenCalledWith({
-        data: { form: null, lexemeId: null, word: "Arma" },
-      });
+      expect(getHistoryLexeme).toHaveBeenCalledWith(
+        {
+          lexemeId: null,
+          word: "Arma",
+        },
+        expect.any(AbortSignal),
+      );
     });
   });
 
@@ -116,5 +115,19 @@ describe(HistoryLexeme, () => {
     await expect(
       screen.findByText("Could not load this entry."),
     ).resolves.toBeDefined();
+  });
+
+  it("cancels its read when the reader leaves", () => {
+    vi.mocked(getHistoryLexeme).mockReturnValue(
+      new Promise<LexemeResult | null>(() => {}),
+    );
+    const { unmount } = render(<HistoryLexeme entry={ENTRY} />);
+    const signal = vi.mocked(getHistoryLexeme).mock.calls[0]?.[1];
+
+    expect(signal?.aborted).toBe(false);
+
+    unmount();
+
+    expect(signal?.aborted).toBe(true);
   });
 });

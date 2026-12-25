@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
@@ -39,6 +39,7 @@ export function LexemeForms(
   // 🪝 Hooks
   const [isOpen, setIsOpen] = useState(false);
   const [state, setState] = useState<FormsState>({ status: "idle" });
+  const loadingRef = useRef<AbortController>(undefined);
 
   // 🏗 Setup
   const tableKind = TABLE_KINDS[partOfSpeech];
@@ -53,7 +54,8 @@ export function LexemeForms(
     }
 
     setState({ status: "loading" });
-    loadForms(lexemeId)
+    loadingRef.current = new AbortController();
+    loadForms(lexemeId, loadingRef.current.signal)
       .then((rows) => {
         setState({ rows, status: "loaded" });
       })
@@ -74,6 +76,7 @@ export function LexemeForms(
   }
 
   // ♻️ Lifecycle
+  useEffect(() => () => loadingRef.current?.abort(), []);
 
   // 🏁 Early Returns
   if (tableKind === undefined) {

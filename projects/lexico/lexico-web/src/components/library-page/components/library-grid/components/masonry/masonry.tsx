@@ -44,7 +44,7 @@ export function Masonry(properties: Readonly<MasonryProperties>): ReactNode {
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // The server renders one column, and breakpoints settle only after hydration.
+  // The first drawing has one column: breakpoints settle only in an effect.
   // Cards stay invisible until then so the stacked layout never flashes.
   useEffect(() => {
     setIsMeasured(true);

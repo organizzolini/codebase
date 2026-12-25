@@ -2,10 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { LexemeCard } from "../../../../../../../lexeme-card/lexeme-card";
 
-import {
-  getHistoryLexeme,
-  HISTORY_LEXEME_STATUS,
-} from "./history-lexeme.constants";
+import { HISTORY_LEXEME_STATUS } from "./history-lexeme.constants";
+import { getHistoryLexeme } from "./history-lexeme.utilities";
 
 import type { LexemeFormRow } from "../../../../../../../lexeme-card/lexeme-card.types";
 import type { LookupEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
@@ -48,19 +46,14 @@ export function HistoryLexeme(
 
   // ♻️ Lifecycle
   useEffect(() => {
-    let isCurrent = true;
+    const leaving = new AbortController();
+    const { signal } = leaving;
     const lexemeId = entry.lexemeId ?? null;
 
     setState({ status: "loading" });
-    getHistoryLexeme({
-      data: {
-        form: lexemeId === null ? null : entry.form,
-        lexemeId,
-        word: entry.word,
-      },
-    }).then(
+    getHistoryLexeme({ lexemeId, word: entry.word }, signal).then(
       (found) => {
-        if (isCurrent) {
+        if (!signal.aborted) {
           setState(
             found === null
               ? { status: "missing" }
@@ -69,16 +62,16 @@ export function HistoryLexeme(
         }
       },
       () => {
-        if (isCurrent) {
+        if (!signal.aborted) {
           setState({ status: "failed" });
         }
       },
     );
 
     return (): void => {
-      isCurrent = false;
+      leaving.abort();
     };
-  }, [entry.form, entry.lexemeId, entry.word]);
+  }, [entry.lexemeId, entry.word]);
 
   // 🏁 Early Returns
 
