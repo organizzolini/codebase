@@ -90,7 +90,10 @@ match: `{"field","operator","values"}`. The fields are a tag field
 (`CONTAINS`, `NOT_CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NE`, `GT`,
 `LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one
 rule is the date rule, and it alone names the days shown; with none, the layout
-opens on today. A rule with empty `values` is unfinished and not sent. A link
+opens on today. Its `values` are two days, or one word, `this-week`, `this-month`
+or `this-year`, which always means the current one by your own clock and time
+zone (weeks start on Sunday). The date picker's This week, This month and This year
+write the word; an arrow, or any other pick, writes two days. A rule with empty `values` is unfinished and not sent. A link
 with a value that fails these shows the error screen.
 
 ## Skyfield link parameters

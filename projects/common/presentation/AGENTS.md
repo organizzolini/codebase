@@ -188,6 +188,12 @@ menu row reads as partial when anything beneath it is picked.
 `navigation.isToday` is not set. With a `picker`, the range button opens the date
 picker, by day, week, month or year, none smaller than `smallest`; every pick
 applies at once. The caller keeps the days, as `YYYY-MM-DD`, and writes them.
+The footer button picks the current period of the mode shown (Today, This week,
+This month, This year). The last three also hand `onApply` a `word` (`this-week`,
+`this-month`, `this-year`), taken from the reader's own day rather than
+`timeZone`, which a caller may keep in place of the days and turn back into them
+with `toRelativeRange(word, new Date())`; `isRelativePeriod` and
+`RELATIVE_PERIODS` check one read back.
 
 **Your own strips.** An application composes the exported strips, `QueryStrip`
 or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and

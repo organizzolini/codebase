@@ -1,4 +1,4 @@
-import type { DatePickerMode } from "../../date-picker.types";
+import type { DatePickerMode, RelativePeriod } from "../../date-picker.types";
 
 // 🔐 Private Constants
 
@@ -46,3 +46,8 @@ export const MONTH_LABELS: readonly string[] = [
   "Nov",
   "Dec",
 ];
+
+/** The word Today applies in each mode that has one. */
+export const MODE_PERIODS: Readonly<
+  Partial<Record<DatePickerMode, RelativePeriod>>
+> = { month: "this-month", week: "this-week", year: "this-year" };

@@ -7,11 +7,8 @@ import {
   DERIVED_PERIOD_LABELS,
 } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { readDateView } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
-import {
-  DEFAULT_TIMELINE_SCALE,
-  LAYOUT_LABELS,
-} from "../use-layout-parameters/layout-names.constants";
+import { readTimelineScale } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../use-layout-parameters/layout-names.utilities";
 
 import {
@@ -36,8 +33,7 @@ export function useGroupCapabilities(
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
   const { value: linked } = useLayoutQuery();
-  const scale =
-    readDateView(linked.filter, layout).scale ?? DEFAULT_TIMELINE_SCALE;
+  const scale = readTimelineScale(linked.filter);
 
   // 🏗 Setup
   // A calendar's periods go before the user's groups, the timeline's after; none reaches the link.

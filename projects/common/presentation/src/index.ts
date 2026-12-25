@@ -2,11 +2,17 @@
 export * from "./components/querying/query-bar/components/arrangement-strips/components/filter-strip/filter-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/group-strip/group-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/sort-strip/sort-strip";
+export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-range/components/date-picker/date-picker.constants";
 export type {
   DatePickerBinding,
   DatePickerMode,
   DateRangeValue,
+  RelativePeriod,
 } from "./components/querying/query-bar/components/date-range/components/date-picker/date-picker.types";
+export {
+  isRelativePeriod,
+  toRelativeRange,
+} from "./components/querying/query-bar/components/date-range/components/date-picker/date-picker.utilities";
 export type {
   DateRangeNavigation,
   FilterDateRange,

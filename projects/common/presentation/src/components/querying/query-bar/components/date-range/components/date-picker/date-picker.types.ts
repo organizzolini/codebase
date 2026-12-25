@@ -1,5 +1,7 @@
 // 🏷️ Types
 
+import type { RELATIVE_PERIODS } from "./date-picker.constants";
+
 /**
  * What the date range's picker takes.
  */
@@ -24,6 +26,10 @@ export type DatePickerMode = "day" | "month" | "week" | "year";
 export interface DateRangeValue {
   from: string;
   to: string;
+  /**
+   * The current period the span was picked as, which a link can keep.
+   */
+  word?: RelativePeriod | undefined;
 }
 
 /**
@@ -38,3 +44,8 @@ export interface PeriodCell {
   label: string;
   range: DateRangeValue;
 }
+
+/**
+ * A current period by name, resolved against the reader's day.
+ */
+export type RelativePeriod = (typeof RELATIVE_PERIODS)[number];

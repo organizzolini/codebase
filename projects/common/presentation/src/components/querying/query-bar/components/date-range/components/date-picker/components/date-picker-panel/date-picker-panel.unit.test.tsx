@@ -35,6 +35,7 @@ describe(DatePickerPanel, () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     vi.useRealTimers();
   });
 
@@ -162,17 +163,47 @@ describe(DatePickerPanel, () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it("applies today's span with Go to today", () => {
+  it.each([
+    ["Week", "This week", "this-week", "2026-11-22", "2026-11-28"],
+    ["Month", "This month", "this-month", "2026-11-01", "2026-11-30"],
+    ["Year", "This year", "this-year", "2026-01-01", "2026-12-31"],
+  ])("applies the word of the %s from %s", (mode, name, word, from, to) => {
     const { onApply, onClose } = renderPanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "Month" }));
-    fireEvent.click(screen.getByRole("button", { name: "Go to today" }));
+    fireEvent.click(screen.getByRole("button", { name: mode }));
+    fireEvent.click(screen.getByRole("button", { name }));
 
-    expect(onApply).toHaveBeenCalledWith({
-      from: "2026-11-01",
-      to: "2026-11-30",
-    });
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({ from, to, word });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("applies today's date from Today in the day mode, without a word", () => {
+    const { onApply } = renderPanel();
+
+    fireEvent.click(screen.getByRole("button", { name: "Day" }));
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({
+      from: "2026-11-24",
+      to: "2026-11-24",
+    });
+  });
+
+  it("takes a word's days from the reader's zone, not the range's", () => {
+    vi.stubEnv("TZ", "Pacific/Auckland");
+    // Still November in the range's zone, already December in Auckland.
+    vi.setSystemTime(new Date("2026-11-30T20:00:00Z"));
+
+    const { onApply } = renderPanel();
+
+    fireEvent.click(screen.getByRole("button", { name: "Month" }));
+    fireEvent.click(screen.getByRole("button", { name: "This month" }));
+
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({
+      from: "2026-12-01",
+      to: "2026-12-31",
+      word: "this-month",
+    });
   });
 
   it("offers neither Day nor Week past a month, and says what shows", () => {

@@ -376,6 +376,35 @@ describe("calendar search schemas", () => {
       expect(calendarSearchSchema.safeParse({ filter }).success).toBe(false);
     });
 
+    it.each(["this-week", "this-month", "this-year"])(
+      "reads %s alone as a date rule",
+      (period) => {
+        const search = {
+          filter: [filterRule("date", "BETWEEN", [period])],
+          layout: "table",
+        };
+
+        expect(calendarSearchSchema.parse(search)).toStrictEqual(search);
+      },
+    );
+
+    it.each([
+      [["this-day"]],
+      [["last-month"]],
+      [["This-Month"]],
+      [["this-month", "this-month"]],
+      [["this-month", "2026-03-01"]],
+      [["2026-03-01", "this-month"]],
+      [["2026-03-01"]],
+      [[]],
+    ])("refuses %j as the days", (values) => {
+      expect(
+        calendarSearchSchema.safeParse({
+          filter: [filterRule("date", "BETWEEN", values)],
+        }).success,
+      ).toBe(false);
+    });
+
     it("refuses more than 366 days in a layout that draws them all", () => {
       const filter = [dateRule("2026-01-01", "2027-01-02")];
 

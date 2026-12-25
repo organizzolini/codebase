@@ -1,11 +1,13 @@
 import { useState } from "react";
 
 import { Calendar } from "../../../../../../../../ui/calendar";
+import { toRelativeRange } from "../../date-picker.utilities";
 
 import { DatePickerFooter } from "./components/date-picker-footer/date-picker-footer";
 import { DatePickerModes } from "./components/date-picker-modes/date-picker-modes";
 import { DatePickerPeriods } from "./components/date-picker-periods/date-picker-periods";
 import { DatePickerWeeks } from "./components/date-picker-weeks/date-picker-weeks";
+import { MODE_PERIODS } from "./date-picker-panel.constants";
 import {
   getPeriod,
   getRangeMode,
@@ -78,6 +80,16 @@ export function DatePickerPanel(
       );
     }
   };
+  // A week, month or year is this one by the reader's day, and keeps its word.
+  const handleToday = (): void => {
+    const word = MODE_PERIODS[mode];
+
+    handleCommit(
+      word === undefined
+        ? getPeriod(mode, today)
+        : { ...toRelativeRange(word, new Date()), word },
+    );
+  };
   const handleModeChange = (next: DatePickerMode): void => {
     setPickedMode(next);
     setPending(undefined);
@@ -133,9 +145,8 @@ export function DatePickerPanel(
       <DatePickerFooter
         className="flex flex-wrap items-center justify-between gap-2 border-t p-2"
         hint={getSmallestHint(smallest, mode)}
-        onToday={() => {
-          handleCommit(getPeriod(mode, today));
-        }}
+        mode={mode}
+        onToday={handleToday}
         range={range}
       />
     </div>

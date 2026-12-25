@@ -7,7 +7,10 @@ import {
   listTagKeys,
 } from "../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { getCalendarReloadKey } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { readDateView } from "../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import {
+  readDates,
+  readDateView,
+} from "../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 
 import { PAGE_KEY } from "./calendar-page-query.constants";
@@ -31,7 +34,10 @@ export function calendarPageOptions(
   search: CalendarSearch,
 ): ReadOptions<CalendarData> & { retry: false; retryOnMount: false } {
   // A link naming no layout opens on the one its width gives.
-  const view = readDateView(search.filter, readOpeningLayout(search.layout));
+  const view = readDateView(
+    readDates(search.filter),
+    readOpeningLayout(search.layout),
+  );
   const day = parseCalendarDate(view.day, new Date());
 
   return {

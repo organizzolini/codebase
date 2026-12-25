@@ -22,6 +22,7 @@ import {
 } from "./hooks/use-group-query/event-group-layouts.utilities";
 import {
   readDates,
+  readLinkDays,
   readRules,
   toDateRule,
 } from "./hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
@@ -451,17 +452,22 @@ function toStripFilter(
     layout: LayoutName;
   }>,
 ): CalendarSearch["filter"] {
+  const held = readLinkDays(previous.filter);
   const before = readDates(previous.filter);
   const drawn = toQueryRules(readRules(previous.filter));
-  let next = before;
+  let next = held;
 
   if (dates === null) next = undefined;
-  // Days equal to the link's are no edit, so a hand-made range is not snapped.
-  else if (dates !== undefined && String(dates) !== String(before)) {
-    next = snapDates(layout, dates);
+  // Days drawn as the link's are no edit, so a word stays and a hand-made range is not snapped.
+  else if (dates !== undefined) {
+    const snapped = snapDates(layout, dates);
+    // Snapped against snapped, as a month's grid is wider than the days a word names.
+    const drawnDays = before && snapDates(layout, before);
+
+    if (String(snapped) !== String(drawnDays)) next = snapped;
   }
 
-  if (JSON.stringify([next, rules]) === JSON.stringify([before, drawn])) {
+  if (JSON.stringify([next, rules]) === JSON.stringify([held, drawn])) {
     return previous.filter;
   }
 

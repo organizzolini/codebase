@@ -1,7 +1,12 @@
 import { Button } from "../../../../../../../../../../ui/button";
 import { countRangeDays, formatRange } from "../../date-picker-panel.utilities";
 
-import type { DateRangeValue } from "../../../../date-picker.types";
+import { TODAY_LABELS } from "./date-picker-footer.constants";
+
+import type {
+  DatePickerMode,
+  DateRangeValue,
+} from "../../../../date-picker.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -15,6 +20,10 @@ export interface DatePickerFooterProperties {
    * Muted text on what shows of a longer span.
    */
   hint?: string | undefined;
+  /**
+   * The mode shown, whose current period the button names.
+   */
+  mode: DatePickerMode;
   onToday: () => void;
   range: DateRangeValue;
 }
@@ -22,12 +31,12 @@ export interface DatePickerFooterProperties {
 // 🧩 Component
 
 /**
- * Renders the range as text with its day count, a hint, and a Go to today button.
+ * Renders the range as text with its day count, a hint, and a button to the current period.
  */
 export function DatePickerFooter(
   properties: Readonly<DatePickerFooterProperties>,
 ): ReactNode {
-  const { className, hint, onToday, range } = properties;
+  const { className, hint, mode, onToday, range } = properties;
 
   // 🪝 Hooks
 
@@ -63,7 +72,7 @@ export function DatePickerFooter(
         size="sm"
         variant="ghost"
       >
-        Go to today
+        {TODAY_LABELS[mode]}
       </Button>
     </div>
   );

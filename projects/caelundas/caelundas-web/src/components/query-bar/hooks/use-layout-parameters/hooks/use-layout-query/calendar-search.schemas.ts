@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isRelativePeriod, RELATIVE_PERIODS } from "@codebase/presentation";
+
 import { MAXIMUM_OPEN_GROUPS } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/use-open-query.constants";
 import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
@@ -63,7 +65,7 @@ const TWO_ENDED: ReadonlySet<string> = new Set(["BETWEEN", "NOT_BETWEEN"]);
 
 /** Each value a field takes; a tag root, any tag key. */
 const VALUE_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
-  date: z.iso.date(),
+  date: z.union([z.iso.date(), z.enum(RELATIVE_PERIODS)]),
   "duration-minutes": z
     .string()
     .regex(NUMBER_PATTERN)
@@ -213,6 +215,19 @@ function findCountFault({
     : `${operator} takes ${String(count)}.`;
 }
 
+/** Why a rule holds the wrong number of values: the days are one word or two dates. */
+function findDaysFault(
+  rule: z.infer<typeof filterRuleSchema>,
+): string | undefined {
+  const { field, values } = rule;
+  const isWord =
+    field === "date" && values.some((value) => isRelativePeriod(value));
+
+  if (!isWord) return findCountFault(rule);
+
+  return values.length === 1 ? undefined : "A period stands alone.";
+}
+
 /** What the link holds that its layout cannot draw. */
 function findLayoutFaults({
   filter,
@@ -283,7 +298,7 @@ function findRuleFault(
     return `Not a value of ${field}: ${values.join(", ")}.`;
   }
 
-  return findCountFault(rule) ?? findOrderFault(rule);
+  return findDaysFault(rule) ?? findOrderFault(rule);
 }
 
 /**

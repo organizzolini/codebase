@@ -22,7 +22,10 @@ import {
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { listTagKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
-import { readDateView } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import {
+  readDates,
+  readDateView,
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import {
   isMetricLayout,
   readOpeningLayout,
@@ -240,7 +243,7 @@ function resolveWindow(linkSearch: CalendarSearch): {
     ...linkSearch,
     layout: readOpeningLayout(linkSearch.layout),
   };
-  const view = readDateView(search.filter, search.layout);
+  const view = readDateView(readDates(search.filter), search.layout);
   const anchor = parseCalendarDate(view.day, new Date());
 
   return {
