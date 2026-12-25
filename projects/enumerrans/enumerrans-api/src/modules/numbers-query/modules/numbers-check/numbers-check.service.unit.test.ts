@@ -98,6 +98,13 @@ describe(NumbersCheckService, () => {
   it.each([
     ["IS on a root", leaf("aliquot", IS, "abundance"), "IS"],
     ["IS on a value", leaf("weird", IS, "other"), "weird"],
+    ["ALL_OF other", leaf("abundance", ALL_OF, "other"), "other"],
+    ["an ANY exception of other", leaf("abundance", ANY, "other"), "other"],
+    [
+      "another attribute's value",
+      leaf("abundance", IS, "prime"),
+      "prime is not a value of abundance",
+    ],
     [
       "BETWEEN on an attribute with values",
       leaf("abundant-type", BETWEEN, "1", "2"),
@@ -156,9 +163,9 @@ describe(NumbersCheckService, () => {
   it.each([
     ["number-tens/1-9", "NOT_FOUND"],
     ["primality/even", "NOT_FOUND"],
-    ["abundance/prime", "NOT_FOUND"],
-    ["abundance/weird", "NOT_FOUND"],
-    ["abundance/abundance", "NOT_FOUND"],
+    ["abundance/no-such", "NOT_FOUND"],
+    ["abundance/prime", "BAD_USER_INPUT"],
+    ["abundance/abundance", "BAD_USER_INPUT"],
     ["weird/other", "BAD_USER_INPUT"],
     ["aliquot/abundance", "BAD_USER_INPUT"],
     ["divisor-count/6", "BAD_USER_INPUT"],
@@ -181,7 +188,7 @@ describe(NumbersCheckService, () => {
     ).not.toThrow();
     expect(() =>
       instance.check({ chosenHeadings: ["abundance/prime"], page: PAGE }),
-    ).toThrow("No filter is named abundance/prime.");
+    ).toThrow("prime is not a value of abundance.");
   });
 
   it.each([
@@ -196,6 +203,20 @@ describe(NumbersCheckService, () => {
       message,
     );
   });
+
+  it.each(["primality", "perfection", "weird", "divisor-count-by-10"])(
+    "refuses a sort by %s, which it knows, as a bad query",
+    async (field) => {
+      expect.hasAssertions();
+
+      const { instance } = await buildTestingModule(NumbersCheckService);
+      const sorting = [{ field, order: "ascending" as const }];
+
+      expect(() => instance.check({ page: PAGE, sorting })).toThrow(
+        new RangeError(`${field} cannot be sorted by.`),
+      );
+    },
+  );
 
   it("gives the count level and the number level of a sorting", async () => {
     expect.hasAssertions();

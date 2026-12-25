@@ -851,7 +851,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       }
     });
 
-    it("names a tag that is not below the group with NOT_FOUND", async () => {
+    it("refuses a tag that is not below the group as a bad query", async () => {
       for (const query of [
         { filtering: { root: is("abundance", "prime") } },
         {
@@ -863,8 +863,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           query: { pagination: PAGE, ...query },
         });
 
-        expect(error.extensions?.code).toBe("NOT_FOUND");
-        expect(error.message).toContain("abundance/prime");
+        expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+        expect(error.message).toContain("prime is not a value of abundance");
       }
     });
 
@@ -1052,10 +1052,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it.each([
-      [6, "perfection", ["chosen-divisors", "divisor-averages", "exact-ratio"]],
       [70, "abundant", ["abundant", "primitive-abundant", "weird"]],
-      [6, "primality", ["composite"]],
-      [6, "aliquot", []],
+      [6, "composite", ["composite"]],
     ])(
       "answers %i selecting the branch %s with the children it is under",
       async (value, branch, tags) => {
@@ -1068,7 +1066,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       },
     );
 
-    it.each(["number-tens", "divisor-count-by-10"])(
+    it.each(["number-tens", "perfection-family"])(
       "names %s, which selects nothing, NOT_FOUND",
       async (slug) => {
         const error = await application.fail(NUMBERS, {
@@ -1126,6 +1124,46 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
       expect(error.extensions?.code).toBe("NOT_FOUND");
       expect(error.message).toContain("no-such-field");
+    });
+
+    describe("a slug it knows, used wrongly", () => {
+      it.each([
+        [
+          "a sort by an attribute",
+          { sorting: { levels: [{ field: "primality", order: "ASCENDING" }] } },
+        ],
+        [
+          "a sort by a root",
+          {
+            sorting: { levels: [{ field: "perfection", order: "ASCENDING" }] },
+          },
+        ],
+        ["a selected attribute", { selecting: { attributes: ["loop-type"] } }],
+        [
+          "a selected attribute that is a tag",
+          { selecting: { attributes: ["abundance"] } },
+        ],
+        [
+          "ALL_OF other",
+          {
+            filtering: {
+              root: {
+                condition: {
+                  field: "abundance",
+                  operator: "ALL_OF",
+                  values: ["other"],
+                },
+              },
+            },
+          },
+        ],
+      ])("is a bad query: %s", async (_case, query) => {
+        const error = await application.fail(NUMBERS, {
+          query: { pagination: PAGE, ...query },
+        });
+
+        expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+      });
     });
   });
 

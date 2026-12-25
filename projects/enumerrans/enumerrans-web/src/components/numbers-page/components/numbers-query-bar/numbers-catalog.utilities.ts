@@ -155,7 +155,7 @@ export function toUnknownError(
   const view = value.viewing?.view;
   const unknown =
     view === undefined || catalog.views.some(({ slug }) => slug === view)
-      ? findUnknownSlug(catalog, value)
+      ? findUnknownSlug(toSelectable(catalog), value)
       : { kind: "view", slug: view };
 
   return (
@@ -290,6 +290,20 @@ function toOptions(
   }
 
   return listed.toSorted(([a], [b]) => a - b).map(([, option]) => option);
+}
+
+/** An attribute with values is in Select to pick them, not to be selected. */
+function toSelectable(catalog: NumbersCatalog): NumbersCatalog {
+  const attributes = catalog.attributes.map((attribute) =>
+    attribute.picksLeaves
+      ? {
+          ...attribute,
+          strips: attribute.strips.filter((strip) => strip !== "select"),
+        }
+      : attribute,
+  );
+
+  return { ...catalog, attributes };
 }
 
 /** A number's grouping steps, their buckets the options. */

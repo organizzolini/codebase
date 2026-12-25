@@ -1,12 +1,17 @@
-import { ATTRIBUTES, BUCKETS, ROOTS, TAGS } from "@codebase/enumerrans-core";
+import { ATTRIBUTES, BUCKETS, FIELDS } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
 import {
   CATEGORY_ATTRIBUTE_OPERATORS,
   NUMBER_ATTRIBUTE_OPERATORS,
+  VALUE_SORT,
 } from "../../../requests/requests.constants";
-import { notFound } from "../../../requests/requests.utilities";
+import {
+  isKnown,
+  isScale,
+  notFound,
+} from "../../../requests/requests.utilities";
 import { boundsAt } from "../numbers-map/numbers-map.utilities";
 
 import type { FilterTreeNode } from "../../../requests/requests.types";
@@ -51,6 +56,16 @@ export function checkHeading(heading: string): void {
 export function checkLevel(level: string): void {
   const isBucket = BUCKETS.some(({ slug }) => slug === level);
   if (!isBucket && valuesOf(level) === undefined) throw notGroupable(level);
+}
+
+/** Refuses a sort by anything but a number or a scale. @throws likewise. */
+export function checkSort(field: string): void {
+  if (field === VALUE_SORT || isScale(field)) return;
+  if (FIELDS.some(({ slug }) => slug === field)) return;
+
+  throw isKnown(field)
+    ? new RangeError(`${field} cannot be sorted by.`)
+    : notFound(field, "field");
 }
 
 // 🔏 Private Functions
@@ -102,16 +117,19 @@ function checkCondition({
   throw refusalOf(field, operator);
 }
 
-/** Refuses a pick the attribute does not list. */
+/** Refuses a pick the attribute does not list. @throws likewise. */
 function checkListed(
   attribute: string,
   values: readonly string[],
   listed: readonly string[],
 ): void {
   for (const value of values) {
-    if (!listed.includes(value)) {
-      throw notFound(`${attribute}/${value}`, "filter");
+    if (listed.includes(value)) continue;
+    // `other` is known too: only `IS` and a heading list it.
+    if (value === QUERY_SQL_OTHER || isKnown(value)) {
+      throw new RangeError(`${value} is not a value of ${attribute}.`);
     }
+    throw notFound(`${attribute}/${value}`, "filter");
   }
 }
 
@@ -122,13 +140,6 @@ function checkNumbers(values: readonly string[]): void {
       throw new RangeError(`${value} is not a number.`);
     }
   }
-}
-
-/** Whether the catalog names a slug at all. */
-function isKnown(slug: string): boolean {
-  return [ATTRIBUTES, BUCKETS, ROOTS, TAGS].some((catalog) =>
-    catalog.some((entry) => entry.slug === slug),
-  );
 }
 
 /** The error for a slug nothing groups by. */

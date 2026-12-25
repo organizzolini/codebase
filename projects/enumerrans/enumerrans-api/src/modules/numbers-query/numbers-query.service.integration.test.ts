@@ -754,6 +754,11 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
 
     it.each([
       [{ levels: ["composite"] }, "composite cannot be grouped by."],
+      [
+        { sorting: [{ field: "primality", order: "ascending" as const }] },
+        "primality cannot be sorted by.",
+      ],
+      [{ metrics: ["composite"] }, "composite is not a metric."],
       [{ levels: ["divisor-count"] }, "divisor-count cannot be grouped by."],
       [
         {
@@ -792,7 +797,6 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       { path: ["primality/nothing"] },
       { metrics: ["nothing"] },
       { sorting: [{ field: "nothing", order: "ascending" as const }] },
-      { sorting: [{ field: "primality", order: "ascending" as const }] },
     ])("finds nothing named in %j", async (request) => {
       expect.hasAssertions();
 

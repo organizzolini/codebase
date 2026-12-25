@@ -37,7 +37,7 @@ are `Other`.
 `QueryInput` comes from `@codebase/interface`, whose schema caps every list: levels,
 selected attributes, path and filter tree at their documented maximums, metrics at eight, and a
 sorting at one count level and one field level. A bad query fails with `BAD_USER_INPUT`
-and an unknown slug with `NOT_FOUND`.
+and an unknown slug with `NOT_FOUND`. A slug the catalog names, used wrongly, is a bad query.
 The API keeps no views: a query carrying `viewing` is a `BAD_USER_INPUT`, so a client sends
 the grouping, selecting and sorting themselves, as `enumerrans-web` does for its views.
 

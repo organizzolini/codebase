@@ -322,7 +322,7 @@ describe("numbers-catalog utilities", () => {
 
   describe(toUnknownError, () => {
     it.each([
-      [{ selecting: { attributes: ["weird", "abundance"] } }],
+      [{ selecting: { attributes: ["weird", "digit-sum"] } }],
       [
         {
           filtering: {
@@ -345,6 +345,18 @@ describe("numbers-catalog utilities", () => {
       expect(
         toUnknownError(CATALOG, { display: [], layout: "list", ...state }),
       ).toBeUndefined();
+    });
+
+    it("does not let a link select an attribute, only the values it lists", () => {
+      expect(
+        toUnknownError(CATALOG, {
+          display: [],
+          layout: "list",
+          selecting: { attributes: ["weird", "abundance"] },
+        }),
+      ).toStrictEqual(
+        new ApiError("No field is named abundance.", "NOT_FOUND"),
+      );
     });
 
     it("does not know a value as a condition's field", () => {

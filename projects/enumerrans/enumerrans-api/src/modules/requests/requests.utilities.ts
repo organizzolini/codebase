@@ -1,7 +1,14 @@
 import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
-import { ATTRIBUTES, FIELDS, METRICS, TAGS } from "@codebase/enumerrans-core";
+import {
+  ATTRIBUTES,
+  BUCKETS,
+  FIELDS,
+  METRICS,
+  ROOTS,
+  TAGS,
+} from "@codebase/enumerrans-core";
 import { expandRoots } from "@codebase/interface";
 
 import { QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
@@ -54,6 +61,13 @@ export async function guarded<Result>(
   }
 }
 
+/** Whether the catalog names a slug at all. */
+export function isKnown(slug: string): boolean {
+  return [ATTRIBUTES, BUCKETS, ROOTS, TAGS].some((catalog) =>
+    catalog.some((entry) => entry.slug === slug),
+  );
+}
+
 /** Whether an attribute's values form a scale, so records sort by them. */
 export function isScale(slug: string): boolean {
   return TAGS.some((tag) => tag.slug === slug && tag.isSortable);
@@ -65,7 +79,9 @@ export function metricsOf(slugs: readonly string[]): MetricDefinition[] {
     const metric = METRICS.find((candidate) => candidate.slug === slug);
 
     if (metric === undefined) {
-      throw notFound(slug, "metric");
+      throw isKnown(slug)
+        ? new RangeError(`${slug} is not a metric.`)
+        : notFound(slug, "metric");
     }
 
     return metric;
