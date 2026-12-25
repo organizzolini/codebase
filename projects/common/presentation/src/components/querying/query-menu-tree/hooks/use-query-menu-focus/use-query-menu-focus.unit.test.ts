@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { useQueryMenuFocus } from "./use-query-menu-focus";
 
 import type { QueryMenuRow } from "../../query-menu-tree.types";
-import type { KeyboardEvent } from "react";
 
 // 🔐 Private Constants
 
@@ -45,11 +44,7 @@ describe(useQueryMenuFocus, () => {
 
       act(() => {
         if (first !== undefined) {
-          result.current.followKey(
-            { key, preventDefault } as unknown as KeyboardEvent<HTMLElement>,
-            first,
-            press,
-          );
+          result.current.followKey({ key, preventDefault }, first, press);
         }
       });
 
