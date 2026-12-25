@@ -38,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **perseus**:
 - **printer**: Lucide icon marking the print year filter and sort attributes.
 - **pronunciation**: Spoken form of a lexeme, a list of phonetic variants with their variant label, rendered in the lexeme pronunciations section.
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **radius**: Pill badge prop choosing rounded-corner or fully round ends, set to full for inflection tags.
 - **recognise**:
 - **screenshot**: Committed capture of a page a person can see, kept under `documentation/screenshots`.
