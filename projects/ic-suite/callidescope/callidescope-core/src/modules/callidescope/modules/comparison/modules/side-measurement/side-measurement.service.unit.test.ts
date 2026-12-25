@@ -32,7 +32,11 @@ const CALL_STACKS = {
 const MEASUREMENT = createMock<CallidescopeMeasurement>({
   callStacks: CALL_STACKS,
   unresolvedAddresses: [
-    { address: "src/gone.ts#run", resolution: { kind: "not-found" } },
+    {
+      address: "src/gone.ts#run",
+      projectName: "app",
+      resolution: { kind: "not-found" },
+    },
   ],
 });
 
@@ -97,7 +101,9 @@ describe(SideMeasurementService, () => {
     ).resolves.toStrictEqual({
       absent: ["packages/gone"],
       callStacks: CALL_STACKS,
-      unresolved: [{ address: "src/gone.ts#run", kind: "not-found" }],
+      unresolved: [
+        { address: "src/gone.ts#run", kind: "not-found", projectName: "app" },
+      ],
     });
     expect(callidescopeService.measure.mock.lastCall?.[0]).toMatchObject({
       addressRenames: new Map([["src/new.ts", "src/old.ts"]]),

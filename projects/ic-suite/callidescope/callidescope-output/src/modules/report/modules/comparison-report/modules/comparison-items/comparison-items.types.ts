@@ -10,6 +10,8 @@ import type {
 export type ComparisonItem = (
   | {
       readonly address: string;
+      /** Set when more than one project declared the address. */
+      readonly declaredBy?: string | undefined;
       readonly kind: "unresolved";
       readonly reason: UnresolvedEntryPointKind;
       readonly sides: "after only" | "before and after" | "before only";

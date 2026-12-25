@@ -234,6 +234,92 @@ describe(ComparisonService, () => {
     ]);
   });
 
+  it("counts a row above the cause of a shallower stack under it", async () => {
+    expect.hasAssertions();
+
+    const before: Row[] = [
+      {
+        breadth: 1,
+        calls: ["a.ts#mid", "a.ts#low", "a.ts#leaf"],
+        depth: 4,
+        id: "a.ts#e",
+      },
+      { breadth: 2, depth: 3, id: "a.ts#mid" },
+      { breadth: 1, depth: 2, id: "a.ts#low" },
+      { depth: 1, id: "a.ts#leaf" },
+    ];
+    const after: Row[] = [
+      {
+        breadth: 1,
+        calls: ["a.ts#mid", "a.ts#low"],
+        depth: 3,
+        id: "a.ts#e",
+      },
+      { breadth: 1, depth: 2, id: "a.ts#mid" },
+      { depth: 1, id: "a.ts#low" },
+      { depth: 1, id: "a.ts#leaf" },
+    ];
+
+    const { updated } = await compare(before, after);
+
+    expect(updated).toMatchObject([
+      { address: "a.ts#low", entryPoints: ["a.ts#e"] },
+      { address: "a.ts#mid", countedCause: "a.ts#low", entryPoints: [] },
+    ]);
+  });
+
+  it("counts the other member of a cycle under the one named", async () => {
+    expect.hasAssertions();
+
+    const fixture = (after: boolean): Row[] => {
+      const more = after ? 1 : 0;
+
+      return [
+        {
+          calls: ["a.ts#a", "a.ts#b", ...(after ? ["a.ts#c"] : [])],
+          depth: 3 + more,
+          id: "a.ts#e",
+        },
+        { breadth: 1 + more, cycle: 0, depth: 2 + more, id: "a.ts#a" },
+        { breadth: 1 + more, cycle: 0, depth: 2 + more, id: "a.ts#b" },
+        ...(after ? [{ depth: 1, id: "a.ts#c" }] : []),
+      ];
+    };
+
+    const { updated } = await compare(fixture(false), fixture(true));
+
+    expect(updated).toMatchObject([
+      { address: "a.ts#a", entryPoints: ["a.ts#e"] },
+      { address: "a.ts#b", countedCause: "a.ts#a", entryPoints: [] },
+    ]);
+  });
+
+  it("counts nothing for a callable only the other side's path holds", async () => {
+    expect.hasAssertions();
+
+    const before: Row[] = [
+      { breadth: 1, calls: ["a.ts#off"], depth: 2, id: "a.ts#one" },
+      { breadth: 1, depth: 2, id: "a.ts#off" },
+    ];
+    const after: Row[] = [
+      {
+        breadth: 1,
+        calls: ["a.ts#x", "a.ts#y"],
+        depth: 3,
+        id: "a.ts#one",
+      },
+      { breadth: 2, depth: 3, id: "a.ts#off" },
+      { breadth: 1, depth: 2, id: "a.ts#x" },
+      { depth: 1, id: "a.ts#y" },
+    ];
+
+    const { updated } = await compare(before, after);
+    const off = updated.find(({ address }) => address === "a.ts#off");
+
+    expect(off).toBeDefined();
+    expect(off).not.toHaveProperty("countedCause");
+  });
+
   it("passes over a callable whose depth moved against the stack", async () => {
     expect.hasAssertions();
 
@@ -271,10 +357,11 @@ describe(ComparisonService, () => {
         movedOwnStack: true,
         projectName: "app",
       },
-      // Not a cause, but its depth moved, so its row says so.
+      // Not a cause, but its depth moved and it is on the stack.
       {
         address: "a.ts#y",
         breadth: { after: 0, before: 1 },
+        countedCause: "a.ts#one",
         depth: { after: exact(1), before: exact(2) },
         entryPoints: [],
         projectName: "app",

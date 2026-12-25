@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { ComparisonItemsService } from "./comparison-items.service";
 
 /**
- * TODO: Document the comparisonItems module.
+ * Provides the order and counts of what a comparison report shows.
  */
 @Module({
   controllers: [],

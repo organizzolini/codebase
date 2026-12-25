@@ -230,6 +230,8 @@ export interface CallStackUpdate {
   readonly address: string;
   /** Present when the breadth differs. */
   readonly breadth?: { readonly after: number; readonly before: number };
+  /** The cause whose moved stack holds this callable, itself no cause. */
+  readonly countedCause?: string;
   /** Present when the depth differs. */
   readonly depth?: {
     readonly after: ComparedDepth;
@@ -371,6 +373,8 @@ export interface StackFrame {
 export interface UnresolvedComparedAddress {
   readonly address: string;
   readonly kind: UnresolvedEntryPointKind;
+  /** Absent when the workspace configuration declared it. */
+  readonly projectName?: string | undefined;
   readonly side: "after" | "before";
 }
 

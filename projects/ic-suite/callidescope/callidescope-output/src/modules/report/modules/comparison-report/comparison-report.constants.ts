@@ -19,7 +19,7 @@ export const REMAINS_NOTES = {
 
 /** Says what the report's words mean, to a reader new to them. */
 export const LEGEND =
-  '_An entry point is a function a stack starts at. Depth is the calls down its longest chain, "at least" when one could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._';
+  '_An entry point is a function a stack starts at. Depth counts the functions on its longest chain, itself included, "at least" when a call could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._';
 
 /** The heading of each way a declared entry point fails to resolve, in order. */
 export const UNRESOLVED_TITLES = [

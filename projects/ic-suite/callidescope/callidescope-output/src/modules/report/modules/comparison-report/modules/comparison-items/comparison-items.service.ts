@@ -249,12 +249,19 @@ export class ComparisonItemsService {
     unresolved,
   }: CallidescopeComparison): ComparisonItem[] {
     const found = new Map<string, ComparisonItem & { kind: "unresolved" }>();
+    const declarations = new Map<string, Set<string | undefined>>();
 
-    for (const { address, kind, side } of unresolved) {
-      const key = `${kind}\n${address}`;
+    for (const { address, kind, projectName, side } of unresolved) {
+      const key = [kind, address, projectName].join("\n");
+      const shared = `${kind}\n${address}`;
 
+      declarations.set(
+        shared,
+        (declarations.get(shared) ?? new Set()).add(projectName),
+      );
       found.set(key, {
         address,
+        declaredBy: projectName,
         kind: "unresolved",
         projectName: "",
         reason: kind,
@@ -262,7 +269,11 @@ export class ComparisonItemsService {
       });
     }
 
-    return [...found.values()];
+    return [...found.values()].map((item) =>
+      Number(declarations.get(`${item.reason}\n${item.address}`)?.size) > 1
+        ? item
+        : { ...item, declaredBy: undefined },
+    );
   }
 
   // 🌎 Public Methods

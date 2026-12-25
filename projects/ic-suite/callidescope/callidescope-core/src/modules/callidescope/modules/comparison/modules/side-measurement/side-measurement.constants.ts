@@ -48,6 +48,7 @@ export const sideOutcomeSchema: z.ZodType<SideOutcome> = z.union([
       z.object({
         address: z.string(),
         kind: z.enum(["ambiguous", "invalid", "not-found"]),
+        projectName: z.string().optional(),
       }),
     ),
   }),

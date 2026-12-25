@@ -74,14 +74,8 @@ export class ComparisonReportService {
 
   /** Why a row names the entry points it does, or none. */
   private describeAffected(
-    {
-      address,
-      depth,
-      entryPoints,
-      frames = [],
-      movedOwnStack,
-    }: CallStackUpdate,
-    causes: ReadonlySet<string>,
+    { countedCause, depth, entryPoints, movedOwnStack }: CallStackUpdate,
+    label: (address: string) => string,
   ): string {
     if (movedOwnStack === true || entryPoints.length > 0) {
       return this.renderEntryPoints(entryPoints, movedOwnStack === true);
@@ -91,13 +85,9 @@ export class ComparisonReportService {
       return "none: depth unchanged";
     }
 
-    const cause = frames
-      .slice(frames.indexOf(address) + 1)
-      .findLast((frame) => causes.has(frame));
-
-    return cause === undefined
+    return countedCause === undefined
       ? "none: no stack moved because of it"
-      : `counted under ${this.formatName(this.comparisonItemsService.shortenAddress(cause))}`;
+      : `counted under ${label(countedCause)}`;
   }
 
   /** A depth, saying when the true one is at least that. */
@@ -266,7 +256,7 @@ export class ComparisonReportService {
 
     return [
       ...this.renderHeading(comparison, items, shown),
-      ...this.renderProjects(comparison, shown),
+      ...this.renderProjects(shown),
       ...this.renderEntryOnly(shown),
       ...this.renderNote(items.length - kept),
     ].join("\n\n");
@@ -283,14 +273,13 @@ export class ComparisonReportService {
   private renderProject(
     projectName: string,
     items: readonly ComparisonItem[],
-    causes: ReadonlySet<string>,
   ): string[] {
     const own = items.filter((item) => item.projectName === projectName);
     const stacks = own.filter((item) => item.kind === "stack");
 
     return [
       `### ${this.formatName(projectName)}`,
-      ...this.renderTables(own, causes),
+      ...this.renderTables(own),
       ...this.renderDetails(
         "Stacks, entry point first, unnamed callbacks left out",
         stacks.length,
@@ -300,22 +289,14 @@ export class ComparisonReportService {
   }
 
   /** A section for each project with rows or stacks to show. */
-  private renderProjects(
-    comparison: CallidescopeComparison,
-    shown: readonly ComparisonItem[],
-  ): string[] {
-    const causes = new Set(
-      comparison.updated.flatMap(({ address, entryPoints, movedOwnStack }) =>
-        movedOwnStack === true || entryPoints.length > 0 ? [address] : [],
-      ),
-    );
+  private renderProjects(shown: readonly ComparisonItem[]): string[] {
     const projects = this.listProjects(
       shown.filter(
         (item) => item.kind !== "entry" && item.kind !== "unresolved",
       ),
     );
 
-    return projects.flatMap((name) => this.renderProject(name, shown, causes));
+    return projects.flatMap((name) => this.renderProject(name, shown));
   }
 
   /** One chain of calls, the callables whose rows run down it in bold. */
@@ -359,10 +340,7 @@ export class ComparisonReportService {
   }
 
   /** One project's two tables, its rows named apart. */
-  private renderTables(
-    items: readonly ComparisonItem[],
-    causes: ReadonlySet<string>,
-  ): string[] {
+  private renderTables(items: readonly ComparisonItem[]): string[] {
     const changes = items.filter((item) => item.kind === "change");
     const updates = items.filter((item) => item.kind === "updated");
     const label = this.labelRows(items);
@@ -372,7 +350,6 @@ export class ComparisonReportService {
       ...this.renderUpdateTable(
         updates.map(({ update }) => update),
         label,
-        causes,
       ),
     ];
   }
@@ -383,7 +360,14 @@ export class ComparisonReportService {
     const parts = UNRESOLVED_TITLES.flatMap(([reason, title]) => {
       const names = unresolved
         .filter((item) => item.reason === reason)
-        .map((item) => `${this.formatName(item.address)} (${item.sides})`);
+        .map((item) => {
+          const where =
+            item.declaredBy === undefined
+              ? ""
+              : ` in ${this.formatName(item.declaredBy)}`;
+
+          return `${this.formatName(item.address)}${where} (${item.sides})`;
+        });
 
       return names.length === 0 ? [] : [`**${title}:** ${names.join(", ")}`];
     });
@@ -395,7 +379,6 @@ export class ComparisonReportService {
   private renderUpdateTable(
     updates: readonly CallStackUpdate[],
     label: (address: string) => string,
-    causes: ReadonlySet<string>,
   ): string[] {
     return this.renderTable(
       "Depth and breadth",
@@ -411,7 +394,7 @@ export class ComparisonReportService {
             ? ""
             : `${String(breadth.before)} → ${String(breadth.after)}`;
 
-        return `| ${label(address)} | ${depths} | ${breadths} | ${this.describeAffected(update, causes)} |`;
+        return `| ${label(address)} | ${depths} | ${breadths} | ${this.describeAffected(update, label)} |`;
       }),
     );
   }

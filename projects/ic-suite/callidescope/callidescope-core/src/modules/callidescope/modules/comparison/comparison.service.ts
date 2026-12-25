@@ -134,6 +134,47 @@ export class ComparisonService {
     return this.sort(changes, ({ depth }) => depth.value);
   }
 
+  /**
+   * The cause each callable on a moved stack is counted under: one whose stack
+   * moved the callable's own way, where there is one.
+   */
+  private listCountedCauses(
+    after: ComparisonSide,
+    before: ComparisonSide,
+    causes: ReadonlyMap<string, readonly string[]>,
+  ): Map<string, string> {
+    const moves = (entry: string): number =>
+      Math.sign(
+        Number(after.callables.get(entry)?.depth) -
+          Number(before.callables.get(entry)?.depth),
+      );
+    const stacks = [...causes.keys()]
+      .toSorted((first, second) => first.localeCompare(second))
+      .flatMap((cause) =>
+        (causes.get(cause) ?? []).map((entry) => ({ cause, entry })),
+      );
+    const counted = new Map<string, string>();
+    const agreeing = new Set<string>();
+
+    for (const { cause, entry } of stacks) {
+      const side = moves(entry) > 0 ? after : before;
+
+      for (const key of side.paths.get(entry) ?? []) {
+        const agrees = moves(key) === moves(entry);
+
+        if (!counted.has(key) || (agrees && !agreeing.has(key))) {
+          counted.set(key, String(after.callables.get(cause)?.address));
+        }
+
+        if (agrees) {
+          agreeing.add(key);
+        }
+      }
+    }
+
+    return counted;
+  }
+
   /** The path that shows the stack through a callable, and where it starts. */
   private listFrames(
     side: ComparisonSide,
@@ -159,6 +200,7 @@ export class ComparisonService {
     scope: ReadonlySet<string>,
   ): CallStackUpdate[] {
     const causes = this.listCauses(after, before, scope);
+    const counted = this.listCountedCauses(after, before, causes);
     const keys = new Set([...after.callables.keys(), ...causes.keys()]);
     const updates = [...keys].flatMap((key): CallStackUpdate[] => {
       const now = after.callables.get(key);
@@ -177,6 +219,8 @@ export class ComparisonService {
         return [];
       }
 
+      const countedCause = moved === undefined ? counted.get(key) : undefined;
+
       return [
         {
           address: now.address,
@@ -186,6 +230,7 @@ export class ComparisonService {
           ...(now.depth === then.depth
             ? {}
             : {
+                ...(countedCause === undefined ? {} : { countedCause }),
                 depth: {
                   after: this.toDepth(now),
                   before: this.toDepth(then),

@@ -111,7 +111,7 @@ describe(ComparisonReportService, () => {
     expect(markdown).toMatchInlineSnapshot(`
       "**Call stacks:** 2 created · 1 deleted · 1 deeper · 1 shallower · 1 wider · 1 narrower · 1 now an entry point · 1 no longer an entry point
 
-      _An entry point is a function a stack starts at. Depth is the calls down its longest chain, "at least" when one could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._
+      _An entry point is a function a stack starts at. Depth counts the functions on its longest chain, itself included, "at least" when a call could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._
 
       **Entry points not found:** <code>src/a.ts#Maker.lost</code> (before only), <code>src/a.ts#Maker.gone</code> (after only)
 
@@ -252,6 +252,24 @@ describe(ComparisonReportService, () => {
     );
   });
 
+  it("keeps two projects' declarations of one address apart", () => {
+    const gone = { address: "a.ts#gone", kind: "not-found" as const };
+
+    expect(
+      service.render({
+        comparison: {
+          ...EMPTY,
+          unresolved: [
+            { ...gone, projectName: "x", side: "before" },
+            { ...gone, projectName: "y", side: "after" },
+          ],
+        },
+      }),
+    ).toBe(
+      "**Entry points not found:** <code>a.ts#gone</code> in <code>x</code> (before only), <code>a.ts#gone</code> in <code>y</code> (after only)",
+    );
+  });
+
   it("says how many entry points the deeper and shallower rows affected", () => {
     const deeper = { after: depth(3), before: depth(2) };
     const markdown = service.render({
@@ -277,17 +295,12 @@ describe(ComparisonReportService, () => {
 
   it("never leaves the entry points affected blank", () => {
     const deeper = { after: depth(3), before: depth(2) };
-    const frames = ["a.ts#top", "a.ts#above", "a.ts#cause"];
     const markdown = service.render({
       comparison: {
         ...EMPTY,
         updated: [
-          update("a.ts#cause", {
-            depth: deeper,
-            entryPoints: ["a.ts#top"],
-            frames,
-          }),
-          update("a.ts#above", { depth: deeper, frames }),
+          update("a.ts#cause", { depth: deeper, entryPoints: ["a.ts#top"] }),
+          update("a.ts#above", { countedCause: "a.ts#cause", depth: deeper }),
           update("a.ts#alone", { depth: deeper }),
           update("a.ts#wide", { breadth: { after: 2, before: 1 } }),
           update("a.ts#own", { depth: deeper, movedOwnStack: true }),
@@ -363,7 +376,7 @@ describe(ComparisonReportService, () => {
     });
 
     expect(markdown).toContain(
-      '_An entry point is a function a stack starts at. Depth is the calls down its longest chain, "at least" when one could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._',
+      '_An entry point is a function a stack starts at. Depth counts the functions on its longest chain, itself included, "at least" when a call could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._',
     );
   });
 
