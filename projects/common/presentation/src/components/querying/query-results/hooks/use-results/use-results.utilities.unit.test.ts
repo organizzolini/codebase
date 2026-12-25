@@ -92,6 +92,30 @@ describe("use-results utilities", () => {
       });
     });
 
+    it("waits for a heading not drawn yet, though nothing is being read", () => {
+      const heading = document.body.firstElementChild ?? document.body;
+      heading.remove();
+      scrollBackWhenRead("color/red", client);
+      vi.advanceTimersByTime(200);
+
+      document.body.append(heading);
+      vi.advanceTimersByTime(200);
+
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({
+        block: "nearest",
+      });
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("stops looking for a heading that is never drawn", () => {
+      scrollBackWhenRead("color/gone", client);
+
+      vi.advanceTimersByTime(11_000);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
     it("does not wait forever", () => {
       ask("never");
       scrollBackWhenRead("color/red", client);
