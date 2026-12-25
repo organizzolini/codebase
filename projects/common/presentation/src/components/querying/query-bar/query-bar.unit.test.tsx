@@ -1389,7 +1389,7 @@ describe(QueryBar, () => {
       await expect(isDisabled(/^Odd/u)).resolves.toBe(true);
       await expect(isDisabled(/^Even/u)).resolves.toBe(false);
       expect(screen.getByRole("status").textContent).toBe(
-        "Filter limit reached for this grouping: 1.",
+        "Most this grouping takes: filters 1.",
       );
     });
   });

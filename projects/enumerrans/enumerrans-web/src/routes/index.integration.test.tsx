@@ -138,7 +138,13 @@ describe("index", () => {
     await renderNumbersRoute(
       link({ grouping: { filters: ["parity/even"], levels: ["parity"] } }),
       (api) => {
-        api.limits = { filterNodes: 64, groupingFilters: 1 };
+        api.limits = {
+          filterNodes: 64,
+          groupingFilters: 1,
+          groupingLevels: 8,
+          selectingAttributes: 128,
+          sortingLevels: 8,
+        };
       },
     );
     const strip = await screen.findByRole("group", { name: "Group" });

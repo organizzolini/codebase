@@ -169,7 +169,13 @@ describe(CatalogService, () => {
       "relevance",
       "count",
     ]);
-    expect(limits).toStrictEqual({ filterNodes: 64, groupingFilters: 64 });
+    expect(limits).toStrictEqual({
+      filterNodes: 64,
+      groupingFilters: 64,
+      groupingLevels: 8,
+      selectingAttributes: 128,
+      sortingLevels: 8,
+    });
   });
 
   it.each([

@@ -4,6 +4,9 @@ query Limits {
     limits {
       filterNodes
       groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
     }
   }
 }

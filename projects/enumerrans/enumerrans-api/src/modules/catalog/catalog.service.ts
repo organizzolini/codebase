@@ -14,7 +14,10 @@ import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
+  GROUPING_MAXIMUM_LEVELS,
   QueryStrip,
+  SELECTING_MAXIMUM_ATTRIBUTES,
+  SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 
 import { ViewsService } from "../requests/modules/views/views.service";
@@ -127,6 +130,9 @@ export class CatalogService {
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
+        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingLevels: SORTING_MAXIMUM_LEVELS,
       },
       measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
         icon,

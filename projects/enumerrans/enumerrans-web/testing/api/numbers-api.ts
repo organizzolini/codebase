@@ -256,7 +256,13 @@ export function serveNumbersApi(): NumbersApi {
       return release;
     },
     levelRequests: [],
-    limits: { filterNodes: 64, groupingFilters: 64 },
+    limits: {
+      filterNodes: 64,
+      groupingFilters: 64,
+      groupingLevels: 8,
+      selectingAttributes: 128,
+      sortingLevels: 8,
+    },
     numberRequests: [],
     numbersRequests: [],
     recover: () => {
