@@ -92,9 +92,13 @@ The object types every query API answers with: `Heading`, `HeadingMetric`,
 
 From `@codebase/interface/attributes`, `Attributes` answers everything a query
 can name in one read: each `Attribute` (a `CatalogAttribute` that also says its
-`parent` field, `section`, `icon`, `link`, `count`, `value`, the defaults and
-whether it is disabled or required), each `AttributeMetric` and the limits.
-An attribute is a field or a value of one, so `parent` is all the tree there is.
+`parent`, `section`, `icon`, `link`, `count`, `value`, the defaults and whether
+it is disabled or required), each `AttributeMetric` and the limits.
+An `Attribute` may also say its `parents` (each with its `order` there), what it
+`implies`, its `valueType`, what may be done with it, its `groupingSteps` and its
+`defaultFilter`; these are nullable until every API fills them in.
+`expandRoots`, also exported from `@codebase/interface`, replaces a root (no
+parents, and named in others') in grouping or sorting levels with its attributes.
 These have their own entry because NestJS adds every
 type a registered class refers to into the schema, used or not.
 
