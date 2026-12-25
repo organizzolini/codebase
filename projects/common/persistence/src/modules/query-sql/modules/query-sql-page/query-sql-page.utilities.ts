@@ -43,14 +43,14 @@ export async function compilePage(
       term,
     })),
   ];
-  const { columns, keys, own } = selectTerms(sorted, query.columns, {
+  const { columns, keys, read } = selectTerms(sorted, query.columns, {
     binder,
     id: map.items.id,
   });
   const request = { ...query.page, binder, keys, source: `"sorting"` };
   const { clauses, total } = map.paging?.(request) ?? offsetPaging(request);
   const join =
-    own.length === 0 ? "" : `\nleft join "sorting" as s on s."id" = p."id"`;
+    read.length === 0 ? "" : `\nleft join "sorting" as s on s."id" = p."id"`;
   const statements = [
     ...binder.expressions,
     `"sorting" as (select ${columns.join(", ")} from ${map.items.from} where ${conditions.join(" and ")})`,
@@ -60,7 +60,7 @@ export async function compilePage(
   return {
     sort: [`p."position"`, `p."id"`],
     sql: `with ${statements.join(",\n")}
-select t."total", p."id"${own.join("")}
+select t."total", p."id"${read.join("")}
 from (select (${total})::integer as "total") as t
 left join "pagination" as p on true${join}`,
   };
@@ -98,7 +98,7 @@ function selectTerms(
   sorted: readonly (Omit<QuerySqlSortKey, "name"> & { term: string })[],
   own: QuerySqlPageQuery["columns"],
   { binder, id }: { binder: QuerySqlBinder; id: string },
-): { columns: string[]; keys: QuerySqlSortKey[]; own: string[] } {
+): { columns: string[]; keys: QuerySqlSortKey[]; read: string[] } {
   // Each a term and its name in "sorting".
   const selected: [string, string][] = [[id, `"id"`]];
   const keys = sorted.map(({ direction, field, term }) => {
@@ -122,7 +122,7 @@ function selectTerms(
   return {
     columns: selected.map(([term, name]) => `${term} as ${name}`),
     keys,
-    own: read,
+    read,
   };
 }
 
