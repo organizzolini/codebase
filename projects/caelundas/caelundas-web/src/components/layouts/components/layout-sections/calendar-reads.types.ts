@@ -6,8 +6,8 @@ import type {
   FilterRule,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
-import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { ChosenMetrics } from "../layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { TableColumn } from "./components/layout-database-table/layout-database-table.types";
 
 // 🏷️ Types

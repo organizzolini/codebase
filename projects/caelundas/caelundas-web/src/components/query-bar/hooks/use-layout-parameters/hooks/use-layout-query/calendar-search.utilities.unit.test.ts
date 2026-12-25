@@ -41,18 +41,13 @@ const KEY_PARAMETERS: readonly {
   {
     change: { select: ["start"] },
     name: "select",
-    reads: ["table"],
+    reads: ["table", ...METRIC_LAYOUTS],
   },
   { change: { page: 2 }, name: "page", reads: ["table"] },
   { change: { size: 250 }, name: "size", reads: ["table"] },
   {
     change: { display: ["colors", "compare"] },
     name: "compare",
-    reads: METRIC_LAYOUTS,
-  },
-  {
-    change: { select: ["events"] },
-    name: "select",
     reads: METRIC_LAYOUTS,
   },
 ];

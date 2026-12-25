@@ -4,6 +4,7 @@ import { createTestQueryClient } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { facetValue } from "../../../../../testing/calendar/calendar-builders";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
+import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { toDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import {
@@ -33,7 +34,7 @@ describe("calendar reads", () => {
     it("reads the filter in both forms, the grouping, and the events' days", () => {
       const queries = resolveQueries(
         { filter: [dateRule("2026-03-15")], layout: "table" },
-        { facets: [], read: READ },
+        { catalog: CATALOG, facets: [], read: READ },
       );
 
       expect(queries.effectiveFilter).toStrictEqual([]);
@@ -95,18 +96,24 @@ describe("calendar reads", () => {
         ],
         group: [["sign", "nope"]],
         layout: "table",
-        select: ["name", "sign", "hidden_select", "unknown"],
+        select: ["name", "sign", "hidden_select", "unknown", "event-type"],
         sort: [
           { field: "sign", order: "ASCENDING" },
           { field: "sign-portion_whole", order: "ASCENDING" },
           { field: "unknown", order: "ASCENDING" },
           { field: "count", order: "DESCENDING" },
+          { field: "event-type", order: "ASCENDING" },
         ],
       };
 
-      const queries = resolveQueries(search, { facets, read: READ });
+      const queries = resolveQueries(search, {
+        catalog: CATALOG,
+        facets,
+        read: READ,
+      });
       const inputs = resolveTreeInputs(search, {
         anchor: ANCHOR,
+        catalog: CATALOG,
         chosen: { metrics: ["events"], readMetrics: ["events"] },
         facets,
         filter: queries.filter,
@@ -132,14 +139,14 @@ describe("calendar reads", () => {
       expect(queries.selected.sort).toStrictEqual(search.sort);
       expect(queries.selected.select).toStrictEqual({
         columns: ["name"],
-        tags: ["sign", "hidden_select", "unknown"],
+        tags: ["sign", "hidden_select", "unknown", "event-type"],
       });
       expect(inputs.sort).toStrictEqual(search.sort);
       expect(inputs.table.columnIds).toStrictEqual(search.select);
       expect(queries.grouping).toStrictEqual(search.group);
     });
 
-    it("leaves a metric sort out of the events read, which the API refuses there", () => {
+    it("leaves a metric sort out of the events and groups read, which the client orders by", () => {
       const sort: CalendarSearch["sort"] = [
         { field: "events", order: "DESCENDING" },
         { field: "unknown_tag", order: "ASCENDING" },
@@ -147,12 +154,13 @@ describe("calendar reads", () => {
 
       const queries = resolveQueries(
         { layout: "totals", sort },
-        { facets: [], read: READ },
+        { catalog: CATALOG, facets: [], read: READ },
       );
       const inputs = resolveTreeInputs(
         { layout: "totals", sort },
         {
           anchor: ANCHOR,
+          catalog: CATALOG,
           chosen: { metrics: ["events"], readMetrics: ["events"] },
           facets: [],
           filter: null,
@@ -161,7 +169,7 @@ describe("calendar reads", () => {
       );
 
       expect(queries.selected.sort).toStrictEqual([sort[1]]);
-      expect(inputs.sort).toStrictEqual(sort);
+      expect(inputs.sort).toStrictEqual([sort[1]]);
     });
   });
 
@@ -171,6 +179,7 @@ describe("calendar reads", () => {
     it("carries the metrics chosen, and none for a layout that has none", () => {
       const context = {
         anchor: ANCHOR,
+        catalog: CATALOG,
         facets: [],
         filter: null,
         grouping: GROUPING,
@@ -191,6 +200,7 @@ describe("calendar reads", () => {
         { filter: [dateRule("2026-03-15", "2026-03-20")], layout: "totals" },
         {
           anchor: ANCHOR,
+          catalog: CATALOG,
           chosen: CHOSEN,
           facets: [],
           filter: null,
@@ -205,7 +215,7 @@ describe("calendar reads", () => {
   describe(readEvents, () => {
     const SELECTED = resolveQueries(
       { layout: "calendar-week" },
-      { facets: [], read: READ },
+      { catalog: CATALOG, facets: [], read: READ },
     ).selected;
 
     it.each([
@@ -271,7 +281,7 @@ describe("calendar reads", () => {
           layout: "table",
           select: ["name", "body"],
         },
-        { facets: [], read: READ },
+        { catalog: CATALOG, facets: [], read: READ },
       );
       const read = await readEvents(
         client,

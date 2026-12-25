@@ -12,7 +12,6 @@ import {
   groupSchema,
   MAXIMUM_DAYS,
   MAXIMUM_ENTRIES,
-  METRIC_SORT_PATTERN,
   PAGE_SIZES,
   sortSchema,
 } from "../../../../query-string.constants";
@@ -21,7 +20,7 @@ import {
   findUnofferedPeriod,
 } from "../../../use-group-query/event-group-layouts.utilities";
 import { layoutNameSchema } from "../../layout-names.constants";
-import { isMetricLayout, isYearBounded } from "../../layout-names.utilities";
+import { isYearBounded } from "../../layout-names.utilities";
 
 import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
@@ -219,12 +218,10 @@ function findLayoutFaults({
   filter,
   group,
   layout,
-  sort,
 }: Readonly<{
   filter?: readonly FilterRule[] | undefined;
   group?: readonly (readonly string[])[] | undefined;
   layout?: LayoutName | undefined;
-  sort?: readonly { field: string }[] | undefined;
 }>): { message: string; path: string }[] {
   const faults: { message: string; path: string }[] = [];
   const isDated = group?.some((level) =>
@@ -240,16 +237,6 @@ function findLayoutFaults({
     faults.push({
       message: "The layout does not offer this period.",
       path: "group",
-    });
-  }
-
-  if (
-    !isMetricLayout(layout) &&
-    sort?.some(({ field }) => METRIC_SORT_PATTERN.test(field))
-  ) {
-    faults.push({
-      message: "This layout cannot sort by a metric.",
-      path: "sort",
     });
   }
 

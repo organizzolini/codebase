@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { SORT_SIGNS } from "../../../../../layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
+import { useMetricCatalog } from "../../../use-metric-catalog/use-metric-catalog";
 
 import { NO_RANK } from "./use-metric-compare.constants";
 import { getSortMetric } from "./use-metric-compare.utilities";
@@ -25,6 +26,7 @@ export function useMetricCompare(
   const { compareNatural, findMetricValue } = readers;
 
   // 🪝 Hooks
+  const { catalog } = useMetricCatalog();
 
   // 🏗 Setup
 
@@ -48,7 +50,7 @@ export function useMetricCompare(
     ): number => {
       const [left, right] = pair;
       const sign = SORT_SIGNS[sort.order];
-      const metric = getSortMetric(sort);
+      const metric = getSortMetric(catalog, sort);
 
       if (metric !== undefined) {
         const [first, second] = [
@@ -69,7 +71,7 @@ export function useMetricCompare(
 
       return sign * compareNatural(left.rank ?? NO_RANK, right.rank ?? NO_RANK);
     },
-    [compareNatural, readValue],
+    [catalog, compareNatural, readValue],
   );
 
   /**

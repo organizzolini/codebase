@@ -5,12 +5,13 @@ import {
   periodDates,
   snapDates,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
+import { dropMetricSorts } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { toLayoutViewSearch } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   readDates,
   toDatesSearch,
 } from "../../../../components/date-facet/date-facet.utilities";
-import { METRIC_SORT_PATTERN } from "../../../../query-string.constants";
 import { toAllDayDisplay } from "../../../../query-string.utilities";
 import { toOfferedGrouping } from "../../../use-group-query/event-group-layouts.utilities";
 import {
@@ -18,7 +19,7 @@ import {
   readOpeningLayout,
 } from "../../layout-names.utilities";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../layout-names.types";
 import type { CalendarSearch, QueryParameters } from "./calendar-search.types";
 import type {
@@ -35,6 +36,7 @@ import type {
 export function useLayoutQuery(): UseLayoutQueryResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { catalog } = useMetricCatalog();
   const value = useSearch({
     from: "/",
     select: ({ display, filter, layout }) =>
@@ -59,7 +61,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
         // And without what it cannot draw: periods and metric sorts.
         ...(change.layout === undefined
           ? {}
-          : toLayoutDrawing(previous, change.layout)),
+          : toLayoutDrawing(previous, change.layout, catalog)),
         ...("layout" in change &&
           toLayoutViewSearch(previous.layout, change.layout)),
         ...change,
@@ -104,16 +106,6 @@ function toDaysSearch(
     : toDatesSearch(previous, snapped);
 }
 
-/** The sorts a layout can draw: a metric's only where metrics are. */
-function toDrawnSorts(
-  sort: readonly SortLevelInput[],
-  layout: LayoutName,
-): readonly SortLevelInput[] {
-  return isMetricLayout(layout)
-    ? sort
-    : sort.filter(({ field }) => !METRIC_SORT_PATTERN.test(field));
-}
-
 /** The list, else none for an empty one. */
 function toKept<TList extends readonly unknown[]>(
   list: TList,
@@ -125,11 +117,16 @@ function toKept<TList extends readonly unknown[]>(
 function toLayoutDrawing(
   { group, sort }: Readonly<CalendarSearch>,
   layout: LayoutName,
+  catalog: Readonly<MetricCatalog>,
 ): Pick<QueryParameters, "group" | "sort"> {
   // A key the link never named is not written.
   return {
     ...(group && { group: toKept(toOfferedGrouping(group, layout)) }),
-    ...(sort && { sort: toKept(toDrawnSorts(sort, layout)) }),
+    ...(sort && {
+      sort: toKept(
+        isMetricLayout(layout) ? sort : dropMetricSorts(catalog, sort),
+      ),
+    }),
   };
 }
 

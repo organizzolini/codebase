@@ -8,11 +8,7 @@ import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
 } from "../../../../query-string.constants";
-import {
-  readDisplay,
-  readSelectedColumns,
-  readSelectedMetrics,
-} from "../../../../query-string.utilities";
+import { readDisplay } from "../../../../query-string.utilities";
 import { DERIVED_GROUPS } from "../../../use-group-query/event-groups.constants";
 import {
   isMetricLayout,
@@ -178,15 +174,14 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
     ...read,
     // Only colors on the table and comparing on a metric layout are read.
     colors: isTable ? readDisplay(read.display).colors : undefined,
-    columns: isTable ? readSelectedColumns(read.select) : undefined,
     compare: isMetric ? readDisplay(read.display).compare : undefined,
     display: undefined,
     fold: undefined,
     layout,
-    metrics: isMetric ? readSelectedMetrics(read.select) : undefined,
     open: undefined,
     page: isTable ? read.page : undefined,
-    select: undefined,
+    // Whole, as only the metrics table tells its columns from its metrics.
+    select: isTable || isMetric ? read.select : undefined,
     size: isTable ? read.size : undefined,
   });
 }

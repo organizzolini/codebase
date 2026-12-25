@@ -1,7 +1,6 @@
 import { LayoutGroupsProvider } from "../layout-groups-provider/layout-groups-provider";
 
 import { EventQueryProvider } from "./components/event-query-provider/event-query-provider";
-import { MetricCatalogProvider } from "./components/metric-catalog-provider/metric-catalog-provider";
 import { TagIconsProvider } from "./components/tag-icons-provider/tag-icons-provider";
 import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
@@ -38,7 +37,7 @@ export interface CalendarProvidersProperties {
 // 🧩 Component
 
 /**
- * Wraps the calendar in metric, icon, group, and query providers.
+ * Wraps the calendar in icon, group, and query providers.
  */
 export function CalendarProviders(
   properties: Readonly<CalendarProvidersProperties>,
@@ -73,31 +72,29 @@ export function CalendarProviders(
       className={className}
       data-testid="calendar-providers"
     >
-      <MetricCatalogProvider className="contents">
-        <TagIconsProvider
+      <TagIconsProvider
+        className="contents"
+        facets={facets}
+      >
+        <LayoutGroupsProvider
           className="contents"
-          facets={facets}
+          onOpenChange={opening.onChange}
+          open={opening.value}
         >
-          <LayoutGroupsProvider
+          <EventQueryProvider
             className="contents"
-            onOpenChange={opening.onChange}
-            open={opening.value}
+            fields={fields}
+            filter={filter}
+            layout={layout}
+            onFilterChange={onFilterChange}
+            onGroupingChange={onGroupingChange}
+            onSortChange={onSortChange}
+            sort={sort}
           >
-            <EventQueryProvider
-              className="contents"
-              fields={fields}
-              filter={filter}
-              layout={layout}
-              onFilterChange={onFilterChange}
-              onGroupingChange={onGroupingChange}
-              onSortChange={onSortChange}
-              sort={sort}
-            >
-              {children}
-            </EventQueryProvider>
-          </LayoutGroupsProvider>
-        </TagIconsProvider>
-      </MetricCatalogProvider>
+            {children}
+          </EventQueryProvider>
+        </LayoutGroupsProvider>
+      </TagIconsProvider>
     </div>
   );
 }
