@@ -16,7 +16,7 @@ import type {
   QueryPageRead,
   QueryReadKey,
   QueryReadSettings,
-} from "./query-read.types";
+} from "./use-query-read.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions

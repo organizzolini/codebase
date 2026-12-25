@@ -1,7 +1,7 @@
 import { toLevelPage } from "../../../query-link/query-link.utilities";
+import { useQueryRead } from "../../hooks/use-query-read/use-query-read";
+import { toRowsRead } from "../../hooks/use-query-read/use-query-read.utilities";
 import { LevelFooter } from "../level-footer/level-footer";
-import { QueryRead } from "../query-read/query-read";
-import { toRowsRead } from "../query-read/query-read.utilities";
 
 import { ResultsEntries } from "./components/results-entries/results-entries";
 
@@ -43,9 +43,35 @@ export function ResultsView<TRow>(
   const { defaultPageSize, layout, value } = settings;
 
   // 🪝 Hooks
+  const { data, error, isLoading, retry, total } = useQueryRead(
+    toRowsRead(toLevelPage(value, path, defaultPageSize), settings, path),
+    onTotal,
+  );
 
   // 🏗 Setup
-  const level = toLevelPage(value, path, defaultPageSize);
+  // A failed page draws none of the last one.
+  const content = (
+    <>
+      {error === undefined && data !== undefined ? (
+        <ResultsEntries
+          path={path}
+          rows={data.rows}
+          settings={settings}
+        />
+      ) : null}
+      <LevelFooter
+        error={error}
+        holds="rows"
+        isGrouped={path.length > 0}
+        isLoading={isLoading}
+        onRetry={retry}
+        path={path}
+        settings={settings}
+        title={title}
+        total={total}
+      />
+    </>
+  );
 
   // 💪 Handlers
 
@@ -54,47 +80,14 @@ export function ResultsView<TRow>(
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return (
-    <QueryRead
-      onTotal={onTotal}
-      options={toRowsRead(level, settings, path)}
+  return layout === "table" ? (
+    content
+  ) : (
+    <div
+      className={className}
+      data-testid="results-view"
     >
-      {({ data, error, isLoading, retry, total }) => {
-        // A failed page draws none of the last one.
-        const content = (
-          <>
-            {error === undefined && data !== undefined ? (
-              <ResultsEntries
-                path={path}
-                rows={data.rows}
-                settings={settings}
-              />
-            ) : null}
-            <LevelFooter
-              error={error}
-              holds="rows"
-              isGrouped={path.length > 0}
-              isLoading={isLoading}
-              onRetry={retry}
-              path={path}
-              settings={settings}
-              title={title}
-              total={total}
-            />
-          </>
-        );
-
-        return layout === "table" ? (
-          content
-        ) : (
-          <div
-            className={className}
-            data-testid="results-view"
-          >
-            {content}
-          </div>
-        );
-      }}
-    </QueryRead>
+      {content}
+    </div>
   );
 }

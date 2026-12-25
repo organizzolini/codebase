@@ -9,8 +9,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serveReads, withClient } from "../../query-results.fixtures";
 
-import { QueryRead } from "./query-read";
-import { toRowsOptions } from "./query-read.utilities";
+import { useQueryRead } from "./use-query-read";
+import { toRowsOptions } from "./use-query-read.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { ReactNode } from "react";
@@ -32,24 +32,19 @@ function Reading(properties: Readonly<ReadingProperties>): ReactNode {
   const { change, onTotal, path = "a/b", reads } = properties;
   const value: QueryState = { display: [], layout: "list", ...change };
 
+  const { data, error, isLoading, retry, total } = useQueryRead(
+    toRowsOptions({ noun: "items", readRows: reads.readRows, value }, [path]),
+    onTotal,
+  );
+
   return (
-    <QueryRead
-      onTotal={onTotal}
-      options={toRowsOptions(
-        { noun: "items", readRows: reads.readRows, value },
-        [path],
-      )}
+    <button
+      onClick={retry}
+      type="button"
     >
-      {({ data, error, isLoading, retry, total }) => (
-        <button
-          onClick={retry}
-          type="button"
-        >
-          {data?.rows[0]?.id ?? "none"} {error?.message ?? "fine"}{" "}
-          {isLoading ? "loading" : "idle"} {total ?? "uncounted"}
-        </button>
-      )}
-    </QueryRead>
+      {data?.rows[0]?.id ?? "none"} {error?.message ?? "fine"}{" "}
+      {isLoading ? "loading" : "idle"} {total ?? "uncounted"}
+    </button>
   );
 }
 
@@ -82,7 +77,7 @@ function shown(): string {
   return screen.getByRole("button").textContent;
 }
 
-describe(QueryRead, () => {
+describe(useQueryRead, () => {
   it("reads, then holds the answer and tells its total", async () => {
     const onTotal = vi.fn<(total: number) => void>();
 

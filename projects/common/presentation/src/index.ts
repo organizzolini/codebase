@@ -71,11 +71,11 @@ export type {
   QueryPageRead,
   QueryReadKey,
   QueryReadSettings,
-} from "./components/querying/query-results/components/query-read/query-read.types";
+} from "./components/querying/query-results/hooks/use-query-read/use-query-read.types";
 export {
   toLevelOptions,
   toRowsOptions,
-} from "./components/querying/query-results/components/query-read/query-read.utilities";
+} from "./components/querying/query-results/hooks/use-query-read/use-query-read.utilities";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
 export * from "./components/querying/query-results/query-results";
