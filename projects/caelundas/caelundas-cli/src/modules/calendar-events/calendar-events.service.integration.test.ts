@@ -17,19 +17,19 @@ import {
 } from "@codebase/caelundas-db";
 import { LoggerModule } from "@codebase/observability";
 
+import { attributeRepository } from "../../../testing/support/attribute-repository";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startCaelundasDatabase,
 } from "../../../testing/support/database";
 import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
-import { tagRepository } from "../../../testing/support/tag-repository";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
-import { TagMetadataService } from "./modules/tags/modules/tag-metadata/tag-metadata.service";
-import { TagsService } from "./modules/tags/tags.service";
-import { tagSlug } from "./modules/tags/tags.utilities";
+import { AttributesService } from "./modules/attributes/attributes.service";
+import { attributeSlug } from "./modules/attributes/attributes.utilities";
+import { AttributeMetadataService } from "./modules/attributes/modules/attribute-metadata/attribute-metadata.service";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -71,7 +71,7 @@ function tagged(
 /** Two minutes: one upsert of over a batch of events took 23 s on a loaded CI run (temporary). */
 const BULK_UPSERT_TIMEOUT_MILLISECONDS = 120_000;
 
-/** Every upsert refreshes the tag trees, over twenty seconds on a loaded CI run. */
+/** Every upsert refreshes the attribute trees, over twenty seconds on a loaded CI run. */
 const UPSERT_TIMEOUT_MILLISECONDS = 60_000;
 
 describe(
@@ -81,7 +81,7 @@ describe(
     let database: DatabaseTestingModule;
     let service: CalendarEventsService;
     let repository: Repository<CalendarEvent>;
-    let tags: Repository<Attribute>;
+    let attributes: Repository<Attribute>;
 
     beforeAll(async () => {
       database = await startCaelundasDatabase([
@@ -90,7 +90,7 @@ describe(
       ]);
       service = database.module.get(CalendarEventsService);
       repository = database.repository(CalendarEvent);
-      tags = database.repository(Attribute);
+      attributes = database.repository(Attribute);
     }, DATABASE_TIMEOUT_MILLISECONDS);
 
     afterEach(() => {
@@ -149,7 +149,7 @@ describe(
       ]);
     });
 
-    it("refreshes the tag trees the API reads after every upsert", async () => {
+    it("refreshes the attribute trees the API reads after every upsert", async () => {
       expect.hasAssertions();
 
       await service.upsert(
@@ -208,7 +208,7 @@ describe(
       return bulkUpsert;
     };
 
-    it("skips the tag trees refresh when told to, and refreshes on request", async () => {
+    it("skips the attribute trees refresh when told to, and refreshes on request", async () => {
       const databaseService = database.module.get(CaelundasDatabaseService);
       const refresh = vi.spyOn(databaseService, "refreshViews");
       refresh.mockClear();
@@ -216,18 +216,20 @@ describe(
       await service.upsert(
         [event("No Refresh", "2031-01-01T00:00:00Z")],
         philadelphia,
-        { refreshTagTrees: false },
+        {
+          refreshAttributeTrees: false,
+        },
       );
 
       expect(refresh).not.toHaveBeenCalled();
 
-      await service.refreshTagTrees();
+      await service.refreshAttributeTrees();
 
       expect(refresh).toHaveBeenCalledExactlyOnceWith(expect.anything());
     });
 
     it(
-      "refreshes the tag trees once per upsert, after the last batch is written",
+      "refreshes the attribute trees once per upsert, after the last batch is written",
       async () => {
         expect.hasAssertions();
 
@@ -239,7 +241,7 @@ describe(
       BULK_UPSERT_TIMEOUT_MILLISECONDS,
     );
 
-    it("keeps the committed events and their tags when the tag trees refresh fails", async () => {
+    it("keeps the committed events and their attributes when the attribute trees refresh fails", async () => {
       expect.hasAssertions();
 
       vi.spyOn(
@@ -256,7 +258,9 @@ describe(
       await expect(repository.countBy({ name: "Rolled back" })).resolves.toBe(
         1,
       );
-      await expect(tags.countBy({ name: "rolled back tag" })).resolves.toBe(1);
+      await expect(
+        attributes.countBy({ name: "rolled back tag" }),
+      ).resolves.toBe(1);
     });
 
     it("stores an instant as a timestamptz and reads it back as a UTC moment", async () => {
@@ -366,8 +370,11 @@ describe(
       });
       const own = rows
         .filter(({ summary }) => summary === "Shared title")
-        .map(({ tags }) =>
-          tags.filter((tag) => tag === "boundary only" || tag === "span only"),
+        .map(({ attributes }) =>
+          attributes.filter(
+            (attribute) =>
+              attribute === "boundary only" || attribute === "span only",
+          ),
         );
 
       expect(own).toHaveLength(2);
@@ -417,28 +424,28 @@ describe(
             .getCount(),
         ).resolves.toBe(BULK_COUNT);
 
-        // Later upserts refresh the tag trees, whose cost grows with the rows.
+        // Later upserts refresh the attribute trees, whose cost grows with the rows.
         await repository.delete({ name: Like("Bulk %") });
       },
       BULK_UPSERT_TIMEOUT_MILLISECONDS,
     );
 
-    describe("tags", () => {
-      /** Saves a tag; `key` is overridden to let the guards, not the unique key, refuse a repeat. */
-      async function tag(
+    describe("attributes", () => {
+      /** Saves an attribute; `key` is overridden to let the guards, not the unique key, refuse a repeat. */
+      async function attribute(
         name: string,
         parent?: Attribute,
         key?: string,
       ): Promise<Attribute> {
-        return tagRepository(database.dataSource).save({
+        return attributeRepository(database.dataSource).save({
           key,
           name,
           parent,
-          slug: tagSlug(name),
+          slug: attributeSlug(name),
         });
       }
 
-      /** The names of the tags the tag trees hold above (or beneath) `node`, itself included, after refreshing it. */
+      /** The names of the attributes the attribute trees hold above (or beneath) `node`, itself included, after refreshing it. */
       async function treeOf(
         node: Attribute,
         direction: "ancestors" | "descendants",
@@ -460,7 +467,7 @@ describe(
 
       /** The name of the root above the one node named `name`. */
       async function rootOf(name: string): Promise<string | undefined> {
-        const [node] = await tags.findBy({ name });
+        const [node] = await attributes.findBy({ name });
         if (node === undefined) {
           return undefined;
         }
@@ -473,13 +480,13 @@ describe(
         return rows[0]?.name;
       }
 
-      it("resolves ancestors and descendants through the tag trees", async () => {
+      it("resolves ancestors and descendants through the attribute trees", async () => {
         expect.hasAssertions();
 
-        const type = await tag("Tree type");
-        const aspect = await tag("Tree aspect", type);
-        const major = await tag("Tree major", aspect);
-        await tag("Tree minor", aspect);
+        const type = await attribute("Tree type");
+        const aspect = await attribute("Tree aspect", type);
+        const major = await attribute("Tree major", aspect);
+        await attribute("Tree minor", aspect);
 
         const ancestors = await treeOf(major, "ancestors");
         const descendants = await treeOf(aspect, "descendants");
@@ -503,7 +510,7 @@ describe(
           [tagged("Rooted", "2026-05-10T00:00:00Z", ["rooted a", "rooted b"])],
           philadelphia,
         );
-        const roots = await tags.find({
+        const roots = await attributes.find({
           order: { name: "ASC" },
           where: { name: In(["rooted a", "rooted b"]) },
         });
@@ -518,7 +525,7 @@ describe(
         expect(edges).toBe(0);
       });
 
-      it("replaces an event's tags when a re-run changes them", async () => {
+      it("replaces an event's attributes when a re-run changes them", async () => {
         expect.hasAssertions();
 
         const start = "2026-06-10T00:00:00Z";
@@ -537,12 +544,12 @@ describe(
           start: moment.utc(start),
         });
 
-        expect(rows.map(({ summary, tags }) => [summary, tags])).toStrictEqual([
-          ["Changed tags", ["Perfective", "added", "kept"]],
-        ]);
+        expect(
+          rows.map(({ attributes, summary }) => [summary, attributes]),
+        ).toStrictEqual([["Changed tags", ["Perfective", "added", "kept"]]]);
       });
 
-      it("links each event of a batch mixing stored and new ones to its own tags", async () => {
+      it("links each event of a batch mixing stored and new ones to its own attributes", async () => {
         expect.hasAssertions();
 
         const start = "2026-08-10T00:00:00Z";
@@ -564,7 +571,9 @@ describe(
           start: moment.utc(start),
         });
 
-        expect(rows.map(({ summary, tags }) => [summary, tags])).toStrictEqual([
+        expect(
+          rows.map(({ attributes, summary }) => [summary, attributes]),
+        ).toStrictEqual([
           ["Mixed new", ["Perfective", "mixed fresh"]],
           ["Mixed stored", ["Perfective", "mixed updated"]],
         ]);
@@ -583,7 +592,7 @@ describe(
           [tagged("Valued two", "2026-07-11T00:00:00Z", aspectTags)],
           philadelphia,
         );
-        const trines = await tags.findBy({ name: "Trine" });
+        const trines = await attributes.findBy({ name: "Trine" });
         const [trine] = trines;
         const ancestors =
           trine === undefined ? [] : await treeOf(trine, "ancestors");
@@ -624,7 +633,7 @@ describe(
           ),
         );
 
-        expect(row?.tags).toStrictEqual(
+        expect(row?.attributes).toStrictEqual(
           expect.arrayContaining([
             "Aries",
             "Cardinal",
@@ -648,7 +657,7 @@ describe(
         ]);
       });
 
-      it("reuses one node for a tag many events carry", async () => {
+      it("reuses one node for an attribute many events carry", async () => {
         expect.hasAssertions();
 
         await service.upsert(
@@ -663,26 +672,26 @@ describe(
           sydney,
         );
 
-        await expect(tags.countBy({ name: "shared" })).resolves.toBe(1);
+        await expect(attributes.countBy({ name: "shared" })).resolves.toBe(1);
       });
 
       it("keeps a name unique among its siblings, roots included", async () => {
         expect.hasAssertions();
 
-        const planet = await tag("Unique planet");
-        const sign = await tag("Unique sign");
-        await tag("Mars", planet);
-        await tag("Mars", sign);
+        const planet = await attribute("Unique planet");
+        const sign = await attribute("Unique sign");
+        await attribute("Mars", planet);
+        await attribute("Mars", sign);
 
-        await expect(tag("Mars", planet, "twin-mars")).rejects.toThrow(
+        await expect(attribute("Mars", planet, "twin-mars")).rejects.toThrow(
           /same name or slug/u,
         );
         await expect(
-          tag("Unique planet", undefined, "twin-planet"),
+          attribute("Unique planet", undefined, "twin-planet"),
         ).rejects.toThrow(/another root/u);
       });
 
-      it("stores each written tag with its slug", async () => {
+      it("stores each written attribute with its slug", async () => {
         expect.hasAssertions();
 
         await service.upsert(
@@ -691,13 +700,13 @@ describe(
         );
 
         await expect(
-          tags.findOneByOrFail({ name: "Slug Me Please" }),
+          attributes.findOneByOrFail({ name: "Slug Me Please" }),
         ).resolves.toMatchObject({
           slug: "slug-me-please",
         });
       });
 
-      it("stores each tag's menu flags and section and restores them when a rerun finds them changed", async () => {
+      it("stores each attribute's menu flags and section and restores them when a rerun finds them changed", async () => {
         expect.hasAssertions();
 
         await service.upsert(
@@ -705,8 +714,8 @@ describe(
           philadelphia,
         );
 
-        const element = await tags.findOneByOrFail({ key: "element" });
-        const aries = await tags.findOneByOrFail({ key: "sign_aries" });
+        const element = await attributes.findOneByOrFail({ key: "element" });
+        const aries = await attributes.findOneByOrFail({ key: "sign_aries" });
 
         expect(element).toMatchObject({
           isFilterable: true,
@@ -720,15 +729,21 @@ describe(
           section: null,
         });
 
-        await tags.update(element.id, { isSortable: false, section: "Other" });
+        await attributes.update(element.id, {
+          isSortable: false,
+          section: "Other",
+        });
         await service.upsert(
           [tagged("Flagged two", "2026-05-16T00:00:00Z", ["Aries"])],
           philadelphia,
         );
 
         await expect(
-          tags.findOneByOrFail({ key: "element" }),
-        ).resolves.toMatchObject({ isSortable: true, section: "Sign" });
+          attributes.findOneByOrFail({ key: "element" }),
+        ).resolves.toMatchObject({
+          isSortable: true,
+          section: "Sign",
+        });
       });
 
       it("refuses two siblings whose names slug alike", async () => {
@@ -745,13 +760,17 @@ describe(
             philadelphia,
           ),
         ).rejects.toThrow('share the slug "clash-tag"');
-        await expect(tags.countBy({ slug: "clash-tag" })).resolves.toBe(0);
+        await expect(attributes.countBy({ slug: "clash-tag" })).resolves.toBe(
+          0,
+        );
       });
 
       it("refuses two children of one parent whose names slug alike", async () => {
         expect.hasAssertions();
 
-        const resolver = database.module.get(TagsService, { strict: false });
+        const resolver = database.module.get(AttributesService, {
+          strict: false,
+        });
 
         await expect(
           database.dataSource.transaction(async (manager) =>
@@ -766,9 +785,9 @@ describe(
       it("seeds the full known taxonomy once, and a rerun changes nothing", async () => {
         expect.hasAssertions();
 
-        await service.seedKnownTags();
-        const stored = await tags.find({ order: { key: "asc" } });
-        await service.seedKnownTags();
+        await service.seedKnownAttributes();
+        const stored = await attributes.find({ order: { key: "asc" } });
+        await service.seedKnownAttributes();
         const keys = new Set(stored.map(({ key }) => key));
 
         expect(keys).toContain("compound-size_12-bodies");
@@ -776,13 +795,13 @@ describe(
         expect(keys).toContain("body_north-lunar-node");
         expect(keys).not.toContain("body_south-lunar-node");
         await expect(
-          tags.find({ order: { key: "asc" } }),
+          attributes.find({ order: { key: "asc" } }),
         ).resolves.toStrictEqual(stored);
       });
     });
 
     it(
-      "writes every known tag exactly as a run resolves it",
+      "writes every known attribute exactly as a run resolves it",
       { timeout: UPSERT_TIMEOUT_MILLISECONDS },
       async () => {
         expect.hasAssertions();
@@ -805,12 +824,12 @@ describe(
           );
         const migrated = await stored();
         const paths = database.module
-          .get(TagMetadataService, { strict: false })
-          .knownTagPaths();
+          .get(AttributeMetadataService, { strict: false })
+          .knownAttributePaths();
 
         await database.dataSource.transaction(async (manager) =>
           database.module
-            .get(TagsService, { strict: false })
+            .get(AttributesService, { strict: false })
             .resolve(manager, paths),
         );
 

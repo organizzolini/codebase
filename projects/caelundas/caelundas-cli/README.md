@@ -105,7 +105,7 @@ A perfective event is an instant: a boundary that starts or ends something, or
 a point inside it. A progressive event is the span between a start boundary and
 an end boundary. It classifies as `temporality_progressive`, and an instant as
 `temporality_perfective`. A progressive event also carries one `Duration` value, the
-largest unit its length reaches (see `DURATION_UNITS` in `tag-values.constants.ts` in `calendar-events/modules/tag-paths/`):
+largest unit its length reaches (see `DURATION_UNITS` in `attribute-values.constants.ts` in `calendar-events/modules/attribute-paths/`):
 `Minutes` from 1 minute (a shorter span too), `Hours` from 60 minutes, `Days` from 24 hours,
 `Weeks` from 7 days, `Months` from 30 days, `Years` from 365 days,
 `Decades` from 3,650 days and `Centuries` from 36,500 days; an instant carries none.
@@ -141,19 +141,19 @@ largest unit its length reaches (see `DURATION_UNITS` in `tag-values.constants.t
 #### Which instants are stored
 
 Every instant is stored. An instant a span of its family starts or ends on is
-tagged `temporality_boundary` instead of `Perfective`, as is every station: forming and
+filed under `temporality_boundary` instead of `Perfective`, as is every station: forming and
 dissolving, the moon phases, rise and set, the ingresses, eclipse beginning and
 ending, the points of the year, the twilight boundaries and the stations. The
-spans show those periods, so the built-in views leave the tag out, and All Events
+spans show those periods, so the built-in views leave that attribute out, and All Events
 keeps every instant. Exact aspects, eclipse maxima, sunrise and sunset, and the
 other instants no span replaces stay visible. A station is filed under
 `Station`, as `station_stations-retrograde` or `station_stations-prograde`.
 
 The run writes as it goes: each local day's perfective events are stored as the
 day is detected, then the progressive events in chunks of 100. The boundary
-moments are then stored again with the tag, and the read model is refreshed once
+moments are then stored again with that attribute, and the read model is refreshed once
 at the end. A run that fails part way keeps what it wrote, and a re-run updates
-those rows in place, so a re-run is also how existing rows gain the tag. Nothing is
+those rows in place, so a re-run is also how existing rows gain the attribute. Nothing is
 deleted.
 
 Mars has no greatest elongation, because it reaches 180° from the Sun. Its
@@ -318,7 +318,7 @@ member leaves or another body joins, which begins a larger stellium.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  tags, and classifies as `event-type_sign-transit`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
+  raw tags, and classifies as `event-type_sign-transit`, `sign-portion_whole` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
@@ -328,7 +328,7 @@ member leaves or another body joins, which begins a larger stellium.
   and peak ingresses, and each classifies under its decan, `sign-portion_second-decan`, or its half,
   `sign-portion_first-half` or `Second Half`, never `sign-portion_whole`. A peak
   ingress, which enters the second half, carries `sign-portion_second-half`. Each slice is read from the ephemeris at
-  the change, not from the tags, since a retrograde body leaving a sign enters
+  the change, not from the raw tags, since a retrograde body leaving a sign enters
   its last decan, and the second half, not the first.
 - **Window edges.** See Window edges above: the stay in progress at the window
   start and the last stay both get their true entry and exit minute, or the
@@ -377,27 +377,29 @@ An event is unique on `(name, start, end, latitude, longitude)`:
 - An event spanning a range edge, like a retrograde, is stored once, by the
   run whose range holds its start.
 
-An event's tags live in two more tables rather than a column:
+An event's attributes live in two more tables rather than a column:
 
-| Table                       | Holds                                                                                                                                   |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `attributes`                | The fields and their values: a `name`, unique among its siblings                                                                        |
-| `attribute_edges`           | One `(source_node, target_node)` row per parent and child, generated by `@Graph` on `Attribute`                                         |
-| `attribute_trees`           | A materialized view: one `(ancestor_id, descendant_id)` row per pair over every path of the graph, each tag paired with itself included |
-| `calendar_event_attributes` | The links between events and tags, keyed on `(calendar_event_id, attribute_id)`, with a second index leading with the tag               |
+| Table                       | Holds                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `attributes`                | The fields and their values: a `name`, unique among its siblings                                                                              |
+| `attribute_edges`           | One `(source_node, target_node)` row per parent and child, generated by `@Graph` on `Attribute`                                               |
+| `attribute_trees`           | A materialized view: one `(ancestor_id, descendant_id)` row per pair over every path of the graph, each attribute paired with itself included |
+| `calendar_event_attributes` | The links between events and attributes, keyed on `(calendar_event_id, attribute_id)`, with a second index leading with the attribute         |
 
 The upsert classifies each event's raw tags into the values they stand for,
-inserting any tag that is missing, and replaces the event's links, so a re-run
-that drops a tag drops its link. Every tag is a **field**, a root such as
+inserting any attribute that is missing, and replaces the event's links, so a re-run
+that drops an attribute drops its link. Every attribute is a **field**, a root such as
 `Body`, or a **value** of exactly one field, such as `Mars`; nothing is deeper
 and nothing has two parents. An event links to every value that applies to it,
 so an Aries ingress of Mars carries `body_mars`, `body-type_planet`,
 `body-class_personal`, `sign_aries`, `element_fire`, `modality_cardinal`,
-`sign-polarity_positive` and `dignity_domicile` side by side. A tag's `key` is
-its field's slug, then `_` and its value's slug. `TagMapService` in
-`src/modules/calendar-events/modules/tag-paths/modules/tag-map/` turns each raw
+`sign-polarity_positive` and `dignity_domicile` side by side. An attribute's `key` is
+its field's slug, then `_` and its value's slug. `AttributeMapService` in
+`src/modules/calendar-events/modules/attribute-paths/modules/attribute-map/` turns each raw
 tag into values, implied ones included, and a raw tag the map does not know
-falls back to a root of its own.
+falls back to a root of its own. A raw tag is a word a detector puts on an
+event, such as `Sun` or `Ingress`: the map turns raw tags into attributes, so
+they keep the name tag.
 
 The fields, in menu order, each under its heading (`section`):
 
@@ -424,11 +426,11 @@ aspects. Mars is brightest near opposition, so it has no `Brightest` phase.
 
 A focal body is typed as `Sun Focal`, so no event carries one name twice.
 
-Each tag also has a `note`, a sentence saying what it means, an `icon`, the slug
+Each attribute also has a `note`, a sentence saying what it means, an `icon`, the slug
 of a lucide icon, a `rank`, its place among its siblings, a `section`, its menu
 heading or its group in its field's list, and four menu flags. All come from the
-taxonomy in `calendar-events/modules/tags/modules/tag-metadata/`, and a re-run
-brings a stored tag up to date.
+taxonomy in `calendar-events/modules/attributes/modules/attribute-metadata/`, and a re-run
+brings a stored attribute up to date.
 
 Coordinates are `numeric(9, 6)`: the driver returns them as strings, such as
 `"39.949309"`, and a number is written fixed to six decimals, so the natural key
@@ -449,7 +451,7 @@ and the next run's refresh repairs `attribute_trees`. The analytical copies foll
 pg_cron, or `nx run caelundas-db:ingest` from a shell.
 
 Postgres takes concurrent writers, but two runs that insert the same missing
-tag at once make the second fail on the tag's unique name; run it again.
+attribute at once make the second fail on the attribute's unique name; run it again.
 
 ## Metric expressions
 
@@ -535,7 +537,7 @@ src/
     ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena, math/
     ├── ephemeris-download/  # Downloads the Swiss Ephemeris data files
     ├── skyfield/            # Stars and constellation figures for the web's skyfield
-    └── calendar-events/     # Upserting stored calendar events; child modules detect-events/, tag-paths/, tags/
+    └── calendar-events/     # Upserting stored calendar events; child modules detect-events/, attribute-paths/, attributes/
 ```
 
 ## Start

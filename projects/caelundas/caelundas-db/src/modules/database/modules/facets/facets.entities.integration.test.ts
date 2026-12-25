@@ -28,7 +28,7 @@ const BLOCKED_MILLISECONDS = 2000;
 
 const SCHEMAS = ["caelundas", "caelundas_analytical"] as const;
 
-/** Each renamed relation's rows, read through its old name and its new one. */
+/** Each renamed relation, read through its old and new names. */
 const RELATIONS = [
   { added: "attributes", columns: "*", removed: "tags" },
   { added: "attribute_edges", columns: "*", removed: "tag_edges" },
@@ -126,7 +126,7 @@ describe("the rename of tags to attributes", () => {
     await runAsCron(command);
   };
 
-  /** A connection of its own, as each pg_cron run and each API pod has. */
+  /** A separate connection, as each pg_cron run and API pod has. */
   const backend = async (): Promise<DataSource> =>
     new DataSource({ ...database.dataSource.options }).initialize();
 

@@ -44,7 +44,7 @@ would try to create its tables again: reset it with
 Run `nx run caelundas-db:seed`; see the
 [persistence README](../../common/persistence/README.md#seeding-a-local-database).
 
-It loads this UTC month's calendar events and their tags, or those of
+It loads this UTC month's calendar events and their attributes, or those of
 `-- --limit start=<date> --limit end=<date>`, and every row of the other listed
 tables.
 
@@ -161,14 +161,14 @@ plural and the columns snake case, so no entity names a table or a schema.
 
 ## The read model
 
-There are no derived tag tables: a tag's parents are the rows of `attribute_edges`, its
+There are no derived attribute tables: an attribute's parents are the rows of `attribute_edges`, its
 ancestors and descendants the materialized view `attribute_trees` (every path of the
-graph walked once, refreshed first by `refreshViews`), and an event's tags are
+graph walked once, refreshed first by `refreshViews`), and an event's attributes are
 `calendar_event_attributes`. A field has no parent and a value has one, its field.
 
 ### What the reads query
 
-The API reads events, their tags and the `attribute_trees` view, and the analytical copies
+The API reads events, their attributes and the `attribute_trees` view, and the analytical copies
 hold the rest. The metrics facts, their filters, groups and dimensions, and the tag
 sets view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
 [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
@@ -253,7 +253,7 @@ and the seed of the dimensions, their edges, the `groups` and the table comment 
 `1798100000000` is written entirely by hand, since `generate` knows nothing of
 DuckLake. It sets the database's own `ducklake.default_table_path` before the
 first DuckLake table, and creates the tables, their `_source` views (`start` on
-the tag links, and the tag tree walked live, since a refresh of `attribute_trees` marks
+the attribute links, and the attribute tree walked live, since a refresh of `attribute_trees` marks
 no change), the change triggers, the procedure, and the job. It freezes a copy of
 the SQL of persistence's `installAnalyticalIngest` rather than importing it,
 because TypeORM loads a migration natively and a later change to the helper must
@@ -262,22 +262,22 @@ second connection, so it is not in the extracted `.sql` pair. A column added to
 one of the five tables needs the same column on its analytical copy, in the same
 migration.
 
-## Drawing the tag tree
+## Drawing the attribute tree
 
 ```bash
-nx run caelundas-db:render-tag-tree
-nx run caelundas-db:render-tag-tree --args="--truncate-depth 2 --output-markdown tags.md --overwrite"
+nx run caelundas-db:render-attribute-tree
+nx run caelundas-db:render-attribute-tree --args="--truncate-depth 2 --output-markdown attributes.md --overwrite"
 ```
 
-The `render-tag-tree` target runs the `persistence` `render-tree-data` command
+The `render-attribute-tree` target runs the `persistence` `render-tree-data` command
 over `Attribute` in `facets.entities.ts`, a `@Graph` entity whose generated `attribute_edges` join its own
-rows, so a tag with two parents is drawn under each (one node and two edges in the
-flowchart, a listing under each parent in the file tree). `render-tag-graph` runs
+rows, so an attribute with two parents is drawn under each (one node and two edges in the
+flowchart, a listing under each parent in the file tree). `render-attribute-graph` runs
 `render-graph-data` over the same entity and draws the edges alone, arrow from parent
 to child. It prints a Mermaid flowchart, or with `--diagram filetree`
 Mermaid's beta file tree, which needs Mermaid 11.14 or later. Both
 are committed, and the flowchart is the default. `--args` takes the
-command's filter, sort, depth, breadth, paging, and output options. A tag's
+command's filter, sort, depth, breadth, paging, and output options. An attribute's
 `icon` and `note` are drawn with its name, and siblings come in their `rank`. The
 `--overwrite` flag lets a rerun replace `attributes.md`, because an existing output
 file is otherwise refused, as `postgresql-export` refuses an existing `--file`.
@@ -322,7 +322,7 @@ this form. Callers save a `Constellation` with its `edges`, and read
 `constellation_id`, and on `Star.hipparcosNumber` labels each star's node through
 the relation of `source_node`. The `render-constellation-graph` target
 runs the `persistence` `render-graph-data` command over `ConstellationEdge`, with
-the same connection variables and `--args` as the tag tree above. Each
+the same connection variables and `--args` as the attribute tree above. Each
 connected group of stars is a neighborhood, drawn as its own Mermaid subgraph
 titled with its constellation's name, and its lines are drawn without the
 label. Constellations that share a star are one neighborhood and keep their
@@ -336,21 +336,21 @@ own, or add `--page 1`, repeating `--page` for several, to draw only those. Or p
 
 ## Committed diagrams
 
-[`tag-tree-flowchart-data.md`](documentation/diagrams/tag-tree-flowchart-data.md),
-[`tag-tree-filetree-data.md`](documentation/diagrams/tag-tree-filetree-data.md),
-[`tag-graph-data.md`](documentation/diagrams/tag-graph-data.md) and
+[`attribute-tree-flowchart-data.md`](documentation/diagrams/attribute-tree-flowchart-data.md),
+[`attribute-tree-filetree-data.md`](documentation/diagrams/attribute-tree-filetree-data.md),
+[`attribute-graph-data.md`](documentation/diagrams/attribute-graph-data.md) and
 [`constellation-graph-data.md`](documentation/diagrams/constellation-graph-data.md)
 hold the diagrams of a local database, named `{entity}-{tree|graph}-data.md`,
-with the tag tree's `--diagram` between them. Each opens with an index of links and
-holds one small diagram per root group (a tag shared by several parents is drawn
+with the attribute tree's `--diagram` between them. Each opens with an index of links and
+holds one small diagram per root group (an attribute shared by several parents is drawn
 once, in orange, with all its parent edges), so none is one tall stack; the file tree
-is a plain text tree, a tag under several parents listed once and marked `(also under …)`. Regenerate them with the
-connection variables set (`render-tag-graph --args="--output-markdown
-projects/caelundas/caelundas-db/documentation/diagrams/tag-graph-data.md --overwrite"` draws the edges):
+is a plain text tree, an attribute under several parents listed once and marked `(also under …)`. Regenerate them with the
+connection variables set (`render-attribute-graph --args="--output-markdown
+projects/caelundas/caelundas-db/documentation/diagrams/attribute-graph-data.md --overwrite"` draws the edges):
 
 ```bash
-nx run caelundas-db:render-tag-tree --args="--diagram flowchart --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/tag-tree-flowchart-data.md --overwrite"
-nx run caelundas-db:render-tag-tree --args="--diagram filetree --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/tag-tree-filetree-data.md --overwrite"
+nx run caelundas-db:render-attribute-tree --args="--diagram flowchart --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/attribute-tree-flowchart-data.md --overwrite"
+nx run caelundas-db:render-attribute-tree --args="--diagram filetree --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/attribute-tree-filetree-data.md --overwrite"
 nx run caelundas-db:render-constellation-graph --args="--output-markdown projects/caelundas/caelundas-db/documentation/diagrams/constellation-graph-data.md --overwrite"
 ```
 
@@ -381,7 +381,7 @@ nx run caelundas-db:vitest:integration   # needs Docker
 ```
 
 The integration suites start a throwaway Postgres 18, run the real migrations,
-insert base rows, refresh, and assert the view's grains, hash, tag columns and
+insert base rows, refresh, and assert the view's grains, hash, attribute columns and
 event names, the seeded catalog and trees, and that every metrics rollup answers
 each metric as the raw events do.
 

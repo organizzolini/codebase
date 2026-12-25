@@ -6,7 +6,7 @@
 import { DataSource } from "typeorm";
 
 import { refreshTagViews } from "../events-application";
-import { tagRepository } from "../tags/tag-repository";
+import { attributeRepository } from "../tags/attribute-repository";
 
 import type { Attribute } from "@codebase/caelundas-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -329,7 +329,7 @@ export async function seedMonthView(
 async function saveTags(
   dataSource: DataSource,
 ): Promise<Map<string, Attribute>> {
-  const tags = tagRepository(dataSource);
+  const tags = attributeRepository(dataSource);
   const saved = new Map<string, Attribute>();
   const keys = [
     "event-type_simple-aspect",

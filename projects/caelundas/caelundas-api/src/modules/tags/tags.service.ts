@@ -22,7 +22,7 @@ export class TagsService {
 
   constructor(
     @InjectRepository(Attribute)
-    private readonly tagRepository: GraphRepository<Attribute>,
+    private readonly attributeRepository: GraphRepository<Attribute>,
     private readonly facetsService: FacetsService,
     private readonly naturalOrderService: NaturalOrderService,
   ) {}
@@ -63,7 +63,7 @@ export class TagsService {
     fieldIds: Map<string, string>;
     tags: Attribute[];
   }> {
-    const graphs = await this.tagRepository.findConnectedComponents();
+    const graphs = await this.attributeRepository.findConnectedComponents();
     const edges = graphs.flatMap((graph) => graph.edges);
     const tags = graphs.flatMap((graph) => graph.nodes);
 

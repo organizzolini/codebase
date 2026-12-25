@@ -8,7 +8,7 @@ import {
   seedFilterTags,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
-import { tagRepository } from "../../../../../../../testing/tags/tag-repository";
+import { attributeRepository } from "../../../../../../../testing/tags/attribute-repository";
 
 import type { EventsApplication } from "../../../../../../../testing/events-application";
 import type { Attribute } from "@codebase/caelundas-db";
@@ -112,7 +112,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     application = await startEventsApplication();
     await seedEvents(application.database);
     await seedFilterTags(application.database);
-    const tags = tagRepository(application.database.dataSource);
+    const tags = attributeRepository(application.database.dataSource);
     const body = await tags.findOneByOrFail({ key: "body" });
 
     const venus = await tags.save(

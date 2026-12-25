@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { bodiesOf } from "../../../../../../../testing/support/tag-paths";
+import { bodiesOf } from "../../../../../../../testing/support/attribute-paths";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 
 import { EclipseEventService } from "./eclipse-event.service";

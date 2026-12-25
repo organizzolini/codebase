@@ -6,7 +6,7 @@ import {
   refreshTagViews,
   startEventsApplication,
 } from "../../../../../testing/events-application";
-import { tagRepository } from "../../../../../testing/tags/tag-repository";
+import { attributeRepository } from "../../../../../testing/tags/attribute-repository";
 
 import type {
   EventsApplication,
@@ -130,7 +130,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   beforeAll(async () => {
     application = await startEventsApplication();
 
-    const repository = tagRepository(application.database.dataSource);
+    const repository = attributeRepository(application.database.dataSource);
     const temporality = await repository.save(
       repository.create({ name: "Temporality", slug: "temporality" }),
     );

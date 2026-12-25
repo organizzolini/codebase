@@ -6,11 +6,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **admin**:
 - **advisory**: The Postgres advisory lock the column migration takes to hold off the analytical ingest.
-- **analytical**: The `caelundas_analytical` schema of DuckLake copies of the events and tags, which the API's calendar reads query and migration `1798100000000` creates.
+- **analytical**: The `caelundas_analytical` schema of DuckLake copies of the events and attributes, which the API's calendar reads query and migration `1798100000000` creates.
 - **ascension**: Right ascension, a star's east-west sky coordinate in hours, stored on the `Star` entity.
 - **average**: The mean span length, the `average-duration` metric: the total duration divided by the number of spans.
 - **collate**: The `COLLATE "C"` the tag-key backfill orders by, so a tie between equally short paths breaks by byte order and the key matches the one `caelundas-cli` computes.
-- **concurrently**: The `REFRESH MATERIALIZED VIEW CONCURRENTLY` option that rebuilds `tag_trees` while it stays readable.
+- **concurrently**: The `REFRESH MATERIALIZED VIEW CONCURRENTLY` option that rebuilds `attribute_trees` while it stays readable.
 - **constellation**: One of the 88 IAU constellations, the `Constellation` entity, with its figure held as `ConstellationEdge` rows.
 - **coordinate**: A latitude or longitude value, stored as `numeric(9,6)`.
 - **declination**: A star's north-south sky coordinate in degrees, stored on the `Star` entity.
@@ -22,7 +22,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dimension**:
 - **ducklake**:
 - **ecb**:
-- **filetree**: The Mermaid diagram that draws the tag tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
+- **filetree**: The Mermaid diagram that draws the attribute tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
 - **filterable**:
 - **fire**: One of the four sign elements, and a value of the Element field.
 - **groupable**:
@@ -39,7 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **migrator**:
 - **modality**: The Modality field of signs: cardinal, fixed or mutable; an old tag branch in `1797400000000-migration.ts`.
 - **pause**: Deactivating the analytical ingest's pg_cron job, which cancels its current run, before a test runs its command; `pauseCronJob` does it.
-- **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
+- **phase**: A named step of a body's cycle, stored as a child `Attribute` beneath a merged synodic stage (`database.module.integration.test.ts`).
 - **plpgsql**:
 - **polarity**: The Sign Polarity and Body Polarity fields; an old tag branch in `1797400000000-migration.ts`.
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
@@ -47,7 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quarter**:
 - **race**: To settle with whichever comes first, the job runs finishing or a timer, as the attribute rename test does to show the runs are still waiting.
 - **regclass**:
-- **season**: A `season_<name>` tag; a span with no other yearly tag is that season's Year Event.
+- **season**: A `season_<name>` attribute; a span with no other yearly value is that season's Year Event.
 - **skyfield**: The tables of the real stars and constellations the backdrop draws.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.

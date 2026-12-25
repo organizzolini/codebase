@@ -4,7 +4,7 @@ import {
   seedEvents,
   seedFilterTags,
 } from "../events-application";
-import { tagRepository } from "../tags/tag-repository";
+import { attributeRepository } from "../tags/attribute-repository";
 
 import type { Attribute } from "@codebase/caelundas-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -48,7 +48,7 @@ export async function seedComparison(
 ): Promise<Record<string, Attribute>> {
   const base = await seedEvents(database);
   const filters = await seedFilterTags(database);
-  const tags = tagRepository(database.dataSource);
+  const tags = attributeRepository(database.dataSource);
   // Neither menu offers it; a filter on it is answered all the same.
   await database.dataSource.query(
     `update attributes set is_filterable = false, is_groupable = false where id = $1`,

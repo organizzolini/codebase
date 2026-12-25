@@ -25,7 +25,7 @@ import { FilteringModule } from "../src/modules/filtering/filtering.module";
 import { MetricsModule } from "../src/modules/metrics/metrics.module";
 
 import { toMoment } from "./calendar-event-rows";
-import { tagRepository } from "./tags/tag-repository";
+import { attributeRepository } from "./tags/attribute-repository";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication } from "@nestjs/common";
@@ -224,7 +224,7 @@ export async function seedEvents(
 export async function seedFilterTags(
   database: DatabaseTestingModule,
 ): Promise<FilterTags> {
-  const tags = tagRepository(database.dataSource);
+  const tags = attributeRepository(database.dataSource);
   const { field, value } = tagSaver(database);
   const body = await tags.findOneByOrFail({ key: "body" });
   const mars = await tags.findOneByOrFail({ key: "body_mars" });
@@ -371,7 +371,7 @@ function tagSaver(database: DatabaseTestingModule): {
   field: (name: string, slug: string) => Promise<Attribute>;
   value: (field: Attribute, name: string, slug: string) => Promise<Attribute>;
 } {
-  const tags = tagRepository(database.dataSource);
+  const tags = attributeRepository(database.dataSource);
 
   return {
     field: async (name, slug) => tags.save(tags.create({ name, slug })),

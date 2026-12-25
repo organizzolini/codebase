@@ -39,8 +39,8 @@ export const CALENDAR_EVENT_BATCH_SIZE = Math.floor(
   POSTGRES_MAXIMUM_PARAMETERS / CALENDAR_EVENT_INSERT_COLUMNS.length,
 );
 
-/** Event-tag links per `INSERT`, two bind parameters each. */
-export const CALENDAR_EVENT_TAG_BATCH_SIZE = Math.floor(
+/** Event-attribute links per `INSERT`, two bind parameters each. */
+export const CALENDAR_EVENT_ATTRIBUTE_BATCH_SIZE = Math.floor(
   POSTGRES_MAXIMUM_PARAMETERS / 2,
 );
 
