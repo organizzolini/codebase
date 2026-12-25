@@ -61,19 +61,29 @@ export class Migration1798700000000 implements MigrationInterface {
     await queryRunner.query(`SET CONSTRAINTS ALL DEFERRED`);
     // The copies first, so no tag reader waits while an analytical read ends.
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."tags" RENAME TO "attributes"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."tags" RENAME TO "attributes"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."tag_edges" RENAME TO "attribute_edges"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."tag_edges" RENAME TO "attribute_edges"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."tag_trees" RENAME TO "attribute_trees"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."tag_trees" RENAME TO "attribute_trees"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."calendar_event_tags" RENAME TO "calendar_event_attributes"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."calendar_event_tags" RENAME TO "calendar_event_attributes"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."calendar_event_attributes" RENAME COLUMN "tag_id" TO "attribute_id"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-column
+ALTER TABLE "caelundas_analytical"."calendar_event_attributes" RENAME COLUMN "tag_id" TO "attribute_id"`,
     );
     // Postgres named the index after its table.
     await queryRunner.query(
@@ -101,18 +111,26 @@ END $$`,
     await queryRunner.query(
       `CREATE VIEW "caelundas_analytical"."calendar_event_tags" AS SELECT "calendar_event_id", "attribute_id" AS "tag_id", "start" FROM "caelundas_analytical"."calendar_event_attributes"`,
     );
-    await queryRunner.query(`ALTER TABLE "tags" RENAME TO "attributes"`);
+    await queryRunner.query(`-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
+ALTER TABLE "tags" RENAME TO "attributes"`);
     await queryRunner.query(
-      `ALTER TABLE "tag_edges" RENAME TO "attribute_edges"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
+ALTER TABLE "tag_edges" RENAME TO "attribute_edges"`,
     );
     await queryRunner.query(
       `ALTER MATERIALIZED VIEW "tag_trees" RENAME TO "attribute_trees"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_event_tags" RENAME TO "calendar_event_attributes"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
+ALTER TABLE "calendar_event_tags" RENAME TO "calendar_event_attributes"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_event_attributes" RENAME COLUMN "tag_id" TO "attribute_id"`,
+      `-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-column
+ALTER TABLE "calendar_event_attributes" RENAME COLUMN "tag_id" TO "attribute_id"`,
     );
     await queryRunner.query(
       `ALTER TABLE "attributes" RENAME CONSTRAINT "PK_e7dc17249a1148a1970748eda99" TO "PK_32216e2e61830211d3a5d7fa72c"`,
@@ -343,19 +361,29 @@ select ancestor_id, descendant_id from walk' WHERE "type" = 'MATERIALIZED_VIEW' 
 END $$`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."calendar_event_attributes" RENAME COLUMN "attribute_id" TO "tag_id"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-column
+ALTER TABLE "caelundas_analytical"."calendar_event_attributes" RENAME COLUMN "attribute_id" TO "tag_id"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."calendar_event_attributes" RENAME TO "calendar_event_tags"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."calendar_event_attributes" RENAME TO "calendar_event_tags"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."attribute_trees" RENAME TO "tag_trees"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."attribute_trees" RENAME TO "tag_trees"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."attribute_edges" RENAME TO "tag_edges"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."attribute_edges" RENAME TO "tag_edges"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "caelundas_analytical"."attributes" RENAME TO "tags"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
+ALTER TABLE "caelundas_analytical"."attributes" RENAME TO "tags"`,
     );
     await queryRunner.query(
       `DROP VIEW "tags", "tag_edges", "tag_trees", "calendar_event_tags"`,
@@ -475,18 +503,26 @@ END $$`,
       `ALTER TABLE "attributes" RENAME CONSTRAINT "PK_32216e2e61830211d3a5d7fa72c" TO "PK_e7dc17249a1148a1970748eda99"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_event_attributes" RENAME COLUMN "attribute_id" TO "tag_id"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-column
+ALTER TABLE "calendar_event_attributes" RENAME COLUMN "attribute_id" TO "tag_id"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_event_attributes" RENAME TO "calendar_event_tags"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
+ALTER TABLE "calendar_event_attributes" RENAME TO "calendar_event_tags"`,
     );
     await queryRunner.query(
       `ALTER MATERIALIZED VIEW "attribute_trees" RENAME TO "tag_trees"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "attribute_edges" RENAME TO "tag_edges"`,
+      `-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
+ALTER TABLE "attribute_edges" RENAME TO "tag_edges"`,
     );
-    await queryRunner.query(`ALTER TABLE "attributes" RENAME TO "tags"`);
+    await queryRunner.query(`-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
+ALTER TABLE "attributes" RENAME TO "tags"`);
     await queryRunner.query(
       `DROP VIEW "caelundas_analytical"."calendar_event_attributes_source"`,
     );

@@ -10,14 +10,24 @@ set constraints all immediate;
 
 set constraints all deferred;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.tags rename to attributes;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.tag_edges rename to attribute_edges;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.tag_trees rename to attribute_trees;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.calendar_event_tags rename to calendar_event_attributes;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-column
 alter table caelundas_analytical.calendar_event_attributes rename column tag_id to attribute_id;
 
 do $$ DECLARE index_name name; BEGIN
@@ -70,14 +80,22 @@ select
     "start"
 from caelundas_analytical.calendar_event_attributes;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
 alter table tags rename to attributes;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
 alter table tag_edges rename to attribute_edges;
 
 alter materialized view tag_trees rename to attribute_trees;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-table
 alter table calendar_event_tags rename to calendar_event_attributes;
 
+-- The old name stays readable as a view until #3992 drops it.
+-- squawk-ignore renaming-column
 alter table calendar_event_attributes rename column tag_id to attribute_id;
 
 alter table attributes rename constraint "PK_e7dc17249a1148a1970748eda99" to "PK_32216e2e61830211d3a5d7fa72c";

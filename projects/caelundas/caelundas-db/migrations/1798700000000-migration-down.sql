@@ -25,14 +25,24 @@ do $$ DECLARE index_name name; BEGIN
   END LOOP;
 END $$;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-column
 alter table caelundas_analytical.calendar_event_attributes rename column attribute_id to tag_id;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.calendar_event_attributes rename to calendar_event_tags;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.attribute_trees rename to tag_trees;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.attribute_edges rename to tag_edges;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
 alter table caelundas_analytical.attributes rename to tags;
 
 drop view tags, tag_edges, tag_trees, calendar_event_tags;
@@ -116,14 +126,22 @@ alter table attribute_edges rename constraint "PK_7c201cc8380675fa0caaea4603d" t
 
 alter table attributes rename constraint "PK_32216e2e61830211d3a5d7fa72c" to "PK_e7dc17249a1148a1970748eda99";
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-column
 alter table calendar_event_attributes rename column attribute_id to tag_id;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
 alter table calendar_event_attributes rename to calendar_event_tags;
 
 alter materialized view attribute_trees rename to tag_trees;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
 alter table attribute_edges rename to tag_edges;
 
+-- A revert goes with the previous release, which reads the old name.
+-- squawk-ignore renaming-table
 alter table attributes rename to tags;
 
 drop view caelundas_analytical.calendar_event_attributes_source;
