@@ -46,26 +46,6 @@ export class DictionaryLemmasService {
 
   // 🔏 Private Methods
 
-  /** The enclitic of each lemma on the page that is a split host. */
-  private async hostsOf(
-    input: GraphQLData<QueryInput>,
-    ids: string[],
-  ): Promise<Map<string, string>> {
-    const statement = this.textService.compileHosts(
-      input.filtering ?? undefined,
-      ids,
-    );
-
-    if (!statement) return new Map();
-
-    const rows =
-      await this.textService.queryText<
-        { enclitic: string; lexeme_id: string }[]
-      >(statement);
-
-    return new Map(rows.map((row) => [row.lexeme_id, row.enclitic] as const));
-  }
-
   /** How a scored row matched, or null for a row without a score. */
   private matchOf(
     { latin_score: latinScore, score }: DictionaryPageRow,
@@ -109,7 +89,7 @@ export class DictionaryLemmasService {
     const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
     const lemmas = await this.selectionService.lemmasOf(ids, selection);
     const hosts = rows.some(({ score }) => score !== null)
-      ? await this.hostsOf(input, ids)
+      ? await this.textService.hostsOf(input.filtering ?? undefined, ids)
       : new Map<string, string>();
 
     // A lemma deleted since the copies were made is left out.

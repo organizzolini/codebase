@@ -105,9 +105,7 @@ describe(DictionaryFilteringService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       DictionaryFilteringService,
-      {
-        providers: PROVIDERS,
-      },
+      { providers: PROVIDERS },
     ));
   });
 
@@ -163,25 +161,6 @@ describe(DictionaryFilteringService, () => {
       "BAD_USER_INPUT",
       expect.any(String),
     ]);
-  });
-
-  it("binds one list, not three, for a text condition without scores", async () => {
-    const query = vi
-      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
-      .mockResolvedValue([
-        { condition: 0, ids: "first,second", latin_scores: null, scores: null },
-      ]);
-    const instance = await serviceWith(query);
-
-    const { parameters } = await compiled(instance, {
-      condition: {
-        field: "forms",
-        operator: ConditionOperator.CONTAINS,
-        values: ["am"],
-      },
-    });
-
-    expect(parameters).toStrictEqual(["first,second"]);
   });
 
   it("binds each value a reader gives, never writing it", async () => {

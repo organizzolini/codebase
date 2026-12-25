@@ -33,6 +33,7 @@ import type {
   TextSource,
 } from "./dictionary-text.types";
 import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
+import type { QuerySqlBinder } from "@codebase/persistence";
 
 /**
  * Matches dictionary text in Postgres: a filter's searches in one statement, and enclitic hosts.
@@ -54,6 +55,32 @@ export class DictionaryTextService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Postgres SQL for `lexeme_id, enclitic` of those lemmas that are a split host, if any. */
+  private compileHosts(
+    filtering: FilteringInput | undefined,
+    lexemeIds: string[],
+  ): PostgresStatement | undefined {
+    const enclitics = filtering ? this.encliticsOf(filtering.root) : [];
+
+    if (enclitics.length === 0) return undefined;
+
+    const { parameters, writer } = this.writer();
+    const selects = enclitics.map(({ enclitic, host }) => {
+      const tiers = (["lemma", "forms"] as const).map((source) =>
+        literalTier(writer, source, {
+          isScored: false,
+          operator: ConditionOperator.IS,
+          values: [host],
+        }),
+      );
+
+      return `select lexeme_id, ${writer.bind(enclitic)} as enclitic from (${tiers.join(" union all ")}) as hosts`;
+    });
+    const sql = `select lexeme_id, enclitic from (${selects.join(" union all ")}) as split where lexeme_id = any (${writer.bind(lexemeIds)}::uuid[])`;
+
+    return { parameters, sql };
+  }
 
   /** The enclitics of the values that `matches` or `is similar to` compare with Latin. */
   private encliticsOf({
@@ -77,6 +104,56 @@ export class DictionaryTextService {
 
       return enclitic ? [{ enclitic, host }] : [];
     });
+  }
+
+  /** What Postgres found for one text condition, as a DuckDB relation. */
+  private matchedSelect(
+    matches: TextMatches | undefined,
+    binder: QuerySqlBinder,
+  ): string {
+    const noScore = "cast(null as double precision)";
+
+    if (!matches) {
+      return `select cast(null as uuid) as lexeme_id, ${noScore} as score, ${noScore} as latin_score where false`;
+    }
+
+    const column = (values: string): string =>
+      `unnest(string_to_array(${binder.bind(values, "text")}, ','))`;
+    const score = (values: null | string): string =>
+      values === null
+        ? noScore
+        : `cast(nullif(${column(values)}, '') as double precision)`;
+
+    return `select cast(${column(matches.ids)} as uuid) as lexeme_id, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
+  }
+
+  /**
+   * Runs a Postgres text statement under `TEXT_STATEMENT_TIMEOUT`.
+   * @throws a BAD_USER_INPUT error past it.
+   */
+  private async queryText<Rows>({
+    parameters,
+    sql,
+  }: PostgresStatement): Promise<Rows> {
+    try {
+      return await this.lexemeRepository.manager.transaction(
+        async (manager) => {
+          await manager.query(
+            `SET LOCAL statement_timeout = '${TEXT_STATEMENT_TIMEOUT}'`,
+          );
+
+          return manager.query<Rows>(sql, parameters);
+        },
+      );
+    } catch (error) {
+      // Postgres's code for a cancelled statement.
+      if (error instanceof Error && "code" in error && error.code === "57014") {
+        throw badInput(
+          "This search takes too long. Try longer or fewer texts.",
+        );
+      }
+      throw error;
+    }
   }
 
   /** The similar tier of a term long enough for an edit. */
@@ -166,30 +243,21 @@ export class DictionaryTextService {
 
   // 🌎 Public Methods
 
-  /** Postgres SQL for `lexeme_id, enclitic` of those lemmas that are a split host, if any. */
-  public compileHosts(
+  /** The enclitic of each of those lemmas that is a split host. */
+  public async hostsOf(
     filtering: FilteringInput | undefined,
     lexemeIds: string[],
-  ): PostgresStatement | undefined {
-    const enclitics = filtering ? this.encliticsOf(filtering.root) : [];
+  ): Promise<Map<string, string>> {
+    const statement = this.compileHosts(filtering, lexemeIds);
 
-    if (enclitics.length === 0) return undefined;
+    if (!statement) return new Map();
 
-    const { parameters, writer } = this.writer();
-    const selects = enclitics.map(({ enclitic, host }) => {
-      const tiers = (["lemma", "forms"] as const).map((source) =>
-        literalTier(writer, source, {
-          isScored: false,
-          operator: ConditionOperator.IS,
-          values: [host],
-        }),
+    const rows =
+      await this.queryText<{ enclitic: string; lexeme_id: string }[]>(
+        statement,
       );
 
-      return `select lexeme_id, ${writer.bind(enclitic)} as enclitic from (${tiers.join(" union all ")}) as hosts`;
-    });
-    const sql = `select lexeme_id, enclitic from (${selects.join(" union all ")}) as split where lexeme_id = any (${writer.bind(lexemeIds)}::uuid[])`;
-
-    return { parameters, sql };
+    return new Map(rows.map((row) => [row.lexeme_id, row.enclitic] as const));
   }
 
   /** Whether an operator ranks what it matches. */
@@ -200,10 +268,22 @@ export class DictionaryTextService {
     );
   }
 
-  /** What Postgres finds for each search, equal ones asked once, in one statement. */
-  public async matchesOf(
+  /** A text condition's values as searched, each once, blanks dropped. */
+  public queriesOf(values: readonly string[]): string[] {
+    if (values.some((value) => value.includes("\0"))) {
+      throw badInput("A filter value holds a null character.");
+    }
+
+    return [
+      ...new Set(values.map((value) => value.trim().toLowerCase())),
+    ].filter((value) => this.toLatin(value) !== "");
+  }
+
+  /** A relation of each search's matches, equal ones asked once, in one statement. */
+  public async relationsOf(
     searches: readonly TextSearch[],
-  ): Promise<(TextMatches | undefined)[]> {
+    binder: QuerySqlBinder,
+  ): Promise<string[]> {
     const { parameters, writer } = this.writer();
     const texts: TextSelect[] = [];
     const places = new Map<string, number | undefined>();
@@ -226,7 +306,7 @@ export class DictionaryTextService {
         );
       }
 
-      return places.get(key);
+      return places.get(key) ?? -1;
     });
 
     const selects = texts.map((text, index) =>
@@ -242,47 +322,7 @@ export class DictionaryTextService {
     const matched = new Map(rows.map((row) => [row.condition, row]));
 
     return found.map((place) =>
-      place === undefined ? undefined : matched.get(place),
+      binder.with(this.matchedSelect(matched.get(place), binder)),
     );
-  }
-
-  /** A text condition's values as searched, each once, blanks dropped. */
-  public queriesOf(values: readonly string[]): string[] {
-    if (values.some((value) => value.includes("\0"))) {
-      throw badInput("A filter value holds a null character.");
-    }
-
-    return [
-      ...new Set(values.map((value) => value.trim().toLowerCase())),
-    ].filter((value) => this.toLatin(value) !== "");
-  }
-
-  /**
-   * Runs a Postgres text statement under `TEXT_STATEMENT_TIMEOUT`.
-   * @throws a BAD_USER_INPUT error past it.
-   */
-  public async queryText<Rows>({
-    parameters,
-    sql,
-  }: PostgresStatement): Promise<Rows> {
-    try {
-      return await this.lexemeRepository.manager.transaction(
-        async (manager) => {
-          await manager.query(
-            `SET LOCAL statement_timeout = '${TEXT_STATEMENT_TIMEOUT}'`,
-          );
-
-          return manager.query<Rows>(sql, parameters);
-        },
-      );
-    } catch (error) {
-      // Postgres's code for a cancelled statement.
-      if (error instanceof Error && "code" in error && error.code === "57014") {
-        throw badInput(
-          "This search takes too long. Try longer or fewer texts.",
-        );
-      }
-      throw error;
-    }
   }
 }

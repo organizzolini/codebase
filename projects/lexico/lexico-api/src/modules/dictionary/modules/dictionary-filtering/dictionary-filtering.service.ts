@@ -29,7 +29,6 @@ import type {
   DictionaryReading,
 } from "./dictionary-filtering.types";
 import type { DictionaryRelation } from "./modules/dictionary-map/dictionary-map.types";
-import type { TextMatches } from "./modules/dictionary-text/dictionary-text.types";
 import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
 
 /**
@@ -76,27 +75,6 @@ export class DictionaryFilteringService {
     const isScored = isAlternative || this.textService.isScoring(operator);
     const search = { isScored, operator, sources, values: queries };
     reading.searches.set(condition, search);
-  }
-
-  /** What Postgres found for one text condition, as a DuckDB relation. */
-  private matchedSelect(
-    matches: TextMatches | undefined,
-    binder: QuerySqlBinder,
-  ): string {
-    const noScore = "cast(null as double precision)";
-
-    if (!matches) {
-      return `select cast(null as uuid) as lexeme_id, ${noScore} as score, ${noScore} as latin_score where false`;
-    }
-
-    const column = (values: string): string =>
-      `unnest(string_to_array(${binder.bind(values, "text")}, ','))`;
-    const score = (values: null | string): string =>
-      values === null
-        ? noScore
-        : `cast(nullif(${column(values)}, '') as double precision)`;
-
-    return `select cast(${column(matches.ids)} as uuid) as lexeme_id, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
   }
 
   /** A checked condition, or nothing for blank values. */
@@ -208,14 +186,14 @@ export class DictionaryFilteringService {
     { meanings, searches }: DictionaryReading,
     binder: QuerySqlBinder,
   ): Promise<Map<QuerySqlCondition, DictionaryRelation>> {
-    const found = await this.textService.matchesOf([...searches.values()]);
+    const texts = await this.textService.relationsOf(
+      [...searches.values()],
+      binder,
+    );
     const relations = new Map(
       [...searches].map(([condition, { isScored }], index) => [
         condition,
-        {
-          isScored,
-          name: binder.with(this.matchedSelect(found[index], binder)),
-        },
+        { isScored, name: String(texts[index]) },
       ]),
     );
     const names = await this.meaningService.relationsOf(
@@ -230,12 +208,11 @@ export class DictionaryFilteringService {
   }
 
   /**
-   * A lemma's best score among the conditions that made it match: `and` gives
+   * A lemma's best scores among the conditions that made it match: `and` gives
    * none unless all of it matches, and `not` gives none.
    */
-  private async scoreOf(
+  private async scoresOf(
     node: QuerySqlNode,
-    column: "latin_score" | "score",
     context: {
       binder: QuerySqlBinder;
       /** Whether an `or` holds the node, so it may not match. */
@@ -243,31 +220,38 @@ export class DictionaryFilteringService {
       map: QuerySqlMap;
       relations: ReadonlyMap<QuerySqlCondition, DictionaryRelation>;
     },
-  ): Promise<string | undefined> {
+  ): Promise<[latinScore: string, score: string] | undefined> {
     if (node.condition) {
       const relation = context.relations.get(node.condition);
 
-      return relation?.isScored ? `${relation.name}.${column}` : undefined;
+      return relation?.isScored
+        ? [`${relation.name}.latin_score`, `${relation.name}.score`]
+        : undefined;
     }
 
     const isAlternative = context.isAlternative || Boolean(node.or);
-    const terms: string[] = [];
+    const found: [string, string][] = [];
     for (const child of node.and ?? node.or ?? []) {
-      const term = await this.scoreOf(child, column, {
-        ...context,
-        isAlternative,
-      });
-      if (term !== undefined) terms.push(term);
+      const scores = await this.scoresOf(child, { ...context, isAlternative });
+      if (scores) found.push(scores);
     }
-    if (terms.length === 0) return undefined;
+    if (found.length === 0) return undefined;
 
-    const best =
-      terms.length === 1 ? terms[0] : `greatest(${terms.join(", ")})`;
-    if (!node.and || !context.isAlternative) return best;
+    const guard =
+      node.and && context.isAlternative
+        ? await compileFilter(node, context.map, context.binder)
+        : undefined;
+    const bestOf = (terms: string[]): string => {
+      const list = terms.join(", ");
+      const best = terms.length === 1 ? list : `greatest(${list})`;
 
-    const matched = await compileFilter(node, context.map, context.binder);
+      return guard ? `case when ${guard} then ${best} end` : best;
+    };
 
-    return `case when ${matched} then ${String(best)} end`;
+    return [
+      bestOf(found.map(([latinScore]) => latinScore)),
+      bestOf(found.map(([, score]) => score)),
+    ];
   }
 
   // 🌎 Public Methods
@@ -291,23 +275,15 @@ export class DictionaryFilteringService {
     const relations = await this.relationsOf(reading, binder);
     const noScore = "cast(null as double precision)";
     // The map sorts by the score, which is compiled over the map.
-    let score = noScore;
     const map = this.mapService.mapOf(
       [...reading.fields, ...fields],
       relations,
       () => score,
     );
     const context = { binder, isAlternative: false, map, relations };
-    score =
-      (filter && (await this.scoreOf(filter, "score", context))) ?? noScore;
+    const [latinScore, score] = (filter &&
+      (await this.scoresOf(filter, context))) ?? [noScore, noScore];
 
-    return {
-      filter,
-      latinScore:
-        (filter && (await this.scoreOf(filter, "latin_score", context))) ??
-        noScore,
-      map,
-      score,
-    };
+    return { filter, latinScore, map, score };
   }
 }

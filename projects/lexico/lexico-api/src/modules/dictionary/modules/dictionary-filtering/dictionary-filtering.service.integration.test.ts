@@ -36,7 +36,6 @@ import {
 import { DICTIONARY_PROVIDERS } from "../../../../../testing/fixtures/dictionary-queries";
 
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
-import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type * as Testing from "@codebase/testing";
@@ -174,7 +173,6 @@ const EVERY_LEMMA = SEEDS.map(({ lemma }) => lemma).filter(
 describe("dictionary filtering integration suite", () => {
   let database: DatabaseTestingModule;
   let service: DictionaryFilteringService;
-  let textService: DictionaryTextService;
 
   /** Saves a lexeme with its inflection, translations and words. */
   async function seed({
@@ -261,17 +259,18 @@ describe("dictionary filtering integration suite", () => {
       }
     }
     await ingestAnalytical(database);
-    const built = await buildTestingModule(DictionaryFilteringService, {
-      providers: [
-        ...DICTIONARY_PROVIDERS,
-        {
-          provide: getRepositoryToken(Lexeme),
-          useValue: database.repository(Lexeme),
-        },
-      ],
-    });
-    service = built.instance;
-    textService = built.module.get(DictionaryTextService);
+    ({ instance: service } = await buildTestingModule(
+      DictionaryFilteringService,
+      {
+        providers: [
+          ...DICTIONARY_PROVIDERS,
+          {
+            provide: getRepositoryToken(Lexeme),
+            useValue: database.repository(Lexeme),
+          },
+        ],
+      },
+    ));
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -289,10 +288,7 @@ describe("dictionary filtering integration suite", () => {
     it("scores the lemma tiers", async () => {
       await expect(
         matches(where("lemma", MATCHES, "Amō")),
-      ).resolves.toStrictEqual({
-        amo: 1,
-        amor: 0.7,
-      });
+      ).resolves.toStrictEqual({ amo: 1, amor: 0.7 });
       await expect(
         matches(where("lemma", MATCHES, "amp")),
       ).resolves.toStrictEqual({ amo: 0.3 });
@@ -307,10 +303,7 @@ describe("dictionary filtering integration suite", () => {
     it("splits an enclitic whose host exists", async () => {
       await expect(
         matches(where("lemma", MATCHES, "puellamque")),
-      ).resolves.toStrictEqual({
-        "-que": 0.8,
-        puella: expect.any(Number),
-      });
+      ).resolves.toStrictEqual({ "-que": 0.8, puella: expect.any(Number) });
       await expect(
         matches(where("lemma", MATCHES, "zzzzzque")),
       ).resolves.toStrictEqual({});
@@ -322,25 +315,16 @@ describe("dictionary filtering integration suite", () => {
     it("scores the translation tiers on the query alone", async () => {
       await expect(
         matches(where("translation", MATCHES, "Love")),
-      ).resolves.toStrictEqual({
-        amo: 0.6,
-        amor: 1,
-      });
+      ).resolves.toStrictEqual({ amo: 0.6, amor: 1 });
       await expect(
         matches(where("translation", MATCHES, "lov")),
-      ).resolves.toStrictEqual({
-        amo: 0.6,
-        amor: 0.8,
-      });
+      ).resolves.toStrictEqual({ amo: 0.6, amor: 0.8 });
     });
 
     it("takes the best score across all text", async () => {
       await expect(
         matches(where("text", MATCHES, "amo")),
-      ).resolves.toStrictEqual({
-        amo: 1,
-        amor: 0.7,
-      });
+      ).resolves.toStrictEqual({ amo: 1, amor: 0.7 });
     });
   });
 
@@ -348,15 +332,10 @@ describe("dictionary filtering integration suite", () => {
     it("allows one edit from 3 letters and two from 6", async () => {
       await expect(
         matches(where("lemma", SIMILAR_TO, "bellun")),
-      ).resolves.toStrictEqual({
-        bellum: 0.3,
-        bellus: 0.3,
-      });
+      ).resolves.toStrictEqual({ bellum: 0.3, bellus: 0.3 });
       await expect(
         matches(where("lemma", SIMILAR_TO, "puella")),
-      ).resolves.toStrictEqual({
-        puella: 0.4,
-      });
+      ).resolves.toStrictEqual({ puella: 0.4 });
       await expect(
         matches(where("lemma", SIMILAR_TO, "am")),
       ).resolves.toStrictEqual({});
@@ -365,36 +344,22 @@ describe("dictionary filtering integration suite", () => {
     it("compares forms, translations and all text", async () => {
       await expect(
         matches(where("forms", SIMILAR_TO, "puellan")),
-      ).resolves.toStrictEqual({
-        puella: 0.3,
-      });
+      ).resolves.toStrictEqual({ puella: 0.3 });
       await expect(
         matches(where("translation", SIMILAR_TO, "giri")),
-      ).resolves.toStrictEqual({
-        puella: 0.3,
-      });
+      ).resolves.toStrictEqual({ puella: 0.3 });
       await expect(
         matches(where("text", SIMILAR_TO, "lovf")),
-      ).resolves.toStrictEqual({
-        amor: 0.3,
-      });
+      ).resolves.toStrictEqual({ amor: 0.3 });
     });
 
     it("finds a word under its enclitic, and one by its stem", async () => {
       await expect(
         matches(where("lemma", SIMILAR_TO, "amoque")),
-      ).resolves.toStrictEqual({
-        "-que": 0.8,
-        amo: 1,
-        amor: 0.3,
-        atque: 0.2,
-      });
+      ).resolves.toStrictEqual({ "-que": 0.8, amo: 1, amor: 0.3, atque: 0.2 });
       await expect(
         matches(where("translation", SIMILAR_TO, "loved")),
-      ).resolves.toStrictEqual({
-        amo: 0.6,
-        amor: 0.6,
-      });
+      ).resolves.toStrictEqual({ amo: 0.6, amor: 0.6 });
     });
 
     it("matches nothing for text too long to compare", async () => {
@@ -842,14 +807,10 @@ describe("dictionary filtering integration suite", () => {
     // Not yet copied, then deleted since the copy.
     await expect(
       matches(where("translation", MATCHES, "day")),
-    ).resolves.toStrictEqual({
-      [kept.lemma]: 1,
-    });
+    ).resolves.toStrictEqual({ [kept.lemma]: 1 });
     await expect(
       matches(where("translation", MATCHES, "night")),
-    ).resolves.toStrictEqual({
-      [kept.lemma]: 1,
-    });
+    ).resolves.toStrictEqual({ [kept.lemma]: 1 });
   });
 
   it("answers a search past the limit, then the next one", async () => {
@@ -882,11 +843,5 @@ describe("dictionary filtering integration suite", () => {
     await expect(
       lemmas(where("translation", CONTAINS, "girl")),
     ).resolves.toStrictEqual(["puella"]);
-  });
-
-  it("leaves any other database error as it is", async () => {
-    await expect(
-      textService.queryText({ parameters: [], sql: "select 1 / 0" }),
-    ).rejects.toThrow("division by zero");
   });
 });

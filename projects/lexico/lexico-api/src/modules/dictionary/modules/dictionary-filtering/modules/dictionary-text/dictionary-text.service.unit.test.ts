@@ -1,9 +1,12 @@
+/* cspell:words puellamque */
+
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, FilteringInput } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
+import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MacronsService } from "../../../macrons/macrons.service";
@@ -68,7 +71,7 @@ describe(DictionaryTextService, () => {
     expect(() => service.queriesOf(["a\0"])).toThrow("null character");
   });
 
-  it("gives each search its matches, asking equal ones once", async () => {
+  it("gives each search its relation, asking equal ones once", async () => {
     const found = {
       condition: 0,
       ids: "first",
@@ -80,16 +83,23 @@ describe(DictionaryTextService, () => {
       .mockResolvedValue([found]);
     const service = await serviceWith(query);
     const stem = search(ConditionOperator.STARTS_WITH, "am");
+    const binder = new QuerySqlBinder();
 
-    await expect(
-      service.matchesOf([
+    const [first, tooLong, again, missed] = await service.relationsOf(
+      [
         stem,
         search(ConditionOperator.SIMILAR_TO, "a".repeat(256)),
         { ...stem },
         search(ConditionOperator.IS, "amo"),
-      ]),
-    ).resolves.toStrictEqual([found, undefined, found, undefined]);
+      ],
+      binder,
+    );
+
+    expect([again, missed]).toStrictEqual([first, tooLong]);
+    expect(tooLong).not.toBe(first);
     expect(query).toHaveBeenCalledTimes(2);
+    // One list, not three, for matches without scores.
+    expect(binder.parameters).toStrictEqual(["first"]);
   });
 
   it("asks Postgres nothing without a search", async () => {
@@ -97,7 +107,51 @@ describe(DictionaryTextService, () => {
       vi.fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>();
     const service = await serviceWith(query);
 
-    await expect(service.matchesOf([])).resolves.toStrictEqual([]);
+    await expect(
+      service.relationsOf([], new QuerySqlBinder()),
+    ).resolves.toStrictEqual([]);
     expect(query).not.toHaveBeenCalled();
+  });
+
+  it("gives each split host its enclitic", async () => {
+    const query = vi
+      .fn<(sql: string, values?: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([{ enclitic: "que", lexeme_id: "first" }]);
+    const service = await serviceWith(query);
+    const filtering = (value: string): FilteringInput =>
+      Object.assign(new FilteringInput(), {
+        root: {
+          condition: {
+            field: "lemma",
+            operator: ConditionOperator.MATCHES,
+            values: [value],
+          },
+        },
+      });
+
+    await expect(
+      service.hostsOf(filtering("puellamque"), ["first"]),
+    ).resolves.toStrictEqual(new Map([["first", "que"]]));
+    await expect(
+      service.hostsOf(filtering("amo"), ["first"]),
+    ).resolves.toStrictEqual(new Map());
+    await expect(service.hostsOf(undefined, ["first"])).resolves.toStrictEqual(
+      new Map(),
+    );
+    // The time limit and one select.
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves any other database error as it is", async () => {
+    const service = await serviceWith(
+      vi.fn().mockRejectedValue(new Error("division by zero")),
+    );
+
+    await expect(
+      service.relationsOf(
+        [search(ConditionOperator.IS, "amo")],
+        new QuerySqlBinder(),
+      ),
+    ).rejects.toThrow("division by zero");
   });
 });

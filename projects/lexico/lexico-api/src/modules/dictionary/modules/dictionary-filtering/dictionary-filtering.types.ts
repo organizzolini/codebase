@@ -1,5 +1,5 @@
 import type { TextSearch } from "./modules/dictionary-text/dictionary-text.types";
-import type { ConditionOperator } from "@codebase/interface";
+import type { FilterNodeInput } from "@codebase/interface";
 import type {
   QuerySqlCondition,
   QuerySqlMap,
@@ -9,11 +9,9 @@ import type {
 // 🏷️ Types
 
 /** One condition as GraphQL gives it. */
-export interface DictionaryCondition {
-  field: string;
-  operator: ConditionOperator;
-  values: readonly string[];
-}
+export type DictionaryCondition = Readonly<
+  NonNullable<FilterNodeInput["condition"]>
+>;
 
 /** A filter ready for the shared builder to compile. */
 export interface DictionaryFilter {
