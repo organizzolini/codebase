@@ -236,13 +236,8 @@ function valuesParts(
   const parts: ValuesPart[] =
     picked.length === 0 ? [] : [{ isNegated: false, slugs: picked }];
   if (values.includes(QUERY_SQL_OTHER)) {
-    // Holding none of the values, unless the map says otherwise.
-    parts.push(
-      (storage.kind === "flags" ? storage.other : undefined) ?? {
-        isNegated: true,
-        slugs: storage.values,
-      },
-    );
+    // Holding none of the values.
+    parts.push({ isNegated: true, slugs: storage.values });
   }
 
   return parts;
@@ -256,10 +251,6 @@ function valuesSql(
 ): string {
   const terms: string[] = [];
   for (const part of parts) {
-    if (typeof part === "string") {
-      terms.push(part);
-      continue;
-    }
     const matches = new Set<string>();
     for (const slug of part.slugs) {
       if (storage.kind === "flags") {

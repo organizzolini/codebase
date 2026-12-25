@@ -94,7 +94,6 @@ const CASES: readonly [string, QuerySqlNode, readonly number[]][] = [
   ],
   ["any flag", where("color", "any"), [1, 2, 3, 4, 5, 10, 11]],
   ["any flag but one", where("color", "any", "green"), [1, 5, 10]],
-  ["a map's own other", where("shade", "is", "other"), [3, 5]],
   // Links.
   [
     "a link holds any",

@@ -5,18 +5,18 @@
 A library, with no database and no server. It computes what is true of each number from
 1 up (divisors and their sums, abundancy, aliquot sequences, untouchable and friendly
 numbers, record holders) and holds the catalog the rest of Enumerrans names things by:
-the tags, buckets, fields, measures, metrics and OEIS sequences.
+the roots, attributes, tags, buckets, fields, measures, metrics and OEIS sequences.
 
 ## Modules
 
-| Module         | Holds                                                           |
-| -------------- | --------------------------------------------------------------- |
-| `catalog`      | Tags, buckets, fields, measures, metrics, OEIS IDs              |
-| `classify`     | The tags a number carries, and the range tables behind them     |
-| `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary |
-| `friendliness` | Friendly and solitary numbers                                   |
-| `sequences`    | Aliquot and quasi-aliquot sequences and their fates             |
-| `sieves`       | Divisor tables, semi-perfect numbers and the untouchable search |
+| Module         | Holds                                                                 |
+| -------------- | --------------------------------------------------------------------- |
+| `catalog`      | Roots, attributes, tags, buckets, fields, measures, metrics, OEIS IDs |
+| `classify`     | The tags a number carries, and the range tables behind them           |
+| `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary       |
+| `friendliness` | Friendly and solitary numbers                                         |
+| `sequences`    | Aliquot and quasi-aliquot sequences and their fates                   |
+| `sieves`       | Divisor tables, semi-perfect numbers and the untouchable search       |
 
 ## Cost
 

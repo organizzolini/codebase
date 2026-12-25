@@ -11,3 +11,4 @@ Mersenne
 OEIS
 primality
 touchability
+abundancies

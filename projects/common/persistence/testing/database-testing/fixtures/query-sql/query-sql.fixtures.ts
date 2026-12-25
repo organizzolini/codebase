@@ -162,8 +162,6 @@ export function querySqlFixtureMap(
         values: ["wood", "oak", "metal", "cloth"],
       },
     ],
-    // `other` is its own column here, not the lack of the three.
-    ["shade", { ...flags, other: `n."is_blue"` }],
   ]);
 
   return {

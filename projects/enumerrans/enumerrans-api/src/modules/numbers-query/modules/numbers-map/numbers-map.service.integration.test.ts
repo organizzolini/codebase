@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { CARRIED_BRANCHES, TAGS } from "@codebase/enumerrans-core";
+import { ATTRIBUTES, CARRIED_BRANCHES } from "@codebase/enumerrans-core";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
@@ -155,35 +155,19 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
     );
   });
 
-  describe("tags", () => {
-    it.each(["multi-perfect", "in-a-loop", "abundance"])(
-      "keeps the multi-parent tag picked under %s",
-      async (branch) => {
+  describe("attributes", () => {
+    it.each(["exact-ratio-type", "loop-type", "abundance"])(
+      "finds a value under its attribute %s",
+      async (attribute) => {
         expect.hasAssertions();
 
-        await expect(keep(is(branch, "perfect"))).resolves.toStrictEqual([
+        await expect(keep(is(attribute, "perfect"))).resolves.toStrictEqual([
           6, 28,
         ]);
       },
     );
 
-    it("joins with or the tags picked at different depths under one branch", async () => {
-      expect.hasAssertions();
-
-      const union = await keep({
-        or: [is("abundance", "deficient"), is("abundant", "weird")],
-      });
-
-      expect(union).toContain(70);
-      await expect(
-        keep(is("abundance", "deficient", "weird")),
-      ).resolves.toStrictEqual(union);
-      await expect(keep(undefined, ["abundance/weird"])).resolves.toStrictEqual(
-        await keep(is("abundant", "weird")),
-      );
-    });
-
-    it("keeps a child of a branch that cannot be picked itself", async () => {
+    it("keeps a value of an attribute under a root that is not picked", async () => {
       expect.hasAssertions();
 
       await expect(keep(is("primality", "prime"))).resolves.toStrictEqual(
@@ -192,9 +176,12 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       await expect(
         keep(is("magnitude", "magnitude-1-10")),
       ).resolves.toStrictEqual(ALL.slice(0, 10));
+      await expect(keep(undefined, ["abundant-type/weird"])).resolves.toContain(
+        70,
+      );
     });
 
-    it("keeps everything beneath a child", async () => {
+    it("finds what implies a wider value", async () => {
       expect.hasAssertions();
 
       const expected = ALL.filter((value) => {
@@ -209,50 +196,187 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       });
 
       await expect(
-        keep(is("perfection", "exact-ratio")),
+        keep(is("perfection-type", "exact-ratio")),
       ).resolves.toStrictEqual(expected);
+      await expect(
+        keep(is("ratio-type", "multi-perfect", "hemi-perfect")),
+      ).resolves.toStrictEqual(expected);
+      for (const [narrow, wide] of [
+        [is("prime-type", "mersenne-prime"), is("primality", "prime")],
+        [
+          is("abundant-type", "primitive-abundant"),
+          is("abundance", "abundant"),
+        ],
+        [is("loop-type", "amicable"), is("aliquot-fate", "in-a-loop")],
+      ] as const) {
+        await expect(keep(wide)).resolves.toStrictEqual(
+          expect.arrayContaining(await keep(narrow)),
+        );
+      }
     });
 
     it("keeps any of the values picked", async () => {
       expect.hasAssertions();
 
       await expect(
-        keep(is("multi-perfect", "perfect", "tri-perfect")),
+        keep(is("exact-ratio-type", "perfect", "tri-perfect")),
       ).resolves.toStrictEqual([6, 28, 120]);
     });
 
-    it("keeps a carried branch's numbers that fit no child as other", async () => {
+    it.each([
+      ["exact-ratio-type", ["perfect", "tri-perfect"]],
+      ["chosen-divisor-type", ["semi-perfect", "unitary-perfect"]],
+      ["loop-type", ["amicable"]],
+    ])("keeps all of the values of %s", async (attribute, values) => {
       expect.hasAssertions();
 
-      await expect(keep(is("prime", "other"))).resolves.toStrictEqual(
-        ALL.filter(
-          (value) => isPrime(value) && ![3, 7, 31, 127].includes(value),
-        ),
+      const held = await Promise.all(
+        values.map(async (value) => keep(is(attribute, value))),
       );
-      await expect(keep(is("superabundant", "other"))).resolves.toStrictEqual([
-        1, 4, 24, 36, 48, 180, 240,
-      ]);
-    });
+      const all: FilterTreeNode = {
+        condition: {
+          field: attribute,
+          operator: ConditionOperator.ALL_OF,
+          values,
+        },
+      };
 
-    it("keeps the numbers that fit no child of any other branch as other", async () => {
-      expect.hasAssertions();
-
-      const children = TAGS.filter(({ parents }) =>
-        parents.includes("perfection"),
-      ).map(({ slug }) => slug);
-
-      await expect(keep(is("perfection", "other"))).resolves.toStrictEqual(
-        await keep({ not: is("perfection", ...children) }),
+      await expect(keep(all)).resolves.toStrictEqual(
+        ALL.filter((value) => held.every((kept) => kept.includes(value))),
       );
     });
 
-    it("keeps none for a disabled tag", async () => {
+    it.each([
+      ["loop-type", [] as string[]],
+      ["loop-type", ["perfect"]],
+      ["abundant-type", ["weird"]],
+    ])("keeps any value of %s but %j", async (attribute, exceptions) => {
+      expect.hasAssertions();
+
+      const listed = ATTRIBUTES.flatMap((candidate) =>
+        candidate.slug === attribute && "values" in candidate
+          ? candidate.values
+          : [],
+      );
+      const holding = await keep(is(attribute, ...listed));
+      const excepted =
+        exceptions.length === 0 ? [] : await keep(is(attribute, ...exceptions));
+      const found = await keep({
+        condition: {
+          field: attribute,
+          operator: ConditionOperator.ANY,
+          values: exceptions,
+        },
+      });
+
+      expect(found.length).toBeGreaterThan(0);
+      expect(found).toStrictEqual(
+        holding.filter((value) => !excepted.includes(value)),
+      );
+    });
+
+    it.each(["prime-type", "perfection-type", "divisor-rich"])(
+      "keeps as other the numbers holding no value of %s",
+      async (attribute) => {
+        expect.hasAssertions();
+
+        await expect(keep(is(attribute, "other"))).resolves.toStrictEqual(
+          await keep({
+            not: {
+              condition: {
+                field: attribute,
+                operator: ConditionOperator.ANY,
+                values: [],
+              },
+            },
+          }),
+        );
+      },
+    );
+
+    it("keeps none for a disabled value", async () => {
       expect.hasAssertions();
 
       await expect(
-        keep(is("near-misses", "quasi-perfect")),
+        keep(is("near-miss-type", "quasi-perfect")),
       ).resolves.toStrictEqual([]);
     });
+  });
+
+  describe("number operators", () => {
+    /** Each number's value of a field, as a ratio; undefined where it has none. */
+    async function valuesOf(
+      field: string,
+    ): Promise<(value: number) => [bigint, bigint] | undefined> {
+      const columns =
+        field === "abundancy"
+          ? "abundancy_numerator as top, abundancy_denominator as bottom"
+          : "aliquot_length as top, 1 as bottom";
+      const rows = await database.dataSource.query<
+        { bottom: string; top: null | string; value: string }[]
+      >(`select value, ${columns} from enumerrans_analytical.numbers_source`);
+      const byNumber = new Map(
+        rows.map(({ bottom, top, value }) => [
+          Number(value),
+          top === null
+            ? undefined
+            : ([BigInt(top), BigInt(bottom)] as [bigint, bigint]),
+        ]),
+      );
+
+      return (value) => byNumber.get(value);
+    }
+
+    /** The sign of a ratio less a decimal of at most one place. */
+    function compare([top, bottom]: [bigint, bigint], text: string): number {
+      const difference =
+        top * 10n - BigInt(Math.round(Number(text) * 10)) * bottom;
+
+      return Number(difference > 0n) - Number(difference < 0n);
+    }
+
+    const { ANY, AT_LEAST, AT_MOST, BETWEEN, GREATER_THAN, IS, LESS_THAN } =
+      ConditionOperator;
+    const operators: [
+      ConditionOperator,
+      string[],
+      (sign: (text: string) => number) => boolean,
+    ][] = [
+      [IS, ["2", "3"], (sign) => sign("2") === 0 || sign("3") === 0],
+      [ANY, ["2", "3"], (sign) => sign("2") !== 0 && sign("3") !== 0],
+      [ANY, [], () => true],
+      [BETWEEN, ["2", "3"], (sign) => sign("2") >= 0 && sign("3") <= 0],
+      [AT_LEAST, ["2"], (sign) => sign("2") >= 0],
+      [GREATER_THAN, ["2"], (sign) => sign("2") > 0],
+      [AT_MOST, ["2"], (sign) => sign("2") <= 0],
+      [LESS_THAN, ["2"], (sign) => sign("2") < 0],
+    ];
+
+    it.each(["aliquot-length", "abundancy"])(
+      "compares %s by every operator, alone and under not",
+      async (field) => {
+        expect.hasAssertions();
+
+        const valueOf = await valuesOf(field);
+
+        for (const [operator, values, matches] of operators) {
+          const expected = ALL.filter((value) => {
+            const held = valueOf(value);
+
+            return held !== undefined && matches((text) => compare(held, text));
+          });
+          const root = { condition: { field, operator, values } };
+
+          await expect(keep(root)).resolves.toStrictEqual(expected);
+          await expect(keep({ not: root })).resolves.toStrictEqual(
+            ALL.filter((value) => !expected.includes(value)),
+          );
+        }
+        expect(ALL.some((value) => valueOf(value) === undefined)).toBe(
+          field === "aliquot-length",
+        );
+      },
+    );
   });
 
   describe("trees", () => {
@@ -261,7 +385,12 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
 
       const found = await keep({
         and: [
-          { or: [is("abundant", "weird"), is("prime", "mersenne-prime")] },
+          {
+            or: [
+              is("abundant-type", "weird"),
+              is("prime-type", "mersenne-prime"),
+            ],
+          },
           { not: between("divisor-count", "", "3") },
         ],
       });
@@ -281,8 +410,10 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       const root = {
         or: [
           chain,
-          ...Array.from({ length: 26 }, () => is("prime", "mersenne-prime")),
-          is("multi-perfect", "perfect", "tri-perfect", "quad-perfect"),
+          ...Array.from({ length: 26 }, () =>
+            is("prime-type", "mersenne-prime"),
+          ),
+          is("exact-ratio-type", "perfect", "tri-perfect", "quad-perfect"),
         ],
       };
 

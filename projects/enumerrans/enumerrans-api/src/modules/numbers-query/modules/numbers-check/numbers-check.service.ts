@@ -1,14 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAGS } from "@codebase/enumerrans-core";
-
-import { COUNT_SORT, VALUE_SORT } from "../../../requests/requests.constants";
-import { fieldOf, metricsOf } from "../../../requests/requests.utilities";
+import { COUNT_SORT } from "../../../requests/requests.constants";
+import { metricsOf } from "../../../requests/requests.utilities";
 
 import {
   checkFilter,
   checkHeading,
   checkLevel,
+  checkSort,
 } from "./numbers-check.utilities";
 
 import type {
@@ -49,13 +48,9 @@ export class NumbersCheckService {
       );
     }
 
-    // A level ignores the number sort, but still refuses an unknown one.
+    // A level ignores the number sort, but still refuses a bad one.
     const [number] = others;
-    const isKnown =
-      number === undefined ||
-      number.field === VALUE_SORT ||
-      TAGS.some((tag) => tag.slug === number.field && tag.isSortable);
-    if (!isKnown) fieldOf(number.field);
+    if (number !== undefined) checkSort(number.field);
 
     return { count: counts[0], number };
   }

@@ -15,7 +15,10 @@ import {
 import { renderRoute } from "@codebase/testing/react";
 
 import { enumerransApi } from "../../testing/api/enumerrans-api";
-import { serveNumbersApi } from "../../testing/api/numbers-api";
+import {
+  FIXTURE_ATTRIBUTES,
+  serveNumbersApi,
+} from "../../testing/api/numbers-api";
 import { renderNumbersRoute } from "../../testing/render-route";
 import { AttributesDocument } from "../graphql/generated/operations";
 import { getRouter } from "../router";
@@ -109,7 +112,7 @@ describe("index", () => {
   });
 
   it.each([
-    ["perfect-family", ["perfection"], "DESCENDING"],
+    ["perfect-family", ["perfection-type"], "DESCENDING"],
     ["aliquot-fates", ["aliquot-fate", "aliquot-length-by-10"], undefined],
   ])(
     "asks the API for what %s sets, and keeps the link as it was",
@@ -356,6 +359,58 @@ describe("index", () => {
     ).toStrictEqual(["Number", "Divisor count", "Digit sum"]);
     expect(within(table).getAllByRole("row")).toHaveLength(4);
   });
+
+  const DEFAULTS = ["divisor-count", "divisor-sum", "aliquot-sum"];
+
+  it.each([
+    [
+      "the served defaults",
+      DEFAULTS,
+      ["Divisor count", "Divisor sum", "Aliquot sum"],
+    ],
+    [
+      "changed defaults",
+      ["digit-sum", "repetend-length"],
+      ["Digit sum", "Repetend length"],
+    ],
+  ])(
+    "opens with %s as its columns, in the API's order",
+    async (_case, selected, names) => {
+      const { api } = await renderNumbersRoute(
+        link({ layout: "table" }),
+        () => {
+          serveGraphqlApi(
+            enumerransApi.query(AttributesDocument, () =>
+              HttpResponse.json({
+                data: {
+                  attributes: {
+                    ...FIXTURE_ATTRIBUTES,
+                    attributes: FIXTURE_ATTRIBUTES.attributes.map((row) => ({
+                      ...row,
+                      isSelectingDefault: selected.includes(row.slug),
+                    })),
+                  },
+                },
+              }),
+            ),
+          );
+        },
+      );
+      const table = await screen.findByRole("table");
+
+      await within(table).findByRole("rowheader", { name: "4" });
+
+      expect(
+        within(table)
+          .getAllByRole("columnheader")
+          .map((header) => header.textContent),
+      ).toStrictEqual(["Number", ...names]);
+      expect(api.numbersRequests[0]?.query).toStrictEqual({
+        pagination: { page: 1, size: 50 },
+        selecting: { attributes: selected },
+      });
+    },
+  );
 
   it("links each number to its page in the list and the table", async () => {
     await renderNumbersRoute(link({ layout: "list" }));

@@ -87,7 +87,7 @@ describe(AttributesResolver, () => {
 
   it("answers the constants with no database call at all", async () => {
     const answer = await ask(`
-      attributes { slug name note oeis isTag isNumeric operators strips }
+      attributes { slug name note oeis isNumeric operators strips parents { slug order } implies }
       limits { filterNodes groupingFilters }
       measures { slug }
       metrics { slug }
@@ -100,7 +100,7 @@ describe(AttributesResolver, () => {
     expect(createQueryRunner).not.toHaveBeenCalled();
   });
 
-  it.each(["count", "isDisabled", "buckets { slug }"])(
+  it.each(["count", "isDisabled", "groupingSteps { buckets { slug } }"])(
     "reads the snapshot once for every attribute's %s",
     async (field) => {
       await expect(ask(`attributes { slug ${field} }`)).resolves.toHaveProperty(

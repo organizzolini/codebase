@@ -3,7 +3,6 @@ import {
   bucketBoundsOf,
   CARRIED_BRANCHES,
   childrenOf,
-  isBelow,
   MEASURES,
   POWER_OF_TEN_STARTS,
   TAGS,
@@ -22,6 +21,7 @@ import type {
 import type { BucketBounds, BucketDefinition } from "@codebase/enumerrans-core";
 import type {
   QuerySqlBinder,
+  QuerySqlCondition,
   QuerySqlMetric,
   QuerySqlStorage,
 } from "@codebase/persistence";
@@ -39,36 +39,6 @@ export function boundsAt(
   }
 
   return bounds;
-}
-
-/** A tag branch, its columns read through `tagsBelow`. */
-export function branchStorage(
-  branch: string,
-  tagsBelow: (slug: string) => readonly string[],
-): QuerySqlStorage {
-  const columns = (slugs: readonly string[]): string => {
-    const read = slugs.flatMap((slug) => tagsBelow(slug));
-    const terms = [...new Set(read)].map((tag) => `n."${tagColumnOf(tag)}"`);
-
-    return terms.length === 0 ? "false" : `(${terms.join(" or ")})`;
-  };
-  const values = enabledChildrenOf(branch);
-
-  return {
-    columnOf: (slug) => {
-      if (isBelow(slug, branch)) return columns([slug]);
-
-      throw new RangeError(`${slug} is not below ${branch}.`);
-    },
-    kind: "flags",
-    // Numbers carry this branch, so `other` keeps only its own.
-    ...(CARRIED_BRANCHES.includes(branch)
-      ? {
-          other: `(n."${tagColumnOf(branch)}" and not ${columns(values)})`,
-        }
-      : {}),
-    values,
-  };
 }
 
 /** The rank of the bucket at `start`, as `bucketRankSql` computes it. */
@@ -153,24 +123,27 @@ export function columnOf(bucket: BucketDefinition): string {
 
 /** A branch's children that may hold numbers, in rank order. */
 export function enabledChildrenOf(branch: string): string[] {
-  return childrenOf(branch).filter(
-    (child) => !TAGS.some((tag) => tag.slug === child && tag.isDisabled),
-  );
+  return childrenOf(branch).filter((child) => isEnabled(child));
 }
 
-/** A field: `BETWEEN` compares it exactly, and it sorts by its column. */
+/** A number attribute: compared exactly, and sorted by its column. */
 export function fieldStorage(column: string): QuerySqlStorage {
   return {
-    // Validated as two numbers, an empty one an open side.
-    filter: async ({ values: [start = "", end = ""] }, binder) => {
-      const range = { end, isEndIncluded: true, start };
-      const sql = await Promise.resolve(rangeSql(column, range, binder));
+    filter: async ({ operator, values }, binder) => {
+      const sql = await Promise.resolve(
+        numberSql(column, { operator, values }, binder),
+      );
 
       return sql;
     },
     kind: "custom",
     sortKey: () => `n."${column}"`,
   };
+}
+
+/** Whether a tag may hold numbers. */
+export function isEnabled(slug: string): boolean {
+  return !TAGS.some((tag) => tag.slug === slug && tag.isDisabled);
 }
 
 /** Whether a bucket set's starts are tenths. */
@@ -221,6 +194,31 @@ export function tagColumnOf(slug: string): string {
   return slug.replaceAll("-", "_");
 }
 
+/**
+ * An attribute's values as flags. Grouped by, one no number carries reads its
+ * children. Headings and sorting take the values that may hold numbers.
+ */
+export function valuesStorage(
+  slug: string,
+  values: readonly string[],
+  isGrouped: boolean,
+): QuerySqlStorage {
+  return {
+    columnOf: (value) => {
+      if (!values.includes(value)) {
+        throw new RangeError(`${value} is not a value of ${slug}.`);
+      }
+      const terms = (isGrouped ? carriedTagsOf(value) : [value]).map(
+        (tag) => `n."${tagColumnOf(tag)}"`,
+      );
+
+      return terms.length === 0 ? "false" : `(${terms.join(" or ")})`;
+    },
+    kind: "flags",
+    values: values.filter((value) => isEnabled(value)),
+  };
+}
+
 // 🔏 Private Functions
 
 /** Numbers in any of a bucket set's picked buckets, `other` being none. */
@@ -241,6 +239,7 @@ function bucketSql(
       {
         end: String(end),
         isEndIncluded: false,
+        isStartIncluded: true,
         start: start === undefined ? "" : String(start),
       },
       binder,
@@ -263,4 +262,34 @@ function measureSlugsOf(node: MetricNode): string[] {
   return node.kind === "measure"
     ? [node.measure]
     : node.operands.flatMap((operand) => measureSlugsOf(operand));
+}
+
+/** A number attribute's comparison, each through one exact range. */
+function numberSql(
+  column: string,
+  { operator, values }: Pick<QuerySqlCondition, "operator" | "values">,
+  binder: QuerySqlBinder,
+): string {
+  const within = (
+    start: string,
+    end: string,
+    [isStartIncluded, isEndIncluded] = [true, true],
+  ): string =>
+    rangeSql(column, { end, isEndIncluded, isStartIncluded, start }, binder);
+  // Built only where compared, so an unused value is never bound.
+  const equal = (): string =>
+    values.map((value) => within(value, value)).join(" or ");
+  const [first = "", second = ""] = values;
+  if (operator === "is") return `(${equal()})`;
+  if (operator === "any") {
+    const held = `n."${column}" is not null`;
+
+    return values.length === 0 ? held : `(${held} and not (${equal()}))`;
+  }
+  if (operator === "between") return within(first, second);
+  if (operator === "at-least") return within(first, "");
+  if (operator === "greater-than") return within(first, "", [false, true]);
+  if (operator === "at-most") return within("", first);
+
+  return within("", first, [true, false]);
 }

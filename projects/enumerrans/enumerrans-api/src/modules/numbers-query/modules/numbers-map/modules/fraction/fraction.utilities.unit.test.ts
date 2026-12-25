@@ -117,7 +117,12 @@ describe("fraction utilities", () => {
       expect(
         rangeSql(
           "abundancy",
-          { end: "3.5", isEndIncluded: false, start: "2.5" },
+          {
+            end: "3.5",
+            isEndIncluded: false,
+            isStartIncluded: true,
+            start: "2.5",
+          },
           binder,
         ),
       ).toBe(
@@ -126,13 +131,23 @@ describe("fraction utilities", () => {
       expect(binder.parameters).toStrictEqual([5, 2, 7]);
     });
 
+    it("leaves an excluded start out", () => {
+      expect(
+        rangeSql(
+          "divisor_count",
+          { end: "", isEndIncluded: true, isStartIncluded: false, start: "4" },
+          new QuerySqlBinder(),
+        ),
+      ).toBe(`(not (n."divisor_count" <= $1::text::bigint))`);
+    });
+
     it("includes an end and leaves an empty side open", () => {
       const binder = new QuerySqlBinder();
 
       expect(
         rangeSql(
           "divisor_count",
-          { end: "4", isEndIncluded: true, start: "" },
+          { end: "4", isEndIncluded: true, isStartIncluded: true, start: "" },
           binder,
         ),
       ).toBe(`(n."divisor_count" <= $1::text::bigint)`);
