@@ -3,6 +3,7 @@ import { Router } from "@tanstack/react-router";
 
 import { createQueryClient } from "@codebase/presentation";
 
+import { RouteFailure } from "./components/route-failure/route-failure";
 import { routeTree } from "./routeTree.gen";
 
 /**
@@ -15,6 +16,7 @@ export function getRouter(): Router<typeof routeTree> {
 
   return new Router({
     context: { queryClient },
+    defaultErrorComponent: RouteFailure,
     defaultPreload: "intent",
     routeTree,
     scrollRestoration: true,

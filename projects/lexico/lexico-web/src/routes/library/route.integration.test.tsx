@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { delay, HttpResponse } from "msw";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
@@ -871,5 +871,27 @@ describe("route", () => {
     await waitFor(() => {
       expect(screen.queryByText("Ovid")).toBeNull();
     });
+  });
+
+  it("says the library did not answer, and reads again on request", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    graphqlMockServer.use(
+      lexicoApi.query(LibraryDocument, () => HttpResponse.error(), {
+        once: true,
+      }),
+    );
+    await renderRoute(getRouter(), "/library");
+
+    await expect(
+      screen.findByText("The library could not answer. Try again in a moment."),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await expect(
+      screen.findByRole("heading", { level: 1, name: "Library" }),
+    ).resolves.toBeDefined();
+
+    log.mockRestore();
   });
 });

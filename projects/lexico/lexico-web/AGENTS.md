@@ -15,6 +15,8 @@ The site builds as a static single-page app: no server functions, no server rend
 
 The dictionary page reads through the shared query client of `@codebase/presentation`, which `getRouter()` puts in the router's context; its route loader reads only the catalog. Every page reads with `readApi` (`lexeme-card.utilities.ts`), which adds a time limit, honors the caller's signal and puts a failure in words a reader may see; a route loader passes its `abortController.signal`, and a component that reads aborts as it unmounts. It posts to `VITE_LEXICO_API_URL`, read at build time, and `vite.config.mts` fails a build given a bad one, by the same `lexicoApiUrlSchema` (`src/lexico-web.constants.ts`, which Node loads, so it imports only `zod/mini`). A link's input is checked by the route's `validateSearch`, not again by the read.
 
+A route whose read fails shows `route-failure`, the router's default, unless it has its own `errorComponent`; only an `ApiError`'s words reach the reader.
+
 A route with a loader has a `pendingComponent`, the centered spinner. `__root.tsx` lets it show only on the way to another page: a change within a page, such as a library search, keeps the page until the new answer arrives.
 
 ## Tests

@@ -1223,4 +1223,24 @@ describe("$slug", () => {
       expect(globalThis.localStorage.getItem(HISTORY_KEY)).toBe("[]");
     });
   });
+
+  it("says the library did not answer, and reads the text again on request", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    graphqlMockServer.use(
+      lexicoApi.query(TextReaderDocument, () => HttpResponse.error(), {
+        once: true,
+      }),
+    );
+    await renderRoute(getRouter(), "/texts/vergil-aeneid-1");
+
+    await expect(
+      screen.findByText("The library could not answer. Try again in a moment."),
+    ).resolves.toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await expect(screen.findByText("1.1")).resolves.toBeDefined();
+
+    log.mockRestore();
+  });
 });
