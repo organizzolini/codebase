@@ -177,7 +177,8 @@ fails every task. A failed task is run again by itself for cspell's own report,
 which the batch executor prints under the task id.
 
 Codometer's executor lives with its Nx plugin, `@codometer/nx`, the way
-coinagerie's does; `codometer-limit` and `codometer-weigh` are inferred from it.
+coinagerie's does; `codometer-measure`, `codometer-measure-build` and
+`codometer-compare` are inferred from it.
 
 An executor here is plain functions rather than a NestJS service, since Nx calls
 it directly, and it declares only the fields of Nx's context it reads, so this

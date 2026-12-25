@@ -13,6 +13,8 @@ export interface WeighedProjects {
 export interface WeighProjectsArguments {
   /** Absolute; undefined with nothing to compare with. */
   baselineDirectory: string | undefined;
+  /** The folder of the one project to weigh; every project when undefined. */
+  only?: string | undefined;
   /** The projects of the after side. */
   projects: Project[];
   /** The real repository. */

@@ -101,6 +101,7 @@
     },
     {
       "options": {
+        "configurationPath": "configuration/ic-suite/codometer.config.ts",
         "inputs": [
           "{workspaceRoot}/.gitignore",
           "{workspaceRoot}/configuration/ic-suite/.codometerignore",
@@ -287,8 +288,8 @@
     ],
     "build-projects": {
       "cache": false,
-      "dependsOn": ["build", "codometer-weigh"],
-      "description": "Build every buildable project and measure it. An nx:noop aggregator; `build` carries its own ^build dependency, and `codometer-weigh` gates each project's declared packaged size.",
+      "dependsOn": ["build", "codometer-measure-build"],
+      "description": "Build every buildable project and measure it. An nx:noop aggregator; `build` carries its own ^build dependency, and `codometer-measure-build` gates each project's declared packaged size.",
       "executor": "nx:noop",
       "inputs": ["production"]
     },

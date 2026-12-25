@@ -37,7 +37,7 @@ nx run lexico-web:start     # http://localhost:7797
 | `codegen`       | Generate typed GraphQL operations and Zod schemas                          |
 | `codegen-watch` | Regenerate GraphQL artifacts as operations or schema change                |
 | `preview`       | Build, then serve the production build locally                             |
-| `codometer`     | Measure the entry, route, and CSS bundles and gate the limit each declares |
+| `codometer-measure-build` | Measure the entry, route, and CSS bundles and gate the limit each declares |
 | `vitest`        | Tests — `:unit`, `:integration`, `:end-to-end`                             |
 | `lint-code`     | All static analysis; `--configuration=write` to auto-fix                   |
 

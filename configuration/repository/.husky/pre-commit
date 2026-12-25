@@ -31,7 +31,7 @@ eval "$("${REPOSITORY_ROOT}/scripts/git/seed-session-nx-cache.sh" env 2>/dev/nul
 # stage it out of date. Every conformetry command re-checks the emitted plugin
 # against the configuration and refuses to run against a stale one instead.
 
-# `configuration:codometer:write` used to run here, staging README.md into every
+# `configuration:codometer-measure:write` used to run here, staging README.md into every
 # commit. It no longer does. Codometer's reports are published on main by the
 # release workflow, so writing them here only made every branch carry badge
 # churn that collides with every other branch on the same block — the reason

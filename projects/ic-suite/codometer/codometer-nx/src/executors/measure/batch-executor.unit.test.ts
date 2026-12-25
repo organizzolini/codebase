@@ -37,7 +37,7 @@ describe(measureBatchExecutor, () => {
   let output: CapturedOutput;
   let spies: RunSpies;
 
-  /** A batch of one `codometer-limit` task per project, each rooted at `packages/<name>`. */
+  /** A batch of one `codometer-measure` task per project, each rooted at `packages/<name>`. */
   function buildArguments(
     names: string[],
     options: Record<string, MeasureExecutorOptions> = {},
@@ -47,7 +47,7 @@ describe(measureBatchExecutor, () => {
       {
         tasks: Object.fromEntries(
           names.map((name) => [
-            `${name}:codometer-limit`,
+            `${name}:codometer-measure`,
             { target: { project: name } },
           ]),
         ),
@@ -83,12 +83,12 @@ describe(measureBatchExecutor, () => {
     );
 
     expect(results).toStrictEqual({
-      "a:codometer-limit": { success: true, terminalOutput: "" },
-      "bad-b:codometer-limit": {
+      "a:codometer-measure": { success: true, terminalOutput: "" },
+      "bad-b:codometer-measure": {
         success: false,
         terminalOutput: "limit breached",
       },
-      "c:codometer-limit": { success: true, terminalOutput: "" },
+      "c:codometer-measure": { success: true, terminalOutput: "" },
     });
     expect(spies.measure).toHaveBeenCalledTimes(3);
 
@@ -116,9 +116,9 @@ describe(measureBatchExecutor, () => {
     // Nx stores a batch task's output but never prints it.
     const printed = output.stdout();
 
-    expect(printed).toContain("bad-b:codometer-limit");
+    expect(printed).toContain("bad-b:codometer-measure");
     expect(printed).toContain("limit breached");
-    expect(printed).not.toContain("a:codometer-limit");
+    expect(printed).not.toContain("a:codometer-measure");
   });
 
   it("hands each task the options it asks for", async () => {
@@ -126,7 +126,7 @@ describe(measureBatchExecutor, () => {
 
     await measureBatchExecutor(
       ...buildArguments(["a", "b"], {
-        "a:codometer-limit": { ...OPTIONS, check: "limits" },
+        "a:codometer-measure": { ...OPTIONS, check: "limits" },
       }),
     );
 
@@ -148,10 +148,10 @@ describe(measureBatchExecutor, () => {
       false,
       false,
     ]);
-    expect(results["crash-c:codometer-limit"]?.terminalOutput).toBe(
+    expect(results["crash-c:codometer-measure"]?.terminalOutput).toBe(
       "something broke",
     );
-    expect(results["refused-d:codometer-limit"]?.terminalOutput).toBe(
+    expect(results["refused-d:codometer-measure"]?.terminalOutput).toBe(
       "no such configuration",
     );
     expect(spies.opened()).toBe(1);
@@ -165,7 +165,7 @@ describe(measureBatchExecutor, () => {
 
     const results = await measureBatchExecutor(...buildArguments(["a"]));
 
-    expect(results["a:codometer-limit"]?.terminalOutput).toBe("not an error");
+    expect(results["a:codometer-measure"]?.terminalOutput).toBe("not an error");
     expect(spies.closed()).toBe(1);
   });
 
@@ -178,9 +178,9 @@ describe(measureBatchExecutor, () => {
       projectGraph: { nodes: { b: { data: { root: "packages/b" } } } },
     });
 
-    expect(results["a:codometer-limit"]?.success).toBe(false);
-    expect(results["a:codometer-limit"]?.terminalOutput).toContain("a");
-    expect(results["b:codometer-limit"]?.success).toBe(true);
+    expect(results["a:codometer-measure"]?.success).toBe(false);
+    expect(results["a:codometer-measure"]?.terminalOutput).toContain("a");
+    expect(results["b:codometer-measure"]?.success).toBe(true);
   });
 
   it("opens no context for a batch of no tasks", async () => {
@@ -202,7 +202,7 @@ describe(measureBatchExecutor, () => {
       "a task's own options",
       (): ReturnType<typeof buildArguments> =>
         buildArguments(["a"], {
-          "a:codometer-limit": LEGACY_OPTIONS,
+          "a:codometer-measure": LEGACY_OPTIONS,
         }),
     ],
   ])(

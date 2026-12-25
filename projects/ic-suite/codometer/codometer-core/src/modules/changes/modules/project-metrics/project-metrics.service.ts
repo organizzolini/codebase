@@ -9,17 +9,16 @@ import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
 import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 import { ProjectsService } from "../projects/projects.service";
 
-import type { Project } from "../projects/projects.types";
+import type { ProjectPair } from "../projects/projects.types";
 import type { SideProject } from "../side-measurement/side-measurement.types";
 import type {
   MeasuredProjects,
   MeasureProjectsArguments,
   PreparedProject,
   ProjectOutcome,
-  ProjectPair,
   ProjectTarget,
 } from "./project-metrics.types";
-import type { Branch, ChangedFile, Snapshot } from "@codebase/processes";
+import type { Branch, Snapshot } from "@codebase/processes";
 import type { ResolvedCodometerConfiguration } from "@codometer/input";
 import type {
   ChangeFailure,
@@ -145,39 +144,6 @@ export class ProjectMetricsService {
     }
   }
 
-  /** Pairs each project of the after side with its folder before: where its marker was renamed from, else the same one. */
-  private pairProjects(
-    files: ChangedFile[],
-    sides: { after: Project[]; before: Project[] },
-    marker: string,
-  ): ProjectPair[] {
-    const renamedFrom = new Map<string, string>();
-
-    for (const { after, before } of files) {
-      if (
-        after !== undefined &&
-        before !== undefined &&
-        path.matchesGlob(after, marker) &&
-        path.matchesGlob(before, marker) &&
-        path.posix.dirname(after) !== path.posix.dirname(before)
-      ) {
-        renamedFrom.set(path.posix.dirname(after), path.posix.dirname(before));
-      }
-    }
-
-    const sources = new Set(renamedFrom.values());
-    const stayed = new Set(
-      sides.before.map(({ root }) => root).filter((root) => !sources.has(root)),
-    );
-
-    return sides.after.map((project) => ({
-      after: project,
-      before:
-        renamedFrom.get(project.root) ??
-        (stayed.has(project.root) ? project.root : undefined),
-    }));
-  }
-
   /** One side's report, naming no temporary folder. */
   private reportOf(
     branch: Branch,
@@ -214,13 +180,17 @@ export class ProjectMetricsService {
 
   /** The projects holding a changed file on either side. A file in no configured project counts for the root. */
   private selectTargets(args: MeasureProjectsArguments): ProjectTarget[] {
-    const { branch, configurationPath, settings } = args;
+    const { branch, configurationPath, project, settings } = args;
     const { configuration, marker } = settings.projects;
     const sides = {
       after: this.projects.list(branch.after, marker),
       before: this.projects.list(branch.before, marker),
     };
-    const pairs = this.pairProjects(branch.files, sides, marker);
+    const pairs = this.projects.pair({
+      files: branch.files,
+      marker,
+      sides,
+    });
     const targets = new Map<string, ProjectTarget>();
 
     const cover = (pair: ProjectPair | undefined): void => {
@@ -266,9 +236,9 @@ export class ProjectMetricsService {
       }
     }
 
-    return [...targets.values()].toSorted((left, right) =>
-      left.name.localeCompare(right.name),
-    );
+    return [...targets.values()]
+      .filter(({ root }) => project === undefined || root === project)
+      .toSorted((left, right) => left.name.localeCompare(right.name));
   }
 
   /** What each side of a project is to measure, or why it cannot be, and what is left unread. */

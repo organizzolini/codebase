@@ -7,6 +7,8 @@ export type {
   BranchReport,
   ReportChangesArguments,
 } from "./modules/changes/changes.types";
+export { ComparisonModule } from "./modules/changes/modules/comparison/comparison.module";
+export { ComparisonService } from "./modules/changes/modules/comparison/comparison.service";
 export { CommentsModule } from "./modules/comments/comments.module";
 export { CommentsService } from "./modules/comments/comments.service";
 export type {

@@ -22,7 +22,7 @@ try {
 }
 ```
 
-`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file.
+`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file. A `.ts` script gets SWC's ESM loader, resolved from the working folder, when this process names none.
 
 ```ts
 const { after, before } = await sidesService.exchange({

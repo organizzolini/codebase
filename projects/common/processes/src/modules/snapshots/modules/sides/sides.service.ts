@@ -14,10 +14,13 @@ import { ExecutionService } from "../../../execution/execution.service";
 import { InvalidPrefixError, PATH_SEPARATOR } from "../../snapshots.constants";
 
 import {
+  DATA_URL_PAYLOAD,
   NOTHING_RAN,
   SideOutputError,
   SideRequestError,
   SidesFailedError,
+  TYPESCRIPT_LOADER,
+  TYPESCRIPT_LOADER_NAME,
   UNSAFE_FLAG,
   VALUED_FLAGS,
 } from "./sides.constants";
@@ -57,8 +60,8 @@ export class SidesService {
 
   // 🔏 Private Methods
 
-  /** This process's flags, which may name its loader, less the unsafe ones. */
-  private childFlags(): string[] {
+  /** This process's safe flags, plus a loader when a TypeScript script has none. */
+  private childFlags(script: string): string[] {
     const kept: string[] = [];
     let isValue = false;
 
@@ -78,14 +81,23 @@ export class SidesService {
       }
     }
 
-    return kept;
+    // A loader may be registered inside a `data:` URL, so those are read too.
+    const named = [...kept, process.env["NODE_OPTIONS"] ?? ""]
+      .join(" ")
+      .replaceAll(DATA_URL_PAYLOAD, (_match, payload: string) =>
+        Buffer.from(payload, "base64").toString(),
+      );
+
+    return script.endsWith(".ts") && !TYPESCRIPT_LOADER_NAME.test(named)
+      ? [...kept, ...TYPESCRIPT_LOADER]
+      : kept;
   }
 
   /** How a side's script is started. */
   private commandFor({ folder, script, side }: CommandArguments): Command {
     return [
       process.execPath,
-      ...this.childFlags(),
+      ...this.childFlags(script),
       script,
       path.join(folder, `${side}.request.json`),
       path.join(folder, `${side}.output.json`),

@@ -5,7 +5,11 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  overrideEnvironment,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
@@ -414,5 +418,71 @@ describe(`${SidesService.name}.exchange`, () => {
       "tsx",
       "--no-warnings",
     ]);
+  });
+
+  it.each([
+    {
+      expected: ["--import", "@swc-node/register/esm-register"],
+      flags: [],
+      options: "--max-old-space-size=64",
+      script: "script.ts",
+      title: "gives a TypeScript script a loader when no flag names one",
+    },
+    {
+      expected: ["--import", "tsx"],
+      flags: ["--import", "tsx"],
+      options: "",
+      script: "script.ts",
+      title: "leaves a TypeScript script the loader of this process",
+    },
+    {
+      expected: [],
+      flags: [],
+      options: "--require=/node_modules/ts-node/register",
+      script: "script.ts",
+      title: "leaves a TypeScript script the loader NODE_OPTIONS names",
+    },
+    {
+      expected: [],
+      flags: [],
+      options: `--import=data:text/javascript;base64,${Buffer.from('register("file:///node_modules/@swc-node/register/esm.mjs")').toString("base64")}`,
+      script: "script.ts",
+      title: "leaves a TypeScript script a loader a data URL registers",
+    },
+    {
+      expected: [
+        "--import",
+        "/instrumentation.mjs",
+        "--import",
+        "@swc-node/register/esm-register",
+      ],
+      flags: ["--import", "/instrumentation.mjs"],
+      options: "--require=/monitoring.cjs",
+      script: "script.ts",
+      title: "gives a TypeScript script a loader beside other preloads",
+    },
+    {
+      expected: [],
+      flags: [],
+      options: "",
+      script: "script.js",
+      title: "gives a JavaScript script no loader",
+    },
+  ])("$title", async ({ expected, flags, options, script }) => {
+    expect.hasAssertions();
+
+    const { execution, service } = await build();
+    const started = vi.spyOn(execution, "executeAsync").mockResolvedValue({
+      status: 1,
+      stderr: "",
+      stdout: "",
+      timedOut: false,
+    });
+    overrideEnvironment({ NODE_OPTIONS: options });
+    process.execArgv = flags;
+
+    await failureOf(service.exchange({ ...exchange(), script }));
+
+    expect(started.mock.calls[0]?.[0].slice(1, -3)).toStrictEqual(expected);
   });
 });

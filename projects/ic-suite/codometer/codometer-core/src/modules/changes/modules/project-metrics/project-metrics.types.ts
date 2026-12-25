@@ -1,4 +1,3 @@
-import type { Project } from "../projects/projects.types";
 import type { SideProject } from "../side-measurement/side-measurement.types";
 import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
@@ -21,6 +20,8 @@ export interface MeasureProjectsArguments {
   branch: Branch;
   /** The top configuration's path, which measures the repository root. */
   configurationPath: string;
+  /** The folder of the one project to measure; every touched project when undefined. */
+  project?: string | undefined;
   settings: ResolvedCodometerChanges;
 }
 
@@ -43,13 +44,6 @@ export interface ProjectOutcome {
   };
   skipped: ChangeFailure[];
   target: ProjectTarget;
-}
-
-/** A project of the after side, and where it was before. */
-export interface ProjectPair {
-  after: Project;
-  /** Undefined for a new project. */
-  before: string | undefined;
 }
 
 /** One project to measure on both sides. */

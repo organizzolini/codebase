@@ -57,8 +57,9 @@ describe("codometer plugin", () => {
     expect(Object.keys(pluginExports).toSorted()).toStrictEqual(
       [
         "CODOMETER_NX_PLUGIN_NAME",
-        "DEFAULT_LIMIT_TARGET_NAME",
-        "DEFAULT_WEIGH_TARGET_NAME",
+        "DEFAULT_COMPARE_TARGET_NAME",
+        "DEFAULT_MEASURE_BUILD_TARGET_NAME",
+        "DEFAULT_MEASURE_TARGET_NAME",
         "MainModule",
         "OptionsModule",
         "OptionsService",
@@ -70,17 +71,19 @@ describe("codometer plugin", () => {
     );
   });
 
-  it("attaches the limit and weigh targets to the project that holds the configuration", async () => {
+  it("attaches the three targets to the project that holds the configuration", async () => {
     expect.hasAssertions();
 
     const nodes = await createNodes({
       files: {
+        "codometer.workspace.ts": "",
         "packages/alpha/codometer.config.ts": "",
         "packages/alpha/project.json": "{}",
         "packages/beta/project.json": "{}",
       },
       matched: ["packages/alpha/project.json", "packages/beta/project.json"],
       options: {
+        configurationPath: "codometer.workspace.ts",
         inputs: ["{workspaceRoot}/a.json"],
         projectConfigurationPath: "codometer.config.ts",
       },
@@ -93,8 +96,18 @@ describe("codometer plugin", () => {
           projects: {
             "packages/alpha": {
               targets: {
-                "codometer-limit": {
+                "codometer-compare": {
+                  cache: false,
+                  executor: "@codometer/nx:compare",
+                  options: {
+                    config: "codometer.workspace.ts",
+                    projectDirectory: "packages/alpha",
+                  },
+                },
+                "codometer-measure": {
                   cache: true,
+                  configurations: { check: {} },
+                  defaultConfiguration: "check",
                   executor: "@codometer/nx:measure",
                   inputs: ["default", "{workspaceRoot}/a.json"],
                   options: {
@@ -103,7 +116,7 @@ describe("codometer plugin", () => {
                   },
                   outputs: [],
                 },
-                "codometer-weigh": {
+                "codometer-measure-build": {
                   cache: true,
                   configurations: {
                     check: { check: "weigh" },
@@ -140,6 +153,7 @@ describe("codometer plugin", () => {
 
     const nodes = await createNodes({
       files: {
+        "codometer.workspace.ts": "",
         "packages/alpha/codometer.config.ts": "",
         "packages/alpha/package.json": '{"name":"alpha"}',
         "packages/alpha/project.json": "{}",

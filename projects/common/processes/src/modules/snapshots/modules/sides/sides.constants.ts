@@ -20,6 +20,19 @@ export const SIDE_NAMES = {
   before: "the side before the branch",
 } as const;
 
+/** What a `data:` URL holds, in base64. */
+export const DATA_URL_PAYLOAD = /data:[^,\s"']*;base64,([A-Za-z0-9+/=]+)/g;
+
+/** A TypeScript loader, by name or by the path of one. */
+export const TYPESCRIPT_LOADER_NAME =
+  /(^|[\s"'/=\\])(@swc-node[/\\]register|ts-node|tsx)($|[\s"'/\\])/;
+
+/** The flags that load TypeScript, resolved from where the script runs. */
+export const TYPESCRIPT_LOADER = [
+  "--import",
+  "@swc-node/register/esm-register",
+];
+
 /** Node flags that would make a child wait, rerun or refuse. */
 export const UNSAFE_FLAG =
   /^(--inspect|--watch|--(eval|print|input-type|check|test)$|-(c|e|p|pe)$)/;

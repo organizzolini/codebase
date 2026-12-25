@@ -571,7 +571,10 @@ describe(ItemsService, () => {
         subject: "a.ts",
       },
     ]);
-    expect(search.unreadTypes).toStrictEqual(["class", "function"]);
+    expect(search.unreadTypes.map(({ label }) => label)).toStrictEqual([
+      "class",
+      "function",
+    ]);
   });
 
   it("finds no declaration in a language without a tree", () => {

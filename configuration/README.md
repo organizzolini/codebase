@@ -14,7 +14,7 @@ Run a target by name, in `check` mode unless the target names another:
 ```bash
 nx run configuration:eslint:check        # lint the workspace root
 nx run configuration:knip:check          # unused files, exports, and dependencies
-nx run configuration:codometer:write     # measure the repository and write the README badges
+nx run configuration:codometer-measure:write # measure the repository and write the README badges
 nx run configuration:local-registry      # a local Verdaccio registry for publish rehearsals
 ```
 
@@ -30,7 +30,7 @@ project.
 | Lint and format  | `eslint`, `oxlint`, `oxfmt`, `prettier`, `markdown-lint`, `yaml-lint`, `shellcheck`, `spell-check`                                                 |
 | Unused code      | `knip`, `fallow`, `fallow-dead-code`, `fallow-health`, `fallow-duplicates`, `fallow-audit`, `fallow-fix`, `jscpd`, `vulture`, `sherif`, `syncpack` |
 | Security         | `gitleaks`, `trivy-config`, `license-check`, `pnpm-audit`                                                                                          |
-| IC-suite         | `callidescope`, `codependix`, `codometer`, `build-projects`                                                                                        |
+| IC-suite         | `callidescope`, `codependix`, `codometer-measure`                                                                                                  |
 | Git hooks        | `commit-msg`, `commitlint`, `pre-commit`, `pre-push`, `lint-staged`, `validate-branch-name`                                                        |
 | Local publishing | `local-registry`                                                                                                                                   |
 

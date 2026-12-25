@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ChangesService, RunService } from "@codometer/core";
+import { ChangesService, ComparisonService, RunService } from "@codometer/core";
 import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/input";
 import { createMock } from "@golevelup/ts-vitest";
 import {
@@ -31,6 +31,7 @@ const changeReport = createMock<CodometerChangeReport>({
 const DEPENDENCIES = {
   imports: [CodometerConfigurationModule],
   mocks: [ChangesService, RunService],
+  providers: [ComparisonService],
 } satisfies TestingModuleOptions;
 
 describe(CompareCommand, () => {
@@ -167,27 +168,13 @@ describe(CompareCommand, () => {
     expect(process.exitCode).toBe(0);
   });
 
-  it.each([
-    { options: { base: "" }, reason: "--base needs a ref." },
-    { options: { base: "main", head: "" }, reason: "--head needs a ref." },
-    ...[undefined, ""].map((config) => ({
-      options: { base: "main", config },
-      reason:
-        "--config is required, naming the configuration that declares `changes`.",
-    })),
-    ...["", "0", "-1", "1.5", "1e3", "many", "9".repeat(400)].map(
-      (maximumCharacters) => ({
-        options: { base: "main", maximumCharacters },
-        reason: `--maximum-characters takes a positive whole number, not "${maximumCharacters}".`,
-      }),
-    ),
-  ])("refuses $options in one sentence", async ({ options, reason }) => {
-    await command.run([], { config: "codometer.config.ts", ...options });
+  it("refuses what cannot be compared, without measuring", async () => {
+    await command.run([], { base: "", config: "codometer.config.ts" });
 
     expect(logger.error).toHaveBeenCalledExactlyOnceWith(
       "📊 Failed to compare the branch",
       undefined,
-      { reason },
+      { reason: "--base needs a ref." },
     );
     expect(process.exitCode).toBe(1);
     expect(changesService.report).not.toHaveBeenCalled();

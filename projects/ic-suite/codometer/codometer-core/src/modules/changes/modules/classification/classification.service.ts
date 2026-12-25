@@ -59,6 +59,52 @@ export class ClassificationService {
     ];
   }
 
+  /** Whether what is being reported holds the file of the diff at a path now, else before. */
+  private isHeld(
+    { branch, holds }: ClassifyArguments,
+    filePath: string,
+  ): boolean {
+    if (holds === undefined) {
+      return true;
+    }
+
+    const file = branch.files.find(({ after }) => after === filePath) ??
+      branch.files.find(({ before }) => before === filePath) ?? {
+        after: filePath,
+        before: filePath,
+      };
+
+    return holds(file);
+  }
+
+  /**
+   * Whether what is being reported holds an item, or a file it owns, so a move is a row of both
+   * projects. A rename counts on both paths, else only on the item's sides.
+   */
+  private isRowHeld(
+    { holds }: ClassifyArguments,
+    { owned, pair: { after, before } }: Decision,
+  ): boolean {
+    if (holds === undefined) {
+      return true;
+    }
+
+    // A slash after, as an item can be the project's folder itself.
+    return (
+      holds({
+        after: after && `${after.path}/`,
+        before: before && `${before.path}/`,
+      }) ||
+      owned.some((file) =>
+        holds(
+          file.after && file.before && file.after !== file.before
+            ? file
+            : { after: after && file.after, before: before && file.before },
+        ),
+      )
+    );
+  }
+
   /**
    * Rule 6: the item's own file if it changed, else its most-edited one. A deleted item links to where it was.
    */
@@ -97,10 +143,14 @@ export class ClassificationService {
     );
     const items: Readable["items"] = { after: [], before: [] };
     const unreadableFolders: string[] = [];
-    const unreadTypes = new Set([
-      ...args.after.unreadTypes,
-      ...args.before.unreadTypes,
-    ]);
+    // Only what a file of the reported project left unread, judged on its own side.
+    const unreadTypes = new Set(
+      (["after", "before"] as const).flatMap((side) =>
+        args[side].unreadTypes
+          .filter((unread) => args.holds?.({ [side]: unread.path }) ?? true)
+          .map((unread) => unread.label),
+      ),
+    );
 
     for (const side of ["after", "before"] as const) {
       for (const item of args[side].items) {
@@ -110,7 +160,9 @@ export class ClassificationService {
         }
 
         // The other side failed under a name that another type matches.
-        unreadTypes.add(item.type);
+        if (args.holds?.({ [side]: item.path }) ?? true) {
+          unreadTypes.add(item.type);
+        }
         if (item.extent.kind === "folder") {
           unreadableFolders.push(item.extent.path);
         }
@@ -155,7 +207,10 @@ export class ClassificationService {
 
       if (link !== undefined) {
         emitted.push(decision);
-        rows.push({ change, edits, name, path: link, project, type });
+
+        if (this.isRowHeld(args, decision)) {
+          rows.push({ change, edits, name, path: link, project, type });
+        }
       }
     }
 
@@ -210,17 +265,21 @@ export class ClassificationService {
     // Rules 6 and 9.
     const { emitted, rows } = this.toRows(args, decisions);
 
+    // Rule 8, from every row, whichever are reported.
+    const unlisted = this.unlisted.find({
+      branch: args.branch,
+      emitted,
+      readable: readable.items,
+      settings: args.settings,
+      unreadable: readable.unreadable,
+    });
+
     return {
-      failures: this.failuresOf(args),
+      failures: this.failuresOf(args).filter(({ subject }) =>
+        this.isHeld(args, subject),
+      ),
       items: rows,
-      // Rule 8, from the rows really listed.
-      unlisted: this.unlisted.find({
-        branch: args.branch,
-        emitted,
-        readable: readable.items,
-        settings: args.settings,
-        unreadable: readable.unreadable,
-      }),
+      unlisted: unlisted.filter((each) => this.isHeld(args, each)),
       unreadTypes: [...readable.unreadTypes],
     };
   }

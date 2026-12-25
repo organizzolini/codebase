@@ -161,7 +161,7 @@ when nothing is configured to resolve it from) — and the report has to exist
 even when the gate trips, because the pull request that failed is the one that
 needs the numbers. That is the last row of the
 [`--output-*` / `--check` matrix](examples/write-check/README.md), and it is
-exactly what this repository's own `codometer` Nx target runs per project.
+exactly what this repository's own `codometer-measure-build` Nx target runs per project.
 
 The second is the report a reviewer reads: `codometer compare` lists what the
 branch created, updated, deleted and moved since it left `--base`, which is

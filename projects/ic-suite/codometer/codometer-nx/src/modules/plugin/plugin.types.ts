@@ -15,10 +15,10 @@ export interface InferredTarget {
   readonly dependsOn?: string[];
   readonly executor: string;
   /** Files whose change must invalidate the cached result. */
-  readonly inputs: PluginInput[];
+  readonly inputs?: PluginInput[];
   readonly options: Record<string, unknown>;
   /** Files the task writes, so Nx restores them on a cache hit. */
-  readonly outputs: string[];
+  readonly outputs?: string[];
 }
 
 /** One project's inferred targets, keyed by target name. */
@@ -36,3 +36,16 @@ export interface InferTargetsArguments {
 export type PluginContextGlobal = typeof globalThis & {
   [PLUGIN_CONTEXT_GLOBAL_KEY]?: Promise<INestApplicationContext>;
 };
+
+/** What finding the workspace configuration's project reads. */
+export interface WorkspaceProjectArguments {
+  /** Workspace-root relative. */
+  readonly configurationPath: string;
+  readonly workspaceRoot: string;
+}
+
+/** What putting the whole repository's compare target needs. */
+export interface WorkspaceTargetArguments extends WorkspaceProjectArguments {
+  /** Every project root inferred over. */
+  projectRoots: readonly string[];
+}
