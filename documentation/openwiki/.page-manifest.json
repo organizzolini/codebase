@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture/common-packages.md": {
+      "pageVersion": "sha256:a8fafeaf97d6599ee536e099727fa7c4c60c8f6d27d2008584880407a9e0fbbe",
+      "completedBy": "openwiki/0.9.0",
+      "completedRunId": "4f6d8721-eec2-4c09-b5f5-4f02f37c46f4",
+      "gitHead": "f00501208e36e42c0adedcd243ee5f7973132f05",
+      "sourceFingerprint": "sha256:3008be6dc28445e3669fb7333beca28fb9d9a8dee33854d91cf3c2db78d1c963"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:552509243c3ea3b1bb750246a08355fe0ee33b055ff369e992d080c49f54df41",
+  "pageVersion": "sha256:a8fafeaf97d6599ee536e099727fa7c4c60c8f6d27d2008584880407a9e0fbbe",
   "claims": [
     {
       "id": "claim_555d9e10539441148d9d2a93bab1f470",
@@ -17,22 +17,22 @@
       "statement": "Applications consume persistence by spreading postgresEnvironmentSchema into their Zod environment schema with a project name, creating a database module that imports PostgresqlModule.forRoot with entities and project name, and exporting a CLI DataSource via createDataSource with migrations.",
       "evidence": [
         {
-          "resource": "repo://projects/common/persistence/README.md#L39-L103",
-          "version": "repo-lines-v1:sha256:c98c0dae3e4189300b7f909c6776a54e7a7e3c43a47dcccc823ae94076245e5c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMmJmODIwNzg0MzY0NmQ4MDFjZWFhMjI4YmVlNzNiYjdiNmVhYWIyNWFkMzkyMjM3MDI0ZTYzYTIwNmJjYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0NmEyOTAxMTVlY2ZjY2JjMzEzM2YwODZhYzhlNTUwMTlkOTlhZDA5MGQwYmJlMmY5NWJlOWVkMWE3OWE4YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1OWMwNGU4ODJiOGQxNjRmZGMzOTZhMWU0ZTFjOTVlM2JhMDBmYWMwNWUwOWFiNzhmZmY0YjZhNzMxOTUwMTIifQ"
+          "resource": "repo://projects/common/persistence/README.md#L340-L420",
+          "version": "repo-lines-v1:sha256:cf3e695fa70398b0d89d6cb90d28d6137a5bb94b3f5e34918ce20ddf3bb41d93:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OTNiNmQ1OTI4NGZjNmE0YzkyMTJjYzVjNjBlOWY5Y2Y0MDAxZWY4MWI4YmQyZTQyYzA1YTZjYjc0NzViNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkYzZmZDg5NmFlOGViYjBlYTk3YmMxMjIzY2U0ZWU1ZjUwMjRmNzg2ZmJiNDUyZjY4OWFiMGQ3MzNjZjczZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZTRjNWFlNjI3ZDE3NjEyYmE5MzNhOGMyMTZhNDk3YjViNDJiZmE3YTE5YTlmOWIwM2YzNzU3NGVjODgzOWYifQ"
         }
       ]
     },
     {
       "id": "claim_665bb5373d624025a71e9a2d5c76748b",
-      "statement": "The persistence package never synchronizes or runs migrations on application start; synchronize and migrationsRun are both false, and migrations run only via the migration Nx target as a separate step.",
+      "statement": "The persistence package never synchronizes on application start; synchronize and migrationsRun are both false. PostgresqlModule.forRoot optionally applies pending migrations at start under an advisory lock when `migrations` is given; otherwise migrations run only via the migration Nx target as a separate step.",
       "evidence": [
         {
-          "resource": "repo://projects/common/persistence/README.md#L150-L150",
-          "version": "repo-lines-v1:sha256:838a3bf0d79f3e0714166ee8e4f902ab6dbd200562e9f8c974cd750ece6bcc28:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODM4YTNiZjBkNzlmM2UwNzE0MTY2ZWU4ZTRmOTAyYWI2ZGJkMjAwNTYyZTlmOGM5NzRjZDc1MGVjZTZiY2MyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODM4YTNiZjBkNzlmM2UwNzE0MTY2ZWU4ZTRmOTAyYWI2ZGJkMjAwNTYyZTlmOGM5NzRjZDc1MGVjZTZiY2MyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWJjMmQxMzdkOWE4YjY5OGQyN2JjNzExZDJjYjg4MjZhMGQ1MzRlZjM4NThhM2VkODAxMDE2ZDk2ZDM2ZDdhNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzk5ZWJkMjg3YzZiNTBhYjBhYTY0MTRmZTRiZTczNTliNGNhMjQ2MjAxM2QxNTMzOTVlZmQxYjBkNDJiODM1MCJ9"
+          "resource": "repo://projects/common/persistence/README.md#L340-L420",
+          "version": "repo-lines-v1:sha256:cf3e695fa70398b0d89d6cb90d28d6137a5bb94b3f5e34918ce20ddf3bb41d93:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OTNiNmQ1OTI4NGZjNmE0YzkyMTJjYzVjNjBlOWY5Y2Y0MDAxZWY4MWI4YmQyZTQyYzA1YTZjYjc0NzViNzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkYzZmZDg5NmFlOGViYjBlYTk3YmMxMjIzY2U0ZWU1ZjUwMjRmNzg2ZmJiNDUyZjY4OWFiMGQ3MzNjZjczZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZTRjNWFlNjI3ZDE3NjEyYmE5MzNhOGMyMTZhNDk3YjViNDJiZmE3YTE5YTlmOWIwM2YzNzU3NGVjODgzOWYifQ"
         },
         {
-          "resource": "repo://projects/common/persistence/README.md#L99-L101",
-          "version": "repo-lines-v1:sha256:5b3bd1a9480a5ccf5e0e7f4d6fec9790d694579bbb2ffd6c95420ae85ff09c6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjI1MWExMmIzNmQ0N2MzNzQxNGQyMmI3OTVhODUyY2Y4ZDVjNjZkODQ0ZWNkZmYwMDUwOGU0Y2NkOTM2OWFiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODdlMjI0ZDU3NWQ2Mjk2OTVkMTE3ZDc2Zjc1OTcyNDMzYWU0ODM1ZTNlZGI1ZTk4ZTA5OTYxM2RkZTcwZGM3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGEwYmUzOTFkNWEwOTI0NDM2MDU0OTQ1MDgxMzM5YzBmZGYzYTc1NDcwZmVhN2Q0OTNkYzFiNjllMzMzMDNlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2NhNzNmOGFlMDhhYmQwYzZkM2E3YTk4MTY0MjFhNzQ3ZTJkNzNlMGYwOTlhZWY0MzI4ZjlkN2VkNjQ0MTU5ZiJ9"
+          "resource": "repo://projects/common/persistence/README.md#L510-L530",
+          "version": "repo-lines-v1:sha256:7025f75f57f831ae5aef941593bb5ff53fafd98b1015f35b41c245e02a265224:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2N2E2MjkyMGVkOTUwMDA5YjBmZTkyMjY1NjEyNDU3ODFjYzBkYmM3MzQ3ZTI1NDg2Mjg4Mzg1N2QyMzliMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwMTNjOTExMGFkZmRkOGI2MWJhYTQwYzRhZWI5NWRiN2ZiZWIzODRkY2VhODBmYTYzZmNiNWIwNmVhMDVjMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZmEwMmU5N2ZhZTNjMDFhYTU4NTgxZGNiMDMxMWUzNzhmMzdiNDkyZjI0NjZjNGMwZmU0ZjFkNDNkZTVlM2IifQ"
         }
       ]
     },
@@ -41,22 +41,22 @@
       "statement": "The interface package splits GraphQL server and client into separate entry points: @codebase/interface exports server-side types and utilities (PageInfo, Paginated, createEdgeType, Relay connection/edge/cursor helpers, relation mapping, entity-to-GraphQL type contracts), while @codebase/interface/client exports createGraphqlCodegenConfig for client code generation.",
       "evidence": [
         {
-          "resource": "repo://projects/common/interface/README.md#L3-L27",
-          "version": "repo-lines-v1:sha256:0053f095aae2719dc42bfe4f4b4f8b3b7fa2caa4086b23e878860cead321feb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMjg0MzVhOWFlZTQxNzVjNTQ0MjdmODE2YjQ0NTlkYmQzMWY0MWUwN2M2NzAzODExYTE5ZDhkYWI3ZWU3M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNTgzNDYwNzVjMjA5MTY0ZDkzM2E3ZWMyZDljODgxZDAwN2IwMjU2Y2MxODZkZGQ2YTA4MGE2YTUyNGI0MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2NTJjN2NlMzY0ZWY2MjQwMjIwMDMyODkzN2Q3Njk2NzlmZGVmYjYwZGQ5ZGZhMjA0NTZhOWUyN2Y5YjA3NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZGFiN2Y5MzY4MjE4NTJkMjIwNjYzZjE1NzAxMjJjYjhiNDQ3MTI4OTM2OWY2OWI3MDYyNDViMTQ4OTMyMzEifQ"
+          "resource": "repo://projects/common/interface/README.md#L1-L100",
+          "version": "repo-lines-v1:sha256:74f9815405f89ed6e29b87e0b3160f9d5f4f78b05891d930d6db974905781df2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiY2VlZDkyN2QyMjBlNTk1NDI2NjNkZTgwMmZkYmJhMmM0OGVhNDVmNTk2ZjQ3MDk5OGRkNjEwNGU2YWQ3NTVkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NjMxNWRiZjc3N2VlZmI2NjI0N2M4N2FmNzlhMTZlMzZmOGQzOGU1MzI3ZmJjOWQxZTliMTI1NTA0MzNkOWU3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzg0YzhmNmUyNTIxNTI3MDhjNmY1ODA0ZTc0MWM2OTU1Y2UwM2Q0NzE5OTMyOTA1YzMxZTIyODdiZjEzYTBmIn0"
         },
         {
-          "resource": "repo://projects/common/interface/src/index.ts#L1-L34",
-          "version": "repo-lines-v1:sha256:96ca2240f2d359e2aefe1060cd9546de0523269cecef1466d5233a273429b922:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNWYwYjg5MzMyN2E1ZGE1N2ZkNjY5YmZmYzE0ZTgyZjFiMTVmMjVkY2RlZTU0NTYyZTAxNjExM2FlYzc3NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZTIxODUyY2EwYjllOTBjNmEyMzcxMmUyMjFhNGMzNTU4ZjA4MTc0Yjg3ZWE3NGJlZmQ2YzQ5MzQyNTNiNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://projects/common/interface/src/index.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:eb312906cc1c339b90e2b035202016c91dd3a33f53beb71d8ee023b901f070bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNzQ0MjkwOTg3MDNlNjM0Y2M2NjRlNDk3NWQxNGFjNDkxMjc0OWU1MTYyNGFiMWEzNTNiZTI0NzNmOWMxMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlZGVhYmZkNzc4M2ZiNmFkODQyMTk5YmUzZDA0MGViOGNlNWIyZjg2MWMzOTU5MTZhYTQxZTk2NmZkZWRlMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_fbbd49a22e26492388f6541cdc7f3008",
-      "statement": "The interface package provides testing helpers at @codebase/interface/testing: for clients, graphqlMockServer with start/reset/stop functions (MSW server); for servers, paginateArray, paginationMatrix, expectedPage, and summarize (oracle for SQL-backed pagination).",
+      "statement": "The interface package provides testing helpers at @codebase/interface/testing: for clients, graphqlMockServer (constants), graphqlTestServer (registration), startGraphqlMockServer, resetGraphqlMockServer, stopGraphqlMockServer, serveGraphqlApi, and settleGraphqlMockServer (MSW server); for servers, paginateArray, paginationMatrix, expectedPage, and summarize (oracle for SQL-backed pagination).",
       "evidence": [
         {
-          "resource": "repo://projects/common/interface/testing/index.ts#L1-L17",
-          "version": "repo-lines-v1:sha256:a3eac567b2291faadbe2c9c4135b5df57b8c53ec6a00a6b4472e5529be23d80e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOWZlOThiM2RmYWFiMTgzNjQzODQ4ZWZhYWQxZmJjOTNlZjE0ZTI0ZGFjNDZlZDJiNjk2YmFmMzYwZjVhNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZTMyZmY1MzcwOWYyMzg4ZDYxZGI4Y2YwN2MxZDQ5MDVmNzE5MjQ0YTNhNzU1ZDUyN2RjMGE4MjE4YjE0MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://projects/common/interface/testing/index.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:5bc59aee8920b3b468058da5752885a0f2a6f3345ab35b0b22915fdadd894ac0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOWZlOThiM2RmYWFiMTgzNjQzODQ4ZWZhYWQxZmJjOTNlZjE0ZTI0ZGFjNDZlZDJiNjk2YmFmMzYwZjVhNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZTMyZmY1MzcwOWYyMzg4ZDYxZGI4Y2YwN2MxZDQ5MDVmNzE5MjQ0YTNhNzU1ZDUyN2RjMGE4MjE4YjE0MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -65,12 +65,12 @@
       "statement": "The presentation package is a shared React component library built on shadcn/ui (New York style) and Base UI primitives with Tailwind CSS, exporting 50+ components (Card, Button, Input, Dialog, etc.), hooks (useMediaQuery, useMobile, etc.), and utilities (cn) from src/index.ts.",
       "evidence": [
         {
-          "resource": "repo://projects/common/presentation/README.md#L1-L5",
-          "version": "repo-lines-v1:sha256:1f3aebfe5fbe6e032d4fa0bb02ee8c7f2003edfbb3551e470b405644058a3278:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWM0ZDEyNGI0YzUwMmUxZDc3NzcwNzVjN2IxYmY0NGIzZWEzZDRhMDM4NzUxM2U5NDg1N2I5N2NlODY2NjhmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjlhN2ViMmU0YWVmMmUxMjA5NjNmNDA1MzYxMGJiZmNiMzlhNDdjYTAxZWRlNDkwNjAyMzQ3MTY5MzE5ZTdkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2E1NzBkYTMxZGZjNzEzNjA1NWE4Y2VkMGRlZDZmMGE1YWJmZGVjZjZjYzcyNTkxNWZkMGJjMzY3NWViMmI4NyJ9"
+          "resource": "repo://projects/common/presentation/README.md#L1-L50",
+          "version": "repo-lines-v1:sha256:e9c2be420688a41a6ce1d643021f11e560a6cafff9135551e4912ce4be0a8c45:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNGQxMjRiNGM1MDJlMWQ3Nzc3MDc1YzdiMWJmNDRiM2VhM2Q0YTAzODc1MTNlOTQ4NTdiOTdjZTg2NjY4ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3YjBlZGFmYWE3ODcyYzEyMmZhMjdhNTNjNzc4YTYwODE5ZmM4YTY1M2Y5MWJmOGFhYzBmMTg4M2RjNWM4M2EifQ"
         },
         {
-          "resource": "repo://projects/common/presentation/src/index.ts#L54-L113",
-          "version": "repo-lines-v1:sha256:50774f6f46872869c4eee4ca52db8141885beda45a1bc97d88b4f04ad519eb71:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MzQ1YjhjNGMzYWQ3YzJlNmYxOGI3MDk0ZmEyZjAyYWEwNzk5YWM2NDIxZGNkM2UxNmE4MTRiODQwY2EyODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmNGNjMjljZTBlYjhmNzE1YjhkYzY0ODhkZjQ4YjhmMWRlNDM3MGRjY2FmZTU1OWViOTU0YTJjODBjNGIzNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://projects/common/presentation/src/index.ts#L1-L210",
+          "version": "repo-lines-v1:sha256:645f584a8223312cbb14ec1dd0338b5ae288dd34e0271c3599363a5516c55446:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODgxZDE5MzExODBjYTQ1MTE1NDI0ZGJkYjhkODJiODk2Yjg5MWUxNTkwZGQyNDYwMGRhMjYwOTEwZjNjNjQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZjRjYzI5Y2UwZWI4ZjcxNWI4ZGM2NDg4ZGY0OGI4ZjFkZTQzNzBkY2NhZmU1NTllYjk1NGEyYzgwYzRiMzRiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -89,7 +89,7 @@
       "statement": "Components are added via pnpx shadcn@latest add <component-name> in projects/common/presentation, then exported in src/index.ts; custom project-specific components go in src/components/ (not ui/), and files in src/components/ui/ are never modified directly as they are managed by shadcn CLI.",
       "evidence": [
         {
-          "resource": "repo://projects/common/presentation/README.md#L111-L161",
+          "resource": "repo://projects/common/presentation/README.md#L217-L267",
           "version": "repo-lines-v1:sha256:c54ffccf6080ead0605bc0ad4ad6b021a04577dbe92a1b8fe471b426b6c7b6a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3OGM4YzAxYzAxNzNlMDQ0YTMyNzhkNDU2NzQ3MzA3N2ZlOWIzNjY1OWYxZjVmY2U3NmY3OGFlYjRiZjk2ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MDkwOTIxZTc4ZjNhMjE2NDRiOWZjYjc4ODkxMmRmNTFmNTYzMWIzMTNhOTExNjllNGY3YzM5YzNkNmU5ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliNzM1ZDUwMWQ5NWJhMWQ5MjQ5MDg3ZTdmZjlmNzg3ODBjYmMxYzY3MjgxZTk1ZGQ0OTc0ZGIyMTk4ODE5MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxOWQ0ODI5OTM2ODYyYTJkMGIzOTA3NDM2M2YwYjIxYWJmYmVjMDA1NDNmMDFkMTUwYzYyYTcwZDVhMTFkZjEifQ"
         }
       ]
@@ -120,15 +120,15 @@
     },
     {
       "id": "claim_d7ac85a2ce1b4600940a3495c0edc7fd",
-      "statement": "The persistence package is Postgres-only: it exports postgresEnvironmentSchema, postgresConnection, postgresDataSourceOptions, PostgresqlModule.forRoot (also as DatabaseModule), createDataSource, the four Postgresql base entities (Identifiable, Creatable, Updatable, Deletable), PostgresqlService (also as DatabaseService), and from the testing subpath startPostgresContainer and startDatabaseTestingModule. It also exports PostgresqlErdModule/PostgresqlErdService for ER diagrams, Graph/DirectedAcyclicGraph/RenderMermaidModule for Mermaid flowcharts, and graph edge utilities. No SQLite exports remain.",
+      "statement": "The persistence package is Postgres-only: it exports postgresEnvironmentSchema, postgresConnection, postgresDataSourceOptions, PostgresqlModule.forRoot (also as DatabaseModule), createDataSource, the four Postgresql base entities (Identifiable, Creatable, Updatable, Deletable), PostgresqlService (also as DatabaseService), and from the testing subpath startPostgresContainer and startDatabaseTestingModule. It also exports PostgresqlErdModule/PostgresqlErdService for ER diagrams, Graph/DirectedAcyclicGraph/RenderMermaidModule for Mermaid flowcharts, and graph edge utilities. It additionally exports shared-column mixins, DuckLake analytical ingest helpers, and query SQL compilation functions.",
       "evidence": [
         {
-          "resource": "repo://projects/common/persistence/README.md#L1-L38",
-          "version": "repo-lines-v1:sha256:6fba047ff58fb7102ef40b06252890370579927d67beafc702a9948b184e5b63:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NzMyZjM5YzEzOGVlNzI5ODhhODljODdiZTljMjJhNTg3MTY3ZDc0ODkxMTE4ZDk4ZTQwNTlmZWM5NjMyYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmYmRmNzZiODQ5ZTY0OTMxYTViNTMwMDYzODA4NTYyYTEyNGZhN2Q1YzEyNzhiMjU1NGZlMTI2MDU3NGQyZDAifQ"
+          "resource": "repo://projects/common/persistence/README.md#L1-L40",
+          "version": "repo-lines-v1:sha256:ad6278aba02b55801bdc1a3b2015361206528a5e89ed9026ce60ac98d9d1768d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NzMyZjM5YzEzOGVlNzI5ODhhODljODdiZTljMjJhNTg3MTY3ZDc0ODkxMTE4ZDk4ZTQwNTlmZWM5NjMyYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZjRlZDE2ZTcwMTUxNmY1NTFkZWY4NGFkYzQ5OGViM2VlNDczNjg2MDI3NDVmZDBhZTBiZTY5NTMwOGEzYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzMjZmMDhkMWE2MjAxMzBmZjZjMTZkNmI3M2M3YTM0YWI3OTFhNjcyYWRhZGU0YjU0Mzk5Njc1MzkxZjNmOGIifQ"
         },
         {
-          "resource": "repo://projects/common/persistence/src/index.ts",
-          "version": "repo-file-v1:sha256:b3f5ef97a1418a9a424c1cd5e2bdfc6a8e76d5a51c76e3e753b06f39eb14c58d"
+          "resource": "repo://projects/common/persistence/src/index.ts#L1-L167",
+          "version": "repo-lines-v1:sha256:3de5690f6348ac0dfac67ae0d8796310b4a708182d177884f917d9376d2076da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NTY4NGM1Yzk2NTFiMjUwNTI1MTc0M2VjNzA0M2Q4NjY2NmZmYzg0ZmI5MGJlYmJhMzY3MWMxMmU2OGZiNjU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYWM2NGJlYzAyMzA5NmUzYzlhN2Q0MDkzNWE0ZTU5MGE5ZDExOWNjMGY1N2YyNDU5YzNiN2RjZWZhYmIzOWE5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -137,16 +137,16 @@
       "statement": "The interface package provides GraphQL server utilities (Relay connection types, pagination cursors, relation mapping) via @codebase/interface, GraphQL client codegen config via @codebase/interface/client, and testing helpers (MSW mock server for clients, pagination oracle for servers) via @codebase/interface/testing.",
       "evidence": [
         {
-          "resource": "repo://projects/common/interface/README.md#L8-L38",
-          "version": "repo-lines-v1:sha256:87e1950888949b101486a1c8f3088b033814dcbaa2004b368cd9197b0354f2c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MDQyZTU2Yjc2NDg1NWU2MjA3Yjc1NjIzMTFlYzk0OWQyNWIxYzU4MTFlM2Y2ZjdkNzdlNzYwODBmZTQxZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NjE5YzMxNDFhZmRiNGE4NmRmYzkxMzc1MmQ5YWFmOWE0MDQwNDgxM2I1ZjNlYWJiYjlhN2MxZDJjZjI2ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkYTU4ZTMxYzgxMTIyZTNmMDUyZDNlYzg4OGUzNzc3NzFkYzAzZDg2ODJhMjJkNjljZDE4ZjE0YTlmNDNjOGYifQ"
+          "resource": "repo://projects/common/interface/README.md#L1-L100",
+          "version": "repo-lines-v1:sha256:74f9815405f89ed6e29b87e0b3160f9d5f4f78b05891d930d6db974905781df2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiY2VlZDkyN2QyMjBlNTk1NDI2NjNkZTgwMmZkYmJhMmM0OGVhNDVmNTk2ZjQ3MDk5OGRkNjEwNGU2YWQ3NTVkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NjMxNWRiZjc3N2VlZmI2NjI0N2M4N2FmNzlhMTZlMzZmOGQzOGU1MzI3ZmJjOWQxZTliMTI1NTA0MzNkOWU3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzg0YzhmNmUyNTIxNTI3MDhjNmY1ODA0ZTc0MWM2OTU1Y2UwM2Q0NzE5OTMyOTA1YzMxZTIyODdiZjEzYTBmIn0"
         },
         {
-          "resource": "repo://projects/common/interface/src/index.ts#L1-L34",
-          "version": "repo-lines-v1:sha256:96ca2240f2d359e2aefe1060cd9546de0523269cecef1466d5233a273429b922:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNWYwYjg5MzMyN2E1ZGE1N2ZkNjY5YmZmYzE0ZTgyZjFiMTVmMjVkY2RlZTU0NTYyZTAxNjExM2FlYzc3NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZTIxODUyY2EwYjllOTBjNmEyMzcxMmUyMjFhNGMzNTU4ZjA4MTc0Yjg3ZWE3NGJlZmQ2YzQ5MzQyNTNiNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://projects/common/interface/src/index.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:eb312906cc1c339b90e2b035202016c91dd3a33f53beb71d8ee023b901f070bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNzQ0MjkwOTg3MDNlNjM0Y2M2NjRlNDk3NWQxNGFjNDkxMjc0OWU1MTYyNGFiMWEzNTNiZTI0NzNmOWMxMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlZGVhYmZkNzc4M2ZiNmFkODQyMTk5YmUzZDA0MGViOGNlNWIyZjg2MWMzOTU5MTZhYTQxZTk2NmZkZWRlMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://projects/common/interface/testing/index.ts#L1-L17",
-          "version": "repo-lines-v1:sha256:a3eac567b2291faadbe2c9c4135b5df57b8c53ec6a00a6b4472e5529be23d80e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOWZlOThiM2RmYWFiMTgzNjQzODQ4ZWZhYWQxZmJjOTNlZjE0ZTI0ZGFjNDZlZDJiNjk2YmFmMzYwZjVhNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZTMyZmY1MzcwOWYyMzg4ZDYxZGI4Y2YwN2MxZDQ5MDVmNzE5MjQ0YTNhNzU1ZDUyN2RjMGE4MjE4YjE0MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://projects/common/interface/testing/index.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:5bc59aee8920b3b468058da5752885a0f2a6f3345ab35b0b22915fdadd894ac0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOWZlOThiM2RmYWFiMTgzNjQzODQ4ZWZhYWQxZmJjOTNlZjE0ZTI0ZGFjNDZlZDJiNjk2YmFmMzYwZjVhNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZTMyZmY1MzcwOWYyMzg4ZDYxZGI4Y2YwN2MxZDQ5MDVmNzE5MjQ0YTNhNzU1ZDUyN2RjMGE4MjE4YjE0MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -155,84 +155,220 @@
       "statement": "The presentation package exports 50+ React components built on shadcn/ui and Base UI primitives, organized into layout (Accordion, Card, Sidebar, Resizable, AspectRatio, ScrollArea, Collapsible, Separator, Tabs), form controls (Input, Textarea, Select, Checkbox, RadioGroup, Switch, Slider, Label, InputGroup, InputOTP, Field, Calendar), buttons/navigation (Button, ButtonGroup, NavigationMenu, Breadcrumb, DropdownMenu, Command, ContextMenu, Menubar, Pagination), feedback (Badge, Spinner, Skeleton, Progress, Alert, Toast/Sonner, AlertDialog, HoverCard, Tooltip, Popover, Drawer, Sheet, Dialog, Empty, Avatar, Carousel), ReUI advanced components (Cascader, CascaderEmpty, CascaderList, CascaderPanel, CascaderStatus, CascaderFooter, CascaderBreadcrumb, CascaderInput, CascaderNav, CascaderVirtualItems, CascaderColumns, EventCalendar, EventCalendarContent, Filters, Gantt, GanttColumn, GanttProps, GanttRenderEventProps, useGanttNavigation, GanttView, ColorPicker, ColorPickerContent, ColorPickerTrigger, PillBadge, Marker, Sortable), hooks (useMediaQuery, useMobile/useBreakpoint, useCopyToClipboard, useFileUpload, useScrollPosition, useSliderInput, useIsMobile, useCascaderState), and utilities (cn).",
       "evidence": [
         {
-          "resource": "repo://projects/common/presentation/src/index.ts#L1-L113",
-          "version": "repo-lines-v1:sha256:714363b92aad754ea55b558a610d3a195768b808ebd03f35ef58341aca9f8c09:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMmNiM2IxYWNlNzRkY2ZkMzQyNGE1MWFiZGQ0NzRkOTk2MWIyNjIwZTZkZjRiYjY3MTgyZjdkYzBkZTlhOGZlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZjRjYzI5Y2UwZWI4ZjcxNWI4ZGM2NDg4ZGY0OGI4ZjFkZTQzNzBkY2NhZmU1NTllYjk1NGEyYzgwYzRiMzRiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://projects/common/presentation/src/index.ts#L1-L210",
+          "version": "repo-lines-v1:sha256:645f584a8223312cbb14ec1dd0338b5ae288dd34e0271c3599363a5516c55446:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlODgxZDE5MzExODBjYTQ1MTE1NDI0ZGJkYjhkODJiODk2Yjg5MWUxNTkwZGQyNDYwMGRhMjYwOTEwZjNjNjQxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZjRjYzI5Y2UwZWI4ZjcxNWI4ZGM2NDg4ZGY0OGI4ZjFkZTQzNzBkY2NhZmU1NTllYjk1NGEyYzgwYzRiMzRiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
     {
       "id": "claim_49fe2821965f45a6b84995777aaca61c",
-      "statement": "The observability package exports a transient-scoped pino-backed LoggerService and a @Global() LoggerModule plus the LogData, LoggerServiceContract and ParsedLogMessage types; buildErrorLogEntry and createTimestampedOutputLogFilePath are methods on LoggerService, with structured JSON output in production and pino-pretty lines otherwise.",
+      "statement": "The observability package exports a transient-scoped pino-backed LoggerService and a @Global() LoggerModule plus the LogData, LoggerServiceContract and ParsedLogMessage types, with structured JSON output in production and pino-pretty lines otherwise. LoggerService enforces conventional message validation in non-production contexts: each log message must start with an emoji naming its subject followed by a present-progressive or past-tense verb; contexts in UNVALIDATED_LOG_CONTEXTS are exempt.",
       "evidence": [
         {
-          "resource": "repo://projects/common/observability/src/index.ts",
-          "version": "repo-file-v1:sha256:3468f3507e6ef320654a3bd312703d719ff4442aea241ef7564a7b0064e70566"
+          "resource": "repo://projects/common/observability/src/index.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:3468f3507e6ef320654a3bd312703d719ff4442aea241ef7564a7b0064e70566:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNiNzczYmM1MzBkM2NlMTlkMWRmMzg5M2VmY2E2ZThmMjU4Yzk4NWJlNzliYjhlMjIwMTIwMTZjY2E1NjZjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmRiYTVhZWI3MzE2YTIxZTJlMTM0NTY0YjAxYzk2MzVkZDNlMzQ5MTMxYTFjZmE0OTI1NmNmOTMwY2Q0NTZhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://projects/common/observability/src/modules/logger/logger.service.ts#L204-L218",
-          "version": "repo-lines-v1:sha256:93f63963d832d3066aba480c5aac235441a59c9115c6bc5d3066641afdb3c032:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZjE0ZGM0NzdmMTkwOTMwNTQxNzE4YzQzZDljZjVkOGQ5NmMwNWYyODU5MDFlNGYwN2Q0MjBhZWVmYzZiOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NzNjMTllYmVmNGNmM2IwNGNiYjAyMTE3YmEzNzQwMTk1ZDNiNjcxODllMWY1ZTA3NTM1OWE2NzdlNDU2ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhOGQ1YjVjYzU4MzcyOWQ5YTE5NmZmYjcwY2JkMzFlYWE2NzYyNmIxYWFlZTM3NzRjNGE2NTcxNWZlNmZkNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmYWM1ZmI5N2UyNzc4YWE2YWQ5NTkxMWJjY2U5ZmY5ZmMzYjBmNDZhOTI0MDE5NWE2MDYxNThmMmJkZTVkNDQifQ"
+          "resource": "repo://projects/common/observability/src/modules/logger/logger.service.ts#L1-L100",
+          "version": "repo-lines-v1:sha256:efe168b91b65dcb37f2251fdbd43b192c74ad5099cd8bf7cc3b5b0fb9b3e8f17:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZGUyM2NkZDQxZWU0YjVmZGZjZjljMDVjZGVkYzk4Yzk4Y2FlNzhiOWExNWE1NDE5NTVkNzg5NmVjNTNkMTViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NjE0MDBhMjMyYzA2YTM3MmM5YTg3YzMxNmQ0ZjFhMjEwYjI3YzFjMWQxNmExOTk0NGJjN2Q0YjJlNGQ5OTJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZWU1ZjgwNzk1NDkzMDU4MTk5MzViMjgzNGUzYmI4NWIwZjk2NWExNGZhMjFlMzliYjk2Yjc2YWViNzU3YWQ4In0"
         }
       ]
     },
     {
       "id": "claim_3f6a6d0f65364358a8832336a05520bb",
-      "statement": "The common layer has five packages: persistence, interface, presentation, observability and testing. @codebase/testing holds shared test code as subpath exports (setup, end-to-end, file-system, nestjs, react, react/setup).",
+      "statement": "The common layer has seven packages: persistence, interface, presentation, observability, testing, inference, and processes. Each is published under the @codebase scope and consumed by TypeScript application domains via workspace protocol imports.",
       "evidence": [
         {
-          "resource": "repo://projects/common/testing/README.md#L1-L25",
-          "version": "repo-lines-v1:sha256:a92c3ccf3aef223feda5e30fd3e0684e2eb8ceb8558a81d732f07d89b06f2d64:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNzc0ZmE0OWRkZTA2ZTY5NTI1Y2MyZDg2YTcyMGExZmIxZTJkOGY1MjVjZGY0NGM0MjVmNmQzODhmMTI2Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMWI1Y2Q2NmMyZDYxZGFkMjQ3ODNjYzkyNzg2MWFiZTk3ZmYzYTkzMzQxNjI3NjZkZDUyYTBiOGU3MTJjZDIifQ"
+          "resource": "repo://projects/common/inference/README.md#L1-L60",
+          "version": "repo-lines-v1:sha256:287cdde3bb2cda0b6a6604e545da2f1436b1fcbe928aaba84cd836926dc3509e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyOThhYTVlMWEyMDgzYzAyZDdiNzRmMDZlMzA5YjJlOGUzNTAyZDM3YTQ4Zjg5Y2ZmOTE5NWQ1YjMxYmQ3MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYThmZjE3ZjMxYTNiZGVjMmFlNWI2NDM5MzM5YWI5ODU4ZmM4ZWU3YzRjZjVmYjcyYzEwNTFiYWQ2ZDFmMDQifQ"
+        },
+        {
+          "resource": "repo://projects/common/interface/README.md#L1-L100",
+          "version": "repo-lines-v1:sha256:74f9815405f89ed6e29b87e0b3160f9d5f4f78b05891d930d6db974905781df2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiY2VlZDkyN2QyMjBlNTk1NDI2NjNkZTgwMmZkYmJhMmM0OGVhNDVmNTk2ZjQ3MDk5OGRkNjEwNGU2YWQ3NTVkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NjMxNWRiZjc3N2VlZmI2NjI0N2M4N2FmNzlhMTZlMzZmOGQzOGU1MzI3ZmJjOWQxZTliMTI1NTA0MzNkOWU3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzMzg0YzhmNmUyNTIxNTI3MDhjNmY1ODA0ZTc0MWM2OTU1Y2UwM2Q0NzE5OTMyOTA1YzMxZTIyODdiZjEzYTBmIn0"
+        },
+        {
+          "resource": "repo://projects/common/observability/README.md#L1-L30",
+          "version": "repo-lines-v1:sha256:137ab12d7f0800adbc2815ff74a09b9576d59eeb8345105ade1847f950697e72:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmY2IxODc4Zjk5ZTM4ZjAzZDZlNzU4MWE4ZWY0ZDYzYjViNDkyNGU1ZjZhZTRjNmEwODJlZWM3OTZkNDUwODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YjBiNGIyOWNkNThlY2Y5MGQ3MzVjMmViYjY3NDdjNWU5ODY3MzRhMmM4MDBkOTRlMDI5MmJkMGNkZTE0NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxNDliMmMwNjQzZjEwMTBhZmQxODI2NDZiODI1M2Q5ODZhMjhhM2I0OTJiMTc0NzIxYjkwODY5MzMzYjEzNDkifQ"
+        },
+        {
+          "resource": "repo://projects/common/persistence/README.md#L1-L100",
+          "version": "repo-lines-v1:sha256:d320ca8cf44583b7d98a925e91c7e26134d5592281d7cc35b82961e7af4b43aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NjczMmYzOWMxMzhlZTcyOTg4YTg5Yzg3YmU5YzIyYTU4NzE2N2Q3NDg5MTExOGQ5OGU0MDU5ZmVjOTYzMmFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwY2M1MTE0ZTZmMGMwNmNkMzRiZDYwYzEyYmIwYmMzZDQwZDlmNmY0ODMxZmJhNWZkZDcxOWU5N2RkOThkOGFkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxODNjNWM3MzM5NTY5NGRiYjI2NjAxYmRkZDc2NmRlMTZlOGE3OWUxMjMyMGY3MjNlMGI0YjQwZDBmYzkzZDJjIn0"
+        },
+        {
+          "resource": "repo://projects/common/presentation/README.md#L1-L50",
+          "version": "repo-lines-v1:sha256:e9c2be420688a41a6ce1d643021f11e560a6cafff9135551e4912ce4be0a8c45:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNGQxMjRiNGM1MDJlMWQ3Nzc3MDc1YzdiMWJmNDRiM2VhM2Q0YTAzODc1MTNlOTQ4NTdiOTdjZTg2NjY4ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3YjBlZGFmYWE3ODcyYzEyMmZhMjdhNTNjNzc4YTYwODE5ZmM4YTY1M2Y5MWJmOGFhYzBmMTg4M2RjNWM4M2EifQ"
+        },
+        {
+          "resource": "repo://projects/common/processes/README.md#L1-L20",
+          "version": "repo-lines-v1:sha256:b7b8f13cd8107a047338bd2e73350a5a2b60911b93535fcdf899b2b07b86ed30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NDNiYTc5ZDk5OWM3OTM3MWRhMWYxZTM0ZjZjYmNlZmM4MGNmMTBkNjhhMTUxYzZjZTNmZTBkOWRhMTFjYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMjk3NGUwYWU4YjM0MGRjMjhiYWI2NjBmZTZkMGY3NzhlZGQ0ZTE1NTc2YTcxY2QxNTJiMDk0NThjN2Q3YjgifQ"
+        },
+        {
+          "resource": "repo://projects/common/testing/README.md#L1-L60",
+          "version": "repo-lines-v1:sha256:5804415a68e7547359a4dfffebc1f75282fff1f53501fc5dc76c5d28cfc4080f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNzc0ZmE0OWRkZTA2ZTY5NTI1Y2MyZDg2YTcyMGExZmIxZTJkOGY1MjVjZGY0NGM0MjVmNmQzODhmMTI2Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3N2QyZmNlOTdlZmJmZGUzOTJkNjk4Zjg1OTVjYmQwMzE4MGM0ZDY5MDI4NDBlYTE0NDkxOWZmNzMxNjBlY2YifQ"
         }
       ]
     },
     {
       "id": "claim_b26d64383a6348008da9544cb1e997ab",
-      "statement": "Persistence is a dependency of lexico-api, lexico-cli, lexico-db, caelundas-api, caelundas-cli, caelundas-db, meanderaw-cli, and meanderaw-db. Interface is used by lexico-api, lexico-web, caelundas-web, and meanderaw-web (dev dependency). Presentation is used by lexico-web, caelundas-web, and meanderaw-web. Observability is used by lexico-api, lexico-cli, caelundas-api, caelundas-cli, meanderaw-cli, and the persistence package itself. Testing is used by all lexico/caelundas/meanderaw projects and the interface, observability, and persistence packages. Affirmancy is a Python project using none of these.",
+      "statement": "Persistence is a dependency of lexico-api, lexico-cli, lexico-db, caelundas-api, caelundas-cli, caelundas-db, meanderaw-cli, meanderaw-db, affirmancy-core, affirmancy-cli, and affirmancy-db. Interface is used by lexico-api, lexico-web, caelundas-web, and meanderaw-web (dev dependency). Presentation is used by lexico-web, caelundas-web, and meanderaw-web. Observability is used by lexico-api, lexico-cli, caelundas-api, caelundas-cli, meanderaw-cli, affirmancy-core, affirmancy-cli, and the persistence package itself. Testing is used by all lexico/caelundas/meanderaw/affirmancy projects and the interface, observability, persistence, and processes packages. Inference is used by lexico-api, lexico-cli, affirmancy-core, and affirmancy-cli (dev). Processes is used by testing's end-to-end entry. Affirmancy is a TypeScript project, not Python.",
       "evidence": [
         {
-          "resource": "repo://projects/affirmancy/pyproject.toml",
-          "version": "repo-file-v1:sha256:3603edb4b7893def484da5256c1a0cd71a51475a4a7eb34668bad43f88f0fe92"
+          "resource": "repo://projects/affirmancy/affirmancy-cli/package.json",
+          "version": "repo-file-v1:sha256:5b2a6370ae64631b1209d6974dc98f5791bf268a3465f1e69b1828466b595f02"
+        },
+        {
+          "resource": "repo://projects/affirmancy/affirmancy-core/package.json",
+          "version": "repo-file-v1:sha256:ea4c9293fc322a819719617610bf6d36a6caef1a699af16dde5cd9a05833cdb6"
+        },
+        {
+          "resource": "repo://projects/affirmancy/affirmancy-db/package.json",
+          "version": "repo-file-v1:sha256:bc8b36e9d5e1261fea81fd85219263115f8636f4c123af40997a0a7cd75da6db"
         },
         {
           "resource": "repo://projects/caelundas/caelundas-api/package.json",
-          "version": "repo-file-v1:sha256:5a50bb82b37fc5f1ae9221b17ea8b332a489d1812d153cbb45e2aeaaa3faf467"
+          "version": "repo-file-v1:sha256:a3f70b6b8e8ea281f94980dca010c4d206399cc8a930199716768e73307ccdb1"
         },
         {
           "resource": "repo://projects/caelundas/caelundas-cli/package.json",
-          "version": "repo-file-v1:sha256:e039ff184d84c8f46e9c5ac9dddeaf67606981c1ce1a8aecdbe18a7c12f15d82"
+          "version": "repo-file-v1:sha256:6d0925147c6a2bb5a276ff318a65e1e04013771e24236fe5b78d20db8e777c09"
         },
         {
           "resource": "repo://projects/caelundas/caelundas-db/package.json",
-          "version": "repo-file-v1:sha256:2ea09f7b7b21bbfd2d7741b6efa165849e62b868525db16156fbd2adbea43f77"
+          "version": "repo-file-v1:sha256:865424d4d3b1b55c62c50f698e2ea0ebddfe23d1a79e305407aaaf0b5db69cb4"
         },
         {
           "resource": "repo://projects/caelundas/caelundas-web/package.json",
-          "version": "repo-file-v1:sha256:675cc7807cd24c0f28bb3579b50fc3f53e80fe07d4dc96d74dce6f2479e0f7f6"
+          "version": "repo-file-v1:sha256:b0693fa7ae655aeed601962bc735301c783b203d347075addab1e4dad361e9c2"
         },
         {
           "resource": "repo://projects/lexico/lexico-api/package.json",
-          "version": "repo-file-v1:sha256:93dcac6a7fa033b237c4e0901ecb4622e3b4812e3dd28cd8f449aafc6f07a137"
+          "version": "repo-file-v1:sha256:86f67ffedfc8f6c9c80f5f770d3755893259f8b0ac2918620f009fc555bd3f01"
         },
         {
           "resource": "repo://projects/lexico/lexico-cli/package.json",
-          "version": "repo-file-v1:sha256:a8a0b2dbec99a720553bc87c295c9853e780d3912783ab800d2cdb1b6e8ae653"
+          "version": "repo-file-v1:sha256:8953343f1f6bec1bdc59831e8ee849260cb17a150dce2f302ff46eb555c4f63a"
+        },
+        {
+          "resource": "repo://projects/lexico/lexico-db/package.json",
+          "version": "repo-file-v1:sha256:c9f3a80481ae12e17dbe32811dd407626991ccb9a87a53d75b40027ce8430902"
+        },
+        {
+          "resource": "repo://projects/lexico/lexico-web/package.json",
+          "version": "repo-file-v1:sha256:886e4651d84deaf1dbf5fe0e00491c0e9b06fca300227a771c3613268c057449"
         },
         {
           "resource": "repo://projects/meanderaw/meanderaw-cli/package.json",
-          "version": "repo-file-v1:sha256:baf40000053c2169aeadb72d92700e0ed9c48a161c1bbc99ad33beb733eaf5b8"
+          "version": "repo-file-v1:sha256:673e5e4c5d4cc18ca1f46708c12fc744db9e19b437ce1b9b5a538d812900fa85"
         },
         {
           "resource": "repo://projects/meanderaw/meanderaw-db/package.json",
-          "version": "repo-file-v1:sha256:dbc95df680fcc934dcd34cbac354db2e226f2711da45d5d6587ca866fde6437b"
+          "version": "repo-file-v1:sha256:e6e1bc0384cc3279a376955c2efacea3b92ea281b5ea5b578ab058d1d77df70a"
         },
         {
           "resource": "repo://projects/meanderaw/meanderaw-web/package.json",
-          "version": "repo-file-v1:sha256:f359e1c3590f320050f6a3a5aea6bed5e4ffbca59197a7e5a50bcca9634dde9d"
+          "version": "repo-file-v1:sha256:c1e75f58dddb85a58ce17d86d71eb338aadf88c168c0dc0fe25dba7f50ea7ff8"
+        }
+      ]
+    },
+    {
+      "id": "claim_8a533543348b450787d4ab7162540bd1",
+      "statement": "The persistence package exports six shared-column mixins—Nameable, Sluggable, Emotable, Describable, Sortable, and Symbolizable—that each add one guarded column to an abstract entity and compose in a chain.",
+      "evidence": [
+        {
+          "resource": "repo://projects/common/persistence/src/index.ts#L1-L167",
+          "version": "repo-lines-v1:sha256:3de5690f6348ac0dfac67ae0d8796310b4a708182d177884f917d9376d2076da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NTY4NGM1Yzk2NTFiMjUwNTI1MTc0M2VjNzA0M2Q4NjY2NmZmYzg0ZmI5MGJlYmJhMzY3MWMxMmU2OGZiNjU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYWM2NGJlYzAyMzA5NmUzYzlhN2Q0MDkzNWE0ZTU5MGE5ZDExOWNjMGY1N2YyNDU5YzNiN2RjZWZhYmIzOWE5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_43eddb0fe5ca48139086ad99a36030e9",
+      "statement": "The persistence package exports DuckLake analytical ingest helpers (installAnalyticalIngest, uninstallAnalyticalIngest, queryAnalytical, readAnalyticalSnapshot) and query SQL compilation functions (compileFilter, compileLevel, compilePage, QuerySqlBinder, QuerySqlModule).",
+      "evidence": [
+        {
+          "resource": "repo://projects/common/persistence/src/index.ts#L1-L167",
+          "version": "repo-lines-v1:sha256:3de5690f6348ac0dfac67ae0d8796310b4a708182d177884f917d9376d2076da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3NTY4NGM1Yzk2NTFiMjUwNTI1MTc0M2VjNzA0M2Q4NjY2NmZmYzg0ZmI5MGJlYmJhMzY3MWMxMmU2OGZiNjU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzYWM2NGJlYzAyMzA5NmUzYzlhN2Q0MDkzNWE0ZTU5MGE5ZDExOWNjMGY1N2YyNDU5YzNiN2RjZWZhYmIzOWE5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_14e7a12583344b91bdfe0b2c2efdb3bc",
+      "statement": "The interface package exports Zod-validated query input types (QueryInput, FilteringInput, GroupingInput, SortingInput, SelectingInput, PaginationInput, ViewingInput) via queryInputSchema(limits), query output types (Heading, LevelPage, CatalogAttribute, CatalogLimits, QueryStrip), and expandRoots for replacing grouping/sorting roots with attributes.",
+      "evidence": [
+        {
+          "resource": "repo://projects/common/interface/src/index.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:eb312906cc1c339b90e2b035202016c91dd3a33f53beb71d8ee023b901f070bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNzQ0MjkwOTg3MDNlNjM0Y2M2NjRlNDk3NWQxNGFjNDkxMjc0OWU1MTYyNGFiMWEzNTNiZTI0NzNmOWMxMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlZGVhYmZkNzc4M2ZiNmFkODQyMTk5YmUzZDA0MGViOGNlNWIyZjg2MWMzOTU5MTZhYTQxZTk2NmZkZWRlMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6abbeb2f89bd486cb9fb5d6230c9a5b3",
+      "statement": "The interface package exports GraphqlServerModule and GraphqlServerService for connection, cursor, and relation mapping, plus PageInfo, NumberedPageInfo, NumberedPageInput, and the Numbered/Paginated/createEdgeType mixins for Relay and numbered pagination.",
+      "evidence": [
+        {
+          "resource": "repo://projects/common/interface/src/index.ts#L1-L69",
+          "version": "repo-lines-v1:sha256:eb312906cc1c339b90e2b035202016c91dd3a33f53beb71d8ee023b901f070bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNzQ0MjkwOTg3MDNlNjM0Y2M2NjRlNDk3NWQxNGFjNDkxMjc0OWU1MTYyNGFiMWEzNTNiZTI0NzNmOWMxMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlZGVhYmZkNzc4M2ZiNmFkODQyMTk5YmUzZDA0MGViOGNlNWIyZjg2MWMzOTU5MTZhYTQxZTk2NmZkZWRlMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4253e728aeab4115b0307a6f52bce59d",
+      "statement": "The inference package (@codebase/inference) provides an OpenRouter-backed InferenceService with chat and embeddings, a CheckpointerModule/ThreadModule for LangGraph thread persistence, and a GraphRunsModule for resumable graph runs. It enforces a two-minute timeout per attempt, a token bucket of 20 requests/minute and 1,000/day, and retries timeout failures with jittered backoff.",
+      "evidence": [
+        {
+          "resource": "repo://projects/common/inference/README.md#L1-L60",
+          "version": "repo-lines-v1:sha256:287cdde3bb2cda0b6a6604e545da2f1436b1fcbe928aaba84cd836926dc3509e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyOThhYTVlMWEyMDgzYzAyZDdiNzRmMDZlMzA5YjJlOGUzNTAyZDM3YTQ4Zjg5Y2ZmOTE5NWQ1YjMxYmQ3MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYThmZjE3ZjMxYTNiZGVjMmFlNWI2NDM5MzM5YWI5ODU4ZmM4ZWU3YzRjZjVmYjcyYzEwNTFiYWQ2ZDFmMDQifQ"
+        },
+        {
+          "resource": "repo://projects/common/inference/src/index.ts#L1-L51",
+          "version": "repo-lines-v1:sha256:0f1ab29158c2fef96262a203e90866e22282c7b69091aa3926b341631b949f86:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjYjc3M2JjNTMwZDNjZTE5ZDFkZjM4OTNlZmNhNmU4ZjI1OGM5ODViZTc5YmI4ZTIyMDEyMDE2Y2NhNTY2YzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4MzNjNTVlYjBlMjkyZWFmZTY0MWM2MmRlMDZiYzBlM2IyNmM4NjQwNTM3Nzk3MWY3YzVlMzU5NTMzZDlhOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_68f751c226834c35889f7abbb04cb897",
+      "statement": "The processes package (@codebase/processes) runs child processes without a shell and never throws: ExecutionService.execute/executeAsync/executeOrThrow return { status, stdout, stderr, timedOut, failure? }, and it also provides GitService, GithubService, HelmService, LocatorService, NxService, and SupervisorService.",
+      "evidence": [
+        {
+          "resource": "repo://projects/common/processes/README.md#L1-L20",
+          "version": "repo-lines-v1:sha256:b7b8f13cd8107a047338bd2e73350a5a2b60911b93535fcdf899b2b07b86ed30:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0NDNiYTc5ZDk5OWM3OTM3MWRhMWYxZTM0ZjZjYmNlZmM4MGNmMTBkNjhhMTUxYzZjZTNmZTBkOWRhMTFjYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMjk3NGUwYWU4YjM0MGRjMjhiYWI2NjBmZTZkMGY3NzhlZGQ0ZTE1NTc2YTcxY2QxNTJiMDk0NThjN2Q3YjgifQ"
+        },
+        {
+          "resource": "repo://projects/common/processes/src/index.ts#L1-L23",
+          "version": "repo-lines-v1:sha256:78407d7fa9e7437dae9335b3fbfe2c15ece81b4b9d0b30b1e159b4caf4678d0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNjQ5NjlkZGRlYTM5MzliMDUwNzlhZWMzNDc1ZjkzODkzZTAxZDdhYzQ3M2UzMmE0ODZiZGMzMzFkZDkwM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOGNmMmMwN2IzZjA0YmFlYTNmNjc2MjViMTk2MjgxMzNiNThiY2Q2YWNiNjA5MmQ3MDVhYmRiMGQ4MTE1MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a1922b8ec5245f29d4777891b6202ff",
+      "statement": "The testing package exposes eight subpath entries: the core entry, /setup (Vitest setup), /end-to-end (tarball sandbox and Verdaccio plugin runners), /file-system (mockFileSystem), /nestjs (testing-module builder), /react (route-render helper), /react/setup (jsdom setup), and /test-server (registerTestServer).",
+      "evidence": [
+        {
+          "resource": "repo://projects/common/testing/README.md#L1-L60",
+          "version": "repo-lines-v1:sha256:5804415a68e7547359a4dfffebc1f75282fff1f53501fc5dc76c5d28cfc4080f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNzc0ZmE0OWRkZTA2ZTY5NTI1Y2MyZDg2YTcyMGExZmIxZTJkOGY1MjVjZGY0NGM0MjVmNmQzODhmMTI2Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3N2QyZmNlOTdlZmJmZGUzOTJkNjk4Zjg1OTVjYmQwMzE4MGM0ZDY5MDI4NDBlYTE0NDkxOWZmNzMxNjBlY2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_894d825e08ec43e08a7420afb7ee7b3f",
+      "statement": "Affirmancy is a TypeScript project (affirmancy-core, affirmancy-cli, affirmancy-db) that depends on @codebase/persistence, @codebase/observability, @codebase/inference, and @codebase/testing, not a Python project using none of the common packages.",
+      "evidence": [
+        {
+          "resource": "repo://projects/affirmancy/affirmancy-cli/package.json",
+          "version": "repo-file-v1:sha256:5b2a6370ae64631b1209d6974dc98f5791bf268a3465f1e69b1828466b595f02"
+        },
+        {
+          "resource": "repo://projects/affirmancy/affirmancy-core/package.json",
+          "version": "repo-file-v1:sha256:ea4c9293fc322a819719617610bf6d36a6caef1a699af16dde5cd9a05833cdb6"
+        },
+        {
+          "resource": "repo://projects/affirmancy/affirmancy-db/package.json",
+          "version": "repo-file-v1:sha256:bc8b36e9d5e1261fea81fd85219263115f8636f4c123af40997a0a7cd75da6db"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-27T18:15:08.471Z"
+    "at": "2026-12-25T20:00:29.801Z"
   }
 }
