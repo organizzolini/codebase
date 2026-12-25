@@ -1,17 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { BUCKETS } from "@codebase/enumerrans-core";
+import { QuerySqlBinder } from "@codebase/persistence";
 
 import {
-  boundsAt,
-  carriedTagsOf,
-  columnOf,
   largestFractionAtMost,
+  rangeSql,
   smallestFractionAtLeast,
-  tagColumnOf,
-} from "./filtering-sql.utilities";
-
-import type { BucketDefinition } from "@codebase/enumerrans-core";
+} from "./fraction.utilities";
 
 /** The fraction as `numerator/denominator`. */
 function atLeast(text: string, maximumDenominator: number): string {
@@ -23,15 +18,7 @@ function atLeast(text: string, maximumDenominator: number): string {
   return `${numerator}/${denominator}`;
 }
 
-/** The bucket set of counts in tens. */
-function tens(): BucketDefinition {
-  const found = BUCKETS.find(({ slug }) => slug === "divisor-count-by-10");
-  if (found === undefined) throw new Error("No bucket set");
-
-  return found;
-}
-
-describe("filtering SQL utilities", () => {
+describe("fraction utilities", () => {
   describe(smallestFractionAtLeast, () => {
     it.each([
       ["5", "5/1"],
@@ -122,45 +109,33 @@ describe("filtering SQL utilities", () => {
     });
   });
 
-  describe(carriedTagsOf, () => {
-    it("reads a branch no number carries from its children, but not a disabled one", () => {
-      expect(carriedTagsOf("divisor-averages")).toStrictEqual([
-        "harmonic",
-        "sublime",
-      ]);
-      expect(carriedTagsOf("near-misses")).toStrictEqual([
-        "almost-perfect",
-        "near-perfect",
-      ]);
-    });
+  describe(rangeSql, () => {
+    it("compares abundancy as its integers, an end left out", () => {
+      const binder = new QuerySqlBinder();
+      const ratio = `n."abundancy_numerator" * $2::text::bigint >= `;
 
-    it("reads a carried branch and a tag with no children themselves", () => {
-      expect(carriedTagsOf("multi-perfect")).toStrictEqual(["multi-perfect"]);
-      expect(carriedTagsOf("prime")).toStrictEqual(["prime"]);
-    });
-  });
-
-  describe(boundsAt, () => {
-    it("answers the bounds of the bucket starting there", () => {
-      expect(boundsAt(tens(), "20")).toStrictEqual({ end: 30, start: 20 });
-    });
-
-    it("refuses a start no bucket has", () => {
-      expect(() => boundsAt(tens(), "25")).toThrow(
-        new RangeError("No bucket of divisor-count-by-10 starts at 25."),
+      expect(
+        rangeSql(
+          "abundancy",
+          { end: "3.5", isEndIncluded: false, start: "2.5" },
+          binder,
+        ),
+      ).toBe(
+        `(${ratio}$1::text::bigint * n."abundancy_denominator" and not (${ratio}$3::text::bigint * n."abundancy_denominator"))`,
       );
+      expect(binder.parameters).toStrictEqual([5, 2, 7]);
     });
-  });
 
-  describe(columnOf, () => {
-    it("is the column of the bucket set's field", () => {
-      expect(columnOf(tens())).toBe("divisor_count");
-    });
-  });
+    it("includes an end and leaves an empty side open", () => {
+      const binder = new QuerySqlBinder();
 
-  describe(tagColumnOf, () => {
-    it("spells a tag's slug as its column", () => {
-      expect(tagColumnOf("magnitude-1-10")).toBe("magnitude_1_10");
+      expect(
+        rangeSql(
+          "divisor_count",
+          { end: "4", isEndIncluded: true, start: "" },
+          binder,
+        ),
+      ).toBe(`(n."divisor_count" <= $1::text::bigint)`);
     });
   });
 });

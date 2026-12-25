@@ -1,75 +1,13 @@
 import {
-  bucketBoundsOf,
-  CARRIED_BRANCHES,
-  childrenOf,
-  isBelow,
-  TAGS,
-} from "@codebase/enumerrans-core";
+  ABUNDANCY_BOUND_LIMIT,
+  ABUNDANCY_MAXIMUM_DENOMINATOR,
+  FIELD_BOUND_LIMIT,
+} from "./fraction.constants";
 
-import { OTHER } from "../../../requests/requests.constants";
-import { fieldOf, notFound } from "../../../requests/requests.utilities";
-
-import type { Fraction } from "./filtering-sql.types";
-import type { BucketBounds, BucketDefinition } from "@codebase/enumerrans-core";
+import type { Fraction, Range } from "./fraction.types";
+import type { QuerySqlBinder } from "@codebase/persistence";
 
 // 🌎 Public Functions
-
-/** The bounds of the bucket at `start`. @throws RangeError when none starts there. */
-export function boundsAt(
-  bucket: BucketDefinition,
-  start: string,
-): BucketBounds {
-  const bounds = bucketBoundsOf(bucket, start);
-  if (bounds === undefined) {
-    throw new RangeError(`No bucket of ${bucket.slug} starts at ${start}.`);
-  }
-
-  return bounds;
-}
-
-/**
- * The tags to read for numbers under `slug`: a branch no number carries holds
- * only its children's, and a disabled one no number.
- */
-export function carriedTagsOf(slug: string): string[] {
-  const children = childrenOf(slug);
-  if (children.length === 0 || CARRIED_BRANCHES.includes(slug)) return [slug];
-
-  return children.flatMap((child) =>
-    TAGS.some((tag) => tag.slug === child && tag.isDisabled)
-      ? []
-      : carriedTagsOf(child),
-  );
-}
-
-/** Refuses a pick that is neither `other` nor a tag below the branch. */
-export function checkBelow(branch: string, values: readonly string[]): void {
-  for (const value of values) {
-    if (value !== OTHER && !isBelow(value, branch)) {
-      throw notFound(`${branch}/${value}`, "filter");
-    }
-  }
-}
-
-/** Refuses a filter's pick the catalog does not let be filtered by. */
-export function checkFilterable(
-  branch: string,
-  values: readonly string[],
-): void {
-  for (const value of values) {
-    const picked = value === OTHER ? branch : value;
-    const tag = TAGS.find(({ slug }) => slug === picked);
-
-    if (tag !== undefined && !tag.isFilterable) {
-      throw new RangeError(`${branch}/${value} cannot be filtered by.`);
-    }
-  }
-}
-
-/** The number column a bucket set reads. */
-export function columnOf(bucket: BucketDefinition): string {
-  return fieldOf(bucket.field).column;
-}
 
 /**
  * The largest fraction at most the decimal `text`: the mirror of
@@ -84,6 +22,26 @@ export function largestFractionAtMost(
 
   // Subtracted from zero, so that zero stays positive.
   return { denominator, numerator: 0 - numerator };
+}
+
+/** A column within exact bounds, null for no value: coalesce it. */
+export function rangeSql(
+  column: string,
+  { end, isEndIncluded, start }: Range,
+  binder: QuerySqlBinder,
+): string {
+  const bounds: string[] = [];
+  if (start !== "") {
+    bounds.push(compareSql(column, { operator: ">=", text: start }, binder));
+  }
+  if (end !== "" && isEndIncluded) {
+    bounds.push(compareSql(column, { operator: "<=", text: end }, binder));
+  } else if (end !== "") {
+    const reached = compareSql(column, { operator: ">=", text: end }, binder);
+    bounds.push(`not (${reached})`);
+  }
+
+  return `(${bounds.join(" and ")})`;
 }
 
 /**
@@ -116,11 +74,6 @@ export function smallestFractionAtLeast(
     10n ** BigInt(Math.max(-power, 0)),
     BigInt(maximumDenominator),
   );
-}
-
-/** The column of `n` that is true for a tag. */
-export function tagColumnOf(slug: string): string {
-  return slug.replaceAll("-", "_");
 }
 
 // 🔏 Private Functions
@@ -171,4 +124,25 @@ function ceilingFraction(
     denominator: Number(above.denominator),
     numerator: Number(above.numerator),
   };
+}
+
+/** Whether a column is at least, or at most, a decimal bound. */
+function compareSql(
+  column: string,
+  { operator, text }: { operator: "<=" | ">="; text: string },
+  binder: QuerySqlBinder,
+): string {
+  // Abundancy is compared as its two integers, never as its double.
+  const isRatio = column === "abundancy";
+  const nearest =
+    operator === ">=" ? smallestFractionAtLeast : largestFractionAtMost;
+  const { denominator, numerator } = nearest(text, {
+    limit: isRatio ? ABUNDANCY_BOUND_LIMIT : FIELD_BOUND_LIMIT,
+    maximumDenominator: isRatio ? ABUNDANCY_MAXIMUM_DENOMINATOR : 1,
+  });
+  const bound = binder.bind(numerator, "bigint");
+
+  return isRatio
+    ? `n."abundancy_numerator" * ${binder.bind(denominator, "bigint")} ${operator} ${bound} * n."abundancy_denominator"`
+    : `n."${column}" ${operator} ${bound}`;
 }

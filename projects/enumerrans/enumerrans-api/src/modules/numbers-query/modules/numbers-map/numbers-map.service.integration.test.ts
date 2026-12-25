@@ -6,18 +6,25 @@ import {
   FILTER_MAXIMUM_NODES,
   queryInputSchema,
 } from "@codebase/interface";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  compileFilter,
+  compileHeading,
+  queryAnalytical,
+  QuerySqlBinder,
+} from "@codebase/persistence";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   INGESTED_MAXIMUM,
   startNumbersDatabase,
 } from "../../../../../testing/enumerrans-application";
+import { headingOf } from "../../numbers-query.utilities";
 
-import { FilteringSqlModule } from "./filtering-sql.module";
-import { FilteringSqlService } from "./filtering-sql.service";
+import { NumbersMapModule } from "./numbers-map.module";
+import { NumbersMapService } from "./numbers-map.service";
 
 import type { FilterTreeNode } from "../../../requests/requests.types";
+import type { NumbersRelation } from "../../numbers-query.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 const schema = queryInputSchema();
@@ -73,13 +80,13 @@ function sigma(value: number): number {
   return divisorsOf(value).reduce((sum, divisor) => sum + divisor, 0);
 }
 
-describe(FilteringSqlService, { timeout: 120_000 }, () => {
+describe(NumbersMapService, { timeout: 120_000 }, () => {
   let database: DatabaseTestingModule;
-  let service: FilteringSqlService;
+  let service: NumbersMapService;
 
   beforeAll(async () => {
-    database = await startNumbersDatabase([FilteringSqlModule]);
-    service = database.module.get(FilteringSqlService, { strict: false });
+    database = await startNumbersDatabase([NumbersMapModule]);
+    service = database.module.get(NumbersMapService, { strict: false });
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -94,17 +101,35 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
     root: FilterTreeNode | undefined,
     path: readonly string[] = [],
   ): Promise<number[]> {
-    const { condition, parameters } = service.compile(root, path);
-    const select = (relation: string): string =>
-      `select n."value" from enumerrans_analytical.${relation} as n where ${condition}`;
+    const select = async (
+      relation: NumbersRelation,
+    ): Promise<{ parameters: readonly unknown[]; sql: string }> => {
+      const binder = new QuerySqlBinder();
+      const map = service.mapOf(relation);
+      const conditions = await Promise.all([
+        compileFilter(root, map, binder),
+        ...path.map(async (heading) =>
+          compileHeading(headingOf(heading), map, binder),
+        ),
+      ]);
+
+      return {
+        parameters: binder.parameters,
+        sql: `select n."value" from ${map.items.from} where ${conditions.join(" and ")}`,
+      };
+    };
+    const transactionalQuery = await select(
+      "enumerrans_analytical.numbers_source",
+    );
+    const analyticalQuery = await select("enumerrans_analytical.numbers");
     const transactional = await database.dataSource.query<{ value: string }[]>(
-      `${select("numbers_source")} order by 1`,
-      parameters,
+      `${transactionalQuery.sql} order by 1`,
+      [...transactionalQuery.parameters],
     );
     const analytical = await queryAnalytical<{ value: string }>(
       database.dataSource,
-      { sort: [`n."value"`], sql: select("numbers") },
-      parameters,
+      { sort: [`n."value"`], sql: analyticalQuery.sql },
+      analyticalQuery.parameters,
     );
 
     expect(analytical).toStrictEqual(transactional);

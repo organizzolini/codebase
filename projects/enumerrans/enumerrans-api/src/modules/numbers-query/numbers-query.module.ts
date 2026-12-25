@@ -1,8 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { FilteringSqlModule } from "./modules/filtering-sql/filtering-sql.module";
-import { GroupingSqlModule } from "./modules/grouping-sql/grouping-sql.module";
-import { NumberPageSqlModule } from "./modules/number-page-sql/number-page-sql.module";
+import { NumbersCheckModule } from "./modules/numbers-check/numbers-check.module";
+import { NumbersMapModule } from "./modules/numbers-map/numbers-map.module";
 import { NumbersQueryService } from "./numbers-query.service";
 
 /**
@@ -11,7 +10,7 @@ import { NumbersQueryService } from "./numbers-query.service";
 @Module({
   controllers: [],
   exports: [NumbersQueryService],
-  imports: [FilteringSqlModule, GroupingSqlModule, NumberPageSqlModule],
+  imports: [NumbersCheckModule, NumbersMapModule],
   providers: [NumbersQueryService],
 })
 export class NumbersQueryModule {}

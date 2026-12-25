@@ -1,10 +1,10 @@
 import { BUCKETS, TAGS } from "@codebase/enumerrans-core";
 
-import { tagColumnOf } from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
 import {
   bucketRankSql,
   bucketSlugSql,
-} from "../numbers-query/modules/grouping-sql/grouping-sql.utilities";
+  tagColumnOf,
+} from "../numbers-query/modules/numbers-map/numbers-map.utilities";
 
 // 🔐 Private Constants
 

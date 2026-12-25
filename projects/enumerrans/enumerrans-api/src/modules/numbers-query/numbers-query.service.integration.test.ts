@@ -29,7 +29,7 @@ import type { NumbersRelation, NumbersStatement } from "./numbers-query.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 // Narrow enough that 300 numbers fill many buckets, so paging crosses them.
-vi.mock("./modules/number-page-sql/number-page-sql.constants", () => ({
+vi.mock("./modules/numbers-paging/numbers-paging.constants", () => ({
   ABUNDANCY_BUCKETS_PER_WHOLE: 8,
   KEY_BUCKET_WIDTH: 16,
   LOW_KEY_LIMIT: 4,
@@ -52,8 +52,8 @@ interface LevelRow {
 
 /** A row of the numbers statement. */
 interface NumbersRow {
+  readonly id: null | string;
   readonly total: number;
-  readonly value: null | number;
 }
 
 /** A BETWEEN leaf. */
@@ -108,10 +108,10 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
 
   /** The rows Postgres and DuckDB must both give for one compiled statement. */
   async function run<Row extends object>(
-    compile: (relation: NumbersRelation) => NumbersStatement,
+    compile: (relation: NumbersRelation) => Promise<NumbersStatement>,
   ): Promise<Row[]> {
-    const source = compile("enumerrans_analytical.numbers_source");
-    const analyticalStatement = compile("enumerrans_analytical.numbers");
+    const source = await compile("enumerrans_analytical.numbers_source");
+    const analyticalStatement = await compile("enumerrans_analytical.numbers");
     // Postgres appends the sort itself, as `queryAnalytical` does.
     const transactional = await database.dataSource.query<Row[]>(
       `${source.sql}\norder by ${source.sort.join(", ")}`,
@@ -146,7 +146,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
   async function levelWithItems(
     request: Partial<NumbersQueryRequest>,
   ): Promise<(LevelRow & { readonly items: number })[]> {
-    return run((relation) =>
+    return run(async (relation) =>
       service.compileLevel({ page: EVERYTHING, ...request }, relation),
     );
   }
@@ -166,13 +166,13 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
   async function numbers(
     request: Partial<NumbersQueryRequest>,
   ): Promise<{ total: number | undefined; values: number[] }> {
-    const rows = await run<NumbersRow>((relation) =>
+    const rows = await run<NumbersRow>(async (relation) =>
       service.compileNumbers({ page: EVERYTHING, ...request }, relation),
     );
 
     return {
       total: rows[0]?.total,
-      values: rows.flatMap(({ value }) => (value === null ? [] : [value])),
+      values: rows.flatMap(({ id }) => (id === null ? [] : [Number(id)])),
     };
   }
 
@@ -776,13 +776,17 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         },
         "A sorting takes at most one count level and one field level.",
       ],
-    ])("refuses %j as a bad input", (request, message) => {
+    ])("refuses %j as a bad input", async (request, message) => {
       expect.hasAssertions();
 
       const error = new RangeError(message);
 
-      expect(() => service.compileLevel({ page, ...request })).toThrow(error);
-      expect(() => service.compileNumbers({ page, ...request })).toThrow(error);
+      await expect(service.compileLevel({ page, ...request })).rejects.toThrow(
+        error,
+      );
+      await expect(
+        service.compileNumbers({ page, ...request }),
+      ).rejects.toThrow(error);
     });
 
     it.each([
@@ -792,10 +796,10 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       { metrics: ["nothing"] },
       { sorting: [{ field: "nothing", order: "ascending" as const }] },
       { sorting: [{ field: "primality", order: "ascending" as const }] },
-    ])("finds nothing named in %j", (request) => {
+    ])("finds nothing named in %j", async (request) => {
       expect.hasAssertions();
 
-      expect(() => service.compileLevel({ page, ...request })).toThrow(
+      await expect(service.compileLevel({ page, ...request })).rejects.toThrow(
         GraphQLError,
       );
     });

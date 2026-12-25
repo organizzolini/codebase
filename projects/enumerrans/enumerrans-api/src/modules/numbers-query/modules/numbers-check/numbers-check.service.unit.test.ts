@@ -5,10 +5,23 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { guarded } from "../../../requests/requests.utilities";
 
-import { FilteringSqlService } from "./filtering-sql.service";
+import { NumbersCheckService } from "./numbers-check.service";
 
-import type { FilterTreeNode } from "../../../requests/requests.types";
+import type {
+  FilterTreeNode,
+  NumbersQueryRequest,
+} from "../../../requests/requests.types";
 import type { GraphQLError } from "graphql";
+
+const PAGE = { limit: 1, offset: 0 };
+
+/** A query of a filter and a path. */
+function asked(
+  filter: FilterTreeNode | undefined,
+  path: readonly string[],
+): NumbersQueryRequest {
+  return { ...(filter === undefined ? {} : { filter }), page: PAGE, path };
+}
 
 /** A leaf. */
 function leaf(
@@ -24,13 +37,13 @@ async function refusal(
   root: FilterTreeNode | undefined,
   path: readonly string[] = [],
 ): Promise<unknown> {
-  const { instance } = await buildTestingModule(FilteringSqlService);
+  const { instance } = await buildTestingModule(NumbersCheckService);
 
   try {
     await guarded(async () => {
       await Promise.resolve();
 
-      return instance.compile(root, path);
+      return instance.check(asked(root, path));
     });
   } catch (error) {
     const { extensions, message } = error as GraphQLError;
@@ -43,11 +56,11 @@ async function refusal(
 
 const { BETWEEN, CONTAINS, IS } = ConditionOperator;
 
-describe(FilteringSqlService, () => {
+describe(NumbersCheckService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(FilteringSqlService);
+    const { instance } = await buildTestingModule(NumbersCheckService);
 
-    expect(instance).toBeInstanceOf(FilteringSqlService);
+    expect(instance).toBeInstanceOf(NumbersCheckService);
   });
 
   it.each([
@@ -152,14 +165,39 @@ describe(FilteringSqlService, () => {
   it("checks headings as a path would open them", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(FilteringSqlService);
+    const { instance } = await buildTestingModule(NumbersCheckService);
 
-    expect(() => {
-      instance.checkHeadings(["abundance/weird"]);
-    }).not.toThrow();
-    expect(() => {
-      instance.checkHeadings(["abundance/prime"]);
-    }).toThrow("No filter is named abundance/prime.");
+    expect(() =>
+      instance.check({ chosenHeadings: ["abundance/weird"], page: PAGE }),
+    ).not.toThrow();
+    expect(() =>
+      instance.check({ chosenHeadings: ["abundance/prime"], page: PAGE }),
+    ).toThrow("No filter is named abundance/prime.");
+  });
+
+  it.each([
+    ["abundancy-numerator", "abundancy-numerator cannot be grouped by."],
+    ["nothing", "No group is named nothing."],
+  ])("refuses the level %s", async (level, message) => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(NumbersCheckService);
+
+    expect(() => instance.check({ levels: [level], page: PAGE })).toThrow(
+      message,
+    );
+  });
+
+  it("gives the count level and the number level of a sorting", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(NumbersCheckService);
+    const count = { field: "count", order: "descending" } as const;
+    const number = { field: "abundance", order: "ascending" } as const;
+
+    expect(
+      instance.check({ page: PAGE, sorting: [number, count] }),
+    ).toStrictEqual({ count, number });
   });
 
   it("refuses a node that says nothing", async () => {
@@ -171,38 +209,9 @@ describe(FilteringSqlService, () => {
     });
   });
 
-  it("reads a column of `n` per tag and binds each bound once", async () => {
+  it("accepts a query asking nothing", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(FilteringSqlService);
-    const ratio = (operator: string): string =>
-      `n."abundancy_numerator" * $2::text::bigint ${operator} $1::text::bigint * n."abundancy_denominator"`;
-
-    expect(
-      instance.compile(
-        {
-          or: [
-            leaf("near-misses", IS, "near-perfect", "almost-perfect"),
-            leaf("abundancy", BETWEEN, "2.5", ""),
-            leaf("abundancy", BETWEEN, "", "2.5"),
-          ],
-        },
-        ["primality/prime"],
-      ),
-    ).toStrictEqual({
-      condition: `(((n."near_perfect" or n."almost_perfect")) or coalesce(${ratio(">=")}, false) or coalesce(${ratio("<=")}, false)) and ((n."prime"))`,
-      parameters: [5, 2],
-    });
-  });
-
-  it("is true when there is nothing to filter", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await buildTestingModule(FilteringSqlService);
-
-    expect(instance.compile(undefined, [])).toStrictEqual({
-      condition: "true",
-      parameters: [],
-    });
+    await expect(refusal(undefined)).resolves.toBe("accepted");
   });
 });
