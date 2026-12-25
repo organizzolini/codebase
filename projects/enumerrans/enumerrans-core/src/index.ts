@@ -6,10 +6,19 @@ export {
 export { CatalogModule } from "./modules/catalog/catalog.module";
 export { CatalogService } from "./modules/catalog/catalog.service";
 export type {
+  AttributeDefinition,
+  AttributeSlug,
   BucketBounds,
   BucketDefinition,
   BucketSlug,
+  RootDefinition,
+  RootSlug,
 } from "./modules/catalog/catalog.types";
+export {
+  ATTRIBUTES,
+  IMPLIED_VALUES,
+  ROOTS,
+} from "./modules/catalog/modules/attributes/attributes.constants";
 export {
   BELOW_ONE,
   BUCKETS,

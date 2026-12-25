@@ -2,6 +2,47 @@
 
 import type { TagSlug } from "../classify/classify.types";
 
+/** What a reader groups, sorts or filters by. */
+export type AttributeDefinition = (
+  | {
+      readonly field: FieldSlug;
+      /** The bucket sets its numbers group by. */
+      readonly groupingSteps: readonly BucketSlug[];
+    }
+  | { readonly values: readonly CatalogTagSlug[] }
+) & {
+  readonly name: string;
+  readonly note: string;
+  /** Its place in the menus. */
+  readonly order: number;
+  readonly root: RootSlug;
+  readonly slug: AttributeSlug;
+};
+
+/** An attribute's slug; a number attribute takes its field's. */
+export type AttributeSlug =
+  | "abundance"
+  | "abundant-type"
+  | "aliquot-fate"
+  | "chosen-divisor-type"
+  | "divisor-average-type"
+  | "divisor-rich"
+  | "exact-ratio-type"
+  | "friendliness"
+  | "loop-type"
+  | "magnitude"
+  | "near-miss-type"
+  | "perfection-type"
+  | "primality"
+  | "prime-type"
+  | "quasi-abundance"
+  | "quasi-aliquot-fate"
+  | "quasi-loop-type"
+  | "quasi-touchability"
+  | "ratio-type"
+  | "touchability"
+  | FieldSlug;
+
 /** A tag that no number carries, only its descendants. */
 export type BranchTagSlug =
   | "abundance"
@@ -142,6 +183,23 @@ export interface OeisSequence {
   readonly note: string;
   readonly rank: number;
 }
+
+/** A heading that organizes attributes. */
+export interface RootDefinition {
+  readonly name: string;
+  readonly note: string;
+  readonly order: number;
+  readonly slug: RootSlug;
+}
+
+/** Every root's slug. */
+export type RootSlug =
+  | "abundancies"
+  | "aliquot"
+  | "divisors"
+  | "number"
+  | "perfection"
+  | "quasi-aliquot";
 
 /** A tag, its DAG place, menu flags and OEIS IDs. */
 export interface TagDefinition {

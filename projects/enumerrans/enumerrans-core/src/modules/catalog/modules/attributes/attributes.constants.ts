@@ -1,0 +1,346 @@
+import { BUCKETS } from "../buckets/buckets.constants";
+import { FIELD_DEFINITIONS } from "../fields/fields.constants";
+
+import type { TagSlug } from "../../../classify/classify.types";
+import type {
+  AttributeDefinition,
+  AttributeSlug,
+  CatalogTagSlug,
+  FieldSlug,
+  RootDefinition,
+  RootSlug,
+} from "../../catalog.types";
+
+// 🔐 Private Constants
+
+/** A field as a number attribute, grouped by its bucket sets. */
+const fieldAttribute = (
+  field: FieldSlug,
+  root: RootSlug,
+  order: number,
+): AttributeDefinition => ({
+  field,
+  groupingSteps: BUCKETS.filter((bucket) => bucket.field === field).map(
+    (bucket) => bucket.slug,
+  ),
+  name: FIELD_DEFINITIONS[field].name,
+  note: FIELD_DEFINITIONS[field].note,
+  order,
+  root,
+  slug: field,
+});
+
+/** One record per root; a missing root fails to compile. */
+const ROOT_DEFINITIONS: Record<RootSlug, RootDefinition> = {
+  abundancies: {
+    name: "Abundancy",
+    note: "The ratio sigma(n) / n, and who shares it.",
+    order: 4,
+    slug: "abundancies",
+  },
+  aliquot: {
+    name: "Aliquot",
+    note: "The sum of the proper divisors, and where repeating it leads.",
+    order: 5,
+    slug: "aliquot",
+  },
+  divisors: {
+    name: "Divisors",
+    note: "How many divisors a number has, and what they sum to.",
+    order: 2,
+    slug: "divisors",
+  },
+  number: {
+    name: "Number",
+    note: "What a number is on its own: its size and primality.",
+    order: 1,
+    slug: "number",
+  },
+  perfection: {
+    name: "Perfection",
+    note: "The ways a number is perfect, or close to it.",
+    order: 3,
+    slug: "perfection",
+  },
+  "quasi-aliquot": {
+    name: "Quasi Aliquot",
+    note: "The proper divisor sum less 1, and where repeating it leads.",
+    order: 6,
+    slug: "quasi-aliquot",
+  },
+};
+
+/** One record per attribute; a missing attribute or field fails to compile. */
+const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
+  abundance: {
+    name: "Abundance",
+    note: "Whether the aliquot sum is below, equal to or above the number.",
+    order: 21,
+    root: "aliquot",
+    slug: "abundance",
+    values: ["perfect", "deficient", "abundant"],
+  },
+  abundancy: fieldAttribute("abundancy", "abundancies", 18),
+  "abundancy-denominator": fieldAttribute(
+    "abundancy-denominator",
+    "abundancies",
+    20,
+  ),
+  "abundancy-numerator": fieldAttribute(
+    "abundancy-numerator",
+    "abundancies",
+    19,
+  ),
+  "abundant-type": {
+    name: "Abundant Type",
+    note: "The special kinds of abundant number.",
+    order: 22,
+    root: "aliquot",
+    slug: "abundant-type",
+    values: ["primitive-abundant", "weird"],
+  },
+  "aliquot-fate": {
+    name: "Fate",
+    note: "Where the aliquot sequence ends.",
+    order: 23,
+    root: "aliquot",
+    slug: "aliquot-fate",
+    values: ["terminates", "in-a-loop", "joins-a-loop", "unresolved"],
+  },
+  "aliquot-length": fieldAttribute("aliquot-length", "aliquot", 27),
+  "aliquot-sum": fieldAttribute("aliquot-sum", "aliquot", 26),
+  "bi-unitary-divisor-sum": fieldAttribute(
+    "bi-unitary-divisor-sum",
+    "divisors",
+    9,
+  ),
+  "chosen-divisor-type": {
+    name: "Chosen Divisors",
+    note: "Numbers perfect over a chosen set of their divisors.",
+    order: 15,
+    root: "perfection",
+    slug: "chosen-divisor-type",
+    values: [
+      "semi-perfect",
+      "unitary-perfect",
+      "bi-unitary-perfect",
+      "infinitary-perfect",
+    ],
+  },
+  "divisor-average-type": {
+    name: "Divisor Averages",
+    note: "Identities on the count, sum and harmonic mean of the divisors.",
+    order: 16,
+    root: "perfection",
+    slug: "divisor-average-type",
+    values: ["harmonic", "sublime"],
+  },
+  "divisor-count": fieldAttribute("divisor-count", "divisors", 5),
+  "divisor-rich": {
+    name: "Divisor-rich",
+    note: "Numbers with unusually many or large divisors for their size.",
+    order: 4,
+    root: "divisors",
+    slug: "divisor-rich",
+    values: [
+      "highly-composite",
+      "superabundant",
+      "colossally-abundant",
+      "robin-violator",
+    ],
+  },
+  "divisor-sum": fieldAttribute("divisor-sum", "divisors", 6),
+  "exact-ratio-type": {
+    name: "Exact Ratio",
+    note: "Numbers whose sigma(n) / n hits an exact ratio.",
+    order: 13,
+    root: "perfection",
+    slug: "exact-ratio-type",
+    values: ["hemi-perfect", "perfect", "tri-perfect", "quad-perfect"],
+  },
+  friendliness: {
+    name: "Friendliness",
+    note: "Whether another number shares a number's abundancy.",
+    order: 17,
+    root: "abundancies",
+    slug: "friendliness",
+    values: ["friendly", "solitary", "friendliness-unknown"],
+  },
+  "infinitary-divisor-sum": fieldAttribute(
+    "infinitary-divisor-sum",
+    "divisors",
+    10,
+  ),
+  "loop-type": {
+    name: "Loop Type",
+    note: "The kind of loop a number is in or joins.",
+    order: 24,
+    root: "aliquot",
+    slug: "loop-type",
+    values: [
+      "perfect",
+      "amicable",
+      "sociable",
+      "aspiring",
+      "socially-aspiring",
+    ],
+  },
+  magnitude: {
+    name: "Magnitude",
+    note: "The power of ten a number reaches.",
+    order: 1,
+    root: "number",
+    slug: "magnitude",
+    values: [
+      "magnitude-1-10",
+      "magnitude-11-100",
+      "magnitude-101-1000",
+      "magnitude-1001-10000",
+      "magnitude-10001-100000",
+      "magnitude-100001-1000000",
+    ],
+  },
+  "near-miss-type": {
+    name: "Near Misses",
+    note: "Numbers that miss perfection by a little.",
+    order: 14,
+    root: "perfection",
+    slug: "near-miss-type",
+    values: ["almost-perfect", "near-perfect", "quasi-perfect"],
+  },
+  "perfection-type": {
+    name: "Perfection Type",
+    note: "The family of perfection a number belongs to.",
+    order: 11,
+    root: "perfection",
+    slug: "perfection-type",
+    values: [
+      "exact-ratio",
+      "near-misses",
+      "chosen-divisors",
+      "divisor-averages",
+    ],
+  },
+  primality: {
+    name: "Primality",
+    note: "Whether a number is the unit, prime or composite.",
+    order: 2,
+    root: "number",
+    slug: "primality",
+    values: ["unit", "prime", "composite"],
+  },
+  "prime-type": {
+    name: "Prime Type",
+    note: "The special kinds of prime.",
+    order: 3,
+    root: "number",
+    slug: "prime-type",
+    values: ["mersenne-prime"],
+  },
+  "quasi-abundance": {
+    name: "Quasi Abundance",
+    note: "Whether the quasi-aliquot sum is below, equal to or above the number.",
+    order: 29,
+    root: "quasi-aliquot",
+    slug: "quasi-abundance",
+    values: ["quasi-perfect", "quasi-deficient", "quasi-abundant"],
+  },
+  "quasi-aliquot-fate": {
+    name: "Quasi Fate",
+    note: "Where the quasi-aliquot sequence ends.",
+    order: 30,
+    root: "quasi-aliquot",
+    slug: "quasi-aliquot-fate",
+    values: [
+      "quasi-terminates",
+      "in-a-quasi-loop",
+      "joins-a-quasi-loop",
+      "quasi-unresolved",
+    ],
+  },
+  "quasi-aliquot-length": fieldAttribute(
+    "quasi-aliquot-length",
+    "quasi-aliquot",
+    34,
+  ),
+  "quasi-aliquot-sum": fieldAttribute("quasi-aliquot-sum", "quasi-aliquot", 33),
+  "quasi-loop-type": {
+    name: "Quasi Loop Type",
+    note: "The kind of quasi loop a number is in or joins.",
+    order: 31,
+    root: "quasi-aliquot",
+    slug: "quasi-loop-type",
+    values: [
+      "quasi-perfect",
+      "betrothed",
+      "quasi-sociable",
+      "quasi-aspiring",
+      "quasi-socially-aspiring",
+    ],
+  },
+  "quasi-touchability": {
+    name: "Quasi Touchability",
+    note: "Whether a number is the quasi-aliquot sum of any number.",
+    order: 32,
+    root: "quasi-aliquot",
+    slug: "quasi-touchability",
+    values: ["quasi-touchable", "quasi-untouchable"],
+  },
+  "ratio-type": {
+    name: "Ratio Type",
+    note: "Whether sigma(n) / n is a whole number, or a half more than one.",
+    order: 12,
+    root: "perfection",
+    slug: "ratio-type",
+    values: ["multi-perfect", "hemi-perfect"],
+  },
+  touchability: {
+    name: "Touchability",
+    note: "Whether a number is the aliquot sum of any number.",
+    order: 25,
+    root: "aliquot",
+    slug: "touchability",
+    values: ["touchable", "untouchable"],
+  },
+  "unitary-aliquot-sum": fieldAttribute("unitary-aliquot-sum", "aliquot", 28),
+  "unitary-divisor-count": fieldAttribute(
+    "unitary-divisor-count",
+    "divisors",
+    7,
+  ),
+  "unitary-divisor-sum": fieldAttribute("unitary-divisor-sum", "divisors", 8),
+};
+
+// 🔑 Public Constants
+
+/** Every attribute, root by root, in menu order. */
+export const ATTRIBUTES: readonly AttributeDefinition[] = Object.values(
+  ATTRIBUTE_DEFINITIONS,
+).toSorted((a, b) => a.order - b.order);
+
+/** The wider values every number carrying a value counts under. */
+export const IMPLIED_VALUES: Partial<
+  Record<TagSlug, readonly CatalogTagSlug[]>
+> = {
+  amicable: ["in-a-loop"],
+  aspiring: ["joins-a-loop"],
+  betrothed: ["in-a-quasi-loop"],
+  "colossally-abundant": ["superabundant"],
+  "mersenne-prime": ["prime"],
+  perfect: ["multi-perfect", "in-a-loop"],
+  "primitive-abundant": ["abundant"],
+  "quad-perfect": ["multi-perfect"],
+  "quasi-aspiring": ["joins-a-quasi-loop"],
+  "quasi-perfect": ["in-a-quasi-loop"],
+  "quasi-sociable": ["in-a-quasi-loop"],
+  "quasi-socially-aspiring": ["joins-a-quasi-loop"],
+  sociable: ["in-a-loop"],
+  "socially-aspiring": ["joins-a-loop"],
+  "tri-perfect": ["multi-perfect"],
+  weird: ["abundant"],
+};
+
+/** Every root, in menu order. */
+export const ROOTS: readonly RootDefinition[] = Object.values(
+  ROOT_DEFINITIONS,
+).toSorted((a, b) => a.order - b.order);

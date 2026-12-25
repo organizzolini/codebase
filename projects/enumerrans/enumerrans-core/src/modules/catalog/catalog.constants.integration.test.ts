@@ -8,6 +8,10 @@ import {
 } from "../sequences/sequences.utilities";
 
 import {
+  ATTRIBUTES,
+  IMPLIED_VALUES,
+} from "./modules/attributes/attributes.constants";
+import {
   CARRIED_BRANCHES,
   FRIENDLINESS_TAG,
   NO_KNOWN_MEMBERS,
@@ -126,6 +130,60 @@ describe("producers", () => {
     );
 
     expect(orphans).toStrictEqual([]);
+  });
+
+  /** Whether a number counts under a value, itself or below. */
+  const counts = (tags: ReadonlySet<string>, value: string): boolean =>
+    CARRIED_BRANCHES.includes(value)
+      ? tags.has(value)
+      : withParents(tags).has(value);
+  const implications = Object.entries(IMPLIED_VALUES).flatMap(
+    ([narrow, implied]) => implied.map((wide) => [narrow, wide] as const),
+  );
+
+  it.each(implications)("counts every %s number under %s", (narrow, wide) => {
+    const missed = tagged.flatMap((tags, index) =>
+      tags.has(narrow) && !counts(tags, wide) ? [index + 1] : [],
+    );
+
+    expect(missed).toStrictEqual([]);
+  });
+
+  it("names every implying value with no number up to 10000 to prove it", () => {
+    const unproven = implications
+      .map(([narrow]) => narrow)
+      .filter((narrow) => !produced.has(narrow));
+
+    expect([...new Set(unproven)].toSorted()).toStrictEqual([
+      "quad-perfect",
+      "quasi-aspiring",
+      "quasi-perfect",
+      "quasi-sociable",
+      "sociable",
+    ]);
+  });
+
+  it("leaves the count of every value unchanged by the implications", () => {
+    const values = new Set<string>(
+      ATTRIBUTES.flatMap((attribute) =>
+        "values" in attribute ? attribute.values : [],
+      ),
+    );
+
+    const changed = [...values].filter((value) => {
+      const implying = implications.flatMap(([narrow, wide]) =>
+        wide === value ? [narrow] : [],
+      );
+      const own = tagged.filter((tags) => counts(tags, value)).length;
+      const implied = tagged.filter(
+        (tags) =>
+          counts(tags, value) || implying.some((narrow) => tags.has(narrow)),
+      ).length;
+
+      return own !== implied;
+    });
+
+    expect(changed).toStrictEqual([]);
   });
 
   it.each(CLEAN_SPLITS)(
