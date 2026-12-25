@@ -66,7 +66,7 @@ export const API_ATTRIBUTES: ApiAttributes = {
     toApiRoot("size", "Size"),
     toApiAttribute({
       count: 3,
-      defaultFilter: { operator: "IS", values: ["rows-4"] },
+      defaultFilter: { operator: "IS", values: ["4"] },
       isFilteringRequired: true,
       isSelectingDefault: true,
       isSortingDefault: true,

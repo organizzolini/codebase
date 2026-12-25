@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { AttributeValueType } from "@codebase/interface/attributes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GroupingSqlService } from "./grouping-sql.service";
@@ -27,9 +28,11 @@ const attribute = (
   ...overrides,
 });
 
-const LETTER = attribute("letter");
+const LETTER = attribute("letter", { valueType: AttributeValueType.CATEGORY });
+const COUNT = attribute("count", { valueType: AttributeValueType.NUMBER });
 const ATTRIBUTES = [
   LETTER,
+  COUNT,
   attribute("alef", { isGroupable: false, level: "value", parentId: "letter" }),
   attribute("trait"),
   attribute("mute", { isGroupable: false }),
@@ -80,12 +83,49 @@ describe(GroupingSqlService, () => {
     );
 
     expect(level?.field.slug).toBe("trait");
-    expect(opened).toStrictEqual([
-      {
-        child: { field: LETTER, kind: "links", picks: [LETTER] },
-        kind: "not",
-      },
-    ]);
+    expect(opened).toStrictEqual([{ field: "letter", value: "other" }]);
+  });
+
+  it.each([
+    ["count/4", "4"],
+    ["count/0-125", "0.125"],
+    ["count/other", "0"],
+  ])("opens %s as the number %s", async (step, value) => {
+    const service = await build();
+    const { opened } = service.plan(
+      { grouping: { levels: ["count"] }, pagination, path: [step] },
+      CATALOG,
+    );
+
+    expect(opened).toStrictEqual([{ field: "count", value }]);
+  });
+
+  it("refuses a number's heading that is no number", async () => {
+    const service = await build();
+    const grouping = { levels: ["count"] };
+
+    expect(() =>
+      service.plan({ grouping, pagination, path: ["count/alef"] }, CATALOG),
+    ).toThrow("alef is not a heading of count.");
+  });
+
+  it("lists a number's chosen headings by number", async () => {
+    const service = await build();
+    const grouping = { filters: ["count/2", "count/0-5"], levels: ["count"] };
+    const { level } = service.plan({ grouping, pagination }, CATALOG);
+
+    expect(level?.chosen).toStrictEqual(["2", "0.5"]);
+
+    const { parameters, sql } = service.compile({
+      filtered: { parameters: [], sql: "select 1" },
+      level: { chosen: ["2", "0.5"], field: COUNT, hasOther: false },
+      ...pagination,
+    });
+
+    expect(sql).toContain(
+      `parent_id = $1 and ("value" = $2::text::double precision or "value" = $3::text::double precision)`,
+    );
+    expect(parameters.slice(0, 3)).toStrictEqual(["count", "2", "0.5"]);
   });
 
   it("lists a field's values, then Other, ordered to a unique slug", async () => {
@@ -112,6 +152,17 @@ describe(GroupingSqlService, () => {
 
     expect(sql).toContain("from attributes where false");
     expect(sql).toContain("union all");
+  });
+
+  it("lists no number when only Other is chosen", async () => {
+    const service = await build();
+    const { sql } = service.compile({
+      filtered: { parameters: [], sql: "select 1" },
+      level: { chosen: [], field: COUNT, hasOther: true },
+      ...pagination,
+    });
+
+    expect(sql).toContain("parent_id = $1 and (false)");
   });
 
   it.each<[string, readonly string[], string]>([

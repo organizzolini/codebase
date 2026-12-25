@@ -14,8 +14,6 @@ import {
 
 import { MeandersQueryModule } from "./meanders-query.module";
 import { MeandersQueryService } from "./meanders-query.service";
-import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
-import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
 
 import type { MeanderawApplication } from "../../../testing/meanderaw-application";
 import type { SqlStatement } from "./modules/query-lookup/query-lookup.types";
@@ -25,7 +23,11 @@ import type { Type } from "@nestjs/common";
 /** A filter node as a request writes it. */
 interface Node {
   and?: Node[];
-  condition?: { field: string; operator: "IS"; values: string[] };
+  condition?: {
+    field: string;
+    operator: keyof typeof ConditionOperator;
+    values: string[];
+  };
   not?: Node;
   or?: Node[];
 }
@@ -175,14 +177,8 @@ const seeded = (): Seeded[] => {
 
 const MEANDERS = seeded();
 
-/** What a meander holds: its values, and each value's field. */
-const held = ({ linked }: Seeded): Set<string> =>
-  new Set([
-    ...linked,
-    ...TREE.filter(([, values]) =>
-      values.some((value) => linked.includes(value)),
-    ).map(([field]) => field),
-  ]);
+/** What a meander holds: its values. */
+const held = ({ linked }: Seeded): Set<string> => new Set(linked);
 
 /** By rows, columns, then Code: the order of an unsorted query. */
 const inOrder = (meanders: readonly Seeded[]): Seeded[] =>
@@ -193,38 +189,104 @@ const inOrder = (meanders: readonly Seeded[]): Seeded[] =>
       left.code.localeCompare(right.code),
   );
 
-/** The plain reading of a filter tree. */
-const holds = (node: Node, tags: ReadonlySet<string>): boolean => {
-  if (node.and) return node.and.every((child) => holds(child, tags));
-  if (node.or) return node.or.some((child) => holds(child, tags));
-  if (node.not) return !holds(node.not, tags);
+/** The number a meander holds of a field, an absent one 0. */
+const numberOf = (meander: Seeded, field: string): number =>
+  Number(
+    meander.linked
+      .find((slug) => slug.startsWith(`${field}-`))
+      ?.slice(field.length + 1) ?? 0,
+  );
 
-  return node.condition?.values.some((value) => tags.has(value)) ?? false;
+/** A field's values. */
+const optionsOf = (level: string): readonly string[] =>
+  TREE.find(([field]) => field === level)?.[1] ?? [];
+
+/** The fields whose values stand for numbers. */
+const NUMBERS = new Set(["columns", "dot-count", "rows", "turn-count"]);
+
+/** A number against a condition's values, an empty `BETWEEN` side open. */
+const compares = (
+  number: number,
+  operator: keyof typeof ConditionOperator,
+  values: readonly string[],
+): boolean => {
+  const [first = 0, second = 0] = values.map(Number);
+
+  if (operator === "IS") return values.map(Number).includes(number);
+  if (operator === "ANY") return !values.map(Number).includes(number);
+  if (operator === "BETWEEN") {
+    return (
+      (values[0] === "" || number >= first) &&
+      (values[1] === "" || number <= second)
+    );
+  }
+  if (operator === "AT_LEAST") return number >= first;
+  if (operator === "AT_MOST") return number <= first;
+  if (operator === "GREATER_THAN") return number > first;
+
+  return number < first;
+};
+
+/** The plain reading of one condition. */
+const meets = (
+  meander: Seeded,
+  { field, operator, values }: NonNullable<Node["condition"]>,
+): boolean => {
+  if (NUMBERS.has(field)) {
+    return compares(numberOf(meander, field), operator, values);
+  }
+
+  const tags = held(meander);
+  const holdsAny = optionsOf(field).some((option) => tags.has(option));
+  const isHeld = (value: string): boolean =>
+    value === "other" ? !holdsAny : tags.has(value);
+
+  if (operator === "ALL_OF") return values.every((value) => isHeld(value));
+  if (operator === "ANY") {
+    return holdsAny && !values.some((value) => isHeld(value));
+  }
+
+  return values.some((value) => isHeld(value));
+};
+
+/** The plain reading of a filter tree. */
+const holds = (node: Node, meander: Seeded): boolean => {
+  if (node.and) return node.and.every((child) => holds(child, meander));
+  if (node.or) return node.or.some((child) => holds(child, meander));
+  if (node.not) return !holds(node.not, meander);
+
+  return node.condition ? meets(meander, node.condition) : false;
 };
 
 /** The codes the evaluator keeps, in order. */
 const kept = (node: Node): string[] =>
-  inOrder(MEANDERS.filter((meander) => holds(node, held(meander)))).map(
+  inOrder(MEANDERS.filter((meander) => holds(node, meander))).map(
     ({ code }) => code,
   );
 
-const is = (field: string, ...values: string[]): Node => ({
-  condition: { field, operator: "IS", values },
-});
+const when = (
+  field: string,
+  operator: keyof typeof ConditionOperator,
+  ...values: string[]
+): Node => ({ condition: { field, operator, values } });
 
-/** Every meander, as a required filter must still name its values. */
-const EVERY_ROW = is("rows", "rows");
+const is = (field: string, ...values: string[]): Node =>
+  when(field, "IS", ...values);
+
+/** Every meander, as a required filter must still have its condition. */
+const EVERY_ROW = when("rows", "ANY");
 
 const CONDITIONS = [
-  is("rows", "rows-2"),
-  is("rows-4", "rows-4"),
-  is("columns", "columns-1", "columns-3"),
-  is("dot-count", "dot-count-2"),
-  is("dot-count", "dot-count"),
+  is("rows", "2"),
+  when("rows", "AT_LEAST", "3"),
+  is("columns", "1", "3"),
+  is("dot-count", "2"),
+  when("dot-count", "ANY", "1"),
+  when("turn-count", "LESS_THAN", "2"),
   is("pattern", "arcade", "bars", "boxes", "chain"),
-  is("pattern", "pattern"),
-  is("trait", "closed-loop"),
-  is("letter", "letter"),
+  when("pattern", "ANY", "fret"),
+  is("trait", "closed-loop", "other"),
+  when("letter", "ALL_OF", "alef-a", "alef-b"),
   is("letter", "alef-b"),
 ];
 
@@ -245,26 +307,43 @@ const TREES = Array.from({ length: 40 }, (_, index) => ({
   root: tree(randomFrom(index * 101 + 3), 4),
 }));
 
+/** A meander holding two patterns, for `ALL_OF`. */
+const TWO_PATTERNS =
+  MEANDERS.map(({ linked }) =>
+    linked.filter((value) => PATTERNS.includes(value)),
+  ).find(({ length }) => length > 1) ?? [];
+
+/** More values than one `bigint` has bits for, each a `glyph`. */
+const GLYPHS = Array.from(
+  { length: 70 },
+  (_, index) => `glyph-${String(index)}`,
+);
+
+/** The glyphs linked: each side of the first `bigint`'s end. */
+const LINKED_GLYPHS = [0, 61, 62, 69].map((glyph, index) => ({
+  code: MEANDERS[index]?.code ?? "",
+  glyph: `glyph-${String(glyph)}`,
+}));
+
 /** The one value ranked ahead of the rest. */
 const FIRST_RANKED = "chain";
 
-/** The number a meander holds of a field, an absent one 0. */
-const numberOf = (meander: Seeded, field: string): number =>
-  Number(
-    meander.linked
-      .find((slug) => slug.startsWith(`${field}-`))
-      ?.slice(field.length + 1) ?? 0,
-  );
+/** A value's heading: a number's is the number. */
+const headingSlug = (level: string, value: string): string =>
+  NUMBERS.has(level) && value !== "other"
+    ? value.slice(level.length + 1)
+    : value;
 
-/** A field's values. */
-const optionsOf = (level: string): readonly string[] =>
-  TREE.find(([field]) => field === level)?.[1] ?? [];
+/** Whether a meander sits under the heading `level/heading`. */
+const isUnder = (meander: Seeded, level: string, heading: string): boolean => {
+  if (heading === "other") {
+    return !optionsOf(level).some((option) => held(meander).has(option));
+  }
 
-/** Whether a meander sits under the heading `level/value`. */
-const isUnder = (meander: Seeded, level: string, value: string): boolean =>
-  value === "other"
-    ? !optionsOf(level).some((option) => held(meander).has(option))
-    : held(meander).has(value);
+  return NUMBERS.has(level)
+    ? held(meander).has(`${level}-${heading}`)
+    : held(meander).has(heading);
+};
 
 /** A value's rank, then its number, then its slug. */
 const compare = (left: string, right: string): number => {
@@ -283,7 +362,8 @@ const headingsOf = (
   members: readonly Seeded[],
   level: string,
 ): { count: number; filter: string }[] =>
-  [...optionsOf(level).toSorted(compare), "other"].flatMap((value) => {
+  [...optionsOf(level).toSorted(compare), "other"].flatMap((option) => {
+    const value = headingSlug(level, option);
     const count = members.filter((meander) =>
       isUnder(meander, level, value),
     ).length;
@@ -308,8 +388,10 @@ const GROUPINGS = Array.from({ length: 24 }, (_, index) => {
 const filteringOf = (
   root: Node,
 ): NonNullable<GraphQLData<QueryInput>["filtering"]> =>
-  JSON.parse(
-    JSON.stringify({ root }).replaceAll(`"IS"`, `"${ConditionOperator.IS}"`),
+  JSON.parse(JSON.stringify({ root }), (key, value: unknown) =>
+    key === "operator"
+      ? ConditionOperator[value as keyof typeof ConditionOperator]
+      : value,
   ) as NonNullable<GraphQLData<QueryInput>["filtering"]>;
 
 const pagination = { page: 1, size: 100 };
@@ -409,7 +491,11 @@ describe("meanders query end-to-end suite", () => {
     const ingest = await takeOverIngest(database);
     const ids = await saveAttributes(
       database,
-      TREE.map(([slug, values]) => ({
+      [
+        ...TREE,
+        ["glyph", GLYPHS] as const,
+        ["share", ["share-0-5"]] as const,
+      ].map(([slug, values]) => ({
         isFilterRequired: slug === "rows",
         isGroupable: true,
         isSortable: ["columns", "dot-count", "rows", "turn-count"].includes(
@@ -417,7 +503,10 @@ describe("meanders query end-to-end suite", () => {
         ),
         slug,
         values: values.map((value) => {
-          const number = /-(\d)$/.exec(value)?.[1];
+          const number =
+            slug === "glyph" ? undefined : /-(\d)$/.exec(value)?.[1];
+          // A fraction, as `density` holds.
+          if (slug === "share") return { slug: value, value: 0.5 };
 
           return {
             rank: value === FIRST_RANKED ? -1 : 0,
@@ -441,6 +530,13 @@ describe("meanders query end-to-end suite", () => {
     for (const { code, linked } of MEANDERS) {
       await linkMeander(database, ids, { code, slugs: linked });
     }
+    for (const { code, glyph } of LINKED_GLYPHS) {
+      await linkMeander(database, ids, { code, slugs: [glyph] });
+    }
+    await linkMeander(database, ids, {
+      code: MEANDERS[0]?.code ?? "",
+      slugs: ["share-0-5"],
+    });
     await ingest();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -463,27 +559,98 @@ describe("meanders query end-to-end suite", () => {
   );
 
   it.each<[string, Node]>([
-    ["is any of", is("rows", "rows-2", "rows-4")],
-    ["is none of", { not: is("rows", "rows-4") }],
+    ["is any of", is("rows", "2", "4")],
+    ["is none of", { not: is("rows", "4") }],
     [
       "is none of beside other rules",
       {
         and: [
-          { not: is("rows", "rows-2") },
+          { not: is("rows", "2") },
           is("trait", "closed-loop"),
-          { not: is("dot-count", "dot-count-1") },
+          { not: is("dot-count", "1") },
         ],
       },
     ],
     [
       "either of two rows rules",
-      { or: [is("rows", "rows-4"), { not: is("rows", "rows-4") }] },
+      { or: [is("rows", "4"), { not: is("rows", "4") }] },
     ],
   ])("answers the site's %s on rows", async (_case, root) => {
     expect.hasAssertions();
 
     await expect(codesOf(where({ and: [root] }))).resolves.toStrictEqual(
       kept(root),
+    );
+  });
+
+  it.each<[string, Node]>([
+    ["a count that is 0", is("dot-count", "0")],
+    ["a count less than 3", when("dot-count", "LESS_THAN", "3")],
+    ["a count that is not 2", { not: is("dot-count", "2") }],
+    ["a count between 1 and 2", when("dot-count", "BETWEEN", "1", "2")],
+    ["a count between 0 and no end", when("dot-count", "BETWEEN", "0", "")],
+    ["a count of at least 2", when("dot-count", "AT_LEAST", "2")],
+    ["a count of at most 1", when("dot-count", "AT_MOST", "1")],
+    ["a count greater than 0.5", when("dot-count", "GREATER_THAN", "0.5")],
+    ["any count", when("dot-count", "ANY")],
+    ["any count but 1", when("dot-count", "ANY", "1")],
+    ["any count but 0", when("dot-count", "ANY", "0")],
+    ["all of two patterns", when("pattern", "ALL_OF", ...TWO_PATTERNS)],
+    ["any pattern", when("pattern", "ANY")],
+    ["any pattern but arcade", when("pattern", "ANY", "arcade")],
+    ["no pattern", is("pattern", "other")],
+    ["no pattern or arcade", is("pattern", "arcade", "other")],
+    ["not no pattern", { not: is("pattern", "other") }],
+    [
+      "one of several attributes",
+      {
+        or: [
+          is("dot-count", "0"),
+          is("pattern", "chain"),
+          when("trait", "ALL_OF", "closed-loop"),
+          when("turn-count", "GREATER_THAN", "1"),
+        ],
+      },
+    ],
+  ])("keeps %s", async (_case, root) => {
+    expect.hasAssertions();
+
+    const filter = { and: [EVERY_ROW, root] };
+
+    expect(kept(filter).length).toBeGreaterThan(0);
+    await expect(codesOf(where(filter))).resolves.toStrictEqual(kept(filter));
+  });
+
+  it("filters rows by comparing numbers, which meets the required filter", async () => {
+    expect.hasAssertions();
+
+    const root = when("rows", "AT_LEAST", "3");
+
+    expect(kept(root).length).toBeGreaterThan(0);
+    await expect(codesOf(where(root))).resolves.toStrictEqual(kept(root));
+  });
+
+  it("filters a category of more values than one bigint has bits for", async () => {
+    expect.hasAssertions();
+
+    const codes = LINKED_GLYPHS.map(({ code }) => code);
+    const matching = async (node: Node): Promise<string[]> => {
+      const found = await codesOf(where({ and: [EVERY_ROW, node] }));
+
+      return found.toSorted();
+    };
+
+    for (const { code, glyph } of LINKED_GLYPHS) {
+      await expect(matching(is("glyph", glyph))).resolves.toStrictEqual([code]);
+    }
+    await expect(matching(when("glyph", "ANY"))).resolves.toStrictEqual(
+      codes.toSorted(),
+    );
+    await expect(
+      matching(when("glyph", "ANY", "glyph-62", "glyph-0")),
+    ).resolves.toStrictEqual([codes[1], codes[3]].toSorted());
+    await expect(matching(is("glyph", "other"))).resolves.toHaveLength(
+      MEANDERS.length - codes.length,
     );
   });
 
@@ -639,7 +806,7 @@ describe("meanders query end-to-end suite", () => {
             condition: {
               field: "rows",
               operator: ConditionOperator.IS,
-              values: ["rows-4"],
+              values: ["4"],
             },
           },
         },
@@ -660,9 +827,9 @@ describe("meanders query end-to-end suite", () => {
   });
 
   it.each<[string, Record<string, unknown>, string]>([
-    ["filter field", where({ and: [EVERY_ROW, is("nope", "rows")] }), "nope"],
-    ["filter value", where(is("rows", "rows-9")), "rows-9"],
-    ["value with a null byte", where(is("rows", "ro\0ws")), "ro"],
+    ["filter field", where({ and: [EVERY_ROW, is("nope", "1")] }), "nope"],
+    ["filter value", where(is("pattern", "nope")), "nope"],
+    ["value with a null byte", where(is("pattern", "ar\0cade")), "ar"],
     [
       "sort",
       {
@@ -691,8 +858,38 @@ describe("meanders query end-to-end suite", () => {
   it.each<[string, Record<string, unknown>, string]>([
     [
       "a value of another attribute",
-      where(is("rows", "closed-loop")),
-      "closed-loop is not a value of rows.",
+      where(is("pattern", "closed-loop")),
+      "closed-loop is not a value of pattern.",
+    ],
+    [
+      "text that is no number",
+      where(is("rows", "rows-4")),
+      "rows-4 is not a number.",
+    ],
+    [
+      "a list operator on a number",
+      where(when("rows", "ALL_OF", "4")),
+      "ALL_OF does not apply to rows.",
+    ],
+    [
+      "a number operator on a category",
+      where(when("pattern", "AT_LEAST", "1")),
+      "AT_LEAST does not apply to pattern.",
+    ],
+    [
+      "other as an exception",
+      where(when("pattern", "ANY", "other")),
+      "other is not a value of pattern.",
+    ],
+    [
+      "a value as a field",
+      where(is("alef-a", "alef-a")),
+      "alef-a cannot be filtered by.",
+    ],
+    [
+      "a root as a field",
+      where(is("seed-root", "alef-a")),
+      "seed-root cannot be filtered by.",
     ],
     ["no filter", { pagination }, "must filter by rows"],
     [
@@ -702,7 +899,7 @@ describe("meanders query end-to-end suite", () => {
     ],
     [
       "rows in one branch of an or",
-      where({ or: [is("rows", "rows-2"), is("trait", "closed-loop")] }),
+      where({ or: [is("rows", "2"), is("trait", "closed-loop")] }),
       "must filter by rows",
     ],
     [
@@ -735,90 +932,6 @@ describe("meanders query end-to-end suite", () => {
     expect(body.errors?.map(({ message }) => message)).toStrictEqual([
       "One operation may ask for meanders once. Send each in its own request.",
     ]);
-  });
-
-  it.each<[string, Node]>([
-    [
-      "one row value and another field",
-      { and: [is("rows", "rows-4"), is("trait", "closed-loop")] },
-    ],
-    [
-      "either row value beside another condition",
-      {
-        and: [
-          { or: [is("rows", "rows-2"), is("rows", "rows-4")] },
-          is("trait", "closed-loop"),
-        ],
-      },
-    ],
-  ])(
-    "semi joins the meanders of %s, the same on both engines",
-    async (_case, root) => {
-      expect.hasAssertions();
-
-      const { statement } = await serviceOf(MeandersQueryService).compile({
-        filtering: filteringOf(root),
-        pagination,
-      });
-      const expected = kept(root);
-
-      expect(statement.sql).toContain(`as "driver"`);
-      expect(expected.length).toBeGreaterThan(0);
-      await expect(codesOf(where(root))).resolves.toStrictEqual(expected);
-      await expect(fromCopies(statement)).resolves.toStrictEqual(
-        await fromPostgres(statement),
-      );
-    },
-  );
-
-  it("tests more sets of values than a 32-bit integer has bits", async () => {
-    expect.hasAssertions();
-
-    const sets = [
-      ...PATTERNS.map((pattern) => [pattern]),
-      ...PATTERNS.flatMap((left, index) =>
-        PATTERNS.slice(index + 1).map((right) => [left, right]),
-      ),
-    ];
-    const conditions = sets.map((values) => is("pattern", ...values));
-    // Each set takes a bit in the order the tree names it, so the last two,
-    // which alone decide, take the highest.
-    const [last = EVERY_ROW, beforeLast = EVERY_ROW] = conditions.toReversed();
-    const root = {
-      and: [
-        EVERY_ROW,
-        {
-          or: [
-            ...conditions.map((condition) => ({
-              and: [condition, { not: condition }],
-            })),
-            { and: [last, { not: beforeLast }] },
-          ],
-        },
-      ],
-    };
-    const catalog = await serviceOf(QueryLookupService).readAttributes([
-      "rows",
-      "pattern",
-      ...PATTERNS,
-    ]);
-    const statement = {
-      ...serviceOf(FilteringSqlService).compile(
-        filteringOf(root).root,
-        catalog,
-      ),
-      sort: [`"id"`] as const,
-    };
-    const rows = (await fromCopies(statement)) as { id: string }[];
-    const meanders = await application.database.repository(Meander).find();
-    const codes = new Map(meanders.map(({ code, id }) => [id, code]));
-
-    expect(sets.length).toBeGreaterThan(32);
-    expect(rows.map(({ id }) => codes.get(id)).toSorted()).toStrictEqual(
-      kept(root).toSorted(),
-    );
-    expect(rows.length).toBeGreaterThan(0);
-    await expect(fromPostgres(statement)).resolves.toStrictEqual(rows);
   });
 
   it("counts a meander under each of its patterns, once in the total", async () => {
@@ -872,7 +985,7 @@ describe("meanders query end-to-end suite", () => {
 
       const filter = { and: [EVERY_ROW, root] };
       const query = { ...where(filter), grouping: { levels } };
-      let members = MEANDERS.filter((meander) => holds(filter, held(meander)));
+      let members = MEANDERS.filter((meander) => holds(filter, meander));
       const path: string[] = [];
 
       for (const level of levels) {
@@ -964,6 +1077,37 @@ describe("meanders query end-to-end suite", () => {
     expect(headings.map(({ filter }) => filter)).toStrictEqual(expected);
   });
 
+  it("lists a number's chosen headings, by number", async () => {
+    expect.hasAssertions();
+
+    const headings = await listed({
+      ...where(EVERY_ROW),
+      grouping: { filters: ["dot-count/2"], levels: ["dot-count"] },
+    });
+
+    expect(headings).toStrictEqual(
+      headingsOf(MEANDERS, "dot-count").filter(
+        ({ filter }) => filter === "dot-count/2",
+      ),
+    );
+    expect(headings).toHaveLength(1);
+  });
+
+  it("opens a fraction's heading, whose slug holds no dot", async () => {
+    expect.hasAssertions();
+
+    const grouped = { ...where(EVERY_ROW), grouping: { levels: ["share"] } };
+
+    await expect(listed(grouped)).resolves.toStrictEqual([
+      { count: 1, filter: "share/0-5" },
+      { count: MEANDERS.length - 1, filter: "share/other" },
+    ]);
+    await expect(totalOf({ ...grouped, path: ["share/0-5"] })).resolves.toBe(1);
+    await expect(totalOf({ ...grouped, path: ["share/other"] })).resolves.toBe(
+      MEANDERS.length - 1,
+    );
+  });
+
   it("pages the headings, empty past the end with both totals", async () => {
     expect.hasAssertions();
 
@@ -992,7 +1136,7 @@ describe("meanders query end-to-end suite", () => {
   it("opens a value with no meanders as an empty page", async () => {
     expect.hasAssertions();
 
-    const path = ["columns/columns-4"];
+    const path = ["columns/4"];
     const info = { page: 1, size: 100, total: 0 };
 
     await expect(
@@ -1024,17 +1168,17 @@ describe("meanders query end-to-end suite", () => {
     ],
     [
       "chosen heading",
-      { grouping: { filters: ["rows/rows-9"], levels: ["rows"] } },
-      "rows-9",
+      { grouping: { filters: ["pattern/nope"], levels: ["pattern"] } },
+      "nope",
     ],
     [
       "path step",
-      { grouping: { levels: ["rows"] }, path: ["rows/rows-9"] },
-      "rows-9",
+      { grouping: { levels: ["pattern"] }, path: ["pattern/nope"] },
+      "nope",
     ],
     [
       "path group",
-      { grouping: { levels: ["rows"] }, path: ["nope/rows-2"] },
+      { grouping: { levels: ["rows"] }, path: ["nope/2"] },
       "nope",
     ],
   ])(
@@ -1059,7 +1203,7 @@ describe("meanders query end-to-end suite", () => {
     ],
     [
       "a path deeper than the grouping",
-      { grouping: { levels: ["rows"] }, path: ["rows/rows-2", "rows/rows-4"] },
+      { grouping: { levels: ["rows"] }, path: ["rows/2", "rows/4"] },
       "A path cannot be deeper than the grouping levels.",
     ],
     [
@@ -1069,8 +1213,8 @@ describe("meanders query end-to-end suite", () => {
     ],
     [
       "a path step of another level",
-      { grouping: { levels: ["pattern"] }, path: ["rows/rows-2"] },
-      "rows/rows-2 is not a heading of pattern.",
+      { grouping: { levels: ["pattern"] }, path: ["rows/2"] },
+      "rows/2 is not a heading of pattern.",
     ],
     [
       "a level's own field as its heading",
@@ -1112,6 +1256,10 @@ describe("meanders query end-to-end suite", () => {
       },
     ],
     [
+      "a number's chosen headings",
+      { grouping: { filters: ["dot-count/2"], levels: ["dot-count"] } },
+    ],
+    [
       "the meanders of an opened Other",
       { grouping: { levels: ["dot-count"] }, path: ["dot-count/other"] },
     ],
@@ -1128,8 +1276,8 @@ describe("meanders query end-to-end suite", () => {
           root: {
             condition: {
               field: "rows",
-              operator: ConditionOperator.IS,
-              values: ["rows"],
+              operator: ConditionOperator.ANY,
+              values: [],
             },
           },
         },

@@ -70,7 +70,9 @@ describe(QueryLookupService, () => {
       ["rows"],
     );
     expect(query).toHaveBeenCalledWith(
-      expect.stringContaining("is_filter_required or slug = $1\norder by id"),
+      expect.stringContaining(
+        "is_filter_required or slug = $1 or parent_id in (select id from attributes where value_type = 'category' and (slug = $1))\norder by id",
+      ),
       ["rows"],
     );
   });

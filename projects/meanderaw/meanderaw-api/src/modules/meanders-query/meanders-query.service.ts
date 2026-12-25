@@ -4,17 +4,24 @@ import { DataSource } from "typeorm";
 
 import { queryInputSchema } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  compileFilter,
+  compileHeading,
+  queryAnalytical,
+  QuerySqlBinder,
+} from "@codebase/persistence";
 
 import { ANALYTICAL_QUERY_THREADS } from "../../meanderaw-api.constants";
 import { MeanderAttributeEntity } from "../meanders/meanders.entities";
 
-import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
 import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
+import { MeandersCheckService } from "./modules/meanders-check/meanders-check.service";
+import { MeandersMapService } from "./modules/meanders-map/meanders-map.service";
 import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
 import {
   attributeOf,
   badInput,
+  headingSlug,
   namesSql,
 } from "./modules/query-lookup/query-lookup.utilities";
 import { SortingSqlService } from "./modules/sorting-sql/sorting-sql.service";
@@ -42,6 +49,7 @@ import type {
   QueryInput,
   QueryInputValue,
 } from "@codebase/interface";
+import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
  * Pages the meanders a query keeps: one statement finds a level's headings, or
@@ -52,8 +60,9 @@ export class MeandersQueryService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly filteringSqlService: FilteringSqlService,
     private readonly groupingSqlService: GroupingSqlService,
+    private readonly meandersCheckService: MeandersCheckService,
+    private readonly meandersMapService: MeandersMapService,
     private readonly queryLookupService: QueryLookupService,
     private readonly sortingSqlService: SortingSqlService,
     @InjectDataSource() private readonly dataSource: DataSource,
@@ -73,11 +82,40 @@ export class MeandersQueryService {
     const levels = query.sorting?.levels ?? [];
 
     return this.queryLookupService.readAttributes([
-      ...(root ? this.filteringSqlService.slugsOf(root) : []),
+      ...(root ? this.meandersCheckService.slugsOf(root) : []),
       ...this.groupingSqlService.slugsOf(query),
       ...levels.map(({ field }) => field),
       ...(query.selecting?.attributes ?? []),
     ]);
+  }
+
+  /**
+   * The statement selecting the `id` of each meander the filter and the opened
+   * headings keep, over the shared builder's condition.
+   */
+  private async filteredOf(
+    root: NonNullable<QueryInputValue["filtering"]>["root"] | undefined,
+    opened: readonly QuerySqlHeading[],
+    catalog: AttributeCatalog,
+  ): Promise<Omit<SqlStatement, "sort">> {
+    const binder = new QuerySqlBinder();
+    const map = this.meandersMapService.mapOf(
+      [
+        ...(root ? this.meandersCheckService.slugsOf(root) : []),
+        ...opened.map(({ field }) => field),
+      ],
+      catalog,
+      binder,
+    );
+    const conditions = await Promise.all([
+      compileFilter(root, map, binder),
+      ...opened.map(async (heading) => compileHeading(heading, map, binder)),
+    ]);
+
+    return {
+      parameters: [...binder.parameters],
+      sql: `select ${map.items.id} as "id" from ${map.items.from} where ${conditions.join(" and ")}`,
+    };
   }
 
   /** A page of headings, with the meanders and headings there are in all. */
@@ -90,19 +128,23 @@ export class MeandersQueryService {
   ): GraphQLData<MeandersPageEntity> {
     return {
       groups: {
-        headings: rows.flatMap(({ count, name, note, slug }) =>
-          slug === null || name === null || count === null
-            ? []
-            : [
-                {
-                  count,
-                  filter: `${level.field.slug}/${slug}`,
-                  metrics: [],
-                  name,
-                  note,
-                },
-              ],
-        ),
+        headings: rows.flatMap(({ count, name, note, slug, value }) => {
+          if (slug === null || name === null || count === null) return [];
+
+          const isNumber = level.field.valueType === AttributeValueType.NUMBER;
+          const heading =
+            isNumber && value !== null ? headingSlug(value) : slug;
+
+          return [
+            {
+              count,
+              filter: `${level.field.slug}/${heading}`,
+              metrics: [],
+              name,
+              note,
+            },
+          ];
+        }),
         pageInfo: { ...pagination, total: rows[0]?.total ?? 0 },
       },
       meanders: null,
@@ -253,7 +295,8 @@ export class MeandersQueryService {
     const levels = query.sorting?.levels ?? [];
     const catalog = await this.catalogOf(query);
     const { level, opened } = this.groupingSqlService.plan(query, catalog);
-    const filtered = this.filteringSqlService.compile(root, catalog, opened);
+    this.meandersCheckService.check(root, catalog);
+    const filtered = await this.filteredOf(root, opened, catalog);
     // Checked at every level, though only meanders are sorted and selected.
     const selected = this.selectedOf(attributes, catalog);
     const keys = this.sortKeys(levels, catalog);

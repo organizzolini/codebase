@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   attributeOf,
   badInput,
+  headingNumber,
+  headingSlug,
   linksToSql,
   namesSql,
   notFound,
@@ -70,5 +72,13 @@ describe("query lookup utilities", () => {
       `(a = $4 or a in (select id from attributes where parent_id = $r))`,
     );
     expect(linksToSql(bind, "a", [])).toBe("(false)");
+  });
+
+  it("writes a number as a heading's slug, and reads it back", () => {
+    expect(headingSlug(4)).toBe("4");
+    expect(headingSlug(0.125)).toBe("0-125");
+    expect(headingNumber("0-125")).toBe(0.125);
+    expect(headingNumber("4")).toBe(4);
+    expect(headingNumber("rows-4")).toBeUndefined();
   });
 });

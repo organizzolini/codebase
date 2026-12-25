@@ -7,8 +7,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { AttributesService } from "../attributes/attributes.service";
 
 import { MeandersQueryService } from "./meanders-query.service";
-import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
 import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
+import { MeandersCheckService } from "./modules/meanders-check/meanders-check.service";
+import { MeandersMapService } from "./modules/meanders-map/meanders-map.service";
 import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
 import { SortingSqlService } from "./modules/sorting-sql/sorting-sql.service";
 
@@ -87,16 +88,17 @@ const ROWS = {
   root: {
     condition: {
       field: "rows",
-      operator: ConditionOperator.IS,
-      values: ["rows"],
+      operator: ConditionOperator.ANY,
+      values: [],
     },
   },
 };
 const pagination = { page: 1, size: 10 };
 
 const providers = [
-  FilteringSqlService,
   GroupingSqlService,
+  MeandersCheckService,
+  MeandersMapService,
   QueryLookupService,
   SortingSqlService,
   { provide: getDataSourceToken(), useValue: dataSource },
@@ -255,6 +257,19 @@ describe(MeandersQueryService, () => {
     await expect(
       service.compile({ ...grouped, path: ["dot-count/other"] }),
     ).resolves.toMatchObject({ level: undefined });
+  });
+
+  it("keeps every meander without a filter where none is required", async () => {
+    expect.hasAssertions();
+
+    const service = await build();
+    query.mockImplementation((sql) =>
+      sql.includes("is_filter_required or") ? [] : answerTo(sql),
+    );
+    const { statement } = await service.compile({ pagination });
+
+    expect(statement.sql).toContain(`from meanders as "meander" where true`);
+    query.mockImplementation(answerTo);
   });
 
   it.each([

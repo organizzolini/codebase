@@ -1,8 +1,8 @@
-import type { FilterPlan } from "../filtering-sql/filtering-sql.types";
 import type {
   NamedAttribute,
   SqlStatement,
 } from "../query-lookup/query-lookup.types";
+import type { QuerySqlHeading } from "@codebase/persistence";
 
 // 🏷️ Types
 
@@ -11,13 +11,13 @@ export interface GroupingPlan {
   /** Absent once the path is as deep as the grouping. */
   readonly level?: GroupLevel;
   /** What each step of the path keeps. */
-  readonly opened: readonly FilterPlan[];
+  readonly opened: readonly QuerySqlHeading[];
 }
 
 /** The level a path reaches. */
 export interface GroupLevel {
-  /** The values chosen as its headings, empty when only `other` is. */
-  readonly chosen: readonly NamedAttribute[] | undefined;
+  /** The chosen headings' ids, or numbers; empty when only `other` is. */
+  readonly chosen: readonly string[] | undefined;
   readonly field: NamedAttribute;
   /** Whether `other` is listed. */
   readonly hasOther: boolean;
@@ -42,4 +42,6 @@ export interface HeadingRow {
   readonly slug: null | string;
   /** The headings the level holds. */
   readonly total: number;
+  /** The number a number's heading stands for. */
+  readonly value: null | number;
 }

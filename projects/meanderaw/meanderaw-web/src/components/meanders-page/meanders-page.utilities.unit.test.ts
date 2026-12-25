@@ -57,9 +57,30 @@ describe("the meanders page's utilities", () => {
       ]);
     });
 
+    it("lists a number's options as its numbers", () => {
+      const catalog = toQueryCatalog({
+        ...API_ATTRIBUTES,
+        attributes: [
+          toApiAttribute({ slug: "a" }),
+          toApiValue("a", 1, { name: "1/8", slug: "a-0-125", value: 0.125 }),
+          toApiValue("a", 2, { slug: "a-4", value: 4 }),
+        ],
+      });
+
+      expect(
+        catalog.attributes[0]?.discrete?.options?.map(({ name, slug }) => [
+          slug,
+          name,
+        ]),
+      ).toStrictEqual([
+        ["0.125", "0.125"],
+        ["4", "4"],
+      ]);
+    });
+
     it("requires rows, 4 unless the reader says otherwise", () => {
       expect(CATALOG.attributes[0]?.required).toStrictEqual({
-        rule: { field: "rows", operator: "IS", values: ["rows-4"] },
+        rule: { field: "rows", operator: "IS", values: ["4"] },
       });
     });
 
@@ -135,6 +156,21 @@ describe("the meanders page's utilities", () => {
     });
   });
 
+  describe(toApiQuery, () => {
+    it("writes a chosen fraction's heading as its slug, which holds no dot", () => {
+      expect(
+        toApiQuery(
+          {
+            display: [],
+            grouping: { filters: ["density/0.125"], levels: ["density"] },
+            layout: "list",
+          },
+          [],
+        ).grouping,
+      ).toStrictEqual({ filters: ["density/0-125"], levels: ["density"] });
+    });
+  });
+
   describe(validateMeandersSearch, () => {
     it("reads nothing as cards with no query", () => {
       expect(validateMeandersSearch({})).toStrictEqual({
@@ -147,7 +183,7 @@ describe("the meanders page's utilities", () => {
       const written = {
         display: ["repeats-3"],
         filtering: {
-          rules: [{ field: "rows", operator: "IS", values: ["rows-3"] }],
+          rules: [{ field: "rows", operator: "IS", values: ["3"] }],
         },
         grouping: { levels: [] },
         layout: "table",

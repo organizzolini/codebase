@@ -1,15 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
+import { AttributeValueType } from "@codebase/interface/attributes";
+
 import {
   attributeOf,
   badInput,
+  headingNumber,
   linksToSql,
   notFound,
 } from "../query-lookup/query-lookup.utilities";
 
 import { OTHER_SLUG } from "./grouping-sql.constants";
 
-import type { FilterPlan } from "../filtering-sql/filtering-sql.types";
 import type {
   AttributeCatalog,
   NamedAttribute,
@@ -21,6 +23,7 @@ import type {
   GroupPageInput,
 } from "./grouping-sql.types";
 import type { QueryInputValue } from "@codebase/interface";
+import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
  * Compiles a grouping by fields: a level's headings are the field's values,
@@ -53,29 +56,33 @@ export class GroupingSqlService {
     });
   }
 
-  /** What a `level/value` heading keeps. */
+  /** What a `level/value` heading keeps, its value as a filter reads it. */
   private headingOf(
     level: NamedAttribute,
     value: string,
     catalog: AttributeCatalog,
-  ): FilterPlan {
+  ): QuerySqlHeading {
+    const { slug, valueType } = level;
+    const refusal = badInput(`${value} is not a heading of ${slug}.`);
+
     if (level.level === "root") {
-      throw badInput(`${level.slug} cannot be grouped by.`);
+      throw badInput(`${slug} cannot be grouped by.`);
     }
-    if (value === OTHER_SLUG) {
-      return {
-        child: { field: level, kind: "links", picks: [level] },
-        kind: "not",
-      };
+    if (valueType === AttributeValueType.NUMBER) {
+      // A count not stored reads as 0.
+      const number = value === OTHER_SLUG ? 0 : headingNumber(value);
+      if (number === undefined) throw refusal;
+
+      return { field: slug, value: String(number) };
+    }
+    if (
+      value !== OTHER_SLUG &&
+      attributeOf(catalog, value, "value").parentId !== level.id
+    ) {
+      throw refusal;
     }
 
-    const picked = attributeOf(catalog, value, "value");
-
-    if (picked.parentId !== level.id) {
-      throw badInput(`${value} is not a heading of ${level.slug}.`);
-    }
-
-    return { field: level, kind: "links", picks: [picked] };
+    return { field: slug, value };
   }
 
   /** The level the path reaches, listing its chosen headings if it has any. */
@@ -95,20 +102,32 @@ export class GroupingSqlService {
     return {
       chosen: values
         .filter((value) => value !== OTHER_SLUG)
-        .map((value) => attributeOf(catalog, value, "value")),
+        .map((value) =>
+          field.valueType === AttributeValueType.NUMBER
+            ? String(headingNumber(value))
+            : attributeOf(catalog, value, "value").id,
+        ),
       field,
       hasOther: values.includes(OTHER_SLUG),
     };
   }
 
-  /** The condition on `value` picking the level's headings. */
+  /** The condition picking the level's headings. */
   private listedSql(
     { chosen, field }: GroupLevel,
     bind: (id: string) => string,
   ): string {
     if (chosen === undefined) return `parent_id = ${bind(field.id)}`;
+    if (field.valueType !== AttributeValueType.NUMBER) {
+      return chosen.map((id) => `id = ${bind(id)}`).join(" or ") || "false";
+    }
 
-    return chosen.map(({ id }) => `id = ${bind(id)}`).join(" or ") || "false";
+    const own = `parent_id = ${bind(field.id)}`;
+    const numbers = chosen.map(
+      (number) => `"value" = ${bind(number)}::text::double precision`,
+    );
+
+    return `${own} and (${numbers.join(" or ") || "false"})`;
   }
 
   /** The row counting the meanders holding no value, when there are any. */
@@ -149,7 +168,7 @@ export class GroupingSqlService {
       parameters,
       sort: [`"page"."last"`, `"page"."rank"`, `"page"."value"`, `"page".slug`],
       sql: `with ${clauses.join(",\n")}
-select "kept"."items", "totals"."total", "page".slug, "page"."name", "page".note, "page".count
+select "kept"."items", "totals"."total", "page".slug, "page"."name", "page".note, "page".count, "page"."value"
 from (select count(*)::integer as "items" from "picked") as "kept"
 cross join (select count(*)::integer as "total" from "headings") as "totals"
 left join "page" on true`,

@@ -33,16 +33,22 @@ export class QueryLookupService {
 
   // 🌎 Public Methods
 
-  /** The attributes among `slugs` that exist, and every required one. */
+  /**
+   * The attributes among `slugs` that exist, every required one, and the values
+   * of each category among them.
+   */
   public async readAttributes(
     slugs: readonly string[],
   ): Promise<AttributeCatalog> {
     // A database takes no null byte, so no attribute has one in its slug.
     const named = [...new Set(slugs)].filter((slug) => !slug.includes("\0"));
-    const terms = [
-      "is_filter_required",
-      ...named.map((_, index) => `slug = $${String(index + 1)}`),
-    ];
+    const slugged = named.map((_, index) => `slug = $${String(index + 1)}`);
+    const terms = ["is_filter_required", ...slugged];
+    if (slugged.length > 0) {
+      terms.push(
+        `parent_id in (select id from attributes where value_type = 'category' and (${slugged.join(" or ")}))`,
+      );
+    }
     const rows = await queryAnalytical<NamedAttributeRow>(
       this.dataSource,
       {

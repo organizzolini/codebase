@@ -27,6 +27,18 @@ export function badInput(message: string): GraphQLError {
   });
 }
 
+/** A number heading's number, `0-125` being 0.125, else undefined. */
+export function headingNumber(slug: string): number | undefined {
+  return /^\d+(?:-\d+)?$/u.test(slug)
+    ? Number(slug.replace("-", "."))
+    : undefined;
+}
+
+/** A number's heading, whose slug may hold no dot. */
+export function headingSlug(number: number): string {
+  return String(number).replace(".", "-");
+}
+
 /**
  * Keeps links to any attribute: a value by id, a field by its values'. Uses
  * `or`, since pg_duckdb loses a parameter's type inside `in`.

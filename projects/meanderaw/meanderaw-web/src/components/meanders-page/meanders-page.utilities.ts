@@ -122,7 +122,7 @@ export function toApiQuery(
   const { grouping, sorting, viewing: _viewing, ...sent } = state;
   const input = toQueryInput({
     ...sent,
-    ...(grouping?.levels?.length ? { grouping } : {}),
+    ...(grouping?.levels?.length ? { grouping: toSentGrouping(grouping) } : {}),
     ...(sorting?.levels.length ? { sorting } : {}),
   });
 
@@ -248,11 +248,15 @@ function toField(
     discrete: {
       options: values.map((value) => {
         const count = value.count ?? 0;
+        // A number is filtered and headed by itself, not by a value's slug.
+        const number = String(value.value);
         const counted = `${COUNT_FORMAT.format(count)} meander${count === 1 ? "" : "s"}`;
 
         return {
           ...toOption(
-            value,
+            field.valueType === "NUMBER"
+              ? { ...value, name: number, slug: number }
+              : value,
             value.note === "" ? counted : `${counted}. ${value.note}`,
           ),
           ...(value.isDisabled ? { disabled: true } : {}),
@@ -297,6 +301,20 @@ function toRequired({
         },
       }
     : {};
+}
+
+/** A grouping as sent: a heading's slug holds no dot, though a fraction's option does. */
+function toSentGrouping(
+  grouping: NonNullable<QueryState["grouping"]>,
+): NonNullable<QueryState["grouping"]> {
+  const { filters } = grouping;
+
+  return filters
+    ? {
+        ...grouping,
+        filters: filters.map((chosen) => chosen.replaceAll(".", "-")),
+      }
+    : grouping;
 }
 
 /** The strips the attribute's flags offer it in. */

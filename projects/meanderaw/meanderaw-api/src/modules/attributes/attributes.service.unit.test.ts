@@ -128,7 +128,7 @@ describe(AttributesService, () => {
         isGroupable: true,
         isSelectable: false,
         isSortable: false,
-        operators: ["is"],
+        operators: ["is", "all-of", "any"],
         strips: ["filter", "group"],
       },
       {
@@ -169,10 +169,33 @@ describe(AttributesService, () => {
     ]);
   });
 
+  it("lists the operators of a number's comparisons, and none of a value", async () => {
+    expect.hasAssertions();
+
+    const service = await build([
+      { ...ROW, is_filterable: true, value_type: "number" },
+      { ...VALUE, is_filterable: true },
+    ]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes.map(({ operators }) => operators)).toStrictEqual([
+      [
+        "is",
+        "between",
+        "at-least",
+        "at-most",
+        "greater-than",
+        "less-than",
+        "any",
+      ],
+      [],
+    ]);
+  });
+
   it.each([
-    ["the value of that number", 4, "lone-4"],
-    ["its first value where none stands for it", 9, "lone-2"],
-  ])("starts a required filter at %s", async (_case, number, slug) => {
+    ["the value of that number", 4, "4"],
+    ["its first value where none stands for it", 9, "2"],
+  ])("starts a required filter at %s", async (_case, number, start) => {
     expect.hasAssertions();
 
     const service = await build([
@@ -183,10 +206,25 @@ describe(AttributesService, () => {
     const { attributes } = await service.findAll();
 
     expect(attributes.map(({ defaultFilter }) => defaultFilter)).toStrictEqual([
-      { operator: "is", values: [slug] },
+      { operator: "is", values: [start] },
       null,
       null,
     ]);
+  });
+
+  it("starts a required filter on a category at its first value's slug", async () => {
+    expect.hasAssertions();
+
+    const service = await build([
+      { ...ROW, default_value: 1 },
+      { ...VALUE, slug: "lone-a" },
+    ]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes[0]?.defaultFilter).toStrictEqual({
+      operator: "is",
+      values: ["lone-a"],
+    });
   });
 
   it("starts no filter on an attribute with a default and no value", async () => {

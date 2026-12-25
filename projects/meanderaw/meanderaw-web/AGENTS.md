@@ -10,7 +10,7 @@ check and configure the web API URL and CORS origin to match.
 ## The Page
 
 - **One query**: the strips, the link, the loader and the reads are `presentation`'s. This project holds no strip, pager or filter builder of its own.
-- **Catalog**: `toQueryCatalog` builds it once from the API's `attributes`, which the query client asks for once. A field is a row with a `valueType`, headed by its root's name, offered in the strips its `is…able` flags name; its values are its options, ordered by `parents.order`, and roots are offered nowhere. The source names no attribute or value.
+- **Catalog**: `toQueryCatalog` builds it once from the API's `attributes`, which the query client asks for once. A field is a row with a `valueType`, headed by its root's name, offered in the strips its `is…able` flags name; its values are its options, ordered by `parents.order`, a number's named and slugged by the number itself so its filter sends `IS "4"`, and roots are offered nowhere. A chosen heading's dot is sent as `-`. The source names no attribute or value.
 - **Defaults**: a required field starts at the API's `defaultFilter` (today `rows` at 4), so no link, view or strip removes it. The default grouping, columns and sort come from the API's flags, are drawn and read, and are never written to the link.
 - **Views**: one per value of the attribute grouped by unpicked (today `pattern`), none where there is none. Picking one replaces its filter and keeps every other filter, the grouping and the sort.
 - **Repeats**: 1 to 24, 12 by default, kept in the link's `display` as `repeats-<n>`. The API draws one repeat (`svg(repeats: 1)`) and `use-meander-drawing` tiles it, so changing repeats asks nothing.
