@@ -316,7 +316,7 @@ function runDocumented(command: string): { output: string; status: number } {
 }
 
 /**
- * Traces the fixtures as the Nx target does, into a throwaway report.
+ * Traces the fixtures as the Nx target does, writing nothing.
  * Must not be named `callidescope.config.ts`.
  */
 async function traceFixtures(
@@ -326,7 +326,6 @@ async function traceFixtures(
     limits?: Record<string, number>;
   } = {},
 ): Promise<CallGraphResult> {
-  const reportPath = path.join(temporaryDirectory, "report.json");
   const configurationPath = path.join(
     temporaryDirectory,
     "callidescope.config.json",
@@ -340,28 +339,31 @@ async function traceFixtures(
         ...(overrides.exclude ?? []),
       ],
       limits: { ...callidescopeConfiguration.limits, ...overrides.limits },
-      write: { json: { path: reportPath } },
     }),
   });
 
-  const { exitCode, stderr } = await runSourceCommand({
+  const { exitCode, stderr, stdout } = await runSourceCommand({
     args: [
       "measure",
       "--directories",
       STARTING_DIRECTORIES,
       "--config",
       configurationPath,
-      "--write",
+      // Never `--write`: each project's own configuration would rewrite its committed README.
+      "--check",
+      "depth",
+      "--format",
+      "json",
     ],
     directory: WORKSPACE_ROOT,
     entry:
       "projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts",
   });
 
-  // Standard error carries the logs, the fixtures' own breaches included.
-  expect({ exitCode, stderr }).toMatchObject({ exitCode: 0 });
+  // The fixtures breach by design, so the check fails after printing the report.
+  expect({ exitCode, stderr }).toMatchObject({ exitCode: 1 });
 
-  return JSON.parse(readFileSync(reportPath, "utf8")) as CallGraphResult;
+  return JSON.parse(stdout) as CallGraphResult;
 }
 
 describe("callidescope examples (integration)", () => {
