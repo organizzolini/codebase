@@ -31,4 +31,23 @@ describe(MeandersPage, () => {
 
     await settleGraphqlMockServer();
   });
+
+  it("draws the meanders as a table", async () => {
+    serveMeandersPageApi();
+    render(
+      <MeandersPage
+        catalog={CATALOG}
+        onChange={vi.fn<() => void>()}
+        value={{ display: [], grouping: { levels: [] }, layout: "table" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    await expect(screen.findByRole("rowheader")).resolves.toHaveProperty(
+      "textContent",
+      "04x02y6a6a6a6ar12",
+    );
+
+    await settleGraphqlMockServer();
+  });
 });

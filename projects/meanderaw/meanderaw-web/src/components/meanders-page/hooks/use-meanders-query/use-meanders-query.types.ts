@@ -22,6 +22,8 @@ export interface UseMeandersQueryResult
   headers: readonly QueryCatalogOption[];
   /** How often each drawing repeats its unit. */
   repeats: number;
+  /** The fields shown, in order. */
+  selected: readonly string[];
   /** The query drawn and read, its defaults filled in. */
   shown: QueryState;
   /** A slug the link names that the catalog lacks, so nothing is read. */

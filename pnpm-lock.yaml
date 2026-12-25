@@ -5409,15 +5409,6 @@ importers:
       '@tanstack/react-start':
         specifier: 'catalog:'
         version: 1.170.1(@types/react@19.3.3)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.0)(supports-color@8.1.1)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@tanstack/react-virtual':
-        specifier: 'catalog:'
-        version: 3.14.34(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      graphql:
-        specifier: 'catalog:'
-        version: 17.1.0
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1

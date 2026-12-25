@@ -49,4 +49,36 @@ describe(MeanderEntry, () => {
     expect(screen.getByRole("rowheader").textContent).toBe("04x02y6a6a6a6ar3");
     expect(screen.getAllByRole("cell").at(-1)?.textContent).toBe("2");
   });
+
+  it("names a field or value the catalog lacks by its slug", () => {
+    render(
+      <MeanderEntry
+        attributes={CATALOG.attributes}
+        layout="list"
+        meander={{
+          ...MEANDER,
+          attributes: [{ slug: "gone", values: ["lost"] }],
+        }}
+        repeats={3}
+        selected={["gone"]}
+      />,
+    );
+
+    expect(screen.getByText("gone")).toBeDefined();
+    expect(screen.getByText("lost")).toBeDefined();
+  });
+
+  it("dashes the fields of a meander with no attributes", () => {
+    render(
+      <MeanderEntry
+        attributes={CATALOG.attributes}
+        layout="list"
+        meander={{ ...MEANDER, attributes: null }}
+        repeats={3}
+        selected={["pattern"]}
+      />,
+    );
+
+    expect(screen.getByText("—")).toBeDefined();
+  });
 });
