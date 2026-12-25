@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { bodiesOf } from "../../../../../../../testing/support/tag-paths";
+import { bodiesOf } from "../../../../../../../testing/support/attribute-paths";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import { MARGIN_MINUTES } from "../../../../perfective.constants";

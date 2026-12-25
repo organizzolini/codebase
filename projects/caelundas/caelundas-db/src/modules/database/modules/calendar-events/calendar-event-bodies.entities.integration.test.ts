@@ -164,7 +164,8 @@ describe("stored Sun and Moon event bodies", () => {
       `delete from tags where "key" in ('body_sun', 'body-type_luminary')`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(1);
+    // This migration and the rename after it.
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(2);
     await expect(links()).resolves.toStrictEqual({
       "event-type_direction": ["body_mars", "event-type_direction"],
     });

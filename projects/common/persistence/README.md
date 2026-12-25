@@ -918,10 +918,10 @@ default the workspace's `.kube/config`, and fails before step 1 when there is
 none. A cloud session writes it from `CLUSTER_READER_KUBECONFIG` with
 `pnpm exec nx run installation:start:kubeconfig`.
 
-| Project         | Limits                                       | Loads                                                    | Default                                              |
-| --------------- | -------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------- |
-| `caelundas-db`  | `--limit start=<date>`, `--limit end=<date>` | `calendar_events` overlapping those days, and their tags | This UTC month; with only `start`, one month from it |
-| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges | `maximum` 10,000                                     |
+| Project         | Limits                                       | Loads                                                          | Default                                              |
+| --------------- | -------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| `caelundas-db`  | `--limit start=<date>`, `--limit end=<date>` | `calendar_events` overlapping those days, and their attributes | This UTC month; with only `start`, one month from it |
+| `enumerrans-db` | `--limit maximum=<number>`                   | `numbers` up to it, their `number_tags`, and their edges       | `maximum` 10,000                                     |
 
 A period's dates are `YYYY-MM-DD`, in order, and `end` needs `start`. A period in
 which no event starts fails and names it. Otherwise an event still open at one
@@ -1119,17 +1119,17 @@ or `staging` is reached over a port forward that closes afterwards.
 
 ```bash
 pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment staging --schema calendar --dry-run"
-pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_tags --replace"
+pnpm exec nx run persistence:start --args="ingest-analytical-data --project caelundas --environment local --schema calendar --table calendar_event_attributes --replace"
 ```
 
-| Option                | Does                                                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                    |
-| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                        |
-| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                      |
-| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has |
-| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                    |
-| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                      |
+| Option                | Does                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose database to ingest; `local` reads its `<PROJECT>_POSTGRES_*` variables                                                  |
+| `--environment <env>` | Required. Where to ingest: `local`, `production`, or `staging`                                                                                      |
+| `--schema <name>`     | Required. The source schema; its analytical tables live in `<schema>_analytical`                                                                    |
+| `--table <name>`      | Repeatable. A table to copy, which must exist in both schemas. Default: every table in `<schema>_analytical` that the schema also has, never a view |
+| `--replace`           | Rebuild each table's DuckLake data from the source, rather than only refreshing it                                                                  |
+| `--dry-run`           | Connect and read: print each table and the rows it would copy, and write nothing                                                                    |
 
 A bad option, or a `--table` with no analytical twin, fails before anything is
 written. There is no confirmation, so run `--dry-run` first.
@@ -1153,7 +1153,7 @@ pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgr
 ```
 
 For a real `@Graph`, `nx run caelundas-db:render-constellation-graph` draws the
-constellations' lines, and `nx run caelundas-db:render-tag-tree` draws a `@Tree`.
+constellations' lines, and `nx run caelundas-db:render-attribute-tree` draws a `@Graph` as a tree.
 
 `start` runs with the working directory at `projects/common/persistence`, so
 relative `--entities` globs and output paths resolve from there.
@@ -1517,18 +1517,18 @@ the whole drawing in one piece.
 - **Log lines share stdout** with the diagram, as described under output and
   the streams above.
 
-### Example: the Caelundas tag tree
+### Example: the Caelundas attribute tree
 
-The `render-tag-tree` target in `caelundas-db` runs `render-tree-data` over the
-`tags` table of `tag.entities.ts`, a closure-table tree, with the connection built
+The `render-attribute-tree` target in `caelundas-db` runs `render-tree-data` over the
+`attributes` table of `facets.entities.ts`, a `@Graph` entity, with the connection built
 from `CAELUNDAS_POSTGRES_*` in the shell:
 
 ```bash
-nx run caelundas-db:render-tag-tree --args="--truncate-depth 2 --limit 3"
+nx run caelundas-db:render-attribute-tree --args="--truncate-depth 2 --limit 3"
 ```
 
 The target and its connection variables are described in the
-[caelundas-db README](../../caelundas/caelundas-db/README.md#drawing-the-tag-tree).
+[caelundas-db README](../../caelundas/caelundas-db/README.md#drawing-the-attribute-tree).
 The output below is a real run against the local container, with
 `--truncate-depth 2 --truncate-breadth 3 --limit 1 --page 2`:
 
@@ -1536,12 +1536,9 @@ The output below is a real run against the local container, with
 flowchart LR
     classDef root fill:#e8f0fe,stroke:#1a73e8,stroke-width:3px
     classDef truncation fill:#f5f5f5,stroke:#9e9e9e,stroke-dasharray:5 5
-    n1["Body<br/><i>globe · The bodies an event involves, grouped by class.</i>"] --> n0["Luminary<br/><i>sun-moon · The Sun and the Moon.</i>"] & n2["Planet<br/><i>earth · The planets, by how far they reach and by tradition's fortune.</i>"] & n3["Asteroid<br/><i>mountain · Asteroids and Chiron.</i>"] & n4["… 1 more"]
-    n0 --> n5["… 2 more"]
-    n2 --> n6["… 5 more"]
-    n3 --> n7["… 5 more"]
+    n1["Body<br/><i>globe · The bodies an event involves.</i>"] --> n0["Sun<br/><i>sun · The star at the center, ruling identity and vitality.</i>"] & n2["Moon<br/><i>moon · The Earth's satellite, ruling mood and rhythm.</i>"] & n3["Mercury<br/><i>user · The planet of mind and messages.</i>"] & n4["… 86 more"]
     class n1 root
-    class n4,n5,n6,n7 truncation
+    class n4 truncation
 ```
 
 The page is the second root in primary-key order, and `--truncate-depth 2`

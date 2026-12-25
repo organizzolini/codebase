@@ -86,7 +86,12 @@ describe(DatabaseModule, () => {
     expect(functions.map(({ name }) => name)).not.toContain("expand_tags");
     expect(functions.map(({ name }) => name)).not.toContain("window_events");
     expect(relations.map(({ name }) => name)).toStrictEqual(
-      expect.arrayContaining(["measures", "metrics", "tag_trees", "tags"]),
+      expect.arrayContaining([
+        "attribute_trees",
+        "attributes",
+        "measures",
+        "metrics",
+      ]),
     );
   });
 

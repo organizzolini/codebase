@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { bodiesOf } from "../../../../../../../testing/support/tag-paths";
+import { bodiesOf } from "../../../../../../../testing/support/attribute-paths";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByLunarPhase } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";

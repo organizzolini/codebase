@@ -6,9 +6,9 @@
 import { DataSource } from "typeorm";
 
 import { refreshTagViews } from "../events-application";
-import { tagRepository } from "../tags/tag-repository";
+import { attributeRepository } from "../tags/attribute-repository";
 
-import type { Tag } from "@codebase/caelundas-db";
+import type { Attribute } from "@codebase/caelundas-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** The fragments every recorded request selects. */
@@ -295,7 +295,7 @@ export async function seedMonthView(
       [count],
     );
     await seeder.query(
-      `insert into calendar_event_tags (calendar_event_id, tag_id)
+      `insert into calendar_event_attributes (calendar_event_id, attribute_id)
        select ${event}, tag
        from generate_series(1, $1::int) as i, lateral unnest(array[
          ($2::uuid[])[1 + i % 20],
@@ -317,16 +317,20 @@ export async function seedMonthView(
       ],
     );
     await refreshTagViews({ ...database, dataSource: seeder });
-    await seeder.query("vacuum analyze calendar_events, calendar_event_tags");
+    await seeder.query(
+      "vacuum analyze calendar_events, calendar_event_attributes",
+    );
   } finally {
     await seeder.destroy();
   }
 }
 
 /** Saves every value the requests name, with its field, by key. */
-async function saveTags(dataSource: DataSource): Promise<Map<string, Tag>> {
-  const tags = tagRepository(dataSource);
-  const saved = new Map<string, Tag>();
+async function saveTags(
+  dataSource: DataSource,
+): Promise<Map<string, Attribute>> {
+  const tags = attributeRepository(dataSource);
+  const saved = new Map<string, Attribute>();
   const keys = [
     "event-type_simple-aspect",
     "event-type_compound-aspect",
