@@ -1,11 +1,13 @@
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import * as cheerio from "cheerio";
+import { QueryFailedError } from "typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Author } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibraryService } from "../../library.service";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -41,6 +43,7 @@ describe(PerseusLibraryService, () => {
     logger,
     new LibraryService(),
     librarySources,
+    new IngestionRunService(),
   );
 
   beforeEach(() => {
@@ -51,6 +54,7 @@ describe(PerseusLibraryService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PerseusLibraryService, {
       mocks: [
+        IngestionRunService,
         LibrarySourcesService,
         LibraryService,
         PerseusLibraryTextExtractionService,
@@ -63,6 +67,7 @@ describe(PerseusLibraryService, () => {
   it("names itself in what it logs", async () => {
     await expectLoggerContext(PerseusLibraryService, {
       mocks: [
+        IngestionRunService,
         LibrarySourcesService,
         LibraryService,
         PerseusLibraryTextExtractionService,
@@ -677,5 +682,44 @@ describe(PerseusLibraryService, () => {
     await perseusLibraryProvider.ingest(library);
 
     expect(library.unreadable.size).toBeGreaterThan(0);
+  });
+
+  it("stops the load when the database fails to give a file", async () => {
+    librarySources.listPaths.mockReset();
+    librarySources.readContent.mockReset();
+    librarySources.listPaths.mockResolvedValueOnce(["data/a-lat1.xml"]);
+    const failure = new QueryFailedError(
+      "SELECT 1",
+      [],
+      new Error("Connection terminated"),
+    );
+    librarySources.readContent.mockRejectedValueOnce(failure);
+
+    await expect(
+      perseusLibraryProvider.ingest({
+        kept: new Set(),
+        texts: new Map(),
+        unreadable: new Set(),
+      }),
+    ).rejects.toBe(failure);
+  });
+
+  it("warns of a file it cannot parse, and goes on", async () => {
+    librarySources.listPaths.mockReset();
+    librarySources.readContent.mockReset();
+    librarySources.listPaths.mockResolvedValueOnce(["data/a-lat1.xml"]);
+    librarySources.readContent.mockRejectedValueOnce(new Error("bad file"));
+
+    await perseusLibraryProvider.ingest({
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    });
+
+    expect(logger.warn).toHaveBeenCalledWith(
+      "📜 Failed processing",
+      undefined,
+      expect.objectContaining({ xmlPath: "data/a-lat1.xml" }),
+    );
   });
 });

@@ -6,6 +6,7 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibraryService } from "../../library.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
@@ -23,6 +24,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
     private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
   ) {
     this.logger.setContext(
       CorpusScriptorumEcclesiasticorumLatinorumLibraryService.name,
@@ -251,6 +253,21 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
     });
   }
 
+  /** Skips a file that cannot be read, unless the database failed. */
+  private markUnreadable(args: {
+    error: unknown;
+    library: LoadedLibrary;
+    xmlPath: string;
+  }): void {
+    const { error, library, xmlPath } = args;
+    if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+    library.unreadable.add(xmlPath);
+    this.logger.warn("📜 Failed processing", undefined, {
+      reason: String(error),
+      xmlPath,
+    });
+  }
+
   /**
    * Parses and normalizes inputs for CSEL library text generation.
    */
@@ -341,11 +358,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
       }
       this.logSourceProgress({ index, totalFiles, xmlPath });
     } catch (error) {
-      library.unreadable.add(xmlPath);
-      this.logger.warn("📜 Failed processing", undefined, {
-        reason: String(error),
-        xmlPath,
-      });
+      this.markUnreadable({ error, library, xmlPath });
     }
   }
 

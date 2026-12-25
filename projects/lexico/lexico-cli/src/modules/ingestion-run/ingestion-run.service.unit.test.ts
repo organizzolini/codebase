@@ -56,6 +56,7 @@ describe(IngestionRunService, () => {
     ["a page that cannot be parsed", new TypeError("no headword")],
     ["a missing page", new Error("Missing wiktionary page for word: a")],
     ["a bad argument", bare("bad", { code: "ERR_INVALID_ARG_TYPE" })],
+    ["a missing file", bare("open", { code: "ENOENT" })],
     ["a thrown string", "boom"],
   ])("is false of %s", (_name, error) => {
     expect(service.isDatabaseFailure(error)).toBe(false);

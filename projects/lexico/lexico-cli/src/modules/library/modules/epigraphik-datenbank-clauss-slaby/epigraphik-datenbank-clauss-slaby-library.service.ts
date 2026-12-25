@@ -10,6 +10,7 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
@@ -37,6 +38,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     private readonly librarySourcesService: LibrarySourcesService,
     private readonly storedTextService: StoredTextService,
     private readonly logger: LoggerService,
+    private readonly ingestionRunService: IngestionRunService,
   ) {
     this.logger.setContext(EpigraphikDatenbankClaussSlabyLibraryService.name);
   }
@@ -205,6 +207,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
         total,
       });
     } catch (error) {
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
       run.library.unreadable.add(file);
       this.logger.warn("📄 Failed reading chunk file", undefined, {
         file,

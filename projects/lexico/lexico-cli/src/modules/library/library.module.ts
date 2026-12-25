@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
+import { IngestionRunModule } from "../ingestion-run/ingestion-run.module";
 import { IngestionOptionsModule } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.module";
 import { StoredTextModule } from "../stored-text/stored-text.module";
 
@@ -29,6 +30,7 @@ import type { LibrarySourceProvider } from "./library.types";
   exports: [LibraryCommand, LibraryService],
   imports: [
     IngestionOptionsModule,
+    IngestionRunModule,
     LibrarySourcesModule,
     LibraryTextsModule,
     LoggerModule,
