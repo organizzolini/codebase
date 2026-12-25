@@ -24,6 +24,8 @@ const attribute = (
   isSelectable: true,
   isSortable: true,
   level: "attribute",
+  name: slug,
+  note: null,
   parentId: null,
   slug,
   valueType: AttributeValueType.CATEGORY,
@@ -188,5 +190,18 @@ describe(MeandersCheckService, () => {
         ],
       }),
     ).toStrictEqual(["rows", "4", "pattern", "arcade"]);
+  });
+
+  it("lists the tree's conditions, in the order written", async () => {
+    const service = await build();
+
+    expect(
+      service.conditionsOf({
+        or: [{ not: when("rows", IS, "4") }, when("pattern", ANY)],
+      }),
+    ).toStrictEqual([
+      { field: "rows", operator: IS, values: ["4"] },
+      { field: "pattern", operator: ANY, values: [] },
+    ]);
   });
 });

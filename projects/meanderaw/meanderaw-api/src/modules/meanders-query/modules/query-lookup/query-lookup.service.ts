@@ -34,8 +34,8 @@ export class QueryLookupService {
   // 🌎 Public Methods
 
   /**
-   * The attributes among `slugs` that exist, every required one, and the values
-   * of each category among them.
+   * The attributes among `slugs` that exist, every required one, a root's
+   * fields, and each category's values; in menu order.
    */
   public async readAttributes(
     slugs: readonly string[],
@@ -45,15 +45,19 @@ export class QueryLookupService {
     const slugged = named.map((_, index) => `slug = $${String(index + 1)}`);
     const terms = ["is_filter_required", ...slugged];
     if (slugged.length > 0) {
+      const any = `(${slugged.join(" or ")})`;
       terms.push(
-        `parent_id in (select id from attributes where value_type = 'category' and (${slugged.join(" or ")}))`,
+        // A category's values, or a root's fields.
+        `parent_id in (select id from attributes where (value_type = 'category' or value_type is null) and ${any})`,
+        // The values of the categories under a root.
+        `parent_id in (select id from attributes where value_type = 'category' and parent_id in (select id from attributes where value_type is null and ${any}))`,
       );
     }
     const rows = await queryAnalytical<NamedAttributeRow>(
       this.dataSource,
       {
-        sort: ["id"],
-        sql: `select id, slug, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, value_type, ${ATTRIBUTE_LEVEL_SQL} as level
+        sort: ["rank", `"value"`, "slug", "id"],
+        sql: `select id, slug, "name", note, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, value_type, ${ATTRIBUTE_LEVEL_SQL} as level
 from attributes where ${terms.join(" or ")}`,
         threads: ANALYTICAL_QUERY_THREADS,
       },
@@ -67,6 +71,8 @@ from attributes where ${terms.join(" or ")}`,
       isSelectable: row.is_selectable,
       isSortable: row.is_sortable,
       level: row.level,
+      name: row.name,
+      note: row.note,
       parentId: row.parent_id,
       slug: row.slug,
       valueType: row.value_type,

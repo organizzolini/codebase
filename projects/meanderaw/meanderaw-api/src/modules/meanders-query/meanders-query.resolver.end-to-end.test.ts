@@ -201,6 +201,13 @@ const numberOf = (meander: Seeded, field: string): number =>
 const optionsOf = (level: string): readonly string[] =>
   TREE.find(([field]) => field === level)?.[1] ?? [];
 
+/** Another root, whose one field cannot be sorted by. */
+const SHAPES_ROOT = { isFilterable: false, slug: "seed-shapes" };
+
+/** A root and its fields, in order; `trait` cannot be sorted by. */
+const COUNTS_ROOT = { isFilterable: false, slug: "counts-root" };
+const COUNTS = ["turn-count", "dot-count", "trait"];
+
 /** The fields whose values stand for numbers. */
 const NUMBERS = new Set(["columns", "dot-count", "rows", "turn-count"]);
 
@@ -336,13 +343,12 @@ const headingSlug = (level: string, value: string): string =>
 
 /** Whether a meander sits under the heading `level/heading`. */
 const isUnder = (meander: Seeded, level: string, heading: string): boolean => {
+  if (NUMBERS.has(level)) return numberOf(meander, level) === Number(heading);
   if (heading === "other") {
     return !optionsOf(level).some((option) => held(meander).has(option));
   }
 
-  return NUMBERS.has(level)
-    ? held(meander).has(`${level}-${heading}`)
-    : held(meander).has(heading);
+  return held(meander).has(heading);
 };
 
 /** A value's rank, then its number, then its slug. */
@@ -357,13 +363,21 @@ const compare = (left: string, right: string): number => {
   );
 };
 
+/** A level's headings in menu order, `other` or a number's 0. */
+const menuOf = (level: string): string[] => {
+  const values = optionsOf(level)
+    .toSorted(compare)
+    .map((option) => headingSlug(level, option));
+
+  return NUMBERS.has(level) ? ["0", ...values] : [...values, "other"];
+};
+
 /** The plain reading of a level: each heading holding any meander. */
 const headingsOf = (
   members: readonly Seeded[],
   level: string,
 ): { count: number; filter: string }[] =>
-  [...optionsOf(level).toSorted(compare), "other"].flatMap((option) => {
-    const value = headingSlug(level, option);
+  menuOf(level).flatMap((value) => {
     const count = members.filter((meander) =>
       isUnder(meander, level, value),
     ).length;
@@ -496,6 +510,10 @@ describe("meanders query end-to-end suite", () => {
         ["glyph", GLYPHS] as const,
         ["share", ["share-0-5"]] as const,
       ].map(([slug, values]) => ({
+        ...(COUNTS.includes(slug)
+          ? { rank: COUNTS.indexOf(slug), root: COUNTS_ROOT }
+          : {}),
+        ...(slug === "letter" ? { root: SHAPES_ROOT } : {}),
         isFilterRequired: slug === "rows",
         isGroupable: true,
         isSortable: ["columns", "dot-count", "rows", "turn-count"].includes(
@@ -509,6 +527,9 @@ describe("meanders query end-to-end suite", () => {
           if (slug === "share") return { slug: value, value: 0.5 };
 
           return {
+            ...(value === FIRST_RANKED
+              ? { name: "Chain", note: "Linked" }
+              : {}),
             rank: value === FIRST_RANKED ? -1 : 0,
             slug: value,
             ...(number === undefined ? {} : { value: Number(number) }),
@@ -951,8 +972,8 @@ describe("meanders query end-to-end suite", () => {
         .length,
       filter: `pattern/${FIRST_RANKED}`,
       metrics: [],
-      name: FIRST_RANKED,
-      note: null,
+      name: "Chain",
+      note: "Linked",
     });
     expect(groups?.headings.at(-1)).toStrictEqual({
       count: 4,
@@ -1066,46 +1087,154 @@ describe("meanders query end-to-end suite", () => {
       ["letter/alef-b", "letter/other"],
     ],
     ["only Other left out", ["letter/alef-a"], ["letter/alef-a"]],
+    [
+      "headings chosen out of menu order",
+      ["letter/other", "letter/alef-b", "letter/alef-a"],
+      ["letter/alef-a", "letter/alef-b", "letter/other"],
+    ],
+    [
+      "a ranked value chosen last",
+      ["pattern/other", "pattern/arcade", "pattern/chain"],
+      ["pattern/chain", "pattern/arcade", "pattern/other"],
+    ],
+    [
+      "numbers chosen descending",
+      ["dot-count/2", "dot-count/0"],
+      ["dot-count/0", "dot-count/2"],
+    ],
+    [
+      "a chosen heading with nothing under it",
+      ["columns/4", "columns/1"],
+      ["columns/1"],
+    ],
   ])("lists a level with %s", async (_case, filters, expected) => {
     expect.hasAssertions();
 
+    const [level = "letter"] = filters[0]?.split("/") ?? [];
     const headings = await listed({
       ...where(EVERY_ROW),
-      grouping: { filters, levels: ["letter"] },
+      grouping: { filters, levels: [level] },
     });
 
     expect(headings.map(({ filter }) => filter)).toStrictEqual(expected);
   });
 
-  it("lists a number's chosen headings, by number", async () => {
+  it("names a number's heading by its number, absent counts under 0", async () => {
     expect.hasAssertions();
 
-    const headings = await listed({
+    const { groups } = await readGroups({
       ...where(EVERY_ROW),
-      grouping: { filters: ["dot-count/2"], levels: ["dot-count"] },
+      grouping: { levels: ["dot-count"] },
     });
 
-    expect(headings).toStrictEqual(
-      headingsOf(MEANDERS, "dot-count").filter(
-        ({ filter }) => filter === "dot-count/2",
-      ),
-    );
-    expect(headings).toHaveLength(1);
+    expect(groups?.headings[0]).toStrictEqual({
+      count: MEANDERS.filter((meander) => numberOf(meander, "dot-count") === 0)
+        .length,
+      filter: "dot-count/0",
+      metrics: [],
+      name: "0",
+      note: null,
+    });
   });
 
-  it("opens a fraction's heading, whose slug holds no dot", async () => {
+  it("opens a fraction's heading by its path, whose slug holds no dot", async () => {
     expect.hasAssertions();
 
     const grouped = { ...where(EVERY_ROW), grouping: { levels: ["share"] } };
+    const { groups } = await readGroups(grouped);
 
-    await expect(listed(grouped)).resolves.toStrictEqual([
-      { count: 1, filter: "share/0-5" },
-      { count: MEANDERS.length - 1, filter: "share/other" },
+    expect(
+      groups?.headings.map(({ count, filter, name }) => [filter, name, count]),
+    ).toStrictEqual([
+      ["share/0", "0", MEANDERS.length - 1],
+      ["share/0-5", "0.5", 1],
     ]);
     await expect(totalOf({ ...grouped, path: ["share/0-5"] })).resolves.toBe(1);
-    await expect(totalOf({ ...grouped, path: ["share/other"] })).resolves.toBe(
+    await expect(totalOf({ ...grouped, path: ["share/0"] })).resolves.toBe(
       MEANDERS.length - 1,
     );
+    await expect(
+      listed({
+        ...grouped,
+        grouping: { filters: ["share/0-5"], levels: ["share"] },
+      }),
+    ).resolves.toStrictEqual([{ count: 1, filter: "share/0-5" }]);
+  });
+
+  it("groups by a root as by its fields, in order", async () => {
+    expect.hasAssertions();
+
+    const query = {
+      ...where(EVERY_ROW),
+      grouping: { levels: ["counts-root"] },
+    };
+    let members: readonly Seeded[] = MEANDERS;
+    const path: string[] = [];
+
+    // A path deeper than the one level sent.
+    for (const level of COUNTS) {
+      const expected = headingsOf(members, level);
+
+      await expect(listed({ ...query, path })).resolves.toStrictEqual(expected);
+
+      const opened = expected[0]?.filter ?? "";
+      const value = opened.slice(level.length + 1);
+      members = members.filter((meander) => isUnder(meander, level, value));
+      path.push(opened);
+    }
+
+    const leaf = await readGroups({ ...query, path });
+
+    expect(leaf.meanders?.map(({ code }) => code)).toStrictEqual(
+      inOrder(members).map(({ code }) => code),
+    );
+    await expect(
+      listed({
+        ...query,
+        grouping: { filters: ["turn-count/2"], levels: ["counts-root"] },
+      }),
+    ).resolves.toStrictEqual(
+      headingsOf(MEANDERS, "turn-count").filter(
+        ({ filter }) => filter === "turn-count/2",
+      ),
+    );
+  });
+
+  it("sorts by a root as by its sortable fields, in order", async () => {
+    expect.hasAssertions();
+
+    const sorted = async (...fields: string[]): Promise<string[]> =>
+      codesOf({
+        ...where(EVERY_ROW),
+        sorting: {
+          levels: fields.map((field) => ({ field, order: "DESCENDING" })),
+        },
+      });
+    const byRoot = await sorted("counts-root");
+
+    expect(byRoot).toStrictEqual(await sorted("turn-count", "dot-count"));
+    expect(byRoot).not.toStrictEqual(await sorted("dot-count", "turn-count"));
+  });
+
+  it("counts the levels a reader sends against the limit, not a root's", async () => {
+    expect.hasAssertions();
+
+    const levels = ["counts-root", ...Array.from({ length: 7 }, () => "rows")];
+    const { groups } = await readGroups({
+      ...where(EVERY_ROW),
+      grouping: { levels },
+    });
+
+    expect(groups?.headings.length).toBeGreaterThan(0);
+
+    const body = await application.query(GROUP_QUERY, {
+      query: {
+        ...where(EVERY_ROW),
+        grouping: { levels: [...levels, "rows"] },
+      },
+    });
+
+    expect(body.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
   });
 
   it("pages the headings, empty past the end with both totals", async () => {
@@ -1222,6 +1351,16 @@ describe("meanders query end-to-end suite", () => {
       "rows is not a heading of rows.",
     ],
     [
+      "Other of a number",
+      { grouping: { levels: ["dot-count"] }, path: ["dot-count/other"] },
+      "other is not a heading of dot-count.",
+    ],
+    [
+      "a root with nothing to sort by",
+      { sorting: { levels: [{ field: "seed-shapes", order: "ASCENDING" }] } },
+      "seed-shapes cannot be sorted by.",
+    ],
+    [
       "a chosen heading outside its level's field",
       { grouping: { filters: ["rows/alef-a"], levels: ["rows"] } },
       "alef-a is not a heading of rows.",
@@ -1260,9 +1399,10 @@ describe("meanders query end-to-end suite", () => {
       { grouping: { filters: ["dot-count/2"], levels: ["dot-count"] } },
     ],
     [
-      "the meanders of an opened Other",
-      { grouping: { levels: ["dot-count"] }, path: ["dot-count/other"] },
+      "the meanders of an opened 0",
+      { grouping: { levels: ["dot-count"] }, path: ["dot-count/0"] },
     ],
+    ["a number's headings", { grouping: { levels: ["share"] } }],
   ])(
     "gives the same %s from Postgres and from the copies",
     async (_case, part) => {

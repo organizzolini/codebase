@@ -60,6 +60,9 @@ export const NUMBER_OPERATORS: readonly ConditionOperator[] = [
   ConditionOperator.ANY,
 ];
 
+/** More than every attribute, so a root always fits once written out. */
+export const EXPANDED_MAXIMUM_LEVELS = 256;
+
 /** The DuckLake threads of every statement on the copies. */
 export const ANALYTICAL_QUERY_THREADS = 2;
 

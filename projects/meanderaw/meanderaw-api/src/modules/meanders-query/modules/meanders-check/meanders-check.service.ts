@@ -152,14 +152,24 @@ export class MeandersCheckService {
     }
   }
 
-  /** Every slug the tree names, attributes and values. */
-  public slugsOf(node: FilterTreeNode): string[] {
+  /** The tree's conditions, in the order written. */
+  public conditionsOf(
+    node: FilterTreeNode,
+  ): NonNullable<FilterTreeNode["condition"]>[] {
     const { condition, not } = node;
     const children = node.and ?? node.or ?? (not ? [not] : []);
 
     return [
-      ...(condition ? [condition.field, ...condition.values] : []),
-      ...children.flatMap((child) => this.slugsOf(child)),
+      ...(condition ? [condition] : []),
+      ...children.flatMap((child) => this.conditionsOf(child)),
     ];
+  }
+
+  /** Every slug the tree names, attributes and values. */
+  public slugsOf(node: FilterTreeNode): string[] {
+    return this.conditionsOf(node).flatMap(({ field, values }) => [
+      field,
+      ...values,
+    ]);
   }
 }

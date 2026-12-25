@@ -14,6 +14,18 @@ export interface AttributeCatalog {
 /** A node of a filter, as the input holds it. */
 export type FilterTreeNode = NonNullable<QueryInputValue["filtering"]>["root"];
 
+/** The columns of a meander of a page. */
+export interface MeanderRow {
+  readonly code: string;
+  readonly columns: string;
+  readonly id: string;
+  readonly is_hardcoded: boolean;
+  readonly lattice: string;
+  readonly repeats: string;
+  readonly rows: string;
+  readonly symmetrical_codes: string;
+}
+
 /** A field or value that a query names or needs. */
 export interface NamedAttribute {
   readonly id: string;
@@ -23,6 +35,8 @@ export interface NamedAttribute {
   readonly isSelectable: boolean;
   readonly isSortable: boolean;
   readonly level: AttributeLevel;
+  readonly name: string;
+  readonly note: null | string;
   /** The id of the row above it, if any. */
   readonly parentId: null | string;
   readonly slug: string;
@@ -39,6 +53,8 @@ export interface NamedAttributeRow {
   readonly is_selectable: boolean;
   readonly is_sortable: boolean;
   readonly level: AttributeLevel;
+  readonly name: string;
+  readonly note: null | string;
   readonly parent_id: null | string;
   readonly slug: string;
   readonly value_type: AttributeValueType | null;

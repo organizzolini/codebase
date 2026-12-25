@@ -6,11 +6,10 @@ import { MeandersModule } from "../meanders/meanders.module";
 
 import { MeandersQueryResolver } from "./meanders-query.resolver";
 import { MeandersQueryService } from "./meanders-query.service";
-import { GroupingSqlModule } from "./modules/grouping-sql/grouping-sql.module";
 import { MeandersCheckModule } from "./modules/meanders-check/meanders-check.module";
+import { MeandersHeadingsModule } from "./modules/meanders-headings/meanders-headings.module";
 import { MeandersMapModule } from "./modules/meanders-map/meanders-map.module";
 import { QueryLookupModule } from "./modules/query-lookup/query-lookup.module";
-import { SortingSqlModule } from "./modules/sorting-sql/sorting-sql.module";
 
 /**
  * Serves the `meanders` query from the DuckLake copies, and, through
@@ -20,13 +19,12 @@ import { SortingSqlModule } from "./modules/sorting-sql/sorting-sql.module";
   controllers: [],
   exports: [MeandersQueryService],
   imports: [
-    GroupingSqlModule,
     MeanderawDatabaseModule,
     MeandersCheckModule,
+    MeandersHeadingsModule,
     MeandersMapModule,
     MeandersModule,
     QueryLookupModule,
-    SortingSqlModule,
   ],
   providers: [MeandersQueryResolver, MeandersQueryService],
 })

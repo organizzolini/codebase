@@ -33,11 +33,10 @@ src/
     cors/                     # The CORS options the bootstrap enables
     meanders-query/           # `meanders`: a page of meanders by their attributes
       modules/
-        grouping-sql/         #   one level's headings, and what a path opens
         meanders-check/       #   refuses a filter no statement answers
+        meanders-headings/    #   what a path opens, and a level's headings
         meanders-map/         #   where each attribute is stored
         query-lookup/         #   the attributes a query names
-        sorting-sql/          #   one page of those meanders, in order
     meanders/                 # The `Meander` type and `Meander.svg`
       meanders.entities.ts    #   MeanderEntity and MeanderAttributeEntity
       meanders.service.ts     #   SVG drawing
@@ -71,9 +70,10 @@ A root heads fields, and a field has values, whose `parent` it is: three levels 
 - **Selected values**: `Meander.attributes` answers a number attribute with its number as text, `0` where none is stored, and anything else with value slugs.
 - **Views**: none are kept, so `viewing` is refused.
 - **Groups**: while `path` is shorter than the grouping, the answer holds `groups` and no `meanders`; `pageInfo.total` counts the meanders under the path, and `groups.pageInfo.total` the headings. A grouping names groupable fields.
-- **Headings**: a field's values holding any meander, in rank, value then slug order; then `<field>/other` for meanders holding none. A number's heading is its number, a dot written `-` (`rows/4`, `density/0-125`), and its `other` opens as 0. `grouping.filters` lists a level's chosen headings instead; a path may open any of those too.
-- **Order**: meanders only; headings keep theirs. Each sort level reads the field's `value`, missing as 0 (`rows` and `columns` read the meander's own), then rows, columns and Code. The page statement returns them in that order.
-- **SQL**: `compileFilter` and `compileHeading` from `@codebase/persistence` turn the filter and opened headings into one condition over `meanders-map`: `rows` and `columns` are the meander's own columns, and every other attribute named comes from one pass over `meander_attributes` grouped by `meander_id`, a category a `bit_or` of one bit per value (62 to a column) and a number its `max`. A set of meanders per condition runs out of DuckDB memory at three broad ones. Grouping and sorting write their own SQL over the ids that condition keeps. A sort reads all its keys in one scan of their fields' links, not joined to the meanders kept: joined, sorting a broad filter by eight keys ran out of DuckDB memory. A narrow filter pays up to a second for it. Meanders are read only for the page. Every value is bound, joined by `or`, since pg_duckdb loses a parameter's type inside `in (...)`.
+- **Roots**: a root as a level of a grouping or a sorting stands for its fields that can be grouped or sorted by, in order, once each (`expandRoots` from `@codebase/interface`). The query's limits count the levels sent; a path and chosen headings name the fields.
+- **Headings**: those holding any meander. A number's is the number, ascending, a dot written `-` (`rows/4`, `density/0-125`), with no note; a count not stored is under 0, so a number has no `other`. A category's are its values, in rank, value then slug order, with their names and notes, then `<field>/other`, named Other, for meanders holding none. `grouping.filters` lists a level's chosen headings instead, in the same order; a path may open any of those too.
+- **Order**: meanders only; headings keep theirs. Each sort level reads the field's number, missing as 0 (`rows` and `columns` read the meander's own), then rows, columns and Code.
+- **SQL**: `compileLevel` and `compilePage` from `@codebase/persistence` write both statements over `meanders-map`; this project writes only the map, the attribute lookup and the reads of a page's meanders and selected values, whose order TypeScript keeps. `rows` and `columns` are the meander's own columns. The other attributes come from two passes over `meander_attributes`, each grouped by `meander_id`, holding only what the statement reads. One is of bits, each a `bit_or`: a category's values (62 to a column), and for a number that is only compared, one bit per distinct condition and one for holding a value at all. A condition is met by its bit, or by holding none where 0 meets it; `compileFilter` writes both comparisons, over `"option"."value"` and over 0, so no operator is written here. `any` without exceptions reads nothing. The other pass is of each number grouped or sorted by, its `max`, and that number's conditions compare it. Keep them so: a `double` per compared number made 18 of them spill (16 s against 2.5 s), values beside bits in one pass filtered several times slower, and a pass per number, or a set of meanders per condition, runs out of DuckDB memory. Every value is bound. pg_duckdb loses a parameter's type inside `in (...)`, so cast each there or join with `or`.
 - **Timings** are in [meanderaw-db](../meanderaw-db/documentation/timings.md).
 
 ## Drawing
