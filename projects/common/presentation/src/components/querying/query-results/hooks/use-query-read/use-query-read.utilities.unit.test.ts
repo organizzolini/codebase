@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serveReads } from "../../query-results.fixtures";
 
-import { toLevelOptions, toRowsOptions } from "./query-read.utilities";
+import { toLevelOptions, toRowsOptions } from "./use-query-read.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { Item } from "../../query-results.fixtures";
 import type { QueryResultsShared } from "../../query-results.types";
-import type { QueryReadSettings } from "./query-read.types";
+import type { QueryReadSettings } from "./use-query-read.types";
 
 const VALUE: QueryState = {
   display: [],
@@ -26,7 +26,7 @@ function toRead(
   return { noun, readLevel, readRows, value };
 }
 
-describe("query-read utilities", () => {
+describe("use-query-read utilities", () => {
   describe.each([
     ["levels", toLevelOptions],
     ["rows", toRowsOptions],

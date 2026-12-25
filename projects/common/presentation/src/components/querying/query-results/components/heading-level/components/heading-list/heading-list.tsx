@@ -6,11 +6,11 @@ import { HeadingItem } from "../heading-item/heading-item";
 
 import { toHeadingEntries } from "./heading-list.utilities";
 
+import type { UseQueryReadResult } from "../../../../hooks/use-query-read/use-query-read.types";
 import type {
   QueryLevelAnswer,
   QueryResultsSettings,
 } from "../../../../query-results.types";
-import type { QueryReading } from "../../../query-read/query-read.types";
 import type { OpenedLevel } from "./heading-list.types";
 import type { ReactElement, ReactNode } from "react";
 
@@ -24,7 +24,7 @@ export interface HeadingListProperties<TRow> {
   /** The slugs of the headings opened to reach this level. */
   path: readonly string[];
   /** The level's headings, as far as they are read. */
-  reading: QueryReading<QueryLevelAnswer>;
+  reading: UseQueryReadResult<QueryLevelAnswer>;
   /** Draws what an open heading holds. */
   renderOpen: (level: OpenedLevel) => null | ReactElement;
   settings: QueryResultsSettings<TRow>;

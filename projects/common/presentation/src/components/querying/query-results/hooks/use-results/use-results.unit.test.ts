@@ -5,10 +5,6 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { createQueryClient } from "../../../query-client/query-client.utilities";
 import { toPathKey } from "../../../query-link/query-link.utilities";
-import {
-  toLevelOptions,
-  toRowsOptions,
-} from "../../components/query-read/query-read.utilities";
 import { QueryResults } from "../../query-results";
 import {
   CATALOG,
@@ -18,6 +14,10 @@ import {
   serveReads,
   withClient,
 } from "../../query-results.fixtures";
+import {
+  toLevelOptions,
+  toRowsOptions,
+} from "../use-query-read/use-query-read.utilities";
 
 import { useResults } from "./use-results";
 
@@ -156,7 +156,10 @@ describe(useResults, () => {
       const client = createQueryClient();
       const { rerender, result } = renderHook(
         ({ value }) => useResults("items", value),
-        { initialProps: { value: VALUE }, wrapper: withClient(client) },
+        {
+          initialProps: { value: VALUE },
+          wrapper: withClient(client),
+        },
       );
       const { kept } = result.current.results;
       let answer = (): void => {};
@@ -194,7 +197,10 @@ describe(useResults, () => {
     drawHeadings(["first"]);
     const { rerender, result, unmount } = renderHook(
       ({ value }) => useResults("items", value),
-      { initialProps: { value: VALUE }, wrapper: withClient() },
+      {
+        initialProps: { value: VALUE },
+        wrapper: withClient(),
+      },
     );
 
     result.current.results.kept.add("first");

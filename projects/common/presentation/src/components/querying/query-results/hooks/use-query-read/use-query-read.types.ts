@@ -11,20 +11,6 @@ export interface QueryPageRead<TAnswer> {
   queryKey: QueryReadKey;
 }
 
-/** What a read holds: its data or its error, or neither yet. */
-export interface QueryReading<TAnswer> {
-  /** The answer to what is asked, once it has come. */
-  data: TAnswer | undefined;
-  /** What the read failed with, once it has. */
-  error: Error | undefined;
-  /** Whether the read for what is asked has yet to come. */
-  isLoading: boolean;
-  /** Asks a failed read again. */
-  retry: () => void;
-  /** How many there are, from any page held of this query. */
-  total: number | undefined;
-}
-
 /** What a read's answer depends on. */
 export type QueryReadKey = readonly [
   noun: string,
@@ -43,3 +29,17 @@ export type QueryReadSettings = Pick<
   /** The catalog's page sizes. */
   pageSizes?: readonly number[] | undefined;
 };
+
+/** What a read holds: its data or its error, or neither yet. */
+export interface UseQueryReadResult<TAnswer> {
+  /** The answer to what is asked, once it has come. */
+  data: TAnswer | undefined;
+  /** What the read failed with, once it has. */
+  error: Error | undefined;
+  /** Whether the read for what is asked has yet to come. */
+  isLoading: boolean;
+  /** Asks a failed read again. */
+  retry: () => void;
+  /** How many there are, from any page held of this query. */
+  total: number | undefined;
+}

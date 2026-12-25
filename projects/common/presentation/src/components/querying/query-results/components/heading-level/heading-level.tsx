@@ -1,6 +1,6 @@
 import { toLevelPage } from "../../../query-link/query-link.utilities";
-import { QueryRead } from "../query-read/query-read";
-import { toLevelRead } from "../query-read/query-read.utilities";
+import { useQueryRead } from "../../hooks/use-query-read/use-query-read";
+import { toLevelRead } from "../../hooks/use-query-read/use-query-read.utilities";
 import { ResultsView } from "../results-view/results-view";
 
 import { HeadingList } from "./components/heading-list/heading-list";
@@ -36,9 +36,12 @@ export function HeadingLevel<TRow>(
   const { defaultPageSize, depth, value } = settings;
 
   // 🪝 Hooks
+  const reading = useQueryRead(
+    toLevelRead(toLevelPage(value, path, defaultPageSize), settings, path),
+    onTotal,
+  );
 
   // 🏗 Setup
-  const level = toLevelPage(value, path, defaultPageSize);
   const isLast = path.length + 1 >= depth;
 
   // 💪 Handlers
@@ -49,32 +52,25 @@ export function HeadingLevel<TRow>(
 
   // 🎨 Markup
   return (
-    <QueryRead
-      onTotal={onTotal}
-      options={toLevelRead(level, settings, path)}
-    >
-      {(reading) => (
-        <HeadingList
-          className={className}
-          path={path}
-          reading={reading}
-          renderOpen={(next) =>
-            isLast ? (
-              <ResultsView
-                {...next}
-                settings={settings}
-              />
-            ) : (
-              <HeadingLevel
-                {...next}
-                settings={settings}
-              />
-            )
-          }
-          settings={settings}
-          title={title}
-        />
-      )}
-    </QueryRead>
+    <HeadingList
+      className={className}
+      path={path}
+      reading={reading}
+      renderOpen={(next) =>
+        isLast ? (
+          <ResultsView
+            {...next}
+            settings={settings}
+          />
+        ) : (
+          <HeadingLevel
+            {...next}
+            settings={settings}
+          />
+        )
+      }
+      settings={settings}
+      title={title}
+    />
   );
 }
