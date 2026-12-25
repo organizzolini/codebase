@@ -6,8 +6,12 @@ import {
   withRequiredFilters,
 } from "@codebase/presentation";
 
-import { PATTERN_FIELD } from "../../meanders-page.constants";
-import { toUnknownError } from "../../meanders-page.utilities";
+import { PATTERN_FIELD, REPEATS } from "../../meanders-page.constants";
+import {
+  readRepeats,
+  toDisplay,
+  toUnknownError,
+} from "../../meanders-page.utilities";
 
 import type {
   MeandersCatalog,
@@ -47,8 +51,10 @@ export function useMeandersQuery(
   });
 
   // 🏗 Setup
+  const repeats = readRepeats(shown.display);
   const headers = [
     { name: "Code", slug: "code" },
+    { name: "Drawing", slug: "drawing" },
     ...shown.selecting.attributes.map((slug) => ({
       name: nameOf(catalog.attributes, slug),
       slug,
@@ -64,11 +70,34 @@ export function useMeandersQuery(
     changeQuery(toChosenQuery(next, value, catalog.defaults), options);
   };
 
+  // Dragging the slider writes each step, so it leaves no history behind.
+  const handleRepeats = (next: number): void => {
+    handleChange(
+      { ...shown, display: toDisplay(shown.display, next) },
+      { replace: true, resetScroll: false },
+    );
+  };
+  const slider = {
+    name: "Repeats",
+    node: {
+      input: {
+        ...REPEATS,
+        kind: "slider" as const,
+        onValueChange: handleRepeats,
+        step: 1,
+        value: repeats,
+      },
+      label: "Repeats",
+      value: "repeats",
+    },
+    slug: "repeats",
+  };
+
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    catalog: toViewedCatalog(catalog, shown),
+    catalog: { ...toViewedCatalog(catalog, shown), displays: [slider] },
     collapseAll,
     depth: shown.grouping.levels?.length ?? 0,
     expandAll,
@@ -76,6 +105,7 @@ export function useMeandersQuery(
     headers,
     notice,
     onTotal,
+    repeats,
     results,
     shown,
     total,

@@ -20,6 +20,8 @@ export interface UseMeandersQueryResult
   handleChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   /** The table's columns after the carets'. */
   headers: readonly QueryCatalogOption[];
+  /** How often each drawing repeats its unit. */
+  repeats: number;
   /** The query drawn and read, its defaults filled in. */
   shown: QueryState;
   /** A slug the link names that the catalog lacks, so nothing is read. */

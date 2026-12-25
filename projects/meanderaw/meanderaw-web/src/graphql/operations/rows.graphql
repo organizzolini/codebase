@@ -8,7 +8,10 @@ query MeanderRows($query: QueryInput!) {
       code
       columns
       id
+      repeats
       rows
+      # One repeat, which the site tiles, so changing repeats asks nothing.
+      svg(repeats: 1)
     }
     pageInfo {
       total

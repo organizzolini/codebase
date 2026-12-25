@@ -1,3 +1,5 @@
+import { toQueryCatalog } from "../src/components/meanders-page/meanders-page.utilities";
+
 import type { ApiAttributes } from "../src/components/meanders-page/meanders-page.types";
 
 /** One attribute as the API lists it, a field unless it names a parent. */
@@ -80,3 +82,6 @@ export const API_ATTRIBUTES: ApiAttributes = {
   ],
   limits: { filterNodes: 64, groupingFilters: 64 },
 };
+
+/** The catalog of the fixture attributes. */
+export const CATALOG = toQueryCatalog(API_ATTRIBUTES);

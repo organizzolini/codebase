@@ -19,7 +19,7 @@ export interface MeandersCatalog extends QueryCatalog {
   defaults: MeandersDefaults;
 }
 
-/** What a query is drawn and read with where the link names nothing. */
+/** What a query takes where the link names nothing. */
 export interface MeandersDefaults {
   grouping: NonNullable<QueryState["grouping"]>;
   selecting: NonNullable<QueryState["selecting"]>;

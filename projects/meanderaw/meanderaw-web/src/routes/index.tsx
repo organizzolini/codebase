@@ -67,7 +67,7 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 }
 
 /**
- * Renders the landing page's heading over the meanders.
+ * Renders the landing page's heading.
  */
 function IndexPage(): ReactNode {
   // 🪝 Hooks

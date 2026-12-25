@@ -27,10 +27,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**:
 - **pager**:
 - **radius**:
+- **screenshot**: A still of the page, committed for a reviewer to see.
 - **sound**:
 - **submatrix**:
+- **tile**: Set copies of one repeat side by side, to draw a meander at any repeats.
 - **usable**:
 - **watcher**:
+- **waterfall**: A named meander pattern whose lines step down like falling water.
 - **window**:
 
 <!-- coinagerie:end -->
