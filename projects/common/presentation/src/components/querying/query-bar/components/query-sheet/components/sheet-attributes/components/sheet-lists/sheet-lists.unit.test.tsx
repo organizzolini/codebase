@@ -63,4 +63,52 @@ describe(SheetLists, () => {
     expect(onGo).toHaveBeenCalledExactlyOnceWith(["look", "color"]);
     expect(screen.getByTestId("sheet-lists").className).toBe("sheet-lists");
   });
+
+  it("goes to a root's own filter, with nothing above it", () => {
+    const onGo = vi.fn<(path: readonly string[]) => void>();
+    const onScope = vi.fn<(either?: string) => void>();
+    const index = indexAttributes(SAMPLE_ATTRIBUTES);
+    const query: QueryState = {
+      display: [],
+      filtering: {
+        rules: [{ field: "look", operator: "IS", values: ["red"] }],
+      },
+      layout: "table",
+    };
+    render(
+      <SheetLists
+        actions={{
+          onBack: vi.fn<() => void>(),
+          onLost: vi.fn<() => void>(),
+          onOpen: vi.fn<() => void>(),
+          onTick: vi.fn<() => void>(),
+        }}
+        either={undefined}
+        index={index}
+        onChange={vi.fn<() => void>()}
+        onGo={onGo}
+        onScope={onScope}
+        onToggle={vi.fn<() => void>()}
+        opened={new Set()}
+        query={query}
+        strip="filter"
+        view={{
+          either: undefined,
+          failed: new Set(),
+          index,
+          limits: undefined,
+          loading: new Set(),
+          picked: new Set(),
+          places: new Map(),
+          query,
+          strip: "filter",
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^look.*: red$/u }));
+
+    expect(onGo).toHaveBeenCalledExactlyOnceWith(["look"]);
+    expect(onScope).not.toHaveBeenCalled();
+  });
 });

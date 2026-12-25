@@ -29,12 +29,13 @@ const INITIAL: QueryState = {
 function Harness(
   properties: Readonly<{
     at?: number;
+    initial?: QueryState;
     maximum?: number;
     strip: "filter" | "group";
   }>,
 ): ReactNode {
   const { maximum } = properties;
-  const [query, setQuery] = useState(INITIAL);
+  const [query, setQuery] = useState(properties.initial ?? INITIAL);
 
   return (
     <FacetOperator
@@ -127,5 +128,22 @@ describe(FacetOperator, () => {
     fireEvent.click(screen.getByRole("button", { name: "operator" }));
 
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("writes nothing for the step already held, with no filters", async () => {
+    render(
+      <Harness
+        initial={{
+          display: [],
+          grouping: { levels: ["weight-by-ten"] },
+          layout: "table",
+        }}
+        strip="group"
+      />,
+    );
+    await open();
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "By ten" }));
+
+    expect(emitted).toStrictEqual([]);
   });
 });

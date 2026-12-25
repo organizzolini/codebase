@@ -41,4 +41,19 @@ describe(ScopeNotice, () => {
 
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
+
+  it("names nothing once the query has no filters", () => {
+    render(
+      <ScopeNotice
+        either="a"
+        index={indexAttributes(SAMPLE_ATTRIBUTES)}
+        onEnd={vi.fn<() => void>()}
+        query={{ display: [], layout: "table" }}
+      />,
+    );
+
+    expect(screen.getByTestId("scope-notice").textContent).toBe(
+      "Matches any of theseAll filters",
+    );
+  });
 });

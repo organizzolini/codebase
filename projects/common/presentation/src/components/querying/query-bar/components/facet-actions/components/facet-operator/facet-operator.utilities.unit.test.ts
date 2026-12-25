@@ -13,6 +13,7 @@ const FACTS: Readonly<Record<string, Partial<Attribute>>> = {
   color: { isMultivalued: true, operators: ["IS", "ALL_OF", "ANY"] },
   finish: { operators: ["IS", "ALL_OF"] },
   label: { operators: ["CONTAINS", "IS"] },
+  place: { operators: ["ANY"] },
   weight: { operators: ["BETWEEN", "AT_LEAST"] },
 };
 const index = indexAttributes(
@@ -281,5 +282,18 @@ describe(listChoices, () => {
 
   it("offers nothing for what is not loaded", () => {
     expect(offer({ ...RED, field: "tone" })).toStrictEqual([]);
+  });
+
+  it("offers nothing for a place no longer there", () => {
+    for (const strip of ["filter", "group"] as const) {
+      expect(listChoices(index, EMPTY, { at: 0, strip })).toStrictEqual([]);
+    }
+  });
+
+  it("offers only any value and no value where nothing can be picked", () => {
+    expect(labels({ ...RED, field: "place" })).toStrictEqual([
+      "any value",
+      "no value",
+    ]);
   });
 });

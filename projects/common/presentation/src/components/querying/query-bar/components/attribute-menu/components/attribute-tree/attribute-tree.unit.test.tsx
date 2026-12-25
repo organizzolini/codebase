@@ -78,4 +78,34 @@ describe(AttributeTree, () => {
     expect(actions.onTick).not.toHaveBeenCalled();
     expect(actions.onOpen).not.toHaveBeenCalled();
   });
+
+  it("retries from the row that stands for none, or goes back", () => {
+    const actions: AttributeRowActions = {
+      onBack: vi.fn<() => void>(),
+      onLost: vi.fn<() => void>(),
+      onOpen: vi.fn<() => void>(),
+      onTick: vi.fn<() => void>(),
+    };
+    const onRetry = vi.fn<() => void>();
+    render(
+      createElement(AttributeTree, {
+        actions,
+        label: "Sizes",
+        level: 2,
+        rows: [],
+        status: { onRetry, text: "Failed" },
+        view: VIEW,
+      }),
+    );
+    const failed = screen.getByRole("treeitem", { name: "Failed" });
+
+    for (const key of ["Enter", " ", "a"]) fireEvent.keyDown(failed, { key });
+
+    expect(onRetry).toHaveBeenCalledTimes(2);
+    expect(actions.onBack).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(failed, { key: "ArrowLeft" });
+
+    expect(actions.onBack).toHaveBeenCalledExactlyOnceWith(1);
+  });
 });

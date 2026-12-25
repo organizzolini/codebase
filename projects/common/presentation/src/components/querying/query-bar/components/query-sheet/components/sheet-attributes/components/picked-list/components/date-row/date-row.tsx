@@ -24,7 +24,7 @@ export interface DateRowProperties {
 export function DateRow(properties: Readonly<DateRowProperties>): ReactNode {
   const { className = "flex flex-col", date } = properties;
   const facet = toDateFacet(date);
-  const [range, ...rest] = facet.segments ?? [];
+  const [range, ...rest] = facet.segments;
 
   // 🪝 Hooks
   const [isOpen, setIsOpen] = useState(false);
@@ -32,7 +32,7 @@ export function DateRow(properties: Readonly<DateRowProperties>): ReactNode {
 
   // 🏗 Setup
   // The title's two dates, if it has two, which may only break apart.
-  const dates = (range?.label ?? "").split(/(?<= (?:to|–|-)) /u);
+  const dates = range.label.split(/(?<= (?:to|–|-)) /u);
 
   // 💪 Handlers
   // The picker takes its controls with it, so the title takes the focus.
@@ -59,7 +59,7 @@ export function DateRow(properties: Readonly<DateRowProperties>): ReactNode {
       role="presentation"
     >
       <div className="flex items-center gap-1 px-1">
-        {[facet, ...(range ? [range] : []), ...rest].map((part) => (
+        {[facet, range, ...rest].map((part) => (
           <Button
             key={part.key}
             ref={part === range ? title : undefined}
@@ -101,7 +101,7 @@ export function DateRow(properties: Readonly<DateRowProperties>): ReactNode {
             TOUCH_SIZED,
           )}
         >
-          {range?.panel?.(close)}
+          {range.panel?.(close)}
         </div>
       ) : null}
     </div>

@@ -75,4 +75,21 @@ describe(PickedFacet, () => {
 
     expect(onValues).toHaveBeenCalledWith("a", "color");
   });
+
+  it.each(["ascending", "descending"] as const)(
+    "says a level sorts %s",
+    (said) => {
+      const order = said === "ascending" ? "ASCENDING" : "DESCENDING";
+      show({
+        query: {
+          display: [],
+          layout: "table",
+          sorting: { levels: [{ field: "look", order }] },
+        },
+        strip: "sort",
+      });
+
+      expect(screen.getByText(said)).toBeDefined();
+    },
+  );
 });

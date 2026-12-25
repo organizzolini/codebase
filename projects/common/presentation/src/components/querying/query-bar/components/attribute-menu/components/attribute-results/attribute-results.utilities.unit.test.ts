@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { QUERY_MENU_MATCH_LIMIT } from "../../../../../query-menu-tree/query-menu-tree.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
@@ -31,5 +32,26 @@ describe(listMatches, () => {
       [],
     );
     expect(listMatches(VIEW, " ")).toStrictEqual({ isCut: false, paths: [] });
+  });
+
+  it("is cut at the most matches a menu search draws", () => {
+    const roots = Array.from(
+      { length: QUERY_MENU_MATCH_LIMIT + 1 },
+      (_, at) => ({
+        isDisabled: false,
+        isFilterable: true,
+        isFilteringRequired: false,
+        name: `tone ${at}`,
+        note: "",
+        slug: `tone-${at}`,
+      }),
+    );
+    const found = listMatches(
+      { ...VIEW, index: indexAttributes(roots) },
+      "tone",
+    );
+
+    expect(found.isCut).toBe(true);
+    expect(found.paths).toHaveLength(QUERY_MENU_MATCH_LIMIT);
   });
 });

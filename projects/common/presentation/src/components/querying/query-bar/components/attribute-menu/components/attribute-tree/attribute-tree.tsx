@@ -135,31 +135,35 @@ export function AttributeTree(
           {status.text}
         </div>
       )}
-      {rows.map((row, position) => (
-        <LimitedRow
-          key={keys[position]}
-          end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
-          highlighted={highlighted === position}
-          icon={toIcon?.(row.attribute)}
-          id={id === undefined ? undefined : `${id}-${keys[position] ?? ""}`}
-          itemReference={itemReference}
-          onFocus={() => {
-            setActive({ at: position, key: keys[position] ?? "" });
-          }}
-          onKeyDown={(event) => {
-            handleKeyDown(event, row);
-          }}
-          onOpen={(byKey) => {
-            actions.onOpen(row, byKey);
-          }}
-          onTick={() => {
-            actions.onTick(row);
-          }}
-          row={row}
-          tabIndex={position === stop ? 0 : -1}
-          view={view}
-        />
-      ))}
+      {rows.map((row, position) => {
+        const key = row.path.join("-");
+
+        return (
+          <LimitedRow
+            key={key}
+            end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
+            highlighted={highlighted === position}
+            icon={toIcon?.(row.attribute)}
+            id={id === undefined ? undefined : `${id}-${key}`}
+            itemReference={itemReference}
+            onFocus={() => {
+              setActive({ at: position, key });
+            }}
+            onKeyDown={(event) => {
+              handleKeyDown(event, row);
+            }}
+            onOpen={(byKey) => {
+              actions.onOpen(row, byKey);
+            }}
+            onTick={() => {
+              actions.onTick(row);
+            }}
+            row={row}
+            tabIndex={position === stop ? 0 : -1}
+            view={view}
+          />
+        );
+      })}
     </div>
   );
 }

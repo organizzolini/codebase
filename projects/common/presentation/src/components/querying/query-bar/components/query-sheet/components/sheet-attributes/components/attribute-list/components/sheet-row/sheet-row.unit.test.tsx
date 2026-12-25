@@ -85,4 +85,21 @@ describe(SheetRow, () => {
 
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
+
+  it("links to what there is to learn, apart from its box", () => {
+    render(
+      <SheetRow
+        kind="pick"
+        onTick={onTick}
+        row={{
+          ...ROW,
+          attribute: { ...ROW.attribute, link: "https://example.com/shape" },
+        }}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Learn more about shape" });
+
+    expect(link.getAttribute("href")).toBe("https://example.com/shape");
+    expect(screen.getByRole("checkbox").contains(link)).toBe(false);
+  });
 });

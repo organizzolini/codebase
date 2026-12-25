@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
+
 import { AttributeMenu } from "./attribute-menu";
 import { SAMPLE_ATTRIBUTES } from "./attribute-menu.fixtures";
 
@@ -461,5 +463,46 @@ describe(AttributeMenu, () => {
     expect(screen.getByText("No attributes match.")).toBeInstanceOf(
       HTMLElement,
     );
+  });
+
+  it("scrolls the highlighted match into view", () => {
+    const scrollIntoView = vi.fn<() => void>();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    open();
+
+    search("gol");
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("leaves a key that is composing a character to the input", () => {
+    open();
+
+    const isLeft = fireEvent.keyDown(screen.getByRole("combobox"), {
+      isComposing: true,
+      key: "ArrowDown",
+    });
+
+    expect(isLeft).toBe(true);
+  });
+
+  it("says a search with too many matches is cut", () => {
+    open({
+      attributes: Array.from({ length: 201 }, (_, at) => ({
+        isDisabled: false,
+        isFilterable: true,
+        isFilteringRequired: false,
+        name: `tone ${at}`,
+        note: "",
+        slug: `tone-${at}`,
+      })),
+    });
+
+    search("tone");
+
+    expect(screen.getByText(QUERY_MENU_CUT_REASON)).toBeDefined();
   });
 });

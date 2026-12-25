@@ -145,4 +145,23 @@ describe(toFacetName, () => {
       ).name,
     ).toBe("tone");
   });
+
+  it("has no words for a place no longer there", () => {
+    expect(toFacetName(index, EMPTY, { at: 0, strip: "sort" })).toStrictEqual({
+      name: "",
+      operator: undefined,
+      values: undefined,
+    });
+  });
+
+  it("counts none under a root with no attributes", () => {
+    const bare = indexAttributes([
+      { ...DAY, name: "bare", parents: [], slug: "bare" },
+    ]);
+    const query: QueryState = { ...EMPTY, grouping: { levels: ["bare"] } };
+
+    expect(toFacetName(bare, query, { at: 0, strip: "group" }).name).toBe(
+      "bare (0)",
+    );
+  });
 });

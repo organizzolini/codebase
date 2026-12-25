@@ -485,4 +485,45 @@ describe("attribute menu", () => {
       },
     );
   });
+
+  describe("what a query names that is not loaded", () => {
+    it("ticks no values for a filter on it", () => {
+      const query = filtered(rule("tone", "ANY"));
+
+      expect([...pickedSlugs(INDEX, query, { strip: "filter" })]).toStrictEqual(
+        [],
+      );
+    });
+
+    it("keeps a level of it, which stands for itself", () => {
+      const query = grouped("tone");
+
+      expect([...pickedSlugs(INDEX, query, { strip: "group" })]).toStrictEqual([
+        "tone",
+      ]);
+      expect(
+        toggleLevel(INDEX, query, { path: ["look", "color"], strip: "group" })
+          .grouping?.levels,
+      ).toStrictEqual(["tone", "color"]);
+    });
+
+    it("changes nothing for a tick on no path", () => {
+      const query = grouped("color");
+
+      expect(toggleFilter(INDEX, query, { path: [] })).toBe(query);
+      expect(toggleLevel(INDEX, query, { path: [], strip: "group" })).toBe(
+        query,
+      );
+    });
+  });
+
+  describe("ticking an exception to any value", () => {
+    it("takes it from the exceptions, keeping the others", () => {
+      const query = filtered(rule("color", "ANY", ["red", "blue"]));
+
+      expect(tick(query, "look/color/red").filtering?.rules).toStrictEqual([
+        rule("color", "ANY", ["blue"]),
+      ]);
+    });
+  });
 });

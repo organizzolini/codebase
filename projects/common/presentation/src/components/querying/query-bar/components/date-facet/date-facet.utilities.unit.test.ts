@@ -30,7 +30,7 @@ describe("date range utilities", () => {
         pinned: true,
       });
       expect(facet.menu).toBeUndefined();
-      expect(facet.segments?.map((segment) => segment.label)).toStrictEqual([
+      expect(facet.segments.map((segment) => segment.label)).toStrictEqual([
         "2026-03-01 – 2026-03-31",
         "Next",
         "Today",
@@ -42,7 +42,7 @@ describe("date range utilities", () => {
         navigation: { ...RANGE.navigation, isToday: true },
       });
 
-      expect(facet.segments?.map((segment) => segment.label)).toStrictEqual([
+      expect(facet.segments.map((segment) => segment.label)).toStrictEqual([
         "2026-03-01 – 2026-03-31",
         "Next",
       ]);
@@ -54,7 +54,7 @@ describe("date range utilities", () => {
         navigation: { ...RANGE.navigation, isToday: false, today },
       });
 
-      facet.segments?.find((segment) => segment.key === "today")?.onPress?.();
+      facet.segments.find((segment) => segment.key === "today")?.onPress?.();
 
       expect(today).toHaveBeenCalledExactlyOnceWith();
     });
@@ -63,23 +63,22 @@ describe("date range utilities", () => {
       const facet = toDateFacet(RANGE);
 
       facet.onPress?.();
-      facet.segments?.[1]?.onPress?.();
+      facet.segments[1]?.onPress?.();
 
       expect(RANGE.navigation.prev).toHaveBeenCalledExactlyOnceWith();
       expect(RANGE.navigation.next).toHaveBeenCalledExactlyOnceWith();
     });
 
     it("opens the date picker from the range button, and nothing when it has no picker", () => {
-      const [range] = toDateFacet(RANGE).segments ?? [];
-      const [plain] =
-        toDateFacet({ navigation: RANGE.navigation }).segments ?? [];
+      const [range] = toDateFacet(RANGE).segments;
+      const [plain] = toDateFacet({ navigation: RANGE.navigation }).segments;
 
-      expect(range?.panel).toBeTypeOf("function");
-      expect(plain?.panel).toBeUndefined();
+      expect(range.panel).toBeTypeOf("function");
+      expect(plain.panel).toBeUndefined();
 
       const close = vi.fn<() => void>();
 
-      expect(range?.panel?.(close)).toMatchObject({
+      expect(range.panel?.(close)).toMatchObject({
         props: { onClose: close, picker: RANGE.picker },
       });
     });

@@ -82,4 +82,13 @@ describe(AttributeEntry, () => {
       "shape, values",
     );
   });
+
+  it("leaves Escape to what is around it while shut", () => {
+    show(new Set());
+    fireEvent.keyDown(screen.getByRole("button", { name: "shape, values" }), {
+      key: "Escape",
+    });
+
+    expect(onToggle).not.toHaveBeenCalled();
+  });
 });

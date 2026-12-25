@@ -538,4 +538,12 @@ describe(ValuePanel, () => {
     expect(screen.getByLabelText<HTMLInputElement>("From").value).toBe("");
     expect(screen.getByLabelText<HTMLInputElement>("To").value).toBe("5");
   });
+
+  it("only says why where a new date filter would pass the limit", () => {
+    const rules = open({ valueType: "DATE" }, { limits: { filterNodes: 1 } });
+
+    expect(screen.getByText("Filter limit reached: 1 parts.")).toBeDefined();
+    expect(screen.queryByTestId("date-picker")).toBeNull();
+    expect(rules()).toBeUndefined();
+  });
 });

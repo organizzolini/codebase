@@ -241,4 +241,27 @@ describe("facet actions", () => {
       expect(tidyFilters(query)).toBe(query);
     });
   });
+
+  describe("a facet no longer there", () => {
+    it("leaves the query to every action, and only names an or", () => {
+      const place = { at: 3, strip: "filter" } as const;
+
+      expect(keepOnly(index, EMPTY, place)).toBe(EMPTY);
+      expect(removeFacet(index, EMPTY, place)).toBe(EMPTY);
+      expect(reverseLevel(EMPTY, 3)).toBe(EMPTY);
+      expect(tidyFilters(EMPTY)).toBe(EMPTY);
+      expect(joinWithOr(EMPTY, 3)).toStrictEqual({
+        either: "or-1",
+        query: EMPTY,
+      });
+    });
+
+    it("removes a level naming what is not loaded", () => {
+      const place = { at: 0, strip: "group" } as const;
+
+      expect(
+        removeFacet(index, grouped("tone"), place).grouping,
+      ).toBeUndefined();
+    });
+  });
 });

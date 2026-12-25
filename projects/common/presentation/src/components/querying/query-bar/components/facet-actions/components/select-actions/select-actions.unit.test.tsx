@@ -35,4 +35,26 @@ describe(SelectActions, () => {
 
     expect(onValueChange).toHaveBeenCalledTimes(1);
   });
+
+  it("moves up and down in a sheet", async () => {
+    const onMoveLeft = vi.fn<() => void>();
+    const onMoveRight = vi.fn<() => void>();
+    render(
+      <SelectActions
+        label="Color"
+        options={{ onMoveLeft, onMoveRight }}
+        trigger={<button type="button">Color</button>}
+        isSheet
+      />,
+    );
+
+    for (const name of ["Move up", "Move down"]) {
+      fireEvent.click(screen.getByRole("button", { name: "Color" }));
+      await screen.findByRole("menu");
+      fireEvent.click(screen.getByRole("menuitem", { name }));
+    }
+
+    expect(onMoveLeft).toHaveBeenCalledTimes(1);
+    expect(onMoveRight).toHaveBeenCalledTimes(1);
+  });
 });

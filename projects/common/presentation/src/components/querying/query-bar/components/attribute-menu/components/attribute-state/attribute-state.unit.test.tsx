@@ -64,4 +64,50 @@ describe(AttributeState, () => {
     expect(button.textContent).toBe(`${strip} found-${path.join("-")}`);
     expect(onChange.mock.lastCall?.[0][key]).toBeDefined();
   });
+
+  it("writes nothing for a tick that changes nothing", () => {
+    const onChange = vi.fn<(query: QueryState) => void>();
+    const row = {
+      attribute: {
+        isDisabled: true,
+        isFilteringRequired: false,
+        name: "texture",
+        note: "",
+        slug: "texture",
+      },
+      beneath: undefined,
+      blocked: undefined,
+      box: undefined,
+      isDisabled: true,
+      isExpanded: undefined,
+      path: ["record", "texture"],
+      place: undefined,
+      trail: undefined,
+    };
+    render(
+      <AttributeState
+        idPrefix="found"
+        index={INDEX}
+        onChange={onChange}
+        query={{ display: [], layout: "table" }}
+        search=""
+        strip="filter"
+      >
+        {({ onTick }) => (
+          <button
+            onClick={() => {
+              onTick(row);
+            }}
+            type="button"
+          >
+            tick
+          </button>
+        )}
+      </AttributeState>,
+    );
+
+    fireEvent.click(screen.getByRole("button"));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
