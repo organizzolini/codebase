@@ -1,0 +1,47 @@
+# Values for the lexico-cli ingestion Job.
+# Layered over infrastructure/helm/kubernetes-job/values/base.yaml.
+# The helm-releases command reads `chart`; the chart ignores it.
+chart: kubernetes-job
+image:
+  repository: ghcr.io/organizzolini/lexico-cli
+  # The release commit fills the tag with this project's own version, from its package.json.
+  tag: ""
+
+priorityClassName: batch-low
+
+# A retry would start the whole range again, so a failed Job stops; its log names where to start the next one.
+backoffLimit: 0
+
+# The image runs `node`; the entry file, then the step. A range's `--start` and `--end` follow the step.
+args:
+  - main.js
+  - library
+
+database: lexico_staging
+
+resources:
+  requests:
+    cpu: 250m
+    # Peaks in MiB: wiktionary 215, dictionary 335, latin-library 186, scrapers 370; over this request, library 910 and
+    # literature 1490 (a full dictionary's word cache). The node has little unreserved, so those two borrow.
+    memory: 512Mi
+  limits:
+    # Node sizes its heap from this: about 1.6 GiB, where literature needs 1 GiB.
+    memory: 3Gi
+
+env:
+  - name: LEXICO_POSTGRES_HOST
+    value: postgres-rw.organizzolini.svc.cluster.local
+  - name: LEXICO_POSTGRES_PORT
+    value: "5432"
+  - name: LEXICO_POSTGRES_DATABASE
+    value: "{{ .Values.database }}"
+  - name: LEXICO_POSTGRES_SCHEMA
+    value: lexico
+  - name: LEXICO_POSTGRES_USERNAME
+    value: lexico_username
+  - name: LEXICO_POSTGRES_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: lexico-postgres
+        key: password
