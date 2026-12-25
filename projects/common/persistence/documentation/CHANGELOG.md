@@ -1,3 +1,9 @@
+## 0.0.23 (2026-12-25)
+
+### 🚀 Features
+
+- **meanderaw,interface,persistence:** ✨ answer meanders and attributes from duckdb ([#3960](https://github.com/organizzolini/codebase/pull/3960), [#3848](https://github.com/organizzolini/codebase/issues/3848))
+
 ## 0.0.22 (2026-12-24)
 
 ### 🚀 Features

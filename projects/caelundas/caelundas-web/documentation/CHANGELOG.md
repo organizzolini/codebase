@@ -1,3 +1,9 @@
+## 0.0.92 (2026-12-25)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 tell metrics from tags by the metrics table ([#3959](https://github.com/organizzolini/codebase/pull/3959), [#3957](https://github.com/organizzolini/codebase/issues/3957))
+
 ## 0.0.91 (2026-12-24)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
