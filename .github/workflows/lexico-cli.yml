@@ -1,0 +1,90 @@
+name: 🚰 lexico-cli
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: The ingestion step to run. It writes the staging database.
+        required: true
+        type: choice
+        options:
+          - wiktionary
+          - dictionary
+          - perseus
+          - latin-library
+          - corpus-scriptorum-ecclesiasticorum-latinorum
+          - epigraphik-datenbank-clauss-slaby
+          - library
+          - literature
+      start:
+        description: >-
+          Where to start, included; empty starts at the beginning. A word (dictionary), a word or category/word
+          (wiktionary), a file path (perseus, CSEL), an author page (latin-library), a record number
+          (epigraphik-datenbank-clauss-slaby), source/author/path (library) or author/path (literature).
+        type: string
+      end:
+        description: Where to stop, included, in the same form as start; empty runs to the last one.
+        type: string
+
+permissions:
+  contents: read
+
+# One run at a time whatever the step, so no two steps ingest at once and the check below for a running Job cannot
+# race another run's install.
+concurrency:
+  group: lexico-cli
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    name: 🚰 lexico-cli
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One release for every step, so a run can find the Job an earlier one started.
+    env:
+      RELEASE: lexico-cli
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The GitHub-hosted runner ships kubectl, helm and jq, and nothing here
+      # needs a particular version of any, so none is installed or pinned.
+      - name: 🔑 Set Kubernetes Context
+        uses: azure/k8s-set-context@5f008dfddbbc9df61ba40a7aaa912c6033ba62fc # v5.0.2
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      # This workflow finishes long before its Job does. A Job that is neither complete nor failed stops the run; a
+      # finished one is cleared, with its logs, to free the release name.
+      - name: 🚧 Refuse While a Job Is Running
+        shell: bash
+        run: |
+          running=$(kubectl get jobs -n lexico -l app.kubernetes.io/instance="$RELEASE" -o json |
+            jq '[.items[] | select(any(.status.conditions[]?;
+              (.type == "Complete" or .type == "Failed") and .status == "True") | not)] | length')
+          if [ "$running" != 0 ]; then
+            echo "::error::$RELEASE still has a running Job. Wait for it, or helm uninstall $RELEASE -n lexico."
+            exit 1
+          fi
+          helm uninstall "$RELEASE" -n lexico --ignore-not-found --wait
+
+      # Inputs arrive through `env:` and jq writes them as the whole argument list, so helm never parses them and an
+      # empty bound adds none. A green run means the Job was created, not finished: the summary shows how to follow it.
+      - name: 🚀 Install lexico-cli Release
+        shell: bash
+        env:
+          STEP: ${{ inputs.step }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          jq -n '{args: ["main.js", env.STEP, ({start: env.START, end: env.END} | to_entries[]
+            | select(.value != "") | "--\(.key)=\(.value)")]}' > "$RUNNER_TEMP/lexico-cli.args.json"
+          helm install "$RELEASE" infrastructure/helm/kubernetes-job -n lexico \
+            -f infrastructure/helm/kubernetes-job/values/base.yaml \
+            -f projects/lexico/lexico-cli/infrastructure/helm-values.yaml \
+            -f "$RUNNER_TEMP/lexico-cli.args.json"
+          helm get notes "$RELEASE" -n lexico >> "$GITHUB_STEP_SUMMARY"

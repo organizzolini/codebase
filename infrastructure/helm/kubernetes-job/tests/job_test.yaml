@@ -242,6 +242,42 @@ tests:
       - failedTemplate:
           errorMessage: image.tag is required (no release of ghcr.io/organizzolini/lexico-cli yet)
 
+  - it: lexico-cli values take a step alone from the workflow
+    set:
+      args: [main.js, wiktionary]
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, wiktionary]
+
+  - it: lexico-cli values take a range from the workflow
+    set:
+      args: [main.js, dictionary, --start=a, --end=c]
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, dictionary, --start=a, --end=c]
+
+  - it: lexico-cli values take a start alone from the workflow
+    set:
+      args: [main.js, latin-library, --start=cato.html]
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: [main.js, latin-library, --start=cato.html]
+
   - it: sets no deadline unless the values give one
     template: templates/job.yaml
     asserts:
