@@ -92,6 +92,7 @@ describe(LexicoIngestionCommand, () => {
   });
 
   beforeEach(() => {
+    libraryCommand.loadSources.mockResolvedValue([]);
     vi.clearAllMocks();
     promptsMock.mockResolvedValue({ value: true });
   });
@@ -197,7 +198,7 @@ describe(LexicoIngestionCommand, () => {
       corpusScriptorumEcclesiasticorumLatinorumCommand.run,
     ).toHaveBeenCalledTimes(1);
     expect(epigraphikDatenbankClaussSlabyCommand.run).toHaveBeenCalledTimes(1);
-    expect(libraryCommand.run).toHaveBeenCalledWith([], {});
+    expect(libraryCommand.loadSources).toHaveBeenCalledWith({});
     expect(literatureCommand.run).toHaveBeenCalledWith([], {});
 
     const completionCall = logger.info.mock.calls.find(
@@ -224,6 +225,25 @@ describe(LexicoIngestionCommand, () => {
     expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
   });
 
+  it("runs literature past a source that fails to load, then fails naming each", async () => {
+    perseusCommand.run.mockRejectedValueOnce(new Error("HTTP 500"));
+    libraryCommand.loadSources.mockResolvedValueOnce(["thelatinlibrary"]);
+
+    await expect(
+      command.run([], {
+        dictionary: false,
+        library: true,
+        librarySources: true,
+        literature: true,
+        wikipedia: false,
+      }),
+    ).rejects.toThrow(
+      "Failed downloading the library sources: perseus; failed loading the library sources: thelatinlibrary",
+    );
+
+    expect(literatureCommand.run).toHaveBeenCalledWith([], {});
+  });
+
   it("runs the other sources and stages past a failed source, then fails naming each", async () => {
     perseusCommand.run.mockRejectedValueOnce(new Error("HTTP 500"));
     epigraphikDatenbankClaussSlabyCommand.run.mockRejectedValueOnce(
@@ -246,7 +266,7 @@ describe(LexicoIngestionCommand, () => {
     expect(
       corpusScriptorumEcclesiasticorumLatinorumCommand.run,
     ).toHaveBeenCalledTimes(1);
-    expect(libraryCommand.run).toHaveBeenCalledWith([], {});
+    expect(libraryCommand.loadSources).toHaveBeenCalledWith({});
     expect(literatureCommand.run).toHaveBeenCalledWith([], {});
     expect(logger.error).toHaveBeenCalledWith(
       "📥 Failed downloading a library source",
@@ -282,7 +302,7 @@ describe(LexicoIngestionCommand, () => {
     expect(dictionaryCommand.ingestAll).not.toHaveBeenCalled();
     expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
     expect(perseusCommand.run).not.toHaveBeenCalled();
-    expect(libraryCommand.run).not.toHaveBeenCalled();
+    expect(libraryCommand.loadSources).not.toHaveBeenCalled();
     expect(literatureCommand.run).not.toHaveBeenCalled();
   });
 
@@ -308,7 +328,7 @@ describe(LexicoIngestionCommand, () => {
       corpusScriptorumEcclesiasticorumLatinorumCommand.run,
     ).toHaveBeenCalledTimes(1);
     expect(epigraphikDatenbankClaussSlabyCommand.run).toHaveBeenCalledTimes(1);
-    expect(libraryCommand.run).not.toHaveBeenCalled();
+    expect(libraryCommand.loadSources).not.toHaveBeenCalled();
     expect(literatureCommand.run).toHaveBeenCalledWith([], {});
   });
 

@@ -23,8 +23,10 @@ export interface LibrarySourceProvider {
 
 /** What a provider loaded from its source. */
 export interface LoadedLibrary {
-  /** Cleared by any input that could not be read into its texts. */
-  isWhole: boolean;
+  /** Keys read but unusable: never removed, nor what nests under them. */
+  kept: Set<string>;
   /** Markdown by `<author>/<path>`, without the `.md`. */
   texts: Map<string, string>;
+  /** Inputs whose keys are unknown; any turns removal off. */
+  unreadable: Set<string>;
 }

@@ -409,9 +409,13 @@ describe("library source commands", { timeout: 60_000 }, () => {
     const load = async (provider: {
       ingest: (library: LoadedLibrary) => Promise<unknown>;
     }): Promise<Record<string, string>> => {
-      const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+      const library: LoadedLibrary = {
+        kept: new Set(),
+        texts: new Map(),
+        unreadable: new Set(),
+      };
       await provider.ingest(library);
-      expect(library.isWhole).toBe(true);
+      expect(library.unreadable.size).toBe(0);
       return Object.fromEntries(
         [...library.texts].toSorted(([left], [right]) =>
           left < right ? -1 : 1,

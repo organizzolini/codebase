@@ -242,11 +242,11 @@ describe(LatinLibraryProviderService, () => {
             authorToCollect: Author,
             cheerioApi: cheerio.CheerioAPI,
             authorUrlObject: URL,
-          ) => void;
+          ) => boolean;
         },
         "collectAuthorTexts",
       )
-      .mockImplementation(() => {});
+      .mockReturnValue(false);
 
     await (
       latinLibraryProvider as unknown as {
@@ -568,7 +568,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeWorkText({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       work,
     });
 
@@ -603,7 +603,11 @@ describe(LatinLibraryProviderService, () => {
       .fn<(...parameters: unknown[]) => unknown>()
       .mockReturnValue("# Aeneid\n\narma virumque cano") as never;
 
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
     const result = await (
       latinLibraryProvider as unknown as {
         writeWorkText: (args: {
@@ -666,7 +670,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       textFilter: undefined,
       total: 2,
       work,
@@ -724,7 +728,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       textFilter: undefined,
       total: 2,
       work,
@@ -788,7 +792,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       textFilter: "vergil/georgics",
       total: 2,
       work,
@@ -837,7 +841,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       textFilter: undefined,
       total: 2,
       work,
@@ -890,7 +894,7 @@ describe(LatinLibraryProviderService, () => {
       author,
       host: "https://www.thelatinlibrary.com/",
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       textFilter: undefined,
       total: 2,
       work,
@@ -972,11 +976,11 @@ describe(LatinLibraryProviderService, () => {
             authorToCollect: Author,
             cheerioApi: cheerio.CheerioAPI,
             authorUrlObject: URL,
-          ) => void;
+          ) => boolean;
         },
         "collectAuthorTexts",
       )
-      .mockImplementation(() => {});
+      .mockReturnValue(false);
 
     await (
       latinLibraryProvider as unknown as {
@@ -1153,11 +1157,13 @@ describe(LatinLibraryProviderService, () => {
         expandCategoryAuthors: (
           rootAuthors: Author[],
           host: string,
+          library: LoadedLibrary,
         ) => Promise<Author[]>;
       }
     ).expandCategoryAuthors(
       [categoryAuthor],
       "https://www.thelatinlibrary.com/",
+      { kept: new Set(), texts: new Map(), unreadable: new Set() },
     );
 
     expect(authors).toHaveLength(1);
@@ -1191,11 +1197,13 @@ describe(LatinLibraryProviderService, () => {
         expandCategoryAuthors: (
           rootAuthors: Author[],
           host: string,
+          library: LoadedLibrary,
         ) => Promise<Author[]>;
       }
     ).expandCategoryAuthors(
       [categoryAuthor],
       "https://www.thelatinlibrary.com/",
+      { kept: new Set(), texts: new Map(), unreadable: new Set() },
     );
 
     expect(authors).toStrictEqual([]);
@@ -1266,7 +1274,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeAuthorTexts({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       options: { author: "other" },
     });
 
@@ -1321,7 +1329,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeAuthorTexts({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       options: { author: "vergil", text: "vergil/aeneid" },
     });
 
@@ -1385,7 +1393,7 @@ describe(LatinLibraryProviderService, () => {
     ).writeAuthorTexts({
       author,
       host: "https://www.thelatinlibrary.com/",
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
     });
 
     expect(processWorkSpy).toHaveBeenCalledTimes(1);
@@ -1439,7 +1447,7 @@ describe(LatinLibraryProviderService, () => {
     ).mockResolvedValue(undefined);
 
     const authors = await latinLibraryProvider.ingest(
-      { isWhole: true, texts: new Map() },
+      { kept: new Set(), texts: new Map(), unreadable: new Set() },
       { author: "vergil" },
     );
 
@@ -1502,8 +1510,9 @@ describe(LatinLibraryProviderService, () => {
       .mockResolvedValue(undefined);
 
     await latinLibraryProvider.ingest({
-      isWhole: true,
+      kept: new Set(),
       texts: new Map(),
+      unreadable: new Set(),
     });
 
     expect(writeAuthorTextsSpy).toHaveBeenCalledTimes(2);
@@ -1567,7 +1576,7 @@ describe(LatinLibraryProviderService, () => {
     ).mockResolvedValue(undefined);
 
     await latinLibraryProvider.ingest(
-      { isWhole: true, texts: new Map() },
+      { kept: new Set(), texts: new Map(), unreadable: new Set() },
       { author: "vergil" },
     );
 
@@ -1575,13 +1584,14 @@ describe(LatinLibraryProviderService, () => {
     expect(processAuthorPageSpy).toHaveBeenCalledWith(
       expect.objectContaining({ slug: "vergil" }),
       "https://www.thelatinlibrary.com/",
+      expect.anything(),
     );
   });
 
   it.each([
     ["a work page is not stored", "aeneid.html"],
     ["a work has no source URL", undefined],
-  ])("should mark a load as not whole when %s", async (_name, sourceUrl) => {
+  ])("should keep the work's stored text when %s", async (_name, sourceUrl) => {
     latinLibraryBuilder.getTextSlug = vi
       .fn<(...parameters: unknown[]) => unknown>()
       .mockReturnValue("vergil/aeneid") as never;
@@ -1589,7 +1599,11 @@ describe(LatinLibraryProviderService, () => {
     const work = new Text();
     work.title = "Aeneid";
     work.metadata = sourceUrl === undefined ? {} : { sourceUrl };
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
 
     await (
       latinLibraryProvider as unknown as {
@@ -1605,6 +1619,6 @@ describe(LatinLibraryProviderService, () => {
       work,
     });
 
-    expect(library.isWhole).toBe(false);
+    expect(library.kept).toStrictEqual(new Set(["vergil/aeneid"]));
   });
 });

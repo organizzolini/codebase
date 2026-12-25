@@ -79,9 +79,9 @@ whose every fetch failed also fails, once it ends. They take `--start` and
 `--end`, ends included, and log each position in that form.
 Paths are compared byte by byte, and a bound need not name one.
 
-In the full `lexico-ingestion` run, a source that fails is logged, and the other
-sources and later stages still run on what is stored. The run then fails, naming
-each source that failed.
+In the full `lexico-ingestion` run, a source that fails to download or load is
+logged, and the other sources and later stages still run on what is stored. The
+run then fails, naming each source that failed.
 
 | Command                                        | Position                                                                        |
 | ---------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -114,11 +114,19 @@ saves; `literature` logs each text, and writes it whole or not at all.
 nx run lexico-cli:start:library -- --start=perseus/cicero --end=perseus/cicero0
 ```
 
+A source that `library` fails to load stores and removes nothing. The other
+sources still run, and the command then fails, naming each one that failed.
+
 `library` also removes a stored text in its range that its source no longer
-produces. It removes none of a source's texts if any of its input was missing or
-unreadable (a failed file, record or page), or if it gave no text at all, and
-none under `--text`. `--author` limits removal to that author. Stored sources
-that are incomplete therefore keep old texts until a run reads them whole.
+produces, but none under `--text`. A work page or file that is known but unusable
+(missing, blank, or an XML file cut off) keeps its stored text, and any nested
+under it. When the lost names cannot be known (an unreadable file or record, a
+category page listing no author, an author page with no works and no text, or a
+source giving no text at all), it removes none of that source's texts. The warning
+names the inputs, and removal stays off until they are fixed.
+
+`--author` limits removal to that author. It does not remove an author the source
+no longer produces at all: only a run without `--author` does.
 
 `--provider` on `library`, and every filter on `literature`, is validated: an
 unknown value fails the run. `--author` and `--text` on `library` are taken as

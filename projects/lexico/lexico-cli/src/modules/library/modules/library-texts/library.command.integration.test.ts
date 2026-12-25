@@ -29,6 +29,7 @@ import { startPostgresContainer } from "@codebase/persistence/testing";
 import {
   edcsAnswer,
   LATIN_HOST,
+  latinPage,
   librarySite,
   teiDocument,
 } from "../../../../../testing/library-sources";
@@ -52,8 +53,10 @@ const NESTED = `<TEI><titleStmt><author>Gaius Test</author><title>Big Work</titl
 
 /** Every text the fixtures below give, as positions in byte order. */
 const POSITIONS = [
+  `${CSEL}/gaius-test/cantus`,
   `${CSEL}/gaius-test/hymnus`,
   `${EDCS}/${EDCS}/roma/edcs-1`,
+  `${EDCS}/${EDCS}/roma/edcs-2`,
   `${OPEN_LATIN}/cato/agri`,
   `${OPEN_LATIN}/cato/libri/primus`,
   "perseus/gaius-test/big-work/book-1",
@@ -128,7 +131,8 @@ describe("library command", { timeout: 120_000 }, () => {
     await source("perseus", "data/a-lat1.xml", teiDocument("carmina", "Cano"));
     await source("perseus", "data/b-lat1.xml", NESTED);
     await source(CSEL, "data/a-lat1.xml", teiDocument("hymnus", "Arma virum"));
-    await source(EDCS, "chunk-0.json", edcsAnswer("EDCS-1"));
+    await source(CSEL, "data/b-lat1.xml", teiDocument("cantus", "Cano"));
+    await source(EDCS, "chunk-0.json", edcsAnswer("EDCS-1", "EDCS-2"));
     for (const [url, page] of Object.entries(librarySite())) {
       if (!url.startsWith(LATIN_HOST) || typeof page !== "string") continue;
       let at = url.slice(LATIN_HOST.length);
@@ -197,7 +201,7 @@ describe("library command", { timeout: 120_000 }, () => {
     await run();
 
     expect(positions()).toStrictEqual([
-      `${CSEL}/gaius-test/hymnus`,
+      `${CSEL}/gaius-test/cantus`,
       `${EDCS}/${EDCS}/roma/edcs-1`,
       `${OPEN_LATIN}/cato/agri`,
       "perseus/gaius-test/big-work/book-1",
@@ -258,19 +262,132 @@ describe("library command", { timeout: 120_000 }, () => {
     },
   );
 
-  it.each([
-    ["a work page", "cato/agri.html"],
-    ["an author page", "cato.html"],
-  ])("removes nothing of a source missing %s", async (_name, at) => {
+  it("fails naming a source that did not load, and stores the others", async () => {
     await stale("thelatinlibrary/gone/text");
     await dataSource
       .getRepository(LibrarySource)
-      .delete({ path: at, source: "latin-library" });
+      .delete({ path: "cato.html", source: "latin-library" });
 
-    await run();
+    await expect(run()).rejects.toThrow(
+      "Failed loading the library sources: thelatinlibrary",
+    );
 
     await expect(stored()).resolves.toContain("thelatinlibrary/gone/text");
     await expect(stored()).resolves.toContain("perseus/gaius-test/carmina");
+  });
+
+  /** Stores everything, then stores one input again as `content`. */
+  const breakInput = async (
+    name: string,
+    at: string,
+    content: null | string,
+  ): Promise<string[]> => {
+    await run();
+    const first = await contents();
+    await stale(
+      `${name === "latin-library" ? "thelatinlibrary" : name}/gone/text`,
+    );
+    await (content === null
+      ? dataSource
+          .getRepository(LibrarySource)
+          .delete({ path: at, source: name })
+      : source(name, at, content));
+    await run();
+    return first;
+  };
+
+  const tei = teiDocument("hymnus", "Arma virum");
+
+  it.each([
+    ["a blank work page", "latin-library", "cato/agri.html", ""],
+    ["a missing work page", "latin-library", "cato/agri.html", null],
+    [
+      "a Perseus file with an empty body",
+      "perseus",
+      "data/a-lat1.xml",
+      teiDocument("carmina", ""),
+    ],
+    [
+      "a cut-off Perseus file",
+      "perseus",
+      "data/b-lat1.xml",
+      NESTED.slice(0, NESTED.indexOf("<div")),
+    ],
+    [
+      "a CSEL file with an empty body",
+      CSEL,
+      "data/a-lat1.xml",
+      teiDocument("hymnus", ""),
+    ],
+    [
+      "a cut-off CSEL file",
+      CSEL,
+      "data/a-lat1.xml",
+      tei.slice(0, tei.indexOf(" virum")),
+    ],
+    [
+      "an EDCS record with no inscription",
+      EDCS,
+      "chunk-0.json",
+      edcsAnswer("EDCS-1", "EDCS-2").replace("<b>Dis</b> Manibus EDCS-1", ""),
+    ],
+  ])(
+    "keeps the texts of %s, and removes the gone",
+    async (_name, name, at, content) => {
+      const first = await breakInput(name, at, content);
+
+      await expect(contents()).resolves.toStrictEqual(first);
+    },
+  );
+
+  it.each([
+    ["a category page listing nobody", "latin-library", "misc.html", ""],
+    ["an author page with no works or text", "latin-library", "cato.html", ""],
+    [
+      "a Perseus file cut off inside its title",
+      "perseus",
+      "data/a-lat1.xml",
+      "<TEI><titleStmt><author>Gaius Test</author><title>ca",
+    ],
+    [
+      "a CSEL file cut off inside its title",
+      CSEL,
+      "data/a-lat1.xml",
+      "<TEI><titleStmt><author>Gaius Test</author><title>hym",
+    ],
+  ])(
+    "removes nothing of a source with %s",
+    async (_name, name, at, content) => {
+      await breakInput(name, at, content);
+
+      const provider = name === "latin-library" ? "thelatinlibrary" : name;
+      const left = await stored();
+      expect(left).toStrictEqual(
+        expect.arrayContaining([...POSITIONS, `${provider}/gone/text`]),
+      );
+    },
+  );
+
+  it("removes a work its author's page no longer lists", async () => {
+    await source(
+      "latin-library",
+      "cato.html",
+      latinPage("cato", "cato/agri.html", "cato/libri.html"),
+    );
+    await source("latin-library", "cato/libri.html", latinPage("libri"));
+    await run();
+    await expect(stored()).resolves.toContain(
+      "thelatinlibrary/cato/cato-libri-html",
+    );
+
+    await source(
+      "latin-library",
+      "cato.html",
+      latinPage("cato", "cato/agri.html"),
+    );
+    await run();
+
+    await expect(stored()).resolves.toStrictEqual(POSITIONS);
   });
 
   it("removes nothing of a source with no stored rows", async () => {
@@ -280,7 +397,9 @@ describe("library command", { timeout: 120_000 }, () => {
     await dataSource.query("DELETE FROM lexico.library_sources");
     await rm(path.join(directory, "data"), { recursive: true });
 
-    await run();
+    await expect(run()).rejects.toThrow(
+      `Failed loading the library sources: ${OPEN_LATIN}, thelatinlibrary`,
+    );
 
     await expect(rows()).resolves.toHaveLength(5);
   });
@@ -292,6 +411,7 @@ describe("library command", { timeout: 120_000 }, () => {
     await run({ author: "gaius-test" });
 
     await expect(stored()).resolves.toStrictEqual([
+      `${CSEL}/gaius-test/cantus`,
       `${CSEL}/gaius-test/hymnus`,
       "perseus/gaius-test/big-work/book-1",
       "perseus/gaius-test/big-work/index",
@@ -355,7 +475,9 @@ describe("library command", { timeout: 120_000 }, () => {
 
     await run({ provider: EDCS });
 
-    const [row] = await rows();
+    const [row] = await dataSource
+      .getRepository(LibraryText)
+      .find({ order: { path: "ASC" } });
     expect(row?.content).toContain("Dis Manibus EDCS-1");
     expect(row?.content).not.toContain(String.raw`\0`);
   });

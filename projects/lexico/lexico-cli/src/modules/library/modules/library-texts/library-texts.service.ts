@@ -15,6 +15,7 @@ import { LIBRARY_TEXTS_BATCH_SIZE } from "./library-texts.constants";
 import type { LibrarySourceRange } from "../library-sources/library-sources.types";
 import type {
   LibraryTextKey,
+  LibraryTextPath,
   LibraryTextsReplacement,
 } from "./library-texts.types";
 
@@ -42,27 +43,58 @@ export class LibraryTextsService {
   // 🔏 Private Methods
 
   /**
-   * The stored `<author>/<path>`s a source no longer produces. None unless it
-   * loaded whole and gave something, and none under `--text`.
+   * The stored `<author>/<path>`s a source no longer produces. None while an
+   * input is unreadable or it gave nothing, and none under `--text`.
    */
   private async findStaleTexts(
-    { isWhole, options, source }: LibraryTextsReplacement,
+    { kept, options, source, unreadable }: LibraryTextsReplacement,
     produced: ReadonlyMap<string, string>,
   ): Promise<string[]> {
-    if (!isWhole || produced.size === 0) {
+    if (unreadable.size > 0 || produced.size === 0) {
       this.logger.warn(
-        "📚 Removing no stored text, as the source gave none or did not load whole",
+        "📚 Removing no stored text of the source until its inputs are fixed",
         undefined,
-        { source },
+        {
+          inputs:
+            unreadable.size > 0 ? [...unreadable] : ["no input gave a text"],
+          source,
+        },
       );
       return [];
     }
     if (options.text) return [];
-    const stored = await this.listKeys(source);
+    const stored = await this.listPaths(source);
+    const protectedKeys = new Set(
+      [...kept].map((key) => this.storedTextService.stripNulCharacters(key)),
+    );
     return stored
       .filter(({ author }) => !options.author || author === options.author)
       .map(({ author, path }) => `${author}/${path}`)
-      .filter((text) => !produced.has(text));
+      .filter(
+        (text) => !produced.has(text) && !this.isKept(text, protectedKeys),
+      );
+  }
+
+  /** Whether the text, or a key it nests in, is one of `keys`. */
+  private isKept(text: string, keys: ReadonlySet<string>): boolean {
+    const parts = text.split("/");
+    return parts.some((_part, index) =>
+      keys.has(parts.slice(0, index + 1).join("/")),
+    );
+  }
+
+  /** A source's `<author>/<path>`s in the range, in byte order. */
+  private orderTexts(
+    source: string,
+    texts: string[],
+    range: LibrarySourceRange,
+  ): string[] {
+    return this.librarySourcesService
+      .selectRange(
+        texts.map((text) => `${source}/${text}`),
+        range,
+      )
+      .map((position) => position.slice(source.length + 1));
   }
 
   /** Deletes one batch of `<author>/<path>`s of a source. */
@@ -110,6 +142,23 @@ export class LibraryTextsService {
     return { author: text.slice(0, slash), path: text.slice(slash + 1) };
   }
 
+  /** The texts by the key stored: the same map unless a key holds a NUL. */
+  private toStoredKeys(
+    texts: ReadonlyMap<string, string>,
+  ): ReadonlyMap<string, string> {
+    for (const text of texts.keys()) {
+      if (text.includes("\0")) {
+        return new Map(
+          [...texts].map(([key, content]) => [
+            this.storedTextService.stripNulCharacters(key),
+            content,
+          ]),
+        );
+      }
+    }
+    return texts;
+  }
+
   // 🌎 Public Methods
 
   /** Whether any position of a source can fall in the range. */
@@ -124,12 +173,24 @@ export class LibraryTextsService {
     );
   }
 
-  /** The keys of every stored text, or of one source's. */
-  public async listKeys(source?: string): Promise<LibraryTextKey[]> {
-    return await this.textRepository.find({
-      select: { author: true, path: true, source: true },
-      ...(source ? { where: { source } } : {}),
-    });
+  /** The key of every stored text. */
+  public async listKeys(): Promise<LibraryTextKey[]> {
+    return await this.textRepository
+      .createQueryBuilder("text")
+      .select("text.author", "author")
+      .addSelect("text.path", "path")
+      .addSelect("text.source", "source")
+      .getRawMany<LibraryTextKey>();
+  }
+
+  /** The author and path of every stored text, or of one source's. */
+  public async listPaths(source?: string): Promise<LibraryTextPath[]> {
+    const query = this.textRepository
+      .createQueryBuilder("text")
+      .select("text.author", "author")
+      .addSelect("text.path", "path");
+    if (source) query.where("text.source = :source", { source });
+    return await query.getRawMany<LibraryTextPath>();
   }
 
   /**
@@ -150,17 +211,12 @@ export class LibraryTextsService {
    * position order, so a stopped run resumes.
    */
   public async replace(replacement: LibraryTextsReplacement): Promise<void> {
-    const { range, source, texts } = replacement;
-    const produced = new Map(
-      [...texts].map(([text, content]) => [
-        this.storedTextService.stripNulCharacters(text),
-        content,
-      ]),
-    );
+    const { range, source } = replacement;
+    const produced = this.toStoredKeys(replacement.texts);
     const stale = await this.findStaleTexts(replacement, produced);
-    const positions = this.selectRange(
+    const positions = this.orderTexts(
+      source,
       [...produced.keys(), ...stale],
-      (text) => `${source}/${text}`,
       range,
     );
     for (const batch of _.chunk(positions, LIBRARY_TEXTS_BATCH_SIZE)) {

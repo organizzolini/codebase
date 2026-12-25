@@ -98,7 +98,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    library = { isWhole: true, texts: new Map() };
+    library = { kept: new Set(), texts: new Map(), unreadable: new Set() };
   });
 
   it("resolves with its dependencies", async () => {
@@ -180,7 +180,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     expect(writtenMarkdown("edcs-4")).toBeUndefined();
     expect(writtenMarkdown("edcs-6")).toBeUndefined();
     expect(library.texts.size).toBe(5);
-    expect(library.isWhole).toBe(false);
+    expect(library.unreadable.size).toBeGreaterThan(0);
     expect(logger.warn).toHaveBeenCalledWith(
       "📄 Skipped invalid EDCS record",
       undefined,
@@ -232,7 +232,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     const authors = await provider.ingest(library);
 
     expect(library.texts.size).toBe(chunkCount * perChunk);
-    expect(library.isWhole).toBe(true);
+    expect(library.unreadable.size).toBe(0);
     expect(authors[0]?.texts).toHaveLength(1);
     expect(authors[0]?.texts[0]?.childTexts).toHaveLength(0);
   });
@@ -259,7 +259,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
       await provider.ingest(library, text === undefined ? {} : { text });
 
       expect(writtenMarkdown("edcs-1")).toContain(`** ${kept}\n`);
-      expect(library.isWhole).toBe(true);
+      expect(library.unreadable.size).toBe(0);
       expect(
         logger.warn.mock.calls.filter(
           ([message]) => message === "📄 Skipped duplicate EDCS id",
@@ -288,7 +288,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
 
     await provider.ingest(library);
 
-    expect(library.isWhole).toBe(false);
+    expect(library.unreadable.size).toBeGreaterThan(0);
     expect(logger.warn).toHaveBeenCalledWith(
       "📄 Failed reading chunk file",
       undefined,
@@ -347,7 +347,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
     const authors = await provider.ingest(library);
 
     expect(authors).toStrictEqual([]);
-    expect(library.isWhole).toBe(false);
+    expect(library.unreadable.size).toBeGreaterThan(0);
     expect(logger.error).toHaveBeenCalledTimes(1);
   });
 

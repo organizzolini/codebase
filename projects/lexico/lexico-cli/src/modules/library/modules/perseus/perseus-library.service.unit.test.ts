@@ -232,7 +232,7 @@ describe(PerseusLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map<string, Author>(),
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       xmlPath: "/virtual/perseus/aeneid.xml",
     });
 
@@ -282,7 +282,7 @@ describe(PerseusLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap: new Map<string, Author>(),
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       options: { author: "other" },
       xmlPath: "/virtual/perseus/aeneid.xml",
     });
@@ -341,14 +341,14 @@ describe(PerseusLibraryService, () => {
       }
     ).processSourceXmlFile({
       authorsMap,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       xmlPath: "phi0959/phi006/perseus-lat2/source.xml",
     });
 
     expect(addSourceTextForAuthorSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         authorSlug: "vergil",
-        library: { isWhole: true, texts: new Map() },
+        library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
         rawTitle: "Aeneid",
         relativeSourcePath: "phi0959/phi006/perseus-lat2/source.xml",
         titleSlug: "aeneid",
@@ -384,7 +384,7 @@ describe(PerseusLibraryService, () => {
     ).processPerseusFile({
       authorsMap: new Map<string, Author>(),
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       total: 2,
       xmlPath: "/virtual/perseus/aeneid.xml",
     });
@@ -437,7 +437,7 @@ describe(PerseusLibraryService, () => {
     ).processPerseusFile({
       authorsMap: new Map<string, Author>(),
       index: 1,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       total: 2,
       xmlPath: "/virtual/perseus/bad.xml",
     });
@@ -486,7 +486,11 @@ describe(PerseusLibraryService, () => {
         });
       },
     );
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
 
     (
       perseusLibraryProvider as unknown as {
@@ -550,7 +554,7 @@ describe(PerseusLibraryService, () => {
       $: cheerio.load("<TEI><body /></TEI>", { xml: true }),
       author,
       authorSlug: "vergil",
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       metadata: { publisher: "Publisher" },
       rawTitle: "Aeneid",
       relativeSourcePath: "perseus/aeneid.xml",
@@ -597,8 +601,9 @@ describe(PerseusLibraryService, () => {
     });
 
     const authors = await perseusLibraryProvider.ingest({
-      isWhole: true,
+      kept: new Set(),
       texts: new Map(),
+      unreadable: new Set(),
     });
 
     expect(authors).toHaveLength(1);
@@ -633,7 +638,7 @@ describe(PerseusLibraryService, () => {
       .mockResolvedValue(undefined);
 
     await perseusLibraryProvider.ingest(
-      { isWhole: true, texts: new Map() },
+      { kept: new Set(), texts: new Map(), unreadable: new Set() },
       { author: "vergil" },
     );
 
@@ -652,10 +657,14 @@ describe(PerseusLibraryService, () => {
   ])("should mark a load with %s as not whole", async (_name, paths) => {
     librarySources.listPaths.mockResolvedValueOnce(paths);
     librarySources.readContent.mockRejectedValueOnce(new Error("gone"));
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
 
     await perseusLibraryProvider.ingest(library);
 
-    expect(library.isWhole).toBe(false);
+    expect(library.unreadable.size).toBeGreaterThan(0);
   });
 });

@@ -9,14 +9,19 @@ export interface LibraryTextKey {
   source: string;
 }
 
+/** A stored text's key within its source. */
+export type LibraryTextPath = Omit<LibraryTextKey, "source">;
+
 /** One source as a run loaded it, to replace its rows. */
 export interface LibraryTextsReplacement {
-  /** Whether every input was read, so a missing text is really gone. */
-  isWhole: boolean;
+  /** Keys read but unusable: never removed, nor what nests under them. */
+  kept: ReadonlySet<string>;
   /** The run's `--author` and `--text`, which leave other texts alone. */
   options: { author?: string; text?: string };
   range: LibrarySourceRange;
   source: string;
   /** Markdown by `<author>/<path>`. */
   texts: ReadonlyMap<string, string>;
+  /** Inputs whose keys are unknown; any turns removal off. */
+  unreadable: ReadonlySet<string>;
 }

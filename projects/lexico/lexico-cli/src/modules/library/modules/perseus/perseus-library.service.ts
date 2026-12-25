@@ -145,6 +145,13 @@ export class PerseusLibraryService {
       filesToWrite,
       rawTitle,
     });
+    // No usable text: whatever it gave before stays.
+    if (filesToWrite.length === 0) {
+      library.kept.add(path.posix.join(authorSlug, titleSlug));
+      this.logger.warn("📜 Skipping empty or invalid text", undefined, {
+        relativeSourcePath,
+      });
+    }
     for (const file of filesToWrite) {
       const fm = { ...frontmatterObject, title: file.title };
       library.texts.set(
@@ -256,6 +263,7 @@ export class PerseusLibraryService {
    */
   private async loadSourceXmlFile(args: { xmlPath: string }): Promise<{
     $: cheerio.CheerioAPI;
+    isHalfNamed: boolean;
     rawAuthor: string;
     rawTitle: string;
   }> {
@@ -267,7 +275,12 @@ export class PerseusLibraryService {
     const $ = cheerio.load(xmlContent, { xml: true });
     const rawAuthor = $("titleStmt author").first().text().trim();
     const rawTitle = $("titleStmt title").first().text().trim();
-    return { $, rawAuthor, rawTitle };
+    const isTruncated = this.libraryService.isTruncated(xmlContent);
+    // Truncated before its names end, a name may be half read.
+    const isHalfNamed = isTruncated && !xmlContent.includes("</titleStmt>");
+    // A truncated body is not text to store.
+    if (isTruncated) $("body").remove();
+    return { $, isHalfNamed, rawAuthor, rawTitle };
   }
 
   /**
@@ -297,7 +310,7 @@ export class PerseusLibraryService {
         xmlPath,
       });
     } catch (error) {
-      library.isWhole = false;
+      library.unreadable.add(xmlPath);
       this.logger.warn("📜 Failed processing", undefined, {
         reason: String(error),
         xmlPath,
@@ -315,11 +328,10 @@ export class PerseusLibraryService {
     xmlPath: string;
   }): Promise<void> {
     const { authorsMap, library, options, xmlPath } = args;
-    const { $, rawAuthor, rawTitle } = await this.loadSourceXmlFile({
-      xmlPath,
-    });
-    if (!rawAuthor || !rawTitle) {
-      library.isWhole = false;
+    const { $, isHalfNamed, rawAuthor, rawTitle } =
+      await this.loadSourceXmlFile({ xmlPath });
+    if (!rawAuthor || !rawTitle || isHalfNamed) {
+      library.unreadable.add(xmlPath);
       this.logger.warn("🏷️ Missing metadata in file", undefined, { xmlPath });
       return;
     }
@@ -358,7 +370,7 @@ export class PerseusLibraryService {
     this.logger.info("🗂️ Ingesting Perseus from the stored files");
     const xmlPaths = await this.collectSourceXmlPaths();
     if (xmlPaths.length === 0) {
-      library.isWhole = false;
+      library.unreadable.add("no stored XML file");
       return [];
     }
     const authorsMap = new Map<string, Author>();

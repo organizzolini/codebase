@@ -92,7 +92,7 @@ describe(LibraryCommand, () => {
   beforeEach(() => {
     resetCommandTestHarness({ unstubGlobals: false });
     libraryTexts.coversSource.mockReturnValue(true);
-    libraryTexts.listKeys.mockImplementation(
+    libraryTexts.listPaths.mockImplementation(
       async (source) =>
         await Promise.resolve(
           KEYS.filter((key) => source === undefined || key.source === source),
@@ -242,7 +242,11 @@ describe(LibraryCommand, () => {
   it("should store what a provider loaded and log completion", async () => {
     await processProvider(providerPerseus, { author: "vergil" });
 
-    const empty: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const empty: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
 
     expect(providerPerseus.ingest).toHaveBeenCalledWith(empty, {
       author: "vergil",
@@ -410,7 +414,7 @@ describe(LibraryCommand, () => {
     beforeEach(() => {
       promptsMock.mockReset();
       libraryTexts.coversSource.mockReturnValue(true);
-      libraryTexts.listKeys.mockResolvedValue([]);
+      libraryTexts.listPaths.mockResolvedValue([]);
       setStandardInputTerminal(false);
     });
 
@@ -470,6 +474,17 @@ describe(LibraryCommand, () => {
         thelatinlibrary: [{}],
       });
       expect(promptsMock).not.toHaveBeenCalled();
+      expect(libraryTexts.listPaths).not.toHaveBeenCalled();
+    });
+
+    it("fails naming every provider that failed, after running them all", async () => {
+      for (const provider of providers) {
+        vi.mocked(provider.ingest).mockRejectedValueOnce(new Error("down"));
+      }
+
+      await expect(runLibrary()).rejects.toThrow(
+        "Failed loading the library sources: perseus, thelatinlibrary",
+      );
     });
 
     it("prompts for the provider, author and text a terminal run leaves out", async () => {

@@ -182,6 +182,59 @@ describe("literature command", { timeout: 60_000 }, () => {
     await expect(dataSource.getRepository(Line).count()).resolves.toBe(8);
   });
 
+  /** Ingests `a/x` as two lines, then stores it again as `content`. */
+  const rewrite = async (content: string): Promise<void> => {
+    await run({ text: "a/x" });
+    await dataSource
+      .getRepository(LibraryText)
+      .update({ author: "a", path: "x" }, { content });
+    await run({ text: "a/x" });
+  };
+
+  /** Each line's text and its tokens, in order. */
+  const reading = async (): Promise<[string, string[]][]> => {
+    const lines = await dataSource.getRepository(Line).find({
+      loadEagerRelations: false,
+      order: { index: "ASC", tokens: { index: "ASC" } },
+      relations: { tokens: true },
+    });
+    return lines.map((line) => [
+      line.data.trim(),
+      line.tokens.map((token) => token.data.trim()).filter(Boolean),
+    ]);
+  };
+
+  it("drops the lines and tokens past the new end of a shrunk text", async () => {
+    await rewrite("**1** arma\n");
+
+    await expect(reading()).resolves.toStrictEqual([["arma", ["arma"]]]);
+    await expect(dataSource.getRepository(Token).count()).resolves.toBe(1);
+  });
+
+  it("keeps the lines of a text that parses to none", async () => {
+    await rewrite("# a/x\n");
+
+    await expect(reading()).resolves.toHaveLength(2);
+  });
+
+  it("keeps the old lines of a shrunk text that fails", async () => {
+    await run({ text: "a/x" });
+    const before = await reading();
+    vi.spyOn(
+      application.get(LiteratureAttributesService, { strict: false }),
+      "countTokens",
+    ).mockImplementationOnce(() => {
+      throw new Error("failed");
+    });
+    await dataSource
+      .getRepository(LibraryText)
+      .update({ author: "a", path: "x" }, { content: "**1** arma\n" });
+
+    await run({ text: "a/x" });
+
+    await expect(reading()).resolves.toStrictEqual(before);
+  });
+
   it("leaves the same tables when stopped and run again from its last position", async () => {
     await run();
     const whole = await literature();

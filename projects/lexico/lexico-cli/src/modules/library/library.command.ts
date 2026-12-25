@@ -86,7 +86,7 @@ export class LibraryCommand extends CommandRunner {
   private async getAuthorChoices(
     provider?: string,
   ): Promise<CommandOptionChoice[]> {
-    const keys = await this.libraryTextsService.listKeys(provider);
+    const keys = await this.libraryTextsService.listPaths(provider);
     const authors = [...new Set(keys.map((key) => key.author))].toSorted();
     return authors.map((a) => ({ title: a, value: a }));
   }
@@ -106,7 +106,7 @@ export class LibraryCommand extends CommandRunner {
     provider?: string,
     authorSlug?: string,
   ): Promise<CommandOptionChoice[]> {
-    const keys = await this.libraryTextsService.listKeys(provider);
+    const keys = await this.libraryTextsService.listPaths(provider);
     const filtered = authorSlug
       ? keys.filter((key) => key.author === authorSlug)
       : keys;
@@ -139,24 +139,22 @@ export class LibraryCommand extends CommandRunner {
         });
     const author =
       this.optionsService.getOptionText(options.author) ??
-      (await this.optionsService.selectChoice({
-        choices: await this.getAuthorChoices(providerName),
-        message: "Select the author",
-        noSelectionTitle: "All",
-      }));
+      (await this.selectStored("Select the author", async () =>
+        this.getAuthorChoices(providerName),
+      ));
     const text =
       this.optionsService.getOptionText(options.text) ??
-      (await this.optionsService.selectChoice({
-        choices: await this.getTextChoices(providerName, author),
-        message: "Select the text",
-        noSelectionTitle: "All",
-      }));
+      (await this.selectStored("Select the text", async () =>
+        this.getTextChoices(providerName, author),
+      ));
     return { author, providerName, text };
   }
 
   /**
    * Loads one source, then stores what it loaded. A source that fails to load
    * stores and removes nothing; a failed save stops the run.
+   *
+   * @returns Whether it failed to load.
    */
   private async processProvider(args: {
     current: number;
@@ -164,13 +162,17 @@ export class LibraryCommand extends CommandRunner {
     provider: LibrarySourceProvider;
     range: LibrarySourceRange;
     total: number;
-  }): Promise<void> {
+  }): Promise<boolean> {
     const { current, ingestOptions, provider, range, total } = args;
     const providerName = provider.name;
     this.logger.info("🏛️ Starting ingestion for provider", undefined, {
       providerName,
     });
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
     try {
       await provider.ingest(library, ingestOptions);
     } catch (error: unknown) {
@@ -181,7 +183,7 @@ export class LibraryCommand extends CommandRunner {
         { providerName },
       );
       await fs.appendFile(this.logFilePath, logLine);
-      return;
+      return true;
     }
     await this.libraryTextsService.replace({
       ...library,
@@ -196,9 +198,71 @@ export class LibraryCommand extends CommandRunner {
       providerName,
       total,
     });
+    return false;
+  }
+
+  /**
+   * Asks for one of the stored choices, listing them only for a terminal.
+   */
+  private async selectStored(
+    message: string,
+    listChoices: () => Promise<CommandOptionChoice[]>,
+  ): Promise<string | undefined> {
+    if (!this.optionsService.isInteractiveTerminal()) return undefined;
+    return this.optionsService.selectChoice({
+      choices: await listChoices(),
+      message,
+      noSelectionTitle: "All",
+    });
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Loads and stores each chosen source, going past one that fails to load.
+   *
+   * @returns The names of the sources that failed to load.
+   */
+  public async loadSources(options: LibraryCommandOptions): Promise<string[]> {
+    this.logger.info("📚 Starting library ingestion");
+    this.logger.info("⚙️ Parsed command options", undefined, { options });
+    const startTime = performance.now();
+
+    const { author, providerName, text } =
+      await this.parseIngestOptions(options);
+
+    const { filteredProviders, ingestOptions } = this.buildIngestParameters(
+      author,
+      providerName,
+      text,
+    );
+    const range: LibrarySourceRange = {
+      ...(options.end ? { end: options.end } : {}),
+      ...(options.start ? { start: options.start } : {}),
+    };
+    // In byte order of name, as positions are.
+    const sources = filteredProviders
+      .filter((p) => this.libraryTextsService.coversSource(p.name, range))
+      .toSorted((left, right) => (left.name < right.name ? -1 : 1));
+    const failed: string[] = [];
+    for (const [index, provider] of sources.entries()) {
+      const isFailed = await this.processProvider({
+        current: index + 1,
+        ingestOptions,
+        provider,
+        range,
+        total: sources.length,
+      });
+      if (isFailed) failed.push(provider.name);
+    }
+
+    const endTime = performance.now();
+    const duration = ((endTime - startTime) / 1000).toFixed(2);
+    this.logger.info("📚 Ingested library", undefined, {
+      durationSeconds: duration,
+    });
+    return failed;
+  }
 
   /**
    * Passes the `--author` text through to `run`, which takes it as-is since
@@ -256,45 +320,18 @@ export class LibraryCommand extends CommandRunner {
 
   /**
    * Orchestrates provider execution with optional author/text scoping and progress logging.
+   *
+   * @throws After every source, naming those that failed to load.
    */
   async run(
     _arguments: string[],
     options: LibraryCommandOptions,
   ): Promise<void> {
-    this.logger.info("📚 Starting library ingestion");
-    this.logger.info("⚙️ Parsed command options", undefined, { options });
-    const startTime = performance.now();
-
-    const { author, providerName, text } =
-      await this.parseIngestOptions(options);
-
-    const { filteredProviders, ingestOptions } = this.buildIngestParameters(
-      author,
-      providerName,
-      text,
-    );
-    const range: LibrarySourceRange = {
-      ...(options.end ? { end: options.end } : {}),
-      ...(options.start ? { start: options.start } : {}),
-    };
-    // In byte order of name, as positions are.
-    const sources = filteredProviders
-      .filter((p) => this.libraryTextsService.coversSource(p.name, range))
-      .toSorted((left, right) => (left.name < right.name ? -1 : 1));
-    for (const [index, provider] of sources.entries()) {
-      await this.processProvider({
-        current: index + 1,
-        ingestOptions,
-        provider,
-        range,
-        total: sources.length,
-      });
+    const failed = await this.loadSources(options);
+    if (failed.length > 0) {
+      throw new Error(
+        `Failed loading the library sources: ${failed.join(", ")}`,
+      );
     }
-
-    const endTime = performance.now();
-    const duration = ((endTime - startTime) / 1000).toFixed(2);
-    this.logger.info("📚 Ingested library", undefined, {
-      durationSeconds: duration,
-    });
   }
 }

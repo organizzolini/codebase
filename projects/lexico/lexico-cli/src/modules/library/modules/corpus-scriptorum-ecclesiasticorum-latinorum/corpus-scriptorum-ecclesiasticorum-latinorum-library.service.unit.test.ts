@@ -504,7 +504,7 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     ).processSourceXmlFile({
       authorsMap: new Map(),
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       options: undefined,
       totalFiles: 1,
       xmlPath: "/tmp/csel/aeneid.xml",
@@ -539,7 +539,7 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     ).processSourceXmlFile({
       authorsMap: new Map(),
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       options: undefined,
       totalFiles: 1,
       xmlPath: "/tmp/csel/aeneid.xml",
@@ -624,7 +624,7 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     ).processSourceXmlFile({
       authorsMap: new Map(),
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       options: undefined,
       totalFiles: 2,
       xmlPath: "/tmp/csel/aeneid.xml",
@@ -711,7 +711,7 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     ).processSourceXmlFile({
       authorsMap: new Map(),
       index: 0,
-      library: { isWhole: true, texts: new Map() },
+      library: { kept: new Set(), texts: new Map(), unreadable: new Set() },
       options: undefined,
       totalFiles: 1,
       xmlPath: "/tmp/csel/aeneid.xml",
@@ -727,7 +727,11 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
   });
 
   it("should return false from addSourceTextForAuthor when no paragraphs are extracted", () => {
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
     const author = new Author();
     author.slug = "vergil";
     author.texts = [];
@@ -772,7 +776,11 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
   });
 
   it("should write source text for author", () => {
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
     const author = new Author();
     author.slug = "vergil";
     author.texts = [];
@@ -848,8 +856,9 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
 
     const authors =
       await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest({
-        isWhole: true,
+        kept: new Set(),
         texts: new Map(),
+        unreadable: new Set(),
       });
 
     expect(authors).toHaveLength(1);
@@ -866,8 +875,9 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
 
     const authors =
       await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest({
-        isWhole: true,
+        kept: new Set(),
         texts: new Map(),
+        unreadable: new Set(),
       });
 
     expect(authors).toStrictEqual([]);
@@ -902,8 +912,9 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
 
     const authors =
       await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest({
-        isWhole: true,
+        kept: new Set(),
         texts: new Map(),
+        unreadable: new Set(),
       });
 
     expect(processSourceXmlFileSpy).toHaveBeenCalledTimes(1);
@@ -923,12 +934,16 @@ describe(CorpusScriptorumEcclesiasticorumLatinorumLibraryService, () => {
     } else {
       librarySources.readContent.mockResolvedValueOnce(xml);
     }
-    const library: LoadedLibrary = { isWhole: true, texts: new Map() };
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
 
     await corpusScriptorumEcclesiasticorumLatinorumLibraryProvider.ingest(
       library,
     );
 
-    expect(library.isWhole).toBe(false);
+    expect(library.unreadable.size).toBeGreaterThan(0);
   });
 });

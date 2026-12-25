@@ -77,9 +77,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     if (!run.booksMap.has(province)) {
       this.addBookText(run, province, bookSlug);
     }
-    const key = path.posix
-      .join(authorSlug, bookSlug, `${titleSlug}.md`)
-      .slice(0, -".md".length);
+    const key = this.toKey(authorSlug, province, id);
     // Under `--text` the last record wins, as it did.
     if (!options?.text && library.texts.has(key)) {
       this.logger.warn("📄 Skipped duplicate EDCS id", undefined, {
@@ -139,14 +137,16 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     const object = record.obj;
     const id = object["edcs-id"] || object.edcsId || "";
     const province = object.provinz || "Unknown Province";
-    const text = object.inschriften[0]?.[0];
-    if (!text) return;
-    let cleanedText = text;
+    let cleanedText = object.inschriften[0]?.[0] ?? "";
     let previousText: string;
     do {
       previousText = cleanedText;
       cleanedText = cleanedText.replaceAll(/<[^>]*>?/gm, "");
     } while (cleanedText !== previousText);
+    if (!cleanedText.trim()) {
+      run.library.kept.add(this.toKey(run.authorSlug, province, id));
+      return;
+    }
     run.records++;
     const attributes = this.buildEdcsAttributes(object, province);
     for (const [key, value] of Object.entries(attributes)) {
@@ -189,7 +189,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
           this.processEdcsRecord(parsed.data, run);
           continue;
         }
-        run.library.isWhole = false;
+        run.library.unreadable.add(`${file} record ${recordIndex}`);
         this.logger.warn("📄 Skipped invalid EDCS record", undefined, {
           file,
           index: recordIndex,
@@ -203,7 +203,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
         total,
       });
     } catch (error) {
-      run.library.isWhole = false;
+      run.library.unreadable.add(file);
       this.logger.warn("📄 Failed reading chunk file", undefined, {
         file,
         reason: String(error),
@@ -264,6 +264,13 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     );
   }
 
+  /** An inscription's `<author>/<province>/<id>`. */
+  private toKey(authorSlug: string, province: string, id: string): string {
+    return path.posix
+      .join(authorSlug, _.kebabCase(province), `${_.kebabCase(id)}.md`)
+      .slice(0, -".md".length);
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -280,7 +287,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     if (options?.author && authorSlug !== options.author) return [];
     const chunkFiles = await this.readSourceChunkFiles();
     if (chunkFiles.length === 0) {
-      library.isWhole = false;
+      library.unreadable.add("no stored chunk");
       return [];
     }
     const author = this.createSourceAuthor(

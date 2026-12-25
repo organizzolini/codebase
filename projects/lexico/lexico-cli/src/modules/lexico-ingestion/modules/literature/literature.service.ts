@@ -7,6 +7,7 @@ import _ from "lodash";
 import { remark } from "remark";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
+import { MoreThanOrEqual } from "typeorm";
 import YAML from "yaml";
 
 import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
@@ -368,7 +369,7 @@ export class LiteratureService {
     return textEntity;
   }
   /**
-   * Upsert and fetch lines for literature ingestion.
+   * Upsert and fetch lines for literature ingestion, deleting what is past a shrunk text or line.
    */
   private async upsertAndFetchLines(
     lineEntities: QueryDeepPartialEntity<Line>[],
@@ -376,6 +377,13 @@ export class LiteratureService {
     manager: EntityManager,
   ): Promise<Line[]> {
     const lines = manager.getRepository(Line);
+    // A shrunk text's old last lines go, with their tokens; never all of them.
+    if (lineEntities.length > 0) {
+      await lines.delete({
+        index: MoreThanOrEqual(lineEntities.length),
+        text: { id: text.id },
+      });
+    }
     // In turn: a transaction has one connection.
     for (const chunk of _.chunk(lineEntities, DEFAULT_LINE_CHUNK_SIZE)) {
       await lines.upsert(chunk, {
@@ -383,12 +391,22 @@ export class LiteratureService {
         skipUpdateIfNoValuesChanged: true,
       });
     }
-    return lines.find({
+    const savedLines = await lines.find({
       loadEagerRelations: false,
       order: { index: "ASC" },
       select: { data: true, id: true, index: true },
       where: { text: { id: text.id } },
     });
+    const pastEnds = savedLines.map((line) => ({
+      index: MoreThanOrEqual(
+        line.data.match(TOKEN_SEGMENT_PATTERN)?.length ?? 0,
+      ),
+      line: { id: line.id },
+    }));
+    for (const chunk of _.chunk(pastEnds, DEFAULT_LINE_CHUNK_SIZE)) {
+      await manager.getRepository(Token).delete(chunk);
+    }
+    return savedLines;
   }
   /**
    * Upsert tokens for literature ingestion.

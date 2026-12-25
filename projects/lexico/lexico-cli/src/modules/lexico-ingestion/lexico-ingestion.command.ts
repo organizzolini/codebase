@@ -57,11 +57,17 @@ export class LexicoIngestionCommand extends CommandRunner {
    *
    * @throws Naming the library sources that failed to download.
    */
-  private assertDownloaded(failedSources: string[]): void {
-    if (failedSources.length > 0) {
-      throw new Error(
-        `Failed downloading the library sources: ${failedSources.join(", ")}`,
+  private assertSources(downloads: string[], loads: string[]): void {
+    const failures = [
+      { names: downloads, step: "downloading" },
+      { names: loads, step: "loading" },
+    ]
+      .filter(({ names }) => names.length > 0)
+      .map(
+        ({ names, step }) => `${step} the library sources: ${names.join(", ")}`,
       );
+    if (failures.length > 0) {
+      throw new Error(`Failed ${failures.join("; failed ")}`);
     }
   }
 
@@ -96,15 +102,17 @@ export class LexicoIngestionCommand extends CommandRunner {
       this.logger.info("📝 Parsing library into markdown", undefined, {
         step: step++,
       });
-      await this.libraryCommand.run([], {});
     }
+    const failedLoads = options.library
+      ? await this.libraryCommand.loadSources({})
+      : [];
 
     if (options.literature) {
       this.logger.info("📜 Ingesting literature texts", undefined, { step });
       await this.literatureCommand.run([], {});
     }
 
-    this.assertDownloaded(failedSources);
+    this.assertSources(failedSources, failedLoads);
   }
 
   /**

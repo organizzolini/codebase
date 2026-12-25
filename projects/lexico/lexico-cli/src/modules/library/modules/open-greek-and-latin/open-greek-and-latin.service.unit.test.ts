@@ -38,12 +38,16 @@ describe(OpenGreekAndLatinService, () => {
     [{ author: "livy" }, ["livy/preface"]],
     [{ text: "ennius/libri/primus" }, ["ennius/libri/primus"]],
   ])("loads the markdown of %o", async (options, texts) => {
-    const library = { isWhole: true, texts: new Map<string, string>() };
+    const library = {
+      kept: new Set<string>(),
+      texts: new Map<string, string>(),
+      unreadable: new Set<string>(),
+    };
 
     await service.ingest(library, options);
 
     expect([...library.texts.keys()].toSorted()).toStrictEqual(texts);
     expect(library.texts.get(texts[0] ?? "")).toBe(`${texts[0]}.md`);
-    expect(library.isWhole).toBe(true);
+    expect(library.unreadable.size).toBe(0);
   });
 });

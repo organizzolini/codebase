@@ -60,7 +60,10 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
       rawTitle,
       relativeSourcePath,
     });
-    if (!markdown) return false;
+    if (!markdown) {
+      library.kept.add(`${authorSlug}/${titleSlug}`);
+      return false;
+    }
     library.texts.set(`${authorSlug}/${titleSlug}`, markdown);
     return true;
   }
@@ -269,8 +272,16 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
       xmlPath,
     );
     const $ = cheerio.load(xmlContent, { xml: true });
-    // Not a TEI file: whatever text it gave before cannot be read from it.
-    if ($("titleStmt").length === 0) library.isWhole = false;
+    const isTruncated = this.libraryService.isTruncated(xmlContent);
+    // Not TEI, or truncated before its names: its key cannot be known.
+    if (
+      $("titleStmt").length === 0 ||
+      (isTruncated && !xmlContent.includes("</titleStmt>"))
+    ) {
+      library.unreadable.add(xmlPath);
+    }
+    // A truncated body is not text to store.
+    if (isTruncated) $("body").remove();
     const resolved = this.resolveSourceXmlMetadata({
       $,
       options,
@@ -326,7 +337,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
       }
       this.logSourceProgress({ index, totalFiles, xmlPath });
     } catch (error) {
-      library.isWhole = false;
+      library.unreadable.add(xmlPath);
       this.logger.warn("📜 Failed processing", undefined, {
         reason: String(error),
         xmlPath,
@@ -384,7 +395,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumLibraryService {
 
     const xmlPaths = await this.collectSourceXmlPaths();
     if (xmlPaths.length === 0) {
-      library.isWhole = false;
+      library.unreadable.add("no stored XML file");
       return [];
     }
 
