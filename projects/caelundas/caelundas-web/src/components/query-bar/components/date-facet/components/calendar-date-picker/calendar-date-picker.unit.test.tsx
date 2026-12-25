@@ -46,13 +46,13 @@ describe(CalendarDatePicker, () => {
     expect(onClose).toHaveBeenCalledExactlyOnceWith();
   });
 
-  it("hides the modes its layout cannot show", () => {
+  it("hides the modes smaller than the smallest", () => {
     render(
       <CalendarDatePicker
-        layout="calendar-month"
         onApply={() => {}}
         onClose={() => {}}
         range={RANGE}
+        smallest="month"
         timeZone="UTC"
       />,
     );

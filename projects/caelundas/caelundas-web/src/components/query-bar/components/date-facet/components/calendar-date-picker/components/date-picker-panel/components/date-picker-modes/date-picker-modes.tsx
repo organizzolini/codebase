@@ -3,23 +3,22 @@ import { Button } from "@codebase/presentation";
 import { useCalendarDatePicker } from "../../hooks/use-calendar-date-picker/use-calendar-date-picker";
 import { DATE_PICKER_MODES } from "../../hooks/use-calendar-date-picker/use-calendar-date-picker.constants";
 
-import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type { DatePickerMode } from "../../../../calendar-date-picker.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The mode picked, the layout, and the handler for another mode.
+ * The mode picked, the smallest offered, and the handler for another mode.
  */
 export interface DatePickerModesProperties {
   className?: string;
-  /**
-   * The layout whose modes show; all when absent.
-   */
-  layout?: LayoutName | undefined;
   mode: DatePickerMode;
   onModeChange: (mode: DatePickerMode) => void;
+  /**
+   * The smallest mode shown; all when absent.
+   */
+  smallest?: DatePickerMode | undefined;
 }
 
 // 🧩 Component
@@ -30,13 +29,13 @@ export interface DatePickerModesProperties {
 export function DatePickerModes(
   properties: Readonly<DatePickerModesProperties>,
 ): ReactNode {
-  const { className, layout = "table", mode, onModeChange } = properties;
+  const { className, mode, onModeChange, smallest } = properties;
 
   // 🪝 Hooks
   const { listOfferedModes } = useCalendarDatePicker();
 
   // 🏗 Setup
-  const offered = listOfferedModes(layout);
+  const offered = listOfferedModes(smallest);
   const options = DATE_PICKER_MODES.filter((option) =>
     offered.includes(option.id),
   );

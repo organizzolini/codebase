@@ -1,22 +1,11 @@
-import { DAY_MILLISECONDS } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.constants";
-import {
-  addCalendarDays,
-  getLayoutDays,
-} from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { LAYOUT_LABELS } from "../../../../../../../../hooks/use-layout-parameters/layout-names.constants";
-
 import {
   DATE_PICKER_MODES,
-  LAYOUT_UNITS,
+  DAY_MILLISECONDS,
   MODE_MONTHS,
   MODE_RANKS,
   MONTH_LABELS,
 } from "./use-calendar-date-picker.constants";
 
-import type {
-  LayoutName,
-  TimelineScale,
-} from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,
@@ -28,7 +17,7 @@ import type { UseCalendarDatePickerResult } from "./use-calendar-date-picker.typ
 // 🧩 Hook
 
 /**
- * Gives the date picker's periods, grids and labels: what a range, a layout and a mode say.
+ * Gives the date picker's periods, grids and labels: what a range and a mode say.
  */
 export function useCalendarDatePicker(): UseCalendarDatePickerResult {
   // 🪝 Hooks
@@ -45,14 +34,12 @@ export function useCalendarDatePicker(): UseCalendarDatePickerResult {
     formatGridCursor,
     formatMonthCursor,
     formatRange,
-    formatWeekLabel,
     getGridCursor,
-    getLayoutHint,
     getMonthCursor,
     getPeriod,
-    getPickerRange,
     getRangeMode,
-    isGridMode,
+    getSmallestHint,
+    getToday,
     listOfferedModes,
     listPeriodCells,
     listWeekCells,
@@ -65,6 +52,13 @@ export function useCalendarDatePicker(): UseCalendarDatePickerResult {
 }
 
 // 🔏 Private Functions
+
+/**
+ * The day a number of days after one, or before it for a negative number.
+ */
+function addDays(day: string, count: number): string {
+  return toDay(toUtc(day) + count * DAY_MILLISECONDS);
+}
 
 /**
  * How many days a range holds, both ends included.
@@ -123,22 +117,6 @@ function getGridCursor(mode: GridMode, range: DateRangeValue): number {
 }
 
 /**
- * What a layout that shows one unit says of a longer span: it opens on the start.
- */
-function getLayoutHint(
-  layout: LayoutName,
-  mode: DatePickerMode,
-): string | undefined {
-  const unit = LAYOUT_UNITS[layout];
-
-  if (unit === undefined || MODE_RANKS[mode] <= MODE_RANKS[unit]) {
-    return undefined;
-  }
-
-  return `The ${LAYOUT_LABELS[layout].toLowerCase()} view shows the ${unit} of the start.`;
-}
-
-/**
  * The first of the month a range starts in, where the week grid opens.
  */
 function getMonthCursor(range: DateRangeValue): string {
@@ -173,7 +151,7 @@ function getPeriod(
   offset = 0,
 ): DateRangeValue {
   if (mode === "day") {
-    const shifted = addCalendarDays(day, offset);
+    const shifted = addDays(day, offset);
 
     return { from: shifted, to: shifted };
   }
@@ -181,37 +159,12 @@ function getPeriod(
   if (mode === "week") {
     // Weeks start on Sunday, as the calendar draws them.
     const weekday = new Date(toUtc(day)).getUTCDay();
-    const sunday = addCalendarDays(day, offset * 7 - weekday);
+    const sunday = addDays(day, offset * 7 - weekday);
 
-    return { from: sunday, to: addCalendarDays(sunday, 6) };
+    return { from: sunday, to: addDays(sunday, 6) };
   }
 
   return getMonthSpan(day, MODE_MONTHS[mode], offset);
-}
-
-/**
- * The days a layout shows now, which the picker opens on: the month layout's own month, not its leading and trailing days.
- */
-function getPickerRange(
-  layout: LayoutName,
-  anchor: Date,
-  options: Readonly<{
-    lastDay?: string | undefined;
-    scale?: TimelineScale | undefined;
-  }>,
-): DateRangeValue {
-  const day = toDay(anchor.getTime());
-
-  if (layout === "calendar-month") {
-    return getPeriod("month", day);
-  }
-
-  const { visible } = getLayoutDays(layout, anchor, options);
-
-  return {
-    from: toDay(visible.start.getTime()),
-    to: toDay(visible.end.getTime() - DAY_MILLISECONDS),
-  };
 }
 
 /**
@@ -230,17 +183,32 @@ function getRangeMode(range: DateRangeValue): DatePickerMode {
 }
 
 /**
- * Whether a mode picks by a grid of cells rather than by days.
+ * What a longer span than the smallest period says: only its start shows.
  */
-function isGridMode(mode: DatePickerMode): mode is GridMode {
-  return mode !== "day" && mode !== "week";
+function getSmallestHint(
+  smallest: DatePickerMode | undefined,
+  mode: DatePickerMode,
+): string | undefined {
+  if (smallest === undefined || MODE_RANKS[mode] <= MODE_RANKS[smallest]) {
+    return undefined;
+  }
+
+  return `Only the ${smallest} of the start is shown.`;
 }
 
 /**
- * The modes a layout can show: none finer than the unit it draws.
+ * Today's `YYYY-MM-DD` day in a zone.
  */
-function listOfferedModes(layout: LayoutName): DatePickerMode[] {
-  const minimum = MODE_RANKS[LAYOUT_UNITS[layout] ?? "day"];
+function getToday(timeZone: string): string {
+  // Canadian English writes dates in ISO order.
+  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+}
+
+/**
+ * The modes offered: none smaller than the smallest period.
+ */
+function listOfferedModes(smallest?: DatePickerMode): DatePickerMode[] {
+  const minimum = MODE_RANKS[smallest ?? "day"];
   const modes: DatePickerMode[] = [];
 
   for (const option of DATE_PICKER_MODES) {
@@ -291,17 +259,20 @@ function listWeekCells(cursor: string): PeriodCell[] {
 
   while (week.from <= last) {
     cells.push({ label: formatWeekLabel(week), range: week });
-    week = getPeriod("week", addCalendarDays(week.from, 7));
+    week = getPeriod("week", addDays(week.from, 7));
   }
 
   return cells;
 }
 
 /**
- * The mode a layout keeps: the one asked for, or the smallest it offers.
+ * The mode kept: the one asked for, or the smallest offered.
  */
-function resolveMode(mode: DatePickerMode, layout: LayoutName): DatePickerMode {
-  const offered = listOfferedModes(layout);
+function resolveMode(
+  mode: DatePickerMode,
+  smallest?: DatePickerMode,
+): DatePickerMode {
+  const offered = listOfferedModes(smallest);
 
   return offered.includes(mode) ? mode : (offered[0] ?? "day");
 }

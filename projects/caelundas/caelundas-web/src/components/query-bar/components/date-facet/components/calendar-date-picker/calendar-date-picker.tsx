@@ -20,12 +20,12 @@ export interface CalendarDatePickerProperties extends CalendarDatePickerBinding 
 // 🧩 Component
 
 /**
- * Renders the picker of the layout's days, every pick applying at once, over whatever the date range holds beneath it.
+ * Renders the picker of days, every pick applying at once, over whatever the date range holds beneath it.
  */
 export function CalendarDatePicker(
   properties: Readonly<CalendarDatePickerProperties>,
 ): ReactNode {
-  const { children, className, layout, onApply, onClose, range, timeZone } =
+  const { children, className, onApply, onClose, range, smallest, timeZone } =
     properties;
 
   // 🪝 Hooks
@@ -45,10 +45,10 @@ export function CalendarDatePicker(
       data-testid="calendar-date-picker"
     >
       <DatePickerPanel
-        layout={layout}
         onApply={onApply}
         onClose={onClose}
         range={range}
+        smallest={smallest}
         timeZone={timeZone}
       />
       {children}

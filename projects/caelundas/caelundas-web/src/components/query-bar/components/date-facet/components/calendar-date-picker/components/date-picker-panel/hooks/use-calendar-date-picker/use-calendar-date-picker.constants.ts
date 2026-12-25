@@ -1,9 +1,10 @@
-import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type { DatePickerMode } from "../../../../calendar-date-picker.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+export const DAY_MILLISECONDS = 86_400_000;
 
 /** The modes, finest first, as the picker's strip lists them. */
 export const DATE_PICKER_MODES: readonly {
@@ -15,15 +16,6 @@ export const DATE_PICKER_MODES: readonly {
   { id: "month", label: "Month" },
   { id: "year", label: "Year" },
 ];
-
-/** The unit a layout draws from the start date. */
-export const LAYOUT_UNITS: Readonly<
-  Partial<Record<LayoutName, DatePickerMode>>
-> = {
-  "calendar-day": "day",
-  "calendar-month": "month",
-  "calendar-week": "week",
-};
 
 /** The modes' sizes, finest first, to compare them. */
 export const MODE_RANKS: Readonly<Record<DatePickerMode, number>> = {

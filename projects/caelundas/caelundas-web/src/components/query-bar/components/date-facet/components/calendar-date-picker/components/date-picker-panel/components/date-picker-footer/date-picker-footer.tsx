@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 export interface DatePickerFooterProperties {
   className?: string;
   /**
-   * Muted text on what a layout shows of a longer span.
+   * Muted text on what shows of a longer span.
    */
   hint?: string | undefined;
   onToday: () => void;

@@ -38,12 +38,12 @@ describe(DatePickerModes, () => {
     ).toBe("true");
   });
 
-  it("lists only the modes a layout can show", () => {
+  it("lists no mode smaller than the smallest", () => {
     render(
       <DatePickerModes
-        layout="calendar-month"
         mode="month"
         onModeChange={() => {}}
+        smallest="month"
       />,
     );
 

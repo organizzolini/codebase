@@ -2,7 +2,6 @@ import type {
   CalendarDatePickerBinding,
   DateRangeValue,
 } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
-import type { UseCalendarDatePickerResult } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker.types";
 import type { FilterDateRange } from "../../../../../query-bar/components/date-facet/date-facet.types";
 import type {
   LayoutName,
@@ -19,7 +18,6 @@ import type { ReactNode } from "react";
 export type CreateDatePicker = (
   context: Readonly<{
     anchor: Date;
-    dates: Pick<UseCalendarDatePickerResult, "getPickerRange">;
     lastDay?: string | undefined;
     layout: LayoutName;
     onRangeChange?: ((range: DateRangeValue) => void) | undefined;

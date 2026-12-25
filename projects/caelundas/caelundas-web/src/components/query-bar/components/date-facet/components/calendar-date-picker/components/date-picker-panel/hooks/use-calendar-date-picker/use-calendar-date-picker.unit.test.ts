@@ -1,25 +1,22 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useCalendarDatePicker } from "./use-calendar-date-picker";
 
 // A Tuesday, so weeks, months and years all start before it.
 const TODAY = "2026-11-24";
-const ANCHOR = new Date(Date.UTC(2026, 10, 24, 12));
 
 const {
   countRangeDays,
   formatGridCursor,
   formatMonthCursor,
   formatRange,
-  formatWeekLabel,
   getGridCursor,
-  getLayoutHint,
   getMonthCursor,
   getPeriod,
-  getPickerRange,
   getRangeMode,
-  isGridMode,
+  getSmallestHint,
+  getToday,
   listOfferedModes,
   listPeriodCells,
   listWeekCells,
@@ -31,6 +28,10 @@ const {
 } = renderHook(() => useCalendarDatePicker()).result.current;
 
 describe(useCalendarDatePicker, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useCalendarDatePicker());
 
@@ -39,14 +40,12 @@ describe(useCalendarDatePicker, () => {
       formatGridCursor: expect.any(Function),
       formatMonthCursor: expect.any(Function),
       formatRange: expect.any(Function),
-      formatWeekLabel: expect.any(Function),
       getGridCursor: expect.any(Function),
-      getLayoutHint: expect.any(Function),
       getMonthCursor: expect.any(Function),
       getPeriod: expect.any(Function),
-      getPickerRange: expect.any(Function),
       getRangeMode: expect.any(Function),
-      isGridMode: expect.any(Function),
+      getSmallestHint: expect.any(Function),
+      getToday: expect.any(Function),
       listOfferedModes: expect.any(Function),
       listPeriodCells: expect.any(Function),
       listWeekCells: expect.any(Function),
@@ -111,12 +110,6 @@ describe(useCalendarDatePicker, () => {
       expect(shiftGridCursor("month", 2026, 1)).toBe(2027);
       expect(shiftGridCursor("year", 2016, -1)).toBe(2004);
     });
-
-    it("tells grid modes from day modes", () => {
-      expect(isGridMode("month")).toBe(true);
-      expect(isGridMode("week")).toBe(false);
-      expect(isGridMode("day")).toBe(false);
-    });
   });
 
   describe("ranges as text and dates", () => {
@@ -134,94 +127,58 @@ describe(useCalendarDatePicker, () => {
       );
     });
 
+    it("names today's day where the zone is", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-01T03:00:00.000Z"));
+
+      expect(getToday("UTC")).toBe("2026-03-01");
+      expect(getToday("America/New_York")).toBe("2026-02-28");
+    });
+
     it("reads days as local dates and back", () => {
       expect(toLocalDay(toLocalDate("2026-03-01"))).toBe("2026-03-01");
       expect(toLocalDate("2026-03-01").getMonth()).toBe(2);
     });
   });
 
-  describe("the days a view shows", () => {
-    it("opens on the days each view shows now", () => {
-      expect(
-        getPickerRange("table", ANCHOR, { lastDay: "2026-12-23" }),
-      ).toStrictEqual({ from: TODAY, to: "2026-12-23" });
-      expect(getPickerRange("table", ANCHOR, {})).toStrictEqual({
-        from: "2026-11-01",
-        to: "2026-11-30",
-      });
-      expect(getPickerRange("calendar-month", ANCHOR, {})).toStrictEqual({
-        from: "2026-11-01",
-        to: "2026-11-30",
-      });
-      expect(getPickerRange("calendar-week", ANCHOR, {})).toStrictEqual({
-        from: "2026-11-22",
-        to: "2026-11-28",
-      });
-      expect(getPickerRange("calendar-day", ANCHOR, {})).toStrictEqual({
-        from: TODAY,
-        to: TODAY,
-      });
-      expect(
-        getPickerRange("timeline", ANCHOR, { scale: "week" }),
-      ).toStrictEqual({
-        from: "2026-11-22",
-        to: "2026-11-28",
-      });
-    });
-  });
-
-  describe("layout rule", () => {
-    it("offers every mode to the day, table and timeline layouts", () => {
-      const all = ["day", "week", "month", "year"];
-
-      expect(listOfferedModes("calendar-day")).toStrictEqual(all);
-      expect(listOfferedModes("table")).toStrictEqual(all);
-      expect(listOfferedModes("charts")).toStrictEqual(all);
-      expect(listOfferedModes("totals")).toStrictEqual(all);
-      expect(listOfferedModes("timeline")).toStrictEqual(all);
-    });
-
-    it("drops the modes finer than the week and month layouts", () => {
-      expect(listOfferedModes("calendar-week")).toStrictEqual([
+  describe("the smallest period", () => {
+    it("offers every mode without one", () => {
+      expect(listOfferedModes()).toStrictEqual([
+        "day",
         "week",
         "month",
         "year",
       ]);
-      expect(listOfferedModes("calendar-month")).toStrictEqual([
-        "month",
-        "year",
-      ]);
+    });
+
+    it("drops the modes smaller than it", () => {
+      expect(listOfferedModes("week")).toStrictEqual(["week", "month", "year"]);
+      expect(listOfferedModes("month")).toStrictEqual(["month", "year"]);
     });
 
     it("falls back to the smallest offered mode", () => {
-      expect(resolveMode("day", "calendar-month")).toBe("month");
-      expect(resolveMode("day", "calendar-week")).toBe("week");
-      expect(resolveMode("year", "calendar-month")).toBe("year");
-      expect(resolveMode("day", "table")).toBe("day");
+      expect(resolveMode("day", "month")).toBe("month");
+      expect(resolveMode("day", "week")).toBe("week");
+      expect(resolveMode("year", "month")).toBe("year");
+      expect(resolveMode("day")).toBe("day");
     });
 
-    it("says a layout shows the unit of the start of a longer span", () => {
-      expect(getLayoutHint("calendar-month", "year")).toBe(
-        "The month view shows the month of the start.",
+    it("says only the smallest period of the start shows of a longer one", () => {
+      expect(getSmallestHint("month", "year")).toBe(
+        "Only the month of the start is shown.",
       );
-      expect(getLayoutHint("calendar-week", "month")).toBe(
-        "The week view shows the week of the start.",
+      expect(getSmallestHint("week", "month")).toBe(
+        "Only the week of the start is shown.",
       );
-      expect(getLayoutHint("calendar-month", "month")).toBeUndefined();
-      expect(getLayoutHint("table", "year")).toBeUndefined();
+      expect(getSmallestHint("day", "week")).toBe(
+        "Only the day of the start is shown.",
+      );
+      expect(getSmallestHint("month", "month")).toBeUndefined();
+      expect(getSmallestHint(undefined, "year")).toBeUndefined();
     });
   });
 
   describe("week pills", () => {
-    it("labels a week as a compact range", () => {
-      expect(formatWeekLabel({ from: "2026-11-22", to: "2026-11-28" })).toBe(
-        "Nov 22 – 28",
-      );
-      expect(formatWeekLabel({ from: "2026-11-29", to: "2026-12-05" })).toBe(
-        "Nov 29 – Dec 5",
-      );
-    });
-
     it("lists every week touching the month, Sunday to Saturday", () => {
       const labels = listWeekCells("2026-11-01").map((cell) => cell.label);
 

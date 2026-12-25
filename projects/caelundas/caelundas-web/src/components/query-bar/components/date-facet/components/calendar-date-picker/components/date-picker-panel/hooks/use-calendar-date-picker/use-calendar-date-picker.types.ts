@@ -1,8 +1,4 @@
 import type {
-  LayoutName,
-  TimelineScale,
-} from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
-import type {
   DatePickerMode,
   DateRangeValue,
   GridMode,
@@ -32,20 +28,9 @@ export interface UseCalendarDatePickerResult {
    */
   formatRange: (range: DateRangeValue) => string;
   /**
-   * A week as a compact range, such as `Nov 22 – 28`.
-   */
-  formatWeekLabel: (range: DateRangeValue) => string;
-  /**
    * The cursor a grid opens at for a range.
    */
   getGridCursor: (mode: GridMode, range: DateRangeValue) => number;
-  /**
-   * What a layout showing one unit says of a longer span.
-   */
-  getLayoutHint: (
-    layout: LayoutName,
-    mode: DatePickerMode,
-  ) => string | undefined;
   /**
    * The first of the month a range starts in.
    */
@@ -59,28 +44,24 @@ export interface UseCalendarDatePickerResult {
     offset?: number,
   ) => DateRangeValue;
   /**
-   * The days a layout shows now, which the picker opens on.
-   */
-  getPickerRange: (
-    layout: LayoutName,
-    anchor: Date,
-    options: Readonly<{
-      lastDay?: string | undefined;
-      scale?: TimelineScale | undefined;
-    }>,
-  ) => DateRangeValue;
-  /**
    * The finest mode whose span a range is, the day mode when it is none.
    */
   getRangeMode: (range: DateRangeValue) => DatePickerMode;
   /**
-   * Whether a mode picks by a grid of cells, not days.
+   * What a span longer than the smallest period says.
    */
-  isGridMode: (mode: DatePickerMode) => mode is GridMode;
+  getSmallestHint: (
+    smallest: DatePickerMode | undefined,
+    mode: DatePickerMode,
+  ) => string | undefined;
   /**
-   * The modes a layout can show: none finer than its unit.
+   * Today's `YYYY-MM-DD` day in a zone.
    */
-  listOfferedModes: (layout: LayoutName) => DatePickerMode[];
+  getToday: (timeZone: string) => string;
+  /**
+   * The modes offered: none smaller than the smallest.
+   */
+  listOfferedModes: (smallest?: DatePickerMode) => DatePickerMode[];
   /**
    * The cells of the month or year grid at a cursor.
    */
@@ -90,9 +71,12 @@ export interface UseCalendarDatePickerResult {
    */
   listWeekCells: (cursor: string) => PeriodCell[];
   /**
-   * The mode a layout keeps: the one asked for, or the smallest.
+   * The mode kept: the one asked for, or the smallest.
    */
-  resolveMode: (mode: DatePickerMode, layout: LayoutName) => DatePickerMode;
+  resolveMode: (
+    mode: DatePickerMode,
+    smallest?: DatePickerMode,
+  ) => DatePickerMode;
   /**
    * Where the arrows move a grid's cursor.
    */

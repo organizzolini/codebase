@@ -2,16 +2,12 @@ import { useState } from "react";
 
 import { Calendar } from "@codebase/presentation";
 
-import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-
 import { DatePickerFooter } from "./components/date-picker-footer/date-picker-footer";
 import { DatePickerModes } from "./components/date-picker-modes/date-picker-modes";
 import { DatePickerPeriods } from "./components/date-picker-periods/date-picker-periods";
 import { DatePickerWeeks } from "./components/date-picker-weeks/date-picker-weeks";
 import { useCalendarDatePicker } from "./hooks/use-calendar-date-picker/use-calendar-date-picker";
-import { LAYOUT_UNITS } from "./hooks/use-calendar-date-picker/use-calendar-date-picker.constants";
 
-import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,
@@ -21,17 +17,17 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The range, zone, layout and handlers.
+ * The range, zone, smallest period and handlers.
  */
 export interface DatePickerPanelProperties {
   className?: string;
-  /**
-   * The layout limiting what is offered; none when absent.
-   */
-  layout?: LayoutName | undefined;
   onApply: (range: DateRangeValue) => void;
   onClose: () => void;
   range: DateRangeValue;
+  /**
+   * The smallest period offered; every mode when absent.
+   */
+  smallest?: DatePickerMode | undefined;
   timeZone: string;
 }
 
@@ -43,27 +39,19 @@ export interface DatePickerPanelProperties {
 export function DatePickerPanel(
   properties: Readonly<DatePickerPanelProperties>,
 ): ReactNode {
-  const {
-    className,
-    layout = "table",
-    onApply,
-    onClose,
-    range,
-    timeZone,
-  } = properties;
+  const { className, onApply, onClose, range, smallest, timeZone } = properties;
 
   // 🪝 Hooks
-  const { formatCalendarDate } = useCalendarDays();
   const picker = useCalendarDatePicker();
   const [pickedMode, setPickedMode] = useState<DatePickerMode>(() =>
     picker.getRangeMode(range),
   );
   const [pending, setPending] = useState<string | undefined>();
   const [month, setMonth] = useState(() => picker.toLocalDate(range.from));
-  const [today] = useState(() => formatCalendarDate(new Date(), timeZone));
+  const [today] = useState(() => picker.getToday(timeZone));
 
   // 🏗 Setup
-  const mode = picker.resolveMode(pickedMode, layout);
+  const mode = picker.resolveMode(pickedMode, smallest);
 
   // 💪 Handlers
   const handleCommit = (next: DateRangeValue): void => {
@@ -74,8 +62,8 @@ export function DatePickerPanel(
   const handleDayClick = (date: Date): void => {
     const day = picker.toLocalDay(date);
 
-    // A calendar draws one period, so a day names it and no range follows.
-    if (LAYOUT_UNITS[layout] !== undefined) {
+    // With a smallest period, a day names it and no range follows.
+    if (smallest !== undefined) {
       handleCommit({ from: day, to: day });
     } else if (pending === undefined) {
       setPending(day);
@@ -104,9 +92,9 @@ export function DatePickerPanel(
       <div className="flex w-full max-w-full min-w-0 flex-col items-center gap-2 p-2 md:w-[30rem]">
         <DatePickerModes
           className="flex flex-wrap justify-center gap-1"
-          layout={layout}
           mode={mode}
           onModeChange={handleModeChange}
+          smallest={smallest}
         />
         {mode === "day" ? (
           <Calendar
@@ -140,7 +128,7 @@ export function DatePickerPanel(
       </div>
       <DatePickerFooter
         className="flex flex-wrap items-center justify-between gap-2 border-t p-2"
-        hint={picker.getLayoutHint(layout, mode)}
+        hint={picker.getSmallestHint(smallest, mode)}
         onToday={() => {
           handleCommit(picker.getPeriod(mode, today));
         }}

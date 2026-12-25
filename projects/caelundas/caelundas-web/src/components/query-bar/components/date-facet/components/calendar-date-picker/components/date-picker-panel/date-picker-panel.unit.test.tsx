@@ -3,13 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DatePickerPanel } from "./date-picker-panel";
 
-import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
-import type { DateRangeValue } from "../../calendar-date-picker.types";
+import type {
+  DatePickerMode,
+  DateRangeValue,
+} from "../../calendar-date-picker.types";
 
 const RANGE = { from: "2026-11-24", to: "2026-12-23" };
 
 /** Renders the panel, handing back the Apply and close handlers. */
-function renderPanel(layout?: LayoutName): {
+function renderPanel(smallest?: DatePickerMode): {
   onApply: (range: DateRangeValue) => void;
   onClose: () => void;
 } {
@@ -18,10 +20,10 @@ function renderPanel(layout?: LayoutName): {
 
   render(
     <DatePickerPanel
-      layout={layout}
       onApply={onApply}
       onClose={onClose}
       range={RANGE}
+      smallest={smallest}
       timeZone="UTC"
     />,
   );
@@ -115,8 +117,8 @@ describe(DatePickerPanel, () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("goes to the day clicked and closes in the day layout", () => {
-    const { onApply, onClose } = renderPanel("calendar-day");
+  it("picks the day clicked alone and closes when a day is the smallest", () => {
+    const { onApply, onClose } = renderPanel("day");
 
     fireEvent.click(
       screen.getByRole("button", { name: /November 9th, 2026/u }),
@@ -176,8 +178,8 @@ describe(DatePickerPanel, () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("offers neither Day nor Week in the month layout, and says what it shows", () => {
-    renderPanel("calendar-month");
+  it("offers neither Day nor Week past a month, and says what shows", () => {
+    renderPanel("month");
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Week" })).toBeNull();
@@ -191,21 +193,14 @@ describe(DatePickerPanel, () => {
     fireEvent.click(screen.getByRole("button", { name: "Year" }));
 
     expect(
-      screen.getByText("The month view shows the month of the start."),
+      screen.getByText("Only the month of the start is shown."),
     ).toBeDefined();
   });
 
-  it("offers Week pills but no Day in the week layout", () => {
-    renderPanel("calendar-week");
+  it("offers Week pills but no Day past a week", () => {
+    renderPanel("week");
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.getByTestId("date-picker-weeks")).toBeDefined();
-  });
-
-  it("offers the full range picker in the skyfield layout", () => {
-    renderPanel("skyfield");
-
-    expect(screen.getByRole("button", { name: "Day" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Month" })).toBeDefined();
   });
 });

@@ -1,17 +1,15 @@
-import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
-
 // 🏷️ Types
 
 /**
  * What the date range's picker takes.
  */
 export interface CalendarDatePickerBinding {
-  /**
-   * The layout shown, which limits the modes offered.
-   */
-  layout?: LayoutName | undefined;
   onApply: (range: DateRangeValue) => void;
   range: DateRangeValue;
+  /**
+   * The smallest period offered, which a click on a day then picks alone.
+   */
+  smallest?: DatePickerMode | undefined;
   timeZone: string;
 }
 

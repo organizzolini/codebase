@@ -62,8 +62,8 @@ describe(DateFacet, () => {
     expect(onClose).toHaveBeenCalledExactlyOnceWith();
   });
 
-  it("hides the modes its layout cannot show", () => {
-    renderPanel({ picker: { ...PICKER, layout: "calendar-month" } });
+  it("hides the modes smaller than the smallest", () => {
+    renderPanel({ picker: { ...PICKER, smallest: "month" } });
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Half-year" })).toBeNull();
