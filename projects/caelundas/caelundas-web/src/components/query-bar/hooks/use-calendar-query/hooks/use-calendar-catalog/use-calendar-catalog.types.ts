@@ -16,8 +16,6 @@ import type {
 
 /** What the catalog is built from. */
 export interface CalendarCatalogSources {
-  /** The Sort menu's tree: the attribute fields under their headings. */
-  attributes: readonly QueryCatalogOption[];
   /** Whether the grouping leaves a period before to compare with. */
   comparable?: boolean | undefined;
   /** Every attribute field with all its values, offered or not. */
@@ -32,6 +30,8 @@ export interface CalendarCatalogSources {
   selectable: readonly QueryCatalogOption[];
   /** What is selected: a metric layout's metrics, or the table's columns and attributes. */
   selected?: readonly string[] | undefined;
+  /** The Sort menu's tree: the attribute fields under their headings. */
+  sortFields: readonly QueryCatalogOption[];
   /** The link's sort, whose fields are listed even where not offered. */
   sorting?: readonly SortLevelInput[] | undefined;
 }

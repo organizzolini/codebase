@@ -301,7 +301,7 @@ describe("the query bar", () => {
         const value = await findRow("Zany");
 
         await waitFor(() => {
-          expect(value.querySelector("svg")).not.toBeNull();
+          expect(value.querySelector(".lucide-cat")).not.toBeNull();
         });
       },
     );
@@ -315,11 +315,11 @@ describe("the query bar", () => {
       );
 
       await expect(findMonthEvents(/./u)).resolves.not.toHaveLength(0);
-      expect(
-        screen
-          .getAllByTestId("calendar-group-pill")
-          .some((pill) => pill.textContent.includes("Zany")),
-      ).toBe(true);
+      const pill = screen
+        .getAllByTestId("calendar-group-pill")
+        .find((candidate) => candidate.textContent.includes("Zany"));
+
+      expect(pill?.querySelector(".lucide-cat")).toBeInstanceOf(SVGElement);
     });
   });
 });

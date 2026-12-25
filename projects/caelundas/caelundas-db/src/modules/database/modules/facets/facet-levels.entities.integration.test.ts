@@ -143,6 +143,12 @@ describe("the three attribute levels", () => {
       `select e.name || ' ' || a."key" as line from calendar_events e join calendar_event_attributes l on l.calendar_event_id = e.id join attributes a on a.id = l.attribute_id order by 1`,
     );
 
+  /** The stored words this migration rewrites. */
+  const wordLines = async (): Promise<string[]> =>
+    lines(
+      `select concat_ws('|', source, slug, name, icon, note) as line from (select 'measure' as source, slug, name, icon, note from measures union all select 'metric', slug, name, icon, note from metrics union all select 'attribute', slug, name, '-', note from attributes where "key" = 'temporality_progressive') as words where slug like 'unique-%' or slug = 'progressive' order by 1`,
+    );
+
   const viewNames = async (): Promise<string[]> =>
     lines(
       `select table_schema || '.' || table_name as line from information_schema.views where table_name in ('tags', 'tag_edges', 'tag_trees', 'calendar_event_tags') order by 1`,
@@ -179,6 +185,9 @@ describe("the three attribute levels", () => {
     await addAttribute("temporality_progressive", "Progressive", {
       parentKey: "temporality",
     });
+    await query(
+      `update attributes set note = 'Progressing; its tags say how long.' where "key" = 'temporality_progressive'`,
+    );
 
     for (const [subtype] of TYPE_BY_SUBTYPE) {
       await addEvent(subtype, [`event-type_${subtype}`, "body_mars"]);
@@ -195,6 +204,7 @@ describe("the three attribute levels", () => {
   let oldAttributes: string[];
   let oldLinks: string[];
   let oldBySubtype: Record<string, string[]>;
+  let oldWords: string[];
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
@@ -242,11 +252,24 @@ describe("the three attribute levels", () => {
     );
   });
 
+  it("fails naming an attribute left without a parent", async () => {
+    expect.hasAssertions();
+
+    await addAttribute("stray", "Stray");
+
+    await expect(database.dataSource.runMigrations()).rejects.toThrow(
+      "attributes with no parent: stray",
+    );
+
+    await query(`delete from attributes where "key" = 'stray'`);
+  });
+
   it("gives every event one Event Type and one Event Subtype, under the same events", async () => {
     expect.hasAssertions();
 
     oldAttributes = await attributeLines();
     oldLinks = await linkLines();
+    oldWords = await wordLines();
     oldBySubtype = {};
     for (const [subtype] of TYPE_BY_SUBTYPE) {
       oldBySubtype[subtype] = await eventsUnder(`event-type_${subtype}`);
@@ -338,6 +361,18 @@ describe("the three attribute levels", () => {
     await expect(eventsUnder("root_event")).resolves.toHaveLength(19);
   });
 
+  it("renames the stored words from tags to attributes", async () => {
+    expect.hasAssertions();
+
+    await expect(wordLines()).resolves.toStrictEqual([
+      "attribute|progressive|Progressive|-|Progressing; its attributes say how long.",
+      "measure|unique-attributes|Unique attributes|tags|The different attributes events carry directly, each counted once.",
+      "measure|unique-names|Unique names|fingerprint|The different event names, each counted once.",
+      "metric|unique-attributes|Unique attributes|tags|How many different attributes the events carry.",
+      "metric|unique-names|Unique names|fingerprint|How many different event names there are.",
+    ]);
+  });
+
   it("leaves none of the eight old views", async () => {
     expect.hasAssertions();
 
@@ -351,6 +386,7 @@ describe("the three attribute levels", () => {
 
     await expect(attributeLines()).resolves.toStrictEqual(oldAttributes);
     await expect(linkLines()).resolves.toStrictEqual(oldLinks);
+    await expect(wordLines()).resolves.toStrictEqual(oldWords);
     await expect(viewNames()).resolves.toStrictEqual(
       ["caelundas", "caelundas_analytical"]
         .flatMap((schema) => OLD_VIEWS.map((view) => `${schema}.${view}`))

@@ -921,12 +921,7 @@ function measureMetric(
 
       break;
     }
-    case "unique-names": {
-      value = new Set(events.map((event) => event.name)).size;
-
-      break;
-    }
-    case "unique-tags": {
+    case "unique-attributes": {
       const unique = new Set<string>();
 
       for (const event of events) {
@@ -938,6 +933,11 @@ function measureMetric(
       }
 
       value = unique.size;
+
+      break;
+    }
+    case "unique-names": {
+      value = new Set(events.map((event) => event.name)).size;
 
       break;
     }

@@ -146,7 +146,7 @@ describe("use-metric-catalog utilities", () => {
       expect(CATALOG.defaults.totals).toStrictEqual([
         "events",
         "unique-names",
-        "unique-tags",
+        "unique-attributes",
         "days-with-events",
         "duration",
         "average-duration",

@@ -3,7 +3,6 @@ import { DEFAULT_COLUMN_IDS } from "../../../layouts/components/layout-sections/
 import { SORT_LOOKS, SORT_OPTIONS } from "../../query-string.constants";
 
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
-import type { EventFieldFragment } from "../../../calendar-frame/events-api.types";
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { EventGroupField } from "../../hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -12,34 +11,25 @@ import type { EventFieldLook, EventFieldOption } from "./select-strip.types";
 // 🌎 Public Functions
 
 /**
- * The event fields a menu offers, each by the answer's name: those the site draws first, in its order.
+ * The event fields a menu offers, by the answer's names: only those the site draws and so can read.
  */
 export function listEventFieldOptions(
   fields: readonly EventGroupField[],
   looks: readonly EventFieldLook[],
   flag: "isSelectable" | "isSortable",
 ): EventFieldOption[] {
-  const answered = new Map<string, EventFieldFragment>();
+  const names = new Map<string, string>();
 
   for (const { eventField } of fields) {
-    if (eventField?.[flag]) answered.set(eventField.slug, eventField);
+    if (eventField?.[flag]) names.set(eventField.slug, eventField.name);
   }
 
-  const drawn = new Map(looks);
   const options: EventFieldOption[] = [];
 
-  for (const slug of new Set([...drawn.keys(), ...answered.keys()])) {
-    const field = answered.get(slug);
+  for (const [slug, look] of looks) {
+    const name = names.get(slug);
 
-    if (field === undefined) continue;
-
-    options.push({
-      icon: field.icon ?? "text",
-      note: field.note ?? "",
-      ...drawn.get(slug),
-      name: field.name,
-      slug,
-    });
+    if (name !== undefined) options.push({ ...look, name, slug });
   }
 
   return options;

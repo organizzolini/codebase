@@ -533,14 +533,17 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   "Attribute order" sort. A `group` or `sort` that does not parse is a bad link,
   and the API refuses a name it does not know.
 - **Date groups.** The Start and End folders each list the periods of an
-  event's time. The site lists neither them nor the columns: `toFacets` makes one
-  date group of each grouping step the answer gives a `DATE` row (Century, Decade,
-  Year, Month, Week, Day, Weekday and Hour), under the answer's names and in its
-  order, and the Select and Sort menus offer the rows the answer marks selectable
-  or sortable (Start, End and Duration). The site keeps only how they are drawn
-  (`DERIVED_PERIOD_ICONS`, `DERIVED_PERIOD_DESCRIPTIONS`, `EVENT_TIME_LOOKS`,
-  `COLUMN_LOOKS`, `SORT_LOOKS`, `PERIOD_FILTERS`, `DERIVED_KEY_FORMATS`), keyed by
-  slug or period, with a fallback for one it does not know. A start period keeps
+  event's time. Names and order of the date groups come from the answer, as do the
+  names of the event columns, but the site offers only the periods and event columns
+  it has code to read. `toFacets` makes one date group of each grouping step of a
+  `DATE` row whose slug `PERIODS_BY_SLUG` can key (Century, Decade, Year, Month,
+  Week, Day, Weekday and Hour), and skips any other. The Select and Sort menus
+  offer the rows the answer marks selectable or sortable that `COLUMN_LOOKS` or
+  `SORT_LOOKS` draws (Start, End and Duration), each with that icon and note, in
+  that order. An unknown attribute or value is still offered everywhere. The rest
+  of how date groups are drawn (`DERIVED_PERIOD_ICONS`,
+  `DERIVED_PERIOD_DESCRIPTIONS`, `EVENT_TIME_LOOKS`, `PERIOD_FILTERS`,
+  `DERIVED_KEY_FORMATS`) is keyed by slug or period. A start period keeps
   its bare id (`month`) and an end period is `end_month`, which `PERIODS_BY_SLUG` reads
   back; facets read `Start / Month` and `End / Month`. A decade or century is
   named by its first year, and weeks run Sunday to Saturday, keyed by their Sunday.

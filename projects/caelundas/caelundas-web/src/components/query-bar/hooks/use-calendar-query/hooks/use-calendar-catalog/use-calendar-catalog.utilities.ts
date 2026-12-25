@@ -46,7 +46,7 @@ export function toCalendarCatalog(
     ...toKeyOptions(sources, keys),
     ...toMetricOptions(sources),
   ];
-  const offered = toSortOptions(sources.layout, sources.attributes, measures);
+  const offered = toSortOptions(sources.layout, sources.sortFields, measures);
   const carried = toCarriedOptions(offered, keys, sources);
   const picks = toPicks(sources);
   // Only the table selects values, which its menu lists beneath their headings.
@@ -130,7 +130,7 @@ function toCarriedOptions(
     const option = key
       ? toKeyOption(key)
       : (toMetricOption(field, sources) ??
-        findSlug(sources.attributes, field) ??
+        findSlug(sources.sortFields, field) ??
         toUnofferedOption(field, sources.fields));
 
     if (option !== undefined) carried.push(option);

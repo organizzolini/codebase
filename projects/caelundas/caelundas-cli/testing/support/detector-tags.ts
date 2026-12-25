@@ -1,8 +1,14 @@
 import _ from "lodash";
 
-import { lunarPhases } from "../../src/modules/ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import {
+  lunarPhases,
+  signs,
+} from "../../src/modules/ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import {
+  aspectBodies,
   aspectPhases,
+  COMPOUND_ASPECT_BODIES,
   declinationAspects,
   majorAspects,
   minorAspects,
@@ -24,7 +30,11 @@ import {
   SOLAR_YEAR_SPANS,
 } from "../../src/modules/perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import { ELONGATION_SIDES } from "../../src/modules/perfective/modules/orbital-events/modules/phases/phases.constants";
-import { eclipsePhases } from "../../src/modules/perfective/perfective.constants";
+import {
+  eclipsePhases,
+  ingressBodies,
+  retrogradeBodies,
+} from "../../src/modules/perfective/perfective.constants";
 import {
   symbolByMartianPhase,
   symbolByMercurianPhase,
@@ -40,6 +50,11 @@ export type DetectorTags = readonly [
 
 const each = (base: readonly string[], values: readonly string[]): string[][] =>
   values.map((value) => [...base, _.startCase(value)]);
+
+const ephemerisConstantsService = new EphemerisConstantsService();
+
+const named = (bodies: readonly string[]): string[] =>
+  bodies.map((body) => ephemerisConstantsService.bodyDisplayName(body));
 
 const PHASES = aspectPhases.map((phase) => _.startCase(phase));
 
@@ -57,7 +72,7 @@ export const DETECTOR_TAGS: readonly DetectorTags[] = [
     "Sign Transit",
     "Sign",
     [
-      ["Ingress", "Mars", "Aries"],
+      ...named(ingressBodies).flatMap((body) => each(["Ingress", body], signs)),
       ["Ingress", "Peak", "Mars", "Aries"],
       ...each(
         ["Ingress", "Decan", "Mars", "Aries"],
@@ -77,6 +92,7 @@ export const DETECTOR_TAGS: readonly DetectorTags[] = [
       ...each(["Simple Aspect", "Specialty Aspect"], specialtyAspects),
       ...each(["Simple Aspect", "Declination Aspect"], declinationAspects),
       ...each(["Simple Aspect"], PHASES),
+      ...named(aspectBodies).map((body) => ["Simple Aspect", body]),
     ],
   ],
   [
@@ -93,17 +109,27 @@ export const DETECTOR_TAGS: readonly DetectorTags[] = [
           (size) => `${String(size)} Body`,
         ),
       ),
+      ...named(aspectBodies).map((body) => [
+        "Compound Aspect",
+        "Stellium",
+        body,
+      ]),
+      ...named(COMPOUND_ASPECT_BODIES).map((body) => [
+        "Compound Aspect",
+        "Triple Aspect",
+        `${body} Focal`,
+      ]),
     ],
   ],
   [
     "Direction",
     "Planetary",
-    [
-      ["Directs", "Mars"],
-      ["Retrogrades", "Mars"],
-      ["Direction", "Mars", "Retrograde"],
-      ["Direction", "Mars", "Direct"],
-    ],
+    named(retrogradeBodies).flatMap((body) => [
+      ["Directs", body],
+      ["Retrogrades", body],
+      ["Direction", body, "Retrograde"],
+      ["Direction", body, "Direct"],
+    ]),
   ],
   [
     "Synodic Phase",

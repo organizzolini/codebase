@@ -206,7 +206,7 @@ export const EVENT_TIME_FIELDS: readonly AttributeFieldDefinition[] = [
       [
         "Progressive",
         "hourglass",
-        "Progressing over a duration of time; its tags say how long, by the largest unit it reaches.",
+        "Progressing over a duration of time; its attributes say how long, by the largest unit it reaches.",
       ],
     ]),
   ),

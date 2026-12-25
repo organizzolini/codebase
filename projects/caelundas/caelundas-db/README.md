@@ -240,8 +240,9 @@ starts before it commits waits, then fails whole, and the next one copies.
 The job changes at once, so if the migration then rolls back, the job fails each minute, copying nothing,
 until the migration is run again.
 `1798800000000` puts the attributes on two levels below nine roots, renames Event Type to `event-subtype`,
-adds the new `event-type` and `sign-division` with their links, and drops the eight old-name views. It fails,
-counting them, on events without exactly one subtype. It locks `attributes`, `attribute_edges` and
+adds the new `event-type` and `sign-division` with their links, renames the `unique-tags` measure and metric
+to `unique-attributes`, and drops the eight old-name views. It fails, counting them, on events without exactly
+one subtype, and, naming them, on attributes other than the roots left without a parent. It locks `attributes`, `attribute_edges` and
 `calendar_event_attributes` against writes, not reads, until it commits: on 2 million events and 25 million
 links it took 54 seconds, writing 3 GB of WAL, and its `down` 3 seconds. The views go last, so no reader waits.
 The first carries hand edits

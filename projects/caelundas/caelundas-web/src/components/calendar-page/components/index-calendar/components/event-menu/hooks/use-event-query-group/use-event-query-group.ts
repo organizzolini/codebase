@@ -65,21 +65,18 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       for (const field of fields) {
         const { eventField, id, menuLabel } = field;
 
-        if (!field.isDerived || !eventField || !isOfferedGroup(id, layout)) {
-          continue;
-        }
-
         const period = PERIODS_BY_SLUG.get(id);
+
+        // Every date group has a period, and no attribute does.
+        if (!period || !eventField || !isOfferedGroup(id, layout)) continue;
+
         const item: EventQueryItem = {
           checked: ticked.includes(id),
-          detail:
-            period === undefined
-              ? ""
-              : detailDerivedGroup(
-                  event,
-                  { edge: eventField.slug, period },
-                  formatPeriodValue,
-                ),
+          detail: detailDerivedGroup(
+            event,
+            { edge: eventField.slug, period },
+            formatPeriodValue,
+          ),
           icon: field.icon,
           id,
           label: `${eventField.name} · ${menuLabel ?? field.label}`,

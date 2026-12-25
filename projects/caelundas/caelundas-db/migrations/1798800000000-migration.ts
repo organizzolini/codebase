@@ -123,6 +123,18 @@ END $$`,
   ('sign-division', 'sign-division_halves')
 ) AS edge(parent_key, child_key) INNER JOIN "attributes" AS parent ON edge.parent_key = parent."key" INNER JOIN "attributes" AS child ON edge.child_key = child."key"`,
     );
+    // A field this migration does not know would be left outside every root.
+    await queryRunner.query(
+      `DO $$ DECLARE stray text; BEGIN
+  SELECT string_agg(attribute."key", ', ' ORDER BY attribute."key") INTO stray
+  FROM "attributes" AS attribute
+  WHERE attribute."key" NOT IN ('root_event', 'root_body', 'root_sign', 'root_aspect', 'root_solar', 'root_lunar', 'root_terrestrial', 'root_planetary', 'root_eclipse')
+    AND NOT EXISTS (SELECT 1 FROM "attribute_edges" AS edge WHERE edge."target_node" = attribute."id");
+  IF stray IS NOT NULL THEN
+    RAISE EXCEPTION 'attributes with no parent: %', stray;
+  END IF;
+END $$`,
+    );
     // An attribute's heading is now its root, and grouping starts as Event Type, then Body.
     await queryRunner.query(
       `UPDATE "attributes" AS leveled SET "rank" = ranked.rank, "section" = NULL, "is_default_group" = ranked."key" IN ('event-type', 'body') FROM (VALUES
@@ -196,6 +208,16 @@ END $$`,
     await queryRunner.query(`SET CONSTRAINTS ALL DEFERRED`);
     await queryRunner.query(
       `REFRESH MATERIALIZED VIEW CONCURRENTLY "attribute_trees"`,
+    );
+    // The metrics and notes that still said tags say attributes.
+    await queryRunner.query(
+      `UPDATE "measures" SET "slug" = 'unique-attributes', "name" = 'Unique attributes', "note" = 'The different attributes events carry directly, each counted once.' WHERE "slug" = 'unique-tags'`,
+    );
+    await queryRunner.query(
+      `UPDATE "metrics" SET "slug" = 'unique-attributes', "name" = 'Unique attributes', "note" = 'How many different attributes the events carry.' WHERE "slug" = 'unique-tags'`,
+    );
+    await queryRunner.query(
+      `UPDATE "attributes" SET "note" = replace("note", 'its tags say how long', 'its attributes say how long') WHERE "key" = 'temporality_progressive'`,
     );
     // Last, as no reader of the old names is left to wait for.
     await queryRunner.query(
@@ -293,6 +315,15 @@ END $$`,
   ('temporality', 38, 'Time'),
   ('duration', 39, 'Time')
 ) AS ranked("key", rank, section) WHERE leveled."key" = ranked."key"`,
+    );
+    await queryRunner.query(
+      `UPDATE "measures" SET "slug" = 'unique-tags', "name" = 'Unique tags', "note" = 'The different tags events carry directly, each counted once.' WHERE "slug" = 'unique-attributes'`,
+    );
+    await queryRunner.query(
+      `UPDATE "metrics" SET "slug" = 'unique-tags', "name" = 'Unique tags', "note" = 'How many different tags the events carry.' WHERE "slug" = 'unique-attributes'`,
+    );
+    await queryRunner.query(
+      `UPDATE "attributes" SET "note" = replace("note", 'its attributes say how long', 'its tags say how long') WHERE "key" = 'temporality_progressive'`,
     );
     await queryRunner.query(`SET CONSTRAINTS ALL IMMEDIATE`);
     await queryRunner.query(`SET CONSTRAINTS ALL DEFERRED`);

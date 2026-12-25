@@ -49,7 +49,7 @@ export function useGroupCapabilities(
     const toFacets = (periods: readonly DerivedPeriodId[]): QueryFacetModel[] =>
       periods.map((period) => ({
         icon: createElement(AttributeIcon, {
-          name: DERIVED_PERIOD_ICONS[period] ?? "calendar",
+          name: DERIVED_PERIOD_ICONS[period],
         }),
         key: `locked-${period}`,
         label: names.get(period) ?? period,

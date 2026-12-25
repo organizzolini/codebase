@@ -158,6 +158,18 @@ from (
 ) as ranked ("key", rank, section)
 where leveled."key" = ranked."key";
 
+update measures set
+    slug = 'unique-tags',
+    "name" = 'Unique tags',
+    note = 'The different tags events carry directly, each counted once.'
+where slug = 'unique-attributes';
+
+update metrics set slug = 'unique-tags', "name" = 'Unique tags', note = 'How many different tags the events carry.'
+where slug = 'unique-attributes';
+
+update attributes set note = replace(note, 'its attributes say how long', 'its tags say how long')
+where "key" = 'temporality_progressive';
+
 set constraints all immediate;
 
 set constraints all deferred;

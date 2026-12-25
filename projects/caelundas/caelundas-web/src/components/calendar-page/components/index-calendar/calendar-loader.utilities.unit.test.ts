@@ -1036,7 +1036,7 @@ describe(loadCalendar, () => {
       expect(data.metrics?.metrics).toStrictEqual([
         "events",
         "unique-names",
-        "unique-tags",
+        "unique-attributes",
         "days-with-events",
         "duration",
         "average-duration",

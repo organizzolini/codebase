@@ -26,7 +26,9 @@ vi.mock("@codebase/persistence", async (importOriginal) => ({
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
-const COMPILE_FACETS = vi.fn<EventsQueryService["compileFacets"]>(() => ({
+const COMPILE_ATTRIBUTE_COUNTS = vi.fn<
+  EventsQueryService["compileAttributeCounts"]
+>(() => ({
   parameters: ["2026-03-01"],
   sort: ["attribute_id"],
   sql: "select facets",
@@ -77,7 +79,7 @@ async function build(
       NaturalOrderService,
       {
         provide: EventsQueryService,
-        useValue: { compileFacets: COMPILE_FACETS },
+        useValue: { compileAttributeCounts: COMPILE_ATTRIBUTE_COUNTS },
       },
       {
         provide: getRepositoryToken(CalendarEvent),
@@ -204,7 +206,7 @@ describe(EventsService, () => {
       await expect(
         service.countAttributes(["2026-03-01", "2026-03-31"], null, index),
       ).resolves.toStrictEqual(new Map([[MARS, 3]]));
-      expect(COMPILE_FACETS).toHaveBeenCalledWith(
+      expect(COMPILE_ATTRIBUTE_COUNTS).toHaveBeenCalledWith(
         ["2026-03-01", "2026-03-31"],
         null,
         index,

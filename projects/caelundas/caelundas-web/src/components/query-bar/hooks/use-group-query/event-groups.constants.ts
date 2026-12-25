@@ -8,7 +8,7 @@ import type { AttributeIndex, DerivedPeriodId } from "./event-groups.types";
 /**
  * The lucide icon the picker draws beside each period.
  */
-export const DERIVED_PERIOD_ICONS: Readonly<Partial<Record<string, string>>> = {
+export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
   century: "calendar-fold",
   day: "calendar-1",
   decade: "calendar-range",
@@ -23,7 +23,7 @@ export const DERIVED_PERIOD_ICONS: Readonly<Partial<Record<string, string>>> = {
  * What each period groups by, with a verb placeholder.
  */
 export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
-  Partial<Record<string, string>>
+  Record<DerivedPeriodId, string>
 > = {
   century: "The century an event {verb} in",
   day: "The day an event {verb} on",

@@ -404,7 +404,7 @@ export class EventsQueryService {
    * Each attribute's events meeting the filter: `filtering`, and a count an attribute as
    * `measures`.
    */
-  public compileFacets(
+  public compileAttributeCounts(
     dates: DateRange | null,
     filter: EventFilterGroup | null,
     index: AttributeIndex,

@@ -85,7 +85,6 @@ export function useCalendarCatalog(
         ? listFieldRows(selectAttributes).map(({ row }) => row)
         : [];
     const built = toCalendarCatalog({
-      attributes,
       comparable: isComparable(levels),
       fields,
       groups: toGroupAttributes(groupRows, selectable),
@@ -94,6 +93,7 @@ export function useCalendarCatalog(
       metricCatalog,
       selectable,
       selected: selecting?.attributes,
+      sortFields: attributes,
       sorting,
     });
 

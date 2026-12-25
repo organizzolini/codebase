@@ -40,6 +40,7 @@ import type {
   AttributesQuery,
   MetricsQuery,
 } from "../../graphql/generated/operations";
+import type { DerivedPeriodId } from "../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   CalendarEventsCall,
   CalendarEventsRead,
@@ -375,16 +376,14 @@ function isRetried(failureCount: number, error: Error): boolean {
  */
 function toDateFacet(
   eventField: EventFieldFragment,
-  id: string,
-  periodName: string,
+  { name: periodName, slug: id }: Readonly<{ name: string; slug: string }>,
+  period: DerivedPeriodId,
 ): FacetFieldsFragment {
-  const period = PERIODS_BY_SLUG.get(id) ?? id;
   const verb = EVENT_TIME_LOOKS[eventField.slug]?.verb;
-  const description = DERIVED_PERIOD_DESCRIPTIONS[period];
 
   return {
     eventField,
-    icon: DERIVED_PERIOD_ICONS[period] ?? "calendar",
+    icon: DERIVED_PERIOD_ICONS[period],
     id,
     isDefaultGroup: false,
     isDerived: true,
@@ -396,9 +395,9 @@ function toDateFacet(
     isSortable: false,
     name: `${eventField.name} / ${periodName}`,
     note:
-      verb === undefined || description === undefined
+      verb === undefined
         ? eventField.note
-        : description.replace("{verb}", verb),
+        : DERIVED_PERIOD_DESCRIPTIONS[period].replace("{verb}", verb),
     period,
     periodName,
     section: null,
@@ -406,7 +405,7 @@ function toDateFacet(
   };
 }
 
-/** The date groups of the rows that are dates: each one's steps, in the answer's order. */
+/** The date groups of the rows that are dates: each step the site can key, in the answer's order. */
 function toDateFacets(
   rows: readonly AttributeFieldsFragment[],
 ): FacetFieldsFragment[] {
@@ -418,8 +417,12 @@ function toDateFacets(
 
     const eventField = toEventField(row);
 
-    for (const { name, slug } of row.groupingSteps ?? []) {
-      facets.push(toDateFacet(eventField, slug, name));
+    for (const step of row.groupingSteps ?? []) {
+      const period = PERIODS_BY_SLUG.get(step.slug);
+
+      if (period !== undefined) {
+        facets.push(toDateFacet(eventField, step, period));
+      }
     }
   }
 

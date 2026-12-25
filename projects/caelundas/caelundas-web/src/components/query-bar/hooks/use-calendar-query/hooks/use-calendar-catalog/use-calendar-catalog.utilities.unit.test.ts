@@ -45,12 +45,12 @@ function toSlugs(catalog: QueryCatalog): unknown[] {
 
 describe(toCalendarCatalog, () => {
   const base = {
-    attributes: [{ name: "Type", slug: "type" }],
     fields: createEventGroupFields(DERIVED_FACETS),
     groups: toGroupAttributes(ATTRIBUTES, []),
     layout: "timeline",
     metricCatalog: CATALOG,
     selectable: [],
+    sortFields: [{ name: "Type", slug: "type" }],
   } as const;
 
   it("defaults to the attribute order, holding each attribute field", () => {
@@ -66,7 +66,7 @@ describe(toCalendarCatalog, () => {
     ]);
   });
 
-  it("names each event field's column and sort as the answer does, one it has never heard of last", () => {
+  it("offers only the event columns the site reads, each by the answer's name", () => {
     const fields = createEventGroupFields(
       ["start", "age"].map((slug) =>
         facet({
@@ -87,22 +87,23 @@ describe(toCalendarCatalog, () => {
     const [, metrics] = catalog.sorts ?? [];
 
     expect(
-      catalog.attributes.flatMap(({ name, slug, strips }) =>
-        strips.includes("select") ? [[slug, name]] : [],
+      catalog.attributes.flatMap(({ name, note, slug, strips }) =>
+        strips.includes("select") ? [[slug, name, note]] : [],
       ),
     ).toStrictEqual([
-      ["name", "Name"],
-      ["start", "Beginning"],
-      ["age", "Age"],
+      ["name", "Name", "The event's name."],
+      ["start", "Beginning", "When the event starts."],
     ]);
     expect(
       metrics?.children?.map(({ name, note }) => [name, note]),
-    ).toContainEqual(["Age", "What age says."]);
+    ).toContainEqual([
+      "Beginning",
+      "By when the event, or the group's first, starts.",
+    ]);
     expect(metrics?.children?.map(({ name }) => name)).toStrictEqual([
       "Name",
       "Count",
       "Beginning",
-      "Age",
     ]);
   });
 

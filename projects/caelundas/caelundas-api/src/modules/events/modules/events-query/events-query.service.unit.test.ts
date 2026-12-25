@@ -320,12 +320,16 @@ describe(EventsQueryService, () => {
     },
   );
 
-  describe("compileFacets", () => {
+  describe("compileAttributeCounts", () => {
     it("sorts the counts by their attribute, one row each", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const statement = service.compileFacets(null, null, await createIndex());
+      const statement = service.compileAttributeCounts(
+        null,
+        null,
+        await createIndex(),
+      );
 
       expect(statement.sort).toStrictEqual(["attribute_id"]);
     });
@@ -335,12 +339,12 @@ describe(EventsQueryService, () => {
 
       const service = await create();
       const index = await createIndex();
-      const narrowed = service.compileFacets(
+      const narrowed = service.compileAttributeCounts(
         ["2026-03-01", "2026-03-31"],
         null,
         index,
       );
-      const all = service.compileFacets(null, null, index);
+      const all = service.compileAttributeCounts(null, null, index);
 
       expect(narrowed.sql).toContain("in (select id from filtering)");
       expect(narrowed.sql).toContain("cast('2026-03-01' as date)");

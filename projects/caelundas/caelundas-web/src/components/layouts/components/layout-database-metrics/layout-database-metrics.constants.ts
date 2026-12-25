@@ -14,7 +14,7 @@ export const DEFAULT_METRICS: Readonly<
   totals: [
     "events",
     "unique-names",
-    "unique-tags",
+    "unique-attributes",
     "days-with-events",
     "duration",
     "average-duration",

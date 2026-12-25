@@ -412,7 +412,7 @@ describe("events api", () => {
       });
     });
 
-    it("names a date group as the answer does, a period it has never heard of among them", () => {
+    it("names a date group as the answer does, leaving out a period it cannot key", () => {
       expect.hasAssertions();
 
       const facets = toFacets([
@@ -445,7 +445,6 @@ describe("events api", () => {
           "The day of the week an event starts on",
           true,
         ],
-        ["Beginning / Quarter", "calendar", "When it begins.", false],
       ]);
     });
 

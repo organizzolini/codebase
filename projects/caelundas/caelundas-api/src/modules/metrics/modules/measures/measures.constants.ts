@@ -53,7 +53,7 @@ export const METRIC_ALIASES: Readonly<Record<string, string>> = {
 export const METRIC_ORDER: readonly string[] = [
   "events",
   "unique-names",
-  "unique-tags",
+  "unique-attributes",
   "days-with-events",
   "perfective-events",
   "progressive-events",
@@ -172,8 +172,11 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
     aggregate: "progressive-min",
     unit: MetricUnit.DURATION,
   },
+  "unique-attributes": {
+    aggregate: "distinct-attributes",
+    unit: MetricUnit.COUNT,
+  },
   "unique-names": { aggregate: "distinct-names", unit: MetricUnit.COUNT },
-  "unique-tags": { aggregate: "distinct-attributes", unit: MetricUnit.COUNT },
 };
 
 /** What a slug may be made of: lowercase words joined by hyphens. */

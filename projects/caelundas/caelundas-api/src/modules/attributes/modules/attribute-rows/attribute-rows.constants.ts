@@ -1,7 +1,8 @@
 import { ConditionOperator, QueryStrip } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 
-import type { AttributeNode } from "../../attributes.types";
+import { toTimeRow } from "./attribute-rows.utilities";
+
 import type { EventTimeRow } from "./attribute-rows.types";
 
 // 🔐 Private Constants
@@ -18,41 +19,6 @@ const PERIODS = [
   ["hour", "Hour"],
 ] as const;
 
-/** One edge of each event, a column of it rather than a stored attribute. */
-const toTimeRow = ({
-  icon,
-  name,
-  note,
-  prefix,
-  slug,
-}: Pick<AttributeNode, "name" | "slug"> & {
-  icon: string;
-  note: string;
-  prefix: string;
-}): EventTimeRow => ({
-  groupingSteps: PERIODS.map(([period, stepName]) => ({
-    name: stepName,
-    slug: `${prefix}${period}`,
-  })),
-  node: {
-    heading: "root_event",
-    icon,
-    id: slug,
-    isDefaultGroup: false,
-    isFilterable: false,
-    isGroupable: true,
-    isSelectable: true,
-    isSortable: true,
-    key: slug,
-    label: name,
-    name,
-    note,
-    rank: 0,
-    section: "Event",
-    slug,
-  },
-});
-
 // 🔑 Public Constants
 
 /** The attribute the start and end of each event are listed after. */
@@ -60,14 +26,14 @@ export const EVENT_TIMES_AFTER_KEY = "temporality";
 
 /** The start and end of each event, which the calendar shows unpicked. */
 export const EVENT_TIME_ROWS: readonly EventTimeRow[] = [
-  toTimeRow({
+  toTimeRow(PERIODS, {
     icon: "circle-play",
     name: "Start",
     note: "When an event starts.",
     prefix: "",
     slug: "start",
   }),
-  toTimeRow({
+  toTimeRow(PERIODS, {
     icon: "circle-stop",
     name: "End",
     note: "When an event ends.",

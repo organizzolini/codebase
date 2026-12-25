@@ -370,6 +370,16 @@ from (
 inner join attributes as parent on edge.parent_key = parent."key"
 inner join attributes as child on edge.child_key = child."key";
 
+do $$ DECLARE stray text; BEGIN
+  SELECT string_agg(attribute."key", ', ' ORDER BY attribute."key") INTO stray
+  FROM "attributes" AS attribute
+  WHERE attribute."key" NOT IN ('root_event', 'root_body', 'root_sign', 'root_aspect', 'root_solar', 'root_lunar', 'root_terrestrial', 'root_planetary', 'root_eclipse')
+    AND NOT EXISTS (SELECT 1 FROM "attribute_edges" AS edge WHERE edge."target_node" = attribute."id");
+  IF stray IS NOT NULL THEN
+    RAISE EXCEPTION 'attributes with no parent: %', stray;
+  END IF;
+END $$;
+
 update attributes as leveled set
     rank = ranked.rank, section = null, is_default_group = ranked."key" in ('event-type', 'body')
 from (
@@ -453,6 +463,19 @@ set constraints all immediate;
 set constraints all deferred;
 
 refresh materialized view concurrently attribute_trees;
+
+update measures set
+    slug = 'unique-attributes',
+    "name" = 'Unique attributes',
+    note = 'The different attributes events carry directly, each counted once.'
+where slug = 'unique-tags';
+
+update metrics set
+    slug = 'unique-attributes', "name" = 'Unique attributes', note = 'How many different attributes the events carry.'
+where slug = 'unique-tags';
+
+update attributes set note = replace(note, 'its tags say how long', 'its attributes say how long')
+where "key" = 'temporality_progressive';
 
 drop view tags, tag_edges, tag_trees, calendar_event_tags;
 

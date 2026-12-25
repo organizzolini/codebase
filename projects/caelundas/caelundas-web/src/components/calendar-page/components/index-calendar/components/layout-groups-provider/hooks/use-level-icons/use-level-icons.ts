@@ -22,7 +22,9 @@ export function useLevelIcons(): UseLevelIconsResult {
       const icons: (string | undefined)[] = [];
 
       for (const field of levelsKey === "" ? [] : levelsKey.split("|")) {
-        icons.push(DERIVED_PERIOD_ICONS[PERIODS_BY_SLUG.get(field) ?? ""]);
+        const period = PERIODS_BY_SLUG.get(field);
+
+        icons.push(period && DERIVED_PERIOD_ICONS[period]);
       }
 
       return icons;

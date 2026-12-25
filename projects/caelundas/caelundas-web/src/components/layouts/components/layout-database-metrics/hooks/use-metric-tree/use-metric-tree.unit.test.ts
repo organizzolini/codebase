@@ -213,7 +213,7 @@ describe(useMetricTree, () => {
       expect(
         ids(
           sortMetricGroups(TREE, [
-            { field: "unique-tags", order: "ASCENDING" },
+            { field: "unique-attributes", order: "ASCENDING" },
           ]),
         ),
       ).toStrictEqual(["/0:b", "/0:a", "/0:none"]);

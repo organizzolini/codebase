@@ -506,7 +506,7 @@ describe("query strips", () => {
         "total-duration",
       ]);
       expect(getSearch().select).toStrictEqual(
-        expect.arrayContaining(["unique-names", "unique-tags"]),
+        expect.arrayContaining(["unique-names", "unique-attributes"]),
       );
 
       fireEvent.click(

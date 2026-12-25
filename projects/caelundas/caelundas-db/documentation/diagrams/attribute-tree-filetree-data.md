@@ -471,7 +471,7 @@ Event [calendar] — The event itself: its kind, how it unfolds and how long it 
 ├── Temporality [timer] — Whether an event is an instant or progresses over time.
 │   ├── Perfective [zap] — An instant in time.
 │   ├── Boundary [ban] — A moment a span starts or ends on, or a station. Stored, but left out of the built-in views.
-│   └── Progressive [hourglass] — Progressing over a duration of time; its tags say how long, by the largest unit it reaches.
+│   └── Progressive [hourglass] — Progressing over a duration of time; its attributes say how long, by the largest unit it reaches.
 └── Duration [timer-reset] — How long an event lasts, by the largest unit it reaches.
     ├── Minutes [timer] — A minute to under an hour.
     ├── Hours [clock] — An hour to under a day.
