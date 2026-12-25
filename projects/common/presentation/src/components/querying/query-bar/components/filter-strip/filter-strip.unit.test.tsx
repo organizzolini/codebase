@@ -526,13 +526,13 @@ describe("filter strip", () => {
   });
 
   it.each([
-    [["40", "100"], false, "from 40 to below 100"],
+    [["40", "100"], false, "from 40 to 100"],
     [["40", ""], false, "from 40"],
-    [["", "100"], false, "below 100"],
+    [["", "100"], false, "up to 100"],
     [["", ""], false, "any value"],
-    [["3", "5"], true, "outside 3 to below 5"],
+    [["3", "5"], true, "outside 3 to 5"],
     [["40", ""], true, "outside from 40"],
-    [["", "100"], true, "outside below 100"],
+    [["", "100"], true, "outside up to 100"],
     [["", ""], true, "any value"],
   ])("draws the range %j as %s", (values, negated, label) => {
     render(<Harness initial={[{ ...DIGITS, negated, values }]} />);
