@@ -5,4 +5,5 @@ export interface UseMeanderDrawingResult {
   height: number;
   source: string;
   width: number;
+  // TODO: Declare what the hook returns.
 }
