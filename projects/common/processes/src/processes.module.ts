@@ -6,10 +6,11 @@ import { GithubModule } from "./modules/github/github.module";
 import { HelmModule } from "./modules/helm/helm.module";
 import { LocatorModule } from "./modules/locator/locator.module";
 import { NxModule } from "./modules/nx/nx.module";
+import { SnapshotsModule } from "./modules/snapshots/snapshots.module";
 import { SupervisorModule } from "./modules/supervisor/supervisor.module";
 
 /**
- * Provides everything a project needs to run child processes: execution, supervision, location, Nx, and the Git, GitHub and Helm commands they share.
+ * Provides everything a project needs to run child processes: execution, supervision, location, Nx, and the Git, GitHub and Helm commands they share, and branch snapshots.
  * Exports every module, so an importer gets their services.
  */
 @Module({
@@ -21,6 +22,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     GitModule,
     GithubModule,
     HelmModule,
+    SnapshotsModule,
   ],
   imports: [
     ExecutionModule,
@@ -30,6 +32,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     GitModule,
     GithubModule,
     HelmModule,
+    SnapshotsModule,
   ],
 })
 export class ProcessesModule {}

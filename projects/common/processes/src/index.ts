@@ -18,6 +18,21 @@ export { LocatorModule } from "./modules/locator/locator.module";
 export { LocatorService } from "./modules/locator/locator.service";
 export { NxModule } from "./modules/nx/nx.module";
 export { NxService } from "./modules/nx/nx.service";
+export {
+  GIT_LOCATION_VARIABLES,
+  InvalidPrefixError,
+  NoSharedCommitError,
+  NotARepositoryError,
+  UnknownRevisionError,
+} from "./modules/snapshots/snapshots.constants";
+export { SnapshotsModule } from "./modules/snapshots/snapshots.module";
+export { SnapshotsService } from "./modules/snapshots/snapshots.service";
+export type {
+  Branch,
+  ChangedFile,
+  CompareArguments,
+  Snapshot,
+} from "./modules/snapshots/snapshots.types";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";
 export { SupervisorService } from "./modules/supervisor/supervisor.service";
 export { ProcessesModule } from "./processes.module";

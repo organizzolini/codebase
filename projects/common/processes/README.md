@@ -10,6 +10,13 @@ const result = await executionService.executeAsync(["git", "status", "--short"],
 - `executeOrThrow`: throws `❌ <command> exited <status>: <stderr>` unless the command exits 0.
 - Options: `cwd`, `env` (extends this process's environment, or replaces it with `replaceEnvironment`), `input`, `timeout`, `maxBuffer` (64 MiB by default), and `output` of `capture`, `inherit`, `tee` (capture and also relay to this process as it prints; `executeAsync` only, `execute` reports status 1), or `{ file }`.
 
+`SnapshotsService` writes both sides of a branch into temporary folders, never touching the repository's index or files. `base` defaults to `main`, else `origin/main`; without `head`, the after side is the working tree.
+
+```ts
+const branch = snapshotsService.open({ prefix: "my-tool-", workingDirectory: cwd });
+snapshotsService.remove(branch);
+```
+
 ## Test
 
 ```bash
