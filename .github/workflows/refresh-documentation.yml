@@ -18,8 +18,8 @@ jobs:
       max-parallel: 1 # The free tier's requests per minute are per account.
       matrix:
         include:
-          - { name: preset, model: "@preset/refresh-documentation" }
-          - { name: nemotron, model: "nvidia/nemotron-3-ultra-550b-a55b:free" }
+          - { name: gemma, model: "google/gemma-4-31b-it:free" }
+          - { name: super-vl, model: "nvidia/nemotron-3.5-super-vl:free" }
     env:
       OPENWIKI_PROVIDER: openrouter
       OPENWIKI_MODEL_ID: ${{ matrix.model }}
@@ -37,13 +37,13 @@ jobs:
           nx-shas: "false"
           nx-cache: "false"
           python-dependencies: "false"
-      - name: 🧪 Run OpenWiki at the first failing commit
+      - name: 🧪 Run OpenWiki just after the last good refresh
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PROBE_LOG: ${{ runner.temp }}/probe.log
         run: |
           cp .github/probe-openrouter.mjs "$RUNNER_TEMP/probe.mjs"
-          git checkout --quiet --force --detach 602b6737
+          git checkout --quiet --force --detach 25916f1aa
           rm openwiki && mv documentation/openwiki openwiki
           touch "$PROBE_LOG"
           tail -f "$PROBE_LOG" &
