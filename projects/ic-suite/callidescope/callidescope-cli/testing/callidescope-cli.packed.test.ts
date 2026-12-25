@@ -171,14 +171,19 @@ describe("the packed callidescope command", () => {
 
   it("bundles the workspace's private packages", () => {
     const installed = path.join(packed.directory, "node_modules/@callidescope");
-    const imported = fs
-      .globSync("*/dist/**/*.js", { cwd: installed })
-      .filter((file) =>
-        /(from|import\()\s*"@codebase\//.test(
-          fs.readFileSync(path.join(installed, file), "utf8"),
-        ),
-      );
+    // pnpm symlinks each package, and `fs.globSync` does not follow links.
+    const files = fs.readdirSync(installed).flatMap((name) => {
+      const directory = fs.realpathSync(path.join(installed, name));
 
+      return fs
+        .globSync("dist/**/*.js", { cwd: directory })
+        .map((file) => path.join(directory, file));
+    });
+    const imported = files.filter((file) =>
+      /(from|import\()\s*"@codebase\//.test(fs.readFileSync(file, "utf8")),
+    );
+
+    expect(files).not.toStrictEqual([]);
     expect(
       fs.existsSync(path.join(packed.directory, "node_modules/@codebase")),
     ).toBe(false);
