@@ -292,7 +292,11 @@ describe(compilePage, () => {
         paged,
         binder,
       );
-      const rows = await fixture.select(sql, sort, binder.parameters);
+      const rows = await fixture.select<Record<string, unknown>>(
+        sql,
+        sort,
+        binder.parameters,
+      );
 
       expect(
         rows.map((row) =>
