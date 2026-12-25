@@ -1,9 +1,9 @@
 import { useEffect, useRef as useReference } from "react";
 
 import { ArrangementStrips } from "./components/arrangement-strips/arrangement-strips";
-import { SearchBox } from "./components/arrangement-strips/components/filter-strip/components/search-box/search-box";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
+import { SearchBox } from "./components/search-box/search-box";
 import { NO_ICONS } from "./query-bar.constants";
 import {
   listNamedAttributes,

@@ -1,6 +1,6 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
-import { SEARCH_DELAY } from "../../../../../../../../query-bar.constants";
+import { SEARCH_DELAY } from "../../../../query-bar.constants";
 
 import type {
   UseSearchTextParameters,

@@ -2,12 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { QueryBar } from "../../../../../../query-bar";
-import {
-  CATALOG,
-  EMPTY_QUERY,
-  SEARCH_CATALOG,
-} from "../../../../../../query-bar.fixtures";
+import { QueryBar } from "../../query-bar";
+import { CATALOG, EMPTY_QUERY, SEARCH_CATALOG } from "../../query-bar.fixtures";
 
 import { SearchBox } from "./search-box";
 
@@ -16,7 +12,7 @@ import type {
   QueryFilterRule,
   QuerySearchWay,
   QueryState,
-} from "../../../../../../query-bar.types";
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
