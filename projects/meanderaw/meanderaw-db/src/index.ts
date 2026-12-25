@@ -7,7 +7,6 @@ export {
 export {
   BIGINT_NUMBER_TRANSFORMER,
   DATABASE_PROJECT as MEANDERAW_PROJECT,
-  UnknownCharacteristicError,
 } from "./modules/database/database.constants";
 export { DatabaseModule as MeanderawDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as MeanderawDatabaseService } from "./modules/database/database.service";
@@ -15,21 +14,8 @@ export {
   Attribute,
   AttributeExpression,
 } from "./modules/database/modules/attribute/attribute.entities";
-export { Characteristic } from "./modules/database/modules/characteristic/characteristic.entities";
-export type {
-  CharacteristicRecord,
-  StoredCharacteristicValues,
-} from "./modules/database/modules/characteristic/characteristic.types";
-export { MeanderCharacteristic } from "./modules/database/modules/characteristic/meander-characteristic.entities";
 export { Meander } from "./modules/database/modules/meander/meander.entities";
 export type {
   MeanderRecord,
   MeanderShape,
 } from "./modules/database/modules/meander/meander.types";
-export {
-  AggregateMarker,
-  CharacteristicPairCount,
-  CharacteristicShapeCount,
-  CharacteristicValueCount,
-  ShapeCount,
-} from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";

@@ -317,36 +317,16 @@ describe(AttributesService, () => {
     ).toBe(false);
   });
 
-  it("catalogs one row per evaluator in key-list order, then isReducible, marking the pattern attributes", () => {
-    const catalog = service.characteristicRows();
+  it("describes every key in key-list order, eighteen of them patterns", () => {
+    const metadata = service.metadata();
 
-    expect(catalog.map(({ key }) => key)).toStrictEqual([
-      ...ATTRIBUTE_KEYS,
-      "isReducible",
-    ]);
-    expect(
-      catalog.filter(({ isPattern }) => isPattern).map(({ key }) => key),
-    ).toStrictEqual(
-      service
-        .metadata()
-        .flatMap(({ field, key }) => (field === "pattern" ? [key] : [])),
+    expect(metadata.map(({ key }) => key)).toStrictEqual([...ATTRIBUTE_KEYS]);
+    expect(metadata.filter(({ field }) => field === "pattern")).toHaveLength(
+      18,
     );
-    expect(catalog.filter(({ isPattern }) => isPattern)).toHaveLength(18);
-    expect(
-      catalog.find(({ key }) => key === "endsOnBorderRules"),
-    ).toMatchObject({
-      category: "submatrix",
-      documentationUrl: null,
-      formula: null,
-      valueType: "boolean",
-    });
-    expect(catalog.find(({ key }) => key === "isReducible")).toMatchObject({
-      isPattern: false,
-      valueType: "boolean",
-    });
   });
 
-  it("refuses to store a negative number, which the bridge's above-0 cutoff would silently drop", async () => {
+  it("refuses to store a negative number, which the above-0 cutoff would silently drop", async () => {
     providers = providers.map((provider) =>
       claimedKey(provider) === "dotCount"
         ? fake("dotCount", "number", -1)
