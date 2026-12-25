@@ -53,7 +53,10 @@ export {
   SortOrder,
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";
-export type { QueryInputValue } from "./modules/query-inputs/query-inputs.types";
+export type {
+  QueryInputValue,
+  QueryLimits,
+} from "./modules/query-inputs/query-inputs.types";
 export { expandRoots } from "./modules/query-outputs/query-outputs-attributes.utilities";
 export {
   CatalogAttribute,

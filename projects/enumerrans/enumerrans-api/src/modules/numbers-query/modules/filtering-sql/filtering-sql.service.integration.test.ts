@@ -20,6 +20,8 @@ import { FilteringSqlService } from "./filtering-sql.service";
 import type { FilterTreeNode } from "../../../requests/requests.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
+const schema = queryInputSchema();
+
 /** Every ingested number. */
 const ALL = Array.from({ length: INGESTED_MAXIMUM }, (_, index) => index + 1);
 
@@ -60,7 +62,7 @@ function isPrime(value: number): boolean {
 
 /** Whether the interface accepts a filter tree. */
 function parses(root: FilterTreeNode): boolean {
-  return queryInputSchema.safeParse({
+  return schema.safeParse({
     filtering: { root },
     pagination: { page: 1, size: 1 },
   }).success;

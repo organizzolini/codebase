@@ -9,7 +9,11 @@ import {
   readRoot,
 } from "./query-inputs.utilities";
 
-import type { FilterNodeValue } from "./query-inputs.types";
+import type {
+  FilterNodeValue,
+  QueryInputValue,
+  QueryLimits,
+} from "./query-inputs.types";
 
 // 🔐 Private Constants
 
@@ -138,34 +142,6 @@ const filteringSchema = z
   })
   .pipe(z.object({ root: filterNodeSchema }));
 
-const groupingSchema = z
-  .object({
-    filters: z.array(filterSlugSchema).max(GROUPING_MAXIMUM_FILTERS).nullish(),
-    levels: z.array(kebabSlugSchema).max(GROUPING_MAXIMUM_LEVELS),
-  })
-  .refine(
-    ({ filters, levels }) =>
-      (filters ?? []).every((filter) =>
-        levels.includes(filter.slice(0, filter.indexOf("/"))),
-      ),
-    { error: "A grouping's filters must belong to its levels." },
-  );
-
-const sortingSchema = z.object({
-  levels: z
-    .array(
-      z.object({
-        field: kebabSlugSchema,
-        order: z.enum(["ascending", "descending"]),
-      }),
-    )
-    .max(SORTING_MAXIMUM_LEVELS),
-});
-
-const selectingSchema = z.object({
-  attributes: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_ATTRIBUTES),
-});
-
 /** The metric slugs a level query asks for. */
 export const metricsSchema = z
   .array(kebabSlugSchema)
@@ -173,29 +149,64 @@ export const metricsSchema = z
 
 const viewingSchema = z.object({ view: kebabSlugSchema });
 
-const paginationSchema = z.object({
-  page: z.number().int().min(1),
-  size: z.number().int().min(1).max(PAGE_MAXIMUM_SIZE),
-});
-
 /**
- * The standard query an API answers; a path fits its grouping.
+ * The standard query an API answers, within its limits; a path fits its grouping.
+ * Build it once, not per request.
  */
-export const queryInputSchema = z
-  .object({
-    filtering: filteringSchema.nullish(),
-    grouping: groupingSchema.nullish(),
-    pagination: paginationSchema,
-    path: z.array(filterSlugSchema).max(PATH_MAXIMUM_LENGTH).nullish(),
-    selecting: selectingSchema.nullish(),
-    sorting: sortingSchema.nullish(),
-    viewing: viewingSchema.nullish(),
-  })
-  .superRefine((query, context) => {
-    if ((query.path?.length ?? 0) > (query.grouping?.levels.length ?? 0)) {
-      context.addIssue({
-        code: "custom",
-        message: "A path cannot be deeper than the grouping levels.",
-      });
-    }
+export const queryInputSchema = ({
+  groupingFilters = GROUPING_MAXIMUM_FILTERS,
+  groupingLevels = GROUPING_MAXIMUM_LEVELS,
+  pageSize = PAGE_MAXIMUM_SIZE,
+  pathLength = Math.max(PATH_MAXIMUM_LENGTH, groupingLevels),
+  selectingAttributes = SELECTING_MAXIMUM_ATTRIBUTES,
+  sortingLevels = SORTING_MAXIMUM_LEVELS,
+}: Partial<QueryLimits> = {}): z.ZodType<QueryInputValue> => {
+  const grouping = z
+    .object({
+      filters: z.array(filterSlugSchema).max(groupingFilters).nullish(),
+      levels: z.array(kebabSlugSchema).max(groupingLevels),
+    })
+    .refine(
+      ({ filters, levels }) =>
+        (filters ?? []).every((filter) =>
+          levels.includes(filter.slice(0, filter.indexOf("/"))),
+        ),
+      { error: "A grouping's filters must belong to its levels." },
+    );
+  const sorting = z.object({
+    levels: z
+      .array(
+        z.object({
+          field: kebabSlugSchema,
+          order: z.enum(["ascending", "descending"]),
+        }),
+      )
+      .max(sortingLevels),
   });
+
+  return z
+    .object({
+      filtering: filteringSchema.nullish(),
+      grouping: grouping.nullish(),
+      pagination: z.object({
+        page: z.number().int().min(1),
+        size: z.number().int().min(1).max(pageSize),
+      }),
+      path: z.array(filterSlugSchema).max(pathLength).nullish(),
+      selecting: z
+        .object({
+          attributes: z.array(kebabSlugSchema).max(selectingAttributes),
+        })
+        .nullish(),
+      sorting: sorting.nullish(),
+      viewing: viewingSchema.nullish(),
+    })
+    .superRefine((query, context) => {
+      if ((query.path?.length ?? 0) > (query.grouping?.levels.length ?? 0)) {
+        context.addIssue({
+          code: "custom",
+          message: "A path cannot be deeper than the grouping levels.",
+        });
+      }
+    });
+};

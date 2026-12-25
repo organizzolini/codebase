@@ -2,7 +2,8 @@ import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
 import { FIELDS, METRICS } from "@codebase/enumerrans-core";
-import { queryInputSchema } from "@codebase/interface";
+
+import { QUERY_SCHEMA } from "./requests.constants";
 
 import type {
   FieldDefinition,
@@ -86,7 +87,7 @@ export function toQueryRequest(
     );
   }
 
-  const query = queryInputSchema.parse(input);
+  const query = QUERY_SCHEMA.parse(input);
 
   return {
     pagination: query.pagination,

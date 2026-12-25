@@ -10,6 +10,8 @@ import { ConditionOperator } from "./query-inputs.entities";
 
 const pagination = { page: 1, size: 10 };
 
+const schema = queryInputSchema();
+
 const numberOperators = [
   ConditionOperator.AT_LEAST,
   ConditionOperator.AT_MOST,
@@ -28,7 +30,7 @@ const textOperators = [
 
 /** The selection a query parses to, or undefined when it is refused. */
 function parsedSelection(selecting: unknown): unknown {
-  return queryInputSchema.safeParse({ pagination, selecting }).data?.selecting;
+  return schema.safeParse({ pagination, selecting }).data?.selecting;
 }
 
 /** Whether a query filtering by one condition on a field parses. */
@@ -41,8 +43,7 @@ function parsesCondition(
 
 /** Whether a query with only the given filtering root parses. */
 function parsesRoot(root: unknown): boolean {
-  return queryInputSchema.safeParse({ filtering: { root }, pagination })
-    .success;
+  return schema.safeParse({ filtering: { root }, pagination }).success;
 }
 
 /** That many option slugs. */
@@ -206,7 +207,7 @@ describe("queryInputSchema conditions and attributes", () => {
           operator: ConditionOperator.BETWEEN,
           values: values(FILTER_MAXIMUM_NODES),
         };
-        const result = queryInputSchema.safeParse({
+        const result = schema.safeParse({
           filtering: { root: { condition } },
           pagination,
         });
@@ -340,16 +341,17 @@ describe("queryInputSchema conditions and attributes", () => {
     ])("reads a null %s as an unset one", (key) => {
       expect.hasAssertions();
 
-      expect(
-        queryInputSchema.safeParse({ [key]: null, pagination }).data,
-      ).toStrictEqual({ [key]: null, pagination });
+      expect(schema.safeParse({ [key]: null, pagination }).data).toStrictEqual({
+        [key]: null,
+        pagination,
+      });
     });
 
     it("reads null grouping filters as unset ones", () => {
       expect.hasAssertions();
 
       expect(
-        queryInputSchema.safeParse({
+        schema.safeParse({
           grouping: { filters: null, levels: ["weight"] },
           pagination,
         }).success,
