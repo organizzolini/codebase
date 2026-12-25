@@ -26,7 +26,7 @@ export function useQueryMenuOpen(
   );
   const loaded = useReference(new Set<string>());
   // As the menu mounts: a later pick is made where the reader already is.
-  // Walked once. A `useState` initialiser would add a frame to the call stack.
+  // Walked once. A `useState` initializer would add a frame to the call stack.
   const leading = useReference<null | string[]>(null);
   leading.current ??= listPickedBranches(items, revealed);
 
