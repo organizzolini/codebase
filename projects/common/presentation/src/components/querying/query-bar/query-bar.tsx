@@ -1,14 +1,9 @@
 import { useEffect, useRef as useReference } from "react";
 
-import { DisplayStrip } from "./components/display-strip/display-strip";
-import { SearchBox } from "./components/filter-strip/components/search-box/search-box";
-import { FilterStrip } from "./components/filter-strip/filter-strip";
-import { GroupStrip } from "./components/group-strip/group-strip";
-import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { ArrangementStrips } from "./components/arrangement-strips/arrangement-strips";
 import { PageStrip } from "./components/page-strip/page-strip";
-import { SelectStrip } from "./components/select-strip/select-strip";
-import { SortStrip } from "./components/sort-strip/sort-strip";
-import { ViewStrip } from "./components/view-strip/view-strip";
+import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
+import { SearchBox } from "./components/search-box/search-box";
 import { NO_ICONS } from "./query-bar.constants";
 import {
   listNamedAttributes,
@@ -143,38 +138,16 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
           ways={catalog.search}
         />
       )}
-      <LayoutStrip
+      <PresentationStrips
         {...strip}
-        icon={drawn?.layout}
+        icons={drawn}
       />
-      <DisplayStrip
-        {...strip}
-        icon={drawn?.display}
-      />
-      <ViewStrip
-        {...strip}
-        icon={drawn?.view}
-      />
-      <SelectStrip
-        {...strip}
-        icon={drawn?.select}
-      />
-      <GroupStrip
+      <ArrangementStrips
         {...strip}
         failedAttributes={failedAttributes}
-        icon={drawn?.group}
+        icons={drawn}
         onCollapseAll={onCollapseAll}
         onExpandAll={onExpandAll}
-        onLoadOptions={handleLoadOptions}
-      />
-      <SortStrip
-        {...strip}
-        icon={drawn?.sort}
-      />
-      <FilterStrip
-        {...strip}
-        failedAttributes={failedAttributes}
-        icon={drawn?.filter}
         onLoadOptions={handleLoadOptions}
       />
       <PageStrip

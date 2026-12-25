@@ -61,7 +61,7 @@ under `modules/attribute-expressions/`, its only definition, which
 repeating unit's width as `unitColumns`, a measured attribute of its own, since a meander's
 `columns` is the width it is filed at. A _pattern attribute_ is a combined boolean such as
 `isWhirl`, whose metadata says `field: "pattern"`. A meander can hold several patterns or
-none. Adding one means adding its tree and its key, never a motif service or a stored
+none; `draw-run.service.integration.test.ts` records how many meanders each holds. Adding one means adding its tree and its key, never a motif service or a stored
 column. Links are written only by a draw, so a changed definition needs a redraw.
 
 **Every attribute is a field or a value of one field.** `AttributeCatalogService.sync` writes
@@ -97,9 +97,7 @@ have.
 
 **A meander holds an attribute as a row of `meander_attributes`.** No row means zero or
 `false`, so a zero filter needs an anti-join. No Attribute has a column of its own, so
-adding one needs no schema change. A full draw fills only these tables; `--code` also
-writes the old `characteristics` catalog and `meander_characteristics` rows, which the API
-still reads.
+adding one needs no schema change.
 
 The three invariants that most often catch a change:
 
@@ -110,7 +108,7 @@ The three invariants that most often catch a change:
   the lattice-first corpus relaxes both wholesale: the enumerated space is every subset of
   a repeat's edges, junctions and crossings included. `forkCount` and `crossCount`, and the
   four directional fork counts behind them (`northForkCount`/`southForkCount`/
-  `eastForkCount`/`westForkCount`), are recorded in each row's `attributes` map
+  `eastForkCount`/`westForkCount`), are linked to each meander as attributes
   rather than forbidden.
 - **Band, not field.** Canvas height is fixed and `rows` sets density, not size. These
   patterns are meant for borders.
@@ -147,7 +145,7 @@ This application has **one default command, `draw`**, so `start` runs it,
 and it always writes the database `MEANDERAW_POSTGRES_DATABASE` names. With no arguments it
 delegates to `DrawRunService`, which replaces that database's meander rows with every meander
 the application can draw. With `--rows`, `--columns`, and `--code`, `DrawCodeService` draws that
-one in one transaction: catalog, row and links. A meander without links
+one in one transaction: row and links. A meander without links
 cannot be shown, so nothing stores one without them.
 
 **Nothing but `start` runs the command**, so no aggregate target — `guard-code`, `lint-code`,

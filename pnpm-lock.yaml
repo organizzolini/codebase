@@ -5168,9 +5168,6 @@ importers:
       '@nestjs/typeorm':
         specifier: 'catalog:'
         version: 12.0.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(babel-plugin-macros@3.1.0)(better-sqlite3@12.11.1)(pg@8.23.1)(supports-color@8.1.1))
-      dataloader:
-        specifier: 'catalog:'
-        version: 2.2.3
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
@@ -5400,21 +5397,15 @@ importers:
       '@graphql-typed-document-node/core':
         specifier: 'catalog:'
         version: 3.2.0(graphql@17.1.0)
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start':
         specifier: 'catalog:'
         version: 1.170.1(@types/react@19.3.3)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.0)(supports-color@8.1.1)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@tanstack/react-virtual':
-        specifier: 'catalog:'
-        version: 3.14.34(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      graphql:
-        specifier: 'catalog:'
-        version: 17.1.0
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1

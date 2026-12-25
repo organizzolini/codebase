@@ -3,10 +3,13 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { hasBox, isUnloaded } from "../../../../query-menu-tree.utilities";
 import { QueryOptionBox } from "../query-option-box/query-option-box";
-import { QueryOptionContent } from "../query-option-content/query-option-content";
 import { QueryOptionEllipsis } from "../query-option-ellipsis/query-option-ellipsis";
-import { QueryOptionInput } from "../query-option-input/query-option-input";
 import { QueryOptionLink } from "../query-option-link/query-option-link";
+
+import { QueryOptionButtons } from "./components/query-option-buttons/query-option-buttons";
+import { QueryOptionColor } from "./components/query-option-color/query-option-color";
+import { QueryOptionSlider } from "./components/query-option-slider/query-option-slider";
+import { useInputTabStop } from "./hooks/use-input-tab-stop/use-input-tab-stop";
 
 import type {
   QueryMenuRow,
@@ -34,7 +37,7 @@ export interface QueryOptionLineProperties {
 // 🧩 Component
 
 /**
- * Renders a row's own line: its mark, what it says, its links and its ellipsis menu.
+ * Renders a row's own line: its mark, icon, name, note, input, trailing text or count, links and ellipsis menu.
  */
 export function QueryOptionLine(
   properties: Readonly<QueryOptionLineProperties>,
@@ -44,27 +47,64 @@ export function QueryOptionLine(
   const { node } = row;
 
   // 🪝 Hooks
+  const slot = useInputTabStop(tree.active === row.key);
 
   // 🏗 Setup
   const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
   const content = (
     <>
       {toMark(row, checked, tree)}
-      <QueryOptionContent
-        counts={counts}
-        labelId={labelId}
-        node={node}
-      >
+      {node.icon === undefined ? null : (
+        <span
+          aria-hidden="true"
+          className="flex shrink-0 items-center [&_svg]:size-4"
+        >
+          {node.icon}
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span
+          className="min-w-0 truncate"
+          id={labelId}
+        >
+          {node.label}
+        </span>
+        {node.note === undefined ? null : (
+          <span
+            className="text-muted-foreground truncate text-xs"
+            data-testid="query-option-note"
+          >
+            {node.note}
+          </span>
+        )}
         {render === undefined ? toLinks(node.links) : null}
         {node.input === undefined ? null : (
-          <QueryOptionInput
+          <div
+            ref={slot}
+            className="flex w-fit max-w-full py-1"
+            data-slot="query-option-input"
+            data-testid="query-option-input"
             inert={isBlocked}
-            input={node.input}
-            name={node.label}
-            tabbable={tree.active === row.key}
-          />
+          >
+            {node.input.kind === "buttons" ? (
+              <QueryOptionButtons input={node.input} />
+            ) : null}
+            {node.input.kind === "color" ? (
+              <QueryOptionColor
+                input={node.input}
+                name={node.label}
+              />
+            ) : null}
+            {node.input.kind === "slider" ? (
+              <QueryOptionSlider
+                input={node.input}
+                name={node.label}
+              />
+            ) : null}
+          </div>
         )}
-      </QueryOptionContent>
+      </span>
+      {toTrailing(node.trailing, counts)}
     </>
   );
 
@@ -189,5 +229,31 @@ function toMark(
         </span>
       ) : null}
     </>
+  );
+}
+
+/** A row's trailing text, else its picked count. */
+function toTrailing(
+  trailing: string | undefined,
+  counts: string | undefined,
+): ReactNode {
+  if (trailing !== undefined) {
+    return (
+      <span
+        className="text-muted-foreground shrink-0 text-xs"
+        data-testid="query-option-trailing"
+      >
+        {trailing}
+      </span>
+    );
+  }
+
+  return counts === undefined ? null : (
+    <span
+      className="bg-muted text-muted-foreground rounded px-1 text-xs tabular-nums"
+      data-testid="query-option-counts"
+    >
+      {counts}
+    </span>
   );
 }

@@ -3,25 +3,17 @@ import {
   Args as Arguments,
   Int,
   Parent,
-  Query,
   ResolveField,
   Resolver,
 } from "@nestjs/graphql";
 
-import {
-  MeanderConnection,
-  MeanderEntity,
-  MeandersArgs as MeandersArguments,
-} from "./meanders.entities";
+import { DEFAULT_SVG_REPEATS } from "./meanders.constants";
+import { MeanderEntity } from "./meanders.entities";
 import { MeandersService } from "./meanders.service";
-import {
-  DEFAULT_SVG_REPEATS,
-  MEANDERS_QUERY_DESCRIPTION,
-} from "./modules/meander-query/meander-query.constants";
 
 import type { GraphQLData } from "@codebase/interface";
 
-/** Serves the meanders over the Meanderaw Postgres. */
+/** Resolves what a meander draws. */
 @Resolver(() => MeanderEntity)
 export class MeandersResolver {
   // 🏗 Dependency Injection
@@ -32,26 +24,6 @@ export class MeandersResolver {
   ) {}
 
   // 🔎 Queries
-
-  /** A page of meanders. */
-  @Query(() => MeanderConnection, {
-    description: MEANDERS_QUERY_DESCRIPTION,
-    name: "galleryMeanders",
-  })
-  async galleryMeanders(
-    @Arguments({ type: () => MeandersArguments })
-    arguments_: GraphQLData<MeandersArguments>,
-  ): Promise<GraphQLData<MeanderConnection>> {
-    const { after, filter, first, offset, sort } = arguments_;
-
-    return this.meandersService.find({
-      after,
-      filter,
-      first,
-      offset,
-      sort,
-    });
-  }
 
   // 🖋️ Mutations
 

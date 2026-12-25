@@ -16,7 +16,6 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/meanderaw-cli.constants";
 import { AttributesModule } from "../src/modules/attributes/attributes.module";
-import { AttributesService } from "../src/modules/attributes/attributes.service";
 import { AttributeCatalogModule } from "../src/modules/attributes/modules/attribute-catalog/attribute-catalog.module";
 import { AttributeCatalogService } from "../src/modules/attributes/modules/attribute-catalog/attribute-catalog.service";
 import { CorpusService } from "../src/modules/corpus/corpus.service";
@@ -48,13 +47,11 @@ export interface DrawRunFixture {
   close: () => Promise<void>;
   command: DrawCommand;
   corpus: CorpusService;
-  /** The connection, for reading the catalog and the bridge back. */
+  /** The connection, for reading what a draw wrote. */
   dataSource: DataSource;
   /** Executes the full draw run directly. */
   drawRunService: DrawRunService;
   enumeration: EnumerationService;
-  /** The evaluators the draw run measures with, to recompute what a row should hold. */
-  evaluators: AttributesService;
   /** Builds the row a Code describes, as the draw run would write it. */
   records: DrawRecordService;
   repository: Repository<Meander>;
@@ -115,7 +112,6 @@ export async function startDrawRun(
     dataSource: database.dataSource,
     drawRunService: database.module.get(DrawRunService),
     enumeration: database.module.get(EnumerationService),
-    evaluators: database.module.get(AttributesService),
     records: database.module.get(DrawRecordService),
     repository: database.repository(Meander),
     service: database.module.get(MeanderawDatabaseService),

@@ -1,7 +1,7 @@
 import {
   findPageTotal,
   toReadKey,
-} from "../../components/query-read/query-read.utilities";
+} from "../use-query-read/use-query-read.utilities";
 
 import {
   LONGEST_WAIT,
@@ -9,7 +9,7 @@ import {
   READER_EVENTS,
 } from "./use-results.constants";
 
-import type { QueryReadSettings } from "../../components/query-read/query-read.types";
+import type { QueryReadSettings } from "../use-query-read/use-query-read.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions

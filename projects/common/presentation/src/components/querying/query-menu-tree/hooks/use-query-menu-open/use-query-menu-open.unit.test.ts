@@ -88,4 +88,16 @@ describe(useQueryMenuOpen, () => {
 
     expect(result.current.open).toStrictEqual(["b\u001Fa"]);
   });
+
+  it("starts with the branches leading to a pick open", () => {
+    const { result } = renderHook(() =>
+      useQueryMenuOpen(
+        [{ children: [{ label: "D", value: "d" }], label: "B", value: "b" }],
+        undefined,
+        ["d"],
+      ),
+    );
+
+    expect(result.current.open).toStrictEqual(["b"]);
+  });
 });

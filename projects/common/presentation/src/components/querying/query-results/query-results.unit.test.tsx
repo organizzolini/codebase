@@ -16,7 +16,7 @@ import { createQueryClient } from "../query-client/query-client.utilities";
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
 import { OpenNoticeRegion } from "./components/open-notice-region/open-notice-region";
-import { toRowsOptions } from "./components/query-read/query-read.utilities";
+import { toRowsOptions } from "./hooks/use-query-read/use-query-read.utilities";
 import { useResults } from "./hooks/use-results/use-results";
 import { QueryResults } from "./query-results";
 import {

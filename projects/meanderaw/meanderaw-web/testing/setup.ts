@@ -1,7 +1,3 @@
-import { beforeEach } from "vitest";
-
-import { installViewport } from "./viewport";
-
 // jsdom does not scroll, and the router asks it to on every navigation.
 globalThis.scrollTo = (): void => {};
 // Nor does it scroll an element into view, scroll one, or animate: the scroll
@@ -10,7 +6,3 @@ globalThis.scrollTo = (): void => {};
 Element.prototype.scrollIntoView = (): void => {};
 Element.prototype.scrollTo = (): void => {};
 Element.prototype.getAnimations = (): Animation[] => [];
-
-beforeEach(() => {
-  installViewport();
-});
