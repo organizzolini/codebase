@@ -17,6 +17,10 @@ const DEFAULT_MACHINE_ID_FILES = "/var/lib/dbus/machine-id /etc/machine-id";
 
 // 🔑 Public Constants
 
+/** Whether GitHub refused the token; a rate limit is no refusal. */
+export const isRefused = (reason: string): boolean =>
+  /\(HTTP (?:403|404)\)/u.test(reason) && !/rate limit/iu.test(reason);
+
 /** Builds the options for `CommandFactory.run`, creating the logger when called. */
 export const createCommandFactoryOptions = (): Readonly<
   Extract<Parameters<typeof CommandFactory.run>[1], { bufferLogs?: boolean }>

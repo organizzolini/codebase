@@ -6,9 +6,9 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./integration.constants";
 import { CleanupCodebaseModule } from "./modules/cleanup-codebase/cleanup-codebase.module";
+import { CommentComparisonModule } from "./modules/comment-comparison/comment-comparison.module";
+import { CollectCodometerBaselineModule } from "./modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.module";
 import { PullRequestScreenshotsModule } from "./modules/pull-request-screenshots/pull-request-screenshots.module";
-import { CollectCodometerBaselineModule } from "./modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.module";
-import { ReportCodometerChangesModule } from "./modules/report-codometer-changes/report-codometer-changes.module";
 import { RunAffectedModule } from "./modules/run-affected/run-affected.module";
 import { BoundBaseToPushModule } from "./modules/setup-codebase/modules/bound-base-to-push/bound-base-to-push.module";
 import { ImportPrTaskCacheModule } from "./modules/setup-codebase/modules/import-pr-task-cache/import-pr-task-cache.module";
@@ -29,6 +29,7 @@ import { VerifyCodeqlModule } from "./modules/verify-codeql/verify-codeql.module
     BoundBaseToPushModule,
     CleanupCodebaseModule,
     CollectCodometerBaselineModule,
+    CommentComparisonModule,
     ConfigModule.forRoot({
       envFilePath: "configuration/.env",
       isGlobal: true,
@@ -41,7 +42,6 @@ import { VerifyCodeqlModule } from "./modules/verify-codeql/verify-codeql.module
     LoggerModule,
     MergeTaskCacheModule,
     PullRequestScreenshotsModule,
-    ReportCodometerChangesModule,
     RunAffectedModule,
     SetupCodebaseModule,
     SynchronizationModule,

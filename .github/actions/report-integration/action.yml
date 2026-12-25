@@ -8,15 +8,9 @@ inputs:
   is-main-branch:
     description: Whether this is running on the main branch
     required: true
-  is-pull-request:
-    description: Whether this is running on a pull request
-    required: true
   run-outcome:
     description: The outcome of the run-check step
     required: true
-  pull-request-number:
-    description: The pull request number
-    required: false
   target:
     description: The matrix check target being run
     required: true
@@ -51,18 +45,6 @@ runs:
         path: codometer-baseline
         retention-days: 90
         if-no-files-found: ignore
-
-    # Writes what the pull request changed, compared with its base, into its body.
-    # That baseline gives the bundle sizes. See the `report-codometer-changes` command.
-    - name: ⏲️ Report Codometer Changes
-      if: inputs.target == 'build-projects' && inputs.is-pull-request == 'true'
-      env:
-        GH_TOKEN: ${{ inputs.github-token }}
-        PULL_REQUEST: ${{ inputs.pull-request-number }}
-      shell: bash
-      run: |
-        NODE_OPTIONS='' node --import @swc-node/register/esm-register \
-          integration/src/integration.main.ts report-codometer-changes
 
     - name: 📊 Upload Type Coverage
       if: inputs.run-outcome == 'failure' && inputs.target == 'static-code'
